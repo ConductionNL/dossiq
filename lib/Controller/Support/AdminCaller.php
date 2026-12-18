@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IUserSession;
 /**
  * The signed-in caller's admin standing, read from the session and the group manager.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class AdminCaller {
 
@@ -57,7 +57,7 @@ final class AdminCaller {
 	 *
 	 * @return bool True for a signed-in administrator.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function isAdmin(): bool {
 		$user = $this->userSession->getUser();
@@ -69,7 +69,7 @@ final class AdminCaller {
 	 *
 	 * @return IUser|null The session's user.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getUser(): ?IUser {
 		return $this->userSession->getUser();

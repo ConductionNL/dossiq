@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\RestrictedDocumentReadersInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use Throwable;
+use Override;
 
 /**
  * Keeps `restricted`, `accessUsers`, `accessGroups` and `accessHandlers` in step with a document's exception, and writes them, with
@@ -33,7 +34,7 @@ use Throwable;
  * `accessUsers` holds the exception's people plus the handler (`assignee`) of every case the document is on, so the
  * handler OpenRegister admits is the same one dossiq's own rule admits; a handler change refreshes it.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
  */
 class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 
@@ -62,7 +63,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @return array<string, mixed> The record with `restricted`, `accessUsers`, `accessGroups` and `accessHandlers`.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
 	public function withReaders(array $record): array {
 		$exception = (new AccessExceptionValue())->exceptionOf(record: $record);
@@ -94,7 +95,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @return string The record id.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
 	public function save(array $record): string {
 		$record = $this->withReaders(record: $record);
@@ -109,8 +110,9 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @return int How many documents changed.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
+	#[Override]
 	public function refreshCase(string $caseId): int {
 		return (int)$this->serviceAccount->runAs(
 			operation: function () use ($caseId): int {
@@ -149,7 +151,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @return bool True when the original carried an exception and the copy got it.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
 	 */
 	public function inherit(array $original, int $fileId, string $madeBy = ''): bool {
 		$exception = (new AccessExceptionValue())->exceptionOf(record: $original);
@@ -179,7 +181,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @return array<int|string, mixed> The history.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
 	 */
 	private function copyHistory(array $copy, array $inherited): array {
 		$exception = $inherited['exception'];
@@ -237,7 +239,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	 *
 	 * @return bool True when the original carried an exception and the copy got it.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-copy-of-a-document-carries-its-exception
 	 */
 	public function inheritFromId(string $originalId, int $fileId, string $madeBy = ''): bool {
 		$original = $this->serviceAccount->runAs(operation: fn (): ?array => $this->store->findRecord(recordId: $originalId));

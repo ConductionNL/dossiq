@@ -7,7 +7,7 @@
  * (src/dialogs/CaseSplitDialog.vue): the rule read first, the children read
  * only for what the rule allows, and the state after a failure.
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -24,7 +24,15 @@ const { default: Dialog } = await import('../../src/dialogs/CaseSplitDialog.vue'
  * @return {object} The instance.
  */
 function instance(targetCaseId = 'case 1') {
-	return { ...Dialog.methods, targetCaseId, loading: null, error: 'old', allowed: ['old'], documents: ['old'], parties: ['old'] }
+	return {
+		...Dialog.methods,
+		targetCaseId,
+		loading: null,
+		error: 'old',
+		allowed: ['old'],
+		documents: ['old'],
+		parties: ['old'],
+	}
 }
 
 /**
@@ -59,8 +67,15 @@ describe('case split load golden', () => {
 	it('reads the rule, then the documents and parties it allows', async () => {
 		answering({
 			'/split': { allowed: ['documents', 'parties'] },
-			'/caseDocument': { results: [{ id: 'd1', title: 'Plan', documentType: 'pdf' }, { id: 7 }] },
-			'/role': { results: [{ id: 'r1', roleType: 'Aanvrager', displayName: 'Anna' }] },
+			'/caseDocument': {
+				results: [
+					{ id: 'd1', title: 'Plan', documentType: 'pdf' },
+					{ id: 7 },
+				],
+			},
+			'/role': {
+				results: [{ id: 'r1', roleType: 'Aanvrager', displayName: 'Anna' }],
+			},
 		})
 		const vm = instance()
 		await vm.load()
@@ -69,9 +84,14 @@ describe('case split load golden', () => {
 			'/index.php/apps/openregister/api/objects/dossiq/caseDocument',
 			'/index.php/apps/openregister/api/objects/dossiq/role',
 		])
-		expect(axios.get.mock.calls[1][1]).toEqual({ params: { case: 'case 1', _limit: 100 } })
+		expect(axios.get.mock.calls[1][1]).toEqual({
+			params: { case: 'case 1', _limit: 100 },
+		})
 		expect(vm.allowed).toEqual(['documents', 'parties'])
-		expect(vm.documents).toEqual([{ id: 'd1', label: 'Plan · pdf' }, { id: '7', label: '7' }])
+		expect(vm.documents).toEqual([
+			{ id: 'd1', label: 'Plan · pdf' },
+			{ id: '7', label: '7' },
+		])
 		expect(vm.parties).toEqual([{ id: 'r1', label: 'Aanvrager · Anna' }])
 		expect(vm.error).toBe('')
 		expect(vm.loading).toBe(false)
@@ -89,15 +109,21 @@ describe('case split load golden', () => {
 
 	it.each([
 		[{ response: { data: { error: 'Locked.' } } }, 'Locked.'],
-		[new Error('net'), 'What this case holds could not be read, so nothing was split.'],
-	])('empties the lists and says why when a read fails (%j)', async (failure, sentence) => {
-		answering({ '/split': { allowed: ['parties'] }, '/role': failure })
-		const vm = instance()
-		await vm.load()
-		expect(vm.allowed).toEqual([])
-		expect(vm.documents).toEqual([])
-		expect(vm.parties).toEqual([])
-		expect(vm.error).toBe(sentence)
-		expect(vm.loading).toBe(false)
-	})
+		[
+			new Error('net'),
+			'What this case holds could not be read, so nothing was split.',
+		],
+	])(
+		'empties the lists and says why when a read fails (%j)',
+		async (failure, sentence) => {
+			answering({ '/split': { allowed: ['parties'] }, '/role': failure })
+			const vm = instance()
+			await vm.load()
+			expect(vm.allowed).toEqual([])
+			expect(vm.documents).toEqual([])
+			expect(vm.parties).toEqual([])
+			expect(vm.error).toBe(sentence)
+			expect(vm.loading).toBe(false)
+		},
+	)
 })

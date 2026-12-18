@@ -13,9 +13,13 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 
 /**
  * Find a widget by id anywhere in the layout.
@@ -46,34 +50,64 @@ const letter = widgetById(simple)
 
 describe('the decision letter card', () => {
 	it('reads the letters route for the decision purpose', () => {
-		expect(letter.content.endpointSource.url).toBe('/apps/dossiq/api/cases/@objectId/letters/decision')
-		expect(routes).toContain("'url' => '/api/cases/{id}/letters/{purpose}', 'verb' => 'GET'")
+		expect(letter.content.endpointSource.url).toBe(
+			'/apps/dossiq/api/cases/@objectId/letters/decision',
+		)
+		expect(routes).toContain(
+			"'url' => '/api/cases/{id}/letters/{purpose}', 'verb' => 'GET'",
+		)
 	})
 
 	it('is empty while the case holds no letter, and no longer reads besluitDocument', () => {
 		expect(letter.content.emptyWhen).toBe('empty')
-		expect(JSON.stringify(letter.content.fields)).not.toContain('besluitDocument')
+		expect(JSON.stringify(letter.content.fields)).not.toContain(
+			'besluitDocument',
+		)
 	})
 
-	it('draws the board\'s rows: status, template, signing and delivery', () => {
-		expect(letter.content.fields.map((field) => field.path)).toEqual(['document.status', 'declaration.title', 'declaration.signing', 'declaration.delivery'])
-		expect(letter.content.fields.map((field) => nl[field.label])).toEqual(['Status', 'Sjabloon', 'Ondertekenen', 'Verzenden'])
-		expect(nl[letter.content.fields[0].map.draft]).toBe('Concept, nog niet ondertekend')
+	it("draws the board's rows: status, template, signing and delivery", () => {
+		expect(letter.content.fields.map((field) => field.path)).toEqual([
+			'document.status',
+			'declaration.title',
+			'declaration.signing',
+			'declaration.delivery',
+		])
+		expect(letter.content.fields.map((field) => nl[field.label])).toEqual([
+			'Status',
+			'Sjabloon',
+			'Ondertekenen',
+			'Verzenden',
+		])
+		expect(nl[letter.content.fields[0].map.draft]).toBe(
+			'Concept, nog niet ondertekend',
+		)
 	})
 
-	it('draws the rows as the board\'s three columns, each label over its value (r34)', () => {
+	it("draws the rows as the board's three columns, each label over its value (r34)", () => {
 		expect(letter.content.columns).toBe(3)
 	})
 
 	it('says under the rows what signing fixes, as the board does', () => {
-		expect(nl[letter.content.footnote]).toBe('Na het ondertekenen is de beschikking niet meer te wijzigen. De bezwaartermijn van zes weken start op de dag van bekendmaking. Een bezwaar dat later binnenkomt, krijgt de waarschuwing: Bezwaartermijn mogelijk overschreden.')
+		expect(nl[letter.content.footnote]).toBe(
+			'Na het ondertekenen is de beschikking niet meer te wijzigen. De bezwaartermijn van zes weken start op de dag van bekendmaking. Een bezwaar dat later binnenkomt, krijgt de waarschuwing: Bezwaartermijn mogelijk overschreden.',
+		)
 	})
 
-	it('declares the Woo letter\'s signing route and delivery as the board words them', () => {
-		for (const file of ['81-woo-verzoek.json', '81-woo-verzoek-version-2.json']) {
-			const source = fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'register.d', file), 'utf8')
-			expect(source).toContain('"signing": { "nl": "Via LibreSign, na de paraaf"')
-			expect(source).toContain('"delivery": { "nl": "Berichtenbox van MijnOverheid"')
+	it("declares the Woo letter's signing route and delivery as the board words them", () => {
+		for (const file of [
+			'81-woo-verzoek.json',
+			'81-woo-verzoek-version-2.json',
+		]) {
+			const source = fs.readFileSync(
+				path.join(ROOT, 'lib', 'Settings', 'register.d', file),
+				'utf8',
+			)
+			expect(source).toContain(
+				'"signing": { "nl": "Via LibreSign, na de paraaf"',
+			)
+			expect(source).toContain(
+				'"delivery": { "nl": "Berichtenbox van MijnOverheid"',
+			)
 		}
 	})
 })

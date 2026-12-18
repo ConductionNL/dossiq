@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 
 declare(strict_types=1);
@@ -35,11 +35,12 @@ use OCP\IL10N;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuse a write past the tenant's quota, count it once it is saved.
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 class QuotaGate implements QuotaGateInterface {
 	/**
@@ -88,8 +89,9 @@ class QuotaGate implements QuotaGateInterface {
 	 *
 	 * @return string|null The quota type.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
+	#[Override]
 	public function quotaTypeFor(string $schemaSlug): ?string {
 		return self::SCHEMA_QUOTAS[$schemaSlug] ?? null;
 	}//end quotaTypeFor()
@@ -105,8 +107,9 @@ class QuotaGate implements QuotaGateInterface {
 	 *
 	 * @return array{message:string, quotaType:string, limit:int, tier:string}|null
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
+	#[Override]
 	public function refusal(string $quotaType, int $amount = 1): ?array {
 		if ($this->tenant->isBound() === false) {
 			return null;
@@ -149,8 +152,9 @@ class QuotaGate implements QuotaGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
+	#[Override]
 	public function record(string $quotaType, int $amount = 1): void {
 		if ($this->tenant->isBound() === false) {
 			return;
@@ -164,7 +168,7 @@ class QuotaGate implements QuotaGateInterface {
 		}
 
 		$limit     = (int)$before['limit'];
-		$softLimit = (int)floor($limit * ((int)($before['softLimitWarningPercent'] ?? 80) / 100));
+		$softLimit = (int)floor((float)$limit * ((float)(int)($before['softLimitWarningPercent'] ?? 80) / 100.0));
 		$previous  = (int)($before['currentUsage'] ?? 0);
 		if ($previous >= $softLimit || $result['currentUsage'] < $softLimit) {
 			return;

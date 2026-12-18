@@ -56,6 +56,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Listener\Support\EventGetters
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MessageReceivedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
@@ -84,7 +85,7 @@ class MessageReceivedListenerServiceAccountTest extends TestCase {
 	 */
 	public static function paths(): array {
 		return [
-			'linked' => ['2026-114', ['emailMessage', 'mailIntakeEntry'], MessageReceivedListener::OUTCOME_LINKED, 'case-1'],
+			'linked' => ['2026-114', ['mailIntakeEntry'], MessageReceivedListener::OUTCOME_LINKED, 'case-1'],
 			'declined' => [null, ['mailIntakeEntry'], MessageReceivedListener::OUTCOME_DECLINED, null],
 		];
 	}//end paths()

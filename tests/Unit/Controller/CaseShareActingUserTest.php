@@ -66,7 +66,7 @@ class CaseShareActingUserTest extends TestCase {
 		$this->assertSame(['alice'], $this->argument(call: 'CaseAccessLinkService.mintCaseLink', name: 'userId'));
 		$this->assertSame(['alice'], $this->argument(call: 'CaseAccessLinkService.mintFileLink', name: 'userId'));
 		$this->assertSame(['alice'], $this->argument(call: 'CaseLinkShares.store', name: 'createdBy'));
-		$this->assertSame([['case-1', 'alice']], $this->argument(call: 'CaseAccessPolicy.canUserAccessCase', name: '*'));
+		$this->assertSame([['case-1', 'alice']], $this->argument(call: 'CaseAccessQuestionInterface.allowsUserToHandle', name: '*'));
 		$this->assertStringNotContainsString('mallory', (string)json_encode($this->calls));
 	}//end testTokenShareActsForTheSessionUserOnly()
 
@@ -109,7 +109,7 @@ class CaseShareActingUserTest extends TestCase {
 			$response = $this->controller(session: 'mallory', params: $params, behaviour: [])->createShare();
 
 			$this->assertSame(403, $response->getStatus(), $type);
-			$this->assertSame([['CaseAccessPolicy.canUserAccessCase' => ['caseId' => 'case-1', 'userId' => 'mallory']]], $this->calls, $type);
+			$this->assertSame([['CaseAccessQuestionInterface.allowsUserToHandle' => ['caseId' => 'case-1', 'userId' => 'mallory']]], $this->calls, $type);
 		}
 	}//end testShareRefusesACallerWhoForgesAnAuthorisedOwner()
 

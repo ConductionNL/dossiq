@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -20,14 +20,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * A join answers with its fixed relation display, and a created one with the rules' registratiedatum.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcJoinAnswerTest extends TestCase {
 
 	/**
 	 * An updated join's answer gains the relation display; an answer that is no array is left as it is.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */
@@ -46,7 +46,7 @@ class ZrcJoinAnswerTest extends TestCase {
 	/**
 	 * A created join answers with the relation display and the rules' registratiedatum, unless it carries one.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */

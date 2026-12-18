@@ -9,14 +9,22 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
-const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'), 'utf8')
+const sfc = fs.readFileSync(
+	path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'),
+	'utf8',
+)
 
 describe('the decide dialog date field as DqDecision draws it', () => {
 	it('carries a calendar icon at its end and keeps the browser picker under it', () => {
-		expect(sfc).toContain('<CalendarBlankOutline :size="18" class="assessment-decision__date-icon" aria-hidden="true" />')
+		expect(fold(sfc)).toContain(
+			'<CalendarBlankOutline :size="18" class="assessment-decision__date-icon" aria-hidden="true" />',
+		)
 		const at = sfc.indexOf('&__date {')
-		expect(sfc.slice(at, sfc.indexOf('}', at))).toContain('padding: 0 40px 0 12px')
+		expect(sfc.slice(at, sfc.indexOf('}', at))).toContain(
+			'padding: 0 40px 0 12px',
+		)
 		expect(sfc).toContain('&::-webkit-calendar-picker-indicator {')
 	})
 })

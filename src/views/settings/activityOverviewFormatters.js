@@ -16,10 +16,17 @@ import { translatePlural as n } from '@nextcloud/l10n'
  */
 function activityCaseTypes(value, row) {
 	if (row?.unmapped === true) {
-		return n('dossiq', 'Not linked yet: %n request waiting', 'Not linked yet: %n requests waiting', Number(row.waiting) || 0)
+		return n(
+			'dossiq',
+			'Not linked yet: %n request waiting',
+			'Not linked yet: %n requests waiting',
+			Number(row.waiting) || 0,
+		)
 	}
 	return (Array.isArray(value) ? value : [])
-		.map((caseType) => String(caseType?.title || caseType?.reference || '').trim())
+		.map((caseType) =>
+			String(caseType?.title || caseType?.reference || '').trim(),
+		)
 		.filter((name) => name !== '')
 		.join(', ')
 }

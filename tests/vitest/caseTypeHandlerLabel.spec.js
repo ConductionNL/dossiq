@@ -37,12 +37,17 @@ function find(node, id, out = []) {
 
 describe('the case type names its handler', () => {
 	it('declares handlerLabel on the case type', () => {
-		const schema = read('lib/Settings/register.d/99-case-type-handler-label.json').components.schemas.caseType
+		const schema = read(
+			'lib/Settings/register.d/99-case-type-handler-label.json',
+		).components.schemas.caseType
 		expect(schema.properties.handlerLabel.type).toBe('string')
 	})
 
 	it('the Jeugdwet case type says Regisseur', () => {
-		expect(read('lib/Settings/packages/jeugdwet/case-type.json').caseType.handlerLabel).toBe('Regisseur')
+		expect(
+			read('lib/Settings/packages/jeugdwet/case-type.json').caseType
+				.handlerLabel,
+		).toBe('Regisseur')
 	})
 
 	it('the report card labels the handler row from the case type, Handler by default', () => {

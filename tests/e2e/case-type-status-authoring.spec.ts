@@ -66,7 +66,11 @@ import {
 	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { dismissSupportDialog, openCaseTypeTab, tickCheckbox } from './helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	openCaseTypeTab,
+	tickCheckbox,
+} from './helpers/nav.ts'
 
 /** Where `StatusesTab` is mounted. See the header. */
 
@@ -382,6 +386,16 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 					toStatus: authored.review,
 					guards: [],
 				},
+				// The way a flow addressing the in-progress role moves the case.
+				// Under OpenRegister's edges (#8543) a move only follows an edge,
+				// so without this one the role step failed no_edge_to_status.
+				{
+					id: 'csa-to-in-behandeling',
+					label: `${RUN_PREFIX} In behandeling nemen`,
+					fromStatus: authored.intake,
+					toStatus: authored.progress,
+					guards: [],
+				},
 			]),
 		})
 
@@ -471,7 +485,9 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			/--nl-color-orange\b/,
 			{ timeout: 30_000 },
 		)
-		await expect(row.getByRole('cell').nth(1)).toHaveText(/^\s*(Orange|Oranje)\s*$/)
+		await expect(row.getByRole('cell').nth(1)).toHaveText(
+			/^\s*(Orange|Oranje)\s*$/,
+		)
 		// The list draws no role column; the role is read back from the store
 		// below and, which is the point, by a flow.
 
@@ -635,12 +651,12 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
 		// The case page's Tasks tab; its name carries the open count.
-		await strip.getByRole('tab', { name: /^(Tasks|Taken)\b/ }).first().click()
+		await strip
+			.getByRole('tab', { name: /^(Tasks|Taken)\b/ })
+			.first()
+			.click()
 		const panel = strip.locator('[role="tabpanel"]:not([hidden])')
-		await expect(panel).toContainText(
-			CHECK_IDENTITY,
-			{ timeout: 30_000 },
-		)
+		await expect(panel).toContainText(CHECK_IDENTITY, { timeout: 30_000 })
 	})
 
 	// @e2e case-types::a-child-overrides-one-deadline
@@ -707,5 +723,47 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		expect(String(stored.deadline ?? '').slice(0, 10)).toBe(
 			addDays(startDate, 42),
 		)
+	})
+
+	// @e2e case-types::a-blank-checklist-row-is-not-saved
+	test('a status saved with one filled checklist item and one blank row keeps only the filled item', async ({
+		page,
+	}) => {
+		// GIVEN a status with one filled checklist item and one empty row. The
+		// item form will not create a row without a title (its Create button
+		// stays disabled), so the blank row is one an import or an older
+		// editor left behind, written straight to the store.
+		await updateObject(api, token, 'statusType', authored.intake, {
+			checklist: [
+				{ title: 'Identiteit controleren', required: true },
+				{ title: '', required: false },
+			],
+		})
+		const seeded = await showObject(api, 'statusType', authored.intake)
+		expect(
+			seeded.checklist,
+			'the store must hold the blank row to start from',
+		).toHaveLength(2)
+
+		const list = await openStatusesTab(page)
+		const editing = await startEditing(page, list, 'Ontvangen')
+
+		// WHEN the administrator saves
+		await save(editing)
+
+		// THEN only the filled item is stored.
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'statusType', authored.intake)).checklist,
+				{ timeout: 30_000 },
+			)
+			.toEqual([{ title: 'Identiteit controleren', required: true }])
+
+		// And the row, reopened, lists the one item.
+		const reopened = await startEditing(page, list, 'Ontvangen')
+		const rows = field(reopened, 'checklist').getByTestId('cn-object-row')
+		await expect(rows).toHaveCount(1)
+		await expect(rows).toContainText('Identiteit controleren')
 	})
 })

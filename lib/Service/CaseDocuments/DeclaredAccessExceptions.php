@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\DeclaredAccessExceptionsInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Brings a document that carries an exception in step with it: a history entry, the derived readers and the file.
@@ -63,6 +64,7 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 *
 	 * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
 	 */
+	#[Override]
 	public function apply(array $record, ?array $before): bool {
 		$value = new AccessExceptionValue();
 		$exception = $value->exceptionOf(record: $record);

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SubmissionMadeOnce.
  *
  * @covers \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
+ * @uses \OCA\Dossiq\Portal\PortalSubmissionLedger
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  */
 final class SubmissionMadeOnceTest extends TestCase {
 

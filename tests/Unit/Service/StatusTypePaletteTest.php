@@ -149,6 +149,23 @@ class StatusTypePaletteTest extends TestCase {
 	}//end testTheBoardsColours()
 
 	/**
+	 * A row read without a request language carries its translatable name as a map, and is
+	 * recoloured like a row with a plain name; a map the palette knows no text of is left alone.
+	 *
+	 * @return void
+	 */
+	public function testATranslatableNameMapIsRecoloured(): void {
+		$palette = new StatusTypePalette();
+
+		$this->assertSame('blue', $palette->recolour(row: ['name' => ['nl' => 'Ontvangen'], 'colour' => 'grey']));
+		$this->assertSame('purple', $palette->recolour(row: ['name' => ['en' => 'In progress', 'nl' => 'In behandeling']]));
+		$this->assertSame('blue', $palette->recolour(row: ['name' => ['en' => 'Received'], 'colour' => '']));
+		$this->assertNull($palette->recolour(row: ['name' => ['nl' => 'In behandeling'], 'colour' => 'red']));
+		$this->assertNull($palette->recolour(row: ['name' => ['nl' => 'Een eigen status', 'en' => 42], 'colour' => 'grey']));
+		$this->assertNull($palette->recolour(row: ['name' => [], 'colour' => 'grey']));
+	}//end testATranslatableNameMapIsRecoloured()
+
+	/**
 	 * A row without a colour, with grey, or with its shipped colour takes the
 	 * board colour; a colour chosen here and an unknown status stay.
 	 *
@@ -167,4 +184,12 @@ class StatusTypePaletteTest extends TestCase {
 		$this->assertNull($palette->recolour(row: ['name' => 'In behandeling', 'colour' => 'purple']));
 		$this->assertNull($palette->recolour(row: ['name' => 'A status of our own']));
 	}//end testTheRecolourRuleKeepsAChosenColour()
+
+	public function testARowWithoutAStringNameOrWithAMalformedSelfIsHandled(): void {
+		$palette = new StatusTypePalette();
+
+		$this->assertNull($palette->recolour(row: ['name' => 42, 'colour' => 'grey']));
+		$this->assertSame('purple', $palette->recolour(row: ['name' => 'In behandeling', 'colour' => 'orange', '@self' => 'not-an-array', 'id' => '1805e8a6-ae4d-56e2-9d67-ccb259a78e22']));
+		$this->assertNull($palette->recolour(row: ['name' => 'In behandeling', 'colour' => 'orange', '@self' => 'not-an-array']));
+	}//end testARowWithoutAStringNameOrWithAMalformedSelfIsHandled()
 }//end class

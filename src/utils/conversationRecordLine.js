@@ -123,13 +123,20 @@ export function conversationWhen(record, options = {}) {
 		return ''
 	}
 	const locale = options.locale || userLanguage()
-	const date = format(locale, dayOptionsFor(start, options.now), start).replace(/\.$/, '')
+	const date = format(locale, dayOptionsFor(start, options.now), start).replace(
+		/\.$/,
+		'',
+	)
 	const from = format(locale, TIME_OPTIONS, start)
 	const end = endOf(record)
 	if (end === null) {
 		return `${date}, ${from}`
 	}
-	return t('dossiq', '{date}, {start} to {end}', { date, start: from, end: format(locale, TIME_OPTIONS, end) })
+	return t('dossiq', '{date}, {start} to {end}', {
+		date,
+		start: from,
+		end: format(locale, TIME_OPTIONS, end),
+	})
 }
 
 /**
@@ -172,7 +179,9 @@ function participantNames(record) {
 	if (!Array.isArray(record?.participants)) {
 		return []
 	}
-	return record.participants.filter((name) => typeof name === 'string' && name !== '')
+	return record.participants.filter(
+		(name) => typeof name === 'string' && name !== '',
+	)
 }
 
 /**

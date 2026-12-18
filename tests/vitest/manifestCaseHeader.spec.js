@@ -10,7 +10,7 @@
  * never declared. The manifest validator checks SHAPES; it cannot check that
  * the shapes refer to each other.
  *
- * @spec openspec/changes/case-header/specs/case-dashboard-view/spec.md
+ * @spec openspec/specs/case-dashboard-view/spec.md
  * @spec openspec/specs/deelzaak-support/spec.md#requirement-parent-case-breadcrumb-navigation
  */
 
@@ -100,13 +100,16 @@ describe('CaseDetail — the case number under the title (task 1.1)', () => {
 		// 57 -> 56: ReIntegratieTrajecten retires; re-integration trajectories are cases, their list a view of Cases.
 		// 56 -> 55: `cases-are-archival-no-delete` retires CasesDeleted; a case is never deleted.
 		// 55 -> 53: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies.
-		expect(manifest.pages).toHaveLength(53)
+		// 53 -> 54: the department advice inbox (AdviceInbox, #5290).
+		expect(manifest.pages).toHaveLength(54)
 		// Two entries open Cases as a place: the list, and the Werkbord, which is the
 		// same list in its board view (`query: { _view: 'board' }`). The
 		// team queue opens a view of it (`savedView`), which is not a page.
 		expect(
 			manifest.menu
-				.filter((entry) => entry.route === 'Cases' && !entry.query?.savedView)
+				.filter(
+					(entry) => entry.route === 'Cases' && !entry.query?.savedView,
+				)
 				.map((entry) => entry.query?._view ?? ''),
 		).toEqual(['', 'board'])
 	})
@@ -274,9 +277,13 @@ describe('CaseDetail — the trail ends on the case number (REQ-CDV-15)', () => 
 		expect(caseDetail().config.breadcrumbs).toBeUndefined()
 	})
 
-	it('puts a sub-case\'s parent number between the two, as a link to the parent (deelzaak-support)', () => {
+	it("puts a sub-case's parent number between the two, as a link to the parent (deelzaak-support)", () => {
 		const parent = caseDetail().config.breadcrumb[1]
-		expect(parent).toEqual({ parent: 'parentCase', labelField: 'identifier', route: 'CaseDetail' })
+		expect(parent).toEqual({
+			parent: 'parentCase',
+			labelField: 'identifier',
+			route: 'CaseDetail',
+		})
 		// The crumb reads the context record it names; without the entry it renders nothing.
 		expect(caseDetail().config.visibilityContext[parent.parent]).toEqual({
 			field: 'parentCase',
@@ -313,6 +320,7 @@ describe('CaseDetail — the tab strip reads in work order (task 4.1)', () => {
 			'case-document-review',
 			'case-change-proposals',
 			'case-synced-from-panel',
+			'case-calls-panel',
 		])
 	})
 

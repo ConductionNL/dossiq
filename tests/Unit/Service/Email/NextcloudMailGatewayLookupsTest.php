@@ -46,6 +46,9 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
  * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
  * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
+ * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
+ * @uses \OCA\Dossiq\Service\Email\MailSourceReader
+ * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
  */
 class NextcloudMailGatewayLookupsTest extends TestCase {
 

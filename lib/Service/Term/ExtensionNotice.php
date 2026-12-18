@@ -7,8 +7,8 @@
  * new end date (Woo art. 4.4 lid 2: the body extends once by two weeks and
  * tells the requester so, with reasons, before the first term ends).
  *
- * Called right after the extension, by WOOAssessmentController::extendDeadline()
- * once DisclosureDeadlineService::extendDeadline() answered, never from a listener
+ * Called right after the extension, by AssessedCaseController::extendDeadline()
+ * once CaseTypeTerm::extendTermOfCase() answered, never from a listener
  * nobody dispatches. The extension stands when the notice cannot go out: the
  * answer says so, and the case carries the not-sent record, so the handler can
  * tell the requester another way before the original term ends (REQ-WRN-005).
@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermNotificationService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Sends the extension notice and answers whether it went out.
@@ -77,6 +78,7 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-an-extension-reaches-the-requester-with-its-reason-req-wrn-005
 	 */
+	#[Override]
 	public function tell(string $caseId, string $instanceId, string $reason, string $newEnd): array {
 		return $this->tellOn(
 			case: $this->caseRow(caseId: $caseId),

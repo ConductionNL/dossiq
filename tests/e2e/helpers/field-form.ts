@@ -27,7 +27,9 @@ export async function openFieldsTab(page: Page, title: string): Promise<Locator>
 	await openCaseTypeTab(page, title, /^(Fields|Velden)/)
 	// The card, not the list inside it: the Add field button sits in the
 	// card's header, beside the list rather than in it.
-	const panel = page.locator('.cn-widget-wrapper').filter({ has: page.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ }) })
+	const panel = page.locator('.cn-widget-wrapper').filter({
+		has: page.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ }),
+	})
 	await expect(panel.last()).toBeVisible({ timeout: 30_000 })
 	return panel.last()
 }
@@ -40,8 +42,13 @@ export async function openFieldsTab(page: Page, title: string): Promise<Locator>
  * @return The open form dialog.
  */
 export async function openAddField(page: Page, panel: Locator): Promise<Locator> {
-	await panel.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="name"]') })
+	await panel
+		.getByRole('button', { name: /^(Add field|Veld toevoegen)$/ })
+		.first()
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-cn-field="name"]') })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	return dialog
 }
@@ -68,7 +75,12 @@ export function field(dialog: Locator, key: string): Locator {
  * @param key    The property key.
  * @param option The option's text.
  */
-export async function pick(page: Page, dialog: Locator, key: string, option: RegExp): Promise<void> {
+export async function pick(
+	page: Page,
+	dialog: Locator,
+	key: string,
+	option: RegExp,
+): Promise<void> {
 	await field(dialog, key).getByRole('combobox').click()
 	// An option may carry its group before the value ("composite · array",
 	// as the property type picker draws OpenRegister's vocabulary), or an
@@ -78,7 +90,11 @@ export async function pick(page: Page, dialog: Locator, key: string, option: Reg
 	const grouped = new RegExp(`(?:^\\s*|·\\s*)(?:${body})\\s*$`, option.flags)
 	// Visible only: a picker closed earlier in the same form keeps its options
 	// in the DOM, and the first match can be one of those.
-	await page.getByRole('option').filter({ hasText: grouped, visible: true }).first().click()
+	await page
+		.getByRole('option')
+		.filter({ hasText: grouped, visible: true })
+		.first()
+		.click()
 }
 
 /**
@@ -91,7 +107,9 @@ export async function unfold(dialog: Locator, section: RegExp): Promise<void> {
 	// The form can fold several groups under the same heading (each field
 	// group has its own "More options"); open every one that is folded, so
 	// the field the caller wants is shown whichever group holds it.
-	const toggles = dialog.getByTestId('cn-form-dialog-section-toggle').filter({ hasText: section })
+	const toggles = dialog
+		.getByTestId('cn-form-dialog-section-toggle')
+		.filter({ hasText: section })
 	const count = await toggles.count()
 	for (let i = 0; i < count; i++) {
 		const toggle = toggles.nth(i)
@@ -107,7 +125,9 @@ export async function unfold(dialog: Locator, section: RegExp): Promise<void> {
  * @param dialog The form dialog.
  */
 export async function choiceListOn(dialog: Locator): Promise<void> {
-	await field(dialog, 'choiceList').getByText(/^(Choice list|Keuzelijst)/).click()
+	await field(dialog, 'choiceList')
+		.getByText(/^(Choice list|Keuzelijst)/)
+		.click()
 	await expect(field(dialog, 'enumValues')).toBeVisible()
 }
 
@@ -133,6 +153,9 @@ export async function create(dialog: Locator): Promise<void> {
 	await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
 	const result = dialog.locator('[data-testid-phase="result"]')
 	await expect(result).toBeVisible({ timeout: 30_000 })
-	await expect(result.locator('.notecard--error'), 'the server refused the field').toHaveCount(0)
+	await expect(
+		result.locator('.notecard--error'),
+		'the server refused the field',
+	).toHaveCount(0)
 	await expect(result.locator('.notecard--success')).toBeVisible()
 }

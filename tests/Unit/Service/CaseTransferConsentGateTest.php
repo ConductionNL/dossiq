@@ -54,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
  * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @uses \OCA\Dossiq\Service\Custody\StoredInstant
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTransferConsentGateTest extends TestCase {
 

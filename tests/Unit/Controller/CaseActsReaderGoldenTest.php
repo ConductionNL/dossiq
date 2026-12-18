@@ -20,7 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseActsController;
 use OCA\Dossiq\Controller\Support\CaseActCalls;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Lifecycle\CaseActs;
 use OCA\Dossiq\Service\Lifecycle\CaseActsOverview;
 use OCP\AppFramework\Http\JSONResponse;
@@ -58,14 +58,14 @@ class CaseActsReaderGoldenTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			function (string $caseId) use ($mayRead): bool {
 				$this->reads[] = 'may read ' . $caseId;
 				return $mayRead;
 			}
 		);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId) use ($mayChange): bool {
 				$this->reads[] = 'may change ' . $caseId;
 				return $mayChange;

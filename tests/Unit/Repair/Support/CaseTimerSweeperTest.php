@@ -27,6 +27,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Repair\Support\CaseTimerSweep
  * @uses \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTimerSweeperTest extends TestCase {
 

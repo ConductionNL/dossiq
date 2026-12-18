@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Service\Status;
 use OCA\Dossiq\Kernel\Contracts\DerivedStatusServiceInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Support\LanguageMapText;
+use Override;
 
 /**
  * Resolves the derived status of a case and the reasons a derivation has not fired.
@@ -190,6 +191,7 @@ class DerivedStatusService implements DerivedStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function statusFor(array $case): ?string {
 		$currentId = (string)($case['status'] ?? '');
 		$verdicts = $this->verdictsFor(case: $case);

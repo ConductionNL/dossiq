@@ -25,6 +25,7 @@ import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -104,7 +105,7 @@ function open(props = {}) {
 describe('a case can reach the compose dialog at all', () => {
 	it('registers the dialog as a modal', () => {
 		expect(registrySource).toContain('BerichtenboxComposeDialog: {')
-		expect(registrySource).toContain(
+		expect(fold(registrySource)).toContain(
 			"const BerichtenboxComposeDialog = lazyComponent(() => import('./dialogs/BerichtenboxComposeDialog.vue'), 'BerichtenboxComposeDialog')",
 		)
 	})
@@ -167,7 +168,7 @@ describe('BerichtenboxComposeDialog', () => {
 		expect(company.vm.form.bsn).toBe('')
 	})
 
-	it('shows the case\'s BSN masked, marks it optional, and still sends it', async () => {
+	it("shows the case's BSN masked, marks it optional, and still sends it", async () => {
 		mockGet.mockResolvedValue({
 			data: { initiatorType: 'person', initiatorSourceId: '999997609' },
 		})
@@ -177,7 +178,9 @@ describe('BerichtenboxComposeDialog', () => {
 		await flushPromises()
 		const field = () => wrapper.findAllComponents({ name: 'NcTextField' })[0]
 		expect(field().props('modelValue')).toBe('*****7609')
-		expect(wrapper.find('[data-testid="compose-bsn-optional"]').text()).toBe('(optional)')
+		expect(wrapper.find('[data-testid="compose-bsn-optional"]').text()).toBe(
+			'(optional)',
+		)
 		expect(wrapper.html()).not.toContain('999997609')
 		expect(wrapper.vm.form.bsn).toBe('999997609')
 
@@ -197,18 +200,27 @@ describe('BerichtenboxComposeDialog', () => {
 		await flushPromises()
 		expect(wrapper.vm.form.bsn).toBe('123456782')
 		expect(field().props('modelValue')).toBe('123456782')
-		expect(wrapper.find('[data-testid="compose-bsn-optional"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="compose-bsn-optional"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('lines the besluit note up with its checkbox label, through the board dialog inset', () => {
-		const source = fs.readFileSync(path.join(ROOT, 'src', 'dialogs', 'BerichtenboxComposeDialog.vue'), 'utf8')
-		expect(source).toMatch(/\.compose-dialog__check-note \{\s*padding-inline-start: var\(--cn-dialog-check-label-inset, 44px\);/)
+		const source = fs.readFileSync(
+			path.join(ROOT, 'src', 'dialogs', 'BerichtenboxComposeDialog.vue'),
+			'utf8',
+		)
+		expect(source).toMatch(
+			/\.compose-dialog__check-note \{\s*padding-inline-start: var\(--cn-dialog-check-label-inset, 44px\);/,
+		)
 	})
 
 	it('opens on the kind Status update, as board DqSendMessage does', () => {
 		const wrapper = open()
 		expect(wrapper.vm.form.berichtTypeCode?.code).toBe('status')
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toEqual(wrapper.vm.typeCodes.find((type) => type.code === 'status'))
+		expect(
+			wrapper.findComponent({ name: 'NcSelect' }).props('modelValue'),
+		).toEqual(wrapper.vm.typeCodes.find((type) => type.code === 'status'))
 	})
 
 	it('marks the delivery note with the outgoing-mail icon, as board DqSendMessage does', () => {
@@ -218,19 +230,35 @@ describe('BerichtenboxComposeDialog', () => {
 		expect(icon?.[0]?.type?.name).toBe('EmailFastOutlineIcon')
 	})
 
-	it('offers the case type\'s Berichtenbox templates and fills subject and message from the chosen one, still editable', async () => {
-		mockGet.mockResolvedValue({ data: { initiatorType: 'person', initiatorSourceId: '999997609', caseType: 'ct-woo' } })
-		const wrapper = mount(BerichtenboxComposeDialog, { props: { open: true, caseId: 'case-1' } })
+	it("offers the case type's Berichtenbox templates and fills subject and message from the chosen one, still editable", async () => {
+		mockGet.mockResolvedValue({
+			data: {
+				initiatorType: 'person',
+				initiatorSourceId: '999997609',
+				caseType: 'ct-woo',
+			},
+		})
+		const wrapper = mount(BerichtenboxComposeDialog, {
+			props: { open: true, caseId: 'case-1' },
+		})
 		await flushPromises()
 		const picker = wrapper.findComponent({ name: 'MessageTemplateSelect' })
 		expect(picker.props('caseId')).toBe('case-1')
 		expect(picker.props('caseTypeId')).toBe('ct-woo')
 		expect(picker.props('channels')).toEqual(['mailbox', 'mailbox-then-email'])
-		picker.vm.$emit('fill', { templateId: 't-status', subject: 'Uw Woo-verzoek 2026-0082: we beoordelen de stukken', body: 'Beste mevrouw De Vries,' })
+		picker.vm.$emit('fill', {
+			templateId: 't-status',
+			subject: 'Uw Woo-verzoek 2026-0082: we beoordelen de stukken',
+			body: 'Beste mevrouw De Vries,',
+		})
 		await flushPromises()
-		expect(wrapper.vm.form.subject).toBe('Uw Woo-verzoek 2026-0082: we beoordelen de stukken')
+		expect(wrapper.vm.form.subject).toBe(
+			'Uw Woo-verzoek 2026-0082: we beoordelen de stukken',
+		)
 		expect(wrapper.vm.form.body).toBe('Beste mevrouw De Vries,')
-		wrapper.findAllComponents({ name: 'NcTextField' })[1].vm.$emit('update:modelValue', 'Eigen onderwerp')
+		wrapper
+			.findAllComponents({ name: 'NcTextField' })[1]
+			.vm.$emit('update:modelValue', 'Eigen onderwerp')
 		expect(wrapper.vm.form.subject).toBe('Eigen onderwerp')
 	})
 
@@ -274,7 +302,12 @@ describe('BerichtenboxComposeDialog', () => {
 	})
 
 	it('says what the administrator sets up when no Berichtenbox connection exists (DqSendMessage)', async () => {
-		mockPost.mockRejectedValue({ response: { status: 400, data: { code: 'provider-not-configured', error: 'No provider.' } } })
+		mockPost.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { code: 'provider-not-configured', error: 'No provider.' },
+			},
+		})
 		const wrapper = open()
 
 		await wrapper.vm.send()
@@ -285,7 +318,9 @@ describe('BerichtenboxComposeDialog', () => {
 			role: 'alert',
 			title: 'Not sent: no Berichtenbox connection is set up',
 		})
-		expect(wrapper.vm.sendNotice.text).toContain('berichtenbox_provider in integriq')
+		expect(wrapper.vm.sendNotice.text).toContain(
+			'berichtenbox_provider in integriq',
+		)
 		const banner = wrapper.find('[data-testid="dialog-notice"]')
 		expect(banner.exists()).toBe(true)
 		expect(banner.attributes('role')).toBe('alert')
@@ -293,13 +328,22 @@ describe('BerichtenboxComposeDialog', () => {
 	})
 
 	it('shows any other refusal as its own sentence in the same banner', async () => {
-		mockPost.mockRejectedValue({ response: { status: 400, data: { error: 'No PKIoverheid certificate is configured.' } } })
+		mockPost.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { error: 'No PKIoverheid certificate is configured.' },
+			},
+		})
 		const wrapper = open()
 
 		await wrapper.vm.send()
 		await flushPromises()
 
-		expect(wrapper.vm.sendNotice).toMatchObject({ variant: 'error', title: 'No PKIoverheid certificate is configured.', text: '' })
+		expect(wrapper.vm.sendNotice).toMatchObject({
+			variant: 'error',
+			title: 'No PKIoverheid certificate is configured.',
+			text: '',
+		})
 	})
 
 	it('emits sent for a letter integriq accepted', async () => {

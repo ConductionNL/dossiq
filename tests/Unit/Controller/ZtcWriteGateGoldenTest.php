@@ -30,11 +30,16 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZtcController;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The catalogue endpoints' refusals and answers.
@@ -47,8 +52,12 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
  * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
 class ZtcWriteGateGoldenTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * The request every call carries.
 	 *
@@ -80,10 +89,10 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 */
 	public static function writes(): array {
 		return [
-			'create' => ['create', 'handleCreate'],
-			'update' => ['update', 'handleUpdate'],
-			'patch' => ['patch', 'handleUpdate'],
-			'destroy' => ['destroy', 'handleDestroy'],
+			'create' => ['create', 'create'],
+			'update' => ['update', 'update'],
+			'patch' => ['patch', 'update'],
+			'destroy' => ['destroy', 'destroy'],
 		];
 	}//end writes()
 
@@ -99,9 +108,9 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 */
 	public function testAJwtRefusalIsAnsweredFirst(string $endpoint, string $store): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
-		$this->zgw->method('validateJwtAuth')->with($this->request)->willReturn($refusal);
-		$this->zgw->expects(self::never())->method('consumerHasScope');
-		$this->zgw->expects(self::never())->method($store);
+		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
+		$this->authOf($this->zgw)->expects(self::never())->method('hasScope');
+		$this->resourcesOf($this->zgw)->expects(self::never())->method($store);
 
 		self::assertSame(expected: $refusal, actual: $this->call(endpoint: $endpoint));
 	}//end testAJwtRefusalIsAnsweredFirst()
@@ -117,9 +126,9 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsumerWithoutTheWriteScopeIsRefused(string $endpoint, string $store): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects(self::once())->method('consumerHasScope')->with($this->request, 'ztc', 'catalogi.schrijven')->willReturn(false);
-		$this->zgw->expects(self::never())->method($store);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, 'ztc', 'catalogi.schrijven')->willReturn(false);
+		$this->resourcesOf($this->zgw)->expects(self::never())->method($store);
 
 		$response = $this->call(endpoint: $endpoint);
 
@@ -144,7 +153,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedUpdateIsAFullWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->zgw->expects(self::once())->method('handleUpdate')->with($this->request, 'catalogi', 'statustypen', 'u-1', false, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', false, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->update(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedUpdateIsAFullWrite()
@@ -157,7 +166,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedPatchIsAPartialWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->zgw->expects(self::once())->method('handleUpdate')->with($this->request, 'catalogi', 'statustypen', 'u-1', true, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', true, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedPatchIsAPartialWrite()
@@ -170,7 +179,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedDestroyReachesTheStore(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: [], statusCode: 204);
-		$this->zgw->expects(self::once())->method('handleDestroy')->with($this->request, 'catalogi', 'statustypen', 'u-1', null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')->with($this->request, 'catalogi', 'statustypen', 'u-1', null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedDestroyReachesTheStore()
@@ -185,8 +194,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 		$typeOk = new JSONResponse(data: ['url' => 'zt', 'omschrijving' => 'A'], statusCode: 200);
 		$typeMissing = new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404);
 		$otherOk = new JSONResponse(data: ['url' => 'st'], statusCode: 200);
-		$this->zgw->method('handleShow')->willReturnOnConsecutiveCalls($typeOk, $typeMissing, $otherOk);
-		$this->zgw->method('handleUpdate')->willReturnOnConsecutiveCalls($typeOk, $typeOk, $typeMissing);
+		$this->resourcesOf($this->zgw)->method('show')->willReturnOnConsecutiveCalls($typeOk, $typeMissing, $otherOk);
+		$this->resourcesOf($this->zgw)->method('update')->willReturnOnConsecutiveCalls($typeOk, $typeOk, $typeMissing);
 
 		$controller = $this->controller();
 		$shaped = [
@@ -210,8 +219,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function allow(): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->method('hasScope')->willReturn(true);
 	}//end allow()
 
 	/**
@@ -236,6 +245,16 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @return ZtcController The controller.
 	 */
 	private function controller(): ZtcController {
-		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw);
+		return new ZtcController(
+			appName: 'dossiq',
+			request: $this->request,
+			zgwService: $this->zgw,
+			parentState: new ZgwParentStateResolver(
+				zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
+			),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
+		);
 	}//end controller()
 }//end class

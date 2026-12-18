@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  */
 
 declare(strict_types=1);
@@ -50,13 +50,14 @@ use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes Dutch text for platform events that ship without any.
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  */
 class DeclareNotificationTemplates implements IRepairStep {
 
@@ -87,8 +88,9 @@ class DeclareNotificationTemplates implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Fill the Dutch notification template gaps dossiq can answer';
 	}//end getName()
@@ -100,8 +102,9 @@ class DeclareNotificationTemplates implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$registry = $this->registry();
 		if ($registry === null) {

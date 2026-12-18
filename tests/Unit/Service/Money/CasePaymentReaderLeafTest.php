@@ -38,6 +38,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Money\CasePaymentReader
@@ -161,4 +162,27 @@ class CasePaymentReaderLeafTest extends TestCase {
 
 		self::assertSame(CasePaymentState::STALE, $projection['paymentState']);
 	}//end testALeafThatThrowsIsLoggedWithTheCaseAndReadsAsStale()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without shillinq's leaf class the container is not asked and there is no leaf.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsentLeafClassIsNoLeaf(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === '\\OCA\\Shillinq\\Integration\\PaymentRequestLeafProvider' ? false : \class_exists($class, $autoload)));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		self::assertNull($this->reader(container: $container)->paymentLeaf());
+	}//end testAnAbsentLeafClassIsNoLeaf()
 }//end class

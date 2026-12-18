@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * One case type, several agreed norms, and one declared order that decides
  * between them.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class TermResolutionTest extends TestCase {
 	/**
@@ -414,6 +414,77 @@ class TermResolutionTest extends TestCase {
 
 		$this->assertSame('own', $answer['definition']['id']);
 	}//end testAChildsOwnTermWinsOverItsParents()
+
+	/**
+	 * Scenario: two definitions on one case type, the case's procedure type picks.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 *
+	 * @return void
+	 */
+	public function testTheCasesProcedureTypePicksTheDefinition(): void {
+		$resolution = $this->resolution(
+			[
+				$this->definition(['id' => 'regular', 'standardDurationWeeks' => 8]),
+				$this->definition(['id' => 'extended', 'standardDurationDays' => 182, 'whenCase' => ['procedureType' => ' uitgebreide ']]),
+			]
+		);
+
+		$extended = $resolution->resolve(caseType: 'vergunning', context: ['case' => ['procedureType' => 'uitgebreide']]);
+		$regular = $resolution->resolve(caseType: 'vergunning', context: ['case' => ['procedureType' => 'reguliere']]);
+		$noField = $resolution->resolve(caseType: 'vergunning', context: ['service' => 'balie']);
+		$flat = $resolution->resolve(caseType: 'vergunning', context: ['procedureType' => 'uitgebreide']);
+
+		$this->assertSame('extended', $extended['definition']['id']);
+		$this->assertSame(TermResolution::CONDITION, $extended['resolvedFrom']);
+		$this->assertSame(['procedureType' => 'uitgebreide'], $extended['snapshot']['whenCase']);
+		$this->assertSame('regular', $regular['definition']['id']);
+		$this->assertSame(TermResolution::FALLBACK, $regular['resolvedFrom']);
+		$this->assertArrayNotHasKey('whenCase', $regular['snapshot']);
+		$this->assertSame('regular', $noField['definition']['id']);
+		$this->assertSame('extended', $flat['definition']['id']);
+	}//end testTheCasesProcedureTypePicksTheDefinition()
+
+	/**
+	 * A definition whose condition does not hold is never chosen, not even as the fallback.
+	 *
+	 * @return void
+	 */
+	public function testANonMatchingConditionIsNoCandidate(): void {
+		$resolution = $this->resolution(
+			[
+				$this->definition(['id' => 'extended', 'whenCase' => ['procedureType' => 'uitgebreide', 'priority' => 'spoed']]),
+			]
+		);
+
+		$this->assertNull($resolution->resolve(caseType: 'vergunning', context: ['case' => ['procedureType' => 'uitgebreide']]));
+		$this->assertNull($resolution->resolve(caseType: 'vergunning', context: ['case' => ['procedureType' => ['value' => 'uitgebreide'], 'priority' => 'spoed']]));
+		$this->assertSame(
+			'extended',
+			$resolution->resolve(caseType: 'vergunning', context: ['case' => ['procedureType' => 'uitgebreide', 'priority' => 'spoed']])['definition']['id']
+		);
+	}//end testANonMatchingConditionIsNoCandidate()
+
+	/**
+	 * A conditioned definition scoped to another organisation does not win; the general term does.
+	 *
+	 * @return void
+	 */
+	public function testAConditionedDefinitionStillHonoursItsScope(): void {
+		$resolution = $this->resolution(
+			[
+				$this->definition(['id' => 'general']),
+				$this->definition(['id' => 'bergen-ext', 'organisation' => 'bergen', 'whenCase' => ['procedureType' => 'uitgebreide']]),
+			]
+		);
+
+		$alkmaar = $resolution->resolve(caseType: 'vergunning', context: ['organisation' => 'alkmaar', 'case' => ['procedureType' => 'uitgebreide']]);
+		$bergen = $resolution->resolve(caseType: 'vergunning', context: ['organisation' => 'bergen', 'case' => ['procedureType' => 'uitgebreide']]);
+
+		$this->assertSame('general', $alkmaar['definition']['id']);
+		$this->assertSame('bergen-ext', $bergen['definition']['id']);
+		$this->assertSame('organisation', $bergen['resolvedFrom']);
+	}//end testAConditionedDefinitionStillHonoursItsScope()
 
 	/**
 	 * One definition row.

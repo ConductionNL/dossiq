@@ -67,20 +67,27 @@ async function seedPerson(displayName: string): Promise<string> {
 		const schemas = await api.get(`${PARTIES_BASE}/schemas?_limit=1000`)
 		expect(schemas.ok(), await schemas.text()).toBeTruthy()
 		const body = await schemas.json()
-		const person = (body.results ?? body).find((schema: any) => schema.slug === 'brpPerson')
+		const person = (body.results ?? body).find(
+			(schema: any) => schema.slug === 'brpPerson',
+		)
 		expect(person, 'the brpPerson party schema is installed').toBeTruthy()
 		personSchemaId = String(person.id)
 		const registers = await api.get(`${PARTIES_BASE}/registers?_limit=1000`)
 		expect(registers.ok(), await registers.text()).toBeTruthy()
-		const holder = ((await registers.json()).results ?? []).find((register: any) =>
-			(register.schemas ?? []).map(String).includes(personSchemaId))
+		const holder = ((await registers.json()).results ?? []).find(
+			(register: any) =>
+				(register.schemas ?? []).map(String).includes(personSchemaId),
+		)
 		expect(holder, 'a register holds the brpPerson schema').toBeTruthy()
 		personRegister = String(holder.slug ?? holder.id)
 	}
-	const created = await api.post(`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: { displayName, name: { surname: displayName } },
-	})
+	const created = await api.post(
+		`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { displayName, name: { surname: displayName } },
+		},
+	)
 	expect(created.ok(), await created.text()).toBeTruthy()
 	const id = objectId(await created.json())
 	seededPeople.push(id)
@@ -95,9 +102,12 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 test.afterAll(async () => {
 	for (const id of seededPeople) {
-		await api.delete(`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}/${id}`, {
-			headers: { requesttoken: token },
-		})
+		await api.delete(
+			`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}/${id}`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 	}
 	await cleanupRunObjects(api, token)
 	await api.dispose()
@@ -199,8 +209,12 @@ test.describe('a document names its correspondents', () => {
 		// joins role, notes and the document count with ' · ' (nextcloud-vue
 		// CnObjectPartiesWidget, design-system #811); the separate
 		// `data-party-documents` span is only drawn outside the board row.
+		// Addressed by the Roles list's own row: with the Contacts app present
+		// the Parties tab also lists the same person in its contacts card.
 		await expect(
-			page.getByRole('listitem').filter({ hasText: `${RUN_PREFIX} Gemeente` }),
+			page
+				.getByTestId('cn-object-parties-party')
+				.filter({ hasText: `${RUN_PREFIX} Gemeente` }),
 		).toContainText(/·\s*1\D/)
 
 		// And the properties dialog offers exactly the two parties of THIS
@@ -215,7 +229,9 @@ test.describe('a document names its correspondents', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.locator('.cn-files-browser__col-actions button').first().click()
 		await page
-			.locator('[data-testid="cn-files-browser-host-action-document-properties"]')
+			.locator(
+				'[data-testid="cn-files-browser-host-action-document-properties"]',
+			)
 			.click()
 		const recipients = page.locator('[data-testid="document-recipients"]')
 		await expect(recipients).toContainText(`${RUN_PREFIX} Gemeente`)

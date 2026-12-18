@@ -37,7 +37,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Registry\SubscriptionRun
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  *
- * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+ * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 class RequesterRegistrySubscriptionTest extends TestCase {

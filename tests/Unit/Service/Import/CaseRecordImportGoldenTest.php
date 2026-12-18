@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Import\RecordImportStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Import\RecordImportRequest
  */
 class CaseRecordImportGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

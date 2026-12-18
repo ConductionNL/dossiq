@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\TermExpiryActsListener;
 use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -60,6 +61,12 @@ class TermTimerRegistrar {
 		$context->registerEventListener(
 			event: FlowTimerFiredEvent::class,
 			listener: TermTimerFiredListener::class
+		);
+
+		// What a term declares to happen when it runs out (a remedy's onExpiry), after the breach is marked.
+		$context->registerEventListener(
+			event: FlowTimerFiredEvent::class,
+			listener: TermExpiryActsListener::class
 		);
 
 		// The advice, bezwaar, DSO and milestone clocks, off their daily jobs.

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\SentryConverter
  * @uses \OCA\Dossiq\Service\CaseModelSearchHits
  * @uses \OCA\Dossiq\Service\PlanItemIndex
+ * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
 final class CasePlanModelLookupTest extends TestCase {
 

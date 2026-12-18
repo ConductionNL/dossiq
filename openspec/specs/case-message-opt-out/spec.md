@@ -21,7 +21,6 @@ Before dossiq sends a case mail to a citizen, it MUST ask integriq through `Outb
 - **GIVEN** the recipient stopped updates on case `Z-2026-001` only
 - **WHEN** a handler sends a `case-update` mail about case `Z-2026-002`
 - **THEN** the mail is sent with an unsubscribe link for `Z-2026-002`
-- @e2e exclude backend send path, covered by PHPUnit
 
 #### Scenario: integriq is not installed
 
@@ -30,7 +29,6 @@ Before dossiq sends a case mail to a citizen, it MUST ask integriq through `Outb
 - **THEN** no mail is sent
 - **AND** the answer is 409 with `error: authority-unavailable`
 - **AND** dossiq logs a warning naming the case and the category
-- @e2e exclude needs an instance without integriq, covered by PHPUnit
 
 ### Requirement: A handler can send a besluit that is always delivered (REQ-COO-002)
 
@@ -47,7 +45,6 @@ A handler MUST be able to mark a case mail as a besluit. A besluit mail MUST be 
 
 - **WHEN** a request to `/api/email/{caseId}/send` carries `category: marketing`
 - **THEN** the answer is 400 and no mail is sent
-- @e2e exclude API validation, covered by PHPUnit
 
 ### Requirement: Every non-exempt case mail carries the unsubscribe link (REQ-COO-003)
 
@@ -58,7 +55,6 @@ A `case-update` mail MUST carry integriq's unsubscribe link in its body. It MUST
 - **GIVEN** a recipient with no opt-out
 - **WHEN** a handler sends a `case-update` mail
 - **THEN** the sent body contains integriq's unsubscribe line for that case
-- @e2e exclude mail rendering, covered by PHPUnit
 
 ### Requirement: Digital post carries a category to integriq (REQ-COO-004)
 
@@ -70,11 +66,9 @@ dossiq MUST pass a category on `DigitalPostSendRequestedEvent`: `case-update` by
 - **WHEN** a handler sends a Berichtenbox message about `Z-2026-001` with category `case-update`
 - **THEN** integriq refuses with code `opted-out`
 - **AND** dossiq shows "Nothing was sent" with the reason
-- @e2e exclude digital post provider path, covered by PHPUnit
 
 #### Scenario: A Berichtenbox besluit is delivered
 
 - **GIVEN** the citizen has an instance-wide opt-out
 - **WHEN** a handler sends a Berichtenbox message with category `besluit`
 - **THEN** integriq sends it
-- @e2e exclude digital post provider path, covered by PHPUnit

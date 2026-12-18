@@ -49,4 +49,26 @@ class MandateConditionsTest extends TestCase {
 		);
 		self::assertSame(expected: ['passed' => true, 'reason' => '', 'failedConditions' => []], actual: $within);
 	}//end testTheCeilingAndSubdelegation()
+
+	/**
+	 * Without a ceiling or without an amount the ceiling does not apply; only the subdelegation can fail.
+	 *
+	 * @return void
+	 */
+	public function testAMissingCeilingOrAmountIsNoCeiling(): void {
+		$conditions = new MandateConditions();
+
+		self::assertSame(
+			expected: ['passed' => true, 'reason' => '', 'failedConditions' => []],
+			actual: $conditions->evaluate(mandate: ['terms' => ['plafondCents' => 1000]], caseProperties: [])
+		);
+		self::assertSame(
+			expected: ['passed' => true, 'reason' => '', 'failedConditions' => []],
+			actual: $conditions->evaluate(mandate: [], caseProperties: ['bedragCents' => 999999])
+		);
+		self::assertSame(
+			expected: ['passed' => false, 'reason' => MandaatCheckService::REDEN_SUBDELEGATIE_NIET_TOEGESTAAN, 'failedConditions' => ['subdelegatie']],
+			actual: $conditions->evaluate(mandate: [], caseProperties: ['bedragCents' => 999999, 'subdelegatieRequested' => true])
+		);
+	}//end testAMissingCeilingOrAmountIsNoCeiling()
 }//end class

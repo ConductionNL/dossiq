@@ -21,7 +21,9 @@
 -->
 <template>
 	<!-- Order, names and descriptions follow board DqPersonalSettings. -->
-	<NcAppSettingsSection id="notification-routing" :name="t('dossiq', 'Notifications')">
+	<NcAppSettingsSection
+		id="notification-routing"
+		:name="t('dossiq', 'Notifications')">
 		<template #icon>
 			<BellOutline :size="18" />
 		</template>

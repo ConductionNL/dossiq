@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 declare(strict_types=1);
@@ -42,11 +42,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The planned actions of a case.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 class PlannedActionService implements PlannedActionServiceInterface {
 
@@ -102,8 +103,9 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The next planned action, or null.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function nextFor(string $caseId): ?array {
 		$planned = $this->plannedOn(caseId: $caseId);
 		if (count($planned) === 0) {
@@ -127,8 +129,9 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The planned actions.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function plannedOn(string $caseId): array {
 		if ($caseId === '') {
 			return [];
@@ -157,7 +160,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The actions they own, earliest first.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function ownedBy(string $userId): array {
 		if ($userId === '') {
@@ -203,8 +206,9 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The action planned next, or null.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function complete(array $action, string $completedBy = '', array $roleHolders = [], ?DateTimeImmutable $completedOn = null): ?array {
 		$moment = ($completedOn ?? new DateTimeImmutable('today'));
 		$this->markCompleted(action: $action, completion: ['completedAt' => $moment->format('Y-m-d\TH:i:sP'), 'completedBy' => $completedBy]);
@@ -243,7 +247,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	private function markCompleted(array $action, array $completion): void {
 		$actionId = (string)($action['id'] ?? ($action['uuid'] ?? ''));
@@ -266,7 +270,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The types, by identifier.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function typesFor(string $caseTypeId): array {
 		$rows = $this->readTypes();
@@ -315,7 +319,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 * An unreadable register answers an EMPTY LIST and logs, rather than
 	 * throwing: a case page that cannot show its next action is worse than one
 	 * that shows none, and this is a planning aid rather than an access
-	 * decision. `CaseAccessGuard` answers the opposite way, on purpose.
+	 * decision. `CaseAccessQuestion` answers the opposite way, on purpose.
 	 *
 	 * @param string $schemaKey The config key naming the schema, one of SCHEMA_SLUGS' keys.
 	 * @param array<string, mixed> $filters The filters.

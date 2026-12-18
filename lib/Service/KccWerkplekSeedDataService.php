@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Seeds the default KCC quick-actions and example belplannen into OpenRegister.
@@ -65,6 +66,7 @@ class KccWerkplekSeedDataService implements KccWerkplekSeedDataServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/specs.md
 	 */
+	#[Override]
 	public function seed(): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

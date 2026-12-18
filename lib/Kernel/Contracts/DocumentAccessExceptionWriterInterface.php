@@ -50,7 +50,7 @@ interface DocumentAccessExceptionWriterInterface {
 	 *
 	 * @throws RuntimeException When the file cannot be freed, or the record cannot be saved.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	public function remove(IUser $user, array $record, string $reason = ''): bool;
 
@@ -65,7 +65,7 @@ interface DocumentAccessExceptionWriterInterface {
 	 *
 	 * @throws RuntimeException When the file cannot be restricted, or the record cannot be saved.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	public function set(IUser $user, array $record, array $exception): array;
 
@@ -78,7 +78,7 @@ interface DocumentAccessExceptionWriterInterface {
 	 *
 	 * @throws InvalidArgumentException When it names nobody, names an unknown person or group, or has no reason.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
 	 */
 	public function validated(array $input): array;
 }//end interface

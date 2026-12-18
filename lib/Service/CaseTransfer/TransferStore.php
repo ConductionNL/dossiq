@@ -25,15 +25,19 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseTransfer;
 
 
+use OCA\Dossiq\Service\Sharing\RunsAsTokenHolder;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * One OpenRegister object service bound to the transfer register and schema.
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 final class TransferStore {
+	use RunsAsTokenHolder;
+
 	/**
 	 * Constructor.
 	 *
@@ -69,7 +73,14 @@ final class TransferStore {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
 	 */
 	public function read(string $transferId): ?array {
-		$transfer = $this->objectService->find($transferId, new ObjectFindOptions(register: $this->register, schema: $this->schema));
+		try {
+			$transfer = $this->objectService->find($transferId, new ObjectFindOptions(register: $this->register, schema: $this->schema));
+		} catch (DoesNotExistException) {
+			// OpenRegister throws for an id it does not hold: "Transfer not
+			// found" to the caller, not a 500 (dossiq#1296).
+			return null;
+		}
+
 		if ($transfer === null) {
 			return null;
 		}

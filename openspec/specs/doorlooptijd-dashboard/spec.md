@@ -23,7 +23,6 @@ The doorlooptijd (processing time) dashboard provides SLA adherence analytics fo
 
 The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a prominent KPI, showing the percentage of completed cases that finished within their case type's `processingDeadline`.
 
-@e2e exclude SLA compliance calculation requires completed cases with processingDeadline set; V1 data-dependent computation scenarios not testable without pre-seeded case data.
 
 #### Scenario: Overall compliance rate calculation
 - **WHEN** the user views the doorlooptijd dashboard
@@ -47,7 +46,6 @@ The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a pro
 
 The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case type, allowing users to identify which case types have the best and worst compliance.
 
-@e2e exclude Compliance breakdown by case type requires completed cases with specific case types and processingDeadline; V1 data-dependent chart/table scenarios not testable without pre-seeded data.
 
 #### Scenario: Compliance by case type as a list of percentages
 - **WHEN** the user views the doorlooptijd dashboard
@@ -70,7 +68,6 @@ The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case 
 
 The doorlooptijd dashboard SHALL display a histogram showing the distribution of actual processing times for completed cases.
 
-@e2e exclude Processing time histogram requires completed cases with varying durations; V1 data-dependent chart scenarios not testable without pre-seeded cases.
 
 #### Scenario: Distribution histogram with SLA line
 - **WHEN** the user views the doorlooptijd dashboard
@@ -88,7 +85,6 @@ The doorlooptijd dashboard SHALL display a histogram showing the distribution of
 
 The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA compliance rate over the selected period, enabling trend analysis.
 
-@e2e exclude Monthly SLA trend requires 12 months of completed case data; V1 data-dependent line chart scenarios not testable without time-series data.
 
 #### Scenario: 12-month trend line
 - **WHEN** the user views the doorlooptijd dashboard with default date range (last 12 months)
@@ -110,7 +106,6 @@ The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA co
 
 The doorlooptijd dashboard SHALL display a panel listing open cases that are at risk of exceeding their SLA deadline, defined as having less than 25% of the allowed processing time remaining.
 
-@e2e exclude At-risk cases panel requires open cases within 25% of deadline; V1 data-dependent panel scenarios not testable without time-controlled case data.
 
 #### Scenario: At-risk case identification
 - **WHEN** a case has `startDate` of 25 days ago
@@ -138,7 +133,6 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 
 The doorlooptijd dashboard SHALL display a summary table comparing actual average processing time against the SLA target for each case type.
 
-@e2e exclude Average processing time table requires completed cases with specific case types; V1 data-dependent table scenarios not testable without pre-seeded data.
 
 #### Scenario: Performance table with status indicators
 - **WHEN** the user views the doorlooptijd dashboard
@@ -176,7 +170,6 @@ The doorlooptijd dashboard SHALL provide a date range filter that controls which
 
 The main dashboard SHALL provide navigation to the doorlooptijd analytics view.
 
-@e2e exclude Navigation from the Dossiq in-app dashboard requires the dashboard to render its widget grid; the dashboard is marked fixme in pages.spec.ts due to a CI rendering issue.
 
 #### Scenario: Link from main dashboard
 - **WHEN** the user views the main Dossiq dashboard
@@ -218,7 +211,6 @@ title the page carries, so the requirement was the stale half, not the tests.
 
 #### Scenario: Dashboard is composed of focused sub-components
 
-@e2e exclude Structural decomposition guarantee — verified by the chartShaping Vitest suite (data-shaping parity) and by component review, not by browser e2e, since the rendered output is identical to the monolith and carries no new user-observable surface.
 
 - **GIVEN** the doorlooptijd page has mounted with case data present
 - **WHEN** the dashboard renders
@@ -227,6 +219,23 @@ title the page carries, so the requirement was the stale half, not the tests.
   passing each its already-aggregated data as props
 - **AND** the rendered output (KPI values, chart series, table rows, status
   badges, empty states) MUST be identical to the pre-decomposition monolith
+
+### Requirement: A reader outside the lead time audience is told who the page is for
+
+The lead time reports (`GET /api/doorlooptijd/metrics`, `GET /api/reports/processing-time`) are for the reporting
+audience (controllers, beheerders, admin). A reader outside it SHALL NOT get an empty page: the page SHALL state, at
+the top, "Lead time covers every case, so it is for the controller and beheerder roles." (banner `lt-refused`, shown
+when the visibility endpoint answers false for the monthly chart), and the Download header action SHALL show only to
+the audience. The audience itself does not change (as the Procesanalyse page, decision 2026-12-06T23:35:28Z: a report
+page never answers a refused reader with a blank page).
+
+#### Scenario: A coordinator opens the lead time page
+@e2e exclude a role-refusal sentence on a manifest banner; the banner and the Download gate are the same visibleWhen pair as Procesanalyse's pm-refused, verified live on the Zuiddrecht set as pieter (dossiq-coordinators) and as admin
+- **GIVEN** a user in `dossiq-coordinators` and not in controllers, beheerders or admin
+- **WHEN** they open the lead time page
+- **THEN** the page SHALL show the sentence naming the controller and beheerder roles
+- **AND** it SHALL NOT offer Download
+- **AND** a controller SHALL see the page's figures and Download, and no such sentence
 
 ### Requirement: Empty state [V1]
 
@@ -254,7 +263,6 @@ wall-clock hours beside it, and SHALL name the clock in each column header.
 Dwell SHALL be reported per phase and per assignee.
 
 #### Scenario: A weekend is not working time
-@e2e exclude covered by ElapsedBusinessHoursTest (openregister) and DwellOnTheWorkingCalendarTest: Friday 16:00 to Monday 09:00 on the seeded nl-national calendar
 
 - **GIVEN** a phase entered Friday 16:00 and left Monday 09:00
 - **WHEN** dwell is computed on the organisation calendar
@@ -308,7 +316,6 @@ rather than computing a second set.
 - **THEN** exactly those four SHALL be returned
 
 #### Scenario: The page and the list agree
-@e2e exclude unit; DwellTimeAnalyzerTest
 
 - **GIVEN** a case with three status visits
 - **WHEN** the process mining page and the case are read

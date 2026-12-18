@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What the platform guarantees, and the broken step dossiq reports itself.
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 class WalkthroughCompletionTest extends TestCase {
 
@@ -91,7 +91,7 @@ class WalkthroughCompletionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testCompletionIsPerPerson(): void {
 		$walkthrough = ($this->manifest()['walkthrough'] ?? []);
@@ -109,7 +109,7 @@ class WalkthroughCompletionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testEveryStepCarriesItsOwnVersion(): void {
 		$tours = ($this->manifest()['walkthrough']['tours'] ?? []);
@@ -131,7 +131,7 @@ class WalkthroughCompletionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testNoStepNamesASurfaceThatIsGone(): void {
 		$missing = array_values(array_filter(
@@ -160,7 +160,7 @@ class WalkthroughCompletionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAStepThatLostItsSurfaceIsCaughtAndNamed(): void {
 		$manifest = $this->manifest();
@@ -194,7 +194,7 @@ class WalkthroughCompletionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testADomTargetIsUnverifiableRatherThanBroken(): void {
 		// The shipped tour names only pages and menu entries, so one step gets

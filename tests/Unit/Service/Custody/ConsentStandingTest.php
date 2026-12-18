@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Custody\ConsentStanding
+ * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  */
 class ConsentStandingTest extends TestCase {
 

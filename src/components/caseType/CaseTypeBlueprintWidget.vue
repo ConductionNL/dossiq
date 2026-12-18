@@ -33,7 +33,9 @@
 		</p>
 
 		<template v-else>
-			<dl class="case-type-blueprint__summary" data-testid="case-type-blueprint-summary">
+			<dl
+				class="case-type-blueprint__summary"
+				data-testid="case-type-blueprint-summary">
 				<div class="case-type-blueprint__fact">
 					<dt>{{ t('dossiq', 'Statuses') }}</dt>
 					<dd>{{ statusesLine }}</dd>
@@ -49,46 +51,50 @@
 			</dl>
 
 			<details class="case-type-blueprint__all">
-				<summary>{{ t('dossiq', 'Every status, result and attribute') }}</summary>
-			<p
-				v-if="parentTitle"
-				class="case-type-blueprint__parent"
-				data-testid="case-type-parent">
-				{{ t('dossiq', 'Inherits from') }}
-				<strong>{{ parentTitle }}</strong>
-			</p>
-
-			<section
-				v-for="section in sections"
-				:key="section.id"
-				class="case-type-blueprint__section"
-				:data-testid="`case-type-${section.id}`">
-				<h4 class="case-type-blueprint__heading">
-					{{ section.label }}
-				</h4>
-
+				<summary>
+					{{ t('dossiq', 'Every status, result and attribute') }}
+				</summary>
 				<p
-					v-if="section.rows.length === 0"
-					class="case-type-blueprint__empty">
-					{{ section.emptyText }}
+					v-if="parentTitle"
+					class="case-type-blueprint__parent"
+					data-testid="case-type-parent">
+					{{ t('dossiq', 'Inherits from') }}
+					<strong>{{ parentTitle }}</strong>
 				</p>
 
-				<ul v-else class="case-type-blueprint__rows">
-					<li
-						v-for="row in section.rows"
-						:key="row.key"
-						class="case-type-blueprint__row">
-						<span class="case-type-blueprint__name">{{ row.name }}</span>
-						<span
-							v-if="row.badge"
-							class="case-type-blueprint__badge cn-status-badge cn-status-badge--default"
-							:data-origin="row.origin"
-							:title="row.badgeTitle">
-							{{ row.badge }}
-						</span>
-					</li>
-				</ul>
-			</section>
+				<section
+					v-for="section in sections"
+					:key="section.id"
+					class="case-type-blueprint__section"
+					:data-testid="`case-type-${section.id}`">
+					<h4 class="case-type-blueprint__heading">
+						{{ section.label }}
+					</h4>
+
+					<p
+						v-if="section.rows.length === 0"
+						class="case-type-blueprint__empty">
+						{{ section.emptyText }}
+					</p>
+
+					<ul v-else class="case-type-blueprint__rows">
+						<li
+							v-for="row in section.rows"
+							:key="row.key"
+							class="case-type-blueprint__row">
+							<span class="case-type-blueprint__name">{{
+								row.name
+							}}</span>
+							<span
+								v-if="row.badge"
+								class="case-type-blueprint__badge cn-status-badge cn-status-badge--default"
+								:data-origin="row.origin"
+								:title="row.badgeTitle">
+								{{ row.badge }}
+							</span>
+						</li>
+					</ul>
+				</section>
 			</details>
 		</template>
 	</div>
@@ -101,7 +107,11 @@ import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
-import { blueprintSections, blueprintSummary, parentTitleOf } from '../../utils/caseTypeBlueprint.js'
+import {
+	blueprintSections,
+	blueprintSummary,
+	parentTitleOf,
+} from '../../utils/caseTypeBlueprint.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 
@@ -178,7 +188,10 @@ export default {
 		statusesLine() {
 			const { statuses, finalStatuses } = this.summary
 			return finalStatuses > 0
-				? t('dossiq', '{count}, of which {final} final', { count: statuses, final: finalStatuses })
+				? t('dossiq', '{count}, of which {final} final', {
+						count: statuses,
+						final: finalStatuses,
+					})
 				: String(statuses)
 		},
 
@@ -191,7 +204,11 @@ export default {
 			const { attributes, inheritedAttributes, parent } = this.summary
 			const fields = n('dossiq', '%n field', '%n fields', attributes)
 			if (inheritedAttributes > 0 && parent !== '') {
-				return t('dossiq', '{fields}, {count} inherited from {parent}', { fields, count: inheritedAttributes, parent })
+				return t('dossiq', '{fields}, {count} inherited from {parent}', {
+					fields,
+					count: inheritedAttributes,
+					parent,
+				})
 			}
 			return fields
 		},
@@ -269,6 +286,8 @@ export default {
 }
 
 .case-type-blueprint__fact dt {
+	/* server.css draws every dt 130px wide; the label column is as wide as the longest label. */
+	width: auto;
 	color: var(--color-text-maxcontrast);
 	text-align: start;
 }

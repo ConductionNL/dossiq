@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/payout-goes-through-finance/specs/payout/spec.md
+ * @spec openspec/specs/payout/spec.md
  */
 
 declare(strict_types=1);
@@ -294,4 +294,20 @@ class PayoutCallbackControllerTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: $response->getStatus(), message: $body);
 		}
 	}//end testBadBodiesAreRefused()
+
+	/**
+	 * A failure that is not an unknown reference is logged and answered with a 500, on the legacy path too.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsA500OnTheLegacyPath(): void {
+		$this->service->expects($this->once())->method('handleCallback')->willThrowException(new \LogicException('database gone'));
+		$this->logger->expects($this->once())->method('error')->with('Payout callback failed', ['error' => 'database gone']);
+		$body = (string)json_encode(['reference' => 'REF-500', 'status' => 'paid']);
+
+		$response = $this->controller(headers: ['X-Shillinq-Signature' => hash_hmac('sha256', $body, self::SECRET)], body: $body)->callbackLegacyPath();
+
+		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Internal error processing callback'], actual: $response->getData());
+	}//end testAnUnexpectedFailureIsA500OnTheLegacyPath()
 }//end class

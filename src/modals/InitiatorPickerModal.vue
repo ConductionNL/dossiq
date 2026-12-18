@@ -13,16 +13,13 @@
   @spec openspec/specs/initiator-selection/spec.md
 -->
 <template>
-	<NcModal
+	<CnDialog
+		width="form"
 		size="normal"
 		:name="t('dossiq', 'Who is the initiator?')"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<div class="initiator-picker-modal">
-			<!-- No <h2> here: NcModal's `name` prop already renders the dialog
-			     heading (h2.modal-header__name) and wires it as the dialog's
-			     accessible name. Repeating it in the body announced the title
-			     twice to a screen reader and made every
-			     getByRole('heading', …) query ambiguous. -->
+			<!-- No <h2> here: CnDialog's `name` renders the heading and names the dialog. -->
 			<p class="initiator-picker-modal__hint">
 				{{
 					t(
@@ -32,10 +29,18 @@
 				}}
 			</p>
 
+			<label for="initiator-picker-search-input" class="hidden-visually">{{
+				t('dossiq', 'Search initiator')
+			}}</label>
 			<CnPartyPicker
-				:modelValue="selection ? (selection.requester || selection.initiatorSourceId) : null"
+				:modelValue="
+					selection
+						? selection.requester || selection.initiatorSourceId
+						: null
+				"
 				:sources="sources"
 				:selectedLabel="selection ? selection.initiatorDisplayName : ''"
+				inputId="initiator-picker-search-input"
 				:inputLabel="t('dossiq', 'Search initiator')"
 				:labelOutside="true"
 				:placeholder="t('dossiq', 'Name, BSN, trade name or KvK number')"
@@ -52,32 +57,33 @@
 					({{ selection.initiatorSourceId }})
 				</template>
 			</div>
-
-			<div class="initiator-picker-modal__actions">
-				<NcButton variant="tertiary" @click="$emit('skip')">
-					{{ t('dossiq', 'Skip') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="!selection"
-					@click="$emit('confirm', selection)">
-					{{ t('dossiq', 'Use as initiator') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton variant="tertiary" @click="$emit('skip')">
+				{{ t('dossiq', 'Skip') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!selection"
+				@click="$emit('confirm', selection)">
+				{{ t('dossiq', 'Use as initiator') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { CnPartyPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnPartyPicker } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { initiatorChoice } from '../services/initiatorSearch.js'
 
 /**
  * Where a case's initiator is searched: the brpPerson, kvkCompany and
  * unregisteredOrganisation register sets and the reader's Nextcloud contacts.
- * A person shows birth date and BSN, a company its KvK number and an
+ * A person shows its birth date (a BSN is revealed only on request), a
+ * company its KvK number and an
  * organisation without a registry entry its country, so two parties of one
  * name are told apart. Such an organisation is recorded as a `company`.
  * The `id` of each is the kind a choice is recorded as (`initiatorType`).
@@ -85,9 +91,32 @@ import { initiatorChoice } from '../services/initiatorSearch.js'
  * @type {Array<object>}
  */
 const PARTY_SOURCES_WITH_CONTACTS = Object.freeze([
-	{ id: 'person', register: 'dossiq', schema: 'brpPerson', lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' }, label: 'Resident', title: '{displayName}', secondary: '{birth.date}' },
-	{ id: 'company', register: 'dossiq', schema: 'kvkCompany', label: 'Organisation', title: '{tradeName}', secondary: 'KVK {kvkNumber}' },
-	{ id: 'organisation', register: 'dossiq', schema: 'unregisteredOrganisation', label: 'Organisation', title: '{name}', secondary: '{country}' },
+	{
+		id: 'person',
+		register: 'dossiq',
+		schema: 'brpPerson',
+		lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' },
+		label: 'Resident',
+		title: '{displayName}',
+		secondary: '{birth.date}',
+	},
+	{
+		id: 'company',
+		register: 'dossiq',
+		schema: 'kvkCompany',
+		lookup: { url: '/apps/dossiq/api/companies/lookup', when: '^[0-9]{8}$' },
+		label: 'Organisation',
+		title: '{tradeName}',
+		secondary: 'KVK {kvkNumber}',
+	},
+	{
+		id: 'organisation',
+		register: 'dossiq',
+		schema: 'unregisteredOrganisation',
+		label: 'Organisation',
+		title: '{name}',
+		secondary: '{country}',
+	},
 	{ id: 'contact', type: 'contacts', label: 'Contact' },
 ])
 
@@ -95,7 +124,7 @@ export default {
 	name: 'InitiatorPickerModal',
 	components: {
 		NcButton,
-		NcModal,
+		CnDialog,
 		CnPartyPicker,
 	},
 
@@ -120,7 +149,9 @@ export default {
 		 * @spec openspec/specs/initiator-selection/spec.md
 		 */
 		async onSelect(picked) {
-			this.selection = picked ? await initiatorChoice(picked.source, picked.row) : null
+			this.selection = picked
+				? await initiatorChoice(picked.source, picked.row)
+				: null
 		},
 	},
 }
@@ -135,12 +166,6 @@ export default {
 
 	&__hint {
 		color: var(--color-text-maxcontrast);
-	}
-
-	&__actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: calc(var(--default-grid-baseline) * 2);
 	}
 }
 </style>

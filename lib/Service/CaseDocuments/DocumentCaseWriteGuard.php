@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentCaseWriteGuardInterface;
 use OCP\IUser;
+use Override;
 
 /**
  * Names the case a document write is refused on, if any.
@@ -63,6 +64,7 @@ class DocumentCaseWriteGuard implements DocumentCaseWriteGuardInterface {
 	 *
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
 	 */
+	#[Override]
 	public function refusedCase(IUser $user, string $documentId): ?string {
 		foreach ($this->caseIds->caseIdsOf(recordId: $documentId) as $caseId) {
 			if ($this->uploads->hasCaseUploadAccess(user: $user, caseId: $caseId) === false) {
@@ -104,7 +106,7 @@ class DocumentCaseWriteGuard implements DocumentCaseWriteGuardInterface {
 	 *
 	 * @return array<string, bool> The verdict per document id.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	public function writableDocuments(IUser $user, array $documentIds): array {
 		$cases = [];
@@ -135,7 +137,7 @@ class DocumentCaseWriteGuard implements DocumentCaseWriteGuardInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	public function withChangeRight(IUser $user, array $documents): array {
 		$writable = $this->writableDocuments(

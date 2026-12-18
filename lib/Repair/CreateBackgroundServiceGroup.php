@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Creates the background service group and enrols the configured account.
@@ -56,6 +57,7 @@ class CreateBackgroundServiceGroup implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Create the group the Dossiq background jobs write with';
 	}//end getName()
@@ -69,6 +71,7 @@ class CreateBackgroundServiceGroup implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$group = $this->serviceAccount->group();
 		try {

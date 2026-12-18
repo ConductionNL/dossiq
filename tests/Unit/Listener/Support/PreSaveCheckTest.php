@@ -39,6 +39,7 @@ use RuntimeException;
  * Which object is inspected, and how its payload reads.
  *
  * @covers \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class PreSaveCheckTest extends TestCase {
 
@@ -116,4 +117,50 @@ class PreSaveCheckTest extends TestCase {
 
 		$this->assertSame([[$creating, $created, null], [$updating, $after, $before]], $seen);
 	}//end testThePreviousObjectIsPassedOnAnUpdate()
+
+	/**
+	 * Only a readable row of the expected schema comes back; another schema, no schema or an unreadable payload read as null.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARowOfTheExpectedSchemaIsRead(): void {
+		$check = new PreSaveCheck($this->createMock(LoggerInterface::class));
+		$row = static function (array $payload): ObjectEntity {
+			return new class($payload) extends ObjectEntity {
+				/**
+				 * @param array<string, mixed> $payload The payload to serialise.
+				 */
+				public function __construct(private array $payload) {
+				}//end __construct()
+
+				/**
+				 * The fixed payload.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function jsonSerialize(): array {
+					return $this->payload;
+				}//end jsonSerialize()
+			};
+		};
+
+		$status = ['name' => 'Open', '@self' => ['schema' => 'statusType']];
+		$this->assertSame($status, $check->readOfSchema($row($status), 'status name check', 'statusType'));
+		$this->assertSame(['schema' => '12'], $check->readOfSchema($row(['schema' => '12']), 'status name check', '12'));
+		$this->assertNull($check->readOfSchema($row(['@self' => ['schema' => 'case']]), 'status name check', 'statusType'));
+		$this->assertNull($check->readOfSchema($row(['name' => 'Open']), 'status name check', 'statusType'));
+		$this->assertNull($check->readOfSchema($row($status), 'status name check', ''));
+
+		$unreadable = new class extends ObjectEntity {
+			/**
+			 * A payload that cannot be read.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				throw new RuntimeException('broken');
+			}//end jsonSerialize()
+		};
+		$this->assertNull($check->readOfSchema($unreadable, 'status name check', 'statusType'));
+	}//end testOnlyARowOfTheExpectedSchemaIsRead()
 }//end class

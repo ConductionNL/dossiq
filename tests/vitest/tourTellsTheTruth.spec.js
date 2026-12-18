@@ -14,7 +14,10 @@
  *   itself says "open cases in your teams".
  *
  * The step list itself is board DqTour's: six steps, the last five
- * tasks that each open a menu item.
+ * tasks that each open a menu item, plus one optional Flows stop before the
+ * last step (hydra gate 70: the walkthrough points at the flows page). Flows
+ * sits under Advanced and may be hidden from a person, so that one stop can
+ * be skipped with Next.
  *
  * @spec openspec/specs/getting-started-tour/spec.md
  * @spec openspec/specs/woo-refusal-grounds/spec.md
@@ -32,10 +35,10 @@ const simple = fs.readFileSync(
 	'utf8',
 )
 const en = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n/en.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n/source/en.json'), 'utf8'),
 ).translations
 const nl = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
 ).translations
 
 const steps = Object.fromEntries(
@@ -86,19 +89,39 @@ describe('the getting-started tour', () => {
 })
 
 describe('the tour follows board DqTour', () => {
-	const tour = manifest.walkthrough.tours.find((t) => t.id === 'dossiq:getting-started')
+	const tour = manifest.walkthrough.tours.find(
+		(t) => t.id === 'dossiq:getting-started',
+	)
 
-	it('has six steps: welcome, then the five menu items in the board\'s order', () => {
-		expect(tour.steps.map((step) => step.target.ref ?? step.target.kind)).toEqual([
-			'Dashboard', 'Dashboard', 'Cases', 'Tasks', 'CaseTypes', 'Dashboard',
+	it("has the board's six steps, with the optional Flows stop before the last", () => {
+		expect(
+			tour.steps.map((step) => step.target.ref ?? step.target.kind),
+		).toEqual([
+			'Dashboard',
+			'Dashboard',
+			'Cases',
+			'Tasks',
+			'CaseTypes',
+			'Flows',
+			'Dashboard',
 		])
 	})
 
-	it('makes steps 2 to 6 tasks that move on only when the person opens the page', () => {
-		for (const step of tour.steps.slice(1)) {
+	it('lets the person skip only the optional Flows stop', () => {
+		const flows = tour.steps.find((step) => step.id === 'see-flows')
+
+		expect(flows.optional).toBe(true)
+		expect(flows.allowManualNext).toBe(true)
+		expect(flows.advanceOn.type).toBe('route-match')
+	})
+
+	it('makes every required step after the welcome a task that moves on only when the person opens the page', () => {
+		for (const step of tour.steps.slice(1).filter((s) => !s.optional)) {
 			expect(step.target.kind, step.id).toBe('nav-item')
 			expect(step.task, step.id).toBeTruthy()
-			expect(['route-match', 'click-target'], step.id).toContain(step.advanceOn.type)
+			expect(['route-match', 'click-target'], step.id).toContain(
+				step.advanceOn.type,
+			)
 			expect(step.allowManualNext, step.id).toBeFalsy()
 		}
 	})

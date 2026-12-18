@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Portal\PortalReportRevealRecorder
  * @covers \OCA\Dossiq\Portal\PortalReportReveal
  * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalReportRevealRecorderTest extends TestCase {
 	private const REPORT = 'report-1';
@@ -52,6 +53,13 @@ class PortalReportRevealRecorderTest extends TestCase {
 	private array $recorded = [];
 
 	/**
+	 * How often the case search ran.
+	 *
+	 * @var int
+	 */
+	private int $searches = 0;
+
+	/**
 	 * The recorder over a register holding one case for the report, of a case
 	 * type whose custodian group is `$custodianGroup`.
 	 *
@@ -62,7 +70,8 @@ class PortalReportRevealRecorderTest extends TestCase {
 	private function recorder(string $custodianGroup = 'vertrouwenspersonen'): PortalReportRevealRecorder {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
-		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args): array {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(function (...$args): array {
+			$this->searches++;
 			if (str_contains((string)json_encode($args), self::REPORT) === false) {
 				return [];
 			}
@@ -163,6 +172,18 @@ class PortalReportRevealRecorderTest extends TestCase {
 	}//end testAReportWithoutACaseWritesNothing()
 
 	/**
+	 * A reveal naming no report writes nothing and never searches for a case.
+	 *
+	 * @return void
+	 */
+	public function testARevealWithoutAReportIdWritesNothingAndSearchesNothing(): void {
+		$this->assertSame('', $this->recorder()->record($this->reveal(reportId: '')));
+
+		$this->assertSame([], $this->recorded);
+		$this->assertSame(0, $this->searches);
+	}//end testARevealWithoutAReportIdWritesNothingAndSearchesNothing()
+
+	/**
 	 * The listener reads portaliq's event by its getters and ignores anything else.
 	 *
 	 * @return void
@@ -201,4 +222,22 @@ class PortalReportRevealRecorderTest extends TestCase {
 		$this->assertCount(1, $this->recorded);
 		$this->assertSame(['vertrouwenspersonen'], $this->recorded[0]['audienceGroups']);
 	}//end testTheListenerHandsTheEventOnAndIgnoresAForeignOne()
+
+	/**
+	 * A reveal of no fields says so in Dutch rather than leaving the parentheses empty.
+	 *
+	 * @return void
+	 */
+	public function testARevealOfNoFieldsSaysGeenVelden(): void {
+		$reveal = new PortalReportReveal(
+			reportId: self::REPORT,
+			requestedBy: 'rbos',
+			custodian: 'vtrouw',
+			motivation: 'Nodig',
+			revealedFields: [],
+			occurredAt: '2026-12-03T07:00:00+00:00'
+		);
+
+		$this->assertSame(expected: 'Melder onthuld aan rbos (geen velden), toegestaan door vtrouw', actual: $reveal->message());
+	}//end testARevealOfNoFieldsSaysGeenVelden()
 }//end class

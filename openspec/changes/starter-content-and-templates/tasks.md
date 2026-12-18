@@ -61,6 +61,31 @@ nothing.
     rendered by `CnNotesTab.vue`, and approval runs through the transition
     engine's own dialog. Each is one prop away once those surfaces accept a
     slot. Named in the component's header rather than left to be discovered.
+  - 5 Dec 2026 (app lane dossiq-3): the note editor and the task create
+    form now accept a template. nextcloud-vue#2857 gives `CnNoteComposer` a
+    `templateSource` (handed through `CnNotesTab`, `CnNotesCard` and the
+    `notes` integration) and `CnTasksWidget` a `create.template`; a picked
+    template fills only empty fields. dossiq sets the note source on the case
+    Notes panel (`src/manifest.json` `case-notes-panel`), and
+    `GET /api/content-templates/{kind}?case=` now scopes to the case's own
+    case type when no `caseType` is asked (`TemplateStartController`,
+    `TemplateStartControllerTest`). The case page draws no task create form
+    (the Work tab's task widget is the board's focus card), so the task
+    template is offered wherever a manifest sets `create` on a task table.
+    Still open: the approval. An approval is raised in decidiq's route, so its
+    template is offered there, not here.
+  - Board pass, 5 Dec 2026: board DqCaseNotes draws the Notes tab composer
+    without a template, and puts "Sjabloon" in the timeline's "Notitie
+    toevoegen" card, which `case-note-card` already draws from OpenRegister's
+    timeline text blocks. So the simple layout's Notes tab (`case-notes-tab`)
+    carries no template source; the Email tab's notes card (`case-notes-panel`,
+    composer behind Add note, not drawn open on DqCaseEmail) keeps it.
+  - Blocked (6 Dec 2026, app lane dossiq-4): the approval has no text to fill. dossiq's
+    'Ask for this approval' (`CaseLifecycleMenuDialog.askForApproval`) posts
+    `/api/case/{id}/approvals/{act}` with no body, and decidiq's `SendForApprovalDialog`
+    only picks a route; neither carries a request text a template could fill. Offering an
+    approval template first needs an approval that carries a message to its approvers, a
+    product choice for both apps (DECISION dossiq-4 in COORDINATOR-QUEUE.md).
 - [x] 7.3 The reusable process step: referenced, not copied, with both
   directions readable and deletion refused while in use (D-6).
   - `tests/unit/Service/ReusableProcessStepTest.php`

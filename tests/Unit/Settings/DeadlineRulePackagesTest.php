@@ -81,15 +81,15 @@ class DeadlineRulePackagesTest extends TestCase {
 	}
 
 	/**
-	 * The sole proprietorship starting tomorrow has a window from 6 days ago to 8 days ahead.
+	 * The sole proprietorship that started a week ago has a window from 14 days ago to today (HR-2026-0412 is due today).
 	 *
 	 * @return void
 	 */
 	public function testTheRegistrationWindowSitsAroundTheStartOfBusiness(): void {
 		$result = $this->computeFor(caseKey: 'kvk-goudenkorst-inschrijving', caseType: 'kvk-inschrijving-eenmanszaak');
 
-		$this->assertSame(expected: $this->day(offset: -6), actual: $result['opensAt']);
-		$this->assertSame(expected: $this->day(offset: 8), actual: $result['deadline']);
+		$this->assertSame(expected: $this->day(offset: -14), actual: $result['opensAt']);
+		$this->assertSame(expected: $this->day(offset: 0), actual: $result['deadline']);
 	}
 
 	/**

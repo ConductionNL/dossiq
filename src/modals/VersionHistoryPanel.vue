@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcModal v-if="open" size="normal" @close="$emit('close')">
+	<CnDialog
+		v-if="open"
+		:name="t('dossiq', 'Version history')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="dossier-version-panel">
-			<h4 class="dossier-version-panel__title">
-				{{ t('dossiq', 'Version history') }}
-			</h4>
-
 			<NcEmptyContent
 				v-if="hasNoFile"
 				class="dossier-version-panel__refusal"
@@ -73,15 +74,16 @@
 				</li>
 			</ul>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcEmptyContent, NcLoadingIcon, NcModal } from '@nextcloud/vue'
+import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import History from 'vue-material-design-icons/History.vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
@@ -152,7 +154,7 @@ export default {
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
-		NcModal,
+		CnDialog,
 		History,
 	},
 
@@ -290,15 +292,25 @@ export default {
 		 */
 		async fetchRecord() {
 			const handed = this.row && this.row.informatieobject
-			if ((handed && typeof handed === 'object') || this.resolvedFileId === 0 || this.resolvedCaseId === '') {
+			if (
+				(handed && typeof handed === 'object')
+				|| this.resolvedFileId === 0
+				|| this.resolvedCaseId === ''
+			) {
 				return
 			}
 			try {
-				const { data } = await axios.get(generateUrl(
-					`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/dossier`,
-				))
-				const rows = Array.isArray(data?.informatieobjecten) ? data.informatieobjecten : []
-				this.record = rows.find((row) => Number(row.fileId) === this.resolvedFileId) || null
+				const { data } = await axios.get(
+					generateUrl(
+						`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/dossier`,
+					),
+				)
+				const rows = Array.isArray(data?.informatieobjecten)
+					? data.informatieobjecten
+					: []
+				this.record =
+					rows.find((row) => Number(row.fileId) === this.resolvedFileId)
+					|| null
 			} catch {
 				this.record = null
 			}
@@ -343,7 +355,9 @@ export default {
 		 */
 		versionsUrl(revision = '') {
 			const base = `/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/files/${this.resolvedFileId}/versions`
-			return generateUrl(revision === '' ? base : `${base}/${encodeURIComponent(revision)}`)
+			return generateUrl(
+				revision === '' ? base : `${base}/${encodeURIComponent(revision)}`,
+			)
 		},
 
 		/**
@@ -355,7 +369,10 @@ export default {
 		 */
 		parseVersions(data) {
 			const rows = Array.isArray(data?.versions) ? data.versions : []
-			const versions = rows.filter((row) => row && typeof row.revision === 'string' && row.revision !== '')
+			const versions = rows.filter(
+				(row) =>
+					row && typeof row.revision === 'string' && row.revision !== '',
+			)
 			return versions.map((row, index) => ({
 				id: row.revision,
 				number: versions.length - index,

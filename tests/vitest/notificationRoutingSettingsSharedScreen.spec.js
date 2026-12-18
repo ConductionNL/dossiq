@@ -14,7 +14,7 @@
  * decided. These assert that the forced row and its reason reach the screen,
  * and that a change goes back to the platform as the right notification.
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -169,15 +169,33 @@ describe('the shared screen is what renders', () => {
 })
 
 describe('every rule reads as words', () => {
-	it('names a rule its own list does not cover from the app\'s notification labels, never as its key', async () => {
+	it("names a rule its own list does not cover from the app's notification labels, never as its key", async () => {
 		fetchPreferences.mockResolvedValue([
-			{ schema: 'case', schemaTitle: 'Case', notification: 'caseDeclaredMajor', enabled: true, source: 'app-default' },
-			{ schema: 'case', schemaTitle: 'Case', notification: 'caseMovedForItsFollowers', enabled: true, source: 'app-default' },
+			{
+				schema: 'case',
+				schemaTitle: 'Case',
+				notification: 'caseDeclaredMajor',
+				enabled: true,
+				source: 'app-default',
+			},
+			{
+				schema: 'case',
+				schemaTitle: 'Case',
+				notification: 'caseMovedForItsFollowers',
+				enabled: true,
+				source: 'app-default',
+			},
 		])
 		const wrapper = await mountSettings()
 
-		const labels = wrapper.findComponent(SharedScreenStub).props('events').map((event) => event.label)
-		expect(labels).toEqual(['A case is declared major', 'A case I follow changes status'])
+		const labels = wrapper
+			.findComponent(SharedScreenStub)
+			.props('events')
+			.map((event) => event.label)
+		expect(labels).toEqual([
+			'A case is declared major',
+			'A case I follow changes status',
+		])
 	})
 })
 

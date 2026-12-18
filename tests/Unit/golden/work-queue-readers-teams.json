@@ -43,7 +43,8 @@
             },
             {
                 "handler": "dave",
-                "openCaseCount": 0
+                "openCaseCount": 0,
+                "overdueCount": 0
             }
         ],
         "log": []
@@ -60,7 +61,8 @@
             },
             {
                 "handler": "dave",
-                "openCaseCount": 0
+                "openCaseCount": 0,
+                "overdueCount": 0
             }
         ],
         "log": []
@@ -73,7 +75,8 @@
         "kept": [
             {
                 "handler": 42,
-                "openCaseCount": 0
+                "openCaseCount": 0,
+                "overdueCount": 0
             }
         ],
         "log": []

@@ -36,8 +36,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-01
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-02
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-01
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-02
  */
 class SubsidieFragmentTest extends TestCase {
 

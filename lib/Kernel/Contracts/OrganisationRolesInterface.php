@@ -40,7 +40,7 @@ interface OrganisationRolesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The roles.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function allUnscoped(): array;
 }//end interface

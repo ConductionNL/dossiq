@@ -109,7 +109,7 @@ final class ClosedCaseMeasures {
 			return null;
 		}
 
-		return round((($within / $measurable) * 100), 0);
+		return round((((float)$within / (float)$measurable) * 100.0), 0);
 	}//end slaCompliance()
 
 	/**

@@ -52,7 +52,7 @@ final class PersonReadFailureTest extends TestCase {
 	 */
 	public function testTheLookupAnswersAFailedReadWith503(): void {
 		$lookup = $this->createMock(PersonNumberLookup::class);
-		$lookup->method('find')->willThrowException(new RuntimeException('register unreachable'));
+		$lookup->method('findWithRegistry')->willThrowException(new RuntimeException('register unreachable'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 

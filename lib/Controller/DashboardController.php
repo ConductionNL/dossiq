@@ -8,7 +8,8 @@
  * AppHost `GenericDashboardController` this class used to subclass, but is
  * implemented locally against OCP only. The two dossiq-specific PWA asset
  * endpoints (`serviceWorker()` / `webManifest()`) — required by the
- * mobiel-inspectie-offline Progressive Web App — remain bespoke here.
+ * mobiel-inspectie-offline Progressive Web App — remain bespoke here, in the
+ * `Support\PublicEntryPoints` trait beside the public-page route.
  *
  * ⚠️ DO NOT "simplify" this back into a subclass of the AppHost generic, and do
  * not `use`-import an OpenRegister class here. Nextcloud's router
@@ -40,20 +41,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Controller\Support\PublicAssetDownloads;
+use OCA\Dossiq\Controller\Support\PublicEntryPoints;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Settings\MenuLayout;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
 
 /**
  * Controller for the main Dossiq dashboard page plus the PWA assets.
@@ -63,6 +62,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
  */
 class DashboardController extends Controller {
+	use PublicEntryPoints;
 
 	/**
 	 * App-config key, and the initial-state key it is served under.
@@ -107,13 +107,6 @@ class DashboardController extends Controller {
 	private const FEATURES_JSON = __DIR__ . '/../../docs/features.json';
 
 	/**
-	 * The bundled PWA assets as downloads.
-	 *
-	 * @var PublicAssetDownloads
-	 */
-	private readonly PublicAssetDownloads $assets;
-
-	/**
 	 * Constructor.
 	 *
 	 * Supplies the dossiq app id so Nextcloud's DI can auto-wire this
@@ -123,17 +116,18 @@ class DashboardController extends Controller {
 	 * @param IInitialState $initialState Page initial state, for the roadmap feature list.
 	 * @param IAppConfig    $appConfig    App configuration.
 	 * @param SurfaceLoadEvents $surfaces The Files and Viewer load events a page dispatches.
+	 * @param ContainerInterface|null $container Looks up OpenRegister's public-page resolver by name.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IInitialState $initialState,
 		private readonly IAppConfig $appConfig,
 		private readonly SurfaceLoadEvents $surfaces,
+		private readonly ?ContainerInterface $container = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->assets = new PublicAssetDownloads();
 	}//end __construct()
 
 	/**
@@ -179,7 +173,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->surfaces->forPage();
@@ -192,6 +186,12 @@ class DashboardController extends Controller {
 			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'staff_app_name', default: '')
 		);
 		$this->initialState->provideInitialState('config', $this->listConfig());
+		// The case type New case pre-selects (CT-13a), read by the manifest's
+		// `@resolve:default_case_type` sentinel; empty when none is marked.
+		$this->initialState->provideInitialState(
+			'default_case_type',
+			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'default_case_type', default: '')
+		);
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
@@ -252,7 +252,7 @@ class DashboardController extends Controller {
 	 * @return TemplateResponse The base-layout page carrying the Files app's additional scripts.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -290,58 +290,4 @@ class DashboardController extends Controller {
 
 		return array_values(array_filter($decoded, 'is_array'));
 	}//end roadmapFeatures()
-
-	/**
-	 * Serve the mobiel-inspectie-offline Service Worker script.
-	 *
-	 * Served from the app scope root with the `Service-Worker-Allowed` header
-	 * so the worker may control the whole `/apps/dossiq/` scope. Public +
-	 * no-CSRF because the worker must register before the user is interactive
-	 * and runs without the SPA's request context.
-	 *
-	 * ⚠️ THE CSP ON THIS RESPONSE IS LOAD-BEARING. A Service Worker inherits
-	 * the Content-Security-Policy of its OWN script response, not the one on
-	 * the page that registered it. Nextcloud's default for a controller
-	 * response is an EmptyContentSecurityPolicy — `default-src 'none'` with no
-	 * `connect-src` — under which EVERY `fetch()` the worker makes is blocked
-	 * and rejects with `TypeError: Failed to fetch`. Measured on a Nextcloud
-	 * 32 instance: with the default policy, `fetch(request)`,
-	 * `fetch(request.url)` and `fetch(url, {mode: 'same-origin'})` all threw
-	 * inside the worker, so both strategies in `public/service-worker.js`
-	 * (`cacheFirst` / `networkFirst`) could never populate a cache and always
-	 * fell through to `Response.error()`. Any request the worker claimed with
-	 * `respondWith()` was therefore guaranteed to fail in the page.
-	 *
-	 * Rate-limit rationale: PWA assets — the browser fetches these on install
-	 * and on every update check, so the ceiling only exists to stop them being
-	 * used as a load generator. No credential, so no brute-force counter.
-	 *
-	 * @return DataDownloadResponse The service-worker JavaScript.
-	 *
-	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	#[NoCSRFRequired]
-	#[PublicPage]
-	#[AnonRateLimit(limit: 240, period: 60)]
-	public function serviceWorker(): DataDownloadResponse {
-		return $this->assets->serviceWorker();
-	}//end serviceWorker()
-
-	/**
-	 * Serve the PWA web app manifest.
-	 *
-	 * @return DataDownloadResponse The web app manifest JSON.
-	 *
-	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	#[NoCSRFRequired]
-	#[PublicPage]
-	#[AnonRateLimit(limit: 240, period: 60)]
-	public function webManifest(): DataDownloadResponse {
-		return $this->assets->webManifest();
-	}//end webManifest()
 }//end class

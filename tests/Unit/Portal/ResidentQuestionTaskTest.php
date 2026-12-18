@@ -281,6 +281,26 @@ class ResidentQuestionTaskTest extends TestCase {
 	}//end testTheTaskCarriesTheTrimmedQuestion()
 
 	/**
+	 * A question without a due date raises a task without one, and its description names no date.
+	 *
+	 * @return void
+	 */
+	public function testAQuestionWithoutADueDateHasNoDueDay(): void {
+		$tasks = $this->tasks();
+		$question = $this->question();
+		$question['due'] = '  ';
+
+		$this->unit(tasks: $tasks)->raise(question: $question, actor: 'h');
+
+		$data = $tasks->imported[0]['data'];
+		$this->assertNull($data['dueAt']);
+		$this->assertSame(
+			"Wij hebben nog iets van u nodig om uw zaak te behandelen:\n- Bankafschrift\n- Huurcontract\nOpen de zaak om te zien hoe u het aanlevert.",
+			$data['description']
+		);
+	}//end testAQuestionWithoutADueDateHasNoDueDay()
+
+	/**
 	 * A task that cannot be raised is logged with the question and the case.
 	 *
 	 * @return void

@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use ArrayObject;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -40,17 +40,34 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Pins every collaborator call of execute(), the answer, and for which user each check runs.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
  * @covers \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @covers \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @covers \OCA\Dossiq\Service\Transitions\TransitionStep
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusPanel
+ * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
 class StatusTransitionExecuteGoldenTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MatchesGoldenFiles;
 
 	private const ACTING = 'uid-anna';
@@ -93,9 +110,9 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 	/**
 	 * Build the engine over the world.
 	 *
-	 * @return StatusTransitionService
+	 * @return ComposedCaseMoves
 	 */
-	private function engine(): StatusTransitionService {
+	private function engine(): ComposedCaseMoves {
 		$world = &$this->world;
 
 		$loader = $this->createMock(WorkflowTemplateLoader::class);
@@ -183,7 +200,7 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 		$this->record($ledger, CaseMoveLedger::class, 'dispatch', static fn (): array => $world['dispatched']);
 		$this->record($ledger, CaseMoveLedger::class, 'writeBack', static fn (array $a): array => ($a['record'] + ['dispatchedActions' => $a['dispatched']]));
 
-		return new StatusTransitionService(
+		return $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $loader,
 			guardRegistry: $guards,
 			authorizer: $authorizer,
@@ -193,7 +210,8 @@ class StatusTransitionExecuteGoldenTest extends TestCase {
 			processOwnedStatus: $this->createMock(ProcessOwnedStatusRule::class),
 			declarations: $declarations,
 			ledger: $ledger,
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 	}//end engine()
 
 	/**

@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Review\DocumentVerdicts;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
@@ -46,7 +45,6 @@ class InformatieobjectReaderReviewVerdictTest extends TestCase {
 	private function reader(?DocumentVerdicts $verdicts): InformatieobjectReader {
 		return new InformatieobjectReader(
 			fileService: $this->createMock(originalClassName: CaseDocumentsService::class),
-			accessGuard: $this->createMock(originalClassName: InformatieobjectAccessGuard::class),
 			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
 			reviewVerdicts: $verdicts,
 		);

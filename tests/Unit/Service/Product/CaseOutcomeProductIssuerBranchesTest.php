@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\Product\ProductOutcome
  * @uses   \OCA\Dossiq\Service\Product\ProductDecision
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseOutcomeProductIssuerBranchesTest extends TestCase {
 

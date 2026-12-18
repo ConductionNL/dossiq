@@ -22,6 +22,7 @@ use stdClass;
  * The register's answers, and its refusals, pass through unchanged.
  *
  * @covers \OCA\Dossiq\Service\Support\DelegatesToDossierRegister
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 final class DelegatesToDossierRegisterTest extends TestCase {
 

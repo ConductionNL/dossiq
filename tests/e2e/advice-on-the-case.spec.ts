@@ -9,7 +9,13 @@
  * Rows are addressed by their run prefix, never by position: a shared
  * instance collects other sessions' fixtures while this one runs.
  *
+ * Requests are asked and answered through dossiq's own advice API, as the
+ * card's header does, never as raw objects: with `advice_store = task` the
+ * card reads the advice tasks, and only the API writes the task beside the
+ * row (a raw object POST writes none). So the suite holds on either store.
+ *
  * @spec openspec/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
+ * @spec openspec/changes/advice-onto-task/tasks.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -17,19 +23,18 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
-	createObject,
 	ensureCaseType,
 	getRequestToken,
 	objectId,
 	REGISTER,
 	RUN_PREFIX,
 	seedCase,
-	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
+const API = `/index.php/apps/${REGISTER}/api`
 
 let api: APIRequestContext
 let token: string
@@ -55,7 +60,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	caseTypeId = objectId(await ensureCaseType(api, token))
 
 	// The advice card is drawn in the simple layout's Decisions tab only.
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -84,16 +91,21 @@ async function caseWithAdvice(
 			caseType: caseTypeId,
 		}),
 	)
-	const advice = await createObject(api, token, 'adviesAanvraag', {
-		case: caseId,
-		subject: `${RUN_PREFIX} ${subject}`,
-		advisor: 'Welstand',
-		type: 'intern',
-		deadline,
-		status: 'requested',
-		requestedAt: new Date().toISOString(),
+	// The advisor is the signed-in user, so the advice task has an assignee who exists.
+	const asked = await api.post(`${API}/cases/${caseId}/advice-requests`, {
+		headers: { requesttoken: token, 'Content-Type': 'application/json' },
+		data: {
+			advisor: 'admin',
+			subject: `${RUN_PREFIX} ${subject}`,
+			question: 'Past dit binnen de regels?',
+			deadline,
+		},
 	})
-	return { caseId, adviceId: objectId(advice) }
+	expect(
+		asked.ok(),
+		`POST /api/cases/${caseId}/advice-requests: ${await asked.text()}`,
+	).toBeTruthy()
+	return { caseId, adviceId: objectId(await asked.json()) }
 }
 
 /**
@@ -131,10 +143,14 @@ test.describe('advice on the case', () => {
 
 	test('the answer shows on the case', async ({ page }) => {
 		const { caseId, adviceId } = await caseWithAdvice('Verkeer', '2099-11-20')
-		await updateObject(api, token, 'adviesAanvraag', adviceId, {
-			status: 'received',
-			receivedAt: new Date().toISOString(),
+		const answered = await api.post(`${API}/advice/${adviceId}/transition`, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { to: 'received', adviceText: 'Akkoord' },
 		})
+		expect(
+			answered.ok(),
+			`POST /api/advice/${adviceId}/transition: ${await answered.text()}`,
+		).toBeTruthy()
 
 		const row = await adviceRow(page, caseId, 'Verkeer')
 		await expect(row).toContainText(/Received|Ontvangen/)

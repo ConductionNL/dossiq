@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -38,6 +39,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Publishes a ZGW Catalogi type.
@@ -62,11 +64,15 @@ class ZtcPublishController extends ZgwController {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -91,7 +97,7 @@ class ZtcPublishController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -112,17 +118,17 @@ class ZtcPublishController extends ZgwController {
 	 * @return JSONResponse|null The refusal, or null when the publish may go ahead.
 	 */
 	private function publishRefusal(): ?JSONResponse {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->zgwService->callerAuth()->refusal($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'ztc', 'catalogi.schrijven') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'ztc', 'catalogi.schrijven') === false) {
 			return $this->scopeDeniedResponse(scope: 'catalogi.schrijven');
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+		if ($this->openRegister->objectService() === null) {
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return null;
@@ -140,7 +146,7 @@ class ZtcPublishController extends ZgwController {
 	 * @throws \Throwable When the type cannot be read or saved.
 	 */
 	private function published(string $resource, string $uuid, array $mappingConfig): array|JSONResponse {
-		$existing = $this->zgwService->getObjectService()->find(
+		$existing = $this->openRegister->objectService()->find(
 			$uuid,
 			new ObjectFindOptions(
 				register: $mappingConfig['sourceRegister'],
@@ -149,22 +155,22 @@ class ZtcPublishController extends ZgwController {
 		);
 		$storedData = $this->objectToArray(row: $existing);
 
-		$refusal = $this->zgwService->getBusinessRulesService()->guardPublishEndpoint(
+		$refusal = $this->zgwService->resources()->rules()->guardPublishEndpoint(
 			resource: $resource,
 			existingObject: $storedData,
-			objectService: $this->zgwService->getObjectService(),
+			objectService: $this->openRegister->objectService(),
 			mappingConfig: $mappingConfig
 		);
 		if ($refusal !== null) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError(ruleResult: $refusal),
+				data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
 				statusCode: $refusal['status']
 			);
 		}
 
 		$existingData = $this->publishedCopy(existingData: $storedData);
 
-		$object = $this->zgwService->getObjectService()->saveObject(
+		$object = $this->openRegister->objectService()->saveObject(
 			object: $existingData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
@@ -187,11 +193,9 @@ class ZtcPublishController extends ZgwController {
 	 * @return array The outbound-mapped type.
 	 */
 	private function mapPublished(string $resource, array $mappingConfig, array $objectData): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $resource);
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
-		return $this->zgwService->applyOutboundMapping(
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
+		return $this->zgwService->fieldMapping()->outboundFor(
 			objectData: $objectData,
-			mapping: $outboundMapping,
 			mappingConfig: $mappingConfig,
 			baseUrl: $baseUrl
 		);

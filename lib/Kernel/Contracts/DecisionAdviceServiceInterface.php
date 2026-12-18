@@ -46,7 +46,7 @@ interface DecisionAdviceServiceInterface {
 	 *
 	 * @throws \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal When the case, its table or an input is missing, or the table gives no answer.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	public function recommend(string $caseId, array $inputs, string $userId): array;
 
@@ -59,7 +59,7 @@ interface DecisionAdviceServiceInterface {
 	 *
 	 * @throws \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal When it cannot be found.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	public function find(string $adviceId): array;
 
@@ -76,7 +76,7 @@ interface DecisionAdviceServiceInterface {
 	 *
 	 * @throws \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal When the case is unknown or the table cannot be read.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 */
 	public function form(string $caseId): array;
 
@@ -93,7 +93,7 @@ interface DecisionAdviceServiceInterface {
 	 *
 	 * @throws \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal When the outcome is missing, a deviation has no reason or the choice was made.
 	 *
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-a-handler-asks-the-case-types-decision-table-for-advice-on-the-case-req-lhs-case-01
 	 */
 	public function decide(array $advice, string $outcome, string $reason, string $userId): array;
 }//end interface

@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -46,6 +47,7 @@ final class CaseRecordAccess {
 	 * @param SettingsService $settingsService Resolves the object service and the case scope.
 	 * @param CaseTypeStore   $store           Flattens a stored row.
 	 * @param string          $done            What the change does to the case, e.g. "moved".
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves a status off the case's edges, for writeMovingStatus().
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
@@ -53,6 +55,7 @@ final class CaseRecordAccess {
 		private readonly SettingsService $settingsService,
 		private readonly CaseTypeStore $store,
 		private readonly string $done,
+		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
 	}//end __construct()
 
@@ -129,6 +132,49 @@ final class CaseRecordAccess {
 			);
 		}
 	}//end write()
+
+	/**
+	 * Write the case, and move its status off the edges when it changes.
+	 *
+	 * Under the edges lifecycle a save may only follow an edge, and a change
+	 * of case type lands on a status no edge of the old one leads to. So the
+	 * case is saved with the status it had, and the status then moves through
+	 * OpenRegister's audited move off the edges (design D-6 of
+	 * case-status-on-the-openregister-edges-lifecycle). Without the move it is
+	 * one save, as before the edges.
+	 *
+	 * @param string               $caseId     The case uuid.
+	 * @param array<string, mixed> $case       The case to write, carrying its new status.
+	 * @param string               $rule       The refusal rule when the write fails.
+	 * @param string               $fromStatus The status the case has now.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the write or the move fails.
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
+	 */
+	public function writeMovingStatus(string $caseId, array $case, string $rule, string $fromStatus): void {
+		$toStatus = (string)($case['status'] ?? '');
+		if ($this->moves === null || $fromStatus === '' || $toStatus === '' || $fromStatus === $toStatus) {
+			$this->write(caseId: $caseId, case: $case, rule: $rule);
+			return;
+		}
+
+		$case['status'] = $fromStatus;
+		$this->write(caseId: $caseId, case: $case, rule: $rule);
+
+		try {
+			$this->moves->moveOffTheEdges(caseId: $caseId, toStatus: $toStatus, reason: 'Case '.$this->done);
+		} catch (Throwable $e) {
+			throw new RefusedException(
+				rule: $rule,
+				sentence: 'The case was not '.$this->done.', because its new status could not be set.',
+				status: RefusedException::STATUS_INDETERMINATE,
+				previous: $e,
+			);
+		}
+	}//end writeMovingStatus()
 
 	/**
 	 * The object service and the case scope, or a refusal.

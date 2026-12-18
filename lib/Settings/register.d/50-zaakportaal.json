@@ -26,6 +26,11 @@
                         "type": "string",
                         "description": "Human-readable case kenmerk (e.g. Z/2026/09128)."
                     },
+                    "caseTitle": {
+                        "title": "Case title",
+                        "type": "string",
+                        "description": "The case's own title as the resident knows it (e.g. Verhuizing doorgeven, Lindelaan 12), so the portal inbox reads 'hoort bij <number>, <title>'. Written with caseReference; a later rename of the case does not rewrite it."
+                    },
                     "senderType": {
                         "title": "Sender Type",
                         "type": "string",
@@ -67,6 +72,10 @@
                         "title": "Direction",
                         "type": "string",
                         "enum": ["citizen_to_handler", "handler_to_citizen"],
+                        "x-enum-labels": {
+                            "citizen_to_handler": "From the resident",
+                            "handler_to_citizen": "To the resident"
+                        },
                         "description": "Direction of the message."
                     },
                     "sentAt": {
@@ -80,140 +89,6 @@
                         "type": "string",
                         "format": "date-time",
                         "description": "When the recipient read the message (null until read)."
-                    }
-                }
-            },
-            "portaalVerzoek": {
-                "slug": "portaalVerzoek",
-                "icon": "FileDocumentEditOutline",
-                "version": "1.1.1",
-                "searchable": false,
-                "x-schema-org": "schema:Action",
-                "title": "Portal request",
-                "description": "A citizen-initiated request submitted via the Mijn gemeente portal: a bezwaarschrift (objection), klachtschrift (complaint) or subsidie-aanvraag. Creates a new bezwaar/klacht/subsidie case in Dossiq.",
-                "type": "object",
-                "configuration": {
-                    "x-openregister-dedup": {
-                        "blockingKeys": [
-                            "submitterRef",
-                            "kind"
-                        ],
-                        "matchRules": [
-                            {
-                                "field": "subject",
-                                "method": "normalized",
-                                "weight": 0.6
-                            },
-                            {
-                                "field": "subject",
-                                "method": "levenshtein",
-                                "weight": 0.2
-                            },
-                            {
-                                "field": "category",
-                                "method": "exact",
-                                "weight": 0.2
-                            }
-                        ],
-                        "threshold": 0.6,
-                        "onCreate": "warn"
-                    }
-                },
-                "required": [
-                    "kind",
-                    "submitterRef"
-                ],
-                "properties": {
-                    "kind": {
-                        "title": "Kind",
-                        "type": "string",
-                        "enum": ["bezwaarschrift", "klachtschrift", "subsidy-request"],
-                        "description": "Type of request."
-                    },
-                    "againstCaseId": {
-                        "title": "Contested Case ID",
-                        "type": "string",
-                        "description": "Source case id the request contests (for bezwaar)."
-                    },
-                    "againstDecisionId": {
-                        "title": "Contested Decision ID",
-                        "type": "string",
-                        "description": "Decision id the objection is filed against."
-                    },
-                    "submitterType": {
-                        "title": "Submitter Type",
-                        "type": "string",
-                        "enum": ["burger", "bedrijf", "authorisedRepresentative"],
-                        "description": "Type of the authenticated submitter."
-                    },
-                    "submitterRef": {
-                        "title": "Submitter Reference",
-                        "type": "string",
-                        "description": "Pseudonymous subject reference of the submitter (never raw BSN). Used for IDOR scoping."
-                    },
-                    "submitterName": {
-                        "title": "Submitter Name",
-                        "type": "string",
-                        "description": "Display name of the submitter."
-                    },
-                    "category": {
-                        "title": "Category",
-                        "type": "string",
-                        "description": "Category of a klacht (Bejegening, Doorlooptijd, Communicatie, Medische/Zorgkwaliteit, Andere)."
-                    },
-                    "subject": {
-                        "title": "Subject",
-                        "type": "string",
-                        "description": "Subject of the request."
-                    },
-                    "rationale": {
-                        "title": "Motivation",
-                        "type": "string",
-                        "description": "Reasoning / description of the request."
-                    },
-                    "involvedEmployee": {
-                        "title": "Involved Employee",
-                        "type": "string",
-                        "description": "Optional employee/department referenced in a complaint."
-                    },
-                    "attachments": {
-                        "title": "Attachments",
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "OpenRegister document ids attached to the request."
-                    },
-                    "submittedAt": {
-                        "title": "Submitted On",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the request was submitted."
-                    },
-                    "withinTerm": {
-                        "title": "Within deadline",
-                        "type": "boolean",
-                        "description": "Whether the request was filed within the statutory deadline."
-                    },
-                    "deadline": {
-                        "title": "Deadline",
-                        "type": "string",
-                        "format": "date",
-                        "description": "The applicable statutory deadline at the moment of filing."
-                    },
-                    "newCaseId": {
-                        "title": "New Case ID",
-                        "type": "string",
-                        "description": "Id of the new Dossiq case created from this request."
-                    },
-                    "reference": {
-                        "title": "Reference",
-                        "type": "string",
-                        "description": "Citizen-facing reference number (e.g. KL-2026-00001)."
-                    },
-                    "status": {
-                        "title": "Status",
-                        "type": "string",
-                        "enum": ["received", "in-handling", "handled"],
-                        "description": "Processing status."
                     }
                 }
             },
@@ -308,7 +183,6 @@
             "dossiq": {
                 "schemas": [
                     "portaalBericht",
-                    "portaalVerzoek",
                     "portaalNotificatieVoorkeur"
                 ]
             }

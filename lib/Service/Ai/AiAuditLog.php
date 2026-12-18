@@ -39,9 +39,11 @@ use OCA\Dossiq\Kernel\Contracts\AiAuditLogInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads and writes the AI oversight audit trail.
@@ -65,6 +67,7 @@ class AiAuditLog implements AiAuditLogInterface {
 	 * @param IAppConfig $appConfig The app configuration service.
 	 * @param ContainerInterface $container The DI container.
 	 * @param LoggerInterface $logger The logger interface.
+	 * @param IAppManager|null $appManager Tells whether OpenRegister, which holds the log, is installed.
 	 *
 	 * @return void
 	 */
@@ -72,6 +75,7 @@ class AiAuditLog implements AiAuditLogInterface {
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private ?IAppManager $appManager = null,
 	) {
 	}//end __construct()
 
@@ -118,6 +122,7 @@ class AiAuditLog implements AiAuditLogInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-ai-oversight-log/tasks.md#1.1
 	 */
+	#[Override]
 	public function list(array $filters = [], int $limit = self::DEFAULT_LIMIT, int $offset = 0): array {
 		$limit = $this->clampLimit(limit: $limit);
 		$offset = max(0, $offset);
@@ -127,7 +132,7 @@ class AiAuditLog implements AiAuditLogInterface {
 
 		try {
 			$storage = $this->storage();
-			if ($storage === null) {
+			if ($storage === null || $this->appManager?->isInstalled('openregister') === false) {
 				return $empty;
 			}
 

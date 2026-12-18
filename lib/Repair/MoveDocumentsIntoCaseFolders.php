@@ -25,6 +25,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Move every existing document's file into the folder of the case that owns it.
@@ -94,6 +95,7 @@ class MoveDocumentsIntoCaseFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move every Dossiq document file into the folder of the case that owns it';
 	}//end getName()
@@ -107,6 +109,7 @@ class MoveDocumentsIntoCaseFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->onceWithObjectService(
 			output: $output,

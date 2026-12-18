@@ -4,7 +4,7 @@
  * Dossiq dossiq:legal-hold:backfill command.
  *
  * Repairs the cases that passed through an Awb bezwaar/beroep proceeding while
- * {@see \OCA\Dossiq\Listener\ObjectionLegalHoldListener} was dead and therefore
+ * {@see \OCA\Dossiq\Listener\CaseLegalHoldListener} was dead and therefore
  * never received the legal hold archiving law requires (procest#694).
  *
  * The listener was inert for its entire life: `resolveCaseObject()` called
@@ -54,6 +54,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Backfill the Awb legal holds the dead bezwaar listener never placed.
@@ -109,6 +110,7 @@ class BackfillLegalHoldsCommand extends Command {
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md#requirement-legal-proceedings-must-suspend-archival-via-or-legal-holds
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:legal-hold:backfill')
 			->setDescription(
@@ -136,6 +138,7 @@ class BackfillLegalHoldsCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$includeDeleted = (bool)$input->getOption('include-deleted');

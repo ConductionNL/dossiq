@@ -17,11 +17,44 @@ import CreateAccessLinkDialog from '../../src/dialogs/CreateAccessLinkDialog.vue
 import RolEditorDialog from '../../src/dialogs/RolEditorDialog.vue'
 
 const STUBS = {
-	NcDialog: { name: 'NcDialog', emits: ['update:open'], props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
-	NcButton: { emits: ['click'], props: ['disabled'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
-	NcTextField: { name: 'NcTextField', props: ['modelValue', 'error', 'helperText'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />' },
-	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue', 'disabled'], emits: ['update:modelValue'], template: '<label class="switch"><input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>' },
-	NcSelect: { name: 'NcSelect', props: ['modelValue', 'options'], emits: ['update:modelValue'], template: '<div class="select" />' },
+	NcDialog: {
+		name: 'NcDialog',
+		emits: ['update:open'],
+		props: ['name'],
+		template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+	},
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['update:open'],
+		props: ['name'],
+		template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+	},
+	NcButton: {
+		emits: ['click'],
+		props: ['disabled'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
+	NcTextField: {
+		name: 'NcTextField',
+		props: ['modelValue', 'error', 'helperText'],
+		emits: ['update:modelValue'],
+		template:
+			'<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+	},
+	NcCheckboxRadioSwitch: {
+		name: 'NcCheckboxRadioSwitch',
+		props: ['modelValue', 'disabled'],
+		emits: ['update:modelValue'],
+		template:
+			'<label class="switch"><input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>',
+	},
+	NcSelect: {
+		name: 'NcSelect',
+		props: ['modelValue', 'options'],
+		emits: ['update:modelValue'],
+		template: '<div class="select" />',
+	},
 }
 
 /**
@@ -59,7 +92,10 @@ function field(wrapper, id) {
 
 describe('CreateAccessLinkDialog', () => {
 	it('sends what was typed and ticked: label, comment off, upload on, date and password', async () => {
-		const wrapper = mountDialog(CreateAccessLinkDialog, { caseId: 'case-1', open: true })
+		const wrapper = mountDialog(CreateAccessLinkDialog, {
+			caseId: 'case-1',
+			open: true,
+		})
 
 		await field(wrapper, 'access-link-label').setValue('Welstandscommissie')
 		await field(wrapper, 'access-link-expiry').setValue('2026-12-31')
@@ -70,27 +106,41 @@ describe('CreateAccessLinkDialog', () => {
 		await switches[2].setValue(true)
 		await button(wrapper, 'Create the link').trigger('click')
 
-		expect(wrapper.emitted('created')).toEqual([[{
-			caseId: 'case-1',
-			shareType: 'link',
-			label: 'Welstandscommissie',
-			capabilities: ['read', 'upload'],
-			expiresAt: '2026-12-31',
-			password: 's3cret',
-			sharedDocuments: [],
-		}]])
+		expect(wrapper.emitted('created')).toEqual([
+			[
+				{
+					caseId: 'case-1',
+					shareType: 'link',
+					label: 'Welstandscommissie',
+					capabilities: ['read', 'upload'],
+					expiresAt: '2026-12-31',
+					password: 's3cret',
+					sharedDocuments: [],
+				},
+			],
+		])
 	})
 
 	it('lists the case documents only when there are some, and sends the ticked ones', async () => {
-		expect(mountDialog(CreateAccessLinkDialog, { caseId: 'case-1' }).text()).not.toContain('Documents to send with it')
+		expect(
+			mountDialog(CreateAccessLinkDialog, { caseId: 'case-1' }).text(),
+		).not.toContain('Documents to send with it')
 
 		const wrapper = mountDialog(CreateAccessLinkDialog, {
 			caseId: 'case-1',
-			documents: [{ id: 'd1', name: 'Aanvraag.pdf' }, { id: 'd2', name: 'Tekening.pdf' }],
+			documents: [
+				{ id: 'd1', name: 'Aanvraag.pdf' },
+				{ id: 'd2', name: 'Tekening.pdf' },
+			],
 		})
 		expect(wrapper.text()).toContain('Documents to send with it')
-		const docSwitches = wrapper.findAll('.switch').filter((s) => s.text().endsWith('.pdf'))
-		expect(docSwitches.map((s) => s.text())).toEqual(['Aanvraag.pdf', 'Tekening.pdf'])
+		const docSwitches = wrapper
+			.findAll('.switch')
+			.filter((s) => s.text().endsWith('.pdf'))
+		expect(docSwitches.map((s) => s.text())).toEqual([
+			'Aanvraag.pdf',
+			'Tekening.pdf',
+		])
 
 		await docSwitches[1].find('input').setValue(true)
 		await docSwitches[0].find('input').setValue(true)
@@ -105,10 +155,13 @@ describe('CreateAccessLinkDialog', () => {
 		expect(payload.password).toBeNull()
 	})
 
-	it('passes the dialog\'s open state on and closes on cancel', async () => {
-		const wrapper = mountDialog(CreateAccessLinkDialog, { caseId: 'case-1', open: true })
+	it("passes the dialog's open state on and closes on cancel", async () => {
+		const wrapper = mountDialog(CreateAccessLinkDialog, {
+			caseId: 'case-1',
+			open: true,
+		})
 
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		await button(wrapper, 'Cancel').trigger('click')
 
 		expect(wrapper.emitted('update:open')).toEqual([[false], [false]])
@@ -117,7 +170,10 @@ describe('CreateAccessLinkDialog', () => {
 })
 
 describe('RolEditorDialog', () => {
-	const parents = [{ id: 'r-root', label: 'Gemeente' }, { id: 'r-vth', label: 'VTH' }]
+	const parents = [
+		{ id: 'r-root', label: 'Gemeente' },
+		{ id: 'r-vth', label: 'VTH' },
+	]
 
 	it('titles a new role and refuses to save it without a name', async () => {
 		const wrapper = mountDialog(RolEditorDialog, { parentOptions: parents })
@@ -126,37 +182,58 @@ describe('RolEditorDialog', () => {
 		await button(wrapper, 'Save').trigger('click')
 
 		expect(wrapper.emitted('save')).toBeUndefined()
-		expect(wrapper.vm.errors).toEqual({ name: 'Naam is required' })
-		expect(wrapper.findAllComponents({ name: 'NcTextField' })[0].props('error')).toBe(true)
+		expect(wrapper.vm.errors).toEqual({ roleName: 'Naam is required' })
+		expect(
+			wrapper.findAllComponents({ name: 'NcTextField' })[0].props('error'),
+		).toBe(true)
 	})
 
 	it('saves what was typed and picked through the controls', async () => {
 		const wrapper = mountDialog(RolEditorDialog, { parentOptions: parents })
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
-		expect(selects[0].props('modelValue')).toEqual({ id: 'employee', label: 'Employee' })
+		expect(selects[0].props('modelValue')).toEqual({
+			id: 'ambtelijk',
+			label: 'Employee',
+		})
 		expect(selects[1].props('modelValue')).toEqual(parents[0])
 
 		await field(wrapper, 'rol-naam').setValue('Vergunningverlener')
-		selects[0].vm.$emit('update:modelValue', { id: 'teamleider', label: 'Team leader' })
+		selects[0].vm.$emit('update:modelValue', {
+			id: 'bestuurlijk',
+			label: 'Governing Body',
+		})
 		selects[1].vm.$emit('update:modelValue', parents[1])
 		await field(wrapper, 'rol-afdeling').setValue('Ruimte')
 		await field(wrapper, 'rol-team').setValue('Vergunningen')
 		await field(wrapper, 'rol-niveau').setValue('3')
 		await button(wrapper, 'Save').trigger('click')
 
-		expect(wrapper.emitted('save')).toEqual([[{
-			name: 'Vergunningverlener',
-			type: 'teamleider',
-			parentRole: 'r-vth',
-			department: 'Ruimte',
-			team: 'Vergunningen',
-			mandateLevel: 3,
-		}]])
+		expect(wrapper.emitted('save')).toEqual([
+			[
+				{
+					roleName: 'Vergunningverlener',
+					roleType: 'bestuurlijk',
+					parentRoleId: 'r-vth',
+					department: 'Ruimte',
+					team: 'Vergunningen',
+					mandateLevel: 3,
+					permissions: [],
+				},
+			],
+		])
 		expect(selects[1].props('modelValue')).toEqual(parents[1])
 	})
 
 	it('clears type and parent when unpicked, and a non-number level becomes 0', async () => {
-		const wrapper = mountDialog(RolEditorDialog, { role: { name: 'Jurist', type: 'manager', parentRole: 'r-vth', mandateLevel: 4 }, parentOptions: parents })
+		const wrapper = mountDialog(RolEditorDialog, {
+			role: {
+				roleName: 'Jurist',
+				roleType: 'extern',
+				parentRoleId: 'r-vth',
+				mandateLevel: 4,
+			},
+			parentOptions: parents,
+		})
 		expect(wrapper.find('h2').text()).toBe('Edit role')
 		expect(field(wrapper, 'rol-niveau').element.value).toBe('4')
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
@@ -166,14 +243,21 @@ describe('RolEditorDialog', () => {
 		await field(wrapper, 'rol-niveau').setValue('abc')
 		await wrapper.vm.$nextTick()
 
-		expect(wrapper.vm.form).toMatchObject({ type: '', parentRole: '', mandateLevel: 0 })
-		expect(selects[0].props('modelValue')).toEqual({ id: 'employee', label: 'Employee' })
+		expect(wrapper.vm.form).toMatchObject({
+			roleType: 'ambtelijk',
+			parentRoleId: '',
+			mandateLevel: 0,
+		})
+		expect(selects[0].props('modelValue')).toEqual({
+			id: 'ambtelijk',
+			label: 'Employee',
+		})
 		expect(selects[1].props('modelValue')).toEqual(parents[0])
 	})
 
 	it('closes on cancel and when the dialog closes, not when it opens', async () => {
 		const wrapper = mountDialog(RolEditorDialog, {})
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 
 		dialog.vm.$emit('update:open', true)
 		dialog.vm.$emit('update:open', false)

@@ -18,7 +18,9 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -31,24 +33,41 @@ const caseDetail = buildProfiledManifest(
 	fragments,
 	readJson('src', 'menu-layout.simple.json'),
 ).pages.find((page) => page.id === 'CaseDetail').config
-const caseType = readJson('lib', 'Settings', 'register.d', '90-case-type-header-actions.json').components.schemas.caseType.properties
+const caseType = readJson(
+	'lib',
+	'Settings',
+	'register.d',
+	'90-case-type-header-actions.json',
+).components.schemas.caseType.properties
 
 describe('a case type declares the header row of its cases', () => {
-	it('reads the case type\'s header actions first, then its quick actions', () => {
-		expect(caseDetail.quickActionsFrom).toEqual(['@context.caseType.headerActions', '@context.caseType.quickActions'])
+	it("reads the case type's header actions first, then its quick actions", () => {
+		expect(caseDetail.quickActionsFrom).toEqual([
+			'@context.caseType.headerActions',
+			'@context.caseType.quickActions',
+		])
 	})
 
 	it('reads the primary button from the case type', () => {
 		expect(caseDetail.primaryActionFrom).toBe('@context.caseType.primaryAction')
 	})
 
-	it('resolves @context.caseType from the case\'s own case type', () => {
-		expect(caseDetail.visibilityContext.caseType).toMatchObject({ field: 'caseType', schema: 'caseType' })
+	it("resolves @context.caseType from the case's own case type", () => {
+		expect(caseDetail.visibilityContext.caseType).toMatchObject({
+			field: 'caseType',
+			schema: 'caseType',
+		})
 	})
 
-	it('keeps the page\'s own row for a case type that declares nothing', () => {
-		const ids = caseDetail.quickActions.map((entry) => (typeof entry === 'string' ? entry : entry.id))
-		expect(ids).toEqual(['send-digital-post', 'generate-document', 'log-contact'])
+	it("keeps the page's own row for a case type that declares nothing", () => {
+		const ids = caseDetail.quickActions.map((entry) =>
+			typeof entry === 'string' ? entry : entry.id,
+		)
+		expect(ids).toEqual([
+			'send-digital-post',
+			'generate-document',
+			'log-contact',
+		])
 	})
 
 	it('reads keys the case type schema declares, as ids', () => {

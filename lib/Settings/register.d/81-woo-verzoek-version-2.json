@@ -29,6 +29,7 @@
         "remedy": {
           "enabled": true,
           "kind": "bezwaar",
+          "onExpiry": ["archiveDecision"],
           "termDays": 42,
           "body": "het college van burgemeester en wethouders",
           "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -548,7 +549,7 @@
         "role": "intake",
         "colour": "blue",
         "publicLabel": {"nl": "Ontvangen", "en": "Received"},
-        "publicDescription": "Uw verzoek is binnen. Wij sturen u een ontvangstbevestiging."
+        "publicDescription": {"nl": "Uw verzoek is binnen. Wij sturen u een ontvangstbevestiging.", "en": "We have your request. We send you an acknowledgement of receipt."}
       },
       {
         "@self": {
@@ -567,7 +568,7 @@
         "role": "in-progress",
         "colour": "purple",
         "publicLabel": {"nl": "In behandeling", "en": "In progress"},
-        "publicDescription": "Wij zoeken de documenten waar uw verzoek over gaat."
+        "publicDescription": {"nl": "Wij zoeken de documenten waar uw verzoek over gaat.", "en": "We are looking for the documents your request is about."}
       },
       {
         "@self": {
@@ -586,7 +587,7 @@
         "role": "review",
         "colour": "teal",
         "publicLabel": {"nl": "Besluit", "en": "Decision"},
-        "publicDescription": "Wij nemen een besluit op uw verzoek."
+        "publicDescription": {"nl": "Wij nemen een besluit op uw verzoek.", "en": "We are deciding on your request."}
       },
       {
         "@self": {
@@ -605,7 +606,7 @@
         "role": "review",
         "colour": "green",
         "publicLabel": {"nl": "Besluit genomen", "en": "Decision taken"},
-        "publicDescription": "Het besluit en de openbare documenten worden gepubliceerd."
+        "publicDescription": {"nl": "Het besluit en de openbare documenten worden gepubliceerd.", "en": "The decision and the public documents are being published."}
       },
       {
         "@self": {
@@ -622,8 +623,8 @@
         "isFinal": true,
         "role": "closed",
         "colour": "green",
-        "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
-        "publicDescription": "Uw verzoek is afgehandeld."
+        "publicLabel": {"nl": "Afgerond", "en": "Completed"},
+        "publicDescription": {"nl": "Uw verzoek is afgehandeld.", "en": "Your request has been dealt with."}
       },
       {
         "@self": {
@@ -752,7 +753,8 @@
         "definition": "Onderwerp van het verzoek",
         "description": "Waarover de verzoeker informatie vraagt",
         "propertyType": "string",
-        "isRequired": true
+        "isRequired": true,
+        "portalVisible": true
       },
       {
         "@self": {
@@ -767,7 +769,8 @@
         "definition": "Periode van",
         "description": "Begindatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
-        "isRequired": false
+        "isRequired": false,
+        "portalVisible": true
       },
       {
         "@self": {
@@ -782,7 +785,58 @@
         "definition": "Periode tot",
         "description": "Einddatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
-        "isRequired": false
+        "isRequired": false,
+        "portalVisible": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-soortdocumenten-v2"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a002",
+        "name": "soortDocumenten",
+        "title": {"nl": "Soort documenten", "en": "Type of documents"},
+        "order": 9,
+        "definition": "Soort documenten",
+        "description": "Welke soorten documenten de verzoeker vraagt, zoals nota's, adviezen of verslagen",
+        "propertyType": "string",
+        "isRequired": false,
+        "portalVisible": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-ontvangenvia-v2"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a002",
+        "name": "ontvangenVia",
+        "title": {"nl": "Ontvangen via", "en": "Received through"},
+        "order": 10,
+        "definition": "Ontvangen via",
+        "description": "Langs welke weg het verzoek binnenkwam, zoals het portaal met DigiD, de post of e-mail; de verzoeker leest het op de eigen zaakpagina",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true,
+        "portalVisible": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-contactpersoon-v2"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a002",
+        "name": "contactpersoon",
+        "title": {"nl": "Contact", "en": "Contact"},
+        "order": 11,
+        "definition": "Contactpersoon",
+        "description": "Bij wie de verzoeker terecht kan met vragen over het verzoek, naam en functie",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true,
+        "portalVisible": true
       },
       {
         "@self": {

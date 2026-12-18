@@ -18,12 +18,13 @@
 	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="heading"
 		data-testid="remedy-lodge-dialog"
 		@closing="$emit('close')">
 		<div v-if="lodged === null" class="remedy-lodge">
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="receivedDate"
 				data-testid="remedy-lodge-received"
 				type="date"
@@ -106,19 +107,19 @@
 				</NcButton>
 			</template>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
@@ -164,16 +165,18 @@ function lodging(dialog) {
  */
 function lodgeRefusal(failure) {
 	const data = failure?.response?.data
-	return String(data?.message || data?.error || t('dossiq', 'This could not be registered.'))
+	return String(
+		data?.message || data?.error || t('dossiq', 'This could not be registered.'),
+	)
 }
 
 export default {
 	name: 'RemedyLodgeDialog',
 
 	components: {
+		LabelledDatePicker,
 		NcButton,
-		NcDateTimePicker,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextArea,
 	},
@@ -268,7 +271,15 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(generateUrl(String(this.lodgeUrl).replace('{caseId}', encodeURIComponent(this.targetCaseId))), lodging(this))
+				const { data } = await axios.post(
+					generateUrl(
+						String(this.lodgeUrl).replace(
+							'{caseId}',
+							encodeURIComponent(this.targetCaseId),
+						),
+					),
+					lodging(this),
+				)
 				this.lodged = data || {}
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {

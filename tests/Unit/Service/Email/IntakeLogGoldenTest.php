@@ -48,6 +48,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Email\IntakeLog
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeLogGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

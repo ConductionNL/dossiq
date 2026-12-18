@@ -32,7 +32,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeCaseTypesTest extends TestCase {
 
@@ -217,7 +218,7 @@ class IntakeCaseTypesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-shipped-default-is-quiet/specs/case-intake-destination/spec.md
+	 * @spec openspec/specs/case-intake-destination/spec.md
 	 */
 	public function testAShippedReferenceNothingAnswersToIsNoWarning(): void {
 		$logger = $this->createMock(LoggerInterface::class);

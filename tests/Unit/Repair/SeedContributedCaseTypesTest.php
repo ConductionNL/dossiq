@@ -64,6 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/case-types/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SeedContributedCaseTypesTest extends TestCase {
 

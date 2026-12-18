@@ -41,11 +41,12 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copy the legacy objection key onto the schema-declared one.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 class BackfillAdviceRequestObjection implements IRepairStep {
 
@@ -70,8 +71,9 @@ class BackfillAdviceRequestObjection implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Backfill bacAdviceRequest.bezwaar from the legacy objectionProceeding key';
 	}//end getName()
@@ -87,8 +89,9 @@ class BackfillAdviceRequestObjection implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

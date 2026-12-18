@@ -43,7 +43,7 @@ final class ObjectArray {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function toArray(mixed $value): array {
 		if (is_array($value) === true) {
@@ -64,7 +64,7 @@ final class ObjectArray {
 	 *
 	 * @return array<mixed> The array.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function ofObject(object $value): array {
 		if (method_exists($value, 'jsonSerialize') === true) {

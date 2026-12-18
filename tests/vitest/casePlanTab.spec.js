@@ -25,7 +25,7 @@
  * assertions here would be a second answer to a question the panel does not
  * own, and it would go on passing after the server's answer changed.
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 import fs from 'fs'
@@ -61,7 +61,9 @@ describe('the family plan reaches the case page', () => {
 		// review-due banner and grouped cards, so no registry key answers for
 		// it any more.
 		expect(widget.type).toBe('sections')
-		expect(widget.content.sections.map((section) => section.widget.type)).toEqual(['banner', 'grouped-cards'])
+		expect(
+			widget.content.sections.map((section) => section.widget.type),
+		).toEqual(['banner', 'grouped-cards'])
 		expect(registrySource).not.toContain(`'${OLD_KEY}': {`)
 		expect(registrySource).not.toContain('CasePlanSociaalDomeinPanel')
 	})

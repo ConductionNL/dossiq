@@ -187,7 +187,12 @@ describe('the Objects tab on the case page', () => {
 		const sections = panels
 			.caseWidget('case-related-panel')
 			.content.sections.map((section) => section.widget.id)
+		// Above the lists only the two split banners: the reference on a
+		// split original (REQ-CM-50) and the origin on the case a split
+		// opened (REQ-CM-51). Each draws on its own side of a split alone.
 		expect(sections).toEqual([
+			'case-split-reference',
+			'case-split-origin',
 			'case-related',
 			'case-programme',
 			'case-sub-cases',

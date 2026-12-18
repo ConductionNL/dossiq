@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Routing\Strategy;
 
 use OCA\Dossiq\Service\Routing\PoolMembership;
 use OCA\Dossiq\Service\Routing\RoutingStrategyInterface;
+use Override;
 
 /**
  * Least-loaded strategy.
@@ -53,6 +54,7 @@ class LeastLoadedStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function name(): string {
 		return 'least-loaded';
 	}//end name()
@@ -72,6 +74,7 @@ class LeastLoadedStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function resolve(array $rule, array $case, array $roles): array {
 		$target = (string)($rule['roleType'] ?? '');
 		if ($target === '') {

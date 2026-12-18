@@ -130,7 +130,7 @@ class SystemCaseStore {
 	 *
 	 * @return array<string, mixed>|null The current version, or null when the id names nothing.
 	 *
-	 * @spec openspec/changes/woo-five-steps/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
 	 */
 	public function currentCaseType(object $objectService, string $register, string $caseTypeId): ?array {
 		$current = $this->caseType(objectService: $objectService, register: $register, caseTypeId: $caseTypeId);

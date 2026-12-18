@@ -1,0 +1,22 @@
+{
+  "_note": "case-lifecycle-final (or-11 HANDOFF 5 Dec 2026, openregister archiving-as-a-process-with-sign-off 7.1 and 8.5): a case's lifecycle field is status, a $ref to a statusType row each tenant creates, so a static list of final states names nothing and OpenRegister never saw a case close. The reference form tells it that a case has ended when its status row says isFinal, the same flag dossiq's own close reads, so OpenRegister's archival nomination runs when a case closes. No x-openregister-archival is declared: that annotation also arms OpenRegister's hourly retention sweep, which deletes rows whose term has run out, and a case leaves only through a signed-off destruction list (cases-are-archival-no-delete). case moves to 1.82.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare. 1.83.0 (6 Dec 2026, case-status-on-the-openregister-edges-lifecycle 4.1): the base block now declares the edges mode in place of the provider, so it moves again.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.83.0",
+        "configuration": {
+          "x-openregister-lifecycle": {
+            "final": {
+              "from": "statusType",
+              "field": "isFinal"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -27,12 +27,15 @@
         "version": "1.73.0",
         "properties": {
           "overdueEscalatedAt": {
+            "matchType": "range",
+            "inputControl": "date-range",
             "type": "string",
             "format": "date-time",
             "title": "Escalated at",
             "description": "When the case was escalated because its term ran out. Empty: not escalated."
           },
           "overdueEscalatedTo": {
+            "inputControl": "multiselect",
             "type": "array",
             "title": "Escalated to",
             "description": "The users told when the case was escalated.",
@@ -41,6 +44,8 @@
             }
           },
           "overdueEscalatedRole": {
+            "matchType": "exact",
+            "inputControl": "select",
             "type": "string",
             "title": "Escalated to role",
             "description": "The name of the role type the users were told under (Klachtencoördinator). Empty when the role type has no name."

@@ -243,8 +243,12 @@ class ObjectReadGrants {
 			return;
 		}
 
-		$register = $this->container->get(self::REGISTER_MAPPER)->find($this->settingsService->getConfigValue('register'));
-		$schemaEntity = $this->container->get(self::SCHEMA_MAPPER)->find($schema);
+		// Register and schema are metadata, read regardless of the runner: the
+		// reconcile runs as the background service account, whose active
+		// organisation need not own dossiq's register, and the caller-scoped read
+		// threw (every private record whose owning group was not yet set refused).
+		$register = $this->container->get(self::REGISTER_MAPPER)->find($this->settingsService->getConfigValue('register'), false, false);
+		$schemaEntity = $this->container->get(self::SCHEMA_MAPPER)->find($schema, [], false, false);
 		$this->service(name: self::OWNERSHIP)?->setOwnerGroup($register, $schemaEntity, $object, $group);
 	}//end ownGroup()
 

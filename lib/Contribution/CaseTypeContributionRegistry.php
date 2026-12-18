@@ -50,6 +50,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Collects the case types other installed apps contribute.
@@ -178,6 +179,7 @@ class CaseTypeContributionRegistry implements CaseTypeContributionRegistryInterf
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function all(): array {
 		$out = [];
 

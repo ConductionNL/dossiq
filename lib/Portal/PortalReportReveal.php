@@ -41,8 +41,6 @@ class PortalReportReveal {
 	 * @param string             $motivation     Why it was asked for.
 	 * @param array<int, string> $revealedFields Which fields were shown, by name.
 	 * @param string             $occurredAt     When, ISO 8601.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Every parameter is part of the record of the reveal, as on portaliq's event.
 	 */
 	public function __construct(
 		public readonly string $reportId,

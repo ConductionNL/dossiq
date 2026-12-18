@@ -74,7 +74,7 @@
             "subsidieBeschikking": {
                 "slug": "subsidieBeschikking",
                 "icon": "Gavel",
-                "version": "1.0.1",
+                "version": "1.1.0",
                 "searchable": false,
                 "x-schema-org": "schema:Permit",
                 "title": "Subsidiebeschikking",
@@ -99,7 +99,12 @@
                     "signedOn": { "title": "Signed On", "type": "string", "format": "date-time", "description": "Signing timestamp" },
                     "decisionDate": { "title": "Decision Date", "type": "string", "format": "date", "description": "Decision date" },
                     "publicationDate": { "title": "Publication Date", "type": "string", "format": "date", "description": "Publication date" },
-                    "status": { "title": "Status", "type": "string", "enum": ["draft", "granted", "withdrawn"], "default": "draft", "description": "Decision status", "facetable": true }
+                    "status": { "title": "Status", "type": "string", "enum": ["draft", "granted", "withdrawn"], "default": "draft", "description": "Decision status as the subsidy register reads it: the current status where it is one of these, else draft. Kept in step with currentStatus.", "facetable": true },
+                    "currentStatus": { "title": "Current Status", "type": "string", "enum": ["draft", "approved", "signed", "granted", "withdrawn"], "default": "draft", "description": "Where the grant decision is on the decision-document lifecycle: signing approves and signs it, granting is the lifecycle's sent (procedures-are-configuration-dossiq T08 path 2). Grants stored before it are moved here by the MoveDecisionStatusOntoCurrentStatus repair step.", "facetable": true },
+                    "approvedBy": { "title": "Approved By", "type": "string", "description": "UID that approved the grant decision; the signer, since signing approves it" },
+                    "approvedAt": { "title": "Approved At", "type": "string", "format": "date-time", "description": "Approval timestamp" },
+                    "signedAt": { "title": "Signed At", "type": "string", "format": "date-time", "description": "When the lifecycle marked it signed" },
+                    "sentAt": { "title": "Granted At", "type": "string", "format": "date-time", "description": "When it was granted (the lifecycle's sent)" }
                 }
             },
             "subsidieUitvoering": {

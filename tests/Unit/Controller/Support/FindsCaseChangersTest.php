@@ -20,7 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\AnswersSignedOutCallers;
 use OCA\Dossiq\Controller\Support\FindsCaseChangers;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
@@ -29,14 +29,15 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\FindsCaseChangers
+ * @uses \OCA\Dossiq\Controller\Support\AnswersSignedOutCallers
  */
 class FindsCaseChangersTest extends TestCase {
 
 	private function host(?IUser $user, bool $mayChange): object {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(CaseAccessGuardInterface::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayChange);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$guard->method('allowsHandle')->willReturn($mayChange);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
@@ -46,7 +47,7 @@ class FindsCaseChangersTest extends TestCase {
 
 			public function __construct(
 				private readonly IUserSession $userSession,
-				private readonly CaseAccessGuardInterface $caseAccessGuard,
+				private readonly CaseAccessQuestionInterface $caseAccessGuard,
 				private readonly IL10N $l10n,
 			) {
 			}

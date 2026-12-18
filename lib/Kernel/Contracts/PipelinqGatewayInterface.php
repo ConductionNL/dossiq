@@ -44,7 +44,7 @@ interface PipelinqGatewayInterface {
 	 *
 	 * @return bool True when pipelinq's services can be resolved.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
 	 */
 	public function isAvailable(): bool;
 
@@ -75,7 +75,7 @@ interface PipelinqGatewayInterface {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>>|null Tickets per reference, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-11-28-party-tickets-all-with-reference/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-partys-tickets-card-lists-its-handled-tickets-too
 	 */
 	public function ticketsByMasterEntity(array $refs, string $status): ?array;
 }//end interface

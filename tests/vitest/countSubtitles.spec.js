@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const full = read('src/manifest.json')
 const simple = read('src/menu-layout.simple.json')
 const organisations = read('src/manifest.d/67-environment-organisations.json')
@@ -47,7 +47,7 @@ describe('the count subtitles', () => {
 		}
 	})
 
-	it('the case\'s contact moments say how many are recorded, beside the title as the board draws it', () => {
+	it("the case's contact moments say how many are recorded, beside the title as the board draws it", () => {
 		const [list] = widgets(simple, 'case-contact-moments-card')
 		expect(nl[list.content.headerNote]).toBe(
 			'{total} vastgelegd · de automatische ontvangstbevestiging staat wel in het gesprek, maar telt hier niet mee',
@@ -57,7 +57,9 @@ describe('the count subtitles', () => {
 
 	it('the set-up steps say how many are done, at the right of the title as the board draws it', () => {
 		const [list] = widgets(organisations, 'organisation-onboarding')
-		expect(nl[list.content.headerNote]).toBe('{count:status=completed} van {total} stappen klaar')
+		expect(nl[list.content.headerNote]).toBe(
+			'{count:status=completed} van {total} stappen klaar',
+		)
 		expect(list.content.headerSubtitle).toBeUndefined()
 	})
 

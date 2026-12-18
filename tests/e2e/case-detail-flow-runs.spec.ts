@@ -28,9 +28,9 @@
  * or OpenRegister refuses a seeding call, the spec fails naming it rather
  * than skipping: a skip cannot tell "not seeded" from "the seeder is broken".
  *
- * @e2e pending proof rig: written against the widget's DOM contract and the
- * OpenRegister endpoints it reads; not yet run against an instance serving
- * this bundle (the local instance mounts another checkout as dossiq).
+ * Proven live on 5 Dec 2026: 5 passed on Nextcloud 34 + PostgreSQL 16 with
+ * OpenRegister main and dossiq development (openregister
+ * flow-runs-subject-scope 5.3).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -88,9 +88,11 @@ async function typesShowingFlows(api: APIRequestContext): Promise<Set<string>> {
 		types
 			.filter((type) => {
 				const cards = (type as Record<string, unknown>).overviewCards
-				return !Array.isArray(cards)
+				return (
+					!Array.isArray(cards)
 					|| cards.length === 0
 					|| cards.includes('case-flow-runs')
+				)
 			})
 			.map((type) => objectId(type)),
 	)
@@ -164,7 +166,8 @@ test.describe('Case detail — flow runs widget', () => {
 		// had nothing to open there.
 		const showsFlows = await typesShowingFlows(page.request)
 		const caseType = (await adoptableCaseTypes(page.request)).find((type) =>
-			showsFlows.has(objectId(type)))
+			showsFlows.has(objectId(type)),
+		)
 		expect(
 			caseType,
 			'No published case type draws the Flows card on its case page.',
@@ -370,6 +373,47 @@ test.describe('Case detail — flow runs widget', () => {
 			).toHaveCount(1)
 		})
 
+		test("a finished run shows up in the case's run history", async ({
+			page,
+		}) => {
+			// The run beforeAll started ran with `sync: true`, so it has already
+			// ended: it must be in the completed read for this case, with a
+			// terminal status, and not in the live one.
+			const read = async (
+				surface: string,
+			): Promise<Array<Record<string, unknown>>> => {
+				const response = await page.request.get(
+					`${OR_API}/flow-runs/${surface}?subject=${encodeURIComponent(seeded.caseWithRun)}&limit=50`,
+				)
+				expect(
+					response.ok(),
+					`GET /api/flow-runs/${surface}?subject= must answer: the widget reads it.`,
+				).toBeTruthy()
+				return ((await response.json())?.results ?? []) as Array<
+					Record<string, unknown>
+				>
+			}
+			const finished = (await read('completed')).find(
+				(row) => row.uuid === seeded.run,
+			)
+			expect(
+				finished,
+				'the finished run must be in the case history',
+			).toBeDefined()
+			expect(['completed', 'stopped', 'dead_letter', 'failed']).toContain(
+				String(finished?.status),
+			)
+			expect(
+				(await read('active')).some((row) => row.uuid === seeded.run),
+				'a finished run must not be listed as live',
+			).toBe(false)
+
+			const widget = await openCase(page, seeded.caseWithRun)
+			await expect(
+				widget.locator(ROW, { hasText: seeded.flowName }),
+			).toHaveCount(1, { timeout: 15000 })
+		})
+
 		test('clicking a run opens that run on the flow page, on the graph it ran', async ({
 			page,
 		}) => {
@@ -435,8 +479,11 @@ test.describe('Case detail — flow runs widget', () => {
 		const showsFlows = await typesShowingFlows(page.request)
 
 		const quiet = cases.find(
-			(c) => !withRuns.has(objectId(c))
-				&& showsFlows.has(String((c as Record<string, unknown>).caseType ?? '')),
+			(c) =>
+				!withRuns.has(objectId(c))
+				&& showsFlows.has(
+					String((c as Record<string, unknown>).caseType ?? ''),
+				),
 		)
 		expect(
 			quiet,

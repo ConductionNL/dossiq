@@ -35,7 +35,9 @@ describe('Related cases card', () => {
 	// its title and never a bare uuid, planned rows that open nothing) is the
 	// library related widget's now, with these cases ported to nextcloud-vue
 	// CnRelatedObjectsWidgetSources. dossiq's half is the declaration.
-	const manifest = JSON.parse(readFileSync(resolve(here, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		readFileSync(resolve(here, '../../src/manifest.json'), 'utf8'),
+	)
 	const related = manifest.pages
 		.find((page) => page.id === 'CaseDetail')
 		.config.widgets.find((widget) => widget.id === 'case-related-panel')
@@ -48,14 +50,23 @@ describe('Related cases card', () => {
 	})
 
 	it('shows the parent case by its title, and relations only with a readable title', () => {
-		expect(related.content.referenceSections[0]).toMatchObject({ field: 'parentCase', schema: 'case' })
-		expect(related.content.extraSources.find((source) => source.key === 'relations').requireLabel).toBe(true)
+		expect(related.content.referenceSections[0]).toMatchObject({
+			field: 'parentCase',
+			schema: 'case',
+		})
+		expect(
+			related.content.extraSources.find((source) => source.key === 'relations')
+				.requireLabel,
+		).toBe(true)
 	})
 
 	it('opens the case a row names, and nothing for a planned row', () => {
 		const [planned, relations] = related.content.extraSources
 		expect(planned.static).toBe(true)
-		expect(relations.rowRoute).toEqual({ name: 'CaseDetail', params: { id: '{caseId}' } })
+		expect(relations.rowRoute).toEqual({
+			name: 'CaseDetail',
+			params: { id: '{caseId}' },
+		})
 	})
 
 	it('relies on a rule the library still has: showObjects gates the /uses and /used reads', () => {

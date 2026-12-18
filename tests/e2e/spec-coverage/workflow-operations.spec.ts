@@ -80,13 +80,18 @@ test.describe('Case map', () => {
 	 * zoom and the auto-fit are not claimed here.
 	 */
 	// @e2e openspec/specs/case-map-overview/spec.md#scenario-overview-01a-display-all-cases-on-map
-	test('the case map renders the Cases index in map view, a point as a pin and a shape as a path', async ({ page }) => {
+	test('the case map renders the Cases index in map view, a point as a marker and a shape as a path', async ({
+		page,
+	}) => {
 		const rows = [
 			{
 				id: 'e2e-overview-point',
 				title: 'Overview case with a point',
 				status: 'open',
-				geometry: JSON.stringify({ type: 'Point', coordinates: [5.12, 52.09] }),
+				geometry: JSON.stringify({
+					type: 'Point',
+					coordinates: [5.12, 52.09],
+				}),
 			},
 			{
 				id: 'e2e-overview-polygon',
@@ -94,15 +99,28 @@ test.describe('Case map', () => {
 				status: 'open',
 				geometry: {
 					type: 'Polygon',
-					coordinates: [[[4.89, 52.37], [4.9, 52.37], [4.9, 52.38], [4.89, 52.37]]],
+					coordinates: [
+						[
+							[4.89, 52.37],
+							[4.9, 52.37],
+							[4.9, 52.38],
+							[4.89, 52.37],
+						],
+					],
 				},
 			},
-			{ id: 'e2e-overview-nowhere', title: 'Overview case without a location', status: 'open' },
+			{
+				id: 'e2e-overview-nowhere',
+				title: 'Overview case without a location',
+				status: 'open',
+			},
 		]
-		await page.route(/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/, (route) =>
-			route.request().method() === 'GET'
-				? route.fulfill({ json: { results: rows, total: rows.length } })
-				: route.fallback(),
+		await page.route(
+			/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/,
+			(route) =>
+				route.request().method() === 'GET'
+					? route.fulfill({ json: { results: rows, total: rows.length } })
+					: route.fallback(),
 		)
 		await navToRoute(page, '/cases')
 		await page.goto(new URL('?_view=map', page.url()).href)
@@ -111,14 +129,26 @@ test.describe('Case map', () => {
 			timeout: 30_000,
 		})
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		// CnMapWidget draws a point without a marker number as a status-coloured
+		// circle marker, an SVG path in the overlay pane like the polygon; only a
+		// numbered point or a configured icon becomes a `.leaflet-marker-icon`.
+		// A circle's path is drawn with arcs (`a`), a polygon's with lines only.
+		const shapes = page.locator('.leaflet-overlay-pane path.leaflet-interactive')
 		await expect(
-			page.locator('.leaflet-marker-pane .leaflet-marker-icon'),
-			'the point case is drawn as one marker, the unlocated case as none',
-		).toHaveCount(1, { timeout: 15_000 })
-		await expect(
-			page.locator('.leaflet-overlay-pane path.leaflet-interactive'),
+			shapes,
+			'the point and the polygon are drawn, the unlocated case is not',
+		).toHaveCount(2, { timeout: 15_000 })
+		const outlines = await shapes.evaluateAll((paths) =>
+			paths.map((p) => p.getAttribute('d') ?? ''),
+		)
+		expect(
+			outlines.filter((d) => /a/i.test(d)),
+			'the point case is drawn as one circle marker',
+		).toHaveLength(1)
+		expect(
+			outlines.filter((d) => !/a/i.test(d)),
 			'the polygon case is drawn as one shape',
-		).toHaveCount(1, { timeout: 15_000 })
+		).toHaveLength(1)
 	})
 })
 
@@ -152,7 +182,9 @@ test.describe('Subsidies are a view of the case list', () => {
 		).toBeAttached({ timeout: 30_000 })
 		// A subsidie-aanvraag IS a case, so the create control is the case one.
 		await expect(
-			page.getByRole('button', { name: /^(Add (Item|Case)|New case)$/ }).first(),
+			page
+				.getByRole('button', { name: /^(Add (Item|Case)|New case)$/ })
+				.first(),
 		).toBeVisible({ timeout: 30_000 })
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 		expect(errors, errors.join('\n')).toEqual([])
@@ -204,7 +236,10 @@ test.describe('Features & roadmap page', () => {
 		// The suggest-a-feature link sits in the page's Actions menu. It is a
 		// link to the forge's feature-request form (nextcloud-vue 2.36.4
 		// removed the in-product suggestion modal, team decision 2026-09-04).
-		await page.locator('main').getByRole('button', { name: 'Actions', exact: true }).click()
+		await page
+			.locator('main')
+			.getByRole('button', { name: 'Actions', exact: true })
+			.click()
 		await expect(
 			page.getByRole('menuitem', { name: 'Suggest feature' }),
 		).toBeVisible()

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\NewCaseIdentity;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
+use OCA\Dossiq\Service\Term\NewCaseTermContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,6 +45,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  * @uses   \OCA\Dossiq\Listener\CreatedCase
  * @uses   \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
 final class NewCaseTermBindingTest extends TestCase {
 
@@ -99,6 +102,30 @@ final class NewCaseTermBindingTest extends TestCase {
 	}//end testTheTermStartsAtReceiptAndTheOtherClocksFollow()
 
 	/**
+	 * Without the case terms service only the statutory term binds, and
+	 * nothing is warned about the clocks that are not there.
+	 *
+	 * @return void
+	 */
+	public function testWithoutCaseTermsOnlyTheStatutoryTermBinds(): void {
+		$day = new DateTimeImmutable('2026-11-02');
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms->expects($this->once())->method('createTermijnInstance')
+			->with('case-1', 'omgevingsvergunning', $day, ['definition' => ['id' => 'def-1']])
+			->willReturn(['id' => 'inst-1']);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->never())->method('error');
+
+		$binding = new NewCaseTermBinding(termService: $terms, logger: $logger, intake: $this->intake(day: $day));
+		$binding->bind(
+			identity: $this->identity(),
+			payload: ['plannedStartDate' => '2026-12-01'],
+			resolved: ['statutory' => ['definition' => ['id' => 'def-1']], 'planned' => ['id' => 'planned-1']]
+		);
+	}//end testWithoutCaseTermsOnlyTheStatutoryTermBinds()
+
+	/**
 	 * A case type without a definition is warned about, and its other clocks still bind.
 	 *
 	 * @return void
@@ -152,4 +179,22 @@ final class NewCaseTermBindingTest extends TestCase {
 		$binding = new NewCaseTermBinding(termService: $terms, logger: $logger, caseTerms: $caseTerms);
 		$binding->bind(identity: $this->identity(), payload: [], resolved: ['statutory' => null, 'planned' => null]);
 	}//end testAFailingOtherClockIsAWarning()
+
+	/**
+	 * The binding answers the same resolution context as NewCaseTermContext.
+	 *
+	 * @return void
+	 */
+	public function testTheContextIsTheTermContextOfThePayload(): void {
+		$binding = new NewCaseTermBinding(
+			termService: $this->createMock(originalClassName: TermServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+		$payload = ['id' => 'c-1', 'caseType' => 'ct-1', 'priority' => 'high', 'competentAuthority' => 'org-1'];
+
+		$this->assertSame(
+			expected: (new NewCaseTermContext())->contextFor(payload: $payload),
+			actual: $binding->contextFor(payload: $payload)
+		);
+	}//end testTheContextIsTheTermContextOfThePayload()
 }//end class

@@ -10,13 +10,15 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
+use OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords;
+use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\CaseTypeStore;
@@ -31,8 +33,9 @@ use ReflectionNamedType;
  * @covers \OCA\Dossiq\Service\CaseRebindService
  * @covers \OCA\Dossiq\Service\CaseType\CaseVersionMove
  *
- * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  * @uses \OCA\Dossiq\Service\CaseType\WorkflowTemplateBinding
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeChangeRecords
  */
 class WorkflowTemplateBindingCopiesTest extends TestCase {
 	/**
@@ -125,6 +128,10 @@ class WorkflowTemplateBindingCopiesTest extends TestCase {
 	private function argument(string $type, CaseTypeStore $store): object {
 		if ($type === CaseTypeStore::class) {
 			return $store;
+		}
+
+		if ($type === CaseTypeChangeRecords::class) {
+			return new CaseTypeChangeRecords(settingsService: $this->createMock(originalClassName: SettingsService::class), store: $store);
 		}
 
 		return $this->createMock(originalClassName: $type);

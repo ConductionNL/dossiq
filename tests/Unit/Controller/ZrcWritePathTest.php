@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -36,6 +37,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 final class ZrcWriteStore {
 	/** @var array<int, array<string, mixed>> */
@@ -52,6 +55,10 @@ final class ZrcWriteStore {
 }//end class
 
 final class ZrcWritePathTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	private const CASE_URL = 'https://nc/zaken/api/v1/zaken/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcWriteStore $store;
@@ -103,30 +110,27 @@ final class ZrcWritePathTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('resolvePathUuid')->willReturnArgument(1);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
-		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getZgwMappingService')->willReturn($this->createMock(ZgwMappingService::class));
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store);
+		$mappings = $this->createMock(ZgwMappingService::class);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
-		$zgw->method('resolveZaakClosedFromBody')->willReturn(null);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturn(['detail' => 'rule refused']);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturnCallback(fn () => $this->inbound);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/zaken/api/v1/x');
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
+		$this->answersOf($zgw)->method('validationError')->willReturn(['detail' => 'rule refused']);
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(fn () => $this->inbound);
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/x');
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->calls[] = $action . ' ' . $url;
 			}
 		);
-		$zgw->method('handleUpdate')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('update')->willReturnCallback(
 			function (...$args): JSONResponse {
 				$this->updates[] = $args;
 				return $this->updateResponse;
@@ -154,13 +158,16 @@ final class ZrcWritePathTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,
 			caseRelationService: $relations,
 			statusEffects: $this->effects,
 			joinHoming: $homing,
+			mappings: $mappings,
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}
 

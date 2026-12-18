@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\FilinqMergeClientInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -48,7 +48,7 @@ class CaseDocumentMergeController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest          $request         The request.
-	 * @param CaseAccessGuardInterface   $caseAccessGuard The per-case access check.
+	 * @param CaseAccessQuestionInterface   $caseAccessGuard The per-case access check.
 	 * @param IUserSession      $userSession     The session.
 	 * @param FilinqMergeClientInterface $merges          Filinq's merge.
 	 * @param IL10N             $l10n            The translations.
@@ -57,7 +57,7 @@ class CaseDocumentMergeController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly FilinqMergeClientInterface $merges,
 		private readonly IL10N $l10n,
@@ -123,7 +123,7 @@ class CaseDocumentMergeController extends Controller {
 			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => 'no-case-access', 'message' => $this->l10n->t('You may not add documents to this case')],
 				Http::STATUS_FORBIDDEN

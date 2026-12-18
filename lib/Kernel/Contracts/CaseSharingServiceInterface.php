@@ -37,6 +37,14 @@ namespace OCA\Dossiq\Kernel\Contracts;
 interface CaseSharingServiceInterface {
 
 	/**
+	 * The error a revoke of a federated share that does not exist answers with.
+	 *
+	 * @var string
+	 */
+	public const SHARE_NOT_FOUND = 'Federated share not found';
+
+
+	/**
 	 * Check whether a given user may access a case for sharing purposes.
 	 *
 	 * @param string $caseId The case UUID

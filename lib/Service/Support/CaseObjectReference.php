@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Support;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReferenceInterface;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Recognises a reference to a dossiq case.
@@ -68,6 +69,7 @@ class CaseObjectReference implements CaseObjectReferenceInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[Override]
 	public function isCase(?string $register, ?string $schema): bool {
 		$register = strtolower(trim((string)$register));
 		$schema = strtolower(trim((string)$schema));

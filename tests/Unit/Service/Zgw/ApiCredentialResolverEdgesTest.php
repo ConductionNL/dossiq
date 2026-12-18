@@ -237,6 +237,7 @@ class ApiCredentialResolverEdgesTest extends TestCase {
 			userManager: $this->users,
 			userSession: $this->session,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class),
 			consumerMapper: $mapper,
 		);
 	}//end resolver()

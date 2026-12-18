@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureCollectionQueryTest extends TestCase {
 
@@ -59,6 +60,13 @@ class DisclosureCollectionQueryTest extends TestCase {
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';
 
 	private InMemoryRegister $register;
+
+	/**
+	 * Config values that replace the defaults for one test.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $configOverrides = [];
 
 	/**
 	 * The files each user's search finds.
@@ -83,12 +91,12 @@ class DisclosureCollectionQueryTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => [
+			fn (string $key, string $default = ''): string => array_merge([
 				'register' => 'dossiq',
 				'woo_collection_query_schema' => 'wooCollectionQuery',
 				'dossier_informatieobject_schema' => 'informatieobject',
 				'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject',
-			][$key] ?? $default
+			], $this->configOverrides)[$key] ?? $default
 		);
 
 		$root = $this->createMock(IRootFolder::class);
@@ -203,6 +211,24 @@ class DisclosureCollectionQueryTest extends TestCase {
 
 		self::assertSame(['doc-1' => false, 'doc-2' => true], array_column($answer['rows'], 'new', 'key'));
 	}//end testADocumentAlreadyOnTheCaseIsNotNew()
+
+	/**
+	 * A cases re-run without a configured document schema finds nothing, rather than searching blind.
+	 *
+	 * @return void
+	 */
+	public function testACasesRerunWithoutADocumentSchemaFindsNothing(): void {
+		$this->register->seed('informatieobject', 'doc-1', ['title' => 'Advies']);
+		$stored = $this->queries()->store(caseId: self::CASE_ID, search: ['source' => 'cases', 'terms' => 'Advies'], userId: 'pjansen');
+		$this->configOverrides = ['dossier_informatieobject_schema' => ''];
+		// OpenRegister cannot resolve an empty schema slug: a blind search would throw.
+		$this->register->missingSchemas = [''];
+
+		$answer = $this->queries()->rerun(caseId: self::CASE_ID, queryId: $stored['id'], userId: 'abakker');
+
+		self::assertSame([], $answer['rows']);
+		self::assertSame('', $answer['refusal']);
+	}//end testACasesRerunWithoutADocumentSchemaFindsNothing()
 
 	public function testAMicrosoft365RerunGoesThroughIntegriqAndPassesARefusalOn(): void {
 		$this->sources->method('searchMicrosoft365')->willReturn(['rows' => [], 'remaining' => 0, 'notices' => [], 'refusal' => 'integriq-not-installed']);

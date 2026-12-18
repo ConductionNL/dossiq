@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\Sync;
  * message under `message`; the service builds it with the constructor, so the
  * class has no static method.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
  */
 final class ConflictResolutionOutcome {

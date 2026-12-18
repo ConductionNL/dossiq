@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseFileChecks;
 use OCA\Dossiq\Controller\Support\EditShare;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseDocuments\StartingDocuments;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -55,7 +55,7 @@ class CaseStartingDocumentController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request         The request.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession             $userSession     The signed-in handler.
 	 * @param StartingDocuments        $starting        The case type's starting documents.
 	 * @param CaseFileChecks           $fileChecks      Finds the new file in the case's folder.
@@ -66,7 +66,7 @@ class CaseStartingDocumentController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly StartingDocuments $starting,
 		private readonly CaseFileChecks $fileChecks,
@@ -92,7 +92,7 @@ class CaseStartingDocumentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if (trim($caseId) === '' || $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if (trim($caseId) === '' || $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -117,7 +117,7 @@ class CaseStartingDocumentController extends Controller {
 		}
 
 		$caseId = trim($caseId);
-		if ($caseId === '' || $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId === '' || $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'You may not change this case, so no document can be made on it.'], Http::STATUS_FORBIDDEN);
 		}
 

@@ -106,6 +106,37 @@ const createdParties: Array<[string, string]> = []
 const createdCases: string[] = []
 
 /**
+ * The uuid of the party row with this number, or null.
+ *
+ * A BSN is revealed only on request and OpenRegister refuses a filter on it
+ * (400), so a person is found through dossiq's own BSN lookup, the one the
+ * picker uses; a company is filtered on its KvK number.
+ *
+ * @param schema The party schema slug.
+ * @param field  The identifying field.
+ * @param value  The identifying number.
+ * @return The uuid, or null when there is none.
+ */
+async function findParty(
+	schema: string,
+	field: string,
+	value: string,
+): Promise<string | null> {
+	if (schema === 'brpPerson') {
+		const res = await api.post('/apps/dossiq/api/people/lookup', {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { term: value },
+		})
+		expect(res.ok(), `BSN lookup -> ${res.status()}`).toBeTruthy()
+		const first = ((await res.json())?.results ?? [])[0]
+		return first ? objectId(first) : null
+	}
+	const existing = await listObjects(api, schema, { [field]: value })
+	const match = existing.find((row: any) => String(row[field]) === value)
+	return match ? objectId(match) : null
+}
+
+/**
  * Find a party row by its identifying number, or create it.
  *
  * Reused rather than always created, for the reason `case-requester.spec.ts`
@@ -126,10 +157,9 @@ async function ensureParty(
 	value: string,
 	body: Record<string, unknown>,
 ): Promise<string> {
-	const existing = await listObjects(api, schema, { [field]: value })
-	const match = existing.find((row: any) => String(row[field]) === value)
-	if (match) {
-		return objectId(match)
+	const found = await findParty(schema, field, value)
+	if (found !== null) {
+		return found
 	}
 	const id = objectId(await createObject(api, token, schema, body))
 	createdParties.push([schema, id])
@@ -360,20 +390,26 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md#person-search-hits-the-brp-register-set
-	test('person search lists a seeded personen-mock persona with BSN', async ({
+	test('person search lists a seeded personen-mock persona with birth date, never the BSN', async ({
 		page,
 	}) => {
 		const dialog = await openInitiatorStep(page)
 		// One search over every source; the person row is the brpPerson hit.
 		await dialog.getByLabel('Search initiator').fill(PERSON.surname)
-		const result = dialog
-			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
+		// The options list is teleported to <body>, outside the dialog.
+		const result = page
+			.locator('[data-testid="cn-search-select-row"]', {
+				hasText: PERSON.name,
+			})
 			.first()
-		// "listed with name, birthdate, and BSN": the name matched above, the
-		// other two out of the result's detail line.
+		// "listed with name and birthdate": the name matched above, the date
+		// out of the result's detail line. The BSN is not listed: since
+		// bsn-exact-lookup a number is revealed only on request, so neither
+		// the full number nor its masked form is part of the row.
 		await expect(result).toBeVisible({ timeout: 15_000 })
-		await expect(result).toContainText(`BSN ${PERSON.bsn}`)
 		await expect(result).toContainText(PERSON.birthDate)
+		await expect(result).not.toContainText(PERSON.bsn)
+		await expect(result).not.toContainText(PERSON.bsn.slice(-4))
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md#company-search-hits-the-kvk-register-set
@@ -384,8 +420,11 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		// By number, not name: a KvK number is what a handler types off a
 		// letterhead, and it is the one field a trade name search cannot reach.
 		await dialog.getByLabel('Search initiator').fill(COMPANY.kvk)
-		const result = dialog
-			.locator('[data-testid="cn-search-select-row"]', { hasText: COMPANY.name })
+		// The options list is teleported to <body>, outside the dialog.
+		const result = page
+			.locator('[data-testid="cn-search-select-row"]', {
+				hasText: COMPANY.name,
+			})
 			.first()
 		await expect(result).toBeVisible({ timeout: 15_000 })
 		await expect(result).toContainText(`KVK ${COMPANY.kvk}`)
@@ -449,7 +488,9 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		// no-match search shows no rows too, and only this line tells the
 		// reader the source itself may be missing.
 		await expect(
-			dialog.getByText('Contact could not be searched, so this list may be incomplete.'),
+			dialog.getByText(
+				'Contact could not be searched, so this list may be incomplete.',
+			),
 			'the picker must say the contacts source could not be searched',
 		).toBeVisible({ timeout: 15_000 })
 
@@ -472,8 +513,11 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 	}) => {
 		const dialog = await openInitiatorStep(page)
 		await dialog.getByLabel('Search initiator').fill(PERSON.surname)
-		await dialog
-			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
+		// The options list is teleported to <body>, outside the dialog.
+		await page
+			.locator('[data-testid="cn-search-select-row"]', {
+				hasText: PERSON.name,
+			})
 			.first()
 			.click()
 		await expect(dialog.getByTestId('initiator-picker-selection')).toContainText(
@@ -491,10 +535,16 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 			refId(saved.caseType),
 			'the case is of the type that was picked',
 		).toBe(caseTypeId)
+		// The row is found through dossiq's BSN lookup, as findParty does: a
+		// read answers the number masked (bsn-exact-lookup), so comparing the
+		// row's citizenServiceNumber would compare masks.
 		expect(String(saved.requester ?? ''), 'the requester uuid').not.toBe('')
-		const person = await showObject(api, 'brpPerson', String(saved.requester))
-		expect(person.citizenServiceNumber).toBe(PERSON.bsn)
+		expect(String(saved.requester)).toBe(
+			await findParty('brpPerson', 'citizenServiceNumber', PERSON.bsn),
+		)
 		expect(saved.initiatorType).toBe('person')
+		// The case's own projection does carry the full number, although the
+		// picker showed the row without it (measured live, 5 Dec 2026).
 		expect(saved.initiatorSourceId).toBe(PERSON.bsn)
 		expect(saved.initiatorDisplayName).toBe(PERSON.name)
 

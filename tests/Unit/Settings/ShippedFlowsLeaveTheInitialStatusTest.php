@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Asserts every published flow a package ships can leave its case type's initial status.
@@ -55,7 +56,7 @@ class ShippedFlowsLeaveTheInitialStatusTest extends TestCase {
 
 			foreach ($rows as $row) {
 				$types[(string)$row['id']] = [
-					'title' => (string)($row['title'] ?? ''),
+					'title' => AuthoredText::plain($row['title'] ?? ''),
 					'initialStatus' => (string)($row['initialStatus'] ?? ''),
 				];
 			}

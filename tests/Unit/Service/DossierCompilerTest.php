@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Dossiq\Service\DossierCompiler
  * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\CaseDocumentSource
  */
 class DossierCompilerTest extends TestCase {
 

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md
+ * @spec openspec/specs/contract-decision-delegation/spec.md
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
+use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,7 +31,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses   \OCA\Dossiq\Service\Audit\EntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConcludedDecisionRecordTest extends TestCase {
 
@@ -134,7 +135,7 @@ class ConcludedDecisionRecordTest extends TestCase {
 	 */
 	public function testAnEntryThatIsNotWrittenIsLogged(): void {
 		$this->bac->method('recordCouncilDeviation')->willThrowException(
-			new ObjectionEntryNotWrittenException(action: 'deviation', objectUuid: 'advice-1', entry: ['a' => 1], reason: 'refused')
+			new EntryNotWrittenException(action: 'deviation', objectUuid: 'advice-1', entry: ['a' => 1], reason: 'refused')
 		);
 		$this->logger->expects(self::once())->method('error');
 

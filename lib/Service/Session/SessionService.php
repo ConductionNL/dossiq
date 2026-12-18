@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
 /**
  * Runs the sessions a case type declares.
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
  */
 class SessionService implements SessionServiceInterface {
 
@@ -83,7 +83,7 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @throws RuntimeException When the case or its case type cannot be read.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
 	 */
 	public function sessionsFor(string $caseId): array {
 		$objectService = $this->reads()->objectService();
@@ -116,7 +116,7 @@ class SessionService implements SessionServiceInterface {
 	 * @throws InvalidArgumentException When the session is not declared or the plan breaks its rules.
 	 * @throws RuntimeException When the register cannot be reached or refuses the write.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function schedule(
 		string $caseId,
@@ -174,7 +174,7 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @throws RuntimeException When the register refuses to keep the meeting's id.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
 	 */
 	private function openAsMeeting(SessionWrite $write, array $saved): array {
 		if ($this->followUps === null) {
@@ -212,7 +212,7 @@ class SessionService implements SessionServiceInterface {
 	 * @throws InvalidArgumentException When the session cannot be waived or the reason is empty.
 	 * @throws RuntimeException When the register cannot be reached or refuses the write.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
 	public function waive(
 		string $caseId,
@@ -382,7 +382,7 @@ class SessionService implements SessionServiceInterface {
 	 * @throws InvalidArgumentException When there are no entries or a late one has no reason.
 	 * @throws RuntimeException When the session cannot be read or written.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function recordAttendance(string $sessionId, array $entries): array {
 		if ($entries === []) {
@@ -425,7 +425,7 @@ class SessionService implements SessionServiceInterface {
 	 * @throws InvalidArgumentException When minutes are missing, consent is absent, or the payload changes a stored denial.
 	 * @throws RuntimeException When the session cannot be read or written.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function addMinutes(string $sessionId, array $payload): array {
 		$session = $this->loadSession(sessionId: $sessionId);
@@ -468,7 +468,7 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the payload changes a stored denial.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	private function assertDenialKept(StoredSession $session, array $payload): void {
 		$session->definition->rules()->assertDenialKept(
@@ -485,7 +485,7 @@ class SessionService implements SessionServiceInterface {
 	 *
 	 * @return array<string, mixed> The changes.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	private function withRecordingFields(array $changes, array $payload): array {
 		return array_merge($changes, array_intersect_key($payload, array_flip(['audioRecording', 'recordingConsent'])));
@@ -505,7 +505,7 @@ class SessionService implements SessionServiceInterface {
 	 * @throws InvalidArgumentException When the session's definition cannot be told.
 	 * @throws RuntimeException When the session or its case cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function loadSession(string $sessionId): StoredSession {
 		$session = new StoredSession();

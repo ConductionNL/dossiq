@@ -20,7 +20,8 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
 const axios = (await import('@nextcloud/axios')).default
 const { emit } = await import('@nextcloud/event-bus')
-const { default: RemedyLodgeDialog } = await import('../../src/dialogs/RemedyLodgeDialog.vue')
+const { default: RemedyLodgeDialog } =
+	await import('../../src/dialogs/RemedyLodgeDialog.vue')
 
 const FIELD = {
 	props: ['modelValue'],
@@ -32,12 +33,20 @@ const STUBS = {
 	NcDialog: {
 		props: ['name'],
 		emits: ['closing'],
-		template: '<div><h2 data-testid="title">{{ name }}</h2><button data-testid="x" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
+		template:
+			'<div><h2 data-testid="title">{{ name }}</h2><button data-testid="x" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
+	},
+	CnDialog: {
+		props: ['name'],
+		emits: ['closing'],
+		template:
+			'<div><h2 data-testid="title">{{ name }}</h2><button data-testid="x" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
 	},
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcDateTimePicker: { ...FIELD, name: 'NcDateTimePicker' },
 	NcSelect: { ...FIELD, name: 'NcSelect', props: ['modelValue', 'options'] },
@@ -69,7 +78,9 @@ async function mountDialog(props = {}, route = { params: { id: 'route-case' } })
  * @return {object} The stub's wrapper.
  */
 function field(wrapper, id) {
-	return wrapper.findAllComponents('.field').find((c) => c.attributes('data-testid') === id)
+	return wrapper
+		.findAllComponents('.field')
+		.find((c) => c.attributes('data-testid') === id)
 }
 
 beforeEach(() => {
@@ -83,12 +94,26 @@ describe('RemedyLodgeDialog controls', () => {
 			caseId: '@objectId',
 			channels: [{ value: 'brief', label: 'Letter' }],
 		})
-		axios.post.mockResolvedValue({ data: { caseId: 'new-1', deadline: 'soon', isTimely: true } })
+		axios.post.mockResolvedValue({
+			data: { caseId: 'new-1', deadline: 'soon', isTimely: true },
+		})
 
-		field(wrapper, 'remedy-lodge-received').vm.$emit('update:modelValue', new Date(2026, 2, 5, 23, 50))
-		field(wrapper, 'remedy-lodge-channel').vm.$emit('update:modelValue', wrapper.vm.channelOptions[0])
-		field(wrapper, 'remedy-lodge-grounds').vm.$emit('update:modelValue', ' Te laat besloten ')
-		field(wrapper, 'remedy-lodge-relief').vm.$emit('update:modelValue', ' Herroepen ')
+		field(wrapper, 'remedy-lodge-received').vm.$emit(
+			'update:modelValue',
+			new Date(2026, 2, 5, 23, 50),
+		)
+		field(wrapper, 'remedy-lodge-channel').vm.$emit(
+			'update:modelValue',
+			wrapper.vm.channelOptions[0],
+		)
+		field(wrapper, 'remedy-lodge-grounds').vm.$emit(
+			'update:modelValue',
+			' Te laat besloten ',
+		)
+		field(wrapper, 'remedy-lodge-relief').vm.$emit(
+			'update:modelValue',
+			' Herroepen ',
+		)
 		await flushPromises()
 
 		const save = wrapper.find('[data-testid="remedy-lodge-save"]')
@@ -96,33 +121,50 @@ describe('RemedyLodgeDialog controls', () => {
 		await save.trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/dossiq/api/cases/route-case/remedy', {
-			receivedDate: '2026-03-05',
-			receivedChannel: 'brief',
-			grounds: 'Te laat besloten',
-			requestedRelief: 'Herroepen',
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/cases/route-case/remedy',
+			{
+				receivedDate: '2026-03-05',
+				receivedChannel: 'brief',
+				grounds: 'Te laat besloten',
+				requestedRelief: 'Herroepen',
+			},
+		)
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(wrapper.find('[data-testid="title"]').text()).toBe('Lodge a remedy')
 		// An unparseable deadline is shown as the server sent it.
-		expect(wrapper.find('[data-testid="remedy-lodge-deadline"]').text()).toBe('The term of the new case ends on soon.')
+		expect(wrapper.find('[data-testid="remedy-lodge-deadline"]').text()).toBe(
+			'The term of the new case ends on soon.',
+		)
 	})
 
 	it('blocks saving while the received date is cleared or invalid', async () => {
-		const { wrapper } = await mountDialog({ caseId: 'c-1', channels: [{ value: 'email' }] })
+		const { wrapper } = await mountDialog({
+			caseId: 'c-1',
+			channels: [{ value: 'email' }],
+		})
 		wrapper.vm.channel = wrapper.vm.channelOptions[0]
 		wrapper.vm.grounds = 'Reden'
 		await flushPromises()
 		expect(wrapper.vm.channelOptions).toEqual([{ id: 'email', label: 'email' }])
-		expect(wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled')).toBeUndefined()
+		expect(
+			wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled'),
+		).toBeUndefined()
 
 		field(wrapper, 'remedy-lodge-received').vm.$emit('update:modelValue', null)
 		await flushPromises()
-		expect(wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled'),
+		).toBeDefined()
 
-		field(wrapper, 'remedy-lodge-received').vm.$emit('update:modelValue', new Date('not a day'))
+		field(wrapper, 'remedy-lodge-received').vm.$emit(
+			'update:modelValue',
+			new Date('not a day'),
+		)
 		await flushPromises()
-		expect(wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('offers no channels and cannot save without a case anywhere', async () => {
@@ -132,7 +174,9 @@ describe('RemedyLodgeDialog controls', () => {
 		wrapper.vm.channel = { id: 'x' }
 		wrapper.vm.grounds = 'Reden'
 		await flushPromises()
-		expect(wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-testid="remedy-lodge-save"]').attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('closes from the dialog itself and from Cancel without posting', async () => {
@@ -145,7 +189,10 @@ describe('RemedyLodgeDialog controls', () => {
 	})
 
 	it('stays on this case after lodging, and opens the default case page when asked', async () => {
-		const { wrapper, push } = await mountDialog({ caseId: 'c-1', channels: [{ value: 'balie', label: 'Desk' }] })
+		const { wrapper, push } = await mountDialog({
+			caseId: 'c-1',
+			channels: [{ value: 'balie', label: 'Desk' }],
+		})
 		axios.post.mockResolvedValue({ data: { caseId: 'new-9', isTimely: true } })
 		wrapper.vm.channel = wrapper.vm.channelOptions[0]
 		wrapper.vm.grounds = 'Reden'
@@ -158,7 +205,10 @@ describe('RemedyLodgeDialog controls', () => {
 		expect(push).not.toHaveBeenCalled()
 
 		await wrapper.find('[data-testid="remedy-lodge-open"]').trigger('click')
-		expect(push).toHaveBeenCalledWith({ name: 'CaseDetail', params: { id: 'new-9' } })
+		expect(push).toHaveBeenCalledWith({
+			name: 'CaseDetail',
+			params: { id: 'new-9' },
+		})
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 })

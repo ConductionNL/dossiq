@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for parent-child (deelzaak) case relations.
@@ -93,6 +94,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[Override]
 	public function createSubCase(string $parentCaseUuid, string $childCaseTypeId, array $childData): array {
 		$refusal = $this->validateCreate(
 			parentCaseUuid: $parentCaseUuid,
@@ -116,6 +118,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T01
 	 */
+	#[Override]
 	public function listSubCases(string $parentCaseUuid): array {
 		if ($parentCaseUuid === '') {
 			return [];
@@ -142,6 +145,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T03
 	 */
+	#[Override]
 	public function getSubCaseCounts(array $parentUuids): array {
 		$counts = $this->initialiseCountBuckets(parentUuids: $parentUuids);
 		if ($counts === []) {
@@ -232,6 +236,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T02
 	 */
+	#[Override]
 	public function getParentCase(string $childCaseUuid): ?array {
 		if ($childCaseUuid === '') {
 			return null;
@@ -269,6 +274,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T08
 	 */
+	#[Override]
 	public function validateCreate(string $parentCaseUuid, string $childCaseTypeId): array {
 		// `validateCreate` receives the PARENT's own UUID (the proposed
 		// parent of a new sub-case), so fetch that case directly rather than
@@ -351,8 +357,11 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *    deletes the parent. Enqueue-and-return would delete the parent while
 	 *    the children still point at it, so the "orphans survive" guarantee
 	 *    (REQ-DZS-006-B) would be broken by the very fix meant to protect it.
-	 *    Deferral therefore needs the delete moved into the same job — an
-	 *    architecture change, tracked in procest#793, deliberately NOT done here.
+	 *    That modal is gone, and CaseDeleteGuardListener now refuses deleting a
+	 *    case while any sub-case names it, so a deferred unlink can no longer
+	 *    orphan anything: above SubCaseUnlinkJob::SYNC_LIMIT sub-cases the
+	 *    controller queues SubCaseUnlinkJob, which calls this method as the
+	 *    background service account (#793).
 	 *
 	 * What IS fixed here, because it is a correctness bug rather than a
 	 * performance one: the previous implementation took `listSubCases()`'s
@@ -370,6 +379,7 @@ class SubCaseService implements SubCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[Override]
 	public function unlinkSubCases(string $parentCaseUuid): array {
 		$empty = ['unlinked' => 0, 'failed' => 0, 'total' => 0, 'complete' => true];
 

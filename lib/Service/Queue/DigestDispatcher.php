@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\DigestDispatcherInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Writes the digest record the register turns into a message.
@@ -76,6 +77,7 @@ class DigestDispatcher implements DigestDispatcherInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function send(array $digest): string {
 		$objects = $this->settings->getObjectService();
 		$register = trim((string)$this->settings->getConfigValue('register'));

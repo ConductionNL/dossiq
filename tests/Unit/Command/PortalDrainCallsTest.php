@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Command\PortalDrainCalls
  * @uses   \OCA\Dossiq\Command\PortalDrainSetup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class PortalDrainCallsTest extends TestCase {
 
@@ -203,6 +204,67 @@ final class PortalDrainCallsTest extends TestCase {
 			actual: $refused(['title' => ''])
 		);
 	}//end testACaseIsSubmittedAndARefusalIsItsFindings()
+
+	/**
+	 * A refusal that carries its own findings (OpenRegister's form-submit
+	 * refusal) answers those findings; one carrying none answers its message.
+	 *
+	 * @return void
+	 */
+	public function testARefusalWithFindingsAnswersThoseFindings(): void {
+		$admin = $this->createMock(originalClassName: IUser::class);
+		$findings = [['property' => 'title', 'code' => 'required', 'message' => 'The title is required.']];
+		$withFindings = new class('refused', $findings) extends RuntimeException {
+			/**
+			 * The refusal.
+			 *
+			 * @param string                           $message  The message.
+			 * @param list<array<string, string>>      $findings The findings.
+			 */
+			public function __construct(string $message, private array $findings) {
+				parent::__construct($message);
+			}
+
+			/**
+			 * The findings.
+			 *
+			 * @return list<array<string, string>>
+			 */
+			public function getFindings(): array {
+				return $this->findings;
+			}
+		};
+
+		$refused = $this->calls(objects: $this->objects(), submitter: $this->submitter(refusal: $withFindings), admin: $admin)->submitter();
+		$this->assertSame(expected: ['findings' => $findings], actual: $refused(['title' => '']));
+
+		$withoutFindings = new class('nothing to say', []) extends RuntimeException {
+			/**
+			 * The refusal.
+			 *
+			 * @param string                      $message  The message.
+			 * @param list<array<string, string>> $findings The findings.
+			 */
+			public function __construct(string $message, private array $findings) {
+				parent::__construct($message);
+			}
+
+			/**
+			 * The findings.
+			 *
+			 * @return list<array<string, string>>
+			 */
+			public function getFindings(): array {
+				return $this->findings;
+			}
+		};
+
+		$refused = $this->calls(objects: $this->objects(), submitter: $this->submitter(refusal: $withoutFindings), admin: $admin)->submitter();
+		$this->assertSame(
+			expected: ['findings' => [['property' => '', 'code' => 'refused', 'message' => 'nothing to say']]],
+			actual: $refused(['title' => ''])
+		);
+	}//end testARefusalWithFindingsAnswersThoseFindings()
 
 	/**
 	 * A source is saved back with the case id under the delivered field, without its metadata.

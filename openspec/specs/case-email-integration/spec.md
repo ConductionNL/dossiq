@@ -109,7 +109,6 @@ The method MUST return the list of unresolved variable names so the frontend can
 
 `EmailTemplateService::updateTemplate(templateId, data)` MUST create a **new** `emailTemplate` OR object with `version` incremented. The previous version MUST remain. Overwriting the existing object is forbidden.
 
-@e2e exclude Version-on-edit semantics and per-case-type default seeding are backend service logic covered by PHPUnit; verifying retained OR object versions is not a dossiq UI assertion.
 
 #### Scenario: Template update creates new version, old version retained
 
@@ -236,7 +235,6 @@ It MUST import from `@conduction/nextcloud-vue` (ADR-004) and route all user-vis
 
 #### Scenario: Unresolved variable highlighted in live preview
 
-@e2e exclude The red unresolved-variable highlight logic is unit-tested in tests/vitest/emailTemplatePreview.spec.js; exercising it in the live editor requires a seeded caseType + template (data-dependent), so it is covered by the vitest unit suite rather than Playwright.
 
 - **GIVEN** template body containing `{{case.nonExistentField}}`
 - **WHEN** the admin views the live preview in `EmailTemplateAdmin.vue`
@@ -288,7 +286,6 @@ Per-user SMTP/IMAP is NOT configured here — NC Mail owns user accounts. The sh
 
 Per ADR-001, `dossiq_register.json` MUST include realistic seed `emailTemplate` objects using the `@self` envelope (3 templates: `Ontvangstbevestiging`, `Informatieverzoek`, `Besluit` as defined in `design.md`). No `emailMessage`/`emailThread` seeds — linked emails live in the leaf link-table, populated at runtime. Seed loading MUST be idempotent — slug-matched objects are not duplicated.
 
-@e2e exclude Seed idempotency is an OpenRegister load-register concern (slug upsert) covered by PHPUnit (EmailTemplateFragmentTest); the prefill-selector appearance is data-dependent on a live seeded caseType + NC Mail draft flow (cross-app), not assertable as a standalone dossiq UI e2e here.
 
 #### Scenario: Seed templates load idempotently
 
@@ -320,7 +317,6 @@ same place and only one of them is a decision somebody made.
 - **AND** the event result SHALL read `linked`
 
 #### Scenario: A message nobody can place is declined in words
-@e2e exclude the same cross-app event; covered by the same test with no fallback case type configured
 
 - **GIVEN** an incoming message with no reference and no fallback case type
 - **WHEN** integriq offers it
@@ -401,7 +397,6 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the original `.msg` SHALL still be in the case folder, unmoved
 
 #### Scenario: A file that is not a message is refused rather than filed
-@e2e exclude a client-side name check with the server arm driven in the e2e spec; covered by the savedMail unit test
 
 - **GIVEN** a row that is not a saved mail file
 - **WHEN** a handler picks Read as a message on it
@@ -409,7 +404,6 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the handler SHALL be told there is no message in it to read
 
 #### Scenario: Without integriq the file is kept and the reason is given
-@e2e exclude a missing-app branch that needs integriq uninstalled; covered by the SavedMailImport unit test with the probe answering false
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler reads a `.eml` file as a message
@@ -438,7 +432,6 @@ wave the original defect straight through: measured, reintroducing it reddens
 nothing until the aliases are removed from the comparison.
 
 #### Scenario: A shipped template names only answerable keys
-@e2e exclude structural; asserted in `tests/Unit/Service/TemplatePlaceholdersTest.php` over every shipped template and the live map
 
 - **GIVEN** every template dossiq ships
 - **WHEN** its placeholders are compared with the keys the variable map answers
@@ -468,7 +461,6 @@ vocabulary: a template authored after this change SHALL be offered `handler` and
 never `behandelaar`.
 
 #### Scenario: A template stored before the rename renders again
-@e2e exclude unit; `tests/Unit/Service/TemplatePlaceholdersTest.php::testTheMapAnswersThePreRenameNames`
 
 - **GIVEN** a stored template body carrying `{{behandelaar}}`
 - **WHEN** it is rendered against a case with an assignee
@@ -510,7 +502,6 @@ connection, and a mail the case already had SHALL NOT be filed again.
 - **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
 
 #### Scenario: Somebody else's mail files nothing
-@e2e exclude an authorization branch below the UI; covered by ConnectedMailFilingTest::testAMailThePersonMayNotReadFilesNothing and ::testTheReaderReadsOnlyThePersonsOwnMail
 
 - **GIVEN** a reference naming a mail account or message that is not the signed-in person's
 - **WHEN** it is connected to a case
@@ -546,3 +537,40 @@ task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-cas
 - **WHEN** the archive files it
 - **THEN** no `caseDocument` row SHALL be written, a warning SHALL be logged and the archive SHALL answer `pdfStatus: skipped`
 
+### Requirement: A case made from a mail keeps the mail and its attachments
+
+When dossiq's New case dialog, opened from a mail through OpenRegister's Mail panel, creates a case, dossiq SHALL file that mail on the new case before it hands the case back to the panel: the message as an `.eml` file named after its subject, and every attachment under its own file name. The files SHALL be stored through OpenRegister's file upload for the case object, so they are the case's documents. Dossiq SHALL read the mail through Nextcloud Mail's own API as the signed-in user.
+
+#### Scenario: The mail and its attachment land on the new case
+- **GIVEN** a mail in Nextcloud Mail with subject "Aanvraag kapvergunning" and one attachment `situatie.pdf`
+- **WHEN** the person presses "+ New case from this mail" in OpenRegister's panel and saves dossiq's dialog
+- **THEN** the case MUST be created
+- **AND** the case's documents MUST hold `Aanvraag kapvergunning.eml` and `situatie.pdf`
+- **AND** the panel MUST connect the mail to the case as before
+
+#### Scenario: A mail without subject
+- **GIVEN** a mail without subject
+- **WHEN** a case is created from it
+- **THEN** the mail MUST be filed as `mail-<id>.eml`
+
+#### Scenario: Filing fails
+- **GIVEN** the mail cannot be read or the upload is refused
+- **WHEN** the case is created from the mail
+- **THEN** the case MUST stay created and be handed to the panel
+- **AND** the person MUST be told that the mail and its attachments could not be saved on the case
+
+#### Scenario: The dialog is closed without a case
+- **GIVEN** dossiq's dialog opened from a mail
+- **WHEN** the person closes it without saving
+- **THEN** nothing MUST be filed
+
+### Requirement: A handler attaches case documents to a mail from the case (REQ-CRS-33)
+
+Composing a mail from a case SHALL let the handler pick documents of that case as attachments. The mail draft SHALL carry the picked documents.
+
+Rows: `6.3` (dossiq matrix).
+
+#### Scenario: Two documents attached
+- **GIVEN** a case with a decision and a map
+- **WHEN** a handler composes a mail and picks both
+- **THEN** the draft carries the decision and the map as attachments

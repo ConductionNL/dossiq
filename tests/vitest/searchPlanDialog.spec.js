@@ -129,6 +129,7 @@ async function mountDialog(plan = null) {
 		global: {
 			stubs: {
 				NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				NcButton: {
 					props: ['disabled'],
 					emits: ['click'],
@@ -308,31 +309,78 @@ describe('SearchPlanDialog', () => {
 		)
 	})
 
+	it("keeps each custodian row's Remove button from shrinking (#5381)", async () => {
+		const { wrapper } = await mountDialog()
+		await wrapper.vm.$nextTick()
+		const row = wrapper.find('.woo-search-plan__custodian')
+		expect(row.exists()).toBe(true)
+		expect(row.find('.woo-search-plan__remove').text()).toBe('Remove')
+	})
+
 	it('fills the form from a partial plan and from none', async () => {
 		const { wrapper, axios } = await mountDialog()
 		const before = axios.get.mock.calls.length
-		wrapper.vm.fill({ custodians: [{ name: 'A' }, { function: 'F' }], systems: 'files' })
-		expect(wrapper.vm.custodians).toEqual([{ name: 'A', function: '' }, { name: '', function: 'F' }])
+		wrapper.vm.fill({
+			custodians: [{ name: 'A' }, { function: 'F' }],
+			systems: 'files',
+		})
+		expect(wrapper.vm.custodians).toEqual([
+			{ name: 'A', function: '' },
+			{ name: '', function: 'F' },
+		])
 		expect(wrapper.vm.systems).toEqual([])
-		expect([wrapper.vm.periodFrom, wrapper.vm.periodTo, wrapper.vm.terms]).toEqual(['', '', ''])
-		expect(axios.get.mock.calls.length, 'no history without a plan id').toBe(before)
+		expect([
+			wrapper.vm.periodFrom,
+			wrapper.vm.periodTo,
+			wrapper.vm.terms,
+		]).toEqual(['', '', ''])
+		expect(axios.get.mock.calls.length, 'no history without a plan id').toBe(
+			before,
+		)
 
-		wrapper.vm.fill({ custodians: [], systems: ['files'], periodFrom: '2025-01-01', periodTo: '2025-02-01', terms: 'x' })
+		wrapper.vm.fill({
+			custodians: [],
+			systems: ['files'],
+			periodFrom: '2025-01-01',
+			periodTo: '2025-02-01',
+			terms: 'x',
+		})
 		expect(wrapper.vm.custodians).toEqual([{ name: '', function: '' }])
 		expect(wrapper.vm.systems).toEqual(['files'])
-		expect([wrapper.vm.periodFrom, wrapper.vm.periodTo, wrapper.vm.terms]).toEqual(['2025-01-01', '2025-02-01', 'x'])
+		expect([
+			wrapper.vm.periodFrom,
+			wrapper.vm.periodTo,
+			wrapper.vm.terms,
+		]).toEqual(['2025-01-01', '2025-02-01', 'x'])
 
 		wrapper.vm.fill(null)
 		expect(wrapper.vm.plan).toBeNull()
-		expect(wrapper.vm.systems, 'a cleared plan leaves the form').toEqual(['files'])
+		expect(wrapper.vm.systems, 'a cleared plan leaves the form').toEqual([
+			'files',
+		])
 	})
 
 	it('applies a template of names and drops the blank ones, and clears on none', async () => {
 		const { wrapper } = await mountDialog()
 		wrapper.vm.periodFrom = '2025-01-01'
-		wrapper.vm.applyTemplate({ id: 'tpl', values: { custodians: [' Wethouder ', { name: ' ' }, null, { name: 'B', function: ' F ' }], systems: [1, 'files'], terms: 7 } })
+		wrapper.vm.applyTemplate({
+			id: 'tpl',
+			values: {
+				custodians: [
+					' Wethouder ',
+					{ name: ' ' },
+					null,
+					{ name: 'B', function: ' F ' },
+				],
+				systems: [1, 'files'],
+				terms: 7,
+			},
+		})
 		expect(wrapper.vm.startedFrom).toBe('tpl')
-		expect(wrapper.vm.custodians).toEqual([{ name: 'Wethouder', function: '' }, { name: 'B', function: 'F' }])
+		expect(wrapper.vm.custodians).toEqual([
+			{ name: 'Wethouder', function: '' },
+			{ name: 'B', function: 'F' },
+		])
 		expect(wrapper.vm.systems).toEqual(['1', 'files'])
 		expect(wrapper.vm.terms).toBe('7')
 		expect(wrapper.vm.periodFrom).toBe('2025-01-01')
@@ -358,9 +406,17 @@ describe('SearchPlanDialog', () => {
 			await wrapper.vm.$nextTick()
 			return wrapper.vm.complete
 		}
-		const full = { custodians: [{ name: 'A', function: '' }], systems: ['files'], periodFrom: '2025-01-01', periodTo: '2025-01-01', terms: 'x' }
+		const full = {
+			custodians: [{ name: 'A', function: '' }],
+			systems: ['files'],
+			periodFrom: '2025-01-01',
+			periodTo: '2025-01-01',
+			terms: 'x',
+		}
 		expect(await set(full)).toBe(true)
-		expect(await set({ ...full, custodians: [{ name: ' ', function: '' }] })).toBe(false)
+		expect(
+			await set({ ...full, custodians: [{ name: ' ', function: '' }] }),
+		).toBe(false)
 		expect(await set({ ...full, systems: [] })).toBe(false)
 		expect(await set({ ...full, periodFrom: '2025-1-01' })).toBe(false)
 		expect(await set({ ...full, periodTo: '' })).toBe(false)
@@ -370,7 +426,12 @@ describe('SearchPlanDialog', () => {
 
 	it('reads the history from a plain list and fills its gaps', async () => {
 		const { wrapper, axios } = await mountDialog()
-		axios.get.mockResolvedValueOnce({ data: [{ action: 'create', user: 'pj', created: '2026-10-01T10:00:00Z' }, { id: 9 }] })
+		axios.get.mockResolvedValueOnce({
+			data: [
+				{ action: 'create', user: 'pj', created: '2026-10-01T10:00:00Z' },
+				{ id: 9 },
+			],
+		})
 		await wrapper.vm.loadHistory('plan-1')
 		expect(wrapper.vm.history).toEqual([
 			{ id: '0', when: '2026-10-01 10:00', who: 'pj', what: 'created' },

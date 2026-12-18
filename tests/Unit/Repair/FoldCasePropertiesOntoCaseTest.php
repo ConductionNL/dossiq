@@ -35,6 +35,8 @@ use RuntimeException;
  * be saved is counted, not overwritten.
  *
  * @covers \OCA\Dossiq\Repair\FoldCasePropertiesOntoCase
+ * @uses \OCA\Dossiq\Repair\CasePropertyStore
+ * @uses \OCA\Dossiq\Repair\Support\SerialisedRows
  */
 final class FoldCasePropertiesOntoCaseTest extends TestCase {
 	/** @var array<string, string> */

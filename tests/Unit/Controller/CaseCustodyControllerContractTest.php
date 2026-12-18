@@ -41,13 +41,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseCustodyController;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
@@ -55,7 +57,8 @@ use PHPUnit\Framework\TestCase;
  * Wire-contract tests for CaseCustodyController.
  *
  * @covers \OCA\Dossiq\Controller\CaseCustodyController
- * @uses \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Service\Custody\CustodyNames
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\Custody\CaseCustodyChain
  * @uses \OCA\Dossiq\Service\Custody\CaseCustodyQuery
  */
@@ -71,7 +74,7 @@ class CaseCustodyControllerContractTest extends TestCase {
 	 * Build the controller with every collaborator mocked.
 	 *
 	 * @param bool                 $authenticated Whether a user is in session.
-	 * @param bool                 $mayRead       What CaseAccessGuard answers.
+	 * @param bool                 $mayRead       What CaseAccessQuestion answers.
 	 * @param array<string, mixed> $params        Query parameters on the request.
 	 * @param array<int, string>   $groups        The caller's groups.
 	 * @param bool                 $admin         Whether the caller is an admin.
@@ -96,8 +99,8 @@ class CaseCustodyControllerContractTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($authenticated === true ? $user : null);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($mayRead);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($mayRead);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
@@ -118,6 +121,7 @@ class CaseCustodyControllerContractTest extends TestCase {
 			accessGuard: $guard,
 			groups: $groupManager,
 			userSession: $session,
+			names: new CustodyNames(userManager: $this->createMock(IUserManager::class), groupManager: $groupManager),
 		);
 	}//end controller()
 
@@ -182,7 +186,8 @@ class CaseCustodyControllerContractTest extends TestCase {
 		// ECHOED, not silently normalised: a client that asked about 1 March
 		// and is answered about some other date cannot tell.
 		self::assertSame('2026-03-01', $data['on']);
-		self::assertSame(['unit' => self::UNIT], $data['holding']);
+		// The unit is named beside its id; a group Nextcloud does not know keeps its id as its name.
+		self::assertSame(['unit' => self::UNIT, 'unitName' => self::UNIT], $data['holding']);
 	}//end testHolderAnswersTheHoldingForTheDateAsked()
 
 	/**

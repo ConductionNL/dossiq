@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineReportingServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
@@ -102,12 +103,12 @@ class DeadlineReportingServiceTest extends TestCase {
 		self::assertSame('2026-06-30', $report['until']);
 
 		$row = $report['perType']['omgevingsvergunning-regulier'];
-		self::assertSame(5, $row['totaal']);
-		self::assertSame(75.0, $row['binnenTermijnPct'], 'Three met of four decided: the running term is not in the share.');
-		self::assertSame(1, $row['overschrijdingen']);
-		self::assertSame(1, $row['verlengingen']);
+		self::assertSame(5, $row['total']);
+		self::assertSame(75.0, $row['withinTermPct'], 'Three met of four decided: the running term is not in the share.');
+		self::assertSame(1, $row['overruns']);
+		self::assertSame(1, $row['extensions']);
 		// Each seeded term runs from the Nth of May to the Nth of July: 61 days.
-		self::assertSame(61.0, $row['gemiddeldeDoorlooptijdDagen']);
+		self::assertSame(61.0, $row['averageProcessingDays']);
 	}
 
 	/**
@@ -157,9 +158,67 @@ class DeadlineReportingServiceTest extends TestCase {
 		$report = (new DeadlineReportingService(settingsService: $settings))->generateQuarterlyReport(period: '2026-Q2');
 		$row    = $report['perType']['omgevingsvergunning-regulier'];
 
-		self::assertSame(expected: 2, actual: $row['ingebrekestellingen']);
-		self::assertSame(expected: 164900, actual: $row['dwangsomTotalCents']);
+		self::assertSame(expected: 2, actual: $row['noticesOfDefault']);
+		self::assertSame(expected: 164900, actual: $row['penaltyTotalCents']);
 	}//end testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals()
+
+	/**
+	 * A term naming its own notice of default counts it, with no accruing amounts configured.
+	 *
+	 * @return void
+	 */
+	public function testATermNamingItsOwnNoticeCountsIt(): void {
+		$this->objects->seed('deadlineInstance', [
+			'id' => 'ti-q2-6',
+			'case' => 'case-q2-1',
+			'startDate' => '2026-06-01T10:00:00+00:00',
+			'endDateCurrent' => '2026-08-01',
+			'status' => 'exceeded',
+			'relevantIngbrekes' => 'nd-own',
+		]);
+
+		$row = $this->service->generateQuarterlyReport(period: '2026-Q2')['perType']['omgevingsvergunning-regulier'];
+
+		self::assertSame(expected: 1, actual: $row['noticesOfDefault']);
+		self::assertSame(expected: 0, actual: $row['penaltyTotalCents']);
+	}//end testATermNamingItsOwnNoticeCountsIt()
+
+	/**
+	 * Without a configured term schema, or with a store that fails, a window has no per-type rows.
+	 *
+	 * @return void
+	 */
+	public function testPerTypeIsEmptyWithoutAReadableTermStore(): void {
+		$window = ['from' => '2026-04-01', 'until' => '2026-06-30'];
+		self::assertNotSame([], $this->service->perTypeBetween($window));
+
+		$unset = $this->createMock(SettingsService::class);
+		$unset->method('getObjectService')->willReturn($this->objects);
+		$unset->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($key === 'register' ? 'dossiq' : ''));
+		self::assertSame([], (new DeadlineReportingService($unset))->perTypeBetween($window));
+
+		$broken = $this->createMock(SettingsService::class);
+		$broken->method('getObjectService')->willReturn(
+			new class {
+				/**
+				 * @param mixed ...$arguments Anything.
+				 *
+				 * @return array<int, mixed> Never.
+				 */
+				public function searchObjectsBySlug(mixed ...$arguments): array {
+					throw new \RuntimeException('down');
+				}
+			}
+		);
+		$broken->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				default => '',
+			}
+		);
+		self::assertSame([], (new DeadlineReportingService($broken))->perTypeBetween($window));
+	}//end testPerTypeIsEmptyWithoutAReadableTermStore()
 
 	/**
 	 * Amounts that cannot be read stop the report rather than read as
@@ -267,9 +326,9 @@ class DeadlineReportingServiceTest extends TestCase {
 
 		$report = $this->service->generateQuarterlyReport('2026-Q4');
 
-		self::assertSame(3, $report['perType']['woo-verzoek']['totaal']);
+		self::assertSame(3, $report['perType']['woo-verzoek']['total']);
 		self::assertSame('Woo-verzoek', $report['perType']['woo-verzoek']['title']);
-		self::assertSame(2, $report['perType']['omgevingsvergunning-regulier']['totaal']);
+		self::assertSame(2, $report['perType']['omgevingsvergunning-regulier']['total']);
 	}//end testWooTermsAreGroupedUnderTheWooCaseType()
 
 	/**
@@ -287,8 +346,8 @@ class DeadlineReportingServiceTest extends TestCase {
 		$report = $this->service->generateQuarterlyReport('2026-Q4');
 
 		self::assertArrayNotHasKey('unknown', $report['perType']);
-		self::assertSame(1, $report['perType']['woo-verzoek']['totaal']);
-		self::assertSame(1, $report['perType']['unresolved']['totaal']);
+		self::assertSame(1, $report['perType']['woo-verzoek']['total']);
+		self::assertSame(1, $report['perType']['unresolved']['total']);
 		self::assertSame(['orphan'], $report['metadata']['unresolvedInstances']);
 	}//end testNoTermIsReportedUnderUnknown()
 
@@ -306,10 +365,10 @@ class DeadlineReportingServiceTest extends TestCase {
 		$rows = array_column($this->service->generateQuarterlyReport('2026-Q4')['rows'], null, 'caseType');
 
 		self::assertSame('Woo-verzoek', $rows['woo-verzoek']['caseTypeTitle']);
-		self::assertSame(1, $rows['woo-verzoek']['totaal']);
+		self::assertSame(1, $rows['woo-verzoek']['total']);
 		self::assertSame('unresolved', $rows['unresolved']['caseTypeTitle']);
 		self::assertEqualsWithDelta(
-			$rows['woo-verzoek']['dwangsomTotalCents'] / 100,
+			$rows['woo-verzoek']['penaltyTotalCents'] / 100,
 			$rows['woo-verzoek']['penaltyTotalEuros'],
 			0.001
 		);
@@ -334,7 +393,7 @@ class DeadlineReportingServiceTest extends TestCase {
 		self::assertSame(1, $woo['running']);
 		self::assertSame(1, $woo['suspended']);
 		self::assertSame(50.0, $woo['metShare']);
-		self::assertSame(4, $woo['totaal'], 'the existing keys keep their meaning');
+		self::assertSame(4, $woo['total'], 'the existing keys keep their meaning');
 	}//end testMetMissedRunningAndSuspendedAreCounted()
 
 	/**
@@ -356,7 +415,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	public function testKpiFilteredToAnotherCaseTypeCountsNothing(): void {
 		$k = $this->service->getTermijnKpi(filters: ['caseType' => 'not-a-type']);
 
-		self::assertSame(0, $k['totalZaken']);
+		self::assertSame(0, $k['totalCases']);
 		self::assertSame(0, $k['overrunCount']);
 	}//end testKpiFilteredToAnotherCaseTypeCountsNothing()
 
@@ -365,8 +424,8 @@ class DeadlineReportingServiceTest extends TestCase {
 	 */
 	public function testKpiSummary(): void {
 		$k = $this->service->getTermijnKpi();
-		self::assertSame(5, $k['totalZaken']);
-		self::assertSame(75.0, $k['withinTermijnPercent']);
+		self::assertSame(5, $k['totalCases']);
+		self::assertSame(75.0, $k['withinTermPercent']);
 		self::assertSame(1, $k['overrunCount']);
 		self::assertSame(61.0, $k['avgDurationDays']);
 	}
@@ -498,10 +557,10 @@ class DeadlineReportingServiceTest extends TestCase {
 	 */
 	public function testAShareOfNothingIsNoFigure(): void {
 		$k = $this->service->getTermijnKpi(['caseType' => 'nothing-decided']);
-		self::assertSame(0, $k['totalZaken']);
-		self::assertNull($k['withinTermijnPercent']);
+		self::assertSame(0, $k['totalCases']);
+		self::assertNull($k['withinTermPercent']);
 
-		$csv = $this->service->quarterlyReportAsCsv(['perType' => ['t' => ['totaal' => 2, 'binnenTermijnPct' => null]]]);
+		$csv = $this->service->quarterlyReportAsCsv(['perType' => ['t' => ['total' => 2, 'withinTermPct' => null]]]);
 		self::assertStringStartsWith('t,2,,', explode("\n", $csv)[1]);
 	}
 
@@ -525,10 +584,10 @@ class DeadlineReportingServiceTest extends TestCase {
 
 		$report = $this->service->generateDwangsomAuditReport(2026);
 
-		self::assertSame(['year', 'jaar', 'rows', 'summary', 'warnings'], array_keys($report));
-		self::assertSame([2026, 2026], [$report['year'], $report['jaar']]);
+		self::assertSame(['year', 'rows', 'summary', 'warnings'], array_keys($report));
+		self::assertSame(2026, $report['year']);
 		self::assertSame(
-			['reference' => 'REF-1', 'bedragCents' => 1250, 'actualPaymentDate' => '2026-02-01', 'betalingsreferentie' => '', 'status' => 'paid', 'legalBasis' => 'Awb 4:17', 'iban' => 'NL01'],
+			['reference' => 'REF-1', 'amountCents' => 1250, 'actualPaymentDate' => '2026-02-01', 'paymentReference' => '', 'status' => 'paid', 'legalBasis' => 'Awb 4:17', 'iban' => 'NL01'],
 			array_slice($report['rows'][0], 0, 7)
 		);
 		self::assertSame(['count' => 2, 'totalCents' => 1349, 'totalEuros' => 13.49, 'warningCount' => 1], $report['summary']);
@@ -615,19 +674,19 @@ class DeadlineReportingServiceTest extends TestCase {
 		self::assertSame(2026, $asked->getPaidInYear());
 		self::assertSame(1, $report['summary']['count']);
 		self::assertSame(35700, $report['summary']['totalCents']);
-		self::assertSame('ERP-1', $report['rows'][0]['betalingsreferentie']);
+		self::assertSame('ERP-1', $report['rows'][0]['paymentReference']);
 		self::assertSame('NL91ABNA0417164300', $report['rows'][0]['iban']);
 	}
 
 	/**
-	 * Every report carries the generic key beside the old one, with the same
-	 * value, so a reader of either name gets the figure for one release.
+	 * Every report carries the generic key only: the old one was sent beside it
+	 * for one release (ui-facing-names-are-generic 7).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
-	public function testReportsCarryTheGenericKeysBesideTheOldOnes(): void {
+	public function testReportsCarryOnlyTheGenericKeys(): void {
 		$this->objects->seed('dwangsomUitbetaling', [
 			'id' => 'u-1',
 			'reference' => 'REF-1',
@@ -639,7 +698,7 @@ class DeadlineReportingServiceTest extends TestCase {
 
 		$quarterly = $this->service->generateQuarterlyReport('2026-Q2');
 		self::assertSame('2026-Q2', $quarterly['period']);
-		self::assertSame($quarterly['periode'], $quarterly['period']);
+		self::assertArrayNotHasKey('periode', $quarterly);
 		$row = $quarterly['perType']['omgevingsvergunning-regulier'];
 		$pairs = [
 			'totaal' => 'total',
@@ -651,32 +710,102 @@ class DeadlineReportingServiceTest extends TestCase {
 			'dwangsomTotalCents' => 'penaltyTotalCents',
 		];
 		foreach ($pairs as $old => $new) {
-			self::assertArrayHasKey($new, $row, $new . ' missing beside ' . $old);
-			self::assertSame($row[$old], $row[$new]);
+			self::assertArrayHasKey($new, $row, $new . ' missing');
+			self::assertArrayNotHasKey($old, $row, $old . ' is still sent');
 		}
 
 		$listed = array_column($quarterly['rows'], 'withinTermPct', 'caseType');
 		self::assertSame(75.0, $listed['omgevingsvergunning-regulier']);
 
 		$kpi = $this->service->getTermijnKpi();
-		self::assertSame($kpi['totalZaken'], $kpi['totalCases']);
-		self::assertSame($kpi['withinTermijnPercent'], $kpi['withinTermPercent']);
-		self::assertSame($kpi['dwangsomTotalCents'], $kpi['penaltyTotalCents']);
+		foreach (['totalZaken', 'withinTermijnPercent', 'dwangsomTotalCents'] as $old) {
+			self::assertArrayNotHasKey($old, $kpi);
+		}
+
+		self::assertArrayHasKey('totalCases', $kpi);
 
 		$annual = $this->service->generateDwangsomAuditReport(2026);
 		self::assertSame(2026, $annual['year']);
 		self::assertSame(35700, $annual['rows'][0]['amountCents']);
 		self::assertSame('ERP-1', $annual['rows'][0]['paymentReference']);
-		self::assertSame($annual['rows'][0]['bedragCents'], $annual['rows'][0]['amountCents']);
+		self::assertArrayNotHasKey('jaar', $annual);
+		self::assertArrayNotHasKey('bedragCents', $annual['rows'][0]);
 	}
 
 	/**
-	 * A row without an old key gains no generic key.
+	 * An old key is renamed in place; any other key is left as it is.
 	 *
 	 * @return void
 	 */
-	public function testGenericKeysAddNothingARowDoesNotHave(): void {
-		self::assertSame([], DeadlineReportingService::genericKeys(row: ['received' => 3]));
-		self::assertSame(['total' => 3], DeadlineReportingService::genericKeys(row: ['totaal' => 3]));
+	public function testGenericKeysRenameOnlyTheOldKeys(): void {
+		self::assertSame(['received' => 3], DeadlineReportingService::genericKeys(row: ['received' => 3]));
+		self::assertSame(['title' => 'T', 'total' => 3], DeadlineReportingService::genericKeys(row: ['title' => 'T', 'totaal' => 3]));
 	}
+
+	/**
+	 * The KPI penalty total adds up the accruing amounts of the counted terms (definitive, else accrued so far).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testKpiPenaltyTotalCountsTheAccruingAmounts(): void {
+		$this->objects->seed(
+			'penaltyPaymentCalculation',
+			['id' => 'pp-1', 'deadlineInstance' => 'ti-q2-4', 'definitiveAmount' => 144200, 'cumulativeAmount' => 144200]
+		);
+		$this->objects->seed('penaltyPaymentCalculation', ['id' => 'pp-2', 'deadlineInstance' => 'ti-q2-5', 'cumulativeAmount' => 20700]);
+
+		$k = (new DeadlineReportingService(settingsService: $this->withAccruals()))->getTermijnKpi();
+
+		self::assertSame(expected: 164900, actual: $k['penaltyTotalCents']);
+	}//end testKpiPenaltyTotalCountsTheAccruingAmounts()
+
+	/**
+	 * A department is the responsible unit of the term's case type: the quarterly report keeps only those terms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit(): void {
+		$this->objects->seed(
+			'caseType',
+			['id' => 'ct-omv', 'identifier' => 'omgevingsvergunning-regulier', 'title' => 'Omgevingsvergunning (regulier)', 'responsibleUnit' => 'Vergunningen']
+		);
+		$this->objects->seed('case', ['id' => 'case-woo-q2', 'caseType' => 'ct-woo']);
+		$this->objects->seed(
+			'deadlineInstance',
+			['id' => 'ti-woo-q2', 'case' => 'case-woo-q2', 'startDate' => '2026-05-10T10:00:00+00:00', 'endDateCurrent' => '2026-06-10', 'status' => 'lopend']
+		);
+
+		$report = $this->service->generateQuarterlyReport(period: '2026-Q2', department: 'Vergunningen');
+
+		self::assertSame(expected: ['omgevingsvergunning-regulier'], actual: array_keys($report['perType']));
+		self::assertSame(expected: 5, actual: $report['perType']['omgevingsvergunning-regulier']['total']);
+		self::assertSame(expected: [], actual: $this->service->generateQuarterlyReport(period: '2026-Q2', department: 'Burgerzaken')['perType']);
+	}//end testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit()
+
+	/**
+	 * Settings that also name the accruing amount schema.
+	 *
+	 * @return SettingsService The settings.
+	 */
+	private function withAccruals(): SettingsService {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				'termijn_definitie_schema' => 'deadlineDefinition',
+				'case_type_schema' => 'caseType',
+				'case_schema' => 'case',
+				'accruing_amount_schema' => 'penaltyPaymentCalculation',
+				default => '',
+			},
+		);
+
+		return $settings;
+	}//end withAccruals()
 }

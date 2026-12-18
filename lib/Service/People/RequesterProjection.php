@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use Throwable;
+use Override;
 
 /**
  * The three projected requester fields of a requester uuid.
@@ -63,10 +64,12 @@ class RequesterProjection implements RequesterProjectionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The register and the object service.
+	 * @param SettingsService   $settingsService The register and the object service.
+	 * @param TrustedRevealRead $trusted         Runs the read that shows the BSN.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
+		private readonly TrustedRevealRead $trusted = new TrustedRevealRead(),
 	) {
 	}//end __construct()
 
@@ -79,6 +82,7 @@ class RequesterProjection implements RequesterProjectionInterface {
 	 *
 	 * @spec openspec/specs/initiator-display/spec.md
 	 */
+	#[Override]
 	public function forRequester(string $uuid): array {
 		$source = $this->requesterSource(uuid: $uuid);
 		if ($source === null) {
@@ -132,7 +136,7 @@ class RequesterProjection implements RequesterProjectionInterface {
 	 */
 	private function revealedRows(object $objectService, mixed $register, string $schema, string $uuid): mixed {
 		// The projection stores the requester's BSN, which OpenRegister shows only on request.
-		return (new TrustedRevealRead())->run(
+		return $this->trusted->run(
 			fn () => $this->searchObjectsAsArrays(
 				objectService: $objectService,
 				register: $register,

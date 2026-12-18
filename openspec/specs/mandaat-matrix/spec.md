@@ -397,6 +397,15 @@ waarnemer assignments, with referential-integrity guards.
 - WHEN the admin clicks "End assignment" and confirms a date
 - THEN `toewijzingTotEnMet` SHALL be set to that date
 
+#### Scenario: A role's permissions come from OpenRegister's catalogue
+
+- GIVEN OpenRegister publishes its permission catalogue at `GET /apps/openregister/api/permissions`
+- WHEN an admin creates or edits a role
+- THEN the role editor SHALL offer the catalogue's verbs as a multi-select, each labelled with its verb and the app that owns it
+- AND the role SHALL be saved with the picked verbs in `permissions`
+- AND the editor SHALL say when the deny is staged (`denyEnforcement: staging`), so a rule is not shown as refusing anyone yet
+- AND when the catalogue cannot be read the editor SHALL say so and keep the role's stored verbs unchanged, never offering an invented vocabulary
+
 ### Requirement: User-Facing Bevoegdheden View
 
 The case detail page SHALL provide a bevoegdheden view showing the mandate matrix for the case's

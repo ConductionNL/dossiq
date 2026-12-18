@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
  * key names, as it did before.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AnnualPayoutStatement {
 
@@ -53,7 +53,7 @@ class AnnualPayoutStatement {
 	 * @param SettingsService   $settingsService Settings: the object service, register and payout schema.
 	 * @param PayoutReader|null $payouts         Reads the payouts from the finance app, beside the stored ones.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -69,7 +69,7 @@ class AnnualPayoutStatement {
 	 * @return array<string, mixed> The statement, or the empty one when the payouts cannot be read.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function forYear(int $year): array {
 		$source = $this->configuredSource(schemaKey: MoneyConfigKeys::PAYOUT_SCHEMA);
@@ -158,7 +158,6 @@ class AnnualPayoutStatement {
 
 		return [
 			'year' => $year,
-			'jaar' => $year,
 			'rows' => $outRows,
 			'summary' => $this->statementSummary(rows: $outRows, warnings: $warnings),
 			'warnings' => $warnings,

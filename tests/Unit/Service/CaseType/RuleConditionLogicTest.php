@@ -136,6 +136,14 @@ final class RuleConditionLogicTest extends TestCase {
 
 		self::assertSame(expected: self::comparison(symbol: '>', field: 'amount', value: 5000), actual: $logic->forCondition(condition: ['kind' => 'fieldCompare', 'field' => 'amount', 'op' => 'gt', 'value' => '5000']));
 		self::assertSame(expected: self::comparison(symbol: '<', field: 'rate', value: 2.5), actual: $logic->forCondition(condition: ['kind' => 'fieldCompare', 'field' => 'rate', 'op' => 'lt', 'value' => '2.5']));
+		self::assertSame(
+			expected: self::comparison(symbol: '>=', field: 'area', value: 1000.0),
+			actual: $logic->forCondition(condition: ['kind' => 'fieldCompare', 'field' => 'area', 'op' => 'gte', 'value' => '1e3'])
+		);
+		self::assertSame(
+			expected: self::comparison(symbol: '==', field: 'floor', value: -2),
+			actual: $logic->forCondition(condition: ['kind' => 'fieldCompare', 'field' => 'floor', 'op' => 'eq', 'value' => ' -2'])
+		);
 		self::assertSame(expected: self::comparison(symbol: '==', field: 'urgent', value: true), actual: $logic->forCondition(condition: ['kind' => 'fieldCompare', 'field' => 'urgent', 'value' => true]));
 		self::assertSame(expected: self::comparison(symbol: '==', field: 'zip', value: null), actual: $logic->forCondition(condition: ['kind' => 'fieldEquals', 'field' => 'zip']));
 	}//end testValuesAreTyped()

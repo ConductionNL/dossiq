@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class CaseTypeRightsRowsListener implements IEventListener {
 	/**
@@ -95,7 +95,7 @@ class CaseTypeRightsRowsListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {

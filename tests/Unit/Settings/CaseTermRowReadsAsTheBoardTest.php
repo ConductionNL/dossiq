@@ -82,7 +82,7 @@ class CaseTermRowReadsAsTheBoardTest extends TestCase {
 		$this->assertSame(expected: 'duration', actual: $overrides['statutoryTerm']['format']);
 		$this->assertSame(expected: 'statutoryExtension', actual: $overrides['statutoryTerm']['extendBy']);
 
-		$nl = self::json(path: 'l10n/nl.json')['translations'];
+		$nl = self::json(path: 'l10n/source/nl.json')['translations'];
 		$this->assertSame(expected: 'Wettelijke termijn', actual: $nl[$overrides['statutoryTerm']['label']]);
 		$this->assertSame(expected: 'Laatst gecontroleerd', actual: $nl[$overrides['paymentStateCheckedAt']['label']]);
 		$this->assertSame(expected: 'Rechtsgrond', actual: $nl[$overrides['legalBasis']['label']]);

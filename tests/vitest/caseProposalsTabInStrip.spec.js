@@ -39,16 +39,29 @@ function caseTabs() {
 }
 
 const QUEUE = '/apps/portaliq/api/proposals?register=dossiq&schema=case&id=@objectId'
-const CONTEXT = '/apps/portaliq/api/proposals/context?register=dossiq&schema=case&id=@objectId'
+const CONTEXT =
+	'/apps/portaliq/api/proposals/context?register=dossiq&schema=case&id=@objectId'
 
 describe('the Proposals tab on the simple case page', () => {
 	const content = caseTabs()
 	const labels = content.tabs.map((tab) => tab.label)
-	const proposals = content.tabs.find((tab) => tab.widgetId === 'case-change-proposals')
+	const proposals = content.tabs.find(
+		(tab) => tab.widgetId === 'case-change-proposals',
+	)
 
 	it('comes after the tabs of DqCase and DqCaseEmail, which keep their places', () => {
-		const always = content.tabs.filter((tab) => !tab.visibleWhen && !tab.overflow).map((tab) => tab.label)
-		expect(always).toEqual(['Overview', 'Files', 'Contact', 'Tasks', 'Email', 'History', 'Assistant'])
+		const always = content.tabs
+			.filter((tab) => !tab.visibleWhen && !tab.overflow)
+			.map((tab) => tab.label)
+		expect(always).toEqual([
+			'Overview',
+			'Files',
+			'Contact',
+			'Tasks',
+			'Email',
+			'History',
+			'Assistant',
+		])
 		expect(content.maxVisibleTabs).toBe(always.length)
 		expect(labels.indexOf('Proposals')).toBe(labels.indexOf('History') + 1)
 	})
@@ -57,8 +70,14 @@ describe('the Proposals tab on the simple case page', () => {
 		expect(proposals.overflow).toBeUndefined()
 	})
 
-	it('shows for whoever may review or propose here, as portaliq\'s context says', () => {
-		expect(proposals.visibleWhen).toEqual({ appInstalled: 'portaliq', endpoint: CONTEXT, field: 'available', op: 'eq', value: true })
+	it("shows for whoever may review or propose here, as portaliq's context says", () => {
+		expect(proposals.visibleWhen).toEqual({
+			appInstalled: 'portaliq',
+			endpoint: CONTEXT,
+			field: 'available',
+			op: 'eq',
+			value: true,
+		})
 	})
 
 	it('counts the waiting proposals from the same route', () => {

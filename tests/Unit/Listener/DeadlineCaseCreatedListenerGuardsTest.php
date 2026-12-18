@@ -48,6 +48,11 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
+ * @uses \OCA\Dossiq\Listener\CreatedCase
+ * @uses \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
+ * @uses \OCA\Dossiq\Service\Support\AfterCommit
+ * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
 class DeadlineCaseCreatedListenerGuardsTest extends TestCase {
 

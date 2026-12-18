@@ -34,7 +34,7 @@ use OCA\Dossiq\Controller\SubsidieRegisterController;
 use OCA\Dossiq\Service\Kcc\CallbackService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService;
 use OCA\Dossiq\Service\Kcc\RoutingRuleService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +49,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\Kcc\CallbackService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
  * @covers \OCA\Dossiq\Service\Kcc\RoutingRuleService
- * @covers \OCA\Dossiq\Service\StateMachineService
+ * @covers \OCA\Dossiq\Service\DecisionMoves
  * @covers \OCA\Dossiq\Service\Transitions\CaseResultWriter
  * @covers \OCA\Dossiq\Service\Transitions\CaseTypeReader
  *
@@ -69,7 +69,7 @@ class ResultArrayContactCopiesTest extends TestCase {
 			CallbackService::class,
 			ContactMomentService::class,
 			RoutingRuleService::class,
-			StateMachineService::class,
+			DecisionMoves::class,
 			CaseResultWriter::class,
 			CaseTypeReader::class,
 		];

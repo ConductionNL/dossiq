@@ -3,7 +3,7 @@
  * overdue extraction, activity aggregation, and my work item merging.
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import {
 	formatDeadlineCountdown,
 	getDaysRemaining,
@@ -36,12 +36,18 @@ export function computeKpis(openCases, completedCases, myTasks) {
 
 	return {
 		openCount: openCases.length,
-		newToday: countOnDay(openCases.map((c) => c.startDate), today),
+		newToday: countOnDay(
+			openCases.map((c) => c.startDate),
+			today,
+		),
 		overdueCount: openCases.filter((c) => isCaseOverdue(c, false)).length,
 		completedCount: completedCases.length,
 		avgDays: averageLeadDays(completedCases),
 		taskCount: myTasks.length,
-		tasksDueToday: countOnDay(myTasks.map((task) => task.dueDate), today),
+		tasksDueToday: countOnDay(
+			myTasks.map((task) => task.dueDate),
+			today,
+		),
 	}
 }
 
@@ -240,10 +246,7 @@ function activityEntry(entry, c) {
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
 export function getMyWorkItems(cases, tasks, limit = 5) {
-	const items = [
-		...cases.map(caseWorkItem),
-		...tasks.map(taskWorkItem),
-	]
+	const items = [...cases.map(caseWorkItem), ...tasks.map(taskWorkItem)]
 
 	items.sort(byPriorityThenDeadline)
 
@@ -339,7 +342,7 @@ function daysLeftText(daysLeft) {
 	if (daysLeft === 0) {
 		return t('dossiq', 'Due today')
 	}
-	return t('dossiq', '{days} days', { days: daysLeft })
+	return n('dossiq', '{days} day', '{days} days', daysLeft, { days: daysLeft })
 }
 
 /**
@@ -378,8 +381,7 @@ function byPriorityThenDeadline(a, b) {
  * @return {number} The sort order.
  */
 function byDeadline(a, b) {
-	if (a.deadline && b.deadline)
-		return new Date(a.deadline) - new Date(b.deadline)
+	if (a.deadline && b.deadline) return new Date(a.deadline) - new Date(b.deadline)
 	if (a.deadline) return -1
 	if (b.deadline) return 1
 	return 0
@@ -416,10 +418,7 @@ export function getGroupedMyWorkItems(cases, normalizedTasks) {
 	const weekEnd = endOfWeek()
 
 	// Case work items, then the already-normalized task items.
-	const items = [
-		...cases.map(groupedCaseWorkItem),
-		...normalizedTasks,
-	]
+	const items = [...cases.map(groupedCaseWorkItem), ...normalizedTasks]
 
 	// Classify into groups, then sort within each group: priority first, then deadline.
 	const groups = { overdue: [], dueThisWeek: [], upcoming: [], noDeadline: [] }
@@ -498,7 +497,10 @@ function withinADayWords(diffMs) {
 
 	if (diffMin < 1) return t('dossiq', 'just now')
 	if (diffMin < 60) return t('dossiq', '{min} min ago', { min: diffMin })
-	if (diffHours < 24) return t('dossiq', '{hours} hours ago', { hours: diffHours })
+	if (diffHours < 24)
+		return n('dossiq', '{hours} hour ago', '{hours} hours ago', diffHours, {
+			hours: diffHours,
+		})
 	return null
 }
 

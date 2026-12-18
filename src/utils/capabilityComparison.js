@@ -235,7 +235,10 @@ function longUtcDateOrRaw(iso, locale) {
 		return iso
 	}
 	try {
-		return new Intl.DateTimeFormat(locale.replace('_', '-'), LONG_UTC_DATE).format(parsed)
+		return new Intl.DateTimeFormat(
+			locale.replace('_', '-'),
+			LONG_UTC_DATE,
+		).format(parsed)
 	} catch {
 		// No Intl data for this locale in this runtime. The ISO string is
 		// still a date a reader can act on, which is the whole job here.

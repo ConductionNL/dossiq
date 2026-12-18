@@ -4,11 +4,11 @@
  * The acts of the Documenten API, built once over one set of object calls.
  *
  * Split out of {@see \OCA\Dossiq\Controller\DrcController}: its constructor
- * built seven helpers (create, update, removal, locks, the upload in parts,
- * the download and the reference rules) over one MappedObjectCalls, which
+ * built six helpers (create, update, removal, locks, the upload in parts and
+ * the reference rules) over one MappedObjectCalls, which
  * coupled the controller to every one of them. They are built here, the same
  * way and in the same order, and the controller reaches each through this
- * holder.
+ * holder. The download comes to the file controller from the container.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -19,22 +19,25 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Holds the Documenten API's act helpers, all sharing one MappedObjectCalls.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcDocumentActs {
 
@@ -81,42 +84,72 @@ final class DrcDocumentActs {
 	private readonly DrcDocumentRemoval $removal;
 
 	/**
-	 * Answers a document's stored file.
-	 *
-	 * @var DrcDocumentDownload
-	 */
-	private readonly DrcDocumentDownload $download;
-
-	/**
 	 * Constructor: builds every helper over one MappedObjectCalls.
 	 *
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param IRequest            $request    The incoming request.
-	 * @param IL10N               $l10n       The localization service.
+	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
+	 * @param IRequest                    $request    The incoming request.
+	 * @param IL10N                       $l10n       The localization service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
+	 * @param LoggerInterface             $logger     Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function __construct(ZgwServiceInterface $zgwService, IRequest $request, IL10N $l10n) {
+	public function __construct(
+		ZgwServiceInterface $zgwService,
+		IRequest $request,
+		IL10N $l10n,
+		ZgwDocumentServiceInterface $documents,
+		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
+	) {
 		$objects              = new MappedObjectCalls();
-		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $objects);
-		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
-		$this->update         = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
-		$this->chunkedUpload  = new DrcChunkedUpload(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
+		$this->referenceRules = new DocumentReferenceRules(
+			zgwService: $zgwService,
+			l10n: $l10n,
+			objects: $objects,
+			logger: $logger,
+			openRegister: $openRegister
+		);
+		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects, logger: $logger);
+		$this->update         = new DrcDocumentUpdate(
+			zgwService: $zgwService,
+			documents: $documents,
+			request: $request,
+			l10n: $l10n,
+			objects: $objects,
+			logger: $logger,
+			openRegister: $openRegister
+		);
+		$this->chunkedUpload  = new DrcChunkedUpload(
+			zgwService: $zgwService,
+			documents: $documents,
+			request: $request,
+			l10n: $l10n,
+			objects: $objects,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 		$this->create         = new DrcDocumentCreate(
 			zgwService: $zgwService,
+			documents: $documents,
 			request: $request,
 			objects: $objects,
-			chunkedUpload: $this->chunkedUpload
+			chunkedUpload: $this->chunkedUpload,
+			logger: $logger,
+			openRegister: $openRegister
 		);
 		$this->removal        = new DrcDocumentRemoval(
 			zgwService: $zgwService,
+			documents: $documents,
 			request: $request,
 			referenceRules: $this->referenceRules,
-			objects: $objects
+			objects: $objects,
+			logger: $logger,
+			openRegister: $openRegister
 		);
-		$this->download       = new DrcDocumentDownload(zgwService: $zgwService, l10n: $l10n, objects: $objects);
 	}//end __construct()
 
 	/**
@@ -124,7 +157,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DocumentReferenceRules
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function referenceRules(): DocumentReferenceRules {
 		return $this->referenceRules;
@@ -135,7 +168,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentLocks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function locks(): DrcDocumentLocks {
 		return $this->locks;
@@ -146,7 +179,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentUpdate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function update(): DrcDocumentUpdate {
 		return $this->update;
@@ -157,7 +190,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcChunkedUpload
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function chunkedUpload(): DrcChunkedUpload {
 		return $this->chunkedUpload;
@@ -168,7 +201,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentCreate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(): DrcDocumentCreate {
 		return $this->create;
@@ -179,20 +212,9 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentRemoval
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function removal(): DrcDocumentRemoval {
 		return $this->removal;
 	}//end removal()
-
-	/**
-	 * The download of a document's stored file.
-	 *
-	 * @return DrcDocumentDownload
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function download(): DrcDocumentDownload {
-		return $this->download;
-	}//end download()
 }//end class

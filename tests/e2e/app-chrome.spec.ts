@@ -90,11 +90,7 @@ test.describe('app chrome (ADR-114)', () => {
 		// Named individually rather than counted: a count assertion reds on
 		// ADDING a report, passes on a swap, and never names what went missing.
 		// The labels are board DqRapportages' words (src/manifest.json, 23 Nov).
-		for (const label of [
-			'Lead time',
-			'Deadlines',
-			'Process analysis',
-		]) {
+		for (const label of ['Lead time', 'Deadlines', 'Process analysis']) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible(
 				{ timeout: 15_000 },
 			)
@@ -128,7 +124,7 @@ test.describe('app chrome (ADR-114)', () => {
 	})
 
 	// No citation, on purpose. This test used to cite
-	// openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+	// openspec/specs/analytics-dashboard-surface/spec.md
 	// with no anchor, which names a change-local file gate 19 cannot read and
 	// credits no scenario. Every scenario in it is about page topology (dashboard type,
 	// one heading, no nesting) and this test asserts none of that. The nearest
@@ -237,7 +233,6 @@ test.describe('app chrome (ADR-114)', () => {
 		)
 	})
 
-	// @e2e settings-navigation::an-administrator-opens-advanced
 	test('Case types and Map layers stay in the settings foldout', async ({
 		page,
 	}) => {

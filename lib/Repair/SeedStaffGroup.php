@@ -55,6 +55,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Seeds `dossiq-medewerkers` with the current handling teams and assignees.
@@ -108,6 +109,7 @@ class SeedStaffGroup implements IRepairStep, SeedStaffGroupInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Put the current handling teams and assignees into the dossiq staff group';
 	}//end getName()
@@ -121,6 +123,7 @@ class SeedStaffGroup implements IRepairStep, SeedStaffGroupInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueBool(AppIdentity::APP_ID, self::MARKER, false) === true) {
 			return;

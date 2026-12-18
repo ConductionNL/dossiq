@@ -328,10 +328,12 @@ function unreadableFallbacks(reads) {
  * @return {string} The enforcement, or ''.
  */
 function accessEnforcement(permissions, reads) {
-	return permissions.set?.denyEnforcement
+	return (
+		permissions.set?.denyEnforcement
 		|| reads.catalogue?.denyEnforcement
 		|| reads.denyRules?.denyEnforcement
 		|| ''
+	)
 }
 
 export default {
@@ -470,7 +472,10 @@ export default {
 			// who may not review the access set may still be looking at a gap
 			// where a field should be, and the rule behind that gap is the one
 			// thing this panel can tell them.
-			this.fieldRows = fieldRoleRows(reads.fieldRules.declared, reads.fieldRules.decided)
+			this.fieldRows = fieldRoleRows(
+				reads.fieldRules.declared,
+				reads.fieldRules.decided,
+			)
 			this.showAccessSources(permissions, reads)
 			this.loading = false
 		},
@@ -512,7 +517,14 @@ export default {
 				permissions.set === null ? fetchDenyRules() : null,
 				fetchFieldRoleRules(this.objectId),
 			])
-			return { catalogue, objectGrants, roleGrants, callerScope, denyRules, fieldRules }
+			return {
+				catalogue,
+				objectGrants,
+				roleGrants,
+				callerScope,
+				denyRules,
+				fieldRules,
+			}
 		},
 
 		/**

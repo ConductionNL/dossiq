@@ -10,7 +10,7 @@
  * `case-recycle-window` added is therefore gone, and nothing on the case
  * list pretends to show deleted cases either.
  *
- * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
  */
 
 import fs from 'fs'
@@ -21,7 +21,9 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 const manifest = JSON.parse(read('src', 'manifest.json'))
 const register = JSON.parse(read('lib', 'Settings', 'dossiq_register.json'))
-const layouts = ['menu-layout.json', 'menu-layout.simple.json'].map((file) => JSON.parse(read('src', file)))
+const layouts = ['menu-layout.json', 'menu-layout.simple.json'].map((file) =>
+	JSON.parse(read('src', file)),
+)
 const lifecycleMenu = read('src', 'dialogs', 'CaseLifecycleMenuDialog.vue')
 
 /**
@@ -36,13 +38,22 @@ function flat(items) {
 
 describe('cases are archival', () => {
 	it('has no page over the deleted-cases endpoint', () => {
-		expect(manifest.pages.find((page) => page.id === 'CasesDeleted')).toBeUndefined()
-		expect(manifest.pages.find((page) => page.route === '/cases/deleted')).toBeUndefined()
+		expect(
+			manifest.pages.find((page) => page.id === 'CasesDeleted'),
+		).toBeUndefined()
+		expect(
+			manifest.pages.find((page) => page.route === '/cases/deleted'),
+		).toBeUndefined()
 		expect(JSON.stringify(manifest.pages)).not.toContain('/api/cases/deleted')
 	})
 
 	it('has no menu entry for deleted cases, in the manifest or in either layout', () => {
-		expect(flat(manifest.menu).find((item) => item.route === 'CasesDeleted' || item.id === 'CasesDeletedMenu')).toBeUndefined()
+		expect(
+			flat(manifest.menu).find(
+				(item) =>
+					item.route === 'CasesDeleted' || item.id === 'CasesDeletedMenu',
+			),
+		).toBeUndefined()
 		for (const layout of layouts) {
 			expect(JSON.stringify(layout)).not.toContain('"CasesDeletedMenu"')
 		}

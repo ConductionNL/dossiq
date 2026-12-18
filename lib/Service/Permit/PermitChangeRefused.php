@@ -15,6 +15,7 @@ namespace OCA\Dossiq\Service\Permit;
 
 use OCA\Dossiq\Kernel\Contracts\PermitChangeRefusedInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Why a change to a permit was not opened, as a code the caller maps to an answer.
@@ -41,6 +42,7 @@ class PermitChangeRefused extends RuntimeException implements PermitChangeRefuse
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function getReason(): string {
 		return $this->reason;
 	}//end getReason()
@@ -50,6 +52,7 @@ class PermitChangeRefused extends RuntimeException implements PermitChangeRefuse
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function getDetail(): string {
 		return $this->detail;
 	}//end getDetail()

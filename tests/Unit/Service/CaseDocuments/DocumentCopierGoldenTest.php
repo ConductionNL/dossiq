@@ -33,8 +33,8 @@ class DocumentCopierGoldenTest extends TestCase {
 		$calls  = &$this->calls;
 		$reader = $this->createMock(InformatieobjectReader::class);
 		$reader->method('guardReadable')->willReturnCallback(
-			static function (IUser $user, string $infoObjectId) use (&$calls): ?JSONResponse {
-				$calls[] = ['guard', $user->getUID(), $infoObjectId];
+			static function (string $infoObjectId) use (&$calls): ?JSONResponse {
+				$calls[] = ['guard', $infoObjectId];
 				return in_array($infoObjectId, ['secret', 'gone-secret'], true) ? new JSONResponse([], 403) : null;
 			}
 		);
@@ -114,36 +114,36 @@ class DocumentCopierGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				['guard', 'handler-1', 'full'],
+				['guard', 'full'],
 				['record', 'full'],
 				['folder', 'handler-1'],
 				['node', 11],
 				['collect', 'case-2', 'Advies.pdf', 'bytes-11', ['kind' => 'copy', 'document' => 'full', 'by' => 'handler-1'], 'application/pdf'],
-				['guard', 'handler-1', 'secret'],
-				['guard', 'handler-1', 'bare'],
+				['guard', 'secret'],
+				['guard', 'bare'],
 				['record', 'bare'],
 				['folder', 'handler-1'],
 				['node', 12],
 				['collect', 'case-2', 'file-12.bin', 'bytes-12', ['kind' => 'copy', 'document' => 'bare', 'by' => 'handler-1'], 'text/plain'],
-				['guard', 'handler-1', 'unknown'],
+				['guard', 'unknown'],
 				['record', 'unknown'],
-				['guard', 'handler-1', 'nofile'],
+				['guard', 'nofile'],
 				['record', 'nofile'],
-				['guard', 'handler-1', 'folder'],
+				['guard', 'folder'],
 				['record', 'folder'],
 				['folder', 'handler-1'],
 				['node', 14],
-				['guard', 'handler-1', 'throws'],
+				['guard', 'throws'],
 				['record', 'throws'],
 				['folder', 'handler-1'],
 				['node', 15],
 				['collect', 'case-2', 'Kapot.pdf', 'bytes-15', ['kind' => 'copy', 'document' => 'throws', 'by' => 'handler-1'], 'text/plain'],
-				['guard', 'handler-1', 'empty'],
+				['guard', 'empty'],
 				['record', 'empty'],
 				['folder', 'handler-1'],
 				['node', 16],
 				['collect', 'case-2', 'Niets.pdf', 'bytes-16', ['kind' => 'copy', 'document' => 'empty', 'by' => 'handler-1'], 'text/plain'],
-				['guard', 'handler-1', '7'],
+				['guard', '7'],
 				['record', '7'],
 			],
 			$this->calls

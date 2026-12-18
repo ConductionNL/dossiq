@@ -17,40 +17,66 @@ vi.mock('@nextcloud/vue', () => ({
 		name: 'NcDialog',
 		props: ['name', 'size'],
 		emits: ['closing'],
-		template: '<div class="dlg"><h2 class="dlg-name">{{ name }}</h2><slot /><slot name="actions" /><button class="dlg-x" @click="$emit(\'closing\')" /></div>',
+		template:
+			'<div class="dlg"><h2 class="dlg-name">{{ name }}</h2><slot /><slot name="actions" /><button class="dlg-x" @click="$emit(\'closing\')" /></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['type'],
 		emits: ['click'],
-		template: '<button :class="\'btn-\' + type" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :class="\'btn-\' + type" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		template: '<label class="switch"><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>',
+		template:
+			'<label class="switch"><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 }))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	CnDialog: { ...(await import('@nextcloud/vue')).NcDialog, name: 'CnDialog' },
+}))
 
-const { default: ZgwMappingDialog } = await import('../../src/dialogs/ZgwMappingDialog.vue')
+const { default: ZgwMappingDialog } =
+	await import('../../src/dialogs/ZgwMappingDialog.vue')
 
-const build = (props = {}) => mount(ZgwMappingDialog, { props: { open: true, resourceKey: 'zaken', ...props } })
+function build(props = {}) {
+	return mount(ZgwMappingDialog, {
+		props: { open: true, resourceKey: 'zaken', ...props },
+	})
+}
 
 describe('ZgwMappingDialog through its template', () => {
 	it('renders nothing while closed and titles the dialog with the resource', () => {
-		expect(mount(ZgwMappingDialog, { props: { open: false } }).find('.dlg').exists()).toBe(false)
-		const w = build({ mapping: { sourceRegister: 'dossiq', propertyMapping: { title: 'omschrijving' } } })
+		expect(
+			mount(ZgwMappingDialog, { props: { open: false } })
+				.find('.dlg')
+				.exists(),
+		).toBe(false)
+		const w = build({
+			mapping: {
+				sourceRegister: 'dossiq',
+				propertyMapping: { title: 'omschrijving' },
+			},
+		})
 		expect(w.find('.dlg-name').text()).toBe('Edit ZGW Mapping: zaken')
 		expect(w.find('.switch').text()).toBe('Enable this mapping')
-		expect(w.find('input[aria-label="Register ID"]').element.value).toBe('dossiq')
-		expect(JSON.parse(w.find('#zgw-mapping-property').element.value)).toEqual({ title: 'omschrijving' })
+		expect(w.find('input[aria-label="Register ID"]').element.value).toBe(
+			'dossiq',
+		)
+		expect(JSON.parse(w.find('#zgw-mapping-property').element.value)).toEqual({
+			title: 'omschrijving',
+		})
 	})
 
 	it('saves what was edited in every field', async () => {
@@ -63,17 +89,21 @@ describe('ZgwMappingDialog through its template', () => {
 		await w.find('#zgw-mapping-value').setValue('{"status":{"open":"open"}}')
 		await w.find('#zgw-mapping-query-param').setValue('{"q":"search"}')
 		await w.find('.btn-primary').trigger('click')
-		expect(w.emitted('save')).toEqual([[{
-			enabled: false,
-			sourceRegister: 'reg-7',
-			sourceSchema: 'schema-9',
-			zgwResource: 'zaken',
-			zgwApiVersion: '1',
-			propertyMapping: { title: 'omschrijving' },
-			reverseMapping: { omschrijving: 'title' },
-			valueMapping: { status: { open: 'open' } },
-			queryParameterMapping: { q: 'search' },
-		}]])
+		expect(w.emitted('save')).toEqual([
+			[
+				{
+					enabled: false,
+					sourceRegister: 'reg-7',
+					sourceSchema: 'schema-9',
+					zgwResource: 'zaken',
+					zgwApiVersion: '1',
+					propertyMapping: { title: 'omschrijving' },
+					reverseMapping: { omschrijving: 'title' },
+					valueMapping: { status: { open: 'open' } },
+					queryParameterMapping: { q: 'search' },
+				},
+			],
+		])
 	})
 
 	it('shows the JSON error under the fields and clears it on a valid save', async () => {
@@ -81,7 +111,9 @@ describe('ZgwMappingDialog through its template', () => {
 		expect(w.find('.error-message').exists()).toBe(false)
 		await w.find('#zgw-mapping-value').setValue('{ nope')
 		await w.find('.btn-primary').trigger('click')
-		expect(w.find('.error-message').text()).toMatch(/^Invalid JSON in one of the mapping fields: \S/)
+		expect(w.find('.error-message').text()).toMatch(
+			/^Invalid JSON in one of the mapping fields: \S/,
+		)
 		expect(w.emitted('save')).toBeUndefined()
 		await w.find('#zgw-mapping-value').setValue('{}')
 		await w.find('.btn-primary').trigger('click')

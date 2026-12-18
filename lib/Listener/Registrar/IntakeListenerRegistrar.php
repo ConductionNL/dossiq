@@ -35,10 +35,9 @@ use OCA\Dossiq\Listener\MailCreateDialogListener;
 use OCA\Dossiq\Listener\ReportGroupingOnCreateListener;
 use OCA\Dossiq\Listener\VergunningaanvraagCreatedListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 
 /**
@@ -81,7 +80,7 @@ class IntakeListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerCaseIntakeListeners(context: $context);
@@ -93,8 +92,6 @@ class IntakeListenerRegistrar {
 		(new IntakeFormListenerRegistrar())->register(context: $context);
 		// A case from a mail: dossiq's New case dialog, offered to OpenRegister's Mail panel.
 		$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: MailCreateDialogListener::class);
-
-		$this->registerReceiptDateListeners(context: $context);
 	}//end register()
 
 	/**
@@ -156,36 +153,38 @@ class IntakeListenerRegistrar {
 
 
 	/**
-	 * Register the receipt and start dates, set before the case is stored.
+	 * Subscribe the receipt and start dates listener (from boot()).
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * Through a case-schema-narrowed slot at the same priority, so a write of
+	 * any other object neither builds nor calls it ({@see PrioritisedSubscription}).
+	 * The listener only acts on a case (its changes are [] for any other
+	 * schema), so narrowing keeps what it does.
+	 *
+	 * The receipt and start dates are SET BEFORE THE CASE IS STORED, above
+	 * OpenRegister's materialised calculations, which run on the creating
+	 * event at the default priority. The `startDate` calculation falls back
+	 * to `now` in UTC; set first, the day is the one in the administered
+	 * zone and the calculation keeps it. The created-event registration in
+	 * WorkflowListenerRegistrar stays as the fallback for the bulk save.
+	 *
+	 * A case saved as a draft is not received yet (decision 180). The save
+	 * that moves it out of `draft` is its receipt, so the same listener sets
+	 * the stamp and the dates in that save (the updating event), again above
+	 * the calculations: the deadline is then counted from the start date
+	 * written here, and the submit answer carries both.
+	 *
+	 * @param IEventDispatcher        $dispatcher The live event dispatcher.
+	 * @param PrioritisedSubscription $via        The prioritised case subscription.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
-	private function registerReceiptDateListeners(IRegistrationContext $context): void {
-		// The receipt and start dates are SET BEFORE THE CASE IS STORED, above
-		// OpenRegister's materialised calculations, which run on the creating
-		// event at the default priority. The `startDate` calculation falls back
-		// to `now` in UTC; set first, the day is the one in the administered
-		// zone and the calculation keeps it. The created-event registration in
-		// WorkflowListenerRegistrar stays as the fallback for the bulk save.
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
+	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
+		$via->addOnSaves(
+			dispatcher: $dispatcher,
 			listener: IntakeTermStartListener::class,
 			priority: self::RECEIPT_DATES_PRIORITY
 		);
-
-		// A case saved as a draft is not received yet (decision 180). The save
-		// that moves it out of `draft` is its receipt, so the same listener
-		// sets the stamp and the dates in that save, again above the
-		// calculations: the deadline is then counted from the start date
-		// written here, and the submit answer carries both.
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: IntakeTermStartListener::class,
-			priority: self::RECEIPT_DATES_PRIORITY
-		);
-	}//end registerReceiptDateListeners()
+	}//end subscribe()
 }//end class

@@ -100,7 +100,7 @@ class ConsentRefusalTest extends TestCase {
 	 * @return IL10N The localisation.
 	 */
 	private function dutch(): IL10N {
-		$catalogue = json_decode((string)file_get_contents(__DIR__ . '/../../../../l10n/nl.json'), true)['translations'];
+		$catalogue = json_decode((string)file_get_contents(__DIR__ . '/../../../../l10n/source/nl.json'), true)['translations'];
 		$l10n = $this->createStub(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf(($catalogue[$text] ?? $text), $parameters)

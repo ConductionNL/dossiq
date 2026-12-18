@@ -39,7 +39,14 @@ function names(value) {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	return [...new Set(value.filter((entry) => typeof entry === 'string').map((entry) => entry.trim()).filter(Boolean))]
+	return [
+		...new Set(
+			value
+				.filter((entry) => typeof entry === 'string')
+				.map((entry) => entry.trim())
+				.filter(Boolean),
+		),
+	]
 }
 
 /**
@@ -73,9 +80,21 @@ function requiredIn(status) {
  * @param {Object<string, Array<string>>} [input.roleNames] The role type names per Nextcloud group, to label a group's column.
  * @return {{columns: Array<{id: string, label: string, statuses: Array<string>}>, rows: Array<{field: string, label: string, cells: Array<{state: string}>}>}} The matrix.
  */
-export function fieldRightsMatrix({ rules = [], statuses = [], properties = [], roleNames = {} } = {}) {
-	const statusOrder = statuses.map((status) => idOf(status)).filter((id) => id !== '')
-	const statusName = new Map(statuses.map((status) => [idOf(status), resolveTranslatable(status?.name ?? '').text]))
+export function fieldRightsMatrix({
+	rules = [],
+	statuses = [],
+	properties = [],
+	roleNames = {},
+} = {}) {
+	const statusOrder = statuses
+		.map((status) => idOf(status))
+		.filter((id) => id !== '')
+	const statusName = new Map(
+		statuses.map((status) => [
+			idOf(status),
+			resolveTranslatable(status?.name ?? '').text,
+		]),
+	)
 	const fieldLabels = labelsOf(properties)
 	const declared = declaredRoleRules(rules)
 	const columns = roleColumns(declared, { statusOrder, statusName, roleNames })
@@ -85,7 +104,9 @@ export function fieldRightsMatrix({ rules = [], statuses = [], properties = [], 
 	const rows = matrixFields(fieldLabels, matrix).map((field) => ({
 		field,
 		label: fieldLabels.labels.get(field) || field,
-		cells: columns.map((column) => ({ state: cellState(matrix, { field, column }) })),
+		cells: columns.map((column) => ({
+			state: cellState(matrix, { field, column }),
+		})),
 	}))
 
 	return { columns, rows }
@@ -130,8 +151,19 @@ function propertyName(property) {
  */
 function declaredRoleRules(rules) {
 	return (Array.isArray(rules) ? rules : [])
-		.filter((rule) => rule && ROLE_STATES[rule.rule] && typeof rule.field === 'string' && rule.field.trim() !== '')
-		.map((rule) => ({ field: rule.field.trim(), state: ROLE_STATES[rule.rule], roles: names(rule.groups), statuses: names(rule.statuses) }))
+		.filter(
+			(rule) =>
+				rule
+				&& ROLE_STATES[rule.rule]
+				&& typeof rule.field === 'string'
+				&& rule.field.trim() !== '',
+		)
+		.map((rule) => ({
+			field: rule.field.trim(),
+			state: ROLE_STATES[rule.rule],
+			roles: names(rule.groups),
+			statuses: names(rule.statuses),
+		}))
 		.filter((rule) => rule.roles.length > 0)
 }
 
@@ -167,9 +199,19 @@ function roleColumn(entry, statusContext) {
 	const [role, limit] = entry
 	const { statusOrder, statusName, roleNames } = statusContext
 	const limited = statusOrder.filter((id) => limit.has(id))
-	const words = limited.map((id) => statusName.get(id)).filter(Boolean).map((name) => name.charAt(0).toLowerCase() + name.slice(1))
-	const named = Array.isArray(roleNames?.[role]) && roleNames[role].length > 0 ? roleNames[role].join(' / ') : role
-	return { id: role, label: words.length > 0 ? `${named}, ${words.join(', ')}` : named, statuses: limited }
+	const words = limited
+		.map((id) => statusName.get(id))
+		.filter(Boolean)
+		.map((name) => name.charAt(0).toLowerCase() + name.slice(1))
+	const named =
+		Array.isArray(roleNames?.[role]) && roleNames[role].length > 0
+			? roleNames[role].join(' / ')
+			: role
+	return {
+		id: role,
+		label: words.length > 0 ? `${named}, ${words.join(', ')}` : named,
+		statuses: limited,
+	}
 }
 
 /**
@@ -204,8 +246,13 @@ function requiredByStatus(parts) {
  */
 function matrixFields(fieldLabels, matrix) {
 	const named = new Set(matrix.declared.map((rule) => rule.field))
-	matrix.requiredBy.forEach((fields) => fields.forEach((field) => named.add(field)))
-	return [...fieldLabels.order.filter((field) => named.has(field)), ...[...named].filter((field) => !fieldLabels.labels.has(field))]
+	matrix.requiredBy.forEach((fields) =>
+		fields.forEach((field) => named.add(field)),
+	)
+	return [
+		...fieldLabels.order.filter((field) => named.has(field)),
+		...[...named].filter((field) => !fieldLabels.labels.has(field)),
+	]
 }
 
 /**
@@ -218,13 +265,18 @@ function matrixFields(fieldLabels, matrix) {
  * @return {string} The state.
  */
 function cellState(matrix, cell) {
-	const own = matrix.declared.filter((rule) => rule.field === cell.field && rule.roles.includes(cell.column.id))
+	const own = matrix.declared.filter(
+		(rule) => rule.field === cell.field && rule.roles.includes(cell.column.id),
+	)
 	if (own.some((rule) => rule.state === 'hidden')) {
 		return 'hidden'
 	}
 	if (own.some((rule) => rule.state === 'readOnly')) {
 		return 'readOnly'
 	}
-	const scope = cell.column.statuses.length > 0 ? cell.column.statuses : matrix.statusOrder
-	return scope.some((id) => matrix.requiredBy.get(id)?.has(cell.field)) ? 'required' : 'edit'
+	const scope =
+		cell.column.statuses.length > 0 ? cell.column.statuses : matrix.statusOrder
+	return scope.some((id) => matrix.requiredBy.get(id)?.has(cell.field))
+		? 'required'
+		: 'edit'
 }

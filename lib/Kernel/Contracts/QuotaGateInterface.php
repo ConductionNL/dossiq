@@ -42,7 +42,7 @@ interface QuotaGateInterface {
 	 *
 	 * @return string|null The quota type.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	public function quotaTypeFor(string $schemaSlug): ?string;
 
@@ -58,7 +58,7 @@ interface QuotaGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	public function record(string $quotaType, int $amount = 1): void;
 
@@ -73,7 +73,7 @@ interface QuotaGateInterface {
 	 *
 	 * @return array{message:string, quotaType:string, limit:int, tier:string}|null
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	public function refusal(string $quotaType, int $amount = 1): ?array;
 }//end interface

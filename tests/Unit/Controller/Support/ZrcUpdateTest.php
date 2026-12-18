@@ -15,13 +15,16 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Controller\Support\ZrcUpdate;
@@ -31,15 +34,24 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The handler call with the closed state, and the answer per resource.
  *
  * @covers \OCA\Dossiq\Controller\Support\ZrcUpdate
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
+ * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
 final class ZrcUpdateTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The shared ZGW service.
@@ -74,7 +86,7 @@ final class ZrcUpdateTest extends TestCase {
 	 */
 	public function testAPatchReachesTheHandlerWithTheClosedState(): void {
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: Http::STATUS_OK);
-		$this->zgw->expects($this->once())->method('handleUpdate')
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('update')
 			->with($this->anything(), 'zaken', 'rollen', 'r-1', true, null, null, true)
 			->willReturn($answer);
 		$this->related->expects($this->never())->method('applyInboundRelevanteAndereCases');
@@ -89,7 +101,7 @@ final class ZrcUpdateTest extends TestCase {
 	 */
 	public function testAFailedUpdateIsNotEnriched(): void {
 		$failed = new JSONResponse(data: ['code' => 'invalid'], statusCode: Http::STATUS_BAD_REQUEST);
-		$this->zgw->method('handleUpdate')->willReturn($failed);
+		$this->resourcesOf($this->zgw)->method('update')->willReturn($failed);
 		$this->related->expects($this->never())->method('enrichCaseRelevanteAndereCases');
 
 		$result = $this->update()->applyUpdate(resource: 'zaakinformatieobjecten', uuid: 'z-1', isPatch: false);
@@ -104,7 +116,7 @@ final class ZrcUpdateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdatedJoinAnswersItsRelation(): void {
-		$this->zgw->method('handleUpdate')->willReturn(new JSONResponse(data: ['url' => 'j'], statusCode: Http::STATUS_OK));
+		$this->resourcesOf($this->zgw)->method('update')->willReturn(new JSONResponse(data: ['url' => 'j'], statusCode: Http::STATUS_OK));
 
 		$result = $this->update()->applyUpdate(resource: 'zaakinformatieobjecten', uuid: 'j-1', isPatch: false);
 
@@ -120,8 +132,8 @@ final class ZrcUpdateTest extends TestCase {
 		$stored = new JSONResponse(data: ['url' => 'z'], statusCode: Http::STATUS_OK);
 		$enriched = new JSONResponse(data: ['url' => 'z', 'relevanteAndereZaken' => []], statusCode: Http::STATUS_OK);
 		$refused = new JSONResponse(data: ['code' => 'invalid'], statusCode: Http::STATUS_BAD_REQUEST);
-		$this->zgw->method('handleUpdate')->willReturn($stored);
-		$this->zgw->method('getRequestBody')->willReturn(['relevanteAndereZaken' => []]);
+		$this->resourcesOf($this->zgw)->method('update')->willReturn($stored);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['relevanteAndereZaken' => []]);
 		$this->related->expects($this->exactly(count: 2))->method('applyInboundRelevanteAndereCases')
 			->with('z-1', ['relevanteAndereZaken' => []])
 			->willReturnOnConsecutiveCalls(null, $refused);
@@ -140,7 +152,10 @@ final class ZrcUpdateTest extends TestCase {
 		return new ZrcUpdate(
 			zgwService: $this->zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			relatedCases: $this->related
+			relatedCases: $this->related,
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end update()
 }//end class

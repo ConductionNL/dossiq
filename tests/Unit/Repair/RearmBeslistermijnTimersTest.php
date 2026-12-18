@@ -29,6 +29,11 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class RearmBeslistermijnTimersTest extends TestCase {
 

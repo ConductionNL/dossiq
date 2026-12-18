@@ -29,12 +29,7 @@
 		@closing="$emit('close')">
 		<div class="case-copy-dialog">
 			<p class="case-copy-dialog__explainer">
-				{{
-					t(
-						'dossiq',
-						'The copy gets its own case number.',
-					)
-				}}
+				{{ t('dossiq', 'The copy gets its own case number.') }}
 			</p>
 
 			<NcTextField
@@ -91,7 +86,10 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { caseDialogFromRoute } from '../mixins/caseDialog.js'
-import { caseActionRefusalOf, proposedCopyTitle } from '../utils/caseActionsHelpers.js'
+import {
+	caseActionRefusalOf,
+	proposedCopyTitle,
+} from '../utils/caseActionsHelpers.js'
 
 export default {
 	name: 'CaseCopyDialog',
@@ -207,7 +205,7 @@ export default {
 }
 
 .case-copy-dialog__error {
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 	margin: 0;
 }
 </style>

@@ -40,16 +40,16 @@ final class BulkDocumentActionsTest extends TestCase {
 		$this->files  = $this->createMock(CaseDocumentsService::class);
 		$this->user   = $this->createMock(IUser::class);
 		$this->reader->method('guardReadable')->willReturnCallback(
-			fn (IUser $user, string $infoObjectId): ?JSONResponse => ($infoObjectId === 'secret' ? new JSONResponse([], 403) : null)
+			fn (string $infoObjectId): ?JSONResponse => ($infoObjectId === 'secret' ? new JSONResponse([], 403) : null)
 		);
 	}//end setUp()
 
 	public function testAllReadableOnlyWhenEveryDocumentIs(): void {
 		$bulk = new BulkDocumentActions($this->reader, $this->files);
 
-		$this->assertTrue($bulk->allReadable($this->user, ['a', 'b']));
-		$this->assertTrue($bulk->allReadable($this->user, []));
-		$this->assertFalse($bulk->allReadable($this->user, ['a', 'secret', 'b']));
+		$this->assertTrue($bulk->allReadable(['a', 'b']));
+		$this->assertTrue($bulk->allReadable([]));
+		$this->assertFalse($bulk->allReadable(['a', 'secret', 'b']));
 	}//end testAllReadableOnlyWhenEveryDocumentIs()
 
 	public function testUpdateAllReportsEachDocumentAndSkipsTheUncleared(): void {
@@ -66,7 +66,7 @@ final class BulkDocumentActionsTest extends TestCase {
 		);
 
 		$results = (new BulkDocumentActions($this->reader, $this->files))
-			->updateAll($this->user, ['a', 'secret', 'broken', 7], ['status' => 'definitief']);
+			->updateAll(['a', 'secret', 'broken', 7], ['status' => 'definitief']);
 
 		$this->assertSame(
 			[

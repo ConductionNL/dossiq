@@ -9,7 +9,7 @@
  * names as unreadable, the enforcement it shows, and what it hands to the
  * row builder.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,7 +43,8 @@ vi.mock('../../src/utils/fieldRoleRules.js', () => ({
 	roleRuleSentence: vi.fn(),
 }))
 
-const { default: CaseAccessTab } = await import('../../src/views/cases/components/CaseAccessTab.vue')
+const { default: CaseAccessTab } =
+	await import('../../src/views/cases/components/CaseAccessTab.vue')
 
 const FIELD_RULES = { declared: ['d'], decided: ['x'] }
 
@@ -74,7 +75,10 @@ function instance(objectId = 'case-1') {
  * @return {void}
  */
 function sourcesAnswer() {
-	api.fetchPermissionCatalogue.mockResolvedValue({ permissions: ['read'], denyEnforcement: 'staged' })
+	api.fetchPermissionCatalogue.mockResolvedValue({
+		permissions: ['read'],
+		denyEnforcement: 'staged',
+	})
 	api.fetchObjectGrants.mockResolvedValue(['og'])
 	api.fetchRoleGrants.mockResolvedValue(['rg'])
 	api.fetchCallerScope.mockResolvedValue({ scope: 1 })

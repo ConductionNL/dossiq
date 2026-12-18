@@ -17,9 +17,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZrcUsageRights;
 use OCA\Dossiq\Service\ZgwMappingService;
-use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -94,11 +94,9 @@ class ZrcUsageRightsTest extends TestCase {
 		$mappings->method('getMapping')->willReturnCallback(
 			fn (string $key): ?array => in_array($key, $this->unmapped, true) === true ? null : ['sourceRegister' => '1', 'sourceSchema' => $schemas[$key]]
 		);
-		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($this->logger ?? $this->createMock(LoggerInterface::class));
-		return new ZrcUsageRights(zgwService: $zgw);
+		$zgw = $this->createMock(OpenRegisterBridge::class);
+		$zgw->method('objectService')->willReturn($store);
+		return new ZrcUsageRights(openRegister: $zgw, mappings: $mappings, logger: $this->logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	public function rowsOf(string $schema): array {

@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * backfill wrote with no guards. A case keeps the flow it was bound to, so
  * shipping the guarded flow alone would leave those cases unguarded.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class RebindCasesOffTheBasisFlowTest extends TestCase {
 

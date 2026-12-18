@@ -17,6 +17,7 @@ use OCA\Dossiq\Kernel\Contracts\PartyIndicatorReaderInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * What the indicators on a case's parties refuse.
@@ -129,6 +130,7 @@ class PartyIndicatorReader implements PartyIndicatorReaderInterface {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-an-indicator-on-a-party-is-surfaced-where-the-act-is-offered-req-role-013
 	 */
+	#[Override]
 	public function sendRefusalFor(string $partyUuid): ?string {
 		if (trim($partyUuid) === '') {
 			return null;
@@ -181,6 +183,7 @@ class PartyIndicatorReader implements PartyIndicatorReaderInterface {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-an-indicator-on-a-party-is-surfaced-where-the-act-is-offered-req-role-013
 	 */
+	#[Override]
 	public function partyUuidOf(array $link): string {
 		return trim((string)($link['partyUuid'] ?? ''));
 	}//end partyUuidOf()

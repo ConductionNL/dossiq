@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,11 +44,12 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Lists the sources, searches integriq's, and fetches an integriq hit.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  */
 class DisclosureSources implements DisclosureSourcesInterface {
 
@@ -110,8 +111,9 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each `{id, label, kind, available, reason, search}`.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
+	#[Override]
 	public function list(): array {
 		$reason = $this->microsoft365Refusal();
 
@@ -127,7 +129,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @return array<string, mixed> The source, as `{id, label, kind, available, reason, search}`.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function filesSource(): array {
 		return [
@@ -145,7 +147,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @return array<string, mixed> The source, as `{id, label, kind, available, reason, search}`.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function casesSource(): array {
 		return [
@@ -168,7 +170,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @return array<string, mixed> The source, as `{id, label, kind, available, reason, search}`.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function microsoft365Source(string $reason): array {
 		return [
@@ -188,7 +190,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	public static function isKnown(string $source): bool {
 		return in_array($source, [self::SOURCE_FILES, self::SOURCE_CASES, self::SOURCE_MICROSOFT365], true);
@@ -205,8 +207,9 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 * @return array{rows: array<int, array<string, mixed>>, remaining: int, notices: array<int, string>, refusal: string}
 	 *         `refusal` is empty when integriq answered.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
+	#[Override]
 	public function searchMicrosoft365(string $terms, ?string $from, ?string $to, string $userId): array {
 		$refusal = $this->microsoft365Refusal();
 		if ($refusal !== '') {
@@ -259,7 +262,7 @@ class DisclosureSources implements DisclosureSourcesInterface {
 	 *
 	 * @return array{fileName: string, mimeType: string, content: string}|null Null when integriq cannot answer.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 	 */
 	public function fetchMicrosoft365(string $handle, string $userId): ?array {
 		if ($handle === '' || $this->microsoft365Refusal() !== '') {

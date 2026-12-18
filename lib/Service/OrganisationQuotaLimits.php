@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads and writes the quota limits that the Organisation owns.
@@ -49,7 +50,7 @@ use Throwable;
  * service was already at the complexity ceiling, and because the mapping is a
  * fact about the two data models rather than about quota arithmetic.
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 class OrganisationQuotaLimits implements OrganisationQuotaLimitsInterface {
 	/**
@@ -118,6 +119,7 @@ class OrganisationQuotaLimits implements OrganisationQuotaLimitsInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
 	 */
+	#[Override]
 	public function read(string $tenantId, string $quotaType): ?int {
 		$column = (self::COLUMNS[$quotaType] ?? null);
 		if ($column === null) {
@@ -148,6 +150,7 @@ class OrganisationQuotaLimits implements OrganisationQuotaLimitsInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
 	 */
+	#[Override]
 	public function write(string $tenantId, string $quotaType, ?int $limit): bool {
 		$column = (self::COLUMNS[$quotaType] ?? null);
 		$mapper = $this->getOrganisationMapper();

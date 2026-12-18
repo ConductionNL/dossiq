@@ -17,20 +17,31 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const manifest = readJson('src', 'manifest.json')
-const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.filter((name) => name.endsWith('.json'))
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
 
-describe.each(['menu-layout.json', 'menu-layout.simple.json'])('the case list in %s', (layout) => {
-	const built = buildProfiledManifest(buildManifest, manifest, fragments, readJson('src', layout))
-	const cases = built.pages.find((page) => page.id === 'Cases')
+describe.each(['menu-layout.json', 'menu-layout.simple.json'])(
+	'the case list in %s',
+	(layout) => {
+		const built = buildProfiledManifest(
+			buildManifest,
+			manifest,
+			fragments,
+			readJson('src', layout),
+		)
+		const cases = built.pages.find((page) => page.id === 'Cases')
 
-	it('draws the bulk band before a selection', () => {
-		expect(cases.config.bulkBandAlways).toBe(true)
-		expect(cases.config.bulkActions.length).toBeGreaterThan(0)
-	})
-})
+		it('draws the bulk band before a selection', () => {
+			expect(cases.config.bulkBandAlways).toBe(true)
+			expect(cases.config.bulkActions.length).toBeGreaterThan(0)
+		})
+	},
+)

@@ -41,7 +41,7 @@ final class RoutingNote {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handoverRefused(string $team, string $reason): array {
 		return ['kind' => 'handover-refused', 'level' => 'error', 'team' => $team, 'reason' => $reason];
@@ -58,7 +58,7 @@ final class RoutingNote {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function intakeSplit(string $submission, array $siblings, array $failed): array {
 		return [

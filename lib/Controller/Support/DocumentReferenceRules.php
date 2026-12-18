@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -30,17 +30,19 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\EioDocument;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\DocumentReferences;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a delete a document's references forbid, and keeps its usage rights in step.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DocumentReferenceRules {
 	use NormalisesObjectRows;
@@ -83,15 +85,19 @@ final class DocumentReferenceRules {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service (object store, mappings, logger).
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
-		$this->references = new DocumentReferences(logger: $this->zgwService->getLogger(), objects: $this->objects);
+		$this->references = new DocumentReferences(logger: $this->logger, objects: $this->objects);
 	}//end __construct()
 
 	/**
@@ -101,7 +107,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the document may be deleted.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deleteRefusal(string $uuid): ?JSONResponse {
 		try {
@@ -137,7 +143,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function cascadeDelete(string $eioUuid): void {
 		$source = $this->gebruiksrechtSource();
@@ -158,7 +164,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function markFromCreated(JSONResponse $response): void {
 		$data = $response->getData();
@@ -181,7 +187,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return array|null Array with informatieobjectUuid, or null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function documentOf(string $uuid): ?array {
 		$source = $this->gebruiksrechtSource();
@@ -209,7 +215,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function clearWhenNoneRemain(string $eioUuid): void {
 		$source = $this->gebruiksrechtSource();
@@ -231,13 +237,13 @@ final class DocumentReferenceRules {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function relationCheckNotCompleted(string $uuid, string $cause): JSONResponse {
 		$refusal = $this->references->relationCheckRefusal(uuid: $uuid, cause: $cause);
 
 		return new JSONResponse(
-			data: $this->zgwService->buildValidationError(ruleResult: $refusal),
+			data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
 			statusCode: $refusal['status']
 		);
 	}//end relationCheckNotCompleted()
@@ -253,10 +259,10 @@ final class DocumentReferenceRules {
 	 *
 	 * @throws \Throwable When a schema cannot be searched.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findOioRelationsForEio(string $eioUuid): array {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return [];
 		}
@@ -300,18 +306,18 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteGebruiksrechtenOrWarn(object $objectService, array $grConfig, string $eioUuid): void {
 		try {
 			if ($this->references->deleteUsageRightsOf(objectService: $objectService, grConfig: $grConfig, eioUuid: $eioUuid) === false) {
-				$this->zgwService->getLogger()->error(
+				$this->logger->error(
 					'drc-008: gebruiksrechten mapping has no searchable register/schema, so the '
 					. 'gebruiksrechten of ' . $eioUuid . ' are being left behind as orphans'
 				);
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'drc-008: Failed to cascade delete gebruiksrechten for EIO ' . $eioUuid . ': ' . $e->getMessage()
 			);
 		}//end try
@@ -323,7 +329,7 @@ final class DocumentReferenceRules {
 	 * @return array{0: object, 1: array}|null Null when either is unavailable.
 	 */
 	private function gebruiksrechtSource(): array|null {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return null;
 		}
@@ -370,13 +376,13 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function clearIndicationWhenNoneRemain(object $objectService, array $grConfig, string $eioUuid): void {
 		try {
 			$total = $this->references->countUsageRightsOf(objectService: $objectService, grConfig: $grConfig, eioUuid: $eioUuid);
 			if ($total === null) {
-				$this->zgwService->getLogger()->warning(
+				$this->logger->warning(
 					'drc-006: gebruiksrechten mapping has no searchable register/schema, '
 					. 'leaving indicatieGebruiksrecht as it is for ' . $eioUuid
 				);
@@ -388,7 +394,7 @@ final class DocumentReferenceRules {
 				$this->clearIndicationGebruiksrecht(objectService: $objectService, eioUuid: $eioUuid);
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'drc-006: Failed to check remaining gebruiksrechten: ' . $e->getMessage()
 			);
 		}//end try
@@ -411,7 +417,7 @@ final class DocumentReferenceRules {
 					value: null
 				);
 			} catch (\Throwable $e) {
-				$this->zgwService->getLogger()->warning(
+				$this->logger->warning(
 					'drc-006: Failed to clear indicatieGebruiksrecht: ' . $e->getMessage()
 				);
 			}//end try
@@ -447,7 +453,7 @@ final class DocumentReferenceRules {
 	 * @return void
 	 */
 	private function setIndicationGebruiksrecht(string $ioUrl, ?bool $value): void {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return;
 		}
@@ -480,7 +486,7 @@ final class DocumentReferenceRules {
 		try {
 			$this->writeUsageRightsIndication(document: $document, value: $value);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'drc-006: Failed to set indicatieGebruiksrecht: ' . $e->getMessage()
 			);
 		}//end try

@@ -36,8 +36,10 @@ use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\ReadsSavedEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * After a term instance is saved, bring its case's deadline in line.
@@ -62,7 +64,7 @@ class TermInstanceMovesCaseDeadlineListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Follow a created or updated term instance onto its case.
+	 * Follow a created or updated term instance onto its case; note a created case for that follow.
 	 *
 	 * @param Event $event The dispatched event.
 	 *
@@ -70,9 +72,21 @@ class TermInstanceMovesCaseDeadlineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->savedEntity(event: $event);
-		if ($entity === null || $this->isTermInstance(entity: $entity) === false) {
+		if ($entity === null) {
+			return;
+		}
+
+		if ($event instanceof ObjectCreatedEvent && $this->isOfSchema(entity: $entity, key: 'case_schema') === true) {
+			// The case's first term is followed onto it right after this: that
+			// follow compares against the case as created instead of reading it back.
+			$this->mirror->caseCreated(caseId: (string)($entity->getUuid() ?? ''), case: (array)$entity->getObject());
+			return;
+		}
+
+		if ($this->isOfSchema(entity: $entity, key: 'termijn_instance_schema') === false) {
 			return;
 		}
 
@@ -80,15 +94,16 @@ class TermInstanceMovesCaseDeadlineListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * Whether the entity is a term instance.
+	 * Whether the entity is of the schema a setting names (the term instance or the case schema).
 	 *
 	 * @param ObjectEntity $entity The saved object.
+	 * @param string       $key    The setting that names the schema.
 	 *
 	 * @return bool
 	 */
-	private function isTermInstance(ObjectEntity $entity): bool {
-		$expected = (string)$this->settingsService->getConfigValue(key: 'termijn_instance_schema');
+	private function isOfSchema(ObjectEntity $entity, string $key): bool {
+		$expected = (string)$this->settingsService->getConfigValue(key: $key);
 
 		return $expected !== '' && (string)$entity->getSchema() === $expected;
-	}//end isTermInstance()
+	}//end isOfSchema()
 }//end class

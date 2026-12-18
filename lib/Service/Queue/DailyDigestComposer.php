@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Service\Queue;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\DailyDigestComposerInterface;
+use Override;
 
 /**
  * Composes one person's digest, or decides there is none.
@@ -75,6 +76,7 @@ class DailyDigestComposer implements DailyDigestComposerInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function compose(string $userId, DateTimeImmutable $now): ?array {
 		$queue = $this->queue->forPerson(userId: $userId, now: $now);
 		$items = $queue['items'];

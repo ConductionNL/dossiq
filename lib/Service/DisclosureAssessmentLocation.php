@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+ * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Service;
 /**
  * The object service, register and schema a WOO assessment is read from.
  *
- * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+ * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
  */
 final class DisclosureAssessmentLocation {
 

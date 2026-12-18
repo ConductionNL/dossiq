@@ -146,4 +146,25 @@ class PackagePartRulesTest extends TestCase {
 		$this->assertSame([], $this->rules->check(['flows'], $files));
 		$this->assertSame([], $this->rules->check(['flows'], $files));
 	}//end testAnUnknownPartIsIgnoredAndEachCheckStartsClean()
+
+	public function testAScalarCollectionIsCheckedAsOneRow(): void {
+		$files = $this->files(['case-type.json' => ['caseType' => ['id' => self::ID_A], 'statusTypes' => 'plain']]);
+
+		$this->assertSame(
+			['case-type.json statusTypes row 0: id must be a fixed UUID, so a second install recognises it.'],
+			$this->rules->check(['case-type'], $files)
+		);
+	}//end testAScalarCollectionIsCheckedAsOneRow()
+
+	public function testASeedFileThatIsNoJsonIsRefusedOnceAndTheOthersAreStillChecked(): void {
+		$files = ['seed/broken.json' => '{not json'] + $this->files(['seed/no-rows.json' => ['schema' => 'zaak_schema', 'rows' => []]]);
+
+		$this->assertSame(
+			[
+				'seed/broken.json is not a JSON object: Syntax error',
+				'seed/no-rows.json: rows must be a non-empty list.',
+			],
+			$this->rules->check(['seed'], $files)
+		);
+	}//end testASeedFileThatIsNoJsonIsRefusedOnceAndTheOthersAreStillChecked()
 }//end class

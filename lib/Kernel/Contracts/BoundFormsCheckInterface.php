@@ -60,7 +60,7 @@ interface BoundFormsCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each affected form with its outcome (id, app, title, outcome, findings).
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function apply(array $assessment): array;
 
@@ -77,7 +77,7 @@ interface BoundFormsCheckInterface {
 	 *
 	 * @psalm-return array{refused: bool, schema: string, affected: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function assess(array $caseType): array;
 
@@ -88,7 +88,7 @@ interface BoundFormsCheckInterface {
 	 *
 	 * @return bool True when it belongs to the case type schema.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function isCaseType(array $object): bool;
 
@@ -99,7 +99,7 @@ interface BoundFormsCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> id, app, title, break and findings per form.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function listed(array $assessment): array;
 
@@ -110,7 +110,7 @@ interface BoundFormsCheckInterface {
 	 *
 	 * @return array<int, string> The names, without empty ones.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function namesOf(array $caseType): array;
 
@@ -121,7 +121,19 @@ interface BoundFormsCheckInterface {
 	 *
 	 * @return string The sentence, naming each form and what it lacks.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function sentenceFor(array $assessment): string;
+
+	/**
+	 * Every form of another app that opens a case of this type, judged or not.
+	 *
+	 * @param array<string, mixed> $caseType The case type.
+	 *
+	 * @return array<int, array{id: string, app: string, title: string, mappedFields: int, findings: array<int, array<string, mixed>>}>
+	 *         The forms, without the form objects.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function boundForms(array $caseType): array;
 }//end interface

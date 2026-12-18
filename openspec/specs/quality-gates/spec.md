@@ -91,7 +91,6 @@ parent with a surface, and no reason-bearing allowlist entry naming the
 change that surfaces it or the app that reads it.
 
 #### Scenario: A new schema without a surface fails
-@e2e exclude structural; covered by SchemaHasSurfaceTest over a fixture register
 
 - **GIVEN** a register fragment declaring schema `orphan`
 - **WHEN** the test runs
@@ -112,7 +111,6 @@ allowlisted with the app that reads them. The allowlist ceiling SHALL only
 go down.
 
 #### Scenario: A retired schema leaves no trace
-@e2e exclude structural; covered by the per-retirement grep recorded in each PR
 
 - **GIVEN** a schema is retired
 - **WHEN** `lib/`, `src/` and `tests/` are searched for the slug
@@ -120,7 +118,6 @@ go down.
 - **AND** the mock register SHALL hold no seed with that schema
 
 #### Scenario: A schema promised by a shipped spec is surfaced, not retired
-@e2e exclude structural; covered by the triage table and the allowlist's ownerChange field
 
 - **GIVEN** a schema with no surface whose owning change shipped its storage
   and its seeds
@@ -138,7 +135,6 @@ a site, and when the count exceeds the recorded ceiling. Each entry SHALL
 name its class: `refusal`, `degradation` or `read-miss`.
 
 #### Scenario: A new swallowing catch fails the build
-@e2e exclude structural; covered by ServiceCatchReturnsNullTest over a fixture file
 
 - **GIVEN** a service method with a new `catch (\Throwable) { return null; }`
 - **WHEN** the structural test runs
@@ -168,7 +164,6 @@ the pass and the refusal.
 - **AND** the case status SHALL be unchanged
 
 #### Scenario: Degradation stays, and says so
-@e2e exclude covered by the allowlist entries of class degradation and the warning-log assertion in their unit tests
 
 - **GIVEN** the engine is absent
 - **WHEN** a timer call runs
@@ -218,7 +213,6 @@ number. A counter at or below its baseline SHALL NOT be touched.
 Every `<table>` this app renders SHALL declare `scope=` on each of its `<th>` elements, so a screen reader can name the column or row a data cell belongs to (WCAG 2.2 AA SC 1.3.1).
 
 #### Scenario: The review batch table is read with a screen reader
-@e2e exclude a static template sweep; covered by hydra gate-43 (check_table_headers.py) over src/
 
 - **GIVEN** a case with two review batches
 - **WHEN** a screen reader user moves across a batch row
@@ -230,7 +224,6 @@ Every `<table>` this app renders SHALL declare `scope=` on each of its `<th>` el
 Every property of every schema in this app's register SHALL carry an English `title` and `description`, and both SHALL have an `en` and an `nl` catalogue entry.
 
 #### Scenario: A case type manager opens the sessions editor
-@e2e exclude a register sweep; covered by hydra gate-51 over lib/Settings and l10n/
 
 - **GIVEN** a case type with a session
 - **WHEN** the manager opens the session fields
@@ -242,7 +235,6 @@ Every property of every schema in this app's register SHALL carry an English `ti
 A class SHALL be named, and SHALL live in a namespace named, after what it does. A procedure stays configuration: a case type, a flow, a schema, seed data (decision 182).
 
 #### Scenario: A case's number is read for a letter
-@e2e exclude a file-name count; covered by hydra gate-119 against .procedure-code-baseline.json
 
 - **GIVEN** a letter that has to name the case it is about
 - **WHEN** it asks for the number behind a case UUID

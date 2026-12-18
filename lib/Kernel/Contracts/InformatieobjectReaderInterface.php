@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IUser;
 
 /**
  * Contract of InformatieobjectReader.
@@ -51,40 +50,26 @@ interface InformatieobjectReaderInterface {
 	public function contentFor(string $uuid, string $fileName): ?string;
 
 	/**
-	 * Filter a dossier's informatieobjecten down to what the user may see.
+	 * Whether the caller may read a document: null when they may, otherwise the 404 JSONResponse.
 	 *
-	 * @param IUser $user The requesting user.
-	 * @param array<int,mixed> $informatieobjecten The unfiltered documents.
-	 *
-	 * @return array<int, array<string, mixed>> The documents the user may read.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
-	 */
-	public function filterForUser(IUser $user, array $informatieobjecten): array;
-
-	/**
-	 * Per-object clearance guard returning a 403/404 JSONResponse on denial.
-	 *
-	 * @param IUser $user The requesting user.
 	 * @param string $infoObjectId The informatieobject UUID.
 	 *
 	 * @return JSONResponse|null Null when readable, otherwise the error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function guardReadable(IUser $user, string $infoObjectId): ?JSONResponse;
+	public function guardReadable(string $infoObjectId): ?JSONResponse;
 
 	/**
-	 * Load an informatieobject, returning a 404/403 JSONResponse on failure.
+	 * Load an informatieobject as the caller reads it, returning a 404 JSONResponse when it is not there for them.
 	 *
-	 * @param IUser $user The requesting user.
 	 * @param string $infoObjectId The informatieobject UUID.
 	 *
 	 * @return array<string, mixed>|JSONResponse The document, or an error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function loadReadable(IUser $user, string $infoObjectId): array|JSONResponse;
+	public function loadReadable(string $infoObjectId): array|JSONResponse;
 
 	/**
 	 * Put the display names of each row's access exception on it. Call it on rows already narrowed to what the
@@ -94,7 +79,7 @@ interface InformatieobjectReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
 	public function withAccessExceptionNames(array $documents): array;
 

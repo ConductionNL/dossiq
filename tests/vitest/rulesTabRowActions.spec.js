@@ -16,13 +16,29 @@ import { defineComponent, h } from 'vue'
 const mockGet = vi.fn()
 const mockPost = vi.fn()
 const mockSave = vi.fn()
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: { case_schema: 'zaak', register: 'reg' } }) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({ config: { case_schema: 'zaak', register: 'reg' } }),
+}))
 
 const RULES = [
-	{ id: 'a', enabled: true, when: { event: 'saved' }, conditions: [], actions: [{ action: 'addTask', title: 'Eerste' }] },
-	{ id: 'b', enabled: false, when: { event: 'saved' }, conditions: [], actions: [{ action: 'addTask', title: 'Tweede' }] },
+	{
+		id: 'a',
+		enabled: true,
+		when: { event: 'saved' },
+		conditions: [],
+		actions: [{ action: 'addTask', title: 'Eerste' }],
+	},
+	{
+		id: 'b',
+		enabled: false,
+		when: { event: 'saved' },
+		conditions: [],
+		actions: [{ action: 'addTask', title: 'Tweede' }],
+	},
 ]
 let caseType
 vi.mock('../../src/store/modules/object.js', () => ({
@@ -34,9 +50,29 @@ vi.mock('../../src/store/modules/object.js', () => ({
 }))
 
 function stub(name) {
-	return defineComponent({ name, props: ['modelValue', 'options', 'inputLabel', 'label', 'size', 'disabled', 'name', 'open', 'title', 'ariaLabel', 'placeholder'], emits: ['click', 'update:modelValue'], render() {
-		return h('div', { class: name, onClick: () => this.$emit('click') }, [this.$slots.default?.() ?? [], this.$slots.actions?.() ?? []])
-	} })
+	return defineComponent({
+		name,
+		props: [
+			'modelValue',
+			'options',
+			'inputLabel',
+			'label',
+			'size',
+			'disabled',
+			'name',
+			'open',
+			'title',
+			'ariaLabel',
+			'placeholder',
+		],
+		emits: ['click', 'update:modelValue'],
+		render() {
+			return h('div', { class: name, onClick: () => this.$emit('click') }, [
+				this.$slots.default?.() ?? [],
+				this.$slots.actions?.() ?? [],
+			])
+		},
+	})
 }
 vi.mock('@nextcloud/vue', () => ({
 	NcActionButton: stub('NcActionButton'),
@@ -48,10 +84,23 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: stub('NcTextField'),
 }))
 vi.mock('../../src/modals/CaseTypeRuleDialog.vue', () => ({
-	default: { name: 'CaseTypeRuleDialog', props: ['rule', 'newId', 'fields', 'choices'], emits: ['close', 'save'], render: () => h('div', { class: 'rule-dialog' }) },
+	default: {
+		name: 'CaseTypeRuleDialog',
+		props: ['rule', 'newId', 'fields', 'choices'],
+		emits: ['close', 'save'],
+		render: () => h('div', { class: 'rule-dialog' }),
+	},
 }))
 
-const INVENTORY = [{ id: 'calculation:case:deadline', kind: 'calculation', key: 'deadline', label: 'deadline', enabled: true }]
+const INVENTORY = [
+	{
+		id: 'calculation:case:deadline',
+		kind: 'calculation',
+		key: 'deadline',
+		label: 'deadline',
+		enabled: true,
+	},
+]
 
 /**
  * Mount the tab for case type type-1.
@@ -59,12 +108,19 @@ const INVENTORY = [{ id: 'calculation:case:deadline', kind: 'calculation', key: 
  * @return {Promise<object>} The wrapper.
  */
 async function mountTab() {
-	mockGet.mockImplementation((url) => Promise.resolve({ data: url.includes('/rules/vocabulary')
-		? { kinds: [], verdicts: [], actions: [] }
-		: url.endsWith('/rules') ? { rules: INVENTORY }
-			: url.endsWith('/blueprint') ? { propertyDefinitions: [], statusTypes: [] }
-				: { properties: {} } }))
-	const { default: RulesTab } = await import('../../src/views/settings/tabs/RulesTab.vue')
+	mockGet.mockImplementation((url) =>
+		Promise.resolve({
+			data: url.includes('/rules/vocabulary')
+				? { kinds: [], verdicts: [], actions: [] }
+				: url.endsWith('/rules')
+					? { rules: INVENTORY }
+					: url.endsWith('/blueprint')
+						? { propertyDefinitions: [], statusTypes: [] }
+						: { properties: {} },
+		}),
+	)
+	const { default: RulesTab } =
+		await import('../../src/views/settings/tabs/RulesTab.vue')
 	const w = mount(RulesTab, { props: { caseTypeId: 'type-1' } })
 	await flushPromises()
 	return w
@@ -95,11 +151,17 @@ describe('the Rules tab row menu', () => {
 		const w = await mountTab()
 		await w.findAll('[data-testid="case-rule-edit"]')[0].trigger('click')
 
-		const edited = { ...RULES[0], actions: [{ action: 'addTask', title: 'Anders' }] }
+		const edited = {
+			...RULES[0],
+			actions: [{ action: 'addTask', title: 'Anders' }],
+		}
 		w.findComponent({ name: 'CaseTypeRuleDialog' }).vm.$emit('save', edited)
 		await flushPromises()
 
-		expect(mockSave).toHaveBeenCalledWith('caseType', { ...caseType, rules: [edited, RULES[1]] })
+		expect(mockSave).toHaveBeenCalledWith('caseType', {
+			...caseType,
+			rules: [edited, RULES[1]],
+		})
 		expect(w.findComponent({ name: 'CaseTypeRuleDialog' }).exists()).toBe(false)
 	})
 
@@ -110,12 +172,20 @@ describe('the Rules tab row menu', () => {
 
 		await toggles[0].trigger('click')
 		await flushPromises()
-		expect(mockSave.mock.calls.at(-1)[1].rules).toEqual([{ ...RULES[0], enabled: false }, RULES[1]])
-		expect(w.findAll('[data-testid="case-rule-pill"]').map((p) => p.text())).toEqual(['Off', 'Off'])
+		expect(mockSave.mock.calls.at(-1)[1].rules).toEqual([
+			{ ...RULES[0], enabled: false },
+			RULES[1],
+		])
+		expect(
+			w.findAll('[data-testid="case-rule-pill"]').map((p) => p.text()),
+		).toEqual(['Off', 'Off'])
 
 		await w.findAll('[data-testid="case-rule-toggle"]')[1].trigger('click')
 		await flushPromises()
-		expect(mockSave.mock.calls.at(-1)[1].rules[1]).toEqual({ ...RULES[1], enabled: true })
+		expect(mockSave.mock.calls.at(-1)[1].rules[1]).toEqual({
+			...RULES[1],
+			enabled: true,
+		})
 	})
 
 	it('deletes only the rule of its row', async () => {
@@ -145,27 +215,51 @@ describe('trying a rule against a case', () => {
 	})
 
 	it('posts the rule id, register and trimmed case id and shows what it read', async () => {
-		mockPost.mockResolvedValue({ data: { trace: { verdict: 'no_match', operand: 'bouwkosten', operandValue: '' } } })
+		mockPost.mockResolvedValue({
+			data: {
+				trace: {
+					verdict: 'no_match',
+					operand: 'bouwkosten',
+					operandValue: '',
+				},
+			},
+		})
 		const w = await mountTab()
-		w.findComponent('[data-testid="rules-case-id"]').vm.$emit('update:modelValue', '  case-9 ')
-		w.findComponent('[data-testid="rules-pick"]').vm.$emit('update:modelValue', { id: 'calculation:case:deadline' })
+		w.findComponent('[data-testid="rules-case-id"]').vm.$emit(
+			'update:modelValue',
+			'  case-9 ',
+		)
+		w.findComponent('[data-testid="rules-pick"]').vm.$emit('update:modelValue', {
+			id: 'calculation:case:deadline',
+		})
 		await flushPromises()
 
 		await w.find('[data-testid="rules-try"]').trigger('click')
 		await flushPromises()
 
 		const [url, body] = mockPost.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/schemas/zaak/rules/calculation%3Acase%3Adeadline/evaluate')
+		expect(url).toBe(
+			'/apps/openregister/api/schemas/zaak/rules/calculation%3Acase%3Adeadline/evaluate',
+		)
 		expect(body).toEqual({ register: 'reg', objectId: 'case-9' })
-		expect(w.find('[data-testid="rules-trace"]').text()).toContain('The rule did not match this case.')
-		expect(w.find('[data-testid="rules-operand"]').text()).toBe('It read bouwkosten and found nothing.')
+		expect(w.find('[data-testid="rules-trace"]').text()).toContain(
+			'The rule did not match this case.',
+		)
+		expect(w.find('[data-testid="rules-operand"]').text()).toBe(
+			'It read bouwkosten and found nothing.',
+		)
 	})
 
 	it('says the case could not be read when the trial fails', async () => {
 		mockPost.mockRejectedValue(new Error('404'))
 		const w = await mountTab()
-		w.findComponent('[data-testid="rules-case-id"]').vm.$emit('update:modelValue', 'case-9')
-		w.findComponent('[data-testid="rules-pick"]').vm.$emit('update:modelValue', { id: 'calculation:case:deadline' })
+		w.findComponent('[data-testid="rules-case-id"]').vm.$emit(
+			'update:modelValue',
+			'case-9',
+		)
+		w.findComponent('[data-testid="rules-pick"]').vm.$emit('update:modelValue', {
+			id: 'calculation:case:deadline',
+		})
 		await flushPromises()
 
 		await w.find('[data-testid="rules-try"]').trigger('click')
@@ -187,7 +281,10 @@ describe('trying a rule against a case', () => {
 	it('shows an unknown verdict as it came', async () => {
 		mockPost.mockResolvedValue({ data: { trace: { verdict: 'skipped' } } })
 		const w = await mountTab()
-		w.findComponent('[data-testid="rules-case-id"]').vm.$emit('update:modelValue', 'case-9')
+		w.findComponent('[data-testid="rules-case-id"]').vm.$emit(
+			'update:modelValue',
+			'case-9',
+		)
 		await w.vm.tryRule({ id: 'calculation:case:deadline' })
 		await flushPromises()
 

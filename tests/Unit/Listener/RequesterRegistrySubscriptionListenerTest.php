@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+ * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  */
 
 declare(strict_types=1);

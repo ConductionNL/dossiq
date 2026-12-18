@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Intake\SpecialCategoryClassification
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 class SpecialCategoryClassificationTest extends TestCase {
 

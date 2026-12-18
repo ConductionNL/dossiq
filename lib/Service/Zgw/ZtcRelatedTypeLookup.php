@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Psr\Log\LoggerInterface;
 /**
  * Looks up the types a ZTC zaaktype relates to.
  *
@@ -50,10 +51,12 @@ class ZtcRelatedTypeLookup {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService Supplies the ZGW mappings
+	 * @param LoggerInterface $logger Where a failure is written.
 	 * @param LanguageMapText $text Reads a translatable document type name as text
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly LoggerInterface $logger,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
 	}//end __construct()
@@ -279,7 +282,7 @@ class ZtcRelatedTypeLookup {
 		try {
 			return $this->searchRows(objects: $objects, params: $params);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'ZTC enrichment: the search of '.$objects->mapping['sourceSchema'].' failed, so its list stays unenriched: '.$e->getMessage()
 			);
 			return [];

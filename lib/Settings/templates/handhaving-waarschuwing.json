@@ -1,0 +1,12 @@
+{
+  "id": "handhaving-waarschuwing",
+  "title": "Waarschuwing handhaving",
+  "description": "Waarschuwt de overtreder en geeft een termijn om de overtreding te herstellen, voordat er verdere handhaving volgt.",
+  "category": "document",
+  "version": "1.0.0",
+  "documentType": "Waarschuwingsbrief",
+  "notes": [
+    "Na de hersteltermijn controleert u of de overtreding is opgeheven. Is dat niet zo, dan volgt een vooraankondiging."
+  ],
+  "body": "Geachte heer, mevrouw,\n\nBij een controle hebben wij een overtreding geconstateerd. Het gaat om {{case.title}}, kenmerk {{case.identifier}}.\n\nWaarschuwing\n\nWij vragen u de overtreding te beëindigen en de situatie te herstellen. Wij geven u daarvoor de tijd tot {{case.deadline}}.\n\nNa die datum controleren wij of de overtreding is opgeheven. Is dat niet zo, dan kunnen wij u een last onder dwangsom of bestuursdwang opleggen. Daarover krijgt u dan eerst een brief waarin u uw zienswijze kunt geven.\n\nHeeft u vragen of heeft u de overtreding al opgeheven, neem dan contact met ons op en noem het kenmerk.\n\nMet vriendelijke groet,\n\nDe behandelaar"
+}

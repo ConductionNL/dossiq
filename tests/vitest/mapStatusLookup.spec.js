@@ -20,12 +20,18 @@ describe('statusColor', () => {
 		expect(statusColor(status)).toBe(expected)
 	})
 
-	it.each([undefined, null, '', 'unknown', 'toString', 'constructor', ['open'], 'OPEN'])(
-		'falls back to the max-contrast colour for %s',
-		(status) => {
-			expect(statusColor(status)).toBe('var(--color-text-maxcontrast)')
-		},
-	)
+	it.each([
+		undefined,
+		null,
+		'',
+		'unknown',
+		'toString',
+		'constructor',
+		['open'],
+		'OPEN',
+	])('falls back to the max-contrast colour for %s', (status) => {
+		expect(statusColor(status)).toBe('var(--color-text-maxcontrast)')
+	})
 })
 
 describe('statusIcon', () => {
@@ -38,10 +44,16 @@ describe('statusIcon', () => {
 		expect(statusIcon(status)).toBe(expected)
 	})
 
-	it.each([undefined, null, '', 'unknown', 'toString', 'constructor', ['closed'], 'CLOSED'])(
-		'falls back to map-marker for %s',
-		(status) => {
-			expect(statusIcon(status)).toBe('map-marker')
-		},
-	)
+	it.each([
+		undefined,
+		null,
+		'',
+		'unknown',
+		'toString',
+		'constructor',
+		['closed'],
+		'CLOSED',
+	])('falls back to map-marker for %s', (status) => {
+		expect(statusIcon(status)).toBe('map-marker')
+	})
 })

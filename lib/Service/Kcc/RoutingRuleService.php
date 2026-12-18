@@ -33,11 +33,14 @@ namespace OCA\Dossiq\Service\Kcc;
 
 use OCA\Dossiq\Kernel\Contracts\RoutingRuleServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
+use Override;
 
 /**
  * Persists routing rules / agents and drives the routing engine.
@@ -47,6 +50,8 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
  * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
  */
 class RoutingRuleService implements RoutingRuleServiceInterface {
+
+	use SearchesObjects;
 
 	use ResolvesKccStore;
 
@@ -74,6 +79,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
+	#[Override]
 	public function listRules(): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
 		$results = $objectService->findAll(['filters' => ['register' => (int)$register, 'schema' => (int)$schema]]);
@@ -91,6 +97,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
+	#[Override]
 	public function createRule(array $data): array {
 		$payload = $this->validateRule(data: $data);
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
@@ -110,13 +117,20 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @return array<string, mixed> The saved rule.
 	 *
-	 * @throws OCSBadRequestException When validation fails or not found.
+	 * @throws OCSBadRequestException When validation fails.
+	 * @throws OCSNotFoundException   When no rule has this id.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
+	#[Override]
 	public function updateRule(string $id, array $data): array {
 		$payload = $this->validateRule(data: $data);
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
+		// An update names a rule that exists; saving under an unknown id would create one.
+		if ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id) === null) {
+			throw new OCSNotFoundException('Routing rule not found');
+		}
+
 		return $this->toArray(
 			value: $objectService->saveObject(
 				object: $payload,
@@ -132,10 +146,17 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws OCSNotFoundException When no rule has this id.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-17
 	 */
+	#[Override]
 	public function deleteRule(string $id): void {
 		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
+		if ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id) === null) {
+			throw new OCSNotFoundException('Routing rule not found');
+		}
+
 		$objectService->deleteObject(new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $register, schema: $schema)));
 	}//end deleteRule()
 
@@ -149,8 +170,9 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-routing-rules-evaluate-through-the-shared-decision-table-engine
 	 */
+	#[Override]
 	public function route(array $contactMoment, ?\DateTimeImmutable $now = null): array {
-		$rules = $this->listRules();
+		$rules = $this->rulesForRouting();
 		$routing = $this->tableRouting->route(rules: $rules, contactMoment: $contactMoment, now: $now);
 
 		if ($routing === null) {
@@ -164,6 +186,28 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 
 		return $this->routingDecision(routing: $routing, ranking: ['escalated' => $escalated, 'ranked' => $ranked]);
 	}//end route()
+
+	/**
+	 * Every routing rule, read past the caller's RBAC, for evaluation only.
+	 *
+	 * Rules are configuration, not personal data, and an agent who routes a
+	 * contact holds no read grant on them, so a scoped read left every
+	 * non-admin unrouted. The read stays within the caller's organisation and
+	 * serves route() only; listRules() keeps the caller's RBAC.
+	 *
+	 * @return array<int, array<string, mixed>> The routing rules.
+	 *
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-routing-rules-evaluate-through-the-shared-decision-table-engine
+	 */
+	private function rulesForRouting(): array {
+		[$objectService, $register, $schema] = $this->resolve(schemaKey: 'routing_rule_schema');
+		return $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['_limit' => 1000]
+		);
+	}//end rulesForRouting()
 
 	/**
 	 * Rank the agents of the routed team for the contact moment.
@@ -353,7 +397,7 @@ class RoutingRuleService implements RoutingRuleServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised array.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

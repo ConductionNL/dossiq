@@ -37,10 +37,12 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeCopyServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeChildCopy;
 use OCA\Dossiq\Service\CaseType\CaseTypeCopyTarget;
 use OCA\Dossiq\Service\CaseType\CaseTypeDerivation;
+use OCA\Dossiq\Service\CaseType\CopiedTransitions;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for duplicating case type definitions and guarding their
@@ -132,6 +134,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T03
 	 * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T04
 	 */
+	#[Override]
 	public function copy(string $caseTypeId): ?array {
 		return $this->derive(caseTypeId: $caseTypeId, asVersion: false);
 	}//end copy()
@@ -235,6 +238,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function newVersion(string $caseTypeId): ?array {
 		return $this->derive(caseTypeId: $caseTypeId, asVersion: true);
 	}//end newVersion()
@@ -326,7 +330,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	private function carryChildren(CaseTypeDerivation $derivation, array $created): array {
 		$newCaseTypeId = (string)$created['id'];
 		$statusMap = $this->copyEveryChild(derivation: $derivation, newCaseTypeId: $newCaseTypeId);
-		$templateMap = $this->copyTemplates(derivation: $derivation, newCaseTypeId: $newCaseTypeId);
+		$templateMap = $this->copyTemplates(derivation: $derivation, newCaseTypeId: $newCaseTypeId, statusMap: $statusMap);
 
 		$target = $derivation->target;
 		$created = $this->references->repoint(
@@ -360,7 +364,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The created object.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveNew(CaseTypeDerivation $derivation, array $payload): ?array {
 		$target = $derivation->target;
@@ -409,12 +413,18 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	/**
 	 * Copy the workflow templates for a version; a duplicate carries none.
 	 *
-	 * @param CaseTypeDerivation $derivation    The source case type.
-	 * @param string             $newCaseTypeId The new case type's id.
+	 * A template's moves name statuses by id, so a copied template is pointed
+	 * at the new version's own statuses (see saveChild()).
+	 *
+	 * @param CaseTypeDerivation    $derivation    The source case type.
+	 * @param string                $newCaseTypeId The new case type's id.
+	 * @param array<string, string> $statusMap     Old status id to new status id.
 	 *
 	 * @return array<string, string> Old template id to new template id.
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-new-version-carries-the-workflow-of-the-version-it-succeeds-req-zv-07
 	 */
-	private function copyTemplates(CaseTypeDerivation $derivation, string $newCaseTypeId): array {
+	private function copyTemplates(CaseTypeDerivation $derivation, string $newCaseTypeId, array $statusMap): array {
 		if ($derivation->asVersion !== true) {
 			return [];
 		}
@@ -424,7 +434,8 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 			copy: new CaseTypeChildCopy(
 				target: $derivation->target,
 				configKey: self::WORKFLOW_TEMPLATE_CONFIG_KEY,
-				newCaseTypeId: $newCaseTypeId
+				newCaseTypeId: $newCaseTypeId,
+				statusMap: $statusMap
 			)
 		);
 	}//end copyTemplates()
@@ -470,14 +481,16 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return mixed What the store answers.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveChild(CaseTypeChildCopy $copy, array $child): mixed {
 		$payload = $this->stripIdentity(data: $child);
 		$payload['caseType'] = $copy->newCaseTypeId;
+		$payload = (new CopiedTransitions())->onNewStatuses(payload: $payload, statusMap: $copy->statusMap);
 
 		return $copy->target->save(payload: $payload);
 	}//end saveChild()
+
 
 	/**
 	 * Log a child that could not be copied and record it as not carried.
@@ -582,7 +595,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fetchObject(CaseTypeCopyTarget $target, string $id): ?array {
 		if ($id === '') {

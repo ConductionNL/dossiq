@@ -28,7 +28,7 @@ use Throwable;
  * mail) it.
  *
  * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class UploadShareWrite {
 
@@ -37,7 +37,7 @@ final class UploadShareWrite {
 	 *
 	 * @param IShareManager $shares Creates the share Nextcloud mails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IShareManager $shares,
@@ -53,7 +53,7 @@ final class UploadShareWrite {
 	 *
 	 * @throws RuntimeException 500 when the share manager refuses the share.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function send(UploadRequest $request): string {
 		return (string)$this->createdShare(share: $this->uploadShare(request: $request))->getToken();
@@ -69,7 +69,7 @@ final class UploadShareWrite {
 	 *
 	 * @return IShare
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function uploadShare(UploadRequest $request): IShare {
 		$share = $this->shares->newShare();
@@ -96,7 +96,7 @@ final class UploadShareWrite {
 	 *
 	 * @throws RuntimeException When the share could not be created (500).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createdShare(IShare $share): IShare {
 		try {

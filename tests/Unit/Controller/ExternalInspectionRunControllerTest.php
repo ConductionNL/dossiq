@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use LogicException;
 use OCA\Dossiq\Controller\ExternalInspectionRunController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -60,9 +60,9 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	/**
 	 * The case guard.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * The external runs.
@@ -87,7 +87,7 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 		parent::setUp();
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$this->runs = $this->createMock(originalClassName: ExternalInspectionRunInterface::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
@@ -112,7 +112,7 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	 */
 	public function testACallerWithoutAccessIsForbiddenBeforeTheBodyIsRead(): void {
 		$user = $this->signedIn();
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('case-1', $user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('case-1', $user)->willReturn(false);
 		$this->request->expects($this->never())->method('getParams');
 		$this->runs->expects($this->never())->method('assign');
 
@@ -128,7 +128,7 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	 */
 	public function testAMissingChecklistOrInspectorIsABadRequest(): void {
 		$this->signedIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParams')->willReturnOnConsecutiveCalls(
 			['checklistId' => 't-1'],
 			['inspectorRef' => 'sub-42'],
@@ -148,7 +148,7 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	 */
 	public function testAPermittedCallerAssignsTheRun(): void {
 		$this->signedIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$params = ['checklistId' => 't-1', 'inspectorRef' => 'sub-42', 'dueAt' => '2026-12-01'];
 		$this->request->method('getParams')->willReturn($params);
 		$this->runs->expects($this->once())->method('assign')
@@ -168,7 +168,7 @@ final class ExternalInspectionRunControllerTest extends TestCase {
 	 */
 	public function testFailuresAreAnswered(): void {
 		$this->signedIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParams')->willReturn(['checklistId' => 't-1', 'inspectorRef' => 'sub-42']);
 		$this->runs->method('assign')->willReturnOnConsecutiveCalls(
 			$this->throwException(exception: new RuntimeException('Unknown checklist template: t-1')),

@@ -35,7 +35,7 @@ use OCA\Dossiq\Listener\CasePlanProjectionListener;
 use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
-use OCA\Dossiq\Listener\DecisionConcludedListener;
+use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -48,22 +48,6 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
  */
 class WorkflowListenerRegistrar {
-	/**
-	 * Every spelling of the decision-concluded event, newest first.
-	 *
-	 * A cross-app event class name is a RUNTIME lookup: this app cannot move it,
-	 * only follow it. When the other app renamed its namespace without an alias,
-	 * naming one spelling meant the listener silently stopped registering — so
-	 * both are listed, and the listener attaches to whichever exists. The old
-	 * entry can be dropped once no supported install still ships it.
-	 *
-	 * @var array<int, string>
-	 */
-	private const DECISION_CONCLUDED_EVENTS = [
-		'OCA\Decidiq\Event\DecisionConcludedEvent',
-		'OCA\Decidesk\Event\DecisionConcludedEvent',
-	];
-
 	/**
 	 * The event OpenRegister sends when a draft is sent (it leaves status `draft`).
 	 *
@@ -87,7 +71,7 @@ class WorkflowListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerTermListeners(context: $context);
-		$this->registerDecisionListeners(context: $context);
+		(new DecisionListenerRegistrar())->register(context: $context);
 		$this->registerCasePlanListeners(context: $context);
 
 		// The task-completion listeners are their own registrar: they answer
@@ -111,7 +95,7 @@ class WorkflowListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	private function registerCasePlanListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -260,46 +244,15 @@ class WorkflowListenerRegistrar {
 			event: self::DRAFT_SENT_EVENT,
 			listener: AcknowledgementOnCreateListener::class
 		);
+		// The mandatory advice requests of the case type are placed at the
+		// same moment, queued for the same reason (case-type-advice-types).
+		$context->registerEventListener(
+			event: ObjectCreatedEvent::class,
+			listener: MandatoryAdviceOnReceiptListener::class
+		);
+		$context->registerEventListener(
+			event: self::DRAFT_SENT_EVENT,
+			listener: MandatoryAdviceOnReceiptListener::class
+		);
 	}//end registerAcknowledgementListeners()
-
-	/**
-	 * Register the decidesk decision-outcome listener.
-	 *
-	 * Dossiq delegates contract / besluit / bezwaar / advice DECISIONS to
-	 * decidesk by dispatching `DecisionRequestedEvent`; the terminal outcome
-	 * arrives back as decidesk's `DecisionConcludedEvent`. This listener
-	 * materialises the ZGW `Besluit` from that outcome (filtered to this app via
-	 * `getSourceApp()`). The event class is registered by FQN string and only
-	 * when decidesk is installed, so dossiq carries no hard compile-time
-	 * dependency on the optional decidesk app.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
-	 */
-	private function registerDecisionListeners(IRegistrationContext $context): void {
-		// BOTH spellings, and the old one is not optional politeness — it is the
-		// only thing that keeps this integration working during an upgrade where
-		// the two apps move at different times.
-		//
-		// The app renamed its namespace from OCA\Decidesk to OCA\Decidiq with no
-		// compatibility alias. This guard named only the OLD class, so from the
-		// moment that landed it returned false, the listener was never
-		// registered, and every concluded decision stopped materialising a ZGW
-		// Besluit here. Nothing errored: a class_exists() guard that goes false
-		// looks exactly like the optional app not being installed.
-		//
-		// FQN strings (not ::class) so there is no hard compile-time dependency
-		// on the optional app — mirrors the OpenRegister approval-event
-		// registration in ObjectionListenerRegistrar.
-		foreach (self::DECISION_CONCLUDED_EVENTS as $event) {
-			if (class_exists('\\' . $event) === false) {
-				continue;
-			}
-
-			$context->registerEventListener(event: $event, listener: DecisionConcludedListener::class);
-		}
-	}//end registerDecisionListeners()
 }//end class

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return array{0: int, 1: int} The number created and the number updated.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function upsert(object $consumerMapper): array {
@@ -72,7 +72,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return array<int, array<string, mixed>> The default consumer data
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function defaults(): array {
@@ -91,7 +91,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function update(object $consumerMapper, object $consumer, array $applicatie): void {
 		$newConfig = $applicatie['authorizationConfiguration'] ?? [];
@@ -108,7 +108,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function create(object $consumerMapper, array $applicatie): void {
 		$applicatie['created'] = new DateTime();
@@ -121,7 +121,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return array<string, mixed> The consumer data
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function adminApplicatie(): array {
 		return [
@@ -150,7 +150,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return array<string, mixed> The consumer data
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function limitedApplicatie(): array {
 		return [
@@ -172,7 +172,7 @@ final class DefaultTestConsumers {
 	 *
 	 * @return array<int, array<string, mixed>> The scopes
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function limitedScopes(): array {
 		return [

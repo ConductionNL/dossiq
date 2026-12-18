@@ -31,6 +31,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hands every stored document to DeclaredAccessExceptions, which acts only when an exception is out of step.
@@ -71,6 +72,7 @@ class DeclaredAccessExceptionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$record = null;
 		$before = null;

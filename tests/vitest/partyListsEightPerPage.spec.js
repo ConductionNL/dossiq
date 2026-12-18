@@ -13,10 +13,14 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages
+const pages = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).pages
 
 describe.each(['Contacts', 'Organisations'])('%s list', (pageId) => {
 	it('pages by eight', () => {
-		expect(pages.find((page) => page.id === pageId).config.pagination).toEqual({ limit: 8 })
+		expect(pages.find((page) => page.id === pageId).config.pagination).toEqual({
+			limit: 8,
+		})
 	})
 })

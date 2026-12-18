@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUp
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
  * @uses \OCA\Dossiq\Service\Flow\RetirementSweep
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class PlannedSeriesLedgerTest extends TestCase {
 

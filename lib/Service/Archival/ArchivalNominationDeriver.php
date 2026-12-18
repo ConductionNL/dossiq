@@ -66,6 +66,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Derives archiefnominatie and archiefactiedatum from a case's resultaattype.
@@ -117,6 +118,7 @@ class ArchivalNominationDeriver {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through the archival derivation that calls it
 	 */
+	#[Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

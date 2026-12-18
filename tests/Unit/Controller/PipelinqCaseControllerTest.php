@@ -12,7 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\PipelinqCaseController;
 use OCA\Dossiq\Controller\PipelinqContactMomentController;
 use OCA\Dossiq\Controller\PipelinqProgrammeController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\ContactMomentService;
 use OCA\Dossiq\Service\Milestone\MilestoneRepository;
 use OCA\Dossiq\Service\People\PartyVocabulary;
@@ -37,7 +37,7 @@ use RuntimeException;
  * The pipelinq case surfaces, through the REAL consumers and gateway with
  * pipelinq doubles carrying pipelinq's real method signatures.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
  */
 class PipelinqCaseControllerTest extends TestCase {
 
@@ -48,8 +48,8 @@ class PipelinqCaseControllerTest extends TestCase {
 	 */
 	private array $services = [];
 
-	/** @var CaseAccessGuard&MockObject */
-	private CaseAccessGuard $access;
+	/** @var CaseAccessQuestion&MockObject */
+	private CaseAccessQuestion $access;
 
 	/** @var MilestoneRepository&MockObject */
 	private MilestoneRepository $cases;
@@ -70,8 +70,8 @@ class PipelinqCaseControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->access = $this->createMock(CaseAccessGuard::class);
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access = $this->createMock(CaseAccessQuestion::class);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->cases = $this->createMock(MilestoneRepository::class);
 		$this->log = $this->createMock(ContactMomentService::class);
 		$this->request = $this->createMock(IRequest::class);
@@ -248,8 +248,8 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderWithoutAccessIsRefused(): void {
-		$this->access = $this->createMock(CaseAccessGuard::class);
-		$this->access->method('hasCaseReadAccess')->willReturn(false);
+		$this->access = $this->createMock(CaseAccessQuestion::class);
+		$this->access->method('allowsRead')->willReturn(false);
 
 		$response = $this->momentsController()->contactMoments(caseId: 'case-b');
 
@@ -265,7 +265,7 @@ class PipelinqCaseControllerTest extends TestCase {
 		$filing = $this->filing();
 		$this->services[PipelinqGateway::CONTACT_MOMENT_FILING] = $filing;
 
-		$this->access->method('hasCaseMutationAccess')->willReturnCallback(
+		$this->access->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId): bool => $caseId === 'case-b'
 		);
 
@@ -282,7 +282,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	public function testAPermittedFilingReachesPipelinqsAct(): void {
 		$filing = $this->filing();
 		$this->services[PipelinqGateway::CONTACT_MOMENT_FILING] = $filing;
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 
 		$response = $this->momentsController()->fileContactMoment(caseId: 'case-b', momentId: 'm-1', targetCaseId: 'case-x');
 
@@ -298,7 +298,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	public function testFilingOntoTheSameCaseIsRefused(): void {
 		$filing = $this->filing();
 		$this->services[PipelinqGateway::CONTACT_MOMENT_FILING] = $filing;
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->momentsController()->fileContactMoment(caseId: 'case-b', momentId: 'm-1', targetCaseId: 'case-b')->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->momentsController()->fileContactMoment(caseId: 'case-b', momentId: 'm-1')->getStatus());
@@ -312,7 +312,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 */
 	public function testARefusedActCarriesPipelinqsReason(): void {
 		$this->services[PipelinqGateway::CONTACT_MOMENT_FILING] = $this->filing(status: 409);
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 
 		$response = $this->momentsController()->fileContactMoment(caseId: 'case-b', momentId: 'm-1', targetCaseId: 'case-x');
 
@@ -328,7 +328,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	public function testUnfilingTakesItOffThisCase(): void {
 		$filing = $this->filing();
 		$this->services[PipelinqGateway::CONTACT_MOMENT_FILING] = $filing;
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 
 		$this->assertSame(Http::STATUS_OK, $this->momentsController()->unfileContactMoment(caseId: 'case-b', momentId: 'm-1')->getStatus());
 		$this->assertSame([['unfileFromCase', 'm-1', 'case-b']], $filing->calls);
@@ -387,7 +387,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedLinkNamesTheHolder(): void {
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 		$this->services[PipelinqGateway::PROGRAMMES] = new class {
 			/**
 			 * @param string $programmeId The programme.
@@ -420,8 +420,8 @@ class PipelinqCaseControllerTest extends TestCase {
 		$this->assertFalse($data['available']);
 		$this->assertNull($data['programme']);
 
-		$refusing = $this->createMock(CaseAccessGuard::class);
-		$refusing->method('hasCaseReadAccess')->willReturn(false);
+		$refusing = $this->createMock(CaseAccessQuestion::class);
+		$refusing->method('allowsRead')->willReturn(false);
 		$this->access = $refusing;
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->programmeController()->programme(caseId: 'case-b')->getStatus());
 	}//end testTheProgrammeOfACaseNeedsReadAccessAndSaysWhenPipelinqIsAbsent()
@@ -444,7 +444,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLinkingNeedsMutationAccess(): void {
-		$this->access->method('hasCaseMutationAccess')->willReturn(false);
+		$this->access->method('allowsHandle')->willReturn(false);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->programmeController()->linkProgramme(caseId: 'case-b', programmeId: 'p-2')->getStatus());
 	}//end testLinkingNeedsMutationAccess()
@@ -479,7 +479,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLoggingNeedsMutationAccess(): void {
-		$this->access->method('hasCaseMutationAccess')->willReturn(false);
+		$this->access->method('allowsHandle')->willReturn(false);
 		$this->log->expects($this->never())->method('createContactMoment');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->momentsController()->logContactMoment(caseId: 'case-b')->getStatus());
@@ -491,7 +491,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testALoggedMomentCarriesPipelinqsRefusal(): void {
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => [
 				'notificationChannel' => 'phone',
@@ -531,7 +531,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidMomentIsABadRequest(): void {
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 		$this->log->method('createContactMoment')->willThrowException(new RuntimeException('Invalid kanaal'));
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->momentsController()->logContactMoment(caseId: 'case-b')->getStatus());
@@ -543,7 +543,7 @@ class PipelinqCaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWrittenMomentCarriesEveryField(): void {
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 		$params = ['startTime' => ' 2026-10-01T09:00:00+02:00 ', 'visibleToApplicant' => true, 'callerIdentification' => 'BSN 1'];
 		$this->request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use (&$params): mixed {

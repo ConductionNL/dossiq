@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MapDisclosureRefusalGroundCodesTest extends TestCase {
 

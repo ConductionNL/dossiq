@@ -202,6 +202,23 @@ final class ForfeitInvoiceRaiserTest extends TestCase {
 		}
 	}//end testNothingIsRaisedWhenTheCaseTypeDoesNotSaySoOrNobodyCanPay()
 
+	/**
+	 * An act that names no case reads nothing and raises nothing, even when
+	 * the store cannot be read: there is no case to read.
+	 *
+	 * @return void
+	 */
+	public function testAnActWithoutACaseRaisesNothingAndReadsNothing(): void {
+		$raiser = $this->raiser(
+			caseType: ['forfeitRaisesInvoice' => true, 'forfeitPayerRoleType' => 'rt-offender', 'forfeitAdministration' => 'adm-1'],
+			people: [['role' => 'rt-offender', 'displayName' => 'X', 'email' => 'x@example.nl']],
+			storeFails: true,
+		);
+
+		self::assertNull($raiser->raise(action: ['id' => 'act-2', 'status' => 'verbeurd', 'penaltyPaymentAmount' => 2500]));
+		self::assertSame([], $this->leaf->calls);
+	}//end testAnActWithoutACaseRaisesNothingAndReadsNothing()
+
 	public function testARefusalThrowsForTheCallerToDecide(): void {
 		$raiser = $this->raiser(
 			caseType: ['forfeitRaisesInvoice' => true, 'forfeitPayerRoleType' => 'rt-offender', 'forfeitAdministration' => 'adm-1'],

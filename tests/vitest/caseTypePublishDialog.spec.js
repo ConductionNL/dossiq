@@ -15,20 +15,30 @@ import { defineComponent, h } from 'vue'
 const http = { get: vi.fn(), post: vi.fn() }
 const emitted = vi.fn()
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => http.get(...a), post: (...a) => http.post(...a) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...a) => http.get(...a), post: (...a) => http.post(...a) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...args) => emitted(...args) }))
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: plain('NcButton') }))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: plain('NcDialog') }))
-vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: plain('NcLoadingIcon') }))
-vi.mock('@nextcloud/vue/components/NcTextArea', () => ({ default: plain('NcTextArea') }))
+vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
+	default: plain('NcLoadingIcon'),
+}))
+vi.mock('@nextcloud/vue/components/NcTextArea', () => ({
+	default: plain('NcTextArea'),
+}))
 
-const { default: CaseTypePublishDialog } = await import('../../src/dialogs/CaseTypePublishDialog.vue')
+const { default: CaseTypePublishDialog } =
+	await import('../../src/dialogs/CaseTypePublishDialog.vue')
 
 /**
  * Mount and let the validation settle.
@@ -37,7 +47,10 @@ const { default: CaseTypePublishDialog } = await import('../../src/dialogs/CaseT
  * @return {Promise<object>} The wrapper.
  */
 async function dialog(props = { caseTypeId: 'ct 1' }) {
-	const w = mount(CaseTypePublishDialog, { props, global: { mocks: { $route: { params: { id: 'ct-route' } } } } })
+	const w = mount(CaseTypePublishDialog, {
+		props,
+		global: { mocks: { $route: { params: { id: 'ct-route' } } } },
+	})
 	await flushPromises()
 	return w
 }
@@ -50,10 +63,17 @@ describe('CaseTypePublishDialog', () => {
 	})
 
 	it('validates the case type first, encoding its id, and keeps findings and warnings', async () => {
-		http.get.mockResolvedValue({ data: { findings: [{ code: 'no-status' }], warnings: [{ code: 'no-sla' }] } })
+		http.get.mockResolvedValue({
+			data: {
+				findings: [{ code: 'no-status' }],
+				warnings: [{ code: 'no-sla' }],
+			},
+		})
 		const w = await dialog()
 
-		expect(http.get).toHaveBeenCalledWith('/apps/dossiq/api/case-types/ct%201/publish/validate')
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case-types/ct%201/publish/validate',
+		)
 		expect(w.vm.findings).toEqual([{ code: 'no-status' }])
 		expect(w.vm.warnings).toEqual([{ code: 'no-sla' }])
 		expect(w.vm.loading).toBe(false)
@@ -63,7 +83,9 @@ describe('CaseTypePublishDialog', () => {
 		http.get.mockResolvedValue({ data: { findings: 'none' } })
 		const w = await dialog({})
 
-		expect(http.get).toHaveBeenCalledWith('/apps/dossiq/api/case-types/ct-route/publish/validate')
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case-types/ct-route/publish/validate',
+		)
 		expect(w.vm.findings).toEqual([])
 		expect(w.vm.warnings).toEqual([])
 	})
@@ -80,7 +102,9 @@ describe('CaseTypePublishDialog', () => {
 	})
 
 	it('a refused validation empties the lists and shows its own words', async () => {
-		http.get.mockImplementationOnce(() => Promise.reject({ response: { status: 404 } }))
+		http.get.mockImplementationOnce(() =>
+			Promise.reject({ response: { status: 404 } }),
+		)
 		const w = await dialog()
 
 		expect(w.vm.error).toBe('This case type no longer exists.')
@@ -96,7 +120,10 @@ describe('CaseTypePublishDialog', () => {
 
 		await w.vm.publish()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/dossiq/api/case-types/ct%201/publish', { changeNote: 'Nieuwe termijn' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case-types/ct%201/publish',
+			{ changeNote: 'Nieuwe termijn' },
+		)
 		expect(emitted).toHaveBeenCalledWith('cn:page:refresh')
 		expect(w.emitted('close')).toHaveLength(1)
 	})
@@ -105,12 +132,18 @@ describe('CaseTypePublishDialog', () => {
 		http.get.mockResolvedValue({ data: {} })
 		const w = await dialog()
 
-		http.post.mockImplementationOnce(() => Promise.reject({ response: { status: 422, data: { findings: [{ code: 'late' }] } } }))
+		http.post.mockImplementationOnce(() =>
+			Promise.reject({
+				response: { status: 422, data: { findings: [{ code: 'late' }] } },
+			}),
+		)
 		await w.vm.publish()
 		expect(w.vm.findings).toEqual([{ code: 'late' }])
 		expect(w.vm.error).toBe('')
 
-		http.post.mockImplementationOnce(() => Promise.reject({ response: { status: 401, data: { findings: [] } } }))
+		http.post.mockImplementationOnce(() =>
+			Promise.reject({ response: { status: 401, data: { findings: [] } } }),
+		)
 		await w.vm.publish()
 		expect(w.vm.error).toBe('Sign in again and retry.')
 		expect(w.emitted('close')).toBeUndefined()

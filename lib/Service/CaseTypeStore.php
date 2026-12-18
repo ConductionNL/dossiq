@@ -6,7 +6,7 @@
  * Every OpenRegister read the case-type resolver performs.
  *
  * Split out of `CaseTypeResolver` for the reason `CaseStatusStore` was split
- * out of `StatusTransitionService`: the resolver keeps only the decision logic
+ * out of the former `StatusTransitionService`: the resolver keeps only the decision logic
  * — which ancestor a row came from, which declaration wins, whether a parent
  * closes a loop — while the mechanics of reaching the object store live here.
  * Resolving the bridge, reading the register and schema ids out of
@@ -208,6 +208,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function activeTemplate(string $caseTypeId, string|array|null $named=null): array {
 		$namedId = $this->referenceId(value: $named);
 		if ($namedId !== '') {
@@ -295,6 +296,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function everyCaseType(array $scope=[]): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
@@ -318,7 +320,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 			return [];
 		}
 
-		return $this->asRows(value: $found);
+		return (new SerialisedResult())->rowsOf(value: $found);
 	}//end everyCaseType()
 
 	/**
@@ -343,6 +345,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function rowId(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));
 		if ($id === '' && isset($row['@self']) === true && is_array($row['@self']) === true) {
@@ -419,7 +422,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 			return [];
 		}
 
-		$this->kept[$key] = $this->asRows(value: $found);
+		$this->kept[$key] = (new SerialisedResult())->rowsOf(value: $found);
 		return $this->kept[$key];
 	}//end search()
 
@@ -436,6 +439,40 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	}//end forget()
 
 	/**
+	 * Forget only the rows read from the schema an object was written to.
+	 *
+	 * Every kept key names the schema key it was read under ("row|<key>|..."
+	 * or "search|<key>|..."), and that key's configured value is the schema id.
+	 *
+	 * @param string $schemaId The OpenRegister id of the written object's schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function forgetSchema(string $schemaId): void {
+		$schemaId = trim($schemaId);
+		if ($schemaId === '') {
+			$this->forget();
+			return;
+		}
+
+		$written = [];
+		foreach (array_keys($this->kept) as $key) {
+			$schemaKey = (explode('|', $key, 3)[1] ?? '');
+			if (array_key_exists($schemaKey, $written) === false) {
+				$configured = (string) $this->settingsService->getConfigValue(key: $schemaKey);
+				$written[$schemaKey] = ($configured === '' || $configured === $schemaId);
+			}
+
+			if ($written[$schemaKey] === true) {
+				unset($this->kept[$key]);
+			}
+		}
+	}//end forgetSchema()
+
+	/**
 	 * Normalise one store answer into a plain row.
 	 *
 	 * Public because it is the app's ONE answer to "what shape did the store
@@ -449,40 +486,9 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function asRow(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end asRow()
-
-	/**
-	 * Normalise a store search answer into plain rows.
-	 *
-	 * The store answers with either a bare list or a paged envelope; reading
-	 * one shape only is how a reader finds nothing on an instance that answers
-	 * the other way.
-	 *
-	 * @param mixed $value The answer.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function asRows(mixed $value): array {
-		if (is_array($value) === true && isset($value['results']) === true) {
-			$value = $value['results'];
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($value as $row) {
-			$row = $this->asRow(value: $row);
-			if ($row !== []) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
-	}//end asRows()
 }//end class

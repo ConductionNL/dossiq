@@ -64,7 +64,7 @@ class CaseTaskCompleteGoldenTest extends TestCase {
 			['completed' => true, 'task' => 'engine-1', 'case' => 'case-1', 'state' => 'completed', 'isTerminal' => true, 'notice' => ['title' => 'Task Advies completed.']],
 			$this->actions($task)->complete(taskId: 'task-1', data: ['a' => 1], outcome: 'done', actor: 'anna')
 		);
-		$this->assertSame([['find', 'task-1'], ['declared'], ['unresolved', [['type' => 'x']]], ['complete', 'task-1', ['a' => 1], 'done', 'anna']], $this->calls);
+		$this->assertSame([['find', 'task-1'], ['declared'], ['unresolved', [['type' => 'x']]], ['complete', 'task-1', ['a' => 1], 'done', 'anna', null]], $this->calls);
 		$this->assertSame(
 			['completed' => true, 'task' => 'task-2', 'case' => '', 'state' => 'completed', 'isTerminal' => true, 'notice' => ['title' => 'Task  completed.']],
 			$this->actions([])->complete(taskId: 'task-2', data: [], outcome: '', actor: '')

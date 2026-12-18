@@ -60,6 +60,7 @@ class SystemRecordingRegister extends InMemoryRegister {
  *
  * @covers \OCA\Dossiq\Service\Permit\PermitRegister
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PermitRegisterTest extends TestCase {
 

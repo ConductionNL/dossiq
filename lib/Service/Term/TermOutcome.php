@@ -109,7 +109,7 @@ class TermOutcome {
 			return null;
 		}
 
-		return round(($met / $decided) * 100, 1);
+		return round(((float)$met / (float)$decided) * 100.0, 1);
 	}//end shareMet()
 
 }//end class

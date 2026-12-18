@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ final class RegisterInstall {
 	 *
 	 * @return bool True when the register is ready.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function isReady(): bool {
 		return $this->settingsService->isOpenRegisterAvailable() === true
@@ -82,7 +82,7 @@ final class RegisterInstall {
 	 *
 	 * @return DataResponse The outcome.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function initialise(): DataResponse {
 		$this->settingsService->loadConfiguration(force: true);
@@ -94,7 +94,7 @@ final class RegisterInstall {
 	 *
 	 * @return DataResponse The outcome, 422 with the installer's answer when refused or failed.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function installSeedPackage(): DataResponse {
 		$outcome = $this->packages->install(id: self::SEED_PACKAGE);

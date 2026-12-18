@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SentimentAnalysisJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;
@@ -84,6 +85,13 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $hasObjectService = true;
+
+	/**
+	 * The stored sentiment_trigger_words setting.
+	 *
+	 * @var string
+	 */
+	private string $triggerWordSetting = '["advocaat", 7]';
 
 	/**
 	 * The contact moment service.
@@ -126,7 +134,7 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(fn () => ($this->hasObjectService === true ? $this->register : null));
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key, string $default = ''): string => ($this->config[$key] ?? $default));
-		$settings->method('getKccConfigValue')->willReturn('["advocaat", 7]');
+		$settings->method('getKccConfigValue')->willReturnCallback(fn (): string => $this->triggerWordSetting);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturnCallback(fn (): array => $this->apps);
 
@@ -207,6 +215,27 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 	}//end testUnscoredContactsAreScoredAndEscalationsReachTheCases()
 
 	/**
+	 * A trigger word setting that is no JSON list scores with no trigger words
+	 * instead of stopping the run.
+	 *
+	 * @return void
+	 */
+	public function testAGarbledTriggerWordSettingScoresWithoutTriggerWords(): void {
+		$this->triggerWordSetting = 'advocaat, rechter';
+		$this->logger->expects($this->never())->method('error');
+
+		$this->runJob();
+
+		$sentiments = $this->newSentiments();
+		$this->assertSame(['cm-angry', 'cm-calm'], array_keys($sentiments));
+		$service = new SentimentService();
+		$transcript = 'Ik ben woedend en bel mijn advocaat.';
+		$this->assertSame($service->analyzeSentiment($transcript, [])['triggers'], $sentiments['cm-angry']['triggerWoorden']);
+		$this->assertNotContains('advocaat', $sentiments['cm-angry']['triggerWoorden']);
+		$this->assertContains('advocaat', $service->analyzeSentiment($transcript, ['advocaat'])['triggers'], 'the word is a trigger once configured');
+	}//end testAGarbledTriggerWordSettingScoresWithoutTriggerWords()
+
+	/**
 	 * A failing contact is logged and the run goes on with the next one.
 	 *
 	 * @return void
@@ -279,4 +308,41 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 
 		$this->assertSame([], $this->register->writes);
 	}//end testAFailingReadIsLogged()
+
+	/**
+	 * A contactmoment whose transcript the account may not read is skipped and counted once (#3458).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	public function testContactsWithoutAReadableTranscriptAreSkippedAndCountedOnce(): void {
+		$this->register->seed(schema: self::CONTACT, id: 'cm-hidden-1', row: ['relatedCases' => ['case-5']]);
+		$this->register->seed(schema: self::CONTACT, id: 'cm-hidden-2', row: ['transcript' => null]);
+		$this->contactMoments->method('recordActivity')->willReturn(true);
+		$this->logger->expects($this->never())->method('error');
+		$this->logger->expects($this->once())->method('info')->with(
+			'Dossiq: sentiment job skipped 2 contactmoment(en) without a transcript the background account may read'
+			. ' (transcripts are readable only by dossiq-sensitive, which the account does not join)',
+			['app' => 'dossiq']
+		);
+
+		$this->runJob();
+
+		$this->assertSame(expected: ['cm-angry', 'cm-calm'], actual: array_keys($this->newSentiments()));
+	}//end testContactsWithoutAReadableTranscriptAreSkippedAndCountedOnce()
+
+	/**
+	 * A run in which every transcript is readable says nothing about skipping.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	public function testARunWithEveryTranscriptReadableLogsNoSkip(): void {
+		$this->contactMoments->method('recordActivity')->willReturn(true);
+		$this->logger->expects($this->never())->method('info');
+
+		$this->runJob();
+	}//end testARunWithEveryTranscriptReadableLogsNoSkip()
 }//end class

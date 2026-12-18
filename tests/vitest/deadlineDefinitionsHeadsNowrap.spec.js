@@ -13,7 +13,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const tab = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/DeadlineDefinitionsTab.vue'), 'utf8')
+const tab = readFileSync(
+	resolve(__dirname, '../../src/views/settings/tabs/DeadlineDefinitionsTab.vue'),
+	'utf8',
+)
 
 describe('the AWB term definitions heads', () => {
 	it('stay on one line', () => {

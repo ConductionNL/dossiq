@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-claim-action/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads and patches a case in the configured case schema.
  *
- * @spec openspec/changes/case-claim-action/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 final class CaseReadAndPatch {
 	use SearchesObjects;
@@ -66,7 +66,7 @@ final class CaseReadAndPatch {
 	 *
 	 * @throws RuntimeException With code `case_not_found`.
 	 *
-	 * @spec openspec/changes/case-claim-action/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function read(string $caseId): array {
 		$target = $this->target();
@@ -95,7 +95,7 @@ final class CaseReadAndPatch {
 	 *
 	 * @throws RuntimeException With code `case_not_found` or `<act>_write_failed`.
 	 *
-	 * @spec openspec/changes/case-claim-action/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function patch(string $caseId, array $changes): void {
 		$target = $this->target();

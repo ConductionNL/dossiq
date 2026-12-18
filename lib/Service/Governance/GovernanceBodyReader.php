@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
 /**
  * Resolves a local governance body row through decidiq.
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
  */
 class GovernanceBodyReader {
 
@@ -100,7 +100,7 @@ class GovernanceBodyReader {
 	 *
 	 * @return array<string, mixed> The resolved row, carrying SOURCE_KEY `decidiq` or `local`.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
 	 */
 	public function resolve(array $row): array {
 		$body = $this->ask(row: $row);
@@ -127,6 +127,43 @@ class GovernanceBodyReader {
 
 		return $row;
 	}//end resolve()
+
+	/**
+	 * Whether decidiq knows a governance body by its own id.
+	 *
+	 * True when decidiq found it, false only when decidiq answered and holds no
+	 * such body, null when decidiq is absent or its read failed: an outage is
+	 * not a "no".
+	 *
+	 * @param string $bodyId decidiq's governance body id.
+	 *
+	 * @return bool|null
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 */
+	public function knownToDecidiq(string $bodyId): ?bool {
+		$eventClass = self::STATE_EVENT;
+		if (trim($bodyId) === '' || class_exists($eventClass) === false) {
+			return null;
+		}
+
+		try {
+			$event = new $eventClass(self::SOURCE_APP, '', trim($bodyId));
+			$this->eventDispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq governance bodies: the read from decidiq failed',
+				['governanceBodyId' => $bodyId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($event->isHandled() === false) {
+			return null;
+		}
+
+		return $event->isFound();
+	}//end knownToDecidiq()
 
 	/**
 	 * Ask decidiq for the body, or null when it cannot or does not answer.

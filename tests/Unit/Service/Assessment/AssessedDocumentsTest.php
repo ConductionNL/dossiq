@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Assessment;
 use OCA\Dossiq\Service\Assessment\AssessedDocuments;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
@@ -41,7 +41,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\Assessment\AssessedDocuments
  *
  * @uses \OCA\Dossiq\Service\Assessment\OutstandingDocuments
- * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
@@ -51,6 +51,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AssessedDocumentsTest extends TestCase {
 
@@ -72,6 +76,14 @@ class AssessedDocumentsTest extends TestCase {
 		$this->store = new class () extends InMemoryRegister {
 
 			/**
+			 * Whether an assessment search ignores its caseRef filter, as a store whose
+			 * filter property is not indexed does.
+			 *
+			 * @var bool
+			 */
+			public bool $ignoresCaseRef = false;
+
+			/**
 			 * Search as ObjectService does, hiding `hidden` rows from a scoped read.
 			 *
 			 * @param string               $register      Ignored.
@@ -89,6 +101,10 @@ class AssessedDocumentsTest extends TestCase {
 				bool $_rbac = true,
 				bool $_multitenancy = true,
 			): array {
+				if ($this->ignoresCaseRef === true && $schema === 'assessment') {
+					unset($filters['caseRef']);
+				}
+
 				$rows = parent::searchObjectsBySlug($register, $schema, $filters, $_rbac, $_multitenancy);
 				if ($_rbac === false) {
 					return $rows;
@@ -121,23 +137,25 @@ class AssessedDocumentsTest extends TestCase {
 	/**
 	 * The service under test, over the seeded register.
 	 *
+	 * @param array<string, string> $overrides Config values that replace the defaults.
+	 *
 	 * @return AssessedDocuments
 	 */
-	private function service(): AssessedDocuments {
+	private function service(array $overrides = []): AssessedDocuments {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => ([
+			static fn (string $key, string $default = ''): string => (array_merge([
 				'register' => 'dossiq',
 				'document_schema' => 'document',
 				'woo_assessment_schema' => 'assessment',
 				'woo_exclusion_schema' => 'exclusion',
 				'dossier_informatieobject_schema' => 'informatieobject',
 				'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject',
-			][$key] ?? $default)
+			], $overrides)[$key] ?? $default)
 		);
 
-		$assessments = new DisclosureDocumentAssessmentService(
+		$assessments = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
@@ -215,6 +233,22 @@ class AssessedDocumentsTest extends TestCase {
 	}//end testAnAssessmentTheCallerMayNotReadStaysWithItsReviewer()
 
 	/**
+	 * A store that answers another case's assessments, or one without a document, never lends them to this case.
+	 *
+	 * @return void
+	 */
+	public function testAnotherCasesAssessmentIsNeverAnswered(): void {
+		$this->store->ignoresCaseRef = true;
+		$this->store->seed(schema: 'assessment', uuid: 'as-elsewhere', row: ['caseRef' => 'case-2', 'documentRef' => 'io-2', 'classification' => 'openbaar']);
+		$this->store->seed(schema: 'assessment', uuid: 'as-loose', row: ['caseRef' => 'case-1', 'classification' => 'openbaar']);
+
+		$rows = array_column($this->service()->forCase(caseId: 'case-1')['documents'], null, 'id');
+
+		$this->assertSame('as-2', $rows['io-2']['assessment']['id']);
+		$this->assertSame('niet_openbaar', $rows['io-2']['assessment']['classification']);
+	}//end testAnotherCasesAssessmentIsNeverAnswered()
+
+	/**
 	 * A case without documents answers an empty list, not a missing key.
 	 *
 	 * @return void
@@ -222,4 +256,17 @@ class AssessedDocumentsTest extends TestCase {
 	public function testACaseWithoutDocumentsAnswersAnEmptyList(): void {
 		$this->assertSame(['count' => 0, 'outstanding' => 0, 'documents' => []], $this->service()->forCase(caseId: 'case-none'));
 	}//end testACaseWithoutDocumentsAnswersAnEmptyList()
+
+	/**
+	 * Without a configured assessment schema no assessment is read, so none is answered.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnAssessmentSchemaNoAssessmentIsAnswered(): void {
+		// OpenRegister cannot resolve an empty schema slug: a read there would throw.
+		$this->store->missingSchemas = [''];
+		$answer = $this->service(overrides: ['woo_assessment_schema' => ''])->forCase(caseId: 'case-1');
+
+		$this->assertSame([], array_filter(array_column($answer['documents'], 'assessment')));
+	}//end testWithoutAnAssessmentSchemaNoAssessmentIsAnswered()
 }//end class

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-without-hermiq-the-features-read-unavailable-rather-than-local
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-without-hermiq-the-features-read-unavailable-rather-than-local
  */
 
 declare(strict_types=1);
@@ -190,4 +190,26 @@ class HermiqAiFeatureClientTest extends TestCase {
 
 		self::assertSame(expected: 3, actual: $group['count']);
 	}//end testAGroupIsReadNotPlaced()
+
+	/**
+	 * A body that is no JSON object is an invalid response, whatever the status.
+	 *
+	 * @return void
+	 */
+	public function testAnUndecodableBodyIsAnInvalidResponse(): void {
+		$service = $this->answering(
+			status: 200,
+			body: '<html>maintenance</html>',
+			verb: 'get',
+			url: 'https://cloud.example.nl/index.php/apps/hermiq/api/report-similarity/groups/g-1'
+		);
+
+		try {
+			$this->client(enabled: true, clientService: $service)->group(groupId: 'g-1');
+			self::fail(message: 'An undecodable body read as an answer.');
+		} catch (HermiqAssistantException $e) {
+			self::assertSame(expected: 'hermiq_invalid_response', actual: $e->getMessage());
+			self::assertSame(expected: 502, actual: $e->getStatusCode());
+		}
+	}//end testAnUndecodableBodyIsAnInvalidResponse()
 }//end class

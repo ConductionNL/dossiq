@@ -12,7 +12,7 @@
   assessor from the session and the date. That route approves; a rejection or
   a partial approval has no route, so this dialog does not offer one.
 
-  @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+  @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 -->
 <template>
 	<GrantStepDialog
@@ -20,7 +20,14 @@
 		testid="interim-report-assess"
 		:submitLabel="t('dossiq', 'Assess')"
 		:loading="loading"
-		:empty="reports.length === 0 ? t('dossiq', 'This case has no interim report waiting for an assessment.') : ''"
+		:empty="
+			reports.length === 0
+				? t(
+						'dossiq',
+						'This case has no interim report waiting for an assessment.',
+					)
+				: ''
+		"
 		:error="error"
 		:canSubmit="canAssess"
 		:saving="saving"
@@ -39,7 +46,14 @@
 			:label="t('dossiq', 'Approved amount (optional)')"
 			type="number" />
 		<template #note>
-			{{ reports.length === 0 ? '' : t('dossiq', 'The report is approved with the assessment voldoende (sufficient).') }}
+			{{
+				reports.length === 0
+					? ''
+					: t(
+							'dossiq',
+							'The report is approved with the assessment voldoende (sufficient).',
+						)
+			}}
 		</template>
 		<template #icon>
 			<ClipboardCheckOutline :size="20" />
@@ -79,12 +93,20 @@ export default {
 		 *
 		 * @return {Array<object>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		reports() {
-			return this.executions.flatMap((execution) => (Array.isArray(execution.interimReports) ? execution.interimReports : [])
-				.filter((report) => report.assessed !== true)
-				.map((report) => ({ ...report, grant: executionLabel(execution) })))
+			return this.executions.flatMap((execution) =>
+				(Array.isArray(execution.interimReports)
+					? execution.interimReports
+					: []
+				)
+					.filter((report) => report.assessed !== true)
+					.map((report) => ({
+						...report,
+						grant: executionLabel(execution),
+					})),
+			)
 		},
 
 		/**
@@ -92,7 +114,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		reportOptions() {
 			return this.reports.map((report) => {
@@ -110,7 +132,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		canAssess() {
 			const amount = String(this.approvedAmount).trim()
@@ -124,7 +146,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		afterLoad() {
 			if (this.reports.length === 1) {
@@ -137,7 +159,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		async assess() {
 			if (this.canAssess === false) {

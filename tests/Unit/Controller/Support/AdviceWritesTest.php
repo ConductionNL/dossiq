@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -113,11 +113,27 @@ final class AdviceWritesTest extends TestCase {
 		$logger->expects($this->once())->method('error')->with('Failed to create advice request for case case-2: store down', ['app' => 'dossiq']);
 		$writes = new AdviceWrites(adviceService: $service, logger: $logger);
 
-		$bad = $writes->request(id: 'case-bad-date', uid: 'behandelaar', data: []);
+		$bad = $writes->request(id: 'case-bad-date', uid: 'behandelaar', data: ['advisor' => 'jurist']);
 		$this->assertSame(expected: [400, ['error' => 'deadline is not a date']], actual: [$bad->getStatus(), $bad->getData()]);
-		$failed = $writes->request(id: 'case-2', uid: 'behandelaar', data: []);
+		$failed = $writes->request(id: 'case-2', uid: 'behandelaar', data: ['advisor' => 'jurist']);
 		$this->assertSame(expected: [500, ['error' => 'Could not create advice request: store down']], actual: [$failed->getStatus(), $failed->getData()]);
 	}//end testARequestThatFailsIsAnswered()
+
+	/**
+	 * A request without an advisor is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutAnAdvisorIsRefusedBeforeItIsStored(): void {
+		$service = $this->createMock(originalClassName: AdviceServiceInterface::class);
+		$service->expects($this->never())->method('requestAdvice');
+		$writes = new AdviceWrites(adviceService: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		foreach ([[], ['advisor' => ''], ['advisor' => '   ']] as $data) {
+			$refused = $writes->request(id: 'case-1', uid: 'behandelaar', data: $data);
+			$this->assertSame(expected: [400, ['error' => 'advisor is required']], actual: [$refused->getStatus(), $refused->getData()]);
+		}
+	}//end testARequestWithoutAnAdvisorIsRefusedBeforeItIsStored()
 
 	/**
 	 * A reminder is acknowledged; a refusal is a 403, anything else a 500 without the internal message.

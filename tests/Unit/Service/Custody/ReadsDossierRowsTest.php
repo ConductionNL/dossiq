@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * The trait, through a minimal host class.
  *
  * @covers \OCA\Dossiq\Service\Custody\ReadsDossierRows
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 final class ReadsDossierRowsTest extends TestCase {
 

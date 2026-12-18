@@ -43,6 +43,13 @@ final class InitializeSettingsStepTest extends TestCase {
 	private array $calls = [];
 
 	/**
+	 * What the document clearance projection answers.
+	 *
+	 * @var boolean
+	 */
+	private bool $clearances = false;
+
+	/**
 	 * Run the step.
 	 *
 	 * @param bool                   $openRegister Whether OpenRegister is available.
@@ -76,6 +83,12 @@ final class InitializeSettingsStepTest extends TestCase {
 			function (): int {
 				$this->calls[] = 'declarative';
 				return 5;
+			}
+		);
+		$settings->method('reapplyDocumentClearances')->willReturnCallback(
+			function (): bool {
+				$this->calls[] = 'clearances';
+				return $this->clearances;
 			}
 		);
 		$roles = $this->createMock(originalClassName: CaseFieldRoleProjector::class);
@@ -112,7 +125,7 @@ final class InitializeSettingsStepTest extends TestCase {
 	public function testASuccessfulImportReconcilesEverythingInOrder(): void {
 		$this->initialise(openRegister: true, import: ['success' => true, 'version' => '1.9.0'], fieldRoles: true, teamAccess: true);
 
-		$this->assertSame(['load', 'keys', 'declarative', 'roles', 'teams'], $this->calls);
+		$this->assertSame(expected: ['load', 'keys', 'declarative', 'roles', 'teams', 'clearances'], actual: $this->calls);
 		$this->assertSame(
 			[
 				['info', 'Initializing Dossiq configuration...'],
@@ -129,7 +142,7 @@ final class InitializeSettingsStepTest extends TestCase {
 	public function testUnchangedRulesAreNotReportedAndAMissingVersionIsUnknown(): void {
 		$this->initialise(openRegister: true, import: ['success' => true]);
 
-		$this->assertSame(['load', 'keys', 'declarative', 'roles', 'teams'], $this->calls);
+		$this->assertSame(expected: ['load', 'keys', 'declarative', 'roles', 'teams', 'clearances'], actual: $this->calls);
 		$this->assertCount(4, $this->out);
 		$this->assertSame(['info', 'Dossiq configuration imported successfully (version: unknown)'], $this->out[3]);
 	}//end testUnchangedRulesAreNotReportedAndAMissingVersionIsUnknown()
@@ -163,4 +176,19 @@ final class InitializeSettingsStepTest extends TestCase {
 		$this->assertSame([], $this->calls);
 		$this->assertSame([['info', 'Initializing Dossiq configuration...'], ['warning', 'OpenRegister is not installed or enabled. Skipping auto-configuration.']], $this->out);
 	}//end testWithoutOpenRegisterNothingIsImported()
+
+	/**
+	 * After the team rules, the tenant's document clearances are written back onto the document schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	public function testTheDocumentClearancesAreWrittenBackAfterTheImport(): void {
+		$this->clearances = true;
+		$this->initialise(openRegister: true, import: ['success' => true, 'version' => '1.9.0']);
+
+		$this->assertSame(expected: ['load', 'keys', 'declarative', 'roles', 'teams', 'clearances'], actual: $this->calls);
+		$this->assertContains(needle: ['info', 'Dossiq document clearances written to the document schema'], haystack: $this->out);
+	}//end testTheDocumentClearancesAreWrittenBackAfterTheImport()
 }//end class

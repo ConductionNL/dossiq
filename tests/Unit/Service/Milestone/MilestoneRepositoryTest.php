@@ -35,6 +35,8 @@ use RuntimeException;
  * Tests for MilestoneRepository.
  */
 #[CoversClass(MilestoneRepository::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class MilestoneRepositoryTest extends TestCase {
 	/**
 	 * The default configuration: numeric register and schemas.

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,8 @@ use Psr\Log\AbstractLogger;
  *
  * @covers \OCA\Dossiq\Service\CaseDefinition\ExistingRowMatcher
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSeedRules
- * @uses \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
+ * @covers \OCA\Dossiq\Service\CaseDefinition\RowMatchRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ExistingRowMatcherTest extends TestCase {
 

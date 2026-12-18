@@ -51,6 +51,7 @@ import {
 	REGISTER,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 } from './helpers/fixtures.ts'
 import { dateTokenPattern, dismissSupportDialog } from './helpers/nav.ts'
 
@@ -401,6 +402,12 @@ test.describe('Dashboard tiles', () => {
 			isFinal: true,
 		})
 		finalStatusId = objectId(done)
+		// A lifecycle on OpenRegister's edges (dossiq#8543): cases start Open
+		// and can be seeded Done.
+		await seedLinearLifecycle(api, token, caseTypeId, [
+			objectId(open),
+			finalStatusId,
+		])
 
 		const overdue = await seedCase(api, token, {
 			title: OVERDUE_CASE,
@@ -621,7 +628,9 @@ test.describe('Dashboard tiles', () => {
 			// depends on the clock: the seed is 09:00 UTC tomorrow, so a run late
 			// in the day on a machine ahead of UTC can legitimately read "today".
 			const soon = taskRows(table).filter({ hasText: TASK_SOON })
-			await expect(soon).toContainText(/Due tomorrow|Morgen|1 days remaining|Due today/)
+			await expect(soon).toContainText(
+				/Due tomorrow|Morgen|1 days remaining|Due today/,
+			)
 
 			// No uuid anywhere in the row. The tile used to carry a Case
 			// column, and the assertion here was that it named the case rather
@@ -812,7 +821,9 @@ test.describe('Dashboard tiles', () => {
 		// signals tile labels it "All deadlines" (manifest viewAllLabel, pinned
 		// in dashboardWorkTables.spec.js).
 		// The header link and the table footer both carry it; either navigates the same.
-		const viewAll = table.getByText(/^(All deadlines|Alle termijnen|View all|Alles bekijken)$/).first()
+		const viewAll = table
+			.getByText(/^(All deadlines|Alle termijnen|View all|Alles bekijken)$/)
+			.first()
 		await expect(viewAll).toBeVisible({ timeout: 15_000 })
 		await viewAll.click()
 

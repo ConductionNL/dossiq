@@ -113,9 +113,7 @@ function firstInChain(value, locales) {
  * @return {boolean} True unless undefined, null or empty.
  */
 function hasText(text) {
-	return text !== undefined
-		&& text !== null
-		&& text !== ''
+	return text !== undefined && text !== null && text !== ''
 }
 
 /**

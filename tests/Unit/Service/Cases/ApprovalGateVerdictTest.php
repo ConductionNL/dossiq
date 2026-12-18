@@ -44,6 +44,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
  *
  * @spec openspec/specs/besluitvorming-leaf/spec.md
+ * @uses \OCA\Dossiq\Service\Cases\DecidiqAnswer
+ * @uses \OCA\Dossiq\Service\Support\RowList
  */
 class ApprovalGateVerdictTest extends TestCase {
 

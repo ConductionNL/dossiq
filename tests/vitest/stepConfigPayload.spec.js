@@ -6,7 +6,7 @@
  * (StepConfigPanel): which parts of the edited config are saved, and when
  * nothing is.
  *
- * @spec openspec/changes/retrofit-2026-05-25-process-step-configuration/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-process-step-configuration/tasks.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
@@ -14,9 +14,18 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/vue', () => ({ NcButton: {} }))
 vi.mock('vue-material-design-icons/Close.vue', () => ({ default: {} }))
 
-const { methods } = (await import('../../src/views/settings/components/StepConfigPanel.vue')).default
+const { methods } = (
+	await import('../../src/views/settings/components/StepConfigPanel.vue')
+).default
 
-const RULE = { trigger: 'breach', offset: 1, offsetUnit: 'days', notifyRole: 'a', escalateToRole: 'b', openIncident: true }
+const RULE = {
+	trigger: 'breach',
+	offset: 1,
+	offsetUnit: 'days',
+	notifyRole: 'a',
+	escalateToRole: 'b',
+	openIncident: true,
+}
 
 /**
  * Build the payload for an edited config.
@@ -29,7 +38,12 @@ function payload(localConfig, escalationEnabled = false) {
 	return methods.buildConfigPayload.call({ localConfig, escalationEnabled })
 }
 
-const EMPTY = { sla: { value: null, unit: '' }, requiredFields: [], autoActions: [], escalationRule: RULE }
+const EMPTY = {
+	sla: { value: null, unit: '' },
+	requiredFields: [],
+	autoActions: [],
+	escalationRule: RULE,
+}
 
 describe('step config payload', () => {
 	it('saves nothing for an untouched config', () => {
@@ -38,19 +52,27 @@ describe('step config payload', () => {
 
 	it('saves every filled part', () => {
 		const actions = [{ type: 'x' }]
-		const out = payload({
-			sla: { value: 0, unit: 'days' },
-			requiredFields: ['a', ' ', '', 3, ' b '],
-			autoActions: actions,
-			escalationRule: RULE,
-		}, true)
+		const out = payload(
+			{
+				sla: { value: 0, unit: 'days' },
+				requiredFields: ['a', ' ', '', 3, ' b '],
+				autoActions: actions,
+				escalationRule: RULE,
+			},
+			true,
+		)
 		expect(out).toEqual({
 			sla: { value: 0, unit: 'days' },
 			requiredFields: ['a', ' b '],
 			autoActions: actions,
 			escalationRule: RULE,
 		})
-		expect(Object.keys(out)).toEqual(['sla', 'requiredFields', 'autoActions', 'escalationRule'])
+		expect(Object.keys(out)).toEqual([
+			'sla',
+			'requiredFields',
+			'autoActions',
+			'escalationRule',
+		])
 		expect(out.autoActions).toBe(actions)
 		expect(out.escalationRule).not.toBe(RULE)
 	})

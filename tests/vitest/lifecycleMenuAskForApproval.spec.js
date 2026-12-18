@@ -7,16 +7,21 @@
  * (src/dialogs/CaseLifecycleMenuDialog.vue): the post, the re-read, and a
  * refusal.
  *
- * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
 
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn(), showError: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showWarning: vi.fn(),
+	showSuccess: vi.fn(),
+	showError: vi.fn(),
+}))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
-const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
+const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue'))
+	.default
 
 /**
  * A stand-in for the component instance.
@@ -24,7 +29,12 @@ const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue
  * @return {object} The instance.
  */
 function instance() {
-	return { targetCaseId: 'case 1', busy: false, error: 'old', load: vi.fn().mockResolvedValue(undefined) }
+	return {
+		targetCaseId: 'case 1',
+		busy: false,
+		error: 'old',
+		load: vi.fn().mockResolvedValue(undefined),
+	}
 }
 
 describe('lifecycle menu askForApproval', () => {
@@ -36,17 +46,23 @@ describe('lifecycle menu askForApproval', () => {
 		axios.post.mockResolvedValue({ data: {} })
 		const vm = instance()
 		await methods.askForApproval.call(vm, { act: 'close/now' })
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/dossiq/api/case/case%201/approvals/close%2Fnow')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/case/case%201/approvals/close%2Fnow',
+		)
 		expect(vm.load).toHaveBeenCalledTimes(1)
 		expect(vm.error).toBe('')
 		expect(vm.busy).toBe(false)
 	})
 
 	it('shows the refusal and does not re-read', async () => {
-		axios.post.mockRejectedValue({ response: { data: { code: 'approval_unreadable' } } })
+		axios.post.mockRejectedValue({
+			response: { data: { code: 'approval_unreadable' } },
+		})
 		const vm = instance()
 		await methods.askForApproval.call(vm, { act: 'close' })
-		expect(vm.error).toBe('We could not reach the approval service, so this act stays closed.')
+		expect(vm.error).toBe(
+			'We could not reach the approval service, so this act stays closed.',
+		)
 		expect(vm.load).not.toHaveBeenCalled()
 		expect(vm.busy).toBe(false)
 	})

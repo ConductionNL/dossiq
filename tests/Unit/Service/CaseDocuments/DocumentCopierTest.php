@@ -53,7 +53,7 @@ class DocumentCopierTest extends TestCase {
 	private function copier(): DocumentCopier {
 		$reader = $this->createMock(originalClassName: InformatieobjectReader::class);
 		$reader->method('guardReadable')->willReturnCallback(
-			callback: static function (IUser $user, string $infoObjectId): ?JSONResponse {
+			callback: static function (string $infoObjectId): ?JSONResponse {
 				if ($infoObjectId === 'secret') {
 					return new JSONResponse(data: [], statusCode: 403);
 				}

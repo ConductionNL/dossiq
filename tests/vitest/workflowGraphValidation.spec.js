@@ -9,7 +9,7 @@
  * JSON-stringified steps/transitions — must validate identically to the
  * already-parsed object form).
  *
- * @spec openspec/changes/workflow-editor-integration/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
  */
 
 import { describe, expect, it } from 'vitest'

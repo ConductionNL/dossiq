@@ -8,7 +8,7 @@
  * question's lifecycle (answer, publish) and keeps a refusal in the dialog.
  * Also checks that the tender case page offers it as a header action.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
+ * @spec openspec/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -33,19 +33,34 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (...a) => mockSuccess(...a) 
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelect: { props: ['modelValue', 'options'], template: '<select />' },
-	NcTextArea: { props: ['modelValue'], template: '<textarea :value="modelValue" />' },
+	NcTextArea: {
+		props: ['modelValue'],
+		template: '<textarea :value="modelValue" />',
+	},
 	CommentCheckOutline: true,
 }
 
 const QUESTIONS = [
-	{ id: 'q1', question: 'Is a site visit possible?', state: 'received', answer: '' },
-	{ id: 'q2', question: 'May we bid on both lots?', state: 'answered', answer: 'Yes, on both.' },
+	{
+		id: 'q1',
+		question: 'Is a site visit possible?',
+		state: 'received',
+		answer: '',
+	},
+	{
+		id: 'q2',
+		question: 'May we bid on both lots?',
+		state: 'answered',
+		answer: 'Yes, on both.',
+	},
 	{ id: 'q3', question: 'Old question', state: 'published', answer: 'Done' },
 	{ id: 'q4', question: 'Late question', state: 'rejected' },
 ]
@@ -78,7 +93,13 @@ describe('AnswerPublishDialog', () => {
 
 		expect(mockGet).toHaveBeenCalledWith(
 			'/apps/openregister/api/objects/dossiq/tenderQuestion',
-			{ params: { tender: 'case-1', _order: { submittedAt: 'asc' }, _limit: 100 } },
+			{
+				params: {
+					tender: 'case-1',
+					_order: { submittedAt: 'asc' },
+					_limit: 100,
+				},
+			},
 		)
 		expect(wrapper.vm.questionOptions.map((o) => o.id)).toEqual(['q1', 'q2'])
 		expect(wrapper.vm.questionId).toBe(null)
@@ -89,7 +110,13 @@ describe('AnswerPublishDialog', () => {
 
 		expect(mockGet).toHaveBeenCalledWith(
 			'/apps/openregister/api/objects/r/inquiry',
-			{ params: { case: 'case-1', _order: { submittedAt: 'asc' }, _limit: 100 } },
+			{
+				params: {
+					case: 'case-1',
+					_order: { submittedAt: 'asc' },
+					_limit: 100,
+				},
+			},
 		)
 	})
 
@@ -106,13 +133,17 @@ describe('AnswerPublishDialog', () => {
 		mockGet.mockResolvedValue({ data: { results: [QUESTIONS[2]] } })
 		const wrapper = await mountDialog()
 
-		expect(wrapper.find('[data-testid="answer-publish-empty"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="answer-publish-empty"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.vm.canPublish).toBe(false)
 	})
 
 	it('cuts a long question to one line in the picker', async () => {
 		const long = 'word '.repeat(40)
-		mockGet.mockResolvedValue({ data: { results: [{ id: 'q9', question: long, state: 'received' }] } })
+		mockGet.mockResolvedValue({
+			data: { results: [{ id: 'q9', question: long, state: 'received' }] },
+		})
 		const wrapper = await mountDialog()
 
 		const label = wrapper.vm.questionOptions[0].label
@@ -124,8 +155,9 @@ describe('AnswerPublishDialog', () => {
 		mockGet.mockRejectedValue(new Error('down'))
 		const wrapper = await mountDialog()
 
-		expect(wrapper.find('[data-testid="answer-publish-error"]').text())
-			.toBe('The questions of this case could not be read.')
+		expect(wrapper.find('[data-testid="answer-publish-error"]').text()).toBe(
+			'The questions of this case could not be read.',
+		)
 	})
 
 	it('says it is publishing while the answer is on its way', async () => {
@@ -184,8 +216,14 @@ describe('AnswerPublishDialog', () => {
 		])
 	})
 
-	it('keeps the server\'s refusal in the dialog and does not close', async () => {
-		mockPost.mockRejectedValue({ response: { data: { message: 'Transition publish is not allowed from received.' } } })
+	it("keeps the server's refusal in the dialog and does not close", async () => {
+		mockPost.mockRejectedValue({
+			response: {
+				data: {
+					message: 'Transition publish is not allowed from received.',
+				},
+			},
+		})
 		const wrapper = await mountDialog()
 		wrapper.vm.questionId = 'q1'
 		await wrapper.vm.$nextTick()
@@ -193,8 +231,9 @@ describe('AnswerPublishDialog', () => {
 
 		await wrapper.vm.publish()
 
-		expect(wrapper.find('[data-testid="answer-publish-error"]').text())
-			.toBe('Transition publish is not allowed from received.')
+		expect(wrapper.find('[data-testid="answer-publish-error"]').text()).toBe(
+			'Transition publish is not allowed from received.',
+		)
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(mockSuccess).not.toHaveBeenCalled()
 		expect(wrapper.vm.saving).toBe(false)
@@ -214,7 +253,9 @@ describe('AnswerPublishDialog', () => {
 })
 
 describe('tender-answer-publish header action', () => {
-	const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+	)
 
 	/**
 	 * Find the header action by id anywhere in the manifest.
@@ -245,7 +286,11 @@ describe('tender-answer-publish header action', () => {
 
 		expect(action.type).toBe('open-modal')
 		expect(action.target).toBe('AnswerPublishDialog')
-		expect(action.props).toMatchObject({ caseId: '@objectId', schema: 'tenderQuestion', caseField: 'tender' })
+		expect(action.props).toMatchObject({
+			caseId: '@objectId',
+			schema: 'tenderQuestion',
+			caseField: 'tender',
+		})
 		expect(action.visibleWhen.all).toEqual([
 			{ field: '@context.caseType.tenderChain', op: 'eq', value: true },
 			{ field: '@self.archived', op: 'empty' },

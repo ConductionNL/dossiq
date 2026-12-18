@@ -54,6 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IncidentStoreRefusalTest extends TestCase {
 	use MakesCaseDateNormaliser;

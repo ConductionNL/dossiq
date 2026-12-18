@@ -23,7 +23,7 @@
  * panel that is not in the tab strip sends a handler looking for a tab that
  * does not exist. The manifest is read here rather than described.
  *
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'
@@ -39,10 +39,10 @@ const panelIds = caseDetail.config.widgets
 	.find((w) => w.id === 'case-panels')
 	.content.tabs.map((t) => t.widgetId)
 
-
-
 describe('a marker names the panel where the work is', () => {
-	const attention = caseDetail.config.widgets.find((w) => w.id === 'case-attention')
+	const attention = caseDetail.config.widgets.find(
+		(w) => w.id === 'case-attention',
+	)
 
 	it('reads the markers off the case, under a label per panel', () => {
 		expect(attention.type).toBe('attention-flag')
@@ -51,9 +51,24 @@ describe('a marker names the panel where the work is', () => {
 	})
 
 	it('labels every panel the schema lets a marker name', () => {
-		const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'register.d', '38-markers-and-assessments.json'), 'utf8'))
-		const declared = fragment.components.schemas.caseType.properties.attentionMarkers.items.properties.tab.enum
-		expect(declared.filter((id) => !attention.content.panelLabels[id])).toEqual([])
+		const fragment = JSON.parse(
+			fs.readFileSync(
+				path.join(
+					ROOT,
+					'lib',
+					'Settings',
+					'register.d',
+					'38-markers-and-assessments.json',
+				),
+				'utf8',
+			),
+		)
+		const declared =
+			fragment.components.schemas.caseType.properties.attentionMarkers.items
+				.properties.tab.enum
+		expect(declared.filter((id) => !attention.content.panelLabels[id])).toEqual(
+			[],
+		)
 	})
 })
 
@@ -61,11 +76,17 @@ describe('the marker is not the unread badge', () => {
 	it('is drawn in the attention strip, while the unread counts are on the tabs', () => {
 		// A marker survives opening the panel it names, an unread count does
 		// not, so they must not merge into one strip.
-		const stack = caseDetail.config.widgets.find((w) => w.id === 'case-banner-stack')
+		const stack = caseDetail.config.widgets.find(
+			(w) => w.id === 'case-banner-stack',
+		)
 		const panels = caseDetail.config.widgets.find((w) => w.id === 'case-panels')
-		expect(stack.content.sections.map((section) => section.widgetId)).toContain('case-attention')
+		expect(stack.content.sections.map((section) => section.widgetId)).toContain(
+			'case-attention',
+		)
 		expect(panels.content.badgeSource).toBe('readState')
-		expect(caseDetail.config.widgets.some((w) => w.type === 'case-unread')).toBe(false)
+		expect(caseDetail.config.widgets.some((w) => w.type === 'case-unread')).toBe(
+			false,
+		)
 	})
 })
 

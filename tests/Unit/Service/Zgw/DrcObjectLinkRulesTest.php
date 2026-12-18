@@ -51,7 +51,7 @@ interface DrcObjectLinkSearchStub {
  * @uses \OCA\Dossiq\Service\Zgw\DocumentLink
  * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DrcObjectLinkRulesTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';

@@ -48,6 +48,7 @@ interface RoutingObjectServiceStub {
  *
  * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
+ * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
 class WorkflowTemplateLoaderVariantTest extends TestCase {
 

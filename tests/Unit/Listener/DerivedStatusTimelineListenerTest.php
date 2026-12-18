@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
 class DerivedStatusTimelineListenerTest extends TestCase {
 
@@ -213,7 +214,7 @@ class DerivedStatusTimelineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testADerivedMoveIntoAnAnnouncedStatusIsPublic(): void {
 		$this->journal->stage(caseId: 'case-1', fromStatus: 'st-open', toStatus: 'st-besloten');

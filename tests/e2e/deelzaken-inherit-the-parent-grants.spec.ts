@@ -143,17 +143,26 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		// unknown configuration key on import without a word, so the block can
 		// be in the register file and absent from the schema the instance
 		// holds, and the only visible symptom would be that nothing inherits.
-		const response = await api.get(`${SCHEMAS_BASE}?_limit=200`)
-		expect(
-			response.ok(),
-			`the schema list must be readable, got ${response.status()}`,
-		).toBeTruthy()
+		// Paged: an instance with the fleet's apps holds more than one page of
+		// schemas, and a first page alone can miss `case` and skip this test.
+		let caseSchema: any
+		for (let page = 1; page <= 20 && caseSchema === undefined; page++) {
+			const response = await api.get(
+				`${SCHEMAS_BASE}?_limit=200&_page=${page}`,
+			)
+			expect(
+				response.ok(),
+				`the schema list must be readable, got ${response.status()}`,
+			).toBeTruthy()
 
-		const body = await response.json()
-		const schemas = body.results ?? body.schemas ?? body ?? []
-		const caseSchema = (Array.isArray(schemas) ? schemas : []).find(
-			(row: any) => row?.slug === 'case',
-		)
+			const body = await response.json()
+			const schemas = body.results ?? body.schemas ?? body ?? []
+			const rows = Array.isArray(schemas) ? schemas : []
+			caseSchema = rows.find((row: any) => row?.slug === 'case')
+			if (rows.length < 200) {
+				break
+			}
+		}
 
 		test.skip(
 			caseSchema === undefined,
@@ -300,7 +309,10 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		const sources = page.locator('.case-access-tab__source')
 		// The panel reads OpenRegister's rules after it opens; count once it
 		// has drawn a source cell, or after its wait, not before.
-		await sources.first().waitFor({ timeout: 20_000 }).catch(() => undefined)
+		await sources
+			.first()
+			.waitFor({ timeout: 20_000 })
+			.catch(() => undefined)
 		const count = await sources.count()
 		test.skip(
 			count === 0,

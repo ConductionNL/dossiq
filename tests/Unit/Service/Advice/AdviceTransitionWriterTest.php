@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTransitionWriter;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,9 +40,9 @@ use PHPUnit\Framework\TestCase;
 class AdviceTransitionWriterTest extends TestCase {
 
 	/**
-	 * @var ObjectionAuditTrail&MockObject
+	 * @var RecordEntryTrail&MockObject
 	 */
-	private ObjectionAuditTrail&MockObject $auditTrail;
+	private RecordEntryTrail&MockObject $auditTrail;
 
 	/**
 	 * Set up the trail.
@@ -51,7 +51,7 @@ class AdviceTransitionWriterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->auditTrail = $this->createMock(originalClassName: ObjectionAuditTrail::class);
+		$this->auditTrail = $this->createMock(originalClassName: RecordEntryTrail::class);
 	}//end setUp()
 
 	/**

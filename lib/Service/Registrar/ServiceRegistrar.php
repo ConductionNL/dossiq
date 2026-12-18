@@ -33,7 +33,6 @@ namespace OCA\Dossiq\Service\Registrar;
 use OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar;
 use OCA\Dossiq\Middleware\MiddlewareRegistrar;
 use OCA\Dossiq\Repair\RepairPortRegistrar;
-use OCA\Dossiq\Service\ContractBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -58,8 +57,7 @@ class ServiceRegistrar {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
-		(new ContractBindings())->register(context: $context);
-
+		// The Kernel contracts are bound on first use, by Application::register().
 		(new AppHostRegistrar())->register(context: $context);
 		(new BespokeServiceRegistrar())->register(context: $context);
 
@@ -75,5 +73,6 @@ class ServiceRegistrar {
 		// EMPTY, which accepts every message and looks exactly like one that ran.
 		(new MailIntakeRegistrar())->register(context: $context);
 		(new RepairPortRegistrar())->register(context: $context);
+		(new ZgwPartsRegistrar())->register(context: $context);
 	}//end register()
 }//end class

@@ -182,8 +182,7 @@ function showReadAnswer(data) {
 	// message it does not.
 	if (data?.outcome !== 'imported') {
 		showError(
-			data?.reason
-				|| t('dossiq', 'This file could not be read as a message.'),
+			data?.reason || t('dossiq', 'This file could not be read as a message.'),
 		)
 		return
 	}

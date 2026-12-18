@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -138,7 +138,7 @@ class CaseActsOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheReadCarriesTheStateAndTheMenuInOneAnswer(): void {
 		$answer = $this->overview()->overview(caseId: 'case-1');
@@ -198,7 +198,7 @@ class CaseActsOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnArchivedCaseSaysSoWithWhoAndWhen(): void {
 		$archiveState = $this->createMock(originalClassName: CaseArchiveState::class);
@@ -221,7 +221,7 @@ class CaseActsOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testWithoutAMarkerTheCaseReadsAsNotArchived(): void {
 		$archiveState = $this->createMock(originalClassName: CaseArchiveState::class);
@@ -244,7 +244,7 @@ class CaseActsOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnknownCaseIsRefusedRatherThanAnsweredEmpty(): void {
 		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);

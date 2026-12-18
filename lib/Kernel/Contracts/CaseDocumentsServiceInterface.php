@@ -50,9 +50,8 @@ interface CaseDocumentsServiceInterface {
 	/**
 	 * List the dossier for a case, grouped by informatieobjecttype with counts.
 	 *
-	 * The returned `informatieobjecten` list is NOT clearance-filtered here;
-	 * the controller applies {@see InformatieobjectAccessGuard::filterDossierForUser()}
-	 * so the service stays testable without a user context.
+	 * The `informatieobjecten` are read as the caller, so OpenRegister has already
+	 * left out what their clearance or a document's access exception hides.
 	 *
 	 * @param string $caseId The case (zaak) UUID.
 	 * @param string $correspondent Narrow to the documents naming this party, or '' for all.

@@ -46,7 +46,9 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -94,10 +96,16 @@ class CaseAttentionConditionService {
 	 * @param SettingsService $settingsService The OpenRegister seam, for the
 	 *                                         rows a condition reads that are
 	 *                                         not on the case itself.
+	 * @param IL10N|null      $l10n            The reasons a person reads;
+	 *                                         English when absent.
+	 * @param AdviceTaskStore|null $adviceTasks The advice tasks, read when
+	 *                                         `advice_store` is `task`.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ?SettingsService $settingsService = null,
+		private readonly ?IL10N $l10n = null,
+		private readonly ?AdviceTaskStore $adviceTasks = null,
 	) {
 	}//end __construct()
 
@@ -136,6 +144,16 @@ class CaseAttentionConditionService {
 	 */
 	public function contextFor(string $caseId): array {
 		$caseId = trim($caseId);
+		if ($caseId !== '' && $this->adviceTasks?->writesTasks() === true) {
+			// The task store answers; null is "not asked", never "no advice".
+			$requests = $this->adviceTasks->adviceRequestsOn(caseId: $caseId);
+			if ($requests === null) {
+				return [];
+			}
+
+			return ['adviceRequests' => $requests];
+		}
+
 		$store = $this->adviceStore(caseId: $caseId);
 		if ($store === null) {
 			return [];
@@ -175,7 +193,7 @@ class CaseAttentionConditionService {
 	}//end adviceStore()
 
 	/**
-	 * The case's advice requests.
+	 * The case's advice requests, from `adviesAanvraag`, the schema every advice writer files into.
 	 *
 	 * @param array{0: object, 1: string} $store  The object service and the register.
 	 * @param string                      $caseId The case UUID.
@@ -185,6 +203,7 @@ class CaseAttentionConditionService {
 	 * @throws Throwable When OpenRegister cannot be read.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
 	 */
 	private function adviceRequestsOf(array $store, string $caseId): array {
 		[$objectService, $register] = $store;
@@ -192,7 +211,7 @@ class CaseAttentionConditionService {
 		return $this->searchObjectsAsArrays(
 			objectService: $objectService,
 			register: $register,
-			schema: 'adviceRequest',
+			schema: 'adviesAanvraag',
 			filters: ['case' => $caseId, '_limit' => 100]
 		);
 	}//end adviceRequestsOf()
@@ -247,7 +266,10 @@ class CaseAttentionConditionService {
 	}//end reasonFor()
 
 	/**
-	 * Advice requests on this case that are past their date.
+	 * Advice requests on this case that are past their date and not received.
+	 *
+	 * An `expired` request counts: expiry is the timer noting the deadline
+	 * passed, not an answer.
 	 *
 	 * `adviceRequest` is a register object pointing back at the case, never a
 	 * property of it, so the rows arrive in the context rather than on `$case`.
@@ -261,7 +283,15 @@ class CaseAttentionConditionService {
 		$overdue = 0;
 		foreach ($this->rows(context: $context, key: 'adviceRequests') as $request) {
 			$status = strtolower(trim((string)($request['status'] ?? '')));
-			if (in_array($status, ['received', 'closed', 'withdrawn', 'expired'], true) === true) {
+			if (in_array($status, ['received', 'closed', 'withdrawn'], true) === true) {
+				continue;
+			}
+
+			// The advice timer stores `expired` the moment the deadline passes;
+			// that is still an advice not received, so it stays overdue until a
+			// late answer moves it to `received` (REQ-ADV-TASK-03).
+			if ($status === 'expired') {
+				$overdue++;
 				continue;
 			}
 
@@ -277,7 +307,18 @@ class CaseAttentionConditionService {
 			return '';
 		}
 
-		return sprintf('%d advice request(s) are past the date they were asked for.', $overdue);
+		$singular = '%n advice request is past the date it was asked for.';
+		$plural = '%n advice requests are past the date they were asked for.';
+		if ($this->l10n !== null) {
+			return $this->l10n->n($singular, $plural, $overdue);
+		}
+
+		$text = $plural;
+		if ($overdue === 1) {
+			$text = $singular;
+		}
+
+		return str_replace('%n', (string)$overdue, $text);
 	}//end adviceOverdue()
 
 	/**
@@ -296,7 +337,7 @@ class CaseAttentionConditionService {
 			return '';
 		}
 
-		return 'This case is waiting on the applicant to complete their submission.';
+		return $this->say(text: 'This case is waiting on the applicant to complete their submission.');
 	}//end openAanvullingsverzoek()
 
 	/**
@@ -317,8 +358,23 @@ class CaseAttentionConditionService {
 			return '';
 		}
 
-		return 'The date this case had to be decided by has passed.';
+		return $this->say(text: 'The date this case had to be decided by has passed.');
 	}//end termExceeded()
+
+	/**
+	 * A reason in the reader's language, English without l10n.
+	 *
+	 * @param string $text The English reason.
+	 *
+	 * @return string The reason a person reads.
+	 */
+	private function say(string $text): string {
+		if ($this->l10n === null) {
+			return $text;
+		}
+
+		return $this->l10n->t($text);
+	}//end say()
 
 	/**
 	 * The related rows under one context key, each one an array.

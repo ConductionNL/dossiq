@@ -62,6 +62,11 @@ async function mountDialog() {
 					template:
 						'<div><h2 data-testid="title">{{ name }}</h2><slot /><slot name="actions" /></div>',
 				},
+				CnDialog: {
+					props: ['name'],
+					template:
+						'<div><h2 data-testid="title">{{ name }}</h2><slot /><slot name="actions" /></div>',
+				},
 				NcButton: {
 					props: ['disabled'],
 					emits: ['click'],

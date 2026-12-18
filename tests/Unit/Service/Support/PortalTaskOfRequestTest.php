@@ -39,7 +39,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testRaisesTheQuestionAndRemembersTheTask(): void {
 		$asked = [];
@@ -87,7 +87,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testEveryMissLeavesTheRequestAsWritten(): void {
 		$written = ['id' => 'avr-1', 'missingItems' => []];
@@ -111,7 +111,7 @@ class PortalTaskOfRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testClosesOnlyWhenTheRequestLeavesOpen(): void {
 		$closed = [];

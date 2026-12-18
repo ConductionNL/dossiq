@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Seeds the demo caseload described by lib/Settings/demo_caseload_seed_data.json.
@@ -98,6 +99,7 @@ class DemoCaseloadSeedDataService implements DemoCaseloadSeedDataServiceInterfac
 	 *
 	 * @spec openspec/specs/dossiq-app-scaffold/spec.md
 	 */
+	#[Override]
 	public function seed(?DateTimeImmutable $now = null): array {
 		$now = ($now ?? new DateTimeImmutable('today'));
 		$seed = $this->readSeedFile();

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalReportFacts;
 use OCA\Dossiq\Service\SettingsService;
@@ -40,6 +41,20 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\CitizenManifest
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalReportFactsTest extends TestCase {
 	private const REPORT = 'report-1';
@@ -49,13 +64,14 @@ class PortalReportFactsTest extends TestCase {
 	 * type that declares `$fields`.
 	 *
 	 * @param array<int, string>|null $fields The declared reporterFields, or null for none.
+	 * @param string                  $status The case's status.
 	 *
 	 * @return PortalReportFacts
 	 */
-	private function service(?array $fields): PortalReportFacts {
+	private function service(?array $fields, string $status = 's2'): PortalReportFacts {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
-		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args): array {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args) use ($status): array {
 			$query = json_encode($args);
 			if (str_contains((string)$query, 'statusType') === true) {
 				return [
@@ -68,7 +84,7 @@ class PortalReportFactsTest extends TestCase {
 				return [];
 			}
 
-			return [['id' => 'case-1', 'caseType' => 'ct-1', 'status' => 's2', 'deadline' => '2026-12-30', 'title' => 'Melding', 'portalReportRef' => self::REPORT]];
+			return [['id' => 'case-1', 'caseType' => 'ct-1', 'status' => $status, 'deadline' => '2026-12-30', 'title' => 'Melding', 'portalReportRef' => self::REPORT]];
 		});
 		$objects->method('find')->willReturnCallback(function ($id, ?ObjectFindOptions $options = null) use ($fields) {
 			if ($id !== 'ct-1') {
@@ -116,6 +132,18 @@ class PortalReportFactsTest extends TestCase {
 	}//end testTheDeclaredFieldsAreAnsweredInTheirOrder()
 
 	/**
+	 * A case on no known step has no status to show, so only its deadline is answered.
+	 *
+	 * @return void
+	 */
+	public function testACaseOnNoKnownStepAnswersNoStatus(): void {
+		$this->assertSame(
+			[['key' => 'deadline', 'label' => 'Due by', 'value' => '2026-12-30', 'kind' => 'date']],
+			$this->service(['status', 'deadline'], 'gone')->forReport(self::REPORT)
+		);
+	}//end testACaseOnNoKnownStepAnswersNoStatus()
+
+	/**
 	 * Nothing is answered when the case type declares no field, or the report opened no case.
 	 *
 	 * @return void
@@ -133,7 +161,7 @@ class PortalReportFactsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContributionNamesTheMethodPortaliqCalls(): void {
-		$provider = new PortalContributionProvider(reportFacts: $this->service(['status']));
+		$provider = new PortalContributionProvider(readers: new PortalCaseReaders(reportFacts: $this->service(['status'])));
 
 		$this->assertSame('reportThreadFacts', $provider->getContribution(['audience' => 'client'])['reportThreadFacts'] ?? null);
 		$this->assertSame('In behandeling', $provider->reportThreadFacts(self::REPORT)[0]['value']);

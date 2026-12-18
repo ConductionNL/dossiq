@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Dso\DsoObjectRepository
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Dso\DashboardFilters
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DsoObjectRepositoryTest extends TestCase {
 
@@ -125,6 +127,14 @@ class DsoObjectRepositoryTest extends TestCase {
 		$this->assertSame(['id' => 's-1'], $this->repository()->findSamenwerkverzoek('s-1'));
 		$this->assertSame(['find', 's-1', 'dossiq', 'sv'], $store->calls[0]);
 	}//end testAConfiguredCollaborationSchemaIsUsed()
+
+	public function testWithoutAStoreThereIsNoCollaborationRequestAndNothingIsLogged(): void {
+		$this->settings->method('getObjectService')->willReturn(null);
+		$this->settings->expects($this->never())->method('getConfigValue');
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertNull($this->repository()->findSamenwerkverzoek('s-1'));
+	}//end testWithoutAStoreThereIsNoCollaborationRequestAndNothingIsLogged()
 
 	public function testAFailingCollaborationReadIsLoggedAndAnswersNothing(): void {
 		$this->store(['s-1@samenwerkverzoek' => new RuntimeException('down')], [], ['register' => 'dossiq']);

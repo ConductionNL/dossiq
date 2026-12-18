@@ -10,7 +10,6 @@ What dossiq does for document assessment. The requirements were first written by
 When the server answers that a document's assessment is saved, the assessment dialog MUST stop listing that document as outstanding at once, also when the next read of the outstanding list does not see the save yet. A document the server did not save MUST stay listed. A label in the dialog MUST break between words, never inside one, unless a single word does not fit the line.
 
 #### Scenario: The saved document leaves the list
-@e2e exclude {asserted in tests/vitest/documentAssessDialog.spec.js with a list read that still answers the saved document}
 
 - **GIVEN** the dialog lists two documents without an assessment
 - **WHEN** the handler saves the first as Openbaar and the server answers it saved
@@ -25,7 +24,7 @@ When the server answers that a document's assessment is saved, the assessment di
 - **WHEN** a reader of the case asks for its verdicts
 - **THEN** the answer reads 7 documents, 4 assessed, 3 remaining, the counts per verdict, and ground 5.1.2.e with both documents, the partly public one marked
 
-#### Scenario: a reader without access
+#### Scenario: A reader without access asks for verdicts
 - **GIVEN** a user who may not read the case
 - **WHEN** they ask for its verdicts
 - **THEN** the answer is a refusal and no assessment is read
@@ -50,7 +49,7 @@ Nothing in this capability names a procedure. Which case types assess documents 
 - **WHEN** a handler who may read the case asks for the outstanding documents
 - **THEN** the answer SHALL carry `count` 2 and the two documents with their titles
 
-#### Scenario: A reader without access
+#### Scenario: A reader without access asks for outstanding documents
 - **GIVEN** a user without read access to the case
 - **WHEN** they ask for the outstanding documents
 - **THEN** the answer SHALL be 403 and SHALL carry no documents
@@ -139,6 +138,18 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **GIVEN** a case with one outstanding document
 - **WHEN** the handler opens the dialog
 - **THEN** the dialog SHALL name that document and SHALL offer nothing to save
+
+#### Scenario: A case without documents is not decided yet
+- **GIVEN** a case with no document under review
+- **AND** the case does not record that its search found nothing (`documentSearchOutcome` `nothing_found` with a `documentSearchNote`)
+- **WHEN** the handler opens the dialog
+- **THEN** the dialog SHALL say that no documents have been gathered yet, point to gathering them, and SHALL offer nothing to save
+- **AND** the decision route SHALL refuse the decision with that sentence
+
+#### Scenario: A case whose search found nothing is decided
+- **GIVEN** a case with no document under review that records its search found nothing, with a note
+- **WHEN** the handler records the decision
+- **THEN** the decision route SHALL accept it
 
 #### Scenario: Everything is assessed
 - **GIVEN** a case whose documents are all assessed

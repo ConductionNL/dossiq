@@ -19,6 +19,8 @@ describe('sharedMailboxFields golden', () => {
 			return `${app}|${text}`
 		}
 		const fields = sharedMailboxFields(t)
-		await expect(JSON.stringify({ fields, calls }, null, 2) + '\n').toMatchFileSnapshot('./golden/shared-mailbox-fields.json')
+		await expect(
+			JSON.stringify({ fields, calls }, null, 2) + '\n',
+		).toMatchFileSnapshot('./golden/shared-mailbox-fields.json')
 	})
 })

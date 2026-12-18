@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\CaseEmailService
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
  */
 class CaseEmailSentRecordGoldenTest extends TestCase {
 
@@ -100,6 +101,7 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 					'Uw aanvraag',
 					['recipient' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'documentId' => 'msg-7', 'delivery' => 'sent', 'sender' => 'zaken@gemeente.test'],
 					'public',
+					[],
 					[],
 				],
 			],

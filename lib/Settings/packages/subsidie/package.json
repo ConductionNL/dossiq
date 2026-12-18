@@ -2,7 +2,7 @@
   "id": "subsidie",
   "title": "Subsidie",
   "summary": "Case type with assessment, award, advance and settlement; flow for the payment.",
-  "version": "1.19.0",
+  "version": "1.24.0",
   "requires": [],
   "parts": [
     "case-type",
@@ -10,5 +10,5 @@
     "examples"
   ],
   "install": "on-request",
-  "description": "The generic subsidie case type (Awb titel 4.2) with its statuses, roles, the beschiktBedrag field and a published flow. Sets grantChain, the case type flag the case page's grant parts (interim reports, evidence, settlement, recovery) and their header actions gate on. Settling the grant (board DqGrant: Adopt) is the case type's primary button through `primaryAction`; `headerActions` leads the row with Pay an advance (the next open instalment raised now) and Adopt. Amend decision is left out of the row until decidiq owns besluit amendments (decision 2026-11-30). Installed on request: POST /api/packages/subsidie/install, or occ dossiq:package:install subsidie. Converted by scripts/packages/seed-to-package.py from the parked subsidie entry in the old bezwaar seed."
+  "description": "The generic subsidie case type (Awb titel 4.2) with its statuses, roles, the beschiktBedrag field and a published flow. Sets grantChain, the case type flag the case page's grant parts (interim reports, evidence, settlement, recovery) and their header actions gate on. Settling the grant (board DqGrant: Adopt) is the case type's primary button through `primaryAction`; `headerActions` leads the row with Pay an advance (the next open instalment raised now) and Adopt. Amend decision is left out of the row until decidiq owns besluit amendments (decision 2026-11-30). The Tussenrapportage row says the day the latest interim report came in (Ontvangen ..., the interim report's receivedAt, stamped when it is first found submitted). Installed on request: POST /api/packages/subsidie/install, or occ dossiq:package:install subsidie. Converted by scripts/packages/seed-to-package.py from the parked subsidie entry in the old bezwaar seed."
 }

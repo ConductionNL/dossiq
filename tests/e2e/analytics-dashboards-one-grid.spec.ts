@@ -33,7 +33,7 @@ const DASHBOARDS: Array<{ route: string; heading: RegExp }> = [
 
 test.describe('analytics dashboards share one render path', () => {
 	for (const { route, heading } of DASHBOARDS) {
-		// @e2e openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md#a-dashboard-page-renders-exactly-one-page-heading
+		// @e2e openspec/specs/analytics-dashboard-surface/spec.md#a-dashboard-page-renders-exactly-one-page-heading
 		test(`${route} renders one page heading and a grid of several widgets`, async ({
 			page,
 		}) => {

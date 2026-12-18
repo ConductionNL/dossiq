@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Lifecycle\CaseJournal;
  * and the fields a DSO status change writes, the journal entry among them.
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DsoCaseSteps {
 	/**
@@ -41,11 +41,13 @@ final class DsoCaseSteps {
 	 * @param DsoStatusChangeNotifier $notifier    Emits the VergunningStatusChanged domain event
 	 * @param DsoIntakeCasePayload    $intakeCases The case an intake record becomes
 	 * @param CaseJournal             $journal     The case's activity record
+	 * @param DsoTriageNotice|null    $triage      Tells the triage desk about unmapped activities
 	 */
 	public function __construct(
 		public readonly DsoStatusChangeNotifier $notifier,
 		public readonly DsoIntakeCasePayload $intakeCases,
 		public readonly CaseJournal $journal,
+		public readonly ?DsoTriageNotice $triage = null,
 	) {
 	}//end __construct()
 
@@ -58,7 +60,7 @@ final class DsoCaseSteps {
 	 *
 	 * @return array<string, mixed> The fields.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function statusChanges(array $case, array $change): array {
 		$changes = ['dsoStatus' => $change['newStatus']];

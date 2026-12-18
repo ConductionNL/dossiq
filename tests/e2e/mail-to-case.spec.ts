@@ -51,7 +51,10 @@ const PREVIEW_B = `Hierbij de tekening die u vroeg (${RUN_PREFIX}).`
  * @param api    Authenticated request context.
  * @param caseId The case.
  */
-async function dossierDocuments(api: APIRequestContext, caseId: string): Promise<Array<{ id: string, fileName: string }>> {
+async function dossierDocuments(
+	api: APIRequestContext,
+	caseId: string,
+): Promise<Array<{ id: string; fileName: string }>> {
 	const token = await getRequestToken(api)
 	const res = await api.get(`/index.php/apps/dossiq/api/cases/${caseId}/dossier`, {
 		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
@@ -61,8 +64,12 @@ async function dossierDocuments(api: APIRequestContext, caseId: string): Promise
 	}
 	const body = await res.json()
 	const groups: any[] = Array.isArray(body?.groups) ? body.groups : []
-	return groups.flatMap((group) => (Array.isArray(group?.documents) ? group.documents : []))
-		.map((doc: any) => ({ id: String(doc?.id ?? ''), fileName: String(doc?.fileName ?? '') }))
+	return groups
+		.flatMap((group) => (Array.isArray(group?.documents) ? group.documents : []))
+		.map((doc: any) => ({
+			id: String(doc?.id ?? ''),
+			fileName: String(doc?.fileName ?? ''),
+		}))
 }
 
 /**
@@ -73,21 +80,46 @@ async function dossierDocuments(api: APIRequestContext, caseId: string): Promise
  * @param caseId  The case.
  * @param subject The mail's subject (the .eml is named after it).
  */
-async function expectMailFiled(api: APIRequestContext, caseId: string, subject: string): Promise<void> {
+async function expectMailFiled(
+	api: APIRequestContext,
+	caseId: string,
+	subject: string,
+): Promise<void> {
 	let names: string[] = []
-	await expect.poll(async () => {
-		const documents = await dossierDocuments(api, caseId)
-		// The server files them under the mail's subject, which carries this
-		// run's prefix, so teardown has to know they are this run's.
-		documents.forEach((doc) => doc.id !== '' && trackCreatedObject('informatieobject', doc.id))
-		names = documents.map((doc) => doc.fileName)
-		return names.some((n) => n.endsWith('.eml') && n.includes(subject)) && names.includes(ATTACHMENT)
-	}, { timeout: 60_000, message: `the case's dossier lists ${subject}.eml and ${ATTACHMENT}` }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				const documents = await dossierDocuments(api, caseId)
+				// The server files them under the mail's subject, which carries this
+				// run's prefix, so teardown has to know they are this run's.
+				documents.forEach(
+					(doc) =>
+						doc.id !== ''
+						&& trackCreatedObject('informatieobject', doc.id),
+				)
+				names = documents.map((doc) => doc.fileName)
+				return (
+					names.some((n) => n.endsWith('.eml') && n.includes(subject))
+					&& names.includes(ATTACHMENT)
+				)
+			},
+			{
+				timeout: 60_000,
+				message: `the case's dossier lists ${subject}.eml and ${ATTACHMENT}`,
+			},
+		)
+		.toBe(true)
 
 	// Filed once: a second upload of the same mail (a client-side copy next to
 	// the server's) would show up as a second document or a "(2)" copy.
-	expect(names.filter((n) => n.endsWith('.eml')), `dossier documents: ${names.join(', ')}`).toHaveLength(1)
-	expect(names.filter((n) => n.startsWith('bouwtekening')), `dossier documents: ${names.join(', ')}`).toHaveLength(1)
+	expect(
+		names.filter((n) => n.endsWith('.eml')),
+		`dossier documents: ${names.join(', ')}`,
+	).toHaveLength(1)
+	expect(
+		names.filter((n) => n.startsWith('bouwtekening')),
+		`dossier documents: ${names.join(', ')}`,
+	).toHaveLength(1)
 }
 
 /**
@@ -98,7 +130,12 @@ async function expectMailFiled(api: APIRequestContext, caseId: string, subject: 
  * @param subject The mail's subject.
  * @param preview The mail's first body line (unique per test).
  */
-async function openMail(page: Page, inboxId: number, subject: string, preview: string) {
+async function openMail(
+	page: Page,
+	inboxId: number,
+	subject: string,
+	preview: string,
+) {
 	await page.goto(`/index.php/apps/mail/box/${inboxId}`)
 	// Mail syncs the inbox on open; a fresh delivery can need one refresh.
 	// The list row's preview line: clicking the subject or the avatar selects
@@ -112,7 +149,8 @@ async function openMail(page: Page, inboxId: number, subject: string, preview: s
 	}).toPass({ timeout: 60_000 })
 	await row.click()
 
-	const panel = page.getByRole('complementary', { name: 'Connections' })
+	const panel = page
+		.getByRole('complementary', { name: 'Connections' })
 		.or(page.locator('.or-mail-sidebar'))
 		.first()
 	await expect(panel).toBeVisible({ timeout: 30_000 })
@@ -130,10 +168,18 @@ test.describe('a mail in Nextcloud Mail is filed on a case', () => {
 	let existingCaseTitle = ''
 
 	test.beforeAll(async ({ request }) => {
-		test.skip(server === null, 'needs a mail server for Nextcloud Mail: set E2E_MAIL_HOST (GreenMail)')
+		test.skip(
+			server === null,
+			'needs a mail server for Nextcloud Mail: set E2E_MAIL_HOST (GreenMail)',
+		)
 		const token = await getRequestToken(request)
-		const mailApp = await request.get('/index.php/apps/mail/api/accounts', { headers: { requesttoken: token } })
-		test.skip(!mailApp.ok(), `needs the Mail app (GET /apps/mail/api/accounts -> ${mailApp.status()})`)
+		const mailApp = await request.get('/index.php/apps/mail/api/accounts', {
+			headers: { requesttoken: token },
+		})
+		test.skip(
+			!mailApp.ok(),
+			`needs the Mail app (GET /apps/mail/api/accounts -> ${mailApp.status()})`,
+		)
 
 		inboxId = (await ensureMailAccount(request, token, server!, ADDRESS)).inboxId
 
@@ -154,60 +200,97 @@ test.describe('a mail in Nextcloud Mail is filed on a case', () => {
 	})
 
 	// @e2e openspec/specs/case-email-integration/spec.md#a-handler-files-a-mail-with-its-attachment-on-an-existing-case
-	test('(b) a mail connected to an existing case is filed on it with its attachment', async ({ page, request }) => {
+	test('(b) a mail connected to an existing case is filed on it with its attachment', async ({
+		page,
+		request,
+	}) => {
 		const subject = `${RUN_PREFIX} Aanvulling op mijn melding`
 		await deliverMail(server!, {
 			from: SENDER,
 			to: ADDRESS,
 			subject,
 			body: PREVIEW_B,
-			attachment: { name: ATTACHMENT, contentType: 'application/pdf', content: Buffer.from('%PDF-1.4\n% e2e\n') },
+			attachment: {
+				name: ATTACHMENT,
+				contentType: 'application/pdf',
+				content: Buffer.from('%PDF-1.4\n% e2e\n'),
+			},
 		})
 
 		const panel = await openMail(page, inboxId, subject, PREVIEW_B)
 		await panel.getByRole('searchbox', { name: 'Case' }).fill(existingCaseTitle)
-		const hit = panel.getByRole('option').filter({ hasText: 'Geluidsoverlast Dorpsstraat' }).first()
+		const hit = panel
+			.getByRole('option')
+			.filter({ hasText: 'Geluidsoverlast Dorpsstraat' })
+			.first()
 		await expect(hit).toBeVisible({ timeout: 30_000 })
 		await hit.click()
 
-		await expect(page.getByText(/Connected to/).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/Connected to/).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expectMailFiled(request, existingCaseId, subject)
 	})
 
 	// @e2e openspec/specs/friendly-case-create-form/spec.md#new-case-from-a-mail-opens-dossiqs-dialog
 	// @e2e openspec/specs/case-email-integration/spec.md#a-case-made-from-a-mail-holds-the-mail-once
-	test('(a) New case from this mail opens dossiq\'s dialog, and the new case holds the mail and its attachment', async ({ page, request }) => {
+	test("(a) New case from this mail opens dossiq's dialog, and the new case holds the mail and its attachment", async ({
+		page,
+		request,
+	}) => {
 		const subject = `${RUN_PREFIX} Melding losliggende stoeptegel`
 		await deliverMail(server!, {
 			from: SENDER,
 			to: ADDRESS,
 			subject,
 			body: PREVIEW_A,
-			attachment: { name: ATTACHMENT, contentType: 'application/pdf', content: Buffer.from('%PDF-1.4\n% e2e\n') },
+			attachment: {
+				name: ATTACHMENT,
+				contentType: 'application/pdf',
+				content: Buffer.from('%PDF-1.4\n% e2e\n'),
+			},
 		})
 
 		const panel = await openMail(page, inboxId, subject, PREVIEW_A)
 		await panel.getByRole('button', { name: 'New case from this mail' }).click()
 
 		// dossiq's own New case dialog, not OpenRegister's generic form.
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.locator('[data-cn-field="title"]').getByRole('textbox')).toHaveValue(subject)
+		await expect(
+			dialog.locator('[data-cn-field="title"]').getByRole('textbox'),
+		).toHaveValue(subject)
 
 		const combo = dialog.getByRole('combobox', { name: /Case type/ })
 		await combo.click()
-		await page.getByRole('option').filter({ hasText: caseTypeName }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: caseTypeName })
+			.first()
+			.click()
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect(page.getByText(/Connected to/).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/Connected to/).first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		let caseId = ''
-		await expect.poll(async () => {
-			const rows = await listObjects(request, 'case', { title: subject, _limit: '5' })
-			caseId = rows.length > 0 ? objectId(rows[0]) : ''
-			return caseId
-		}, { timeout: 30_000, message: `a case titled "${subject}" exists` }).not.toBe('')
+		await expect
+			.poll(
+				async () => {
+					const rows = await listObjects(request, 'case', {
+						title: subject,
+						_limit: '5',
+					})
+					caseId = rows.length > 0 ? objectId(rows[0]) : ''
+					return caseId
+				},
+				{ timeout: 30_000, message: `a case titled "${subject}" exists` },
+			)
+			.not.toBe('')
 		trackCreatedObject('case', caseId)
 
 		await expectMailFiled(request, caseId, subject)

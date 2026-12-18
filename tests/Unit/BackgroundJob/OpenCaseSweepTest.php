@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * Tests for OpenCaseSweep.
  *
  * @covers \OCA\Dossiq\BackgroundJob\OpenCaseSweep
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OpenCaseSweepTest extends TestCase {
 

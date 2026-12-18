@@ -36,7 +36,6 @@ RoutingTableEvaluatorTest and the parity matrix.
 - **WHEN** routing is evaluated
 - **THEN** the priority-1 rule is answered
 
-`@e2e exclude` pure backend evaluation; pinned by RoutingTableEvaluatorTest.
 
 #### Scenario: No matching rule answers null
 
@@ -44,7 +43,6 @@ RoutingTableEvaluatorTest and the parity matrix.
 - **WHEN** routing is evaluated
 - **THEN** the evaluation answers null and the caller reports `matched: false`
 
-`@e2e exclude` pure backend evaluation; pinned by RoutingTableEvaluatorTest.
 
 ### Requirement: Domain derivations stay in dossiq
 
@@ -60,7 +58,6 @@ extended with substring or regex operators for this consumer.
 - **WHEN** contact moments with an 8-digit reference, a non-numeric reference and no reference are routed
 - **THEN** they route to the bedrijf, burger and anoniem teams respectively
 
-`@e2e exclude` pure backend derivation; pinned by RoutingTableEvaluatorTest
 and the parity matrix.
 
 ### Requirement: The evaluation fails closed without the shared engine
@@ -139,6 +136,8 @@ and SHALL NOT be deleted or hidden.
 - **WHEN** an intake worker refuses a case with a reason
 - **THEN** the case SHALL be assigned to that department and role
 - **AND** the reason and the refuser SHALL be recorded
+- **AND** the case SHALL wait unclaimed in that team's queue: the handler who held it SHALL no longer be its assignee
+- **AND** when no team answers to the destination, the case SHALL keep its assignee, so it is never left with nobody
 
 #### Scenario: a refused case is not a lost case
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts

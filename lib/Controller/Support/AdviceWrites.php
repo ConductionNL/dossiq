@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/advice-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * Makes an advice write and answers its outcome.
  *
  * @spec openspec/specs/advice-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AdviceWrites {
 
@@ -50,7 +50,7 @@ final class AdviceWrites {
 	 * @param AdviceServiceInterface $adviceService The advice service.
 	 * @param LoggerInterface        $logger        Logs a write that failed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly AdviceServiceInterface $adviceService,
@@ -66,7 +66,7 @@ final class AdviceWrites {
 	 * @return JSONResponse `reminded`; 403 with the service's refusal; 500 without the internal message.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function remind(string $id): JSONResponse {
 		try {
@@ -95,7 +95,7 @@ final class AdviceWrites {
 	 * @return JSONResponse Updated record
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function transition(string $id, string $to, array $data): JSONResponse {
 		try {
@@ -122,9 +122,15 @@ final class AdviceWrites {
 	 * @return JSONResponse Created advice request or error
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function request(string $id, string $uid, array $data): JSONResponse {
+		// The advisor is required by the schema; refusing it here keeps a half-made request (saved, then refused when
+		// its decision is stored) off the case and answers 400 instead of 500.
+		if (trim((string)($data['advisor'] ?? '')) === '') {
+			return new JSONResponse(['error' => 'advisor is required'], Http::STATUS_BAD_REQUEST);
+		}
+
 		$data['caseRef'] = $id;
 		$data['requestedBy'] = $uid;
 		$data['status'] = 'open';
@@ -150,7 +156,7 @@ final class AdviceWrites {
 	 * @return JSONResponse The error.
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function adviceRequestFailure(\Throwable $error, string $id): JSONResponse {
 		$this->logger->error(

@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Queue;
 
 use OCA\Dossiq\Kernel\Contracts\QueueUrgencySettingsInterface;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Reads the admin's queue thresholds and weights.
@@ -62,6 +63,7 @@ class QueueUrgencySettings implements QueueUrgencySettingsInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
+	#[Override]
 	public function profile(): UrgencyProfile {
 		$profile = new UrgencyProfile(
 			criticalDays: $this->settings->getConfigValue(self::KEY_CRITICAL_DAYS, ''),

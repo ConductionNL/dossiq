@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Transitions\TransitionAsk
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+ * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
  */
 class TransitionAskTest extends TestCase {
 
@@ -42,4 +42,17 @@ class TransitionAskTest extends TestCase {
 			actual: [$through->caseId, $through->transitionId, $through->userId, $through->resultTypeId]
 		);
 	}//end testAViaIsGivenToACopy()
+
+	/**
+	 * present() hands back what a lookup found, and answers nothing found with the engine's error code.
+	 */
+	public function testPresentAnswersTheFoundOrTheErrorCode(): void {
+		$ask = new TransitionAsk(caseId: 'case-1', transitionId: 't1', userId: 'jan', resultTypeId: null);
+
+		$this->assertSame(['id' => 'case-1'], $ask->present(found: ['id' => 'case-1'], error: 'case_not_found'));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('transition_not_found');
+		$ask->present(found: null, error: 'transition_not_found');
+	}
 }//end class

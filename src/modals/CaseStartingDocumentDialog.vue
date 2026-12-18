@@ -1,13 +1,19 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'New document')"
 		size="normal"
 		@closing="$emit('close')">
 		<div class="starting-document-dialog">
 			<p class="starting-document-dialog__lead">
-				{{ t('dossiq', 'The document is filed on this case under its type and opens in the editor.') }}
+				{{
+					t(
+						'dossiq',
+						'The document is filed on this case under its type and opens in the editor.',
+					)
+				}}
 			</p>
 
 			<NcLoadingIcon v-if="loading" />
@@ -33,7 +39,11 @@
 						@update:modelValue="selected = $event">
 						{{ type.name }}
 					</NcCheckboxRadioSwitch>
-					<span v-if="type.description" class="starting-document-dialog__description">{{ type.description }}</span>
+					<span
+						v-if="type.description"
+						class="starting-document-dialog__description"
+						>{{ type.description }}</span
+					>
 				</li>
 			</ul>
 
@@ -57,19 +67,15 @@
 				{{ t('dossiq', 'Make and open') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcDialog,
-	NcLoadingIcon,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon } from '@nextcloud/vue'
 import { caseDialog } from '../mixins/caseDialog.js'
 import { resolveCaseId } from '../utils/resolveCaseId.js'
 
@@ -90,7 +96,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 	},
 
@@ -137,13 +143,20 @@ export default {
 			this.loading = true
 			try {
 				const { data } = await axios.get(
-					generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/starting-documents`),
+					generateUrl(
+						`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/starting-documents`,
+					),
 				)
-				this.types = Array.isArray(data?.documentTypes) ? data.documentTypes : []
+				this.types = Array.isArray(data?.documentTypes)
+					? data.documentTypes
+					: []
 				this.selected = this.types.length > 0 ? this.types[0].id : ''
 			} catch {
 				this.types = []
-				this.error = t('dossiq', 'The documents this case can start from could not be read.')
+				this.error = t(
+					'dossiq',
+					'The documents this case can start from could not be read.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -163,14 +176,18 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.post(
-					generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/starting-documents/${encodeURIComponent(this.selected)}`),
+					generateUrl(
+						`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/starting-documents/${encodeURIComponent(this.selected)}`,
+					),
 				)
 				if (typeof data?.url !== 'string' || data.url === '') {
 					throw new Error('no editor link')
 				}
 				window.location.assign(data.url)
 			} catch (e) {
-				this.error = e?.response?.data?.error || t('dossiq', 'The document could not be made on this case.')
+				this.error =
+					e?.response?.data?.error
+					|| t('dossiq', 'The document could not be made on this case.')
 				this.making = false
 			}
 		},
@@ -213,6 +230,6 @@ export default {
 
 .starting-document-dialog__error {
 	margin: 0;
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 }
 </style>

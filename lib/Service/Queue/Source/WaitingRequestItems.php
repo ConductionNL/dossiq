@@ -42,7 +42,7 @@ trait WaitingRequestItems {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function waitingItems(string $schema, array $filters, callable $itemOf): array {
 		$rows = $this->waitingRows();
@@ -62,7 +62,7 @@ trait WaitingRequestItems {
 	 *
 	 * @return WaitingRequestRows
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function waitingRows(): WaitingRequestRows {
 		return new WaitingRequestRows(closedStatuses: self::CLOSED_STATUSES);

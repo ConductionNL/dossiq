@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/email-case-matching/specs/email-case-matching/spec.md
+ * @spec openspec/specs/email-case-matching/spec.md
  */
 
 declare(strict_types=1);
@@ -275,4 +275,20 @@ class CaseEmailMatchControllerTest extends TestCase {
 
 		$this->assertSame('no', $written['email_case_matching_enabled']);
 	}//end testAnythingButYesStoresTheToggleAsOff()
+	/**
+	 * Without a session reading and saving answer 401 and save nothing.
+	 *
+	 * @return void
+	 */
+	public function testSignedOutCallersAreRefused(): void {
+		$this->session = $this->createMock(IUserSession::class);
+		$this->session->method('getUser')->willReturn(null);
+		$this->preferences->expects($this->never())->method('saveUserSettings');
+
+		$read = $this->controller()->getSettings();
+		$save = $this->controller()->saveSettings();
+
+		$this->assertSame([Http::STATUS_UNAUTHORIZED, ['message' => 'unauthenticated']], [$read->getStatus(), $read->getData()]);
+		$this->assertSame([Http::STATUS_UNAUTHORIZED, ['message' => 'unauthenticated']], [$save->getStatus(), $save->getData()]);
+	}//end testSignedOutCallersAreRefused()
 }//end class

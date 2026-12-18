@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Lifecycle;
 
+use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Service\CaseType\AlwaysAvailableActs;
 use OCA\Dossiq\Service\Cases\ApprovalGate;
 use OCP\IL10N;
@@ -48,6 +49,15 @@ class CaseActsMenu {
 	private const ROLE_GATED = ['finish', 'abort', 'archive'];
 
 	/**
+	 * The acts that perform the case's work, refused on a case another application handles.
+	 *
+	 * Archive is not among them: it files a case that has already ended.
+	 *
+	 * @var list<string>
+	 */
+	private const WORK_ACTS = ['finish', 'abort'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LifecycleActorGate $gate Whether an act is permitted, and which role is missing.
@@ -59,6 +69,7 @@ class CaseActsMenu {
 	 * @param ApprovalGate|null $approvals What the case is waiting for, and on whom. Optional
 	 *                                     for the same reason `alwaysAvailable` is.
 	 * @param IL10N|null        $l10n      Translates the menu's own refusals; without it they read in English.
+	 * @param ExternalHomeInterface|null $externalHome Names the application that handles a case homed elsewhere.
 	 */
 	public function __construct(
 		private readonly LifecycleActorGate $gate,
@@ -66,6 +77,7 @@ class CaseActsMenu {
 		private readonly ?IUserSession $userSession = null,
 		private readonly ?ApprovalGate $approvals = null,
 		private readonly ?IL10N $l10n = null,
+		private readonly ?ExternalHomeInterface $externalHome = null,
 	) {
 	}//end __construct()
 
@@ -119,6 +131,7 @@ class CaseActsMenu {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function verdicts(array $case): array {
+		$elsewhere = (string)$this->externalHome?->whereTheWorkIs(case: $case);
 		$acts = [];
 		foreach (self::ROLE_GATED as $act) {
 			$allowed = $this->gate->may(act: $act, case: $case);
@@ -133,6 +146,12 @@ class CaseActsMenu {
 				// the menu greys it with that reason instead of offering it.
 				$allowed = false;
 				$reason = $this->sentence(text: 'Only once the case is finished.');
+			} else if (in_array($act, self::WORK_ACTS, true) === true && $elsewhere !== '') {
+				// The work is done in another application (REQ-HAND-04):
+				// finishing here would close a case that application never
+				// hears about, so the act is greyed with where the work is.
+				$allowed = false;
+				$reason = $elsewhere;
 			}
 
 			$acts[] = [

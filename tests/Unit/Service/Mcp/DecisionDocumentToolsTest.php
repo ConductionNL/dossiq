@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
 use OCA\Dossiq\Service\BeschikkingService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Mcp\DecisionDocumentTools;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -39,7 +39,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	private IUserSession&MockObject $session;
 
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	private BeschikkingService&MockObject $decisions;
 
@@ -52,7 +52,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->decisions = $this->createMock(BeschikkingService::class);
 		$this->tools = new DecisionDocumentTools(
 			userSession: $this->session,
@@ -76,7 +76,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	public function testDraftingOnACaseTheCallerMayNotChangeIsRefused(): void {
 		$user = $this->signIn();
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('c-1', $user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
 		$this->decisions->expects($this->never())->method('compose');
 
 		$this->assertSame('forbidden', $this->tools->draftBeschikking(caseId: 'c-1')['error']);
@@ -84,7 +84,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	public function testADraftIsComposedWithTheGivenFieldsOnly(): void {
 		$this->signIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->decisions->expects($this->once())->method('compose')
 			->with('c-1', 'tpl-toewijzing', ['decisionType' => 'toewijzing', 'rationale' => 'Voldoet aan de eisen.'])
 			->willReturn(['id' => 'b-1', 'status' => 'concept']);
@@ -96,7 +96,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	public function testNoTemplateLetsTheServiceChoose(): void {
 		$this->signIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->decisions->expects($this->once())->method('compose')->with('c-1', null, [])->willReturn(['id' => 'b-1']);
 
 		$this->tools->draftBeschikking(caseId: 'c-1');
@@ -104,7 +104,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	public function testAComposeRefusalIsAnEnvelope(): void {
 		$this->signIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->decisions->method('compose')->willThrowException(new RuntimeException('not_found'));
 
 		$this->assertSame(['error' => 'refused', 'message' => 'not_found'], $this->tools->draftBeschikking(caseId: 'c-1'));
@@ -122,7 +122,7 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	public function testNoSessionDraftsNothing(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$this->decisions->expects($this->never())->method('compose');
 
 		$this->assertSame(

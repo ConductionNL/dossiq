@@ -18,6 +18,11 @@ import { generateUrl } from '@nextcloud/router'
  * @return {Promise<Array<object>>} The partner organisations.
  */
 export async function loadPartnerOrganisations() {
-	const { data } = await axios.get(generateUrl('/apps/openregister/api/organisations/search'), { params: { _limit: 100 } })
-	return (data?.organisations || []).filter((organisation) => organisation && organisation.type === 'partner')
+	const { data } = await axios.get(
+		generateUrl('/apps/openregister/api/organisations/search'),
+		{ params: { _limit: 100 } },
+	)
+	return (data?.organisations || []).filter(
+		(organisation) => organisation && organisation.type === 'partner',
+	)
 }

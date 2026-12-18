@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
  */
 
 declare(strict_types=1);
@@ -121,6 +121,28 @@ class SessionMeetingTest extends TestCase {
 		self::assertSame(expected: 'digital', actual: $this->dispatched[0]->getMeeting()['meetingMode']);
 		self::assertArrayNotHasKey(key: 'meetingMode', array: $this->dispatched[1]->getMeeting());
 	}//end testTheModeFollowsWhereTheSessionIsHeld()
+
+	/**
+	 * A field stored as anything but text is sent empty, and the meeting is still requested.
+	 *
+	 * @return void
+	 */
+	public function testAFieldThatIsNoTextIsSentEmpty(): void {
+		$meetings = new SessionMeeting(
+			eventDispatcher: $this->dispatcher(meetingId: 'meeting-9'),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$opened = $meetings->open(
+			session: ['title' => ['nl' => 'Hoorzitting'], 'videoCallUrl' => 42] + self::SESSION,
+			location: ['dossiq', 'hearingSession']
+		);
+
+		self::assertSame(expected: 'meeting-9', actual: $opened);
+		self::assertSame(expected: '', actual: $this->dispatched[0]->getMeeting()['title']);
+		self::assertSame(expected: 'Room 2', actual: $this->dispatched[0]->getMeeting()['location']);
+		self::assertArrayNotHasKey(key: 'meetingMode', array: $this->dispatched[0]->getMeeting(), message: 'A video link that is no text is no video link.');
+	}//end testAFieldThatIsNoTextIsSentEmpty()
 
 	/**
 	 * Without the decision app, unhandled, failing or without a session id: no meeting, nothing thrown.

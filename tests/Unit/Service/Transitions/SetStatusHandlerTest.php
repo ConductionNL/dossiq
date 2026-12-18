@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
-use OCA\Dossiq\Service\CaseFieldWriter;
+use OCA\Dossiq\Lifecycle\StatusEdgeMover;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\SetStatusHandler;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
@@ -116,7 +116,17 @@ class SetStatusHandlerTest extends TestCase {
 	 * @return SetStatusHandler The handler under test.
 	 */
 	private function handler(SettingsService $settings, StatusTypeLookup $lookup): SetStatusHandler {
-		return new SetStatusHandler($settings, $lookup, new CaseFieldWriter(), new NullLogger());
+		// OpenRegister's move along the edge, standing in: it stores the case in its new status.
+		$edges = $this->createMock(StatusEdgeMover::class);
+		$edges->method('moveTo')->willReturnCallback(
+			static function (array $case, string $statusId) use ($settings): ?string {
+				$settings->getObjectService()->saveObject(array_replace($case, ['status' => $statusId]));
+
+				return null;
+			}
+		);
+
+		return new SetStatusHandler($settings, $lookup, $edges, new NullLogger());
 	}//end handler()
 
 	public function testTheCaseIsMovedToTheResolvedStatus(): void {

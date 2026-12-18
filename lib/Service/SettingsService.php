@@ -36,6 +36,7 @@ use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -82,6 +83,18 @@ class SettingsService implements SettingsServiceInterface {
 	 * @var string
 	 */
 	public const VALUE_RULES = 'OCA\\Dossiq\\Service\\Settings\\SettingValueRules';
+
+	/**
+	 * Copies the tenant's document clearances into the document schema's classification block.
+	 *
+	 * Named, not imported, to keep this class's coupling at phpmd's limit.
+	 */
+	public const DOCUMENT_CLEARANCES = 'OCA\\Dossiq\\Service\\CaseDocuments\\DocumentClearanceProjector';
+
+	/**
+	 * The settings whose save rewrites the document schema's clearances.
+	 */
+	private const CLEARANCE_KEYS = ['dossier_clearance_group_map', 'dossier_default_clearance'];
 
 	/**
 	 * Current key => the procedure-named key it replaces, read while the current key is missing.
@@ -226,6 +239,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function isOpenRegisterAvailable(): bool {
 		return $this->openRegister->isAvailable();
 	}//end isOpenRegisterAvailable()
@@ -245,6 +259,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getObjectService(): ?object {
 		return $this->openRegister->objectService();
 	}//end getObjectService()
@@ -295,7 +310,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * `FileService::addFile()`, and `FileService` is not a published contract,
 	 * so an app that must attach bytes to an OpenRegister object in process has
 	 * exactly this one route. Recorded as a contract gap in
-	 * `openspec/changes/woo-publication-in-process-object-writes/proposal.md`
+	 * `openspec/changes/archive/2026-09-09-woo-publication-in-process-object-writes/proposal.md`
 	 * rather than worked around with a self-addressed HTTP call, which is what
 	 * ADR-080 D2/D3 forbids.
 	 *
@@ -308,6 +323,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
+	#[Override]
 	public function getFileService(): ?object {
 		return $this->openRegister->fileService();
 	}//end getFileService()
@@ -325,6 +341,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-migrate-parafering-to-or-approval-workflow/tasks.md#P0.1
 	 */
+	#[Override]
 	public function getOpenRegisterClass(string $class): ?object {
 		return $this->openRegister->classNamed(class: $class);
 	}//end getOpenRegisterClass()
@@ -339,6 +356,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function loadConfiguration(bool $force): array {
 		return $this->import->loadConfiguration(force: $force);
 	}//end loadConfiguration()
@@ -354,6 +372,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getSettings(): array {
 		$config = [];
 		foreach (self::CONFIG_KEYS as $key) {
@@ -379,6 +398,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function getPublicSettings(): array {
 		$config = $this->getSettings();
 		foreach (self::SECRET_KEYS as $secretKey) {
@@ -401,7 +421,9 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
+	#[Override]
 	public function updateSettings(array $data): array {
 		$data = $this->withCurrentReportKeys(data: $data);
 		// Refused before anything is written, so a refused save changes nothing.
@@ -423,9 +445,46 @@ class SettingsService implements SettingsServiceInterface {
 		}
 
 		$this->logger->info('Dossiq settings updated', ['keys' => array_keys($data)]);
+		$this->projectDocumentClearances(data: $data);
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * Copy a saved clearance map or default into the document schema at once.
+	 *
+	 * Only a save that writes one of the two keys does so; the projector logs
+	 * and swallows its own failure, so the save itself stands.
+	 *
+	 * @param array<string, mixed> $data The settings as saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	private function projectDocumentClearances(array $data): void {
+		$saved = array_filter(self::CLEARANCE_KEYS, static fn (string $key): bool => isset($data[$key]));
+		if ($saved !== []) {
+			$this->reapplyDocumentClearances();
+		}
+	}//end projectDocumentClearances()
+
+	/**
+	 * Copy the tenant's document clearances into the document schema's classification block.
+	 *
+	 * @return bool True when the schema was rewritten; false when nothing changed or the projector is absent.
+	 *
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	#[Override]
+	public function reapplyDocumentClearances(): bool {
+		if ($this->container->has(self::DOCUMENT_CLEARANCES) === false) {
+			return false;
+		}
+
+		return ($this->container->get(self::DOCUMENT_CLEARANCES)->reapply() === true);
+	}//end reapplyDocumentClearances()
 
 	/**
 	 * A save with each report switch posted under its earlier key carried onto its current key.
@@ -475,6 +534,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/requester-identified-at-intake/spec.md#requirement-a-portal-intake-records-how-the-requester-logged-in-and-where
 	 */
+	#[Override]
 	public function getPortalName(): string {
 		return mb_substr(trim($this->appConfig->getValueString('portaliq', 'portalName', '')), 0, 255);
 	}//end getPortalName()
@@ -489,6 +549,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function getConfigValue(string $key, string $default = ''): string {
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
 
@@ -536,7 +597,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return string The schema id, or '' when decidiq or its schema is absent.
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-the-besluit-resolves-to-decidiqs-decision-req-brc-020
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 * @spec openspec/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 */
 	public function decidiqDecisionSchemaId(): string {
 		if ($this->appManager->isInstalled(self::DECIDIQ_APP_ID) === false) {
@@ -578,6 +639,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
 	 */
+	#[Override]
 	public function getKccConfigValue(string $key): string {
 		$default = (self::KCC_DEFAULTS[$key] ?? '');
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
@@ -603,6 +665,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-woo-publication-via-opencatalogi/design.md#d1
 	 */
+	#[Override]
 	public function getWooPublicationConfigValue(string $key): string {
 		$default = (self::WOO_PUBLICATION_DEFAULTS[$key] ?? '');
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
@@ -623,6 +686,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function setConfigValue(string $key, string $value): void {
 		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $value);
 	}//end setConfigValue()
@@ -647,6 +711,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function reconcileSchemaConfig(): int {
 		return $this->import->reconcileSchemaConfig();
 	}//end reconcileSchemaConfig()
@@ -676,6 +741,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function reconcileSchemaDeclarativeConfig(): int {
 		return $this->import->reconcileSchemaDeclarativeConfig();
 	}//end reconcileSchemaDeclarativeConfig()

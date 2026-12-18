@@ -71,14 +71,20 @@ test.describe('case type field vocabulary', () => {
 	 * @param fill What to do with the form before creating.
 	 * @return The field list.
 	 */
-	async function addField(page: Page, name: string, fill: (dialog: Locator) => Promise<void>): Promise<Locator> {
+	async function addField(
+		page: Page,
+		name: string,
+		fill: (dialog: Locator) => Promise<void>,
+	): Promise<Locator> {
 		const list = await openFieldsTab(page, CASE_TYPE_TITLE)
 		const dialog = await openAddField(page, list)
 		await field(dialog, 'name').locator('input').first().fill(name)
 		await fill(dialog)
 		await create(dialog)
 		await page.keyboard.press('Escape')
-		await expect(list.getByRole('row').filter({ hasText: name })).toBeVisible({ timeout: 30_000 })
+		await expect(list.getByRole('row').filter({ hasText: name })).toBeVisible({
+			timeout: 30_000,
+		})
 		return list
 	}
 
@@ -90,12 +96,18 @@ test.describe('case type field vocabulary', () => {
 	 * @return The stored definition, or undefined.
 	 */
 	async function stored(request, name: string): Promise<any> {
-		return (await listObjects(request, 'propertyDefinition', { caseType: caseTypeId }))
-			.find((row: any) => row.name === name)
+		return (
+			await listObjects(request, 'propertyDefinition', {
+				caseType: caseTypeId,
+			})
+		).find((row: any) => row.name === name)
 	}
 
 	// @e2e openspec/specs/property-definition-management/spec.md#an-administrator-declares-a-set-valued-answer
-	test('an administrator declares a set-valued answer', async ({ page, request }) => {
+	test('an administrator declares a set-valued answer', async ({
+		page,
+		request,
+	}) => {
 		const name = `${RUN_PREFIX} Bijlagen`
 		await addField(page, name, async (dialog) => {
 			await pick(page, dialog, 'propertyType', /^array$/)
@@ -134,7 +146,10 @@ test.describe('case type field vocabulary', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#a-value-outside-the-declared-range-is-refused
-	test('a value outside the declared range is refused by the engine', async ({ page, request }) => {
+	test('a value outside the declared range is refused by the engine', async ({
+		page,
+		request,
+	}) => {
 		const name = `${RUN_PREFIX} Aantal woningen`
 		await addField(page, name, async (dialog) => {
 			await pick(page, dialog, 'propertyType', /^integer$/)
@@ -152,7 +167,10 @@ test.describe('case type field vocabulary', () => {
 
 	// @e2e openspec/specs/property-definition-management/spec.md#an-administrator-fills-the-choice-list
 	// @e2e openspec/specs/property-definition-management/spec.md#an-empty-choice-list-is-refused-rather-than-shipped
-	test('a choice list is filled, and an empty one is refused', async ({ page, request }) => {
+	test('a choice list is filled, and an empty one is refused', async ({
+		page,
+		request,
+	}) => {
 		const name = `${RUN_PREFIX} Cadans`
 		const list = await openFieldsTab(page, CASE_TYPE_TITLE)
 		const dialog = await openAddField(page, list)
@@ -163,7 +181,9 @@ test.describe('case type field vocabulary', () => {
 		// The form refuses by not letting Create be pressed while a required
 		// field is empty; nothing is stored.
 		await choiceListOn(dialog)
-		await expect(dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ })).toBeDisabled()
+		await expect(
+			dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }),
+		).toBeDisabled()
 		await expect(dialog.locator('[data-testid-phase="result"]')).toHaveCount(0)
 		expect(await stored(request, name)).toBeUndefined()
 
@@ -178,13 +198,18 @@ test.describe('case type field vocabulary', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#a-fee-is-computed-from-two-other-fields
-	test('a fee declares a calculation the engine evaluates', async ({ page, request }) => {
+	test('a fee declares a calculation the engine evaluates', async ({
+		page,
+		request,
+	}) => {
 		const name = `${RUN_PREFIX} Leges`
 		await addField(page, name, async (dialog) => {
 			await pick(page, dialog, 'propertyType', /^number$/)
 			await unfold(dialog, /^(More options|Meer opties)$/)
 			await field(dialog, 'calculation').locator('.cm-content').click()
-			await page.keyboard.insertText('{"op":"multiply","left":"aantal","right":"tarief"}')
+			await page.keyboard.insertText(
+				'{"op":"multiply","left":"aantal","right":"tarief"}',
+			)
 		})
 
 		expect((await stored(request, name)).calculation).toEqual({
@@ -195,7 +220,10 @@ test.describe('case type field vocabulary', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#a-case-type-declares-a-second-address-field
-	test('a second address field declares its register, and dossiq resolves nothing', async ({ page, request }) => {
+	test('a second address field declares its register, and dossiq resolves nothing', async ({
+		page,
+		request,
+	}) => {
 		const name = `${RUN_PREFIX} Tweede adres`
 		await addField(page, name, async (dialog) => {
 			await unfold(dialog, /^(More options|Meer opties)$/)
@@ -203,7 +231,11 @@ test.describe('case type field vocabulary', () => {
 			const combo = source.getByRole('combobox')
 			if (await combo.count()) {
 				await combo.first().click()
-				await page.getByRole('option').filter({ hasText: /bag/i }).first().click()
+				await page
+					.getByRole('option')
+					.filter({ hasText: /bag/i })
+					.first()
+					.click()
 			} else {
 				await source.locator('input').first().fill('bag')
 			}
@@ -213,7 +245,10 @@ test.describe('case type field vocabulary', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#a-case-type-authored-on-a-wider-vocabulary-opens-safely
-	test('a type this instance does not know keeps its value', async ({ page, request }) => {
+	test('a type this instance does not know keeps its value', async ({
+		page,
+		request,
+	}) => {
 		const token = await getRequestToken(request)
 		const name = `${RUN_PREFIX} Route`
 		const created = await createObject(request, token, 'propertyDefinition', {
@@ -231,7 +266,9 @@ test.describe('case type field vocabulary', () => {
 		// Open the field and leave without saving: nothing is coerced.
 		await row.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
 		await page.getByRole('menuitem', { name: /^(Edit|Bewerken)$/ }).click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="name"]') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-cn-field="name"]') })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await page.keyboard.press('Escape')
 		await expect(dialog).toHaveCount(0)

@@ -1,5 +1,5 @@
 {
-  "_note": "tenders-run-on-the-tender-case-type task 3.1 (openspec/changes/tenders-run-on-the-tender-case-type): a case type that runs the tender chain says so as configuration (decision 182), and the case page places its lots, questions and answers, bids, evaluation and award by that flag rather than by the case type's name. The aanbesteding package sets it. caseType moves to 1.50.0 (1.49.0 is inspection-checklist) so an existing instance re-imports the schema. A fragment per ADR-037.",
+  "_note": "tenders-run-on-the-tender-case-type task 3.1 (openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type): a case type that runs the tender chain says so as configuration (decision 182), and the case page places its lots, questions and answers, bids, evaluation and award by that flag rather than by the case type's name. The aanbesteding package sets it. caseType moves to 1.50.0 (1.49.0 is inspection-checklist) so an existing instance re-imports the schema. A fragment per ADR-037.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."

@@ -1427,6 +1427,214 @@
       ]
     },
     {
+      "name": "term-definitions 124fe506-998d-5b91-a2b6-4da3942988e8",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/124fe506-998d-5b91-a2b6-4da3942988e8"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions fdf7c134-b833-5e5e-8d83-9e7089f04d11",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/fdf7c134-b833-5e5e-8d83-9e7089f04d11"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions 84bfd5fa-634d-5f01-87a8-484a625931a7",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/84bfd5fa-634d-5f01-87a8-484a625931a7"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning-bouwactiviteit\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions 3dbc1ebc-a3f4-5be6-aaa2-4a8b2d4dafc4",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/3dbc1ebc-a3f4-5be6-aaa2-4a8b2d4dafc4"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning-bouwactiviteit\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions 64bb26d8-525a-5055-889b-c313f16747e1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/64bb26d8-525a-5055-889b-c313f16747e1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning-kleinbouw\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions a879979b-30ee-5114-bf77-96646aa94edc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/a879979b-30ee-5114-bf77-96646aa94edc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning-kleinbouw\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions 490a4b2f-c485-5470-adbf-521144fd4fbe",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/490a4b2f-c485-5470-adbf-521144fd4fbe"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning-regulier\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "term-definitions 42ff6f8c-f2be-5617-bf7f-bf2fbd94de07",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/42ff6f8c-f2be-5617-bf7f-bf2fbd94de07"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('row is there (200)', () => pm.response.to.have.status(200));",
+              "const row = pm.response.json();",
+              "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"omgevingsvergunning-regulier\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "omgevingsvergunning-bouwactiviteit: flow Aanvraag omgevingsvergunning",
       "request": {
         "method": "GET",
@@ -1791,7 +1999,7 @@
               "const row = pm.response.json();",
               "pm.test('title as shipped', () => pm.expect(row.title).to.eql(\"Handhavingszaak\"));",
               "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"9e4fe525-6aac-525c-978e-c3d74bc0213d\"));",
-              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"regulier\"));",
+              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"standaard\"));",
               "pm.test('lifecycleStatus as shipped', () => pm.expect(row.lifecycleStatus).to.eql(\"draft\"));",
               "pm.test('isActive as shipped', () => pm.expect(row.isActive).to.eql(false));",
               "pm.test('isDraft as shipped', () => pm.expect(row.isDraft).to.eql(true));"
@@ -1822,7 +2030,7 @@
               "const row = pm.response.json();",
               "pm.test('title as shipped', () => pm.expect(row.title).to.eql(\"Handhavingstraject\"));",
               "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"9e4fe525-6aac-525c-978e-c3d74bc0213d\"));",
-              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"regulier\"));",
+              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"standaard\"));",
               "pm.test('lifecycleStatus as shipped', () => pm.expect(row.lifecycleStatus).to.eql(\"published\"));",
               "pm.test('isActive as shipped', () => pm.expect(row.isActive).to.eql(true));",
               "pm.test('isDraft as shipped', () => pm.expect(row.isDraft).to.eql(false));"

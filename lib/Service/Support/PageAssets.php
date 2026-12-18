@@ -37,7 +37,7 @@ use OCP\Util;
  * by design and has no instance to inject; this class is the single place dossiq
  * calls it.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class PageAssets {
 
@@ -49,7 +49,7 @@ final class PageAssets {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function addScript(string $application, string $file): void {
 		Util::addScript(application: $application, file: $file);
@@ -63,7 +63,7 @@ final class PageAssets {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function addStyle(string $application, string $file): void {
 		Util::addStyle(application: $application, file: $file);
@@ -76,7 +76,7 @@ final class PageAssets {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function addTranslations(string $application): void {
 		Util::addTranslations(application: $application);

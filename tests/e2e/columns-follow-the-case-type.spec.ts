@@ -90,7 +90,8 @@ test.describe('a case type carries its own columns', () => {
 		// The shipped type names itself by `identifier`; the record carries
 		// no slug of its own.
 		const permit = rows.find(
-			(r: any) => r.identifier === PERMIT_SLUG
+			(r: any) =>
+				r.identifier === PERMIT_SLUG
 				|| r.slug === PERMIT_SLUG
 				|| r['@self']?.slug === PERMIT_SLUG,
 		)
@@ -109,6 +110,7 @@ test.describe('a case type carries its own columns', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#scenario-a-permit-shows-its-expiry-date
 	// @e2e case-search-and-lists::picking-a-case-type-changes-the-header
+	// @e2e case-management::all-types-returns-to-the-page-columns
 	test('picking the permit changes the header, and All types changes it back', async ({
 		page,
 	}) => {
@@ -119,7 +121,8 @@ test.describe('a case type carries its own columns', () => {
 		// header after that, not while the spinner is up.
 		await expect
 			.poll(async () => await headerLabels(page), {
-				message: 'the All cases header does not show the page columns, so nothing can be compared against it',
+				message:
+					'the All cases header does not show the page columns, so nothing can be compared against it',
 				timeout: 60_000,
 			})
 			.toContain('Status')
@@ -150,6 +153,9 @@ test.describe('a case type carries its own columns', () => {
 				message: 'All cases did not return to the page columns',
 			})
 			.not.toContain('Decision date')
+		// And the page column the scope had dropped is back.
+		expect(await headerLabels(page)).toContain('Payment')
+		expect(await headerLabels(page)).toContain('Status')
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#scenario-a-handhavingszaak-orders-by-its-decision-date
@@ -160,17 +166,33 @@ test.describe('a case type carries its own columns', () => {
 		// in the other order, so a list that merely kept filing order fails.
 		// A CI instance carries no demo data, so without them the folder is
 		// empty, draws no table, and there is no order to read.
-		const res = await api.get(`${CASE_TYPES}?identifier=handhavingszaak&_limit=5`)
-		expect(res.ok(), `read the handhaving case type -> ${res.status()}`).toBeTruthy()
+		const res = await api.get(
+			`${CASE_TYPES}?identifier=handhavingszaak&_limit=5`,
+		)
+		expect(
+			res.ok(),
+			`read the handhaving case type -> ${res.status()}`,
+		).toBeTruthy()
 		const handhaving = ((await res.json()).results ?? []).find(
 			(row: any) => row.identifier === 'handhavingszaak',
 		)
-		expect(handhaving, 'the register ships the handhavingszaak case type').toBeTruthy()
+		expect(
+			handhaving,
+			'the register ships the handhavingszaak case type',
+		).toBeTruthy()
 		const caseType = String(handhaving.id ?? handhaving['@self']?.id)
 		const earlier = `${RUN_PREFIX} handhaving decided in October`
 		const later = `${RUN_PREFIX} handhaving decided in November`
-		await seedCase(api, token, { title: later, caseType, besluitdatum: '2026-11-02' })
-		await seedCase(api, token, { title: earlier, caseType, besluitdatum: '2026-10-01' })
+		await seedCase(api, token, {
+			title: later,
+			caseType,
+			besluitdatum: '2026-11-02',
+		})
+		await seedCase(api, token, {
+			title: earlier,
+			caseType,
+			besluitdatum: '2026-10-01',
+		})
 
 		await page.goto(APP_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)

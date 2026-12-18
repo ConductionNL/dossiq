@@ -17,8 +17,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use UnexpectedValueException;
  * retire-cmmn-caseplanstate calls the conversion tables closed. Moved out of
  * {@see CasePlanProjectionService} unchanged (method-decomposition).
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 final class SentryConverter {
 	/**
@@ -93,7 +93,7 @@ final class SentryConverter {
 	 *
 	 * @throws UnexpectedValueException Naming the part it refuses.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertSentry(array $sentry, string $where): array {
 		$converted = [];
@@ -150,7 +150,7 @@ final class SentryConverter {
 	 *
 	 * @throws UnexpectedValueException Naming the operator or the missing field.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertIfPart(array $ifPart, string $where): array {
 		$field = trim((string)($ifPart['field'] ?? ''));
@@ -192,7 +192,7 @@ final class SentryConverter {
 	 *
 	 * @throws UnexpectedValueException Naming the sentry it refuses.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertCriteria(mixed $criteria, string $where): array {
 		if (is_array($criteria) === false || $criteria === []) {

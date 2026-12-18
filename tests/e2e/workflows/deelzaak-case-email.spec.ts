@@ -241,20 +241,21 @@ test.describe('Dossiq — deelzaak (sub-case) + case-email', () => {
 		const parentId = objectId(parent)
 		await page.goto(`/index.php/apps/dossiq/cases/${parentId}/deelzaken`)
 		await dismissSupportDialog(page)
-		await expect(page).toHaveURL(new RegExp(`/cases/${parentId}(\\?[^#]*)?#case-related-panel$`), { timeout: 15_000 })
+		await expect(page).toHaveURL(
+			new RegExp(`/cases/${parentId}(\\?[^#]*)?#case-related-panel$`),
+			{ timeout: 15_000 },
+		)
 		const detail = page.locator('.cn-detail-page')
 		await expect(detail).toBeVisible({ timeout: 15_000 })
-		await expect(detail.getByText('Sub-cases', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+		await expect(
+			detail.getByText('Sub-cases', { exact: true }).first(),
+		).toBeVisible({ timeout: 15_000 })
 	})
 
 	// The Email tab of the case panels renders the library mail widget
 	// (`type: "mail"`): the template row that opens a Nextcloud Mail draft,
 	// above the mail linked to the case.
-	test('Email tab renders the mail widget', async ({
-		page,
-	}: {
-		page: Page
-	}) => {
+	test('Email tab renders the mail widget', async ({ page }: { page: Page }) => {
 		const parent = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Email parent`,
 			caseType: caseTypeId,

@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ class DocumentAccessExceptionGoldenTest extends TestCase {
 
 		$reader = $this->createMock(InformatieobjectReader::class);
 		$reader->method('loadReadable')->willReturnCallback(
-			function (IUser $user, string $infoObjectId) use ($world): array|JSONResponse {
+			function (string $infoObjectId) use ($world): array|JSONResponse {
 				$this->calls[] = 'loadReadable ' . $infoObjectId;
 				if ($world['readable'] === false) {
 					return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);

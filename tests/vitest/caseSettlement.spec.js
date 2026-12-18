@@ -44,10 +44,16 @@ const page = buildProfiledManifest(
 const settlement = page.widgets.find((widget) => widget.id === 'case-settlement')
 const overview = page.widgets.find((widget) => widget.id === 'case-panels').content
 	.tabs[0].widgetIds
-const grant = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
+const grant = readJson(
+	'lib',
+	'Settings',
+	'packages',
+	'subsidie',
+	'case-type.json',
+).caseType
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the settlement on a grant case', () => {
 	it("reads the case's settlements from a route that exists", () => {
@@ -73,7 +79,9 @@ describe('the settlement on a grant case', () => {
 		expect(costs.value).toEqual(['{actualCostTotal|currency}', 'Not yet'])
 		expect(amount.value).toEqual(['{determinedAmount|currency}', 'Not yet'])
 		expect(Object.keys(status.tone.map)).toEqual(['determined', 'draft'])
-		expect(Object.keys(settlement.content.valueLabels.status)).toEqual(Object.keys(status.tone.map))
+		expect(Object.keys(settlement.content.valueLabels.status)).toEqual(
+			Object.keys(status.tone.map),
+		)
 	})
 
 	it('shows on a grant case, on the Reports tab the subsidie case type lists', () => {
@@ -82,7 +90,9 @@ describe('the settlement on a grant case', () => {
 			op: 'in',
 			value: ['Subsidies', 'Grants'],
 		})
-		expect(overview.indexOf('case-settlement')).toBe(overview.indexOf('case-payment-schedule') + 1)
+		expect(overview.indexOf('case-settlement')).toBe(
+			overview.indexOf('case-payment-schedule') + 1,
+		)
 		expect(grant.overviewCards).not.toContain('case-settlement')
 		expect(grant.tabs).toContain('case-grant-reports')
 	})

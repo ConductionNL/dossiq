@@ -41,7 +41,7 @@ final class StoredArray {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function from(mixed $value): array {
 		if (is_string($value) === true) {

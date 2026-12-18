@@ -66,7 +66,7 @@ class LhsSeverityVerySeriousTest extends TestCase {
 		$this->assertSame(['gering', 'aanzienlijk', 'ernstig', 'zeer_ernstig'], $merged['enum']);
 		$this->assertSame('very serious', $merged['labels']['zeer_ernstig']);
 
-		$nl = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/nl.json'), true);
+		$nl = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/source/nl.json'), true);
 		$this->assertSame('zeer ernstig', $nl['translations']['very serious']);
 	}
 

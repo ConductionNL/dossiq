@@ -4,8 +4,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude Workflow import/export is V1; file download/upload flows require OS-level file dialogs, not testable in headless Playwright.
-
 ## Requirements
 
 ### Requirement: Export Workflow Template
@@ -60,7 +58,9 @@ You export a case type and import one from the case type page. The page
 SHALL offer Export, Import and Duplicate as header actions over
 `CaseDefinitionController`. Export SHALL download the bundle the API
 already produces; Import SHALL take a bundle file; Duplicate SHALL open the
-copy.
+copy, a draft titled "Copy of <title>" (REQ-ZV-15 says what it carries). The
+prefix is the same untranslated "Copy of " a copied case gets, which the case
+copy dialog reads to avoid "Copy of Copy of".
 
 **Feature tier**: MVP
 
@@ -69,7 +69,8 @@ copy.
 
 - **GIVEN** the type Bezwaar
 - **WHEN** you choose Duplicate
-- **THEN** you SHALL land on a type titled Bezwaar (kopie) with the same statuses
+- **THEN** you SHALL land on a draft type titled "Copy of Bezwaar" with the same statuses
+- **AND** the type Bezwaar SHALL be unchanged
 
 #### Scenario: Export downloads the bundle
 @e2e tests/e2e/case-type-authoring-extras.spec.ts
@@ -79,8 +80,19 @@ copy.
 - **THEN** a download SHALL start whose name carries the type's identifier
 
 #### Scenario: Import takes a bundle
-@e2e exclude The import needs an OS file dialog; covered by CaseDefinitionControllerTest.
 
 - **GIVEN** a bundle exported from another instance
 - **WHEN** you choose Import and pick the file
 - **THEN** the imported type SHALL be listed on the Case types index
+
+### Requirement: A BPMN process file can be imported as a flow (REQ-CRS-10)
+
+An administrator SHALL be able to import a BPMN process file and get a flow they can open in the flow editor. Every element the import could not carry over SHALL be reported by name.
+
+Rows: `11.5` (dossiq matrix).
+
+#### Scenario: A process with an unsupported element
+@e2e exclude provided by OpenRegister's BPMN import, not a dossiq screen; verified live 2 Dec 2026 (tasks.md 1.3)
+- **GIVEN** a BPMN file with tasks, gateways and one unsupported element
+- **WHEN** an administrator imports it
+- **THEN** a flow opens in the editor and the report names the unsupported element

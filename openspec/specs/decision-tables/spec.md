@@ -33,7 +33,6 @@ On upgrade the system SHALL copy every enabled table from its own `decisionTable
 
 A retired `dossiq.evaluateDecision` step SHALL translate to an `openregister.decision-table` step with `tableRef` set to the table's stored key, and SHALL be refused when the table is not in the register.
 
-@e2e exclude unit only; RetiredNodeTranslatorTest
 
 #### Scenario: Decision step
 
@@ -45,7 +44,6 @@ A retired `dossiq.evaluateDecision` step SHALL translate to an `openregister.dec
 
 The LHS recommendation SHALL evaluate `dossiq.lhs-matrix-<version>` through the store and the simple LHS lookup SHALL evaluate `dossiq.lhs-intervention` first, each falling back as before when the store or the table is absent.
 
-@e2e exclude unit only; LhsDecisionTableLookupTest, LhsLookupServiceTest
 
 #### Scenario: Version 3
 
@@ -57,7 +55,6 @@ The LHS recommendation SHALL evaluate `dossiq.lhs-matrix-<version>` through the 
 
 The simple LHS lookup SHALL answer the intervention of the shipped grid cell for each of the 16 positions from every source it reads: the stored table `dossiq.lhs-intervention`, the grid cells in the register, and its embedded table. Without a stored table row it SHALL answer the grid cells as before. A shipped table row SHALL carry the same intervention and explanation as the grid cell on every position.
 
-@e2e exclude unit only; LhsLookupAnswersTheGridTest reads the shipped files and fails on one changed cell
 
 #### Scenario: No table row
 

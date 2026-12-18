@@ -71,7 +71,8 @@ describe('the Credentials text in the settings dialog (nextcloud-vue ^2.76.0)', 
 	// releases (CnCredentials.vue2.js, then CnCredentials2.vue.js), so every
 	// chunk of the component is read.
 	const directory = path.join(LIBRARY, 'components', 'CnCredentials')
-	const source = fs.readdirSync(directory)
+	const source = fs
+		.readdirSync(directory)
 		.filter((name) => /^CnCredentials\d*\.vue\d*\.js$/.test(name))
 		.map((name) => fs.readFileSync(path.join(directory, name), 'utf8'))
 		.join('\n')

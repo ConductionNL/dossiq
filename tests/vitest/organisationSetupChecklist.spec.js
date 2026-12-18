@@ -12,9 +12,13 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const config = read('src/manifest.d/67-environment-organisations.json').pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail').config
-const setup = config.widgets.find((widget) => widget.id === 'organisation-onboarding').content
-const nl = read('l10n/nl.json').translations
+const config = read('src/manifest.d/67-environment-organisations.json').pages.find(
+	(entry) => entry.id === 'EnvironmentOrganisationDetail',
+).config
+const setup = config.widgets.find(
+	(widget) => widget.id === 'organisation-onboarding',
+).content
+const nl = read('l10n/source/nl.json').translations
 
 describe('organisation set-up checklist (DqTenant)', () => {
 	it('draws the steps as a checklist with a progress bar, three to a row', () => {
@@ -26,13 +30,18 @@ describe('organisation set-up checklist (DqTenant)', () => {
 
 	it('counts the done steps in its header, once', () => {
 		expect(setup.headerSubtitle).toBeUndefined()
-		expect(nl[setup.headerNote]).toBe('{count:status=completed} van {total} stappen klaar')
+		expect(nl[setup.headerNote]).toBe(
+			'{count:status=completed} van {total} stappen klaar',
+		)
 	})
 
-	it('reads each step\'s note and marks the next step with its action, as the server answers them', () => {
+	it("reads each step's note and marks the next step with its action, as the server answers them", () => {
 		expect(setup.meta).toBe('{note}')
 		expect(setup.next.when).toEqual({ field: 'isNext', op: 'eq', value: true })
-		expect(setup.next.action).toEqual({ labelField: 'action.label', hrefField: 'action.href' })
+		expect(setup.next.action).toEqual({
+			labelField: 'action.label',
+			hrefField: 'action.href',
+		})
 		expect(nl[setup.next.label]).toBe('Volgende stap')
 	})
 

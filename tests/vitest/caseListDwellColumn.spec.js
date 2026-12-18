@@ -123,7 +123,12 @@ describe('the Stuck lens', () => {
 function cell(value, row) {
 	const column = dwellColumn()
 	return mount(CnCellRenderer, {
-		props: { value, row, widget: column.widget, widgetProps: column.widgetProps },
+		props: {
+			value,
+			row,
+			widget: column.widget,
+			widgetProps: column.widgetProps,
+		},
 	})
 }
 
@@ -148,7 +153,9 @@ describe('the Days in status cell', () => {
 	it('says nothing about a case that is inside its maximum', () => {
 		const wrapper = cell(3, { statusDwellBreached: false })
 
-		expect(wrapper.find('[data-testid="cn-cell-number-flag"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cn-cell-number-flag"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.text()).not.toContain('stuck')
 	})
 

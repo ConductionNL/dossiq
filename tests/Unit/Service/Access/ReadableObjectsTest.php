@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Access\ReadableObjects
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class ReadableObjectsTest extends TestCase {
 

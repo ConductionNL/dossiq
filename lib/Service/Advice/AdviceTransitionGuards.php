@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AdviceDelegationService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Objection\ReadsPanelMembers;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -41,7 +41,7 @@ use RuntimeException;
  * Reads no store: AdvisoryCommitteeService hands in the stored request with the
  * store it lives in, and writes the move once these guards have passed.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AdviceTransitionGuards {
 
@@ -69,13 +69,13 @@ class AdviceTransitionGuards {
 	 *
 	 * @param LoggerInterface         $logger           Logger
 	 * @param AdviceDelegationService $adviceDelegation Advice delegation to decidesk (ADR-019)
-	 * @param ObjectionAuditTrail       $auditTrail       Writes a refusal onto OpenRegister's audit trail
+	 * @param RecordEntryTrail       $auditTrail       Writes a refusal onto OpenRegister's audit trail
 	 * @param PanelIndependenceChecker $independence    Awb Art. 7:13 lid 3 panel check
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly AdviceDelegationService $adviceDelegation,
-		private readonly ObjectionAuditTrail $auditTrail,
+		private readonly RecordEntryTrail $auditTrail,
 		private readonly PanelIndependenceChecker $independence,
 	) {
 	}//end __construct()
@@ -90,7 +90,7 @@ class AdviceTransitionGuards {
 	 *
 	 * @throws RuntimeException|GuardFailedException When the guard refuses.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-004-the-awb-and-idor-domain-rules-stay-in-dossiq
 	 */
 	public function guardMove(array $request, array $move): string {
@@ -121,8 +121,8 @@ class AdviceTransitionGuards {
 	 * @throws RuntimeException When no panel has been set, it holds only blank members, or a member is not a user id
 	 * @throws GuardFailedException When a panel member is not independent, or independence cannot be verified
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	public function guardPanel(array $request): void {
 		$panel = $this->requirePanelMembers(panel: (array)($request['current']['panel'] ?? []));

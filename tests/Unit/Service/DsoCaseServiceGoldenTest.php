@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T02
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T02
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,6 @@ use OCA\Dossiq\Service\Dso\DsoIntakeCasePayload;
 use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
 use OCA\Dossiq\Service\DsoCaseService;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
-use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -54,9 +53,10 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
  * @covers \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
- * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class DsoCaseServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
@@ -212,7 +212,6 @@ class DsoCaseServiceGoldenTest extends TestCase {
 			),
 			logger: $logger,
 			objectService: $objectService,
-			workingDays: new WorkingDayCalculator(),
 		);
 
 		try {
@@ -289,8 +288,6 @@ class DsoCaseServiceGoldenTest extends TestCase {
 			'guard, not an admin' => ['admin' => false, 'call' => $guard(['assignee' => 'piet'])],
 			'guard, no assignee, not an admin' => ['admin' => false, 'call' => $guard([])],
 			'guard, groups unavailable' => ['admin' => 'throw', 'call' => $guard(['assignee' => 'piet'])],
-			'deadline, regular' => ['call' => static fn (DsoCaseService $s): string => $s->computeDeadline(submissionDate: '2026-01-05', procedureType: 'reguliere')],
-			'deadline, extensive' => ['call' => static fn (DsoCaseService $s): string => $s->computeDeadline(submissionDate: '2026-12-18', procedureType: 'uitgebreide')],
 		];
 
 		$observed = [];

@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
 class PortalReportCaseTest extends TestCase {
 

@@ -139,7 +139,7 @@ class SettingsServiceTest extends TestCase {
 	 * ADR-084 publishes no file operation, so this container lookup is the
 	 * only in-process route an app has for attaching bytes to an OpenRegister
 	 * object — see
-	 * openspec/changes/woo-publication-in-process-object-writes/proposal.md.
+	 * openspec/changes/archive/2026-09-09-woo-publication-in-process-object-writes/proposal.md.
 	 * The class name is asserted because it IS the contract here: there is no
 	 * interface to type-hint against, so a typo would surface only at runtime.
 	 *

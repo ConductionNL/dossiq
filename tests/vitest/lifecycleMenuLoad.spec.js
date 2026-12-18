@@ -7,17 +7,22 @@
  * (src/dialogs/CaseLifecycleMenuDialog.vue): the three reads, how fulfilled,
  * empty and refused answers land on the menu, and the preset act.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildActsMenu } from '../../src/utils/caseActsMenu.js'
 
-vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn(), showError: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showWarning: vi.fn(),
+	showSuccess: vi.fn(),
+	showError: vi.fn(),
+}))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
-const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
+const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue'))
+	.default
 
 const LIFECYCLE = {
 	canSuspend: true,
@@ -53,7 +58,9 @@ function answer(answers) {
 	axios.get.mockImplementation((url) => {
 		const key = Object.keys(answers).find((suffix) => url.endsWith(suffix))
 		const value = key === undefined ? { data: null } : answers[key]
-		return value instanceof Error ? Promise.reject(value) : Promise.resolve(value)
+		return value instanceof Error
+			? Promise.reject(value)
+			: Promise.resolve(value)
 	})
 }
 
@@ -70,7 +77,14 @@ describe('lifecycle menu load', () => {
 	})
 
 	it('reads the three endpoints in order and fills the menu', async () => {
-		const transitions = [{ id: 't1', name: 'Naar besluit', toStatusName: 'Besluit', guardsPassed: true }]
+		const transitions = [
+			{
+				id: 't1',
+				name: 'Naar besluit',
+				toStatusName: 'Besluit',
+				guardsPassed: true,
+			},
+		]
 		const acts = { acts: [] }
 		answer({
 			'/available-transitions': { data: { transitions } },
@@ -84,7 +98,9 @@ describe('lifecycle menu load', () => {
 			'/index.php/apps/dossiq/api/case/case%201/lifecycle',
 			'/index.php/apps/dossiq/api/case/case%201/acts',
 		])
-		expect(vm.entries).toEqual(buildActsMenu({ transitions, state: LIFECYCLE, acts }))
+		expect(vm.entries).toEqual(
+			buildActsMenu({ transitions, state: LIFECYCLE, acts }),
+		)
 		expect(vm.caseType).toBe('ct-1')
 		expect(vm.pauseReasons).toBe(LIFECYCLE.pauseReasons)
 		expect(vm.reminder).toBe(LIFECYCLE.requesterReminder)
@@ -101,7 +117,9 @@ describe('lifecycle menu load', () => {
 		})
 		const vm = instance()
 		await methods.load.call(vm)
-		expect(vm.entries).toEqual(buildActsMenu({ transitions: [], state: null, acts: null }))
+		expect(vm.entries).toEqual(
+			buildActsMenu({ transitions: [], state: null, acts: null }),
+		)
 		expect(vm.caseType).toBe('')
 		expect(vm.pauseReasons).toEqual([])
 		expect(vm.reminder).toBeNull()
@@ -116,14 +134,23 @@ describe('lifecycle menu load', () => {
 		})
 		const vm = instance()
 		await methods.load.call(vm)
-		expect(vm.entries).toEqual(buildActsMenu({ transitions: [], state: { pauseReasons: 'not a list' }, acts: null }))
+		expect(vm.entries).toEqual(
+			buildActsMenu({
+				transitions: [],
+				state: { pauseReasons: 'not a list' },
+				acts: null,
+			}),
+		)
 		expect(vm.caseType).toBe('')
 		expect(vm.pauseReasons).toEqual([])
 		expect(vm.reminder).toBeNull()
 	})
 
 	it('opens the preset act when it is on offer and enabled', async () => {
-		answer({ '/lifecycle': { data: LIFECYCLE }, '/acts': { data: { acts: [] } } })
+		answer({
+			'/lifecycle': { data: LIFECYCLE },
+			'/acts': { data: { acts: [] } },
+		})
 		const vm = instance('suspend')
 		await methods.load.call(vm)
 		const suspend = vm.entries.find((entry) => entry.id === 'suspend')
@@ -132,7 +159,10 @@ describe('lifecycle menu load', () => {
 	})
 
 	it('does not open a preset act that is not on offer', async () => {
-		answer({ '/lifecycle': { data: LIFECYCLE }, '/acts': { data: { acts: [] } } })
+		answer({
+			'/lifecycle': { data: LIFECYCLE },
+			'/acts': { data: { acts: [] } },
+		})
 		const vm = instance('promote-to-nothing')
 		await methods.load.call(vm)
 		expect(vm.choose).not.toHaveBeenCalled()

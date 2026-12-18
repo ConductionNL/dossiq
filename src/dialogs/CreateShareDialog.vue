@@ -1,5 +1,6 @@
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="open"
 		:name="t('dossiq', 'Share case with partner')"
 		size="normal"
@@ -46,17 +47,18 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import { caseShareDialog } from '../mixins/caseShareDialog.js'
 
 export default {
 	name: 'CreateShareDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcSelect,
 	},

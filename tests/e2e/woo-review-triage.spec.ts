@@ -53,6 +53,7 @@ import {
 	cleanupRunObjects,
 	createObject,
 	FIXTURE_SCHEMAS,
+	FLOW_TASKS_BASE,
 	getRequestToken,
 	listObjects,
 	objectId,
@@ -64,7 +65,7 @@ import {
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, journeyBudget, PAGE_LOAD } from './helpers/nav.ts'
 
-/** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
+/** The Woo request case type the app seeds (RequestCaseIntake::CASE_TYPE_ID). */
 const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
 
 /** The account the suite runs as. */
@@ -124,7 +125,9 @@ function writeHeaders(token: string): Record<string, string> {
  * @return The input.
  */
 function textInput(scope: Locator, testId: string): Locator {
-	return scope.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`).first()
+	return scope
+		.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`)
+		.first()
 }
 
 /**
@@ -135,11 +138,15 @@ function textInput(scope: Locator, testId: string): Locator {
  */
 function blankPdf(pages: number): Buffer {
 	const objects: string[] = ['<< /Type /Catalog /Pages 2 0 R >>']
-	const kids = Array.from({ length: pages }, (_, i) => `${3 + 2 * i} 0 R`).join(' ')
+	const kids = Array.from({ length: pages }, (_, i) => `${3 + 2 * i} 0 R`).join(
+		' ',
+	)
 	objects.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages} >>`)
 	for (let i = 0; i < pages; i++) {
 		const text = `BT /F1 48 Tf 200 400 Td (Page ${i + 1}) Tj ET`
-		objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${4 + 2 * i} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`)
+		objects.push(
+			`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${4 + 2 * i} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`,
+		)
 		objects.push(`<< /Length ${text.length} >>\nstream\n${text}\nendstream`)
 	}
 	let body = '%PDF-1.4\n'
@@ -150,7 +157,9 @@ function blankPdf(pages: number): Buffer {
 	})
 	const xref = body.length
 	body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-	body += offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')
+	body += offsets
+		.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`)
+		.join('')
 	body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
 	return Buffer.from(body, 'latin1')
 }
@@ -163,7 +172,12 @@ function blankPdf(pages: number): Buffer {
  * @param ref   The document (informatieobject).
  * @param pages How many pages the PDF has.
  */
-async function putPdfOnDocument(api: APIRequestContext, token: string, ref: string, pages: number): Promise<void> {
+async function putPdfOnDocument(
+	api: APIRequestContext,
+	token: string,
+	ref: string,
+	pages: number,
+): Promise<void> {
 	const headers = { requesttoken: token, 'OCS-APIRequest': 'true' }
 	const document = await showObject(api, 'informatieobject', ref)
 	const name = String(document.fileName)
@@ -172,12 +186,24 @@ async function putPdfOnDocument(api: APIRequestContext, token: string, ref: stri
 		data: { format: 'application/pdf' },
 	})
 	// The folder exists once something asks for the object's files.
-	const folder = await api.get(`${OBJECTS}/informatieobject/${ref}/files`, { headers })
-	expect(folder.ok(), `the document's folder -> ${folder.status()}`).toBeTruthy()
-	const upload = await api.post(`${OBJECTS}/informatieobject/${ref}/folder/upload`, {
+	const folder = await api.get(`${OBJECTS}/informatieobject/${ref}/files`, {
 		headers,
-		multipart: { path: '', 'files[]': { name, mimeType: 'application/pdf', buffer: blankPdf(pages) } },
 	})
+	expect(folder.ok(), `the document's folder -> ${folder.status()}`).toBeTruthy()
+	const upload = await api.post(
+		`${OBJECTS}/informatieobject/${ref}/folder/upload`,
+		{
+			headers,
+			multipart: {
+				path: '',
+				'files[]': {
+					name,
+					mimeType: 'application/pdf',
+					buffer: blankPdf(pages),
+				},
+			},
+		},
+	)
 	expect(upload.ok(), `the PDF upload -> ${upload.status()}`).toBeTruthy()
 }
 
@@ -214,9 +240,18 @@ async function addRule(
 	await expect(dialog).toBeVisible(PAGE_LOAD)
 	await textInput(dialog, 'triage-rule-name').fill(rule.name)
 	// The library radio hides its input; choose it by its role and label.
-	await dialog.getByRole('radio', { name: rule.effect === 'out' ? 'Not relevant' : 'Relevant', exact: true }).check({ force: true })
+	await dialog
+		.getByRole('radio', {
+			name: rule.effect === 'out' ? 'Not relevant' : 'Relevant',
+			exact: true,
+		})
+		.check({ force: true })
 	await textInput(dialog, 'triage-rule-senderDomain').fill(rule.senderDomain)
-	const saved = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/review/triage/rules`))
+	const saved = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'POST'
+			&& res.url().endsWith(`/cases/${caseId}/review/triage/rules`),
+	)
 	await dialog.getByTestId('triage-rule-save').click()
 	expect((await saved).ok()).toBeTruthy()
 	await expect(dialog).toBeHidden(PAGE_LOAD)
@@ -232,12 +267,24 @@ async function addRule(
  * @param pages       The pages displayed.
  * @return The unseen required pages the route answers.
  */
-async function reportPagesSeen(api: APIRequestContext, token: string, caseId: string, documentRef: string, pages: number[]): Promise<number[]> {
-	const res = await api.post(review(caseId, `/documents/${documentRef}/pages-seen`), {
-		headers: writeHeaders(token),
-		data: { pages, pageCount: 3 },
-	})
-	expect(res.ok(), `pages seen -> ${res.status()} ${await res.text()}`).toBeTruthy()
+async function reportPagesSeen(
+	api: APIRequestContext,
+	token: string,
+	caseId: string,
+	documentRef: string,
+	pages: number[],
+): Promise<number[]> {
+	const res = await api.post(
+		review(caseId, `/documents/${documentRef}/pages-seen`),
+		{
+			headers: writeHeaders(token),
+			data: { pages, pageCount: 3 },
+		},
+	)
+	expect(
+		res.ok(),
+		`pages seen -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	return ((await res.json()).unseen ?? []) as number[]
 }
 
@@ -290,8 +337,16 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 				},
 			})
 			const ref = objectId(document)
-			await createObject(api, token, 'zaakinformatieobject', { case: caseId, informatieobject: ref })
-			await createObject(api, token, 'documentReview', { case: caseId, documentRef: ref, relevance, pageCount: 3 })
+			await createObject(api, token, 'zaakinformatieobject', {
+				case: caseId,
+				informatieobject: ref,
+			})
+			await createObject(api, token, 'documentReview', {
+				case: caseId,
+				documentRef: ref,
+				relevance,
+				pageCount: 3,
+			})
 			documents.push(ref)
 			titles.push(title)
 		}
@@ -301,10 +356,16 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', SECOND_REVIEWER, PASSWORD)
-		const joined = await provisioning.post(`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}/groups?format=json`, {
-			form: { groupid: STAFF_GROUP },
-		})
-		expect(joined.ok(), `add the reviewer to ${STAFF_GROUP} -> ${joined.status()}`).toBeTruthy()
+		const joined = await provisioning.post(
+			`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}/groups?format=json`,
+			{
+				form: { groupid: STAFF_GROUP },
+			},
+		)
+		expect(
+			joined.ok(),
+			`add the reviewer to ${STAFF_GROUP} -> ${joined.status()}`,
+		).toBeTruthy()
 
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
@@ -319,99 +380,227 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 				['reviewBatch', 'case'],
 				['triageRule', 'case'],
 			]) {
-				const res = await api.get(`${OBJECTS}/${schema}?${field}=${caseId}&_limit=200`, { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
-				const rows = res.ok() ? (((await res.json())?.results ?? []) as any[]) : []
-				serverMade.push(...rows.map((row): [string, string] => [schema, objectId(row)]))
+				const res = await api.get(
+					`${OBJECTS}/${schema}?${field}=${caseId}&_limit=200`,
+					{
+						headers: {
+							'OCS-APIRequest': 'true',
+							Accept: 'application/json',
+						},
+					},
+				)
+				const rows = res.ok()
+					? (((await res.json())?.results ?? []) as any[])
+					: []
+				serverMade.push(
+					...rows.map((row): [string, string] => [schema, objectId(row)]),
+				)
 			}
 		}
 		for (const [schema, id] of serverMade) {
 			await tryDeleteObject(api, token, schema, id)
 		}
+		// A review batch hands its reviewer an engine task ("Review the batch
+		// ..."), which is not an OpenRegister object, so nothing above reaches
+		// it and it stayed on the Tasks list after the run. The engine has no
+		// delete: cancel each open task on the run's cases, best effort (a
+		// finished task answers 409).
+		for (const caseId of cases) {
+			const res = await api.get(
+				`${FLOW_TASKS_BASE}?scope=all&objectUuid=${caseId}&limit=200`,
+				{
+					headers: {
+						'OCS-APIRequest': 'true',
+						Accept: 'application/json',
+					},
+				},
+			)
+			const tasks = res.ok()
+				? (((await res.json())?.results ?? []) as any[])
+				: []
+			for (const task of tasks) {
+				const uuid = String(task?.uuid ?? task?.id ?? '')
+				if (uuid === '') {
+					continue
+				}
+				await api
+					.post(`${FLOW_TASKS_BASE}/${uuid}/cancel`, {
+						headers: {
+							requesttoken: token,
+							'OCS-APIRequest': 'true',
+							'Content-Type': 'application/json',
+						},
+						data: {},
+					})
+					.catch(() => undefined)
+			}
+		}
 		await cleanupRunObjects(api, token, ['documentReview', ...FIXTURE_SCHEMAS])
-		await provisioning.delete(`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}?format=json`)
+		await provisioning.delete(
+			`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}?format=json`,
+		)
 		await Promise.all([api?.dispose(), provisioning?.dispose()])
 	})
 
-	// @e2e openspec/specs/woo-review-triage/spec.md#scenario-a-woo-verzoek-reviews-its-documents-through-the-generic-capability
-	// @e2e openspec/specs/document-review/spec.md#scenario-a-rule-sets-aside-newsletters
-	// @e2e openspec/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
-	// @e2e openspec/specs/document-review/spec.md#scenario-out-of-scope-needs-no-verdict-and-both-counts-are-reported
-	// @e2e openspec/specs/document-review/spec.md#scenario-two-batches-for-two-reviewers
-	// @e2e openspec/specs/document-review/spec.md#scenario-a-document-cannot-be-in-two-open-batches
-	// @e2e openspec/specs/document-review/spec.md#scenario-a-verdict-set-without-opening-is-refused
-	test('apply rules, overturn one, two batches, pages seen, refused, finish and decide', async ({ page, request }) => {
+	// @e2e woo-review-triage::a-woo-verzoek-reviews-its-documents-through-the-generic-capability
+	// @e2e document-review::a-rule-sets-aside-newsletters
+	// @e2e document-review::a-reviewer-overturns-a-rule
+	// @e2e document-review::out-of-scope-needs-no-verdict-and-both-counts-are-reported
+	// @e2e document-review::two-batches-for-two-reviewers
+	// @e2e document-review::a-document-cannot-be-in-two-open-batches
+	// @e2e document-review::a-verdict-set-without-opening-is-refused
+	test('apply rules, overturn one, two batches, pages seen, refused, finish and decide', async ({
+		page,
+		request,
+	}) => {
 		test.setTimeout(journeyBudget(8))
 		const senders = [
 			...Array(4).fill(`redactie@${NEWSLETTER_DOMAIN}`),
 			`a.jansen@${MUNICIPAL_DOMAIN}`,
 			`p.devries@${MUNICIPAL_DOMAIN}`,
 		] as string[]
-		const { caseId, documents, titles } = await wooCaseWithMail('Fietspad', senders)
+		const { caseId, documents, titles } = await wooCaseWithMail(
+			'Fietspad',
+			senders,
+		)
 		const newsletters = documents.slice(0, 4)
 		const municipal = documents.slice(4)
 		const overturned = newsletters[0]
-		const woo = await listObjects(request, 'caseType', { identifier: 'woo-verzoek' })
-		expect(woo[0]?.documentReview?.enabled, 'the seeded woo-verzoek switches document review on').toBe(true)
+		const woo = await listObjects(request, 'caseType', {
+			identifier: 'woo-verzoek',
+		})
+		expect(
+			woo[0]?.documentReview?.enabled,
+			'the seeded woo-verzoek switches document review on',
+		).toBe(true)
 
 		await openReview(page, caseId)
-		await expect(page.getByTestId('document-review-tile-unmarked').locator('.document-review__tile-value')).toHaveText('6')
+		await expect(
+			page
+				.getByTestId('document-review-tile-unmarked')
+				.locator('.document-review__tile-value'),
+		).toHaveText('6')
 
 		// 1. Two rules, applied without opening a document.
-		await addRule(page, caseId, { name: NEWSLETTER_RULE, effect: 'out', senderDomain: NEWSLETTER_DOMAIN })
-		await addRule(page, caseId, { name: MUNICIPAL_RULE, effect: 'in', senderDomain: MUNICIPAL_DOMAIN })
+		await addRule(page, caseId, {
+			name: NEWSLETTER_RULE,
+			effect: 'out',
+			senderDomain: NEWSLETTER_DOMAIN,
+		})
+		await addRule(page, caseId, {
+			name: MUNICIPAL_RULE,
+			effect: 'in',
+			senderDomain: MUNICIPAL_DOMAIN,
+		})
 		const rows = page.getByTestId('document-review-rule-row')
 		await expect(rows).toHaveCount(2, PAGE_LOAD)
-		await expect(rows.filter({ hasText: NEWSLETTER_RULE }).getByTestId('document-review-rule-conditions')).toHaveText(
-			`Sender domain is ${NEWSLETTER_DOMAIN}`,
-		)
+		await expect(
+			rows
+				.filter({ hasText: NEWSLETTER_RULE })
+				.getByTestId('document-review-rule-conditions'),
+		).toHaveText(`Sender domain is ${NEWSLETTER_DOMAIN}`)
 
 		const apply = page.getByTestId('document-review-apply-rules')
 		await expect(apply).toHaveText(/Apply the rules to 6 documents/)
-		const applied = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/review/triage/apply`))
+		const applied = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/review/triage/apply`),
+		)
 		await apply.click()
 		expect((await applied).ok()).toBeTruthy()
-		await expect(page.getByTestId('document-review-applied')).toHaveText(/The rules marked 6 documents\./)
-		await expect(rows.filter({ hasText: NEWSLETTER_RULE }).getByTestId('document-review-rule-decided')).toHaveText('4 documents', PAGE_LOAD)
-		await expect(rows.filter({ hasText: MUNICIPAL_RULE }).getByTestId('document-review-rule-decided')).toHaveText('2 documents')
+		await expect(page.getByTestId('document-review-applied')).toHaveText(
+			/The rules marked 6 documents\./,
+		)
+		await expect(
+			rows
+				.filter({ hasText: NEWSLETTER_RULE })
+				.getByTestId('document-review-rule-decided'),
+		).toHaveText('4 documents', PAGE_LOAD)
+		await expect(
+			rows
+				.filter({ hasText: MUNICIPAL_RULE })
+				.getByTestId('document-review-rule-decided'),
+		).toHaveText('2 documents')
 
 		const marked = await listObjects(request, 'documentReview', { case: caseId })
-		const setAside = marked.filter((row: any) => row.relevance === 'out-of-scope' && row.rule === NEWSLETTER_RULE)
-		expect(setAside.map((row: any) => row.documentRef).sort()).toEqual([...newsletters].sort())
+		const setAside = marked.filter(
+			(row: any) =>
+				row.relevance === 'out-of-scope' && row.rule === NEWSLETTER_RULE,
+		)
+		expect(setAside.map((row: any) => row.documentRef).sort()).toEqual(
+			[...newsletters].sort(),
+		)
 		for (const row of setAside) {
 			expect(row.relevanceSource).toBe('rule')
 		}
 
 		// 2. A reviewer overturns one newsletter, through the route the review viewer calls (task 5.1).
-		const overturn = await request.post(review(caseId, `/documents/${overturned}/relevance`), {
-			headers: writeHeaders(await getRequestToken(request)),
-			data: { relevance: 'in-scope' },
-		})
+		const overturn = await request.post(
+			review(caseId, `/documents/${overturned}/relevance`),
+			{
+				headers: writeHeaders(await getRequestToken(request)),
+				data: { relevance: 'in-scope' },
+			},
+		)
 		expect(overturn.ok(), `overturn -> ${overturn.status()}`).toBeTruthy()
 		// Applying the rules again leaves it in scope; nothing is unmarked, so the page offers no apply.
-		const again = await request.post(review(caseId, '/triage/apply'), { headers: writeHeaders(await getRequestToken(request)) })
+		const again = await request.post(review(caseId, '/triage/apply'), {
+			headers: writeHeaders(await getRequestToken(request)),
+		})
 		expect(again.ok()).toBeTruthy()
-		const kept = (await listObjects(request, 'documentReview', { case: caseId, documentRef: overturned }))[0]
+		const kept = (
+			await listObjects(request, 'documentReview', {
+				case: caseId,
+				documentRef: overturned,
+			})
+		)[0]
 		expect(kept.relevance).toBe('in-scope')
 		expect(kept.relevanceSource).toBe('reviewer')
 		expect(kept.overturnedRule).toBe(NEWSLETTER_RULE)
 
 		await openReview(page, caseId)
-		await expect(rows.filter({ hasText: NEWSLETTER_RULE })).toContainText('1 overturned by a reviewer', PAGE_LOAD)
+		await expect(rows.filter({ hasText: NEWSLETTER_RULE })).toContainText(
+			'1 overturned by a reviewer',
+			PAGE_LOAD,
+		)
 		// Relevant 3, not relevant 3, nothing unmarked; only relevant documents wait for a verdict.
-		await expect(page.getByTestId('document-review-tile-in-scope').locator('.document-review__tile-value')).toHaveText('3')
-		await expect(page.getByTestId('document-review-tile-out-of-scope').locator('.document-review__tile-value')).toHaveText('3')
-		await expect(page.getByTestId('document-review-tile-unmarked').locator('.document-review__tile-value')).toHaveText('0')
-		await expect(page.getByTestId('document-review-tile-outstanding').locator('.document-review__tile-value')).toHaveText('3')
+		await expect(
+			page
+				.getByTestId('document-review-tile-in-scope')
+				.locator('.document-review__tile-value'),
+		).toHaveText('3')
+		await expect(
+			page
+				.getByTestId('document-review-tile-out-of-scope')
+				.locator('.document-review__tile-value'),
+		).toHaveText('3')
+		await expect(
+			page
+				.getByTestId('document-review-tile-unmarked')
+				.locator('.document-review__tile-value'),
+		).toHaveText('0')
+		await expect(
+			page
+				.getByTestId('document-review-tile-outstanding')
+				.locator('.document-review__tile-value'),
+		).toHaveText('3')
 		await expect(apply).toBeDisabled()
 
 		// 3. Two batches for two reviewers: by the rule that marked them, and by a list.
 		const batches: any[] = []
-		const makeBatch = async (fill: (dialog: Locator) => Promise<void>): Promise<void> => {
+		const makeBatch = async (
+			fill: (dialog: Locator) => Promise<void>,
+		): Promise<void> => {
 			await page.getByTestId('document-review-new-batch').click()
 			const dialog = page.getByTestId('review-batch-dialog')
 			await expect(dialog).toBeVisible(PAGE_LOAD)
 			await fill(dialog)
-			const made = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/review/batches`))
+			const made = page.waitForResponse(
+				(res) =>
+					res.request().method() === 'POST'
+					&& res.url().endsWith(`/cases/${caseId}/review/batches`),
+			)
 			await dialog.getByTestId('review-batch-create').click()
 			const answer = await made
 			expect(answer.status(), await answer.text()).toBe(201)
@@ -425,106 +614,209 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		})
 		await makeBatch(async (dialog) => {
 			await textInput(dialog, 'review-batch-name').fill('Teruggehaald')
-			await textInput(dialog, `review-batch-${HANDLER_FIELD}`).fill(SECOND_REVIEWER)
+			await textInput(dialog, `review-batch-${HANDLER_FIELD}`).fill(
+				SECOND_REVIEWER,
+			)
 			// Every open document starts ticked (ReviewBatchDialog): untick the two in Gemeentepost.
 			for (const ref of municipal) {
-				await dialog.getByRole('checkbox', { name: ref }).uncheck({ force: true })
+				await dialog
+					.getByRole('checkbox', { name: ref })
+					.uncheck({ force: true })
 			}
-			await dialog.getByRole('checkbox', { name: overturned }).check({ force: true })
+			await dialog
+				.getByRole('checkbox', { name: overturned })
+				.check({ force: true })
 		})
 		for (const made of batches) {
-			expect(made.taskCreated, 'each reviewer gets a task naming the batch').toBe(true)
+			expect(
+				made.taskCreated,
+				'each reviewer gets a task naming the batch',
+			).toBe(true)
 		}
 		expect(batches[0].batch.documents.sort()).toEqual([...municipal].sort())
 
 		const table = page.getByTestId('document-review-batch')
 		await expect(table).toHaveCount(2, PAGE_LOAD)
 		await expect(table.filter({ hasText: 'Gemeentepost' })).toContainText(ADMIN)
-		await expect(table.filter({ hasText: 'Gemeentepost' })).toContainText('0 of 2')
-		await expect(table.filter({ hasText: 'Teruggehaald' })).toContainText(SECOND_REVIEWER)
-		await expect(table.filter({ hasText: 'Teruggehaald' })).toContainText('0 of 1')
+		await expect(table.filter({ hasText: 'Gemeentepost' })).toContainText(
+			'0 of 2',
+		)
+		await expect(table.filter({ hasText: 'Teruggehaald' })).toContainText(
+			SECOND_REVIEWER,
+		)
+		await expect(table.filter({ hasText: 'Teruggehaald' })).toContainText(
+			'0 of 1',
+		)
 
 		// A document is in one open batch only; the dialog says which.
 		await page.getByTestId('document-review-new-batch').click()
 		const third = page.getByTestId('review-batch-dialog')
 		await textInput(third, 'review-batch-name').fill('Nog een')
 		await textInput(third, `review-batch-${HANDLER_FIELD}`).fill(ADMIN)
-		await third.getByRole('checkbox', { name: overturned }).check({ force: true })
+		await third
+			.getByRole('checkbox', { name: overturned })
+			.check({ force: true })
 		await third.getByTestId('review-batch-create').click()
-		await expect(third.getByTestId('review-batch-error')).toContainText('A document is already in another open batch.', PAGE_LOAD)
+		await expect(third.getByTestId('review-batch-error')).toContainText(
+			'A document is already in another open batch.',
+			PAGE_LOAD,
+		)
 		await third.getByTestId('review-batch-cancel').click()
 
 		// 4. Page by page: every page of the two municipal mails, pages 1 and 2 of the overturned one.
 		for (const ref of municipal) {
-			expect(await reportPagesSeen(request, await getRequestToken(request), caseId, ref, [1, 2, 3])).toEqual([])
+			expect(
+				await reportPagesSeen(
+					request,
+					await getRequestToken(request),
+					caseId,
+					ref,
+					[1, 2, 3],
+				),
+			).toEqual([])
 		}
-		expect(await reportPagesSeen(request, await getRequestToken(request), caseId, overturned, [1, 2])).toEqual([3])
+		expect(
+			await reportPagesSeen(
+				request,
+				await getRequestToken(request),
+				caseId,
+				overturned,
+				[1, 2],
+			),
+		).toEqual([3])
 
 		await openReview(page, caseId)
-		await expect(page.getByTestId('document-review-unseen')).toContainText('every required page is seen')
-		await expect(page.locator(`[data-testid="document-review-open-document"][data-document="${overturned}"]`)).toContainText('Pages still to see: 3')
+		await expect(page.getByTestId('document-review-unseen')).toContainText(
+			'every required page is seen',
+		)
+		await expect(
+			page.locator(
+				`[data-testid="document-review-open-document"][data-document="${overturned}"]`,
+			),
+		).toContainText('Pages still to see: 3')
 
 		// A verdict without page 3 is refused, through OpenRegister's API as well as through the dialog.
 		const direct = await request.post(`${OBJECTS}/wooDocumentAssessment`, {
 			headers: writeHeaders(await getRequestToken(request)),
-			data: { caseRef: caseId, documentRef: overturned, classification: 'openbaar' },
+			data: {
+				caseRef: caseId,
+				documentRef: overturned,
+				classification: 'openbaar',
+			},
 		})
-		expect(direct.ok(), 'a direct verdict on a document with an unseen page is refused').toBeFalsy()
+		expect(
+			direct.ok(),
+			'a direct verdict on a document with an unseen page is refused',
+		).toBeFalsy()
 		expect(await direct.text()).toContain('3')
 
 		await clickHeaderAction(page, 'cn-action-document-assess')
 		const assess = page.getByTestId('document-assess-dialog')
 		await expect(assess).toBeVisible(PAGE_LOAD)
 		await assess.getByTestId('document-assess-select-all').check()
-		await assess.getByRole('combobox', { name: 'Assessment for the selected documents' }).click()
-		await page.locator('[role="option"], .vs__dropdown-option').filter({ hasText: /^\s*Public\s*$/ }).first().click()
+		await assess
+			.getByRole('combobox', { name: 'Assessment for the selected documents' })
+			.click()
+		await page
+			.locator('[role="option"], .vs__dropdown-option')
+			.filter({ hasText: /^\s*Public\s*$/ })
+			.first()
+			.click()
 		await assess.getByTestId('document-assess-save').click()
-		await expect(assess.getByTestId(`document-assess-refusal-${overturned}`)).toContainText('Open these pages before giving a verdict: 3.', PAGE_LOAD)
-		await expect(assess.getByTestId(`document-assess-row-${overturned}`)).toBeVisible()
+		await expect(
+			assess.getByTestId(`document-assess-refusal-${overturned}`),
+		).toContainText('Open these pages before giving a verdict: 3.', PAGE_LOAD)
+		await expect(
+			assess.getByTestId(`document-assess-row-${overturned}`),
+		).toBeVisible()
 		for (const ref of municipal) {
-			await expect(assess.getByTestId(`document-assess-row-${ref}`)).toHaveCount(0)
+			await expect(
+				assess.getByTestId(`document-assess-row-${ref}`),
+			).toHaveCount(0)
 		}
 		await assess.getByTestId('document-assess-cancel').click()
 
 		// 5. Try to decide with page 3 unseen: the dialog names the document and offers nothing to save.
 		await clickHeaderAction(page, 'cn-action-assessment-decide')
 		const decide = page.getByTestId('assessment-decision-dialog')
-		await expect(decide.getByTestId('assessment-decision-blocked')).toContainText(titles[0], PAGE_LOAD)
+		await expect(
+			decide.getByTestId('assessment-decision-blocked'),
+		).toContainText(titles[0], PAGE_LOAD)
 		await expect(decide.getByTestId('assessment-decision-save')).toBeDisabled()
 		await decide.getByTestId('assessment-decision-cancel').click()
 
 		// 6. Finish: the last page, then its verdict, then the decision.
-		expect(await reportPagesSeen(request, await getRequestToken(request), caseId, overturned, [3])).toEqual([])
+		expect(
+			await reportPagesSeen(
+				request,
+				await getRequestToken(request),
+				caseId,
+				overturned,
+				[3],
+			),
+		).toEqual([])
 		await page.reload()
 		await clickHeaderAction(page, 'cn-action-document-assess')
-		await expect(assess.getByTestId(`document-assess-row-${overturned}`)).toBeVisible(PAGE_LOAD)
+		await expect(
+			assess.getByTestId(`document-assess-row-${overturned}`),
+		).toBeVisible(PAGE_LOAD)
 		await assess.getByTestId(`document-assess-select-${overturned}`).check()
-		await assess.getByRole('combobox', { name: 'Assessment for the selected documents' }).click()
-		await page.locator('[role="option"], .vs__dropdown-option').filter({ hasText: /^\s*Public\s*$/ }).first().click()
+		await assess
+			.getByRole('combobox', { name: 'Assessment for the selected documents' })
+			.click()
+		await page
+			.locator('[role="option"], .vs__dropdown-option')
+			.filter({ hasText: /^\s*Public\s*$/ })
+			.first()
+			.click()
 		await assess.getByTestId('document-assess-save').click()
-		await expect(assess.getByTestId('document-assess-empty')).toBeVisible(PAGE_LOAD)
+		await expect(assess.getByTestId('document-assess-empty')).toBeVisible(
+			PAGE_LOAD,
+		)
 		await assess.getByTestId('document-assess-cancel').click()
 
 		await clickHeaderAction(page, 'cn-action-assessment-decide')
-		await expect(decide.getByTestId('assessment-decision-blocked')).toHaveCount(0, PAGE_LOAD)
-		const decided = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/woo/decision`))
+		await expect(decide.getByTestId('assessment-decision-blocked')).toHaveCount(
+			0,
+			PAGE_LOAD,
+		)
+		const decided = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/woo/decision`),
+		)
 		await decide.getByTestId('assessment-decision-save').click()
 		expect((await decided).status()).toBe(200)
-		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(PAGE_LOAD)
-		expect((await showObject(request, 'case', caseId)).wooPublicationStatus).toBe('ready')
+		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(
+			PAGE_LOAD,
+		)
+		expect(
+			(await showObject(request, 'case', caseId)).wooPublicationStatus,
+		).toBe('ready')
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-the-closing-step-waits-for-the-last-page
-	test('every document has its verdict but one page is unseen: the decision is refused, naming it', async ({ page }) => {
+	// @e2e document-review::the-closing-step-waits-for-the-last-page
+	test('every document has its verdict but one page is unseen: the decision is refused, naming it', async ({
+		page,
+	}) => {
 		test.setTimeout(journeyBudget(2))
-		const { caseId, documents } = await wooCaseWithMail('Laatste-pagina', [`a.jansen@${MUNICIPAL_DOMAIN}`], 'in-scope')
+		const { caseId, documents } = await wooCaseWithMail(
+			'Laatste-pagina',
+			[`a.jansen@${MUNICIPAL_DOMAIN}`],
+			'in-scope',
+		)
 		const ref = documents[0]
 
 		// The verdict first, before any batch requires a page; then the batch requires pages 1 to 3.
-		const assessed = await api.post(`/index.php/apps/dossiq/api/cases/${caseId}/woo/assessment`, {
-			headers: writeHeaders(token),
-			data: { assessments: [{ documentRef: ref, classification: 'openbaar' }] },
-		})
+		const assessed = await api.post(
+			`/index.php/apps/dossiq/api/cases/${caseId}/woo/assessment`,
+			{
+				headers: writeHeaders(token),
+				data: {
+					assessments: [{ documentRef: ref, classification: 'openbaar' }],
+				},
+			},
+		)
 		expect(assessed.status(), await assessed.text()).toBe(200)
 		const batch = await api.post(review(caseId, '/batches'), {
 			headers: writeHeaders(token),
@@ -536,35 +828,62 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		await clickHeaderAction(page, 'cn-action-assessment-decide')
 		const decide = page.getByTestId('assessment-decision-dialog')
-		await expect(decide.getByTestId('assessment-decision-blocked')).toHaveCount(0, PAGE_LOAD)
-		const refused = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/woo/decision`))
+		await expect(decide.getByTestId('assessment-decision-blocked')).toHaveCount(
+			0,
+			PAGE_LOAD,
+		)
+		const refused = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/woo/decision`),
+		)
 		await decide.getByTestId('assessment-decision-save').click()
 		const answer = await refused
 		expect(answer.status()).toBe(409)
 		const body = await answer.json()
-		expect(JSON.stringify(body.unseen), 'the refusal names the document and page 3').toContain(ref)
+		expect(
+			JSON.stringify(body.unseen),
+			'the refusal names the document and page 3',
+		).toContain(ref)
 		expect(JSON.stringify(body.unseen)).toContain('3')
-		await expect(decide.getByTestId('assessment-decision-error')).toContainText('The decision waits until every required page has been seen.')
+		await expect(decide.getByTestId('assessment-decision-error')).toContainText(
+			'The decision waits until every required page has been seen.',
+		)
 		await expect(decide.getByTestId('assessment-decision-done')).toHaveCount(0)
 
 		// The last page, and the same dialog records the decision.
 		expect(await reportPagesSeen(api, token, caseId, ref, [3])).toEqual([])
-		const decided = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/woo/decision`))
+		const decided = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/woo/decision`),
+		)
 		await decide.getByTestId('assessment-decision-save').click()
 		expect((await decided).status()).toBe(200)
-		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(PAGE_LOAD)
+		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(
+			PAGE_LOAD,
+		)
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-the-viewer-reports-each-displayed-page-once
-	test('a reviewer pages through a document twice in the review viewer and each page is reported once', async ({ page }) => {
+	// @e2e document-review::the-viewer-reports-each-displayed-page-once
+	test('a reviewer pages through a document twice in the review viewer and each page is reported once', async ({
+		page,
+	}) => {
 		test.setTimeout(journeyBudget(3))
-		const { caseId, documents } = await wooCaseWithMail('Bladeren', [`a.jansen@${MUNICIPAL_DOMAIN}`], 'in-scope')
+		const { caseId, documents } = await wooCaseWithMail(
+			'Bladeren',
+			[`a.jansen@${MUNICIPAL_DOMAIN}`],
+			'in-scope',
+		)
 		const ref = documents[0]
 		await putPdfOnDocument(api, token, ref, 3)
 
 		const reported: number[] = []
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && req.url().endsWith(`/review/documents/${ref}/pages-seen`)) {
+			if (
+				req.method() === 'POST'
+				&& req.url().endsWith(`/review/documents/${ref}/pages-seen`)
+			) {
 				reported.push(...((req.postDataJSON()?.pages ?? []) as number[]))
 			}
 		})
@@ -573,47 +892,107 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		const assess = page.getByTestId('document-assess-dialog')
 		await assess.getByTestId(`document-assess-read-${ref}`).click()
 		const viewer = assess.getByTestId('paged-document')
-		await expect(viewer.getByTestId('paged-document-page-3')).toBeAttached(PAGE_LOAD)
+		await expect(viewer.getByTestId('paged-document-page-3')).toBeAttached(
+			PAGE_LOAD,
+		)
 		// The first page is in view as the document opens; the last is not until the reviewer scrolls to it.
-		await expect(viewer.getByTestId('paged-document-page-1').getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
-		await expect(viewer.getByTestId('paged-document-page-3').getByTestId('paged-document-seen')).toHaveCount(0)
+		await expect(
+			viewer
+				.getByTestId('paged-document-page-1')
+				.getByTestId('paged-document-seen'),
+		).toBeVisible(PAGE_LOAD)
+		await expect(
+			viewer
+				.getByTestId('paged-document-page-3')
+				.getByTestId('paged-document-seen'),
+		).toHaveCount(0)
 
 		for (let pass = 0; pass < 2; pass++) {
 			for (const n of [1, 2, 3]) {
-				await viewer.getByTestId(`paged-document-page-${n}`).scrollIntoViewIfNeeded()
-				await expect(viewer.getByTestId(`paged-document-page-${n}`).getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
+				await viewer
+					.getByTestId(`paged-document-page-${n}`)
+					.scrollIntoViewIfNeeded()
+				await expect(
+					viewer
+						.getByTestId(`paged-document-page-${n}`)
+						.getByTestId('paged-document-seen'),
+				).toBeVisible(PAGE_LOAD)
 			}
 		}
-		await expect(viewer.getByTestId('paged-document-progress')).toHaveText('Seen 3 of 3 pages')
+		await expect(viewer.getByTestId('paged-document-progress')).toHaveText(
+			'Seen 3 of 3 pages',
+		)
 		await expect.poll(() => [...reported].sort()).toEqual([1, 2, 3])
 		// Nothing of this document is left to see, so its verdict is no longer held back.
 		expect(await reportPagesSeen(api, token, caseId, ref, [1])).toEqual([])
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
-	test('a reviewer marks a rule\'s document in scope from the page', async ({ page }) => {
+	// @e2e document-review::a-reviewer-overturns-a-rule
+	test("a reviewer marks a rule's document in scope from the page", async ({
+		page,
+	}) => {
 		test.setTimeout(journeyBudget(3))
-		const { caseId, documents, titles } = await wooCaseWithMail('Omgedraaid', [`redactie@${NEWSLETTER_DOMAIN}`])
+		const { caseId, documents, titles } = await wooCaseWithMail('Omgedraaid', [
+			`redactie@${NEWSLETTER_DOMAIN}`,
+		])
 		await putPdfOnDocument(api, token, documents[0], 1)
 		await openReview(page, caseId)
-		await addRule(page, caseId, { name: NEWSLETTER_RULE, effect: 'out', senderDomain: NEWSLETTER_DOMAIN })
+		await addRule(page, caseId, {
+			name: NEWSLETTER_RULE,
+			effect: 'out',
+			senderDomain: NEWSLETTER_DOMAIN,
+		})
 		await page.getByTestId('document-review-apply-rules').click()
-		await expect(page.getByTestId('document-review-applied')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByTestId('document-review-applied')).toBeVisible(
+			PAGE_LOAD,
+		)
 
 		// Set aside, so not under "What is still open": the reviewer finds it under the rule, by its title.
-		const row = page.getByTestId('document-review-rule-row').filter({ hasText: NEWSLETTER_RULE })
-		await row.getByRole('button', { name: `Actions for rule ${NEWSLETTER_RULE}` }).click()
+		const row = page
+			.getByTestId('document-review-rule-row')
+			.filter({ hasText: NEWSLETTER_RULE })
+		await row
+			.getByRole('button', { name: `Actions for rule ${NEWSLETTER_RULE}` })
+			.click()
 		await page.getByRole('menuitem', { name: 'Show its documents' }).click()
-		await row.getByTestId(`document-review-rule-document-${documents[0]}`).filter({ hasText: titles[0] }).click()
+		await row
+			.getByTestId(`document-review-rule-document-${documents[0]}`)
+			.filter({ hasText: titles[0] })
+			.click()
 
 		const dialog = page.getByTestId('review-document-dialog')
-		await expect(dialog.getByTestId('review-document-rule')).toContainText(NEWSLETTER_RULE, PAGE_LOAD)
-		await expect(dialog.getByTestId('paged-document-page-1').getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
+		await expect(dialog.getByTestId('review-document-rule')).toContainText(
+			NEWSLETTER_RULE,
+			PAGE_LOAD,
+		)
+		await expect(
+			dialog
+				.getByTestId('paged-document-page-1')
+				.getByTestId('paged-document-seen'),
+		).toBeVisible(PAGE_LOAD)
 		await dialog.getByTestId('review-document-in').click()
 		await expect(dialog).toBeHidden(PAGE_LOAD)
 
-		await expect(page.getByTestId('document-review-rule-row').filter({ hasText: NEWSLETTER_RULE })).toContainText('1 overturned by a reviewer', PAGE_LOAD)
-		const reviews = await (await api.get(`${OBJECTS}/documentReview?case=${caseId}&documentRef=${documents[0]}`, { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })).json()
-		expect(reviews.results?.[0]).toMatchObject({ relevance: 'in-scope', relevanceSource: 'reviewer', overturnedRule: NEWSLETTER_RULE })
+		await expect(
+			page
+				.getByTestId('document-review-rule-row')
+				.filter({ hasText: NEWSLETTER_RULE }),
+		).toContainText('1 overturned by a reviewer', PAGE_LOAD)
+		const reviews = await (
+			await api.get(
+				`${OBJECTS}/documentReview?case=${caseId}&documentRef=${documents[0]}`,
+				{
+					headers: {
+						'OCS-APIRequest': 'true',
+						Accept: 'application/json',
+					},
+				},
+			)
+		).json()
+		expect(reviews.results?.[0]).toMatchObject({
+			relevance: 'in-scope',
+			relevanceSource: 'reviewer',
+			overturnedRule: NEWSLETTER_RULE,
+		})
 	})
 })

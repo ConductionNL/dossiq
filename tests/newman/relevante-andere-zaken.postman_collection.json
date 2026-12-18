@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "b3a1f0c2-7d4e-4e2a-9c1b-related-case-linking",
 		"name": "Dossiq ZGW relevanteAndereZaken (related-case-linking)",
-		"description": "Contract tests for the bidirectional relevanteAndereZaken mapping on the ZRC Zaak resource (related-case-linking). Verifies: outbound relevanteAndereZaken is present as an array (empty when no relations), inbound PATCH with a valid local zaak URL creates the symmetric relation and is re-emitted, and an unresolvable relation URL is rejected with the standard ZGW validation error. Self-contained and idempotent: seeds a zaaktype + two zaken and deletes them in teardown.\n\n@spec openspec/changes/related-case-linking/specs/zgw-api-mapping/spec.md\n\n@newman exclude Not dead: the /api/zgw/zaken and /api/zgw/catalogi routes are live in appinfo/routes.php, and the collection runs locally through tests/newman/run-all.sh. It has never run in CI because it sits outside newman-collection-path 'data' and the caller sets enable-newman false. See the comment on enable-newman in .github/workflows/code-quality.yml.",
+		"description": "Contract tests for the bidirectional relevanteAndereZaken mapping on the ZRC Zaak resource (related-case-linking). Verifies: outbound relevanteAndereZaken is present as an array (empty when no relations), inbound PATCH with a valid local zaak URL creates the symmetric relation and is re-emitted, and an unresolvable relation URL is rejected with the standard ZGW validation error. Self-contained and idempotent: seeds a zaaktype + two zaken and deletes them in teardown.\n\n@spec openspec/specs/zgw-api-mapping/spec.md\n\n@newman exclude Not dead: the /api/zgw/zaken and /api/zgw/catalogi routes are live in appinfo/routes.php, and the collection runs locally through tests/newman/run-all.sh. It has never run in CI because it sits outside newman-collection-path 'data' and the caller sets enable-newman false. See the comment on enable-newman in .github/workflows/code-quality.yml.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
@@ -68,11 +68,59 @@
 						"exec": [
 							"pm.test('zaaktype created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]) })",
 							"var b = pm.response.json()",
-							"pm.collectionVariables.set('zaaktype_url', b.url || '')"
+							"pm.collectionVariables.set('zaaktype_url', b.url || '')",
+							"pm.collectionVariables.set('zaaktype_uuid', b.uuid || (b.url || '').split('/').pop())"
 						]
 					}
 				}
 			]
+		},
+		{
+			"name": "Catalogi — Publish zaaktype",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// A zaak may only be created on a published zaaktype (ZGW refuses a concept one: code not-published).",
+							"pm.test('zaaktype published', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]) })"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_uuid}}/publish",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"zgw",
+						"catalogi",
+						"v1",
+						"zaaktypen",
+						"{{zaaktype_uuid}}",
+						"publish"
+					]
+				}
+			}
 		},
 		{
 			"name": "Zaken — Create zaak A",
@@ -326,9 +374,9 @@
 				"method": "DELETE",
 				"header": [ { "key": "OCS-APIRequest", "value": "true" } ],
 				"url": {
-					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_url}}",
+					"raw": "{{base_url}}/api/zgw/catalogi/v1/zaaktypen/{{zaaktype_uuid}}",
 					"host": ["{{base_url}}"],
-					"path": ["api", "zgw", "catalogi", "v1", "zaaktypen", "{{zaaktype_url}}"]
+					"path": ["api", "zgw", "catalogi", "v1", "zaaktypen", "{{zaaktype_uuid}}"]
 				}
 			},
 			"event": [

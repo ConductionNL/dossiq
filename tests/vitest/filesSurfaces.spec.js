@@ -8,8 +8,14 @@
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { addSurfaces, installFilesSurfaces, isObjectPage, loadFilesSurfaces, resetFilesSurfaces } from '../../src/services/filesSurfaces.js'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+	addSurfaces,
+	installFilesSurfaces,
+	isObjectPage,
+	loadFilesSurfaces,
+	resetFilesSurfaces,
+} from '../../src/services/filesSurfaces.js'
 
 const BARE = `<!DOCTYPE html><html><head>
 <link rel="stylesheet" href="/core/css/server.css?v=1">
@@ -26,8 +32,10 @@ const BARE = `<!DOCTYPE html><html><head>
  * Put a page that already carries core's stylesheet and script and dossiq's initial state.
  */
 function seedPage() {
-	document.head.innerHTML = '<link rel="stylesheet" href="/core/css/server.css?v=1"><script nonce="page" src="/core/l10n/en.js?v=1"></script>'
-	document.body.innerHTML = '<input type="hidden" id="initial-state-dossiq-version" value="bmV3">'
+	document.head.innerHTML =
+		'<link rel="stylesheet" href="/core/css/server.css?v=1"><script nonce="page" src="/core/l10n/en.js?v=1"></script>'
+	document.body.innerHTML =
+		'<input type="hidden" id="initial-state-dossiq-version" value="bmV3">'
 }
 
 /**
@@ -47,12 +55,26 @@ describe('addSurfaces', () => {
 		loadAddedScripts()
 
 		expect(await done).toBe(2)
-		expect(document.getElementById('initial-state-files-config').value).toBe('e30=')
-		expect(document.getElementById('initial-state-dossiq-version').value).toBe('bmV3')
-		expect([...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href')))
-			.toEqual(['/core/css/server.css?v=1', '/apps/files_sharing/css/icons.css?v=1'])
+		expect(document.getElementById('initial-state-files-config').value).toBe(
+			'e30=',
+		)
+		expect(document.getElementById('initial-state-dossiq-version').value).toBe(
+			'bmV3',
+		)
+		expect(
+			[...document.querySelectorAll('link[rel="stylesheet"]')].map((l) =>
+				l.getAttribute('href'),
+			),
+		).toEqual([
+			'/core/css/server.css?v=1',
+			'/apps/files_sharing/css/icons.css?v=1',
+		])
 		const scripts = [...document.head.querySelectorAll('script[src]')]
-		expect(scripts.map((s) => s.getAttribute('src'))).toEqual(['/core/l10n/en.js?v=1', '/dist/files-init.js?v=1', '/apps/text/js/text-files.mjs?v=1'])
+		expect(scripts.map((s) => s.getAttribute('src'))).toEqual([
+			'/core/l10n/en.js?v=1',
+			'/dist/files-init.js?v=1',
+			'/apps/text/js/text-files.mjs?v=1',
+		])
 	})
 
 	it('keeps the server order, the module type and the page nonce on the added scripts', () => {
@@ -73,18 +95,26 @@ describe('loadFilesSurfaces', () => {
 	})
 
 	it('fetches the bare page once however often it is asked', async () => {
-		const fetchPage = vi.fn(() => Promise.resolve('<html><head></head><body></body></html>'))
+		const fetchPage = vi.fn(() =>
+			Promise.resolve('<html><head></head><body></body></html>'),
+		)
 
-		await Promise.all([loadFilesSurfaces(fetchPage), loadFilesSurfaces(fetchPage)])
+		await Promise.all([
+			loadFilesSurfaces(fetchPage),
+			loadFilesSurfaces(fetchPage),
+		])
 		await loadFilesSurfaces(fetchPage)
 
 		expect(fetchPage).toHaveBeenCalledTimes(1)
 	})
 
 	it('tries again after a failed fetch', async () => {
-		const fetchPage = vi.fn()
+		const fetchPage = vi
+			.fn()
 			.mockReturnValueOnce(Promise.reject(new Error('offline')))
-			.mockReturnValueOnce(Promise.resolve('<html><head></head><body></body></html>'))
+			.mockReturnValueOnce(
+				Promise.resolve('<html><head></head><body></body></html>'),
+			)
 
 		expect(await loadFilesSurfaces(fetchPage)).toBe(0)
 		await loadFilesSurfaces(fetchPage)
@@ -94,27 +124,41 @@ describe('loadFilesSurfaces', () => {
 })
 
 describe('installFilesSurfaces', () => {
-	let hooks
-	const router = { afterEach: (fn) => hooks.push(fn) }
+	/**
+	 * A minimal event bus.
+	 *
+	 * @return {{subscribe: Function, emit: Function, sent: Array}} The bus.
+	 */
+	function makeBus() {
+		const handlers = {}
+		const sent = []
+		return {
+			sent,
+			subscribe: (name, fn) => {
+				;(handlers[name] = handlers[name] || []).push(fn)
+			},
+			emit: (name, payload) => {
+				sent.push(name)
+				;(handlers[name] || []).forEach((fn) => fn(payload))
+			},
+		}
+	}
 
-	beforeEach(() => {
-		hooks = []
-		vi.useFakeTimers()
-	})
-	afterEach(() => vi.useRealTimers())
-
-	it('loads nothing on a list and loads once on the first object page', () => {
+	it('loads nothing until a files browser asks', () => {
 		const load = vi.fn(() => Promise.resolve(0))
-		installFilesSurfaces(router, load)
-
-		hooks[0]({ matched: [{ path: '/cases' }] })
-		vi.runAllTimers()
+		installFilesSurfaces({ load, bus: makeBus() })
 		expect(load).not.toHaveBeenCalled()
+	})
 
-		hooks[0]({ matched: [{ path: '/cases/:id' }] })
-		hooks[0]({ matched: [{ path: '/contacts/:id' }] })
-		vi.runAllTimers()
+	it('loads when a files browser asks, then tells the browsers', async () => {
+		const bus = makeBus()
+		const load = vi.fn(() => Promise.resolve(3))
+		installFilesSurfaces({ load, bus })
+		bus.emit('cn:files:surfaces-needed', { source: 'cn-files-browser' })
+		await Promise.resolve()
+		await Promise.resolve()
 		expect(load).toHaveBeenCalledTimes(1)
+		expect(bus.sent).toContain('cn:files:surfaces-loaded')
 	})
 
 	it('calls a route with a parameter an object page', () => {

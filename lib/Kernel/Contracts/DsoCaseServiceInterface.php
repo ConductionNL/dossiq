@@ -67,7 +67,7 @@ interface DsoCaseServiceInterface {
 	 * The case is written in the shape the case schema accepts: `caseType` is
 	 * the uuid of the case type the activity mapping names, `status` is that
 	 * type's initial status type, and `dsoStatus` is `submitted`, the DSO-LV
-	 * status the DSO term timer (DsoDeadlineTimer) arms on. A record that names no case type that
+	 * status the integration reports back. A record that names no case type that
 	 * resolves writes nothing and throws: a case on a guessed type is worse
 	 * than a verzoek still waiting in integriq's list.
 	 *
@@ -91,7 +91,7 @@ interface DsoCaseServiceInterface {
 	 * `newStatus` is a DSO-LV value (submitted, in_handling, granted, refused,
 	 * withdrawn), and it lands on `dsoStatus`, the field the schema declares
 	 * for it. The case's own `status` is the uuid of a status type and moves
-	 * through StatusTransitionService, never through a DSO value. The write is
+	 * through `GuardedMove`, never through a DSO value. The write is
 	 * a patch of the fields this act owns, so the case's computed fields are
 	 * not sent back. The linked vergunningaanvraag is synced and a
 	 * VergunningStatusChangedEvent is dispatched for downstream listeners.

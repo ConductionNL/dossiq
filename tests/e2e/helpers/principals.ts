@@ -168,3 +168,37 @@ export async function unprivilegedContext(
 		unprivilegedRequestOptions(baseURL, username, password),
 	)
 }
+
+/**
+ * A request context signed in as a member of the admin's organisation who
+ * holds no admin rights: the reader.
+ *
+ * `unprivilegedContext`'s account belongs to no organisation, so
+ * multitenancy hides every case type from it and a "may read but not edit"
+ * assertion sees nothing to read. This account is the one `ci-seed.sh`
+ * section 2e provisions and enrols in the admin's active organisation.
+ *
+ * @param playwright The Playwright module, from the test fixture.
+ * @param baseURL    The instance under test.
+ * @return A context authenticated as the reader.
+ */
+export async function readerContext(
+	playwright: RequestFactory,
+	baseURL: string,
+): Promise<APIRequestContext> {
+	return playwright.request.newContext(
+		unprivilegedRequestOptions(baseURL, ...readerCredentials()),
+	)
+}
+
+/**
+ * The reader's username and password, as `ci-seed.sh` provisions them.
+ *
+ * @return The username and password.
+ */
+export function readerCredentials(): [string, string] {
+	return [
+		process.env.E2E_READER_NAME ?? 'e2ereader',
+		process.env.E2E_READER_PASS ?? 'e2e-reader-pass',
+	]
+}

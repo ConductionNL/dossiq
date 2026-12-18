@@ -99,12 +99,33 @@ class OpenRegisterArchivalAdapterTest extends TestCase {
 	}//end testAnUnparseableCreationDateGivesNoDestructionDateAndWarns()
 
 	public function testWithoutOpenRegisterTheContainerIsNotConsulted(): void {
+		// Where OpenRegister's TmloService is loaded the container may be asked for it.
+		$consulted = $this->never();
 		if (class_exists('OCA\OpenRegister\Service\TmloService') === true) {
-			$this->markTestSkipped('OpenRegister TmloService is loaded in this environment.');
+			$consulted = $this->any();
 		}
 
+		$this->container->expects($consulted)->method('get');
+
+		$result = $this->adapter()->ingest('b-7', 'f-7', ['bewaartermijn' => 'P2Y', 'creatieDatum' => '2020-01-01']);
+
+		// Either way the term is computed locally: the container yields no TmloService here.
+		$this->assertSame('2022-01-01', $result['destructionDate']);
+	}//end testWithoutOpenRegisterTheContainerIsNotConsulted()
+
+	public function testWithoutTheTmloServiceClassTheContainerIsNeverAsked(): void {
 		$this->container->expects($this->never())->method('get');
 
-		$this->adapter()->ingest('b-7', 'f-7', ['bewaartermijn' => 'P2Y', 'creatieDatum' => '2020-01-01']);
-	}//end testWithoutOpenRegisterTheContainerIsNotConsulted()
+		try {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+				'class_exists',
+				static fn (string $class, bool $autoload = true): bool => (ltrim($class, '\\') === 'OCA\\OpenRegister\\Service\\TmloService' ? false : \class_exists($class, $autoload))
+			);
+			$result = $this->adapter()->ingest('b-8', 'f-8', ['bewaartermijn' => 'P3Y', 'creatieDatum' => '2020-01-01']);
+		} finally {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertSame('2023-01-01', $result['destructionDate']);
+	}//end testWithoutTheTmloServiceClassTheContainerIsNeverAsked()
 }//end class

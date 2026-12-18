@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\Support\AutorisatieScopeFields
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AutorisatieScopeFieldsTest extends TestCase {
 
@@ -50,7 +50,7 @@ class AutorisatieScopeFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAZakenScopeRequiresItsFieldsByPosition(): void {
 		$params = $this->fields()->missingParams(
@@ -80,7 +80,7 @@ class AutorisatieScopeFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNothingIsRequiredWhereTheRuleDoesNotApply(): void {
 		$fields = $this->fields();

@@ -176,7 +176,7 @@ describe('BulkDocumentActionDialog — mark-final', () => {
 		await flushPromises()
 
 		expect(mockError).not.toHaveBeenCalled()
-		expect(mockSuccess).toHaveBeenCalledWith('1 of 2 document(s) updated')
+		expect(mockSuccess).toHaveBeenCalledWith('1 of 2 documents updated')
 	})
 
 	it('drops a join whose document cannot be resolved', async () => {
@@ -308,7 +308,9 @@ describe('BulkDocumentActionDialog opened from a file row', () => {
 				})
 			return Promise.resolve({ data: {} })
 		})
-		mockPost.mockResolvedValue({ data: { results: [{ success: true }, { success: true }] } })
+		mockPost.mockResolvedValue({
+			data: { results: [{ success: true }, { success: true }] },
+		})
 
 		const wrapper = mount(BulkDocumentActionDialog, {
 			props: { mode: 'mark-final', fileIds: [77, 99], caseId: 'case-1' },
@@ -379,29 +381,49 @@ describe('BulkDocumentActionDialog — copy-to-case (DqManageDocuments "Kopiëre
 				return Promise.resolve({
 					data: {
 						results: [
-							{ id: 'case-1', identifier: '2026-0082', title: 'Verlichting fietspad Lindelaan' },
-							{ id: 'case-2', identifier: '2026-0090', title: 'Lantaarnpalen Oost' },
+							{
+								id: 'case-1',
+								identifier: '2026-0082',
+								title: 'Verlichting fietspad Lindelaan',
+							},
+							{
+								id: 'case-2',
+								identifier: '2026-0090',
+								title: 'Lantaarnpalen Oost',
+							},
 						],
 					},
 				})
 			return Promise.resolve({ data: {} })
 		})
 		const wrapper = mount(BulkDocumentActionDialog, {
-			props: { mode: 'copy-to-case', selectedIds: ['join-1'], caseId: 'case-1' },
+			props: {
+				mode: 'copy-to-case',
+				selectedIds: ['join-1'],
+				caseId: 'case-1',
+			},
 		})
 
 		await wrapper.vm.searchCases('Lantaarn')
 		await flushPromises()
 
 		expect(String(mockGet.mock.calls.at(-1)[0])).toContain('_search=Lantaarn')
-		expect(wrapper.vm.caseOptions).toEqual([{ id: 'case-2', label: '2026-0090 · Lantaarnpalen Oost' }])
+		expect(wrapper.vm.caseOptions).toEqual([
+			{ id: 'case-2', label: '2026-0090 · Lantaarnpalen Oost' },
+		])
 	})
 
 	it('posts the documents and the chosen case to the copy endpoint', async () => {
 		const wrapper = mount(BulkDocumentActionDialog, {
-			props: { mode: 'copy-to-case', selectedIds: ['join-1'], caseId: 'case-1' },
+			props: {
+				mode: 'copy-to-case',
+				selectedIds: ['join-1'],
+				caseId: 'case-1',
+			},
 		})
-		await wrapper.setData({ targetCase: { id: 'case-2', label: '2026-0090 · Lantaarnpalen Oost' } })
+		await wrapper.setData({
+			targetCase: { id: 'case-2', label: '2026-0090 · Lantaarnpalen Oost' },
+		})
 
 		await wrapper.vm.onConfirm()
 		await flushPromises()
@@ -416,7 +438,11 @@ describe('BulkDocumentActionDialog — copy-to-case (DqManageDocuments "Kopiëre
 describe('BulkDocumentActionDialog — the gesture each mode runs', () => {
 	it('posts an empty target case when none was chosen', async () => {
 		const wrapper = mount(BulkDocumentActionDialog, {
-			props: { mode: 'copy-to-case', selectedIds: ['join-1'], caseId: 'case-1' },
+			props: {
+				mode: 'copy-to-case',
+				selectedIds: ['join-1'],
+				caseId: 'case-1',
+			},
 		})
 
 		await wrapper.vm.onConfirm()
@@ -447,7 +473,11 @@ describe('BulkDocumentActionDialog — the gesture each mode runs', () => {
 
 	it('answers a promise in every mode', async () => {
 		const wrapper = mount(BulkDocumentActionDialog, {
-			props: { mode: 'confidentiality', selectedIds: ['join-1'], caseId: 'case-1' },
+			props: {
+				mode: 'confidentiality',
+				selectedIds: ['join-1'],
+				caseId: 'case-1',
+			},
 		})
 		await wrapper.setData({ level: 'openbaar' })
 
@@ -457,8 +487,13 @@ describe('BulkDocumentActionDialog — the gesture each mode runs', () => {
 		await flushPromises()
 
 		expect(mockPost).toHaveBeenCalledWith(
-			expect.stringContaining('/apps/dossiq/api/informatieobjecten/bulk/metadata'),
-			{ ids: ['doc-1'], metadata: { vertrouwelijkheidaanduiding: 'openbaar' } },
+			expect.stringContaining(
+				'/apps/dossiq/api/informatieobjecten/bulk/metadata',
+			),
+			{
+				ids: ['doc-1'],
+				metadata: { vertrouwelijkheidaanduiding: 'openbaar' },
+			},
 		)
 	})
 })
@@ -473,13 +508,23 @@ describe('BulkDocumentActionDialog — merge-pdf (DqManageDocuments "Samenvoegen
 		await wrapper.vm.onConfirm()
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/dossier/merge', { fileIds: [11, 12] })
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-1/dossier/merge',
+			{ fileIds: [11, 12] },
+		)
 		expect(mockSuccess).toHaveBeenCalled()
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
 	})
 
-	it('shows the server\'s sentence when the merge is refused', async () => {
-		mockPost.mockRejectedValue({ response: { data: { message: 'Filinq is not installed, so documents cannot be merged' } } })
+	it("shows the server's sentence when the merge is refused", async () => {
+		mockPost.mockRejectedValue({
+			response: {
+				data: {
+					message:
+						'Filinq is not installed, so documents cannot be merged',
+				},
+			},
+		})
 		const wrapper = mount(BulkDocumentActionDialog, {
 			props: { mode: 'merge-pdf', fileIds: [11, 12], caseId: 'case-1' },
 		})
@@ -487,6 +532,8 @@ describe('BulkDocumentActionDialog — merge-pdf (DqManageDocuments "Samenvoegen
 		await wrapper.vm.onConfirm()
 		await flushPromises()
 
-		expect(wrapper.vm.error).toBe('Filinq is not installed, so documents cannot be merged')
+		expect(wrapper.vm.error).toBe(
+			'Filinq is not installed, so documents cannot be merged',
+		)
 	})
 })

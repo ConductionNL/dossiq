@@ -88,7 +88,7 @@ class CaseFederationController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerFailedShareToken(): void {
 		$this->tokens->registerFailedToken(request: $this->request, action: self::THROTTLE_ACTION);
@@ -105,7 +105,7 @@ class CaseFederationController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -222,6 +222,10 @@ class CaseFederationController extends Controller {
 		}
 
 		$result = $this->caseSharingService->revokeFederatedShare($shareId, $user->getUID());
+		if (($result['error'] ?? null) === CaseSharingServiceInterface::SHARE_NOT_FOUND) {
+			return new JSONResponse(['success' => false, 'error' => $result['error']], Http::STATUS_NOT_FOUND);
+		}
+
 		if (isset($result['error']) === true) {
 			return new JSONResponse(['success' => false, 'error' => $result['error']], Http::STATUS_BAD_GATEWAY);
 		}
@@ -241,7 +245,7 @@ class CaseFederationController extends Controller {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-accepts-a-transfer-addressed-to-it-via-its-scoped-token
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -337,7 +341,13 @@ class CaseFederationController extends Controller {
 		}
 
 		$caseId = $this->caseSharingService->getCaseIdForFederatedShare($shareId);
-		if ($caseId !== null && $this->caseSharingService->canUserAccessCase($caseId, $user->getUID()) === false) {
+		if ($caseId === null) {
+			// Fail closed: a share whose case cannot be resolved (unknown, unreadable, or without a case)
+			// is acted on by nobody; before, any signed-in user passed the case-access check here.
+			return new JSONResponse(['success' => false, 'error' => CaseSharingServiceInterface::SHARE_NOT_FOUND], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($this->caseSharingService->canUserAccessCase($caseId, $user->getUID()) === false) {
 			return $this->notAssigned();
 		}
 

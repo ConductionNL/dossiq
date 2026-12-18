@@ -33,7 +33,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Tests\Unit\Architecture;
 /**
  * Reads the effective register and answers which slugs have no surface.
  *
- * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 class SchemaSurfaceScanner {
 	/**
@@ -72,7 +72,7 @@ class SchemaSurfaceScanner {
 	 *
 	 * @return array<int, string> The slugs, sorted, without duplicates.
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function declaredSlugs(): array {
 		$slugs = array_keys($this->schemas());
@@ -86,7 +86,7 @@ class SchemaSurfaceScanner {
 	 *
 	 * @return array<int, string> The orphans, sorted.
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function orphanSlugs(): array {
 		$schemas = $this->schemas();

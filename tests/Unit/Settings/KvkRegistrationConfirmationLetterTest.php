@@ -101,11 +101,13 @@ class KvkRegistrationConfirmationLetterTest extends TestCase {
 		$zip->close();
 
 		$needles = [
-			'Fenna Roelofs',
+			'mevrouw F. Roelofs',
+			'Bakkerij De Gouden Korst',
 			'Broodmarkt 12',
 			'3811 KX Amersfoort',
 			'HR-2026-0412',
-			'Ingeschreven handelsnamen: Bakkerij De Gouden Korst, De Gouden Korst Banket.',
+			'De Gouden Korst Banket',
+			'Vastgelegde gegevens',
 			'Sanne Verhoeven',
 			'team Registratie',
 			'w:val="nl-NL"',

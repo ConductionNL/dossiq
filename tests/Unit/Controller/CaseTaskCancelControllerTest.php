@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTaskCancelController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
@@ -51,9 +51,9 @@ class CaseTaskCancelControllerTest extends TestCase {
 	/**
 	 * The case guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The real task actions over the mocked engine.
@@ -75,7 +75,7 @@ class CaseTaskCancelControllerTest extends TestCase {
 		$effects->method('unresolved')->willReturn([]);
 		$this->engine = $this->createMock(EngineTaskGateway::class);
 		$this->engine->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-7', 'title' => 'Documenten beoordelen']);
-		$this->guard   = $this->createMock(CaseAccessGuard::class);
+		$this->guard   = $this->createMock(CaseAccessQuestion::class);
 		$this->actions = new CaseTaskActions(engineTasks: $this->engine, effects: $effects, notices: new CaseActNotices(l10n: $l10n));
 	}//end setUp()
 
@@ -110,7 +110,7 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testACompletionCarriesASuccessNotice(): void {
 		$this->engine->method('complete')->willReturn(true);
@@ -125,10 +125,10 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testARefusedCancelAnswersWithTheEnginesReason(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->engine->method('cancel')->willReturn(false);
 		$this->engine->method('lastError')->willReturn('Only the requester or an administrator may cancel this task.');
 
@@ -145,10 +145,10 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testCancelWithoutWriteAccessIsRefusedBeforeTheEngine(): void {
-		$this->guard->method('hasCaseMutationAccess')->with('case-7')->willReturn(false);
+		$this->guard->method('allowsHandle')->with('case-7')->willReturn(false);
 		$this->engine->expects($this->never())->method('cancel');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->cancel(taskId: 'task-1')->getStatus());
@@ -159,10 +159,10 @@ class CaseTaskCancelControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testAnAcceptedCancelPassesTheReason(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->engine->expects($this->once())->method('cancel')->with('task-1', 'Dubbel aangemaakt', 'behandelaar')->willReturn(true);
 
 		$response = $this->controller(reason: 'Dubbel aangemaakt')->cancel(taskId: 'task-1');

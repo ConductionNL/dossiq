@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Status\StatusDeclarations;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
@@ -52,11 +52,15 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The order of the engine's checks and writes.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
+ * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -65,9 +69,21 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceOrderTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	private const TRANSITION = ['id' => 't1', 'label' => 'Besluiten', 'fromStatus' => 'st-open', 'toStatus' => 'st-closed'];
 
 	/**
@@ -122,9 +138,9 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	 *
 	 * @param TransitionLabel|null $labels How the engine reads a transition's label, the default when null.
 	 *
-	 * @return StatusTransitionService
+	 * @return ComposedCaseMoves
 	 */
-	private function engine(?TransitionLabel $labels = null): StatusTransitionService {
+	private function engine(?TransitionLabel $labels = null): ComposedCaseMoves {
 		$world = &$this->world;
 
 		$loader = $this->createMock(WorkflowTemplateLoader::class);
@@ -134,6 +150,12 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturnCallback(
 			static function () use (&$world): ?array {
+				// OpenRegister reads the case once more when it performs the move;
+				// the last case read stays the stored one.
+				if (count($world['cases']) === 1) {
+					return $world['cases'][0];
+				}
+
 				return array_shift($world['cases']);
 			}
 		);
@@ -251,7 +273,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 			}
 		);
 
-		return new StatusTransitionService(
+		return $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $loader,
 			guardRegistry: $guards,
 			authorizer: $authorizer,
@@ -272,8 +294,8 @@ class StatusTransitionServiceOrderTest extends TestCase {
 				dispatcher: $dispatcher,
 				logger: $logger,
 			),
-			labels: ($labels ?? new TransitionLabel()),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes, labels: ($labels ?? new TransitionLabel())),
+		));
 	}//end engine()
 
 	/**
@@ -416,7 +438,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$this->world['cases'] = [$case, (['status' => 'st-elsewhere'] + $case)];
 		$status               = $this->refusalOf(fn () => $this->engine()->execute('case-1', 't1', null, 'jan'));
 
-		$this->world['cases'] = [$case];
+		$this->world['cases'] = [$case, null];
 		$gone                 = $this->refusalOf(fn () => $this->engine()->execute('case-1', 't1', null, 'jan'));
 
 		$this->assertSame(['transition-conflict 409', 'transition-conflict 409', 'case_not_found'], [$version, $status, $gone]);
@@ -515,11 +537,29 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	}//end testTheVersionReadTravelsWithTheSave()
 
 	/**
+	 * The closing result type and the comment travel to OpenRegister as the edge's inputs, as the
+	 * named user; an empty comment and an absent result type are left out.
+	 *
+	 * @return void
+	 */
+	public function testTheCommentAndResultTypeTravelAsTheMovesInputs(): void {
+		$this->engine()->execute('case-1', 't1', 'Klaar.', 'jan', 'rt-1');
+		$this->assertSame(
+			['move', 'case-1', 't1', ['resultType' => 'rt-1', 'moveComment' => 'Klaar.'], 'jan'],
+			$this->fakeOpenRegister()->calls[0]
+		);
+
+		$this->fakeOpenRegister()->calls = [];
+		$this->engine()->execute('case-1', 't1', '', 'jan', '');
+		$this->assertSame(['move', 'case-1', 't1', [], 'jan'], $this->fakeOpenRegister()->calls[0]);
+	}//end testTheCommentAndResultTypeTravelAsTheMovesInputs()
+
+	/**
 	 * A move asked through the assistant is recorded whole, as the handler's, with its via.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAMoveThroughTheAssistantIsRecordedAsTheHandlers(): void {
 		$ask = new TransitionAsk(caseId: 'case-1', transitionId: 't1', userId: 'jan', resultTypeId: null);
@@ -564,7 +604,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 	 * A free-form move is refused to anyone but an administrator, where the process owns the status,
 	 * and for a status of another case type, in that order and before any write.
 	 *
-	 * Control: an administrator on a hand-set case type moves the case, stamped, without a closing result.
+	 * Control: an administrator on a hand-set case type moves the case into a final status, stamped and closed.
 	 *
 	 * @return void
 	 */
@@ -587,12 +627,19 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$this->world['final'] = true;
 		$answer               = $this->engine()->executeFreeForm('case-1', 'st-elsewhere', 'Hersteld.', 'jan');
 
-		$this->assertSame(['saveCase', 'retime', 'writeStatusRecord', 'dispatch'], $this->callNames());
-		$this->assertSame('st-elsewhere', $this->calls[0][1]['status']);
+		// Under the edges lifecycle: the stamped fields are saved with the status
+		// unchanged, then OpenRegister's audited move off the edges sets the status.
+		$this->assertSame(['saveCase', 'saveCase', 'retime', 'writeStatusRecord', 'dispatch'], $this->callNames());
+		$this->assertSame('st-open', $this->calls[0][1]['status']);
 		$this->assertSame('stamped for st-elsewhere', $this->calls[0][1]['statusEnteredAt']);
-		$this->assertArrayNotHasKey('result', $this->calls[0][1], 'a free-form move records no closing result');
-		$this->assertSame('Free-form transition', $this->calls[2][1]['label']);
-		$this->assertTrue($this->calls[2][1]['noWorkflowTemplate']);
+		// Into a final status the move closes the case as a guarded move does:
+		// before, it wrote no end date and the case sat final but open.
+		$this->assertSame(date('Y-m-d'), $this->calls[0][1]['endDate'], 'a free-form move into a final status closes the case');
+		$this->assertSame('result-1', $this->calls[0][1]['result']);
+		$this->assertSame('st-elsewhere', $this->calls[1][1]['status']);
+		$this->assertSame(['moveOffTheEdges', 'case-1', 'st-elsewhere', 'Free-form status change by administrator jan', null], $this->fakeOpenRegister()->calls[0]);
+		$this->assertSame('Free-form transition', $this->calls[3][1]['label']);
+		$this->assertTrue($this->calls[3][1]['noWorkflowTemplate']);
 		$this->assertSame(['status', 'statusRecord', 'dispatchedActions', 'failedActions'], array_keys($answer));
 	}//end testTheFreeFormRefusalsAndTheFreeFormMove()
 

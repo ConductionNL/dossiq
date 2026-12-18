@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The rules first, then the delete, then the notification; a refusal or failure stops before the next step.
@@ -42,9 +43,15 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
  * @covers \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
+ * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  */
 final class ZgwResourceDestroyTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 
@@ -97,16 +104,16 @@ final class ZgwResourceDestroyTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('buildValidationError')->willReturnCallback(
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]
 		);
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => new JSONResponse(
 				data: ['failure' => $operation . ' ' . $object . ': ' . $error->getMessage()],
 				statusCode: 503
 			)
 		);
-		$zgw->method('notifyDeleted')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('deleted')->willReturnCallback(
 			function (IRequest $request, string $zgwApi, string $resource, string $uuid) use (&$steps): void {
 				$steps[] = 'notify ' . $zgwApi . ' ' . $resource . ' ' . $uuid;
 			}

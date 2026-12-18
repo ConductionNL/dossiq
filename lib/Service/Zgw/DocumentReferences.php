@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DocumentReferences {
 	use NormalisesObjectRows;
@@ -63,7 +63,7 @@ final class DocumentReferences {
 	 *
 	 * @throws \Throwable When a schema cannot be searched.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function relationIds(object $objectService, array $schemas, string $eioUuid): array {
 		$lookup = new EioRelationLookup(objectService: $objectService, eioUuid: $eioUuid);
@@ -87,7 +87,7 @@ final class DocumentReferences {
 	 *
 	 * @return array The rule result.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function relationCheckRefusal(string $uuid, string $cause): array {
 		return (new ZtcHelperFactory())->zgwRuleResults(logger: $this->logger)
@@ -105,7 +105,7 @@ final class DocumentReferences {
 	 *
 	 * @throws \Throwable When the search or a delete fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deleteUsageRightsOf(object $objectService, ?array $grConfig, string $eioUuid): bool {
 		$grScope = $this->searchScope(mappingConfig: $grConfig);
@@ -147,7 +147,7 @@ final class DocumentReferences {
 	 *
 	 * @throws \Throwable When the search fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function countUsageRightsOf(object $objectService, ?array $grConfig, string $eioUuid): mixed {
 		$grScope = $this->searchScope(mappingConfig: $grConfig);
@@ -172,7 +172,7 @@ final class DocumentReferences {
 	 *
 	 * @return ZgwSearchScope|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function searchScope(?array $mappingConfig): ?ZgwSearchScope {
 		return (new ZgwSearchScopes())->ofMapping(mappingConfig: $mappingConfig);

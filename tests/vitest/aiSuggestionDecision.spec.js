@@ -19,18 +19,26 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['variant'],
 		emits: ['click'],
 		render() {
-			return h('button', { onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	}),
 }))
 
-const { default: AiSuggestionDecision } = await import('../../src/components/case/AiSuggestionDecision.vue')
+const { default: AiSuggestionDecision } =
+	await import('../../src/components/case/AiSuggestionDecision.vue')
 
 let writeText
 
 beforeEach(() => {
 	writeText = vi.fn().mockResolvedValue(undefined)
-	Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+	Object.defineProperty(navigator, 'clipboard', {
+		value: { writeText },
+		configurable: true,
+	})
 })
 
 afterEach(() => {
@@ -44,7 +52,9 @@ afterEach(() => {
  * @return {object} The wrapper.
  */
 function mountDecision(props = {}) {
-	return mount(AiSuggestionDecision, { props: { text: 'Suggested reply', ...props } })
+	return mount(AiSuggestionDecision, {
+		props: { text: 'Suggested reply', ...props },
+	})
 }
 
 /**
@@ -63,10 +73,18 @@ describe('AiSuggestionDecision', () => {
 	it('offers use, adapt and reject while undecided', () => {
 		const w = mountDecision()
 
-		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(true)
-		expect(w.find('[data-testid="ai-suggestion-decision-adapt"]').exists()).toBe(true)
-		expect(w.find('[data-testid="ai-suggestion-decision-reject"]').exists()).toBe(true)
-		expect(w.find('[data-testid="ai-suggestion-decision-draft"]').exists()).toBe(false)
+		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(
+			true,
+		)
+		expect(w.find('[data-testid="ai-suggestion-decision-adapt"]').exists()).toBe(
+			true,
+		)
+		expect(
+			w.find('[data-testid="ai-suggestion-decision-reject"]').exists(),
+		).toBe(true)
+		expect(w.find('[data-testid="ai-suggestion-decision-draft"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('using the suggestion reports accepted without a value and copies the text', async () => {
@@ -74,10 +92,16 @@ describe('AiSuggestionDecision', () => {
 
 		await click(w, 'ai-suggestion-decision-use')
 
-		expect(w.emitted('decide')).toEqual([[{ userAction: 'accepted', actualValue: undefined }]])
+		expect(w.emitted('decide')).toEqual([
+			[{ userAction: 'accepted', actualValue: undefined }],
+		])
 		expect(writeText).toHaveBeenCalledWith('Suggested reply')
-		expect(w.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe('Used. Copied to your clipboard.')
-		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(false)
+		expect(w.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe(
+			'Used. Copied to your clipboard.',
+		)
+		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('adapting starts from the suggestion and reports the edited version', async () => {
@@ -86,14 +110,20 @@ describe('AiSuggestionDecision', () => {
 		await click(w, 'ai-suggestion-decision-adapt')
 		const draft = w.find('[data-testid="ai-suggestion-decision-draft"]')
 		expect(draft.element.value).toBe('Suggested reply')
-		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(false)
+		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(
+			false,
+		)
 
 		await draft.setValue('My own reply')
 		await click(w, 'ai-suggestion-decision-use-adapted')
 
-		expect(w.emitted('decide')).toEqual([[{ userAction: 'modified', actualValue: 'My own reply' }]])
+		expect(w.emitted('decide')).toEqual([
+			[{ userAction: 'modified', actualValue: 'My own reply' }],
+		])
 		expect(writeText).toHaveBeenCalledWith('My own reply')
-		expect(w.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe('Your version is used. Copied to your clipboard.')
+		expect(w.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe(
+			'Your version is used. Copied to your clipboard.',
+		)
 	})
 
 	it('rejecting reports rejected and copies nothing', async () => {
@@ -101,35 +131,51 @@ describe('AiSuggestionDecision', () => {
 
 		await click(w, 'ai-suggestion-decision-reject')
 
-		expect(w.emitted('decide')).toEqual([[{ userAction: 'rejected', actualValue: undefined }]])
+		expect(w.emitted('decide')).toEqual([
+			[{ userAction: 'rejected', actualValue: undefined }],
+		])
 		expect(writeText).not.toHaveBeenCalled()
-		expect(w.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe('Rejected.')
+		expect(w.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe(
+			'Rejected.',
+		)
 	})
 
 	it('a refused clipboard still records the decision, without promising a copy', async () => {
 		writeText.mockRejectedValue(new Error('denied'))
 		const used = mountDecision()
 		await click(used, 'ai-suggestion-decision-use')
-		expect(used.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe('Used.')
+		expect(used.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe(
+			'Used.',
+		)
 
 		const adapted = mountDecision()
 		await click(adapted, 'ai-suggestion-decision-adapt')
 		await click(adapted, 'ai-suggestion-decision-use-adapted')
-		expect(adapted.find('[data-testid="ai-suggestion-decision-done"]').text()).toBe('Your version is used.')
+		expect(
+			adapted.find('[data-testid="ai-suggestion-decision-done"]').text(),
+		).toBe('Your version is used.')
 		expect(adapted.emitted('decide')).toHaveLength(1)
 	})
 
 	it('a new suggestion starts undecided again', async () => {
 		const w = mountDecision()
 		await click(w, 'ai-suggestion-decision-adapt')
-		await w.find('[data-testid="ai-suggestion-decision-draft"]').setValue('Draft')
+		await w
+			.find('[data-testid="ai-suggestion-decision-draft"]')
+			.setValue('Draft')
 		await click(w, 'ai-suggestion-decision-reject')
 
 		await w.setProps({ text: 'Another suggestion' })
 
-		expect(w.find('[data-testid="ai-suggestion-decision-done"]').exists()).toBe(false)
-		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(true)
-		expect(w.find('[data-testid="ai-suggestion-decision-draft"]').exists()).toBe(false)
+		expect(w.find('[data-testid="ai-suggestion-decision-done"]').exists()).toBe(
+			false,
+		)
+		expect(w.find('[data-testid="ai-suggestion-decision-use"]').exists()).toBe(
+			true,
+		)
+		expect(w.find('[data-testid="ai-suggestion-decision-draft"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('prefixes every test id with the given one', async () => {

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Write dossiq's tasks into OpenRegister's task engine.
@@ -314,6 +315,7 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      *
      * @spec openspec/changes/dossiq-duplication-to-abstractions/tasks.md
      */
+    #[Override]
     public function mirrorImport(array $task, string $caseId, ?string $actor): string {
         return $this->mirror(task: $task, caseId: $caseId, actor: $actor);
     }//end mirrorImport()
@@ -477,6 +479,7 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      *
      * @spec openspec/specs/task-management/spec.md
      */
+    #[Override]
     public function find(string $taskId): ?array {
         $id = trim($taskId);
         if ($this->isLookupPossible(taskId: $id) === false) {
@@ -602,12 +605,14 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      * @param array<string, mixed> $data    The form answers, keyed by field.
      * @param string               $outcome The outcome word the engine records.
      * @param string|null          $actor   The identity completing it.
+     * @param string|null          $comment Why, for an outcome that rejects or returns the
+     *                                      work: the engine refuses those without one.
      *
      * @return boolean Whether the engine accepted it.
      *
      * @spec openspec/specs/task-management/spec.md
      */
-    public function complete(string $taskId, array $data, string $outcome, ?string $actor): bool {
+    public function complete(string $taskId, array $data, string $outcome, ?string $actor, ?string $comment = null): bool {
         $id = trim($taskId);
         if ($id === '' || $this->settings->isOpenRegisterAvailable() === false
             || class_exists(self::COMPLETION_SERVICE) === false
@@ -625,7 +630,7 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
             $completion = $this->container->get(self::COMPLETION_SERVICE);
 
             $completion->complete(
-                request: new FormCompletionRequest(uuid: $id, answer: new TaskAnswer(outcome: $outcome), data: $data),
+                request: new FormCompletionRequest(uuid: $id, answer: new TaskAnswer(outcome: $outcome, comment: $comment), data: $data),
                 actor: $actor
             );
 
@@ -684,8 +689,10 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      * @param array{exception: string, task: string} $context  The engine's message and the task.
      *
      * @return boolean Always false.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    private function engineRefused(string $sentence, array $context): bool {
+    protected function engineRefused(string $sentence, array $context): bool {
         $this->lastError = $context['exception'];
 
         $this->logger->warning($sentence, $context);

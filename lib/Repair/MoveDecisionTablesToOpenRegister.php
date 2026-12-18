@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Moves dossiq's stored decision tables into OpenRegister's register.
@@ -49,7 +50,7 @@ use Throwable;
  * edited it in OpenRegister since. A DISABLED table is not moved: dossiq never
  * evaluated it, and OpenRegister has no switch, so moving it would switch it on.
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -74,8 +75,9 @@ class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move dossiq decision tables into OpenRegister\'s decision-tables register';
 	}//end getName()
@@ -87,8 +89,9 @@ class MoveDecisionTablesToOpenRegister implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		// An upgrade has no session: without a system identity OpenRegister
 		// refuses every write as Anonymous and the upgrade still reads fine.

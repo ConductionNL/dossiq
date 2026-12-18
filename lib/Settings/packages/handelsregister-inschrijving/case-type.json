@@ -33,6 +33,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -141,6 +142,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "c566f475-228d-5e06-9376-777e5d6eab2e",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -198,6 +200,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -234,6 +237,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "cb1c8a85-c51f-535b-ad6c-4245702cf61e",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -291,6 +295,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -313,6 +318,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "c432b0c1-670e-5b3d-b8a2-722cbbe35a39",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -370,6 +376,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -392,6 +399,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "49b08aa4-adb1-53c5-b563-5f0113393970",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -449,6 +457,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -471,6 +480,7 @@
           "id": "refuse",
           "label": "Weigeren (Hrb 5)",
           "to": "a8523769-ec17-510b-9956-d0ae9211b099",
+          "variant": "error-outline",
           "reason": {
             "label": "Grond voor weigering",
             "required": true
@@ -1583,7 +1593,11 @@
       "isFinal": false,
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "publicDescription": {
+        "nl": "We hebben je opgave ontvangen.",
+        "en": "We have received your filing."
+      }
     },
     {
       "id": "ec185edd-ee75-5985-9f3c-fbc2d2437565",
@@ -1596,7 +1610,11 @@
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "in-progress",
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "Je hebt een afspraak op een KVK-kantoor. Neem je identiteitsbewijs mee.",
+        "en": "You have an appointment at a KVK office. Bring your proof of identity."
+      }
     },
     {
       "id": "02008d25-cb66-5efe-92cd-bd19b4d8fdb7",
@@ -1607,7 +1625,11 @@
       "isFinal": false,
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "in-progress",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We hebben aan de balie je identiteit gecontroleerd.",
+        "en": "We checked your identity at the counter."
+      }
     },
     {
       "id": "3f227c37-8288-5cfb-92f2-4a8337a377a6",
@@ -1628,7 +1650,11 @@
           "required": false
         }
       ],
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We controleren of je opgave juist en volledig is.",
+        "en": "We are checking whether your filing is correct and complete."
+      }
     },
     {
       "id": "f0e3a1aa-dca0-588d-a42f-adecb288ecdb",
@@ -1642,7 +1668,11 @@
       "role": "pending-info",
       "phaseTermDays": 14,
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "We wachten op gegevens of stukken van jou. De termijn staat stil tot we ze hebben.",
+        "en": "We are waiting for details or documents from you. The term is paused until we have them."
+      }
     },
     {
       "id": "cf759407-4805-540b-8e2d-87fe0ea832e7",
@@ -1653,7 +1683,11 @@
       "isFinal": false,
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "Je opgave is gecontroleerd. We nemen nu een besluit.",
+        "en": "Your filing has been checked. We are now making a decision."
+      }
     },
     {
       "id": "1e2ed2cd-a705-58ce-8679-ada3e97ca9e1",
@@ -1663,7 +1697,11 @@
       "isFinal": true,
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "publicDescription": {
+        "nl": "Je onderneming staat in het Handelsregister. Je krijgt een bevestiging met je KVK-nummer.",
+        "en": "Your business is in the Business Register. You will get a confirmation with your KVK number."
+      }
     },
     {
       "id": "c566f475-228d-5e06-9376-777e5d6eab2e",
@@ -1674,7 +1712,11 @@
       "isFinal": true,
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "closed",
-      "colour": "red"
+      "colour": "red",
+      "publicDescription": {
+        "nl": "We hebben je opgave geweigerd. In het besluit staat waarom en hoe je bezwaar maakt.",
+        "en": "We have refused your filing. The decision says why and how to object."
+      }
     },
     {
       "id": "03f56a88-51ea-501f-8bd8-528ee70acf1c",
@@ -1685,7 +1727,11 @@
       "isFinal": true,
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
       "role": "closed",
-      "colour": "grey"
+      "colour": "grey",
+      "publicDescription": {
+        "nl": "Je hebt je opgave ingetrokken.",
+        "en": "You have withdrawn your filing."
+      }
     },
     {
       "id": "22488e91-52e8-5380-819e-8b40704b6d44",
@@ -1696,7 +1742,11 @@
       "isFinal": false,
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "publicDescription": {
+        "nl": "We hebben je opgave ontvangen.",
+        "en": "We have received your filing."
+      }
     },
     {
       "id": "19971492-53e6-5cce-b72d-4f705d722724",
@@ -1709,7 +1759,11 @@
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "in-progress",
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "Je hebt een afspraak op een KVK-kantoor. Neem je identiteitsbewijs mee.",
+        "en": "You have an appointment at a KVK office. Bring your proof of identity."
+      }
     },
     {
       "id": "bee3a073-943b-56da-94d0-b71234df3444",
@@ -1720,7 +1774,11 @@
       "isFinal": false,
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "in-progress",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We hebben aan de balie je identiteit gecontroleerd.",
+        "en": "We checked your identity at the counter."
+      }
     },
     {
       "id": "525f3cd1-8127-54df-9a23-dc29d0697cef",
@@ -1745,7 +1803,11 @@
           "required": false
         }
       ],
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We controleren of je opgave juist en volledig is.",
+        "en": "We are checking whether your filing is correct and complete."
+      }
     },
     {
       "id": "f7a042aa-90cf-5fa3-b7dc-f261eb1483af",
@@ -1759,7 +1821,11 @@
       "role": "pending-info",
       "phaseTermDays": 14,
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "We wachten op gegevens of stukken van jou. De termijn staat stil tot we ze hebben.",
+        "en": "We are waiting for details or documents from you. The term is paused until we have them."
+      }
     },
     {
       "id": "dd4836da-be24-5b47-9c5a-f6eba4dcc4fa",
@@ -1770,7 +1836,11 @@
       "isFinal": false,
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "Je opgave is gecontroleerd. We nemen nu een besluit.",
+        "en": "Your filing has been checked. We are now making a decision."
+      }
     },
     {
       "id": "fda2506e-0b18-5173-957d-e033eb01d97d",
@@ -1780,7 +1850,11 @@
       "isFinal": true,
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "publicDescription": {
+        "nl": "Je onderneming staat in het Handelsregister. Je krijgt een bevestiging met je KVK-nummer.",
+        "en": "Your business is in the Business Register. You will get a confirmation with your KVK number."
+      }
     },
     {
       "id": "cb1c8a85-c51f-535b-ad6c-4245702cf61e",
@@ -1791,7 +1865,11 @@
       "isFinal": true,
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "closed",
-      "colour": "red"
+      "colour": "red",
+      "publicDescription": {
+        "nl": "We hebben je opgave geweigerd. In het besluit staat waarom en hoe je bezwaar maakt.",
+        "en": "We have refused your filing. The decision says why and how to object."
+      }
     },
     {
       "id": "062e1418-c6ad-59e9-a018-c4698243e2c9",
@@ -1802,7 +1880,11 @@
       "isFinal": true,
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
       "role": "closed",
-      "colour": "grey"
+      "colour": "grey",
+      "publicDescription": {
+        "nl": "Je hebt je opgave ingetrokken.",
+        "en": "You have withdrawn your filing."
+      }
     },
     {
       "id": "c1aaa28c-e7a2-55b5-9dfd-a0e0b0e0e0eb",
@@ -1813,7 +1895,11 @@
       "isFinal": false,
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "publicDescription": {
+        "nl": "We hebben je opgave ontvangen.",
+        "en": "We have received your filing."
+      }
     },
     {
       "id": "e6c0abcb-cdd7-55e8-8280-75918804c506",
@@ -1838,7 +1924,11 @@
           "required": false
         }
       ],
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We controleren of je opgave juist en volledig is.",
+        "en": "We are checking whether your filing is correct and complete."
+      }
     },
     {
       "id": "d5e0f48e-7107-5ea5-a46c-b202f8d31705",
@@ -1852,7 +1942,11 @@
       "role": "pending-info",
       "phaseTermDays": 14,
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "We wachten op gegevens of stukken van jou. De termijn staat stil tot we ze hebben.",
+        "en": "We are waiting for details or documents from you. The term is paused until we have them."
+      }
     },
     {
       "id": "32049e9d-eba7-5aa6-8a46-7f3c2e1f15e7",
@@ -1863,7 +1957,11 @@
       "isFinal": false,
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "Je opgave is gecontroleerd. We nemen nu een besluit.",
+        "en": "Your filing has been checked. We are now making a decision."
+      }
     },
     {
       "id": "bd8485dd-9133-563a-b247-576516239386",
@@ -1873,7 +1971,11 @@
       "isFinal": true,
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "publicDescription": {
+        "nl": "Je onderneming staat in het Handelsregister. Je krijgt een bevestiging met je KVK-nummer.",
+        "en": "Your business is in the Business Register. You will get a confirmation with your KVK number."
+      }
     },
     {
       "id": "c432b0c1-670e-5b3d-b8a2-722cbbe35a39",
@@ -1884,7 +1986,11 @@
       "isFinal": true,
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
       "role": "closed",
-      "colour": "red"
+      "colour": "red",
+      "publicDescription": {
+        "nl": "We hebben je opgave geweigerd. In het besluit staat waarom en hoe je bezwaar maakt.",
+        "en": "We have refused your filing. The decision says why and how to object."
+      }
     },
     {
       "id": "e928d4fc-ec8e-5bca-83bb-4669fcb624fc",
@@ -1895,7 +2001,11 @@
       "isFinal": true,
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
       "role": "closed",
-      "colour": "grey"
+      "colour": "grey",
+      "publicDescription": {
+        "nl": "Je hebt je opgave ingetrokken.",
+        "en": "You have withdrawn your filing."
+      }
     },
     {
       "id": "6d23b8d7-cecb-5479-8b52-94463f18a030",
@@ -1906,7 +2016,11 @@
       "isFinal": false,
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "publicDescription": {
+        "nl": "We hebben je opgave ontvangen.",
+        "en": "We have received your filing."
+      }
     },
     {
       "id": "a9bf3a53-abaf-5bc7-a81f-627e1f928d66",
@@ -1931,7 +2045,11 @@
           "required": false
         }
       ],
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We controleren of je opgave juist en volledig is.",
+        "en": "We are checking whether your filing is correct and complete."
+      }
     },
     {
       "id": "1bdef9a2-b259-51f3-a435-dc0d99d9b57f",
@@ -1945,7 +2063,11 @@
       "role": "pending-info",
       "phaseTermDays": 14,
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "We wachten op gegevens of stukken van jou. De termijn staat stil tot we ze hebben.",
+        "en": "We are waiting for details or documents from you. The term is paused until we have them."
+      }
     },
     {
       "id": "095c136e-9971-5499-bf96-e0952f91a610",
@@ -1956,7 +2078,11 @@
       "isFinal": false,
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "Je opgave is gecontroleerd. We nemen nu een besluit.",
+        "en": "Your filing has been checked. We are now making a decision."
+      }
     },
     {
       "id": "c406044a-1798-5400-a62f-0026ace77f1c",
@@ -1966,7 +2092,11 @@
       "isFinal": true,
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "publicDescription": {
+        "nl": "Je onderneming staat in het Handelsregister. Je krijgt een bevestiging met je KVK-nummer.",
+        "en": "Your business is in the Business Register. You will get a confirmation with your KVK number."
+      }
     },
     {
       "id": "49b08aa4-adb1-53c5-b563-5f0113393970",
@@ -1977,7 +2107,11 @@
       "isFinal": true,
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
       "role": "closed",
-      "colour": "red"
+      "colour": "red",
+      "publicDescription": {
+        "nl": "We hebben je opgave geweigerd. In het besluit staat waarom en hoe je bezwaar maakt.",
+        "en": "We have refused your filing. The decision says why and how to object."
+      }
     },
     {
       "id": "68207f4c-e8f1-5b59-8c4b-aea6d26d58dd",
@@ -1988,7 +2122,11 @@
       "isFinal": true,
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
       "role": "closed",
-      "colour": "grey"
+      "colour": "grey",
+      "publicDescription": {
+        "nl": "Je hebt je opgave ingetrokken.",
+        "en": "You have withdrawn your filing."
+      }
     },
     {
       "id": "b65f5c34-c2e3-5f0f-b8b6-c512fc5146c9",
@@ -1999,7 +2137,11 @@
       "isFinal": false,
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "publicDescription": {
+        "nl": "We hebben je opgave ontvangen.",
+        "en": "We have received your filing."
+      }
     },
     {
       "id": "f0fe34d0-d67b-5f2f-8630-2aa60eeb8c5c",
@@ -2024,7 +2166,11 @@
           "required": false
         }
       ],
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "We controleren of je opgave juist en volledig is.",
+        "en": "We are checking whether your filing is correct and complete."
+      }
     },
     {
       "id": "45775eb9-9ef6-50d2-aa35-691398248082",
@@ -2038,7 +2184,11 @@
       "role": "pending-info",
       "phaseTermDays": 14,
       "waitingOn": "applicant",
-      "colour": "orange"
+      "colour": "orange",
+      "publicDescription": {
+        "nl": "We wachten op gegevens of stukken van jou. De termijn staat stil tot we ze hebben.",
+        "en": "We are waiting for details or documents from you. The term is paused until we have them."
+      }
     },
     {
       "id": "affd21a6-7405-5afc-81bc-9c7221e0c97e",
@@ -2049,7 +2199,11 @@
       "isFinal": false,
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "publicDescription": {
+        "nl": "Je opgave is gecontroleerd. We nemen nu een besluit.",
+        "en": "Your filing has been checked. We are now making a decision."
+      }
     },
     {
       "id": "b6154a23-9dfc-5e21-8256-0102d4a87a2d",
@@ -2059,7 +2213,11 @@
       "isFinal": true,
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "publicDescription": {
+        "nl": "Je onderneming staat in het Handelsregister. Je krijgt een bevestiging met je KVK-nummer.",
+        "en": "Your business is in the Business Register. You will get a confirmation with your KVK number."
+      }
     },
     {
       "id": "a8523769-ec17-510b-9956-d0ae9211b099",
@@ -2070,7 +2228,11 @@
       "isFinal": true,
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
       "role": "closed",
-      "colour": "red"
+      "colour": "red",
+      "publicDescription": {
+        "nl": "We hebben je opgave geweigerd. In het besluit staat waarom en hoe je bezwaar maakt.",
+        "en": "We have refused your filing. The decision says why and how to object."
+      }
     },
     {
       "id": "396ff8c4-7402-5a40-9e7d-77136bb46abc",
@@ -2081,7 +2243,11 @@
       "isFinal": true,
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
       "role": "closed",
-      "colour": "grey"
+      "colour": "grey",
+      "publicDescription": {
+        "nl": "Je hebt je opgave ingetrokken.",
+        "en": "You have withdrawn your filing."
+      }
     }
   ],
   "roleTypes": [

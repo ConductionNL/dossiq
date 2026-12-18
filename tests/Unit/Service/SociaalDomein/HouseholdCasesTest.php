@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 declare(strict_types=1);
@@ -183,7 +183,7 @@ class HouseholdCasesTest extends TestCase {
 	/**
 	 * A case type title stored as a language map reads as its Dutch text, not "Array".
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 *
 	 * @return void
 	 */

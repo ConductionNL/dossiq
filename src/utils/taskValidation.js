@@ -90,10 +90,17 @@ const TERMINAL_STATUSES = ['completed', 'terminated', 'disabled']
  */
 function refusedTransition(from, to) {
 	if (to === 'completed' && from === 'available') {
-		return t('dossiq', 'A task must be active before it can be completed. Start the task first.')
+		return t(
+			'dossiq',
+			'A task must be active before it can be completed. Start the task first.',
+		)
 	}
 	if (TERMINAL_STATUSES.includes(from)) {
-		return t('dossiq', 'Cannot change status of a {status} task. Terminal states cannot be reversed.', { status: from })
+		return t(
+			'dossiq',
+			'Cannot change status of a {status} task. Terminal states cannot be reversed.',
+			{ status: from },
+		)
 	}
 	return t('dossiq', "Cannot transition from '{from}' to '{to}'", { from, to })
 }

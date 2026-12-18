@@ -6,6 +6,8 @@ retrofit_extensions:
 
 ## Purpose
 
+The VTH case types come with their workflow templates (omgevingsvergunning, toezicht, handhaving), shipped in the vth package and as draft flows.
+
 ## Requirements
 
 ### Requirement: Omgevingsvergunning workflow template
@@ -142,34 +144,6 @@ entries declare different routes. `workflowTemplate.parentWorkflow` is still not
 that mechanism: it is Enterprise tier, unimplemented, and describes a hierarchy
 BETWEEN case types. See `openspec/specs/workflow-variants/spec.md`.
 
-### REQ-001: SeedVthWorkflowTemplates repair step SHALL idempotently seed the VTH workflow catalog from bundled JSON files
-
-`OCA\Dossiq\Repair\SeedVthWorkflowTemplates` SHALL implement `IRepairStep` and SHALL run on every app enable / upgrade, with the behaviour the existing requirement describes: graceful no-ops when OpenRegister or the catalog directory is missing, per-file error containment, a per-entry summary, and idempotency keyed on case type plus title.
-
-It SHALL additionally:
-- pass each catalogue entry's `variant` to the definition it creates;
-- set the case type's default route from the entry declaring `isDefaultVariant`, rather than letting file order decide it;
-- report the route each entry landed on;
-- report a publish as having displaced something only when it displaced a previous version **of the same route**;
-- name a catalogue entry it finds `deprecated` and say how to bring it back, without republishing it.
-
-An entry found deprecated SHALL NOT be republished by the seeder. A row is deprecated whether the old rule retired it or an administrator did, and the stored data cannot tell those apart.
-
-#### Scenario: The summary names the route
-- **WHEN** the seed publishes a catalogue entry that declares a variant
-- **THEN** the summary line for that entry SHALL name the route it landed on
-
-#### Scenario: A publish that displaces nothing says nothing about deprecation
-- **GIVEN** a case type whose only active definition is on another route
-- **WHEN** a new route is seeded and published for it
-- **THEN** the summary line SHALL NOT report a deprecation
-
-#### Scenario: A deprecated entry is reported, not resurrected
-- **GIVEN** an instance where a catalogue entry sits at `deprecated` from an earlier install
-- **WHEN** the seed runs
-- **THEN** the entry SHALL still be deprecated afterwards
-- **AND** the summary SHALL name it, its route, and how an administrator brings it back
-
 ### Requirement: VTH workflow template library
 
 The VTH case types and their flows SHALL ship as the `vth` case definition package (decision 182), not as a template library on the case type page. An administrator installs the package where any package is installed (the Marketplace, or the Zaaktypen step of the setup wizard), and edits an installed flow in the standard visual workflow editor. The case type admin page SHALL NOT offer an "Importeer VTH sjabloon" button.
@@ -265,7 +239,6 @@ The `vth` package SHALL carry four published flows: "Aanvraag omgevingsvergunnin
 - **THEN** the page SHALL show the flows "Handhavingstraject" and "Spoedig herstel (Awb 5:31)"
 
 #### Scenario: A flow names a status of another case type
-@e2e exclude no user interface; tests/Unit/Settings/PackageFlowStatusReferencesTest.php sweeps every shipped package
 
 - **GIVEN** a package flow whose step names a status of another case type
 - **WHEN** the unit suite runs
@@ -291,7 +264,6 @@ The `vth` package SHALL carry six draft flows: "Omgevingsvergunning Bouwactivite
 - **THEN** the answer SHALL be "Handhavingstraject"
 
 #### Scenario: A package flow has lifecycle fields that disagree
-@e2e exclude no user interface; tests/Unit/Settings/PackageDraftFlowsTest.php sweeps every shipped package
 
 - **GIVEN** a package flow with `lifecycleStatus` `draft` and `isActive` true
 - **WHEN** the unit suite runs

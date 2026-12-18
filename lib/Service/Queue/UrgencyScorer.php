@@ -163,7 +163,7 @@ class UrgencyScorer {
 
 		$this->scoreDeadline(run: $run, deadline: $deadline);
 		$priorityKey = strtolower(trim($priority));
-		$run->priorityComponent = ((self::PRIORITY_POINTS[$priorityKey] ?? self::DEFAULT_PRIORITY_POINTS) * $run->profile->priorityWeight);
+		$run->priorityComponent = ((float)(self::PRIORITY_POINTS[$priorityKey] ?? self::DEFAULT_PRIORITY_POINTS) * $run->profile->priorityWeight);
 		$this->scoreIdle(run: $run, referenceDate: $referenceDate);
 
 		return self::resultOf(run: $run);
@@ -185,7 +185,7 @@ class UrgencyScorer {
 
 		$run->daysUntilDeadline = $this->businessDaysBetween(today: $run->today, target: $deadlineDate);
 		$run->deadlineTier = $this->deadlineTierFor(daysUntilDeadline: $run->daysUntilDeadline, profile: $run->profile);
-		$run->deadlineComponent = (self::DEADLINE_TIER_BASE_SCORE[$run->deadlineTier] - $run->daysUntilDeadline);
+		$run->deadlineComponent = (self::DEADLINE_TIER_BASE_SCORE[$run->deadlineTier] - (float)$run->daysUntilDeadline);
 	}//end scoreDeadline()
 
 	/**
@@ -207,7 +207,7 @@ class UrgencyScorer {
 			$run->idleDays = $this->days->between(from: $run->today, to: $referenceParsed);
 		}
 
-		$run->idleComponent = (min($run->idleDays, self::MAX_IDLE_DAYS) * $run->profile->idleWeight);
+		$run->idleComponent = ((float)min($run->idleDays, self::MAX_IDLE_DAYS) * $run->profile->idleWeight);
 	}//end scoreIdle()
 
 	/**

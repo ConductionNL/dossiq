@@ -13,7 +13,7 @@
  *    the SESSION's uid (asking about a uid taken from the request would be the
  *    realistic defect), and refuses with 403 `forbidden`;
  *  - `prefillDraft()` is a PER-CASE READ of citizen contact data and must ask
- *    CaseAccessGuard about the caseId ON THE ROUTE before rendering anything;
+ *    CaseAccessQuestion about the caseId ON THE ROUTE before rendering anything;
  *  - `variables()` returns a constant catalogue and needs only a session.
  *
  * Beyond authorization the tests pin the status codes the branches actually
@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\Email\CaseMailDraft;
 use OCA\Dossiq\Controller\EmailSettingsController;
 use OCA\Dossiq\Controller\Support\MailIntakeSettings;
 use OCA\Dossiq\Controller\EmailTemplateController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\SenderBlocklist;
 use OCA\Dossiq\Service\EmailTemplateService;
@@ -109,9 +109,9 @@ class EmailTemplateControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The gateway that names the accounts intake can read.
@@ -162,7 +162,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->mailGateway = $this->createMock(MailGatewayInterface::class);
 		$this->blocklist = $this->createMock(SenderBlocklist::class);
 		$this->caseMailDraft = $this->createMock(CaseMailDraft::class);
@@ -344,7 +344,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 		$user = $this->signIn(uid: 'handler');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('case-77', $user)
 			->willReturn(false);
 		$this->templateService->expects($this->never())->method('prefillDraft');
@@ -364,7 +364,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 	 */
 	public function testPrefillDraftReturnsTheRenderedDraftForAClearedCaller(): void {
 		$this->signIn(uid: 'handler');
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->templateService->expects($this->once())
 			->method('prefillDraft')
@@ -382,11 +382,11 @@ class EmailTemplateControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
 	 */
 	public function testPrefillDraftHandsThePickedDocumentsToMail(): void {
 		$this->signIn(uid: 'handler');
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->templateService->method('prefillDraft')->willReturn(['subject' => 'Besluit', 'caseId' => 'case-77']);
 
 		$handoff = $this->createMock(CaseMailDraft::class);
@@ -417,7 +417,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 	 */
 	public function testPrefillDraftAnswers404WithoutMail(): void {
 		$this->signIn(uid: 'handler');
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->templateService->method('prefillDraft')->willReturn(['subject' => 'Besluit']);
 
 		$handoff = $this->createMock(CaseMailDraft::class);
@@ -446,7 +446,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 	 */
 	public function testPrefillDraftAnswers409WhenTheDraftCannotBeRendered(): void {
 		$this->signIn(uid: 'handler');
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->templateService->method('prefillDraft')
 			->willThrowException(new \RuntimeException('Template not found'));
 

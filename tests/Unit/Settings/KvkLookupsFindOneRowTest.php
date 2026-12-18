@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each lookup of the KvK set resolves to one row dossiq ships.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class KvkLookupsFindOneRowTest extends TestCase {
 	use ShippedLookupRows;
@@ -44,7 +44,7 @@ class KvkLookupsFindOneRowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testEveryLookupFindsOneRow(): void {
 		$set = json_decode((string)file_get_contents(self::SETTINGS . '/example-sets/kvk.json'), true);
@@ -66,7 +66,7 @@ class KvkLookupsFindOneRowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testNoCaseWritesItsDeadline(): void {
 		$set = json_decode((string)file_get_contents(self::SETTINGS . '/example-sets/kvk.json'), true);

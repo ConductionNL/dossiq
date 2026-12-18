@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\App\IAppManager;
 /**
  * Says which capabilities a package asks for that this instance lacks.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageCapabilities {
 
@@ -80,7 +80,7 @@ class PackageCapabilities {
 	 *
 	 * @return array<int, string> The missing capabilities; empty when every one is met.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function missing(array $requires): array {
 		$missing = [];

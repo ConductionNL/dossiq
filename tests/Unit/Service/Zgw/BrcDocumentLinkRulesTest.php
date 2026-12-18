@@ -35,9 +35,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class BrcDocumentLinkRulesTest extends TestCase {
 	use MakesZrcRuleGroup;
@@ -151,6 +152,27 @@ class BrcDocumentLinkRulesTest extends TestCase {
 		// Without decidiq's records the besluit is not found locally, so the check is skipped as before.
 		$this->assertTrue(condition: $this->link(objects: $world)['valid']);
 	}//end testABesluitDecidiqHoldsIsCheckedAgainstItsBesluittype()
+
+	/**
+	 * A decidiq record that names no besluittype is not taken as one: the
+	 * local besluit's type is read instead, and brc-008 still refuses.
+	 *
+	 * @return void
+	 */
+	public function testADecidiqRecordWithABlankBesluittypeFallsBackToTheLocalBesluit(): void {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(true);
+		$records->expects($this->once())->method('find')->with(self::BESLUIT)->willReturn(['decisionType' => '']);
+
+		$rules = $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $this->world(allowed: ['Notitie']));
+		$rules->readDecidiqBesluiten(records: $records);
+		$refused = $rules->rulesBesluitinformatieobjectenCreate(
+			body: ['besluit' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => 'https://drc.example.com/eio/' . self::DOCUMENT]
+		);
+
+		$this->assertFalse(condition: $refused['valid']);
+		$this->assertSame(expected: 'missing-informatieobjecttype', actual: $refused['invalidParams'][0]['code']);
+	}//end testADecidiqRecordWithABlankBesluittypeFallsBackToTheLocalBesluit()
 
 	/**
 	 * Brc-003 refuses a URL that is none, or names no document, before anything is looked up.

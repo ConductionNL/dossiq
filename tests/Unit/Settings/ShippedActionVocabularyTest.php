@@ -79,7 +79,7 @@ class ShippedActionVocabularyTest extends TestCase {
 			__DIR__ . '/../../../lib/Service/Transitions/ActionHandlerRegistry.php'
 		);
 		$matches = [];
-		preg_match('/\$this->handlers\s*=\s*\[(.*?)\];/s', $source, $matches);
+		preg_match('/\$(?:this->)?handlers\s*=\s*\[([^\]]+?)\];/s', $source, $matches);
 		$this->assertNotEmpty($matches, 'Could not read the live handler map from ActionHandlerRegistry.');
 
 		$types = [];

@@ -76,6 +76,8 @@ class FakeCaseTypeObjectService {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\CaseTypeViews
  * @uses \OCA\Dossiq\Service\CaseType\SupersededCaseTypes
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeMenuEntry
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ManifestControllerTest extends TestCase {
 

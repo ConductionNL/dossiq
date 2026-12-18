@@ -4,6 +4,8 @@ status: done
 
 ## Purpose
 
+A case type and its workflow are versioned: a published version is fixed, a running case stays on the version it started on, and a coordinator can rebind one deliberately.
+
 ## Requirements
 
 ### Requirement: Workflow Template Versioning
@@ -102,7 +104,6 @@ specific version.
 **Feature tier**: V1
 
 #### Scenario: A new version leaves the running cases alone
-@e2e exclude Version-chain writes are backend logic, covered by tests/Unit/Service/CaseTypeCopyServiceTest.php and CaseTypePublishServiceTest.php.
 
 - **GIVEN** a published case type Vergunning at version 2 with five running cases
 - **WHEN** the administrator chooses New version
@@ -111,7 +112,6 @@ specific version.
 - **AND** the five cases SHALL still resolve their type, statuses and deadline through version 2
 
 #### Scenario: Publishing a version closes the one it replaces
-@e2e exclude Backend write, covered by tests/Unit/Service/CaseTypePublishServiceTest.php.
 
 - **GIVEN** draft version 3 linked back to published version 2
 - **WHEN** the administrator publishes version 3 with a change note
@@ -119,7 +119,6 @@ specific version.
 - **AND** version 2 SHALL still not be a draft, because its cases still run on it
 
 #### Scenario: Only the current version is offered for a new case
-@e2e exclude Pure rule, covered by tests/vitest/caseTypeVersion.spec.js.
 
 - **GIVEN** version 2 superseded by version 3, both published and both valid today
 - **WHEN** somebody starts a new case
@@ -127,7 +126,6 @@ specific version.
 - **AND** asking for version 2 by id SHALL be refused with a sentence naming the replacement, not one about drafts or expiry
 
 #### Scenario: A duplicate is not a version
-@e2e exclude Backend write, covered by tests/Unit/Service/CaseTypeCopyServiceTest.php.
 
 - **GIVEN** a published case type
 - **WHEN** the administrator chooses Duplicate
@@ -143,7 +141,6 @@ owned by another type files cases into a lifecycle it cannot move them out of.
 **Feature tier**: V1
 
 #### Scenario: The initial status follows the copy
-@e2e exclude Backend write, covered by tests/Unit/Service/CaseTypeCopyServiceTest.php.
 
 - **GIVEN** a case type whose initial status is its own status Ontvangen
 - **WHEN** it is duplicated or versioned
@@ -192,7 +189,6 @@ entry for the rebind.
 - **AND** the History tab SHALL show the rebind with the reason and the old type
 
 #### Scenario: The term keeps its start
-@e2e exclude covered by the TermService fixture pair in D-2
 
 - **GIVEN** a 56-day term started 1 June, extended once by 14 days, rebound on 20 June to an 84-day definition
 - **WHEN** the terms are re-armed
@@ -214,7 +210,6 @@ entry for the rebind.
 - **AND** the response SHALL carry the engine's reason
 
 #### Scenario: The preview shows what is dropped, ported and required
-@e2e exclude covered by CaseRebindImpactTest and the caseRebindImpact component test; the e2e seed carries no answered properties to drop
 
 - **GIVEN** a case answering `boomsoort` = eik and `oppervlakte` = 120, rebound onto a type with `oppervlakte` as a number and `bouwjaar` required at Toetsing
 - **WHEN** the coordinator picks the type and Toetsing
@@ -223,14 +218,12 @@ entry for the rebind.
 - **AND** `bouwjaar` SHALL be listed as required, and confirm SHALL stay disabled until it holds a valid year
 
 #### Scenario: A value that does not fit is dropped, not converted
-@e2e exclude covered by CaseRebindImpactTest
 
 - **GIVEN** a case answering `oppervlakte` = "groot" as text, and a target whose `oppervlakte` is a number
 - **WHEN** the impact is computed
 - **THEN** `oppervlakte` SHALL be listed as dropped with the reason that its value does not fit
 
 #### Scenario: A dropped answer is moved onto another field
-@e2e exclude covered by CaseRebindImpactTest and CaseRebindServiceTest
 
 - **GIVEN** `boomsoort` is dropped and the target has a text field `soort`
 - **WHEN** the coordinator moves `boomsoort` onto `soort`
@@ -238,7 +231,6 @@ entry for the rebind.
 - **AND** the rebind SHALL write eik under `soort`
 
 #### Scenario: An unconfirmed drop is refused
-@e2e exclude covered by CaseRebindServiceTest
 
 - **GIVEN** the impact drops `boomsoort`
 - **WHEN** the rebind is posted without confirming that drop
@@ -436,7 +428,6 @@ The `case.caseType` property SHALL scope its picker through
 versioned case type, whatever its name.
 
 #### Scenario: Evenementenvergunning is offered once
-@e2e exclude the picker's options are a query the schema declares; the declaration is pinned in tests/vitest/newCaseCaseTypePicker.spec.js and the query was checked live on review-check (25 of 26 case types, v1 left out)
 
 - **GIVEN** Evenementenvergunning version 1 carrying `supersededBy` naming version 2
 - **WHEN** somebody opens the New case form
@@ -453,4 +444,26 @@ Resolving a translatable value to the reader's language SHALL NOT load the app's
 - **THEN** it SHALL read "Felling permit"
 - **AND** the translator's language code SHALL NOT be asked
 
-@e2e exclude Asserted in tests/Unit/Service/Support/TranslatedTextReaderLanguageTest.php; the catalogue load was measured with excimer on the sandbox reference stack.
+
+### Requirement: A duplicate is a new draft case type with the original's parts and none of its links (REQ-ZV-15)
+
+`POST /api/case-definitions/{id}/copy` (admin only) SHALL make a second case type from an existing one, leaving the source untouched. The copy SHALL be a draft with a new id and identifier, version 1 with no previous or next version, and SHALL carry its own copies of the source's status types, result types, role types, property definitions, document types and decision types, each pointing at the copy. It SHALL NOT carry the source's publication setting and text, its workflow definition or workflow templates, its related and sub case types, or the package that shipped it. A child that fails to copy SHALL NOT stop the others. A source that does not resolve SHALL be answered with 404 and nothing created. Duplicating differs from a new version (REQ-ZV-02): a version keeps the identifier and the workflow, a duplicate starts its own chain.
+
+**Feature tier**: V1
+
+#### Scenario: A duplicate carries the parts and starts its own chain
+
+- **GIVEN** a published case type at version 3 with three status types, two property definitions, a workflow definition and a related case type
+- **WHEN** an administrator duplicates it
+- **THEN** a new case type SHALL exist as a draft at version 1 with a new identifier
+- **AND** it SHALL have its own three status types and two property definitions
+- **AND** its workflow definition, related case types and sub case types SHALL be empty
+- **AND** the source case type and its children SHALL be unchanged
+- @unit tests/Unit/Service/CaseTypeCopyServiceTest.php
+
+#### Scenario: Duplicating a case type that does not exist
+
+- **GIVEN** no case type with the id `does-not-exist`
+- **WHEN** an administrator duplicates `does-not-exist`
+- **THEN** the answer SHALL be 404 and no object SHALL be created
+- @unit tests/Unit/Service/CaseTypeCopyServiceTest.php

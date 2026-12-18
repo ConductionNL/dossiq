@@ -109,10 +109,15 @@ CaseType
 | `name` | string | `schema:name` | `omschrijving` | Yes |
 | `category` | string | -- | `informatieobjectcategorie` | Yes |
 | `caseType` | reference | Parent case type | `zaaktype` | Yes |
-| `direction` | enum: incoming, internal, outgoing | -- | `richting` | Yes |
-| `order` | integer | -- | `volgnummer` | Yes |
 | `confidentiality` | enum | -- | `vertrouwelijkheidaanduiding` | No |
-| `requiredAtStatus` | reference | Status requiring this document | `statustype` | No |
+| `isRequired` | boolean | Whether a case needs a document of this type | -- | No |
+| `allowedMimeTypes` | string[] | -- | -- | No |
+| `description` | string | -- | `omschrijvingGeneriek` | No |
+| `validFrom` / `validUntil` | date | -- | `beginGeldigheid` / `eindeGeldigheid` | No |
+| `requiredAtStatus` | reference | Status requiring this document (CT-10c; not in the documentType schema yet) | `statustype` | No |
+
+Only `name` is required by the documentType schema (`lib/Settings/dossiq_register.json`). The schema carries no
+`direction` (`richting`) or `order` (`volgnummer`): a ZGW export leaves them to the catalogue it maps into.
 
 ### Decision Type Entity (V1)
 
@@ -178,9 +183,9 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 
 - GIVEN case types: "Omgevingsvergunning" (published, default), "Subsidieaanvraag" (published), "Klacht behandeling" (published), "Bezwaarschrift" (draft)
 - WHEN the admin views the case type list
-- THEN each case type MUST display: title, status (Published/Draft), deadline, number of statuses, number of result types, validity period
+- THEN each case type MUST display, as board DqCaseTypes draws the row: its title (under "Case type"), its status as a pill in words (Published or Draft), its processing deadline (under "Lead time", in weeks), its steps (the status types in order, so their number reads off the row) and its version (the board carries no result-type count and no validity window per row)
 - AND the default case type MUST be visually indicated (e.g., star icon)
-- AND draft types MUST be visually distinct (e.g., warning badge)
+- AND draft types MUST be visually distinct (the Draft pill is the warning colour, the Published pill is not)
 
 ---
 
@@ -227,13 +232,18 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - THEN the system MUST reject the publication
 - AND display: "Cannot publish case type: 'Valid from' date must be set"
 
-#### Scenario CT-02f: Unpublish a case type
+#### Scenario CT-02f: Withdraw a published case type
+
+A published case type does not go back to draft: its cases point at a version
+that is in force. It is withdrawn instead (dossiq#5834, amended 12 Dec 2026 to
+the shipped product).
 
 - GIVEN a published case type "Klacht behandeling" with 3 active cases
-- WHEN the admin sets `isDraft = true` (unpublish)
-- THEN the system MUST warn: "Unpublishing this case type will prevent new cases from being created. 3 existing cases will continue to function."
-- AND if confirmed, the case type MUST revert to draft
+- WHEN the admin chooses Withdraw on the case type
+- THEN the case type MUST no longer appear under New case
+- AND the system MUST say: "Klacht behandeling is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished."
 - AND existing cases MUST NOT be affected
+- AND Restore on the withdrawn case type MUST bring it back under New case
 
 ---
 
@@ -307,8 +317,12 @@ The system MUST support defining ordered status types for each case type. Status
 
 #### Scenario CT-04c: Edit a status type
 
+A status type carries no notification switch of its own (amended 12 Dec 2026 to
+the shipped product): what the applicant reads about a status is its public
+label and description.
+
 - GIVEN a status type "In behandeling" (order 2) on case type "Omgevingsvergunning"
-- WHEN the admin changes `notifyInitiator` from false to true and sets `notificationText` to "Uw zaak is in behandeling genomen"
+- WHEN the admin sets its `publicLabel` to "Uw zaak is in behandeling genomen"
 - THEN the status type MUST be updated
 - AND the change MUST apply to future status transitions (not retroactive)
 
@@ -350,13 +364,17 @@ The system MUST support defining ordered status types for each case type. Status
 - THEN the system MUST reject the submission
 - AND display: "Status type name is required"
 
-#### Scenario CT-04i: Status type notification fields
+#### Scenario CT-04i: Status type fields for the applicant
 
-- GIVEN a status type with `notifyInitiator = true`
-- WHEN displayed in the admin edit view
-- THEN the notification checkbox MUST be checked
-- AND the notification text field MUST be visible and editable
-- AND the notification text SHOULD be displayed below the status name in the ordered list
+Amended 12 Dec 2026 to the shipped product: the status type has no
+`notifyInitiator` or `notificationText`; the words the applicant sees are
+`publicLabel` and `publicDescription`.
+
+- GIVEN a status type with a `publicLabel`
+- WHEN it is opened in the admin edit view
+- THEN the edit view MUST show a section "For the applicant" with the public label and the public description
+- AND both MUST be editable
+- AND an empty public label MUST show the status name as its placeholder
 
 ---
 
@@ -407,12 +425,17 @@ The system MUST support configuring extension and suspension rules on case types
 - WHEN the admin sets `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - THEN cases of this type MUST allow one deadline extension of 28 days
 
-#### Scenario CT-06b: Extension period required when extension allowed
+#### Scenario CT-06b: Extension allowed without a period
+
+Amended 12 Dec 2026 to the shipped product: refusing the save would refuse
+CT-06a's own flow, where the admin switches extension on and then types the
+period, each saved inline. The period is required where it is used instead.
 
 - GIVEN a case type with `extensionAllowed = true`
 - WHEN the admin leaves `extensionPeriod` empty
-- THEN the system MUST reject the save
-- AND display: "Extension period is required when extension is allowed"
+- THEN the save MUST be accepted
+- AND extending a case of this type without a named new end date MUST be refused with `extension_period_not_configured`
+- AND extending it with a named new end date after the current one MUST still be accepted
 
 #### Scenario CT-06c: Disable extension
 
@@ -587,19 +610,20 @@ The system SHALL support defining required document types for each case type. Se
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin adds document types:
-  - "Bouwtekening" (category: "Tekening", direction: incoming, order: 1, requiredAtStatus: "In behandeling")
-  - "Constructieberekening" (category: "Tekening", direction: incoming, order: 2, requiredAtStatus: "In behandeling")
-  - "Situatietekening" (category: "Tekening", direction: incoming, order: 3, requiredAtStatus: "In behandeling")
-  - "Welstandsadvies" (category: "Advies", direction: internal, order: 4, requiredAtStatus: "Besluitvorming")
-  - "Vergunningsbesluit" (category: "Besluit", direction: outgoing, order: 5, requiredAtStatus: "Afgehandeld")
+  - "Bouwtekening" (category: "Tekening", required)
+  - "Constructieberekening" (category: "Tekening", required)
+  - "Situatietekening" (category: "Tekening")
+  - "Welstandsadvies" (category: "Advies")
+  - "Vergunningsbesluit" (category: "Besluit", required)
 - THEN each document type MUST be created as an OpenRegister object linked to the case type
-- AND the admin list MUST display: name, direction, required at status
+- AND the admin list MUST display: name, category, and whether it is required
 
-#### Scenario CT-10b: Direction options
+#### Scenario CT-10b: Required document type
 
 - GIVEN the document type creation form
-- WHEN the admin selects the `direction` dropdown
-- THEN the options MUST include: incoming, internal, outgoing
+- WHEN the admin switches "Required" on and saves
+- THEN the document type MUST be stored with `isRequired = true`
+- AND the admin list MUST show it as required
 
 #### Scenario CT-10c: Document type required at status blocks status change
 
@@ -747,9 +771,11 @@ The system MUST enforce validation rules when creating or modifying case types.
 #### Scenario CT-14e: Required fields for case type
 
 - GIVEN a case type creation form
-- WHEN the admin leaves any of these fields empty: purpose, trigger, subject, origin, confidentiality, responsibleUnit
-- THEN the system MUST reject the submission
-- AND display validation errors for each missing required field
+- WHEN the admin leaves the title empty
+- THEN the system MUST reject the submission and name the missing title
+- AND a draft MAY be saved with purpose, trigger, subject, origin, confidentiality and responsibleUnit still empty:
+  the caseType schema requires only `title`, and those fields are checked when the case type is published
+  (case-type-publish-validation, "A case type MUST NOT be published while ... is empty")
 
 #### Scenario CT-14f: ValidUntil must be after validFrom
 
@@ -757,98 +783,45 @@ The system MUST enforce validation rules when creating or modifying case types.
 - WHEN the admin sets `validUntil = "2025-12-31"` (before validFrom)
 - THEN the system MUST reject with error: "'Valid until' must be after 'Valid from'"
 
-#### Scenario CT-14g: Extension period required when extension allowed
+#### Scenario CT-14g: Extension period checked where it is used
 
-- GIVEN a case type with `extensionAllowed = true`
-- WHEN the admin leaves `extensionPeriod` empty
-- THEN the system MUST reject with error: "Extension period is required when extension is allowed"
+Amended 12 Dec 2026 to the shipped product, as CT-06b.
+
+- GIVEN a case type with `extensionAllowed = true` and no `extensionPeriod`
+- WHEN a handler extends a case of this type without naming a new end date
+- THEN the extension MUST be refused with `extension_period_not_configured`
 
 ---
 
 ### REQ-CT-15: Case Type Admin UI Tabs
 
-The case type edit page MUST be organized into tabs for managing the type and its sub-types. See wireframe 3.7 in DESIGN-REFERENCES.md.
+The case type page MUST be organised into the tabs board DqCaseType draws
+(dossiq#2591; the board replaced wireframe 3.7, whose General, Statuses,
+Results, Roles, Properties and Docs tabs the page no longer has):
+Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy,
+Translations, Versions and History. Tabs that do not fit the page width move
+into a More menu at the end of the tab row, and stay reachable there. Editing
+starts from the header's Edit button; a published version does not change in
+place (REQ-CT-10).
 
-**Feature tier**: MVP (General, Statuses), V1 (Results, Roles, Properties, Docs)
+**Feature tier**: MVP
 
 #### Scenario CT-15a: Tab layout
+@e2e tests/e2e/case-type-page-tabs.spec.ts
 
-- GIVEN the admin editing a case type "Omgevingsvergunning"
-- WHEN the edit page loads
-- THEN the page MUST display tabs: General, Statuses, Results, Roles, Properties, Docs
-- AND the "General" tab MUST be active by default
-- AND a "Save" button MUST be visible at the top
+- GIVEN the admin opening a case type
+- WHEN the page loads
+- THEN the tab row MUST offer Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy, Translations, Versions and History, each as a tab or in the More menu
+- AND Overview MUST be the active tab
+- AND the header MUST offer Edit and Download
 
-#### Scenario CT-15b: General tab content
+#### Scenario CT-15b: The Statuses tab lists the case type's statuses
+@e2e tests/e2e/case-type-page-tabs.spec.ts
 
-@e2e exclude Three of the fields this scenario enumerates cannot be honestly
-asserted today, and one of them is a defect rather than a gap. `serviceTarget`
-IS rendered by `GeneralTab.vue` and DOES take input, but it is declared in no
-schema, so OpenRegister discards it on save while the page reports success:
-measured 2026-09-12, a write of `serviceTarget: "P14D"` came back absent from a
-fresh read while `suspensionAllowed` on the same write survived. See #2592. A
-test asserting the field renders would pass and would certify data loss, which
-is worse than no test. `suspensionAllowed` is in the schema but `GeneralTab`
-renders no control for it, and `isDraft` (the published/draft status this
-scenario names) has no control on this tab either. The exclusion is protective,
-not stale: the rendered control a later reader will see is exactly the problem.
-
-- GIVEN the admin on the "General" tab
-- THEN the tab MUST display editable fields for: title, description, purpose, trigger, subject, processing deadline (with ISO 8601 helper), service target, extension allowed (with conditional period), suspension allowed, origin, confidentiality, publication required (with conditional text), valid from, valid until, status (published/draft)
-
-#### Scenario CT-15c: Statuses tab content
-
-@e2e exclude The ordered list, the drag handles, the order number, the name,
-the isFinal checkbox and the Add control all ship. `notifyInitiator`, with its
-conditional text field, does not exist: it is absent from the `statusType`
-schema and from `StatusesTab.vue`. Asserting only the clauses that happen to
-pass would be the shape this programme exists to remove, so the scenario is
-excluded whole until the field is built or the clause is dropped.
-
-- GIVEN the admin on the "Statuses" tab
-- THEN the tab MUST display an ordered list of status types with drag handles
-- AND each status type MUST show: order number, name, isFinal checkbox, notifyInitiator checkbox (with conditional text field)
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15d: Results tab content (V1)
-
-- GIVEN the admin on the "Results" tab
-- THEN the tab MUST display a list of result types
-- AND each result type MUST show: name, archive action, retention period
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15e: Roles tab content (V1)
-
-- GIVEN the admin on the "Roles" tab
-- THEN the tab MUST display a list of role types
-- AND each role type MUST show: name, generic role
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15f: Properties tab content (V1)
-
-@e2e exclude Wording drift only, and recorded rather than repaired so nobody
-re-opens it: every clause ships. The scenario says "format" and
-`PropertiesTab.vue` labels the control Type while binding the `format` field,
-so the requirement holds and the label does not match it. Worth one rename in
-whichever direction the product prefers; not worth a test asserting a label.
-
-- GIVEN the admin on the "Properties" tab
-- THEN the tab MUST display a list of property definitions
-- AND each property MUST show: name, format, max length (if set), required at status (if set)
-- AND an "Add" button MUST be available
-
-#### Scenario CT-15g: Docs tab content (V1)
-
-@e2e exclude The Docs tab ships and lists document types with a name and an
-Add control, but `direction` (incoming/internal/outgoing) exists in neither the
-`documentType` schema nor `DocumentTypesTab.vue`. The tab instead shows
-Category and Confidentiality, which this scenario does not mention, so the
-requirement and the surface have drifted apart in both directions.
-
-- GIVEN the admin on the "Docs" tab
-- THEN the tab MUST display a list of document types
-- AND each document type MUST show: name, direction (incoming/internal/outgoing), required at status (if set)
-- AND an "Add" button MUST be available
+- GIVEN a case type with statuses
+- WHEN the admin opens its Statuses tab
+- THEN every status of the case type MUST be listed by name
+- AND the tab MUST carry the number of statuses
 
 ---
 
@@ -876,12 +849,24 @@ The system MUST handle error scenarios gracefully for case type operations.
 - WHEN the admin adds a new status type "Intake" also at order 1
 - THEN the system MUST reject with error: "A status type with order 1 already exists. Each status type must have a unique order."
 
+#### Scenario CT-16e: Duplicate status name on one case type
+
+- GIVEN a case type with a status "Ontvangen"
+- WHEN the admin adds a status "ontvangen", or renames another status of the same case type to "Ontvangen", through the form, the API or an import
+- THEN the save MUST be refused with a message on the name field that the case type already has a status with that name
+- AND the same name on a different case type MUST still be accepted
+- AND an update that keeps a status's stored name (a reorder or a recolour) MUST NOT be refused
+
 #### Scenario CT-16d: Delete case type with closed cases
 
-- GIVEN a case type "Subsidieaanvraag" with 5 closed cases and 0 active cases
+Amended 12 Dec 2026 to REQ-CT-DEL-1 and the shipped CaseTypeDeleteGuard: a
+closed case still needs its case type (its terms, retention and archive
+decision are read from it), so closed cases count as use.
+
+- GIVEN a draft case type "Subsidieaanvraag" with 5 closed cases and 0 active cases
 - WHEN the admin attempts to delete the case type
-- THEN the system MUST warn: "This case type is referenced by 5 closed cases. Deleting it will remove the type reference from those cases."
-- AND if confirmed, the deletion SHOULD proceed
+- THEN the delete MUST be refused with "Cases use this case type, so it cannot be deleted."
+- AND the case type and its status types MUST remain
 
 ### Requirement: Case Type Pre-Seeded Data
 
@@ -1057,14 +1042,12 @@ back any property the schema does not declare.
 - **AND** a case entering that status SHALL get a task called Check identity
 
 #### Scenario: A blank checklist row is not saved
-@e2e exclude Pure mapping, covered by tests/vitest/statusTypeForm.spec.js.
 
 - **GIVEN** a status with one filled checklist item and one empty row
 - **WHEN** the administrator saves
 - **THEN** only the filled item SHALL be stored, because a task with no title is unactionable
 
 #### Scenario: An older status opens without inventing values
-@e2e exclude Pure mapping, covered by tests/vitest/statusTypeForm.spec.js.
 
 - **GIVEN** a status saved before colour, role, hiddenInLists and checklist existed
 - **WHEN** the administrator opens it
@@ -1368,14 +1351,12 @@ from the admin settings. They steer only the deadline tier of the work queue
 specific term.
 
 #### Scenario: The editor offers both fields, empty by default
-@e2e exclude Asserted by tests/vitest/caseTypeQueueThresholds.spec.js over the General tab; a browser run needs a published case type fixture the shared rig resets.
 
 - GIVEN an administrator opens a case type's General tab
 - THEN two number fields for the queue thresholds MUST be shown
 - AND both MUST be empty when the case type sets neither
 
 #### Scenario: A value saves on the case type
-@e2e exclude The save is the case type editor's existing save of its form; the schema accepting the field is asserted by tests/Unit/Settings/QueueThresholdSchemaTest.php.
 
 - GIVEN an administrator enters 10 in "Critical from, working days left"
 - WHEN the case type is saved
@@ -1407,7 +1388,6 @@ own for this.
 - **THEN** they SHALL be `["woo"]`
 
 #### Scenario: An administrator adds a handling team
-@e2e exclude The field's write is asserted in tests/vitest/generalTabHandlingTeams.spec.js; the e2e instance has no Nextcloud groups seeded for case types.
 - **GIVEN** an administrator on a case type's General tab
 - **WHEN** they choose "Toezicht en handhaving" under Handling teams
 - **THEN** the form SHALL hold `handling.teams` `["handhaving"]`
@@ -1541,14 +1521,15 @@ properties.
 
 ### Requirement: A case type's statuses and fields are edited from its page (REQ-CT-PARTS-1)
 
-The CaseTypeDetail page MUST open a status or a field of the case type on a
-page of its own from its list, where the record is edited, and MUST offer
-deleting a row from the list.
+The CaseTypeDetail page MUST let the admin edit a status or a field of the
+case type from its list, and MUST offer deleting a row from the list. Amended
+12 Dec 2026 to the shipped product: a status is edited in a dialog from its
+row on the Statuses card; there is no StatusTypeDetail page.
 
 #### Scenario: open a status
 - GIVEN a case type with statuses
-- WHEN the admin clicks a status in the Statuses list
-- THEN the StatusTypeDetail page opens for that status
+- WHEN the admin chooses Edit on a status's row in the Statuses card
+- THEN the status's edit dialog opens with its fields filled in
 
 #### Scenario: delete a field
 - GIVEN a case type with a field
@@ -1704,7 +1685,6 @@ Privacy, Translations, Versions and History. The Portal tab SHALL sit under the
 tab strip's Actions menu. The Rules tab SHALL hold the case rules widget.
 
 #### Scenario: The strip reads as the board
-@e2e exclude manifest configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **WHEN** the simple profile builds the case type page
 - **THEN** the tabs in the strip SHALL be Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy, Translations, Versions and History
@@ -1722,7 +1702,6 @@ messages to the applicant, in that order.
   tab.
 
 #### Scenario: The canvas is one click away
-@e2e exclude manifest configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **GIVEN** a case type page
 - **WHEN** the reader follows "View as flow"
@@ -1734,7 +1713,6 @@ messages to the applicant, in that order.
 Variants card SHALL list them and mark the default one.
 
 #### Scenario: A variant is listed
-@e2e exclude schema and configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **GIVEN** a case type with the variants Regulier (default) and Met welstand
 - **WHEN** its Phases and tasks tab opens
@@ -1767,7 +1745,6 @@ It SHALL NOT show raw codes such as the handling model or the confidentiality
 key.
 
 #### Scenario: A shipped case type
-@e2e exclude manifest configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **GIVEN** a case type owned by `__system__`
 - **WHEN** its page opens
@@ -1779,7 +1756,7 @@ The case type Overview tab SHALL show one row per language the register declares
 translated and not out of date, and a pill that says the language is complete or how many labels it misses. Edit SHALL
 open the Translations tab, which keeps the editor.
 
-#### Scenario: DqCaseTypeOverview
+#### Scenario: Overview counts the English labels still missing
 
 - **GIVEN** a case type with two translatable labels, Dutch the source and one current English label
 - **THEN** the Overview tab reads "Nederlands … Compleet" and "Engels 1 van 2 labels … 1 ontbreken"
@@ -1827,7 +1804,7 @@ flagged exportable (`configuration.exportable`), so the Actions menu offers
 The case type blueprint SHALL count its fields: all of them, those a parent type gave, and those the type overrides by
 declaring a row with the same name as a parent's. The parent type card SHALL show those counts for a type with a parent.
 
-#### Scenario: DqCaseTypeFields
+#### Scenario: Fields tab counts inherited and overridden fields
 
 - **GIVEN** Omgevingsvergunning regulier, a child of Omgevingsvergunning, with 14 fields of which 6 come from the parent and none replace a parent's
 - **THEN** the card reads "Erft van Omgevingsvergunning", "Geërfde velden 6 van 14", "Overschreven 0"
@@ -1838,7 +1815,7 @@ A case type SHALL be able to say whether a late decision costs the applicant a p
 The terms endpoint SHALL answer it as a sentence that names the notice of default the penalty waits on, and the
 Termijnen card SHALL show it.
 
-#### Scenario: DqCaseType
+#### Scenario: Terms card says a late decision costs a penalty
 
 - **GIVEN** a case type with `penaltyOnLateDecision: true`
 - **THEN** its Termijnen card reads "Dwangsom bij niet tijdig beslissen: Ja, na een ingebrekestelling"
@@ -1866,7 +1843,7 @@ The Statuses card on a case type's Overview SHALL list the statuses in their ord
 colour, its name, and "Start", "Term suspended" or "End" when the status is the intake, waits on the applicant or is
 final, followed by a line saying where colour and order apply.
 
-#### Scenario: A permit case type
+#### Scenario: Overview status tiles mark start and end
 
 - **GIVEN** a case type whose first status has role intake and whose last two are final
 - **WHEN** an administrator opens its Overview
@@ -1930,17 +1907,50 @@ case type shows the field.
 - **GIVEN** a case type with its own field Bouwkosten, shown in its case list, and the inherited field Locatie
 - **THEN** Bouwkosten reads Eigen veld · Ja and Locatie reads Geërfd van Omgevingsvergunning, without row actions
 
+#### Scenario: An admin ticks a field into the case list (dossiq#6402)
+
+- **GIVEN** the Fields table of a case type whose case list has no columns of its own, read by an admin
+- **WHEN** the admin ticks In de lijst on Welstandsgebied
+- **THEN** the case type's list columns become the shared columns followed by welstandsgebied, the Properties tab shows the same
+- **AND** the Cases list narrowed to that case type shows a Welstandsgebied column with each case's answer
+- **AND** unticking takes it off again; a reader who cannot edit the case type sees the switch read only
+
+#### Scenario: A name that is no field of the case type is not put in its list
+@e2e exclude a write refusal on the API, asserted by tests/postman/dossiq-api-flows (cov-newman); no screen offers a name that is not a field.
+
+- **GIVEN** a case type whose fields (own, shared and inherited) have no field "nonsense"
+- **WHEN** an admin asks to show "nonsense" in its case list
+- **THEN** the write is refused with 422 naming the name, and the case type's list columns stay as they were
+- **AND** hiding a name is always allowed, so a stale column can be taken off
+
 ### Requirement: The Statuses tab reads as the board
 
 The Statuses tab SHALL subtitle Statuses and Results with what each list is for, SHALL label each Add with what it adds,
 SHALL list a status by name, list colour, whether it is final and its public label, and SHALL show a result's retention
 period in words.
 
-#### Scenario: DqCaseTypeStatuses
+#### Scenario: Statuses tab line under the title and result retention
 
 - **GIVEN** the Statuses tab of a case type
 - **THEN** Statuses reads "Volgorde, kleur en wat de aanvrager ziet" under its title with "Status toevoegen", and a
   result kept ten years reads "10 jaar"
+
+#### Scenario: Role types read as the board
+
+- **GIVEN** the Statuses tab of a case type with a role type "Aanvrager" whose generic role is `initiator`
+- **THEN** Roltypen draws "Aanvrager" in bold text (not a link) and its generic role as the plain word "Initiator"
+  (not a pill), and clicking the row still opens the role type
+
+#### Scenario: Role types say how often they are used
+
+- **GIVEN** a role type "Aanvrager" named by the roles of three cases, and a role type no case uses
+- **THEN** Roltypen's "In gebruik" column reads 3 for "Aanvrager" and "Geen" for the other
+
+#### Scenario: Role types name the Nextcloud group that holds them
+
+- **GIVEN** a role type "Behandelaar" whose `ncGroupId` names the group "Vergunningen", and a role type without a group
+- **THEN** Roltypen's "Nextcloud-groep" column reads "Vergunningen" for "Behandelaar" and "Niet gekoppeld" for the other
+  (an empty group is open to everyone who is signed in)
 
 ### Requirement: The blueprint reads as a summary card
 
@@ -1948,7 +1958,7 @@ The case type blueprint SHALL render as a titled card that states the number of 
 number of results, and the number of attributes with how many are inherited and from which parent, and SHALL keep every
 row reachable in the same card.
 
-#### Scenario: DqCaseTypeStatuses
+#### Scenario: Statuses tab blueprint card counts
 
 - **GIVEN** a case type with 6 statuses of which 2 final, 3 results and 14 attributes of which 6 inherited
 - **THEN** the card reads "6, waarvan 2 eindstatussen", "3" and "14 velden, 6 geërfd van Omgevingsvergunning"
@@ -1959,7 +1969,7 @@ The Rules tab SHALL draw "Rules on the case" as a titled card with one row per r
 or by its kind, with one line saying what it does and a pill (Calculated, On, Off), and SHALL keep trying a rule
 against a case behind a disclosure.
 
-#### Scenario: DqCaseTypeRules
+#### Scenario: Rules tab deadline calculation row
 
 - **GIVEN** the Rules tab of a case type
 - **THEN** the deadline calculation reads "Uiterste datum" with its first descriptive sentence and "Berekend", and no
@@ -1996,7 +2006,7 @@ dialog; on a draft it SHALL end with "Publiceren".
 
 The Termijnen card SHALL list the decision term, then the penalty on a late decision, then the suspension.
 
-#### Scenario: DqCaseType
+#### Scenario: Termijnen card in board order
 
 - **THEN** the card reads Beslistermijn, Dwangsom bij niet tijdig beslissen, Opschorten
 
@@ -2016,7 +2026,7 @@ voor zaken" when there are none. "Regel toevoegen" in its header SHALL open the 
 The Berichten aan de aanvrager card SHALL be drawn as the board's card table and SHALL end with the opt-out note in an
 info box.
 
-#### Scenario: DqCaseType
+#### Scenario: Messages card header band and info box
 
 - **THEN** Moment, Kanaal, Bericht read as a header band over 40px rows, and the note sits in a blue box
 
@@ -2025,7 +2035,7 @@ info box.
 The Overview tab's translations summary SHALL be a card titled Vertalingen with a Bewerken button that opens the
 Translations tab.
 
-#### Scenario: DqCaseTypeOverview
+#### Scenario: Vertalingen card beside Privacy
 
 - **THEN** Vertalingen sits beside Privacy as a card, its rows Nederlands and English inside it
 
@@ -2045,7 +2055,7 @@ The Fields tab SHALL show "Wie wat ziet en invult, per rol en status" as a matri
 per field a rule names or a status requires; a cell SHALL say Verplicht, the roles that lose the field or may only
 read it, or Bewerken when nothing restricts it.
 
-#### Scenario: DqCaseTypeFields
+#### Scenario: Field rule limited to statuses
 
 - **THEN** Bouwkosten reads "Verplicht" under Ontvangen and "Alleen lezen voor Intaker" under In behandeling
 
@@ -2054,7 +2064,7 @@ read it, or Bewerken when nothing restricts it.
 The Rules tab SHALL start the reads of the rule vocabulary, the case schema, the rule inventory, the case type, its
 blueprint and its document type, message template and role lists before any of them answers.
 
-#### Scenario: DqCaseTypeRules
+#### Scenario: Rules tab reads side by side
 
 - **WHEN** an administrator opens the Rules tab of a case type
 - **THEN** all reads are under way at once, and the rows show once the slowest has answered
@@ -2063,7 +2073,7 @@ blueprint and its document type, message template and role lists before any of t
 
 The Statuses table on a case type SHALL show each status's list colour as its translated palette name in plain text.
 
-#### Scenario: DqCaseTypeStatuses
+#### Scenario: Statuses colour as a word
 
 - **WHEN** an administrator opens the Statuses tab
 - **THEN** the colour column reads Blauw, Oranje, Paars, Groenblauw, Groen, Rood as plain words
@@ -2073,7 +2083,7 @@ The Statuses table on a case type SHALL show each status's list colour as its tr
 The blueprint summary card SHALL draw its facts as a label column as wide as the longest label, left aligned, beside the
 values, 8px 16px apart, without an inset of its own inside the card.
 
-#### Scenario: DqCaseTypeStatuses
+#### Scenario: Statuses blueprint facts at the card inset
 
 - **WHEN** an administrator opens the Statussen tab
 - **THEN** "Statussen", "Resultaten" and "Kenmerken" start at the card's inset with their values beside them
@@ -2083,7 +2093,7 @@ values, 8px 16px apart, without an inset of its own inside the card.
 The Statussen and Resultaten tables SHALL draw their names as links without an underline (14px, the link colour), the
 Statussen names with a dot in the status colour, and the archival action in sentence case.
 
-#### Scenario: DqCaseTypeStatuses
+#### Scenario: Status names strong with a colour dot
 
 - **WHEN** an administrator opens the Statussen tab
 - **THEN** "Ontvangen" has a blue dot and reads in the link colour without an underline, and a result's archival
@@ -2094,7 +2104,7 @@ Statussen names with a dot in the status colour, and the archival action in sent
 The Rules tab SHALL be headed "Rules on the case" with its line, and SHALL offer "Add rule" at the start under the
 heading, with a plus.
 
-#### Scenario: DqCaseTypeRules
+#### Scenario: Rules tab heading and Regel toevoegen
 
 - **WHEN** an administrator opens the Rules tab
 - **THEN** it reads "Regels op de zaak", the line under it, and "Regel toevoegen" with a plus under that
@@ -2103,7 +2113,7 @@ heading, with a plus.
 
 Every title and line the Rules tab shows for the case schema's rules SHALL have a Dutch translation.
 
-#### Scenario: DqCaseTypeRules
+#### Scenario: Rules tab rows in Dutch
 
 - **WHEN** an administrator opens the Rules tab in Dutch
 - **THEN** a row reads "Dagen te laat" with "Berekend uit de zaak, bij elk opslaan." under it, not "Days overdue"
@@ -2128,7 +2138,7 @@ A package install SHALL read and write the rows it ships past the caller's acces
 
 The jeugdwet package SHALL give its case type the colour teal.
 
-#### Scenario: DqSocialDomain
+#### Scenario: Jeugdwet type pill is teal
 
 - **THEN** the "Melding Jeugdwet" type pill is teal
 
@@ -2172,7 +2182,7 @@ term, its description, or its role when it has none. The Nextcloud group SHALL s
 The field rights matrix SHALL set its heads and cells at the normal line height, vertically centred, pad its body cells
 11px 12px, and draw the field name in weight 400 on the card's own ground.
 
-#### Scenario: DqCaseTypeFields
+#### Scenario: Fields matrix head row height
 
 - **GIVEN** the matrix with five columns whose heads wrap to five lines
 - **WHEN** the Fields tab is drawn
@@ -2193,7 +2203,7 @@ The side card Historie of a case type SHALL draw its stacked rows compact, 10px 
 The case type fields table SHALL draw a sort control and a filter on its "In the list" column, as on its other columns.
 Field names SHALL keep their words whole without giving up that filter (the reorder grip's width is held by nc-vue).
 
-#### Scenario: DqCaseTypeFields
+#### Scenario: Velden table sort, filter and one-line names
 
 - **GIVEN** the Fields tab of a case type
 - **WHEN** the Velden table is drawn
@@ -2313,7 +2323,6 @@ A case type rights row SHALL accept department `$ownTeam`, granting its actions 
 - **AND** user A, an Intaker in team Vergunningen
 - **WHEN** A lists cases
 - **THEN** A sees the Vergunningen cases of that type and none of team Toezicht
-- @e2e exclude {access is enforced in OpenRegister; covered by PHPUnit with the real permission handler}
 
 ### Requirement: A rights row can be limited to statuses
 
@@ -2325,7 +2334,6 @@ A rights row SHALL accept `statuses`. Its edit verbs SHALL apply only while the 
 - **WHEN** A edits a case in Ontvangen and one in In behandeling
 - **THEN** the first edit succeeds and the second is refused
 - **AND** A still reads the case in In behandeling
-- @e2e exclude {covered by PHPUnit with the real permission handler}
 
 ### Requirement: Documents have their own rights per role
 
@@ -2336,7 +2344,6 @@ A rights row SHALL accept `documentActions` (`read`, `add`, `delete`), enforced 
 - **GIVEN** a row Toezichthouder, `*`, read, documents read
 - **WHEN** an inspector lists a case's files and then uploads one
 - **THEN** the files are listed and the upload is refused
-- @e2e exclude {enforced in OpenRegister's file access; covered by PHPUnit through its FilesController}
 
 ### Requirement: The Overview reads decisions from the mandate register
 
@@ -2346,7 +2353,17 @@ The Overview's Rights card SHALL show per role the decision right from the activ
 
 - **GIVEN** the rows above and an active mandate for Vergunningverlener with ceiling 5,000,000 cents for this case type
 - **THEN** the card reads Intaker · Eigen team · Fase 1 · Nee · Toevoegen; Vergunningverlener · Alle · Alle fasen · Tot € 50.000 · Alles; Toezichthouder · Alle · Nee · Nee · Lezen
-- @e2e exclude {projection covered by PHPUnit and the card by vitest; the board pixel pass checks the drawn card}
+
+### Requirement: The Overview shows a case type's rights per role
+
+The case type Overview SHALL show the rights matrix as one row per role with what the role may see, whether it
+handles and decides, and what it may do with documents. The full matrix SHALL stay on the Rights tab.
+
+#### Scenario: Rights card row for the permit case type
+
+- **GIVEN** a matrix granting Vergunningverlener read, update and delete in Vergunningen and list in Toezicht, and no mandate for Vergunningverlener
+- **THEN** its row reads Vergunningen, Toezicht · Alle fasen · Nee · Alles
+- **AND** Bewerken opens the Rights tab with the department x confidentiality matrix
 
 ### Requirement: A procedure ships as a package on disk (REQ-CT-46)
 
@@ -2669,6 +2686,198 @@ key edited here SHALL be kept.
 - WHEN a newer version of the package is installed
 - THEN the case type takes the newer version and keeps that field's value
 
+### Requirement: A case type carries conditional rules
+
+A case type SHALL carry an ordered list of rules. Each rule SHALL have a moment (created, saved, status entered), a list
+of conditions over the case's fields, status and documents, all of which must hold, and a list of actions: add a task,
+set a field, choose a variant, require a document, send a message. A rule SHALL be on or off.
+
+#### Scenario: Structural review on large building costs
+
+- **GIVEN** a permit case type with the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
+- **WHEN** a case of that type is saved with bouwkosten 150000
+- **THEN** the case has the task Toets door constructeur, once, also after it is saved again
+
+### Requirement: Rules are evaluated by the engines that own the actions
+
+Publishing a case type SHALL project its rules onto OpenRegister's lifecycle, schema rules and notifications, and onto
+the case type's flow where no engine action exists. The projection SHALL be scoped to the case type and SHALL leave
+other case types' entries untouched. Dossiq SHALL NOT evaluate a rule itself.
+
+#### Scenario: Two case types publish rules
+
+- **GIVEN** two case types that each declare rules
+- **WHEN** one of them is published again without one of its rules
+- **THEN** that rule is gone from the case schema and every rule of the other case type is still there
+
+### Requirement: The Rules tab reads and writes the case type's rules
+
+The Rules tab SHALL list the case type's rules as "Als … / dan …" rows with an On or Off pill above the calculated
+fields, and "Regel toevoegen" SHALL add one through a form that offers this case type's own fields, tasks, variants,
+document types and message templates.
+
+#### Scenario: Rules and calculated fields in one card
+
+- **GIVEN** the Omgevingsvergunning case type with three rules
+- **THEN** the Rules tab reads "Als Bouwkosten groter is dan € 100.000 / dan taak Toets door constructeur toevoegen" with "Aan"
+- **AND** the rules and the calculated fields stand in one card, "Regels op de zaak", as the board draws it; no second
+  list repeats the rules
+
+### Requirement: A rule's effect happens once per rule, case and trigger version
+
+Every effect of a rule SHALL be keyed on the rule id, the case id and the version of the trigger that fired it (the case
+version for saved, the status for status entered, the creation for created), and a second firing with the same key SHALL
+change nothing. A rule that adds a task SHALL add it once per case.
+
+#### Scenario: Saved twice
+
+- **GIVEN** the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
+- **WHEN** a case with bouwkosten 150000 is saved, and saved again with another change
+- **THEN** the case has exactly one task Toets door constructeur
+
+### Requirement: The rule inventory can be asked for one case type's rules
+
+OpenRegister's rule inventory SHALL accept a scope filter and return the rules scoped to that value plus the rules
+without a scope. The Rules tab SHALL ask for its own case type's rules.
+
+#### Scenario: Two case types
+
+- **GIVEN** rules projected by two case types
+- **WHEN** the Rules tab of one of them opens
+- **THEN** it lists that type's rules and the schema-wide calculations, and none of the other type's rules
+
+**Open questions:**
+1. Should editing a published case type require unpublishing first, or can it be edited in-place with a warning?
+2. How should the system handle changes to a case type that affect existing cases (e.g., removing a status type that cases are currently at)?
+3. Should the `subCaseTypes` field enforce a tree structure (no cycles) and how is this validated?
+
+### Requirement: A case type names its handler
+
+A case type MAY declare `handlerLabel`. The case's report card SHALL label its handler row with it, and with
+"Behandelaar" when the case type declares none.
+
+#### Scenario: Melding Jeugdwet names its handler Regisseur
+
+- **GIVEN** the Melding Jeugdwet case type with `handlerLabel: "Regisseur"`
+- **THEN** De melding reads "Regisseur: Fatma Kaya"
+
+### Requirement: The shipped Woo request case type names a handling team (REQ-RSP-002)
+
+The `woo-verzoek` case type dossiq seeds SHALL declare `handling.defaultGroup: behandelaars`, a
+group `ProvisionAssignedGroups` creates. Through `CaseTypeHandling::teams()` and the handling team
+rules (REQ-ACC-10 as amended by `case-access-by-handling-team`), members of `behandelaars` SHALL read
+and update every Woo request case, assigned or not, and SHALL NOT delete one.
+
+#### Scenario: An unassigned Woo request is read by its handling team
+@e2e exclude An access rule OpenRegister evaluates from the schema; asserted on the merged register in tests/Unit/Settings/WooCaseTypeHandlingTeamTest.php. A live check needs a non-admin account in behandelaars on an upgraded instance.
+- **GIVEN** a Woo request case with no assignee
+- **WHEN** the handling team rules are computed from the shipped case types
+- **THEN** the case schema's `read` and `update` SHALL hold `{group: behandelaars, match: {caseType: {$in: [<woo-verzoek id>]}}}`
+- **AND** `delete` SHALL NOT hold it
+
+### Requirement: A case type a package placed reads as shipped
+
+A case type written by a case definition package SHALL carry `shipped: true` and `package` set to the package id, so the case types list (board DqCaseTypes) can offer the quick filter Shipped and each row can read Shipped or Own. A case type the organisation makes, and every copy of a shipped case type, SHALL carry `shipped: false` and an empty `package`. A package that adopts a case type the organisation already had SHALL NOT mark it shipped.
+
+#### Scenario: A package places a case type
+@e2e exclude a package install has no UI step to drive; proven by tests/Unit/Service/CaseDefinition/PackageWriterGoldenTest.php
+- **GIVEN** the package `jeugdwet` ships the case type "Melding"
+- **WHEN** the package is installed
+- **THEN** "Melding" is stored with `shipped: true` and `package: "jeugdwet"`
+
+#### Scenario: A copy is the organisation's own
+@e2e exclude covered by tests/Unit/Service/CaseType/DerivedCaseTypePayloadTest.php
+- **GIVEN** a shipped case type
+- **WHEN** an administrator copies it
+- **THEN** the copy has `shipped: false` and an empty `package`
+
+### Requirement: The case types overview shows the case types per package
+
+The `CaseTypes` page SHALL show the case types in sections by `package`, each headed by the package's title and summary and a line "{count} zaaktypen · versie {version}", in the order `/api/packages` lists them, with the case types without a package last under "Eigen zaaktypen". Each row SHALL show its steps (its status types' names in `order`) and its fee (the default of its property in group `Kosten`).
+
+#### Scenario: Three KVK packages
+- **GIVEN** handelsregister-inschrijving, -mutaties and -kwaliteit are installed
+- **WHEN** an employee opens the case types overview
+- **THEN** the page shows a section per package with 5, 9 and 7 case types
+- **AND** the row of a registration case type reads its steps and a fee of € 85,15
+
+### Requirement: Every user can read the names of the shipped packages
+
+`GET /api/packages` SHALL answer every signed-in user. It SHALL decide whether the caller is an administrator before it reads the catalogue. An administrator SHALL get the full catalogue; any other user SHALL get only each package's `id`, `title`, `summary` and `version`. A request without a user SHALL get 401. Install and reload SHALL stay admin-only.
+
+#### Scenario: A non-admin reads the names
+- **GIVEN** a signed-in user who is not an administrator
+- **WHEN** they GET `/api/packages`
+- **THEN** each result holds only id, title, summary and version
+- @e2e exclude covered by `PackageControllerTest::testANonAdminReadsOnlyTheNames`
+
+### Requirement: A message template says when and how it goes out
+
+A message template SHALL carry an optional `moment` (a generic case event) and `channel`. A new version of a template
+SHALL keep the moment, channel and message category its edit does not name, and SHALL clear one the edit names as null or empty.
+
+#### Scenario: Editing the body of the decision message
+
+- **GIVEN** the template "Besluit" with moment decision-made and channel mailbox
+- **WHEN** an administrator saves a new body
+- **THEN** the new version still goes out on decision-made, by mailbox
+- @e2e exclude covered by `EmailTemplateMomentChannelTest`
+
+#### Scenario: Clearing the moment
+
+- **GIVEN** the template "Besluit" with moment decision-made
+- **WHEN** an administrator saves it with the moment set to nothing (an explicit null)
+- **THEN** the new version has no moment and is only sent by hand
+
+### Requirement: The case type page lists its messages
+
+The Phases and tasks tab SHALL list the case type's active message templates as a table of moment, channel and
+message, with a note that an opted-out applicant only receives what the law requires and that a failed send still
+creates the case, the duty standing on the case as not met until it is sent or recorded otherwise. The template editor
+SHALL stay reachable on a Message templates tab under the tab strip's Actions menu, opened by "Add a message".
+
+#### Scenario: Messages to the applicant on Phases and tasks
+
+- **WHEN** an administrator opens Phases and tasks
+- **THEN** "Berichten aan de aanvrager" reads Zaak ontvangen · Berichtenbox, anders e-mail · Ontvangstbevestiging, and so on
+
+### Requirement: A message template goes out on its moment
+
+When a case reaches the `moment` of an active message template of its case type, the system SHALL send that template
+to the applicant through the template's `channel`, once per case, template, moment and occurrence, and SHALL file the
+sent message on the case. A template without a moment SHALL only be sent by hand. The moments case-received,
+information-requested and term-extended SHALL keep their own statutory letter (the acknowledgement of receipt, the
+request for information, the extension notice) and SHALL NOT send a template beside it. The channels email and
+mailbox-then-email, and a template without a channel, SHALL go by e-mail; mailbox, portal and post SHALL NOT be sent
+automatically until they have a transport. A template of message category case-update SHALL NOT reach an applicant
+who opted out; besluit and statutory templates SHALL.
+
+#### Scenario: A status change
+
+- **GIVEN** a case type whose template "Status gewijzigd" has moment status-changed and channel email
+- **AND** a case of that type with an applicant address
+- **WHEN** the case moves to another status
+- **THEN** the applicant is sent the template once for that status entry
+- **AND** the case lists it as an outgoing message
+
+#### Scenario: The close and a decision
+
+- **GIVEN** templates on case-closed and decision-made
+- **WHEN** the case moves onto a final status, or a decision is added to the case
+- **THEN** the case-closed template goes out once, and the decision-made template once per decision
+
+#### Scenario: A moment with its own letter
+
+- **GIVEN** a template on case-received
+- **WHEN** a case of that type is created
+- **THEN** only the acknowledgement of receipt goes out, not the template beside it
+
+#### Scenario: The shipped templates say what kind of mail they are
+
+- **GIVEN** the shipped templates Ontvangstbevestiging, Informatieverzoek and Besluit
+- **THEN** Ontvangstbevestiging and Informatieverzoek are of message category statutory and Besluit of besluit
+- **AND** the Besluit template reaches an applicant who opted out, and goes out while the opt-out cannot be asked
+
 ## UI References
 
 - **Case Type List**: See wireframe 3.6 in DESIGN-REFERENCES.md (admin settings, case type cards with status/deadline/validity)
@@ -2732,126 +2941,65 @@ This is a comprehensive, highly detailed spec that is implementation-ready for b
 
 <!-- Synced from openspec/changes/archive/2026-11-25-case-type-conditional-rules (25 Nov 2026) -->
 
-### Requirement: A case type carries conditional rules
+### Requirement: The case type page shows how a case of the type is handled (REQ-CTPT-01)
 
-A case type SHALL carry an ordered list of rules. Each rule SHALL have a moment (created, saved, status entered), a list
-of conditions over the case's fields, status and documents, all of which must hold, and a list of actions: add a task,
-set a field, choose a variant, require a document, send a message. A rule SHALL be on or off.
+The Phases and tasks tab of the case type page SHALL show the case type's handling switches: the group a new case goes to, who it falls to, the messages that go out by themselves and the intake screen. The values SHALL be read through the one reader of the handling block, so a case type that still keeps a legacy default handler shows that handler.
 
-#### Scenario: Structural review on large building costs
+#### Scenario: a case type with a handling group and no handler
 
-- **GIVEN** a permit case type with the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
-- **WHEN** a case of that type is saved with bouwkosten 150000
-- **THEN** the case has the task Toets door constructeur, once, also after it is saved again
+- **GIVEN** case type Omgevingsvergunning regulier with handling group Toezicht and no default handler
+- **WHEN** an administrator opens its Phases and tasks tab
+- **THEN** the Handling card reads Handling group Toezicht
+- **AND** Falls to reads "Nobody: the group picks it up from the queue"
 
-### Requirement: Rules are evaluated by the engines that own the actions
+#### Scenario: a legacy handler is shown
 
-Publishing a case type SHALL project its rules onto OpenRegister's lifecycle, schema rules and notifications, and onto
-the case type's flow where no engine action exists. The projection SHALL be scoped to the case type and SHALL leave
-other case types' entries untouched. Dossiq SHALL NOT evaluate a rule itself.
+- **GIVEN** a case type with `defaultAssignee` pieter and no `handling.defaultHandler`
+- **WHEN** `GET /api/case-types/{id}/handling` is called
+- **THEN** `defaultHandler` is pieter
 
-#### Scenario: Two case types publish rules
+### Requirement: The case type page says how the portal reaches its cases (REQ-CTPT-02)
 
-- **GIVEN** two case types that each declare rules
-- **WHEN** one of them is published again without one of its rules
-- **THEN** that rule is gone from the case schema and every rule of the other case type is still there
+The Phases and tasks tab SHALL say who reaches cases of the type in the portal: with DigiD the applicant with the BSN on the case, with eHerkenning the organisation with the KvK number on the case, and with a case number and an e-mail address only when the type's `portalIdentityKind` holds `reference`.
 
-### Requirement: The Rules tab reads and writes the case type's rules
+#### Scenario: a type without reference access
 
-The Rules tab SHALL list the case type's rules as "Als … / dan …" rows with an On or Off pill above the calculated
-fields, and "Regel toevoegen" SHALL add one through a form that offers this case type's own fields, tasks, variants,
-document types and message templates.
+- **GIVEN** a case type whose `portalIdentityKind` is empty
+- **WHEN** an administrator opens its Phases and tasks tab
+- **THEN** the row With a case number and an e-mail address reads "Available once the portal checks the address against the case."
 
-#### Scenario: DqCaseTypeRules
+### Requirement: The case type page lists its reusable steps with their users (REQ-CTPT-03)
 
-- **GIVEN** the Omgevingsvergunning case type with three rules
-- **THEN** the Rules tab reads "Als Bouwkosten groter is dan € 100.000 / dan taak Toets door constructeur toevoegen" with "Aan"
+The Phases and tasks tab SHALL list the reusable steps the case type references, each with its lead time and the case types that use it: one or two named, more counted, and the number of case types as a pill. `GET /api/case-types/{id}/reusable-steps` SHALL read the users of all listed steps in one pass over the case types, and SHALL answer 404 for a case type the caller may not read.
 
-### Requirement: A rule's effect happens once per rule, case and trigger version
+#### Scenario: a step used by two case types
 
-Every effect of a rule SHALL be keyed on the rule id, the case id and the version of the trigger that fired it (the case
-version for saved, the status for status entered, the creation for created), and a second firing with the same key SHALL
-change nothing. A rule that adds a task SHALL add it once per case.
+- **GIVEN** reusable step Welstandsadvies vragen with lead time 10, referenced by Omgevingsvergunning regulier and Omgevingsvergunning uitgebreid
+- **WHEN** the reusable steps of Omgevingsvergunning regulier are read
+- **THEN** the step's line reads "Reusable · lead time 10 working days · used by Omgevingsvergunning regulier and Omgevingsvergunning uitgebreid"
+- **AND** its pill reads "2 case types"
 
-#### Scenario: Saved twice
+#### Scenario: an unreadable case type
 
-- **GIVEN** the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
-- **WHEN** a case with bouwkosten 150000 is saved, and saved again with another change
-- **THEN** the case has exactly one task Toets door constructeur
+- **GIVEN** a case type the caller may not read
+- **WHEN** its reusable steps are asked for
+- **THEN** the answer is 404, the same as for a missing case type
 
-### Requirement: The rule inventory can be asked for one case type's rules
+<!-- Synced from openspec/changes/archive/2026-12-07-case-type-bound-forms (7 Dec 2026) -->
 
-OpenRegister's rule inventory SHALL accept a scope filter and return the rules scoped to that value plus the rules
-without a scope. The Rules tab SHALL ask for its own case type's rules.
+### Requirement: The case type page lists the forms that open it (REQ-CTBF-01)
 
-#### Scenario: Two case types
+The Fields tab of the case type page SHALL list every form of another app that opens a case of the type. Each form is listed with its owning app, and either how many fields it maps or its first finding. Its state is shown as "Mapping fits", or as the finding's code when the mapping no longer fits the case schema or the case type's intake requirements. The list SHALL be judged the way publishing judges it (`BoundFormsCheck`), fitting forms included. `GET /api/case-types/{id}/bound-forms` SHALL answer 404 for a case type the caller may not read.
 
-- **GIVEN** rules projected by two case types
-- **WHEN** the Rules tab of one of them opens
-- **THEN** it lists that type's rules and the schema-wide calculations, and none of the other type's rules
+#### Scenario: a fitting and a broken form
 
-**Open questions:**
-1. Should editing a published case type require unpublishing first, or can it be edited in-place with a warning?
-2. How should the system handle changes to a case type that affect existing cases (e.g., removing a status type that cases are currently at)?
-3. Should the `subCaseTypes` field enforce a tree structure (no cycles) and how is this validated?
+- **GIVEN** portaliq forms Aanvraag omgevingsvergunning (12 fields mapped, fits) and Melding sloop (required field soortBouwwerk unmapped), both bound to case type Omgevingsvergunning
+- **WHEN** an administrator opens the Fields tab of Omgevingsvergunning
+- **THEN** Aanvraag omgevingsvergunning reads "portaliq · 12 fields mapped" with "Mapping fits"
+- **AND** Melding sloop reads its finding with `required-unmapped`
 
-### Requirement: A case type names its handler
+#### Scenario: no forms
 
-A case type MAY declare `handlerLabel`. The case's report card SHALL label its handler row with it, and with
-"Behandelaar" when the case type declares none.
-
-#### Scenario: DqSocialDomain
-
-- **GIVEN** the Melding Jeugdwet case type with `handlerLabel: "Regisseur"`
-- **THEN** De melding reads "Regisseur: Fatma Kaya"
-
-### Requirement: The shipped Woo request case type names a handling team (REQ-RSP-002)
-
-The `woo-verzoek` case type dossiq seeds SHALL declare `handling.defaultGroup: behandelaars`, a
-group `ProvisionAssignedGroups` creates. Through `CaseTypeHandling::teams()` and the handling team
-rules (REQ-ACC-10 as amended by `case-access-by-handling-team`), members of `behandelaars` SHALL read
-and update every Woo request case, assigned or not, and SHALL NOT delete one.
-
-#### Scenario: An unassigned Woo request is read by its handling team
-@e2e exclude An access rule OpenRegister evaluates from the schema; asserted on the merged register in tests/Unit/Settings/WooCaseTypeHandlingTeamTest.php. A live check needs a non-admin account in behandelaars on an upgraded instance.
-- **GIVEN** a Woo request case with no assignee
-- **WHEN** the handling team rules are computed from the shipped case types
-- **THEN** the case schema's `read` and `update` SHALL hold `{group: behandelaars, match: {caseType: {$in: [<woo-verzoek id>]}}}`
-- **AND** `delete` SHALL NOT hold it
-
-### Requirement: A case type a package placed reads as shipped
-
-A case type written by a case definition package SHALL carry `shipped: true` and `package` set to the package id, so the case types list (board DqCaseTypes) can offer the quick filter Shipped and each row can read Shipped or Own. A case type the organisation makes, and every copy of a shipped case type, SHALL carry `shipped: false` and an empty `package`. A package that adopts a case type the organisation already had SHALL NOT mark it shipped.
-
-#### Scenario: A package places a case type
-@e2e exclude a package install has no UI step to drive; proven by tests/Unit/Service/CaseDefinition/PackageWriterGoldenTest.php
-- **GIVEN** the package `jeugdwet` ships the case type "Melding"
-- **WHEN** the package is installed
-- **THEN** "Melding" is stored with `shipped: true` and `package: "jeugdwet"`
-
-#### Scenario: A copy is the organisation's own
-@e2e exclude covered by tests/Unit/Service/CaseType/DerivedCaseTypePayloadTest.php
-- **GIVEN** a shipped case type
-- **WHEN** an administrator copies it
-- **THEN** the copy has `shipped: false` and an empty `package`
-
-### Requirement: The case types overview shows the case types per package
-
-The `CaseTypes` page SHALL show the case types in sections by `package`, each headed by the package's title and summary and a line "{count} zaaktypen · versie {version}", in the order `/api/packages` lists them, with the case types without a package last under "Eigen zaaktypen". Each row SHALL show its steps (its status types' names in `order`) and its fee (the default of its property in group `Kosten`).
-
-#### Scenario: Three KVK packages
-- **GIVEN** handelsregister-inschrijving, -mutaties and -kwaliteit are installed
-- **WHEN** an employee opens the case types overview
-- **THEN** the page shows a section per package with 5, 9 and 7 case types
-- **AND** the row of a registration case type reads its steps and a fee of € 85,15
-- @e2e exclude needs the on-request packages installed; covered by the manifest config and nextcloud-vue's unit tests
-
-### Requirement: Every user can read the names of the shipped packages
-
-`GET /api/packages` SHALL answer every signed-in user. It SHALL decide whether the caller is an administrator before it reads the catalogue. An administrator SHALL get the full catalogue; any other user SHALL get only each package's `id`, `title`, `summary` and `version`. A request without a user SHALL get 401. Install and reload SHALL stay admin-only.
-
-#### Scenario: A non-admin reads the names
-- **GIVEN** a signed-in user who is not an administrator
-- **WHEN** they GET `/api/packages`
-- **THEN** each result holds only id, title, summary and version
-- @e2e exclude covered by `PackageControllerTest::testANonAdminReadsOnlyTheNames`
+- **GIVEN** a case type no form of another app opens
+- **WHEN** its Fields tab is opened
+- **THEN** the card reads "No form of another app opens this case type"

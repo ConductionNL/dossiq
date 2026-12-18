@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -200,6 +200,6 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 			$this->assertNotSame(expected: '', actual: $person['participant']);
 		}
 
-		$this->assertContains(needle: 'side-social-people', haystack: $caseType['caseType']['sideCards']);
+		$this->assertContains(needle: 'side-social-people', haystack: $caseType['caseType'][0]['sideCards']);
 	}//end testTheBoardsPeopleAreOnTheTender()
 }//end class

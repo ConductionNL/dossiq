@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
@@ -44,18 +44,35 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * A final transition writes a result, or it does not happen.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
  * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
  * @uses \OCA\Dossiq\Service\Transitions\OfferedTransitions
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusPanel
+ * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
 class StatusTransitionServiceResultTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -84,9 +101,9 @@ class StatusTransitionServiceResultTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var ComposedCaseMoves
 	 */
-	private StatusTransitionService $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * Wire the engine onto a case one transition away from a final status.
@@ -134,7 +151,7 @@ class StatusTransitionServiceResultTest extends TestCase {
 		$authorizer->method('isAdmin')->willReturn(true);
 		$authorizer->method('isTransitionGroupAuthorized')->willReturn(true);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $guardRegistry,
 			authorizer: $authorizer,
@@ -159,7 +176,8 @@ class StatusTransitionServiceResultTest extends TestCase {
 				dispatcher: $dispatcher,
 				logger: $this->createMock(LoggerInterface::class),
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 	}//end setUp()
 
 	/**

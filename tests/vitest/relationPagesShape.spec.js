@@ -36,12 +36,19 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 
 		it('stacks the card, the cases, the tickets and the latest contact moments on Overview (board order)', () => {
 			const tabs = widget(p, 'contact-panels').content.tabs
-			expect({ ...tabs[0], widgetIds: tabs[0].widgetIds.filter((wid) => !wid.startsWith('org-')) }).toEqual({
+			expect({
+				...tabs[0],
+				widgetIds: tabs[0].widgetIds.filter(
+					(wid) => !wid.startsWith('org-'),
+				),
+			}).toEqual({
 				widgetIds: [
 					'contact-card',
 					'contact-open-cases',
 					'contact-open-tickets',
+					...(id === 'ContactDetail' ? ['contact-latest-documents'] : []),
 					'contact-latest-moments',
+					...(id === 'ContactDetail' ? ['contact-notes'] : []),
 				],
 				label: 'Overview',
 			})
@@ -61,7 +68,9 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 				isFinalStatus: false,
 			})
 			expect(caseSchema.properties.isFinalStatus.type).toBe('boolean')
-			const one = p.config.statusPill?.countFrom ? p.config.statusPill.countLabel.one : p.config.headerMeta.one
+			const one = p.config.statusPill?.countFrom
+				? p.config.statusPill.countLabel.one
+				: p.config.headerMeta.one
 			expect(one).toMatch(/\{count(:open)?\}/)
 		})
 
@@ -94,8 +103,8 @@ describe('ContactDetail and the BSN', () => {
 			(f) => f.path === 'citizenServiceNumber',
 		)
 		expect(bsn.format).toBe('masked')
-		expect(widget(p, 'contact-card').content.fields.map((f) => f.path)).not.toContain(
-			'citizenServiceNumber',
-		)
+		expect(
+			widget(p, 'contact-card').content.fields.map((f) => f.path),
+		).not.toContain('citizenServiceNumber')
 	})
 })

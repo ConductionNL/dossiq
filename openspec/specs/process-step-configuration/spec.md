@@ -6,7 +6,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Process step configuration is V1; drag-and-drop step reorder in the workflow editor is not testable in the current build.
 
 ## Requirements
 
@@ -89,32 +88,38 @@ The system SHALL automatically create tasks for case handlers based on the workf
 Errors SHALL be addressable: every `path` SHALL be prefixed with `steps[<stepIndex>].config.` so callers can pinpoint the offending field. The `message` field is for internal diagnostics — callers MUST NOT surface it to end users (use `code` for user messaging).
 
 #### Scenario: Valid step passes
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a step with `config.sla = {unit: 'businessDays', value: 5}` and no other config blocks
 - **WHEN** `validate($step)` is called
 - **THEN** the result SHALL be an empty array
 
 #### Scenario: Invalid SLA unit fails with path
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a step at index 2 with `config.sla = {unit: 'weeks', value: 5}`
 - **WHEN** `validate($step, stepIndex: 2)` is called
 - **THEN** the result SHALL contain an error with `path: 'steps[2].config.sla.unit'` and a `code` identifying the enum violation
 
 #### Scenario: SLA value above max fails
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** `config.sla = {unit: 'hours', value: 99999}`
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL contain an error whose `path` ends in `config.sla.value`
 
 #### Scenario: Required-field check skipped on empty schema
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** `config.requiredFields = ['foo', 'bar']`
 - **AND** `caseTypeSchema = []` (unit-test mode)
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL NOT contain any `requiredFields` errors
 
 #### Scenario: Auto-action outside catalog fails
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** `config.autoActions = [{action: 'launchMissiles'}]`
 - **WHEN** `validate()` is called with the default action catalog
 - **THEN** the result SHALL contain an error referencing the unknown action key
 
 #### Scenario: Escalation rule trigger enforces enum
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** `config.escalationRule = {offsetUnit: 'hours', trigger: 'whenever'}`
 - **WHEN** `validate()` is called
 - **THEN** the result SHALL contain an error at `path: '....escalationRule.trigger'`
@@ -148,7 +153,6 @@ was missing.
 - **THEN** the advice task SHALL exist on one and not the other
 
 #### Scenario: an unresolvable form refuses publication
-@e2e exclude Publishing a workflow is an admin API call with no surface of its own yet. Asserted in tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnresolvableFormRefusesPublication.
 
 - **GIVEN** a case type whose task names a form that does not exist
 - **WHEN** it is published
@@ -172,14 +176,12 @@ term.
 - **AND** the always-available three SHALL be marked as such
 
 #### Scenario: an always-available act is not a phase
-@e2e exclude The phase strip and the progress figure read statusTypes, and an always-available act is not one, so there is nothing for a browser to look at. Asserted in tests/vitest/alwaysAvailableActs.spec.js.
 
 - **GIVEN** a case type with always-available acts
 - **WHEN** the phase strip and the progress figure are read
 - **THEN** neither SHALL include them
 
 #### Scenario: an act unavailable on this case says why
-@e2e exclude Playwright signs in as admin, who holds every role, so a refused act cannot be produced in the browser. Asserted in tests/vitest/alwaysAvailableActs.spec.js.
 
 - **GIVEN** an always-available act refused by a guard
 - **WHEN** a handler reads the acts

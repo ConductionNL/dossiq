@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationKinds
  *
  * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @uses \OCA\Dossiq\Service\Obligations\IntakeObligationHolder
+ * @uses \OCA\Dossiq\Service\Obligations\ObligationDeclaration
  */
 class IntakeObligationsTest extends TestCase {
 
@@ -510,4 +512,109 @@ class IntakeObligationsTest extends TestCase {
 		self::assertSame(0, $service->lapse());
 		self::assertSame([], $this->patches);
 	}//end testAFailedWithdrawalDoesNotLapse()
+	/**
+	 * A case without an id or without entries places nothing.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutEntriesPlacesNothing(): void {
+		$service = $this->service();
+		$this->obligations->expects(self::never())->method('place');
+
+		$case = $this->waitingCase();
+		self::assertSame(0, $service->placeFor(case: ['id' => 'case-1', 'intakeObligations' => []]));
+		unset($case['id']);
+		self::assertSame(0, $service->placeFor(case: $case));
+	}//end testACaseWithoutEntriesPlacesNothing()
+
+	/**
+	 * Only awaiting entries with a kind are placed; a kind the type does not declare is still placed.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAwaitingEntriesArePlacedAndAnUndeclaredKindStillBlocks(): void {
+		$service = $this->service();
+		$case    = $this->waitingCase();
+		$case['intakeObligations'] = [
+			['kind' => '  ', 'state' => 'awaiting'],
+			['kind' => 'cosign', 'state' => 'signed'],
+			['kind' => 'witness', 'holderName' => 'Ans', 'dueAt' => '2026-11-01'],
+		];
+		$this->obligations->method('idForSource')->willReturn('');
+		$this->obligations->expects(self::once())->method('place')->with(
+			self::callback(
+				static fn (array $row): bool => $row['kind'] === 'witness'
+					&& $row['blocks'] === ['closing']
+					&& $row['source'] === 'intake:case-1:witness'
+			)
+		)->willReturn('obligation-9');
+
+		self::assertSame(1, $service->placeFor(case: $case));
+	}//end testOnlyAwaitingEntriesArePlacedAndAnUndeclaredKindStillBlocks()
+
+	/**
+	 * An entry no longer awaiting is not lapsed again.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredEntryDoesNotLapse(): void {
+		$this->whenUnmet = 'withdraw';
+		$service         = $this->service();
+		$this->stored    = $this->waitingCase(state: 'signed');
+		$this->obligations->method('openRows')->willReturn([
+			['id' => 'obligation-1', 'case' => 'case-1', 'kind' => 'cosign', 'dueAt' => '2026-10-22', 'source' => 'intake:case-1:cosign'],
+		]);
+		$this->obligations->expects(self::never())->method('withdraw');
+
+		self::assertSame(0, $service->lapse());
+		self::assertSame([], $this->patches);
+	}//end testAnAnsweredEntryDoesNotLapse()
+
+	/**
+	 * An answer before the obligation row exists asks to try again later and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerBeforeTheObligationExistsIsRetried(): void {
+		$service      = $this->service();
+		$this->stored = $this->waitingCase();
+		$this->obligations->method('idForSource')->willReturn('');
+		$this->obligations->expects(self::never())->method('meet');
+
+		$result = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'sign', holder: ['subject' => 'subject-holder', 'trust' => 'substantial']);
+
+		self::assertSame(['status' => 503, 'body' => ['error' => 'try_again_later']], $result);
+		self::assertSame([], $this->patches);
+	}//end testAnAnswerBeforeTheObligationExistsIsRetried()
+
+	/**
+	 * An obligation that cannot be met leaves the entry awaiting and asks to try again later.
+	 *
+	 * @return void
+	 */
+	public function testAnUnmetSettlementIsRetried(): void {
+		$service      = $this->service();
+		$this->stored = $this->waitingCase();
+		$this->obligations->method('idForSource')->willReturn('obligation-1');
+		$this->obligations->expects(self::once())->method('meet')->willReturn(false);
+
+		$result = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'sign', holder: ['subject' => 'subject-holder', 'trust' => 'substantial']);
+
+		self::assertSame(['status' => 503, 'body' => ['error' => 'try_again_later']], $result);
+		self::assertSame([], $this->patches);
+	}//end testAnUnmetSettlementIsRetried()
+
+	/**
+	 * A case without a case type declares no obligation kinds and never asks for its type.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutACaseTypeHasNoKinds(): void {
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
+		$caseTypes->expects($this->never())->method('effectiveCaseType');
+		$kinds = new IntakeObligationKinds(declaration: new ObligationDeclaration(), caseTypes: $caseTypes);
+
+		self::assertSame([], $kinds->kindsOf(case: ['id' => 'c-1', 'caseType' => '  ']));
+		self::assertSame([], $kinds->kindsOf(case: ['id' => 'c-1']));
+	}//end testACaseWithoutACaseTypeHasNoKinds()
 }//end class

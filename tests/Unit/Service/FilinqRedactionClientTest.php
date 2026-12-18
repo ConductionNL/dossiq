@@ -252,4 +252,28 @@ class FilinqRedactionClientTest extends TestCase {
 			}
 		}
 	}//end testWithoutFilinqEveryCallRefuses()
+
+	/**
+	 * A filinq from before AnonymizeOptions gets the format and the acting user
+	 * positionally; it knows no Woo flag, so the copy is written for that user.
+	 *
+	 * @return void
+	 */
+	public function testAFilinqWithoutAnonymizeOptionsGetsTheUserPositionally(): void {
+		$client = $this->client();
+		$client->markChecked(fileId: 42, entities: self::ENTITIES, checkedBy: 'pjansen');
+
+		try {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+				'class_exists',
+				static fn (string $class, bool $autoload = true): bool => (ltrim($class, '\\') === 'OCA\\Filinq\\Service\\AnonymizeOptions' ? false : \class_exists($class, $autoload))
+			);
+			$outcome = $client->anonymize(fileId: 42, entities: self::ENTITIES, userId: 'dbakker', wooCase: true);
+		} finally {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+		}
+
+		self::assertSame('redacted', $outcome['status']);
+		self::assertSame([['fileId' => 42, 'entities' => self::ENTITIES, 'userId' => 'dbakker', 'wooCase' => false]], $this->filinq->anonymised);
+	}//end testAFilinqWithoutAnonymizeOptionsGetsTheUserPositionally()
 }//end class

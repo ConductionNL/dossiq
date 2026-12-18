@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Service\Team\CaseTeamSort
  * @uses \OCA\Dossiq\Service\Team\CaseTeamStore
  * @uses \OCA\Dossiq\Service\Team\TeamMigrationReport
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTeamMigrationTest extends TestCase {
 
@@ -327,4 +328,40 @@ class CaseTeamMigrationTest extends TestCase {
 			}
 		};
 	}//end store()
+
+	/**
+	 * A last page that is exactly full ends on the empty page after it, without counting a case twice.
+	 *
+	 * @return void
+	 */
+	public function testAnExactlyFullLastPageEndsOnTheEmptyPage(): void {
+		$cases = [];
+		for ($i = 0; $i < CaseTeamMigration::PAGE; $i++) {
+			$cases['f-' . $i] = ['id' => 'f-' . $i, 'assignedGroup' => self::ROLE_BOUND];
+		}
+
+		$this->store->rows['case'] = $cases;
+
+		$report = $this->migration()->run(apply: false);
+
+		self::assertSame(CaseTeamMigration::PAGE, $report['converted']);
+	}//end testAnExactlyFullLastPageEndsOnTheEmptyPage()
+
+	/**
+	 * Without a role schema there are no roles, and a reference that is neither a string nor a number has no id.
+	 *
+	 * @return void
+	 */
+	public function testNoRoleSchemaMeansNoRolesAndAnOddReferenceNoId(): void {
+		$migration = $this->migration();
+		$store = new \OCA\Dossiq\Service\Team\CaseTeamStore(objectService: $this->store, register: 'dossiq', caseSchema: 'case', roleSchema: '');
+
+		self::assertSame([], (new \ReflectionMethod($migration, 'roles'))->invoke($migration, $store));
+
+		$referenceId = new \ReflectionMethod($migration, 'referenceId');
+		self::assertSame('', $referenceId->invoke($migration, null));
+		self::assertSame('', $referenceId->invoke($migration, ['id' => ['nested']]));
+		self::assertSame('42', $referenceId->invoke($migration, 42));
+		self::assertSame('r-1', $referenceId->invoke($migration, ['@self' => ['id' => ' r-1 ']]));
+	}//end testNoRoleSchemaMeansNoRolesAndAnOddReferenceNoId()
 }//end class

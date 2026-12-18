@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Backfills the case number when the register did not generate one.
@@ -66,6 +67,7 @@ class CaseNumberListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// A draft is not a case yet and gets no number; the moment it is sent
 		// is when it is received, and numbered (decision 201).

@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
+use OCA\Dossiq\Service\Task\TaskCompletionAction;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\TaskEffects;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -211,4 +212,52 @@ class CaseTaskActionsTest extends TestCase {
 		$this->assertSame(expected: 't', actual: $this->actions->titleOf(task: ['title' => ' ', 'id' => 't']));
 		$this->assertSame(expected: '', actual: $this->actions->titleOf(task: []));
 	}//end testTitleFallsBackToTheId()
+	/**
+	 * A completion action the case schema no longer declares refuses the completion; the task stays open.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredCompletionActionRefusesTheCompletion(): void {
+		$this->engine->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-1']);
+		$this->engine->expects($this->never())->method('complete');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('unresolvable_effect:send-decision');
+
+		$this->withCompletionAction(key: 'send-decision', declared: false)->complete(taskId: 'task-1', data: [], outcome: '', actor: 'anna');
+	}//end testAnUndeclaredCompletionActionRefusesTheCompletion()
+
+	/**
+	 * A declared completion action, or one whose declaration could not be read, lets the completion through.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredOrUnreadableCompletionActionCompletes(): void {
+		$this->engine->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-1']);
+		$this->engine->expects($this->exactly(2))->method('complete')->willReturn(true);
+
+		$this->assertTrue($this->withCompletionAction(key: 'send-decision', declared: true)->complete(taskId: 'task-1', data: [], outcome: '', actor: 'anna')['completed']);
+		$this->assertTrue($this->withCompletionAction(key: 'send-decision', declared: null)->complete(taskId: 'task-1', data: [], outcome: '', actor: 'anna')['completed']);
+	}//end testADeclaredOrUnreadableCompletionActionCompletes()
+
+	/**
+	 * The actions with a completion action that names a key and answers whether it is declared.
+	 *
+	 * @param string    $key      The key the task names.
+	 * @param bool|null $declared Whether the case schema declares it.
+	 *
+	 * @return CaseTaskActions The actions.
+	 */
+	private function withCompletionAction(string $key, ?bool $declared): CaseTaskActions {
+		$completion = $this->createMock(TaskCompletionAction::class);
+		$completion->method('declaredOn')->willReturn($key);
+		$completion->method('isDeclared')->with($key, 'case-1')->willReturn($declared);
+
+		return new CaseTaskActions(
+			engineTasks: $this->engine,
+			effects: $this->createMock(TaskEffects::class),
+			notices: $this->createMock(CaseActNotices::class),
+			completionAction: $completion
+		);
+	}//end withCompletionAction()
 }//end class

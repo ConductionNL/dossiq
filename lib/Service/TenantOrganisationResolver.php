@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * step moved every tenant onto an Organisation of the same uuid, so a tenant
  * id with no Organisation resolves to nothing.
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
  */
 class TenantOrganisationResolver {
 	/**
@@ -68,7 +68,7 @@ class TenantOrganisationResolver {
 	 *
 	 * @return array<string, mixed>|null The tenant, or null when nothing resolves.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	public function resolve(string $tenantId): ?array {
 		if ($tenantId === '') {
@@ -183,9 +183,9 @@ class TenantOrganisationResolver {
 	 *
 	 * @return object|null The Organisation entity, or null.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function findOrganisation(string $uuid): ?object {
 		$mapper = $this->getOrganisationMapper();

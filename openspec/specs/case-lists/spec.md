@@ -17,14 +17,12 @@ deadline window of the matching chip. Every name SHALL have a Dutch translation.
 - **GIVEN** the Cases manifest
 - **WHEN** the `mine-overdue` default is read
 - **THEN** its filters equal the Mine chip's filter merged with the Overdue chip's filter
-- @e2e exclude {manifest declaration, asserted in tests/vitest/defaultSavedViews.spec.js}
 
 #### Scenario: Dutch names
 
 - **GIVEN** the Dutch locale
 - **WHEN** the saved-views menu opens on Cases
 - **THEN** it lists "Mijn zaken, te laat", "Mijn zaken, deze week" and "Niet toegewezen, te laat" under Standaardweergaven
-- @e2e exclude {rendering is nextcloud-vue's, covered there; names asserted in tests/vitest/defaultSavedViews.spec.js}
 
 ### Requirement: Lists that were pages open as views of Cases
 

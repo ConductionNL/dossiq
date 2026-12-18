@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -39,13 +39,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * The seed run over the intake-source catalogue.
  *
  * @covers \OCA\Dossiq\Service\Intake\IntakeSourceSeeder
  *
- * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Intake\IntakeSourceRegister
  */
 class IntakeSourceSeederSeedTest extends TestCase {
 
@@ -531,4 +533,29 @@ class IntakeSourceSeederSeedTest extends TestCase {
 		$this->assertTrue($objects->saves[3]['object']['enabled']);
 		$this->assertSame('dossiq-kcc', $objects->saves[3]['object']['slug']);
 	}//end testAnUnreadableHitIsRefreshedFromTheCatalogueAloneByANullUuid()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A catalogue that cannot be read, or holds no source list, declares no channel.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrMalformedCatalogueDeclaresNoChannel(): void {
+		$this->assertNotSame([], $this->slugs(), 'the shipped catalogue declares channels');
+
+		foreach (['unreadable' => false, 'not json' => 'not json', 'no source list' => '{"sources":"web"}'] as $case => $raw) {
+			FunctionShadow::override('file_get_contents', static fn (): string|false => $raw);
+
+			$this->assertSame([], $this->seeder(services: [])->catalogue(), $case);
+		}
+	}//end testAnUnreadableOrMalformedCatalogueDeclaresNoChannel()
 }//end class

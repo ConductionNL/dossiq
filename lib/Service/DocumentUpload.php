@@ -54,7 +54,7 @@ final class DocumentUpload {
 	 * @throws RuntimeException When the case, file name or type is missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireType(): string {
 		if (trim($this->caseId) === '') {

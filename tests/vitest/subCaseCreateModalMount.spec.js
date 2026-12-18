@@ -13,22 +13,39 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' }) }))
+vi.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'behandelaar' }),
+}))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('../../src/services/subCaseApi.js', () => ({ createSubCase: vi.fn() }))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => null } }))
+vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	default: { render: () => null },
+}))
 
 const loggerError = vi.fn()
-vi.mock('../../src/logger.js', () => ({ default: { error: (...a) => loggerError(...a), warn: vi.fn(), info: vi.fn() } }))
+vi.mock('../../src/logger.js', () => ({
+	default: { error: (...a) => loggerError(...a), warn: vi.fn(), info: vi.fn() },
+}))
 
 const objectStore = { fetchObject: vi.fn(), fetchCollection: vi.fn() }
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => objectStore,
+}))
 const subCaseStore = { validateSubCase: vi.fn() }
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => subCaseStore }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => subCaseStore,
+}))
 
-vi.mock('@nextcloud/vue', async () => (await import('./helpers/ncFormStubs.js')).ncFormStubs())
+vi.mock('@nextcloud/vue', async () =>
+	(await import('./helpers/ncFormStubs.js')).ncFormStubs(),
+)
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog,
+}))
 
-const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
+const { default: SubCaseCreateModal } =
+	await import('../../src/modals/SubCaseCreateModal.vue')
 
 const PARENT = 'aaaaaaaa-0000-4000-8000-000000000001'
 const CASE_TYPES = [
@@ -37,7 +54,11 @@ const CASE_TYPES = [
 	{ id: 'x2', uuid: 'uuid-melding', title: 'Melding' },
 	{ id: 'ct-bezwaar', title: 'Bezwaar' },
 ]
-const PARENT_TYPE = { id: 'ct-parent', title: 'Omgevingsvergunning', subCaseTypes: ['ct-advies', 'vergunning', 'uuid-melding'] }
+const PARENT_TYPE = {
+	id: 'ct-parent',
+	title: 'Omgevingsvergunning',
+	subCaseTypes: ['ct-advies', 'vergunning', 'uuid-melding'],
+}
 
 /**
  * Answer the parent case and its case type from the store.
@@ -64,7 +85,9 @@ function storeAnswers(parent, parentType = PARENT_TYPE) {
  * @return {Promise<object>} The wrapper.
  */
 async function mountModal(props = {}) {
-	const wrapper = mount(SubCaseCreateModal, { props: { parentCase: PARENT, ...props } })
+	const wrapper = mount(SubCaseCreateModal, {
+		props: { parentCase: PARENT, ...props },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -88,10 +111,18 @@ describe('SubCaseCreateModal mounted', () => {
 
 		expect(objectStore.fetchObject).toHaveBeenCalledWith('case', PARENT)
 		expect(objectStore.fetchObject).toHaveBeenCalledWith('caseType', 'ct-parent')
-		expect(objectStore.fetchCollection).toHaveBeenCalledWith('caseType', { _limit: 200 })
+		expect(objectStore.fetchCollection).toHaveBeenCalledWith('caseType', {
+			_limit: 200,
+		})
 		expect(wrapper.find('.nc-frame__name').text()).toBe('Create sub-case')
-		expect(wrapper.find('.parent-context-value').text()).toBe('Omgevingsvergunning')
-		expect(wrapper.findAll('.nc-select li').map((li) => li.text())).toEqual(['Advies', 'Vergunning', 'Melding'])
+		expect(wrapper.find('.parent-context-value').text()).toBe(
+			'Omgevingsvergunning',
+		)
+		expect(wrapper.findAll('.nc-select li').map((li) => li.text())).toEqual([
+			'Advies',
+			'Vergunning',
+			'Melding',
+		])
 		expect(wrapper.find('.nc-loading').exists()).toBe(false)
 		const create = wrapper.find('.nc-button--primary')
 		expect(create.text()).toBe('Create sub-case')
@@ -100,28 +131,49 @@ describe('SubCaseCreateModal mounted', () => {
 
 	it('uses a passed parent case type without reading it again, and names it when it has no title', async () => {
 		storeAnswers({ id: PARENT, caseType: 'ct-parent' })
-		const wrapper = await mountModal({ parentCaseType: { id: 'ct-p', name: 'Handhaving', subCaseTypes: ['ct-bezwaar'] } })
+		const wrapper = await mountModal({
+			parentCaseType: {
+				id: 'ct-p',
+				name: 'Handhaving',
+				subCaseTypes: ['ct-bezwaar'],
+			},
+		})
 
 		expect(objectStore.fetchObject).toHaveBeenCalledTimes(1)
 		expect(wrapper.find('.parent-context-value').text()).toBe('Handhaving')
-		expect(wrapper.findAll('.nc-select li').map((li) => li.text())).toEqual(['Bezwaar'])
+		expect(wrapper.findAll('.nc-select li').map((li) => li.text())).toEqual([
+			'Bezwaar',
+		])
 	})
 
 	it('says a parent type without sub-case types allows none, and offers no create button', async () => {
-		storeAnswers({ id: PARENT, caseType: 'ct-parent' }, { id: 'ct-parent', title: 'Melding', subCaseTypes: [] })
+		storeAnswers(
+			{ id: PARENT, caseType: 'ct-parent' },
+			{ id: 'ct-parent', title: 'Melding', subCaseTypes: [] },
+		)
 		const wrapper = await mountModal()
 
-		expect(wrapper.find('.nc-empty strong').text()).toBe('No allowed sub-case types')
+		expect(wrapper.find('.nc-empty strong').text()).toBe(
+			'No allowed sub-case types',
+		)
 		expect(wrapper.find('.nc-select').exists()).toBe(false)
 		expect(wrapper.find('.nc-button--primary').exists()).toBe(false)
 	})
 
 	it('refuses a parent that is itself a sub-case', async () => {
-		storeAnswers({ id: PARENT, caseType: 'ct-parent', parentCase: 'grandparent' })
+		storeAnswers({
+			id: PARENT,
+			caseType: 'ct-parent',
+			parentCase: 'grandparent',
+		})
 		const wrapper = await mountModal()
 
-		expect(wrapper.find('[data-testid="sub-case-create-refusal"] strong').text()).toBe('No sub-case can be added here')
-		expect(wrapper.find('[data-testid="sub-case-create-refusal"] p').text()).toBe('Sub-cases cannot themselves have sub-cases.')
+		expect(
+			wrapper.find('[data-testid="sub-case-create-refusal"] strong').text(),
+		).toBe('No sub-case can be added here')
+		expect(
+			wrapper.find('[data-testid="sub-case-create-refusal"] p').text(),
+		).toBe('Sub-cases cannot themselves have sub-cases.')
 		expect(wrapper.find('.nc-button--primary').exists()).toBe(false)
 	})
 
@@ -129,7 +181,9 @@ describe('SubCaseCreateModal mounted', () => {
 		storeAnswers({ id: PARENT, caseType: 'ct-parent', endDate: '2026-01-01' })
 		const wrapper = await mountModal()
 
-		expect(wrapper.find('[data-testid="sub-case-create-refusal"] p').text()).toBe('This case is closed; sub-cases can no longer be added.')
+		expect(
+			wrapper.find('[data-testid="sub-case-create-refusal"] p').text(),
+		).toBe('This case is closed; sub-cases can no longer be added.')
 	})
 
 	it('logs a parent that cannot be read and still stops loading', async () => {
@@ -137,9 +191,14 @@ describe('SubCaseCreateModal mounted', () => {
 		objectStore.fetchObject.mockRejectedValue(failure)
 		const wrapper = await mountModal()
 
-		expect(loggerError).toHaveBeenCalledWith('SubCaseCreateModal: failed to load the parent case', { error: failure })
+		expect(loggerError).toHaveBeenCalledWith(
+			'SubCaseCreateModal: failed to load the parent case',
+			{ error: failure },
+		)
 		expect(wrapper.find('.nc-loading').exists()).toBe(false)
-		expect(wrapper.find('.nc-empty strong').text()).toBe('No allowed sub-case types')
+		expect(wrapper.find('.nc-empty strong').text()).toBe(
+			'No allowed sub-case types',
+		)
 	})
 
 	it('treats case types that cannot be read, or are not a list, as none', async () => {
@@ -147,8 +206,13 @@ describe('SubCaseCreateModal mounted', () => {
 		objectStore.fetchCollection.mockRejectedValueOnce(new Error('timeout'))
 		const failed = await mountModal()
 		expect(failed.vm.caseTypes).toEqual([])
-		expect(console.error).toHaveBeenCalledWith('[SubCaseCreateModal] Failed to load caseTypes', expect.any(Error))
-		expect(failed.find('.nc-empty strong').text()).toBe('No allowed sub-case types')
+		expect(console.error).toHaveBeenCalledWith(
+			'[SubCaseCreateModal] Failed to load caseTypes',
+			expect.any(Error),
+		)
+		expect(failed.find('.nc-empty strong').text()).toBe(
+			'No allowed sub-case types',
+		)
 
 		objectStore.fetchCollection.mockResolvedValueOnce({ results: CASE_TYPES })
 		const odd = await mountModal()
@@ -166,20 +230,26 @@ describe('SubCaseCreateModal mounted', () => {
 		expect(alerts).toEqual(['Sub-case type is required', 'Title is required'])
 		expect(wrapper.find('.nc-text--error').exists()).toBe(true)
 
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', CASE_TYPES[0])
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', CASE_TYPES[0])
 		await flushPromises()
 		expect(wrapper.vm.form.caseType).toBe('ct-advies')
 		expect(wrapper.vm.selectedCaseType).toEqual(CASE_TYPES[0])
 		expect(wrapper.vm.errors.caseType).toBe('')
 
-		wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'Advies welstand')
+		wrapper
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', 'Advies welstand')
 		await flushPromises()
 		expect(wrapper.vm.form.title).toBe('Advies welstand')
 		expect(wrapper.vm.errors.title).toBe('')
 		expect(wrapper.findAll('.form-error')).toHaveLength(0)
 		expect(wrapper.vm.validate()).toBe(true)
 		await flushPromises()
-		expect(wrapper.find('.nc-button--primary').attributes('disabled')).toBeUndefined()
+		expect(
+			wrapper.find('.nc-button--primary').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('treats a whitespace title as missing and clears the type when the selection is cleared', async () => {
@@ -202,7 +272,7 @@ describe('SubCaseCreateModal mounted', () => {
 		await wrapper.find('.nc-button--tertiary').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 		dialog.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		dialog.vm.$emit('update:open', false)
@@ -217,6 +287,8 @@ describe('SubCaseCreateModal mounted', () => {
 
 		wrapper.vm.serverError = 'Parent case is locked'
 		await flushPromises()
-		expect(wrapper.find('.form-error--server').text()).toBe('Parent case is locked')
+		expect(wrapper.find('.form-error--server').text()).toBe(
+			'Parent case is locked',
+		)
 	})
 })

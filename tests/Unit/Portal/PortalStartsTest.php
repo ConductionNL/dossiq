@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  * @uses   \OCA\Dossiq\Portal\PortalThemes
  * @uses   \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\CaseTypeTheme
  */
 class PortalStartsTest extends TestCase {
 
@@ -73,6 +74,38 @@ class PortalStartsTest extends TestCase {
 	}//end testTheShippedParkingTypesStartFromTheParkingPage()
 
 	/**
+	 * The shipped melding openbare ruimte offers "Melding doen" with the board's pin (MyOverview, "Wat kan ik regelen").
+	 *
+	 * @return void
+	 */
+	public function testTheShippedReportTypeOffersMeldingDoen(): void {
+		$register = json_decode(json: (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/dossiq_register.json'), associative: true);
+		$found = array_values(
+			array: array_filter(
+				array: $register['components']['objects'],
+				callback: static fn (array $object): bool => ($object['@self']['schema'] ?? '') === 'caseType'
+					&& ($object['identifier'] ?? '') === 'melding-openbare-ruimte'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $found);
+		// The seed refers to itself by slug; installed it carries an id.
+		$caseType = $found[0] + ['id' => 'melding-openbare-ruimte-id'];
+		// A changed seed object raises its version, or an upgrade keeps the old one.
+		$this->assertSame(expected: '1.2.0', actual: $caseType['@self']['version']);
+
+		$actions = (new PortalStarts())->actions(caseTypes: [$caseType], filing: ['schema' => 'case']);
+
+		$this->assertCount(expectedCount: 1, haystack: $actions);
+		$start = $actions[0];
+		$this->assertSame(expected: 'startMeldingOpenbareRuimte', actual: $start['id']);
+		$this->assertSame(expected: 'Melding doen', actual: $start['label']);
+		$this->assertSame(expected: ['caseType' => 'melding-openbare-ruimte-id', 'intakeChannel' => 'website'], actual: $start['defaults']);
+		$this->assertSame(expected: 'Wat wilt u melden?', actual: $start['fieldConfigs']['title']['label']);
+		$this->assertArrayNotHasKey(key: 'theme', array: $start);
+		$this->assertStringStartsWith(prefix: 'M12,11.5A2.5,2.5', string: $start['iconPath']);
+	}//end testTheShippedReportTypeOffersMeldingDoen()
+
+	/**
 	 * A type without a theme starts without one; a type without a label or summary offers nothing.
 	 *
 	 * @return void
@@ -92,6 +125,47 @@ class PortalStartsTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'iconPath', array: $actions[0]);
 		$this->assertSame(expected: 'Waar gaat het over?', actual: $actions[0]['fieldConfigs']['title']['label']);
 	}//end testOnlyACompleteStartIsOffered()
+
+	/**
+	 * A case type that declares its own form starts with those questions, steps and draft instead of title and description.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypeStartsWithAFormOfItsOwn(): void {
+		$package = json_decode(json: (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/packages/burgerzaken/case-type.json'), associative: true);
+		$extract = array_values(array_filter($package['caseType'], fn (array $type): bool => $type['identifier'] === 'uittreksel-bevolkingsregister'));
+
+		$actions = (new PortalStarts())->actions(caseTypes: $extract, filing: ['schema' => 'case']);
+
+		$this->assertCount(expectedCount: 1, haystack: $actions);
+		$start = $actions[0];
+		$this->assertSame(expected: 'startUittrekselBevolkingsregister', actual: $start['id']);
+		$this->assertSame(expected: 'Uittreksel bevolkingsregister', actual: $start['label']);
+		$this->assertSame(expected: ['voorWie', 'soortUittreksel', 'doel', 'ontvangst'], actual: $start['fields']);
+		$this->assertSame(expected: ['voorWie', 'soortUittreksel', 'ontvangst'], actual: $start['requiredFields']);
+		$this->assertArrayNotHasKey(key: 'title', array: $start['fieldConfigs']);
+		// Four parts with questions, then the review (board frankendesk/PtOverview: "2 van 4 onderdelen").
+		$this->assertCount(expectedCount: 4, haystack: array_filter($start['steps'], fn (array $step): bool => ($step['fields'] ?? []) !== []));
+		$this->assertSame(expected: ['retentionDays' => 30], actual: $start['draft']);
+		$this->assertSame(expected: 'intakeAnswers.soortUittreksel', actual: $start['fieldMap']['soortUittreksel']);
+		// The case type and the channel stay stamped; the form adds the title.
+		$this->assertSame(expected: ['title' => 'Uittreksel bevolkingsregister', 'caseType' => 'cf5e3dc2-9ad7-5881-b958-70dd228cd78b', 'intakeChannel' => 'website'], actual: $start['defaults']);
+		$this->assertSame(expected: 'Aanvraag versturen', actual: $start['submitLabel']);
+	}//end testACaseTypeStartsWithAFormOfItsOwn()
+
+	/**
+	 * A form without fields is ignored: the start keeps the title and description form.
+	 *
+	 * @return void
+	 */
+	public function testAFormWithoutFieldsKeepsTheDefaultForm(): void {
+		$caseTypes = [['id' => 'ct-1', 'identifier' => 'iets', 'portalStart' => ['label' => 'Iets', 'summary' => 'Iets', 'form' => ['fields' => [], 'draft' => ['retentionDays' => 3]]]]];
+
+		$start = (new PortalStarts())->actions(caseTypes: $caseTypes, filing: [])[0];
+
+		$this->assertSame(expected: ['title', 'description', 'attachments'], actual: $start['fields']);
+		$this->assertArrayNotHasKey(key: 'draft', array: $start);
+	}//end testAFormWithoutFieldsKeepsTheDefaultForm()
 
 	/**
 	 * The manifest offers the start actions it is handed, and none without them.

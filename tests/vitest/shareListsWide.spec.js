@@ -13,12 +13,20 @@
 import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
-const chart = (pageId, id) => manifest.pages.find((page) => page.id === pageId).config.widgets.find((widget) => widget.id === id).content
+function chart(pageId, id) {
+	return manifest.pages
+		.find((page) => page.id === pageId)
+		.config.widgets.find((widget) => widget.id === id).content
+}
 
 describe('share lists', () => {
 	it('draws the on-time and within-norm shares wide', () => {
-		expect(chart('TermijnDashboard', 'deadline-report-on-time-by-type').barListWide).toBe(true)
-		expect(chart('Doorlooptijd', 'processing-time-within-by-type').barListWide).toBe(true)
+		expect(
+			chart('TermijnDashboard', 'deadline-report-on-time-by-type').barListWide,
+		).toBe(true)
+		expect(
+			chart('Doorlooptijd', 'processing-time-within-by-type').barListWide,
+		).toBe(true)
 	})
 
 	it('keeps the dashboard counts compact', () => {

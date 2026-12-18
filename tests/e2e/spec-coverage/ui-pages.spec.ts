@@ -120,7 +120,9 @@ test.describe('Cases index page render', () => {
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
 		// The Cases page sets addLabel 'New case' (decision of 30 Nov 2026,
 		// REQ-FCF-001's words), not the library's generic 'Add Case'.
-		await expect(page.getByRole('button', { name: 'New case', exact: true }).first()).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'New case', exact: true }).first(),
+		).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
@@ -154,11 +156,15 @@ test.describe('Doorlooptijd page render', () => {
 		const grid = page
 			.locator('.app-content .cn-dashboard-grid, .app-content .cn-widget-grid')
 			.first()
-		await expect(grid, 'the doorlooptijd page must render its widget grid').toBeAttached({ timeout: 15000 })
+		await expect(
+			grid,
+			'the doorlooptijd page must render its widget grid',
+		).toBeAttached({ timeout: 15000 })
 		await expect
 			.poll(() => grid.locator(':scope > *').count(), {
 				timeout: 20000,
-				message: 'the grid must hold at least one widget cell, not render empty',
+				message:
+					'the grid must hold at least one widget cell, not render empty',
 			})
 			.toBeGreaterThan(0)
 	})

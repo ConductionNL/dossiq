@@ -23,7 +23,7 @@
  * @return {boolean} The CnAppRoot `supportDialog` prop: false holds the note back.
  *
  * @spec openspec/specs/first-load-onboarding/spec.md
- * @spec openspec/changes/the-support-note-can-be-switched-off/specs/first-load-onboarding/spec.md#requirement-an-administrator-can-switch-the-support-note-off-req-flo-002
+ * @spec openspec/specs/first-load-onboarding/spec.md#requirement-an-administrator-can-switch-the-support-note-off-req-flo-002
  */
 export function supportDialogForThisLoad(walkthroughSeen, supportNoteShown) {
 	// Only a definite "not seen" or a definite "off" holds the note back. A

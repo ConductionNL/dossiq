@@ -118,6 +118,15 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 	}//end getDeleted()
 
 	/**
+	 * Whether the object is soft-deleted, as the real entity answers it.
+	 *
+	 * @return bool
+	 */
+	public function isSoftDeleted(): bool {
+		return $this->deleted !== null && $this->deleted !== [];
+	}//end isSoftDeleted()
+
+	/**
 	 * The freeze marker, as OpenRegister's object-archive-state writes it.
 	 *
 	 * @var array<string, mixed>|null

@@ -45,6 +45,7 @@ use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
 use OCA\Dossiq\Service\Task\TaskDeclarationValidator;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Decides whether a workflow definition may be published or deprecated.
@@ -85,7 +86,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *                                                  block (SLA, escalation, auto-actions).
 	 *
 	 * @return void
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly WorkflowDefinitionRepository $repository,
@@ -151,6 +152,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
+	#[Override]
 	public function lastRefusals(): array {
 		return $this->lastRefusals;
 	}//end lastRefusals()
@@ -174,6 +176,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
+	#[Override]
 	public function lastStepConfigErrors(): array {
 		return $this->lastStepConfigErrors;
 	}//end lastStepConfigErrors()
@@ -190,6 +193,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
+	#[Override]
 	public function statusOf(array $row): string {
 		$status = (string)($row['lifecycleStatus'] ?? '');
 		if ($status === self::STATUS_DRAFT
@@ -231,7 +235,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 * @return string The route slug, never empty.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function variantOf(array $row): string {
 		return $this->routes->variantOf(row: $row);
@@ -250,7 +254,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 * @return string The definition UUID, or the empty string.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function defaultDefinitionIdFor(string $caseTypeId): string {
 		return $this->routes->definitionIdFor(caseTypeId: $caseTypeId);
@@ -272,7 +276,7 @@ class WorkflowLifecycleGuard implements WorkflowLifecycleGuardInterface {
 	 * @return array<string, mixed> The chosen definition.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function defaultAmong(array $active, string $caseTypeId): array {
 		return $this->routes->among(active: $active, caseTypeId: $caseTypeId);

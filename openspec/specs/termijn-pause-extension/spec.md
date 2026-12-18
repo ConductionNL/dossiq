@@ -61,7 +61,6 @@ instance. After the last reminder in the budget the silence SHALL be escalated
 once, naming the escalation target the case type declared.
 
 #### Scenario: The applicant is chased on schedule
-@e2e exclude time-dependent; a reminder falls due five days after a pause starts, and seeding a pause that already started would seed a row the app never writes. Covered by tests/Unit/Service/Pause/ChaseScheduleTest.php (rung offsets 9 and 4 for a 14-day pause, interval 5, budget 2; working-day and calendar-day intervals) and tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheFirstReminderIsSentRecordedAndCounted, which drive their own moment.
 
 - **GIVEN** a case paused for 14 days under a reason with interval 5 and budget 2
 - **WHEN** the first reminder falls due
@@ -70,7 +69,6 @@ once, naming the escalation target the case type declared.
 - **AND** the count on the instance SHALL read one
 
 #### Scenario: The same reminder is never sent twice
-@e2e exclude time-dependent; both triggers are driven by a moment. Covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testASecondTriggerOnAStaleRowSendsNothing, which is the engine rung and the daily sweep reaching the same instance.
 
 - **GIVEN** a pause whose first reminder has already gone out
 - **WHEN** a second trigger arrives carrying the row as it was before
@@ -78,7 +76,6 @@ once, naming the escalation target the case type declared.
 - **AND** the count SHALL stay as it was
 
 #### Scenario: The handler hears after the last reminder
-@e2e exclude time-dependent; the escalation falls due one interval after the last reminder. Covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheHandlerHearsAfterTheLastReminder and tests/Unit/Service/Pause/ChaseScheduleTest.php::testTheEscalationWaitsOneIntervalAndHappensOnce.
 
 - **GIVEN** the same pause after two reminders without a reply
 - **WHEN** one more interval passes
@@ -116,14 +113,12 @@ nobody is waiting on SHALL show nothing. The case terms panel SHALL show the
 reason a suspended clock is suspended for and the reminders sent under it.
 
 #### Scenario: The queue reads the waiting sentence
-@e2e exclude the sentence is a pure reading of two stored fields and a count, with no seam between apps in it. Covered by tests/Unit/Service/Queue/AssignedCasesWaitingTest.php for the facts the server computes and tests/vitest/pauseChasingSentences.spec.js for the words the browser chooses, both mutation-checked.
 
 - **GIVEN** a case waiting on the applicant for 9 days, chased twice
 - **WHEN** the queue is read
 - **THEN** it SHALL say waiting on the applicant for 9 days, chased 2 times
 
 #### Scenario: A case nobody waits on carries no sentence
-@e2e exclude same reading, same two unit files: tests/Unit/Service/Queue/AssignedCasesWaitingTest.php::testACaseNobodyWaitsOnCarriesNoSentence and tests/vitest/pauseChasingSentences.spec.js.
 
 - **GIVEN** a case that is ours to move
 - **WHEN** the queue is read
@@ -146,7 +141,6 @@ stand in for the record.
 - **AND** the term SHALL be suspended through the engine timer, not by a second clock
 
 #### Scenario: The request names who asked
-@e2e exclude unit; AanvullingsverzoekServiceTest
 
 - **GIVEN** a request written by a named handler
 - **WHEN** the record is read a year later
@@ -379,7 +373,6 @@ rolled date. The rolled date SHALL reach the case's `deadline` (REQ-OTE-01), as
 the new end of a pause and of a resume does.
 
 #### Scenario: A Sunday sent to termijn#verleng lands on Monday
-@e2e exclude a date roll behind the verleng route; covered by tests/Unit/Service/DeadlineExtensionLimitTest.php
 
 - **GIVEN** a running term instance with `endDateCurrent` 2026-11-02
 - **WHEN** POST `/api/termijn/instances/{id}/verleng` is called with `newEinddatum` 2026-11-15, a Sunday, and a rationale
@@ -397,21 +390,18 @@ When a handler asks the applicant for missing information on a case that has a `
 - **WHEN** the handler asks for "Bankafschrift" and "Huurcontract" with a hersteltermijn ending 24 October 2026
 - **THEN** OpenRegister holds an active external task assigned to `party:person:bsn-hash-1` on that case, due 24 October 2026 23:59 Amsterdam time, naming both items
 - **AND** the request's `portalTask` names that task
-- @e2e exclude backend write, covered by PHPUnit `ResidentQuestionTaskTest` and `AanvullingsverzoekServiceTest::testAskingRaisesThePortalTaskAndRemembersIt`; the portal list is the live pass (task 3.1)
 
 #### Scenario: Answering closes the task
 
 - **GIVEN** an open request with a portal task
 - **WHEN** the handler records the answer
 - **THEN** the task is terminated with the reason that the request is answered, and leaves the resident's list
-- @e2e exclude backend write, covered by PHPUnit `AanvullingsverzoekServiceTest::testAWriteThatLeavesOpenClosesThePortalTask`
 
 #### Scenario: A failed task never refuses the ask
 
 - **GIVEN** OpenRegister refuses to create the task
 - **WHEN** the handler asks
 - **THEN** the letter is sent, the term is suspended, the request is written without `portalTask`, and the failure is logged
-- @e2e exclude failure path, covered by PHPUnit `ResidentQuestionTaskTest::testNoTaskIsRaisedWithoutAResidentAndAFailureNeverThrows`
 
 ### Requirement: A question to a resident is a task in their portal (REQ-AVR-07)
 
@@ -422,4 +412,3 @@ Any question dossiq puts to a resident on a case with a `portalSubject` MAY be r
 - **GIVEN** a caller with a question titled "Vul uw aanvraag aan", two items and a due date, on a case with a portal subject
 - **WHEN** it raises the question
 - **THEN** OpenRegister holds one active external task for the resident with that title, both items and that due day
-- @e2e exclude backend write, covered by PHPUnit `ResidentQuestionTaskTest`

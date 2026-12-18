@@ -22,7 +22,11 @@ function caseWith(geometry) {
 
 describe('caseMarkerFormatter', () => {
 	it('builds the full marker descriptor for a Point', () => {
-		expect(caseMarkerFormatter(caseWith({ type: 'Point', coordinates: [5.1, 52.3] }))).toEqual({
+		expect(
+			caseMarkerFormatter(
+				caseWith({ type: 'Point', coordinates: [5.1, 52.3] }),
+			),
+		).toEqual({
 			lat: 52.3,
 			lon: 5.1,
 			color: 'var(--color-status-info)',
@@ -33,10 +37,15 @@ describe('caseMarkerFormatter', () => {
 	})
 
 	it('uses the mean of the valid outer-ring pairs for a Polygon', () => {
-		const marker = caseMarkerFormatter(caseWith({
-			type: 'Polygon',
-			coordinates: [[[4, 50], [6, 52], 'junk', [Number.NaN, 1], [8]], [[100, 100]]],
-		}))
+		const marker = caseMarkerFormatter(
+			caseWith({
+				type: 'Polygon',
+				coordinates: [
+					[[4, 50], [6, 52], 'junk', [Number.NaN, 1], [8]],
+					[[100, 100]],
+				],
+			}),
+		)
 		expect(marker.lat).toBe(51)
 		expect(marker.lon).toBe(5)
 	})
@@ -52,13 +61,34 @@ describe('caseMarkerFormatter', () => {
 		['missing geometry', undefined],
 		['non-object geometry', 'POINT(5 52)'],
 		['a Point with one coordinate', { type: 'Point', coordinates: [5] }],
-		['a Point with non-finite coordinates', { type: 'Point', coordinates: [5, Number.POSITIVE_INFINITY] }],
-		['a Point without coordinates array', { type: 'Point', coordinates: '5,52' }],
+		[
+			'a Point with non-finite coordinates',
+			{ type: 'Point', coordinates: [5, Number.POSITIVE_INFINITY] },
+		],
+		[
+			'a Point without coordinates array',
+			{ type: 'Point', coordinates: '5,52' },
+		],
 		['a Polygon without a ring', { type: 'Polygon', coordinates: ['ring'] }],
-		['a Polygon without valid pairs', { type: 'Polygon', coordinates: [[['a', 'b'], [1]]] }],
+		[
+			'a Polygon without valid pairs',
+			{ type: 'Polygon', coordinates: [[['a', 'b'], [1]]] },
+		],
 		['a Polygon with an empty ring', { type: 'Polygon', coordinates: [[]] }],
-		['a Polygon without coordinates array', { type: 'Polygon', coordinates: null }],
-		['an unsupported geometry type', { type: 'LineString', coordinates: [[5, 52], [6, 53]] }],
+		[
+			'a Polygon without coordinates array',
+			{ type: 'Polygon', coordinates: null },
+		],
+		[
+			'an unsupported geometry type',
+			{
+				type: 'LineString',
+				coordinates: [
+					[5, 52],
+					[6, 53],
+				],
+			},
+		],
 	])('returns null for %s', (_label, geometry) => {
 		expect(caseMarkerFormatter(caseWith(geometry))).toBeNull()
 	})

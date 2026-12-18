@@ -29,7 +29,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * coupling ceiling; it is called from the place the submission listeners were
  * registered, so the order of every binding stays as it was.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
  */
 final class TenderListenerRegistrar {
 
@@ -45,13 +45,13 @@ final class TenderListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: SubmissionClosingDateMarker::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LateSubmissionAdmissionGuard::class);
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: PublishedTenderFactsRecorder::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: PublishedTenderFactsRecorder::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: SubmissionClosingDateMarker::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectUpdatingEvent::class, listener: LateSubmissionAdmissionGuard::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: PublishedTenderFactsRecorder::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectUpdatingEvent::class, listener: PublishedTenderFactsRecorder::class);
 	}//end register()
 }//end class

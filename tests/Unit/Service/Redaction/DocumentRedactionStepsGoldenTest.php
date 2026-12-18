@@ -27,8 +27,8 @@ use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\IL10N;
@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
  * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
  * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
+ * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
  */
 class DocumentRedactionStepsGoldenTest extends TestCase {
 
@@ -95,9 +96,9 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new DocumentRedactionService(
-			$this->double(class: DisclosureDocumentAssessmentService::class, methods: ['findAssessment', 'saveRedaction']),
+			$this->double(class: DocumentAssessments::class, methods: ['findAssessment', 'saveRedaction']),
 			$this->double(class: FilinqRedactionClient::class, methods: ['detect', 'markChecked', 'anonymize']),
-			$this->double(class: DisclosureAnonymisationAssistService::class, methods: ['spansFor']),
+			$this->double(class: AnonymisationAssist::class, methods: ['spansFor']),
 			$this->double(class: DocumentText::class, methods: ['extracted']),
 			new RedactionOriginal(
 				documents: $this->double(class: DisclosureCaseDocuments::class, methods: ['meta']),

@@ -22,14 +22,13 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Exception\CaseHeldException;
 use OCA\Dossiq\Exception\HeldCaseErrors;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
@@ -40,11 +39,12 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses, runs and announces the delete of one zaak.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseRemoval {
 	use NormalisesObjectRows;
@@ -70,12 +70,14 @@ class ZrcCaseRemoval {
 	 * @param IRequest                     $request             The request, for the consumer's scopes and the zaak URL.
 	 * @param IL10N                        $l10n                The localization service.
 	 * @param CaseRelationServiceInterface $caseRelationService The guarded case relation service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly CaseRelationServiceInterface $caseRelationService,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->objects = new MappedObjectCalls();
 	}//end __construct()
@@ -89,7 +91,7 @@ class ZrcCaseRemoval {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storedCaseDeleteRefusal(object $objectService, array $mappingConfig, string $uuid): ?JSONResponse {
 		// C4: a find() that throws or answers null is not-found.
@@ -134,7 +136,7 @@ class ZrcCaseRemoval {
 	private function archivedCaseDeleteRefusal(mixed $caseObj): ?JSONResponse {
 		$archiefstatus = ($this->objectToArray(row: $caseObj)['archiefstatus'] ?? '');
 		if ($archiefstatus !== '' && $archiefstatus !== 'nog_te_archiveren'
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
+			&& $this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
 		) {
 			return new JSONResponse(
 				data: [
@@ -160,13 +162,13 @@ class ZrcCaseRemoval {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function cleanupRelationsOfDeletedCase(string $uuid): void {
 		try {
 			$this->caseRelationService->cleanupForDeletedCase(caseId: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'related-case-linking: relation cleanup failed for deleted zaak ' . $uuid . ': ' . $e->getMessage()
 			);
 		}
@@ -184,7 +186,7 @@ class ZrcCaseRemoval {
 	 *
 	 * @return JSONResponse|null The error, or null when deleted.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deleteCaseObject(object $objectService, string $uuid): ?JSONResponse {
 		try {
@@ -195,7 +197,7 @@ class ZrcCaseRemoval {
 			if ($held !== null) {
 				return new JSONResponse(
 					data: ($held->toResponseBody() + ['detail' => $held->getMessage()]),
-					statusCode: CaseHeldException::STATUS
+					statusCode: $held->getCode()
 				);
 			}
 
@@ -218,18 +220,18 @@ class ZrcCaseRemoval {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseDestroyed(string $uuid): JSONResponse {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, 'zaken');
-		$this->zgwService->publishNotification(
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, 'zaken');
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			'zaken',
 			$baseUrl . '/' . $uuid,
 			'destroy'
 		);
 
-		$this->zgwService->getLogger()->info(
+		$this->logger->info(
 			'zrc-023: Cascade deleted zaak ' . $uuid . ' with all sub-resources'
 		);
 

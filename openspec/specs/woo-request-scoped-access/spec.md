@@ -38,7 +38,7 @@ SHALL declare `reviewerAccess` with `records: [{schemaKey: woo_assessment_schema
 caseRef}]`, `reviewers: [{schemaKey: review_batch_schema, caseField: case, userField: assignee}]`,
 `supervisorGroup: dossiq-coordinators` and `hideOthers: false`. An organisation that wants a blind
 second review sets `hideOthers` on its Woo case type. The assessment writer
-(`DisclosureDocumentAssessmentService::bulkUpsert()`) SHALL apply REQ-CRA-003 and reconcile after a create.
+(`DocumentAssessments::bulkUpsert()`) SHALL apply REQ-CRA-003 and reconcile after a create.
 An administrator runs `POST /api/cases/reviewer-access/reconcile` once after upgrading.
 
 #### Scenario: The Woo case type declares it

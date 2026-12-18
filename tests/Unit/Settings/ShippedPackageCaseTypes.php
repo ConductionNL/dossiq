@@ -90,7 +90,7 @@ final class ShippedPackageCaseTypes {
 	 *
 	 * @return array<int, array<string, mixed>> The case types, children nested.
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public static function seededByRegister(): array {
 		$rows = [];

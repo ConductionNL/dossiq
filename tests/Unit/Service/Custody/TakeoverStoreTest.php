@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TakeoverStoreTest extends TestCase {
 
@@ -205,4 +206,78 @@ class TakeoverStoreTest extends TestCase {
 			self::assertNull($e->getPrevious());
 		}
 	}//end testARegisterThatStoresNothingIsAnIndeterminateRefusal()
+
+	public function testRowsOfCaseReadPastTheCallersReadRules(): void {
+		$this->register->hiddenFromCaller = ['takeover'];
+
+		self::assertSame([], $this->store()->rows(filters: ['caseId' => 'case-1']));
+		self::assertSame(['req-1'], array_column($this->store()->rowsOfCase(caseId: 'case-1', limit: 10), 'id'));
+	}//end testRowsOfCaseReadPastTheCallersReadRules()
+
+	public function testUnreadableRowsOfCaseAreAWarningAndNone(): void {
+		$this->logger->expects($this->once())->method('warning')
+			->with('Dossiq takeover: the requests could not be read', ['exception' => 'Dossiq schema case_takeover_schema not configured']);
+
+		self::assertSame([], $this->store(unconfigured: ['case_takeover_schema'])->rowsOfCase(caseId: 'case-1', limit: 10));
+	}//end testUnreadableRowsOfCaseAreAWarningAndNone()
+
+	public function testFindOnGuardedCaseReadsPastTheCallersReadRules(): void {
+		$this->register->refusedToCaller = ['takeover'];
+
+		self::assertSame(['caseId' => 'case-1', 'status' => 'open', 'id' => 'req-1'], $this->store()->findOnGuardedCase(takeoverId: 'req-1'));
+		self::assertSame(['takeover/req-1'], $this->register->unscopedReads);
+		self::assertNull($this->store()->findOnGuardedCase(takeoverId: 'req-ghost'));
+	}//end testFindOnGuardedCaseReadsPastTheCallersReadRules()
+
+	public function testWriteAnswerSavesPastTheCallersWriteRulesUnderTheRowsUuid(): void {
+		$this->register->refusedToCaller = ['takeover'];
+
+		$saved = $this->store()->writeAnswer(record: ['id' => 'req-1', 'caseId' => 'case-1', 'status' => 'refused', '@self' => ['owner' => 'x'], 'uuid' => 'y']);
+
+		self::assertSame(['caseId' => 'case-1', 'status' => 'refused', 'id' => 'req-1'], $saved);
+		self::assertSame('refused', $this->register->row('takeover', 'req-1')['status']);
+		self::assertSame(1, $this->register->writes);
+	}//end testWriteAnswerSavesPastTheCallersWriteRulesUnderTheRowsUuid()
+
+	public function testAnUnwritableAnswerIsAnIndeterminateRefusal(): void {
+		$this->register->refusedSchemas = ['takeover'];
+
+		try {
+			$this->store()->writeAnswer(record: ['id' => 'req-1', 'status' => 'granted']);
+			self::fail('must refuse');
+		} catch (RefusedException $e) {
+			self::assertSame(CaseTakeoverRequest::UNWRITABLE, $e->getRule());
+			self::assertSame(RefusedException::STATUS_INDETERMINATE, $e->getStatus());
+			self::assertSame('Save refused for takeover', $e->getPrevious()?->getMessage());
+		}
+	}//end testAnUnwritableAnswerIsAnIndeterminateRefusal()
+
+	public function testAnAnswerTheRegisterStoresAsNothingIsAnIndeterminateRefusal(): void {
+		$register = new class {
+			/**
+			 * @param array             $object        The object.
+			 * @param ObjectSaveOptions $options       The options.
+			 * @param bool              $_rbac         Whether RBAC applies.
+			 * @param bool              $_multitenancy Whether tenancy applies.
+			 *
+			 * @return mixed
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed {
+				return 'stored somewhere';
+			}
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($register);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => (['register' => 'dossiq', 'case_takeover_schema' => 'takeover'][$key] ?? '')
+		);
+
+		try {
+			(new TakeoverStore(settingsService: $settings, logger: $this->logger))->writeAnswer(record: ['id' => 'req-1']);
+			self::fail('must refuse');
+		} catch (RefusedException $e) {
+			self::assertSame(CaseTakeoverRequest::UNWRITABLE, $e->getRule());
+			self::assertNull($e->getPrevious());
+		}
+	}//end testAnAnswerTheRegisterStoresAsNothingIsAnIndeterminateRefusal()
 }//end class

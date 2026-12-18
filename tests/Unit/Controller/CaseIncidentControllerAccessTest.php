@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseIncidentController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Cases\IncidentStore;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -55,9 +55,9 @@ class CaseIncidentControllerAccessTest extends TestCase {
 	/**
 	 * The guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	/**
 	 * The session.
@@ -81,7 +81,7 @@ class CaseIncidentControllerAccessTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->incidents = $this->createMock(IncidentStore::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->user = $this->createMock(IUser::class);
 	}//end setUp()
@@ -171,7 +171,7 @@ class CaseIncidentControllerAccessTest extends TestCase {
 	 */
 	public function testACallerTheGuardRefusesIsRefused(string $endpoint, bool $writes): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$asked = $writes === true ? 'hasCaseMutationAccess' : 'hasCaseReadAccess';
+		$asked = $writes === true ? 'allowsHandle' : 'allowsRead';
 		$this->guard->expects($this->once())->method($asked)->with('case-1', $this->user)->willReturn(false);
 		$this->incidents->expects($this->never())->method($this->anything());
 
@@ -185,8 +185,8 @@ class CaseIncidentControllerAccessTest extends TestCase {
 	 */
 	public function testAReaderListsAndAWriterWrites(): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
-		$this->guard->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(false, true, true, true);
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturnOnConsecutiveCalls(false, true, true, true);
 		$this->incidents->method('onCase')->willReturn([['id' => 'inc-1']]);
 		$this->incidents->method('recordingDelayDays')->willReturn(2);
 		$this->incidents->expects($this->once())->method('record')

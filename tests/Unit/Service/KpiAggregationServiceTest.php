@@ -295,6 +295,36 @@ final class KpiAggregationServiceTest extends TestCase {
 	}
 
 	/**
+	 * Without a configured case type schema the queue names each type by its
+	 * id: no case type rows are read, and the oldest-case note reads the id.
+	 *
+	 * @return void
+	 */
+	public function testQueueFiguresFallBackToTheTypeIdWithoutACaseTypeSchema(): void {
+		$today = new \DateTimeImmutable($this->today);
+		$rows = [
+			['caseType' => 'woo', 'assignee' => '', 'startDate' => $today->modify('-6 days')->format('Y-m-d'), 'deadline' => $today->modify('+4 days')->format('Y-m-d')],
+			['caseType' => 'bezwaar', 'assignee' => '', 'startDate' => $today->modify('-2 days')->format('Y-m-d'), 'deadline' => $this->today],
+		];
+
+		$objects = $this->objectService(openRows: $rows);
+		$kpis = $this->service(objectService: $objects, caseTypeSchema: '')->computeKpis('admin');
+
+		$this->assertNotContains('', $objects->schemasRead, 'no case type rows are read without a case type schema.');
+		$this->assertNotContains('174', $objects->schemasRead);
+
+		$this->assertSame(
+			[
+				['caseType' => 'woo', 'title' => 'woo', 'open' => 1, 'waiting' => 1],
+				['caseType' => 'bezwaar', 'title' => 'bezwaar', 'open' => 1, 'waiting' => 1],
+			],
+			$kpis['queueByType'],
+			'without a case type schema no titles are read, so every type keeps its id.'
+		);
+		$this->assertSame('woo, deadline in 4 days', $kpis['queueOldestNote']);
+	}
+
+	/**
 	 * A failing count reports 0 for that metric and lets the rest through.
 	 *
 	 * This is the path the old implementation lived on permanently: every query
@@ -489,12 +519,13 @@ final class KpiAggregationServiceTest extends TestCase {
 		bool $containerThrows = false,
 		array $engineTaskCounts = [23, 2],
 		?array $teams = null,
+		string $caseTypeSchema = '174',
 	): KpiAggregationService {
 		$objectService = ($objectService ?? $this->objectService(closedCases: $closedCases));
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = '', bool $lazy = false) use ($configured): string {
+			static function (string $app, string $key, string $default = '', bool $lazy = false) use ($configured, $caseTypeSchema): string {
 				if ($configured === false) {
 					return $default;
 				}
@@ -503,7 +534,7 @@ final class KpiAggregationServiceTest extends TestCase {
 					'register' => self::IDS['register'],
 					'case_schema' => self::IDS['case'],
 					'task_schema' => self::IDS['caseTask'],
-					'case_type_schema' => '174',
+					'case_type_schema' => $caseTypeSchema,
 					default => $default,
 				};
 			}
@@ -620,6 +651,13 @@ final class KpiAggregationServiceTest extends TestCase {
 			public int $findAllCalls = 0;
 
 			/**
+			 * Every schema findAll was asked for, in order.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $schemasRead = [];
+
+			/**
 			 * The register the context currently points at.
 			 *
 			 * @var string
@@ -733,6 +771,7 @@ final class KpiAggregationServiceTest extends TestCase {
 				$f = ($config['filters'] ?? []);
 				$this->register = (string)($f['register'] ?? '');
 				$this->schema = (string)($f['schema'] ?? '');
+				$this->schemasRead[] = $this->schema;
 
 				$rows = $this->open;
 				if (isset($f['endDate']) === true) {

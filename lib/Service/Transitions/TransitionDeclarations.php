@@ -3,7 +3,7 @@
 /**
  * The one door the engine knocks on for what a TRANSITION declares.
  *
- * `StatusTransitionService` already carries twelve collaborators. The three
+ * The former `StatusTransitionService` carried twelve collaborators. The three
  * things this change adds to a transition, what must be settled first, what it
  * explains, and who may not make it, would have been a thirteenth, a
  * fourteenth and a fifteenth. They arrive on the same transition definition and

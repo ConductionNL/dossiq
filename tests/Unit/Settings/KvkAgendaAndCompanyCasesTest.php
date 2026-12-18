@@ -89,8 +89,58 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 		$sanne = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:sanneverhoeven.uid}}'));
 
 		$this->assertSame(
-			expected: ['kamer 3.08', 'balie 2', 'telefonisch', 'online'],
+			expected: ['kamer 3.08 · {{cast:ruud.displayName}}', 'balie 2', 'telefonisch', 'online'],
 			actual: array_map(static fn (array $row): string => $row['data']['location'], $sanne)
 		);
 	}//end testSannesAppointmentsCarryTheBoardsPlaces()
+
+	/**
+	 * Ruud's appointments carry the line kvk/LpTeamLead prints under them.
+	 *
+	 * @return void
+	 */
+	public function testRuudsAppointmentsCarryTheTeamLeadBoardsLines(): void {
+		$ruud = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:ruud.uid}}'));
+
+		$this->assertSame(
+			expected: [
+				'kamer 3.08 · verdeling december',
+				'deponeringen en de signalen aan het OM',
+				'met {{cast:esmee.displayName}} en {{cast:bas.displayName}} · terugbelverzoeken',
+				'online · {{cast:iris.displayName}}',
+				'met facilitair',
+			],
+			actual: array_map(static fn (array $row): string => $row['data']['location'], $ruud)
+		);
+		$this->assertSame(expected: 'Rooster balie zaterdag 5 december', actual: $ruud[4]['data']['summary']);
+	}//end testRuudsAppointmentsCarryTheTeamLeadBoardsLines()
+
+	/**
+	 * Sanne's work instruction session carries the meta line kvk/LpStart prints under it in "Vandaag eerst".
+	 *
+	 * @return void
+	 */
+	public function testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine(): void {
+		$sanne = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['key'] === 'kvk-ubo-sanne'));
+
+		$this->assertSame(expected: 'Werkinstructie UBO-opgave 2.3', actual: $sanne[0]['data']['summary']);
+		$this->assertSame(expected: 'geldt vanaf 1 december · online sessie van {{cast:iris.displayName}}', actual: $sanne[0]['data']['description']);
+	}//end testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine()
+
+	/**
+	 * Only Fenna Roelofs' counter appointment carries public words, the ones board kvk/PtStatus prints in its aside "Afspraak".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 */
+	public function testOnlyFennasAppointmentCarriesThePortalsPublicWords(): void {
+		$public = array_filter($this->set()['appointments'], static fn (array $row): bool => isset($row['data']['public']));
+
+		$this->assertSame(expected: ['kvk-afspraak-fenna'], actual: array_values(array_column($public, 'key')));
+		$this->assertSame(
+			expected: ['summary' => 'Identiteitscontrole en KVK-nummer', 'location' => 'KVK-kantoor Utrecht, balie 2'],
+			actual: array_values($public)[0]['data']['public']
+		);
+	}//end testOnlyFennasAppointmentCarriesThePortalsPublicWords()
 }//end class

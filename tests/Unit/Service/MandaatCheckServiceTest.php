@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Mandate\MandateRows
  *
  * @uses \OCA\Dossiq\Service\ConflictOfInterestService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatCheckServiceTest extends TestCase {
 	private FakeTermijnStore $objects;
@@ -240,7 +241,7 @@ class MandaatCheckServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	public function testARelationStepThatCouldNotRunTravelsWithTheVerdict(): void {
 		$settings = $this->createMock(SettingsService::class);

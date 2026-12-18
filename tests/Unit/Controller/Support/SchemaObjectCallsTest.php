@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SchemaObjectCallsTest extends TestCase {
 
@@ -213,4 +213,54 @@ final class SchemaObjectCallsTest extends TestCase {
 			actual: $calls->listed(store: [$this->objectService(failure: new RuntimeException(message: 'x')), 'r', 's'], filters: [])
 		);
 	}//end testAFailedListIsEmpty()
+	/**
+	 * A patch on an id nobody stored answers 404 and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPatchOnAnUnknownIdIsNotFound(): void {
+		$service = new class {
+			/**
+			 * Calls made.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $calls = [];
+
+			/**
+			 * Nothing is stored.
+			 *
+			 * @param string $id      The id.
+			 * @param mixed  $options The options.
+			 *
+			 * @return never
+			 */
+			public function find(string $id, mixed $options = null): never {
+				$this->calls[] = 'find';
+				throw new \OCP\AppFramework\Db\DoesNotExistException('No '.$id);
+			}
+
+			/**
+			 * Must not be reached.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->calls[] = 'patchObject';
+				return [];
+			}
+		};
+
+		$response = (new SchemaObjectCalls(createFailure: 'Could not create', patchFailure: 'Could not update'))->patched(
+			store: [$service, 'dossiq', 'belplan'],
+			id: 'made-up',
+			changes: ['priority' => 5],
+			answer: $this->answer()
+		);
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+		$this->assertSame(expected: ['find'], actual: $service->calls);
+	}//end testAPatchOnAnUnknownIdIsNotFound()
 }//end class

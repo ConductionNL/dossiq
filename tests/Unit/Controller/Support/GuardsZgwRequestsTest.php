@@ -19,6 +19,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The guard trait, through a minimal host class.
@@ -26,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Controller\Support\GuardsZgwRequests
  */
 final class GuardsZgwRequestsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ZGW service the host delegates to.
@@ -99,8 +102,8 @@ final class GuardsZgwRequestsTest extends TestCase {
 	 */
 	public function testJwtRefusalComesBeforeTheScope(): void {
 		$denied = new JSONResponse(data: [], statusCode: Http::STATUS_UNAUTHORIZED);
-		$this->zgwService->method('validateJwtAuth')->willReturn($denied);
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($denied);
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 
 		self::assertSame($denied, $this->host()->call('scopedWriteRefusal', ['component' => 'drc', 'scope' => 'documenten.aanmaken']));
 	}//end testJwtRefusalComesBeforeTheScope()
@@ -111,8 +114,8 @@ final class GuardsZgwRequestsTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeDecidesForAValidToken(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturnOnConsecutiveCalls(false, true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnOnConsecutiveCalls(false, true);
 		$host = $this->host();
 
 		$refusal = $host->call('scopedWriteRefusal', ['component' => 'drc', 'scope' => 'documenten.aanmaken']);
@@ -128,10 +131,10 @@ final class GuardsZgwRequestsTest extends TestCase {
 	public function testAudittrailDelegatesForAValidToken(): void {
 		$list = new JSONResponse(data: ['list']);
 		$entry = new JSONResponse(data: ['entry']);
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->expects($this->once())->method('handleAudittrailIndex')
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->auditOf($this->zgwService)->expects($this->once())->method('listAnswer')
 			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'u1')->willReturn($list);
-		$this->zgwService->expects($this->once())->method('handleAudittrailShow')
+		$this->auditOf($this->zgwService)->expects($this->once())->method('entryAnswer')
 			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'u1', 'a1')->willReturn($entry);
 		$host = $this->host();
 
@@ -161,13 +164,12 @@ final class GuardsZgwRequestsTest extends TestCase {
 				throw new \RuntimeException('gone');
 			}//end find()
 		};
-		$this->zgwService->method('getObjectService')->willReturnOnConsecutiveCalls($objectService, null);
 		$this->zgwService->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
 		$host = $this->host();
 
-		$refusal = $host->call('missingResourceRefusal', ['resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']);
+		$refusal = $host->call('missingResourceRefusal', ['objectService' => $objectService, 'resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']);
 		self::assertSame(Http::STATUS_NOT_FOUND, $refusal->getStatus());
 		self::assertSame(['detail' => 'Not found'], $refusal->getData());
-		self::assertNull($host->call('missingResourceRefusal', ['resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']));
+		self::assertNull($host->call('missingResourceRefusal', ['objectService' => null, 'resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']));
 	}//end testMissingResourceIsNotFound()
 }//end class

@@ -20,6 +20,7 @@ use RuntimeException;
  * The store is available only when the reviews store is and the schema is configured.
  *
  * @covers \OCA\Dossiq\Review\Support\ReviewStoreSteps
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class ReviewStoreStepsTest extends TestCase {
 

@@ -136,7 +136,7 @@ class ZgwRulesDispatcher {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatchZrc(ZgwRuleCall $call): array {
 		if ($call->resource === 'zaakinformatieobjecten') {
@@ -189,7 +189,7 @@ class ZgwRulesDispatcher {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatchZtc(ZgwRuleCall $call): array {
 		return match (true) {
@@ -214,7 +214,7 @@ class ZgwRulesDispatcher {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatchDrc(ZgwRuleCall $call): array {
 		return match (true) {
@@ -241,7 +241,7 @@ class ZgwRulesDispatcher {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatchBrc(ZgwRuleCall $call): array {
 		return match (true) {

@@ -29,9 +29,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -50,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Disclosure\DisclosureCollection
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
- * @uses   \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses   \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -66,6 +67,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureCollectionReportTest extends TestCase {
 
@@ -84,8 +88,25 @@ class DisclosureCollectionReportTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->register = new InMemoryRegister();
+		$this->collection = $this->collectionOver(store: $this->register);
+		$this->register->seed('wooSearchPlan', 'plan-1', [
+			'case' => self::CASE_ID,
+			'custodians' => [['name' => 'A'], ['name' => 'B']],
+			'systems' => ['files', 'microsoft365'],
+			'recordedAt' => '2026-10-01T10:00:00Z',
+		]);
+	}//end setUp()
+
+	/**
+	 * The collection, with its real collaborators, over one store.
+	 *
+	 * @param object $store The OpenRegister object service double.
+	 *
+	 * @return DisclosureCollection
+	 */
+	private function collectionOver(object $store): DisclosureCollection {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($this->register);
+		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => [
 				'register' => 'dossiq',
@@ -105,11 +126,11 @@ class DisclosureCollectionReportTest extends TestCase {
 		);
 
 		$access = $this->caseReviewerAccessOver($settings);
-		$this->collection = new DisclosureCollection(
+		return new DisclosureCollection(
 			settingsService: $settings,
 			caseDocuments: $caseDocuments,
 			store: new DocumentRecordStore(settingsService: $settings),
-			assessments: new DisclosureDocumentAssessmentService(
+			assessments: new DocumentAssessments(
 				settingsService: $settings,
 				userSession: $this->createMock(originalClassName: IUserSession::class),
 				logger: $logger,
@@ -123,14 +144,7 @@ class DisclosureCollectionReportTest extends TestCase {
 			provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),
 			access: $access,
 		);
-
-		$this->register->seed('wooSearchPlan', 'plan-1', [
-			'case' => self::CASE_ID,
-			'custodians' => [['name' => 'A'], ['name' => 'B']],
-			'systems' => ['files', 'microsoft365'],
-			'recordedAt' => '2026-10-01T10:00:00Z',
-		]);
-	}//end setUp()
+	}//end collectionOver()
 
 	/**
 	 * Put a gathered document on the case.
@@ -268,6 +282,41 @@ class DisclosureCollectionReportTest extends TestCase {
 
 		self::assertSame([['case' => self::CASE_ID, 'created' => 1], ['case' => self::CASE_ID, 'created' => 1]], $this->reconciledAfterCreate);
 	}//end testEveryNewExclusionIsReconciled()
+
+	/**
+	 * An exclusion the store answers as an entity is read out of it, not cast to an empty list.
+	 *
+	 * @return void
+	 */
+	public function testAnExclusionSavedAsAnEntityIsReadOutOfIt(): void {
+		$register = $this->register;
+		$store = new class($register) {
+			public function __construct(private readonly InMemoryRegister $inner) {
+			}
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): object {
+				$row = $this->inner->saveObject($object, $options, $_rbac, $_multitenancy);
+				return new class($row) {
+					public function __construct(private readonly array $row) {
+					}
+
+					public function jsonSerialize(): array {
+						return $this->row;
+					}
+				};
+			}
+
+			public function __call(string $name, array $arguments): mixed {
+				return $this->inner->$name(...$arguments);
+			}
+		};
+
+		$saved = $this->collectionOver(store: $store)->record(caseId: self::CASE_ID, fields: ['source' => 'files', 'fileName' => 'kapot.msg', 'reason' => 'unreadable']);
+
+		self::assertSame('kapot.msg', $saved['fileName']);
+		self::assertSame(self::CASE_ID, $saved['case']);
+		self::assertNotSame('', (string)($saved['id'] ?? ''));
+	}//end testAnExclusionSavedAsAnEntityIsReadOutOfIt()
 
 	public function testExcludingRefusesAnAssessedAnUnknownOrARepeatedDocument(): void {
 		$this->document(id: 'doc-1', custodian: 'A');

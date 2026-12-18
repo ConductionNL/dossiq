@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses   \OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ReconcileCaseRecordGrantsTest extends TestCase {
 
@@ -138,6 +139,20 @@ class ReconcileCaseRecordGrantsTest extends TestCase {
 		self::assertStringContainsString(ReconcileCaseRecordGrants::FALLBACK, $warning);
 		self::assertSame(['Dossiq ' . $warning], $this->errors, 'the same sentence is an error in the log');
 	}//end testAnUnfinishedRunIsAWarningAndAnErrorNeverASuccess()
+
+	public function testARunCutShortWithoutFailedCasesNamesOnlyTheUnwalkedTypes(): void {
+		$this->runOver(answer: ['status' => 'incomplete', 'cases' => 500, 'granted' => 7, 'failed' => [], 'unfinished' => ['type-a', 'type-b']]);
+
+		self::assertSame([], $this->said['info']);
+		self::assertCount(1, $this->said['warning']);
+		$warning = $this->said['warning'][0];
+		self::assertStringContainsString(
+			'NOT finished (500 cases, 7 grants added, 0 revoked, 0 refused). Case types with more cases than one run walks: type-a, type-b.',
+			$warning,
+			'no failed-cases phrase sits between the counts and the unwalked types'
+		);
+		self::assertStringNotContainsString('not fully reconciled', $warning);
+	}//end testARunCutShortWithoutFailedCasesNamesOnlyTheUnwalkedTypes()
 
 	public function testNoServiceAccountNoRightAndNoSharingEachSayNothingWasWritten(): void {
 		$this->runOver(answer: ['status' => 'no-service-account', 'actor' => '']);

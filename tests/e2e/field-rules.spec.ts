@@ -343,6 +343,7 @@ test.describe('field rules per role', () => {
 	})
 
 	// @e2e case-access-control::the-access-tab-names-the-rule-behind-the-field-that-is-missing
+	// @e2e security-hardening::the-tab-names-the-rule-behind-the-gap
 	test('the access tab names the rule behind the field that is not there', async ({
 		browser,
 		baseURL,

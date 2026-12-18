@@ -78,13 +78,21 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnConfirmDialog: stub('div'),
-	CnFormDialog: { name: 'CnFormDialog', props: ['schema', 'item', 'initialData', 'dialogTitle'], methods: { setResult: vi.fn() }, render: () => h('div', { class: 'form-dialog' }) },
+	CnFormDialog: {
+		name: 'CnFormDialog',
+		props: ['schema', 'item', 'initialData', 'dialogTitle'],
+		methods: { setResult: vi.fn() },
+		render: () => h('div', { class: 'form-dialog' }),
+	},
 	// A row renders its title and its actions slot, like the library's.
 	CnObjectRow: {
 		name: 'CnObjectRow',
 		props: ['object', 'config'],
 		render() {
-			return h('div', {}, [this.object[this.config.titleField], this.$slots.actions ? this.$slots.actions() : null])
+			return h('div', {}, [
+				this.object[this.config.titleField],
+				this.$slots.actions ? this.$slots.actions() : null,
+			])
 		},
 	},
 	CnRowActions: stub('span'),

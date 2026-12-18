@@ -1877,7 +1877,7 @@
         "answer": true,
         "calls": [
             {
-                "CaseAccessPolicy.canUserAccessCase": {
+                "CaseAccessQuestionInterface.allowsUserToHandle": {
                     "caseId": "case-1",
                     "userId": "alice"
                 }
@@ -1888,7 +1888,7 @@
         "answer": false,
         "calls": [
             {
-                "CaseAccessPolicy.canUserAccessCase": {
+                "CaseAccessQuestionInterface.allowsUserToHandle": {
                     "caseId": "case-1",
                     "userId": "mallory"
                 }

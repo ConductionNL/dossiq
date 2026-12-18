@@ -58,6 +58,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Repair step restoring the statutory ZGW and StUF vocabularies.
@@ -139,6 +140,7 @@ class RealignStatutoryVocabulary implements IRepairStep {
 	 *
 	 * @spec exclude Corrective data migration for the Dutch-to-English vocabulary change.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Realign Dossiq statutory ZGW and StUF vocabularies';
 	}//end getName()
@@ -155,6 +157,7 @@ class RealignStatutoryVocabulary implements IRepairStep {
 	 *
 	 * @spec exclude Corrective data migration for the Dutch-to-English vocabulary change.
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

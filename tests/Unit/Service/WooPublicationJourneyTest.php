@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooPublicationJourneyTest extends TestCase {
 
@@ -145,7 +147,7 @@ class WooPublicationJourneyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-pages-in-resident-groups/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-decision-notice-says-what-happened
 	 */
 	public function testAPublishTellsTheResident(): void {
 		$this->client->method('createPublication')->willReturn(['id' => 'pub-1']);
@@ -186,6 +188,7 @@ class WooPublicationJourneyTest extends TestCase {
 		self::assertTrue($result['available']);
 		self::assertSame('woo-besluit', $sent['publicationKind']);
 		self::assertSame('infocat014', $sent['wooCategory']);
+		self::assertSame('vaststelling', $sent['soortHandeling'], 'a published decision was adopted, not received');
 		self::assertSame(self::CASE, $sent['caseReference']);
 		self::assertSame(['from' => '2025-01-01', 'to' => '2025-12-31'], $sent['period']);
 		self::assertLessThanOrEqual(time(), strtotime($sent['publicationDate']));
@@ -215,7 +218,7 @@ class WooPublicationJourneyTest extends TestCase {
 
 		$case = $this->store->row(schema: 'case', uuid: self::CASE);
 		self::assertSame('published', $case['wooPublicationStatus']);
-		self::assertSame('https://gemeente.test/index.php/apps/opencatalogi/publication/pub-1', $case['wooPublicationUrl']);
+		self::assertSame('https://gemeente.test/index.php/apps/opencatalogi/publications/publication/pub-1', $case['wooPublicationUrl']);
 		self::assertSame('Parkeerbeleid centrum', $case['title']);
 	}//end testPublishingUpdatesTheCaseAndReturnsToTheDossier()
 

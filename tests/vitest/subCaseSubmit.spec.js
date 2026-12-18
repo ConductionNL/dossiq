@@ -23,14 +23,19 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 const refreshes = []
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name) => refreshes.push(name) }))
 const createSubCase = vi.fn()
-vi.mock('../../src/services/subCaseApi.js', () => ({ createSubCase: (args) => createSubCase(args) }))
+vi.mock('../../src/services/subCaseApi.js', () => ({
+	createSubCase: (args) => createSubCase(args),
+}))
 
-const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
+const { default: SubCaseCreateModal } =
+	await import('../../src/modals/SubCaseCreateModal.vue')
 
 const NOW = new Date('2026-03-02T10:30:00Z')
 
@@ -49,7 +54,11 @@ function instance(caseType, check = { ok: true }) {
 		saving: false,
 		parentCase: 'parent-1',
 		selectedCaseType: caseType,
-		form: { title: '  Advies brandweer ', description: ' Graag binnen tien dagen ', caseType: caseType.id },
+		form: {
+			title: '  Advies brandweer ',
+			description: ' Graag binnen tien dagen ',
+			caseType: caseType.id,
+		},
 		validate: () => true,
 		subCaseStore: { validateSubCase: vi.fn().mockResolvedValue(check) },
 		$emit: (name, value) => emitted.push([name, value]),
@@ -92,7 +101,10 @@ describe('SubCaseCreateModal submit', () => {
 	it('derives the full sub-case record and emits the created id', async () => {
 		const vm = instance(FULL_TYPE)
 		await SubCaseCreateModal.methods.submit.call(vm)
-		expect(vm.subCaseStore.validateSubCase).toHaveBeenCalledWith({ parentCaseUuid: 'parent-1', childCaseTypeId: 'ct-child' })
+		expect(vm.subCaseStore.validateSubCase).toHaveBeenCalledWith({
+			parentCaseUuid: 'parent-1',
+			childCaseTypeId: 'ct-child',
+		})
 		expect(createSubCase).toHaveBeenCalledTimes(1)
 		expect(createSubCase.mock.calls[0][0]).toEqual({
 			parentCaseUuid: 'parent-1',
@@ -113,21 +125,46 @@ describe('SubCaseCreateModal submit', () => {
 				result: null,
 				extensionCount: 0,
 				parentCase: 'parent-1',
-				statusHistory: JSON.stringify([{ status: 'st-1', date: NOW.toISOString(), changedBy: 'behandelaar' }]),
-				activity: JSON.stringify([{
-					date: NOW.toISOString(),
-					type: 'created',
-					description: 'Sub-case created with type \'Advies\'',
-					user: 'behandelaar',
-				}]),
+				statusHistory: JSON.stringify([
+					{
+						status: 'st-1',
+						date: NOW.toISOString(),
+						changedBy: 'behandelaar',
+					},
+				]),
+				activity: JSON.stringify([
+					{
+						date: NOW.toISOString(),
+						type: 'created',
+						description: "Sub-case created with type 'Advies'",
+						user: 'behandelaar',
+					},
+				]),
 			},
 		})
 		expect(Object.keys(createSubCase.mock.calls[0][0].object)).toEqual([
-			'title', 'description', 'identifier', 'caseType', 'status', 'startDate', 'deadline',
-			'confidentiality', 'assignee', 'intakeChannel', 'priority', 'endDate', 'result',
-			'extensionCount', 'parentCase', 'statusHistory', 'activity',
+			'title',
+			'description',
+			'identifier',
+			'caseType',
+			'status',
+			'startDate',
+			'deadline',
+			'confidentiality',
+			'assignee',
+			'intakeChannel',
+			'priority',
+			'endDate',
+			'result',
+			'extensionCount',
+			'parentCase',
+			'statusHistory',
+			'activity',
 		])
-		expect(vm.emitted).toEqual([['created', 'sub-1'], ['close', undefined]])
+		expect(vm.emitted).toEqual([
+			['created', 'sub-1'],
+			['close', undefined],
+		])
 		expect(refreshes).toEqual(['cn:page:refresh'])
 		expect(vm.serverError).toBe('')
 		expect(vm.saving).toBe(false)
@@ -142,14 +179,19 @@ describe('SubCaseCreateModal submit', () => {
 		expect(record.deadline).toBeNull()
 		expect(record.confidentiality).toBe('zaakvertrouwelijk')
 		expect(record.assignee).toBeNull()
-		expect(JSON.parse(record.statusHistory)).toEqual([{ status: null, date: NOW.toISOString(), changedBy: 'unknown' }])
+		expect(JSON.parse(record.statusHistory)).toEqual([
+			{ status: null, date: NOW.toISOString(), changedBy: 'unknown' },
+		])
 		expect(JSON.parse(record.activity)[0].user).toBe('unknown')
 	})
 
 	it('falls back to unknown for a user without a uid', async () => {
 		currentUser = { uid: '' }
 		await SubCaseCreateModal.methods.submit.call(instance(FULL_TYPE))
-		expect(JSON.parse(createSubCase.mock.calls[0][0].object.statusHistory)[0].changedBy).toBe('unknown')
+		expect(
+			JSON.parse(createSubCase.mock.calls[0][0].object.statusHistory)[0]
+				.changedBy,
+		).toBe('unknown')
 	})
 
 	it.each([
@@ -164,10 +206,13 @@ describe('SubCaseCreateModal submit', () => {
 		expect(vm.emitted).toEqual([])
 	})
 
-	it.each([null, undefined, { ok: true }])('goes on when the server check answers %j', async (check) => {
-		await SubCaseCreateModal.methods.submit.call(instance(FULL_TYPE, check))
-		expect(createSubCase).toHaveBeenCalledTimes(1)
-	})
+	it.each([null, undefined, { ok: true }])(
+		'goes on when the server check answers %j',
+		async (check) => {
+			await SubCaseCreateModal.methods.submit.call(instance(FULL_TYPE, check))
+			expect(createSubCase).toHaveBeenCalledTimes(1)
+		},
+	)
 
 	it.each([
 		[{ ok: false, reason: 'Derive refused.' }, 'Derive refused.'],
@@ -187,15 +232,27 @@ describe('SubCaseCreateModal submit', () => {
 		[{ ok: true, object: { title: 'x' } }, { title: 'x' }],
 		[{ ok: true }, {}],
 		[null, {}],
-	])('emits what it can name of the created case for %j', async (result, created) => {
-		createSubCase.mockResolvedValue(result)
-		const vm = instance(FULL_TYPE)
-		await SubCaseCreateModal.methods.submit.call(vm)
-		expect(vm.emitted).toEqual([['created', created], ['close', undefined]])
-	})
+	])(
+		'emits what it can name of the created case for %j',
+		async (result, created) => {
+			createSubCase.mockResolvedValue(result)
+			const vm = instance(FULL_TYPE)
+			await SubCaseCreateModal.methods.submit.call(vm)
+			expect(vm.emitted).toEqual([
+				['created', created],
+				['close', undefined],
+			])
+		},
+	)
 
 	it.each([
-		[{ response: { data: { message: 'Server says no.' } }, message: 'ignored' }, 'Server says no.'],
+		[
+			{
+				response: { data: { message: 'Server says no.' } },
+				message: 'ignored',
+			},
+			'Server says no.',
+		],
 		[new Error('network down'), 'network down'],
 		[{}, 'Failed to create sub-case.'],
 	])('shows a thrown failure', async (thrown, message) => {
@@ -203,7 +260,10 @@ describe('SubCaseCreateModal submit', () => {
 		const vm = instance(FULL_TYPE)
 		await SubCaseCreateModal.methods.submit.call(vm)
 		expect(vm.serverError).toBe(message)
-		expect(console.error).toHaveBeenCalledWith('[SubCaseCreateModal] Failed to create sub-case', thrown)
+		expect(console.error).toHaveBeenCalledWith(
+			'[SubCaseCreateModal] Failed to create sub-case',
+			thrown,
+		)
 		expect(vm.saving).toBe(false)
 	})
 })

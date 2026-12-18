@@ -36,6 +36,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * Behaviour of CaseFlowActions with OpenRegister's flow services present.
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
  * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
  * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class CaseFlowActionsBehaviourTest extends TestCase {
 
@@ -202,7 +204,7 @@ class CaseFlowActionsBehaviourTest extends TestCase {
 			);
 		}
 
-		$document = new PlannedFollowUpDocument();
+		$document = $this->clockedDocument();
 
 		return new CaseFlowActions(
 			$container,
@@ -348,4 +350,15 @@ class CaseFlowActionsBehaviourTest extends TestCase {
 			end($this->logged)
 		);
 	}//end testAFailedWriteIsPlanFailed()
+
+	/**
+	 * A plan document whose clock reads 1 October 2026, so the fixtures' follow-up dates stay upcoming.
+	 *
+	 * @return PlannedFollowUpDocument The document.
+	 */
+	private function clockedDocument(): PlannedFollowUpDocument {
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('now')->willReturn(new \DateTimeImmutable('2026-10-01T09:00:00Z'));
+		return new PlannedFollowUpDocument(timeFactory: $clock);
+	}//end clockedDocument()
 }//end class

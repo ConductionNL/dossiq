@@ -30,7 +30,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\TemplateStartController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Conversation\CaseRecordStore;
 use OCA\Dossiq\Service\Starter\CaseTemplateService;
 use OCA\Dossiq\Service\Starter\ContentTemplateService;
 use OCP\AppFramework\Http;
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
  * Wire-contract tests for TemplateStartController.
  *
  * @covers \OCA\Dossiq\Controller\TemplateStartController
+ * @uses \OCA\Dossiq\Service\Conversation\CaseRecordStore
  */
 class TemplateStartControllerTest extends TestCase {
 
@@ -65,9 +67,9 @@ class TemplateStartControllerTest extends TestCase {
 	/**
 	 * Who may read which case.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -101,9 +103,9 @@ class TemplateStartControllerTest extends TestCase {
 			->onlyMethods(['offered'])
 			->getMock();
 
-		$this->guard = $this->getMockBuilder(CaseAccessGuard::class)
+		$this->guard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseReadAccess'])
+			->onlyMethods(['allowsRead'])
 			->getMock();
 
 		$user = $this->createMock(IUser::class);
@@ -168,7 +170,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartingFromATemplateTheHandlerMayNotReadIsRefused(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->cases->expects($this->never())->method('startFrom');
 
 		$response = $this->controller->startFromTemplate(templateId: 'tpl-1');
@@ -185,7 +187,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPermittedHandlerStartsACaseFromTheTemplate(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->cases->method('startFrom')->willReturn(
 			['ok' => true, 'reason' => '', 'case' => ['id' => 'case-9', 'startedFromTemplate' => 'tpl-1']]
 		);
@@ -202,7 +204,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartingFromSomethingThatIsNotATemplateIsAConflict(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->cases->method('startFrom')->willReturn(
 			['ok' => false, 'reason' => 'not_a_template', 'case' => []]
 		);
@@ -229,6 +231,92 @@ class TemplateStartControllerTest extends TestCase {
 		self::assertSame(expected: 1, actual: $data['total']);
 		self::assertSame(expected: 'task', actual: $data['items'][0]['kind']);
 	}//end testContentTemplatesAnswersTheKindAsked()
+
+	/**
+	 * A surface that knows only the case gets the templates of its case type.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseNamesTheCaseTypeWhenNoneIsAsked(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->content->expects($this->once())
+			->method('offered')
+			->with('note', 'type-1', '')
+			->willReturn([]);
+
+		$records = $this->getMockBuilder(className: CaseRecordStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['read'])
+			->getMock();
+		$records->expects($this->once())->method('read')->with('case-1')->willReturn(value: ['caseType' => ['id' => 'type-1']]);
+
+		$response = $this->controllerFor(params: ['case' => 'case-1'], records: $records)->contentTemplates(kind: 'note');
+
+		self::assertSame(expected: 200, actual: $response->getStatus());
+	}//end testTheCaseNamesTheCaseTypeWhenNoneIsAsked()
+
+	/**
+	 * An asked case type wins over the case's own, and the case is not read.
+	 *
+	 * @return void
+	 */
+	public function testAnAskedCaseTypeIsNotOverruled(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->content->expects($this->once())->method('offered')->with('note', 'type-asked', '')->willReturn([]);
+
+		$records = $this->getMockBuilder(className: CaseRecordStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['read'])
+			->getMock();
+		$records->expects($this->never())->method('read');
+
+		$this->controllerFor(params: ['case' => 'case-1', 'caseType' => 'type-asked'], records: $records)->contentTemplates(kind: 'note');
+	}//end testAnAskedCaseTypeIsNotOverruled()
+
+	/**
+	 * A case that cannot be read leaves the list unscoped rather than failing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCaseLeavesTheListUnscoped(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->content->expects($this->once())->method('offered')->with('task', '', '')->willReturn([]);
+
+		$records = $this->getMockBuilder(className: CaseRecordStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['read'])
+			->getMock();
+		$records->method('read')->willThrowException(new \RuntimeException('register offline'));
+
+		$response = $this->controllerFor(params: ['case' => 'case-1'], records: $records)->contentTemplates(kind: 'task');
+
+		self::assertSame(expected: 200, actual: $response->getStatus());
+	}//end testAnUnreadableCaseLeavesTheListUnscoped()
+
+	/**
+	 * A controller whose request carries these parameters.
+	 *
+	 * @param array<string, string> $params  The request parameters.
+	 * @param CaseRecordStore       $records The case reader.
+	 *
+	 * @return TemplateStartController
+	 */
+	private function controllerFor(array $params, CaseRecordStore $records): TemplateStartController {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
+
+		return new TemplateStartController(
+			request: $request,
+			cases: $this->cases,
+			content: $this->content,
+			guard: $this->guard,
+			session: $this->session,
+			logger: new NullLogger(),
+			caseRecords: $records,
+		);
+	}//end controllerFor()
 
 	/**
 	 * A caller with no session is refused before anything is read.

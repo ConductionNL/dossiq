@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
  */
 
 declare(strict_types=1);
@@ -57,6 +57,7 @@ use RuntimeException;
 use OCA\OpenRegister\Service\Form\PublishedForm;
 use OCA\OpenRegister\Service\Form\FormDependentsSignals;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The registered listeners judge the forms bound to a case type, and answer for dossiq's own.
@@ -72,6 +73,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses   \OCA\Dossiq\Service\CaseFieldWriter
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class BoundFormsRegistrationTest extends TestCase {
 
@@ -303,7 +306,8 @@ class BoundFormsRegistrationTest extends TestCase {
 		);
 		(new IntakeListenerRegistrar())->register(context: $context);
 
-		return ($registered[$event] ?? []);
+		// The priority-0 pre-save listeners come from the pre-save block at boot.
+		return PreSaveBlockRows::withBlock(registered: $registered, event: $event);
 	}//end registeredFor()
 
 	/**
@@ -364,7 +368,7 @@ class BoundFormsRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testAFormThatLacksANewIntakeRequirementRefusesThePublishWhereItsAppSaysSo(): void {
 		$this->breaks = ['portaliq' => 'refuse'];
@@ -397,7 +401,7 @@ class BoundFormsRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testByDefaultTheBrokenFormIsUnpublishedAfterTheSaveAndItsAuthorIsTold(): void {
 		$this->announced = [
@@ -426,7 +430,7 @@ class BoundFormsRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testADraftAnotherObjectAndTheOwnBindingAreLeftAlone(): void {
 		$this->breaks = ['portaliq' => 'refuse', 'dossiq' => 'refuse'];
@@ -454,7 +458,7 @@ class BoundFormsRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testDossiqAnnouncesItsOwnFormsBindingsForTheCaseSchema(): void {
 		self::assertSame([IntakeFormDependentsListener::class], $this->registeredFor(event: FormDestinationDependentsEvent::class));
@@ -517,7 +521,7 @@ class BoundFormsRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testAFailedReadOfTheCaseTypesIsLoggedAsAnError(): void {
 		$this->store->down = true;

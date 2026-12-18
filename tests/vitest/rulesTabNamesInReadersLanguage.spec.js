@@ -15,22 +15,60 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-const RULE = { id: 'r1', when: { event: 'statusEntered', status: 's-weigering' }, actions: [{ action: 'sendMessage', emailTemplate: 't-weigering' }], enabled: true }
+const RULE = {
+	id: 'r1',
+	when: { event: 'statusEntered', status: 's-weigering' },
+	actions: [{ action: 'sendMessage', emailTemplate: 't-weigering' }],
+	enabled: true,
+}
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: (url) => Promise.resolve({ data: url.endsWith('/blueprint') ? { propertyDefinitions: [], statusTypes: [{ id: 's-weigering', name: { nl: 'Geweigerd', en: 'Refused' } }] } : {} }), post: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: {
+		get: (url) =>
+			Promise.resolve({
+				data: url.endsWith('/blueprint')
+					? {
+							propertyDefinitions: [],
+							statusTypes: [
+								{
+									id: 's-weigering',
+									name: { nl: 'Geweigerd', en: 'Refused' },
+								},
+							],
+						}
+					: {},
+			}),
+		post: vi.fn(),
+	},
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: {} }) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({ config: {} }),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => ({
 		fetchObject: () => Promise.resolve({ id: 'type-1', rules: [RULE] }),
-		fetchCollection: (type) => Promise.resolve(type === 'emailTemplate' ? [{ id: 't-weigering', name: { nl: 'Weigering met bezwaarclausule' } }] : []),
+		fetchCollection: (type) =>
+			Promise.resolve(
+				type === 'emailTemplate'
+					? [
+							{
+								id: 't-weigering',
+								name: { nl: 'Weigering met bezwaarclausule' },
+							},
+						]
+					: [],
+			),
 		saveObject: vi.fn(),
 	}),
 }))
 function stub(name) {
-	return defineComponent({ name, render() {
-		return h('div', { class: name }, this.$slots.default?.() ?? [])
-	} })
+	return defineComponent({
+		name,
+		render() {
+			return h('div', { class: name }, this.$slots.default?.() ?? [])
+		},
+	})
 }
 vi.mock('@nextcloud/vue', () => ({
 	NcActionButton: stub('NcActionButton'),
@@ -42,10 +80,14 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: stub('NcTextField'),
 }))
 
-describe('the Rules tab names a rule\'s status and message', () => {
+describe("the Rules tab names a rule's status and message", () => {
 	it('reads a language-map name as text', async () => {
-		const { default: RulesTab } = await import('../../src/views/settings/tabs/RulesTab.vue')
-		const w = mount(RulesTab, { props: { caseTypeId: 'type-1', summary: true }, global: { mocks: { t: (_app, text) => text } } })
+		const { default: RulesTab } =
+			await import('../../src/views/settings/tabs/RulesTab.vue')
+		const w = mount(RulesTab, {
+			props: { caseTypeId: 'type-1', summary: true },
+			global: { mocks: { t: (_app, text) => text } },
+		})
 		await flushPromises()
 		const [row] = w.vm.caseRuleRows
 		expect(row.title).toContain('Geweigerd')

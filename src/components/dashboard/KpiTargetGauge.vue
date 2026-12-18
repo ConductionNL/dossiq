@@ -24,7 +24,11 @@
 				:aria-valuetext="words">
 				<div
 					class="kpi-target-gauge__fill"
-					:class="reading.met ? 'kpi-target-gauge__fill--met' : 'kpi-target-gauge__fill--short'"
+					:class="
+						reading.met
+							? 'kpi-target-gauge__fill--met'
+							: 'kpi-target-gauge__fill--short'
+					"
 					:style="{ width: reading.fill + '%' }" />
 				<div
 					class="kpi-target-gauge__mark"
@@ -54,7 +58,7 @@ import { gaugeReading } from '../../utils/kpiGauge.js'
  * names the figure in its answer. A figure the answer leaves out (the endpoint
  * omits a figure the reader's role may not see) reads "not available", never 0.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 export default {
 	name: 'KpiTargetGauge',
@@ -76,7 +80,7 @@ export default {
 		 * The reading, or null while there is no number.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		reading() {
 			return gaugeReading(this.value, this.content.target, {
@@ -90,19 +94,23 @@ export default {
 		 * The bar's upper bound for assistive technology.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		axisMax() {
 			const r = this.reading
 			const max = Number(this.content.max)
-			return Math.max(Number.isFinite(max) ? max : 0, r ? r.value : 0, r ? r.target : 0)
+			return Math.max(
+				Number.isFinite(max) ? max : 0,
+				r ? r.value : 0,
+				r ? r.target : 0,
+			)
 		},
 
 		/**
 		 * The value and its target in words.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		words() {
 			if (!this.reading) {
@@ -118,17 +126,18 @@ export default {
 		 * The accessible name of the bar.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		label() {
-			return typeof this.content.label === 'string' && this.content.label !== ''
+			return typeof this.content.label === 'string'
+				&& this.content.label !== ''
 				? t('dossiq', this.content.label)
 				: t('dossiq', 'Figure against its target')
 		},
 	},
 
 	watch: {
-		'content.endpoint': function() {
+		'content.endpoint': function () {
 			this.load()
 		},
 	},
@@ -144,12 +153,17 @@ export default {
 		 * Read the figure from its endpoint.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		async load() {
 			const endpoint = this.content.endpoint
 			const field = this.content.valueField
-			if (typeof endpoint !== 'string' || !endpoint.startsWith('/apps/') || typeof field !== 'string' || field === '') {
+			if (
+				typeof endpoint !== 'string'
+				|| !endpoint.startsWith('/apps/')
+				|| typeof field !== 'string'
+				|| field === ''
+			) {
 				this.value = null
 				return
 			}
@@ -157,7 +171,10 @@ export default {
 			this.failed = false
 			try {
 				const { data } = await axios.get(generateUrl(endpoint))
-				this.value = data && typeof data === 'object' && field in data ? data[field] : null
+				this.value =
+					data && typeof data === 'object' && field in data
+						? data[field]
+						: null
 			} catch {
 				this.failed = true
 				this.value = null

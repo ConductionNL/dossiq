@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\CaseDefinition;
 /**
  * Checks one decoded seed file of a package.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 final class PackageSeedRules {
 
@@ -43,7 +43,7 @@ final class PackageSeedRules {
 	 *
 	 * @return array<int, string> The errors.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function errors(array $seed, string $path): array {
 		$errors = $this->schemaErrors(schema: ($seed['schema'] ?? null), path: $path);
@@ -90,7 +90,7 @@ final class PackageSeedRules {
 	 *
 	 * @return array<int, string> The property names; empty when `match` is not valid.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function matchProperties(mixed $match): array {
 		if (is_string($match) === true) {
@@ -117,7 +117,7 @@ final class PackageSeedRules {
 	 *
 	 * @return bool True when it can.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function isMatchable(mixed $value): bool {
 		if (is_string($value) === true) {

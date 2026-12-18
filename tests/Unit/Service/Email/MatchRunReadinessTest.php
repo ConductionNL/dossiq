@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * @covers \OCA\Dossiq\Service\Email\MatchRunReadiness
  * @uses \OCA\Dossiq\Service\Email\MailMatchSources
@@ -78,7 +78,7 @@ class MatchRunReadinessTest extends TestCase {
 	/**
 	 * The readiness over an instance in the given state.
 	 *
-	 * @param array<string, mixed> $state ownsAccount, register, objectService, leaf (null: not resolvable).
+	 * @param array<string, mixed> $state ownsAccount, register, objectService, leaf (null: not resolvable), pattern (null: unusable).
 	 *
 	 * @return MatchRunReadiness
 	 */
@@ -92,7 +92,7 @@ class MatchRunReadinessTest extends TestCase {
 		$messages = $this->createMock(originalClassName: MailMessageSource::class);
 		$messages->method('ownsAccount')->willReturn($state['ownsAccount'] ?? true);
 		$recognizer = $this->createMock(originalClassName: CaseNumberRecognizer::class);
-		$recognizer->method('loadPattern')->willReturn('/\d{4}-\d{4}/');
+		$recognizer->method('loadPattern')->willReturn(array_key_exists('pattern', $state) === true ? $state['pattern'] : '/\d{4}-\d{4}/');
 
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		if (($state['leaf'] ?? null) === null) {
@@ -148,9 +148,23 @@ class MatchRunReadinessTest extends TestCase {
 			'openregister_unavailable' => ['objectService' => null] + $ready,
 			'scope_unavailable'        => ['objectService' => new \stdClass()] + $ready,
 			'email_leaf_unavailable'   => ['leaf' => null] + $ready,
+			'pattern_invalid'          => ['pattern' => null] + $ready,
 		];
 		foreach ($cases as $code => $state) {
 			$this->assertSame(expected: $code, actual: $this->readiness(state: $state)->prepare(owner: $owner, accountId: 7));
 		}
 	}//end testEachMissingPieceIsRefusedWithItsCode()
+
+	/**
+	 * A leaf that resolves but cannot link a message is as unavailable as no leaf at all.
+	 *
+	 * @return void
+	 */
+	public function testALeafThatCannotLinkIsRefused(): void {
+		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner->method('getUID')->willReturn('anna');
+		$state = ['register' => 'reg', 'objectService' => self::scopingStore(), 'leaf' => new \stdClass()];
+
+		$this->assertSame(expected: 'email_leaf_unavailable', actual: $this->readiness(state: $state)->prepare(owner: $owner, accountId: 7));
+	}//end testALeafThatCannotLinkIsRefused()
 }//end class

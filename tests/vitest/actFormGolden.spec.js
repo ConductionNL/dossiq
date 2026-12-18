@@ -6,7 +6,7 @@
  * whole form every act opens, for each scope that changes it. The snapshot
  * was recorded on the code before the form was split into input builders.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -33,7 +33,12 @@ const ENTRIES = [
 
 const SCOPES = [
 	undefined,
-	{ caseType: 'ct-1', caseId: 'case-1', requester: 'Jan Jansen', reminder: { afterDays: 7, maxCount: 2 } },
+	{
+		caseType: 'ct-1',
+		caseId: 'case-1',
+		requester: 'Jan Jansen',
+		reminder: { afterDays: 7, maxCount: 2 },
+	},
 	{ requester: '', reminder: { afterDays: '3', maxCount: 0 } },
 	{ reminder: { afterDays: 0, maxCount: 1 } },
 	{ reminder: null },
@@ -42,12 +47,18 @@ const SCOPES = [
 // An icon is recorded by its name: the component object carries the absolute
 // path of the checkout it was compiled in.
 expect.addSnapshotSerializer({
-	test: (value) => value !== null && typeof value === 'object' && typeof value.__file === 'string',
+	test: (value) =>
+		value !== null
+		&& typeof value === 'object'
+		&& typeof value.__file === 'string',
 	serialize: (value) => `[Component ${value.name}]`,
 })
 
 describe('actForm golden', () => {
-	it.each(ENTRIES.map((entry) => [JSON.stringify(entry), entry]))('opens the recorded form for %s', (_label, entry) => {
-		expect(SCOPES.map((scope) => actForm(entry, scope))).toMatchSnapshot()
-	})
+	it.each(ENTRIES.map((entry) => [JSON.stringify(entry), entry]))(
+		'opens the recorded form for %s',
+		(_label, entry) => {
+			expect(SCOPES.map((scope) => actForm(entry, scope))).toMatchSnapshot()
+		},
+	)
 })

@@ -31,8 +31,10 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Immutable audit log for mandate uses.
@@ -47,10 +49,12 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Settings.
 	 * @param LoggerInterface $logger Logger.
+	 * @param DecidiqMandates|null $decidiq The uses decidiq recorded, read beside the local rows.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?DecidiqMandates $decidiq = null,
 	) {
 	}//end __construct()
 
@@ -127,10 +131,48 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-05-case-decision-integration/tasks.md
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
+	#[Override]
 	public function getDecisionAuditTrail(string $caseId): array {
-		return $this->usageRows(filters: ['caseId' => $caseId]);
+		$rows = $this->usageRows(filters: ['caseId' => $caseId]);
+		foreach (($this->decidiq?->usesOf(caseId: $caseId) ?? []) as $use) {
+			$rows[] = self::decidiqUse(use: (array)$use, caseId: $caseId);
+		}
+
+		return $rows;
 	}//end getDecisionAuditTrail()
+
+	/**
+	 * A use decidiq recorded, in the shape of a local usage row.
+	 *
+	 * Running beside the local matrix (design.md section 4), the trail reads
+	 * both: the local rows first, then decidiq's, each marked with its source.
+	 *
+	 * @param array<string, mixed> $use    The use row decidiq answered.
+	 * @param string               $caseId The case.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private static function decidiqUse(array $use, string $caseId): array {
+		$cents = null;
+		if (is_numeric($use['amount'] ?? null) === true) {
+			$cents = (int)round(((float)$use['amount'] * 100.0));
+		}
+
+		return [
+			'id'          => (string)($use['id'] ?? ''),
+			'caseId'      => $caseId,
+			'mandateId'   => (string)($use['allocation'] ?? ''),
+			'userId'      => (string)($use['actor'] ?? ''),
+			'moment'      => (string)($use['usedAt'] ?? ''),
+			'act'         => (string)($use['act'] ?? ''),
+			'amountCents' => $cents,
+			'source'      => 'decidiq',
+		];
+	}//end decidiqUse()
 
 	/**
 	 * Retrieve the decisions taken under a mandate in a date range.

@@ -56,6 +56,7 @@ use OCA\Dossiq\Listener\Support\ReadsPayloadIdentifier;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Records one timeline entry per portal message on a case: internal with a
@@ -124,6 +125,7 @@ class PortalMessageTimelineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -225,7 +227,7 @@ class PortalMessageTimelineListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The payload, or null when it cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payload(Event $event): ?array {
 		return (new EventObjectPayload())->payloadOf(event: $event);

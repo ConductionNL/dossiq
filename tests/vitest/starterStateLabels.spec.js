@@ -26,14 +26,21 @@ describe('shippedLabel', () => {
 })
 
 describe('connectionLabel', () => {
-	const notTested = { state: 'not_tested', label: 'Not tested', type: 'warning', measuredAt: '' }
+	const notTested = {
+		state: 'not_tested',
+		label: 'Not tested',
+		type: 'warning',
+		measuredAt: '',
+	}
 
-	it.each([[undefined], [{}], [{ state: '' }], [{ state: 'not_tested', measuredAt: 'x' }]])(
-		'reads %j as not tested',
-		(result) => {
-			expect(connectionLabel(result)).toEqual(notTested)
-		},
-	)
+	it.each([
+		[undefined],
+		[{}],
+		[{ state: '' }],
+		[{ state: 'not_tested', measuredAt: 'x' }],
+	])('reads %j as not tested', (result) => {
+		expect(connectionLabel(result)).toEqual(notTested)
+	})
 
 	it('reads a reachable endpoint without a moment', () => {
 		expect(connectionLabel({ state: 'reachable', status: 204 })).toEqual({
@@ -45,7 +52,13 @@ describe('connectionLabel', () => {
 	})
 
 	it('reads any other state as failed, with its reason and moment', () => {
-		expect(connectionLabel({ state: 'timeout', reason: 'Too slow', measuredAt: '2026-09-15' })).toEqual({
+		expect(
+			connectionLabel({
+				state: 'timeout',
+				reason: 'Too slow',
+				measuredAt: '2026-09-15',
+			}),
+		).toEqual({
 			state: 'failed',
 			label: 'Too slow',
 			type: 'error',

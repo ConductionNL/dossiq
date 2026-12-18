@@ -153,7 +153,7 @@ class ProcessingTimeRows {
 	 * @return bool True when the record is listed.
 	 */
 	private static function isAtRisk(AtRiskScan $scan, RiskMeasure $measure): bool {
-		return ($measure->remaining < 0 || (1 - $measure->percentUsed) <= $scan->threshold);
+		return ($measure->remaining < 0 || (1.0 - (float)$measure->percentUsed) <= $scan->threshold);
 	}//end isAtRisk()
 
 	/**
@@ -179,7 +179,7 @@ class ProcessingTimeRows {
 			'elapsedDays'        => $measure->elapsed,
 			'remainingDays'      => $measure->remaining,
 			'percentUsed'        => $shownUsed,
-			'percentUsedDisplay' => (int)round($shownUsed * 100),
+			'percentUsedDisplay' => (int)round((float)$shownUsed * 100.0),
 			'isOverdue'          => ($measure->remaining < 0),
 			'severity'           => $this->severity(scan: $scan, measure: $measure),
 		];
@@ -377,7 +377,7 @@ class ProcessingTimeRows {
 			return 'critical';
 		}
 
-		if ($remaining <= self::WARNING_DAYS || (1 - $measure->percentUsed) <= min($scan->threshold, 0.25)) {
+		if ($remaining <= self::WARNING_DAYS || (1.0 - (float)$measure->percentUsed) <= min($scan->threshold, 0.25)) {
 			return 'warning';
 		}
 

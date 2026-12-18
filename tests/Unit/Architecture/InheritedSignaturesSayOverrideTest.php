@@ -21,7 +21,7 @@ use ReflectionMethod;
  * each method below proves it implements its parent's or interface's signature,
  * and none needs a suppression for the parameters that signature fixes.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class InheritedSignaturesSayOverrideTest extends TestCase {
 
@@ -49,7 +49,7 @@ final class InheritedSignaturesSayOverrideTest extends TestCase {
 			[\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class, 'run'],
 			[\OCA\Dossiq\BackgroundJob\TriageWakeJob::class, 'run'],
 			[\OCA\Dossiq\Command\MigratePartnersCommand::class, 'execute'],
-			[\OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard::class, 'check'],
+			[\OCA\Dossiq\Lifecycle\TermNotExceededGuard::class, 'check'],
 			[\OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard::class, 'check'],
 			[\OCA\Dossiq\Middleware\ApiContractMiddleware::class, 'afterController'],
 			[\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class, 'afterException'],

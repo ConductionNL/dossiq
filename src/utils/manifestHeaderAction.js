@@ -20,7 +20,9 @@ export function findHeaderAction(manifest, id) {
 		return null
 	}
 	for (const page of Array.isArray(manifest?.pages) ? manifest.pages : []) {
-		const actions = Array.isArray(page?.config?.headerActions) ? page.config.headerActions : []
+		const actions = Array.isArray(page?.config?.headerActions)
+			? page.config.headerActions
+			: []
 		const found = actions.find((action) => action?.id === id)
 		if (found) {
 			return found

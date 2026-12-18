@@ -14,7 +14,14 @@ import { describe, expect, it } from 'vitest'
 import StufEnvelopeDialog from '../../src/dialogs/StufEnvelopeDialog.vue'
 
 const STUBS = {
-	NcDialog: { emits: ['closing'], template: '<div class="dialog" @click="$emit(\'closing\')"><slot /></div>' },
+	NcDialog: {
+		emits: ['closing'],
+		template: '<div class="dialog" @click="$emit(\'closing\')"><slot /></div>',
+	},
+	CnDialog: {
+		emits: ['closing'],
+		template: '<div class="dialog" @click="$emit(\'closing\')"><slot /></div>',
+	},
 }
 
 /**
@@ -46,19 +53,37 @@ describe('StufEnvelopeDialog', () => {
 			envelopeXml: '<req/>',
 			responseEnvelopeXml: '<Fo02/>',
 			retries: [
-				{ attempt: 1, timestamp: '2026-11-01T10:00:00Z', httpStatus: 503, durationMs: 1200 },
+				{
+					attempt: 1,
+					timestamp: '2026-11-01T10:00:00Z',
+					httpStatus: 503,
+					durationMs: 1200,
+				},
 				{ attempt: 2, timestamp: '2026-11-01T10:00:05Z' },
 			],
-			fout: { code: 'StUF058', omschrijving: 'Proces voor afhandelen bericht geeft fout' },
+			fout: {
+				code: 'StUF058',
+				omschrijving: 'Proces voor afhandelen bericht geeft fout',
+			},
 		})
 
-		expect(wrapper.findAll('h4').map((h) => h.text())).toEqual(['Request envelope', 'Response envelope', 'Retries', 'Error'])
+		expect(wrapper.findAll('h4').map((h) => h.text())).toEqual([
+			'Request envelope',
+			'Response envelope',
+			'Retries',
+			'Error',
+		])
 		const pres = wrapper.findAll('pre').map((p) => p.text())
 		expect(pres[1]).toBe('<Fo02/>')
-		expect(JSON.parse(pres[2])).toEqual({ code: 'StUF058', omschrijving: 'Proces voor afhandelen bericht geeft fout' })
+		expect(JSON.parse(pres[2])).toEqual({
+			code: 'StUF058',
+			omschrijving: 'Proces voor afhandelen bericht geeft fout',
+		})
 		expect(pres[2]).toContain('\n  "code"')
 
-		const rows = wrapper.findAll('tbody tr').map((r) => r.findAll('td').map((td) => td.text()))
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((r) => r.findAll('td').map((td) => td.text()))
 		expect(rows).toEqual([
 			['1', '2026-11-01T10:00:00Z', '503', '1200'],
 			['2', '2026-11-01T10:00:05Z', '—', '—'],

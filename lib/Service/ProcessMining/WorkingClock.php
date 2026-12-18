@@ -189,7 +189,7 @@ class WorkingClock {
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
 	public function hoursBetween(DateTimeInterface $from, DateTimeInterface $to): array {
-		$wall = (($to->getTimestamp() - $from->getTimestamp()) / 3600.0);
+		$wall = ((float)($to->getTimestamp() - $from->getTimestamp()) / 3600.0);
 		if ($wall < 0.0) {
 			return ['workingHours' => 0.0, 'wallHours' => 0.0];
 		}

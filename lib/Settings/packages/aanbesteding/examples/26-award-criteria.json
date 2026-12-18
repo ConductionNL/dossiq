@@ -1,0 +1,63 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "awardCriterion"
+  },
+  "rows": [
+    {
+      "id": "ccb5d183-4d9f-56de-adcb-034ef8dfa280",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "key": "prijs",
+      "label": "Prijs",
+      "weight": 0.4,
+      "order": 1,
+      "description": "De prijs, gescoord met de formule van de aanbesteding."
+    },
+    {
+      "id": "61bbc1f8-0080-54d8-ba55-4e5176fc27ff",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "key": "planVanAanpak",
+      "label": "Plan van aanpak",
+      "weight": 0.3,
+      "order": 2,
+      "description": "Hoe de inschrijver het onderhoud organiseert, bijlage A."
+    },
+    {
+      "id": "8ec40282-9de3-582d-9153-786916de505b",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "key": "duurzaamheid",
+      "label": "Duurzaamheid",
+      "weight": 0.2,
+      "order": 3,
+      "description": "Het duurzaamheidsplan, bijlage B."
+    },
+    {
+      "id": "3eebd461-25c5-5704-a96f-7d52572d076a",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "key": "socialReturn",
+      "label": "Social return",
+      "weight": 0.1,
+      "order": 4,
+      "description": "Social return, bijlage C."
+    },
+    {
+      "id": "0c22f5f9-6db8-57d8-8978-2f2afbb2416c",
+      "tender": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "key": "kwaliteit",
+      "label": "Kwaliteit",
+      "weight": 0.6,
+      "order": 1,
+      "description": "De kwaliteit van de jeugdhulp."
+    },
+    {
+      "id": "5fa96cec-512e-5065-999f-1ef1811297e8",
+      "tender": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "key": "prijs",
+      "label": "Prijs",
+      "weight": 0.4,
+      "order": 2,
+      "description": "De prijs, gescoord met de formule van de aanbesteding."
+    }
+  ]
+}

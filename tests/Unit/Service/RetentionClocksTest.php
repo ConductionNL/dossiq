@@ -81,7 +81,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testBothDatesAreCarriedLabelledAndDifferent(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 12]);
@@ -108,7 +108,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOneRuleDoesNotSetBothDates(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 6]);
@@ -136,7 +136,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLawfulPurposeClockIsNotDerivedFromTheArchiveClock(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 24]);
@@ -163,7 +163,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenCaseAndAnUnstatedRetentionBothAnswerWithTheirRule(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn([]);
@@ -181,7 +181,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAStoredDateWinsOverTheDerivation(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 12]);
@@ -203,7 +203,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADisagreementIsReported(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 1]);
@@ -234,7 +234,7 @@ class RetentionClocksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheEndDateIsReadAsTheDayItStartsWith(): void {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 12]);

@@ -28,7 +28,7 @@
  *                          status-transition-engine.
  *  - applyToBezwaar()    — write the decision back onto the linked
  *                          bezwaar by invoking the
- *                          StatusTransitionService — no bespoke
+ *                          GuardedMove — no bespoke
  *                          transition logic lives here.
  *
  * Identity for the publication actor is ALWAYS derived from
@@ -57,14 +57,16 @@ namespace OCA\Dossiq\Service\Objection;
 use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CallerIdentity;
 use OCA\Dossiq\Service\Support\ReadsObjectionCase;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use DateTimeImmutable;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Bezwaar decision service: draft, publish, and apply to the linked
@@ -118,26 +120,20 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param IUserSession $userSession Acting identity source.
-	 * @param StatusTransitionService $transitions Engine used by
-	 *                                             applyToBezwaar()
-	 *                                             to transition
-	 *                                             the linked
-	 *                                             bezwaar
-	 *                                             without
-	 *                                             bespoke
-	 *                                             transition
-	 *                                             logic.
+	 * @param GuardedMove $transitions Moves the linked bezwaar through applyToBezwaar(), without bespoke transition logic.
 	 * @param LoggerInterface $logger Logger.
 	 * @param BezwaarDecisionDelegationService $decisionDelegation Decision delegation to decidesk (event dispatch).
 	 * @param DecisionValidator $validator The Awb validity matrix (REQ-PDRD-004).
+	 * @param DecisionStatusMoves $moves The decision on the decision-document core: which status it may move to.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IUserSession $userSession,
-		private readonly StatusTransitionService $transitions,
+		private readonly GuardedMove $transitions,
 		private readonly LoggerInterface $logger,
 		private readonly BezwaarDecisionDelegationService $decisionDelegation,
 		private readonly DecisionValidator $validator,
+		private readonly DecisionStatusMoves $moves,
 	) {
 	}//end __construct()
 
@@ -162,6 +158,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function draft(string $objectionId, array $payload): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		$store = $this->requireDecisionStore();
@@ -181,10 +178,13 @@ class DecisionService implements DecisionServiceInterface {
 			[
 				'bezwaar' => $objectionId,
 				'status' => 'draft',
+				'currentStatus' => 'draft',
 			]
 		);
-		// The publishedAt and notifiedRecipients fields are owned by publish().
-		unset($record['publishedAt'], $record['notifiedRecipients']);
+		// The status fields, the reference and the audit list are owned by publish() and the conclusion.
+		foreach (['publishedAt', 'notifiedRecipients', 'decisionRef', 'approvedBy', 'approvedAt', 'signedAt', 'sentAt'] as $owned) {
+			unset($record[$owned]);
+		}
 
 		try {
 			return $this->saveIntoStore(store: $store, record: $record);
@@ -200,7 +200,7 @@ class DecisionService implements DecisionServiceInterface {
 	 * The case a bezwaar belongs to, for the per-case guard.
 	 *
 	 * A controller cannot authorise a decision on an objection without one:
-	 * `CaseAccessGuard` answers per CASE, and an objection names its case.
+	 * `CaseAccessQuestion` answers per CASE, and an objection names its case.
 	 * Answering null denies, which is the posture every other bezwaar surface
 	 * takes on an unresolvable id.
 	 *
@@ -210,6 +210,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
+	#[Override]
 	public function caseIdForObjection(string $objectionId): ?string {
 		$objectionId = trim($objectionId);
 		if ($objectionId === '') {
@@ -248,6 +249,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-decision/spec.md
 	 */
+	#[Override]
 	public function caseIdForDecision(string $decisionId): ?string {
 		$decisionId = trim($decisionId);
 		if ($decisionId === '') {
@@ -296,6 +298,7 @@ class DecisionService implements DecisionServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-004-the-awb-and-idor-domain-rules-stay-in-dossiq
 	 */
+	#[Override]
 	public function publish(string $decisionId): array {
 		$store = $this->requireDecisionStore() + ['decisionId' => $decisionId];
 		$current = $this->findObjectAsArray(
@@ -314,9 +317,23 @@ class DecisionService implements DecisionServiceInterface {
 		// raised on an Awb-invalid payload.
 		$this->validator->assertPublishable(decision: $current);
 
-		$patch = $this->delegationPatch(
-			decision: $current,
-			decisionRef: $this->raiseDecision(store: $store, decision: $current)
+		// T08 path 3: the core says whether it may be raised (only a draft may),
+		// before anything is raised, so a refusal raises nothing.
+		$raised = $this->moves->move(
+			document: $current,
+			to: 'approved',
+			actor: (string)($this->userSession->getUser()?->getUID() ?? ''),
+			now: new DateTimeImmutable()
+		);
+
+		$patch = $this->moves->withLegacyStatus(
+			patch: array_merge(
+				$this->delegationPatch(
+					decision: $current,
+					decisionRef: $this->raiseDecision(store: $store, decision: $current)
+				),
+				$raised
+			)
 		);
 
 		return $this->recordDelegation(store: $store, change: ['current' => $current, 'patch' => $patch]);
@@ -433,7 +450,6 @@ class DecisionService implements DecisionServiceInterface {
 	private function delegationPatch(array $decision, string $decisionRef): array {
 		$patch = [
 			'decisionRef' => $decisionRef,
-			'status' => 'awaiting-decidesk',
 			'notifiedRecipients' => $this->collectRecipients(decision: $decision),
 		];
 

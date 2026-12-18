@@ -19,8 +19,14 @@ import { generateUrl } from '@nextcloud/router'
  * @return {boolean} Whether it fits.
  */
 export function fitsChannel(template, channels) {
-	const channel = template && typeof template.channel === 'string' ? template.channel : ''
-	return channel === '' || !Array.isArray(channels) || channels.length === 0 || channels.includes(channel)
+	const channel =
+		template && typeof template.channel === 'string' ? template.channel : ''
+	return (
+		channel === ''
+		|| !Array.isArray(channels)
+		|| channels.length === 0
+		|| channels.includes(channel)
+	)
 }
 
 /**
@@ -31,9 +37,15 @@ export function fitsChannel(template, channels) {
  * @return {Promise<Array<object>>} The templates.
  */
 export async function listMessageTemplates(caseTypeId, channels = []) {
-	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/casetypes/${encodeURIComponent(caseTypeId)}/email-templates`))
+	const { data } = await axios.get(
+		generateUrl(
+			`/apps/dossiq/api/casetypes/${encodeURIComponent(caseTypeId)}/email-templates`,
+		),
+	)
 	const results = Array.isArray(data?.results) ? data.results : []
-	return results.filter((template) => template && template.id && fitsChannel(template, channels))
+	return results.filter(
+		(template) => template && template.id && fitsChannel(template, channels),
+	)
 }
 
 /**
@@ -44,6 +56,10 @@ export async function listMessageTemplates(caseTypeId, channels = []) {
  * @return {Promise<{subject: string, body: string}>} The draft.
  */
 export async function draftFromTemplate(caseId, templateId) {
-	const { data } = await axios.post(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/email-templates/${encodeURIComponent(templateId)}/draft`))
+	const { data } = await axios.post(
+		generateUrl(
+			`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/email-templates/${encodeURIComponent(templateId)}/draft`,
+		),
+	)
 	return { subject: String(data?.subject ?? ''), body: String(data?.body ?? '') }
 }

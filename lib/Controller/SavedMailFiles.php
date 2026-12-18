@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Resolves a saved mail file as the caller and reads its bytes.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class SavedMailFiles {
 	/**
@@ -46,7 +46,7 @@ class SavedMailFiles {
 	 * @param IRootFolder     $rootFolder Resolves the node as the caller.
 	 * @param LoggerInterface $logger     Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
@@ -63,7 +63,7 @@ class SavedMailFiles {
 	 * @return File|null The file, or null.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function nodeFor(string $uid, int $fileId): ?File {
 		if ($fileId <= 0) {
@@ -93,7 +93,7 @@ class SavedMailFiles {
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function contentOf(File $node, string $caseId, int $fileId): ?string {
 		try {

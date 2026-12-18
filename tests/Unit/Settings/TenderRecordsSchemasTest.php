@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md
+ * @spec openspec/specs/dossiq-procurement-tender-management/spec.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Scoring\FormulaScorer
+ * @uses \OCA\Dossiq\Service\Scoring\FormulaTokens
+ * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 class TenderRecordsSchemasTest extends TestCase {
 

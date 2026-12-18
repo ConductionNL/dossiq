@@ -57,6 +57,13 @@ to a compliance control it cannot demonstrate at runtime.
 - **AND** the system MUST NOT treat a log line as the audit record of record
 - **AND** the emitted entry MUST report whether the durable row was written
 
+#### Scenario: A tenant whose records arrive without onboarding still has its anchor
+
+- **GIVEN** a tenant whose mandates, billing events or other tenant records are written by an example set, not by onboarding
+- **WHEN** the set that wrote them has been installed
+- **THEN** the system MUST make sure the audit anchor of every tenant a tenant record names (`tenantRef`) exists
+- **AND** the tenant's later audit entries MUST be persisted on it
+
 #### Scenario: Tenant provisioning and status changes are audited
 
 - **GIVEN** a tenant is provisioned or its status is changed

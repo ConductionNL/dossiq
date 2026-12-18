@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
-use OCA\OpenRegister\Db\Mapping;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
-use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 
 /**
  * Contract of ZgwService.
@@ -92,340 +92,13 @@ interface ZgwServiceInterface {
 	public const RATE_LIMIT_WRITE = 600;
 
 	/**
-	 * Apply inbound mapping (Dutch to English) to request data.
+	 * The list, show, create, update and delete of a ZGW resource.
 	 *
-	 * @param array $body The Dutch-language request body
-	 * @param object $mapping The inbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
+	 * @return ZgwResourceOperations
 	 *
-	 * @return array The mapped English-language data
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function applyInboundMapping(
-		array $body,
-		object $mapping,
-		array $mappingConfig,
-	): array;
-
-	/**
-	 * Apply outbound mapping (English to Dutch) to an object.
-	 *
-	 * @param array $objectData The English-language object data
-	 * @param object $mapping The outbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 * @param string $baseUrl The base URL for ZGW URL references
-	 *
-	 * @return array The mapped Dutch-language object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function applyOutboundMapping(
-		array $objectData,
-		object $mapping,
-		array $mappingConfig,
-		string $baseUrl,
-	): array;
-
-	/**
-	 * Build the base URL for ZGW API responses.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return string The base URL
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function buildBaseUrl(IRequest $request, string $zgwApi, string $resource): string;
-
-	/**
-	 * Build the error response data from a validation result.
-	 *
-	 * @param array $ruleResult The validation result from ZgwBusinessRulesService
-	 *
-	 * @return array The error response data with detail and optional invalidParams
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function buildValidationError(array $ruleResult): array;
-
-	/**
-	 * Check if the current JWT consumer has a specific scope.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc', 'ztc', 'brc', 'drc')
-	 * @param string $scope The required scope
-	 *
-	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function consumerHasScope(IRequest $request, string $component, string $scope): bool;
-
-	/**
-	 * Create a Mapping object for inbound (Dutch to English) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The inbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createInboundMapping(array $mappingConfig): object;
-
-	/**
-	 * Create a Mapping object for outbound (English to Dutch) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The outbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createOutboundMapping(array $mappingConfig): object;
-
-	/**
-	 * Get the business rules service.
-	 *
-	 * @return ZgwBusinessRulesServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getBusinessRulesService(): ZgwBusinessRulesServiceInterface;
-
-	/**
-	 * Get the consumer's authorization details for a component (for zrc-006).
-	 *
-	 * Returns the authorization entries (autorisaties) for the given component,
-	 * or null if the consumer has full access (superuser / no restrictions).
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc')
-	 *
-	 * @return array|null Array of autorisatie entries, or null if unrestricted
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array;
-
-	/**
-	 * Get the OpenRegister ConsumerMapper.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getConsumerMapper(): ?object;
-
-	/**
-	 * Get the document service.
-	 *
-	 * @return ZgwDocumentServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getDocumentService(): ZgwDocumentServiceInterface;
-
-	/**
-	 * Get the logger.
-	 *
-	 * @return LoggerInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getLogger(): LoggerInterface;
-
-	/**
-	 * Get the OpenRegister ObjectService.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getObjectService(): ?object;
-
-	/**
-	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
-	 *
-	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
-	 *
-	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords;
-
-	/**
-	 * Get the request body, falling back to raw body parsing for malformed JSON.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return array The parsed request body
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function getRequestBody(IRequest $request): array;
-
-	/**
-	 * Get the ZGW mapping service.
-	 *
-	 * @return ZgwMappingServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getZgwMappingService(): ZgwMappingServiceInterface;
-
-	/**
-	 * Handle audit trail index — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailIndex(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse;
-
-	/**
-	 * Handle audit trail show — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param string $auditUuid The audit trail entry UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		string $auditUuid,
-	): JSONResponse;
-
-	/**
-	 * Generic create operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether the consumer has geforceerd-bijwerken scope
-	 * @param bool $parentCaseTypeDraft Whether parent zaaktype is draft (ztc-010)
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function handleCreate(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		?bool $caseClosed,
-		bool $hasForceer,
-		?bool $parentCaseTypeDraft = null,
-	): JSONResponse;
-
-	/**
-	 * Generic destroy (delete) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether consumer has geforceerd-bijwerken
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function handleDestroy(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse;
-
-	/**
-	 * Generic index (list) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleIndex(IRequest $request, string $zgwApi, string $resource): JSONResponse;
-
-	/**
-	 * Generic show (get single) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse;
-
-	/**
-	 * Generic update (PUT/PATCH) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $partial Whether this is a partial update (PATCH)
-	 * @param bool $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether consumer has geforceerd-bijwerken
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function handleUpdate(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		bool $partial,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse;
+	public function resources(): ZgwResourceOperations;
 
 	/**
 	 * Load ZGW mapping configuration.
@@ -440,185 +113,56 @@ interface ZgwServiceInterface {
 	public function loadMappingConfig(string $zgwApi, string $resource): ?array;
 
 	/**
-	 * Return a "mapping not found" error response.
+	 * The body, path uuid and base url of the current request, one instance shared for the request.
 	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
+	 * @return ZgwRequestParts
 	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse;
+	public function requestParts(): ZgwRequestParts;
 
 	/**
-	 * The answer for an object the store does not hold.
+	 * The error answers of the ZGW API: validation, unavailable store, missing mapping, store failures.
 	 *
-	 * @return JSONResponse
+	 * @return ZgwErrorAnswers
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function notFoundResponse(): JSONResponse;
+	public function errorAnswers(): ZgwErrorAnswers;
 
 	/**
-	 * Publish the notification of a delete that happened, logging a failure instead of answering it.
+	 * Who the caller is and what it may do: the auth refusal, its scopes and its authorisaties per component.
 	 *
-	 * @param IRequest $request The request.
-	 * @param string $zgwApi The ZGW API group.
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid The deleted object.
+	 * @return ZgwCallerAuth
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function notifyDeleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void;
+	public function callerAuth(): ZgwCallerAuth;
 
 	/**
-	 * Publish a ZGW notification (non-blocking).
+	 * The field mapping between ZGW and the register: mapping entities, query filters, inbound and outbound runs.
 	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $resourceUrl The resource URL
-	 * @param string $action The action (create, update, destroy)
+	 * @return ZgwFieldMapping
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function publishNotification(
-		string $zgwApi,
-		string $resource,
-		string $resourceUrl,
-		string $action,
-	): void;
+	public function fieldMapping(): ZgwFieldMapping;
 
 	/**
-	 * Resolve whether the parent zaaktype is in draft (concept) state.
+	 * The audit trail of the ZGW objects: the answer to a list and to one entry.
 	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $existingData The existing sub-resource object data
+	 * @return ZgwAuditTrail
 	 *
-	 * @return bool|null True if draft, false if published, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function resolveParentZaaktypeDraft(string $resource, array $existingData): ?bool;
+	public function auditTrail(): ZgwAuditTrail;
 
 	/**
-	 * Resolve parent zaaktype draft status from a request body (for sub-resource creation).
+	 * The notifications of ZGW creates, updates and deletes.
 	 *
-	 * Extracts the zaaktype URL/UUID from the body and looks up whether
-	 * the zaaktype is still in draft (concept) state.
+	 * @return ZgwNotifications
 	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $body The request body (Dutch field names)
-	 *
-	 * @return bool|null True if draft, false if published, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function resolveParentZaaktypeDraftFromBody(string $resource, array $body): ?bool;
-
-	/**
-	 * Extract the UUID from the request URL path.
-	 *
-	 * Nextcloud's controller argument injection merges JSON body params into
-	 * getParam(), so a body "uuid" field overrides the route's {uuid} param.
-	 * This method extracts the UUID directly from the URL path to avoid that.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $uuid The controller-injected UUID (potentially wrong)
-	 *
-	 * @return string The correct UUID from the URL path, or the fallback
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolvePathUuid(IRequest $request, string $uuid): string;
-
-	/**
-	 * Resolve whether a zaak is closed (has einddatum set).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $existingData The existing object data
-	 *
-	 * @return bool|null True if closed, false if open, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveZaakClosed(string $resource, array $existingData): ?bool;
-
-	/**
-	 * Resolve whether a zaak is closed from a request body (for sub-resource creation).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $body The request body
-	 *
-	 * @return bool|null True if closed, false if open, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveZaakClosedFromBody(string $resource, array $body): ?bool;
-
-	/**
-	 * The answer for a store call that failed: 404 not found, 403 not allowed, or 503 not reached.
-	 *
-	 * Every ZGW read, update and delete of a stored object answers its failures through here,
-	 * so a store that was down never reads as an object that is not there (REQ-ZBR-023).
-	 *
-	 * @param \Throwable $error The failure.
-	 * @param string $operation What was asked of the store (`ZGW delete`).
-	 * @param string $object Which object (`besluiten <uuid>`).
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse;
-
-	/**
-	 * Translate ZGW query parameters to OpenRegister filter parameters.
-	 *
-	 * @param array $params The request query parameters
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array Translated filter parameters
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function translateQueryParams(array $params, array $mappingConfig): array;
-
-	/**
-	 * Return an "OpenRegister unavailable" error response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function unavailableResponse(): JSONResponse;
-
-	/**
-	 * Validate JWT-ZGW authentication from the Authorization header.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return JSONResponse|null 401 response on failure, null on success
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function validateJwtAuth(IRequest $request): ?JSONResponse;
-
-	/**
-	 * Update a field in the cached request body.
-	 *
-	 * Used when pre-processing resolves a value (e.g., IOT omschrijving → UUID).
-	 *
-	 * @param string $key The field name
-	 * @param mixed $value The new value
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function updateCachedBodyField(string $key, mixed $value): void;
+	public function notifications(): ZgwNotifications;
 }//end interface

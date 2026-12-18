@@ -90,6 +90,13 @@ A case SHALL NOT carry a copy of its route alongside its pin. The pinned definit
 - **THEN** the case still runs version 1
 - **AND** only cases created afterwards run version 2
 
+#### Scenario: A new case is pinned to the definition it resolves to
+- **GIVEN** a case type carrying two active definitions on the `standaard` route, one of them its default route
+- **WHEN** a case naming no definition is created on it
+- **THEN** the case is stored pinned to the default route's definition and its version
+- **AND** OpenRegister moves the case on that definition's edges, so every move dossiq offers on it can be made
+- **AND** a case created with a pin, or on another route than the resolved definition, keeps what it was given
+
 #### Scenario: An ambiguous case type resolves the same way twice and says so
 - **GIVEN** a case type with two active definitions and no usable default
 - **WHEN** an unpinned case on it is resolved twice

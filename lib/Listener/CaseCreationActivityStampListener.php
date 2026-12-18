@@ -88,7 +88,7 @@ class CaseCreationActivityStampListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function stampIfMissing(ObjectCreatingEvent $creating): void {
 		$case = $this->caseBeingCreated(event: $creating);
@@ -113,7 +113,7 @@ class CaseCreationActivityStampListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseBeingCreated(ObjectCreatingEvent $event): ?array {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $event->getObject(), check: 'activity stamp on creation');

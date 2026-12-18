@@ -49,6 +49,7 @@ use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
+use Override;
 
 /**
  * Resolves a term definition for a case, and says which rule produced it.
@@ -74,6 +75,11 @@ class TermResolution implements TermResolutionInterface {
 	 * What a resolution answers when the case type picked a second definition.
 	 */
 	public const PICKED = 'caseTypePick';
+
+	/**
+	 * What a resolution answers when a definition's case condition chose it.
+	 */
+	public const CONDITION = 'caseCondition';
 
 	/**
 	 * Constructor.
@@ -104,31 +110,60 @@ class TermResolution implements TermResolutionInterface {
 	 * type named by `caseTypeId`), else its general definition.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-resolves-from-the-organisation-the-service-and-the-priority-req-tcf-02
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
+	#[Override]
 	public function resolve(string $caseType, array $context, string $kind = TermKind::STATUTORY): ?array {
 		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
 		if ($candidates === []) {
 			$candidates = $this->inherited(caseTypeId: trim((string)($context['caseTypeId'] ?? '')), kind: $kind);
 		}
 
+		// A definition whose case condition does not hold is no candidate at
+		// all; one whose condition holds is tried before the rest (D1).
+		$candidates = (new TermCaseCondition())->holdingFor(candidates: $candidates, context: $context);
 		if ($candidates === []) {
 			return null;
+		}
+
+		$conditioned = (new TermCaseCondition())->conditioned(candidates: $candidates);
+		if ($conditioned !== []) {
+			$chosen = self::choose(candidates: $conditioned, context: $context, pick: $this->pickOf(context: $context));
+			if ($chosen !== null) {
+				if ($chosen['resolvedFrom'] === self::FALLBACK) {
+					$chosen['resolvedFrom'] = self::CONDITION;
+				}
+
+				return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
+			}
 		}
 
 		// The case type's own term is the fallback: the one declaration that
 		// names no organisation, service or priority. A definition that names
 		// one and did not match is NOT a fallback, because falling back to
 		// somebody else's agreed norm is worse than having none.
-		$chosen = (self::byScope(candidates: $candidates, context: $context)
-			?? self::picked(candidates: $candidates, id: $this->pickOf(context: $context))
-			?? self::general(candidates: $candidates));
+		$chosen = self::choose(candidates: $candidates, context: $context, pick: $this->pickOf(context: $context));
 		if ($chosen === null) {
 			return null;
 		}
 
 		return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
 	}//end resolve()
+
+	/**
+	 * The definition chosen from a set of candidates: by scope, by the case type's pick, else the general one.
+	 *
+	 * @param array<int, array<string, mixed>> $candidates The definitions of the wanted kind.
+	 * @param array<string, mixed>             $context    The case's own values.
+	 * @param string                           $pick       The definition id the case type picks, or ''.
+	 *
+	 * @return array{definition: array<string, mixed>, resolvedFrom: string}|null The choice and its rule.
+	 */
+	private static function choose(array $candidates, array $context, string $pick): ?array {
+		return (self::byScope(candidates: $candidates, context: $context)
+			?? self::picked(candidates: $candidates, id: $pick)
+			?? self::general(candidates: $candidates));
+	}//end choose()
 
 	/**
 	 * The service norm a case gets, resolved by the same order as its term.
@@ -144,6 +179,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[Override]
 	public function plannedDefinitionFor(string $caseType, array $context): ?array {
 		$resolved = $this->resolve(caseType: $caseType, context: $context, kind: TermKind::PLANNED);
 
@@ -241,7 +277,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @return string The definition id, or ''.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	private function pickOf(array $context): string {
 		$named = trim((string)($context['termDefinition'] ?? ''));
@@ -265,7 +301,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @return array{definition: array<string, mixed>, resolvedFrom: string}|null The pick and its rule.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	private static function picked(array $candidates, string $id): ?array {
 		if ($id === '') {
@@ -327,18 +363,26 @@ class TermResolution implements TermResolutionInterface {
 	 * @return array{definition: array<string, mixed>, resolvedFrom: string, snapshot: array<string, mixed>}
 	 */
 	private function answer(array $chosen, TermAsk $ask): array {
+		$snapshot = [
+			'caseType' => $ask->caseType,
+			'organisation' => trim((string)($ask->context['organisation'] ?? '')),
+			'service' => trim((string)($ask->context['service'] ?? '')),
+			'priority' => trim((string)($ask->context['priority'] ?? '')),
+			'durationDays' => (int)($chosen['definition']['standardDurationDays'] ?? 0),
+			'deadlineDefinition' => (string)($chosen['definition']['id'] ?? ''),
+		];
+		$condition = (new TermCaseCondition())->declaredOn(definition: $chosen['definition']);
+		if ($condition !== []) {
+			// The condition that chose the definition, so the term card can name it.
+			$snapshot['whenCase'] = $condition;
+		}
+
+		$snapshot['resolvedAt'] = (new DateTimeImmutable())->format('Y-m-d\\TH:i:sP');
+
 		return [
 			'definition' => $chosen['definition'],
 			'resolvedFrom' => $chosen['resolvedFrom'],
-			'snapshot' => [
-				'caseType' => $ask->caseType,
-				'organisation' => trim((string)($ask->context['organisation'] ?? '')),
-				'service' => trim((string)($ask->context['service'] ?? '')),
-				'priority' => trim((string)($ask->context['priority'] ?? '')),
-				'durationDays' => (int)($chosen['definition']['standardDurationDays'] ?? 0),
-				'deadlineDefinition' => (string)($chosen['definition']['id'] ?? ''),
-				'resolvedAt' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
-			],
+			'snapshot' => $snapshot,
 		];
 	}//end answer()
 }//end class

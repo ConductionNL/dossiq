@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Builds, makes and unwraps one engine inbox read.
@@ -90,7 +91,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      * @param LoggerInterface    $logger    Records a read that could not be made.
      *
      * @return void
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function __construct(
         private readonly SettingsService $settings,
@@ -122,6 +123,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
      */
+    #[Override]
     public function rows(array $criteria, int $limit, array $failure): array {
         return $this->rowsOf(value: $this->envelope(read: ['criteria' => $criteria, 'limit' => $limit], failure: $failure));
     }//end rows()
@@ -200,6 +202,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
      */
+    #[Override]
     public function scope(string $name): string {
         $criteriaClass = self::CRITERIA;
         if (defined($criteriaClass . '::' . $name) === false) {
@@ -223,20 +226,8 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      *
      * @return mixed The engine's response, or null.
      *
-     * @psalm-suppress UndefinedClass `OCA\OpenRegister\Db\TaskInboxCriteria`
-     *   is another APP's class, reached by name. It exists, in
-     *   openregister/lib/Db/TaskInboxCriteria.php, but dossiq's psalm run has
-     *   openregister nowhere on its include path and never will -- OpenRegister
-     *   is a separate app that need not be installed at all. `class_exists()`
-     *   and `container->get()` further down take the same kind of name as a
-     *   plain string and psalm never resolves them; `new $criteriaClass(...)`
-     *   is different, because psalm folds the literal back into a class
-     *   reference and demands it at ANALYSIS time. That is the tool being
-     *   wrong about a deliberately runtime-resolved binding, not a finding.
-     *   The catch below is what actually handles the class being absent.
-     *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function envelope(array $read, array $failure): mixed {
         ['criteria' => $criteria, 'limit' => $limit] = $read;

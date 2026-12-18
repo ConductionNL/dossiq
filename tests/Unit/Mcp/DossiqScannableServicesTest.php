@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use ReflectionNamedType;
 /**
  * The curated tool catalogue as OpenRegister's scanner will see it.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
  */
 class DossiqScannableServicesTest extends TestCase {
 
@@ -57,7 +57,6 @@ class DossiqScannableServicesTest extends TestCase {
 		'getKpiOverview',
 		'getWorkload',
 		'listAvailableTransitions',
-		'listOverdueComplaints',
 		'requestCatalogue',
 	];
 
@@ -74,7 +73,6 @@ class DossiqScannableServicesTest extends TestCase {
 		'getKpiOverview' => 'user',
 		'getWorkload' => 'user',
 		'listAvailableTransitions' => 'user',
-		'listOverdueComplaints' => 'user',
 		'transitionCase' => 'instance',
 		'reassignCase' => 'instance',
 		'completeTask' => 'instance',
@@ -94,7 +92,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
 	 */
 	public function testTheListIsExactlyTheAttributedClasses(): void {
 		$listed = (new DossiqScannableServices())->getScannableServiceClasses();
@@ -115,7 +113,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
 	 */
 	public function testTheListSitsInTheBoundClass(): void {
 		$this->assertSame(expected: DossiqScannableServices::CLASSES, actual: (new DossiqScannableServices())->getScannableServiceClasses());
@@ -133,7 +131,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	public function testEveryToolDeclaresWhatTheScannerAndTheGrantMatrixRead(): void {
 		$names = [];
@@ -185,7 +183,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	public function testNoToolClassReachesPastItsOwningService(): void {
 		$checked = 0;
@@ -210,7 +208,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
 	 */
 	public function testTheListIsRegisteredUnderOpenRegistersAlias(): void {
 		$this->assertSame(
@@ -278,7 +276,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-only-the-create-tool-is-annotated-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-only-the-create-tool-is-annotated-for-intake
 	 */
 	public function testOnlyTheCreateToolCarriesTheIntakeMark(): void {
 		$marked = [];
@@ -302,7 +300,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
 	 */
 	public function testOnlyTheReadsAreOfferedToTheOutsideSurface(): void {
 		$offered = [];

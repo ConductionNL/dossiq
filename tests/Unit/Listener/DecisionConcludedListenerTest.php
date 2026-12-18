@@ -66,12 +66,15 @@ interface ConcludedObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
  * @uses \OCA\Dossiq\Service\Support\FlowDecisionSubject
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses \OCA\Dossiq\Service\Flow\WaitingRunResumer
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DecisionConcludedListenerTest extends TestCase {
 	use MakesBezwaarAuditTrail;
@@ -674,7 +677,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnADossiqCaseIsMaterialisedOnItsSubject(): void {
 		$objectService = $this->createMock(ConcludedObjectServiceStub::class);
@@ -710,7 +713,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
 	public function testAFlowDecisionOnAnotherAppsObjectIsIgnored(): void {
 		$materialiser = $this->createMock(BesluitMaterialisationService::class);
@@ -733,7 +736,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	/**
 	 * A deviating decision writes an Awb art. 7:13 row on the advice request (REQ-BAT-001).
 	 *
-	 * Through the listener, on the real AdvisoryCommitteeService and ObjectionAuditTrail.
+	 * Through the listener, on the real AdvisoryCommitteeService and RecordEntryTrail.
 	 *
 	 * @return void
 	 */

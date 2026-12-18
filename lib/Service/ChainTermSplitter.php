@@ -88,7 +88,7 @@ class ChainTermSplitter {
 				continue;
 			}
 
-			$part = (int)floor((($weight / $total) * $term));
+			$part = (int)floor((((float)$weight / (float)$total) * (float)$term));
 			$parts[] = $part;
 			$assigned += $part;
 		}//end foreach
@@ -197,7 +197,7 @@ class ChainTermSplitter {
 		$undeclared = (count($values) - count($declared));
 		$each = 0.01;
 		if ($left > 0.0) {
-			$each = ($left / $undeclared);
+			$each = ($left / (float)$undeclared);
 		}
 
 		return $each;

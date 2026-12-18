@@ -52,7 +52,7 @@ class DocumentDeliveryContractRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DisclosureDeliveredSetVerifierInterface::class, DisclosureDeliveredSetVerifier::class);

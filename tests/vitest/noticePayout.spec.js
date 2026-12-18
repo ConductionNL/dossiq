@@ -20,12 +20,18 @@ vi.mock('../../src/dialogs/PayoutPrepareDialog.vue', () => ({
 		emits: ['close'],
 		setup(props, { emit }) {
 			mounted.props.push({ notice: props.notice, close: () => emit('close') })
-			return () => h('div', { class: 'payout-dialog-stub' }, String(props.notice.accruingAmountId))
+			return () =>
+				h(
+					'div',
+					{ class: 'payout-dialog-stub' },
+					String(props.notice.accruingAmountId),
+				)
 		},
 	},
 }))
 
-const { noticeRowOf, prepareNoticePayout } = await import('../../src/utils/noticePayout.js')
+const { noticeRowOf, prepareNoticePayout } =
+	await import('../../src/utils/noticePayout.js')
 
 afterEach(() => {
 	document.body.innerHTML = ''
@@ -50,7 +56,11 @@ describe('noticeRowOf', () => {
 })
 
 describe('prepareNoticePayout', () => {
-	const definitive = { id: 'n-1', accruingAmountId: 'amt-1', penaltyState: 'definitive' }
+	const definitive = {
+		id: 'n-1',
+		accruingAmountId: 'amt-1',
+		penaltyState: 'definitive',
+	}
 
 	it('opens the payout dialog for a definitive penalty and removes it on close', () => {
 		prepareNoticePayout({ actionId: 'payout', item: definitive })
@@ -69,7 +79,10 @@ describe('prepareNoticePayout', () => {
 	it.each([
 		['no row', []],
 		['no amount', [{ item: { ...definitive, accruingAmountId: '' } }]],
-		['a provisional penalty', [{ item: { ...definitive, penaltyState: 'provisional' } }]],
+		[
+			'a provisional penalty',
+			[{ item: { ...definitive, penaltyState: 'provisional' } }],
+		],
 	])('opens nothing for %s', (_label, args) => {
 		prepareNoticePayout(...args)
 

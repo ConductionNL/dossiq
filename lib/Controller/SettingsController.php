@@ -76,7 +76,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -131,7 +131,7 @@ class SettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	public function index(): JSONResponse {
 		$isAdmin = $this->adminCaller->isAdmin();
@@ -177,7 +177,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return string|null The hint.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-signing-through-filinq/tasks.md
 	 */
 	private function signingHint(bool $signingAvailable): ?string {
 		$signingHint = null;

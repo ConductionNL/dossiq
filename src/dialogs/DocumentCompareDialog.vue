@@ -18,7 +18,7 @@
   @spec openspec/specs/document-compare/spec.md#requirement-an-original-and-the-file-that-went-out-are-compared-side-by-side-req-dcp-001
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('dossiq', 'Compare with the original')"
 		size="full"
 		data-testid="document-compare-dialog"
@@ -69,14 +69,14 @@
 				{{ t('dossiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { loadFilinqCompare } from '../utils/filinqCompare.js'
@@ -84,7 +84,7 @@ import { loadFilinqCompare } from '../utils/filinqCompare.js'
 export default {
 	name: 'DocumentCompareDialog',
 
-	components: { NcButton, NcDialog, NcLoadingIcon, NcNoteCard },
+	components: { NcButton, CnDialog, NcLoadingIcon, NcNoteCard },
 
 	props: {
 		/**

@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Money;
 
 use OCA\Dossiq\Kernel\Contracts\UnpaidCaseGateInterface;
+use Override;
 
 /**
  * Reads a case type's payment rule, and says what it means for an act.
@@ -85,6 +86,7 @@ class UnpaidCaseGate implements UnpaidCaseGateInterface {
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
+	#[Override]
 	public function requiresPayment(?array $caseType): bool {
 		if ($caseType === null) {
 			return false;
@@ -104,6 +106,7 @@ class UnpaidCaseGate implements UnpaidCaseGateInterface {
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
 	 */
+	#[Override]
 	public function whyItWaits(array $case, ?array $caseType): string {
 		if ($this->requiresPayment(caseType: $caseType) === false) {
 			return '';

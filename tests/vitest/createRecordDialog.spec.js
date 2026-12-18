@@ -24,14 +24,21 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a) }))
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }
 
-const VALUES = { tender: 'tender-1', noticeType: 'rectificatie', targetPlatform: 'ted-ojeu', state: 'draft' }
+const VALUES = {
+	tender: 'tender-1',
+	noticeType: 'rectificatie',
+	targetPlatform: 'ted-ojeu',
+	state: 'draft',
+}
 
 /**
  * Mount the dialog.
@@ -40,7 +47,11 @@ const VALUES = { tender: 'tender-1', noticeType: 'rectificatie', targetPlatform:
  */
 function mountDialog() {
 	return mount(CreateRecordDialog, {
-		props: { schema: 'publicationNotice', values: VALUES, text: 'A draft corrigendum for this tender.' },
+		props: {
+			schema: 'publicationNotice',
+			values: VALUES,
+			text: 'A draft corrigendum for this tender.',
+		},
 		global: { stubs: STUBS },
 	})
 }
@@ -58,7 +69,10 @@ describe('CreateRecordDialog', () => {
 		await wrapper.find('[data-testid="create-record-submit"]').trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/publicationNotice', VALUES)
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/publicationNotice',
+			VALUES,
+		)
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(mockSuccess).toHaveBeenCalled()
 		expect(wrapper.emitted('done')[0][0].id).toBe('n1')
@@ -66,13 +80,17 @@ describe('CreateRecordDialog', () => {
 	})
 
 	it('keeps a refusal in the dialog and stays open', async () => {
-		mockPost.mockRejectedValue({ response: { data: { message: 'Validation failed' } } })
+		mockPost.mockRejectedValue({
+			response: { data: { message: 'Validation failed' } },
+		})
 		const wrapper = mountDialog()
 
 		await wrapper.find('[data-testid="create-record-submit"]').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="create-record-error"]').text()).toBe('Validation failed')
+		expect(wrapper.find('[data-testid="create-record-error"]').text()).toBe(
+			'Validation failed',
+		)
 		expect(wrapper.emitted('close')).toBeFalsy()
 		expect(mockEmit).not.toHaveBeenCalled()
 	})

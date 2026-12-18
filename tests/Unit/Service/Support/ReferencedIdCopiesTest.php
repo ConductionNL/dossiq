@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
-use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCA\Dossiq\Service\Cases\CaseMergeStore;
@@ -38,7 +37,6 @@ use stdClass;
 /**
  * Every copy reads the same id from the same reference.
  *
- * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
  * @covers \OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener
  * @covers \OCA\Dossiq\Listener\TermStatusClockListener
  * @covers \OCA\Dossiq\Service\Cases\CaseMergeStore
@@ -55,7 +53,6 @@ class ReferencedIdCopiesTest extends TestCase {
 	public static function cases(): array {
 		$copies = [
 			CaseMergeStore::class . '::referencedId',
-			DeadlineCaseCreatedListener::class . '::referenced',
 			OneStatutoryTermPerCaseListener::class . '::referenced',
 			TermStatusClockListener::class . '::referenced',
 		];

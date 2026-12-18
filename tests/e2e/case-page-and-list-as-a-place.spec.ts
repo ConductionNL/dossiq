@@ -29,9 +29,10 @@
  * reached without list context must offer no step at all rather than guess an
  * order, so the negative is the assertion that carries the requirement.
  *
- * ONE TEST BELOW IS `fixme`, AND THE REASON IS NOT DOSSIQ'S CODE. Measured
- * against @conduction/nextcloud-vue 3.1.0, two of the five declarations this
- * change made were read by nothing in the library:
+ * HISTORY: measured against @conduction/nextcloud-vue 3.1.0, two of the five
+ * declarations this change made were read by nothing in the library (both
+ * are wired now; the next/previous walk lives in
+ * case-list-next-and-previous.spec.ts):
  *
  *   - `listNavigation` is a prop on `CnDetailPage` with a default of null, and
  *     no code path passes it. `CnPageRenderer` mounts every manifest detail
@@ -42,11 +43,7 @@
  *     list or object list whose rows open a detail page draws each row's
  *     title as a CnReferencePreview on such a page, so the REQ-CPL-03 tests
  *     run: the case page's Sub-cases list is where they read it.
- *
- * They are written out rather than deleted, and `fixme` rather than skipped,
- * so the day the library wires either one the missing half is a line to
- * delete instead of a test somebody has to think to write. The declarations
- * stay in the manifest for the same reason.
+
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -75,7 +72,6 @@ const SEEDED = 40
 let api: APIRequestContext
 let token = ''
 let caseTypeId = ''
-let caseTypeTitle = ''
 const seeded: string[] = []
 let subCaseId = ''
 const SUB_CASE_TITLE = `${RUN_PREFIX} deelzaak preview`
@@ -171,7 +167,6 @@ test.describe('A case opens beside the list it came from', () => {
 		token = await getRequestToken(api)
 		const caseType = await ensureCaseType(api, token)
 		caseTypeId = caseType.id
-		caseTypeTitle = caseType.name
 		for (let i = 0; i < SEEDED; i++) {
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} plaats ${String(i).padStart(2, '0')}`,
@@ -196,6 +191,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await cleanupRunObjects(api, token)
 	})
 
+	// @e2e case-management::the-queue-does-not-scroll-back-to-the-top
 	test('the queue does not scroll back to the top @spec REQ-CPL-01', async ({
 		page,
 	}) => {
@@ -236,6 +232,7 @@ test.describe('A case opens beside the list it came from', () => {
 		await expect.poll(() => scrollOffset(page), PAGE_LOAD).toBe(before)
 	})
 
+	// @e2e case-management::closing-the-case-leaves-the-list-where-it-was
 	test('closing the case leaves the list where it was @spec REQ-CPL-01', async ({
 		page,
 	}) => {
@@ -257,28 +254,9 @@ test.describe('A case opens beside the list it came from', () => {
 		await expect.poll(() => scrollOffset(page), PAGE_LOAD).toBe(before)
 	})
 
-	// FIXME once the library hands `listNavigation` to a manifest-mounted
-	// CnDetailPage. See the note at the top of this file.
-	test.fixme('a handler walks a filtered queue @spec REQ-CPL-02', async ({
-		page,
-	}) => {
-		await page.goto(`${CASES_URL}?caseType=${caseTypeId}`, PAGE_LOAD)
-		await dismissSupportDialog(page)
-		await expect(listBody(page)).toBeVisible(PAGE_LOAD)
-
-		// Opening a row on a split-view page keeps the list's own address and
-		// its query, so the filter the handler applied travels with the pane.
-		await page
-			.getByRole('row', { name: new RegExp(RUN_PREFIX) })
-			.first()
-			.click()
-		await expect(page).toHaveURL(/\/cases\/split\//, PAGE_LOAD)
-		await expect(page).toHaveURL(new RegExp(`caseType=${caseTypeId}`), PAGE_LOAD)
-
-		await page.getByRole('button', { name: LIST_STEP }).first().click()
-		// Still inside the filter: the next record is of the seeded case type.
-		await expect(page.getByText(caseTypeTitle).first()).toBeVisible(PAGE_LOAD)
-	})
+	// The step through a filtered list (REQ-CPL-02's walk and its last case)
+	// runs in case-list-next-and-previous.spec.ts, now that nextcloud-vue hands
+	// `listNavigation` to a manifest-mounted CnDetailPage.
 
 	test('a record reached without a list offers no next @spec REQ-CPL-02', async ({
 		page,
@@ -288,7 +266,12 @@ test.describe('A case opens beside the list it came from', () => {
 		// offering no step at all.
 		await page.goto(`${APP_URL}cases/${seeded[0]}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		await expect(page.getByRole('heading').first()).toBeVisible(PAGE_LOAD)
+		// The steps are links while they lead somewhere and buttons at an end,
+		// so neither role alone proves their absence; the library's own wrapper does.
+		await expect(page.getByTestId('cn-detail-page-list-nav')).toHaveCount(0)
 		await expect(page.getByRole('button', { name: LIST_STEP })).toHaveCount(0)
+		await expect(page.getByRole('link', { name: LIST_STEP })).toHaveCount(0)
 	})
 
 	/**
@@ -312,6 +295,7 @@ test.describe('A case opens beside the list it came from', () => {
 		}
 	}
 
+	// @e2e case-management::a-related-case-is-read-without-leaving
 	test('a related case is read without leaving @spec REQ-CPL-03', async ({
 		page,
 	}) => {
@@ -323,15 +307,22 @@ test.describe('A case opens beside the list it came from', () => {
 			.filter({ hasText: SUB_CASE_TITLE })
 			.first()
 		await expect(reference).toBeVisible(PAGE_LOAD)
-		await reference.hover()
 		const card = page.getByTestId('cn-reference-preview-card').first()
-		await expect(card).toBeVisible(PAGE_LOAD)
+		// A hover that lands before the trigger has wired its listener opens
+		// nothing (measured: one run in three on a fresh stack), so the
+		// pointer leaves and comes back until the card answers.
+		await expect(async () => {
+			await page.mouse.move(0, 0)
+			await reference.hover()
+			await expect(card).toBeVisible({ timeout: 5_000 })
+		}).toPass(PAGE_LOAD)
 		await expect(card).toContainText(SUB_CASE_TITLE)
 		// The summary appears without navigating away, which is the whole
 		// point: the address must not have moved.
 		expect(page.url()).toBe(here)
 	})
 
+	// @e2e case-management::a-summary-respects-what-the-reader-may-see
 	test('a summary respects what the reader may see @spec REQ-CPL-03', async ({
 		page,
 	}) => {
@@ -382,7 +373,9 @@ test.describe('A case opens beside the list it came from', () => {
 		// The list pages at 20 rows, so on an instance that already holds
 		// cases this run's rows need not be on page 1; the search narrows the
 		// list to them without touching the order being held.
-		const search = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
+		const search = page
+			.getByPlaceholder(/^(Search by case|Zoek op zaak)/)
+			.first()
 		await search.fill(`${RUN_PREFIX} plaats`)
 		await search.press('Enter')
 
@@ -407,12 +400,33 @@ test.describe('A case opens beside the list it came from', () => {
 		await fresh.close()
 	})
 
+	// @e2e case-management::a-handler-finds-dossiqs-options-where-every-other-apps-are
 	test('the personal options are in the user settings dialog @spec REQ-CPL-04', async ({
 		page,
 	}) => {
 		await page.goto('/apps/dossiq/#user-settings', PAGE_LOAD)
+		const dialog = page.getByRole('dialog')
+		// Dossiq's own options, each a section of Nextcloud's user settings
+		// dialog with something the handler can change in it.
+		for (const [section, heading] of [
+			['substitution', /Cover while I am away|Waarneming/],
+			['work-digest', /Daily overview|Dagoverzicht/],
+			['email-matching', /Link mail to cases|Mail aan zaken koppelen/],
+		] as const) {
+			const block = dialog.locator(`#settings-section_${section}`)
+			await expect(
+				block,
+				`dossiq's ${section} options are in the dialog`,
+			).toBeVisible(PAGE_LOAD)
+			await expect(
+				dialog.locator(`#settings-section_${section}--label`),
+			).toHaveText(heading)
+		}
 		await expect(
-			page.getByRole('dialog').locator('#settings-section_substitution'),
-		).toBeVisible(PAGE_LOAD)
+			dialog.locator('#settings-section_substitution').getByRole('button', {
+				name: /Register substitution|Waarneming registreren/,
+			}),
+			'the substitution option is something to act on, not a label',
+		).toBeEnabled()
 	})
 })

@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\Support\SuggestionActionReport
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class SuggestionActionReportTest extends TestCase {
 
@@ -60,7 +60,7 @@ class SuggestionActionReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheReportIsRefusedWithItsReason(): void {
 		$complete = ['caseId' => 'case-1', 'type' => 'summary', 'userAction' => 'accepted'];
@@ -88,7 +88,7 @@ class SuggestionActionReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheStoredPartsAreReadAsTheEntryHoldsThem(): void {
 		$report = $this->report(

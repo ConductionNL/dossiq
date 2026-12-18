@@ -31,19 +31,38 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar;
 use OCA\Dossiq\Listener\AcknowledgementOnCreateListener;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\IntakeRequirementsListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * Where IntakeTermStartListener is attached, and at which priority.
  */
 class ReceiptDatesRegistrationTest extends TestCase {
+	use RecordsRegistrations;
+
+	/**
+	 * Record the plain registrations and the boot-time prioritised subscription together.
+	 *
+	 * The pre-save receipt listener subscribes from boot() through a
+	 * case-schema-narrowed slot; the created-event fallback stays a plain
+	 * registration.
+	 *
+	 * @return void
+	 */
+	private function recordAll(): void {
+		$context = $this->recordingContext();
+		(new WorkflowListenerRegistrar())->register(context: $context);
+		(new IntakeListenerRegistrar())->register(context: $context);
+		(new IntakeListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
+	}//end recordAll()
+
 
 	/**
 	 * The listener runs on the creating event above priority 0, and on the created event as the fallback.
@@ -51,18 +70,13 @@ class ReceiptDatesRegistrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDatesAreSetBeforeTheCaseIsStoredAboveTheCalculations(): void {
+		$this->recordAll();
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
-		$context->method('registerEventListener')->willReturnCallback(
-			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
-				if ($listener === IntakeTermStartListener::class) {
-					$registered[$event] = $priority;
-				}
+		foreach ($this->listeners as [$event, $listener, $priority]) {
+			if ($listener === IntakeTermStartListener::class) {
+				$registered[$event] = $priority;
 			}
-		);
-
-		(new WorkflowListenerRegistrar())->register(context: $context);
-		(new IntakeListenerRegistrar())->register(context: $context);
+		}
 
 		$this->assertArrayHasKey('OCA\OpenRegister\Event\ObjectCreatingEvent', $registered, 'Set before the case is stored.');
 		$this->assertGreaterThan(
@@ -82,19 +96,14 @@ class ReceiptDatesRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testSendingADraftReachesTheReceiptListeners(): void {
+		$this->recordAll();
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
-		$context->method('registerEventListener')->willReturnCallback(
-			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
-				$registered[$listener][$event][] = $priority;
-			}
-		);
-
-		(new WorkflowListenerRegistrar())->register(context: $context);
-		(new IntakeListenerRegistrar())->register(context: $context);
+		foreach ($this->listeners as [$event, $listener, $priority]) {
+			$registered[$listener][$event][] = $priority;
+		}
 
 		$updating = 'OCA\OpenRegister\Event\ObjectUpdatingEvent';
 		$activated = 'OCA\OpenRegister\Event\ObjectActivatedEvent';
@@ -122,6 +131,7 @@ class ReceiptDatesRegistrationTest extends TestCase {
 			);
 		}
 
-		$this->assertArrayHasKey($updating, ($registered[IntakeRequirementsListener::class] ?? []), 'What must be answered is checked on the sending save.');
+		// The pre-save block subscribes it at boot.
+		$this->assertTrue(PreSaveBlock::holds(event: $updating, listener: IntakeRequirementsListener::class), 'What must be answered is checked on the sending save.');
 	}//end testSendingADraftReachesTheReceiptListeners()
 }//end class

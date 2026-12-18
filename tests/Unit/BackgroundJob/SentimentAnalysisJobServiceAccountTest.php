@@ -53,6 +53,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\BackgroundJob\OpenRegisterObjects
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SentimentAnalysisJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
@@ -122,8 +123,10 @@ class SentimentAnalysisJobServiceAccountTest extends TestCase {
 
 		$case = $this->register->row(schema: self::CASE, id: 'case-1');
 		$this->assertSame('Bouwvergunning Dorpsstraat 1', $case['title'], 'The activity write replaced the case.');
-		$this->assertCount(1, $case['activity']);
-		$this->assertSame('sentiment_detected', $case['activity'][0]['type']);
+		$this->assertIsString(actual: $case['activity'], message: 'The case schema declares activity a JSON string (#3453).');
+		$activity = json_decode(json: $case['activity'], associative: true);
+		$this->assertCount(expectedCount: 1, haystack: $activity);
+		$this->assertSame(expected: 'sentiment_detected', actual: $activity[0]['type']);
 	}//end testTheRunWritesAsTheServiceAccount()
 
 	/**

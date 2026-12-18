@@ -91,9 +91,12 @@ test.describe('Dashboard', () => {
 		// for SLA Compliance"); a fresh instance has none.
 		for (const tile of await tiles.all()) {
 			const sla = (await tile.innerText()).match(/SLA/i) !== null
-			await expect(tile.locator('.cn-kpi-card__value')).toHaveText(sla ? /\d|—/ : /\d/, {
-				timeout: 15_000,
-			})
+			await expect(tile.locator('.cn-kpi-card__value')).toHaveText(
+				sla ? /\d|—/ : /\d/,
+				{
+					timeout: 15_000,
+				},
+			)
 		}
 	})
 })
@@ -116,9 +119,7 @@ test.describe('Cases page', () => {
 			timeout: 15000,
 		})
 		await expect(page.getByRole('button', { name: 'Table' })).toBeVisible()
-		await expect(
-			page.getByRole('button', { name: NEW_CASE }),
-		).toBeVisible()
+		await expect(page.getByRole('button', { name: NEW_CASE })).toBeVisible()
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
@@ -145,9 +146,7 @@ test.describe('Cases page', () => {
 		await dismissSupportDialog(page)
 		// CnIndexPage labels the create button "Add <SchemaTitle>" when the
 		// schema title resolves, "Add Item" otherwise — match either.
-		await page
-			.getByRole('button', { name: NEW_CASE })
-			.click({ timeout: 30_000 })
+		await page.getByRole('button', { name: NEW_CASE }).click({ timeout: 30_000 })
 		// The dialog ROOT, not the phase div carrying the testid: NcDialog puts
 		// its buttons in a footer slot beside that div, so a locator scoped to
 		// the testid finds the fields but never Create or Cancel.
@@ -230,7 +229,9 @@ test.describe('Tasks page', () => {
 		const clear = page.getByText(/^(Clear all|Alles wissen)$/).first()
 		await expect(clear).toBeVisible({ timeout: 30_000 })
 		await clear.click()
-		await expect(page.getByText(/^(Due by|Deadline):/)).toHaveCount(0, { timeout: 15_000 })
+		await expect(page.getByText(/^(Due by|Deadline):/)).toHaveCount(0, {
+			timeout: 15_000,
+		})
 	}
 
 	/**
@@ -333,13 +334,19 @@ test.describe('Tasks page', () => {
 		await expect(
 			// Scoped to the page's main region: the app navigation's global
 			// "New case" button sits beside every page and is not this list's Add.
-			page.getByRole('main').getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
+			page
+				.getByRole('main')
+				.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }),
 		).toHaveCount(0)
 		await expect(
 			page.getByRole('button', { name: 'Actions' }).first(),
 		).toBeVisible()
 		// The list's own search field ("Search by task or case number" now).
-		await expect(page.getByPlaceholder(/^(Search in this list|Zoek in deze lijst|Search by task or case number|Zoek op taak of zaaknummer)/)).toBeAttached()
+		await expect(
+			page.getByPlaceholder(
+				/^(Search in this list|Zoek in deze lijst|Search by task or case number|Zoek op taak of zaaknummer)/,
+			),
+		).toBeAttached()
 		await clearDefaultDueChip(page)
 
 		// 🔴 AND THE ROW ITSELF, WHICH IS THE HALF THIS TEST USED TO SKIP.
@@ -371,7 +378,11 @@ test.describe('Tasks page', () => {
 		// The lens is a quick-filter chip now, labelled "My tasks" (scope=assigned,
 		// open; run live 30 Nov 2026, earlier "My cases"), with its count in the
 		// chip's name ("My tasks 1"), so only the start of the name is anchored.
-		await page.getByRole('button', { name: /^(My tasks|Mijn taken|My cases|Mijn zaken)\b/ }).click()
+		await page
+			.getByRole('button', {
+				name: /^(My tasks|Mijn taken|My cases|Mijn zaken)\b/,
+			})
+			.click()
 		await page.getByRole('button', { name: 'Table' }).click()
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
@@ -535,7 +546,9 @@ test.describe('Assigned to me view', () => {
 	})
 
 	// The old address lands on the view, so a bookmark of /my-work still works.
-	test('/my-work opens the Assigned to me view of the case list', async ({ page }) => {
+	test('/my-work opens the Assigned to me view of the case list', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.goto('/index.php/apps/dossiq/my-work')
 		await dismissSupportDialog(page)
@@ -554,13 +567,20 @@ test.describe('Assigned to me view', () => {
 	// status, deadline. Both halves are the view's overrides (cardLayout,
 	// viewModes, columns).
 	test('renders as a card index scoped to the current user', async ({ page }) => {
-		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
+		test.fixme(
+			!VIEW_OVERRIDES_APPLIED,
+			'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2',
+		)
 		test.setTimeout(120_000)
 		await navToRoute(page, CasesSavedView('my-work'))
 		// The sidebar's Sort section opens on Urgency and offers Newest.
 		await expectSort(page, 'Urgency')
-		await openSortSection(page).then((section) => section.getByRole('combobox').click())
-		await expect(page.getByRole('option', { name: 'Newest', exact: true })).toBeVisible()
+		await openSortSection(page).then((section) =>
+			section.getByRole('combobox').click(),
+		)
+		await expect(
+			page.getByRole('option', { name: 'Newest', exact: true }),
+		).toBeVisible()
 		await page.keyboard.press('Escape')
 
 		// Both view buttons carry `aria-pressed`, so the pressed one IS the
@@ -611,7 +631,10 @@ test.describe('Doorlooptijd page', () => {
 		// no way back to the dashboard beside the menu's own entry.
 		await navToRoute(page, '/doorlooptijd')
 		await expect(
-			page.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/, level: 1 }),
+			page.getByRole('heading', {
+				name: /^(Lead time|Doorlooptijd)$/,
+				level: 1,
+			}),
 		).toBeVisible({ timeout: 15000 })
 		for (const figure of [
 			/^(Average lead time|Gemiddelde doorlooptijd)$/,
@@ -619,12 +642,18 @@ test.describe('Doorlooptijd page', () => {
 			/^(Longer than the standard|Langer dan de norm)$/,
 			/^(Completed|Afgehandeld)$/,
 		]) {
-			await expect(page.getByText(figure).first()).toBeVisible({ timeout: 15000 })
+			await expect(page.getByText(figure).first()).toBeVisible({
+				timeout: 15000,
+			})
 		}
 		await expect(
-			page.getByRole('heading', { name: /^(Average processing time per month|Gemiddelde doorlooptijd per maand)$/ }),
+			page.getByRole('heading', {
+				name: /^(Average processing time per month|Gemiddelde doorlooptijd per maand)$/,
+			}),
 		).toBeVisible()
-		await expect(page.getByRole('button', { name: /^(Download|Downloaden)$/ })).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /^(Download|Downloaden)$/ }),
+		).toBeVisible()
 		await expect(page.getByRole('button', { name: 'Dashboard' })).toHaveCount(0)
 	})
 })

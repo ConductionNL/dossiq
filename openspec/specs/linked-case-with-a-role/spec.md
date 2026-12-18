@@ -15,13 +15,11 @@ an optional actor field). A role that is not well formed MUST be refused with a
 sentence that names the role and the field.
 
 #### Scenario: A well-formed role is read
-@e2e exclude Read by RoleLinkDefinitionTest against the real caseType schema; the browser journey belongs to the package that declares the first role (bezwaar, R1).
 - **GIVEN** a case type with a role `reviews` pointing at an `object` in `decision_schema`
 - **WHEN** the role is read
 - **THEN** it MUST answer the target, the relation type and the record it opens
 
 #### Scenario: A role without a target schema is refused
-@e2e exclude Validation only, covered by RoleLinkDefinitionTest.
 - **GIVEN** a role pointing at an `object` with no `targetSchema`
 - **WHEN** the role is read
 - **THEN** it MUST be refused naming `targetSchema`
@@ -36,7 +34,6 @@ values a caller supplies for those fields. A role the case type does not declare
 MUST be refused. Linking the same pair twice MUST NOT write a second relation.
 
 #### Scenario: A case is linked to the case of the object it names
-@e2e exclude RoleLinkServiceTest drives the real service over an in-memory register; the Newman collection of the first package asserts it on an instance.
 - **GIVEN** a fixture case type with role `reviews` on `decision_schema`, record schema `review_schema`
 - **AND** decision D belonging to case P
 - **WHEN** case C is linked with role `reviews` to D, the payload naming another case and another actor
@@ -44,7 +41,6 @@ MUST be refused. Linking the same pair twice MUST NOT write a second relation.
 - **AND** a `review_schema` record MUST hold case C, target D and the session user
 
 #### Scenario: An undeclared role is refused
-@e2e exclude Covered by RoleLinkServiceTest and CaseLinkControllerTest.
 - **WHEN** case C is linked with a role its case type does not declare
 - **THEN** the request MUST be refused with HTTP 400 naming the role
 
@@ -54,7 +50,6 @@ for every role with `requiredAtIntake`, whether a record or relation for it
 exists yet.
 
 #### Scenario: A required role with no link is reported missing
-@e2e exclude Covered by RoleLinkServiceTest; the intake screen that reads it ships with the first package.
 - **GIVEN** a role `reviews` with `requiredAtIntake: true` and no record for case C
 - **WHEN** the roles of C are listed
 - **THEN** `reviews` MUST be reported missing
@@ -80,7 +75,6 @@ caller's input by name; a missing input MUST refuse the cascade before anything
 is written. The caller MUST hold mutation access to the target's case.
 
 #### Scenario: A cascade freezes the target and its dependents
-@e2e exclude OutcomeCascadeTest over the in-memory register.
 - **GIVEN** cascade `hold` that sets target `status` to `held` and dependents' `status` to `paused`
 - **WHEN** it runs on target T with two dependents
 - **THEN** T and both dependents MUST carry the new status

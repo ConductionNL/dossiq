@@ -19,14 +19,33 @@ const template = {
 	name: 'Fundering',
 	version: 2,
 	sections: [
-		{ name: 'Wapening', order: 0, items: [
-			{ id: 'w1', label: 'Wapening volgens tekening?', responseType: 'yes_no_na', required: true, photoRequired: 'if_no' },
-			{ id: 'w2', label: 'Foto van de dekking', responseType: 'photo', photoRequired: 'altijd' },
-		] },
-		{ name: 'Beton', order: 1, items: [
-			{ id: 'b1', label: 'Opmerking', responseType: 'text' },
-			{ label: 'Item zonder id' },
-		] },
+		{
+			name: 'Wapening',
+			order: 0,
+			items: [
+				{
+					id: 'w1',
+					label: 'Wapening volgens tekening?',
+					responseType: 'yes_no_na',
+					required: true,
+					photoRequired: 'if_no',
+				},
+				{
+					id: 'w2',
+					label: 'Foto van de dekking',
+					responseType: 'photo',
+					photoRequired: 'altijd',
+				},
+			],
+		},
+		{
+			name: 'Beton',
+			order: 1,
+			items: [
+				{ id: 'b1', label: 'Opmerking', responseType: 'text' },
+				{ label: 'Item zonder id' },
+			],
+		},
 	],
 }
 
@@ -47,7 +66,14 @@ describe('dossiq field-inspection config', () => {
 	it('flattens the sections into items keyed by the stable item id', () => {
 		const read = normaliseChecklistTemplate(template, config)
 
-		expect(read.items.map((item) => [item.questionId, item.text, item.type, item.photoRequired])).toEqual([
+		expect(
+			read.items.map((item) => [
+				item.questionId,
+				item.text,
+				item.type,
+				item.photoRequired,
+			]),
+		).toEqual([
 			['w1', 'Wapening volgens tekening?', 'yes_no', false],
 			['w2', 'Foto van de dekking', 'photo_required', true],
 			['b1', 'Opmerking', 'text', false],
@@ -58,7 +84,11 @@ describe('dossiq field-inspection config', () => {
 
 	it('replays a finished run as one POST to the case result endpoint', () => {
 		const run = {
-			plannedItem: { id: 'fi-9', caseRef: 'case-42', checklistTemplateRef: 'tpl-1' },
+			plannedItem: {
+				id: 'fi-9',
+				caseRef: 'case-42',
+				checklistTemplateRef: 'tpl-1',
+			},
 			template: normaliseChecklistTemplate(template, config),
 			answers: {
 				w1: { answer: 'no', evidenceRefs: ['file-1'] },
@@ -73,20 +103,37 @@ describe('dossiq field-inspection config', () => {
 		const operation = buildChecklistSubmission(config, run)
 
 		expect(operation.operationType).toBe('submit')
-		expect(operation.endpoint).toBe('/apps/dossiq/api/cases/case-42/checklist-results')
+		expect(operation.endpoint).toBe(
+			'/apps/dossiq/api/cases/case-42/checklist-results',
+		)
 		expect(operation.payload.checklistId).toBe('tpl-1')
 		expect(operation.payload.inspection).toBe('fi-9')
 		expect(operation.payload.capturedOffline).toBe(true)
 		expect(operation.payload.capturedAt).toBe('2026-11-17T09:00:00Z')
-		expect(operation.payload.location).toEqual({ lat: 52.1, lng: 5.1, accuracy: 8, source: 'sensor' })
-		expect(operation.payload.items.map((item) => [item.itemId, item.value, item.photos])).toEqual([
+		expect(operation.payload.location).toEqual({
+			lat: 52.1,
+			lng: 5.1,
+			accuracy: 8,
+			source: 'sensor',
+		})
+		expect(
+			operation.payload.items.map((item) => [
+				item.itemId,
+				item.value,
+				item.photos,
+			]),
+		).toEqual([
 			['w1', 'no', ['file-1']],
 			['w2', '', ['file-2']],
 		])
 	})
 
 	it('keeps a run without a case on the device instead of sending it elsewhere', () => {
-		const run = { plannedItem: { id: 'fi-9' }, template: normaliseChecklistTemplate(template, config), answers: {} }
+		const run = {
+			plannedItem: { id: 'fi-9' },
+			template: normaliseChecklistTemplate(template, config),
+			answers: {},
+		}
 
 		expect(() => buildChecklistSubmission(config, run)).toThrow()
 	})

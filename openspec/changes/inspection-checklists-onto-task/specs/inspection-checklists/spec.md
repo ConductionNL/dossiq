@@ -21,7 +21,6 @@ The system SHALL store every inspection checklist as one `inspectionChecklistTem
 - **THEN** the system SHALL create a new version (version + 1) in draft status
 - **THEN** in-progress inspections SHALL continue using their original checklist version, frozen in their task's `templateSnapshot`
 - **THEN** only the latest active version SHALL be used for new inspections
-- @e2e exclude versioning is asserted on the template service and the frozen snapshot in PHPUnit; a browser sees only the newest version
 
 #### Scenario: The older template schemas fold into the one
 
@@ -59,7 +58,6 @@ The system SHALL record every completed inspection checklist as one OpenRegister
 - **WHEN** an inspector submits a run with outcome "non_conform" (2 items answered nee)
 - **THEN** the system SHALL create a follow-up task on the case: "Opvolging vereist: 2 afwijkingen geconstateerd"
 - **THEN** the follow-up task SHALL reference the inspection task
-- @e2e exclude the panel and the follow-up are client surfaces left to the live pass (decision 139); the run shape they read is asserted by vth-inspection-result-authz.spec.ts and InspectionRunServiceTest, the follow-up by inspectionStore.spec.js
 
 #### Scenario: Older runs are carried onto tasks once
 
@@ -80,21 +78,18 @@ The system SHALL display an inspection panel on the case dashboard for Toezicht 
 - **WHEN** a user views the case dashboard for a Toezichtzaak Bouw with 3 active checklist templates
 - **THEN** the "Inspecties" panel SHALL show: inspection progress ("Inspectie 1/3 voltooid"), counting a template as done when a completed inspection task names it
 - **THEN** completed inspections SHALL show: date, inspector name, result badge (conform=green, non_conform=red, partly_conform=orange)
-- @e2e exclude the panel and the follow-up are client surfaces left to the live pass (decision 139); the run shape they read is asserted by vth-inspection-result-authz.spec.ts and InspectionRunServiceTest, the follow-up by inspectionStore.spec.js
 
 #### Scenario: Expand rapport details
 
 - **WHEN** a user clicks on a completed inspection in the panel
 - **THEN** the system SHALL expand to show each answer: item label, value, comment, linked photos
 - **THEN** items answered nee SHALL be highlighted with a warning icon
-- @e2e exclude the panel and the follow-up are client surfaces left to the live pass (decision 139); the run shape they read is asserted by vth-inspection-result-authz.spec.ts and InspectionRunServiceTest, the follow-up by inspectionStore.spec.js
 
 #### Scenario: Multiple inspections per phase
 
 - **WHEN** a case has several inspection tasks for the same template (re-inspection after non-conformity)
 - **THEN** the panel SHALL show all of them in chronological order
 - **THEN** the most recent SHALL determine the current phase status
-- @e2e exclude ordering is asserted on the results endpoint in PHPUnit; staging two completed runs needs a seeded case the e2e fixtures do not carry
 
 ### Requirement: Inspection result submission is authorized from stored state
 

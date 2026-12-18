@@ -42,7 +42,7 @@
           "planItems": {
             "type": "array",
             "title": "Plan Items",
-            "description": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime in case.casePlanState: the definition here is immutable data.",
+            "description": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.",
             "items": {
               "type": "object",
               "required": ["id", "type", "name"],

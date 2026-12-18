@@ -86,6 +86,33 @@ trait SearchesObjects {
 	}//end searchObjectsAsArrays()
 
 	/**
+	 * The same search past the caller's property and object read rules, within the active organisation.
+	 *
+	 * For a read the app has already authorised itself, under its own gate,
+	 * audit and redaction, where OpenRegister's read rules would refuse a
+	 * filter the gate permits (the citizen lookup filters on a property only
+	 * a sensitive group may read). Multitenancy stays on, so the read never
+	 * leaves the caller's organisation; only RBAC is lifted.
+	 *
+	 * @param object               $objectService The OpenRegister ObjectService instance.
+	 * @param int|string           $register      Register numeric ID or slug.
+	 * @param int|string           $schema        Schema numeric ID or slug.
+	 * @param array<string, mixed> $filters       Object-field filters plus OpenRegister
+	 *                                            pagination keys (`_limit`, `_offset`).
+	 *
+	 * @return array<int, array<string, mixed>> Matching objects as associative arrays.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a slug cannot be resolved.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
+	 */
+	protected function searchObjectsAsArraysPastReadRules(object $objectService, int|string $register, int|string $schema, array $filters = []): array {
+		$search = new ObjectSearch(objectService: $objectService, register: $register, schema: $schema, filters: $filters, scope: ['_rbac' => false]);
+
+		return $this->searchObjectsWithin(search: $search);
+	}//end searchObjectsAsArraysPastReadRules()
+
+	/**
 	 * The same search, reading the whole register regardless of the caller.
 	 *
 	 * For seeding and repair, which run with no user session: OpenRegister
@@ -124,8 +151,8 @@ trait SearchesObjects {
 	/**
 	 * The one bridge both entry points run through.
 	 *
-	 * Chooses the numeric-ID search path when both register and schema are
-	 * numeric identifiers, otherwise delegates to the slug-aware bridge.
+	 * Chooses the id search when the schema is a numeric id (the register may be
+	 * an id or a slug there), otherwise delegates to the slug-aware bridge.
 	 *
 	 * @param ObjectSearch $search Where to look, what to match and in which scope.
 	 *
@@ -134,11 +161,13 @@ trait SearchesObjects {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a slug cannot be resolved.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
 	 */
 	private function searchObjectsWithin(ObjectSearch $search): array {
-		// Slug path: when either identifier is a slug, delegate to the
-		// slug-aware bridge which resolves the slugs and merges `@self` itself.
-		if ($search->byNumericIds() === false) {
+		// Slug path: only for a schema slug. OpenRegister's slug search
+		// resolves the schema by slug alone, so a schema id must not go there
+		// (dossiq#1361: register 'dossiq' with the configured case schema id).
+		if ($search->bySchemaId() === false) {
 			return $this->normaliseObjectRows(
 				rows: $search->objectService->searchObjectsBySlug(
 					...self::slugSearchTarget(search: $search),
@@ -150,11 +179,12 @@ trait SearchesObjects {
 			);
 		}
 
-		// Numeric path: register/schema go into the `@self` metadata block,
-		// object-field filters stay at the top level.
+		// Id path: register/schema go into the `@self` metadata block,
+		// object-field filters stay at the top level. A register slug is
+		// passed as given; OpenRegister's id search resolves it.
 		$query = $search->filters;
 		$self = ($query['@self'] ?? []);
-		$self['register'] = (int)$search->register;
+		$self['register'] = $search->registerReference();
 		$self['schema'] = (int)$search->schema;
 		$query['@self'] = $self;
 
@@ -259,6 +289,100 @@ trait SearchesObjects {
 	}//end findObjectAsArrayUnscoped()
 
 	/**
+	 * Read one stored object as an array, without OpenRegister's render.
+	 *
+	 * The same read and the same permission checks as {@see findObjectAsArray()},
+	 * but OpenRegister hands back the stored object: no inlined relations, and a
+	 * translatable field as its language map. Cheaper, for a lookup that only
+	 * reads plain stored values (a duration, a number, a uuid, an identifier).
+	 *
+	 * @param object     $objectService The OpenRegister object service.
+	 * @param int|string $register      Register id, UUID or slug.
+	 * @param int|string $schema        Schema id, UUID or slug.
+	 * @param string     $id            The object id.
+	 *
+	 * @return array<string,mixed>|null The object, or null when it does not exist.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	protected function findStoredObjectAsArray(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+	): ?array {
+		return $this->findStoredWithGuards(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			id: $id,
+			guards: ['_rbac' => true, '_multitenancy' => true],
+		);
+	}//end findStoredObjectAsArray()
+
+	/**
+	 * Find one object as an array without its render, past RBAC and tenancy.
+	 *
+	 * The unscoped twin of findStoredObjectAsArray(), as findObjectAsArrayUnscoped()
+	 * is to findObjectAsArray().
+	 *
+	 * @param object     $objectService The OpenRegister object service.
+	 * @param int|string $register      Register id, UUID or slug.
+	 * @param int|string $schema        Schema id, UUID or slug.
+	 * @param string     $id            The object id.
+	 *
+	 * @return array<string,mixed>|null The object, or null when it does not exist.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	protected function findStoredObjectAsArrayUnscoped(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+	): ?array {
+		return $this->findStoredWithGuards(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			id: $id,
+			guards: ['_rbac' => false, '_multitenancy' => false],
+		);
+	}//end findStoredObjectAsArrayUnscoped()
+
+	/**
+	 * Find one object without its render, with the given RBAC and tenancy guards.
+	 *
+	 * @param object                $objectService The OpenRegister object service.
+	 * @param int|string            $register      Register id, UUID or slug.
+	 * @param int|string            $schema        Schema id, UUID or slug.
+	 * @param string                $id            The object id.
+	 * @param array<string, bool>   $guards        The _rbac and _multitenancy switches.
+	 *
+	 * @return array<string,mixed>|null The object, or null when it does not exist.
+	 */
+	private function findStoredWithGuards(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+		array $guards,
+	): ?array {
+		try {
+			$object = $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $register, schema: $schema, render: false),
+				_rbac: $guards['_rbac'],
+				_multitenancy: $guards['_multitenancy']
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+
+		return $this->objectToArrayOrNull(value: $object);
+	}//end findStoredWithGuards()
+
+	/**
 	 * Persist an object and return it as an array.
 	 *
 	 * The symmetric counterpart to findObjectAsArray(), and needed for the same
@@ -331,6 +455,42 @@ trait SearchesObjects {
 			)
 		);
 	}//end saveObjectAsArrayUnscoped()
+
+	/**
+	 * Write a partial update past the caller's read and write rules.
+	 *
+	 * For a row a guard already let the caller act on: OpenRegister's
+	 * patchObject() looks its target up under the caller's read rules whatever
+	 * the flags, so the row is read past RBAC and multitenancy and saved whole.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array{0: int|string, 1: int|string} $target Register and schema.
+	 * @param string               $id            The object UUID.
+	 * @param array<string, mixed> $changes       The fields to write.
+	 *
+	 * @return array<string, mixed>|null The stored object.
+	 *
+	 * @throws RuntimeException When the row is not there.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	protected function patchObjectAsArrayUnscoped(object $objectService, array $target, string $id, array $changes): ?array {
+		[$register, $schema] = $target;
+		$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $id);
+		if ($stored === null) {
+			throw new RuntimeException('object_not_found_for_partial_write');
+		}
+
+		unset($stored['@self'], $stored['id'], $stored['uuid']);
+
+		return $this->saveObjectAsArrayUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			object: array_merge($stored, $changes),
+			uuid: $id
+		);
+	}//end patchObjectAsArrayUnscoped()
 
 	/**
 	 * Write only these fields onto a stored object, and return it as an array.

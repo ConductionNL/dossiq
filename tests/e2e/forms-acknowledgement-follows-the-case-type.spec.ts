@@ -38,7 +38,10 @@ let token = ''
  * @param intakeChannels The case type's stored acknowledgement channels.
  * @return The duty's status once the queued job has run.
  */
-async function dutyForAFormsCase(label: string, intakeChannels: string[]): Promise<string> {
+async function dutyForAFormsCase(
+	label: string,
+	intakeChannels: string[],
+): Promise<string> {
 	const caseType = await createObject(api, token, 'caseType', {
 		title: `${RUN_PREFIX} ${label}`,
 		identifier: `${RUN_PREFIX.toLowerCase()}-${label}`,
@@ -46,18 +49,23 @@ async function dutyForAFormsCase(label: string, intakeChannels: string[]): Promi
 		processingDeadline: 'P28D',
 		acknowledgement: { intakeChannels },
 	})
-	const caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} ${label} form`,
-		caseType: objectId(caseType),
-		intakeChannel: 'forms',
-	}))
+	const caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${label} form`,
+			caseType: objectId(caseType),
+			intakeChannel: 'forms',
+		}),
+	)
 
 	let status = ''
 	await expect
 		.poll(
 			async () => {
 				await occRunQueuedJobs(ACKNOWLEDGEMENT_JOB, caseId).catch(() => [])
-				status = String((await showObject(api, 'case', caseId)).acknowledgementDuty?.status ?? '')
+				status = String(
+					(await showObject(api, 'case', caseId)).acknowledgementDuty
+						?.status ?? '',
+				)
 				return status
 			},
 			{ timeout: 120_000, intervals: [5_000] },
@@ -80,10 +88,14 @@ test.describe('A forms case owes an acknowledgement as its case type says', () =
 	})
 
 	test('a case type saved with the old default list sends none for forms', async () => {
-		expect(await dutyForAFormsCase('old-default', OLD_DEFAULT)).toBe('not-required')
+		expect(await dutyForAFormsCase('old-default', OLD_DEFAULT)).toBe(
+			'not-required',
+		)
 	})
 
 	test('the same case type with forms added owes one', async () => {
-		expect(await dutyForAFormsCase('forms-added', [...OLD_DEFAULT, 'forms'])).not.toBe('not-required')
+		expect(
+			await dutyForAFormsCase('forms-added', [...OLD_DEFAULT, 'forms']),
+		).not.toBe('not-required')
 	})
 })

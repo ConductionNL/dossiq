@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for managing ZGW API mapping configuration.
@@ -111,6 +112,7 @@ class ZgwMappingService implements ZgwMappingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getMapping(string $resourceKey): ?array {
 		$json = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
@@ -140,6 +142,7 @@ class ZgwMappingService implements ZgwMappingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function saveMapping(string $resourceKey, array $config): void {
 		$json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
@@ -165,6 +168,7 @@ class ZgwMappingService implements ZgwMappingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function listMappings(): array {
 		$mappings = [];
 
@@ -184,6 +188,7 @@ class ZgwMappingService implements ZgwMappingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function deleteMapping(string $resourceKey): void {
 		$configKey = self::CONFIG_PREFIX . $resourceKey;
 		$this->appConfig->deleteKey(app: AppIdentity::APP_ID, key: $configKey);
@@ -214,6 +219,7 @@ class ZgwMappingService implements ZgwMappingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function hasMapping(string $resourceKey): bool {
 		return $this->getMapping(resourceKey: $resourceKey) !== null;
 	}//end hasMapping()
@@ -230,6 +236,7 @@ class ZgwMappingService implements ZgwMappingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function resetToDefault(string $resourceKey, array $defaults): void {
 		if (isset($defaults[$resourceKey]) === true) {
 			$this->saveMapping(resourceKey: $resourceKey, config: $defaults[$resourceKey]);

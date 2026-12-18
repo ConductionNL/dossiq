@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Dossiq\Service\Transitions\StatusPublicLabels
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Portal\PortalCaseReads
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalCaseStepsTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';

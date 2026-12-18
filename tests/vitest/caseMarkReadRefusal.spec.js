@@ -4,7 +4,7 @@
 /**
  * Marking a case read from its row when the write is refused.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { markCaseRead } from '../../src/utils/caseUnread.js'
@@ -39,14 +39,19 @@ describe('marking a case read', () => {
 		await markCaseRead({ actionId: 'mark-read', item: { id: 'case-7' } })
 
 		expect(mockMarkRead).toHaveBeenCalledWith('case-7')
-		expect(mockShowSuccess).toHaveBeenCalledWith('You have marked this case read.')
+		expect(mockShowSuccess).toHaveBeenCalledWith(
+			'You have marked this case read.',
+		)
 		expect(mockAnnounce).toHaveBeenCalledWith('case-7')
 		expect(mockShowError).not.toHaveBeenCalled()
 	})
 
 	it('shows the refusal the server wrote, and announces nothing', async () => {
 		mockMarkRead.mockRejectedValue({
-			response: { status: 403, data: { message: 'A read state is your own.' } },
+			response: {
+				status: 403,
+				data: { message: 'A read state is your own.' },
+			},
 		})
 
 		await markCaseRead({ actionId: 'mark-read', item: { id: 'case-7' } })

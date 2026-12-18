@@ -50,4 +50,22 @@ class ReaderDayTest extends TestCase {
 		self::assertSame(expected: 'today-value', actual: $subject->today);
 		self::assertSame(expected: $zone, actual: $subject->zone);
 	}//end testPropertiesReadBack()
+
+	/**
+	 * A moment is on the reader's day in the reader's zone, not in UTC; a
+	 * blank or unreadable moment is on no day.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	public function testIncludesReadsTheMomentInTheReadersZone(): void {
+		$day = new ReaderDay(userId: 'pieter', today: '2026-10-20', zone: new DateTimeZone('Europe/Amsterdam'));
+
+		self::assertTrue(condition: $day->includes(moment: '2026-10-20T09:30:00+00:00'));
+		self::assertTrue(condition: $day->includes(moment: '2026-10-19T22:30:00+00:00'));
+		self::assertFalse(condition: $day->includes(moment: '2026-10-20T22:30:00+00:00'));
+		self::assertFalse(condition: $day->includes(moment: ''));
+		self::assertFalse(condition: $day->includes(moment: 'not a moment'));
+	}//end testIncludesReadsTheMomentInTheReadersZone()
 }//end class

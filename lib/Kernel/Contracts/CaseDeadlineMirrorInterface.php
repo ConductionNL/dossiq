@@ -79,6 +79,18 @@ interface CaseDeadlineMirrorInterface {
 	public function follow(string $caseId): bool;
 
 	/**
+	 * Remember a case as it was just created, so the first follow of it need not read it back.
+	 *
+	 * @param string               $caseId The case uuid.
+	 * @param array<string, mixed> $case   The case as stored by its create.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function caseCreated(string $caseId, array $case): void;
+
+	/**
 	 * Bring the case in line after this instance was saved, when it is statutory.
 	 *
 	 * The term engine's one call: a planned, internal or phase term never
@@ -91,6 +103,18 @@ interface CaseDeadlineMirrorInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
 	public function followInstance(?array $instance): bool;
+
+	/**
+	 * Bring the case in line with an instance that is being saved, before it is stored.
+	 * For a save whose after-save event OpenRegister withholds (a system
+	 * operation, such as an example set install): the instance is counted with
+	 * the case's stored terms, so the case takes the deadline it decides now.
+	 * @param array<string, mixed> $instance The instance as it is being saved.
+	 * @param string               $uuid     Its uuid, '' when it has none yet.
+	 * @return bool True when the case was written.
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function followIncoming(array $instance, string $uuid): bool;
 
 	/**
 	 * Whether an instance is the kind that decides a case's deadline.

@@ -25,7 +25,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
  */
 
 declare(strict_types=1);
@@ -239,4 +239,39 @@ class AanvullingsverzoekExpiryTest extends TestCase {
 
 		$this->service()->expireIfRunOut(caseId: 'case-1', now: new DateTimeImmutable('2026-10-02'));
 	}//end testExpiryStopsTheCaseCountingAsWaiting()
+	/**
+	 * A request stored without a top-level id is expired under the id its
+	 * metadata carries: the id, else the uuid, else nothing.
+	 *
+	 * @return void
+	 */
+	public function testExpiryWritesUnderTheIdTheMetadataCarries(): void {
+		$cases = [
+			'@self id'    => [['@self' => ['id' => 'self-id', 'uuid' => 'self-uuid']], 'self-id'],
+			'@self uuid'  => [['@self' => ['uuid' => 'self-uuid']], 'self-uuid'],
+			'no metadata' => [['@self' => 'not-an-array'], ''],
+		];
+
+		foreach ($cases as $label => [$extra, $expectedId]) {
+			$requests = $this->createMock(originalClassName: AanvullingsverzoekService::class);
+			$request  = array_merge($this->request(due: '2026-10-01'), ['id' => ''], $extra);
+			$requests->method('openFor')->willReturn($request);
+			$requests->expects($this->once())
+				->method('write')
+				->with(['state' => 'expired'], $expectedId)
+				->willReturnArgument(0);
+
+			$service = new AanvullingsverzoekResolutionService(
+				requests: $requests,
+				act: $this->createMock(originalClassName: InformationRequestService::class),
+				logger: new NullLogger()
+			);
+
+			self::assertSame(
+				expected: 'expired',
+				actual: $service->expireIfRunOut(caseId: 'case-1', now: new DateTimeImmutable('2026-10-02'))['state'],
+				message: $label
+			);
+		}
+	}//end testExpiryWritesUnderTheIdTheMetadataCarries()
 }//end class

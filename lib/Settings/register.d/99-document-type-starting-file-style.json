@@ -1,0 +1,21 @@
+{
+  "_note": "A document type with a starting file may declare what that file carries of its organisation's house style (`startingFileStyle`): the organisation's name (`organisation`), extra texts that only fit that organisation (`texts`, from => to), its colours as roles (`colours`, six-digit hex => primary, primary-hover or primary-light) and the part holding its logo (`logo`, a PNG inside the file). When the administrator sets `occ config:app:set dossiq starting_documents_follow_house_style --value=1`, a new document takes Nextcloud theming's name, primary colour and PNG logo in their place. documentType moves to 1.4.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "documentType": {
+        "version": "1.4.0",
+        "properties": {
+          "startingFileStyle": {
+            "type": "object",
+            "title": "Starting file house style",
+            "description": "What the starting file carries of its organisation's house style, swapped for Nextcloud theming's when starting documents follow the house style: organisation (the name in the file), texts (extra replacements, from => to, made with the name), colours (six-digit hex => primary, primary-hover or primary-light) and logo (the PNG part inside the file, for example word/media/image1.png). Empty keeps the file as it is."
+          }
+        }
+      }
+    }
+  }
+}

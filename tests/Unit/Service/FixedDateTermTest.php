@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
  * REQ-TERM-064: a case type's term is a lead time or a fixed date.
  *
  * @covers \OCA\Dossiq\Service\CaseTermsService
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermsByKind
  * @covers \OCA\Dossiq\Service\TermDeclarationReader
  * @covers \OCA\Dossiq\Service\Term\CaseTermSources
@@ -41,6 +42,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\CaseTermBinding
+ * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
 class FixedDateTermTest extends TestCase {
 	use BindsTermFixtures;

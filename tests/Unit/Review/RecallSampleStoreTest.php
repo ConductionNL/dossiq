@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\RecallSampleStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class RecallSampleStoreTest extends TestCase {
 
@@ -145,4 +146,56 @@ final class RecallSampleStoreTest extends TestCase {
 			$this->assertInstanceOf(expected: \RuntimeException::class, actual: $e->getPrevious());
 		}
 	}//end testARegisterThatWillNotStoreIsLoggedAndRefused()
+
+	/**
+	 * OpenRegister answers a save with an entity: the store hands back its serialised row.
+	 *
+	 * @return void
+	 */
+	public function testASavedEntityIsReadAsItsRow(): void {
+		$objects = new class {
+			/**
+			 * What was saved.
+			 *
+			 * @var array<string, mixed>
+			 */
+			public array $saved = [];
+
+			/**
+			 * Save as OpenRegister does: the answer is an entity, not an array.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options The save options.
+			 *
+			 * @return \JsonSerializable
+			 */
+			public function saveObject(array $object, mixed $options = null): \JsonSerializable {
+				$this->saved = $object;
+				return new class($object + ['id' => 'stored-1']) implements \JsonSerializable {
+					/**
+					 * @param array<string, mixed> $row The stored row.
+					 */
+					public function __construct(private readonly array $row) {
+					}
+
+					/**
+					 * @return array<string, mixed>
+					 */
+					public function jsonSerialize(): array {
+						return $this->row;
+					}
+				};
+			}
+		};
+		$config = ['register' => 'dossiq', 'recall_sample_schema' => 'recallSample'];
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
+		$store = new RecallSampleStore(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$row = $store->save(sample: ['case' => 'case-x', 'documents' => ['doc-1']]);
+
+		$this->assertSame(expected: ['case' => 'case-x', 'documents' => ['doc-1'], 'id' => 'stored-1'], actual: $row);
+		$this->assertSame(expected: ['case' => 'case-x', 'documents' => ['doc-1']], actual: $objects->saved);
+	}//end testASavedEntityIsReadAsItsRow()
 }//end class

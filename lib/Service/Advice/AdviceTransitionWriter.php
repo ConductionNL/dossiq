@@ -25,7 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Advice;
 
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
+use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
@@ -33,7 +34,7 @@ use RuntimeException;
 /**
  * The write of an advice request's transition (REQ-BAT-003).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AdviceTransitionWriter {
 
@@ -42,11 +43,11 @@ class AdviceTransitionWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectionAuditTrail   $auditTrail     Records the chair's signature on the request's trail
+	 * @param RecordEntryTrail   $auditTrail     Records the chair's signature on the request's trail
 	 * @param InternalWriteMarker $internalWrites Marks the transition's own save for DeliberationStartGuard
 	 */
 	public function __construct(
-		private readonly ObjectionAuditTrail $auditTrail,
+		private readonly RecordEntryTrail $auditTrail,
 		private readonly InternalWriteMarker $internalWrites,
 	) {
 	}//end __construct()
@@ -66,7 +67,7 @@ class AdviceTransitionWriter {
 	 *
 	 * @throws RuntimeException When the signature cannot be recorded; nothing is changed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
 	public function apply(array $request, array $update): array {
@@ -128,4 +129,31 @@ class AdviceTransitionWriter {
 			apply: $this->transitionWrite(request: $request, update: $update),
 		);
 	}//end signThenApply()
+
+	/**
+	 * Write the council-deviation entry on the advice request's audit trail.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store The advice-request store.
+	 * @param array{request: string, decision: string, motivatie: string}     $entry The advice request, the besluit op bezwaar
+	 *                                                                               and the motivation reference.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException A EntryNotWrittenException when the entry could not be written.
+	 *
+	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
+	 */
+	public function recordDeviation(array $store, array $entry): void {
+		$this->auditTrail->record(
+			register: $store['register'],
+			schema: $store['schema'],
+			objectUuid: $entry['request'],
+			event: 'council-deviation-recorded',
+			payload: [
+				'decision' => $entry['decision'],
+				'motivatie' => $entry['motivatie'],
+			],
+			tag: StatutoryEntryTags::TAG_BAC_REFERRAL,
+		);
+	}//end recordDeviation()
 }//end class

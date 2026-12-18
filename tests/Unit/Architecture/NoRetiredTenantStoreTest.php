@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
  */
 
 declare(strict_types=1);
@@ -96,6 +96,17 @@ class NoRetiredTenantStoreTest extends TestCase {
 		$this->assertFileDoesNotExist(self::ROOT.'/lib/Service/TenantSaasService.php');
 		$this->assertSame([], $this->filesNaming(class: 'TenantSaasService'));
 	}//end testNoClassUnderLibNamesTenantSaasService()
+
+	/**
+	 * The tenant migration is gone once its count was recorded zero (REQ-TOO-001, task 6.4).
+	 *
+	 * @return void
+	 */
+	public function testNoClassUnderLibNamesTenantMigrationService(): void {
+		$this->assertFileDoesNotExist(filename: self::ROOT.'/lib/Service/TenantMigrationService.php');
+		$this->assertSame(expected: [], actual: $this->filesNaming(class: 'TenantMigrationService'));
+		$this->assertStringNotContainsString(needle: 'MigrateTenants', haystack: (string) file_get_contents(filename: self::ROOT.'/appinfo/info.xml'));
+	}//end testNoClassUnderLibNamesTenantMigrationService()
 
 	/**
 	 * No route names the TenantSaasController, and the controller is gone (REQ-TOO-004).

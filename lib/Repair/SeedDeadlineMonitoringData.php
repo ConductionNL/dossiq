@@ -29,12 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
-use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Repair step that seeds termijnbewaking demo data into OpenRegister.
@@ -53,12 +54,12 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param DeadlineMonitoringSeedDataServiceInterface $seedService Seed service.
+	 * @param DeadlineMonitoringSeedDataInterface $seedService Seed service.
 	 * @param SettingsServiceInterface $settingsService Settings service.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly DeadlineMonitoringSeedDataServiceInterface $seedService,
+		private readonly DeadlineMonitoringSeedDataInterface $seedService,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
@@ -71,6 +72,7 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Seed demo TermijnDefinities for Dossiq termijnbewaking';
 	}//end getName()
@@ -84,6 +86,7 @@ class SeedDeadlineMonitoringData implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-01-schemas-and-seed/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Seeding termijnbewaking definitions...');
 

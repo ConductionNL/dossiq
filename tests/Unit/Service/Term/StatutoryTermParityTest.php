@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Controller\DeadlineReportingController;
-use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Controller\Support\PublicationActs;
@@ -43,7 +43,7 @@ use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -58,10 +58,10 @@ use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDeadlineService;
-use OCA\Dossiq\Service\DisclosureDecisionService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
+use OCA\Dossiq\Service\Term\CaseTypeTerm;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
@@ -83,7 +83,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Controller\DeadlineReportingController
- * @uses \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\AssessedCaseController
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\DeadlineExtensionService
@@ -92,8 +92,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\DisclosureDeadlineService
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
+ * @uses \OCA\Dossiq\Service\Term\CaseTypeTerm
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
  * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
@@ -103,6 +102,16 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -339,7 +348,7 @@ class StatutoryTermParityTest extends TestCase {
 		self::assertSame(1, $row['running']);
 		self::assertSame(1, $row['suspended']);
 		self::assertSame(50.0, $row['metShare']);
-		self::assertSame(50.0, $row['binnenTermijnPct'], 'The published share is the same figure.');
+		self::assertSame(50.0, $row['withinTermPct'], 'The published share is the same figure.');
 	}//end testTermsReportCountsEveryOutcome()
 
 	/**
@@ -358,7 +367,7 @@ class StatutoryTermParityTest extends TestCase {
 
 		self::assertSame(2, $row['running']);
 		self::assertNull($row['metShare']);
-		self::assertNull($row['binnenTermijnPct']);
+		self::assertNull($row['withinTermPct']);
 	}//end testAShareOfNothingIsNotFullCompliance()
 
 	/**
@@ -367,9 +376,9 @@ class StatutoryTermParityTest extends TestCase {
 	 * The Woo numbers come from the term definition, as configuration: 28 days,
 	 * an extension capacity of 14.
 	 *
-	 * @return WOOAssessmentController The controller, asked with a reason.
+	 * @return AssessedCaseController The controller, asked with a reason.
 	 */
-	private function extendController(): WOOAssessmentController {
+	private function extendController(): AssessedCaseController {
 		$definitions = $this->createMock(TermDefinitions::class);
 		$definitions->method('activeFor')->willReturn(
 			['standardDurationDays' => 28, 'extensionCapacity' => 14, 'countExtensions' => 1]
@@ -389,9 +398,7 @@ class StatutoryTermParityTest extends TestCase {
 				logger: new NullLogger(),
 			),
 		);
-		$deadlines = new DisclosureDeadlineService(
-			settingsService: $settings,
-			notificationManager: $this->createMock(INotificationManager::class),
+		$deadlines = new CaseTypeTerm(
 			logger: new NullLogger(),
 			dates: $this->caseDates(),
 			definitions: $definitions,
@@ -407,13 +414,13 @@ class StatutoryTermParityTest extends TestCase {
 			c: [
 				'appName' => 'dossiq',
 				'request' => $request,
-				'assessmentService' => $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
+				'assessmentService' => $this->createMock(originalClassName: DocumentAssessments::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: DisclosureDecisionService::class),
+				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: AnonymisationAssist::class),
 				'userSession' => $this->signedIn(),
-				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
+				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessQuestion::class),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
 				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
@@ -523,10 +530,10 @@ class StatutoryTermParityTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $c The collaborators by their former constructor names.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function wire(array $c): WOOAssessmentController {
-		return new WOOAssessmentController(
+	private function wire(array $c): AssessedCaseController {
+		return new AssessedCaseController(
 			appName: $c['appName'],
 			request: $c['request'],
 			userSession: $c['userSession'],

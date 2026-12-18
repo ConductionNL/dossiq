@@ -65,7 +65,7 @@ interface CaseFlowActionsInterface {
 	 *
 	 * @return array{id: string, title: string, date: string, caseType: string, recurrence: string, until: string, count: int} The planned follow-up.
 	 *
-	 * @throws RuntimeException `flows_unavailable`, `invalid_date`, `invalid_recurrence`, `invalid_end`, `plan_failed`.
+	 * @throws RuntimeException `flows_unavailable`, `invalid_date`, `date_in_past`, `invalid_recurrence`, `invalid_end`, `plan_failed`.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */

@@ -30,7 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\PlatformEventTemplatesInterface;
  * This is dossiq's own answer to a question the platform asks; where the two
  * disagree, the gap list is the question and this is one possible answer.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+ * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
  */
 final class PlatformEventTemplates implements PlatformEventTemplatesInterface {
 
@@ -41,7 +41,7 @@ final class PlatformEventTemplates implements PlatformEventTemplatesInterface {
 	 *
 	 * @return array{subject: string, body: string}|null The text.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
+	 * @spec openspec/specs/case-management/spec.md#requirement-dossiq-fills-the-platforms-dutch-template-gaps-req-urs-07
 	 */
 	public static function dutchFor(string $event): ?array {
 		return (self::DUTCH[$event] ?? null);

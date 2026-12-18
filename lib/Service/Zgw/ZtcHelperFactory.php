@@ -24,6 +24,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcUrlValidityFilterInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,40 +43,53 @@ final class ZtcHelperFactory {
 	/**
 	 * The ZTC type-name resolver.
 	 *
-	 * @param ZgwServiceInterface $zgwService The ZGW service.
+	 * @param ZgwServiceInterface $zgwService   The ZGW service.
+	 * @param OpenRegisterBridge  $openRegister Reaches the object store.
+	 * @param LoggerInterface     $logger       Where a failure is written.
 	 *
 	 * @return ZtcTypeNameResolverInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcTypeNameResolver(ZgwServiceInterface $zgwService): ZtcTypeNameResolverInterface {
-		return new ZtcTypeNameResolver(zgwService: $zgwService);
+	public function ztcTypeNameResolver(
+		ZgwServiceInterface $zgwService,
+		OpenRegisterBridge $openRegister,
+		LoggerInterface $logger
+	): ZtcTypeNameResolverInterface {
+		return new ZtcTypeNameResolver(zgwService: $zgwService, openRegister: $openRegister, logger: $logger);
 	}//end ztcTypeNameResolver()
 
 	/**
 	 * The ZTC cross-reference enricher.
 	 *
-	 * @param ZgwServiceInterface $zgwService The ZGW service.
+	 * @param ZgwServiceInterface $zgwService   The ZGW service.
+	 * @param OpenRegisterBridge  $openRegister Reaches the object store.
+	 * @param LoggerInterface     $logger       Where a failure is written.
 	 *
 	 * @return ZtcCrossReferenceEnricherInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcCrossReferenceEnricher(ZgwServiceInterface $zgwService): ZtcCrossReferenceEnricherInterface {
-		return new ZtcCrossReferenceEnricher(zgwService: $zgwService);
+	public function ztcCrossReferenceEnricher(
+		ZgwServiceInterface $zgwService,
+		OpenRegisterBridge $openRegister,
+		LoggerInterface $logger
+	): ZtcCrossReferenceEnricherInterface {
+		return new ZtcCrossReferenceEnricher(zgwService: $zgwService, openRegister: $openRegister, logger: $logger);
 	}//end ztcCrossReferenceEnricher()
 
 	/**
 	 * The ZTC URL validity filter.
 	 *
-	 * @param ZgwServiceInterface $zgwService The ZGW service.
+	 * @param ZgwServiceInterface $zgwService   The ZGW service.
+	 * @param OpenRegisterBridge  $openRegister Reaches the object store.
 	 *
 	 * @return ZtcUrlValidityFilterInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcUrlValidityFilter(ZgwServiceInterface $zgwService): ZtcUrlValidityFilterInterface {
-		return new ZtcUrlValidityFilter(zgwService: $zgwService);
+	public function ztcUrlValidityFilter(ZgwServiceInterface $zgwService, OpenRegisterBridge $openRegister): ZtcUrlValidityFilterInterface {
+		return new ZtcUrlValidityFilter(zgwService: $zgwService, openRegister: $openRegister);
 	}//end ztcUrlValidityFilter()
 
 	/**

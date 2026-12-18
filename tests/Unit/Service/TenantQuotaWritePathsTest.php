@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 
 declare(strict_types=1);
@@ -296,7 +296,7 @@ class TenantQuotaWritePathsTest extends TestCase {
 	 * may not change this object"), so the usage never rose and the limit
 	 * never bit. The write keeps RBAC and drops only the organisation filter.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 *
 	 * @return void
 	 */

@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -92,6 +92,13 @@ final class SearchTableObjectService {
 
 /**
  * @covers \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Controller\EioRelationLookup
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
 final class DocumentReferencesTest extends TestCase {
 	private const DOC = '11111111-2222-3333-4444-555555555555';
@@ -123,7 +130,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheFirstSchemaWithARelationAnswersExactBeforeFullText(): void {
 		$service = new SearchTableObjectService(answers: [
@@ -151,11 +158,37 @@ final class DocumentReferencesTest extends TestCase {
 	}//end testTheFirstSchemaWithARelationAnswersExactBeforeFullText()
 
 	/**
+	 * An exact match answers at once: no full-text fallback, no later schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function testAnExactMatchSkipsTheFullTextSearch(): void {
+		$service = new SearchTableObjectService(answers: [
+			self::key(register: '1', schema: '10', params: ['document' => self::DOC, '_limit' => 1]) => ['results' => [['@self' => ['id' => 'oio-1']]]],
+			self::key(register: '1', schema: '10', params: ['_search' => self::DOC, '_limit' => 1]) => ['results' => [['id' => 'full-text-hit']]],
+		]);
+		$schemas = [
+			['register' => '1', 'schema' => '10'],
+			['register' => '2', 'schema' => '20'],
+		];
+
+		$ids = $this->references()->relationIds(objectService: $service, schemas: $schemas, eioUuid: self::DOC);
+
+		self::assertSame(expected: ['oio-1'], actual: $ids);
+		self::assertSame(
+			expected: [['1', ['document' => self::DOC, '_limit' => 1]]],
+			actual: array_map(static fn (array $q): array => [$q['register'], $q['params']], $service->searches)
+		);
+	}//end testAnExactMatchSkipsTheFullTextSearch()
+
+	/**
 	 * No relation anywhere answers [].
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNoRelationAnswersNone(): void {
 		$service = new SearchTableObjectService();
@@ -170,7 +203,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUncheckedDeleteIsRefusedAsNotVerified(): void {
 		$refusal = $this->references()->relationCheckRefusal(uuid: self::DOC, cause: 'search down');
@@ -185,7 +218,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheUsageRightsOfADocumentAreDeleted(): void {
 		$service = new SearchTableObjectService(answers: [
@@ -209,7 +242,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnsearchableMappingIsNotSearched(): void {
 		$service = new SearchTableObjectService();
@@ -226,7 +259,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCountIsTheSearchTotal(): void {
 		$params = ['document' => self::DOC, '_limit' => 1];

@@ -1,0 +1,31 @@
+{
+  "_note": "search-result (or-12 NOTE 5 Dec 2026, openregister platform-search-provider 3.1): OpenRegister's one search provider shows dossiq's results under dossiq's own identity, read from the deep link claims in src/manifest.json (deepLinks). The two schemas a person searches for by name declare which property is the result's title, which its subline and which date orders the results (x-openregister-search-result), instead of OpenRegister guessing the first string property. A case reads as its title over its case number, newest start first; a case type as its title over its identifier, newest version first, the same title and subline dossiq's own CaseSearchProvider shows, so a case reads the same under either heading. The provider stays until OpenRegister's per-app identity is shown in Nextcloud's top bar (openregister platform-search-provider 2.1): today Nextcloud lists the one openregister_objects provider, so removing it would move cases under OpenRegister's heading. case moves to 1.83.0 and caseType to 1.69.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.83.0",
+        "configuration": {
+          "x-openregister-search-result": {
+            "titleProperty": "title",
+            "sublineProperty": "identifier",
+            "orderDateProperty": "startDate"
+          }
+        }
+      },
+      "caseType": {
+        "version": "1.69.0",
+        "configuration": {
+          "x-openregister-search-result": {
+            "titleProperty": "title",
+            "sublineProperty": "identifier",
+            "orderDateProperty": "versionDate"
+          }
+        }
+      }
+    }
+  }
+}

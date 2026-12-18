@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/marketplace-lists-shipped-packages/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use ReflectionMethod;
 /**
  * @covers \OCA\Dossiq\Controller\StorePackageController
  *
- * @spec openspec/changes/marketplace-lists-shipped-packages/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 class StorePackageControllerTest extends TestCase {
 

@@ -37,7 +37,7 @@ use OCP\SetupCheck\SetupResult;
  * its named constructors are the only way OCP offers to build one. This class
  * is the single place dossiq's setup checks call them.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SetupOutcome {
 
@@ -48,7 +48,7 @@ final class SetupOutcome {
 	 *
 	 * @return SetupResult The success result.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function success(string $description): SetupResult {
 		return SetupResult::success(description: $description);
@@ -61,7 +61,7 @@ final class SetupOutcome {
 	 *
 	 * @return SetupResult The warning result.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function warning(string $description): SetupResult {
 		return SetupResult::warning(description: $description);

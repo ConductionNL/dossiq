@@ -43,6 +43,7 @@ namespace OCA\Dossiq\Service\Lifecycle;
 
 use OCA\Dossiq\Service\Archival\ReadsConfiguredRows;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Reads the case type declarations the lifecycle acts are gated by.
@@ -84,6 +85,7 @@ class LifecycleCaseTypeRules {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through every rule read in this class
 	 */
+	#[Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

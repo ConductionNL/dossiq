@@ -85,7 +85,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @param OutboundMailRules $sending The outbound mail, the recipient allowlist and the opt-out.
 	 * @param CaseTimeline $timeline The one seam that writes a timeline entry
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -297,7 +297,7 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordSentEmail(
 		string $caseId,
@@ -401,7 +401,9 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		$caseData = $this->repository->loadCaseVariables(caseId: $caseId);
 
 		// Resolve template variables.
-		$subjectPattern = (string)($template['subjectPattern'] ?? '');
+		// The template store writes `subject` (EmailTemplateService); `subjectPattern`
+		// is the older name, read when a row still carries only that one.
+		$subjectPattern = (string)($template['subject'] ?? ($template['subjectPattern'] ?? ''));
 		$bodyPattern = (string)($template['body'] ?? '');
 
 		// 🔴 REFUSED RATHER THAN SENT WITH A HOLE IN IT. `substituteVariables()`

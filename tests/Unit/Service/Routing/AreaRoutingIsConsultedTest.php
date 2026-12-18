@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\RoleResolverService
  *
  * @spec openspec/specs/role-based-step-routing/spec.md
+ * @uses \OCA\Dossiq\Service\Routing\CaseRoleSource
  */
 class AreaRoutingIsConsultedTest extends TestCase {
 

@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/sensitive-fields-declared/specs/security-hardening/spec.md
+ * @spec openspec/specs/security-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -126,7 +126,7 @@ class SensitiveFieldsDeclaredTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-fields-declared/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
 	 */
 	public function testEveryListedFieldCarriesTheExtraGroupRule(): void {
 		$schemas = $this->merged['components']['schemas'];
@@ -154,7 +154,7 @@ class SensitiveFieldsDeclaredTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-fields-declared/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
 	 */
 	public function testTheMockRegisterCarriesTheSameRules(): void {
 		$schemas = $this->mock['components']['schemas'];
@@ -184,7 +184,7 @@ class SensitiveFieldsDeclaredTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-fields-declared/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
 	 */
 	public function testEveryGuardedSchemaMovedItsVersion(): void {
 		$schemas = $this->merged['components']['schemas'];
@@ -213,7 +213,7 @@ class SensitiveFieldsDeclaredTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-fields-declared/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
 	 */
 	public function testTheGroupIsProvisioned(): void {
 		$this->assertContains(self::GROUP, ProvisionAssignedGroups::ASSIGNED_GROUPS);
@@ -241,7 +241,7 @@ class SensitiveFieldsDeclaredTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-fields-declared/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-sensitive-fields-are-declared-behind-an-extra-group-req-sec-sf-1
 	 */
 	public function testTheGuardDoesNotDecideAboutAField(): void {
 		$reflection = new ReflectionClass(CitizenLookupGuard::class);

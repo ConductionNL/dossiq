@@ -16,15 +16,27 @@ const widget = (id) => page.configAppend.widgets.find((w) => w.id === id)
 
 describe('the milestones card', () => {
 	it('closes the Phases tab', () => {
-		const phases = widget('case-type-panels').content.tabs.find((t) => t.id === 'phases')
+		const phases = widget('case-type-panels').content.tabs.find(
+			(t) => t.id === 'phases',
+		)
 		expect(phases.widgetIds.at(-1)).toBe('case-type-milestones')
 	})
 
-	it('reads the case type\'s own milestones in order', () => {
-		expect(widget('case-type-milestones').content).toMatchObject({ schema: 'milestoneDefinition', filter: { caseType: '@objectId' }, sort: { field: 'order', dir: 'asc' } })
+	it("reads the case type's own milestones in order", () => {
+		expect(widget('case-type-milestones').content).toMatchObject({
+			schema: 'milestoneDefinition',
+			filter: { caseType: '@objectId' },
+			sort: { field: 'order', dir: 'asc' },
+		})
 	})
 
 	it('adds a milestone to this case type', () => {
-		expect(widget('case-type-milestones').headerActions[0].action).toMatchObject({ type: 'open-form', schema: 'milestoneDefinition', props: { caseType: '@objectId' } })
+		expect(widget('case-type-milestones').headerActions[0].action).toMatchObject(
+			{
+				type: 'open-form',
+				schema: 'milestoneDefinition',
+				props: { caseType: '@objectId' },
+			},
+		)
 	})
 })

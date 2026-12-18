@@ -21,7 +21,7 @@
   @spec openspec/specs/case-management/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="large"
@@ -77,25 +77,28 @@
 				{{ t('dossiq', 'See what would happen') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnBulkJobProgress, CnSelectionScope } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
 import {
-	NcButton,
-	NcDialog,
-	NcNoteCard,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+	CnBulkJobProgress,
+	CnDialog,
+	CnSelectionScope,
+} from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
+import { NcButton, NcNoteCard, NcTextArea, NcTextField } from '@nextcloud/vue'
 import {
 	ACTION_REASSIGN,
 	previewBulkJob,
 	readRefusal,
 } from '../services/bulkJobApi.js'
-import { buildSelection, caseJobLabels, caseScopeLabels, SCOPE_PAGE } from '../utils/selectionScope.js'
+import {
+	buildSelection,
+	caseJobLabels,
+	caseScopeLabels,
+	SCOPE_PAGE,
+} from '../utils/selectionScope.js'
 
 export default {
 	name: 'ReassignSelectionDialog',
@@ -104,7 +107,7 @@ export default {
 		CnBulkJobProgress,
 		CnSelectionScope,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextArea,
 		NcTextField,

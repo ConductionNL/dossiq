@@ -140,4 +140,20 @@ class ConsultationTermsTest extends TestCase {
 		$this->assertTrue($bodies['Brandweer']['flagged']);
 		$this->assertFalse($this->terms(['consultation_bottleneck_threshold' => '0.6'])->bottlenecks(consultations: $list)['bodies'][0]['flagged']);
 	}//end testBottlenecksFlagBodiesAboveTheThreshold()
+
+	/**
+	 * A request without a deadline is never late, open or answered, however long it waits.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutADeadlineIsNeverLate(): void {
+		$list = [
+			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-01T09:00:00+00:00', 'status' => 'open'],
+			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-10-02T09:00:00+00:00', 'status' => 'advice_uitgebracht', 'latestResponseDate' => '', 'closedAt' => '2026-10-20'],
+		];
+
+		$body = $this->terms()->bottlenecks(consultations: $list)['bodies'][0];
+
+		$this->assertSame(['adviceAuthority' => 'Brandweer', 'total' => 2, 'late' => 0, 'lateShare' => 0.0, 'flagged' => false], $body);
+	}//end testARequestWithoutADeadlineIsNeverLate()
 }//end class

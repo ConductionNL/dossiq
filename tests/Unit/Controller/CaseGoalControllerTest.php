@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseGoalController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanGoals;
 use OCP\AppFramework\Http;
@@ -61,9 +61,9 @@ class CaseGoalControllerTest extends TestCase {
 	private CasePlanGoals $goals;
 
 	/**
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * @var PauseReasonReader&MockObject
@@ -85,7 +85,7 @@ class CaseGoalControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 		$this->goals = $this->createMock(originalClassName: CasePlanGoals::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->caseTypes = $this->createMock(originalClassName: PauseReasonReader::class);
 
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -109,7 +109,7 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderGetsTheGoalsAndThePrompt(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->goals->method('ofCase')->with('case-1')->willReturn([['id' => 'g-1', 'title' => 'Iets']]);
 		$this->caseTypes->method('caseTypeForCase')->willReturn(['goalPrompt' => 'What does the requester want to change?']);
 
@@ -128,7 +128,7 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderIsRefusedBeforeTheStore(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->goals->expects(self::never())->method('ofCase');
 
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller->index(caseId: 'case-1')->getStatus());
@@ -140,7 +140,7 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandlerSavesAGoalOnTheCase(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([
 			['title', '', 'De verzoeker weet waarom'],
 			['metWhen', '', 'Het besluit noemt de reden'],
@@ -165,7 +165,7 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonHandlerCannotSave(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->goals->expects(self::never())->method('save');
 
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller->create(caseId: 'case-1')->getStatus());
@@ -177,7 +177,7 @@ class CaseGoalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedGoalSaysWhy(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->goals->method('save')->willThrowException(
 			new RefusedException(rule: 'goal-needs-a-title', sentence: 'Write down the goal itself.', status: RefusedException::STATUS_UNPROCESSABLE)
 		);
@@ -193,10 +193,10 @@ class CaseGoalControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testAHandlerClosesAGoalOfTheCase(): void {
-		$this->guard->method('hasCaseMutationAccess')->with('case-1', self::anything())->willReturn(true);
+		$this->guard->method('allowsHandle')->with('case-1', self::anything())->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([
 			['state', '', 'met'],
 			['observation', '', 'Het besluit noemt de reden'],
@@ -216,10 +216,10 @@ class CaseGoalControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testANonHandlerCannotCloseAGoal(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->goals->expects(self::never())->method('closeOfCase');
 		$this->goals->expects(self::never())->method('close');
 
@@ -231,10 +231,10 @@ class CaseGoalControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	public function testARefusedCloseSaysWhy(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->goals->method('closeOfCase')->willThrowException(
 			new RefusedException(rule: 'goal-not-found', sentence: 'That goal could not be found.', status: RefusedException::STATUS_UNPROCESSABLE)
 		);

@@ -56,7 +56,8 @@ import { PAGE_LOAD } from '../helpers/nav.ts'
  * card's rows as queue rows. The Cases index draws a table: its rows count, as
  * long as the table is not inside the side panel.
  */
-const MAIN_TABLE = '[data-testid="cn-index-page"] table:not([data-testid="cn-index-page-side-panel"] *)'
+const MAIN_TABLE =
+	'[data-testid="cn-index-page"] table:not([data-testid="cn-index-page-side-panel"] *)'
 const MAIN_ROWS = `[data-testid="cn-index-page"] .cn-object-list__item, ${MAIN_TABLE} tbody tr`
 
 let api: APIRequestContext
@@ -92,9 +93,13 @@ function recordListAnswers(page: Page): ListAnswer[] {
 	const answers: ListAnswer[] = []
 	page.on('response', async (response) => {
 		const url = decodeURIComponent(response.url())
+		// A facet query (`_facets=`, `_limit=1`) asks the same filter for its
+		// counts, not for the rows: recorded as the list, it became "the
+		// narrowed answer" holding one row while the table drew sixteen.
 		if (
 			/\/api\/(v1\/)?objects\/dossiq\/case\?/.test(url) === false
 			|| url.includes('_page=') === false
+			|| url.includes('_facets=')
 			|| response.request().method() !== 'GET'
 		) {
 			return
@@ -189,7 +194,7 @@ test.describe('Queue', () => {
 		)
 
 		await expect(
-			page.getByRole('heading', { name: /^(Queue|Werkvoorraad)$/i }).first(),
+			page.getByRole('heading', { name: /^(Queue|Wachtrij)$/i }).first(),
 			'the deep link must land on the QUEUE page, not the shell default',
 		).toBeVisible({ timeout: 30_000 })
 
@@ -355,7 +360,9 @@ test.describe('Queue', () => {
 		// page's language ("Environmental permit" on an English page), while
 		// the fixture read it without one ("Omgevingsvergunning"); so the label
 		// is read again in the language the page is drawn in.
-		const language = await page.evaluate(() => document.documentElement.lang || navigator.language)
+		const language = await page.evaluate(
+			() => document.documentElement.lang || navigator.language,
+		)
 		const labelled = await api.get(
 			`/index.php/apps/openregister/api/v1/objects/dossiq/caseType/${caseTypeId}`,
 			{ headers: { 'Accept-Language': language, 'OCS-APIRequest': 'true' } },
@@ -440,7 +447,10 @@ test.describe('Queue', () => {
 		const answered = narrowed.results.map((row: any) => String(row.title))
 		const drawn = await rows.allInnerTexts()
 		expect(
-			drawn.filter((text) => answered.some((title: string) => text.includes(title)) === false),
+			drawn.filter(
+				(text) =>
+					answered.some((title: string) => text.includes(title)) === false,
+			),
 			'every row drawn after the pick is a row of the narrowed answer',
 		).toEqual([])
 	})

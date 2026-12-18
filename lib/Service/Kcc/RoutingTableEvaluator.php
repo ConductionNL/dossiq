@@ -218,7 +218,7 @@ class RoutingTableEvaluator {
 	 *
 	 * @return array{columns: array<int, array<string, mixed>>, rules: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function compile(array $rules): array {
 		$columns = [];
@@ -340,7 +340,7 @@ class RoutingTableEvaluator {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function cellsOf(RuleConditions $gathered, array &$columns): array {
 		$cells = [];
@@ -377,7 +377,7 @@ class RoutingTableEvaluator {
 	 *
 	 * @return bool False when the rule can never match.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function compileCondition(array $condition, RuleConditions $gathered): bool {
 		$type = (string)($condition['type'] ?? '');
@@ -444,7 +444,7 @@ class RoutingTableEvaluator {
 	 *
 	 * @return array<string, mixed> Values keyed by column name.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deriveInputs(array $columns, array $moment): array {
 		$contactMoment = $moment['contactMoment'];

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for the reachability walk publication runs before it writes.
  *
  * @covers \OCA\Dossiq\Service\CaseType\CaseTypeReachability
+ * @uses \OCA\Dossiq\Service\CaseType\ReachableStatuses
  */
 class CaseTypeReachabilityTest extends TestCase {
 

@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
  * The bundled PWA assets as downloads.
  *
  * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PublicAssetDownloads {
 
@@ -59,7 +59,7 @@ class PublicAssetDownloads {
 	 * @return DataDownloadResponse The service-worker JavaScript, or a 404 when it is not bundled.
 	 *
 	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function serviceWorker(): DataDownloadResponse {
 		$body = $this->readPublicAsset(name: 'service-worker.js');
@@ -88,7 +88,7 @@ class PublicAssetDownloads {
 	 * @return DataDownloadResponse The manifest, or a 404 when it is not bundled.
 	 *
 	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function webManifest(): DataDownloadResponse {
 		$body = $this->readPublicAsset(name: 'manifest.webmanifest');
@@ -107,7 +107,7 @@ class PublicAssetDownloads {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readPublicAsset(string $name): string {
 		$path = self::PUBLIC_DIR . '/' . $name;

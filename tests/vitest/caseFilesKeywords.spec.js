@@ -6,7 +6,7 @@
  * lacked: the document's Direction and Keywords as row columns, both starting
  * hidden in the Columns chooser, and a Keywords facet.
  *
- * @spec openspec/changes/documents-on-the-case/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import fs from 'fs'
@@ -40,7 +40,7 @@ function findIn(node, test) {
 }
 
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const widget = findIn(
 	manifest,
 	(value) => value.id === 'case-files' && value.integrationId === 'files',

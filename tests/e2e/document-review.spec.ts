@@ -44,13 +44,19 @@ const documentTypes: Record<string, string> = {}
  *
  * @return Its id.
  */
-async function documentType(api: APIRequestContext, token: string, name: string): Promise<string> {
+async function documentType(
+	api: APIRequestContext,
+	token: string,
+	name: string,
+): Promise<string> {
 	if (documentTypes[name] === undefined) {
-		documentTypes[name] = objectId(await createObject(api, token, 'informatieobjecttype', {
-			description: `${RUN_PREFIX} ${name}`,
-			informatieobjectcategorie: 'incoming',
-			vertrouwelijkheidaanduiding: 'openbaar',
-		}))
+		documentTypes[name] = objectId(
+			await createObject(api, token, 'informatieobjecttype', {
+				description: `${RUN_PREFIX} ${name}`,
+				informatieobjectcategorie: 'incoming',
+				vertrouwelijkheidaanduiding: 'openbaar',
+			}),
+		)
 	}
 	return documentTypes[name]
 }
@@ -73,7 +79,10 @@ async function caseDocument(
 		informatieobjecttype: await documentType(api, token, 'Document'),
 		...fields,
 	})
-	await createObject(api, token, 'zaakinformatieobject', { case: caseId, informatieobject: objectId(doc) })
+	await createObject(api, token, 'zaakinformatieobject', {
+		case: caseId,
+		informatieobject: objectId(doc),
+	})
 	return doc
 }
 
@@ -165,7 +174,10 @@ async function bulkCreate(
 			data: { objects: chunk },
 			timeout: 120_000,
 		})
-		expect(saved.ok(), `bulk save ${schema} -> ${saved.status()} ${await saved.text()}`).toBeTruthy()
+		expect(
+			saved.ok(),
+			`bulk save ${schema} -> ${saved.status()} ${await saved.text()}`,
+		).toBeTruthy()
 	}
 	return withIds.map((row) => row.id as string)
 }
@@ -210,7 +222,11 @@ test.describe('Document review', () => {
 			})
 		}
 
-		const summary = await (await request.get(review(caseId, '/summary'), { headers: headers(token) })).json()
+		const summary = await (
+			await request.get(review(caseId, '/summary'), {
+				headers: headers(token),
+			})
+		).json()
 		expect(summary.enabled).toBe(true)
 		expect(summary.relevance).toEqual({ unmarked: 1, inScope: 6, outOfScope: 3 })
 		expect(summary.verdicts.total).toBe(4)
@@ -229,7 +245,12 @@ test.describe('Document review', () => {
 			Array(5).fill('unmarked'),
 			// A rule reads the sender from the mail headers collection keeps
 			// on the document (`provenance.mail`), never a field of its own.
-			{ provenance: { source: 'microsoft365', mail: { from: 'redactie@nieuwsbrief.example.nl' } } },
+			{
+				provenance: {
+					source: 'microsoft365',
+					mail: { from: 'redactie@nieuwsbrief.example.nl' },
+				},
+			},
 		)
 		await createObject(request, token, 'triageRule', {
 			case: caseId,
@@ -303,7 +324,11 @@ test.describe('Document review', () => {
 		})
 		expect(second.status()).toBe(201)
 		const batches = (
-			await (await request.get(review(caseId, '/batches'), { headers: headers(token) })).json()
+			await (
+				await request.get(review(caseId, '/batches'), {
+					headers: headers(token),
+				})
+			).json()
 		).results
 		expect(batches.map((batch: any) => batch.progress)).toEqual([
 			{ assessed: 0, total: 2 },
@@ -330,7 +355,10 @@ test.describe('Document review', () => {
 			title: `${RUN_PREFIX} Diepte`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-diepte`,
 			isDraft: false,
-			documentReview: { enabled: true, reviewDepth: { [exportType]: { mode: 'sample', sampleSize: 5 } } },
+			documentReview: {
+				enabled: true,
+				reviewDepth: { [exportType]: { mode: 'sample', sampleSize: 5 } },
+			},
 		})
 		const created = await seedCase(request, token, {
 			title: `${RUN_PREFIX} Diepte`,
@@ -382,9 +410,13 @@ test.describe('Document review', () => {
 	}) => {
 		const token = await getRequestToken(request)
 		// The case's handler runs its closing steps.
-		const { caseId, documents } = await caseWithDocuments(request, token, [
-			'in-scope',
-		], {}, { assignee: 'admin' })
+		const { caseId, documents } = await caseWithDocuments(
+			request,
+			token,
+			['in-scope'],
+			{},
+			{ assignee: 'admin' },
+		)
 		await request.post(review(caseId, '/batches'), {
 			headers: headers(token),
 			data: { name: 'Alles', assignee: 'admin', documents },
@@ -418,7 +450,10 @@ test.describe('Document review', () => {
 			'/index.php/apps/openregister/api/objects/dossiq/wooDocumentAssessment',
 			{ headers: headers(token), data: assessment },
 		)
-		expect(verdict.ok(), `verdict -> ${verdict.status()} ${await verdict.text()}`).toBeTruthy()
+		expect(
+			verdict.ok(),
+			`verdict -> ${verdict.status()} ${await verdict.text()}`,
+		).toBeTruthy()
 		await request.post(review(caseId, `/documents/${documents[0]}/relevance`), {
 			headers: headers(token),
 			data: { relevance: 'in-scope' },
@@ -466,7 +501,9 @@ test.describe('Document review', () => {
 			data: { targetRecall: 0.7, confidence: 0.95 },
 		})
 		expect(lowered.status()).toBe(409)
-		const recall = await (await request.get(review(caseId, '/recall'), { headers: headers(token) })).json()
+		const recall = await (
+			await request.get(review(caseId, '/recall'), { headers: headers(token) })
+		).json()
 		expect(recall.rule.targetRecall).toBe(0.8)
 	})
 
@@ -487,30 +524,52 @@ test.describe('Document review', () => {
 		] as Array<'in-scope' | 'out-of-scope'>
 		const { caseId } = await caseWithDocuments(request, token, [])
 		const typeId = await documentType(request, token, 'Document')
-		const docs = await bulkCreate(request, token, 'informatieobject', marks.map((_, n) => ({
-			title: `D${n}`,
-			fileName: `${RUN_PREFIX}-d${n}.pdf`,
-			vertrouwelijkheidaanduiding: 'openbaar',
-			informatieobjecttype: typeId,
-		})))
+		const docs = await bulkCreate(
+			request,
+			token,
+			'informatieobject',
+			marks.map((_, n) => ({
+				title: `D${n}`,
+				fileName: `${RUN_PREFIX}-d${n}.pdf`,
+				vertrouwelijkheidaanduiding: 'openbaar',
+				informatieobjecttype: typeId,
+			})),
+		)
 		const seeded: Record<string, string[]> = {
 			informatieobject: docs,
-			zaakinformatieobject: await bulkCreate(request, token, 'zaakinformatieobject', docs.map((doc) => ({
-				case: caseId,
-				informatieobject: doc,
-			}))),
-			documentReview: await bulkCreate(request, token, 'documentReview', docs.map((doc, n) => ({
-				case: caseId,
-				documentRef: doc,
-				relevance: marks[n],
-			}))),
+			zaakinformatieobject: await bulkCreate(
+				request,
+				token,
+				'zaakinformatieobject',
+				docs.map((doc) => ({
+					case: caseId,
+					informatieobject: doc,
+				})),
+			),
+			documentReview: await bulkCreate(
+				request,
+				token,
+				'documentReview',
+				docs.map((doc, n) => ({
+					case: caseId,
+					documentRef: doc,
+					relevance: marks[n],
+				})),
+			),
 		}
 		// The teardown walks rows one request at a time; these thousands go here, in bulk.
-		test.info().annotations.push({ type: 'seed', description: `${docs.length} documents in bulk` })
+		test.info().annotations.push({
+			type: 'seed',
+			description: `${docs.length} documents in bulk`,
+		})
 		try {
 			await recallScenario(request, token, caseId)
 		} finally {
-			for (const schema of ['documentReview', 'zaakinformatieobject', 'informatieobject']) {
+			for (const schema of [
+				'documentReview',
+				'zaakinformatieobject',
+				'informatieobject',
+			]) {
 				await bulkDelete(request, token, schema, seeded[schema])
 			}
 		}
@@ -519,7 +578,11 @@ test.describe('Document review', () => {
 	/**
 	 * The recall scenarios on a case whose 2,000 documents are seeded: two samples of 200, one met and one not.
 	 */
-	async function recallScenario(request: APIRequestContext, token: string, caseId: string): Promise<void> {
+	async function recallScenario(
+		request: APIRequestContext,
+		token: string,
+		caseId: string,
+	): Promise<void> {
 		await createObject(request, token, 'stoppingRule', {
 			case: caseId,
 			targetRecall: 0.8,
@@ -532,7 +595,10 @@ test.describe('Document review', () => {
 				headers: headers(token),
 				data: { size: 200 },
 			})
-			expect(draw.ok(), `draw -> ${draw.status()} ${await draw.text()}`).toBeTruthy()
+			expect(
+				draw.ok(),
+				`draw -> ${draw.status()} ${await draw.text()}`,
+			).toBeTruthy()
 			const drawn = await draw.json()
 			let judged: any = null
 			for (const [i, ref] of drawn.documents.entries()) {

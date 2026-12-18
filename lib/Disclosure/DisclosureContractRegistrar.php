@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Disclosure;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReportReadLogInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureThroughputReportInterface;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -42,17 +42,25 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  */
 class DisclosureContractRegistrar {
 	/**
+	 * The name the intake had under `lib/Woo/` until 12 Dec 2026. pipelinq
+	 * asks the container for the intake by this name (duck-typed, no hard
+	 * dependency), so it stays a container alias of the moved class.
+	 */
+	public const FORMER_INTAKE_NAME = 'OCA\\Dossiq\\Woo\\WooRequestIntake';
+
+	/**
 	 * Alias each contract to its implementation.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DisclosureReportReadLogInterface::class, DisclosureReportReadLog::class);
-		$context->registerServiceAlias(DisclosureRequestIntakeInterface::class, WooRequestIntake::class);
+		$context->registerServiceAlias(DisclosureRequestIntakeInterface::class, RequestCaseIntake::class);
+		$context->registerServiceAlias(self::FORMER_INTAKE_NAME, RequestCaseIntake::class);
 		$context->registerServiceAlias(DisclosureThroughputReportInterface::class, DisclosureThroughputReport::class);
 	}//end register()
 }//end class

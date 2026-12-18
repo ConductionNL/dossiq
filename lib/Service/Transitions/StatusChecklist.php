@@ -99,7 +99,7 @@ class StatusChecklist {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function itemsFor(string $statusTypeId): array {
 		// The property is declared as an array, but a store that round-trips it

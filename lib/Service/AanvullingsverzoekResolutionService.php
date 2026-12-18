@@ -54,16 +54,17 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The answer, the silence, and what each does to the clock.
  *
  * @spec openspec/specs/termijn-pause-extension/spec.md
  */
-class AanvullingsverzoekResolutionService implements AanvullingsverzoekResolutionServiceInterface {
+class AanvullingsverzoekResolutionService implements SupplementRequestResolutionInterface {
 
 	/**
 	 * Constructor.
@@ -98,6 +99,7 @@ class AanvullingsverzoekResolutionService implements AanvullingsverzoekResolutio
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function recordAnswer(
 		string $caseId,
 		array $received,
@@ -142,7 +144,7 @@ class AanvullingsverzoekResolutionService implements AanvullingsverzoekResolutio
 	 * @param boolean             $complete Whether the handler says it is complete.
 	 *
 	 * @return array<string, mixed> The recorded answer.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function recordAs(AanvullingAnswerRun $run, bool $complete): array {
 		$this->refuseClosingWhileOutstanding(run: $run, complete: $complete);
@@ -314,6 +316,7 @@ class AanvullingsverzoekResolutionService implements AanvullingsverzoekResolutio
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function expireIfRunOut(string $caseId, ?DateTimeImmutable $now = null): ?array {
 		$request = $this->requests->openFor(caseId: $caseId);
 		if ($request === null || $this->hasRunOut(request: $request, now: $now) === false) {

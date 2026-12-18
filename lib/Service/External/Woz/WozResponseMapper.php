@@ -61,6 +61,7 @@ final class WozResponseMapper {
 	 *     value: int|null,
 	 *     waardepeildatum: string|null,
 	 *     grondoppervlakte: int|null,
+	 *     bouwjaar: int|null,
 	 *     gebruiksdoel: array<int,string>,
 	 *     addressDesignationId: string|null,
 	 * }
@@ -76,6 +77,7 @@ final class WozResponseMapper {
 			'value' => $values->intOrNull(value: $current['vastgesteldeWaarde'] ?? $raw['value'] ?? null),
 			'waardepeildatum' => $values->stringOrNull(value: $current['waardepeildatum'] ?? $raw['waardepeildatum'] ?? null),
 			'grondoppervlakte' => $values->intOrNull(value: $raw['grondoppervlakte'] ?? null),
+			'bouwjaar' => $values->intOrNull(value: $raw['bouwjaar'] ?? $raw['oorspronkelijkBouwjaar'] ?? null),
 			'gebruiksdoel' => $values->toStringArray(value: $raw['gebruiksdoelen'] ?? $raw['gebruiksdoel'] ?? []),
 			'addressDesignationId' => $values->stringOrNull(
 				value: $raw['nummeraanduidingIdentificatie'] ?? $raw['adresseerbaarObjectIdentificatie'] ?? $raw['addressDesignationId'] ?? null

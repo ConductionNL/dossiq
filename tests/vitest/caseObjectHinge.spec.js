@@ -12,7 +12,7 @@
  * renders an empty column for ever and nothing in CI says a word. These
  * assertions are the reader those declarations would otherwise lack.
  *
- * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'
@@ -43,7 +43,7 @@ const caseObject = () => register.components.schemas.caseObject
  *
  * @return {string[]} The property names, first link first.
  */
-function nameChain () {
+function nameChain() {
 	const field = caseObject().configuration.objectNameField
 	const template = field.match(/^\{\{(.*)\}\}$/s)
 	expect(template, 'objectNameField is a {{ }} template').not.toBeNull()
@@ -57,7 +57,7 @@ function nameChain () {
  * @param {string} floor The lowest version that passes.
  * @return {boolean} True when version >= floor.
  */
-function atLeast (version, floor) {
+function atLeast(version, floor) {
 	const a = version.split('.').map(Number)
 	const b = floor.split('.').map(Number)
 	for (let i = 0; i < 3; i++) {

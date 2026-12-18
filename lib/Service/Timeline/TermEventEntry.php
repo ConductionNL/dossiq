@@ -256,6 +256,16 @@ class TermEventEntry {
 			return ['messageKey' => self::SENTENCE_KEYS[$message], 'messageVars' => []];
 		}
 
+		// A handler's resume: days suspended and the handler's own words (CM-17b).
+		if (preg_match('/^Termijn hervat na (\d+) (?:dag|dagen) opschorting: (.+)$/s', $message, $resumed) === 1) {
+			$key = 'The deadline runs again after {days} days suspended: {reason}';
+			if ($resumed[1] === '1') {
+				$key = 'The deadline runs again after 1 day suspended: {reason}';
+			}
+
+			return ['messageKey' => $key, 'messageVars' => ['days' => $resumed[1], 'reason' => $resumed[2]]];
+		}
+
 		$tail = ', uiterlijk ' . $due;
 		if ($due === '' || str_ends_with($message, $tail) === false) {
 			return [];

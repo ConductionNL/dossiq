@@ -12,7 +12,6 @@ The system SHALL allow inspectors to answer checklist questions completely offli
   - Store the answer on the device with: itemId, value, answeredAt timestamp, GPS coordinates at answer time
   - Display a subtle badge "1 wijziging wachten op sync" (1 change waiting for sync)
   - Remain fully responsive (no network roundtrip)
-- @e2e exclude offline storage needs a device without network and an IndexedDB queue dossiq does not ship yet; the sync contract is asserted on the run service in PHPUnit
 
 #### Scenario: Required field validation blocks save
 
@@ -29,7 +28,6 @@ The system SHALL allow inspectors to answer checklist questions completely offli
 - **WHEN** the device reconnects
 - **THEN** the system SHALL submit one run carrying every answer, with `capturedOffline: true`, `capturedAt` and the run's location in the task's metadata
 - **AND** the run SHALL appear on the case as one completed inspection task
-- @e2e exclude reconnection needs a controllable network; asserted on the run service in PHPUnit
 
 #### Scenario: Sync status badge counts all pending operations
 
@@ -37,7 +35,6 @@ The system SHALL allow inspectors to answer checklist questions completely offli
 - **WHEN** viewing the case detail
 - **THEN** the sync badge SHALL display "17 wijzigingen wachten op sync" (17 changes waiting)
 - **AND** each pending operation SHALL be listed in a "Pending Sync" view with operation type and description
-- @e2e exclude needs the offline queue dossiq does not ship yet
 
 ### Requirement: Automatic GPS Geolocation Tagging on All Fieldwork
 

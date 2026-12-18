@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Example rows get their dates relative to the install day.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageExampleDatesTest extends TestCase {
 
@@ -41,7 +41,7 @@ class PackageExampleDatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testFillsTokensRelativeToToday(): void {
 		$today = new DateTimeImmutable('2026-10-18 15:42', new DateTimeZone('Europe/Amsterdam'));

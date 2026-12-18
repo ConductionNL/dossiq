@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDocumentDraftsInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
 use OCP\AppFramework\Controller;
@@ -50,7 +50,7 @@ class CaseLetterController extends Controller {
 	 * @param IRequest        $request         The request.
 	 * @param DecisionLetterInterface  $letters         Finds the letter on the case.
 	 * @param IUserSession    $userSession     The current user.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param CaseDocumentDraftsInterface $drafts       Drafts the declared letter through filinq.
 	 */
 	public function __construct(
@@ -58,7 +58,7 @@ class CaseLetterController extends Controller {
 		IRequest $request,
 		private readonly DecisionLetterInterface $letters,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly CaseDocumentDraftsInterface $drafts,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -81,7 +81,7 @@ class CaseLetterController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -108,7 +108,7 @@ class CaseLetterController extends Controller {
 
 		// A refusal escaping a plain controller renders as a 500 page; answer the 403 instead.
 		try {
-			$this->caseAccessGuard->assertCaseMutationAccess(caseId: $id, user: $user);
+			$this->caseAccessGuard->assertAllowsHandle(caseId: $id, user: $user);
 		} catch (OCSForbiddenException) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}

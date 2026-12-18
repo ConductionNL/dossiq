@@ -71,7 +71,7 @@ interface DocumentRecordStoreInterface {
 	 * @return bool True when a join was created.
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
 	 */
 	public function ensureJoin(string $caseId, string $recordId, array $extra = []): bool;
 

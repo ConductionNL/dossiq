@@ -22,8 +22,12 @@
  * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
  */
 export function formTypeSlug(store, register, schema) {
-	const known = Object.entries(store.objectTypeRegistry || {})
-		.find(([, config]) => config && String(config.register) === register && String(config.schema) === schema)
+	const known = Object.entries(store.objectTypeRegistry || {}).find(
+		([, config]) =>
+			config
+			&& String(config.register) === register
+			&& String(config.schema) === schema,
+	)
 	if (known) {
 		return known[0]
 	}
@@ -69,7 +73,13 @@ export async function prefetchFormSchema(store, action) {
  * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
  */
 export async function prefetchReferencedObject(store, register, schema, id) {
-	if (typeof id !== 'string' || id === '' || !register || !schema || typeof store?.createObjectTypeSlug !== 'function') {
+	if (
+		typeof id !== 'string'
+		|| id === ''
+		|| !register
+		|| !schema
+		|| typeof store?.createObjectTypeSlug !== 'function'
+	) {
 		return null
 	}
 	try {

@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Answers whether the signed-in caller may read an object, by reading it with
@@ -60,6 +61,7 @@ class ReadableObjects implements ReadableObjectsInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[Override]
 	public function hasCaller(): bool {
 		return $this->userSession->getUser() !== null;
 	}//end hasCaller()
@@ -76,6 +78,7 @@ class ReadableObjects implements ReadableObjectsInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[Override]
 	public function findsAsCaller(string $schema, string $id): bool {
 		$id = trim($id);
 		if ($id === '') {
@@ -96,6 +99,7 @@ class ReadableObjects implements ReadableObjectsInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[Override]
 	public function readableMasterEntities(array $refs): array {
 		if ($refs === []) {
 			return [];

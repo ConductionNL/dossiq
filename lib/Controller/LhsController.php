@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\LhsLookupServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\LhsRecommendationServiceInterface;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
@@ -64,7 +64,7 @@ class LhsController extends Controller {
 	 * @param IUserSession $userSession User session
 	 * @param IGroupManager $groupManager Group manager
 	 * @param LoggerInterface $logger Logger
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
 	 * @param OwningCaseResolver $owningCaseResolver Resolves a recommendation's stored case
 	 */
 	public function __construct(
@@ -75,7 +75,7 @@ class LhsController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly OwningCaseResolver $owningCaseResolver,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -101,7 +101,7 @@ class LhsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-enforcement-lhs/tasks.md#T03
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/tasks.md#2-backend
+	 * @spec openspec/changes/archive/2026-11-29-enforcement-intervention-from-the-case/tasks.md#2-backend
 	 */
 	public function recommend(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -133,7 +133,7 @@ class LhsController extends Controller {
 		// This endpoint reads as a query but PERSISTS an `lhsRecommendation`
 		// (an enforcement-sanction record) against the named case, so it is
 		// guarded as a mutation.
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -330,7 +330,7 @@ class LhsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-enforcement-lhs/tasks.md#T03
-	 * @spec openspec/changes/enforcement-intervention-from-the-case/tasks.md#2-backend
+	 * @spec openspec/changes/archive/2026-11-29-enforcement-intervention-from-the-case/tasks.md#2-backend
 	 */
 	public function override(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -354,7 +354,7 @@ class LhsController extends Controller {
 			caseField: 'case'
 		);
 		if ($caseId === null
-			|| $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false
+			|| $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false
 		) {
 			return new JSONResponse(
 				['error' => 'Not authorized'],

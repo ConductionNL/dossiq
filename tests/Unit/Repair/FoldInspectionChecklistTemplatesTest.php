@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Repair\FoldInspectionChecklistTemplates
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
  * @uses \OCA\Dossiq\Repair\ChecklistFoldRun
+ * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class FoldInspectionChecklistTemplatesTest extends TestCase {
 

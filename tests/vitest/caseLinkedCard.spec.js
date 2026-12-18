@@ -46,12 +46,19 @@ describe('the Linked side card on the case page', () => {
 	it('says "Nothing linked yet" when nothing is linked, and the work instruction card says when its type names none', () => {
 		expect(linked.content.emptyText).toBe('Nothing linked yet')
 		const instruction = simpleCase.sideColumn.find(
-			(card) => typeof card === 'object' && card.id === 'side-work-instruction',
+			(card) =>
+				typeof card === 'object' && card.id === 'side-work-instruction',
 		)
-		expect(instruction.content.emptyText).toBe('This case type names no work instruction yet')
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		expect(instruction.content.emptyText).toBe(
+			'This case type names no work instruction yet',
+		)
+		const nl = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+		).translations
 		expect(nl['Nothing linked yet']).toBe('Nog niets gekoppeld')
-		expect(nl['This case type names no work instruction yet']).toBe('Dit zaaktype noemt nog geen werkinstructie')
+		expect(nl['This case type names no work instruction yet']).toBe(
+			'Dit zaaktype noemt nog geen werkinstructie',
+		)
 	})
 
 	it('lists the leaves in the board order: documents, the pipelinq question, fees, contract, projects', () => {
@@ -68,10 +75,19 @@ describe('the Linked side card on the case page', () => {
 	})
 
 	it('names the finance leaf "fees and payments" in its own words, as the board writes the line', () => {
-		for (const leaves of [linked.content.leaves, fullCase.widgets.find((widget) => widget.id === 'case-linked').content.leaves]) {
-			expect(leaves).toContainEqual({ id: 'shillinq-financial-documents-panel', noun: 'fees and payments' })
+		for (const leaves of [
+			linked.content.leaves,
+			fullCase.widgets.find((widget) => widget.id === 'case-linked').content
+				.leaves,
+		]) {
+			expect(leaves).toContainEqual({
+				id: 'shillinq-financial-documents-panel',
+				noun: 'fees and payments',
+			})
 		}
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+		).translations
 		expect(nl['fees and payments']).toBe('leges en betalingen')
 	})
 
@@ -133,7 +149,16 @@ describe('the money placements mount the leaves shillinq registers', () => {
 		const widget = fullCase.widgets.find((w) => w.id === 'case-payment-requests')
 		expect(widget.props).toEqual({
 			kinds: ['quote', 'invoice', 'credit-note', 'payment-request', 'payout'],
-			actions: ['issue-invoice', 'new-quote', 'raise-payout', 'raise-leges', 'request-payment', 'credit-invoice', 'send-link', 'record-payment'],
+			actions: [
+				'issue-invoice',
+				'new-quote',
+				'raise-payout',
+				'raise-leges',
+				'request-payment',
+				'credit-invoice',
+				'send-link',
+				'record-payment',
+			],
 			objectType: 'case',
 		})
 	})

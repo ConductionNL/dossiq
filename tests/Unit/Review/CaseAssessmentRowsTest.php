@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Review\CaseAssessmentRows
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseAssessmentRowsTest extends TestCase {
 
@@ -79,4 +80,42 @@ class CaseAssessmentRowsTest extends TestCase {
 		$this->assertSame([], $this->rows(register: null)->forCase(caseId: 'case-1'));
 		$this->assertSame([], $this->rows(register: $register, schema: '')->forCase(caseId: 'case-1'));
 	}//end testIsEmptyWithoutOpenRegisterOrASchema()
+	/**
+	 * The verdicts are read past the caller's access, one reference and verdict per assessment.
+	 *
+	 * @return void
+	 */
+	public function testVerdictsAreReadPastTheCallersAccess(): void {
+		$register = new InMemoryRegister();
+		$register->hiddenFromCaller = ['wooDocumentAssessment'];
+		$register->seed(schema: 'wooDocumentAssessment', uuid: 'a1', row: ['caseRef' => 'case-1', 'documentRef' => 'd1', 'verdict' => 'openbaar', 'grounds' => ['x']]);
+		$register->seed(schema: 'wooDocumentAssessment', uuid: 'a2', row: ['caseRef' => 'case-1', 'verdict' => 'geweigerd']);
+		$register->seed(schema: 'wooDocumentAssessment', uuid: 'a3', row: ['caseRef' => 'case-1', 'documentRef' => 'd3']);
+		$register->seed(schema: 'wooDocumentAssessment', uuid: 'a4', row: ['caseRef' => 'case-2', 'documentRef' => 'd4', 'verdict' => 'openbaar']);
+
+		$rows = $this->rows(register: $register);
+
+		$this->assertSame([], $rows->forCase(caseId: 'case-1'));
+		$this->assertSame(
+			[
+				['documentRef' => 'd1', 'verdict' => 'openbaar'],
+				['documentRef' => '', 'verdict' => 'geweigerd'],
+				['documentRef' => 'd3', 'verdict' => ''],
+			],
+			$rows->verdictsForCase(caseId: 'case-1', verdictField: 'verdict')
+		);
+	}//end testVerdictsAreReadPastTheCallersAccess()
+
+	/**
+	 * Without OpenRegister or an assessment schema no verdict is read.
+	 *
+	 * @return void
+	 */
+	public function testVerdictsAreEmptyWithoutOpenRegisterOrASchema(): void {
+		$register = new InMemoryRegister();
+		$register->seed(schema: 'wooDocumentAssessment', uuid: 'a1', row: ['caseRef' => 'case-1', 'documentRef' => 'd1', 'verdict' => 'openbaar']);
+
+		$this->assertSame([], $this->rows(register: null)->verdictsForCase(caseId: 'case-1', verdictField: 'verdict'));
+		$this->assertSame([], $this->rows(register: $register, schema: '')->verdictsForCase(caseId: 'case-1', verdictField: 'verdict'));
+	}//end testVerdictsAreEmptyWithoutOpenRegisterOrASchema()
 }//end class

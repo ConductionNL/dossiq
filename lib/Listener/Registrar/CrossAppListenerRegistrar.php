@@ -161,6 +161,16 @@ class CrossAppListenerRegistrar {
 				\OCA\Dossiq\Flow\DossiqFlowNodeListener::class
 			);
 		}
+
+		// Typed flow principals (8.1): a step may name `{type: 'role', id}`, an
+		// organisation role whose group answers it. By name, with the same
+		// guard: no OpenRegister, no `role` type.
+		if (class_exists('OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent') === true) {
+			$context->registerEventListener(
+				'OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent',
+				'OCA\Dossiq\Flow\DossiqPrincipalResolverListener'
+			);
+		}
 	}//end registerFlowNodes()
 
 	/**
@@ -198,6 +208,13 @@ class CrossAppListenerRegistrar {
 		foreach (['StufCaseQueryEvent', 'StufPersonQueryEvent'] as $providerEvent) {
 			$context->registerEventListener('OCA\Integriq\Event\\' . $providerEvent, 'OCA\Dossiq\Listener\StufProviderQueryListener');
 		}
+
+		// Dossiq#3226: integriq's directory sync asks how much open work a
+		// removed account still holds. By name, as above.
+		$context->registerEventListener(
+			'OCA\Integriq\Event\OpenWorkQueryEvent',
+			'OCA\Dossiq\Listener\OpenWorkQueryListener'
+		);
 
 		// Decision 206: the two write events go to their own listener, which
 		// carries a mapped operation out as the background service account.
@@ -323,6 +340,14 @@ class CrossAppListenerRegistrar {
 			'OCA\\Dossiq\\Listener\\CaseCompletedSatisfactionListener'
 		);
 
+		// A case save that reached a message moment (a status change, a decision,
+		// the close) queues the case type's templates on it
+		// (message-template-sent-on-its-moment). After the save; FQN strings as above.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
+			'OCA\\Dossiq\\Listener\\MessageTemplateMomentListener'
+		);
+
 		// A case that names a BRP person or KvK company as requester asks
 		// OpenRegister to keep that row current from the source (contacts-domain
 		// 4.3, Tier B B22, openregister registry-subscriptions). After the save;
@@ -343,6 +368,15 @@ class CrossAppListenerRegistrar {
 		$context->registerEventListener(
 			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
 			'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'
+		);
+
+		// An example set's rows raise no object events (OpenRegister writes them
+		// as a system operation), so dossiq catches up once the install is
+		// announced: the private records' grants and the tenants' audit anchors
+		// (REQ-CRA-013). An OpenRegister without the event never fires it.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ExampleSetInstalledEvent',
+			'OCA\\Dossiq\\Listener\\ExampleSetInstalledListener'
 		);
 	}//end registerPortalListeners()
 }//end class

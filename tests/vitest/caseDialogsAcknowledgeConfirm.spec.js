@@ -11,7 +11,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 
 /**
@@ -37,10 +37,12 @@ function withId(node, id) {
 }
 
 describe('Ontvangst bevestigd vastleggen against DqCaseDialogs', () => {
-	it('asks the board\'s question and confirms with Vastleggen and a check', () => {
+	it("asks the board's question and confirms with Vastleggen and a check", () => {
 		const action = withId(manifest, 'case-acknowledgement-met')
 		expect(action.confirm).toBe(true)
-		expect(nl.translations[action.confirmMessage]).toBe('Weet u het zeker? De bevestiging ging buiten dossiq om, bijvoorbeeld per brief. De termijn van Awb 4:3a geldt dan als gehaald.')
+		expect(nl.translations[action.confirmMessage]).toBe(
+			'Weet je het zeker? De bevestiging ging buiten dossiq om, bijvoorbeeld per brief. De termijn van Awb 4:3a geldt dan als gehaald.',
+		)
 		expect(nl.translations[action.confirmLabel]).toBe('Vastleggen')
 		expect(action.confirmIcon).toBe('Check')
 	})

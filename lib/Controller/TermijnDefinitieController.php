@@ -41,11 +41,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
 use OCA\Dossiq\Settings\AdminSettings;
+use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -171,22 +172,50 @@ class TermijnDefinitieController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(string $id): JSONResponse {
-		return $this->persist(id: $id, statusCode: Http::STATUS_OK);
+		// The save is PUT-semantic and upserts: a partial body nulled the fields it
+		// left out (and failed on a required one as a 500), a made-up id created a
+		// row under that id. Lay the body over the stored row; an unknown id is 404.
+		$stored = $this->stored(id: $id);
+		if ($stored === null) {
+			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->persist(id: $id, statusCode: Http::STATUS_OK, base: $stored);
 	}//end update()
+
+	/**
+	 * The stored definition with this id, without its metadata, or null.
+	 *
+	 * @param string $id The definition's uuid.
+	 *
+	 * @return array<string, mixed>|null The stored row, or null when there is none.
+	 */
+	private function stored(string $id): ?array {
+		foreach ($this->registry->list(schemaConfigKey: self::SCHEMA_DEFINITIE) as $row) {
+			if ((string)($row['@self']['id'] ?? $row['id'] ?? '') === $id) {
+				unset($row['@self'], $row['id'], $row['uuid']);
+				return $row;
+			}
+		}
+
+		return null;
+	}//end stored()
 
 	/**
 	 * Save a definition from the request body.
 	 *
 	 * @param string|null $id Existing id, or null to create.
 	 * @param int $statusCode Status to return on success.
+	 * @param array<string, mixed> $base The stored row the body is laid over, empty for a new one.
 	 *
 	 * @return JSONResponse The saved definition, or an error.
 	 *
 	 * @spec openspec/specs/termijn-verification-admin/spec.md
 	 */
-	private function persist(?string $id, int $statusCode): JSONResponse {
+	private function persist(?string $id, int $statusCode, array $base = []): JSONResponse {
 		$data = $this->request->getParams();
 		unset($data['_route'], $data['id'], $data['uuid'], $data['@self']);
+		$data = array_merge($base, $data);
 
 		try {
 			$saved = $this->registry->save(
@@ -200,10 +229,16 @@ class TermijnDefinitieController extends Controller {
 				['message' => $e->getMessage()],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
+		} catch (ValidationException | CustomValidationException $e) {
+			// A body the schema refuses is the caller's mistake, not a server failure.
+			return new JSONResponse(
+				['message' => $e->getMessage()],
+				Http::STATUS_UNPROCESSABLE_ENTITY
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Failed to save TermijnDefinitie: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
+				['app' => $this->appName]
 			);
 			return new JSONResponse(
 				['message' => 'Failed to save term definition: ' . $e->getMessage()],

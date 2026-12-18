@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,6 +45,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstaller
  * @covers \OCA\Dossiq\Service\CaseDefinition\PackageInstallRun
+ * @uses \OCA\Dossiq\Service\CaseDefinition\PackageExamples
  */
 class PackageInstallerWriteGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -57,9 +57,12 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * Minimal OpenRegister ObjectService stub for the download/lock contract tests.
@@ -122,8 +125,20 @@ interface DrcDownloadLockObjectServiceStub {
  *
  * @uses \OCA\Dossiq\Controller\ZgwController
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Controller\EioDocument
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentDownload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
 class DrcDownloadLockContractTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -161,6 +176,20 @@ class DrcDownloadLockContractTest extends TestCase {
 	private DrcFileController $files;
 
 	/**
+	 * The document file store the controllers are built with.
+	 *
+	 * @var ZgwDocumentService&MockObject
+	 */
+	private ZgwDocumentService&MockObject $documents;
+
+	/**
+	 * The ZGW mapping configurations both controllers read.
+	 *
+	 * @var ZgwMappingService&MockObject
+	 */
+	private ZgwMappingService&MockObject $mappings;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -170,21 +199,30 @@ class DrcDownloadLockContractTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->documents  = $this->createMock(ZgwDocumentService::class);
+		$this->mappings   = $this->createMock(ZgwMappingService::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
-		$this->controller = new DrcController(
+		$this->controller = DrcControllers::documents(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
+			mappings: $this->mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
-		$this->files = new DrcFileController(
+		$this->files = DrcControllers::files(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
+			mappings: $this->mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -198,7 +236,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			data: ['code' => 'not_authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
-		$this->zgwService->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($refusal);
 
 		return $refusal;
 	}//end refuseJwt()
@@ -209,7 +247,7 @@ class DrcDownloadLockContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -218,7 +256,7 @@ class DrcDownloadLockContractTest extends TestCase {
 	 * @return void
 	 */
 	private function withUnavailableResponse(): void {
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
@@ -234,9 +272,9 @@ class DrcDownloadLockContractTest extends TestCase {
 	 */
 	public function testDownloadAndLockRefuseAnUnauthenticatedCallerBeforeTouchingTheStore(): void {
 		$refusal = $this->refuseJwt();
-		$this->zgwService->expects($this->never())->method('getObjectService');
-		$this->zgwService->expects($this->never())->method('getZgwMappingService');
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->bridgeOf($this->zgwService)->expects($this->never())->method('objectService');
+		$this->mappings->expects($this->never())->method('getMapping');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$download = $this->files->download(uuid: 'doc-1');
 		$lock = $this->files->lock(uuid: 'doc-1');
@@ -255,7 +293,7 @@ class DrcDownloadLockContractTest extends TestCase {
 	public function testDownloadAndLockAnswer503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
 		$this->withUnavailableResponse();
-		$this->zgwService->method('getObjectService')->willReturn(null);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(null);
 
 		$download = $this->files->download(uuid: 'doc-1');
 		$lock = $this->files->lock(uuid: 'doc-1');
@@ -276,17 +314,16 @@ class DrcDownloadLockContractTest extends TestCase {
 	 */
 	public function testDownloadResolvesTheSingularEioMappingKeyAndAnswers404WhenAbsent(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(
 			$this->createMock(DrcDownloadLockObjectServiceStub::class)
 		);
 
-		$mappingService = $this->createMock(ZgwMappingService::class);
+		$mappingService = $this->mappings;
 		$mappingService->expects($this->once())
 			->method('getMapping')
 			->with('enkelvoudiginformatieobject')
 			->willReturn(null);
-		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->download(uuid: 'doc-1');
 
@@ -311,16 +348,15 @@ class DrcDownloadLockContractTest extends TestCase {
 		$objectService->method('find')->willReturn(
 			['fileName' => 'besluit.pdf', 'format' => 'application/pdf']
 		);
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 
-		$mappingService = $this->createMock(ZgwMappingService::class);
+		$mappingService = $this->mappings;
 		$mappingService->method('getMapping')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
 
 		$probed = [];
-		$documentService = $this->createMock(ZgwDocumentService::class);
+		$documentService = $this->documents;
 		$documentService->expects($this->once())
 			->method('fileExists')
 			->willReturnCallback(
@@ -330,7 +366,6 @@ class DrcDownloadLockContractTest extends TestCase {
 				}
 			);
 		$documentService->expects($this->never())->method('getContent');
-		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
 		$response = $this->files->download(uuid: 'doc-1');
 
@@ -356,7 +391,7 @@ class DrcDownloadLockContractTest extends TestCase {
 		);
 		$objectService->expects($this->never())->method('lockObject');
 		$objectService->expects($this->never())->method('saveObject');
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 
 		$this->zgwService->expects($this->once())
 			->method('loadMappingConfig')
@@ -402,7 +437,7 @@ class DrcDownloadLockContractTest extends TestCase {
 					return $object;
 				}
 			);
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -444,24 +479,22 @@ class DrcDownloadLockContractTest extends TestCase {
 	 */
 	public function testTripwireNeitherDownloadNorLockDemandsAnyDocumentScope(): void {
 		$this->acceptJwt();
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 
 		$objectService = $this->createMock(DrcDownloadLockObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['fileName' => 'besluit.pdf']);
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
 
-		$mappingService = $this->createMock(ZgwMappingService::class);
+		$mappingService = $this->mappings;
 		$mappingService->method('getMapping')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
 
-		$documentService = $this->createMock(ZgwDocumentService::class);
+		$documentService = $this->documents;
 		$documentService->method('fileExists')->willReturn(false);
-		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
 		$download = $this->files->download(uuid: 'doc-1');
 		$lock = $this->files->lock(uuid: 'doc-1');

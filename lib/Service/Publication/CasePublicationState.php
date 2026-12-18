@@ -1,16 +1,16 @@
 <?php
 
 /**
- * Dossiq Woo case ledger
+ * Dossiq case publication state
  *
  * The two things publishing reads and writes on the case itself
  * (woo-publish-decision-from-the-case D-1 and D-2): which decision on the case
- * is its Woo decision, and the publication state the case shows
- * (`wooPublicationStatus`, `wooPublicationUrl`). Split from
+ * is the one to publish, and the publication state the case shows
+ * (stored names in {@see PublishedCaseFields}). Split from
  * OutcomePublisher so the publication flow reads on its own.
  *
- * @category Woo
- * @package  OCA\Dossiq\Disclosure
+ * @category Service
+ * @package  OCA\Dossiq\Service\Publication
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Reads the case's Woo decision and writes the case's publication state.
+ * Reads the case's publishable decision and writes the case's publication state.
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publish-endpoints-find-the-cases-woo-decision-req-wpi-005
  */
@@ -70,11 +70,11 @@ class CasePublicationState {
 	}//end __construct()
 
 	/**
-	 * Record what the publication withheld, configured for the Woo case type.
+	 * Record what the publication withheld, configured for the publishing case type.
 	 *
-	 * The Woo case type configures the generic withheld list (decision 182):
-	 * `niet_openbaar` is withheld in full, `weigeringsgronden` holds its
-	 * grounds. The answer is reported, never thrown: the publication is not
+	 * The case type configures the generic withheld list (decision 182,
+	 * {@see PublishedCaseFields}): one classification is withheld in full,
+	 * one assessment field holds its grounds. The answer is reported, never thrown: the publication is not
 	 * undone because its list could not be recorded. An empty assessment list
 	 * clears the publication's list (a withdrawal).
 	 *
@@ -95,8 +95,8 @@ class CasePublicationState {
 			publicationId: $publicationId,
 			entries: (new WithheldEntries())->fromAssessments(
 				assessments: $assessments,
-				withheldValue: 'niet_openbaar',
-				groundsField: 'weigeringsgronden',
+				withheldValue: PublishedCaseFields::WITHHELD_VALUE,
+				groundsField: PublishedCaseFields::WITHHELD_GROUNDS,
 			),
 		);
 
@@ -106,8 +106,8 @@ class CasePublicationState {
 	/**
 	 * Deliver through `$send`, recording the set around it when a writer is wired.
 	 *
-	 * @param string                           $caseId     The Woo case.
-	 * @param string                           $decisionId The Woo decision.
+	 * @param string                           $caseId     The case.
+	 * @param string                           $decisionId The decision.
 	 * @param array<int, array<string, mixed>> $items      What goes out, one entry per document.
 	 * @param callable(): string               $send       Creates or updates the publication; answers its id.
 	 *
@@ -164,7 +164,7 @@ class CasePublicationState {
 	}//end absolute()
 
 	/**
-	 * The case's one Woo decision: the decision on the case that carries a `wooSummary`.
+	 * The case's one publishable decision: the decision on the case that carries the marker field.
 	 *
 	 * @param string $caseId The case UUID.
 	 *
@@ -173,21 +173,21 @@ class CasePublicationState {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-the-publish-endpoints-find-the-cases-woo-decision-req-wpi-005
 	 */
 	public function resolveDecision(string $caseId): array {
-		$ids = $this->wooDecisionIds(caseId: $caseId);
+		$ids = $this->publishableDecisionIds(caseId: $caseId);
 
 		$ids = array_values(array_filter(array_unique($ids)));
 
-		return $this->wooDecisionAnswer(ids: $ids);
+		return $this->oneDecisionAnswer(ids: $ids);
 	}//end resolveDecision()
 
 	/**
-	 * The ids of the decisions on the case that carry a `wooSummary`.
+	 * The ids of the decisions on the case that carry the marker field.
 	 *
 	 * @param string $caseId The case UUID.
 	 *
 	 * @return array<int, string> The ids, as read; empty when OpenRegister is unavailable.
 	 */
-	private function wooDecisionIds(string $caseId): array {
+	private function publishableDecisionIds(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return [];
@@ -200,21 +200,21 @@ class CasePublicationState {
 			filters: ['case' => $caseId, '_limit' => 50],
 		);
 
-		return $this->wooSummaryIds(rows: $rows, caseId: $caseId);
-	}//end wooDecisionIds()
+		return $this->markedIds(rows: $rows, caseId: $caseId);
+	}//end publishableDecisionIds()
 
 	/**
-	 * The ids of the rows that belong to the case and carry a `wooSummary`.
+	 * The ids of the rows that belong to the case and carry the marker field.
 	 *
 	 * @param array<int, array<string, mixed>> $rows   The decision rows.
 	 * @param string                           $caseId The case UUID.
 	 *
 	 * @return array<int, string>
 	 */
-	private function wooSummaryIds(array $rows, string $caseId): array {
+	private function markedIds(array $rows, string $caseId): array {
 		$ids = [];
 		foreach ($rows as $row) {
-			if ((string)($row['case'] ?? '') !== $caseId || empty($row['wooSummary']) === true) {
+			if ((string)($row['case'] ?? '') !== $caseId || empty($row[PublishedCaseFields::DECISION_MARKER]) === true) {
 				continue;
 			}
 
@@ -222,7 +222,7 @@ class CasePublicationState {
 		}
 
 		return $ids;
-	}//end wooSummaryIds()
+	}//end markedIds()
 
 	/**
 	 * The one decision id, or the refusal for none or several.
@@ -231,17 +231,17 @@ class CasePublicationState {
 	 *
 	 * @return array{decisionId: string, refusal: array<string, mixed>}
 	 */
-	private function wooDecisionAnswer(array $ids): array {
+	private function oneDecisionAnswer(array $ids): array {
 		if (count($ids) === 1) {
 			return ['decisionId' => $ids[0], 'refusal' => []];
 		}
 
 		if ($ids === []) {
-			return ['decisionId' => '', 'refusal' => ['available' => false, 'reason' => 'no_woo_decision']];
+			return ['decisionId' => '', 'refusal' => ['available' => false, 'reason' => PublishedCaseFields::NO_DECISION]];
 		}
 
-		return ['decisionId' => '', 'refusal' => ['available' => false, 'reason' => 'several_woo_decisions', 'decisionIds' => $ids]];
-	}//end wooDecisionAnswer()
+		return ['decisionId' => '', 'refusal' => ['available' => false, 'reason' => PublishedCaseFields::SEVERAL_DECISIONS, 'decisionIds' => $ids]];
+	}//end oneDecisionAnswer()
 
 	/**
 	 * Mirror the publication state onto the case (design D-2), through the PATCH seam.

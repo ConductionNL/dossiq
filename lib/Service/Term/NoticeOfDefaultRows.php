@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Money\PayoutReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Throwable;
+use Override;
 
 /**
  * Lists the notices of default, each named by its case, with its penalty.
@@ -87,6 +88,7 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -111,6 +113,7 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
+	#[Override]
 	public function list(): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use RuntimeException;
  * Order of every request: the change right on every case of the document (before anything is read), then the read
  * rule on the document itself, then the input, then the write.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
  */
 class DocumentAccessExceptionController extends Controller {
 
@@ -80,7 +80,7 @@ class DocumentAccessExceptionController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
 	 */
 	#[NoAdminRequired]
 	public function update(string $infoObjectId): JSONResponse {
@@ -120,7 +120,7 @@ class DocumentAccessExceptionController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $infoObjectId): JSONResponse {
@@ -161,7 +161,7 @@ class DocumentAccessExceptionController extends Controller {
 	 *
 	 * @return array<string, mixed>|JSONResponse The record, or a 403/404/503 refusal.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
 	 */
 	private function changeableRecord(IUser $user, string $infoObjectId): array|JSONResponse {
 		$refusal = $this->ensureMayChange(user: $user, documentId: $infoObjectId);
@@ -169,7 +169,7 @@ class DocumentAccessExceptionController extends Controller {
 			return $refusal;
 		}
 
-		return $this->reader->loadReadable(user: $user, infoObjectId: $infoObjectId);
+		return $this->reader->loadReadable(infoObjectId: $infoObjectId);
 	}//end changeableRecord()
 
 	/**
@@ -177,7 +177,7 @@ class DocumentAccessExceptionController extends Controller {
 	 *
 	 * @return array{users: list<string>, groups: list<string>, reason: string}|JSONResponse
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-only-a-caller-who-may-change-every-case-of-the-document-sets-the-exception
 	 */
 	private function requestedException(): array|JSONResponse {
 		try {

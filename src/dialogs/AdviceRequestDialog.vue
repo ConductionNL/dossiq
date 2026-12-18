@@ -51,7 +51,9 @@
 					:label="t('dossiq', 'Adviser')"
 					:disabled="busy" />
 				<p class="advice-request__hint">
-					{{ t('dossiq', 'For external advice you type the organisation.') }}
+					{{
+						t('dossiq', 'For external advice you type the organisation.')
+					}}
 				</p>
 			</div>
 
@@ -62,7 +64,7 @@
 				:disabled="busy" />
 
 			<div class="advice-request__field">
-				<NcDateTimePicker
+				<LabelledDatePicker
 					v-model="deadline"
 					data-testid="advice-request-deadline"
 					type="date"
@@ -104,11 +106,11 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { searchUsers } from '../services/userSearch.js'
@@ -132,11 +134,11 @@ export default {
 	name: 'AdviceRequestDialog',
 
 	components: {
+		LabelledDatePicker,
 		CnDialog,
 		CnSegmentedControl,
 		DialogNotice,
 		NcButton,
-		NcDateTimePicker,
 		NcSelect,
 		NcTextArea,
 		NcTextField,
@@ -198,12 +200,23 @@ export default {
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		canSubmit() {
-			return !this.busy && this.targetCaseId !== '' && this.adviserId !== '' && this.deadline instanceof Date
+			return (
+				!this.busy
+				&& this.targetCaseId !== ''
+				&& this.adviserId !== ''
+				&& this.deadline instanceof Date
+			)
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		notice() {
-			return this.error ? dialogNotice('error', t('dossiq', 'Advice not requested'), this.error) : null
+			return this.error
+				? dialogNotice(
+						'error',
+						t('dossiq', 'Advice not requested'),
+						this.error,
+					)
+				: null
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
@@ -250,7 +263,9 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.post(
-					generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`),
+					generateUrl(
+						`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`,
+					),
 					{
 						kind: this.adviceKind,
 						advisor: this.adviserId,
@@ -259,12 +274,18 @@ export default {
 						question: this.question.trim(),
 					},
 				)
-				emit('dossiq:advice:requested', { caseId: this.targetCaseId, advice: data })
+				emit('dossiq:advice:requested', {
+					caseId: this.targetCaseId,
+					advice: data,
+				})
 				emit('cn:page:refresh', {})
 				this.$emit('requested', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = String(e?.response?.data?.error || t('dossiq', 'The advice request could not be saved.'))
+				this.error = String(
+					e?.response?.data?.error
+						|| t('dossiq', 'The advice request could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

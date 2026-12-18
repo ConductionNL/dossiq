@@ -12,34 +12,49 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open'],
+		emits: ['update:open'],
+		template:
+			'<div class="dlg"><h2 class="dlg-name">{{ name }}</h2><slot /><div class="dlg-actions"><slot name="actions" /></div><button class="dlg-x" @click="$emit(\'update:open\', false)" /><button class="dlg-keep" @click="$emit(\'update:open\', true)" /></div>',
+	},
+}))
+
 vi.mock('@nextcloud/vue', () => ({
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['name', 'open'],
 		emits: ['update:open'],
-		template: '<div class="dlg"><h2 class="dlg-name">{{ name }}</h2><slot /><div class="dlg-actions"><slot name="actions" /></div><button class="dlg-x" @click="$emit(\'update:open\', false)" /><button class="dlg-keep" @click="$emit(\'update:open\', true)" /></div>',
+		template:
+			'<div class="dlg"><h2 class="dlg-name">{{ name }}</h2><slot /><div class="dlg-actions"><slot name="actions" /></div><button class="dlg-x" @click="$emit(\'update:open\', false)" /><button class="dlg-keep" @click="$emit(\'update:open\', true)" /></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
-		props: ['type'],
+		props: ['variant'],
 		emits: ['click'],
-		template: '<button :class="\'btn-\' + (type || \'default\')" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			"<button :class=\"'btn-' + (variant || 'default')\" @click=\"$emit('click')\"><slot /></button>",
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'error', 'helperText'],
 		emits: ['update:modelValue'],
-		template: '<div><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><p v-if="error" class="helper">{{ helperText }}</p></div>',
+		template:
+			'<div><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><p v-if="error" class="helper">{{ helperText }}</p></div>',
 	},
 	NcSelect: {
 		name: 'NcSelect',
 		props: ['modelValue', 'options', 'inputLabel'],
 		emits: ['update:modelValue'],
-		template: '<div class="sel" :data-label="inputLabel"><button v-for="o in options" :key="o.id" class="opt" @click="$emit(\'update:modelValue\', o)">{{ o.label }}</button><button class="clear" @click="$emit(\'update:modelValue\', null)" /><span class="current">{{ modelValue ? modelValue.label : \'\' }}</span></div>',
+		template:
+			'<div class="sel" :data-label="inputLabel"><button v-for="o in options" :key="o.id" class="opt" @click="$emit(\'update:modelValue\', o)">{{ o.label }}</button><button class="clear" @click="$emit(\'update:modelValue\', null)" /><span class="current">{{ modelValue ? modelValue.label : \'\' }}</span></div>',
 	},
 }))
 
-const { default: AddAssignmentDialog } = await import('../../src/dialogs/AddAssignmentDialog.vue')
+const { default: AddAssignmentDialog } =
+	await import('../../src/dialogs/AddAssignmentDialog.vue')
 
 const roleOptions = [
 	{ id: 'r1', label: 'Lead' },
@@ -47,8 +62,12 @@ const roleOptions = [
 ]
 
 const build = () => mount(AddAssignmentDialog, { props: { roleOptions } })
-const roleSelect = (w) => w.findAll('.sel').find((s) => s.attributes('data-label') === 'Role')
-const typeSelect = (w) => w.findAll('.sel').find((s) => s.attributes('data-label') === 'Type')
+function roleSelect(w) {
+	return w.findAll('.sel').find((s) => s.attributes('data-label') === 'Role')
+}
+function typeSelect(w) {
+	return w.findAll('.sel').find((s) => s.attributes('data-label') === 'Type')
+}
 
 afterEach(() => {
 	vi.useRealTimers()
@@ -78,15 +97,19 @@ describe('AddAssignmentDialog through its template', () => {
 		await w.find('#aa-vanaf').setValue('2026-07-01')
 		await w.find('#aa-tot').setValue('2026-12-31')
 		expect(roleSelect(w).find('.current').text()).toBe('Reviewer')
-		expect(typeSelect(w).find('.current').text()).toBe('Deputy')
+		expect(typeSelect(w).find('.current').text()).toBe('Temporary')
 		await w.find('.btn-primary').trigger('click')
-		expect(w.emitted('save')).toEqual([[{
-			persoonId: 'ann@example.org',
-			roleId: 'r2',
-			allocationType: 'plaatsvervanger',
-			vanaf: '2026-07-01',
-			totEnMet: '2026-12-31',
-		}]])
+		expect(w.emitted('save')).toEqual([
+			[
+				{
+					userId: 'ann@example.org',
+					roleId: 'r2',
+					allocationType: 'tijdelijk',
+					validFrom: '2026-07-01',
+					validUntil: '2026-12-31',
+				},
+			],
+		])
 		expect(w.find('.field-error').exists()).toBe(false)
 	})
 
@@ -97,7 +120,7 @@ describe('AddAssignmentDialog through its template', () => {
 		await roleSelect(w).find('.clear').trigger('click')
 		await typeSelect(w).find('.clear').trigger('click')
 		expect(w.vm.form.roleId).toBe('')
-		expect(w.vm.form.allocationType).toBe('')
+		expect(w.vm.form.allocationType).toBe('primair')
 		expect(typeSelect(w).find('.current').text()).toBe('Regular assignment')
 		await w.find('#aa-person input').setValue('ann')
 		await w.find('.btn-primary').trigger('click')

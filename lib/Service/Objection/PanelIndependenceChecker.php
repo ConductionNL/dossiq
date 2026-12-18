@@ -49,6 +49,13 @@ use Throwable;
 /**
  * Verifies that no BAC panel member authored the contested primair besluit.
  *
+ * STAYS IN DOSSIQ AS THE FALLBACK. Committees are the decision app's when it is
+ * installed and stay local when it is not: decidiq is an optional dependency,
+ * so the local committee schema is a permanent branch, not a migration window
+ * (migrate-committees-to-decidiq REQ-MCD-003; Ruben, 8 Dec 2026). That is why
+ * procedures-are-configuration-dossiq T10 records this C13 class as kept,
+ * not moved.
+ *
  * @phpstan-type Lookup array{
  *     objectService: object,
  *     objectionId: string,
@@ -109,7 +116,7 @@ class PanelIndependenceChecker {
 	 *                                                          request without an objection.
 	 *
 	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md
-	 * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	public function check(string $objectionId, array $panel): array {
 		if ($objectionId === '') {

@@ -107,6 +107,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
+	#[Override]
 	public function findById(string $schema, string $id): ?array {
 		try {
 			$service = $this->getObjectService();
@@ -145,6 +146,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
+	#[Override]
 	public function findOne(string $schema, array $filters): ?array {
 		$results = $this->findAll(schema: $schema, filters: $filters, limit: 1);
 		return ($results[0] ?? null);
@@ -168,7 +170,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 * @return array|null The endpoint as plain array, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
 	public function endpointOfSource(string $sourceId): ?array {
@@ -195,6 +197,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
+	#[Override]
 	public function findAll(string $schema, array $filters = [], int $limit = 100): array {
 		return $this->rows(
 			schema: $schema,
@@ -213,7 +216,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rows(string $schema, callable $read): array {
 		try {

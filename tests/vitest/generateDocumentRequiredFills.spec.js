@@ -27,7 +27,10 @@ function stub(name) {
 		props: ['modelValue', 'label', 'options', 'type', 'disabled'],
 		emits: ['update:modelValue', 'click', 'closing'],
 		render() {
-			return h('div', { class: name }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { class: name }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	})
 }
@@ -49,7 +52,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	}),
 }))
 
-const { default: GenerateDocumentDialog } = await import('../../src/dialogs/GenerateDocumentDialog.vue')
+const { default: GenerateDocumentDialog } =
+	await import('../../src/dialogs/GenerateDocumentDialog.vue')
 
 const ADJOURNMENT = {
 	id: 'verdagingsbrief',
@@ -60,7 +64,13 @@ const ADJOURNMENT = {
 		{ label: 'Status after generating', value: 'Draft (concept)' },
 	],
 }
-const DECISION = { id: 'woo-besluit-openbaar', title: 'Woo-besluit openbaar', category: 'document', fills: [], notes: ['Na verzenden start de bezwaartermijn.', ''] }
+const DECISION = {
+	id: 'woo-besluit-openbaar',
+	title: 'Woo-besluit openbaar',
+	category: 'document',
+	fills: [],
+	notes: ['Na verzenden start de bezwaartermijn.', ''],
+}
 
 /**
  * Mount the dialog over one template and a case without the reasons.
@@ -69,9 +79,13 @@ const DECISION = { id: 'woo-besluit-openbaar', title: 'Woo-besluit openbaar', ca
  * @return {Promise<object>} The wrapper.
  */
 async function mountWith(template) {
-	axios.get.mockImplementation((url) => Promise.resolve({
-		data: String(url).includes('/api/templates') ? { results: [template] } : { id: 'case-1', title: 'Fietspad', identifier: '2026-0110' },
-	}))
+	axios.get.mockImplementation((url) =>
+		Promise.resolve({
+			data: String(url).includes('/api/templates')
+				? { results: [template] }
+				: { id: 'case-1', title: 'Fietspad', identifier: '2026-0110' },
+		}),
+	)
 	const wrapper = mount(GenerateDocumentDialog, {
 		props: { open: true, caseId: 'case-1' },
 		global: { mocks: { $route: { params: { id: 'case-1' } } } },
@@ -93,16 +107,28 @@ describe('GenerateDocumentDialog required fills', () => {
 		const required = wrapper.findComponent({ name: 'CnStatusBadge' })
 		expect(required.text()).toBe('Required')
 		expect(required.props('variant')).toBe('error')
-		expect(wrapper.find('.generate-document__missing').text()).toBe('Still to fill in, not in the case')
-		expect(wrapper.find('[data-testid="generate-document-missing"]').text()).toBe('A required field is missing: statement of reasons. The draft stays in Draft until you have filled it in; approval can only come after that.')
+		expect(wrapper.find('.generate-document__missing').text()).toBe(
+			'Still to fill in, not in the case',
+		)
+		expect(
+			wrapper.find('[data-testid="generate-document-missing"]').text(),
+		).toBe(
+			'A required field is missing: statement of reasons. The draft stays in Draft until you have filled it in; approval can only come after that.',
+		)
 		expect(wrapper.text()).toContain('Draft (concept)')
 	})
 
-	it('shows the template\'s notes and no missing line when nothing required is missing', async () => {
+	it("shows the template's notes and no missing line when nothing required is missing", async () => {
 		const wrapper = await mountWith(DECISION)
 
-		expect(wrapper.find('[data-testid="generate-document-missing"]').exists()).toBe(false)
-		const notes = wrapper.findAll('[data-testid="generate-document-template-note"]')
-		expect(notes.map((note) => note.text())).toEqual(['Na verzenden start de bezwaartermijn.'])
+		expect(
+			wrapper.find('[data-testid="generate-document-missing"]').exists(),
+		).toBe(false)
+		const notes = wrapper.findAll(
+			'[data-testid="generate-document-template-note"]',
+		)
+		expect(notes.map((note) => note.text())).toEqual([
+			'Na verzenden start de bezwaartermijn.',
+		])
 	})
 })

@@ -17,6 +17,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/dossiq (read-only; work and issues on GitHub)
+
 Dossiq brings structured case management (*zaakgericht werken*) natively into Nextcloud. Define case types with custom status lifecycles, track progress and deadlines, assign roles, and record formal decisions — all within a clean, intuitive interface that integrates naturally with the rest of your Nextcloud workspace.
 
 It pairs with [Pipelinq](https://github.com/ConductionNL/pipelinq) to form a complete intake-to-resolution workflow: Pipelinq handles the customer-facing CRM side, Dossiq handles the internal case processing.
@@ -163,7 +165,7 @@ silent specialist.
 | Dependency | Version |
 |-----------|---------|
 | Nextcloud | 32 – 35 |
-| PHP | 8.3+ |
+| PHP | 8.4+ |
 | PHP extensions | json, mbstring, zip |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | latest |
 
@@ -271,7 +273,7 @@ Measured test coverage: 88.4% of statements (PHP 88.8% of 99,158 statements, Jav
 |-------|-----------|
 | Frontend | Vue 2.7, Pinia, @nextcloud/vue |
 | Build | Webpack 5, @nextcloud/webpack-vue-config |
-| Backend | PHP 8.3+, Nextcloud App Framework |
+| Backend | PHP 8.4+, Nextcloud App Framework |
 | Data | OpenRegister (PostgreSQL JSON objects) |
 | UX | @conduction/nextcloud-vue |
 | Quality | PHPCS, PHPMD, phpmetrics, ESLint, Stylelint |

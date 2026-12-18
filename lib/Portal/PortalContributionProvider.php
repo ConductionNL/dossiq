@@ -33,14 +33,18 @@
  * staff/internal column. The whitelist tables, the scoping map and the
  * claim-names contract (`claims.procest.{bsn, supplierRef, inspectorRef}`, the
  * forward path for verified-claim scoping) live in
- * openspec/changes/move-portals-to-portaliq/design.md.
+ * openspec/changes/archive/2026-09-09-move-portals-to-portaliq/design.md.
  *
- * Deferred create-actions (write-IDOR, portaliq#16): a citizen bezwaar
- * (needs a `tegenZaakId` client cross-reference + AWB deadline validation) and
- * an inspector run submit (needs a `case`/`template` client cross-reference)
- * cannot be safely stamped by Portaliq's flat writer, which only server-stamps
- * the scope field. Only the standalone citizen complaint (`createKlacht`) is
- * safe and shipped. See design.md "Deferred creates".
+ * Citizen writes: three creates ship. `createKlacht` (a standalone complaint)
+ * names no case. `createBezwaar` and `replyToMessage` name one, and declare it
+ * as a `crossRefs` reference that Portaliq resolves against the citizen's own
+ * cases before anything is written, refusing the write with 403
+ * `cross_ref_refused` otherwise (portaliq change portal-create-cross-refs,
+ * archived 2026-09-28; dossiq side archive/2026-10-07-portal-creates-with-cross-refs).
+ * The inspector's write is an update, not a create: `submitChecklistRun` in
+ * InspectorPortalContribution, on a run the inspector is already assigned.
+ * The "Deferred creates" section of the move-portals design is history; see
+ * the citizenContribution() docblock below for the current rules.
  *
  * @category Portal
  * @package  OCA\Dossiq\Portal
@@ -69,7 +73,7 @@ use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCP\L10N\IFactory;
-use Throwable;
+use Override;
 
 /**
  * Declares what an external Portaliq subject may see and do in Dossiq.
@@ -102,18 +106,9 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
+	 * @spec openspec/specs/supplier-portal/spec.md
 	 */
 	public const SUPPLIER_REPLY_ACTION = 'replyToSupplierMessage';
-
-	/**
-	 * What a supplier may attach: what a resident may ({@see PortalConversation::ATTACHMENTS_FIELD}).
-	 *
-	 * @var array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
-	 */
-	private const SUPPLIER_ATTACHMENTS_FIELD = PortalConversation::ATTACHMENTS_FIELD;
 
 	/**
 	 * What the citizen inbox projects, and where it keeps what portaliq's
@@ -133,6 +128,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	public const CITIZEN_INBOX = [
 		'fields' => [
 			'caseReference',
+			'caseTitle',
 			'senderType',
 			'senderName',
 			'subject',
@@ -159,6 +155,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// a-resident-opens-one-message T11).
 		'senderRoleField' => 'senderName',
 		'aboutField' => 'caseReference',
+		// The case's own title after its number: 'hoort bij LM-2026-00871,
+		// Verhuizing doorgeven' (board frankendesk/PtMessages; portaliq
+		// inbox-row-names-its-record-title).
+		'aboutTitleField' => 'caseTitle',
 		// The case a message is about, so its case card and "Naar uw zaak"
 		// open the case page in Mijn zaken.
 		'recordField' => 'caseId',
@@ -214,6 +214,23 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// THE TEAM, in words a resident can place. The internal name stays
 		// internal; a team without a public name shows no team at all.
 		'assignedGroupPublicName',
+		// THE HANDLER, by name, only where the handling team opts in
+		// (organisatieRol publishesHandlerName); empty everywhere else, so
+		// the default keeps the handler internal (handler-public-name).
+		'assigneePublicName',
+		// THE ORGANISATION, in words a resident can place, for a portal that
+		// shows cases of more than one organisation (board
+		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").
+		// Written by a person, never an OIN; empty leaves the part out.
+		'organisationPublicName',
+		// WHICH KIND OF CASE, as the head line over the open case ends it
+		// (board rijkshuisstijl/PtCase: "... · zaaknummer MVZ-2026-1187 ·
+		// Woo-verzoek"). The case type's title, copied onto the case at save.
+		'caseTypeName',
+		// THE CASE'S OWN FACTS its case type shows the resident (property
+		// definitions with portalVisible), as {label, labels, value, render}
+		// (board rijkshuisstijl/PtCase 'Uw verzoek': Onderwerp, Periode).
+		'portalFacts',
 		// WHETHER THE CASE HAS ENDED, as "Mijn zaken" reads it (`closedField`).
 		// A yes or no, calculated from the status type; nothing internal.
 		'isFinalStatus',
@@ -247,6 +264,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// ("Verwacht besluit"; portal-case-page-next-step REQ-PCN-002). The
 		// date part of `plannedEndDate`, written by dossiq on every save.
 		'plannedDecisionDate',
+		// The words above in the other languages; the portal reads, never shows it.
+		'portalTranslations',
 	];
 
 	/**
@@ -274,6 +293,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 */
 	public const CITIZEN_CASE_DETAIL_FIELDS = [
 		'identifier',
+		CasePortalFacts::FIELD,
 		'assignedGroupPublicName',
 		'title',
 		StatusPublicLabels::CASE_LABEL_FIELD,
@@ -313,6 +333,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'plannedDecisionDate' => ['label' => 'Verwacht besluit op'],
 		'receivedAt' => ['label' => 'Ontvangen op'],
 		'wooPublicationUrl' => ['label' => 'Gepubliceerd besluit'],
+		// One fact each, under its own label (portaliq `format: facts`).
+		CasePortalFacts::FIELD => ['format' => 'facts'],
 	];
 
 	/**
@@ -341,126 +363,9 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	public const INSPECTOR_GROUP = 'Inspecties';
 
 	/**
-	 * The page names that differ from their collection's label.
-	 *
-	 * THE SITE ALREADY HAS "MIJN ZAKEN" AND "BERICHTEN". Its own case list
-	 * merges every app's cases and its own inbox merges every app's messages,
-	 * so dossiq's pages under those names read as the same item twice. The
-	 * pages stay: opening a case from the site's case list, or from the link
-	 * in a notice, needs a page that shows `mijnZaken`, and only the
-	 * `berichten` page offers the reply. They carry what they add instead.
-	 *
-	 * @var array<string, string>
-	 */
-	private const CITIZEN_PAGE_LABELS = [
-		'overzicht' => 'Overzicht',
-		'mijnZaken' => 'Uw zaak',
-		'berichten' => 'Berichten',
-		'verzoeken' => 'Mijn verzoeken',
-		SharedCaseCollection::ID => 'Gedeelde zaken',
-	];
-
-	/**
 	 * The group a company's pages sit in (site-business-and-authorisation D1).
 	 */
 	public const BUSINESS_GROUP = 'Uw bedrijf';
-
-	/**
-	 * The resident's page labels, with the running cases named as the company's.
-	 */
-	private const BUSINESS_PAGE_LABELS = [
-		'overzicht' => 'Overzicht',
-		'mijnZaken' => 'Uw zaak',
-		'berichten' => 'Berichten',
-		'verzoeken' => 'Verzoeken van uw bedrijf',
-		'lopendeZaken' => 'Lopende zaken van uw bedrijf',
-		SharedCaseCollection::ID => 'Gedeelde zaken',
-	];
-
-	/**
-	 * The supplier's record collections, by id: each scoped by `supplierRef`
-	 * and listable, in the order portaliq shows them.
-	 *
-	 * @var array<string, array{schema: string, label: string}>
-	 */
-	private const SUPPLIER_COLLECTIONS = [
-		'tenders' => [
-			'schema' => 'supplierTender',
-			'label' => 'Aanbestedingen',
-		],
-		'contracts' => [
-			'schema' => 'supplierContract',
-			'label' => 'Contracten',
-		],
-		'invoices' => [
-			'schema' => 'caseSupplierInvoice',
-			'label' => 'Facturen',
-		],
-		// The supplier's own performance figures. `supplierKpi`
-		// shipped with the portal's schema foundation and no
-		// surface, so an instance computed a supplier's payment
-		// record and showed it to nobody, least of all the
-		// supplier it was about. Scoped by `supplierRef` like
-		// every collection here, so a supplier reads their own
-		// row and no one else's.
-		'performance' => [
-			'schema' => 'supplierKpi',
-			'label' => 'Prestaties',
-		],
-	];
-
-	/**
-	 * The inspector's collections, by id: each scoped by `assignedInspectorRef`,
-	 * listable at trust `low`, with the fields an inspector reads.
-	 *
-	 * @var array<string, array{schema: string, label: string, fields: array<int, string>}>
-	 */
-	private const INSPECTOR_COLLECTIONS = [
-		'inspectieRapporten' => [
-			'schema' => 'inspectieRapport',
-			'label' => 'Mijn inspecties',
-			'fields' => [
-				'case',
-				'checklist',
-				'inspectionDate',
-				'location',
-				'result',
-				'failedItems',
-				'remarks',
-				'followUpRequired',
-			],
-		],
-		'checklistRuns' => [
-			'schema' => 'inspectionChecklistRun',
-			'label' => 'Mijn checklists',
-			'fields' => [
-				'case',
-				'template',
-				'templateVersion',
-				'startedAt',
-				'completedAt',
-				'submittedAt',
-				'status',
-				'overallResult',
-				'followUpType',
-				'syncState',
-			],
-		],
-	];
-
-	/**
-	 * The fields an inspector's checklist submission may write.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SUBMITTED_CHECKLIST_FIELDS = [
-		'responses',
-		'overallResult',
-		'followUpType',
-		'photos',
-		'completedAt',
-		'status',
-	];
 
 	/**
 	 * Builds the declared pages (no dependencies, so `new` still works).
@@ -479,37 +384,25 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * PortalContributionProvider()` working: the manifest below is still pure
 	 * data, and only {@see self::caseTimeline()} needs the reader.
 	 *
-	 * {@see self::caseDocuments()} needs the documents reader, optional for
-	 * the same reason.
-	 *
-	 * {@see self::messageBoxRecipient()} needs the recipient reader, optional
-	 * for the same reason.
-	 *
-	 * {@see self::caseMessages()} needs the messages reader, optional for the
-	 * same reason.
+	 * The per-case reads ({@see self::caseDocuments()}, {@see self::caseSteps()},
+	 * {@see self::caseMessages()}, {@see self::messageBoxRecipient()},
+	 * {@see self::reportThreadFacts()}) go through {@see PortalCaseReaders},
+	 * optional for the same reason.
 	 *
 	 * @param CaseTimelineInterface|null              $timeline   The one reader of the public feed, or null.
-	 * @param PortalCaseDocuments|null       $documents  The documents a resident may see on a case, or null.
-	 * @param PortalMessageBoxRecipient|null $messageBox Who a portal letter goes to in the message box, or null.
-	 * @param PortalCaseSteps|null           $steps      Where a case stands in its type's public steps, or null.
-	 * @param PortalCaseMessages|null        $messages   The resident's messages on a case, or null.
+	 * @param PortalCaseReaders|null              $readers    The documents, message-box recipient, steps, messages and report facts readers, or null.
 	 * @param DisclosureRequestIntakeInterface|null          $wooRequests Opens the case for a Woo request a portal form sent, or null.
 	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens and the joint filings, or
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
-	 * @param PortalReportFacts|null                  $reportFacts What a reporter sees about the case of a report, or null.
 	 * @param IFactory|null                           $l10n       Dossiq's translations, so the overview reads in the portal's language, or null.
 	 */
 	public function __construct(
 		private readonly ?CaseTimelineInterface $timeline = null,
-		private readonly ?PortalCaseDocuments $documents = null,
-		private readonly ?PortalMessageBoxRecipient $messageBox = null,
-		private readonly ?PortalCaseSteps $steps = null,
-		private readonly ?PortalCaseMessages $messages = null,
+		private readonly ?PortalCaseReaders $readers = null,
 		private readonly ?DisclosureRequestIntakeInterface $wooRequests = null,
 		private readonly ?IntakeCaseTypesInterface $caseTypes = null,
 		private readonly ?SettingsServiceInterface $settings = null,
-		private readonly ?PortalReportFacts $reportFacts = null,
 		?IFactory $l10n = null,
 	) {
 		$this->pages = new PortalPages(l10n: $l10n);
@@ -557,11 +450,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function messageBoxRecipient(string $messageId): ?string {
-		if ($this->messageBox === null) {
+		if ($this->readers === null) {
 			return null;
 		}
 
-		return $this->messageBox->forMessage(messageId: $messageId);
+		return $this->readers->messageBoxRecipient(messageId: $messageId);
 	}//end messageBoxRecipient()
 
 	/**
@@ -579,11 +472,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function caseDocuments(string $caseId): array {
-		if ($this->documents === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->documents->forCase(caseId: $caseId);
+		return $this->readers->caseDocuments(caseId: $caseId);
 	}//end caseDocuments()
 
 	/**
@@ -599,11 +492,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function reportThreadFacts(string $reportId): array {
-		if ($this->reportFacts === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->reportFacts->forReport(reportId: $reportId);
+		return $this->readers->reportThreadFacts(reportId: $reportId);
 	}//end reportThreadFacts()
 
 	/**
@@ -621,11 +514,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function caseMessages(string $caseId): array {
-		if ($this->messages === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->messages->forCase(caseId: $caseId);
+		return $this->readers->caseMessages(caseId: $caseId);
 	}//end caseMessages()
 
 	/**
@@ -641,12 +534,32 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-its-steps-req-srpd-003
 	 */
 	public function caseSteps(string $caseId): array {
-		if ($this->steps === null) {
+		if ($this->readers === null) {
 			return [];
 		}
 
-		return $this->steps->forCase(caseId: $caseId);
+		return $this->readers->caseSteps(caseId: $caseId);
 	}//end caseSteps()
+
+	/**
+	 * The appointments the organisation marked for the resident on one case,
+	 * earliest first: `{title, location, start, end}` in the words written
+	 * for them. Named on the collection like the steps, and read once per
+	 * case. Portaliq calls this only after it proved the case is the resident's.
+	 *
+	 * @param string $caseId The case the resident opened.
+	 *
+	 * @return array<int, array<string, string>> The appointments, or [] when none or unreadable.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 */
+	public function caseAppointments(string $caseId): array {
+		if ($this->readers === null) {
+			return [];
+		}
+
+		return $this->readers->caseAppointments(caseId: $caseId);
+	}//end caseAppointments()
 
 	/**
 	 * The public entries on one case, as the portal's case timeline.
@@ -668,19 +581,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			return [];
 		}
 
-		try {
-			return $this->timeline->publicEntries(caseId: $caseId);
-		} catch (Throwable $e) {
-			// THE BOUNDARY OWNS THIS DECISION, AND IT IS MADE ONCE. The reader
-			// logs at warning and rethrows rather than reporting an empty
-			// timeline it did not establish. Here, at the edge of a foreign
-			// app that renders our contribution, a timeline that could not be
-			// read must cost the citizen the history and not the page. The
-			// null branch above answers the same empty list for the same
-			// reason, so the two absences a portal can meet are handled in one
-			// place instead of two.
-			return [];
-		}
+		return $this->pages->words->publicEntriesSpoken(timeline: $this->timeline, caseId: $caseId);
 	}//end caseTimeline()
 
 	/**
@@ -729,6 +630,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[Override]
 	public function citizenCaseFields(): array {
 		return self::CITIZEN_CASE_FIELDS;
 	}//end citizenCaseFields()
@@ -748,151 +650,18 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$audience = ($subject['audience'] ?? '');
 
 		return match ($audience) {
-			'supplier' => $this->supplierContribution(),
+			'supplier' => (new SupplierPortalContribution(pages: $this->pages))->contribution(),
 			'citizen', 'client' => $this->citizenContribution(),
 			// A COMPANY ON A MUNICIPAL PORTAL: the resident's manifest, worded for
 			// a company (site-business-and-authorisation D1). A portal that keeps
 			// portaliq's eHerkenning preset gets `supplier` instead, with the
 			// procurement pages and the case collection beside them.
-			'business' => $this->citizenContribution(group: self::BUSINESS_GROUP, labels: self::BUSINESS_PAGE_LABELS),
-			'inspector' => $this->inspectorContribution(),
+			'business' => $this->citizenContribution(group: self::BUSINESS_GROUP, labels: PortalPages::BUSINESS_PAGE_LABELS),
+			'inspector' => (new InspectorPortalContribution(pages: $this->pages))->contribution(),
 			// Any audience Dossiq does not serve → null (fail-closed; ADR-005).
 			default => null,
 		};
 	}//end getContribution()
-
-	/**
-	 * Manifest for the `supplier` audience (unchanged from the v1 provider).
-	 *
-	 * The supplier's tenders, contracts, invoices, performance figures and
-	 * message inbox, all scoped by the DEFAULT subjectRef == the record's
-	 * `supplierRef`. Portaliq reads
-	 * them RBAC-scoped to the subject; Dossiq exposes no portal endpoints of
-	 * its own here.
-	 *
-	 * @return array<string, mixed> The supplier manifest.
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
-	 */
-	private function supplierContribution(): array {
-		$contribution = [
-			'label' => self::SUPPLIER_GROUP,
-			'collections' => $this->supplierCollections(),
-			'actions' => [$this->supplierReplyAction()],
-			'notifications' => ['tenderPublished', 'contractExpiring', 'invoiceDue'],
-		];
-		// A COMPANY THAT SIGNS IN WITH eHERKENNING GETS `supplier` from
-		// portaliq's preset, and follows its own permit case there too. The
-		// case collection is the resident's declaration, scoped by the same
-		// `portalSubject`, so a company reads only what it filed itself
-		// (portal-case-list-declarations D1).
-		$contribution['collections'][] = (new CitizenManifest())->caseCollection();
-		$contribution['pages'] = $this->pages->forCollections(
-			collections: $contribution['collections'],
-			actions: $contribution['actions'],
-			group: self::SUPPLIER_GROUP
-		);
-
-		return $contribution;
-
-	}//end supplierContribution()
-
-	/**
-	 * The supplier's record collections, then its message inbox.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function supplierCollections(): array {
-		$collections = [];
-		foreach (self::SUPPLIER_COLLECTIONS as $id => $collection) {
-			$collections[] = [
-				'id' => $id,
-				'register' => self::REGISTER,
-				'schema' => $collection['schema'],
-				'scopeField' => 'supplierRef',
-				'label' => $collection['label'],
-				'listable' => true,
-			];
-		}
-
-		$collections[] = $this->supplierInbox();
-
-		return $collections;
-
-	}//end supplierCollections()
-
-	/**
-	 * The supplier's message inbox, scoped by `supplierRef`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
-	 */
-	private function supplierInbox(): array {
-		return [
-			'id' => 'messages',
-			'kind' => 'inbox',
-			'register' => self::REGISTER,
-			'schema' => 'supplierMessage',
-			'scopeField' => 'supplierRef',
-			'label' => 'Berichten',
-			'listable' => true,
-			// The inbox reads its own names (portaliq#702). Mark-read
-			// writes the time to `readAt`'s field; without it a
-			// supplier's message stayed unread forever.
-			'messageFields' => [
-				'receivedAt' => 'sentAt',
-				'readAt' => 'readByRecipientAt',
-				'attachments' => 'attachmentRefs',
-			],
-			// A supplier answers a message as a resident does in the berichtenbox.
-			'reply' => [
-				'action' => self::SUPPLIER_REPLY_ACTION,
-				'subjectFrom' => 'subject',
-			],
-		];
-
-	}//end supplierInbox()
-
-	/**
-	 * The supplier's reply: a `supplierMessage` from the supplier to the buyer.
-	 *
-	 * Scoped by `supplierRef`, so portaliq stamps the signed-in supplier and
-	 * no supplier writes as another. The `direction` is the server's, so a
-	 * reply never arrives dressed as the buyer's message. `caseRef` is not
-	 * whitelisted: no supplier collection can guard the case it names.
-	 * `sentAt` is the server's moment of the reply (portaliq's
-	 * `createdAtField`), so the buyer reads when the supplier wrote; the live
-	 * pass of 29 Nov 2026 stored replies without it.
-	 *
-	 * @return array<string, mixed> The action.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/specs/supplier-portal/spec.md
-	 * @spec openspec/changes/archive/2026-11-29-supplier-portal-reads-its-collections/tasks.md#3
-	 */
-	private function supplierReplyAction(): array {
-		return [
-			'id' => self::SUPPLIER_REPLY_ACTION,
-			'type' => 'create',
-			'label' => 'Antwoorden',
-			'register' => self::REGISTER,
-			'schema' => 'supplierMessage',
-			'scopeField' => 'supplierRef',
-			'fields' => ['subject', 'body', 'attachmentRefs'],
-			'defaults' => ['direction' => 'inbound'],
-			'createdAtField' => 'sentAt',
-			'requiredFields' => ['body'],
-			'fieldConfigs' => [
-				'subject' => ['label' => 'Onderwerp'],
-				'body' => ['label' => 'Uw bericht', 'size' => 'large'],
-				'attachmentRefs' => self::SUPPLIER_ATTACHMENTS_FIELD,
-			],
-		];
-
-	}//end supplierReplyAction()
 
 	/**
 	 * Manifest for the `citizen` audience (the 'Mijn gemeente' portal).
@@ -909,8 +678,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *    and quality scores are dropped.
 	 *  - `berichten` (`portaalBericht`, scope `recipientRef`, `kind: 'inbox'`) —
 	 *    the citizen's berichtenbox: messages addressed to them.
-	 *  - `verzoeken` (`portaalVerzoek`, scope `submitterRef`) — the citizen's own
-	 *    requests/complaints/objections and their lifecycle status.
+	 *  - `verzoeken` (`case` of the filing case types, scope `portalSubject`) —
+	 *    the citizen's own objections and complaints, filed as cases.
 	 *
 	 * Three creates ship. `createKlacht` (a standalone complaint) stamps
 	 * `submitterRef` == subjectRef and whitelists only the citizen's own
@@ -947,10 +716,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * What actually carries the rules is the WRITE. `PortalObjectWriter` creates
 	 * through OpenRegister's `ObjectService::saveObject()`, which is the same
 	 * path the desk uses and the one `x-openregister-dedup` is evaluated on. So
-	 * `createKlacht` is already scored against the rules `portaalVerzoek`
-	 * declares in `register.d/50-zaakportaal.json`: the same applicant filing
-	 * the same kind of request with the same subject is one pair the sweep finds
-	 * and one the applicant can be warned about.
+	 * `createKlacht` is already scored against the rules the `case` schema
+	 * declares: the same applicant filing the same kind of request with the
+	 * same subject is one pair the sweep finds and one the applicant can be
+	 * warned about.
 	 *
 	 * What is still missing is the WARNING, not the rule. Showing a citizen the
 	 * matches before they submit is a Portaliq surface, and Portaliq has none
@@ -964,17 +733,17 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
 	 * @spec openspec/specs/friendly-case-create-form/spec.md
-	 * @spec openspec/changes/site-business-and-authorisation/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	private function citizenContribution(string $group=self::CITIZEN_GROUP, array $labels=self::CITIZEN_PAGE_LABELS): array {
+	private function citizenContribution(string $group=self::CITIZEN_GROUP, array $labels=PortalPages::CITIZEN_PAGE_LABELS): array {
 		$manifest = new CitizenManifest(
 			caseTypes: $this->filingCaseTypes(),
 			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
 			startCaseTypes: ($this->caseTypes?->startable() ?? []),
 			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
-		$collections = $manifest->collections();
-		$actions = $manifest->actions();
+		$collections = $this->pages->words->collectionsSpoken(collections: $manifest->collections());
+		$actions = $this->pages->words->actionsSpoken(actions: $manifest->actions());
 
 		return [
 			// The menu group in the portal's language (it is written in Dutch).
@@ -1010,115 +779,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	}//end citizenContribution()
 
 	/**
-	 * Manifest for the `inspector` audience (an EXTERNAL field inspector).
-	 *
-	 * `subject.subjectRef` is the external inspector's pseudonymous portal
-	 * reference — they have no Nextcloud account, so scoping is by the additive
-	 * `assignedInspectorRef` (DEFAULT subjectRef), NOT the internal `inspector`
-	 * NC-user-UID column. Two read collections, field-projected to the
-	 * inspector's own result-level data (large/internal columns — the frozen
-	 * `templateSnapshot`, raw per-item `responses`, `photos` blobs — are
-	 * dropped):
-	 *
-	 *  - `inspectieRapporten` (`inspectieRapport`, scope `assignedInspectorRef`)
-	 *    — the inspector's assigned/completed inspection reports.
-	 *  - `checklistRuns` (`inspectionChecklistRun`, scope `assignedInspectorRef`)
-	 *    — their checklist runs and lifecycle/result state.
-	 *
-	 * One write ships: `submitChecklistRun`. It is an UPDATE on a run the
-	 * inspector is already assigned, not a create, and that is what removes the
-	 * write-IDOR the submit was deferred over rather than guarding it. The old
-	 * shape had the client send `case` and `template`, which the flat writer
-	 * could not verify against the assignment; this one accepts neither. What
-	 * arrives is the inspector's own answers, and the status is stamped by the
-	 * server through `set`, so a run cannot be submitted as anything else.
-	 *
-	 * minTrust is `low` (Portaliq's password edge) pending an inspector identity
-	 * broker.
-	 *
-	 * A run given to an external inspector is now an OpenRegister portal task
-	 * (inspection-checklists-onto-task 4.3): it shows in their portal task
-	 * list, and `completeChecklistTask` completes it. The two collections and
-	 * `submitChecklistRun` stay until the run schemas retire (task 5).
-	 *
-	 * @return array<string, mixed> The inspector manifest.
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function inspectorContribution(): array {
-		$contribution = [
-			'label' => self::INSPECTOR_GROUP,
-			'collections' => $this->inspectorCollections(),
-			'actions' => [$this->submitChecklistRunAction(), ChecklistTaskAction::DEFINITION],
-			'notifications' => [],
-		];
-		$contribution['pages'] = $this->pages->forCollections(
-			collections: $contribution['collections'],
-			actions: $contribution['actions'],
-			group: self::INSPECTOR_GROUP
-		);
-
-		return $contribution;
-
-	}//end inspectorContribution()
-
-	/**
-	 * The inspector's collections, scoped by `assignedInspectorRef` at trust `low`.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function inspectorCollections(): array {
-		$collections = [];
-		foreach (self::INSPECTOR_COLLECTIONS as $id => $collection) {
-			$collections[] = [
-				'id' => $id,
-				'register' => self::REGISTER,
-				'schema' => $collection['schema'],
-				'scopeField' => 'assignedInspectorRef',
-				'label' => $collection['label'],
-				'listable' => true,
-				'minTrust' => 'low',
-				'fields' => $collection['fields'],
-			];
-		}
-
-		return $collections;
-
-	}//end inspectorCollections()
-
-	/**
-	 * The inspector's one write: submit a checklist run they are assigned.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
-	 */
-	private function submitChecklistRunAction(): array {
-		return [
-			'id' => 'submitChecklistRun',
-			'type' => 'update',
-			'label' => 'Checklist indienen',
-			'register' => self::REGISTER,
-			'schema' => 'inspectionChecklistRun',
-			'scopeField' => 'assignedInspectorRef',
-			'minTrust' => 'low',
-			'fields' => self::SUBMITTED_CHECKLIST_FIELDS,
-			// The transition is the server's. `status` is whitelisted only
-			// so this may write it; the value comes from here and never from
-			// the request.
-			'set' => ['status' => 'submitted'],
-		];
-
-	}//end submitChecklistRunAction()
-
-	/**
 	 * The case type each filing action opens (decision 179, Q8).
 	 *
 	 * @return array<string, string> Action id to case type uuid; an unknown one is left out.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	private function filingCaseTypes(): array {
 		if ($this->caseTypes === null) {

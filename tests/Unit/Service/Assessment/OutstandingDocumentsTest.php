@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Review\OutstandingDocuments as ReviewOutstandingDocuments;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
@@ -40,7 +40,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\Assessment\OutstandingDocuments
  *
- * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
@@ -50,6 +50,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OutstandingDocumentsTest extends TestCase {
 
@@ -104,7 +108,7 @@ class OutstandingDocumentsTest extends TestCase {
 		);
 
 		return new OutstandingDocuments(
-			assessments: new DisclosureDocumentAssessmentService(
+			assessments: new DocumentAssessments(
 				settingsService: $settings,
 				userSession: $this->createMock(IUserSession::class),
 				logger: new NullLogger(),
@@ -184,6 +188,20 @@ class OutstandingDocumentsTest extends TestCase {
 		$this->assertSame('', $this->service(config: ['document_schema' => ''])->titleOf(documentId: 'doc-1'));
 		$this->assertSame('Mail aannemer', $this->service(config: ['document_schema' => ''])->titleOf(documentId: 'io-3'));
 	}//end testAnEarlierDocumentHasNoTitleWithoutItsSchemaConfigured()
+
+	public function testABlankDocumentIdFromTheAssessmentsIsSkipped(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->store);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'dossier_informatieobject_schema' => 'informatieobject'][$key] ?? $default)
+		);
+		$assessments = $this->createMock(DocumentAssessments::class);
+		$assessments->method('getOutstanding')->with('case-1')->willReturn(['documents' => ['', 'io-1', '']]);
+
+		$answer = (new OutstandingDocuments(assessments: $assessments, records: new DocumentRecordStore(settingsService: $settings), settings: $settings))->forCase(caseId: 'case-1');
+
+		$this->assertSame(['count' => 1, 'documents' => [['id' => 'io-1', 'title' => 'Notitie budget verlichting']]], $answer);
+	}//end testABlankDocumentIdFromTheAssessmentsIsSkipped()
 
 	public function testNothingOutstandingAnswersAnEmptyList(): void {
 		$this->assertSame(['count' => 0, 'documents' => []], $this->service()->forCase(caseId: 'case-none'));

@@ -30,10 +30,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Guard: the case's documents are gathered, or gathered and every one assessed.
@@ -52,7 +53,7 @@ use Throwable;
  * 🔴 FAILS CLOSED. A register that cannot be read is a refusal naming that,
  * never a pass: the move it guards is the one that says the work is done.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 class DocumentAssessmentGuard implements GuardEvaluatorInterface {
@@ -74,13 +75,13 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDocumentAssessmentService $assessments The documents under review and the outstanding ones.
+	 * @param DocumentAssessments $assessments The documents under review and the outstanding ones.
 	 * @param LoggerInterface              $logger      Where an unreadable register is reported.
 	 * @param IL10N                        $l10n        Translates the refusals.
 	 * @param DocumentSearchOutcome        $searchOutcome Whether the case records that its search found nothing.
 	 */
 	public function __construct(
-		private readonly DisclosureDocumentAssessmentService $assessments,
+		private readonly DocumentAssessments $assessments,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
 		private readonly DocumentSearchOutcome $searchOutcome = new DocumentSearchOutcome(),
@@ -96,8 +97,9 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$require = (string)($guardConfig['require'] ?? self::REQUIRE_ASSESSED);
 		if (in_array($require, [self::REQUIRE_GATHERED, self::REQUIRE_ASSESSED, self::REQUIRE_REDACTED], true) === false) {
@@ -125,7 +127,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function verdictFor(string $require, string $caseId): GuardResult {
 		if ($caseId === '') {
@@ -147,7 +149,7 @@ class DocumentAssessmentGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function assessmentVerdict(string $require, string $caseId): GuardResult {
 		try {

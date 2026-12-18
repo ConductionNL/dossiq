@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
  * @uses   \OCA\Dossiq\Service\Consultation\ConsultationAccess
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class ConsultationAccessGuardTest extends TestCase {
 	/**
@@ -47,7 +48,7 @@ class ConsultationAccessGuardTest extends TestCase {
 	 * @param list<string>                    $admins     The admin uids.
 	 * @param array<string, list<string>>     $groups     Uid => groups.
 	 * @param ConsultationService|null        $service    The consultation service.
-	 * @param CaseAccessGuard|null            $caseAccess The case access guard.
+	 * @param CaseAccessQuestion|null            $caseAccess The case access guard.
 	 * @param string                          $serviceUid The configured background service account.
 	 *
 	 * @return ConsultationAccessGuard
@@ -57,7 +58,7 @@ class ConsultationAccessGuardTest extends TestCase {
 		array $admins = [],
 		array $groups = [],
 		?ConsultationService $service = null,
-		?CaseAccessGuard $caseAccess = null,
+		?CaseAccessQuestion $caseAccess = null,
 		string $serviceUid = '',
 	): ConsultationAccessGuard {
 		$session = $this->createMock(IUserSession::class);
@@ -85,7 +86,7 @@ class ConsultationAccessGuardTest extends TestCase {
 			consultationService: ($service ?? $this->createMock(ConsultationService::class)),
 			userSession: $session,
 			groupManager: $groupManager,
-			caseAccess: ($caseAccess ?? $this->createMock(CaseAccessGuard::class)),
+			caseAccess: ($caseAccess ?? $this->createMock(CaseAccessQuestion::class)),
 			serviceAccount: $serviceAccount,
 		);
 	}//end guard()
@@ -210,8 +211,8 @@ class ConsultationAccessGuardTest extends TestCase {
 	}//end testRequireCoordinatorRefusesOthersIncludingAServiceAccountOutsideItsGroup()
 
 	public function testTheReadableFilterAsksTheCaseGuardOncePerCase(): void {
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->expects($this->exactly(2))->method('hasCaseReadAccess')->willReturnCallback(
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->expects($this->exactly(2))->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId): bool => $caseId === 'case-mine'
 		);
 
@@ -227,8 +228,8 @@ class ConsultationAccessGuardTest extends TestCase {
 	public function testTheReadableFilterIsClosedWithoutACallerAndOpenForTheServiceAccount(): void {
 		$this->assertFalse(($this->guard(null)->readableFilter())(['parentCase' => 'case-mine']));
 
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->expects($this->never())->method('hasCaseReadAccess');
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->expects($this->never())->method('allowsRead');
 		$filter = $this->guard('svc', groups: ['svc' => ['dossiq-background-service']], caseAccess: $caseAccess, serviceUid: 'svc')
 			->readableFilter();
 

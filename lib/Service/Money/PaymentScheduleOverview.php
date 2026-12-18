@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\PaymentScheduleOverviewInterface;
 use OCA\Dossiq\Kernel\Contracts\SettlementOverviewInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsRegisterRows;
+use Override;
 
 /**
  * The instalments and totals of the payment schedules on one case.
@@ -41,7 +42,7 @@ use OCA\Dossiq\Service\Support\ReadsRegisterRows;
  * met, or it has none and its day has come), `waiting` when its day has come
  * but its condition is not met, and `planned` otherwise.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	use ReadsRegisterRows;
@@ -56,7 +57,8 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @param SettingsService                  $settings      Reaches OpenRegister's ObjectService.
 	 * @param OpenRegisterRowNormaliser        $rowNormaliser Reads a findAll() row as an array.
-	 * @param SettlementOverviewInterface|null $grantChain    The case's grant executions, for the totals of a case without a schedule; built over the same register when not given.
+	 * @param SettlementOverviewInterface|null $grantChain    The case's grant executions, for the totals of a case
+	 *                                                       without a schedule; built over the same register when not given.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
@@ -79,8 +81,9 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @return array{empty: bool, instalments: list<array<string, mixed>>, totals: array<string, float>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
+	#[Override]
 	public function forCase(string $caseId, DateTimeImmutable $today): array {
 		$instalments = [];
 		foreach ($this->decisionsOf(caseId: $caseId) as $decision) {
@@ -115,7 +118,7 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @return array<string, float>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	private function grantTotalsOf(string $caseId): array {
 		$chain   = ($this->grantChain ?? new SettlementOverview(settings: $this->settings, rowNormaliser: $this->rowNormaliser));

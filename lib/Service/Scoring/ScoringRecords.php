@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Support\ReadsRegisterRows;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 class ScoringRecords {
 	use ReadsRegisterRows;
@@ -62,6 +62,34 @@ class ScoringRecords {
 	public const FORMULA_SCHEMA = 'scoringFormula';
 
 	/**
+	 * The schema of a tender's award criteria.
+	 *
+	 * @var string
+	 */
+	public const CRITERION_SCHEMA = 'awardCriterion';
+
+	/**
+	 * The schema of the suppliers a bid names.
+	 *
+	 * @var string
+	 */
+	public const SUPPLIER_SCHEMA = 'supplier';
+
+	/**
+	 * The schema of the roles held on a case.
+	 *
+	 * @var string
+	 */
+	public const ROLE_SCHEMA = 'role';
+
+	/**
+	 * The schema of the role types a role names.
+	 *
+	 * @var string
+	 */
+	public const ROLE_TYPE_SCHEMA = 'roleType';
+
+	/**
 	 * The submission states that can be scored; a bid proposed for the award stays on the sheet.
 	 *
 	 * @var list<string>
@@ -84,7 +112,7 @@ class ScoringRecords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
@@ -100,16 +128,29 @@ class ScoringRecords {
 	 *
 	 * @return list<array<string, mixed>> The submissions.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function scorableSubmissions(string $caseId): array {
 		return array_values(
 			array_filter(
-				$this->rows(filters: ['schema' => self::SUBMISSION_SCHEMA, 'case' => $caseId]),
+				$this->submissionsOf(caseId: $caseId),
 				static fn (array $row): bool => in_array((string)($row['state'] ?? ''), self::SCORABLE_STATES, true)
 			)
 		);
 	}//end scorableSubmissions()
+
+	/**
+	 * Every bid of a tender, whatever its state.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return list<array<string, mixed>> The bids.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function submissionsOf(string $caseId): array {
+		return $this->rows(filters: ['schema' => self::SUBMISSION_SCHEMA, 'case' => $caseId]);
+	}//end submissionsOf()
 
 	/**
 	 * The caller's evaluations of the given submissions, by submission id.
@@ -119,7 +160,7 @@ class ScoringRecords {
 	 *
 	 * @return array<string, array<string, mixed>> The evaluations.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function evaluationsBy(string $userId, array $submissions): array {
 		$found = [];
@@ -142,7 +183,7 @@ class ScoringRecords {
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function formulaRecord(string $key): ?array {
 		foreach ($this->rows(filters: ['schema' => self::FORMULA_SCHEMA, 'key' => $key]) as $record) {
@@ -155,13 +196,126 @@ class ScoringRecords {
 	}//end formulaRecord()
 
 	/**
+	 * The award criteria of a tender.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return array<int, array<string, mixed>> The criterion records, in the register's order.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function criteriaOf(string $caseId): array {
+		return array_values(
+			array_filter(
+				$this->rows(filters: ['schema' => self::CRITERION_SCHEMA, 'tender' => $caseId]),
+				static fn (array $row): bool => (string)($row['tender'] ?? '') === $caseId && trim((string)($row['key'] ?? '')) !== ''
+			)
+		);
+	}//end criteriaOf()
+
+	/**
+	 * Every evaluation of the given submissions, by any evaluator.
+	 *
+	 * @param string                           $caseId      The tender case uuid.
+	 * @param array<int, array<string, mixed>> $submissions The submissions.
+	 *
+	 * @return array<int, array<string, mixed>> The evaluations whose bid is one of the submissions.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function evaluationsOf(string $caseId, array $submissions): array {
+		$bids    = [];
+		$tenders = [$caseId => true];
+		foreach ($submissions as $submission) {
+			$bids[$this->value->idOf(row: $submission)] = true;
+			$tender = trim((string)($submission['tender'] ?? ''));
+			if ($tender !== '') {
+				$tenders[$tender] = true;
+			}
+		}
+
+		$found = [];
+		foreach (array_keys($tenders) as $tender) {
+			foreach ($this->rows(filters: ['schema' => self::EVALUATION_SCHEMA, 'tender' => (string)$tender]) as $evaluation) {
+				$id = $this->value->idOf(row: $evaluation);
+				if (isset($bids[(string)($evaluation['bid'] ?? '')]) === true && isset($found[$id]) === false) {
+					$found[$id] = $evaluation;
+				}
+			}
+		}
+
+		return array_values($found);
+	}//end evaluationsOf()
+
+	/**
+	 * The people who hold a role on the case whose role type scores submissions
+	 * (roleType.scoresSubmissions), each counted once.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<int, string> The participants; empty when no role on the case scores.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function scoringParticipants(string $caseId): array {
+		$roles = array_values(
+			array_filter(
+				$this->rows(filters: ['schema' => self::ROLE_SCHEMA, 'case' => $caseId]),
+				static fn (array $row): bool => (string)($row['case'] ?? '') === $caseId
+			)
+		);
+
+		$scores = [];
+		foreach (array_unique(array_map(static fn (array $role): string => (string)($role['roleType'] ?? ''), $roles)) as $roleType) {
+			foreach ($this->rows(filters: ['schema' => self::ROLE_TYPE_SCHEMA, 'id' => $roleType]) as $type) {
+				if ($this->value->idOf(row: $type) === $roleType) {
+					$scores[$roleType] = (($type['scoresSubmissions'] ?? false) === true);
+				}
+			}
+		}
+
+		$participants = [];
+		foreach ($roles as $role) {
+			$who = trim((string)($role['participant'] ?? ($role['name'] ?? '')));
+			if ($who !== '' && ($scores[(string)($role['roleType'] ?? '')] ?? false) === true) {
+				$participants[$who] = true;
+			}
+		}
+
+		return array_keys($participants);
+	}//end scoringParticipants()
+
+	/**
+	 * The names of the given suppliers.
+	 *
+	 * @param array<int, string> $ids The supplier uuids.
+	 *
+	 * @return array<string, string> Name by supplier uuid; a supplier that cannot be read is left out.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function supplierNames(array $ids): array {
+		$names = [];
+		foreach (array_unique(array_filter($ids)) as $id) {
+			foreach ($this->rows(filters: ['schema' => self::SUPPLIER_SCHEMA, 'id' => $id]) as $supplier) {
+				$name = trim((string)($supplier['legalName'] ?? ($supplier['name'] ?? '')));
+				if ($this->value->idOf(row: $supplier) === $id && $name !== '') {
+					$names[$id] = $name;
+				}
+			}
+		}
+
+		return $names;
+	}//end supplierNames()
+
+	/**
 	 * Register rows matching the filters, each read as an array with its id.
 	 *
 	 * @param array<string, string> $filters The filters, `schema` included.
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function rows(array $filters): array {
 		$found = [];

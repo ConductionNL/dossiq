@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Service\Email;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SenderBlocklistInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * The administered answer to who may open a case by mail.
@@ -87,6 +88,7 @@ class SenderBlocklist implements SenderBlocklistInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function replace(array $entries): void {
 		$cleaned = [];
 		foreach ($entries as $entry) {

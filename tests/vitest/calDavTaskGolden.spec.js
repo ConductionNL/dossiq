@@ -24,16 +24,18 @@ describe('normalizeCalDavTask golden', () => {
 	})
 
 	it('shapes a full task', () => {
-		expect(normalizeCalDavTask({
-			uid: 'u-1',
-			id: 'task.ics',
-			calendarId: 'cal',
-			summary: 'Bellen',
-			objectUuid: 'obj-1',
-			due: '2026-03-12',
-			status: 'needs-action',
-			priority: 1,
-		})).toEqual({
+		expect(
+			normalizeCalDavTask({
+				uid: 'u-1',
+				id: 'task.ics',
+				calendarId: 'cal',
+				summary: 'Bellen',
+				objectUuid: 'obj-1',
+				due: '2026-03-12',
+				status: 'needs-action',
+				priority: 1,
+			}),
+		).toEqual({
 			type: 'task',
 			id: 'u-1',
 			calendarId: 'cal',
@@ -72,23 +74,36 @@ describe('normalizeCalDavTask golden', () => {
 		['2026-03-09', '1 day overdue', true],
 		['2026-03-01', '9 days overdue', true],
 		['2026-03-10', 'Due today', false],
-		['2026-03-11', '1 days', false],
+		['2026-03-11', '1 day', false],
 	])('reads the due date %s', (due, daysText, isOverdue) => {
 		const item = normalizeCalDavTask({ id: 'x', due })
 		expect(item.daysText).toBe(daysText)
 		expect(item.isOverdue).toBe(isOverdue)
 	})
 
-	it.each(['completed', 'cancelled'])('says nothing about the days of a %s task', (status) => {
-		const item = normalizeCalDavTask({ id: 'x', due: '2026-03-01', status })
-		expect(item.daysText).toBe('—')
-		expect(item.isOverdue).toBe(false)
-		expect(item.isCompleted).toBe(status === 'completed')
-	})
+	it.each(['completed', 'cancelled'])(
+		'says nothing about the days of a %s task',
+		(status) => {
+			const item = normalizeCalDavTask({ id: 'x', due: '2026-03-01', status })
+			expect(item.daysText).toBe('—')
+			expect(item.isOverdue).toBe(false)
+			expect(item.isCompleted).toBe(status === 'completed')
+		},
+	)
 
 	it.each([
-		[0, 'normal'], [1, 'urgent'], [3, 'urgent'], [4, 'high'], [5, 'normal'], [6, 'normal'],
-		[7, 'low'], [9, 'low'], [10, 'normal'], ['2', 'urgent'], [undefined, 'normal'], [-1, 'normal'],
+		[0, 'normal'],
+		[1, 'urgent'],
+		[3, 'urgent'],
+		[4, 'high'],
+		[5, 'normal'],
+		[6, 'normal'],
+		[7, 'low'],
+		[9, 'low'],
+		[10, 'normal'],
+		['2', 'urgent'],
+		[undefined, 'normal'],
+		[-1, 'normal'],
 	])('maps iCalendar priority %s to %s', (priority, expected) => {
 		expect(normalizeCalDavTask({ id: 'x', priority }).priority).toBe(expected)
 	})

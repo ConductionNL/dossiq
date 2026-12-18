@@ -15,7 +15,7 @@
  * once" rather than "chased 1 times"; and that a party the server learns before
  * the bundle does is passed through rather than dropped.
  *
- * @spec openspec/changes/pause-reason-with-chasing/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

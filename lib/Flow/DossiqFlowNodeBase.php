@@ -45,7 +45,7 @@ use UnexpectedValueException;
  * transitionContext)` it always got. What changes is who calls it — the flow
  * engine rather than dossiq's private registry.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 abstract class DossiqFlowNodeBase implements ICallFlowNode {
 
@@ -95,7 +95,7 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
      *
      * @return string The namespaced node id.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function getId(): string {
         return $this->nodeId();
@@ -108,7 +108,7 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
      *
      * @return string The icon path.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function getIcon(): string {
         return $this->urls->imagePath('dossiq', 'app-dark.svg');
@@ -125,7 +125,7 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
      *
      * @throws UnexpectedValueException When a required key is missing.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function validateConfig(array $config): void {
         foreach ($this->requiredConfigKeys() as $key) {
@@ -156,7 +156,7 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
      *
      * @throws UnexpectedValueException When the config is unusable.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function execute(FlowNodeCall $call): array {
         $items = $call->items;
@@ -207,7 +207,7 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
      *
      * @return boolean True when available in this scope.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function isAvailableForScope(int $scope): bool {
         return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);

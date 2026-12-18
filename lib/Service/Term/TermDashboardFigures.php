@@ -294,7 +294,7 @@ class TermDashboardFigures {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function onTime(array $perType): array {
-		$decided = array_filter($perType, static fn (array $row): bool => $row['binnenTermijnPct'] !== null);
+		$decided = array_filter($perType, static fn (array $row): bool => $row['withinTermPct'] !== null);
 
 		$labels = [];
 		foreach ($decided as $key => $row) {
@@ -306,9 +306,35 @@ class TermDashboardFigures {
 
 		return [
 			'labels' => $labels,
-			'shares' => array_values(array_map(static fn (array $row): float => (float)$row['binnenTermijnPct'], $decided)),
+			'shares' => array_values(array_map(static fn (array $row): float => (float)$row['withinTermPct'], $decided)),
 		];
 	}//end onTime()
+
+	/**
+	 * The penalty the counted terms owe, in cents: what each term's accruing amounts hold.
+	 *
+	 * Counts the same rows as {@see self::tally()}: every term, or those of one case type.
+	 *
+	 * @param array<int, array<string, mixed>>        $rows     Instance rows.
+	 * @param array<string, mixed>                    $filters  Optional filters (caseType).
+	 * @param array<string, array<string, mixed>>     $accruals Per instance id: `cents`, the definitive (else accrued) amount.
+	 *
+	 * @return int The total in cents.
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function penaltyCents(array $rows, array $filters, array $accruals): int {
+		$total = 0;
+		foreach ($rows as $row) {
+			if (isset($filters['caseType']) === true && (string)($row['caseType'] ?? '') !== $filters['caseType']) {
+				continue;
+			}
+
+			$total += (int)($accruals[(string)($row['id'] ?? '')]['cents'] ?? 0);
+		}
+
+		return $total;
+	}//end penaltyCents()
 
 	/**
 	 * Tally the dashboard KPI counters over the instance rows.
@@ -319,7 +345,7 @@ class TermDashboardFigures {
 	 * @return array{total:int,within:int,missed:int,overrun:int,durations:array<int,int>} Counters plus the collected durations.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function tally(array $rows, array $filters): array {
 		$totals = [

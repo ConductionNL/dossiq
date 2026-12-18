@@ -23,14 +23,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
 use OCA\Dossiq\Service\Outbound\HostResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * The real name lookup, on the two names that answer the same everywhere.
  *
  * @covers \OCA\Dossiq\Service\Outbound\HostResolver
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class HostResolverTest extends TestCase {
 	/**
@@ -59,4 +62,48 @@ class HostResolverTest extends TestCase {
 		$this->assertSame([], $resolver->addressesOf(host: 'nothing.dossiq-test.invalid'));
 		$this->assertIsString($resolver->lastWarning());
 	}//end testANameNothingAnswersForGivesAnEmptyList()
+
+	/**
+	 * The DNS records add their A and AAAA addresses to the system resolver's, once each; a record with neither adds nothing.
+	 *
+	 * @return void
+	 */
+	public function testDnsRecordsAddTheirAddressesOnce(): void {
+		$addresses = FunctionShadow::with(
+			'gethostbynamel',
+			static fn (string $host): array => ['192.0.2.1'],
+			static fn (): array => FunctionShadow::with(
+				'dns_get_record',
+				static fn (string $host, int $type): array => [
+					['type' => 'A', 'ip' => '192.0.2.1'],
+					['type' => 'A', 'ip' => '192.0.2.2'],
+					['type' => 'AAAA', 'ipv6' => '2001:db8::1'],
+					['type' => 'CNAME', 'target' => 'elsewhere.example'],
+				],
+				static fn (): array => (new HostResolver())->addressesOf(host: 'svc.example')
+			)
+		);
+
+		$this->assertSame(['192.0.2.1', '192.0.2.2', '2001:db8::1'], $addresses);
+	}//end testDnsRecordsAddTheirAddressesOnce()
+
+	/**
+	 * When only the system resolver answers, its addresses stand; when the DNS lookup fails too, nothing does.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDnsLookupLeavesTheResolversAnswer(): void {
+		$lookup = static fn (array|false $byName): array => FunctionShadow::with(
+			'gethostbynamel',
+			static fn (string $host): array|false => $byName,
+			static fn (): array => FunctionShadow::with(
+				'dns_get_record',
+				static fn (string $host, int $type): false => false,
+				static fn (): array => (new HostResolver())->addressesOf(host: 'svc.example')
+			)
+		);
+
+		$this->assertSame(['192.0.2.7'], $lookup(['192.0.2.7']));
+		$this->assertSame([], $lookup(false));
+	}//end testAFailedDnsLookupLeavesTheResolversAnswer()
 }//end class

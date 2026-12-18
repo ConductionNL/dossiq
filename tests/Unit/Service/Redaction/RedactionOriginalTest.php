@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use RuntimeException;
  * Unit tests for RedactionOriginal.
  *
  * @covers \OCA\Dossiq\Service\Redaction\RedactionOriginal
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class RedactionOriginalTest extends TestCase {
 

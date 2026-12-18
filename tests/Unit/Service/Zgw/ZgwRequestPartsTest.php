@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -102,7 +102,7 @@ final class ZgwRequestPartsInput {
  *
  * @covers \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwRequestPartsTest extends TestCase {
 
@@ -202,4 +202,29 @@ final class ZgwRequestPartsTest extends TestCase {
 			actual: $parts->baseUrl(request: $request, zgwApi: 'zaken', resource: 'rollen')
 		);
 	}//end testThePathUuidAndTheBaseUrl()
+
+	/**
+	 * A path without a uuid answers the injected one.
+	 *
+	 * @return void
+	 */
+	public function testAPathWithoutAUuidAnswersTheInjectedOne(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getRequestUri')->willReturn('/api/zgw/zaken/v1/rollen');
+
+		$this->assertSame(expected: 'injected', actual: (new ZgwRequestParts())->pathUuid(request: $request, uuid: 'injected'));
+	}//end testAPathWithoutAUuidAnswersTheInjectedOne()
+
+	/**
+	 * An empty php://input is no JSON body: the parameters are the body.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyInputLeavesTheParametersAsTheBody(): void {
+		$parts = new ZgwRequestParts();
+
+		$body = $this->served(input: '', read: fn () => $parts->body(request: $this->request(params: ['uuid' => 'route', 'titel' => 'x'])));
+
+		$this->assertSame(expected: ['uuid' => 'route', 'titel' => 'x'], actual: $body);
+	}//end testAnEmptyInputLeavesTheParametersAsTheBody()
 }//end class

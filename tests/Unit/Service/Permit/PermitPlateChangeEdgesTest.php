@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\Permit\PlateChange
  * @uses   \OCA\Dossiq\Service\Permit\PlateChangeRequest
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PermitPlateChangeEdgesTest extends TestCase {
 

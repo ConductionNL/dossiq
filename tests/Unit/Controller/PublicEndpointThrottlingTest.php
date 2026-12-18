@@ -33,7 +33,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -85,7 +85,7 @@ class PublicEndpointThrottlingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function testEveryPublicEndpointCarriesACeiling(): void {
 		$unthrottled = [];
@@ -143,7 +143,7 @@ class PublicEndpointThrottlingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function testTheSurvivorTokenLookupRefusesASweep(): void {
 		$attributes = (new ReflectionClass(PublicCaseSurvivorController::class))

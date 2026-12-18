@@ -8,7 +8,7 @@
  * rule-span-is-never-toggleable UI mirror of the backend rules-floor
  * invariant.
  *
- * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-4-1
+ * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-4-1
  */
 
 import { describe, expect, it } from 'vitest'

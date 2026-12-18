@@ -141,7 +141,6 @@ it back, and the gesture that destroyed it looked like help.
 - **THEN** the text they typed SHALL still be there
 
 #### Scenario: an empty form takes the template
-@e2e exclude The empty-form half is covered by the vitest beside the guard above.
 
 - **GIVEN** a close form whose outcome text is empty
 - **WHEN** a handler picks a result template
@@ -155,7 +154,6 @@ component that mounts `TemplatePicker` today, so deleting it first would
 remove the only implementation of a requirement that is still written down.
 
 #### Scenario: the picker has one home, and it is reachable
-@e2e exclude Structural, covered by tests/vitest/registryOrphans.spec.js.
 
 - **WHEN** the retirement lands
 - **THEN** exactly one component in `src/` SHALL mount `TemplatePicker`
@@ -179,7 +177,6 @@ copy templates.
 - **THEN** the picker SHALL list both by name
 
 #### Scenario: The template's document type follows into the dossier
-@e2e exclude The handler's type mapping is a PHPUnit test over MergeTemplateHandler with a stubbed template.
 
 - **GIVEN** a template with `documentType` set to an informatieobjecttype
 - **WHEN** the node runs it for a case

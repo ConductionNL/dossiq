@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Transitions\OfferedTransitions
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class OfferedTransitionsStatusNameTest extends TestCase {
 
@@ -152,4 +155,43 @@ class OfferedTransitionsStatusNameTest extends TestCase {
 		$this->assertSame(expected: 'Take on', actual: $result['transitions'][0]['label']);
 		$this->assertSame(expected: 'In progress', actual: $result['transitions'][1]['label']);
 	}//end testATranslatableLabelReadsInTheReadersLanguage()
+
+	/**
+	 * A move without a label of its own is not "only the destination's name".
+	 *
+	 * Every text of an empty label trivially matches; the move keeps its own
+	 * (empty) label and the menu names the destination through toStatusName.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlabelledMoveKeepsItsOwnLabel(): void {
+		$guards = $this->createMock(originalClassName: GuardRegistry::class);
+		$guards->method('evaluateAll')->willReturn([]);
+		$spec = $this->createMock(originalClassName: TransitionSpecReader::class);
+		$spec->method('guardsWithImplicit')->willReturn([]);
+		$spec->method('isRoleHidden')->willReturn(false);
+		$statuses = $this->createMock(originalClassName: StatusDeclarations::class);
+		$statuses->method('isDerivedStatus')->willReturn(false);
+		$statuses->method('nameOf')->willReturnMap([['st-3', 'Besluit']]);
+		$statuses->method('isNameOf')->willReturn(true);
+		$moves = $this->createMock(originalClassName: TransitionDeclarations::class);
+		$moves->method('withheldReasons')->willReturn([]);
+		$moves->method('explanationOf')->willReturn('');
+		$moves->method('closingChoice')->willReturn([]);
+
+		$offer = new OfferedTransitions(guardRegistry: $guards, specReader: $spec, statuses: $statuses, moves: $moves);
+		$result = $offer->from(
+			transitions: [
+				['id' => 't-1', 'fromStatus' => 'st-2', 'toStatus' => 'st-3'],
+				['id' => 't-2', 'label' => '  ', 'fromStatus' => 'st-2', 'toStatus' => 'st-3'],
+			],
+			case: ['caseType' => 'ct-1'],
+			currentId: 'st-2',
+			userId: 'pieter',
+		);
+
+		$this->assertNotSame(expected: 'Besluit', actual: $result['transitions'][0]['label']);
+		$this->assertNotSame(expected: 'Besluit', actual: $result['transitions'][1]['label']);
+		$this->assertSame(expected: 'Besluit', actual: $result['transitions'][0]['toStatusName']);
+	}//end testAnUnlabelledMoveKeepsItsOwnLabel()
 }//end class

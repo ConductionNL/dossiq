@@ -38,7 +38,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class ListenerRegistrar {
 	/**
@@ -46,7 +46,7 @@ class ListenerRegistrar {
 	 *
 	 * The bezwaar listeners that declare a register/schema interest are NOT
 	 * registered here — they are subscribed from boot() by
-	 * {@see ObjectionSubscriptionRegistrar}, because the OpenRegister
+	 * {@see NarrowedSubscriptionRegistrar}, because the OpenRegister
 	 * `ObjectEventSubscription` guard only resolves once every app's register()
 	 * has run.
 	 *
@@ -60,9 +60,8 @@ class ListenerRegistrar {
 		(new ObjectListenerRegistrar())->register(context: $context);
 		(new ImmutabilityListenerRegistrar())->register(context: $context);
 		(new CaseTypeListenerRegistrar())->register(context: $context);
-		(new CasePriorityListenerRegistrar())->register(context: $context);
 		(new DerivedStatusListenerRegistrar())->register(context: $context);
-		(new ObjectionListenerRegistrar())->register(context: $context);
+		(new UnnarrowedListenerRegistrar())->register(context: $context);
 		(new WorkflowListenerRegistrar())->register(context: $context);
 		(new IntakeObligationListenerRegistrar())->register(context: $context);
 		(new TermTimerRegistrar())->register(context: $context);

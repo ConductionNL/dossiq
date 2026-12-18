@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-as-a-first-class-record/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTaskController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
 use OCP\AppFramework\Http;
@@ -69,9 +69,9 @@ class CaseTaskControllerTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -102,7 +102,7 @@ class CaseTaskControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->completion = $this->createMock(originalClassName: CaseTaskActions::class);
 		$this->attachments = $this->createMock(originalClassName: TaskAttachmentService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
@@ -173,7 +173,7 @@ class CaseTaskControllerTest extends TestCase {
 	public function testTheGuardIsAskedAboutTheTasksOwnCase(): void {
 		$this->completion->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-7']);
 		$this->guard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('case-7')
 			->willReturn(false);
 		$this->completion->expects($this->never())->method('complete');
@@ -190,7 +190,7 @@ class CaseTaskControllerTest extends TestCase {
 	 */
 	public function testABlankRequiredFieldNamesTheField(): void {
 		$this->completion->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-7']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->completion->method('complete')->willThrowException(new RuntimeException('required_field:verslag'));
 
 		$response = $this->controller()->complete(taskId: 'task-1');
@@ -211,7 +211,7 @@ class CaseTaskControllerTest extends TestCase {
 	 */
 	public function testAnUnresolvableEffectRefusesTheCompletion(): void {
 		$this->completion->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-7']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->completion->method('complete')->willThrowException(
 			new RuntimeException('unresolvable_effect:teleport')
 		);
@@ -233,7 +233,7 @@ class CaseTaskControllerTest extends TestCase {
 	 */
 	public function testARefusedClaimKeepsTheEnginesReason(): void {
 		$this->completion->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-7']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->completion->method('claim')->willThrowException(
 			new RuntimeException('The task engine answers no claim act.')
 		);
@@ -253,7 +253,7 @@ class CaseTaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAttachIsRefusedWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->attachments->expects($this->never())->method('bind');
 
 		$response = $this->controller()->attach(caseId: 'case-1', taskId: 'task-1');
@@ -267,7 +267,7 @@ class CaseTaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAttachAnswersWhatIsHeld(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->attachments->method('bind')->willReturn([['task' => 'task-1', 'file' => 'file-7']]);
 
 		$response = $this->controller()->attach(caseId: 'case-1', taskId: 'task-1');
@@ -282,7 +282,7 @@ class CaseTaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDetachTakesTheWriteGuard(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->attachments->method('release')->willReturn([]);
 
 		$response = $this->controller()->detach(caseId: 'case-1', taskId: 'task-1', fileId: 'file-7');
@@ -300,7 +300,7 @@ class CaseTaskControllerTest extends TestCase {
 		$userSession = $this->createMock(originalClassName: IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 		$this->userSession = $userSession;
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 
 		$response = $this->controller()->attach(caseId: 'case-1', taskId: 'task-1');
 
@@ -314,7 +314,7 @@ class CaseTaskControllerTest extends TestCase {
 	 */
 	public function testOtherRefusalsKeepTheirCodeAndStatus(): void {
 		$this->completion->method('find')->willReturn(['id' => 'task-1', 'objectUuid' => 'case-7']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$codes = ['task_not_found', 'case_not_found:case-7', 'storage_unavailable', 'locked', ''];
 		$this->completion->method('complete')->willReturnCallback(
 			static function () use (&$codes): array {

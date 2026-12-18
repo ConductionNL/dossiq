@@ -39,9 +39,17 @@ use OCA\Dossiq\Listener\Support\ActsOnStatusEntry;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Auto-assigns the default BAC when bezwaar enters "Hearing planned".
+ *
+ * STAYS IN DOSSIQ AS THE FALLBACK. Committees are the decision app's when it is
+ * installed and stay local when it is not: decidiq is an optional dependency,
+ * so the local committee schema is a permanent branch, not a migration window
+ * (migrate-committees-to-decidiq REQ-MCD-003; Ruben, 8 Dec 2026). That is why
+ * procedures-are-configuration-dossiq T10 records this C13 class as kept,
+ * not moved.
  *
  * @implements IEventListener<Event>
  *
@@ -88,6 +96,7 @@ class ObjectionAdviceRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$this->actOnStatusEntry(
 			event: $event,

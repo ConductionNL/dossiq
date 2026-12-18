@@ -64,6 +64,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseCustodyChainTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -141,6 +142,35 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertSame('jan', $second['movedBy'], 'And so is the person who made it.');
 		self::assertSame($second, $opened, 'move() returns the holding that is now open.');
 	}//end testATransferClosesOneHoldingAndOpensTheNext()
+
+	/**
+	 * A holding opened without a unit (a case registered with only a handler) is read back
+	 * with a null unit; the move still closes it, writing the empty unit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	public function testAHoldingWithoutAUnitIsClosedByTheNextMove(): void {
+		$this->store->seed(
+			schema: 'caseCustody',
+			uuid: 'holding-1',
+			row: ['caseId' => 'case-1', 'organisationUnit' => null, 'handler' => 'jan', 'from' => '2026-03-03T09:00:00+01:00', 'until' => '', 'open' => true, 'sequence' => 1],
+		);
+
+		$this->chain()->move(
+			caseId: 'case-1',
+			organisationUnit: 'toezicht',
+			handler: 'sofie',
+			reason: 'Dit is handhaving',
+			movedBy: 'jan',
+			movedAt: '2026-04-12T14:30:00+02:00',
+		);
+
+		$first = $this->store->row(schema: 'caseCustody', uuid: 'holding-1');
+		self::assertFalse($first['open'], 'The holding without a unit is closed by the move.');
+		self::assertSame('', $first['organisationUnit'], 'Its unit is written as empty, not as null.');
+	}//end testAHoldingWithoutAUnitIsClosedByTheNextMove()
 
 	/**
 	 * After any move, exactly one holding is open.
@@ -414,6 +444,71 @@ class CaseCustodyChainTest extends TestCase {
 			self::assertInstanceOf(\RuntimeException::class, $e->getPrevious());
 		}
 	}//end testWithoutARegisterTheChainIsEmptyAndAMoveIsRefused()
+
+	/**
+	 * A case whose start date lies ahead is held from now, not from that date.
+	 *
+	 * Seen live: a case registered on 12 Dec with start date 14 Dec opened a
+	 * holding from 14 Dec, and its first handover closed it on 12 Dec, so the
+	 * holding ended before it began.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	public function testAFirstHoldingNeverBeginsAfterNow(): void {
+		$chain = $this->chainAt(instant: '2026-12-12T16:21:00+00:00');
+
+		$opened = $chain->begin(
+			caseId: 'case-1',
+			organisationUnit: 'vergunningen',
+			handler: 'jan',
+			from: '2026-12-14',
+			reason: 'Registered',
+			movedBy: 'jan',
+		);
+		self::assertNotNull(actual: $opened);
+		self::assertSame(expected: '2026-12-12T17:21:00+01:00', actual: $opened['from'], message: 'A holding cannot begin after the moment it is written.');
+
+		$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'Overdracht', movedBy: 'jan');
+		[$first] = $chain->holdings(caseId: 'case-1');
+		self::assertSame(expected: $first['from'], actual: $first['until'], message: 'The first holding ends no earlier than it began.');
+	}//end testAFirstHoldingNeverBeginsAfterNow()
+
+	/**
+	 * A start date in the past still dates the first holding back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	public function testAFirstHoldingFromThePastKeepsItsDate(): void {
+		$opened = $this->chainAt(instant: '2026-12-12T16:21:00+00:00')->begin(
+			caseId: 'case-1',
+			organisationUnit: 'vergunningen',
+			handler: 'jan',
+			from: '2026-03-03',
+			reason: 'Registered',
+			movedBy: 'jan',
+		);
+		self::assertNotNull(actual: $opened);
+		self::assertSame(expected: '2026-03-03T00:00:00+01:00', actual: $opened['from']);
+	}//end testAFirstHoldingFromThePastKeepsItsDate()
+
+	/**
+	 * The chain under test, its clock frozen at one instant.
+	 *
+	 * @param string $instant The moment the clock reports.
+	 *
+	 * @return CaseCustodyChain The chain.
+	 */
+	private function chainAt(string $instant): CaseCustodyChain {
+		return new CaseCustodyChain(
+			settingsService: $this->settings(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			dates: $this->caseDates(clock: $this->clockFixedAt(instant: $instant)),
+		);
+	}//end chainAt()
 
 	/**
 	 * The chain under test, wired to the in-memory store.

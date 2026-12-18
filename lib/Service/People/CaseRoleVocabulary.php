@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * The instance's role types, written onto the case schema as the roles a
@@ -83,6 +84,7 @@ class CaseRoleVocabulary implements CaseRoleVocabularyInterface {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-002-the-case-schema-shall-declare-the-instances-role-types-as-its-link-vocabulary
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-the-generic-party-roles-req-role-012
 	 */
+	#[Override]
 	public function sync(): int {
 		try {
 			$roles = $this->vocabulary();

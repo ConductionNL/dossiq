@@ -19,6 +19,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class PlannedFollowUpDueDateTest extends TestCase {
 

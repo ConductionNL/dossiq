@@ -125,8 +125,8 @@ describe('tour tasks name the menu label of their target', () => {
 })
 
 describe('the Dutch catalogue follows the tour tasks', () => {
-	const nl = readJson('l10n', 'nl.json').translations
-	const en = readJson('l10n', 'en.json').translations
+	const nl = readJson('l10n', 'source', 'nl.json').translations
+	const en = readJson('l10n', 'source', 'en.json').translations
 
 	it.each(tourSteps.map((step) => [step.task]))(
 		'"%s" has an English and a Dutch entry',

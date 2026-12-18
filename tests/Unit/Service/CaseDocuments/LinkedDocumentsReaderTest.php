@@ -19,6 +19,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\LinkedDocumentsReader;
 use OCP\Files\Folder;
+use OCP\Files\NotFoundException;
 use OCP\Files\Node;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -178,4 +179,23 @@ class LinkedDocumentsReaderTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $reader->linkedDocuments(caseId: self::CASE_B));
 	}//end testNothingIsReadWithoutOpenRegister()
+
+	/**
+	 * A case folder that cannot be read does not hide a document: the record still lists as a linked row.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCaseFolderStillListsTheDocument(): void {
+		$this->objects->joins = [['informatieobject' => 'rec-linked', 'case' => self::CASE_B]];
+		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder->expects($this->once())->method('getById')->with(200)->willThrowException(new NotFoundException('gone'));
+		$this->projection->method('folderOf')->willReturn($folder);
+		$this->store->method('findRecord')->willReturn(['id' => 'rec-linked', 'fileName' => 'besluit.pdf', 'fileId' => 200]);
+		$this->store->method('joinsFor')->willReturn([]);
+
+		$items = $this->reader->linkedDocuments(caseId: self::CASE_B);
+
+		$this->assertCount(expectedCount: 1, haystack: $items, message: 'an unreadable folder is not proof the file is the case\'s own');
+		$this->assertSame(expected: 'rec-linked', actual: $items[0]['id']);
+	}//end testAnUnreadableCaseFolderStillListsTheDocument()
 }//end class

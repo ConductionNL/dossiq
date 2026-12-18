@@ -13,13 +13,15 @@
  * What keeps the fix is that the attention child reads both off the case it
  * is handed, which this asserts on the declaration.
  *
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
 const widget = (id) => caseDetail.config.widgets.find((entry) => entry.id === id)
 
@@ -27,7 +29,9 @@ describe('the banner row', () => {
 	it('draws the markers and the risk assessment the case carries', () => {
 		const stack = widget('case-banner-stack')
 		expect(stack.type).toBe('sections')
-		expect(stack.content.sections.map((section) => section.widgetId)).toContain('case-attention')
+		expect(stack.content.sections.map((section) => section.widgetId)).toContain(
+			'case-attention',
+		)
 
 		const attention = widget('case-attention')
 		expect(attention.type).toBe('attention-flag')

@@ -38,7 +38,6 @@ namespace OCA\Dossiq\Service\Term;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
@@ -60,6 +59,20 @@ class TermDefinitions {
 	private array $cache = [];
 
 	/**
+	 * Per-request definition rows keyed by case type, before today's filter.
+	 *
+	 * The search is unscoped, so the rows do not depend on who asks. A case
+	 * create resolves its terms more than once (the deadline forecast before
+	 * the store, the binding after it), and each resolution asked the store
+	 * again. Kept in a web request only, and only when not empty. Forgotten
+	 * when the definition schema is written
+	 * ({@see \OCA\Dossiq\Listener\RequestReadsForgetListener}).
+	 *
+	 * @var array<string, array<int, array<string, mixed>>>
+	 */
+	private array $rows = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService     $settingsService Register and schema ids, and the object service.
@@ -67,12 +80,14 @@ class TermDefinitions {
 	 * @param WorkingDayRoll|null      $roll            Counts a term in working days when its definition asks.
 	 * @param TermTimerService|null $timer           The one Algemene termijnenwet roll. Absent, an end
 	 *        date is answered unrolled, which is what every build without an engine already did.
+	 * @param bool $keepsReads Keep definitions for the rest of the request; off in a CLI process.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?WorkingDayRoll $roll = null,
 		private readonly ?TermTimerService $timer = null,
+		private readonly bool $keepsReads = PHP_SAPI !== 'cli',
 	) {
 	}//end __construct()
 
@@ -89,6 +104,7 @@ class TermDefinitions {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function activeFor(string $caseType): ?array {
 		if (isset($this->cache[$caseType]) === true) {
@@ -103,7 +119,7 @@ class TermDefinitions {
 		$active = array_values(
 			array_filter(
 				$this->allActiveFor(caseType: $caseType),
-				static fn (array $row): bool => self::isStatutory(definitie: $row)
+				static fn (array $row): bool => (new TermDefinitionReadings())->isStatutory(definitie: $row)
 			)
 		);
 		if (count($active) === 0) {
@@ -138,6 +154,10 @@ class TermDefinitions {
 			return [];
 		}
 
+		if (array_key_exists($caseType, $this->rows) === true) {
+			return $this->activeNewestFirst(rows: $this->rows[$caseType]);
+		}
+
 		try {
 			$rows = $this->searchObjectsAsArraysUnscoped(
 				objectService: $objectService,
@@ -150,8 +170,34 @@ class TermDefinitions {
 			return [];
 		}
 
+		// Only a web request keeps them, and only when there are any: a CLI
+		// process (cron, occ) runs for minutes and sees other processes'
+		// writes, and a case type without definitions may get one later in
+		// the same run, as activeFor() already allows.
+		if ($rows !== [] && $this->keepsReads === true) {
+			$this->rows[$caseType] = $rows;
+		}
+
 		return $this->activeNewestFirst(rows: $rows);
 	}//end allActiveFor()
+
+	/**
+	 * Forget the definitions kept in this request when their schema was written.
+	 *
+	 * @param string $schemaId The written schema's id; empty forgets everything.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function forgetSchema(string $schemaId): void {
+		$schemaId   = trim($schemaId);
+		$configured = (string)$this->settingsService->getConfigValue('termijn_definitie_schema');
+		if ($schemaId === '' || $configured === '' || $configured === $schemaId) {
+			$this->rows  = [];
+			$this->cache = [];
+		}
+	}//end forgetSchema()
 
 	/**
 	 * The definitions valid today, newest validFrom first.
@@ -197,90 +243,6 @@ class TermDefinitions {
 	}//end filterActiveDefinities()
 
 	/**
-	 * The counting mode a definition declares.
-	 *
-	 * Static, because the timer service asks the same question of the same row
-	 * and two readings of one declaration is how the badge and the engine come
-	 * to count down to different dates. An absent or unknown value reads as
-	 * calendar days: every definition written before this property existed
-	 * counts them, and an Awb beslistermijn counts them by law.
-	 *
-	 * @param array<string, mixed> $definitie The definition.
-	 *
-	 * @return string One of the two modes.
-	 *
-	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
-	 */
-	public static function countingModeOf(array $definitie): string {
-		$declared = trim((string)($definitie['countingMode'] ?? ''));
-
-		if ($declared === WorkingDayRoll::MODE_WORKING_DAYS) {
-			return WorkingDayRoll::MODE_WORKING_DAYS;
-		}
-
-		return WorkingDayRoll::MODE_CALENDAR_DAYS;
-	}//end countingModeOf()
-
-	/**
-	 * Whether a definition sets the statutory term.
-	 *
-	 * An absent kind reads as statutory, because every definition written
-	 * before the kinds existed is one; an unknown kind reads as statutory too,
-	 * the same reading {@see TermKind::ofInstance()} gives an instance.
-	 *
-	 * @param array<string, mixed> $definitie The definition.
-	 *
-	 * @return bool True when it sets the statutory term.
-	 *
-	 * @spec openspec/specs/termijn-binding/spec.md
-	 */
-	public static function isStatutory(array $definitie): bool {
-		$declared = trim((string)($definitie['kind'] ?? ''));
-		if ($declared === '' || in_array($declared, TermKind::ALL, true) === false) {
-			return true;
-		}
-
-		return $declared === TermKind::STATUTORY;
-	}//end isStatutory()
-
-	/**
-	 * The planned clock a case gets: the case type's own lead time, else the
-	 * service norm a `planned` definition declares.
-	 *
-	 * THE CASE TYPE'S OWN LEAD TIME WINS. A planned definition fills in only
-	 * when the case type declares none, so no case type that already carries
-	 * a planned lead time moves. That lead time counts working days, as its
-	 * schema says; a definition counts in the mode it declares, and the
-	 * shipped service norms count calendar days so they end on the
-	 * processing deadline the case type shows.
-	 *
-	 * @param int                       $declaredDays The case type's `plannedLeadTime` in days, 0 when undeclared.
-	 * @param array<string, mixed>|null $definition   The `planned` definition that resolved, if any.
-	 *
-	 * @return array{days: int, mode: string, extra: array<string, string>} The clock, with the
-	 *         fields to write on its instance. Zero days means no planned clock.
-	 *
-	 * @spec openspec/specs/termijn-binding/spec.md
-	 */
-	public static function plannedClock(int $declaredDays, ?array $definition): array {
-		if ($declaredDays > 0 || $definition === null) {
-			return ['days' => $declaredDays, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []];
-		}
-
-		$extra = [];
-		$definitionId = trim((string)($definition['id'] ?? ''));
-		if ($definitionId !== '') {
-			$extra['deadlineDefinition'] = $definitionId;
-		}
-
-		return [
-			'days' => (int)($definition['standardDurationDays'] ?? 0),
-			'mode' => self::countingModeOf(definitie: $definition),
-			'extra' => $extra,
-		];
-	}//end plannedClock()
-
-	/**
 	 * The end date of a term, counted in the mode its definition declares and
 	 * rolled off a day the Algemene termijnenwet does not allow a term to end on.
 	 *
@@ -318,9 +280,10 @@ class TermDefinitions {
 	 * @return DateTimeImmutable The counted end date.
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function countedEndDateFor(DateTimeImmutable $start, int $days, array $definitie): DateTimeImmutable {
-		$mode = self::countingModeOf(definitie: $definitie);
+		$mode = (new TermDefinitionReadings())->countingModeOf(definitie: $definitie);
 		if ($mode !== WorkingDayRoll::MODE_WORKING_DAYS || $this->roll === null) {
 			return self::plusDays(start: $start, days: $days);
 		}

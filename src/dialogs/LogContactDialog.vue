@@ -20,7 +20,7 @@
 	who called, visible to the applicant. The KCC fields the form never asked
 	(identification method, nature, employee) are filled by the service.
 
-	@spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	@spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 -->
 <template>
 	<CnDialog
@@ -47,7 +47,7 @@
 					label="label" />
 			</div>
 
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="startTime"
 				data-testid="log-contact-start"
 				type="datetime"
@@ -144,11 +144,11 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import PhoneLogOutline from 'vue-material-design-icons/PhoneLogOutline.vue'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import {
 	logContactMoment,
@@ -161,9 +161,9 @@ export default {
 	name: 'LogContactDialog',
 
 	components: {
+		LabelledDatePicker,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDateTimePicker,
 		NcSelect,
 		CnDialog,
 		NcTextArea,
@@ -191,14 +191,17 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
 		channels() {
 			return [
 				{ value: 'phone', label: t('dossiq', 'Phone') },
 				{ value: 'email', label: t('dossiq', 'Email') },
 				{ value: 'balie', label: t('dossiq', 'Service desk') },
 				{ value: 'brief', label: t('dossiq', 'Letter') },
-				{ value: 'webformulier', label: portalName() || t('dossiq', 'Web form') },
+				{
+					value: 'webformulier',
+					label: portalName() || t('dossiq', 'Web form'),
+				},
 				{ value: 'chat', label: t('dossiq', 'Chat') },
 				{ value: 'social_media', label: t('dossiq', 'Social media') },
 			]
@@ -212,7 +215,7 @@ export default {
 			]
 		},
 
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
 		channelLabel() {
 			return (
 				this.channels.find((option) => option.value === this.channel)?.label
@@ -220,7 +223,7 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
+		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02 */
 		canSave() {
 			return (
 				this.busy === false
@@ -237,7 +240,7 @@ export default {
 		 * Save the moment on this case and show what pipelinq said.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 		 */
 		async save() {
 			this.busy = true

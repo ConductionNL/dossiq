@@ -7,7 +7,7 @@
  * The rules that decide which party a submitted correspondent names, and
  * which correspondent a direction lets a document carry.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testATypedNameIsDroppedAndTheSamePartysUuidIsKept(): void {
 		$typed = $this->rules->resolve(
@@ -81,7 +81,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testAPartyOfAnotherCaseIsDropped(): void {
 		$resolved = $this->rules->resolve(
@@ -100,7 +100,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	public function testAnAddressResolvesToThePartyHoldingItWhateverTheCasing(): void {
 		$this->assertSame(
@@ -128,7 +128,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testALinkWithoutAPartyUuidResolvesToItsContactUid(): void {
 		$this->assertSame(
@@ -148,7 +148,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
 	 */
 	public function testASenderOnAnOutgoingDocumentIsDroppedAndTheRecipientsAreKept(): void {
 		$outgoing = $this->rules->resolve(
@@ -186,7 +186,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-012-direction-decides-which-correspondent-a-document-may-carry
 	 */
 	public function testAnUnknownDirectionAllowsBoth(): void {
 		$this->assertSame(
@@ -205,7 +205,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testAnOptionObjectAndASingleValueAreBothRead(): void {
 		$object = $this->rules->resolve(
@@ -238,7 +238,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
 	 */
 	public function testTheSameAddresseeNamedTwiceIsStoredOnce(): void {
 		$resolved = $this->rules->resolve(
@@ -256,7 +256,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testAStoredCorrespondentIsNamedAndAnUnknownOneIsNotBlank(): void {
 		$this->assertSame(
@@ -279,7 +279,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testADocumentIsDescribedWithNamesForItsCorrespondents(): void {
 		$described = $this->rules->describe(
@@ -301,7 +301,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testADocumentWithoutCorrespondentsIsDescribedAsEmpty(): void {
 		$this->assertSame(
@@ -323,7 +323,7 @@ class DocumentCorrespondentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testAFilterMatchesASenderAnAddresseeAndNobodyElse(): void {
 		$letter = ['sender' => '', 'recipients' => ['party-council']];

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Re-syncs the case role vocabulary when a role type is created, changed or
@@ -80,6 +81,7 @@ class RoleTypeVocabularyListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-002-the-case-schema-shall-declare-the-instances-role-types-as-its-link-vocabulary
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->entityOf(event: $event);
 		if ($entity === null || $this->isRoleType(entity: $entity) === false) {

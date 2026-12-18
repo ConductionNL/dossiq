@@ -21,7 +21,7 @@
  *    that must equally have a route, or a merged case's link stays on the
  *    case nobody works on.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'
@@ -35,7 +35,9 @@ const manifest = JSON.parse(
 const registrySource = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 const iconsSource = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const publicPage = fs.readFileSync(
 	path.join(ROOT, 'src', 'views', 'public', 'PublicStatusPage.vue'),
 	'utf8',
@@ -64,13 +66,20 @@ describe('Merge into, on the case page', () => {
 		expect(action.target).toBe('CnActionDialog')
 		expect(action.props.objectId).toBe('@objectId')
 		expect(registrySource).not.toContain('CaseMergeDialog')
-		expect(fs.existsSync(path.join(ROOT, 'src', 'dialogs', 'CaseMergeDialog.vue'))).toBe(false)
+		expect(
+			fs.existsSync(path.join(ROOT, 'src', 'dialogs', 'CaseMergeDialog.vue')),
+		).toBe(false)
 	})
 
 	it('searches the survivor among the cases, leaving out the case in hand and picking none', () => {
 		const [field] = mergeAction().props.config.fields
 
-		expect(field).toMatchObject({ field: 'into', type: 'search', excludeSelf: true, source: { register: 'dossiq', schema: 'case' } })
+		expect(field).toMatchObject({
+			field: 'into',
+			type: 'search',
+			excludeSelf: true,
+			source: { register: 'dossiq', schema: 'case' },
+		})
 		expect(field.default).toBeUndefined()
 		expect(field.required).not.toBe(false)
 	})
@@ -80,9 +89,24 @@ describe('Merge into, on the case page', () => {
 		const [field] = config.fields
 
 		expect(config.reason.required).not.toBe(false)
-		expect([config.title, field.label, field.placeholder, config.reason.label, config.confirm.label].map((key) => nl[key]))
-			.toEqual(['Samenvoegen met een andere zaak', 'Zoek de zaak om in op te gaan', 'Zaaknummer of een woord uit de titel', 'Waarom dit één zaak is', 'Samenvoegen'])
-		expect(nl[config.subtitle]).toBe('Partijen, documenten en objecten gaan naar de zaak die je kiest.')
+		expect(
+			[
+				config.title,
+				field.label,
+				field.placeholder,
+				config.reason.label,
+				config.confirm.label,
+			].map((key) => nl[key]),
+		).toEqual([
+			'Samenvoegen met een andere zaak',
+			'Zoek de zaak om in op te gaan',
+			'Zaaknummer of een woord uit de titel',
+			'Waarom dit één zaak is',
+			'Samenvoegen',
+		])
+		expect(nl[config.subtitle]).toBe(
+			'Partijen, documenten en objecten gaan naar de zaak die je kiest.',
+		)
 		expect(nl[config.doneText]).toBeTruthy()
 	})
 
@@ -102,7 +126,10 @@ describe('Merge into, on the case page', () => {
 	})
 
 	it('confirms against a url a route answers', () => {
-		expect(mergeAction().props.config.confirm.request).toEqual({ method: 'POST', url: '/apps/dossiq/api/case/@objectId/merge' })
+		expect(mergeAction().props.config.confirm.request).toEqual({
+			method: 'POST',
+			url: '/apps/dossiq/api/case/@objectId/merge',
+		})
 		expect(routes).toContain("'url' => '/api/case/{caseId}/merge'")
 		expect(routes).toContain("'name' => 'caseMerge#merge'")
 	})

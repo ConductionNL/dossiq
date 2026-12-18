@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseRebindController;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -61,9 +61,9 @@ final class CaseRebindControllerTest extends TestCase {
 	/**
 	 * The case access guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $access;
+	private CaseAccessQuestion&MockObject $access;
 
 	/**
 	 * The session.
@@ -97,7 +97,7 @@ final class CaseRebindControllerTest extends TestCase {
 			fn (string $name, mixed $default = null): mixed => ($this->params[$name] ?? $default)
 		);
 		$this->rebind = $this->createMock(CaseRebindService::class);
-		$this->access = $this->createMock(CaseAccessGuard::class);
+		$this->access = $this->createMock(CaseAccessQuestion::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -127,7 +127,7 @@ final class CaseRebindControllerTest extends TestCase {
 		}
 
 		$this->session->method('getUser')->willReturn($user);
-		$this->access->method('hasCaseMutationAccess')->willReturn($mayWrite);
+		$this->access->method('allowsHandle')->willReturn($mayWrite);
 	}//end signIn()
 
 	/**
@@ -271,4 +271,40 @@ final class CaseRebindControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		self::assertSame(['message' => 'The case was not rebound.', 'error' => 'rebind-failed'], $response->getData());
 	}//end testAFailureIsLoggedAndAnswers500()
+
+	/**
+	 * A refused options question answers its rule, not a 500.
+	 *
+	 * @return void
+	 */
+	public function testARefusedOptionsQuestionAnswersItsRule(): void {
+		$this->signIn('coord');
+		$this->rebind->method('mayRebind')->willReturn(true);
+		$this->rebind->method('options')->willThrowException(
+			new RefusedException(rule: 'case-closed', sentence: 'A closed case keeps its type.')
+		);
+		$this->logger->expects(self::never())->method('error');
+
+		$response = $this->controller->options('case-1');
+
+		self::assertSame(RefusedException::STATUS_REFUSED, $response->getStatus());
+		self::assertSame('case-closed', $response->getData()['error']);
+	}//end testARefusedOptionsQuestionAnswersItsRule()
+
+	/**
+	 * A rebind that breaks is logged under its own operation and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testABrokenRebindIsLoggedAndAnswers500(): void {
+		$this->signIn('coord');
+		$this->rebind->method('rebind')->willThrowException(new RuntimeException('lock timeout'));
+		$this->logger->expects(self::once())->method('error')
+			->with('CaseRebindController: rebind failed', ['exception' => 'lock timeout']);
+
+		$response = $this->controller->rebind('case-1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['message' => 'The case was not rebound.', 'error' => 'rebind-failed'], $response->getData());
+	}//end testABrokenRebindIsLoggedAndAnswers500()
 }//end class

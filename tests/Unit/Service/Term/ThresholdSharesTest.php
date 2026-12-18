@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * A quarter of the term means the same thing on every term and a different
  * date on each, which is the whole point of declaring a share.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class ThresholdSharesTest extends TestCase {
 	/**

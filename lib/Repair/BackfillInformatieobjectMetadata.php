@@ -73,7 +73,7 @@ class BackfillInformatieobjectMetadata implements IRepairStep {
 	 * @param IRootFolder $rootFolder Nextcloud root folder.
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -209,7 +209,7 @@ class BackfillInformatieobjectMetadata implements IRepairStep {
 	 *
 	 * @return array{created: int, skipped: int, existing: array<int, string>} Counts plus the grown filename list.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function backfillFolderNode(InformatieobjectTarget $target, array $folder): array {
 		['node' => $node, 'existing' => $existing] = $folder;

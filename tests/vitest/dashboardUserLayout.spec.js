@@ -99,8 +99,8 @@ const RESERVED_FILTER_KEYS = new Set([
 	'_archived',
 ])
 
-describe('the layout of a dashboard is the administrator\'s, through buildiq', () => {
-	it('keeps no reader\'s own arrangement on any page', () => {
+describe("the layout of a dashboard is the administrator's, through buildiq", () => {
+	it("keeps no reader's own arrangement on any page", () => {
 		// Ruben, 18 October 2026: layout is buildiq's. See layoutIsBuildiqs.spec.js
 		// for why `userLayout` would keep buildiq's geometry out of the manifest.
 		const carrying = (manifest.pages || [])
@@ -109,7 +109,7 @@ describe('the layout of a dashboard is the administrator\'s, through buildiq', (
 		expect(carrying).toEqual([])
 	})
 
-	it('draws no in-page Edit button on any page: changing the layout is buildiq\'s', () => {
+	it("draws no in-page Edit button on any page: changing the layout is buildiq's", () => {
 		// Ruben, 18 October 2026: "indeling aanpassen needs to go everywhere,
 		// that's a buildiq functionality under the buildiq button".
 		// CnDashboardPage draws its Edit toggle only with `allowEdit`.
@@ -165,13 +165,17 @@ describe('the two lists a handler wants are offered by name', () => {
 		// adds a preset as declared, so a preset without its widget type or
 		// title arrives as an untyped or untitled card.
 		for (const preset of offered) {
-			expect(preset.widget?.type, `${preset.id} has no widget type`).toBe(preset.kind)
+			expect(preset.widget?.type, `${preset.id} has no widget type`).toBe(
+				preset.kind,
+			)
 			expect(preset.widget?.title, `${preset.id} has no title`).toBeTruthy()
 		}
 	})
 
 	it('offers a reader no add-widget dialog: no page lets them edit', () => {
-		const editable = manifest.pages.filter((p) => p.config && p.config.allowEdit === true).map((p) => p.id)
+		const editable = manifest.pages
+			.filter((p) => p.config && p.config.allowEdit === true)
+			.map((p) => p.id)
 		expect(editable).toEqual([])
 	})
 

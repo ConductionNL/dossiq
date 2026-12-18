@@ -11,9 +11,16 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const fragment = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.d/88-postvak.json'), 'utf8'))
+const fragment = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../src/manifest.d/88-postvak.json'),
+		'utf8',
+	),
+)
 const columns = fragment.pages.find((p) => p.id === 'Postvak').config.columns
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 describe('Postvak cell wording', () => {
 	it('words the proposal as "Lijkt op {value}"', () => {
@@ -24,14 +31,19 @@ describe('Postvak cell wording', () => {
 
 	it('wraps a long subject over lines instead of cutting it, as DqInbox shows the whole subject', () => {
 		const message = columns.find((col) => col.key === 'subject')
-		expect(message.cellClass.split(' ')).toEqual(['cn-cell--strong', 'cn-cell--wrap'])
+		expect(message.cellClass.split(' ')).toEqual([
+			'cn-cell--strong',
+			'cn-cell--wrap',
+		])
 	})
 
 	it('names a message without a proposal "Geen zaak" as a pill, and marks Team queue in the menu, as DqInbox does', () => {
 		const proposal = columns.find((col) => col.key === 'suggestion.identifier')
 		expect(proposal.widgetProps.emptyLabel).toBe('No case')
 		expect(nl['No case']).toBe('Geen zaak')
-		expect(fragment.pages.find((p) => p.id === 'Postvak').menuEntry).toBe('Queue')
+		expect(fragment.pages.find((p) => p.id === 'Postvak').menuEntry).toBe(
+			'Queue',
+		)
 	})
 
 	it('names the channel and the mailbox a message came to', () => {

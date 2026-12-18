@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Kernel\Contracts\TaskToolsInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CreateTaskHandler;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
@@ -39,7 +39,7 @@ use OCP\IUserSession;
 /**
  * Tools that add work to a case.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 class TaskTools implements TaskToolsInterface {
 
@@ -56,13 +56,13 @@ class TaskTools implements TaskToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession      $userSession     The caller's session.
-	 * @param CaseAccessGuard   $caseAccess      Answers whether the caller may change the case.
+	 * @param CaseAccessQuestionInterface   $caseAccess      Answers whether the caller may change the case.
 	 * @param CreateTaskHandler $handler         Writes the task, as a status change does.
 	 * @param CaseStatusStore   $cases           Reads the case with the caller's own rights, as a status change does.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly CreateTaskHandler $handler,
 		private readonly CaseStatusStore $cases,
 	) {
@@ -81,7 +81,7 @@ class TaskTools implements TaskToolsInterface {
 	 *
 	 * @return array<string, mixed> `{taskId}`, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'createTask',
@@ -139,7 +139,7 @@ class TaskTools implements TaskToolsInterface {
 			return $this->error(code: 'not_found', message: 'The case was not found.');
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $run->caseId, user: $run->user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $run->caseId, user: $run->user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not add work to this case.');
 		}
 

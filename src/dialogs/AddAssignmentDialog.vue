@@ -3,7 +3,8 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="true"
 		:name="t('dossiq', 'Add role assignment')"
 		@update:open="
@@ -18,10 +19,10 @@
 				}}</label>
 				<NcTextField
 					id="aa-person"
-					:modelValue="form.persoonId"
-					:error="!!errors.persoonId"
-					:helperText="errors.persoonId"
-					@update:modelValue="(v) => (form.persoonId = v)" />
+					:modelValue="form.userId"
+					:error="!!errors.userId"
+					:helperText="errors.userId"
+					@update:modelValue="(v) => (form.userId = v)" />
 			</div>
 
 			<div class="form-group">
@@ -47,7 +48,7 @@
 					:options="typeOptions"
 					:inputLabel="t('dossiq', 'Type')"
 					@update:modelValue="
-						(v) => (form.allocationType = v ? v.id : '')
+						(v) => (form.allocationType = v ? v.id : 'primair')
 					" />
 			</div>
 
@@ -59,8 +60,8 @@
 					id="aa-vanaf"
 					type="date"
 					class="add-assignment__date"
-					:value="form.vanaf"
-					@input="form.vanaf = $event.target.value" />
+					:value="form.validFrom"
+					@input="form.validFrom = $event.target.value" />
 			</div>
 
 			<div class="form-group">
@@ -69,8 +70,8 @@
 					id="aa-tot"
 					type="date"
 					class="add-assignment__date"
-					:value="form.totEnMet"
-					@input="form.totEnMet = $event.target.value" />
+					:value="form.validUntil"
+					@input="form.validUntil = $event.target.value" />
 			</div>
 		</div>
 
@@ -78,21 +79,22 @@
 			<NcButton @click="$emit('close')">
 				{{ t('dossiq', 'Cancel') }}
 			</NcButton>
-			<NcButton type="primary" @click="save">
+			<NcButton variant="primary" @click="save">
 				{{ t('dossiq', 'Add') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { formEditor } from '../mixins/formEditor.js'
 
 export default {
 	name: 'AddAssignmentDialog',
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 	mixins: [formEditor],
 	props: {
 		roleOptions: { type: Array, default: () => [] },
@@ -103,11 +105,13 @@ export default {
 		return {
 			errors: {},
 			form: {
-				persoonId: '',
+				// The medewerkerRolToewijzing schema's own field names; it requires
+				// userId, roleId, allocationType and validFrom.
+				userId: '',
 				roleId: '',
-				allocationType: 'reguliere',
-				vanaf: new Date().toISOString().slice(0, 10),
-				totEnMet: '',
+				allocationType: 'primair',
+				validFrom: new Date().toISOString().slice(0, 10),
+				validUntil: '',
 			},
 		}
 	},
@@ -116,9 +120,9 @@ export default {
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		typeOptions() {
 			return [
-				{ id: 'reguliere', label: t('dossiq', 'Regular assignment') },
+				{ id: 'primair', label: t('dossiq', 'Regular assignment') },
 				{ id: 'observer', label: t('dossiq', 'Substitute') },
-				{ id: 'plaatsvervanger', label: t('dossiq', 'Deputy') },
+				{ id: 'tijdelijk', label: t('dossiq', 'Temporary') },
 			]
 		},
 
@@ -138,11 +142,23 @@ export default {
 
 	methods: {
 		t,
+		/**
+		 * Emit the assignment, leaving out an open end date: the schema has no
+		 * empty date, and an assignment without one runs until it is ended.
+		 *
+		 * @spec openspec/specs/mandaat-matrix/spec.md
+		 */
+		save() {
+			if (!this.validate()) return
+			const payload = { ...this.form }
+			if (!payload.validUntil) delete payload.validUntil
+			this.$emit('save', payload)
+		},
+
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		formErrors() {
 			const errs = {}
-			if (!this.form.persoonId)
-				errs.persoonId = t('dossiq', 'Person is required')
+			if (!this.form.userId) errs.userId = t('dossiq', 'Person is required')
 			if (!this.form.roleId) errs.roleId = t('dossiq', 'Role is required')
 			return errs
 		},
@@ -170,7 +186,7 @@ export default {
 
 .field-error {
 	display: block;
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 	font-size: 12px;
 }
 </style>

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Term\TermRearm
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class OpenCaseFilterTest extends TestCase {
 

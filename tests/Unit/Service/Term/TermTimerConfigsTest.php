@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * The arm configuration of a term's timer, through TermTimerConfigs.
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class TermTimerConfigsTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -95,4 +95,28 @@ class TermTimerConfigsTest extends TestCase {
 		$this->assertSame(expected: 'AWB 4:5', actual: $config['metadata']['basis']);
 		$this->assertGreaterThanOrEqual(expected: 2, actual: count($config['escalationRules']));
 	}//end testAHersteltermijnIsAdvisory()
+
+	/**
+	 * A remedy timer only runs out: one silent breach rung, anchored the day after the decision went out.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 *
+	 * @return void
+	 */
+	public function testARemedyTimerOnlyRunsOut(): void {
+		$config = $this->configs()->remedy(
+			instance: ['id' => 'ti-9', 'case' => 'case-9'],
+			days: 42,
+			start: new \DateTimeImmutable('2027-03-01')
+		);
+
+		$this->assertSame('none', $config['legalEffect']);
+		$this->assertSame(['value' => 42, 'unit' => 'calendarDays'], $config['sla']);
+		$this->assertCount(1, $config['escalationRules']);
+		$this->assertSame('slaBreached', $config['escalationRules'][0]['trigger']);
+		$this->assertSame([], $config['escalationRules'][0]['notifyRole']);
+		$this->assertSame('2027-03-02', $config['anchorEventAt']->format('Y-m-d'));
+		$this->assertSame('remedy', $config['metadata']['kind']);
+		$this->assertSame('ti-9', $config['metadata']['termijnInstanceId']);
+	}//end testARemedyTimerOnlyRunsOut()
 }//end class

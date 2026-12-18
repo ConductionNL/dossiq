@@ -170,10 +170,20 @@ describe('the intake log', () => {
 	})
 
 	it('reads the log with its filters and keeps what it answers, as before', async () => {
-		serve({ results: [entry()], filterOrder: ['bounce-notification'], junkRules: [{ id: 'r1' }] })
+		serve({
+			results: [entry()],
+			filterOrder: ['bounce-notification'],
+			junkRules: [{ id: 'r1' }],
+		})
 		const wrapper = await mountLog()
 		const view = wrapper.vm
-		const stateOf = () => ({ loading: view.loading, forbidden: view.forbidden, entries: view.entries.length, filterOrder: view.filterOrder, junkRules: view.junkRules })
+		const stateOf = () => ({
+			loading: view.loading,
+			forbidden: view.forbidden,
+			entries: view.entries.length,
+			filterOrder: view.filterOrder,
+			junkRules: view.junkRules,
+		})
 		const states = [stateOf()]
 
 		view.sender = 'a@b.nl'
@@ -197,12 +207,41 @@ describe('the intake log', () => {
 
 		expect({ states, asked }).toEqual({
 			states: [
-				{ loading: false, forbidden: false, entries: 1, filterOrder: ['bounce-notification'], junkRules: [{ id: 'r1' }] },
-				{ loading: false, forbidden: false, entries: 0, filterOrder: [], junkRules: [] },
-				{ loading: false, forbidden: true, entries: 0, filterOrder: [], junkRules: [] },
-				{ loading: false, forbidden: false, entries: 0, filterOrder: [], junkRules: [] },
+				{
+					loading: false,
+					forbidden: false,
+					entries: 1,
+					filterOrder: ['bounce-notification'],
+					junkRules: [{ id: 'r1' }],
+				},
+				{
+					loading: false,
+					forbidden: false,
+					entries: 0,
+					filterOrder: [],
+					junkRules: [],
+				},
+				{
+					loading: false,
+					forbidden: true,
+					entries: 0,
+					filterOrder: [],
+					junkRules: [],
+				},
+				{
+					loading: false,
+					forbidden: false,
+					entries: 0,
+					filterOrder: [],
+					junkRules: [],
+				},
 			],
-			asked: [['/index.php/apps/dossiq/api/mail-intake/log?sender=a%40b.nl&outcome=junk', { headers: { 'OCS-APIRequest': 'true' } }]],
+			asked: [
+				[
+					'/index.php/apps/dossiq/api/mail-intake/log?sender=a%40b.nl&outcome=junk',
+					{ headers: { 'OCS-APIRequest': 'true' } },
+				],
+			],
 		})
 	})
 

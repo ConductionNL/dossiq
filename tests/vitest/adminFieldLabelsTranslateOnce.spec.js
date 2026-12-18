@@ -17,7 +17,9 @@ import { describe, expect, it } from 'vitest'
 import * as adminFields from '../../src/views/settings/adminFields.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * Dutch translate, as dossiq's catalogue answers it.
@@ -39,7 +41,11 @@ const labels = Object.entries(adminFields)
 		} catch {
 			return []
 		}
-		return Array.isArray(fields) ? fields.filter((field) => field && typeof field.label === 'string').map((field) => [name, field.key, field.label]) : []
+		return Array.isArray(fields)
+			? fields
+					.filter((field) => field && typeof field.label === 'string')
+					.map((field) => [name, field.key, field.label])
+			: []
 	})
 
 describe('admin field labels', () => {
@@ -48,7 +54,10 @@ describe('admin field labels', () => {
 		expect(t('dossiq', folder[2])).toBe('Map')
 	})
 
-	it.each(labels.filter(([, key]) => key !== 'email_imap_folder'))('%s %s reads the same after the library translates it', (name, key, label) => {
-		expect(t('dossiq', label)).toBe(label)
-	})
+	it.each(labels.filter(([, key]) => key !== 'email_imap_folder'))(
+		'%s %s reads the same after the library translates it',
+		(name, key, label) => {
+			expect(t('dossiq', label)).toBe(label)
+		},
+	)
 })

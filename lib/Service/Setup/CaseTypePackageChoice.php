@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
 use OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Offers and installs the on-request case definition packages.
@@ -78,6 +79,7 @@ class CaseTypePackageChoice implements CaseTypePackageChoiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function options(): array {
 		$options = [
 			[
@@ -112,6 +114,7 @@ class CaseTypePackageChoice implements CaseTypePackageChoiceInterface {
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-the-marketplace-lists-the-shipped-packages
 	 */
+	#[Override]
 	public function shipped(): array {
 		$shipped = [];
 		foreach ($this->packages->catalogue() as $entry) {
@@ -141,6 +144,7 @@ class CaseTypePackageChoice implements CaseTypePackageChoiceInterface {
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-an-administrator-installs-a-shipped-package
 	 */
+	#[Override]
 	public function isOffered(string $id): bool {
 		return in_array($id, array_column($this->offered(), 'id'), true);
 	}//end isOffered()
@@ -153,6 +157,7 @@ class CaseTypePackageChoice implements CaseTypePackageChoiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function isDecided(): bool {
 		if ($this->appConfig->getValueString('dossiq', self::CONFIG_KEY, '') !== '') {
 			return true;
@@ -179,6 +184,7 @@ class CaseTypePackageChoice implements CaseTypePackageChoiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function install(string $id): array {
 		$known = array_column($this->offered(), 'id');
 		if (in_array($id, $known, true) === false) {
@@ -206,8 +212,9 @@ class CaseTypePackageChoice implements CaseTypePackageChoiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One outcome per installed package.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function writeExamplesOfInstalled(): array {
 		try {
 			return $this->examples->forInstalled();

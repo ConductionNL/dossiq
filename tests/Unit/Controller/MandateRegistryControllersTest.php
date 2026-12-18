@@ -200,6 +200,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoutedIdWinsOverAClientSuppliedOne(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'routed-id']]]);
 		$this->request->method('getParams')->willReturn(['roleName' => 'X', 'id' => 'attacker-choice']);
 
 		$this->registry->expects($this->once())
@@ -247,6 +248,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingAnUnreferencedRoleAnswers200(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'role-1'], 'roleName' => 'A']]);
 		$this->registry->expects($this->once())->method('deleteRole')->with('role-1');
 
 		$response = $this->roleController()->rollenDestroy('role-1');
@@ -260,6 +262,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingAReferencedRoleAnswers409WithAReason(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'role-1'], 'roleName' => 'A']]);
 		$this->registry->method('deleteRole')->willThrowException(
 			new RuntimeException('This role cannot be deleted while it is still referenced by 2 mandaat(en)')
 		);
@@ -288,16 +291,20 @@ class MandateRegistryControllersTest extends TestCase {
 	}//end testTermijnDefinitiesListsEveryVersion()
 
 	/**
-	 * A term-definition update targets the routed id.
+	 * A term-definition update targets the routed id and lays the body over the stored row.
 	 *
 	 * @return void
 	 */
 	public function testTermijnDefinitieUpdateTargetsTheRoutedId(): void {
 		$this->request->method('getParams')->willReturn(['validUntil' => '2026-08-11', '_route' => 'x']);
+		$this->generic->method('list')->willReturn([
+			['@self' => ['id' => 'def-2'], 'legalBasis' => 'other'],
+			['@self' => ['id' => 'def-3'], 'id' => 'def-3', 'legalBasis' => 'Awb 4:13'],
+		]);
 
 		$this->generic->expects($this->once())
 			->method('save')
-			->with('termijn_definitie_schema', ['validUntil' => '2026-08-11'], 'def-3')
+			->with('termijn_definitie_schema', ['legalBasis' => 'Awb 4:13', 'validUntil' => '2026-08-11'], 'def-3')
 			->willReturn([]);
 
 		$response = $this->termController()->update('def-3');
@@ -311,6 +318,7 @@ class MandateRegistryControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testMandaatWritesUseTheMandaatSchema(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'm-9']]]);
 		$this->request->method('getParams')->willReturn(['mandaatNummer' => 'M-1']);
 
 		$seen = [];

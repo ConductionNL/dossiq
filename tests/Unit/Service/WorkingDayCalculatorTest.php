@@ -578,7 +578,7 @@ class WorkingDayCalculatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTweedePaasdagAndTheNextWorkingDayUnderUtc(): void {
 		$original = date_default_timezone_get();
@@ -612,7 +612,7 @@ class WorkingDayCalculatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheBootstrapDefinesNoEasterPolyfill(): void {
 		$bootstrap = (string)file_get_contents(__DIR__ . '/../../bootstrap.php');

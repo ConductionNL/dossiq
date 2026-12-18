@@ -9,7 +9,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const read = (p) => JSON.parse(readFileSync(new URL('../../' + p, import.meta.url), 'utf8'))
+function read(p) {
+	return JSON.parse(readFileSync(new URL('../../' + p, import.meta.url), 'utf8'))
+}
 /**
  * Every object in a document that names a field, keyed by that name.
  *
@@ -20,7 +22,7 @@ const read = (p) => JSON.parse(readFileSync(new URL('../../' + p, import.meta.ur
  * @param {object} doc A register fragment or template.
  * @return {object} The field definitions by name.
  */
-function fields (doc) {
+function fields(doc) {
 	const out = {}
 	const walk = (node) => {
 		if (Array.isArray(node)) {
@@ -37,12 +39,25 @@ function fields (doc) {
 	walk(doc)
 	return out
 }
-const SOURCES = ['lib/Settings/register.d/81-woo-verzoek-version-2.json', 'lib/Settings/register.d/81-woo-verzoek.json', 'lib/Settings/templates/woo-verzoek.json']
+const SOURCES = [
+	'lib/Settings/register.d/81-woo-verzoek-version-2.json',
+	'lib/Settings/register.d/81-woo-verzoek.json',
+	'lib/Settings/templates/woo-verzoek.json',
+]
 
 describe('the Woo request choice fields', () => {
-	it.each(SOURCES)('%s offers the delivery form and the requester kind as choices', (p) => {
-		const byName = fields(read(p))
-		expect(byName.gewensteVorm).toMatchObject({ propertyType: 'enum', enumValues: ['papier', 'digitaal', 'inzage'] })
-		expect(byName.verzoekerType).toMatchObject({ propertyType: 'enum', enumValues: ['burger', 'journalist', 'organisatie'] })
-	})
+	it.each(SOURCES)(
+		'%s offers the delivery form and the requester kind as choices',
+		(p) => {
+			const byName = fields(read(p))
+			expect(byName.gewensteVorm).toMatchObject({
+				propertyType: 'enum',
+				enumValues: ['papier', 'digitaal', 'inzage'],
+			})
+			expect(byName.verzoekerType).toMatchObject({
+				propertyType: 'enum',
+				enumValues: ['burger', 'journalist', 'organisatie'],
+			})
+		},
+	)
 })

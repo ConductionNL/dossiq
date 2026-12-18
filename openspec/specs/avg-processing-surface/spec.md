@@ -25,7 +25,6 @@ deadline rather than a second clock.
 - **AND** every protected item SHALL be named on the case with the ground, the basis and the action a handler can take
 
 #### Scenario: Nothing is erased by dossiq itself
-@e2e exclude The absence of an engine is a property of the tree, not of a screen; PlatformDataSubjectRightsTest::testAnOlderOpenRegisterSaysSo and ::testThePlatformsRuleAndStatusAreCarriedAcross assert every act resolves to an OpenRegister service and that its refusal keeps the platform's own rule.
 
 - **WHEN** dossiq's services are inspected
 - **THEN** no erasure, pseudonymisation or export engine SHALL exist in dossiq
@@ -88,16 +87,50 @@ file is ready and unexpired.
 - **AND** the reason SHALL name the withheld objects
 
 #### Scenario: A complete erasure lets the case close
-@e2e exclude The settled path is the absence of a reason; ErasureCompletePreconditionTest::testACompleteRunLetsTheCaseClose and ::testTheReasonNamesWhatWasWithheld pin both sides of the same guard.
 
 - **GIVEN** a run the platform reported complete
 - **WHEN** the same move is offered
 - **THEN** it SHALL be available
 
 #### Scenario: An expired export is not offered
-@e2e exclude Expiry is the platform's answer, asserted in DataSubjectRequestCaseTest::testAnExpiredExportIsNotOffered and ::testAnUnfinishedExportIsNotCalledExpired; waiting seven days in a browser is not a test.
 
 - **GIVEN** an inzage case whose export has passed its seven day life
 - **WHEN** the case is read
 - **THEN** the download SHALL NOT be offered
 - **AND** the case SHALL say the export expired and can be asked for again
+
+### Requirement: The AVG processing-activities surface is owned by OpenRegister
+
+Per ADR-047, the AVG/DSAR workflow and its register are OpenRegister
+capabilities. Procest SHALL NOT host a processing-activities page of its own.
+Any procest-specific framing that OpenRegister's `/avg` surface does not yet
+provide — catalogue review status, the unclassified-processing counter, the
+per-betrokkene inzageverzoek export entry point — SHALL be contributed to
+OpenRegister before procest's page is retired, so no capability is lost in the
+move.
+
+#### Scenario: Procest hosts no processing-activities page
+
+- **GIVEN** the procest manifest
+- **THEN** no `/verwerkingen` page and no processing-activities NAVIGATION entry exist
+- **AND** `VerwerkingenOverview.vue` is not registered as a component
+- **AND** the link into OpenRegister's `/avg` surface is a `section: "integrations"` entry, gated on `visibleIf.appInstalled: "openregister"`
+
+> **Clarified 2026-08-26 by ADR-110.** This requirement was already the strictest
+> of the three surface specs — it forbade a menu entry outright where the
+> automatic-actions and ai-oversight specs each mandated one, and ADR-047's
+> migration step prescribed a deep link. That inconsistency is resolved in this
+> spec's favour fleet-wide, and ADR-047 is amended to match. What changes here is
+> only the destination being named: the link survives as an Integrations entry
+> rather than vanishing, which is what keeps ADR-044 Decision 5 satisfied.
+
+#### Scenario: The capability is reachable in OpenRegister
+
+- **GIVEN** an FG or administrator opens OpenRegister's `/avg` page
+- **THEN** the catalogue review status, the unclassified-processing counter and the inzageverzoek export are all available there
+
+#### Scenario: Authorization stays fail-closed
+
+- **GIVEN** a user who is neither FG nor administrator
+- **WHEN** they call the AVG endpoints
+- **THEN** the request is refused server-side, before any processing data is returned

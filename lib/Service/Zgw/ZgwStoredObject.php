@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * A failing read is the ZGW service's store failure answer for the operation,
  * nothing stored its 404.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwStoredObject {
 
@@ -65,17 +65,17 @@ class ZgwStoredObject {
 	 *
 	 * @return array|JSONResponse The object as an array, or the 404, 403 or 503 answer
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function read(ResourceRoute $route, array $mappingConfig, string $operation, \Closure $records): array|JSONResponse {
 		try {
 			$existing = $records()?->find(uuid: $route->uuid);
 			$existing ??= $this->findSerialized(uuid: $route->uuid, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: $operation, object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: $operation, object: $route->objectLabel());
 		}
 
-		return $existing ?? $this->zgw->notFoundResponse();
+		return $existing ?? $this->zgw->errorAnswers()->notFound();
 	}//end read()
 
 	/**
@@ -86,7 +86,7 @@ class ZgwStoredObject {
 	 *
 	 * @return array|null The object as an array, or null when the store answered none
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findSerialized(string $uuid, array $mappingConfig): ?array {
 		$existingObj = $this->objectService->find(

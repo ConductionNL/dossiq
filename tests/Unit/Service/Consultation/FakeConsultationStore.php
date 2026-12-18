@@ -34,6 +34,18 @@ class FakeConsultationStore {
 	public array $calls = [];
 
 	/**
+	 * @var list<array> The named scope arguments of each search, in call order.
+	 */
+	public array $scopes = [];
+
+	/**
+	 * The read rules each find was asked to apply.
+	 *
+	 * @var list<array{_rbac: bool, _multitenancy: bool}>
+	 */
+	public array $findScopes = [];
+
+	/**
 	 * @param list<array>          $rows    The stored advice requests.
 	 * @param array<string, mixed> $byId    find() answers by id.
 	 */
@@ -45,6 +57,7 @@ class FakeConsultationStore {
 
 	public function searchObjects(array $query, mixed ...$scope): array {
 		$this->calls[] = ['searchObjects', $query];
+		$this->scopes[] = $scope;
 
 		return array_values(
 			array_filter(
@@ -70,6 +83,7 @@ class FakeConsultationStore {
 		$register = $options?->register;
 		$schema = $options?->schema;
 		$this->calls[] = ['find', $id, $register, $schema];
+		$this->findScopes[] = ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 		if (array_key_exists($id, $this->byId) === false) {
 			throw new \OCP\AppFramework\Db\DoesNotExistException('gone');
 		}

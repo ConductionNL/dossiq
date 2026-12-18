@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Repair;
 /**
  * Where the advice requests the objection backfill repairs are stored.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 final class AdviceRequestStore {
 

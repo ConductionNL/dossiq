@@ -12,7 +12,7 @@ import axios from '@nextcloud/axios'
  * IT MOCKS THE READS AND THE HTTP CLIENT, NOT THE GATEWAY, so a refusal goes
  * through the same AiFeatureRefusal and refusalSentence a real one does.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -104,7 +104,11 @@ function mountPanel(props = { objectId: 'c-1' }) {
  * @return {Promise<void>}
  */
 async function promptShown(wrapper) {
-	await vi.waitFor(() => expect(wrapper.find('[data-testid="case-ai-question-p-1"]').exists()).toBe(true))
+	await vi.waitFor(() =>
+		expect(wrapper.find('[data-testid="case-ai-question-p-1"]').exists()).toBe(
+			true,
+		),
+	)
 }
 
 describe('CaseAiFeaturesPanel', () => {
@@ -461,8 +465,18 @@ describe('CaseAiFeaturesPanel', () => {
 		const wrapper = mountPanel()
 		await flushPromises()
 
-		const empty = { documentReference: '', instruction: '', busy: false, refusal: null, failed: false, output: '' }
-		expect(wrapper.vm.runs).toEqual({ 'document-summary': empty, 'off-feature': empty })
+		const empty = {
+			documentReference: '',
+			instruction: '',
+			busy: false,
+			refusal: null,
+			failed: false,
+			output: '',
+		}
+		expect(wrapper.vm.runs).toEqual({
+			'document-summary': empty,
+			'off-feature': empty,
+		})
 		expect(wrapper.vm.prompts).toEqual([])
 		expect(fetchCaseDocuments).toHaveBeenCalledWith('c-1')
 		expect(wrapper.vm.documents).toEqual([{ id: '42', title: 'besluit.pdf' }])
@@ -513,15 +527,29 @@ describe('CaseAiFeaturesPanel', () => {
 
 		axios.post.mockResolvedValueOnce({ data: {} })
 		await wrapper.vm.run(SUMMARY)
-		expect(state).toMatchObject({ output: '', busy: false, failed: true, refusal: null })
+		expect(state).toMatchObject({
+			output: '',
+			busy: false,
+			failed: true,
+			refusal: null,
+		})
 
 		axios.post.mockResolvedValueOnce({ data: { output: 'Tweede.' } })
 		await wrapper.vm.run(SUMMARY)
-		expect(state).toMatchObject({ output: 'Tweede.', busy: false, failed: false, refusal: null })
+		expect(state).toMatchObject({
+			output: 'Tweede.',
+			busy: false,
+			failed: false,
+			refusal: null,
+		})
 
 		axios.post.mockRejectedValueOnce(new Error('network'))
 		await wrapper.vm.run(SUMMARY)
-		expect(state).toMatchObject({ output: '', busy: false, failed: true, refusal: null })
+		expect(state).toMatchObject({
+			output: '',
+			busy: false,
+			failed: true,
+			refusal: null,
+		})
 	})
 })
-

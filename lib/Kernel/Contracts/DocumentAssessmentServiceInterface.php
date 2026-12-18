@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of DisclosureDocumentAssessmentService
+ * Contract of DocumentAssessments
  *
- * The public surface of DisclosureDocumentAssessmentService that other components call, so they depend
+ * The public surface of DocumentAssessments that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use RuntimeException;
 
 /**
- * Contract of DisclosureDocumentAssessmentService.
+ * Contract of DocumentAssessments.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -59,7 +59,7 @@ interface DocumentAssessmentServiceInterface {
 	 * Load the existing wooAssessment record for a (case, document) pair, or
 	 * null when the document has not been assessed yet — the SAME
 	 * search-then-update lookup `bulkUpsert()` already performs, extracted
-	 * so `DisclosureAnonymisationAssistService` can find the record it attaches a
+	 * so `AnonymisationAssist` can find the record it attaches a
 	 * `redactionProposal` to without duplicating the OpenRegister query
 	 * shape (woo-llm-anonymisation).
 	 *

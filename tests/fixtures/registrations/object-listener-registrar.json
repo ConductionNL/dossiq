@@ -56,13 +56,13 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
-        "OCA\\Dossiq\\Listener\\DisclosureRefusalGroundDeleteGuard",
+        "OCA\\Dossiq\\Listener\\CitedRecordDeleteGuard",
         0
     ],
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
-        "OCA\\Dossiq\\Listener\\DisclosureRefusalGroundDeleteGuard",
+        "OCA\\Dossiq\\Listener\\CitedRecordDeleteGuard",
         0
     ],
     [
@@ -79,38 +79,14 @@
     ],
     [
         "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\EmailTemplateVersionListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypePartDeleteGuard",
         0
     ],
     [
         "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\EmailTemplateVersionListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\SubmissionClosingDateMarker",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\LateSubmissionAdmissionGuard",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\PublishedTenderFactsRecorder",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\PublishedTenderFactsRecorder",
+        "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypePartDeleteGuard",
         0
     ],
     [
@@ -123,6 +99,12 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
         "OCA\\Dossiq\\Listener\\MapLayerHostListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+        "OCA\\Dossiq\\Listener\\PublicRestrictionRegistrationListener",
         0
     ],
     [
@@ -157,30 +139,6 @@
     ],
     [
         "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\LocationBagValidationListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\LocationBagValidationListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeRequirementsListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeRequirementsListener",
-        0
-    ],
-    [
-        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\SpecialCategoryProcessingLogListener",
         0
@@ -189,30 +147,6 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
         "OCA\\Dossiq\\Listener\\SpecialCategoryProcessingLogListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeFormBindingListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeFormBindingListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseTypeBoundFormsListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseTypeBoundFormsListener",
         0
     ],
     [
@@ -237,30 +171,6 @@
         "registerEventListener",
         "OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent",
         "OCA\\Dossiq\\Listener\\MailCreateDialogListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeTermStartListener",
-        100
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeTermStartListener",
-        100
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseTypeIntakeListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseTypeIntakeListener",
         0
     ],
     [
@@ -355,24 +265,6 @@
     ],
     [
         "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\PagesSeenGuard",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\PagesSeenGuard",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\StoppingRuleGuard",
-        0
-    ],
-    [
-        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
         "OCA\\Dossiq\\Listener\\StoppingRuleGuard",
         0
@@ -433,18 +325,6 @@
     ],
     [
         "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\RoleGenericRoleStampListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\RoleGenericRoleStampListener",
-        0
-    ],
-    [
-        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CoApplicantSeatListener",
         0
@@ -465,24 +345,6 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectReadStatePropertiesEvent",
         "OCA\\Dossiq\\Listener\\CaseReadStateTriggersListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseRequesterProjectionListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseRequesterProjectionListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseReassignGuardListener",
         0
     ],
     [
@@ -511,6 +373,12 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\PermissionsDeclaringEvent",
+        "OCA\\Dossiq\\Listener\\CaseHandleVerbListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeRightsSourcesListener",
         0
@@ -525,6 +393,12 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeRightsSourcesListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypeFieldRolesWithdrawListener",
         0
     ],
     [
@@ -589,6 +463,12 @@
     ],
     [
         "registerEventListener",
+        "OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent",
+        "OCA\\Dossiq\\Listener\\MyTeamInitialStateListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CaseLastActivityListener",
         0
@@ -645,12 +525,6 @@
         "registerEventListener",
         "OCP\\Comments\\Events\\CommentAddedEvent",
         "OCA\\Dossiq\\Listener\\TransferredCaseActListener",
-        0
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\CaseCreationActivityStampListener",
         0
     ],
     [

@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Each package, and its record import over every shipped record of its procedure.
@@ -385,7 +386,7 @@ class SocialDomainCaseTypesTest extends TestCase {
 		foreach ($transitions as $transition) {
 			foreach ($transition['guards'] as $guard) {
 				if (($guard['type'] ?? '') === 'requiredField' && $guard['field'] !== 'result') {
-					self::assertContains(needle: $guard['field'], haystack: $names, message: $package . ': ' . $transition['label']);
+					self::assertContains(needle: $guard['field'], haystack: $names, message: $package . ': ' . AuthoredText::plain($transition['label'] ?? ''));
 				}
 			}
 		}

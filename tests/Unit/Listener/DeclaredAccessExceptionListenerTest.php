@@ -28,7 +28,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Listener\DeclaredAccessExceptionListener
  *
- * @spec openspec/changes/a-declared-access-exception-is-applied/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-an-exception-written-straight-onto-a-document-is-applied-as-the-writer-applies-it
  */
 class DeclaredAccessExceptionListenerTest extends TestCase {
 
@@ -101,6 +101,19 @@ class DeclaredAccessExceptionListenerTest extends TestCase {
 		$this->assertSame(expected: 751, actual: $this->applied[0][0]['fileId']);
 		$this->assertSame(expected: 'doc-1', actual: $this->applied[0][1]['id']);
 	}//end testAnUpdatedDocumentIsHandedOverWithItsFormerSelf()
+
+	/**
+	 * An update that carries no former object hands the document over with no former self.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAFormerObjectHandsOverNoFormerSelf(): void {
+		$this->listener()->handle(event: new ObjectUpdatedEvent($this->entity(record: ['fileId' => 752])));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->applied);
+		$this->assertSame(expected: 752, actual: $this->applied[0][0]['fileId']);
+		$this->assertNull(actual: $this->applied[0][1]);
+	}//end testAnUpdateWithoutAFormerObjectHandsOverNoFormerSelf()
 
 	/**
 	 * @return void

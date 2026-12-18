@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\AnswersSignedOutCallers;
 use OCA\Dossiq\Controller\Support\FindsCaseChangers;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DependentTermOfferInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -75,7 +75,7 @@ class CaseTermFollowController extends Controller {
 	 * @param string             $appName         The app name.
 	 * @param IRequest           $request         The HTTP request.
 	 * @param DependentTermOfferInterface $offers          Makes and settles the offer.
-	 * @param CaseAccessGuardInterface    $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface    $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession       $userSession     The current session.
 	 * @param IL10N              $l10n            The translations.
 	 */
@@ -83,7 +83,7 @@ class CaseTermFollowController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly DependentTermOfferInterface $offers,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {

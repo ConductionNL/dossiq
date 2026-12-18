@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
  * Reads a forwarded answer, and its files, into a submission.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PortalAnswerRead {
 
@@ -47,7 +47,7 @@ final class PortalAnswerRead {
 	 *
 	 * @param IRequest $request The forwarded request.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -62,7 +62,7 @@ final class PortalAnswerRead {
 	 * @return WooAnswerSubmission|null The submission, or null when there are too many files or one is too large.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function read(string $subjectRef): ?WooAnswerSubmission {
 		$attachments = $this->attachments();
@@ -89,7 +89,7 @@ final class PortalAnswerRead {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function attachments(): ?array {
 		$entries = $this->uploadEntries(uploaded: $this->request->getUploadedFile(CitizenManifestInterface::ANSWER_FILES_FIELD));
@@ -119,7 +119,7 @@ final class PortalAnswerRead {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function uploadEntries(mixed $uploaded): array {
 		if (is_array($uploaded) === false || isset($uploaded['tmp_name']) === false) {
@@ -149,7 +149,7 @@ final class PortalAnswerRead {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readUpload(string $path): ?string {
 		if ($path === '' || is_readable($path) === false) {
@@ -171,7 +171,7 @@ final class PortalAnswerRead {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function stringParam(string $key): string {
 		$value = $this->request->getParam($key, '');

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Records and queries KCC contact moments.
@@ -117,6 +118,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-contactmoment-records-capture-full-interaction-context
 	 */
+	#[Override]
 	public function create(array $data, string $agentId): array {
 		$payload = $this->buildPayload(data: $data, agentId: $agentId);
 
@@ -152,6 +154,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-contactmoment-records-capture-full-interaction-context
 	 */
+	#[Override]
 	public function update(string $id, array $data, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
@@ -184,6 +187,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
+	#[Override]
 	public function list(array $filters, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
@@ -212,6 +216,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
+	#[Override]
 	public function get(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		return $this->findOwned(
@@ -222,7 +227,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	}//end get()
 
 	/**
-	 * Find related contact moments for the same customer.
+	 * Find related contact moments for the same customer, within the caller's owner scope.
 	 *
 	 * @param string $id The reference contact moment id.
 	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
@@ -231,6 +236,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-02
 	 */
+	#[Override]
 	public function related(string $id, KccCaller $caller): array {
 		[$objectService, $register, $schema] = $this->resolve();
 		$base = $this->findOwned(
@@ -244,9 +250,10 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 			return [];
 		}
 
-		$results = $objectService->findAll(
-			['filters' => ['register' => (int)$register, 'schema' => (int)$schema, 'customerRef' => $customerRef]]
-		);
+		// The same owner scope as the base moment: an agent sees only the
+		// related moments they handled, a team lead or administrator all.
+		$query = ['register' => (int)$register, 'schema' => (int)$schema, 'customerRef' => $customerRef];
+		$results = $objectService->findAll(['filters' => $caller->scoped(query: $query, ownerField: 'kccAgentRef')]);
 
 		$related = [];
 		foreach ($results as $result) {
@@ -309,7 +316,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised array.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

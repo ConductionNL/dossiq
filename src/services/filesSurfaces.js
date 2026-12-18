@@ -6,13 +6,16 @@
  *
  * The Files app and its plugins register their file actions and New menu
  * entries on the Files app's additional-scripts load event. Those scripts weigh
- * megabytes and took about a second of the main thread on every dossiq page,
- * the lists included, which show no files. So the page leaves them out, and
- * when the router reaches an object's page (a route with a `:` parameter: the
- * pages that carry the files tab) this fetches `/apps/dossiq/files-surfaces`
- * once, a bare page the server renders with that event dispatched, and adds
- * what it names that this page lacks: the initial state first (scripts read
- * it while they run), then the stylesheets, then the scripts in their order.
+ * megabytes and take about a second of the main thread, so the page leaves them
+ * out. When a files browser mounts (nextcloud-vue's CnFilesBrowser emits
+ * `cn:files:surfaces-needed` on the event bus: a case's Files tab, a contact's
+ * documents) this fetches `/apps/dossiq/files-surfaces` once, a bare page the
+ * server renders with that event dispatched, adds what it names that this page
+ * lacks (the initial state first, scripts read it while they run, then the
+ * stylesheets, then the scripts in their order) and emits
+ * `cn:files:surfaces-loaded`, on which the browser reads its actions again.
+ * They used to load on every object page right after it opened, which kept
+ * every case page busy ~0.4-0.7 s longer although its files sit in one tab.
  * The Viewer comes the same way (its scripts cost every page ~150-300 ms);
  * until it has loaded a file opens through the library's fallback (preview,
  * new tab or the Files app).
@@ -21,7 +24,14 @@
  */
 
 import axios from '@nextcloud/axios'
+import { emit, subscribe } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
+
+/** Emitted by a files browser that needs the Files app's scripts. */
+export const SURFACES_NEEDED = 'cn:files:surfaces-needed'
+
+/** Emitted once those scripts have run, so the browsers read their actions again. */
+export const SURFACES_LOADED = 'cn:files:surfaces-loaded'
 
 let loading = null
 
@@ -40,13 +50,19 @@ let loading = null
 export function addSurfaces(html, doc = document) {
 	const parsed = new DOMParser().parseFromString(html, 'text/html')
 
-	for (const input of parsed.querySelectorAll('input[type="hidden"][id^="initial-state-"]')) {
+	for (const input of parsed.querySelectorAll(
+		'input[type="hidden"][id^="initial-state-"]',
+	)) {
 		if (!doc.getElementById(input.id)) {
 			doc.body.appendChild(doc.importNode(input, true))
 		}
 	}
 
-	const hrefs = new Set([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href')))
+	const hrefs = new Set(
+		[...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
+			link.getAttribute('href'),
+		),
+	)
 	for (const link of parsed.querySelectorAll('link[rel="stylesheet"][href]')) {
 		if (!hrefs.has(link.getAttribute('href'))) {
 			const el = doc.createElement('link')
@@ -56,7 +72,11 @@ export function addSurfaces(html, doc = document) {
 		}
 	}
 
-	const srcs = new Set([...doc.querySelectorAll('script[src]')].map((script) => script.getAttribute('src')))
+	const srcs = new Set(
+		[...doc.querySelectorAll('script[src]')].map((script) =>
+			script.getAttribute('src'),
+		),
+	)
 	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
 	const loads = []
 	for (const script of parsed.querySelectorAll('script[src]')) {
@@ -74,10 +94,12 @@ export function addSurfaces(html, doc = document) {
 		}
 		el.async = false
 		el.src = src
-		loads.push(new Promise((resolve) => {
-			el.addEventListener('load', resolve, { once: true })
-			el.addEventListener('error', resolve, { once: true })
-		}))
+		loads.push(
+			new Promise((resolve) => {
+				el.addEventListener('load', resolve, { once: true })
+				el.addEventListener('error', resolve, { once: true })
+			}),
+		)
 		doc.head.appendChild(el)
 	}
 	return Promise.all(loads).then(() => loads.length)
@@ -90,7 +112,14 @@ export function addSurfaces(html, doc = document) {
  * @param {function(): Promise<string>} [fetchPage] Returns the bare page's HTML.
  * @return {Promise<number>} The number of scripts added.
  */
-export function loadFilesSurfaces(fetchPage = () => axios.get(generateUrl('/apps/dossiq/files-surfaces'), { responseType: 'text' }).then((r) => r.data)) {
+export function loadFilesSurfaces(
+	fetchPage = () =>
+		axios
+			.get(generateUrl('/apps/dossiq/files-surfaces'), {
+				responseType: 'text',
+			})
+			.then((r) => r.data),
+) {
 	if (loading === null) {
 		loading = fetchPage()
 			.then((html) => addSurfaces(html))
@@ -110,32 +139,26 @@ export function loadFilesSurfaces(fetchPage = () => axios.get(generateUrl('/apps
  * @return {boolean} True for an object's page.
  */
 export function isObjectPage(route) {
-	return (route?.matched || []).some((record) => String(record.path || '').includes(':'))
+	return (route?.matched || []).some((record) =>
+		String(record.path || '').includes(':'),
+	)
 }
 
 /**
- * Load the files browser's surfaces when the router first reaches an object's page.
- *
- * Deferred to an idle moment after the navigation, so the page paints first.
+ * Load the files browser's surfaces when a files browser asks for them, then tell the browsers.
  *
  * @spec openspec/specs/document-zaakdossier/spec.md
- * @param {object} router The app's router.
- * @param {function(): Promise<number>} [load] The loader, for tests.
+ * @param {object} [options] Stand-ins, for tests.
+ * @param {function(): Promise<number>} [options.load] The loader.
+ * @param {{subscribe: function(string, function(object): void): void, emit: function(string, object=): void}} [options.bus] The event bus.
  * @return {void}
  */
-export function installFilesSurfaces(router, load = loadFilesSurfaces) {
-	let started = false
-	router.afterEach((to) => {
-		if (started || !isObjectPage(to)) {
-			return
-		}
-		started = true
-		const run = () => load()
-		if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-			window.requestIdleCallback(run, { timeout: 2000 })
-		} else {
-			setTimeout(run, 0)
-		}
+export function installFilesSurfaces({
+	load = loadFilesSurfaces,
+	bus = { subscribe, emit },
+} = {}) {
+	bus.subscribe(SURFACES_NEEDED, () => {
+		Promise.resolve(load()).then(() => bus.emit(SURFACES_LOADED))
 	})
 }
 

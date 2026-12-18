@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * No lookup of the Zuiddrecht set matches two rows dossiq ships.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class ZuiddrechtLookupsFindOneRowTest extends TestCase {
 	use ShippedLookupRows;
@@ -45,7 +45,7 @@ class ZuiddrechtLookupsFindOneRowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testALookupByASharedNameIsCaught(): void {
 		$lookup = ['schema' => 'roleType', 'where' => ['name' => 'Gemachtigde']];
@@ -65,7 +65,7 @@ class ZuiddrechtLookupsFindOneRowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testNoLookupMatchesTwoShippedRows(): void {
 		$set = json_decode((string)file_get_contents(self::SETTINGS . '/example-sets/zuiddrecht.json'), true);

@@ -95,6 +95,9 @@ class ChecklistTemplateController extends Controller {
 		// from the payload (`@self.id` first, then `id`), so a create carrying
 		// either would replace an existing checklist rather than add one.
 		unset($data['_route'], $data['id'], $data['uuid'], $data['@self']);
+		if ($this->lacksCaseType(data: $data, required: true) === true) {
+			return $this->withoutCaseType();
+		}
 
 		try {
 			$result = $this->templates->create(data: $data);
@@ -130,6 +133,9 @@ class ChecklistTemplateController extends Controller {
 	public function update(string $id): JSONResponse {
 		$data = $this->request->getParams();
 		unset($data['_route'], $data['id'], $data['uuid'], $data['@self']);
+		if ($this->lacksCaseType(data: $data, required: false) === true) {
+			return $this->withoutCaseType();
+		}
 
 		try {
 			$result = $this->templates->update(id: $id, data: $data);
@@ -260,6 +266,51 @@ class ChecklistTemplateController extends Controller {
 			Http::STATUS_BAD_REQUEST
 		);
 	}//end rejected()
+
+	/**
+	 * Whether a checklist payload leaves out its case type.
+	 *
+	 * A checklist must have a case type (Ruben's decision of 8 Dec 2026 on
+	 * dossiq#6025): the inspection panel offers only the checklists of the
+	 * case's own case type, so one without is never used. A create must name
+	 * it; an update may leave it out (the stored one stays) but may not clear it.
+	 *
+	 * @param array<string, mixed> $data     The payload, as `caseTypeRef` (editor) or `caseType`.
+	 * @param bool                 $required Whether the payload must carry it (create).
+	 *
+	 * @return bool True when the case type is missing or cleared.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md
+	 */
+	private function lacksCaseType(array $data, bool $required): bool {
+		$given = array_key_exists('caseTypeRef', $data) === true || array_key_exists('caseType', $data) === true;
+		if ($given === false) {
+			return $required;
+		}
+
+		foreach (['caseTypeRef', 'caseType'] as $key) {
+			$value = $data[$key] ?? '';
+			if (is_string($value) === true && trim($value) !== '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end lacksCaseType()
+
+	/**
+	 * The 400 for a checklist without a case type.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md
+	 */
+	private function withoutCaseType(): JSONResponse {
+		return new JSONResponse(
+			['message' => 'A checklist must have a case type.'],
+			Http::STATUS_BAD_REQUEST
+		);
+	}//end withoutCaseType()
 
 	/**
 	 * Log a failed checklist write and answer it as a 500.

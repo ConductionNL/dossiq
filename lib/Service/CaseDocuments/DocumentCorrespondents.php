@@ -105,7 +105,7 @@ class DocumentCorrespondents {
 	 * @return array{sender: string, recipients: array<int, string>} What may be stored.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolve(mixed $sender, mixed $recipients, array $parties, string $direction): array {
 		$allowed = $this->allowedFor(direction: $direction);
@@ -136,7 +136,7 @@ class DocumentCorrespondents {
 	 * @return string The party's identifier, or ''.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function partyHolding(string $address, array $parties): string {
 		return (new CasePartyIndex(parties: $parties))->match(value: $address);
@@ -305,7 +305,7 @@ class DocumentCorrespondents {
 	 * @return string The identifier, or ''.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-011-a-document-names-its-sender-and-its-recipients-and-both-are-parties
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function identifierOf(array $party): string {
 		return (new CasePartyIndex(parties: []))->identifierOf(party: $party);

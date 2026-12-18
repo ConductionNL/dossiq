@@ -35,9 +35,10 @@ describe('the wording of an optional field', () => {
 		// A select placeholder the board draws word for word: DqYourQueue labels the
 		// field "(niet verplicht)" and its empty select reads "Kies een sjabloon (optioneel)".
 		const boardPlaceholders = ['Choose a template (optional)']
-		const nl = read(path.join(ROOT, 'l10n', 'nl.json')).translations
-		const off = Object.entries(nl).filter(([key, value]) =>
-			/\(optioneel\)/i.test(value) && !boardPlaceholders.includes(key),
+		const nl = read(path.join(ROOT, 'l10n', 'source', 'nl.json')).translations
+		const off = Object.entries(nl).filter(
+			([key, value]) =>
+				/\(optioneel\)/i.test(value) && !boardPlaceholders.includes(key),
 		)
 		expect(off).toEqual([])
 	})

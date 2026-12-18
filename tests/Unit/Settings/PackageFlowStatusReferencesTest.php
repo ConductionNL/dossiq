@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * Sweeps every shipped case definition package.
@@ -67,7 +68,7 @@ class PackageFlowStatusReferencesTest extends TestCase {
 		// A package that ships only flows names a case type register.d seeds.
 		foreach (ShippedPackageCaseTypes::seededByRegister() as $caseType) {
 			foreach ((array)($caseType['statusTypes'] ?? []) as $status) {
-				$statuses[(string)($status['caseType'] ?? '')][(string)($status['id'] ?? '')] = (string)($status['name'] ?? '');
+				$statuses[(string)($status['caseType'] ?? '')][(string)($status['id'] ?? '')] = AuthoredText::plain($status['name'] ?? '');
 			}
 		}
 
@@ -79,7 +80,7 @@ class PackageFlowStatusReferencesTest extends TestCase {
 		self::assertIsArray($data, basename($dir) . '/case-type.json must parse');
 
 		foreach ((array)($data['statusTypes'] ?? []) as $status) {
-			$statuses[(string)($status['caseType'] ?? '')][(string)($status['id'] ?? '')] = (string)($status['name'] ?? '');
+			$statuses[(string)($status['caseType'] ?? '')][(string)($status['id'] ?? '')] = AuthoredText::plain($status['name'] ?? '');
 		}
 
 		return $statuses;

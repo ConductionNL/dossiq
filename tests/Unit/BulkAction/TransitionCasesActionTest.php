@@ -17,7 +17,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\BulkAction;
 
 use OCA\Dossiq\BulkAction\TransitionCasesAction;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -32,8 +33,26 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\BulkAction\TransitionCasesAction
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class TransitionCasesActionTest extends TestCase {
+
+	/**
+	 * The status panel double.
+	 *
+	 * @var CaseStatusPanel&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private CaseStatusPanel $panel;
+
+	/**
+	 * Build the panel double.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->panel = $this->createMock(CaseStatusPanel::class);
+	}//end setUp()
 
 	/**
 	 * An object entity carrying one case.
@@ -66,15 +85,15 @@ class TransitionCasesActionTest extends TestCase {
 	/**
 	 * Run the action over one case.
 	 *
-	 * @param StatusTransitionService $engine     The engine double.
+	 * @param GuardedMove $engine     The engine double.
 	 * @param ObjectEntity            $object     The case.
 	 * @param array<string, mixed>    $parameters The job parameters.
 	 * @param bool                    $commit     Commit or rehearse.
 	 *
 	 * @return \OCA\OpenRegister\BulkAction\BulkActionResult The outcome.
 	 */
-	private function applyTo(StatusTransitionService $engine, ObjectEntity $object, array $parameters, bool $commit) {
-		return (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+	private function applyTo(GuardedMove $engine, ObjectEntity $object, array $parameters, bool $commit) {
+		return (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(object: $object, parameters: $parameters, commit: $commit, actor: null)
 		);
 	}//end applyTo()
@@ -85,9 +104,9 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutAnIdIsSkipped(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->expects($this->never())->method('execute');
-		$engine->expects($this->never())->method('getAvailableTransitions');
+		$this->panel->expects($this->never())->method('getAvailableTransitions');
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: '  ', data: ['id' => ' ']), ['transitionId' => 't'], true);
 
@@ -102,7 +121,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePayloadIdIsUsedWhenTheUuidIsEmpty(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
 			->with('case-9', 'to-decided', null)
@@ -121,7 +140,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissedAutomaticActionsAreNamedInTheReason(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willReturn(
 			['failedActions' => [['type' => 'sendEmail'], ['type' => ' '], ['type' => 'createTask']]]
 		);
@@ -141,7 +160,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissedActionsWithoutATypeGetTheGenericReason(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willReturn(['failedActions' => [['message' => 'boom']]]);
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: 'case-1'), ['transitionId' => 't'], true);
@@ -156,7 +175,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACommitThatThrowsIsFailed(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(new RuntimeException('database gone'));
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: 'case-1'), ['transitionId' => 't'], true);
@@ -171,7 +190,7 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGuardFailureWithoutAMessageIsRefusedWithTheGenericRule(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['message' => ' '], ['type' => 'document']])
 		);
@@ -189,8 +208,8 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARehearsedTransitionWhoseGuardsPassIsApplied(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
-		$engine->expects($this->once())
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$this->panel->expects($this->once())
 			->method('getAvailableTransitions')
 			->with('case-1')
 			->willReturn(['transitions' => [['id' => 'other', 'guardsPassed' => false], ['id' => 'to-decided', 'guardsPassed' => true]]]);
@@ -207,8 +226,8 @@ class TransitionCasesActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARehearsalThatCannotReadTheTransitionsIsFailed(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
-		$engine->method('getAvailableTransitions')->willThrowException(new RuntimeException('case not found'));
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$this->panel->method('getAvailableTransitions')->willThrowException(new RuntimeException('case not found'));
 
 		$result = $this->applyTo($engine, $this->caseObject(uuid: 'case-1'), ['transitionId' => 't'], false);
 
@@ -223,8 +242,9 @@ class TransitionCasesActionTest extends TestCase {
 	 */
 	public function testTheActionDescribesItself(): void {
 		$action = new TransitionCasesAction(
-			engine: $this->createMock(originalClassName: StatusTransitionService::class),
-			l10n: $this->l10n()
+			engine: $this->createMock(originalClassName: GuardedMove::class),
+			l10n: $this->l10n(),
+			panel: $this->panel,
 		);
 
 		$this->assertSame(expected: 'dossiq:transition-cases', actual: $action->getId());

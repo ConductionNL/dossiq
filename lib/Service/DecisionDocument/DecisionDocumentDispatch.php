@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\Timeline\CaseTimeline;
  * Part of sending a beschikking, see {@see DecisionDocumentSending} (method-decomposition slice 8fp).
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DecisionDocumentDispatch {
 
@@ -77,7 +77,7 @@ class DecisionDocumentDispatch {
 	 * @throws RefusedException When no transport took the beschikking.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dispatch(DecisionDocumentSendRun $run): void {
 		$run->dispatch = $this->delivery->deliver(decision: $run->decision, decisionId: $run->decisionId);
@@ -95,7 +95,7 @@ class DecisionDocumentDispatch {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function delivered(DecisionDocumentSendRun $run, array $saved): void {
 		$this->recorder->delivered(run: $run, saved: $saved);

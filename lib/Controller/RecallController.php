@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\RecallSamplesInterface;
 use OCA\Dossiq\Kernel\Contracts\StoppingRulesInterface;
 use OCP\AppFramework\Controller;
@@ -39,7 +39,7 @@ use OCP\IUserSession;
 /**
  * Declares the stopping rule of a document review, draws recall samples from the
  * null set and records their judgements. Every route checks the case through
- * CaseAccessGuard in its body: reading needs read access, the rest mutation access.
+ * CaseAccessQuestion in its body: reading needs read access, the rest mutation access.
  *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
@@ -51,7 +51,7 @@ class RecallController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param StoppingRulesInterface $rules The stopping rule.
 	 * @param RecallSamplesInterface $samples The recall samples.
-	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case access check.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard The per-case access check.
 	 * @param IUserSession $userSession The session.
 	 * @param IL10N $l10n The translations.
 	 *
@@ -61,7 +61,7 @@ class RecallController extends Controller {
 		IRequest $request,
 		private readonly StoppingRulesInterface $rules,
 		private readonly RecallSamplesInterface $samples,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -84,7 +84,7 @@ class RecallController extends Controller {
 			return $this->unauthenticated();
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return $this->noAccess();
 		}
 
@@ -179,7 +179,8 @@ class RecallController extends Controller {
 			return $user;
 		}
 
-		$inScope = filter_var($this->request->getParam('inScope', null), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		// A missing verdict must stay missing: filter_var() reads null as false, which recorded it as out of scope.
+		$inScope = filter_var($this->request->getParam('inScope', 'missing'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 		if ($inScope === null) {
 			return new JSONResponse(
 				['error' => 'review-recall-judgement-required', 'message' => $this->sentence(rule: 'review-recall-judgement-required')],
@@ -215,7 +216,7 @@ class RecallController extends Controller {
 			return $this->unauthenticated();
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->noAccess();
 		}
 

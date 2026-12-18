@@ -30,7 +30,7 @@ use RuntimeException;
 /**
  * The follower reads the platform's event and does nothing else.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseMergedListenerTest extends TestCase {
 	/**
@@ -92,6 +92,23 @@ class CaseMergedListenerTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}//end testAnUnrelatedEventIsLeftAlone()
+
+	/**
+	 * A merge without a surviving case is not applied to the cases it names.
+	 *
+	 * @return void
+	 */
+	public function testAMergeWithoutASurvivorIsNotApplied(): void {
+		$service = $this->createMock(CaseMergeService::class);
+		$service->expects($this->never())->method('applyMerge');
+		$service->expects($this->never())->method('applyReversal');
+
+		$listener = new CaseMergedListener(mergeService: $service, logger: new NullLogger());
+		$listener->handle(new FakeMergedEvent('', ['case-b'], false));
+		$listener->handle(new FakeMergedEvent('case-a', [], true));
+
+		$this->addToAssertionCount(1);
+	}//end testAMergeWithoutASurvivorIsNotApplied()
 
 	/**
 	 * A follower that throws does not fail the dispatch: the merge is already

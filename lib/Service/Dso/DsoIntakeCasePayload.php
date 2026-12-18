@@ -55,26 +55,41 @@ class DsoIntakeCasePayload {
 	/**
 	 * The case an intake record becomes, in the shape the case schema accepts.
 	 *
-	 * Everything but the statutory deadline, which DsoCaseService computes
-	 * from `startDate` and `procedureType` on the working-day calendar.
+	 * It carries no deadline: the case binds its case type's statutory term
+	 * on create, counted from `startDate`, and `procedureType` chooses the
+	 * regular or the extended definition.
+	 *
+	 * A record whose activities no case type answers to opens a case on the
+	 * triage case type when one is configured (REQ-DSO-013, #3457): its
+	 * title says it waits for triage, and its journal names the activities.
 	 *
 	 * @param string               $permitApplicationId The record's UUID
 	 * @param array<string, mixed> $permitApplication   The record
+	 * @param string               $triageCaseType      The triage case type reference, or '' when none is configured
 	 *
 	 * @return array<string, mixed> The case payload
 	 *
-	 * @throws \RuntimeException When the record names no case type that resolves
+	 * @throws \RuntimeException When the record names no case type that resolves and no triage type does
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 */
-	public function payloadFor(string $permitApplicationId, array $permitApplication): array {
-		$caseType = $this->resolvedCaseType(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
+	public function payloadFor(string $permitApplicationId, array $permitApplication, string $triageCaseType = ''): array {
+		$caseType = $this->caseTypeFor(permitApplication: $permitApplication);
+		$triage = ($caseType === []);
+		if ($triage === true && trim($triageCaseType) !== '') {
+			$caseType = $this->caseTypes->resolve(reference: trim($triageCaseType));
+		}
+
+		if ($caseType === []) {
+			$caseType = $this->resolvedCaseType(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
+		}
+
 		$procedureType = $this->determineProcedureType(activiteiten: $this->activitiesOf(permitApplication: $permitApplication));
 		$submitted = (string)($permitApplication['submissionDate'] ?? ($permitApplication['indieningsdatum'] ?? ''));
 		$name = $this->nameOf(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
 
 		$case = [
-			'title' => mb_substr('Omgevingsvergunning: ' . $name, 0, 255),
+			'title' => mb_substr($this->titlePrefix(triage: $triage) . $name, 0, 255),
 			'caseType' => $this->caseTypes->idOf(caseType: $caseType),
 			'dsoStatus' => 'submitted',
 			'procedureType' => $procedureType,
@@ -85,11 +100,58 @@ class DsoIntakeCasePayload {
 			+ $this->descriptionField(permitApplication: $permitApplication)
 			+ $this->statusField(caseType: $caseType);
 
-		return $this->journal->append(
+		$case = $this->journal->append(
 			case: $case,
 			entry: ['type' => 'dsoIntake', 'note' => 'Zaak aangemaakt vanuit DSO vergunningaanvraag ' . $permitApplicationId . '.']
 		);
+
+		$unmapped = $this->unmappedActivities(permitApplication: $permitApplication);
+		if ($unmapped === []) {
+			return $case;
+		}
+
+		return $this->journal->append(
+			case: $case,
+			entry: [
+				'type' => 'dsoTriage',
+				'note' => 'Geen zaaktype voor de activiteiten: ' . implode(', ', $unmapped) . '. Te beoordelen door de DSO-triage.',
+			]
+		);
 	}//end payloadFor()
+
+	/**
+	 * The activities of a record that no mapping row answered to, by name.
+	 *
+	 * Integriq marks each entry of `mappedActivities` with `mapped`; a record
+	 * whose case types resolve to nothing counts all its activities as unmapped.
+	 *
+	 * @param array<string, mixed> $permitApplication The record
+	 *
+	 * @return array<int, string> The names, in the record's order
+	 *
+	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 */
+	public function unmappedActivities(array $permitApplication): array {
+		return (new DsoUnmappedActivities())->named(
+			record: $permitApplication,
+			nothingMaps: ($this->caseTypeFor(permitApplication: $permitApplication) === [])
+		);
+	}//end unmappedActivities()
+
+	/**
+	 * The title prefix: a triage case says it waits for a case type.
+	 *
+	 * @param bool $triage Whether the case is on the triage case type
+	 *
+	 * @return string
+	 */
+	private function titlePrefix(bool $triage): string {
+		if ($triage === true) {
+			return 'Te beoordelen DSO-verzoek: ';
+		}
+
+		return 'Omgevingsvergunning: ';
+	}//end titlePrefix()
 
 	/**
 	 * The case type the record's activity mapping resolves to.

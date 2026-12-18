@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 
 declare(strict_types=1);
@@ -39,13 +39,14 @@ use OCP\Comments\CommentsEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Hands each act on a case to the follow of a transfer that handed it over.
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 class TransferredCaseActListener implements IEventListener {
 
@@ -98,8 +99,9 @@ class TransferredCaseActListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		[$caseId, $act] = $this->actOnCase(event: $event);
 		if ($caseId === '' || $act === '') {

@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeRetirementServiceInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeLifecycleState;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Takes a case type out of use without deleting it, and puts it back.
@@ -72,6 +73,7 @@ class CaseTypeRetirementService implements CaseTypeRetirementServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function retire(string $caseTypeId): array {
 		$caseType = $this->store->row(configKey: self::CASE_TYPES, id: $caseTypeId);
 		if ($caseType === null) {
@@ -108,6 +110,7 @@ class CaseTypeRetirementService implements CaseTypeRetirementServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function restore(string $caseTypeId): array {
 		$caseType = $this->store->row(configKey: self::CASE_TYPES, id: $caseTypeId);
 		if ($caseType === null) {

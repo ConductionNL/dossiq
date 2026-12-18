@@ -53,6 +53,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Moves this app's schema rows onto the new application id.
@@ -102,6 +103,7 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 *  application-id migration. Pointing this at an existing spec would report
 	 *  conformance to a requirement that says nothing about it.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move Dossiq schemas onto the dossiq application id';
 	}//end getName()
@@ -117,6 +119,7 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 *  application-id migration. Pointing this at an existing spec would report
 	 *  conformance to a requirement that says nothing about it.
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$taken = $this->slugsUnderNewAppId();
 		if ($taken === null) {

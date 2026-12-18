@@ -72,12 +72,16 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 	// Whether Collectives is installed, from the capabilities it publishes when enabled. OpenRegister's
 	// integration list names Collectives whether or not the app is there, so it cannot answer this.
-	const capabilities = await api.get('/ocs/v2.php/cloud/capabilities?format=json', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+	const capabilities = await api.get(
+		'/ocs/v2.php/cloud/capabilities?format=json',
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	if (capabilities.ok()) {
 		const body = await capabilities.json()
-		collectivesInstalled = body?.ocs?.data?.capabilities?.collectives !== undefined
+		collectivesInstalled =
+			body?.ocs?.data?.capabilities?.collectives !== undefined
 	}
 })
 
@@ -128,7 +132,9 @@ test.describe('the case type carries its work instruction', () => {
 
 		// Exact: the data widget also carries a visually hidden 'Edit Work
 		// instruction' hint for the field's edit control.
-		await expect(page.getByText('Work instruction', { exact: true })).toBeVisible()
+		await expect(
+			page.getByText('Work instruction', { exact: true }),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/case-knowledge-base/spec.md#every-case-of-a-type-shows-its-instruction
@@ -146,12 +152,17 @@ test.describe('the case type carries its work instruction', () => {
 		// The CASE links nothing. The link below is the case TYPE's, followed
 		// one reference by CaseWorkInstructionPanel, which is the whole of
 		// REQ-CKB-01 and the half a declared widget could not reach.
-		const link = page.getByTestId('cn-section-case-work-instruction').getByTestId('cn-facts-link')
+		const link = page
+			.getByTestId('cn-section-case-work-instruction')
+			.getByTestId('cn-facts-link')
 		await expect(
 			link,
 			'the case shows no work instruction although its type names one',
 		).toBeVisible()
-		await expect(link).toHaveAttribute('href', new RegExp(`/apps/collectives/${INSTRUCTION_URL}$`))
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(`/apps/collectives/${INSTRUCTION_URL}$`),
+		)
 	})
 
 	// @e2e openspec/specs/case-knowledge-base/spec.md#a-case-type-without-an-instruction-shows-the-cases-own-links
@@ -167,7 +178,9 @@ test.describe('the case type carries its work instruction', () => {
 		await openCaseTab(page, /^Knowledge$/)
 
 		await expect(
-			page.getByTestId('cn-section-case-work-instruction').getByTestId('cn-facts-link'),
+			page
+				.getByTestId('cn-section-case-work-instruction')
+				.getByTestId('cn-facts-link'),
 			'a case type that names no page drew a link anyway, which points a handler at nothing',
 		).toHaveCount(0)
 	})

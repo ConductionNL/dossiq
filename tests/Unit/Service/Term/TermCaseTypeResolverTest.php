@@ -27,6 +27,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TermCaseTypeResolverTest extends TestCase {
 
@@ -138,8 +139,8 @@ class TermCaseTypeResolverTest extends TestCase {
 			['id' => 'ti-5', 'case' => 'case-gone'],
 		]);
 
-		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'], actual: $result['byRow'][0]);
-		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'], actual: $result['byRow'][1]);
+		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''], actual: $result['byRow'][0]);
+		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''], actual: $result['byRow'][1]);
 		self::assertSame(expected: 'woo-verzoek', actual: $result['byRow'][2]['key']);
 		self::assertSame(expected: 'melding', actual: $result['byRow'][3]['key']);
 		self::assertSame(expected: TermCaseTypeResolver::UNRESOLVED, actual: $result['byRow'][4]['key']);
@@ -168,12 +169,12 @@ class TermCaseTypeResolverTest extends TestCase {
 		self::assertSame(
 			expected: [
 				'byRow' => [
-					7 => ['key' => 'naamloos', 'title' => ''],
-					2 => ['key' => 'omgevingsvergunning-kleinbouw', 'title' => 'Omgevingsvergunning kleine bouwactiviteit'],
-					4 => ['key' => 'nergens', 'title' => ''],
-					0 => ['key' => TermCaseTypeResolver::UNRESOLVED, 'title' => ''],
-					3 => ['key' => 'melding', 'title' => 'Melding'],
-					5 => ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'],
+					7 => ['key' => 'naamloos', 'title' => '', 'department' => ''],
+					2 => ['key' => 'omgevingsvergunning-kleinbouw', 'title' => 'Omgevingsvergunning kleine bouwactiviteit', 'department' => ''],
+					4 => ['key' => 'nergens', 'title' => '', 'department' => ''],
+					0 => ['key' => TermCaseTypeResolver::UNRESOLVED, 'title' => '', 'department' => ''],
+					3 => ['key' => 'melding', 'title' => 'Melding', 'department' => ''],
+					5 => ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''],
 				],
 				'unresolved' => [''],
 			],
@@ -216,11 +217,11 @@ class TermCaseTypeResolverTest extends TestCase {
 
 		self::assertSame(
 			expected: [
-				['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'],
-				['key' => 'sloopmelding', 'title' => 'Sloopmelding'],
-				['key' => 'omgevingsvergunning-kleinbouw', 'title' => 'Omgevingsvergunning kleine bouwactiviteit'],
-				['key' => 'nergens', 'title' => ''],
-				['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'],
+				['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''],
+				['key' => 'sloopmelding', 'title' => 'Sloopmelding', 'department' => ''],
+				['key' => 'omgevingsvergunning-kleinbouw', 'title' => 'Omgevingsvergunning kleine bouwactiviteit', 'department' => ''],
+				['key' => 'nergens', 'title' => '', 'department' => ''],
+				['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''],
 			],
 			actual: $result['byRow']
 		);
@@ -263,8 +264,8 @@ class TermCaseTypeResolverTest extends TestCase {
 			['id' => 'ti-3', 'deadlineDefinition' => 'td-sloop'],
 		]);
 
-		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'], actual: $result['byRow'][1]);
-		self::assertSame(expected: ['key' => 'sloopmelding', 'title' => 'Sloopmelding'], actual: $result['byRow'][2]);
+		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''], actual: $result['byRow'][1]);
+		self::assertSame(expected: ['key' => 'sloopmelding', 'title' => 'Sloopmelding', 'department' => ''], actual: $result['byRow'][2]);
 		self::assertSame(expected: 4, actual: $this->objects->searches);
 	}//end testOnlyTheMissingTitlesAreSearched()
 
@@ -276,7 +277,7 @@ class TermCaseTypeResolverTest extends TestCase {
 	public function testNoTitleSearchWhenACaseGaveEveryTitle(): void {
 		$result = $this->resolver()->resolve(rows: [['id' => 'ti-1', 'case' => 'case-1'], ['id' => 'ti-2', 'deadlineDefinition' => 'td-woo']]);
 
-		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek'], actual: $result['byRow'][1]);
+		self::assertSame(expected: ['key' => 'woo-verzoek', 'title' => 'Woo-verzoek', 'department' => ''], actual: $result['byRow'][1]);
 		self::assertSame(expected: 3, actual: $this->objects->searches);
 	}//end testNoTitleSearchWhenACaseGaveEveryTitle()
 
@@ -329,7 +330,7 @@ class TermCaseTypeResolverTest extends TestCase {
 		$result = $this->resolver()->resolve(rows: [['id' => 'ti-7', 'case' => 'case-7']]);
 
 		self::assertSame(
-			expected: [0 => ['key' => TermCaseTypeResolver::UNRESOLVED, 'title' => 'Naamloos']],
+			expected: [0 => ['key' => TermCaseTypeResolver::UNRESOLVED, 'title' => 'Naamloos', 'department' => '']],
 			actual: $result['byRow']
 		);
 		self::assertSame(expected: [], actual: $result['unresolved'], message: 'A term its case resolved is not listed as unresolved.');

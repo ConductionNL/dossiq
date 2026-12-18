@@ -148,7 +148,6 @@ The system MUST support creating, reading, updating, and deleting tasks linked t
 
 The system MUST enforce the CMMN PlanItem task status lifecycle.
 
-@e2e exclude Task lifecycle transitions require existing tasks with specific statuses; data-dependent state machine tests covered by taskLifecycle.js unit tests.
 
 The system MUST enforce the CMMN PlanItem lifecycle for task status transitions, as implemented in `src/utils/taskLifecycle.js`. Invalid transitions MUST be rejected.
 
@@ -270,7 +269,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: View tasks for a specific case
 
-@e2e exclude Requires case #2024-042 with 5 tasks; data-dependent task section on case detail not testable without pre-seeded data.
 
 - GIVEN case #2024-042 "Bouwvergunning Keizersgracht" has 5 tasks
 - WHEN the user views the case detail page
@@ -279,8 +277,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 - AND the task count MUST show completion progress (e.g., "3/5")
 
 #### Scenario: Filter tasks by status
-
-@e2e exclude Requires 23 tasks with specific statuses; data-dependent status filter not testable without pre-seeded data.
 
 - GIVEN 23 tasks exist with statuses: 4 available, 6 active, 12 completed, 1 terminated
 - WHEN the user filters by status "active"
@@ -310,7 +306,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 The system MUST support task due dates and priority levels.
 
-@e2e exclude Due date/priority display and overdue highlighting require existing tasks with specific dates; data-dependent visual tests covered by taskHelpers.js unit tests.
 
 The system MUST support due dates and priority levels on tasks. Overdue tasks MUST be visually highlighted, as implemented in `src/utils/taskHelpers.js`.
 
@@ -401,8 +396,6 @@ Task cards MUST display key information following a consistent card anatomy acro
 
 The system MUST provide a kanban board view for tasks.
 
-@e2e exclude Kanban board is V1; drag-and-drop canvas interactions are not testable in the current Playwright-testable build.
-
 The system MUST provide a kanban board view for tasks, with columns corresponding to CMMN task statuses. The board MUST support drag-and-drop to change task status.
 
 **Tier**: V1
@@ -484,7 +477,6 @@ When a task is completed, the system MUST automatically set the `completedDate` 
 
 The system SHALL support checklists within tasks.
 
-@e2e exclude Task checklists are V1; sub-item UI is not yet built in the current Playwright-testable build.
 
 The system SHALL support checklists within tasks for detailed work breakdown. Checklist items are lightweight items stored as part of the task object (not separate OpenRegister objects).
 
@@ -519,7 +511,6 @@ The system SHALL support checklists within tasks for detailed work breakdown. Ch
 
 The system SHALL support declaring dependencies between tasks.
 
-@e2e exclude Task dependencies are V1; dependency UI is not yet built in the current Playwright-testable build.
 
 The system SHALL support declaring dependencies between tasks ("blocked by" relationships). Dependencies are advisory: they provide visual indicators but do not strictly prevent work.
 
@@ -552,7 +543,6 @@ The system SHALL support declaring dependencies between tasks ("blocked by" rela
 
 The system SHALL support defining task templates on case types.
 
-@e2e exclude Task templates are V1; template definition UI on case types is not yet built in the current Playwright-testable build.
 
 The system SHALL support defining task templates on case types. When a case of that type is created, the user can choose to instantiate the template tasks.
 
@@ -625,7 +615,6 @@ The system SHALL support automatically creating tasks when a case transitions to
 
 The system MUST provide clear visual indicators for overdue tasks.
 
-@e2e exclude Overdue task indicators require tasks with past due dates; data-dependent visual tests covered by taskHelpers.js unit tests.
 
 The system MUST provide clear visual indicators for overdue tasks and support filtering/sorting by overdue status, as implemented in the My Work view.
 
@@ -656,22 +645,28 @@ The system MUST provide clear visual indicators for overdue tasks and support fi
 
 ---
 
-### Requirement: Task list MUST be reached via Mijn werk, not a sibling top-level menu
+### Requirement: Task list MUST stand under Cases in the menu and stay reachable from Mijn werk
 
-The global task list view (`/tasks`) MUST be discoverable through the "Mijn
-werk" top-level menu rather than as a sibling top-level menu entry. This
-matches the proposed IA placement `Mijn werk › Taken` and removes the
-duplicate framing where Tasks and My Work compete as separate "what's on my
-plate" entries.
+The global task list view (`/tasks`) MUST be an entry of the menu's "Zaken" / "Cases" group, as
+board DqSidebar draws it: All cases, Board, Tasks, Objects under the Cases caption in the simple
+structure (REQ-PNDG-007), and under the "My work" group in the full structure (REQ-PNDG-003). It
+MUST NOT stand as a loose top-level entry beside My work. Mijn werk keeps its own affordance to it.
 
-#### Scenario: Tasks does not appear as a top-level menu item
+Amended 2026-12-10 to the board (cov-pw-local NOTE 9 Dec): the earlier text said Tasks is not a
+menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has shipped it there.
 
-- GIVEN a behandelaar opens the Dossiq app
+#### Scenario: Tasks stands under Cases in the simple menu
+
+- GIVEN a behandelaar opens the Dossiq app on the default simple structure
 - WHEN the left navigation renders
-- THEN the top-level menu MUST NOT include an entry labelled "Tasks" /
-  "Taken" with a top-level icon
-- AND the manifest `menu[]` array MUST NOT contain an entry with
-  `id: "Tasks"` outside of the `section: "settings"` group
+- THEN "Tasks" / "Taken" MUST stand under the Cases caption, after All cases and Board and before Objects
+- AND it MUST NOT stand in the first, captionless group beside Dashboard, My work and Team queue
+
+#### Scenario: Tasks stands under My work in the full menu
+
+- GIVEN the full structure (`menu_structure` = `full`)
+- WHEN the left navigation renders
+- THEN "Tasks" MUST be a child of the "My work" group and not a flat top-level entry
 
 #### Scenario: Task list is reachable from Mijn werk
 
@@ -747,7 +742,7 @@ added.
 them: they are what the widget goes back to the day nextcloud-vue's
 `CnObjectListWidget` grows a lifecycle column and this component is deleted.
 
-Four scenarios below press Mark task as completed, and the first of them also
+Three scenarios below press Mark task as completed, and the first of them also
 names Terminate the task and Disable the task. Those labels went with the
 schema. The pane shows Complete and Cancel, which is what
 `case-task-pane.spec.ts` already asserts, so the four are false as written.
@@ -781,15 +776,13 @@ belongs to the change that can cite one.
 - **AND** the Tasks list reached through View all SHALL show the task as completed
 
 #### Scenario: A transition the server refuses is reported, not swallowed
-@e2e exclude The refusal needs a task whose assignee is another user; the e2e user is admin, so the assignee rule is exercised by the PHPUnit test on TaskCompletionResumeListener in case-flow-human-steps, and the pane's error path by the vitest unit test on CaseTaskPane.
 
-- **GIVEN** a task assigned to another user
-- **WHEN** you press Mark task as completed
+- **GIVEN** a task in the pane that was meanwhile assigned to another user
+- **WHEN** you press Complete
 - **THEN** the pane SHALL show an error toast with the server's message
-- **AND** the task SHALL stay in the pane in its current status
+- **AND** the task SHALL keep its current status, and the pane SHALL re-read its list, so a task that is no longer yours leaves it rather than showing as finished
 
 #### Scenario: The pane adds no page
-@e2e exclude Manifest shape is checked by the unit test on src/manifest.json in tests/vitest/manifestCaseTaskPane.spec.js; a page count is not a browser observation.
 
 - **GIVEN** the manifest before and after this change
 - **WHEN** the pages are counted
@@ -821,7 +814,6 @@ and the platform renders a `$ref` as its uuid.
 - **AND** following it SHALL open the case page for that case
 
 #### Scenario: A task without a case shows no link
-@e2e exclude Every task the seed creates belongs to a case; the null render is covered by the vitest unit test on TaskCaseLink.
 
 - **GIVEN** a task whose `case` is empty
 - **WHEN** you open the task page
@@ -907,7 +899,7 @@ unit-pinned (TaskCompletionResumeListenerTest).
 - **THEN** the run is not resumed a second time
 - **AND** the run does not advance past the step twice
 
-### Requirement: A person can see what their task is holding up @e2e exclude read surface; covered by the case-flow e2e journey
+### Requirement: A person can see what their task is holding up
 
 A task belonging to a flow run SHALL show the case it belongs to and that something is waiting on it. A person answering a question is entitled to know that work is blocked on their answer, and which work.
 
@@ -1091,14 +1083,12 @@ when both are empty SHALL the task be unassigned. An action with
 - **AND** it SHALL appear under Mine on Tasks
 
 #### Scenario: The team gets the task when there is no handler
-@e2e exclude covered by AssigneeResolverTest::testFallsBackToAssignedGroup over a case fixture
 
 - **GIVEN** a case with no assignee and team Permits
 - **WHEN** a task is created without an authored assignee
 - **THEN** the task SHALL carry team Permits as its assignee group
 
 #### Scenario: An action opts out
-@e2e exclude covered by AssigneeResolverTest::testNoneStaysUnassigned
 
 - **GIVEN** an action with `assignee: "none"` on an assigned case
 - **WHEN** the task is created
@@ -1127,7 +1117,6 @@ compose, and both SHALL be carried in the URL.
 - **THEN** only your tasks due in that week SHALL remain
 
 #### Scenario: A filter the engine lacks is not faked
-@e2e exclude structural; covered by a vitest asserting every declared sidebar field has a store mapping to an inbox argument
 
 - **GIVEN** the sidebar declaration
 - **WHEN** the store mapping is read
@@ -1162,7 +1151,6 @@ claimable.
 - **AND** the claim SHALL record who and when
 
 #### Scenario: an unhonoured declaration is stated, not faked
-@e2e exclude The engine on the e2e instance answers a claim act, so the unhonoured branch cannot be produced there. Asserted in tests/Unit/Service/Task/TaskCandidatesTest.php::testAnEngineWithoutAClaimActSaysSoRatherThanAssigning.
 
 - **GIVEN** a task engine that answers no claim act
 - **WHEN** a handler opens a case carrying a task with a candidate group
@@ -1187,14 +1175,12 @@ available effects.
 - **THEN** the letter SHALL be sent
 
 #### Scenario: finishing the aanvulling task resumes the term
-@e2e exclude Needs a paused statutory term, which takes the whole aanvulling flow to produce. Asserted in tests/Unit/Service/Task/TaskEffectsTest.php and lib/Service/Transitions/ResumeTermHandler.php's own path in tests/Unit/Service/DeadlinePauseExtensionServiceTest.php.
 
 - **GIVEN** a suspended term and a task declaring the resume effect
 - **WHEN** the task is completed
 - **THEN** the term SHALL resume
 
 #### Scenario: an unresolvable effect refuses the completion
-@e2e exclude A handler cannot be unregistered on a running instance. Asserted in tests/Unit/Service/Task/TaskEffectsTest.php::testAnUnresolvableEffectIsNamed.
 
 - **GIVEN** a task whose declared handler cannot be resolved
 - **WHEN** a handler completes it
@@ -1202,7 +1188,6 @@ available effects.
 - **AND** the refusal SHALL name the handler, in the pattern the board `DqCaseTasks` draws for a refused cancel: "Annuleren geweigerd voor Documenten beoordelen: de engine staat annuleren niet toe zolang de stap Beoordeling loopt."
 
 #### Scenario: an unknown handler refuses publication
-@e2e exclude Publishing a workflow is an admin API call with no surface of its own yet. Asserted in tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnknownEffectRefusesPublication.
 
 - **GIVEN** a case type declaring an effect the registry does not have
 - **WHEN** it is published
@@ -1230,7 +1215,7 @@ library provides a row action.
 - **GIVEN** a hoorzitting task carrying a verslag form
 - **WHEN** a handler opens it on the case
 - **THEN** the form SHALL be shown there
-- **AND** completing it SHALL store the verslag on the task
+- **AND** completing it SHALL store the verslag on the record its form names (the case, for a form declaring `schema: case`)
 
 #### Scenario: a blank required field refuses
 @e2e tests/e2e/task-as-a-first-class-record.spec.ts
@@ -1309,7 +1294,6 @@ missing or may not be read SHALL show one not-found state. The notes, appointmen
 waiting-case section SHALL be detail widgets that read the task the page hands them as `objectId`.
 
 #### Scenario: A notification link opens the task on the manifest page
-@e2e exclude the e2e rig seeds no engine task with a checklist and a waiting run; the unit specs `tests/vitest/taskDetailManifestPage.spec.js` and `tests/vitest/taskLeavesAsDetailWidgets.spec.js` assert the page config and the widgets, and `tests/e2e/case-task-pane.spec.ts` opens `/tasks/:id`
 
 - **GIVEN** a notification that links to `/apps/dossiq/tasks/<uuid>`
 - **WHEN** the handler opens it
@@ -1350,7 +1334,6 @@ chain. Actions SHALL be scheduled one at a time, not created in advance.
 - **AND** it SHALL carry the owner its type resolves
 
 #### Scenario: A chain ends where the type says so
-@e2e exclude unit; PlannedActionChainTest
 
 - **GIVEN** an action type declaring no successor
 - **WHEN** the action is completed
@@ -1388,7 +1371,6 @@ blocker SHALL release every task it blocked, with no person acting.
 - **AND** it SHALL appear in its assignee's due list without anybody editing it
 
 #### Scenario: The blocked state cannot be set by hand
-@e2e exclude unit; TaskBlockedStateTest
 
 - **GIVEN** a task with no blocker
 - **WHEN** a write sets its state to blocked
@@ -1433,7 +1415,7 @@ All task management interfaces MUST comply with WCAG AA:
 - **Task CRUD**: Via the shared object store (`src/store/modules/object.js`) for OpenRegister-based tasks.
 - **My Work integration**: `src/views/MyWork.vue` includes tasks in the unified view with overdue highlighting, priority indicators, grouped sections (REQ-TASK-013).
 - **Dashboard widgets**: `lib/Dashboard/MyTasksWidget.php` and `src/views/widgets/MyTasksWidget.vue` -- Nextcloud dashboard widget showing assigned tasks. `src/views/dashboard/MyWorkPreview.vue` shows task summary on app dashboard.
-- **Navigation**: The global task list is reached via Mijn werk, not as a sibling top-level menu entry. The `Tasks` entry has been removed from `src/manifest.json` `menu[]`; the `pages[]` entry for `id: "Tasks"` is preserved so that `/tasks` continues to resolve for deep links and `CaseTasksTab` navigation. `src/views/MyWork.vue` surfaces an explicit "All tasks" (`Alle taken`) button that navigates to `/tasks`.
+- **Navigation**: The global task list stands under Cases in the menu (board DqSidebar; under My work in the full structure) and is also reached via Mijn werk. The `pages[]` entry for `id: "Tasks"` is preserved so that `/tasks` continues to resolve for deep links and `CaseTasksTab` navigation. `src/views/MyWork.vue` surfaces an explicit "All tasks" (`Alle taken`) button that navigates to `/tasks`.
 - **Router**: `src/router/index.js` includes routes for `/tasks`, `/tasks/new`, and `/tasks/:id`.
 - **Overdue highlighting**: Implemented in `MyWork.vue` with red indicators and "X days overdue" text (REQ-TASK-005, REQ-TASK-013).
 - **Priority badges**: Priority indicators shown in My Work view for high and urgent priorities.

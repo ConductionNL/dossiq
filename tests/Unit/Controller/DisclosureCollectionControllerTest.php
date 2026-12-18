@@ -29,10 +29,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\WooCollectionController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCollectionQueries
  * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCorpusRefused
- * @uses   \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses   \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -75,6 +75,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureCollectionControllerTest extends TestCase {
 
@@ -178,9 +181,9 @@ class DisclosureCollectionControllerTest extends TestCase {
 		$user->method('getUID')->willReturnCallback(fn (): string => $this->uid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(fn (): bool => $this->mayRead);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(fn (): bool => $this->mayChange);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(fn (): bool => $this->mayRead);
+		$guard->method('allowsHandle')->willReturnCallback(fn (): bool => $this->mayChange);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
@@ -192,7 +195,7 @@ class DisclosureCollectionControllerTest extends TestCase {
 				settingsService: $settings,
 				caseDocuments: $caseDocuments,
 				store: new DocumentRecordStore(settingsService: $settings),
-				assessments: new DisclosureDocumentAssessmentService(
+				assessments: new DocumentAssessments(
 					settingsService: $settings,
 					userSession: $session,
 					logger: $logger,

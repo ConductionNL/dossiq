@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-five-steps/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
+ * @spec openspec/specs/case-type-version-chain/spec.md#requirement-a-chosen-case-type-follows-its-version-chain
  */
 
 declare(strict_types=1);

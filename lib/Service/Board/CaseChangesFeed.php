@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseChangesFeedInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
+use Override;
 
 /**
  * Reads the case changes from OpenRegister's audit trail.
@@ -85,6 +86,7 @@ class CaseChangesFeed implements CaseChangesFeedInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates-ui/spec.md
 	 */
+	#[Override]
 	public function since(string $readerId, DateTimeImmutable $since, array $scope): array {
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 		$store = $this->auditStore();

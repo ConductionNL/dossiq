@@ -25,9 +25,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\ShillinqIntegrationService
+ * @uses \OCA\Dossiq\Service\InvoiceMonth
  */
 class ShillinqIntegrationServiceTest extends TestCase {
 	/** @var IEventDispatcher&MockObject */
@@ -153,4 +155,37 @@ class ShillinqIntegrationServiceTest extends TestCase {
 		$this->assertFalse($r['success']);
 		$this->assertStringContainsString('listener exploded', $r['lastError']);
 	}
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without shillinq's command class no invoice is asked for, and the refusal lands on the tenant's trail.
+	 *
+	 * @return void
+	 */
+	public function testWithoutShillinqTheMonthIsRefusedWithoutAsking(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === ShillinqIntegrationService::INGEST_EVENT ? false : \class_exists($class, $autoload)));
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+		$this->audit->expects($this->once())->method('emit')->with(
+			payload: [
+				'action' => 'invoice.refused',
+				'actor' => 'system',
+				'resource' => 'tenantBilling/2026-05: Shillinq is not installed, so no invoice was drafted.',
+				'tenantId' => 't-1',
+			]
+		);
+
+		$this->assertSame(
+			['success' => false, 'attempts' => 0, 'lastError' => 'Shillinq is not installed, so no invoice was drafted.'],
+			$this->svc->exportInvoice($this->payload())
+		);
+	}//end testWithoutShillinqTheMonthIsRefusedWithoutAsking()
 }

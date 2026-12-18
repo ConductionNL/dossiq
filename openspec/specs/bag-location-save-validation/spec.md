@@ -130,3 +130,25 @@ schema the register declares (`case-location`) SHALL back `location_schema`, so 
 - **GIVEN** the BAG check is on
 - **WHEN** a location is saved with a nummeraanduiding the BAG does not know
 - **THEN** the save is refused with `bag-address-unknown` and that id
+
+### Requirement: The location dialog shows the BAG check state
+
+`GET /api/locations/bag-check` SHALL answer a signed-in user with `{ state, reason }`: `off` when `integration.bag.check` is not `on`; `on` when it is and integriq can read the BAG; `unavailable` with the reason (`integriq-not-installed`, `integriq-has-no-bag-read`) when it is on and integriq cannot. It SHALL ask the BAG nothing. The Add location dialog (board DqCaseLocation) SHALL show, before saving: a "Checked through integriq" badge on the BAG card when the check is on and a BAG address is chosen; the pill "BAG check: on" with "A saved location carries checked or not checked." while the check is on; and, when the check is unavailable, the warning that the check itself could not run, with saving a BAG address held back. The BAG card SHALL show the year built (the WOZ object's `bouwjaar`, else the PDOK result's). When the address search is down the dialog SHALL replace the BAG hint and the register cards with the pill "BAG check: not run" and its two lines, and offer an optional description that is saved on the `case-location`.
+
+#### Scenario: The check is on
+
+- **GIVEN** `integration.bag.check` is `on` and integriq is installed with its BAG read
+- **WHEN** a handler opens Add location and picks a BAG address
+- **THEN** the BAG card carries "Checked through integriq" and the pill reads "BAG check: on"
+
+#### Scenario: The check cannot run
+
+- **GIVEN** `integration.bag.check` is `on` and integriq is not installed
+- **WHEN** a handler picks a BAG address
+- **THEN** the dialog says the check itself could not run before saving, and Save location stays disabled
+
+#### Scenario: The address search is down (dossiq#6054)
+
+- **GIVEN** the PDOK search answers 503
+- **WHEN** the handler types "Molenweg 4" and a description "Tree in the back garden"
+- **THEN** the dialog shows "BAG check: not run" instead of the register cards, and the saved `case-location` is `source: free` with that description

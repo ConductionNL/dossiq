@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 
@@ -33,6 +33,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Flow\AskPersonExchange
  * @uses   \OCA\Dossiq\Flow\AskPersonTaskStore
  * @uses   \OCA\Dossiq\Flow\AskPersonRun
+ * @uses \OCA\Dossiq\Service\AssigneeResolver
  */
 class AskPersonExchangeTest extends TestCase {
 
@@ -178,6 +179,22 @@ class AskPersonExchangeTest extends TestCase {
 			self::assertCount(expectedCount: 1, haystack: $this->stored, message: 'A heartbeat must not create a second task.');
 		}
 	}//end testAnOutstandingTaskSuspendsAgainAndCreatesNothing()
+
+	/**
+	 * A step without a question still explains its pause: it waits for "a task".
+	 *
+	 * @return void
+	 */
+	public function testAPauseWithoutAQuestionSaysItWaitsForATask(): void {
+		$this->stored['task-1'] = ['status' => 'available'];
+
+		try {
+			$this->exchange()->run(call: self::call(resume: self::slot(values: ['taskId' => 'task-1']), config: ['question' => '   ']));
+			self::fail('An outstanding task must suspend the run.');
+		} catch (FlowSuspension $suspension) {
+			self::assertSame('waiting for a person: a task', $suspension->getMessage());
+		}
+	}//end testAPauseWithoutAQuestionSaysItWaitsForATask()
 
 	/**
 	 * A completed task is the answer even without a signal.

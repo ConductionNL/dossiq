@@ -15,7 +15,6 @@ What the case's AI oversight tab shows: the assistant in a card that says what i
 On the AI oversight tab the side column SHALL show the assistant in a card titled Assistant, with the assistant's name as a pill, a line saying it sees only what the reader sees on the case, and an input asking about the case.
 
 #### Scenario: a handler opens the AI oversight tab
-@e2e exclude config pinned by tests/vitest/assistantCardBoard.spec.js; the card is drawn by nextcloud-vue (CnAiChatWidgetEmbedded.spec.js)
 
 - **GIVEN** hermiq is installed and answers
 - **WHEN** a handler opens the AI oversight tab of a case
@@ -28,7 +27,6 @@ On the AI oversight tab the side column SHALL show the assistant in a card title
 The AI oversight tab SHALL list hermiq's records about the case and SHALL offer their download only to members of the ai-oversight group, with a line saying so. It SHALL offer no Add.
 
 #### Scenario: an oversight member on the AI oversight tab
-@e2e exclude config pinned by tests/vitest/aiActivityRowsAndDownload.spec.js; behaviour tested in nextcloud-vue and hermiq
 
 - **GIVEN** a member of ai-oversight who may open the case
 - **WHEN** they open the AI oversight tab

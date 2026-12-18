@@ -38,6 +38,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Syncs the milestone timer on case and milestone-record saves.
@@ -81,6 +82,7 @@ class MilestoneStallTimerListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$saved = $this->savedObject(event: $event);

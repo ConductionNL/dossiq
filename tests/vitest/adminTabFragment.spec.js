@@ -5,13 +5,16 @@
  * The admin page keeps the open tab in the fragment; an older ?tab= address
  * still opens its tab and its section.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
-import { moveTabQueryToFragment, scrollToWhenDrawn } from '../../src/utils/adminTabFragment.js'
+import {
+	moveTabQueryToFragment,
+	scrollToWhenDrawn,
+} from '../../src/utils/adminTabFragment.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -20,7 +23,9 @@ function fakeWindow(href) {
 		location: { href },
 		history: {
 			state: { kept: true },
-			replaceState: vi.fn((state, title, url) => { win.location.href = url }),
+			replaceState: vi.fn((state, title, url) => {
+				win.location.href = url
+			}),
 		},
 	}
 	return win
@@ -28,27 +33,43 @@ function fakeWindow(href) {
 
 describe('moveTabQueryToFragment', () => {
 	it('turns ?tab=<id>#section-<x> into #<id> and returns the section', () => {
-		const win = fakeWindow('https://cloud.example/index.php/settings/admin/dossiq?tab=advanced#section-term-definitions-all')
+		const win = fakeWindow(
+			'https://cloud.example/index.php/settings/admin/dossiq?tab=advanced#section-term-definitions-all',
+		)
 		expect(moveTabQueryToFragment(win)).toBe('section-term-definitions-all')
-		expect(win.location.href).toBe('https://cloud.example/index.php/settings/admin/dossiq#advanced')
-		expect(win.history.replaceState).toHaveBeenCalledWith({ kept: true }, '', win.location.href)
+		expect(win.location.href).toBe(
+			'https://cloud.example/index.php/settings/admin/dossiq#advanced',
+		)
+		expect(win.history.replaceState).toHaveBeenCalledWith(
+			{ kept: true },
+			'',
+			win.location.href,
+		)
 	})
 
 	it('keeps other query parameters, such as the sub-tab', () => {
-		const win = fakeWindow('https://cloud.example/settings/admin/dossiq?tab=substitution&subtab=planned')
+		const win = fakeWindow(
+			'https://cloud.example/settings/admin/dossiq?tab=substitution&subtab=planned',
+		)
 		expect(moveTabQueryToFragment(win)).toBe('')
-		expect(win.location.href).toBe('https://cloud.example/settings/admin/dossiq?subtab=planned#substitution')
+		expect(win.location.href).toBe(
+			'https://cloud.example/settings/admin/dossiq?subtab=planned#substitution',
+		)
 	})
 
 	it('leaves an address without ?tab= alone', () => {
 		const win = fakeWindow('https://cloud.example/settings/admin/dossiq#mail')
 		expect(moveTabQueryToFragment(win)).toBe('')
 		expect(win.history.replaceState).not.toHaveBeenCalled()
-		expect(win.location.href).toBe('https://cloud.example/settings/admin/dossiq#mail')
+		expect(win.location.href).toBe(
+			'https://cloud.example/settings/admin/dossiq#mail',
+		)
 	})
 
 	it('does nothing without a history to replace', () => {
-		expect(moveTabQueryToFragment({ location: { href: 'https://x/?tab=a' } })).toBe('')
+		expect(
+			moveTabQueryToFragment({ location: { href: 'https://x/?tab=a' } }),
+		).toBe('')
 		expect(moveTabQueryToFragment(undefined)).toBe('')
 	})
 })
@@ -87,7 +108,9 @@ describe('scrollToWhenDrawn', () => {
 		let frame = 0
 		let top = 0
 		return {
-			scrollIntoView: vi.fn(() => { top = 0 }),
+			scrollIntoView: vi.fn(() => {
+				top = 0
+			}),
 			getBoundingClientRect: vi.fn(() => ({ top })),
 			advance: () => {
 				if (frame < drift.length) {
@@ -113,15 +136,26 @@ describe('scrollToWhenDrawn', () => {
 					queue.shift()()
 				}
 			},
-			get pending() { return queue.length },
+			get pending() {
+				return queue.length
+			},
 		}
 	}
 
 	it('scrolls back when a card above it loads and pushes the section down', () => {
 		const element = driftingElement([0, 0, 480])
-		const doc = { getElementById: () => element, addEventListener: vi.fn(), removeEventListener: vi.fn() }
+		const doc = {
+			getElementById: () => element,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		}
 		const frames = frameQueue()
-		scrollToWhenDrawn('section-x', { doc, nextFrame: frames.nextFrame, stableFrames: 3, settleFrames: 50 })
+		scrollToWhenDrawn('section-x', {
+			doc,
+			nextFrame: frames.nextFrame,
+			stableFrames: 3,
+			settleFrames: 50,
+		})
 		frames.run(50, () => element.advance())
 		// Once on finding it, once when the table above pushed it down by 480.
 		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
@@ -135,11 +169,18 @@ describe('scrollToWhenDrawn', () => {
 		const element = driftingElement([])
 		const doc = {
 			getElementById: () => element,
-			addEventListener: vi.fn((name, cb) => { listeners[name] = cb }),
+			addEventListener: vi.fn((name, cb) => {
+				listeners[name] = cb
+			}),
 			removeEventListener: vi.fn(),
 		}
 		const frames = frameQueue()
-		scrollToWhenDrawn('section-x', { doc, nextFrame: frames.nextFrame, stableFrames: 100, settleFrames: 100 })
+		scrollToWhenDrawn('section-x', {
+			doc,
+			nextFrame: frames.nextFrame,
+			stableFrames: 100,
+			settleFrames: 100,
+		})
 		frames.run(2)
 		listeners.wheel()
 		element.getBoundingClientRect.mockReturnValue({ top: -900 })
@@ -152,10 +193,15 @@ describe('scrollToWhenDrawn', () => {
 		let top = 0
 		const element = {
 			scrollIntoView: vi.fn(),
-			getBoundingClientRect: () => ({ top: top += 10 }),
+			getBoundingClientRect: () => ({ top: (top += 10) }),
 		}
 		const frames = frameQueue()
-		scrollToWhenDrawn('section-x', { doc: { getElementById: () => element }, nextFrame: frames.nextFrame, stableFrames: 3, settleFrames: 5 })
+		scrollToWhenDrawn('section-x', {
+			doc: { getElementById: () => element },
+			nextFrame: frames.nextFrame,
+			stableFrames: 3,
+			settleFrames: 5,
+		})
 		frames.run(100)
 		// Found once, then scrolled back on each of the five frames it kept moving.
 		expect(element.scrollIntoView).toHaveBeenCalledTimes(6)
@@ -164,11 +210,17 @@ describe('scrollToWhenDrawn', () => {
 })
 
 describe('the admin page wiring', () => {
-	const admin = fs.readFileSync(path.join(ROOT, 'src/views/settings/AdminRoot.vue'), 'utf8')
+	const admin = fs.readFileSync(
+		path.join(ROOT, 'src/views/settings/AdminRoot.vue'),
+		'utf8',
+	)
 	const entry = fs.readFileSync(path.join(ROOT, 'src/settings.js'), 'utf8')
 
 	it('passes tabInFragment and keeps tabStorageKey as the fallback', () => {
-		const shell = admin.slice(admin.indexOf('<CnAdminSettingsShell'), admin.indexOf('>', admin.indexOf('@reimported')))
+		const shell = admin.slice(
+			admin.indexOf('<CnAdminSettingsShell'),
+			admin.indexOf('>', admin.indexOf('@reimported')),
+		)
 		expect(shell).toMatch(/\n\t\ttabInFragment\n/)
 		expect(shell).toContain('tabStorageKey="dossiq.admin.activeTab"')
 	})

@@ -24,9 +24,11 @@ function readJson(file) {
 	return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 }
 
-const tasks = readJson('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'Tasks').config
-const nl = readJson('l10n/nl.json').translations
-const en = readJson('l10n/en.json').translations
+const tasks = readJson('src/menu-layout.simple.json').pages.find(
+	(entry) => entry.id === 'Tasks',
+).config
+const nl = readJson('l10n/source/nl.json').translations
+const en = readJson('l10n/source/en.json').translations
 
 describe('simple profile task list (DqTasks)', () => {
 	it('reads "Zoek op taak of zaaknummer" in the search field', () => {

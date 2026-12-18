@@ -26,14 +26,19 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 use ZipArchive;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AuditPacketBuilderZipTest extends TestCase {
 
@@ -157,4 +162,48 @@ class AuditPacketBuilderZipTest extends TestCase {
 		$entries = $this->entries($this->builder('')->build('dec-1', []));
 		$this->assertSame([], json_decode($entries['state-machine-log.json'], true));
 	}//end testAnUnreadableLogIsAnEmptyLog()
+
+	/**
+	 * What building the packet throws while $function answers as $impl.
+	 *
+	 * @param string   $function The global function overridden.
+	 * @param callable $impl     What answers instead.
+	 *
+	 * @return string The exception message, or '' when nothing was thrown.
+	 */
+	private function failureWith(string $function, callable $impl): string {
+		$builder = $this->builder();
+		try {
+			FunctionShadow::with($function, $impl, static fn (): string => $builder->build('dec-1', ['reference' => 'B-2026-1']));
+		} catch (RuntimeException $e) {
+			return $e->getMessage();
+		}
+
+		return '';
+	}//end failureWith()
+
+	/**
+	 * Every step of writing the ZIP that fails is named, rather than answering an empty or partial packet.
+	 *
+	 * @return void
+	 */
+	public function testAZipThatCannotBeWrittenIsNamed(): void {
+		$this->assertSame('zip_unavailable', $this->failureWith('class_exists', static fn (string $class): bool => $class !== ZipArchive::class && \class_exists($class)));
+		$this->assertSame('zip_tempfile_failed', $this->failureWith('tempnam', static fn (string $dir, string $prefix): false => false));
+		$this->assertSame('zip_open_failed', $this->failureWith('tempnam', static fn (string $dir, string $prefix): string => $dir));
+
+		$read = [];
+		$this->assertSame(
+			'zip_read_failed',
+			$this->failureWith(
+				'file_get_contents',
+				static function (string $path) use (&$read): false {
+					$read[] = $path;
+					return false;
+				}
+			)
+		);
+		$this->assertCount(1, $read);
+		$this->assertFileDoesNotExist($read[0]);
+	}//end testAZipThatCannotBeWrittenIsNamed()
 }//end class

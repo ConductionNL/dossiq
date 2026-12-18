@@ -49,7 +49,7 @@ use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\Dossiq\Disclosure\DisclosureGatherAdd;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReportReadLog;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCA\Dossiq\Disclosure\DisclosureThroughputReport;
@@ -67,11 +67,12 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 * The aliases in the order they are registered: intake and reports, then
 	 * gathering the documents, then delivering them.
 	 *
-	 * @var array<int, array{0: class-string, 1: class-string}>
+	 * @var array<int, array{0: string, 1: class-string}>
 	 */
 	private const EXPECTED = [
 		[DisclosureReportReadLogInterface::class, DisclosureReportReadLog::class],
-		[DisclosureRequestIntakeInterface::class, WooRequestIntake::class],
+		[DisclosureRequestIntakeInterface::class, RequestCaseIntake::class],
+		[DisclosureContractRegistrar::FORMER_INTAKE_NAME, RequestCaseIntake::class],
 		[DisclosureThroughputReportInterface::class, DisclosureThroughputReport::class],
 		[DisclosureCaseDocumentsInterface::class, DisclosureCaseDocuments::class],
 		[DisclosureCollectionInterface::class, DisclosureCollection::class],
@@ -110,16 +111,16 @@ class DisclosureContractRegistrarTest extends TestCase {
 	}//end aliasesOf()
 
 	/**
-	 * The component's own registrar binds the intake and the two reports, in order.
+	 * The component's own registrar binds the intake, the intake's former service name and the two reports, in order.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheComponentRegistrarBindsTheIntakeAndTheReports(): void {
 		self::assertSame(
-			expected: array_slice(array: self::EXPECTED, offset: 0, length: 3),
-			actual: $this->aliasesOf(registrar: new DisclosureContractRegistrar(), expected: 3)
+			expected: array_slice(array: self::EXPECTED, offset: 0, length: 4),
+			actual: $this->aliasesOf(registrar: new DisclosureContractRegistrar(), expected: 4)
 		);
 	}//end testTheComponentRegistrarBindsTheIntakeAndTheReports()
 
@@ -128,11 +129,11 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCollectionRegistrarBindsOnlyItsSix(): void {
 		self::assertSame(
-			expected: array_slice(array: self::EXPECTED, offset: 3, length: 6),
+			expected: array_slice(array: self::EXPECTED, offset: 4, length: 6),
 			actual: $this->aliasesOf(registrar: new DocumentCollectionContractRegistrar(), expected: 6)
 		);
 	}//end testTheCollectionRegistrarBindsOnlyItsSix()
@@ -142,11 +143,11 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheDeliveryRegistrarBindsOnlyItsFive(): void {
 		self::assertSame(
-			expected: array_slice(array: self::EXPECTED, offset: 9),
+			expected: array_slice(array: self::EXPECTED, offset: 10),
 			actual: $this->aliasesOf(registrar: new DocumentDeliveryContractRegistrar(), expected: 5)
 		);
 	}//end testTheDeliveryRegistrarBindsOnlyItsFive()
@@ -158,6 +159,11 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	public function testEachImplementationFulfilsItsContract(): void {
 		foreach (self::EXPECTED as [$contract, $implementation]) {
+			if ($contract === DisclosureContractRegistrar::FORMER_INTAKE_NAME) {
+				// A former service name kept for old callers, not a contract.
+				continue;
+			}
+
 			self::assertTrue(
 				condition: is_subclass_of(object_or_class: $implementation, class: $contract),
 				message: $implementation . ' implements ' . $contract

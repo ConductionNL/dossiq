@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IUserSession;
  * normalises it.
  *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class EmailSettingsController extends Controller {
 
@@ -59,7 +59,7 @@ class EmailSettingsController extends Controller {
 	 * @param IUserSession       $userSession Current user session.
 	 * @param MailIntakeSettings $settings    The settings keys, the block list and the Mail accounts.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -82,7 +82,7 @@ class EmailSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function getSettings(): JSONResponse {
@@ -113,7 +113,7 @@ class EmailSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function saveSettings(): JSONResponse {
@@ -148,7 +148,7 @@ class EmailSettingsController extends Controller {
 	 * @return JSONResponse The accounts, or an empty list when Mail is absent.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function mailAccounts(): JSONResponse {

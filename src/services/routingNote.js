@@ -16,9 +16,17 @@ import { translate as t } from '@nextcloud/l10n'
  */
 function intakeSplitLabel(note) {
 	const siblings = (note.siblings || []).join(', ')
-	const parts = [siblings === ''
-		? t('dossiq', 'From submission {submission}.', { submission: note.submission })
-		: t('dossiq', 'From submission {submission}, together with {siblings}.', { submission: note.submission, siblings })]
+	const parts = [
+		siblings === ''
+			? t('dossiq', 'From submission {submission}.', {
+					submission: note.submission,
+				})
+			: t(
+					'dossiq',
+					'From submission {submission}, together with {siblings}.',
+					{ submission: note.submission, siblings },
+				),
+	]
 	for (const entry of note.failed || []) {
 		parts.push(t('dossiq', 'Destination {destination} failed: {reason}.', entry))
 	}
@@ -38,7 +46,10 @@ export function routingNoteLabel(note) {
 		return ''
 	}
 	if (note.kind === 'handover-refused') {
-		return t('dossiq', 'Assigning to team {team} refused: {reason}', { team: note.team, reason: note.reason })
+		return t('dossiq', 'Assigning to team {team} refused: {reason}', {
+			team: note.team,
+			reason: note.reason,
+		})
 	}
 	return note.kind === 'intake-split' ? intakeSplitLabel(note) : ''
 }

@@ -4,7 +4,7 @@
  *
  * Reading a lens value, and the shapes that are not one.
  *
- * @spec openspec/changes/case-objects-hinge-on-the-object/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

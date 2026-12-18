@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Complaint;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
 use OCA\Dossiq\Service\Export\PlainTextPdf;
 use OCP\IL10N;
+use Override;
 
 /**
  * Writes the patterns answer as a PDF report.
@@ -58,6 +59,7 @@ class ComplaintPatternsPdf implements ComplaintPatternsPdfInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
+	#[Override]
 	public function render(array $patterns): string {
 		$kpis = $patterns['kpis'];
 		$lines = [

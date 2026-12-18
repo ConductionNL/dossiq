@@ -11,8 +11,8 @@
  * account's permissions and by `visibleIf` through the library's
  * `passesContextPredicates`, against the runtime main.js provides.
  *
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/settings-navigation/spec.md
- * @spec openspec/changes/advanced-holds-the-catalogue-folders/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/settings-navigation/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -56,7 +56,9 @@ function build(file, isAdmin) {
 		fragments,
 		readJson('src', file),
 	)
-	const permissions = isAdmin ? ['user', 'admin', 'privacy', 'sociaal-domein'] : ['user']
+	const permissions = isAdmin
+		? ['user', 'admin', 'privacy', 'sociaal-domein']
+		: ['user']
 	const runtime = { user: { isAdmin } }
 	const out = []
 	const walk = (items) =>
@@ -64,7 +66,10 @@ function build(file, isAdmin) {
 			if (item.permission && !permissions.includes(item.permission)) {
 				return
 			}
-			if (item.visibleIf && !passesContextPredicates(item.visibleIf, runtime)) {
+			if (
+				item.visibleIf
+				&& !passesContextPredicates(item.visibleIf, runtime)
+			) {
 				return
 			}
 			out.push(item)
@@ -88,8 +93,8 @@ function advanced(menu) {
 }
 
 const manifest = readJson('src', 'manifest.json')
-const nl = readJson('l10n', 'nl.json').translations
-const en = readJson('l10n', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
 
 describe.each(['menu-layout.json', 'menu-layout.simple.json'])('%s', (file) => {
 	it('🔴 an administrator finds the four folders first under Advanced, and no Catalogue', () => {
@@ -105,7 +110,11 @@ describe.each(['menu-layout.json', 'menu-layout.simple.json'])('%s', (file) => {
 
 	it('🔴 a user who is not an administrator keeps Case types, Attributes and Templates', () => {
 		const ids = advanced(build(file, false).menu)
-		expect(ids.slice(0, 3)).toEqual(['CaseTypesMenu', 'PropertyDefinitionsMenu', 'WorkflowDefinitionsMenu'])
+		expect(ids.slice(0, 3)).toEqual([
+			'CaseTypesMenu',
+			'PropertyDefinitionsMenu',
+			'WorkflowDefinitionsMenu',
+		])
 		expect(ids).not.toContain('ObjectTypesMenu')
 	})
 
@@ -116,12 +125,20 @@ describe.each(['menu-layout.json', 'menu-layout.simple.json'])('%s', (file) => {
 			route: '/settings/object-types',
 			permission: 'admin',
 		})
-		expect(pages.find((p) => p.id === 'CaseTypes').route).toBe('/settings/case-types')
+		expect(pages.find((p) => p.id === 'CaseTypes').route).toBe(
+			'/settings/case-types',
+		)
 	})
 
 	it('🔴 calls the store Marketplace in the menu', () => {
-		const store = build(file, false).menu.find((entry) => entry.id === 'StoreMenu')
-		expect(store).toMatchObject({ label: 'Marketplace', route: 'Store', section: 'footer' })
+		const store = build(file, false).menu.find(
+			(entry) => entry.id === 'StoreMenu',
+		)
+		expect(store).toMatchObject({
+			label: 'Marketplace',
+			route: 'Store',
+			section: 'footer',
+		})
 	})
 })
 
@@ -135,8 +152,11 @@ describe('an old catalogue link', () => {
 		})
 	})
 
-	it('🔴 otherwise opens the object types, the catalogue\'s main card', () => {
-		expect(route.redirect({ query: {} })).toEqual({ name: 'ObjectTypes', query: {} })
+	it("🔴 otherwise opens the object types, the catalogue's main card", () => {
+		expect(route.redirect({ query: {} })).toEqual({
+			name: 'ObjectTypes',
+			query: {},
+		})
 	})
 })
 

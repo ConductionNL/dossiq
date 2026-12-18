@@ -51,7 +51,12 @@ import {
 	seedStateMachine,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActOption, clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActOption,
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 /** A case type id no template of this run names (`caseTypes` holds uuids). */
 const OTHER_CASE_TYPE = randomUUID()
@@ -506,7 +511,9 @@ test.describe('a result template presets the close form', () => {
 			title: `${RUN_PREFIX} Bezwaar te laat`,
 			caseType: machine.caseTypeId,
 		})
-		await updateObject(request, token, 'case', objectId(seeded), { status: machine.statusInProgress })
+		await updateObject(request, token, 'case', objectId(seeded), {
+			status: machine.statusInProgress,
+		})
 
 		await page.goto(
 			`/index.php/apps/${REGISTER}/cases/${objectId(seeded)}`,

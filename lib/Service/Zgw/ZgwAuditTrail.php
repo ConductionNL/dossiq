@@ -17,13 +17,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -32,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * An object without entries, an absent OpenRegister and a failing read all
  * answer one synthetic creation entry, so a ZGW client always gets a trail.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwAuditTrail {
 
@@ -81,13 +83,66 @@ class ZgwAuditTrail {
 	}//end __construct()
 
 	/**
+	 * The answer to a list of an object's audit trail: every entry, or one synthetic creation entry.
+	 *
+	 * @param IRequest $request  The request object
+	 * @param string   $zgwApi   The ZGW API group
+	 * @param string   $resource The ZGW resource name
+	 * @param string   $uuid     The object UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function listAnswer(IRequest $request, string $zgwApi, string $resource, string $uuid): JSONResponse {
+		return new JSONResponse(data: $this->entries(audited: $this->audited(request: $request, zgwApi: $zgwApi, resource: $resource, uuid: $uuid)));
+	}//end listAnswer()
+
+	/**
+	 * The answer to one entry of an object's audit trail, or a synthetic one under the asked uuid.
+	 *
+	 * @param IRequest $request   The request object
+	 * @param string   $zgwApi    The ZGW API group
+	 * @param string   $resource  The ZGW resource name
+	 * @param string   $uuid      The object UUID
+	 * @param string   $auditUuid The audit trail entry UUID
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function entryAnswer(IRequest $request, string $zgwApi, string $resource, string $uuid, string $auditUuid): JSONResponse {
+		$audited = $this->audited(request: $request, zgwApi: $zgwApi, resource: $resource, uuid: $uuid);
+
+		return new JSONResponse(data: $this->entry(audited: $audited, auditUuid: $auditUuid));
+	}//end entryAnswer()
+
+	/**
+	 * The audited object: its resource, uuid and ZGW url.
+	 *
+	 * @param IRequest $request  The request object
+	 * @param string   $zgwApi   The ZGW API group
+	 * @param string   $resource The ZGW resource name
+	 * @param string   $uuid     The object UUID
+	 *
+	 * @return ZgwAuditedResource
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	private function audited(IRequest $request, string $zgwApi, string $resource, string $uuid): ZgwAuditedResource {
+		$url = (new ZgwRequestParts())->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource) . '/' . $uuid;
+
+		return new ZgwAuditedResource(resource: $resource, uuid: $uuid, url: $url);
+	}//end audited()
+
+	/**
 	 * Every entry of the object's audit trail, or one synthetic creation entry when it has none.
 	 *
 	 * @param ZgwAuditedResource $audited The object.
 	 *
 	 * @return array<int, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function entries(ZgwAuditedResource $audited): array {
 		$entries = $this->storedEntries(audited: $audited);
@@ -106,7 +161,7 @@ class ZgwAuditTrail {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function entry(ZgwAuditedResource $audited, string $auditUuid): array {
 		return $this->storedEntry(audited: $audited, auditUuid: $auditUuid) ?? $this->mapped(log: ['uuid' => $auditUuid], audited: $audited);

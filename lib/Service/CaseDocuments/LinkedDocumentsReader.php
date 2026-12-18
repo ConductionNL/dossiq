@@ -19,6 +19,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Files\Folder;
 use OCP\IURLGenerator;
 use Throwable;
+use Override;
 
 /**
  * The documents a case is joined to whose file lives in another case's folder.
@@ -57,6 +58,7 @@ class LinkedDocumentsReader implements LinkedDocumentsReaderInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[Override]
 	public function linkedDocuments(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

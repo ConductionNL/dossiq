@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Refuses an update or delete of a `stoppingRule` once any document of its case is marked.
@@ -73,6 +74,7 @@ class StoppingRuleGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			$this->inspect(event: $event, stored: ($event->getOldObject() ?? $event->getNewObject()));

@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of DisclosureAnonymisationAssistService
+ * Contract of AnonymisationAssist
  *
- * The public surface of DisclosureAnonymisationAssistService that other components call, so they depend
+ * The public surface of AnonymisationAssist that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Contract of DisclosureAnonymisationAssistService.
+ * Contract of AnonymisationAssist.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts

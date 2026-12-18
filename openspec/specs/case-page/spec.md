@@ -15,7 +15,6 @@ the Bids card only for "Inkoop en leveranciers". Each card SHALL list only
 records that name this case.
 
 #### Scenario: A permit case shows no objection cards
-@e2e exclude measured against boards DqBezwaar and DqCase by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a case whose case type category is Vergunningen
 - **WHEN** you open the case
@@ -29,12 +28,12 @@ following its own condition. A case of a type that lists none SHALL show the
 default column: deadline, requester, handling and work instruction, then the
 domain cards whose conditions hold.
 
-#### Scenario: A case type without the setting
+#### Scenario: A case type without side cards
 - GIVEN a case of a case type with no `sideCards`
 - WHEN the case page opens
 - THEN the side column starts with deadline, requester, handling and work instruction
 
-#### Scenario: A case type with the setting
+#### Scenario: A case type with side cards
 - GIVEN a Melding Jeugdwet case, whose case type lists the banner stack, consent and who
 - WHEN the case page opens
 - THEN the side column shows those cards in that order and no generic card
@@ -74,7 +73,6 @@ SHALL read them through `nextStep.stagesFrom` and SHALL keep its own stages for 
 The case page SHALL not draw the stage's primary action in the header beside a tab where the what-now card stands aside; the action SHALL stay under More.
 
 #### Scenario: the AI oversight tab
-@e2e exclude config pinned by tests/vitest/stageActionAsideOnAiTab.spec.js; behaviour tested in nextcloud-vue
 
 - **GIVEN** a case in progress
 - **WHEN** the handler opens the AI oversight tab
@@ -115,7 +113,7 @@ label-left facts (purpose, given by, recorded with date and channel, valid
 until), and Who SHALL show each person on the case behind their initials with
 their name and role on one line.
 
-#### Scenario: the Oosthaven case
+#### Scenario: The Oosthaven case side column
 - GIVEN the Melding Jeugdwet case of the Oosthaven family with a written consent by both parents for "Onderzoek naar jeugdhulp" and no end date
 - WHEN the case page opens
 - THEN the side column reads Bijzondere persoonsgegevens, Toestemming, Wie, Status in that order
@@ -257,7 +255,6 @@ The case's Locaties card SHALL draw its map 120px high with zoom and fit-all
 buttons and without locate or fullscreen buttons.
 
 #### Scenario: The card's map
-@e2e exclude The map's controls are asserted in the change's vitest (task 1.2); the example location of task 2.1 is example data, checked by ZuiddrechtLindelaanLocationTest.
 
 - **GIVEN** a case with a location
 - **WHEN** the Locaties card renders
@@ -284,7 +281,6 @@ The simple profile's People tab SHALL end with a Toegang card that lists the cas
 - WHEN the handler clicks "Delen"
 - THEN the case's sidebar opens on the Delen tab
 
-
 ### Requirement: A case type can replace the generic Overview cards
 
 A case type MAY list `overviewCards`. A case of a type that lists cards SHALL
@@ -292,12 +288,12 @@ show no generic Overview card (request, case data, priority, locations, plan,
 term and payment, flows, hours); a case of a type that lists none SHALL show
 them as before. A domain card SHALL follow its own condition either way.
 
-#### Scenario: A case type without the setting
+#### Scenario: A case type without overview cards
 - GIVEN a case of a case type with no `overviewCards`
 - WHEN the Overview tab opens
 - THEN it shows the request and case data cards as before
 
-#### Scenario: A case type with the setting
+#### Scenario: A case type with overview cards
 - GIVEN a Melding Jeugdwet case, whose case type lists `case-summary`
 - WHEN the Overview tab opens
 - THEN it shows the summary card and no generic card
@@ -317,7 +313,7 @@ an icon that dossiq registers, so the menu draws it in front of the label.
 The report card of a case SHALL show the handler by display name and team, not by user id, under the case type's
 handler label (`case-type-handler-label`: "Behandelaar" when the case type declares none).
 
-#### Scenario: DqSocialDomain
+#### Scenario: DqSocialDomain De melding names the Regisseur
 
 - **GIVEN** a youth case of the Melding Jeugdwet case type, whose handler label is "Regisseur", handled by Fatma Kaya of the jeugdteam
 - **THEN** De melding's field Regisseur reads "Fatma Kaya, jeugdteam", as board DqSocialDomain draws it
@@ -337,7 +333,7 @@ Melding Jeugdwet SHALL carry a sensitive list-of-records field
 those steps from the case as the reader received it, and counts them; a reader
 who does not receive sensitive answers SHALL see no steps.
 
-#### Scenario: the Oosthaven case
+#### Scenario: The Oosthaven case investigation steps
 - GIVEN the Oosthaven example case with two investigation steps
 - WHEN a dossiq-sensitive reader opens it
 - THEN the tab reads "Onderzoek 2" and lists "Gesprek met de ouders..." and "Informatie opgevraagd bij school..."
@@ -372,7 +368,7 @@ button SHALL bring that card into view.
 
 The case page's side card "Who" SHALL list its people as a stacked list (`density: "stacked"`), with no rule above a row.
 
-#### Scenario: DqSocialDomain
+#### Scenario: DqSocialDomain Wie lists the people without a rule
 
 - **GIVEN** the case "Melding Jeugdwet gezin Oosthaven"
 - **THEN** "Wie" lists Fatma Kaya and Pieter Jansen 10px apart, with no rule between them
@@ -481,3 +477,71 @@ The caseType schema SHALL declare an optional `transitionActions` list of `{ id,
 
 - **WHEN** an administrator opens a case type's Case page card
 - **THEN** it lists `transitionActions` beside `tabs`, `sideCards`, `headerActions` and `primaryAction`
+
+### Requirement: The Toegang card lists the teams and groups that can open the case
+
+The Toegang card on the simple People tab SHALL list, before the case's access links, the
+users and groups that hold access to the case, read from OpenRegister's grants list for the
+case (`an-object-lists-its-grants-with-their-origin`). Each row SHALL show a group icon or
+the user's initials at 32px, the display name, and a line saying where the access came from.
+The service account SHALL NOT be shown. The card SHALL NOT decide who has access; it shows
+what OpenRegister answers.
+
+#### Scenario: a handling team through the case type
+- GIVEN a case of a case type whose handling team is the group "Team Woo en informatie"
+- WHEN the assignee opens the Betrokkenen tab
+- THEN the Toegang card shows a row with a group icon, "Team Woo en informatie" and "via het zaaktype"
+
+#### Scenario: a group a colleague shared the case with
+- GIVEN Pieter Jansen shared the case with the group "Juridische zaken"
+- WHEN the assignee opens the Betrokkenen tab
+- THEN the Toegang card shows a row with a group icon, "Juridische zaken" and "gedeeld door Pieter Jansen"
+
+#### Scenario: a share on the main case
+- GIVEN a sub-case whose main case Pieter Jansen shared with Tom Visser
+- WHEN the assignee of the sub-case opens its Betrokkenen tab
+- THEN the Toegang card shows a row with TV at 32px, "Tom Visser" and "via de hoofdzaak, gedeeld door Pieter Jansen"
+
+#### Scenario: English
+- GIVEN the user's language is English
+- THEN the rows read "via the case type" and "shared by Pieter Jansen"
+
+#### Scenario: a colleague the case is not assigned to
+- GIVEN a member of the handling team the case is not assigned to
+- WHEN they open the Betrokkenen tab
+- THEN the grant rows are replaced by "Alleen de mensen aan wie deze zaak is toegewezen zien wie toegang heeft"
+- AND the link rows above keep their own answer
+
+#### Scenario: the grants cannot be read
+- GIVEN OpenRegister answers 500 for the case's grants
+- THEN the grant rows show "Kon niet lezen wie toegang heeft" and never an empty list
+
+#### Scenario: who can open the case comes before the links
+- GIVEN case 710d44a4 has the group grants "Team Woo en informatie" and "Juridische zaken" and the access link "Link voor Sanne de Vries"
+- WHEN the reader opens Betrokkenen
+- THEN the Toegang card lists the two groups first and the link under them, as DqCaseParties draws it
+
+### Requirement: The case page shows its task panel beside the tabs (REQ-CRS-17)
+
+The case page SHALL show the case's tasks in a panel beside the tabs, not inside one of them. The panel SHALL stay in view while the reader switches tabs.
+
+Rows: `3.18` (dossiq matrix).
+
+#### Scenario: The panel stays while tabs change
+- **GIVEN** a case with two open tasks
+- **WHEN** you open the Documents tab and then the History tab
+- **THEN** the task panel beside the tabs lists both tasks the whole time
+
+### Requirement: A case type's page offers every widget kind the matrix names (REQ-CRS-46)
+
+An administrator SHALL be able to place each of these widget kinds on a case type's page: fields, table, collection, form, highlight, image, map, metro line, person card, text, divider and a custom widget. Each kind SHALL render from the case's own data, and a kind whose data is absent SHALL show its empty state instead of an error.
+
+#### Scenario: An administrator places a metro line and a person card
+- **GIVEN** a case type whose page has one widget tab
+- **WHEN** the administrator adds a metro line widget and a person card widget to that tab and publishes the case type
+- **THEN** a case of that type SHALL show the metro line with its statuses and the person card of its requester
+
+#### Scenario: A widget without data shows its empty state
+- **GIVEN** a case page with an image widget bound to a field the case leaves empty
+- **WHEN** a handler opens the case
+- **THEN** the image widget SHALL show its empty state and the other widgets SHALL render

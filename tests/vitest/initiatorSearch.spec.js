@@ -178,27 +178,58 @@ describe('initiatorChoice: no second party for an address somebody holds', () =>
 
 	it('points a contact at the party that already holds its address', async () => {
 		resolveParty.mockResolvedValue({ id: 'uuid-party-1', name: 'Jan de Vries' })
-		const payload = await initiatorChoice('contact', { id: 'contact-uid-1', fullName: 'Jan de Vries', emailAddresses: ['jan@example.nl'] })
+		const payload = await initiatorChoice('contact', {
+			id: 'contact-uid-1',
+			fullName: 'Jan de Vries',
+			emailAddresses: ['jan@example.nl'],
+		})
 		expect(resolveParty).toHaveBeenCalledWith('jan@example.nl')
-		expect(payload).toEqual({ requester: 'uuid-party-1', initiatorType: 'contact', initiatorSourceId: 'contact-uid-1', initiatorDisplayName: 'Jan de Vries' })
+		expect(payload).toEqual({
+			requester: 'uuid-party-1',
+			initiatorType: 'contact',
+			initiatorSourceId: 'contact-uid-1',
+			initiatorDisplayName: 'Jan de Vries',
+		})
 	})
 
 	it('records a contact unchanged when no party holds the address', async () => {
 		resolveParty.mockResolvedValue(null)
-		const payload = await initiatorChoice('contact', { id: 'contact-uid-1', fullName: 'Jan de Vries', emailAddresses: ['jan@example.nl'] })
+		const payload = await initiatorChoice('contact', {
+			id: 'contact-uid-1',
+			fullName: 'Jan de Vries',
+			emailAddresses: ['jan@example.nl'],
+		})
 		expect(payload.requester).toBe('')
 	})
 
 	it('takes a register row as it is, without asking', async () => {
-		const payload = await initiatorChoice('person', { id: 'uuid-person-1', citizenServiceNumber: '999990627', displayName: 'Stephan Janssen' })
+		const payload = await initiatorChoice('person', {
+			id: 'uuid-person-1',
+			citizenServiceNumber: '999990627',
+			displayName: 'Stephan Janssen',
+		})
 		expect(resolveParty).not.toHaveBeenCalled()
-		expect(payload).toEqual({ requester: 'uuid-person-1', initiatorType: 'person', initiatorSourceId: '999990627', initiatorDisplayName: 'Stephan Janssen' })
+		expect(payload).toEqual({
+			requester: 'uuid-person-1',
+			initiatorType: 'person',
+			initiatorSourceId: '999990627',
+			initiatorDisplayName: 'Stephan Janssen',
+		})
 	})
 
 	it('records an organisation without a registry entry as a company with no number', async () => {
-		const payload = await initiatorChoice('organisation', { id: 'uuid-org-1', name: 'Stadt Freiburg', country: 'Duitsland' })
+		const payload = await initiatorChoice('organisation', {
+			id: 'uuid-org-1',
+			name: 'Stadt Freiburg',
+			country: 'Duitsland',
+		})
 		expect(resolveParty).not.toHaveBeenCalled()
-		expect(payload).toEqual({ requester: 'uuid-org-1', initiatorType: 'company', initiatorSourceId: '', initiatorDisplayName: 'Stadt Freiburg' })
+		expect(payload).toEqual({
+			requester: 'uuid-org-1',
+			initiatorType: 'company',
+			initiatorSourceId: '',
+			initiatorDisplayName: 'Stadt Freiburg',
+		})
 	})
 
 	it('answers nothing for a kind it does not know', async () => {
@@ -206,10 +237,15 @@ describe('initiatorChoice: no second party for an address somebody holds', () =>
 	})
 })
 
-
 describe('organisationResult: a party without a registry entry', () => {
 	it('is a company told apart by its country, with no source number', () => {
-		expect(organisationResult({ '@self': { id: 'uuid-org-2' }, name: 'Ville de Montclair', address: { country: 'België' } })).toEqual({
+		expect(
+			organisationResult({
+				'@self': { id: 'uuid-org-2' },
+				name: 'Ville de Montclair',
+				address: { country: 'België' },
+			}),
+		).toEqual({
 			type: 'company',
 			sourceId: '',
 			displayName: 'Ville de Montclair',
@@ -219,6 +255,12 @@ describe('organisationResult: a party without a registry entry', () => {
 	})
 
 	it('reads an empty row as empty fields', () => {
-		expect(organisationResult({})).toEqual({ type: 'company', sourceId: '', displayName: '', detail: '', objectId: null })
+		expect(organisationResult({})).toEqual({
+			type: 'company',
+			sourceId: '',
+			displayName: '',
+			detail: '',
+			objectId: null,
+		})
 	})
 })

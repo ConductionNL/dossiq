@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\Grant\TussenrapportageService
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-13
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-13
  */
 class TussenrapportageServiceTest extends TestCase {
 

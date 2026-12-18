@@ -41,7 +41,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
  * @uses \OCA\Dossiq\Service\Zgw\SchemaFilter
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ZtcPublishAndDeleteChecksTest extends TestCase {
 	private const DEFAULT = ['blocked' => false, 'requiresConfirmation' => false, 'message' => ''];

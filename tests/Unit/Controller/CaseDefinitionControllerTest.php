@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zaaktype-copy/tasks.md#T14
+ * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T14
  */
 
 declare(strict_types=1);

@@ -151,8 +151,8 @@ class RegisterAccessDeclaredTest extends TestCase {
 	/**
 	 * Whether a block restricts its writes to administration on purpose.
 	 *
-	 * `dossiqIntegration` (admin only) and `wooRefusalGround` (admin and
-	 * beheerders) are configuration, kept as they were.
+	 * `wooRefusalGround` (admin and beheerders) is configuration, kept as it
+	 * was.
 	 *
 	 * @param array<string, mixed> $block The block.
 	 *

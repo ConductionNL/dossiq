@@ -87,7 +87,11 @@ module.exports = {
 				// code reaches the dialogs' conflict picker, which imports
 				// @nextcloud/vue components and their .css; left external,
 				// Node loads that .css natively and refuses it.
-				inline: [/@nextcloud\/vue/, /@nextcloud\/dialogs/, /vue-material-design-icons/],
+				inline: [
+					/@nextcloud\/vue/,
+					/@nextcloud\/dialogs/,
+					/vue-material-design-icons/,
+				],
 			},
 		},
 	},

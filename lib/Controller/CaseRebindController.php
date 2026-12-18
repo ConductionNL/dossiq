@@ -40,7 +40,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\FindsCaseWriter;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRebindServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -69,7 +69,7 @@ class CaseRebindController extends Controller {
 	 * @param string            $appName     The app name.
 	 * @param IRequest          $request     The request.
 	 * @param CaseRebindServiceInterface $rebind      The act itself.
-	 * @param CaseAccessGuardInterface   $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface   $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession      $userSession The session.
 	 * @param LoggerInterface   $logger      The logger.
 	 *
@@ -81,7 +81,7 @@ class CaseRebindController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseRebindServiceInterface $rebind,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

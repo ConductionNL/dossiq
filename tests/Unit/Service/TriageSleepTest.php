@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 declare(strict_types=1);
@@ -170,7 +170,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testAnItemSleepsUntilADateWithItsReason(): void {
 		$entryId = $this->seedItem();
@@ -192,7 +192,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testASleepingItemLeavesTheQueue(): void {
 		$entryId = $this->seedItem();
@@ -216,7 +216,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testAnItemReturnsToTheQueueUnassigned(): void {
 		$entryId = $this->seedItem(
@@ -241,7 +241,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testWakingKeepsTheReason(): void {
 		$entryId = $this->seedItem(
@@ -258,7 +258,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testTheSweepLeavesAnItemThatIsStillAsleep(): void {
 		$this->seedItem(overrides: ['sleepUntil' => '2027-03-01']);
@@ -271,7 +271,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testAnAcceptedCaseCannotBeSleptAndTheRefusalNamesTheSuspension(): void {
 		$entryId = $this->seedItem(
@@ -299,7 +299,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testASleepWithNoReasonIsRefused(): void {
 		$entryId = $this->seedItem();
@@ -324,7 +324,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-triage-item-sleeps-until-a-date-and-comes-back-req-triage-05
 	 */
 	public function testADateThatIsNotADateOrHasPassedIsRefused(): void {
 		$entryId = $this->seedItem();
@@ -357,7 +357,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testASleepThatDidNotLandRefusesRatherThanReportingSuccess(): void {
 		$entryId = $this->seedItem();
@@ -381,7 +381,7 @@ class TriageSleepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testAnItemThatDoesNotExistIsNotSlept(): void {
 		try {

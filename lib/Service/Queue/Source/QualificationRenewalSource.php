@@ -3,7 +3,7 @@
 /**
  * Supplier qualifications the reader has to get renewed.
  *
- * The reminder `qualificationExpiringOfficers` (supplierQualification, REQ-SUP-004)
+ * The reminder `qualificationExpiringOfficers` (procurementSupplierQualification, REQ-SUP-004)
  * tells the account manager of each of a supplier's contracts, within 90 days
  * of the qualification's end, to get it renewed. A notification is read once
  * and gone; this source keeps the same qualifications on the account
@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Override;
 /**
  * The qualifications ending within 90 days of suppliers whose contracts the reader manages.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 class QualificationRenewalSource extends RegisterBackedSource {
 
@@ -121,7 +121,7 @@ class QualificationRenewalSource extends RegisterBackedSource {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
 	 */
 	#[Override]
 	public function itemsFor(string $userId): array {
@@ -132,7 +132,7 @@ class QualificationRenewalSource extends RegisterBackedSource {
 		$horizon = (new DateTimeImmutable('today'))->add(new DateInterval(self::AHEAD))->format('Y-m-d');
 		$items = [];
 		foreach ($this->managedSuppliers(userId: $userId) as $supplierId) {
-			foreach ($this->rows(schema: 'supplierQualification', filters: ['supplier' => $supplierId]) as $row) {
+			foreach ($this->rows(schema: 'procurementSupplierQualification', filters: ['supplier' => $supplierId]) as $row) {
 				$validUntil = substr((string)($row['validUntil'] ?? ''), 0, 10);
 				if ($validUntil === '' || $validUntil > $horizon) {
 					continue;
@@ -178,7 +178,7 @@ class QualificationRenewalSource extends RegisterBackedSource {
 
 		return new QueueItem(
 			source: $this->name(),
-			subjectType: 'supplierQualification',
+			subjectType: 'procurementSupplierQualification',
 			subjectId: $id,
 			title: (string)($row['title'] ?? $id),
 			priority: '',

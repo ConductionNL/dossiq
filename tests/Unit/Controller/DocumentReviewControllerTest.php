@@ -22,10 +22,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DocumentReviewController;
 use OCA\Dossiq\Controller\Support\ReviewCaseCaller;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
@@ -69,6 +69,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Review\CaseAssessmentRows
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Review\RelevanceReading
  */
 class DocumentReviewControllerTest extends TestCase {
 
@@ -120,7 +125,7 @@ class DocumentReviewControllerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
-		$assessments = new DisclosureDocumentAssessmentService(
+		$assessments = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->createMock(originalClassName: IUserSession::class),
 			logger: $logger,
@@ -128,9 +133,9 @@ class DocumentReviewControllerTest extends TestCase {
 			refusalGrounds: null,
 			reviews: $reviews
 		);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($read);
-		$guard->method('hasCaseMutationAccess')->willReturn($mutate);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($read);
+		$guard->method('allowsHandle')->willReturn($mutate);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('reviewer-a');
 		$session = $this->createMock(IUserSession::class);
@@ -139,6 +144,9 @@ class DocumentReviewControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $one, string $many, int $count, array $parameters = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $parameters)
+		);
 		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),

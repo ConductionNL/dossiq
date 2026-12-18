@@ -47,7 +47,7 @@ trait ReadsCaseWrites {
 	 *
 	 * @return array<string, mixed>|null The payload, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payload(ObjectEntity $entity): ?array {
 		return (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: self::PAYLOAD_CHECK);
@@ -60,7 +60,7 @@ trait ReadsCaseWrites {
 	 *
 	 * @return bool True when this is a case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isCaseSchema(array $object): bool {
 		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_schema'));

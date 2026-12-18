@@ -100,6 +100,8 @@ interface AdvisoryObjectServiceStub {
  * Unit tests for AdvisoryBodyService.
  *
  * @covers \OCA\Dossiq\Service\AdvisoryBodyService
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AdvisoryBodyServiceTest extends TestCase {
 
@@ -249,4 +251,67 @@ class AdvisoryBodyServiceTest extends TestCase {
 
 	}//end testDeletePassesTheUuidAsTheUuid()
 
+	/**
+	 * An object service that records each save and answers what it is given (advice-onto-task 1.1 pin).
+	 *
+	 * @param mixed $answer What saveObject answers.
+	 *
+	 * @return object
+	 */
+	private function savingStore(mixed $answer): object {
+		$store = new class ($answer) {
+			/** @var array<int, array<int, mixed>> */
+			public array $saves = [];
+
+			/**
+			 * Holds the answer every save returns.
+			 *
+			 * @param mixed $answer The answer.
+			 */
+			public function __construct(private mixed $answer) {
+			}
+
+			/**
+			 * Records the save and returns the answer.
+			 *
+			 * @param mixed ...$args The save arguments.
+			 *
+			 * @return mixed
+			 */
+			public function saveObject(mixed ...$args): mixed {
+				$this->saves[] = $args;
+				return $this->answer;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($store);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		return $store;
+	}//end savingStore()
+
+	/**
+	 * A create saves without an id and answers the stored array; an update passes its id.
+	 *
+	 * @return void
+	 */
+	public function testACreateSavesWithoutAnIdAndAnUpdateWithIt(): void {
+		$store = $this->savingStore(answer: ['id' => 'b-new', 'name' => 'Welstand']);
+
+		$this->assertSame(expected: ['id' => 'b-new', 'name' => 'Welstand'], actual: $this->service->save(data: ['name' => 'Welstand']));
+		$this->service->save(data: ['name' => 'Welstand'], id: 'b-1');
+
+		$this->assertCount(expectedCount: 3, haystack: $store->saves[0]);
+		$this->assertSame(expected: 'b-1', actual: $store->saves[1][3] ?? null);
+	}//end testACreateSavesWithoutAnIdAndAnUpdateWithIt()
+
+	/**
+	 * A save that answers neither an array nor an object answers the id it was saved under.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAnswerKeepsTheIdItWasSavedUnder(): void {
+		$this->savingStore(answer: null);
+
+		$this->assertSame(expected: ['id' => 'b-1'], actual: $this->service->save(data: ['name' => 'Welstand'], id: 'b-1'));
+	}//end testAnUnreadableAnswerKeepsTheIdItWasSavedUnder()
 }//end class

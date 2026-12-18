@@ -27,14 +27,18 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CommunicationChannel;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Golden tests for ZgwService::applyOutboundMapping() and applyInboundMapping().
+ * Golden tests for the outbound and inbound runs of ZgwFieldMapping, reached through ZgwService::fieldMapping().
  *
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
 class ZgwMappingStepsGoldenTest extends TestCase {
 
@@ -79,8 +83,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
 		\Closure::bind(
 			static function () use ($service, $engine, $channels): void {
-				$service->mappingService = $engine;
-				$service->channels = $channels;
+				$service->fieldMapping = new ZgwFieldMapping(mappingService: $engine, channels: $channels);
 			},
 			null,
 			ZgwService::class
@@ -95,12 +98,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOutboundInformatieobject(): void {
-		$mapped = $this->service(['titel' => '', 'auteur' => 'Ann', 'link' => ''])->applyOutboundMapping(
-			['id' => 'd-1', 'title' => 'Nota', '@self' => ['created' => 'c', 'updated' => 'u']],
-			(object)['name' => 'out'],
-			['zgwResource' => 'enkelvoudiginformatieobject', 'valueMapping' => ['a' => 'b'], 'nullableFields' => ['titel', 'missing']],
-			'https://zgw.test/eio'
-		);
+		$mapped = $this->service(['titel' => '', 'auteur' => 'Ann', 'link' => ''])->fieldMapping()->outbound(objectData: ['id' => 'd-1', 'title' => 'Nota', '@self' => ['created' => 'c', 'updated' => 'u']], outbound: new ZgwOutboundMapping(mapping: (object)['name' => 'out'], mappingConfig: ['zgwResource' => 'enkelvoudiginformatieobject', 'valueMapping' => ['a' => 'b'], 'nullableFields' => ['titel', 'missing']], baseUrl: 'https://zgw.test/eio'));
 
 		$this->assertSame(['titel' => null, 'auteur' => 'Ann', 'link' => ''], $mapped);
 		$this->assertSame(
@@ -129,12 +127,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOutboundZaak(): void {
-		$mapped = $this->service(['identificatie' => 'Z-1'])->applyOutboundMapping(
-			['@self' => ['id' => 's-1']],
-			(object)['name' => 'out'],
-			['zgwResource' => 'zaak'],
-			'https://zgw.test/zaken'
-		);
+		$mapped = $this->service(['identificatie' => 'Z-1'])->fieldMapping()->outbound(objectData: ['@self' => ['id' => 's-1']], outbound: new ZgwOutboundMapping(mapping: (object)['name' => 'out'], mappingConfig: ['zgwResource' => 'zaak'], baseUrl: 'https://zgw.test/zaken'));
 
 		$this->assertSame(['identificatie' => 'Z-1', 'communicatiekanaal' => 'url'], $mapped);
 		$input = ['@self' => ['id' => 's-1'], '_baseUrl' => 'https://zgw.test/zaken', '_valueMappings' => [], '_uuid' => 's-1', '_created' => '', '_updated' => ''];
@@ -147,7 +140,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOutboundObjectWithoutAnId(): void {
-		$this->service([])->applyOutboundMapping([], (object)['name' => 'out'], ['zgwResource' => 'enkelvoudiginformatieobject'], 'b');
+		$this->service([])->fieldMapping()->outbound(objectData: [], outbound: new ZgwOutboundMapping(mapping: (object)['name' => 'out'], mappingConfig: ['zgwResource' => 'enkelvoudiginformatieobject'], baseUrl: 'b'));
 
 		$this->assertArrayNotHasKey('_downloadUrl', $this->calls[0][2]);
 		$this->assertSame('', $this->calls[0][2]['_uuid']);
@@ -159,11 +152,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInboundBodyWithTheDefaultNullables(): void {
-		$mapped = $this->service(['title' => 'Nota', 'endDate' => '', 'deadline' => null, 'archiveStatus' => '', 'other' => ''])->applyInboundMapping(
-			['titel' => 'Nota', '_route' => 'r', 'zgwApi' => 'zaken', 'resource' => 'zaken', 'uuid' => 'u-1'],
-			(object)['name' => 'in'],
-			['valueMapping' => ['x' => 'y']]
-		);
+		$mapped = $this->service(['title' => 'Nota', 'endDate' => '', 'deadline' => null, 'archiveStatus' => '', 'other' => ''])->fieldMapping()->inbound(body: ['titel' => 'Nota', '_route' => 'r', 'zgwApi' => 'zaken', 'resource' => 'zaken', 'uuid' => 'u-1'], inbound: new ZgwInboundMapping(mapping: (object)['name' => 'in'], mappingConfig: ['valueMapping' => ['x' => 'y']]));
 
 		$this->assertSame(['title' => 'Nota', 'deadline' => null, 'other' => ''], $mapped);
 		$this->assertSame([['executeMapping', 'in', ['titel' => 'Nota', '_valueMappings' => ['x' => 'y']]]], $this->calls);
@@ -175,11 +164,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInboundZaakWithItsOwnNullables(): void {
-		$mapped = $this->service(['endDate' => '', 'note' => ''])->applyInboundMapping(
-			['omschrijving' => 'x'],
-			(object)['name' => 'in'],
-			['zgwResource' => 'zaak', 'inboundNullable' => ['note']]
-		);
+		$mapped = $this->service(['endDate' => '', 'note' => ''])->fieldMapping()->inbound(body: ['omschrijving' => 'x'], inbound: new ZgwInboundMapping(mapping: (object)['name' => 'in'], mappingConfig: ['zgwResource' => 'zaak', 'inboundNullable' => ['note']]));
 
 		$this->assertSame(['endDate' => '', 'communicationChannel' => 'slug'], $mapped);
 		$this->assertSame(['inbound channel', ['omschrijving' => 'x', '_valueMappings' => []], ['endDate' => '']], $this->calls[1]);

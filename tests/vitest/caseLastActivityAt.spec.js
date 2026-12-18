@@ -64,18 +64,28 @@ function stalledNodes(root) {
 	return found
 }
 
-describe('a case\'s last activity', () => {
+describe("a case's last activity", () => {
 	it('is a date-time on the case', () => {
-		expect(fragment.components.schemas.case.properties.lastActivityAt).toMatchObject({ type: 'string', format: 'date-time' })
+		expect(
+			fragment.components.schemas.case.properties.lastActivityAt,
+		).toMatchObject({ type: 'string', format: 'date-time' })
 	})
 
 	it('is what days idle counts from, falling back to the creation date', () => {
-		const days = JSON.stringify(caseSchema.configuration['x-openregister-calculations'].daysSinceActivity)
-		expect(days).toMatch(/"coalesce":\[\{"prop":"lastActivityAt"\},\{"prop":"@self.created"\}\]/)
+		const days = JSON.stringify(
+			caseSchema.configuration['x-openregister-calculations']
+				.daysSinceActivity,
+		)
+		expect(days).toMatch(
+			/"coalesce":\[\{"prop":"lastActivityAt"\},\{"prop":"@self.created"\}\]/,
+		)
 	})
 
 	it('orders every stalled list, and none reads @self.updated', () => {
-		const stalled = [...widgetsWithId(manifest, 'stalled-cases'), ...widgetsWithId(simple, 'stalled-cases')]
+		const stalled = [
+			...widgetsWithId(manifest, 'stalled-cases'),
+			...widgetsWithId(simple, 'stalled-cases'),
+		]
 		expect(stalled.length).toBeGreaterThanOrEqual(3)
 		for (const widget of stalled) {
 			const text = JSON.stringify(widget)
@@ -87,7 +97,9 @@ describe('a case\'s last activity', () => {
 	it('lists only cases idle for more than a week, and View all opens the same cases', () => {
 		const stalled = [manifest, simple].flatMap((root) => stalledNodes(root))
 		const lists = stalled.filter((widget) => widget.content !== undefined)
-		const links = stalled.flatMap((widget) => [widget.headerLink, widget.content?.viewAllRoute]).filter(Boolean)
+		const links = stalled
+			.flatMap((widget) => [widget.headerLink, widget.content?.viewAllRoute])
+			.filter(Boolean)
 		expect(lists.length).toBeGreaterThanOrEqual(4)
 		expect(links.length).toBeGreaterThanOrEqual(4)
 		for (const widget of lists) {

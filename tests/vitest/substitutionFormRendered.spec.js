@@ -13,9 +13,15 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../src/services/substitutionApi.js', () => ({ createSubstitution: vi.fn() }))
+vi.mock('../../src/services/substitutionApi.js', () => ({
+	createSubstitution: vi.fn(),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({
-	useObjectStore: () => ({ fetchCollection: vi.fn().mockResolvedValue([{ id: 'ct-1', title: 'Omgevingsvergunning' }]) }),
+	useObjectStore: () => ({
+		fetchCollection: vi
+			.fn()
+			.mockResolvedValue([{ id: 'ct-1', title: 'Omgevingsvergunning' }]),
+	}),
 }))
 
 /**
@@ -35,14 +41,32 @@ function standIn(name) {
 }
 
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', emits: ['click'], template: '<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>' },
-	NcDialog: { name: 'NcDialog', emits: ['update:open'], template: '<div><slot /><slot name="actions" /></div>' },
+	NcButton: {
+		name: 'NcButton',
+		emits: ['click'],
+		template:
+			'<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+	},
+	NcDialog: {
+		name: 'NcDialog',
+		emits: ['update:open'],
+		template: '<div><slot /><slot name="actions" /></div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 	NcSelect: standIn('NcSelect'),
 	NcTextField: standIn('NcTextField'),
 }))
 
-const { default: SubstitutionFormModal } = await import('../../src/modals/SubstitutionFormModal.vue')
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['update:open'],
+		template: '<div><slot /><slot name="actions" /></div>',
+	},
+}))
+
+const { default: SubstitutionFormModal } =
+	await import('../../src/modals/SubstitutionFormModal.vue')
 
 /**
  * Mount the form.
@@ -65,20 +89,34 @@ async function render(props = {}) {
  * @return {object} The component wrapper.
  */
 function byLabel(w, name, label) {
-	return w.findAllComponents({ name }).find((c) => c.props('label') === label || c.props('inputLabel') === label)
+	return w
+		.findAllComponents({ name })
+		.find((c) => c.props('label') === label || c.props('inputLabel') === label)
 }
 
 describe('SubstitutionFormModal as rendered', () => {
 	it('writes the absentee for a coordinator, and the substitute, dates and comment', async () => {
 		const w = await render({ allowCoordinator: true })
 
-		byLabel(w, 'NcTextField', 'Absent handler (user id)').vm.$emit('update:modelValue', 'anna')
-		byLabel(w, 'NcTextField', 'Substitute (user id)').vm.$emit('update:modelValue', 'bob')
+		byLabel(w, 'NcTextField', 'Absent handler (user id)').vm.$emit(
+			'update:modelValue',
+			'anna',
+		)
+		byLabel(w, 'NcTextField', 'Substitute (user id)').vm.$emit(
+			'update:modelValue',
+			'bob',
+		)
 		await w.find('#sub-start').setValue('2026-11-01')
 		await w.find('#sub-end').setValue('2026-11-30')
 		await w.find('#sub-comment').setValue('Vakantie')
 
-		expect(w.vm.form).toMatchObject({ absentee: 'anna', substitute: 'bob', startDate: '2026-11-01', endDate: '2026-11-30', comment: 'Vakantie' })
+		expect(w.vm.form).toMatchObject({
+			absentee: 'anna',
+			substitute: 'bob',
+			startDate: '2026-11-01',
+			endDate: '2026-11-30',
+			comment: 'Vakantie',
+		})
 	})
 
 	it('asks no absentee of a handler registering their own substitute', async () => {
@@ -99,15 +137,21 @@ describe('SubstitutionFormModal as rendered', () => {
 		expect(w.vm.selectedReason).toEqual(sick)
 		const picker = byLabel(w, 'NcSelect', 'Case types')
 		expect(picker).toBeDefined()
-		picker.vm.$emit('update:modelValue', [{ id: 'ct-1', title: 'Omgevingsvergunning' }])
-		expect(w.vm.selectedCaseTypes).toEqual([{ id: 'ct-1', title: 'Omgevingsvergunning' }])
+		picker.vm.$emit('update:modelValue', [
+			{ id: 'ct-1', title: 'Omgevingsvergunning' },
+		])
+		expect(w.vm.selectedCaseTypes).toEqual([
+			{ id: 'ct-1', title: 'Omgevingsvergunning' },
+		])
 	})
 
 	it('leaves on Cancel and when the dialog closes', async () => {
 		const w = await render()
 
-		w.findAllComponents({ name: 'NcButton' }).find((c) => c.text() === 'Cancel').vm.$emit('click')
-		w.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		w.findAllComponents({ name: 'NcButton' })
+			.find((c) => c.text() === 'Cancel')
+			.vm.$emit('click')
+		w.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 
 		expect(w.emitted('close').length).toBeGreaterThanOrEqual(2)
 	})

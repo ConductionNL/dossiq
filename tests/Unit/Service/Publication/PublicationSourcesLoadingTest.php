@@ -25,6 +25,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Publication\PublicationSources
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PublicationSourcesLoadingTest extends TestCase {
 

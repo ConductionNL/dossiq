@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Portal\CitizenCaseCollection
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
+ * @uses \OCA\Dossiq\Portal\PortalConversation
  */
 class CitizenCaseCollectionTest extends TestCase {
 

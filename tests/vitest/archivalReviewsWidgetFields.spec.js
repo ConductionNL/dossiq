@@ -37,12 +37,17 @@ function widgets(node, id, found = []) {
 }
 
 describe('the archival reviews widget', () => {
-	it.each(['src/manifest.json', 'src/menu-layout.simple.json'])('%s fills its id and decision URL from the pending row', (file) => {
-		const found = widgets(read(file), 'archival-reviews')
-		expect(found.length).toBeGreaterThan(0)
-		for (const widget of found) {
-			expect(widget.content.idField).toBe('uuid')
-			expect(widget.content.submit.request.url).toBe('/apps/openregister/api/archival/destruction-lists/{list}/entries/{uuid}/decision')
-		}
-	})
+	it.each(['src/manifest.json', 'src/menu-layout.simple.json'])(
+		'%s fills its id and decision URL from the pending row',
+		(file) => {
+			const found = widgets(read(file), 'archival-reviews')
+			expect(found.length).toBeGreaterThan(0)
+			for (const widget of found) {
+				expect(widget.content.idField).toBe('uuid')
+				expect(widget.content.submit.request.url).toBe(
+					'/apps/openregister/api/archival/destruction-lists/{list}/entries/{uuid}/decision',
+				)
+			}
+		},
+	)
 })

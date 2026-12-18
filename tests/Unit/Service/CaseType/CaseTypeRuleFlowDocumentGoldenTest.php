@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\CaseType\CaseTypeRuleSources
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeRuleProjector
  * @uses \OCA\Dossiq\Service\CaseType\RuleConditionLogic
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class CaseTypeRuleFlowDocumentGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

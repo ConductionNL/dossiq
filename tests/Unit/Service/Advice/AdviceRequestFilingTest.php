@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -124,6 +125,87 @@ final class AdviceRequestFilingTest extends TestCase {
 	}//end testTheSavedRequestCarriesItsDecisionReference()
 
 	/**
+	 * Only the reference is patched on, so a request the timer expired on its first save stays expired.
+	 *
+	 * The store expires the request on save, as the advice timer listener
+	 * does for a deadline already past; writing the first save's copy back
+	 * whole would put `requested` over it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/advice-management/spec.md
+	 */
+	public function testThePatchedReferenceLeavesAnExpiredRequestExpired(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-9');
+
+		$store = new class {
+			/**
+			 * The stored row.
+			 *
+			 * @var array<string, mixed>
+			 */
+			public array $row = [];
+
+			/**
+			 * The patches applied.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $patches = [];
+
+			/**
+			 * Save the request; the timer expires it at once.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The save options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options): array {
+				$this->row = array_merge($object, ['id' => 'advice-3', 'status' => 'expired']);
+				return array_merge($object, ['id' => 'advice-3']);
+			}//end saveObject()
+
+			/**
+			 * Merge a patch onto the stored row.
+			 *
+			 * @param object $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(object $patch): array {
+				$this->patches[] = ['id' => $patch->objectId, 'data' => $patch->data];
+				$this->row = array_merge($this->row, $patch->data);
+				return $this->row;
+			}//end patchObject()
+		};
+
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnMap([['advies_aanvraag_schema', '', 'advies-v2']]);
+		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks->expects($this->once())->method('fileAdviceRequest')
+			->with($this->callback(static fn (array $request): bool => $request['status'] === 'expired'), 'advice-3')
+			->willReturn('task-3');
+		$filing = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks);
+
+		$saved = $filing->file(
+			advice: [
+				'objectService' => $store,
+				'register' => 'reg',
+				'data' => [],
+				'payload' => ['case' => 'case-1', 'advisor' => 'alice', 'status' => 'requested', 'deadline' => '2026-12-01'],
+			]
+		);
+
+		// The answer and the task beside it carry the status the row holds.
+		self::assertSame(expected: 'expired', actual: $saved['status']);
+		self::assertSame(expected: [['id' => 'advice-3', 'data' => ['decisionRef' => 'decision-9']]], actual: $store->patches);
+		self::assertSame(expected: 'expired', actual: $store->row['status']);
+		self::assertSame(expected: 'decision-9', actual: $store->row['decisionRef']);
+	}//end testThePatchedReferenceLeavesAnExpiredRequestExpired()
+
+	/**
 	 * A store that answers the saved entity, as OpenRegister does, still yields the record.
 	 *
 	 * @return void
@@ -210,4 +292,192 @@ final class AdviceRequestFilingTest extends TestCase {
 
 		self::assertCount(expectedCount: 1, haystack: $this->saves);
 	}//end testAnUnansweredDecisionFailsClosed()
+	/**
+	 * Under the task store the case's advice requests are the tasks that stand for a request row; a consultation's task is not one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function testTheCasesAdviceRequestsComeFromTheTaskStore(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('adviceRequestsOn')->with('case-1')->willReturn(
+			[
+				['id' => 'row-1', 'task' => 'task-1', 'status' => 'requested'],
+				['id' => 'task-2', 'task' => 'task-2', 'status' => 'requested'],
+			]
+		);
+		$filing = new AdviceRequestFiling(
+			delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $store
+		);
+
+		$this->assertSame(expected: [['id' => 'row-1', 'task' => 'task-1', 'status' => 'requested']], actual: $filing->requestsOnCase(caseId: 'case-1'));
+	}//end testTheCasesAdviceRequestsComeFromTheTaskStore()
+
+	/**
+	 * The task store's requests come newest first, as the case card lists them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function testTheCasesAdviceRequestsComeNewestFirst(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('adviceRequestsOn')->willReturn(
+			[
+				['id' => 'row-1', 'task' => 'task-1', 'requestedAt' => '2026-11-01T09:00:00+00:00'],
+				['id' => 'row-2', 'task' => 'task-2', 'requestedAt' => '2026-11-20T09:00:00+00:00'],
+				['id' => 'row-3', 'task' => 'task-3', 'requestedAt' => '2026-11-10T09:00:00+00:00'],
+			]
+		);
+		$filing = new AdviceRequestFiling(
+			delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $store
+		);
+
+		$this->assertSame(expected: ['row-2', 'row-3', 'row-1'], actual: array_column($filing->requestsOnCase(caseId: 'case-1'), 'id'));
+	}//end testTheCasesAdviceRequestsComeNewestFirst()
+
+	/**
+	 * Without a task store, or when it answers not asked (schema store, engine away), the answer is null so the rows are read.
+	 *
+	 * @return void
+	 */
+	public function testNoTaskStoreAnswerMeansTheRowsAreRead(): void {
+		$filing = $this->filing(delegation: $this->createMock(originalClassName: AdviceDelegationService::class));
+		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
+
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('adviceRequestsOn')->willReturn(null);
+		$filing = new AdviceRequestFiling(
+			delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $store
+		);
+		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
+	}//end testNoTaskStoreAnswerMeansTheRowsAreRead()
+	/**
+	 * A save that answers no id raises the decision on the case, under the default schema, and stores no reference.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutAnIdDecidesOnTheCaseUnderTheDefaultSchema(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->expects($this->once())->method('raiseAdviceDecision')
+			->with('adviesAanvraag', 'case-1', $this->anything())
+			->willReturn('decision-1');
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturn('');
+		$filing = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger());
+
+		$saved = $filing->file(
+			advice: [
+				'objectService' => $this->store(answer: []),
+				'register' => 'reg',
+				'data' => [],
+				'payload' => ['case' => 'case-1', 'advisor' => 'alice'],
+			]
+		);
+
+		self::assertSame(expected: [], actual: $saved);
+		self::assertCount(expectedCount: 1, haystack: $this->saves, message: 'no reference is written without an id');
+		self::assertSame(expected: 'adviesAanvraag', actual: $this->saves[0][1]);
+	}//end testASaveWithoutAnIdDecidesOnTheCaseUnderTheDefaultSchema()
+
+	/**
+	 * A refused decision on a save without an id fails closed without deleting anything.
+	 *
+	 * @return void
+	 */
+	public function testARefusedDecisionWithoutAnIdWithdrawsNothing(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willThrowException(new RuntimeException('decidesk down'));
+		$store = new class {
+			/**
+			 * Deletes asked.
+			 *
+			 * @var integer
+			 */
+			public int $deletes = 0;
+
+			/**
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options): array {
+				return [];
+			}//end saveObject()
+
+			/**
+			 * @param object $deletion The deletion.
+			 *
+			 * @return bool
+			 */
+			public function deleteObject(object $deletion): bool {
+				$this->deletes++;
+				return true;
+			}//end deleteObject()
+		};
+
+		try {
+			$this->filing(delegation: $delegation)->file(
+				advice: ['objectService' => $store, 'register' => 'reg', 'data' => [], 'payload' => ['case' => 'case-1', 'advisor' => 'alice']]
+			);
+			self::fail(message: 'The filing did not fail closed.');
+		} catch (RuntimeException $e) {
+			self::assertSame(expected: 'Decision service unavailable: decidesk down', actual: $e->getMessage());
+		}
+
+		self::assertSame(expected: 0, actual: $store->deletes);
+	}//end testARefusedDecisionWithoutAnIdWithdrawsNothing()
+
+	/**
+	 * A patch answer without a status leaves the saved record's own status in place.
+	 *
+	 * @return void
+	 */
+	public function testAPatchWithoutAStatusKeepsTheSavedStatus(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-2');
+		$store = new class {
+			/**
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options): array {
+				return ['id' => 'advice-2', 'status' => 'requested'];
+			}//end saveObject()
+
+			/**
+			 * @param object $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(object $patch): array {
+				return ['id' => 'advice-2', 'decisionRef' => 'decision-2'];
+			}//end patchObject()
+		};
+		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks->expects($this->once())->method('fileAdviceRequest')
+			->with(['case' => 'case-1', 'advisor' => 'alice'], 'advice-2');
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturn('advies-v2');
+		$filing = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks);
+
+		$saved = $filing->file(
+			advice: ['objectService' => $store, 'register' => 'reg', 'data' => [], 'payload' => ['case' => 'case-1', 'advisor' => 'alice']]
+		);
+
+		self::assertSame(expected: ['id' => 'advice-2', 'status' => 'requested'], actual: $saved);
+	}//end testAPatchWithoutAStatusKeepsTheSavedStatus()
 }//end class

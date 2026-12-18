@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * The side effects of a saved ZRC create.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateEffects {
 
@@ -49,7 +49,7 @@ class ZrcCreateEffects {
 	 * @param ZrcStatusEffectsInterface   $statusEffects What a new status or resultaat does to its zaak.
 	 * @param DocumentJoinHomingInterface $joinHoming    Moves a joined file into its case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZrcRelatedCases $relatedCases,
@@ -68,7 +68,7 @@ class ZrcCreateEffects {
 	 *
 	 * @return JSONResponse|null A refusal of the related zaken, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function afterSave(ZrcCreateRun $create, string $objectUuid, array $objectData): ?JSONResponse {
 		// Related-case-linking: a relation URL that does not resolve to a local
@@ -96,7 +96,7 @@ class ZrcCreateEffects {
 	 *
 	 * @return array
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function relatedOf(array $mapped): array {
 		return $this->relatedCases->buildRelevanteAndereCases(caseData: $mapped);
@@ -110,7 +110,7 @@ class ZrcCreateEffects {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function linkJoin(string $caseUrl, mixed $ioUrl): void {
 		$this->documentLinks->syncCreateObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);

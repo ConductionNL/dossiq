@@ -18,7 +18,8 @@
 	Spec: openspec/specs/document-zaakdossier/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="title"
 		data-testid="bulk-document-dialog"
 		:noClose="busy"
@@ -26,9 +27,15 @@
 		<div class="bulk-document-dialog">
 			<p class="bulk-document-dialog__count">
 				{{
-					t('dossiq', '{count} document(s) selected', {
-						count: selectedIds.length,
-					})
+					n(
+						'dossiq',
+						'{count} document selected',
+						'{count} documents selected',
+						selectedCount,
+						{
+							count: selectedCount,
+						},
+					)
 				}}
 			</p>
 
@@ -92,26 +99,31 @@
 
 		<template #actions>
 			<NcButton :disabled="busy" @click="onClose">
-				{{ t('dossiq', busy ? 'Close' : 'Cancel') }}
+				{{ ranOrFailed ? t('dossiq', 'Close') : t('dossiq', 'Cancel') }}
 			</NcButton>
 			<NcButton
 				v-if="results.length === 0"
 				variant="primary"
 				data-testid="bulk-document-confirm"
-				:disabled="busy || (mode === 'confidentiality' && !level) || (mode === 'copy-to-case' && !targetCase)"
+				:disabled="
+					busy
+					|| (mode === 'confidentiality' && !level)
+					|| (mode === 'copy-to-case' && !targetCase)
+				"
 				@click="onConfirm">
 				{{ confirmLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
 import { classificationOptions as buildClassificationOptions } from '../utils/dossierHelpers.js'
@@ -122,18 +134,27 @@ import { classificationOptions as buildClassificationOptions } from '../utils/do
  * @type {Map<string, function(object): Promise<void>>}
  */
 const MODE_GESTURES = new Map([
-	['mark-final', (dialog) => dialog.runBulk(
-		'/apps/dossiq/api/informatieobjecten/bulk/status',
-		{ status: 'final' },
-	)],
-	['confidentiality', (dialog) => dialog.runBulk(
-		'/apps/dossiq/api/informatieobjecten/bulk/metadata',
-		{ metadata: { vertrouwelijkheidaanduiding: dialog.level } },
-	)],
-	['copy-to-case', (dialog) => dialog.runBulk(
-		'/apps/dossiq/api/informatieobjecten/bulk/copy',
-		{ targetCaseId: String(dialog.targetCase?.id ?? '') },
-	)],
+	[
+		'mark-final',
+		(dialog) =>
+			dialog.runBulk('/apps/dossiq/api/informatieobjecten/bulk/status', {
+				status: 'final',
+			}),
+	],
+	[
+		'confidentiality',
+		(dialog) =>
+			dialog.runBulk('/apps/dossiq/api/informatieobjecten/bulk/metadata', {
+				metadata: { vertrouwelijkheidaanduiding: dialog.level },
+			}),
+	],
+	[
+		'copy-to-case',
+		(dialog) =>
+			dialog.runBulk('/apps/dossiq/api/informatieobjecten/bulk/copy', {
+				targetCaseId: String(dialog.targetCase?.id ?? ''),
+			}),
+	],
 	['merge-pdf', (dialog) => dialog.mergePdf()],
 ])
 
@@ -149,7 +170,7 @@ function downloadZipGesture(dialog) {
 
 export default {
 	name: 'BulkDocumentActionDialog',
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
 	mixins: [caseDialogResolved, fileNodeDialog],
 
@@ -174,7 +195,13 @@ export default {
 			type: String,
 			default: 'mark-final',
 			validator: (value) =>
-				['mark-final', 'confidentiality', 'zip', 'copy-to-case', 'merge-pdf'].includes(value),
+				[
+					'mark-final',
+					'confidentiality',
+					'zip',
+					'copy-to-case',
+					'merge-pdf',
+				].includes(value),
 		},
 
 		/**
@@ -202,6 +229,28 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * How many documents the dialog acts on: the record ids a row menu hands
+		 * in, else the files ticked in the Files tab (dossiq #6603).
+		 *
+		 * @return {number} The number of documents.
+		 */
+		selectedCount() {
+			return this.selectedIds.length > 0
+				? this.selectedIds.length
+				: this.fileIds.length
+		},
+
+		/**
+		 * Whether the action has run (a result or an error shows), so the
+		 * button closes rather than cancels (dossiq #6604).
+		 *
+		 * @return {boolean} True once there is something to close.
+		 */
+		ranOrFailed() {
+			return this.results.length > 0 || this.error !== ''
+		},
+
 		/**
 		 * Confidentiality dropdown options for the `confidentiality` mode.
 		 *
@@ -279,12 +328,19 @@ export default {
 			}
 			try {
 				const url = generateUrl('/apps/openregister/api/objects/dossiq/case')
-				const { data } = await axios.get(`${url}?_search=${encodeURIComponent(term)}&_limit=20`)
+				const { data } = await axios.get(
+					`${url}?_search=${encodeURIComponent(term)}&_limit=20`,
+				)
 				this.caseOptions = (data?.results || [])
-					.filter((row) => row && row.id && String(row.id) !== this.resolvedCaseId)
+					.filter(
+						(row) =>
+							row && row.id && String(row.id) !== this.resolvedCaseId,
+					)
 					.map((row) => ({
 						id: String(row.id),
-						label: [row.identifier, row.title].filter(Boolean).join(' · '),
+						label: [row.identifier, row.title]
+							.filter(Boolean)
+							.join(' · '),
 					}))
 			} catch {
 				this.caseOptions = []
@@ -495,10 +551,16 @@ export default {
 				this.showFailure(this.t('dossiq', 'Bulk action changed nothing'))
 			} else {
 				showSuccess(
-					this.t('dossiq', '{count} of {total} document(s) updated', {
-						count: this.succeededCount,
-						total: this.results.length,
-					}),
+					this.n(
+						'dossiq',
+						'{count} of {total} document updated',
+						'{count} of {total} documents updated',
+						this.results.length,
+						{
+							count: this.succeededCount,
+							total: this.results.length,
+						},
+					),
 				)
 			}
 

@@ -33,7 +33,7 @@ use OCA\Dossiq\Controller\Support\AdviceWrites;
 use OCA\Dossiq\Controller\Support\JsonRequestBody;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AdviceServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -64,8 +64,8 @@ class AdviceController extends Controller {
 	 * @param AdviceServiceInterface $adviceService The advice service
 	 * @param IUserSession $userSession The user session
 	 * @param LoggerInterface $logger The logger
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -73,7 +73,7 @@ class AdviceController extends Controller {
 		private readonly AdviceServiceInterface $adviceService,
 		private readonly IUserSession $userSession,
 		LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->writes = new AdviceWrites(adviceService: $adviceService, logger: $logger);
@@ -100,7 +100,7 @@ class AdviceController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function transitionStatus(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -127,7 +127,7 @@ class AdviceController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dispatchReminder(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -147,7 +147,7 @@ class AdviceController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function createForCase(string $id): JSONResponse {
@@ -156,12 +156,12 @@ class AdviceController extends Controller {
 			throw new OCSForbiddenException('Not authenticated');
 		}
 
-		// Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+		// Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 		//
 		// Found while fixing #799 on the neighbouring VTH endpoint. This one
 		// had no per-case check AT ALL — "is anyone signed in" was its entire
 		// authorization model — while its own sibling `getForCase()` twelve
-		// lines below already asked `hasCaseReadAccess()`. So any
+		// lines below already asked `allowsRead()`. So any
 		// authenticated account could create an advice request against any
 		// case uuid, name any `advisor`, and set any `deadline`; the write
 		// lands in OpenRegister and `notifyAdviseur()` then mails the person
@@ -171,7 +171,7 @@ class AdviceController extends Controller {
 		// case and dispatches a notification on its behalf. That matches
 		// `transitionStatus()` and `dispatchReminder()` above, which both
 		// already require the handler of the linked case.
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $id, user: $user) === false) {
 			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
@@ -181,7 +181,7 @@ class AdviceController extends Controller {
 	/**
 	 * Get all advice requests for a specific case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`.
 	 *
 	 * `GET /api/cases/{id}/advice-requests` is a per-case sub-resource and
 	 * `$id` is the CASE uuid, so the case-membership predicate applies directly
@@ -205,7 +205,7 @@ class AdviceController extends Controller {
 			throw new OCSForbiddenException('Not authenticated');
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 

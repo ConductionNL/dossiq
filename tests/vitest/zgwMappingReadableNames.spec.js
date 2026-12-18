@@ -11,15 +11,29 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { ZGW_RESOURCE_NAMES, zgwResourceName } from '../../src/views/settings/zgwResourceNames.js'
+import {
+	ZGW_RESOURCE_NAMES,
+	zgwResourceName,
+} from '../../src/views/settings/zgwResourceNames.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
 const MAPPING_FILES = path.join(ROOT, 'lib/Settings/zgw_mappings')
-const defaults = fs.readdirSync(MAPPING_FILES)
+const defaults = fs
+	.readdirSync(MAPPING_FILES)
 	.filter((name) => name.endsWith('_mappings.json'))
-	.flatMap((name) => Object.values(JSON.parse(fs.readFileSync(path.join(MAPPING_FILES, name), 'utf8')).mappings))
-const table = fs.readFileSync(path.join(ROOT, 'src/views/settings/ZgwMappingSettings.vue'), 'utf8')
+	.flatMap((name) =>
+		Object.values(
+			JSON.parse(fs.readFileSync(path.join(MAPPING_FILES, name), 'utf8'))
+				.mappings,
+		),
+	)
+const table = fs.readFileSync(
+	path.join(ROOT, 'src/views/settings/ZgwMappingSettings.vue'),
+	'utf8',
+)
 const dutch = (app, text) => nl[text] || text
 
 describe('the ZGW mapping names', () => {
@@ -44,8 +58,10 @@ describe('the ZGW mapping names', () => {
 		expect(table).not.toContain('<td>{{ key }}</td>')
 	})
 
-	it('sets a row\'s Edit and Reset side by side', () => {
-		expect(table).toMatch(/<div class="zgw-mapping-settings__actions">\s*<NcButton type="secondary"/)
+	it("sets a row's Edit and Reset side by side", () => {
+		expect(table).toMatch(
+			/<div class="zgw-mapping-settings__actions">\s*<NcButton type="secondary"/,
+		)
 		expect(table).toMatch(/\.zgw-mapping-settings__actions \{\s*display: flex;/)
 	})
 	it('draws the state as a pill and 34px row buttons, as the board', () => {

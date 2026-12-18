@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\Contracts\ConsultationAccessGuardInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Cases\CaseRebindGate;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
@@ -43,6 +43,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Resolves and authorizes consultation access for the controller layer.
@@ -57,7 +58,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 * @param ConsultationService $consultationService The consultation service.
 	 * @param IUserSession $userSession The user session.
 	 * @param IGroupManager $groupManager The group manager, for the admin bypass.
-	 * @param CaseAccessGuard $caseAccess The case pages' read check, for the lists.
+	 * @param CaseAccessQuestionInterface $caseAccess The case pages' read check, for the lists.
 	 * @param BackgroundServiceAccount $serviceAccount The account the scheduled workflows call as.
 	 *
 	 * @return void
@@ -67,7 +68,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 		private readonly ConsultationService $consultationService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly BackgroundServiceAccount $serviceAccount,
 	) {
 	}//end __construct()
@@ -82,6 +83,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-a-consultation-list-shows-only-requests-on-cases-the-caller-may-read
 	 */
+	#[Override]
 	public function readableFilter(): callable {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -99,7 +101,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 				return false;
 			}
 
-			$known[$caseId] ??= $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user);
+			$known[$caseId] ??= $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
 			return $known[$caseId];
 		};
 	}//end readableFilter()
@@ -112,6 +114,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-the-bottleneck-report-is-for-coordinators
 	 */
+	#[Override]
 	public function requireCoordinator(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -151,6 +154,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
+	#[Override]
 	public function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -166,6 +170,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
+	#[Override]
 	public function currentUid(): string {
 		return (new SessionUid(userSession: $this->userSession))->uid();
 	}//end currentUid()
@@ -182,6 +187,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
+	#[Override]
 	public function authorize(string $consultationId): ConsultationAccess {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -239,6 +245,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
+	#[Override]
 	public function dependencyCycleError(array $data): ?JSONResponse {
 		$dependsOn = $data['dependsOn'] ?? [];
 		if (is_array($dependsOn) === false || empty($dependsOn) === true) {
@@ -266,6 +273,7 @@ class ConsultationAccessGuard implements ConsultationAccessGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-04
 	 */
+	#[Override]
 	public function requestBody(): array {
 		// 🔴 `getContent()` IS PROTECTED ON THE CONCRETE REQUEST, AND ABSENT
 		// FROM `OCP\IRequest`. `OC\AppFramework\Http\Request` declares it

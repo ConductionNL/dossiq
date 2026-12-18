@@ -15,7 +15,7 @@
  * Both files are read from disk rather than imported, so the assertions cover
  * the on-disk config the importer and the manifest renderer actually read.
  *
- * @spec openspec/changes/parties-on-the-case/specs/roles-decisions/spec.md
+ * @spec openspec/specs/roles-decisions/spec.md
  * @spec openspec/specs/people-on-the-case/spec.md
  */
 
@@ -382,12 +382,19 @@ describe('the team on the detail forms', () => {
 		// to know whose queue it is in. The page is a manifest detail page
 		// again (task-page-on-the-manifest), so the Task card is read there.
 		const manifest = JSON.parse(
-			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/manifest.json'),
+				'utf8',
+			),
 		)
 		const taskPage = manifest.pages.find((entry) => entry.id === 'TaskDetail')
-		const card = taskPage.config.sideColumn.find((entry) => entry.id === 'side-task')
+		const card = taskPage.config.sideColumn.find(
+			(entry) => entry.id === 'side-task',
+		)
 
-		expect(card.content.fields.find((field) => field.key === 'team')).toMatchObject({
+		expect(
+			card.content.fields.find((field) => field.key === 'team'),
+		).toMatchObject({
 			path: 'candidateGroups',
 			format: 'list',
 		})

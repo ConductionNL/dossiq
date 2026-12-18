@@ -27,14 +27,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ProgrammeConsumerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -47,7 +47,7 @@ use OCP\IUserSession;
 /**
  * Read and set the programme a case hangs under, through pipelinq.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
  */
 class PipelinqProgrammeController extends Controller {
 
@@ -59,7 +59,7 @@ class PipelinqProgrammeController extends Controller {
 	 * @param string            $appName     The app name.
 	 * @param IRequest          $request     The HTTP request.
 	 * @param ProgrammeConsumerInterface $programmes  The programme above the case.
-	 * @param CaseAccessGuardInterface   $access      Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface   $access      Per-case authorization (fails closed).
 	 * @param IUserSession      $userSession The current session.
 	 * @param IL10N             $l10n        The translations.
 	 */
@@ -67,7 +67,7 @@ class PipelinqProgrammeController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ProgrammeConsumerInterface $programmes,
-		private readonly CaseAccessGuardInterface $access,
+		private readonly CaseAccessQuestionInterface $access,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -81,7 +81,7 @@ class PipelinqProgrammeController extends Controller {
 	 *
 	 * @return JSONResponse `{available, programme}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	#[NoAdminRequired]
 	public function programme(string $caseId): JSONResponse {
@@ -90,7 +90,7 @@ class PipelinqProgrammeController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -106,7 +106,7 @@ class PipelinqProgrammeController extends Controller {
 	 *
 	 * @return JSONResponse `{linked: true}`, or 409 naming the programme that already holds it.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	#[NoAdminRequired]
 	public function linkProgramme(string $caseId, string $programmeId = '', string $title = ''): JSONResponse {
@@ -119,7 +119,7 @@ class PipelinqProgrammeController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -136,7 +136,7 @@ class PipelinqProgrammeController extends Controller {
 	 *
 	 * @return JSONResponse `{available, programmes}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
 	 */
 	#[NoAdminRequired]
 	public function programmeOptions(): JSONResponse {

@@ -152,7 +152,6 @@ number. The content of the other domain's case SHALL stay unreadable.
 - **AND** it SHALL return no content of that case
 
 #### Scenario: Nothing leaks through the projection
-@e2e exclude unit over the projection; CrossDomainExistenceTest
 
 - **GIVEN** the same lookup
 - **WHEN** the returned fields are enumerated
@@ -175,7 +174,6 @@ answer what was looked up about a person.
 - **AND** the refusal SHALL say that a ground is required
 
 #### Scenario: The ground is written with the answer
-@e2e exclude unit; SociaalDomeinAuditLogTest
 
 - **GIVEN** a lookup performed on a chosen ground
 - **WHEN** the log is read
@@ -206,7 +204,6 @@ organisation as well.
 - **AND** the refusal SHALL say that consent for this receiver is missing
 
 #### Scenario: Consent that has lapsed does not cover the hand-off
-@e2e exclude unit; CaseTransferConsentGateTest
 
 - **GIVEN** a consent whose period ended last month
 - **WHEN** the same hand-off is attempted
@@ -214,7 +211,6 @@ organisation as well.
 - **AND** the refusal SHALL name the period that ended
 
 #### Scenario: A move between teams of one organisation is not blocked
-@e2e exclude unit; CaseTransferConsentGateTest
 
 - **GIVEN** a case type that does not require consent inside the organisation
 - **WHEN** the case moves from one team to another in the same organisation
@@ -235,7 +231,6 @@ hand-off SHALL carry that scope. A share SHALL NOT be created without one.
 - **AND** a share with no scope SHALL NOT be written
 
 #### Scenario: The scope is readable afterwards
-@e2e exclude unit; PartnerShareScopeTest
 
 - **GIVEN** a case shared with a partner organisation
 - **WHEN** the case's sharing is read
@@ -291,7 +286,6 @@ SHALL refuse, not answer "nothing exists".
 A move of a case between teams of one organisation SHALL be refused when its case or its case type cannot be read. The refusal SHALL have the rule `consent-unchecked` and the sentence "De toestemming kon niet worden gecontroleerd, dus de zaak is niet overgedragen" (en "Consent could not be checked, so the case was not handed on."), as board DqHandOver draws it in the move dialog This covers an empty case id, and a case or case type that is not found. It also covers a read that fails, and a store, register or case or case-type schema that is not configured. A case without a case type SHALL be refused the same way, because its rule cannot be checked.
 
 #### Scenario: The case type cannot be read
-@e2e exclude unit; CaseTransferConsentGateGoldenTest
 
 - **GIVEN** a case whose case type cannot be read because the store fails
 - **WHEN** the case moves from one team to another in the same organisation
@@ -299,14 +293,12 @@ A move of a case between teams of one organisation SHALL be refused when its cas
 - **AND** the refusal SHALL say "Consent could not be checked, so the case was not handed on."
 
 #### Scenario: The case schema is not configured
-@e2e exclude unit; CaseTransferConsentGateGoldenTest
 
 - **GIVEN** no `case_schema` is configured
 - **WHEN** a case moves from one team to another in the same organisation
 - **THEN** the move SHALL be refused the same way
 
 #### Scenario: A case without a case type is refused
-@e2e exclude unit; CaseTransferConsentGateGoldenTest
 
 - **GIVEN** a case with no case type
 - **WHEN** the case moves from one team to another in the same organisation

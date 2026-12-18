@@ -1,0 +1,363 @@
+From f726faa82de2e9d8cbac5ab897d0e6efb7e2b212 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Fri, 11 Dec 2026 06:54:43 +0000
+Subject: [PATCH] feat(provider): send options may add List-Unsubscribe headers
+ (RFC 8058)
+
+Apps that send through the OCP mail provider can now pass
+$options['headers'] to IService::sendMessage(). Only List-Unsubscribe,
+List-Unsubscribe-Post, List-Id and Auto-Submitted are allowed; any
+other header, or a value with CR, LF or NUL or over 998 characters, is
+refused with a SendException. The headers are stored on the outbox
+message (mail_local_messages.extra_headers) so a retried send keeps
+them, and both the SMTP and JMAP connectors write them, Sent copy
+included.
+---
+ appinfo/info.xml                              |  2 +-
+ lib/Db/LocalMessage.php                       | 43 +++++++++++++++
+ lib/IMAP/ImapTransmissionConnector.php        |  3 ++
+ lib/JMAP/JmapTransmissionConnector.php        | 11 +++-
+ .../Version6000Date20261211000000.php         | 40 ++++++++++++++
+ lib/Provider/Command/MessageSend.php          | 38 ++++++++++++-
+ .../IMAP/ImapTransmissionConnectorTest.php    | 18 +++++++
+ .../Unit/Provider/Command/MessageSendTest.php | 53 +++++++++++++++++++
+ 8 files changed, 204 insertions(+), 4 deletions(-)
+ create mode 100644 lib/Migration/Version6000Date20261211000000.php
+
+diff --git a/appinfo/info.xml b/appinfo/info.xml
+index c4ac89a..fe8328d 100644
+--- a/appinfo/info.xml
++++ b/appinfo/info.xml
+@@ -34,7 +34,7 @@ The rating depends on the installed text processing backend. See [the rating ove
+ 
+ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud.com/blog/nextcloud-ethical-ai-rating/).
+ 	]]></description>
+-	<version>6.0.0-alpha.7</version>
++	<version>6.0.0-alpha.8</version>
+ 	<licence>agpl</licence>
+ 	<author homepage="https://github.com/ChristophWurst">Christoph Wurst</author>
+ 	<author homepage="https://github.com/GretaD">GretaD</author>
+diff --git a/lib/Db/LocalMessage.php b/lib/Db/LocalMessage.php
+index 4183212..9c59e6c 100644
+--- a/lib/Db/LocalMessage.php
++++ b/lib/Db/LocalMessage.php
+@@ -55,6 +55,8 @@ use function array_filter;
+  * @method setRequestMdn(bool $mdn)
+  * @method bool isAiGenerated()
+  * @method void setAiGenerated(bool $aiGenerated)
++ * @method string|null getExtraHeaders()
++ * @method void setExtraHeaders(?string $extraHeaders)
+  */
+ class LocalMessage extends Entity implements JsonSerializable {
+ 	public const TYPE_OUTGOING = 0;
+@@ -62,6 +64,19 @@ class LocalMessage extends Entity implements JsonSerializable {
+ 
+ 	public const HEADER_AI_GENERATED = 'X-AI-Generated';
+ 
++	/**
++	 * Headers a sender may add through the mail provider's send options.
++	 * Keys are lower case, values the canonical spelling written to the message.
++	 * Only headers that describe how a message may be answered or unsubscribed
++	 * from are allowed, never routing, address or MIME headers.
++	 */
++	public const ALLOWED_EXTRA_HEADERS = [
++		'list-unsubscribe' => 'List-Unsubscribe',
++		'list-unsubscribe-post' => 'List-Unsubscribe-Post',
++		'list-id' => 'List-Id',
++		'auto-submitted' => 'Auto-Submitted',
++	];
++
+ 	// The JS mirror in src/store/constants.js must be updated together with these.
+ 	public const STATUS_RAW = 0;
+ 	public const STATUS_NO_SENT_MAILBOX = 1;
+@@ -149,6 +164,9 @@ class LocalMessage extends Entity implements JsonSerializable {
+ 	/** @var bool */
+ 	protected $aiGenerated;
+ 
++	/** @var string|null JSON object of header name => value, see ALLOWED_EXTRA_HEADERS */
++	protected $extraHeaders;
++
+ 	/** @var list<string> */
+ 	private array $rejectedRecipients = [];
+ 
+@@ -211,6 +229,31 @@ class LocalMessage extends Entity implements JsonSerializable {
+ 		];
+ 	}
+ 
++	/**
++	 * The extra headers to write on the outgoing message, in canonical spelling.
++	 *
++	 * @return array<string, string>
++	 */
++	public function getExtraHeaderList(): array {
++		$raw = $this->getExtraHeaders();
++		if ($raw === null || $raw === '') {
++			return [];
++		}
++		$decoded = json_decode($raw, true);
++		if (!is_array($decoded)) {
++			return [];
++		}
++		$headers = [];
++		foreach ($decoded as $name => $value) {
++			$canonical = self::ALLOWED_EXTRA_HEADERS[strtolower((string)$name)] ?? null;
++			if ($canonical === null || !is_string($value) || preg_match('/[\r\n]/', $value) === 1) {
++				continue;
++			}
++			$headers[$canonical] = $value;
++		}
++		return $headers;
++	}
++
+ 	/**
+ 	 * @param LocalAttachment[] $attachments
+ 	 * @return void
+diff --git a/lib/IMAP/ImapTransmissionConnector.php b/lib/IMAP/ImapTransmissionConnector.php
+index 4befa60..79a316b 100644
+--- a/lib/IMAP/ImapTransmissionConnector.php
++++ b/lib/IMAP/ImapTransmissionConnector.php
+@@ -140,6 +140,9 @@ class ImapTransmissionConnector implements ITransmissionConnector {
+ 		if ($message->isAiGenerated()) {
+ 			$fccHeaders->addHeader(LocalMessage::HEADER_AI_GENERATED, '1');
+ 		}
++		foreach ($message->getExtraHeaderList() as $headerName => $headerValue) {
++			$fccHeaders->addHeader($headerName, $headerValue);
++		}
+ 
+ 		// For SMTP delivery: strip Bcc so it never appears in the transmitted
+ 		// message (RFC 5321). All three recipient lists are passed as SMTP
+diff --git a/lib/JMAP/JmapTransmissionConnector.php b/lib/JMAP/JmapTransmissionConnector.php
+index 46cf6ea..f96f369 100644
+--- a/lib/JMAP/JmapTransmissionConnector.php
++++ b/lib/JMAP/JmapTransmissionConnector.php
+@@ -180,9 +180,16 @@ class JmapTransmissionConnector implements ITransmissionConnector {
+ 
+ 		$jMessage->subject($lMessage->getSubject() ?? '');
+ 
++		// asRaw values start right after the header colon
++		$extraHeaders = [];
+ 		if ($lMessage->isAiGenerated()) {
+-			// asRaw values start right after the header colon
+-			$jMessage->headers([LocalMessage::HEADER_AI_GENERATED => ' 1']);
++			$extraHeaders[LocalMessage::HEADER_AI_GENERATED] = ' 1';
++		}
++		foreach ($lMessage->getExtraHeaderList() as $headerName => $headerValue) {
++			$extraHeaders[$headerName] = ' ' . $headerValue;
++		}
++		if ($extraHeaders !== []) {
++			$jMessage->headers($extraHeaders);
+ 		}
+ 
+ 		$bodyPlain = $lMessage->getBodyPlain();
+diff --git a/lib/Migration/Version6000Date20261211000000.php b/lib/Migration/Version6000Date20261211000000.php
+new file mode 100644
+index 0000000..074a0e4
+--- /dev/null
++++ b/lib/Migration/Version6000Date20261211000000.php
+@@ -0,0 +1,40 @@
++<?php
++
++declare(strict_types=1);
++
++/**
++ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
++ * SPDX-License-Identifier: AGPL-3.0-or-later
++ */
++
++namespace OCA\Mail\Migration;
++
++use Closure;
++use OCP\DB\ISchemaWrapper;
++use OCP\DB\Types;
++use OCP\Migration\IOutput;
++use OCP\Migration\SimpleMigrationStep;
++
++/**
++ * Extra headers a mail provider sender adds (List-Unsubscribe and friends)
++ *
++ * @psalm-api
++ */
++class Version6000Date20261211000000 extends SimpleMigrationStep {
++
++	/**
++	 * @param Closure(): ISchemaWrapper $schemaClosure
++	 */
++	#[\Override]
++	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
++		$schema = $schemaClosure();
++		$table = $schema->getTable('mail_local_messages');
++		if (!$table->hasColumn('extra_headers')) {
++			$table->addColumn('extra_headers', Types::TEXT, [
++				'notnull' => false,
++				'default' => null,
++			]);
++		}
++		return $schema;
++	}
++}
+diff --git a/lib/Provider/Command/MessageSend.php b/lib/Provider/Command/MessageSend.php
+index 9b9d835..6a01dd4 100644
+--- a/lib/Provider/Command/MessageSend.php
++++ b/lib/Provider/Command/MessageSend.php
+@@ -42,7 +42,9 @@ class MessageSend {
+ 	 * @param string $userId system user id
+ 	 * @param string $serviceId mail account id
+ 	 * @param IMessage $message mail message object with all required parameters to send a message
+-	 * @param array $options array of options reserved for future use
++	 * @param array $options send options; 'headers' (array<string,string>) adds the headers
++	 *                       listed in LocalMessage::ALLOWED_EXTRA_HEADERS, for example
++	 *                       List-Unsubscribe and List-Unsubscribe-Post (RFC 8058)
+ 	 *
+ 	 * @return LocalMessage
+ 	 *
+@@ -68,6 +70,7 @@ class MessageSend {
+ 				throw new SendException('Invalid Attachment Parameter: MUST contain values for Type and Contents');
+ 			}
+ 		});
++		$extraHeaders = $this->extraHeaders($options);
+ 		// retrieve user mail account details
+ 		try {
+ 			$account = $this->accountService->find($userId, (int)$serviceId);
+@@ -96,6 +99,9 @@ class MessageSend {
+ 			$localMessage->setHtml(false);
+ 		}
+ 		$localMessage->setSendAt($this->time->getTime());
++		if ($extraHeaders !== []) {
++			$localMessage->setExtraHeaders(json_encode($extraHeaders, JSON_THROW_ON_ERROR));
++		}
+ 		// convert mail provider addresses to recipient addresses
+ 		$to = $this->convertAddressArray($message->getTo());
+ 		$cc = $this->convertAddressArray($message->getCc());
+@@ -152,6 +158,36 @@ class MessageSend {
+ 		return $localMessage;
+ 	}
+ 
++	/**
++	 * Validates the 'headers' send option
++	 *
++	 * @param array $options send options
++	 *
++	 * @return array<string, string> header name in canonical spelling => value
++	 *
++	 * @throws SendException when a header is not allowed or its value is malformed
++	 */
++	protected function extraHeaders(array $options): array {
++		if (!isset($options['headers'])) {
++			return [];
++		}
++		if (!is_array($options['headers'])) {
++			throw new SendException('Invalid Option Parameter: headers MUST be an array of header name => value');
++		}
++		$headers = [];
++		foreach ($options['headers'] as $name => $value) {
++			$canonical = LocalMessage::ALLOWED_EXTRA_HEADERS[strtolower((string)$name)] ?? null;
++			if ($canonical === null) {
++				throw new SendException('Invalid Option Parameter: header ' . $name . ' is not allowed, allowed are ' . implode(', ', LocalMessage::ALLOWED_EXTRA_HEADERS));
++			}
++			if (!is_string($value) || trim($value) === '' || strlen($value) > 998 || preg_match('/[\r\n\x00]/', $value) === 1) {
++				throw new SendException('Invalid Option Parameter: header ' . $canonical . ' MUST be a single line of at most 998 characters');
++			}
++			$headers[$canonical] = trim($value);
++		}
++		return $headers;
++	}
++
+ 	/**
+ 	 * Converts IAddress objects collection to plain array
+ 	 *
+diff --git a/tests/Unit/IMAP/ImapTransmissionConnectorTest.php b/tests/Unit/IMAP/ImapTransmissionConnectorTest.php
+index ef442f1..a0663cf 100644
+--- a/tests/Unit/IMAP/ImapTransmissionConnectorTest.php
++++ b/tests/Unit/IMAP/ImapTransmissionConnectorTest.php
+@@ -540,6 +540,24 @@ final class ImapTransmissionConnectorTest extends TestCase {
+ 		$this->assertStringContainsString(LocalMessage::HEADER_AI_GENERATED . ': 1', (string)$localMessage->getRaw());
+ 	}
+ 
++	public function testSendMessageAddsExtraHeaders(): void {
++		[$account, $sentMailbox, $localMessage] = $this->prepareAiGeneratedMessage();
++		$localMessage->setExtraHeaders(json_encode([
++			'List-Unsubscribe' => '<https://example.com/u/abc>',
++			'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
++			'Bcc' => 'stored-by-hand@example.com',
++		]));
++		$this->smtpClientFactory->method('create')
++			->willReturn(new Horde_Mail_Transport_Null());
++
++		$this->connector->sendMessage($account, $localMessage, $sentMailbox);
++
++		$raw = (string)$localMessage->getRaw();
++		$this->assertStringContainsString('List-Unsubscribe: <https://example.com/u/abc>', $raw);
++		$this->assertStringContainsString('List-Unsubscribe-Post: List-Unsubscribe=One-Click', $raw);
++		$this->assertStringNotContainsString('stored-by-hand@example.com', $raw);
++	}
++
+ 	public function testSendMessageWithoutSentCopy(): void {
+ 		[$account, $sentMailbox, $localMessage] = $this->prepareAiGeneratedMessage();
+ 		$account->getMailAccount()->setSaveSentCopy(false);
+diff --git a/tests/Unit/Provider/Command/MessageSendTest.php b/tests/Unit/Provider/Command/MessageSendTest.php
+index bda5d65..7cc33bd 100644
+--- a/tests/Unit/Provider/Command/MessageSendTest.php
++++ b/tests/Unit/Provider/Command/MessageSendTest.php
+@@ -259,6 +259,59 @@ final class MessageSendTest extends TestCase {
+ 		self::assertNull($result->getAliasId());
+ 	}
+ 
++	public function testPerformWithUnsubscribeHeaders(): void {
++		$this->accountService->method('find')->willReturn($this->localAccount);
++		$expected = [
++			'List-Unsubscribe' => '<https://example.com/u/abc>, <mailto:u@example.com>',
++			'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
++		];
++		$this->outboxService->expects(self::once())->method('saveMessage')
++			->with($this->localAccount, self::callback(static fn (LocalMessage $message): bool => $message->getExtraHeaderList() === $expected))
++			->willReturnArgument(1);
++		$this->outboxService->method('sendMessage')->willReturnArgument(0);
++
++		$result = $this->commandSend->perform('user1', '100', $this->mailMessage, ['headers' => [
++			'list-unsubscribe' => ' <https://example.com/u/abc>, <mailto:u@example.com> ',
++			'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
++		]]);
++
++		self::assertSame($expected, $result->getExtraHeaderList());
++	}
++
++	public function testPerformWithoutHeadersStoresNone(): void {
++		$this->accountService->method('find')->willReturn($this->localAccount);
++		$this->outboxService->method('saveMessage')->willReturnArgument(1);
++		$this->outboxService->method('sendMessage')->willReturnArgument(0);
++
++		$result = $this->commandSend->perform('user1', '100', $this->mailMessage);
++
++		self::assertNull($result->getExtraHeaders());
++		self::assertSame([], $result->getExtraHeaderList());
++	}
++
++	public function testPerformWithHeaderThatIsNotAllowed(): void {
++		$this->accountService->method('find')->willReturn($this->localAccount);
++		$this->outboxService->expects(self::never())->method('saveMessage');
++		$this->outboxService->expects(self::never())->method('sendMessage');
++
++		$this->expectException(SendException::class);
++		$this->expectExceptionMessage('header Bcc is not allowed');
++
++		$this->commandSend->perform('user1', '100', $this->mailMessage, ['headers' => ['Bcc' => 'spy@example.com']]);
++	}
++
++	public function testPerformWithHeaderInjection(): void {
++		$this->accountService->method('find')->willReturn($this->localAccount);
++		$this->outboxService->expects(self::never())->method('saveMessage');
++
++		$this->expectException(SendException::class);
++		$this->expectExceptionMessage('List-Unsubscribe MUST be a single line');
++
++		$this->commandSend->perform('user1', '100', $this->mailMessage, ['headers' => [
++			'List-Unsubscribe' => "<https://example.com/u>\r\nBcc: spy@example.com",
++		]]);
++	}
++
+ 	public function testPerformWithInvalidAttachment(): void {
+ 		// construct mail provider message with attachment
+ 		$mailMessage = $this->mailMessage;
+-- 
+2.43.0
+

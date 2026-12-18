@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testThePickerOffersOnlyTheDeclaredTeams(): void {
 		$offered = $this->narrowing->narrowGroups(
@@ -93,7 +93,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testTheWriteRefusesATeamThePickerNeverOffered(): void {
 		try {
@@ -113,7 +113,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testTheRefusalNamesTheCaseTypeDeclaration(): void {
 		try {
@@ -133,7 +133,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testACaseTypeWithNoNarrowingKeepsEveryChoice(): void {
 		$caseType = ['title' => 'Melding'];
@@ -153,7 +153,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testAPersonOutsideTheNarrowingIsRefused(): void {
 		$caseType = ['assigneeNarrowing' => ['allowedUsers' => ['jdevries']]];
@@ -178,7 +178,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testTheTwoListsAreSeparateAxes(): void {
 		$this->narrowing->assertWritable(
@@ -197,7 +197,7 @@ class AssigneeNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
 	public function testAnUnassignedCasePasses(): void {
 		$this->narrowing->assertWritable(

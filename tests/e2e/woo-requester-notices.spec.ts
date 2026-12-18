@@ -6,7 +6,7 @@
  *
  * The channel order, the refusals and the record are asserted in the unit
  * tests (RequesterNoticeSenderTest, AcknowledgementDutyTest,
- * WOOAssessmentControllerExtensionNoticeTest). What only the real stack can
+ * AssessedCaseControllerExtensionNoticeTest). What only the real stack can
  * show is that the stored case carries the record OpenRegister accepted, that
  * a case with no address never reads the duty as met, and that no public
  * timeline line says a notice went out that did not.
@@ -78,8 +78,11 @@ test.describe('A Woo requester hears from us, or the case says they did not', ()
 		await expect
 			.poll(
 				async () => {
-					await occRunQueuedJobs(ACKNOWLEDGEMENT_JOB, caseId).catch(() => [])
-					return (await showObject(api, 'case', caseId)).acknowledgementDuty?.status
+					await occRunQueuedJobs(ACKNOWLEDGEMENT_JOB, caseId).catch(
+						() => [],
+					)
+					return (await showObject(api, 'case', caseId))
+						.acknowledgementDuty?.status
 				},
 				{ timeout: 150_000, intervals: [5_000] },
 			)
@@ -131,7 +134,9 @@ test.describe('A Woo requester hears from us, or the case says they did not', ()
 	}) => {
 		// The portal inbox is portaliq's: without it the sender rightly moves on
 		// to the next channel, so this scenario has nothing to show.
-		const apps = await occRun(['app:list', '--enabled', '--output=json']).catch(() => null)
+		const apps = await occRun(['app:list', '--enabled', '--output=json']).catch(
+			() => null,
+		)
 		test.skip(
 			apps === null || !apps.output.includes('"portaliq"'),
 			'portaliq is not enabled on this instance (or occ is unreachable), so there is no portal inbox.',
@@ -169,8 +174,11 @@ test.describe('A Woo requester hears from us, or the case says they did not', ()
 		await expect
 			.poll(
 				async () => {
-					await occRunQueuedJobs(ACKNOWLEDGEMENT_JOB, caseId).catch(() => [])
-					return (await showObject(api, 'case', caseId)).acknowledgementDuty?.status
+					await occRunQueuedJobs(ACKNOWLEDGEMENT_JOB, caseId).catch(
+						() => [],
+					)
+					return (await showObject(api, 'case', caseId))
+						.acknowledgementDuty?.status
 				},
 				{ timeout: 150_000, intervals: [5_000] },
 			)
@@ -179,15 +187,28 @@ test.describe('A Woo requester hears from us, or the case says they did not', ()
 		const stored = await showObject(api, 'case', caseId)
 		expect(stored.acknowledgementDuty.channel).toBe('portal-inbox')
 
-		const records = (stored.outboundCommunications ?? []) as Array<Record<string, unknown>>
-		const sent = records.find((record) => record.status === 'sent' && record.channel === 'portal-inbox')
-		expect(sent, `a sent portal-inbox record among ${JSON.stringify(records)}`).toBeTruthy()
+		const records = (stored.outboundCommunications ?? []) as Array<
+			Record<string, unknown>
+		>
+		const sent = records.find(
+			(record) =>
+				record.status === 'sent' && record.channel === 'portal-inbox',
+		)
+		expect(
+			sent,
+			`a sent portal-inbox record among ${JSON.stringify(records)}`,
+		).toBeTruthy()
 
 		const messages = await listObjects(api, 'portaalBericht', { caseId })
 		const inbox = messages.filter(
-			(message: any) => message.recipientRef === resident && message.direction === 'handler_to_citizen',
+			(message: any) =>
+				message.recipientRef === resident
+				&& message.direction === 'handler_to_citizen',
 		)
-		expect(inbox, 'one acknowledgement in the resident\'s portal inbox').toHaveLength(1)
+		expect(
+			inbox,
+			"one acknowledgement in the resident's portal inbox",
+		).toHaveLength(1)
 		expect(objectId(inbox[0])).toBe(String(sent?.messageId ?? ''))
 
 		const timeline = await api.get(
@@ -197,7 +218,9 @@ test.describe('A Woo requester hears from us, or the case says they did not', ()
 			},
 		)
 		if (timeline.ok()) {
-			expect(JSON.stringify(await timeline.json())).toContain('Ontvangstbevestiging verzonden')
+			expect(JSON.stringify(await timeline.json())).toContain(
+				'Ontvangstbevestiging verzonden',
+			)
 		}
 
 		await api.dispose()

@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 declare(strict_types=1);
@@ -38,11 +38,12 @@ use OCA\Dossiq\Service\PlannedAction\PlannedActionService;
 use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueSource;
 use OCP\IL10N;
+use Override;
 
 /**
  * Planned actions owned by the reader.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 class PlannedActionSource implements QueueSource {
 
@@ -63,8 +64,9 @@ class PlannedActionSource implements QueueSource {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function name(): string {
 		return 'planned-actions';
 	}//end name()
@@ -74,8 +76,9 @@ class PlannedActionSource implements QueueSource {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function label(): string {
 		return $this->l10n->t('Planned on a case');
 	}//end label()
@@ -85,8 +88,9 @@ class PlannedActionSource implements QueueSource {
 	 *
 	 * @return string The closing condition.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function closesWhen(): string {
 		return $this->l10n->t(
 			'A planned action leaves when you complete it, which plans whatever the case type says comes after it.'
@@ -98,8 +102,9 @@ class PlannedActionSource implements QueueSource {
 	 *
 	 * @return array<int, string> The mechanism ids.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function mechanisms(): array {
 		return [];
 	}//end mechanisms()
@@ -111,8 +116,9 @@ class PlannedActionSource implements QueueSource {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function itemsFor(string $userId): array {
 		if ($userId === '') {
 			return [];

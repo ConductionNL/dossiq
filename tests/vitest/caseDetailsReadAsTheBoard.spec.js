@@ -13,9 +13,15 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(root, 'src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/nl.json'), 'utf8')).translations
-const card = layout.pages[1].configAppend.widgets.find((widget) => widget.id === 'case-details')
+const layout = JSON.parse(
+	fs.readFileSync(path.join(root, 'src/menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8'),
+).translations
+const card = layout.pages[1].configAppend.widgets.find(
+	(widget) => widget.id === 'case-details',
+)
 const overrides = card.content.overrides
 
 describe('the Zaakgegevens card', () => {
@@ -32,6 +38,8 @@ describe('the Zaakgegevens card', () => {
 	})
 
 	it('reads the archive status as words', () => {
-		expect(nl[overrides.archiveStatus.enumLabels.nog_te_archiveren]).toBe('Nog te archiveren')
+		expect(nl[overrides.archiveStatus.enumLabels.nog_te_archiveren]).toBe(
+			'Nog te archiveren',
+		)
 	})
 })

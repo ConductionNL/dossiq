@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates (POST), updates (PUT) or patches (PATCH) one object of a ZGW resource.
@@ -37,7 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * patch). A failing create is logged as `ZGW create error` and a failing update
  * as `ZGW update error (…)`; both are answered 400 with the failure message.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceWrite {
 
@@ -48,6 +49,7 @@ class ZgwResourceWrite {
 	 * @param ZgwWriteRules       $rules   The business rules of a write.
 	 * @param ZgwWriteMapping     $mapping The inbound mapping of an update.
 	 * @param ZgwWriteStore       $store   Stores the write and answers it.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -56,6 +58,7 @@ class ZgwResourceWrite {
 		private readonly ZgwWriteRules $rules,
 		private readonly ZgwWriteMapping $mapping,
 		private readonly ZgwWriteStore $store,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -70,7 +73,7 @@ class ZgwResourceWrite {
 	 *
 	 * @return JSONResponse The created object, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(ResourceWrite $draft, RuleFlags $flags, \Closure $decidiq): JSONResponse {
 		try {
@@ -81,7 +84,7 @@ class ZgwResourceWrite {
 
 			return $this->store->storeCreated(write: $accepted['write'], ruleResult: $accepted['ruleResult'], decidiq: $decidiq);
 		} catch (\Throwable $e) {
-			$this->zgw->getLogger()->error('ZGW create error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('ZGW create error: ' . $e->getMessage(), ['exception' => $e]);
 			return new JSONResponse(data: ['detail' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
 	}//end create()
@@ -96,7 +99,7 @@ class ZgwResourceWrite {
 	 *
 	 * @return JSONResponse The updated object, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function update(ResourceWrite $draft, RuleFlags $flags, \Closure $records): JSONResponse {
 		try {
@@ -109,7 +112,7 @@ class ZgwResourceWrite {
 			$data  = $this->mapping->updatedData(write: $write, ruleResult: $accepted['ruleResult'] + ['patch' => $flags->isPatch()]);
 			return $this->store->storeUpdated(write: $write, data: $data, records: $records());
 		} catch (\Throwable $e) {
-			$this->zgw->getLogger()->error(
+			$this->logger->error(
 				'ZGW update error (' . $draft->route->objectLabel() . '): ' . $e->getMessage(),
 				['exception' => $e, 'trace' => $e->getTraceAsString()]
 			);
@@ -126,10 +129,10 @@ class ZgwResourceWrite {
 	 * @return array{write: ResourceWrite, ruleResult: array}|JSONResponse The write with its body and the passed
 	 *                                                                     rule result, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function accepted(ResourceWrite $draft, RuleFlags $flags): array|JSONResponse {
-		$write      = $draft->withBody(body: $this->zgw->getRequestBody(request: $draft->route->request));
+		$write      = $draft->withBody(body: $this->zgw->requestParts()->body(request: $draft->route->request));
 		$ruleResult = $this->rules->check(write: $write, flags: $flags);
 		if ($ruleResult['valid'] === false) {
 			return $this->rules->refusal(ruleResult: $ruleResult);

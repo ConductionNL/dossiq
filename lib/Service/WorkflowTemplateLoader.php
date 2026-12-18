@@ -398,7 +398,7 @@ class WorkflowTemplateLoader {
 	 * NO clearCache() HERE.
 	 *
 	 * It emptied the per-request memo below, had no caller in
-	 * `StatusTransitionService`, and the memo does not outlive the request.
+	 * `GuardedMove`, and the memo does not outlive the request.
 	 */
 
 	/**

@@ -16,7 +16,7 @@
  * script tag the settings framework writes, and a component that read the DOM
  * directly is the pattern ADR-004 forbids.
  *
- * @spec openspec/changes/declared-prerequisites/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 import { mount } from '@vue/test-utils'

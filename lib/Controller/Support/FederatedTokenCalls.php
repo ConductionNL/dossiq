@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * The transfer token, the transfer answer, and the count of rejected tokens.
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class FederatedTokenCalls {
 
@@ -51,7 +51,7 @@ class FederatedTokenCalls {
 	 * @param IThrottler                   $throttler           The brute-force throttler counting rejected share tokens.
 	 * @param LoggerInterface              $logger              The logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseTransferServiceInterface $caseTransferService,
@@ -69,7 +69,7 @@ class FederatedTokenCalls {
 	 * @return array<string, mixed>|null The verified share, with `sharedWith`.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function verifiedTransfer(string $shareToken, string $transferId): ?array {
 		return $this->caseTransferService->resolveFederatedTransferShare($shareToken, $transferId);
@@ -85,7 +85,7 @@ class FederatedTokenCalls {
 	 * @return array<string, mixed>|null The transfer, or null when the action is neither.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function answerTransfer(IRequest $request, string $transferId, ?string $sharedWith): ?array {
 		$action = $request->getParam('action');
@@ -115,7 +115,7 @@ class FederatedTokenCalls {
 	 * @return void
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function registerFailedToken(IRequest $request, string $action): void {
 		try {

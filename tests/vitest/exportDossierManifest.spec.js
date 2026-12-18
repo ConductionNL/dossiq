@@ -128,7 +128,7 @@ describe('CaseDetail — the dossier zip is a download, not a transfer (REQ-ARCH
 	const CLAIMS =
 		/\b(archiv\w*|archief\w*|transfer\w*|overdr\w*|overbreng\w*|e-?depot)\b/i
 	const nl = JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8'),
+		fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
 	).translations
 
 	it('asks for the response as a file the browser keeps', () => {

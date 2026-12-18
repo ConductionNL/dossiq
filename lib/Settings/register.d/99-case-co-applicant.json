@@ -16,6 +16,8 @@
             "description": "Pseudonymous, one-way portal subject reference (never a raw BSN/KvK) of the co-applicant the resident named when filing this case on the portal, written by portaliq's namedResident step from the number the resident typed. On receipt Dossiq seats it on the case as a role row of the case type's co_initiator role type, so the co-applicant reads the case under 'Gedeelde zaken' after signing in with their own DigiD. Empty for a case nobody shares."
           },
           "coApplicantName": {
+            "matchType": "prefix",
+            "inputControl": "text",
             "type": "string",
             "maxLength": 255,
             "title": "Co-applicant name",

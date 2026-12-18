@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordReaders
@@ -30,11 +30,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentDefaults;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
@@ -73,7 +73,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
  * @covers \OCA\Dossiq\Disclosure\DisclosurePickRefused
- * @uses   \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses   \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
@@ -103,6 +103,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\ReviewConfiguration
  * @uses \OCA\Dossiq\Review\ReviewWrites
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Documents\CallerReadable
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
  */
 class DisclosureGatherAddTest extends TestCase {
 
@@ -307,8 +313,8 @@ class DisclosureGatherAddTest extends TestCase {
 			fn (string $handle, string $userId): ?array => ($this->fetchable[$handle] ?? null)
 		);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			fn (string $caseId, IUser $user): bool => ($caseId === self::OTHER_CASE_ID && $this->readsOtherCase)
 		);
 
@@ -325,7 +331,7 @@ class DisclosureGatherAddTest extends TestCase {
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
-			assessments: new DisclosureDocumentAssessmentService(
+			assessments: new DocumentAssessments(
 				settingsService: $this->settings,
 				userSession: $session,
 				logger: $this->createMock(originalClassName: LoggerInterface::class),
@@ -555,7 +561,7 @@ class DisclosureGatherAddTest extends TestCase {
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
-			assessments: new DisclosureDocumentAssessmentService(
+			assessments: new DocumentAssessments(
 				settingsService: $this->settings,
 				userSession: $session,
 				logger: $this->createMock(originalClassName: LoggerInterface::class),
@@ -578,7 +584,7 @@ class DisclosureGatherAddTest extends TestCase {
 	 */
 	private function outstanding(): array {
 		$session = $this->createMock(IUserSession::class);
-		$assessment = new DisclosureDocumentAssessmentService(
+		$assessment = new DocumentAssessments(
 			settingsService: $this->settings,
 			userSession: $session,
 			logger: $this->createMock(LoggerInterface::class),

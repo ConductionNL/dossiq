@@ -46,6 +46,15 @@
 				@update:modelValue="chooseDomain" />
 		</div>
 
+		<!-- #5351: a read after a change keeps the table in place and shows a
+		     small indicator in the corner; only the first read is a full spinner. -->
+		<NcLoadingIcon
+			v-if="reloading"
+			class="notification-routing__reloading"
+			:size="20"
+			:name="t('dossiq', 'Loading…')"
+			data-testid="notification-routing-reloading" />
+
 		<NcLoadingIcon v-if="loading" :size="32" />
 
 		<NcEmptyContent
@@ -55,8 +64,12 @@
 				t('dossiq', 'This instance routes no dossiq notifications yet.')
 			" />
 
+		<!-- Keyed on the refused writes: a re-read that returns what was
+		     already on screen changes no prop, so without a new key the
+		     checkbox would keep the click the platform refused. -->
 		<CnNotificationMatrix
 			v-else
+			:key="refusedWrites"
 			v-bind="preferenceProps"
 			data-testid="notification-routing-preferences"
 			@change="onChange" />
@@ -169,11 +182,14 @@ export default {
 			entries: [],
 			channels: [],
 			loading: true,
+			reloading: false,
+			loaded: false,
 			domain: '',
 			group: '',
 			selectedGroupEntry: null,
 			groupMessage: '',
 			message: '',
+			refusedWrites: 0,
 		}
 	},
 
@@ -260,7 +276,11 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async load() {
-			this.loading = true
+			if (this.loaded) {
+				this.reloading = true
+			} else {
+				this.loading = true
+			}
 			try {
 				const scope = this.domain ? `domain:${this.domain}` : null
 				const answer = await fetchPreferences(scope)
@@ -274,6 +294,8 @@ export default {
 				this.channels = Array.isArray(answer) ? [] : answer?.channels || []
 			} finally {
 				this.loading = false
+				this.reloading = false
+				this.loaded = true
 			}
 		},
 
@@ -358,7 +380,9 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async onChange({ eventId, channelId, scope = '', value }) {
-			const entry = this.entries.find((candidate) => keyFor(candidate) === eventId)
+			const entry = this.entries.find(
+				(candidate) => keyFor(candidate) === eventId,
+			)
 			const write = writeFor({
 				eventId,
 				scope: scope || this.domain,
@@ -390,6 +414,11 @@ export default {
 								'An administrator decides this one, so it is not yours to change.',
 							)
 						: t('dossiq', 'That setting was not saved.')
+				// The re-read below may hand back exactly what the screen
+				// held before the click, which re-renders nothing: the
+				// switch would stay where the click put it. Drawing the
+				// screen afresh shows what the platform stored.
+				this.refusedWrites++
 			}
 
 			await this.load()
@@ -434,6 +463,7 @@ export default {
 
 <style scoped>
 .notification-routing {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -469,5 +499,12 @@ export default {
 
 .notification-routing__message {
 	margin: 0;
+}
+
+/* Absolutely placed, so a reload shifts nothing (#5351). */
+.notification-routing__reloading {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
 }
 </style>

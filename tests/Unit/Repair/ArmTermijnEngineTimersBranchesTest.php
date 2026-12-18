@@ -29,6 +29,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ArmTermijnEngineTimersBranchesTest extends TestCase {
 
@@ -217,7 +220,7 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 	}//end testWithoutADefinitionSchemaNoDefinitionIsRead()
 
 	/**
-	 * A paused instance is suspended on its new timer until its pause deadline; an unreadable deadline suspends open-ended.
+	 * A paused instance is suspended on its new timer until its pause deadline; an unreadable or blank deadline suspends open-ended.
 	 *
 	 * @return void
 	 */
@@ -225,6 +228,7 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 		$store = new FakeTermijnStore();
 		$store->seed('deadlineInstance', ['id' => 'until', 'status' => 'paused', 'pauseDeadline' => '2026-12-01']);
 		$store->seed('deadlineInstance', ['id' => 'garbled', 'status' => 'paused', 'pauseDeadline' => 'not a date']);
+		$store->seed('deadlineInstance', ['id' => 'open-ended', 'status' => 'paused', 'pauseDeadline' => '  ']);
 		$this->configure(store: $store);
 		$this->timers->method('armBeslistermijn')->willReturnCallback(
 			static fn (array $instance): string => 'timer-' . $instance['id']
@@ -239,8 +243,8 @@ class ArmTermijnEngineTimersBranchesTest extends TestCase {
 
 		$this->step()->run($this->recordingOutput());
 
-		self::assertSame([['timer-until', '2026-12-01'], ['timer-garbled', null]], $suspended);
-		self::assertSame(['info: Termijn timer migration: 2 armed (2 suspended), 0 skipped, 0 failed.'], $this->messages);
+		self::assertSame([['timer-until', '2026-12-01'], ['timer-garbled', null], ['timer-open-ended', null]], $suspended);
+		self::assertSame(['info: Termijn timer migration: 3 armed (3 suspended), 0 skipped, 0 failed.'], $this->messages);
 	}//end testAPausedInstanceIsSuspendedOnItsNewTimer()
 
 	/**

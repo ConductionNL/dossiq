@@ -30,7 +30,7 @@
  *    a registry key renders an empty panel and logs nothing, and an icon that
  *    is not in src/icons.js renders no glyph at all.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -48,6 +48,7 @@ import {
 	grantRows,
 	objectPermissionRows,
 } from '../../src/services/caseAccessApi.js'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -585,7 +586,7 @@ describe('The access tab is wired, not orphaned', () => {
 		// A `component:` sidebar tab naming a key the registry does not hold
 		// renders an empty panel, and the warning goes to a console nobody reads.
 		expect(registrySource).toContain('CaseAccessTab: {')
-		expect(registrySource).toContain(
+		expect(fold(registrySource)).toContain(
 			"const CaseAccessTab = lazyComponent(() => import('./views/cases/components/CaseAccessTab.vue'), 'CaseAccessTab')",
 		)
 	})

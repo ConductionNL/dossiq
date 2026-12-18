@@ -24,10 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\FieldRoleLedger;
+use OCA\Dossiq\Service\Access\FieldRoleLedgerStore;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,6 +42,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Access\CaseFieldRoleProjector
  * @uses   \OCA\Dossiq\Service\Access\FieldRoleLedger
+ * @uses   \OCA\Dossiq\Service\Access\FieldRoleLedgerStore
  * @uses   \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  * @uses   \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
@@ -58,6 +61,44 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private array $read = [];
+
+	/**
+	 * Dossiq's app config, by key.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $config = [];
+
+	/**
+	 * Every case type everyCaseType answers.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $caseTypes = [];
+
+	/**
+	 * The ledger on record, decoded.
+	 *
+	 * @return mixed The ledger, or null when none is recorded.
+	 */
+	private function recordedLedger(): mixed {
+		if (isset($this->config[FieldRoleLedgerStore::CONFIG_KEY]) === false) {
+			return null;
+		}
+
+		return json_decode($this->config[FieldRoleLedgerStore::CONFIG_KEY], true);
+	}//end recordedLedger()
+
+	/**
+	 * Put a ledger on record.
+	 *
+	 * @param array<string, mixed> $ledger The ledger.
+	 *
+	 * @return void
+	 */
+	private function recordLedger(array $ledger): void {
+		$this->config[FieldRoleLedgerStore::CONFIG_KEY] = (string)json_encode((object)$ledger);
+	}//end recordLedger()
 
 	/**
 	 * A case schema as OpenRegister's entity carries it.
@@ -183,6 +224,18 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 				return $caseType;
 			}
 		);
+		$store->method('everyCaseType')->willReturnCallback(fn (): array => $this->caseTypes);
+		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->config[$key] = $value;
+				return true;
+			}
+		);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->with('OCA\OpenRegister\Db\SchemaMapper')->willReturn($mapper !== false);
 		$container->method('get')->with('OCA\OpenRegister\Db\SchemaMapper')->willReturn($mapper);
@@ -204,9 +257,8 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 		$declaration = new FieldRoleRuleDeclaration();
 
 		return new CaseFieldRoleProjector(
-			store: $store,
-			declaration: $declaration,
 			ledger: new FieldRoleLedger(declaration: $declaration),
+			records: new FieldRoleLedgerStore(appConfig: $appConfig, store: $store, declaration: $declaration),
 			slugs: $slugs,
 			fragments: new RegisterFragmentMerger(),
 			container: $container,
@@ -243,7 +295,8 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 		$block = ['update' => [['group' => 'dossiq-quality']], 'read' => [['group' => 'dossiq-quality']]];
 		$this->assertSame(['ct-1'], $this->read);
 		$this->assertSame([$schema], $mapper->updated);
-		$this->assertSame(['other' => 'kept', 'x-dossiq-field-roles' => ['ct-1' => ['zzTestNotes' => $block]]], $schema->configuration);
+		$this->assertSame(expected: ['other' => 'kept'], actual: $schema->configuration);
+		$this->assertSame(expected: ['ct-1' => ['zzTestNotes' => $block]], actual: $this->recordedLedger());
 		$this->assertSame(['type' => 'string', 'authorization' => $block], $schema->properties['zzTestNotes']);
 		$this->assertSame([], $this->logged);
 	}//end testAPublishWritesTheLedgerAndThePropertyInOneUpdate()
@@ -271,16 +324,44 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 	public function testWithdrawingTheLastRuleDropsTheLedgerKey(): void {
 		$block = ['update' => [['group' => 'dossiq-quality']], 'read' => [['group' => 'dossiq-quality']]];
 		$mapper = self::mapper();
+		$this->recordLedger(ledger: ['ct-1' => ['zzTestNotes' => $block]]);
 		$schema = self::schema(
-			configuration: ['other' => 'kept', 'x-dossiq-field-roles' => ['ct-1' => ['zzTestNotes' => $block]]],
+			configuration: ['other' => 'kept'],
 			properties: ['zzTestNotes' => ['type' => 'string', 'authorization' => $block]]
 		);
 
 		$this->assertTrue($this->projector(mapper: $mapper, schema: $schema, caseType: ['id' => 'ct-1'])->publish(caseTypeId: 'ct-1'));
 
 		$this->assertSame(['other' => 'kept'], $schema->configuration);
+		$this->assertSame(expected: [], actual: $this->recordedLedger());
 		$this->assertSame(['type' => 'string'], $schema->properties['zzTestNotes']);
 	}//end testWithdrawingTheLastRuleDropsTheLedgerKey()
+
+	/**
+	 * A deleted case type's rules leave the ledger and the property without
+	 * reading the (gone) case type; another type's grant on the same field stays.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawingADeletedCaseTypeKeepsTheOthers(): void {
+		$gone = ['update' => [['group' => 'dossiq-quality']]];
+		$kept = ['update' => [['group' => 'dossiq-legal']]];
+		$both = ['update' => [['group' => 'dossiq-quality'], ['group' => 'dossiq-legal']]];
+		$mapper = self::mapper();
+		$this->recordLedger(ledger: ['ct-1' => ['confidentiality' => $gone], 'ct-2' => ['confidentiality' => $kept]]);
+		$schema = self::schema(
+			configuration: [],
+			properties: ['confidentiality' => ['type' => 'string', 'authorization' => $both]]
+		);
+		$projector = $this->projector(mapper: $mapper, schema: $schema, caseType: self::hidingCaseType());
+
+		$this->assertTrue(condition: $projector->withdraw(caseTypeId: 'ct-1'));
+		$this->assertFalse(condition: $projector->withdraw(caseTypeId: ''));
+
+		$this->assertSame(expected: [], actual: $this->read);
+		$this->assertSame(expected: ['ct-2' => ['confidentiality' => $kept]], actual: $this->recordedLedger());
+		$this->assertSame(expected: ['type' => 'string', 'authorization' => $kept], actual: $schema->properties['confidentiality']);
+	}//end testWithdrawingADeletedCaseTypeKeepsTheOthers()
 
 	/**
 	 * A reapply republishes the stored ledger without reading a case type,
@@ -291,17 +372,135 @@ class CaseFieldRoleProjectorWriteTest extends TestCase {
 	public function testAReapplyRestoresTheLedgerWithoutReadingACaseType(): void {
 		$block = ['update' => [['group' => 'dossiq-quality']]];
 		$mapper = self::mapper();
+		$this->recordLedger(ledger: ['ct-1' => ['zzTestNotes' => $block]]);
 		$schema = self::schema(
-			configuration: ['x-dossiq-field-roles' => ['ct-1' => ['zzTestNotes' => $block]]],
+			configuration: [],
 			properties: ['zzTestNotes' => ['type' => 'string']]
 		);
 
 		$this->assertTrue($this->projector(mapper: $mapper, schema: $schema)->reapply());
 
 		$this->assertSame([], $this->read);
-		$this->assertSame(['x-dossiq-field-roles' => ['ct-1' => ['zzTestNotes' => $block]]], $schema->configuration);
+		$this->assertSame(expected: ['ct-1' => ['zzTestNotes' => $block]], actual: $this->recordedLedger());
 		$this->assertSame(['type' => 'string', 'authorization' => $block], $schema->properties['zzTestNotes']);
 	}//end testAReapplyRestoresTheLedgerWithoutReadingACaseType()
+
+	/**
+	 * With no ledger on record, a grant no published case type declares comes
+	 * off, the register's own grant stays, and an empty ledger is recorded so
+	 * the next projection does not rebuild again.
+	 *
+	 * This is the instance that ran the schema-configuration ledger, which
+	 * OpenRegister dropped on every save: field-rules.spec.ts left
+	 * `confidentiality` restricted to dossiq-quality after its case type was
+	 * deleted, and every later write of it answered 403.
+	 *
+	 * @return void
+	 */
+	public function testAnOrphanedGrantComesOffWhenNoLedgerIsRecorded(): void {
+		$orphan = ['update' => [['group' => 'dossiq-quality']]];
+		$mapper = self::mapper();
+		$schema = self::schema(
+			configuration: [],
+			properties: [
+				'confidentiality' => ['type' => 'string', 'authorization' => $orphan],
+				'zzTestNotes'     => ['type' => 'string'],
+			]
+		);
+
+		$this->assertTrue(condition: $this->projector(mapper: $mapper, schema: $schema)->reapply());
+
+		$this->assertSame(expected: ['type' => 'string'], actual: $schema->properties['confidentiality']);
+		$this->assertSame(expected: [], actual: $this->recordedLedger());
+		$this->assertSame(expected: [], actual: $this->read);
+	}//end testAnOrphanedGrantComesOffWhenNoLedgerIsRecorded()
+
+	/**
+	 * A rebuild keeps what a published case type declares and clears what only a
+	 * draft declares, because only a publish projects.
+	 *
+	 * @return void
+	 */
+	public function testARebuildKeepsAPublishedCaseTypesGrantAndClearsADraftsOne(): void {
+		$block = ['update' => [['group' => 'dossiq-quality']], 'read' => [['group' => 'dossiq-quality']]];
+		$this->caseTypes = [
+			self::hidingCaseType(),
+			['id' => 'ct-draft', 'isDraft' => true, 'fieldRoleRules' => [['field' => 'zzOther', 'rule' => 'hidden', 'heldBy' => ['dossiq-legal']]]],
+		];
+		$mapper = self::mapper();
+		$schema = self::schema(
+			configuration: [],
+			properties: [
+				'zzTestNotes' => ['type' => 'string', 'authorization' => $block],
+				'zzOther'     => ['type' => 'string', 'authorization' => ['read' => [['group' => 'dossiq-legal']]]],
+			]
+		);
+
+		$this->assertTrue(condition: $this->projector(mapper: $mapper, schema: $schema)->reapply());
+
+		$this->assertSame(expected: ['type' => 'string', 'authorization' => $block], actual: $schema->properties['zzTestNotes']);
+		$this->assertSame(expected: ['type' => 'string'], actual: $schema->properties['zzOther']);
+		$this->assertSame(expected: ['ct-1' => ['zzTestNotes' => $block]], actual: $this->recordedLedger());
+	}//end testARebuildKeepsAPublishedCaseTypesGrantAndClearsADraftsOne()
+
+	/**
+	 * A deleted case type's rule comes off on an instance with no record, which
+	 * is the withdrawal that could never work while the ledger lived on the schema.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawalWithoutARecordClearsTheDeletedTypesGrant(): void {
+		$mapper = self::mapper();
+		$schema = self::schema(
+			configuration: [],
+			properties: ['confidentiality' => ['type' => 'string', 'authorization' => ['update' => [['group' => 'dossiq-quality']]]]]
+		);
+
+		$this->assertTrue(condition: $this->projector(mapper: $mapper, schema: $schema)->withdraw(caseTypeId: 'ct-gone'));
+
+		$this->assertSame(expected: ['type' => 'string'], actual: $schema->properties['confidentiality']);
+		$this->assertSame(expected: [], actual: $this->recordedLedger());
+	}//end testAWithdrawalWithoutARecordClearsTheDeletedTypesGrant()
+
+	/**
+	 * A ledger still found in the schema configuration is read, moved to the
+	 * record, and removed from the configuration.
+	 *
+	 * @return void
+	 */
+	public function testALedgerInTheSchemaConfigurationMovesToTheRecord(): void {
+		$block = ['update' => [['group' => 'dossiq-quality']]];
+		$mapper = self::mapper();
+		$schema = self::schema(
+			configuration: ['other' => 'kept', CaseFieldRoleProjector::LEDGER_KEY => ['ct-1' => ['zzTestNotes' => $block]]],
+			properties: ['zzTestNotes' => ['type' => 'string', 'authorization' => $block]]
+		);
+
+		$this->assertTrue(condition: $this->projector(mapper: $mapper, schema: $schema)->reapply());
+
+		$this->assertSame(expected: ['other' => 'kept'], actual: $schema->configuration);
+		$this->assertSame(expected: ['type' => 'string', 'authorization' => $block], actual: $schema->properties['zzTestNotes']);
+		$this->assertSame(expected: ['ct-1' => ['zzTestNotes' => $block]], actual: $this->recordedLedger());
+	}//end testALedgerInTheSchemaConfigurationMovesToTheRecord()
+
+	/**
+	 * A record that does not decode is rebuilt, never read as "nothing projected".
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRecordIsRebuilt(): void {
+		$this->config[FieldRoleLedgerStore::CONFIG_KEY] = 'not json';
+		$this->caseTypes = [self::hidingCaseType()];
+		$mapper = self::mapper();
+		$schema = self::schema(configuration: [], properties: ['zzTestNotes' => ['type' => 'string']]);
+
+		$this->assertTrue(condition: $this->projector(mapper: $mapper, schema: $schema)->reapply());
+
+		$this->assertSame(
+			expected: ['ct-1' => ['zzTestNotes' => ['update' => [['group' => 'dossiq-quality']], 'read' => [['group' => 'dossiq-quality']]]]],
+			actual: $this->recordedLedger()
+		);
+	}//end testAnUnreadableRecordIsRebuilt()
 
 	/**
 	 * A schema whose configuration and properties are not arrays reads as empty.

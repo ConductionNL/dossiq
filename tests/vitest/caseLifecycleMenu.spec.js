@@ -14,7 +14,7 @@
  * every `reason` traces to a server answer, so the tests feed answers and read
  * the menu rather than constructing a case and reasoning about it.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

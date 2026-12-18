@@ -61,7 +61,11 @@ class TermInstanceMovesCaseDeadlineListenerTest extends TestCase {
 	private function listener(CaseDeadlineMirror $mirror): TermInstanceMovesCaseDeadlineListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => ($key === 'termijn_instance_schema' ? '17' : '')
+			static fn (string $key): string => match ($key) {
+				'termijn_instance_schema' => '17',
+				'case_schema' => '9',
+				default => '',
+			}
 		);
 
 		return new TermInstanceMovesCaseDeadlineListener(settingsService: $settings, mirror: $mirror);
@@ -88,6 +92,40 @@ class TermInstanceMovesCaseDeadlineListenerTest extends TestCase {
 	}//end testACreatedOrUpdatedTermInstanceIsFollowedByItsCase()
 
 	/**
+	 * A created case is handed to the mirror as created, so its first term's follow need not read it back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function testACreatedCaseIsHandedToTheMirror(): void {
+		$data   = ['deadline' => '2027-01-26', 'statutoryDeadline' => '2027-01-26'];
+		$mirror = $this->createMock(CaseDeadlineMirror::class);
+		$mirror->expects($this->once())->method('caseCreated')->with(
+			'instance-1',
+			$this->callback(static fn (array $case): bool => $case['deadline'] === '2027-01-26' && $case['statutoryDeadline'] === '2027-01-26')
+		);
+		$mirror->expects($this->never())->method('followInstance');
+
+		$this->listener(mirror: $mirror)->handle(new ObjectCreatedEvent($this->entity(schema: '9', data: $data)));
+	}//end testACreatedCaseIsHandedToTheMirror()
+
+	/**
+	 * An updated case is not: its copy may be older than what a later save stores.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function testAnUpdatedCaseIsNotHandedToTheMirror(): void {
+		$mirror = $this->createMock(CaseDeadlineMirror::class);
+		$mirror->expects($this->never())->method('caseCreated');
+		$mirror->expects($this->never())->method('followInstance');
+
+		$this->listener(mirror: $mirror)->handle(new ObjectUpdatedEvent($this->entity(schema: '9', data: ['deadline' => '2027-01-26'])));
+	}//end testAnUpdatedCaseIsNotHandedToTheMirror()
+
+	/**
 	 * Any other object is left alone.
 	 *
 	 * @return void
@@ -97,6 +135,7 @@ class TermInstanceMovesCaseDeadlineListenerTest extends TestCase {
 	public function testAnyOtherObjectIsLeftAlone(): void {
 		$mirror = $this->createMock(CaseDeadlineMirror::class);
 		$mirror->expects($this->never())->method('followInstance');
+		$mirror->expects($this->never())->method('caseCreated');
 
 		$this->listener(mirror: $mirror)->handle(new ObjectCreatedEvent($this->entity(schema: '4', data: ['case' => 'case-1'])));
 	}//end testAnyOtherObjectIsLeftAlone()

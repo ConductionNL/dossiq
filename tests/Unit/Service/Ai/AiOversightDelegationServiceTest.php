@@ -22,6 +22,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * Covers the translation from procest's audit entry to hermiq's oversight record.
@@ -29,7 +30,7 @@ use Psr\Log\LoggerInterface;
  * This is the seam where two vocabularies meet — procest says `modified`, hermiq
  * says `overridden` — so it is worth pinning in both directions.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+ * @spec openspec/specs/ai-oversight-surface/spec.md
  */
 class AiOversightDelegationServiceTest extends TestCase {
 
@@ -290,6 +291,23 @@ class AiOversightDelegationServiceTest extends TestCase {
 	}//end testMapValuesAreRendered()
 
 	/**
+	 * A string value is passed as it is, a scalar is cast, and an empty map is nothing.
+	 *
+	 * @return void
+	 */
+	public function testScalarAndEmptyValuesAreRenderedAsStrings(): void {
+		$this->service()->delegate($this->entry(['suggestion' => 'objectionProceeding', 'actualValue' => 42]));
+		$record = $this->dispatched->getRecord();
+		$this->assertSame('objectionProceeding', $record['suggestion']);
+		$this->assertSame('42', $record['actualValue']);
+
+		$this->service()->delegate($this->entry(['suggestion' => [], 'actualValue' => null]));
+		$record = $this->dispatched->getRecord();
+		$this->assertSame('', $record['suggestion']);
+		$this->assertSame('', $record['actualValue']);
+	}//end testScalarAndEmptyValuesAreRenderedAsStrings()
+
+	/**
 	 * The same entry always produces the same reference, so a repair replay is
 	 * idempotent rather than duplicating the trail.
 	 *
@@ -329,7 +347,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testScalarValuesAreRendered(): void {
 		$this->service()->delegate($this->entry(['suggestion' => 42, 'actualValue' => 7.5]));
@@ -345,7 +363,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testEmptyArrayRendersEmpty(): void {
 		$this->service()->delegate($this->entry(['actualValue' => []]));
@@ -362,7 +380,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testEntryIdIsUsedAsTheReference(): void {
 		$this->service()->delegate($this->entry(['id' => 'entry-uuid-1']));
@@ -382,7 +400,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testDispatchFailureIsSwallowed(): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -397,4 +415,47 @@ class AiOversightDelegationServiceTest extends TestCase {
 
 	}//end testDispatchFailureIsSwallowed()
 
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without hermiq's oversight event no decision is delegated.
+	 *
+	 * @return void
+	 */
+	public function testNoHermiqEventDelegatesNothing(): void {
+		$asked = [];
+		FunctionShadow::override('class_exists', static function (...$args) use (&$asked): bool {
+			$asked[] = $args;
+			return false;
+		});
+
+		self::assertFalse($this->service()->delegate($this->entry()));
+		self::assertSame([['\\OCA\\Hermiq\\Event\\AiOversightRecordedEvent']], $asked);
+		self::assertNull($this->dispatched);
+	}//end testNoHermiqEventDelegatesNothing()
+
+	/**
+	 * The event class vanishing between the guard and the dispatch sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheDispatchRestatesTheEventGuard(): void {
+		$calls = 0;
+		FunctionShadow::override('class_exists', static function () use (&$calls): bool {
+			$calls++;
+			return $calls === 1;
+		});
+
+		self::assertFalse($this->service()->delegate($this->entry()));
+		self::assertSame(2, $calls);
+		self::assertNull($this->dispatched);
+	}//end testTheDispatchRestatesTheEventGuard()
 }//end class

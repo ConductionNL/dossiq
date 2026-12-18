@@ -89,6 +89,7 @@ class TaskDeclaration {
 		'candidateUsers' => [],
 		'form' => null,
 		'effects' => [],
+		'completionAction' => '',
 	];
 
 	/**
@@ -104,7 +105,7 @@ class TaskDeclaration {
 	 *
 	 * @return array{enabled: bool, leadTimeDays: int, candidateGroups: array<int, string>,
 	 *               candidateUsers: array<int, string>, form: array<string, mixed>|null,
-	 *               effects: array<int, array<string, mixed>>} The declaration.
+	 *               effects: array<int, array<string, mixed>>, completionAction: string} The declaration.
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
@@ -124,8 +125,27 @@ class TaskDeclaration {
 			'candidateUsers' => $this->names(value: ($block['candidateUsers'] ?? [])),
 			'form' => $this->form(value: ($block['form'] ?? null)),
 			'effects' => $this->effects(value: ($block['effects'] ?? [])),
+			// The declared-actions form of `effects`: the key of an action
+			// the case schema declares, run on the case when the task is
+			// completed (TaskCompletionAction).
+			'completionAction' => $this->actionKey(value: ($block['completionAction'] ?? null)),
 		];
 	}//end forStep()
+
+	/**
+	 * A declared action key, trimmed; '' for anything that is not a string.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string The key.
+	 */
+	private function actionKey(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end actionKey()
 
 	/**
 	 * The title a step declares, which is the name its task carries.

@@ -34,6 +34,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
  * @uses \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\JointFilingAction
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
  */
 class CitizenManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/citizen-manifest.json';

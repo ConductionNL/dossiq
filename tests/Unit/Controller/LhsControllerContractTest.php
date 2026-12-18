@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\LhsController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\LhsLookupService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
@@ -107,9 +107,9 @@ class LhsControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The owning-case resolver mock.
@@ -139,7 +139,7 @@ class LhsControllerContractTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->owningCaseResolver = $this->createMock(OwningCaseResolver::class);
 
 		$this->controller = new LhsController(
@@ -178,7 +178,7 @@ class LhsControllerContractTest extends TestCase {
 	 */
 	private function allowOverrideOnCase(): void {
 		$this->owningCaseResolver->method('resolve')->willReturn('case-1');
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 	}//end allowOverrideOnCase()
 
 	/**
@@ -234,7 +234,7 @@ class LhsControllerContractTest extends TestCase {
 	public function testRecommendRejectsAnIncompleteQuadrupleWith400BeforeGuarding(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'zaak-1', 'severity' => 'aanzienlijk']);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
 		$this->lhsService->expects($this->never())->method('recommend');
 
 		$response = $this->controller->recommend();
@@ -280,10 +280,10 @@ class LhsControllerContractTest extends TestCase {
 		$this->withParams($this->validRecommendPayload());
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('zaak-1', $user)
 			->willReturn(false);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$this->lhsService->expects($this->never())->method('recommend');
 
 		$response = $this->controller->recommend();
@@ -307,7 +307,7 @@ class LhsControllerContractTest extends TestCase {
 				['lhsVersion' => '3', 'inspection' => '']
 			)
 		);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 
 		$captured = [];
 		$this->lhsService->expects($this->once())
@@ -354,7 +354,7 @@ class LhsControllerContractTest extends TestCase {
 	public function testRecommendReportsAnEngineRefusalAs422(): void {
 		$this->signIn();
 		$this->withParams($this->validRecommendPayload());
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->lhsService->method('recommend')
 			->willThrowException(new \RuntimeException('Geen matrixcel voor deze combinatie'));
 
@@ -373,7 +373,7 @@ class LhsControllerContractTest extends TestCase {
 	public function testRecommendMasksAnUnexpectedFailureAs500AndLogsIt(): void {
 		$this->signIn();
 		$this->withParams($this->validRecommendPayload());
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->lhsService->method('recommend')
 			->willThrowException(new \LogicException('null pointer in matrix loader'));
 		$this->logger->expects($this->once())->method('error');
@@ -604,7 +604,7 @@ class LhsControllerContractTest extends TestCase {
 			->with('rec-1', 'lhs_recommendation_schema', 'case')
 			->willReturn('case-1');
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('case-1', $user)
 			->willReturn(false);
 		$this->lhsService->expects($this->never())->method('override');
@@ -629,7 +629,7 @@ class LhsControllerContractTest extends TestCase {
 			'justification' => 'Gemotiveerde afwijking van de interventieladder.',
 		]);
 		$this->owningCaseResolver->method('resolve')->willReturn(null);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
 		$this->lhsService->expects($this->never())->method('override');
 
 		$response = $this->controller->override();

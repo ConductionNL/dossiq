@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Transitions\CaseDeclarations
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseDeclarationsTest extends TestCase {
 	private const CASE = ['id' => 'case-1', 'status' => 'st-open'];

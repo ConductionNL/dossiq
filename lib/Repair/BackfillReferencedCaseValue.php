@@ -50,6 +50,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Backfill one materialised reference value on the cases that exist.
@@ -138,6 +139,7 @@ abstract class BackfillReferencedCaseValue implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#REQ-CM-77
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$backfill = $this->configuredBackfill(output: $output);
 		if ($backfill === null) {

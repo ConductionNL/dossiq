@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\SubstitutionRequest
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class SubstitutionValidatorTest extends TestCase {
 	/**

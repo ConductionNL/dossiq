@@ -37,6 +37,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -83,6 +84,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -127,6 +129,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -171,6 +174,7 @@
       "remedy": {
         "enabled": true,
         "kind": "beroep",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "het College van Beroep voor het bedrijfsleven",
         "caseType": "b3c1a000-0000-4000-a000-00000000be30",
@@ -979,6 +983,7 @@
     {
       "id": "2e1995f5-89ea-5d8e-a35b-9a8e508f16a7",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "Het bezoekadres is afgeschermd. De indiener heeft een bevestiging.",
       "order": 5,
       "isFinal": true,
@@ -1067,6 +1072,7 @@
     {
       "id": "a8d7f97d-85c0-5329-84bd-28b454b3b3d7",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "Het besluit is genomen en bekendgemaakt aan de onderneming en de melder.",
       "order": 5,
       "isFinal": true,
@@ -1123,6 +1129,7 @@
     {
       "id": "fe2cc265-8764-5937-ad81-8d0d146ca776",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "De onderneming is actief en blijft ingeschreven.",
       "order": 4,
       "isFinal": true,

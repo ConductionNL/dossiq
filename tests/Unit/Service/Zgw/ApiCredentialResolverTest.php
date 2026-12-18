@@ -203,6 +203,7 @@ class ApiCredentialResolverTest extends TestCase {
 			userManager: $users,
 			userSession: $session,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class),
 			consumerMapper: $mapper,
 		);
 	}

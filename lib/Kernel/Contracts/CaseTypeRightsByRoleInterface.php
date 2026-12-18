@@ -50,8 +50,8 @@ interface CaseTypeRightsByRoleInterface {
 	 *
 	 * @return array<int, array<string, string>>|null The rows, or null when there is no such case type.
 	 *
-	 * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function rowsFor(string $caseTypeId): ?array;
 }//end interface

@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Flow;
  * Reads a `findAll()` answer as `{id, title}` pairs.
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class OccurrenceRows {
 
@@ -46,7 +46,7 @@ final class OccurrenceRows {
 	 * @return array<int, array{id: string, title: string}> The occurrences.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function occurrences(mixed $answer): array {
 		return $this->shape(rows: $this->resultsOf(rows: $answer));
@@ -59,7 +59,7 @@ final class OccurrenceRows {
 	 *
 	 * @return array<int, mixed> The rows.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resultsOf(mixed $rows): array {
 		if (is_array($rows) === true && isset($rows['results']) === true) {
@@ -76,7 +76,7 @@ final class OccurrenceRows {
 	 *
 	 * @return array<int, array{id: string, title: string}> The occurrences.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function shape(array $rows): array {
 		$occurrences = [];
@@ -100,7 +100,7 @@ final class OccurrenceRows {
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $row): array {
 		if (is_array($row) === true) {

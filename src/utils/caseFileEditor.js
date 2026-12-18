@@ -17,7 +17,7 @@ function clickedNode(args) {
 	let node = null
 	for (const arg of args) {
 		if (arg !== null && typeof arg === 'object') {
-			node = (arg.item !== null && typeof arg.item === 'object') ? arg.item : arg
+			node = arg.item !== null && typeof arg.item === 'object' ? arg.item : arg
 		}
 	}
 	return node
@@ -46,13 +46,18 @@ export async function openCaseFileInEditor(...args) {
 
 	try {
 		const { data } = await axios.post(
-			generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`),
+			generateUrl(
+				`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`,
+			),
 		)
 		if (typeof data?.url !== 'string' || data.url === '') {
 			throw new Error('no editor link')
 		}
 		window.location.assign(data.url)
 	} catch (e) {
-		showError(e?.response?.data?.error || t('dossiq', 'This file could not be opened for editing.'))
+		showError(
+			e?.response?.data?.error
+				|| t('dossiq', 'This file could not be opened for editing.'),
+		)
 	}
 }

@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * @covers \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
  */
@@ -100,4 +100,45 @@ class ExtensionEndDateTest extends TestCase {
 			actual: $endDates->resolve(current: '2027-03-01', asked: ['named' => '2027-03-13', 'period' => 'P12D'])
 		);
 	}//end testTheCalendarRollsTheEndOfAPeriodOnly()
+	/**
+	 * The asked end is the period's end before the calendar moves it, and a
+	 * named date as named.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheAskedEndIsNotRolled(): void {
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer->expects($this->never())->method('rollTermEndFor');
+
+		$endDates = new ExtensionEndDate(timer: $timer);
+
+		$this->assertSame(
+			expected: '2027-03-13',
+			actual: $endDates->asked(current: '2027-03-01', asked: ['named' => '', 'period' => 'P12D'])
+		);
+		$this->assertSame(
+			expected: '2027-03-20',
+			actual: $endDates->asked(current: '2027-03-01', asked: ['named' => '2027-03-20', 'period' => 'P12D'])
+		);
+	}//end testTheAskedEndIsNotRolled()
+
+	/**
+	 * Without a named date and without a period, the asked end is refused as
+	 * not configured, before the calendar is consulted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheAskedEndWithoutAPeriodIsRefused(): void {
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer->expects($this->never())->method('rollTermEndFor');
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'extension_period_not_configured');
+
+		(new ExtensionEndDate(timer: $timer))->asked(current: '2027-03-01', asked: ['named' => '', 'period' => '']);
+	}//end testTheAskedEndWithoutAPeriodIsRefused()
 }//end class

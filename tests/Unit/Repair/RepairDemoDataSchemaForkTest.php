@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\RepairDemoDataSchemaFork;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,6 +50,16 @@ class RepairDemoDataSchemaForkTest extends TestCase {
 
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->output = $this->createMock(IOutput::class);
+	}
+
+	/**
+	 * Let the built-ins answer again.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	/**
@@ -645,6 +656,49 @@ class RepairDemoDataSchemaForkTest extends TestCase {
 
 		self::assertSame('dossiq', $registerMapper->register->getApplication());
 		self::assertSame('Dossiq Case Management Register', $registerMapper->register->getTitle());
+	}
+
+	/**
+	 * The ways the shipped register file can fail to give its identity.
+	 *
+	 * @return array<string, array{0: string, 1: callable}>
+	 */
+	public static function unreadableShippedRegisters(): array {
+		return [
+			'not readable' => ['is_readable', static fn (string $path): bool => false],
+			'read fails' => ['file_get_contents', static fn (string $path): bool => false],
+			'not JSON' => ['file_get_contents', static fn (string $path): string => '{"title": '],
+		];
+	}
+
+	/**
+	 * Without a readable shipped register file the application id is still
+	 * corrected, but the title stays: there is nothing to restore it to.
+	 *
+	 * @param string   $function    The built-in that fails.
+	 * @param callable $replacement What it answers instead.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider unreadableShippedRegisters
+	 */
+	public function testAnUnreadableShippedRegisterLeavesTheTitle(string $function, callable $replacement): void {
+		FunctionShadow::override($function, $replacement);
+		$registerMapper = $this->registerMapper(
+			linkedSchemaIds: [],
+			application: 'dossiq.demo',
+			title: 'Dossiq (demo)'
+		);
+		$this->wire(
+			schemaMapper: $this->schemaMapper(forked: [], twins: []),
+			registerMapper: $registerMapper,
+			deletion: $this->deletionSpy()
+		);
+
+		$this->step()->run($this->output);
+
+		self::assertSame('dossiq', $registerMapper->register->getApplication());
+		self::assertSame('Dossiq (demo)', $registerMapper->register->getTitle());
 	}
 
 	/**

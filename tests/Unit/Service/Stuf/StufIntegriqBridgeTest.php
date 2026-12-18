@@ -29,6 +29,7 @@ use OCA\Integriq\Event\StufZdsCaseRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Stuf\StufIntegriqBridge
@@ -139,4 +140,34 @@ class StufIntegriqBridgeTest extends TestCase {
 
 		return new StufIntegriqBridge($dispatcher, $this->createMock(LoggerInterface::class));
 	}//end bridge()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without integriq's request event the bridge refuses as unavailable and dispatches nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutIntegriqNothingIsSent(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === StufZdsCaseRequestedEvent::class ? false : \class_exists($class, $autoload)));
+		$bridge = $this->bridge(static fn (): null => null);
+
+		try {
+			$bridge->vrijBericht(endpoint: ['id' => 'ep-1', 'integriqSource' => 'src-9'], name: 'x', payload: []);
+			$this->fail('A request without integriq must be refused');
+		} catch (StufException $exception) {
+			$this->assertSame(503, $exception->getCode());
+			$this->assertSame('Integriq is not installed; nothing was sent.', $exception->getMessage());
+		}
+
+		$this->assertSame([], $this->events);
+	}//end testWithoutIntegriqNothingIsSent()
 }//end class

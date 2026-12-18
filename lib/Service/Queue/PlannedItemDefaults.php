@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Queue;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\PlannedItemDefaultsInterface;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use Override;
 
 /**
  * The defaults of a planned item.
@@ -63,6 +64,7 @@ class PlannedItemDefaults implements PlannedItemDefaultsInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function startsAt(?DateTimeImmutable $now = null): array {
 		$today = ($now ?? new DateTimeImmutable())->setTime(hour: self::START_HOUR, minute: 0);
 		$start = $this->workingDays->addWorkingDays(start: $today, days: 1);

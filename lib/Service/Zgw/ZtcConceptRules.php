@@ -283,16 +283,20 @@ class ZtcConceptRules {
 	/**
 	 * Whether a patch only sets the validity, ending it.
 	 *
+	 * The rules see the ZGW body, so a client ends the validity with
+	 * `eindeGeldigheid` (VNG ztc-009c/g/k); the English `endValidity` keeps passing too.
+	 *
 	 * @param array $body The request body
 	 *
-	 * @return bool True when it carries endValidity and no other content.
+	 * @return bool True when it carries eindeGeldigheid (or endValidity) and no other content.
 	 */
 	private static function onlyEndsValidity(array $body): bool {
 		$metadataKeys = ['_route', 'zgwApi', 'resource', 'uuid', 'concept'];
-		$allowedKeys = ['endValidity', 'startValidity', 'beginObject'];
+		$allowedKeys = ['endValidity', 'startValidity', 'beginObject', 'eindeGeldigheid', 'beginGeldigheid'];
 		$contentKeys = array_values(array_diff(array_keys($body), $metadataKeys, $allowedKeys));
 
-		return (count($contentKeys) === 0 && array_key_exists('endValidity', $body) === true);
+		return (count($contentKeys) === 0
+			&& (array_key_exists('eindeGeldigheid', $body) === true || array_key_exists('endValidity', $body) === true));
 	}//end onlyEndsValidity()
 
 	/**

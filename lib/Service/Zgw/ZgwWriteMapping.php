@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\Support\CallerIdentity;
  * The mappings and the base URL are asked of the ZGW service, so a service
  * that overrides them writes with its own.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwWriteMapping {
 
@@ -61,15 +61,14 @@ class ZgwWriteMapping {
 	 *
 	 * @return array{data: array, directFields: array} The mapped data and the direct fields
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mapInbound(array $enrichedBody, array $mappingConfig): array {
 		$directFields = $enrichedBody['_directFields'] ?? [];
 		unset($enrichedBody['_directFields']);
 
-		$data = $this->zgw->applyInboundMapping(
+		$data = $this->zgw->fieldMapping()->inboundFor(
 			body: $enrichedBody,
-			mapping: $this->zgw->createInboundMapping(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 		if (empty($directFields) === false) {
@@ -91,7 +90,7 @@ class ZgwWriteMapping {
 	 *
 	 * @return array The data to store
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createdData(array $enrichedBody, array $mappingConfig): array {
 		$englishData = $this->mapInbound(enrichedBody: $enrichedBody, mappingConfig: $mappingConfig)['data'];
@@ -109,7 +108,7 @@ class ZgwWriteMapping {
 	 *                                                                  collection URL and the
 	 *                                                                  serialised object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function outboundFor(ResourceWrite $write, mixed $object): array {
 		$objectData = $object;
@@ -118,10 +117,9 @@ class ZgwWriteMapping {
 		}
 
 		$route = $write->route;
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$mapped = $this->zgw->applyOutboundMapping(
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
+		$mapped = $this->zgw->fieldMapping()->outboundFor(
 			objectData: $objectData,
-			mapping: $this->zgw->createOutboundMapping(mappingConfig: $write->mapping),
 			mappingConfig: $write->mapping,
 			baseUrl: $baseUrl
 		);
@@ -137,7 +135,8 @@ class ZgwWriteMapping {
 	 *
 	 * @return array The data to save
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md#requirement-an-update-may-echo-a-derived-field-unchanged-req-zbr-024
 	 */
 	public function updatedData(ResourceWrite $write, array $ruleResult): array {
 		// Map to English; direct OpenRegister fields bypass the Twig inbound mapping.
@@ -160,6 +159,7 @@ class ZgwWriteMapping {
 			$englishData = array_merge($englishData, $inbound['directFields']);
 		}
 
-		return $englishData;
+		// An unchanged echo of a derived readOnly field (zaak deadline) is not a change (REQ-ZBR-024).
+		return (new ZgwReadOnlyEcho())->applyTo(data: $englishData, existing: $write->existing, mappingConfig: $write->mapping);
 	}//end updatedData()
 }//end class

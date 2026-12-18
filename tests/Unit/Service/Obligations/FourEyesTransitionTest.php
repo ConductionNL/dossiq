@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Transitions\FourEyesRule
  *
- * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class FourEyesTransitionTest extends TestCase {
 
@@ -84,7 +84,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheAuthorOfADecisionMayNotApproveIt(): void {
 		$refusal = $this->rule->refusalFor(
@@ -105,7 +105,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAColleagueMayApproveIt(): void {
 		self::assertNull(
@@ -127,7 +127,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheSamePersonMayApproveACaseTheyDidNotPrepare(): void {
 		self::assertNotNull(
@@ -156,7 +156,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheLastPerformanceDecides(): void {
 		$records = [
@@ -184,7 +184,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testARecordWithNoActorFallsBackToItsOwner(): void {
 		$refusal = $this->rule->refusalFor(
@@ -206,7 +206,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testAnActNeverPerformedRefusesNobody(): void {
 		self::assertNull(
@@ -227,7 +227,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testNoDeclarationAndNoIdentityRefuseNobody(): void {
 		$records = [$this->record(label: 'Draft the decision', actor: 'saskia', at: '2026-03-03T10:00:00+01:00')];
@@ -249,7 +249,7 @@ class FourEyesTransitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function testTheActMatchesTrimmedAndCaseInsensitively(): void {
 		self::assertNotNull(

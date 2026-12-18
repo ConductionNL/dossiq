@@ -77,6 +77,14 @@ interface ResetMonthlyQuotasObjectServiceStub {
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
  */
 class ResetMonthlyQuotasJobTest extends TestCase {
+
+	/**
+	 * The access flags of every findAll() call.
+	 *
+	 * @var array<int, array<string, bool>>
+	 */
+	private array $reads = [];
+
 	/**
 	 * Every `saveObject()` call, in order.
 	 *
@@ -119,7 +127,13 @@ class ResetMonthlyQuotasJobTest extends TestCase {
 	 */
 	private function runOver(array $rows): void {
 		$objectService = $this->createMock(ResetMonthlyQuotasObjectServiceStub::class);
-		$objectService->method('findAll')->willReturn($rows);
+		$objectService->method('findAll')->willReturnCallback(
+			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($rows): array {
+				$this->reads[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+
+				return $rows;
+			}
+		);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
 				$register = $options->target->register;
@@ -176,5 +190,23 @@ class ResetMonthlyQuotasJobTest extends TestCase {
 		$this->assertSame(0, $this->saves[0]['object']['currentUsage']);
 		$this->assertGreaterThan(time(), strtotime((string)$this->saves[0]['object']['resetAt']));
 		$this->assertSame('tenant-a', $this->saves[0]['object']['tenantRef']);
+	}
+
+	/**
+	 * The reset reads the quota rows of every organisation, not only the account's own (#3458).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-monthly-quota-reset-req-005-d
+	 */
+	public function testTheResetReadsTheQuotaRowsOfEveryOrganisation(): void {
+		$this->runOver(
+			rows: [
+				$this->quotaRow(uuid: 'quota-a', currentUsage: 5, resetAt: '2020-01-01T00:00:00+00:00'),
+			]
+		);
+
+		$this->assertSame(expected: [['rbac' => true, 'multitenancy' => false]], actual: $this->reads);
+		$this->assertCount(expectedCount: 1, haystack: $this->saves);
 	}
 }

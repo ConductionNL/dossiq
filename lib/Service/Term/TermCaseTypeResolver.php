@@ -81,7 +81,7 @@ class TermCaseTypeResolver {
 	 *
 	 * @param array<int, array<string, mixed>> $rows Instance rows.
 	 *
-	 * @return array{byRow: array<int, array{key: string, title: string}>, unresolved: array<int, string>}
+	 * @return array{byRow: array<int, array{key: string, title: string, department: string}>, unresolved: array<int, string>}
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
@@ -123,13 +123,13 @@ class TermCaseTypeResolver {
 	 * @param array<int, array<string, mixed>> $rows    Instance rows.
 	 * @param TermLookups                      $lookups The batched reads.
 	 *
-	 * @return array{byRow: array<int, array{key: string, title: string}>, unresolved: array<int, string>, slugs: array<int, string>}
+	 * @return array{byRow: array<int, array{key: string, title: string, department: string}>, unresolved: array<int, string>, slugs: array<int, string>}
 	 */
 	private function classify(array $rows, TermLookups $lookups): array {
 		$out = ['byRow' => [], 'unresolved' => [], 'slugs' => []];
 		foreach ($rows as $index => $row) {
 			$resolved = $this->resolvedRow(row: $row, lookups: $lookups);
-			$out['byRow'][$index] = ['key' => $resolved['key'], 'title' => $resolved['title']];
+			$out['byRow'][$index] = ['key' => $resolved['key'], 'title' => $resolved['title'], 'department' => $resolved['department']];
 			if ($resolved['via'] === 'definition') {
 				$out['slugs'][$index] = $resolved['key'];
 			}
@@ -148,7 +148,8 @@ class TermCaseTypeResolver {
 	 * @param array<string, mixed> $row     One instance row.
 	 * @param TermLookups          $lookups The batched reads.
 	 *
-	 * @return array{key: string, title: string, via: string} The answer and the path that gave it.
+	 * @return array{key: string, title: string, department: string, via: string} The answer and the path that gave it;
+	 *         the department is the case type's responsible unit.
 	 */
 	private function resolvedRow(array $row, TermLookups $lookups): array {
 		$case       = ($lookups->cases[$this->ref(value: ($row['case'] ?? null))] ?? null);
@@ -156,15 +157,20 @@ class TermCaseTypeResolver {
 		if ($caseTypeId !== '' && isset($lookups->caseTypes[$caseTypeId]) === true) {
 			$caseType = $lookups->caseTypes[$caseTypeId];
 			$key      = $this->caseTypeKey(caseType: $caseType);
-			return ['key' => $key, 'title' => $this->text->textOf(value: ($caseType['title'] ?? null)), 'via' => 'case'];
+			return [
+				'key' => $key,
+				'title' => $this->text->textOf(value: ($caseType['title'] ?? null)),
+				'department' => trim((string)($caseType['responsibleUnit'] ?? '')),
+				'via' => 'case',
+			];
 		}
 
 		$slug = trim((string)($lookups->definitions[$this->ref(value: ($row['deadlineDefinition'] ?? null))]['caseType'] ?? ''));
 		if ($slug !== '') {
-			return ['key' => $slug, 'title' => '', 'via' => 'definition'];
+			return ['key' => $slug, 'title' => '', 'department' => '', 'via' => 'definition'];
 		}
 
-		return ['key' => self::UNRESOLVED, 'title' => '', 'via' => 'none'];
+		return ['key' => self::UNRESOLVED, 'title' => '', 'department' => '', 'via' => 'none'];
 	}//end resolvedRow()
 
 	/**
@@ -310,7 +316,7 @@ class TermCaseTypeResolver {
 	 *
 	 * @return string The id, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function ref(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

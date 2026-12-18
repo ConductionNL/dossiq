@@ -9,14 +9,17 @@
 	table come from the case type's configuration. Every verdict, including
 	"a deviation needs a reason", is the server's; the dialog only says it.
 
-	@spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	@spec openspec/specs/enforcement-lhs/spec.md
 -->
 <template>
 	<CnDialog
 		:name="t('dossiq', 'Advice from the decision table')"
 		data-testid="decision-advice-dialog"
 		@closing="$emit('close')">
-		<p v-if="loading" class="decision-advice__note" data-testid="decision-advice-loading">
+		<p
+			v-if="loading"
+			class="decision-advice__note"
+			data-testid="decision-advice-loading">
 			{{ t('dossiq', 'Reading the decision table…') }}
 		</p>
 
@@ -25,7 +28,12 @@
 			class="decision-advice__note"
 			role="status"
 			data-testid="decision-advice-unavailable">
-			{{ t('dossiq', 'The case type of this case names no decision table for advice.') }}
+			{{
+				t(
+					'dossiq',
+					'The case type of this case names no decision table for advice.',
+				)
+			}}
 		</p>
 
 		<div v-else-if="advice === null" class="decision-advice">
@@ -42,8 +50,14 @@
 		</div>
 
 		<div v-else-if="decided === null" class="decision-advice">
-			<p class="decision-advice__recommendation" data-testid="decision-advice-recommendation">
-				{{ t('dossiq', 'The decision table recommends: {recommendation}', { recommendation: advice.recommendation }) }}
+			<p
+				class="decision-advice__recommendation"
+				data-testid="decision-advice-recommendation">
+				{{
+					t('dossiq', 'The decision table recommends: {recommendation}', {
+						recommendation: advice.recommendation,
+					})
+				}}
 			</p>
 
 			<NcSelect
@@ -79,7 +93,8 @@
 		</p>
 
 		<template #actions>
-			<template v-if="decided === null && form !== null && form.available === true">
+			<template
+				v-if="decided === null && form !== null && form.available === true">
 				<NcButton
 					data-testid="decision-advice-cancel"
 					@click="$emit('close')">
@@ -99,7 +114,11 @@
 					data-testid="decision-advice-save"
 					:disabled="busy || outcome === ''"
 					@click="save">
-					{{ deviates ? t('dossiq', 'Record the deviation') : t('dossiq', 'Accept the advice') }}
+					{{
+						deviates
+							? t('dossiq', 'Record the deviation')
+							: t('dossiq', 'Accept the advice')
+					}}
 				</NcButton>
 			</template>
 			<NcButton
@@ -120,7 +139,12 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
-import { adviceForm, adviceRefusal, decide, recommend } from '../services/decisionAdviceApi.js'
+import {
+	adviceForm,
+	adviceRefusal,
+	decide,
+	recommend,
+} from '../services/decisionAdviceApi.js'
 
 export default {
 	name: 'DecisionTableAdviceDialog',
@@ -151,33 +175,48 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		canAsk() {
-			return this.busy === false
-				&& (this.form?.inputs || []).every((input) => String(this.values[input.name] ?? '').trim() !== '')
+			return (
+				this.busy === false
+				&& (this.form?.inputs || []).every(
+					(input) => String(this.values[input.name] ?? '').trim() !== '',
+				)
+			)
 		},
 
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		outcomes() {
 			const recommended = String(this.advice?.recommendation ?? '')
-			const listed = (this.form?.outcomes || []).filter((value) => value !== recommended)
+			const listed = (this.form?.outcomes || []).filter(
+				(value) => value !== recommended,
+			)
 			return recommended === '' ? listed : [recommended, ...listed]
 		},
 
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		deviates() {
-			return this.advice !== null
+			return (
+				this.advice !== null
 				&& this.outcome !== ''
 				&& this.outcome !== String(this.advice.recommendation ?? '')
+			)
 		},
 
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		savedSentence() {
 			if (this.decided?.accepted === true) {
-				return t('dossiq', 'The advice is accepted and recorded on this case.')
+				return t(
+					'dossiq',
+					'The advice is accepted and recorded on this case.',
+				)
 			}
 
-			return t('dossiq', 'The deviation is recorded on this case: {outcome}.', { outcome: this.decided?.outcome ?? '' })
+			return t(
+				'dossiq',
+				'The deviation is recorded on this case: {outcome}.',
+				{ outcome: this.decided?.outcome ?? '' },
+			)
 		},
 	},
 
@@ -192,7 +231,7 @@ export default {
 		 * Read what the case type's decision table asks.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -201,11 +240,17 @@ export default {
 				const form = await adviceForm(this.targetCaseId)
 				this.form = {
 					...form,
-					inputs: (form?.inputs || []).map((input) => ({ ...input, options: Array.isArray(input?.options) ? input.options : [] })),
+					inputs: (form?.inputs || []).map((input) => ({
+						...input,
+						options: Array.isArray(input?.options) ? input.options : [],
+					})),
 				}
 			} catch (error) {
 				this.form = null
-				this.error = adviceRefusal(error, t('dossiq', 'The decision table could not be read.'))
+				this.error = adviceRefusal(
+					error,
+					t('dossiq', 'The decision table could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -217,7 +262,7 @@ export default {
 		 * @param {string} name The input.
 		 * @param {string} value What was picked.
 		 * @return {void}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		setValue(name, value) {
 			this.values = { ...this.values, [name]: value ?? '' }
@@ -227,7 +272,7 @@ export default {
 		 * Ask the table for a recommendation; the server stores it on the case.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		async ask() {
 			if (!this.canAsk) {
@@ -240,7 +285,10 @@ export default {
 				this.advice = await recommend(this.targetCaseId, { ...this.values })
 				this.outcome = String(this.advice?.recommendation ?? '')
 			} catch (error) {
-				this.error = adviceRefusal(error, t('dossiq', 'The decision table gave no advice.'))
+				this.error = adviceRefusal(
+					error,
+					t('dossiq', 'The decision table gave no advice.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -250,7 +298,7 @@ export default {
 		 * Record the choice: the recommendation, or another outcome with a reason.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		async save() {
 			if (this.advice === null || this.outcome === '') {
@@ -260,9 +308,16 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				this.decided = await decide(String(this.advice.id ?? ''), this.outcome, this.deviates ? this.reason : '')
+				this.decided = await decide(
+					String(this.advice.id ?? ''),
+					this.outcome,
+					this.deviates ? this.reason : '',
+				)
 			} catch (error) {
-				this.error = adviceRefusal(error, t('dossiq', 'The choice could not be recorded.'))
+				this.error = adviceRefusal(
+					error,
+					t('dossiq', 'The choice could not be recorded.'),
+				)
 			} finally {
 				this.busy = false
 			}

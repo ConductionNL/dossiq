@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,6 +35,9 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\Controller\CaseArchiveController
  * @covers \OCA\Dossiq\Controller\CaseActsController
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class CaseArchiveControllerTest extends TestCase {
 
@@ -44,7 +47,7 @@ class CaseArchiveControllerTest extends TestCase {
 	 * @return array<string, array<string, string>> Prefix => method => URL.
 	 */
 	private function routes(): array {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$found  = [];
 		foreach ($routes['routes'] as $route) {
 			[$controller, $method] = explode('#', $route['name']);

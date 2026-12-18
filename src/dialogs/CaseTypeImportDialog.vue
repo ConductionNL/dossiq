@@ -18,7 +18,8 @@
   @spec openspec/specs/workflow-import-export/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Import case type')"
 		data-testid="case-type-import-dialog"
 		@closing="$emit('close')">
@@ -68,16 +69,16 @@
 				{{ t('dossiq', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { caseTypeRefusalMessages } from '../utils/caseTypeDialogs.js'
 import { importStrategies, publishRefusalMessage } from '../utils/caseTypePublish.js'
@@ -87,7 +88,7 @@ const PAGE_REFRESH = 'cn:page:refresh'
 export default {
 	name: 'CaseTypeImportDialog',
 
-	components: { NcButton, NcDialog, NcSelect },
+	components: { NcButton, CnDialog, NcSelect },
 
 	emits: ['close'],
 

@@ -187,7 +187,7 @@ message the poller cannot place SHALL be counted in the run's log.
 **Feature tier**: V1
 
 #### Scenario: A reply carrying a case tag reaches its case
-@e2e exclude Background poller over IMAP; covered by tests/Unit/BackgroundJob/InboundEmailJobTest.php.
+@e2e exclude Background poller over IMAP; the tag is read by tests/Unit/Service/Email/SubjectTagTest.php and the sweep pinned by tests/Unit/BackgroundJob/InboundEmailJobSweepGoldenTest.php.
 
 - **GIVEN** a mail whose subject reads `Re: [ZAAK-2026-000142] uw aanvraag`
 - **WHEN** the poller reads it
@@ -225,7 +225,6 @@ one. A task that ends up naming nobody SHALL be logged.
 **Feature tier**: V1
 
 #### Scenario: A checklist task reaches the case's handler
-@e2e exclude Backend resolution; covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php.
 
 - **GIVEN** a case whose handler is alice, entering a status whose checklist has one item
 - **WHEN** the transition runs
@@ -233,7 +232,6 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** its assignee SHALL NOT be the literal `{{ case.assignee }}`
 
 #### Scenario: The team comes along without being mistaken for the handler
-@e2e exclude Backend resolution; covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php.
 
 - **GIVEN** a case with a team and no personal handler
 - **WHEN** a transition creates a task on it
@@ -241,7 +239,6 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** the assignee field SHALL stay empty rather than holding the team's id
 
 #### Scenario: A flow step still refuses when nobody resolves
-@e2e exclude Backend resolution; covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php.
 
 - **GIVEN** a flow step whose assignee and fallback both name nobody
 - **WHEN** the step runs

@@ -192,6 +192,7 @@ test.describe('A bulk act on cases is a job that reports what it skipped', () =>
 		expect(await report.text()).toContain('already_assigned')
 	})
 
+	// @e2e case-management::the-reason-survives-the-act
 	test('the reason is kept with the act and readable afterwards', async () => {
 		const reason = `${RUN_PREFIX} the coordinator explained this`
 
@@ -243,6 +244,7 @@ test.describe('A bulk act on cases is a job that reports what it skipped', () =>
 		expect(response.status()).toBe(400)
 	})
 
+	// @e2e case-management::a-selection-spanning-two-versions-is-stopped-early
 	test('a selection on two versions of a case type is refused, naming both', async () => {
 		// Two versions of ONE case type: the second names the first as the
 		// version it was made from, which is the chain the guard walks.
@@ -289,6 +291,7 @@ test.describe('A bulk act on cases is a job that reports what it skipped', () =>
 		expect(String(body.details.caseType)).toContain('Versioned')
 	})
 
+	// @e2e case-management::a-selection-spanning-two-versions-is-stopped-early
 	test('no simulation runs when the selection is refused for its versions', async () => {
 		// The selection REQ-BLK-03 names: cases on two versions of one case
 		// type. A selection of ids that do not exist is not refused at
@@ -308,14 +311,18 @@ test.describe('A bulk act on cases is a job that reports what it skipped', () =>
 			previousVersion: objectId(first),
 		})
 		const selected = [
-			objectId(await seedCase(api, token, {
-				title: `${RUN_PREFIX} unrehearsed on v1`,
-				caseType: objectId(first),
-			})),
-			objectId(await seedCase(api, token, {
-				title: `${RUN_PREFIX} unrehearsed on v2`,
-				caseType: objectId(second),
-			})),
+			objectId(
+				await seedCase(api, token, {
+					title: `${RUN_PREFIX} unrehearsed on v1`,
+					caseType: objectId(first),
+				}),
+			),
+			objectId(
+				await seedCase(api, token, {
+					title: `${RUN_PREFIX} unrehearsed on v2`,
+					caseType: objectId(second),
+				}),
+			),
 		]
 
 		const response = await api.post(HANDOFF, {

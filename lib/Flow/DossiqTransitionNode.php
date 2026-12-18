@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Flow;
  * own — ActionHandlerRegistry maps them by key — so there is nothing to derive
  * from.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 abstract class DossiqTransitionNode extends DossiqFlowNodeBase {
 

@@ -21,7 +21,9 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -55,6 +57,34 @@ function jsonFiles(dir) {
 }
 
 /**
+ * The ids of a node's own transitionActions. The list may be written per
+ * language (`{ nl: [...], en: [...] }`, the property is translatable); an id
+ * counts only when every language's list declares it, since each reader gets
+ * one language's list.
+ *
+ * @param {*} actions The node's transitionActions.
+ * @return {Array<string>} The ids.
+ */
+function ownTransitionIds(actions) {
+	const ids = (list) =>
+		Array.isArray(list)
+			? list
+					.filter((entry) => entry && typeof entry.id === 'string')
+					.map((entry) => entry.id)
+			: []
+	if (Array.isArray(actions)) {
+		return ids(actions)
+	}
+	if (!actions || typeof actions !== 'object') {
+		return []
+	}
+	const lists = Object.values(actions).map(ids)
+	return lists.length === 0
+		? []
+		: lists[0].filter((id) => lists.every((list) => list.includes(id)))
+}
+
+/**
  * Every id a case type object names under KEYS. Schema definitions (an
  * object such as `{type: 'array'}`) are skipped: only a string or a list of
  * strings is a declaration.
@@ -68,14 +98,15 @@ function namedIds(node, file, out = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => namedIds(child, file, out))
 	} else if (node && typeof node === 'object') {
-		const own = Array.isArray(node.transitionActions)
-			? node.transitionActions.filter((entry) => entry && typeof entry.id === 'string').map((entry) => entry.id)
-			: []
+		const own = ownTransitionIds(node.transitionActions)
 		for (const key of KEYS) {
 			const value = node[key]
 			if (typeof value === 'string' && value !== '') {
 				out.push({ file, key, id: value, own })
-			} else if (Array.isArray(value) && value.every((entry) => typeof entry === 'string')) {
+			} else if (
+				Array.isArray(value)
+				&& value.every((entry) => typeof entry === 'string')
+			) {
 				value.forEach((id) => out.push({ file, key, id, own }))
 			}
 		}
@@ -84,8 +115,9 @@ function namedIds(node, file, out = []) {
 	return out
 }
 
-const named = jsonFiles(path.join(ROOT, 'lib', 'Settings'))
-	.flatMap((file) => namedIds(JSON.parse(fs.readFileSync(file, 'utf8')), path.relative(ROOT, file)))
+const named = jsonFiles(path.join(ROOT, 'lib', 'Settings')).flatMap((file) =>
+	namedIds(JSON.parse(fs.readFileSync(file, 'utf8')), path.relative(ROOT, file)),
+)
 
 describe('the shipped case types declare only ids the case page declares', () => {
 	it('finds the shipped declarations', () => {
@@ -94,13 +126,21 @@ describe('the shipped case types declare only ids the case page declares', () =>
 
 	it('names no header action the case page lacks', () => {
 		const unknown = named
-			.filter((entry) => !declared.has(entry.id) && !entry.own.includes(entry.id))
+			.filter(
+				(entry) => !declared.has(entry.id) && !entry.own.includes(entry.id),
+			)
 			.map(({ file, key, id }) => ({ file, key, id }))
 		expect(unknown).toEqual([])
 	})
 
 	it('promotes settling the grant on the shipped grant case type (board DqGrant: Adopt)', () => {
-		const caseType = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
+		const caseType = readJson(
+			'lib',
+			'Settings',
+			'packages',
+			'subsidie',
+			'case-type.json',
+		).caseType
 		expect(caseType.primaryAction).toBe('grant-settle')
 		expect(declared.has('grant-settle')).toBe(true)
 	})

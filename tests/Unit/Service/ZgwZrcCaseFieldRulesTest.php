@@ -55,6 +55,7 @@ interface CaseFieldObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults
  * @uses \OCA\Dossiq\Service\Zgw\ZrcSubResourceRules
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZrcCaseFieldRulesTest extends TestCase {
 

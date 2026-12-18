@@ -39,6 +39,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(DomainCopy::class)]
 #[UsesClass(StarterStore::class)]
 #[UsesClass(LanguageMapText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class DomainCopyEdgesTest extends TestCase {
 
 	/**

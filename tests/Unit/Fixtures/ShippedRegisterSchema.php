@@ -127,7 +127,9 @@ final class ShippedRegisterSchema {
 	 * @return array<int, string> Every declared edge.
 	 */
 	public static function lifecycleEdges(string $slug): array {
-		$lifecycle = (array)(self::schema($slug)['configuration']['x-openregister-lifecycle'] ?? []);
+		// OpenRegister folds a top-level annotation into `configuration` on import; read either.
+		$schema = self::schema($slug);
+		$lifecycle = (array)($schema['configuration']['x-openregister-lifecycle'] ?? ($schema['x-openregister-lifecycle'] ?? []));
 		$edges = [];
 		foreach ((array)($lifecycle['transitions'] ?? []) as $transition) {
 			if (is_array($transition) === false) {

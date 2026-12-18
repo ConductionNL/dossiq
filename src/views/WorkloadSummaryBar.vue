@@ -13,7 +13,12 @@
 				{{ t('dossiq', 'Team workload') }}
 			</h2>
 			<p class="workload-summary__hint">
-				{{ t('dossiq', 'Open cases per colleague in your teams. Choose a name to see their work.') }}
+				{{
+					t(
+						'dossiq',
+						'Open cases per colleague in your teams. Choose a name to see their work.',
+					)
+				}}
 			</p>
 		</template>
 		<CnQuickFilterBar
@@ -42,8 +47,11 @@ let workloadRequest = null
  */
 function readWorkload() {
 	if (workloadRequest === null) {
-		workloadRequest = axios.get(generateUrl('/apps/dossiq/api/work-queue/workload'))
-			.finally(() => { workloadRequest = null })
+		workloadRequest = axios
+			.get(generateUrl('/apps/dossiq/api/work-queue/workload'))
+			.finally(() => {
+				workloadRequest = null
+			})
 	}
 	return workloadRequest
 }
@@ -107,9 +115,12 @@ export default {
 		/** One chip per handler, the reader's own marked "(you)" and placed first. */
 		tabs() {
 			return this.ordered.map((row) => ({
-				label: row.handler === this.ownUid
-					? this.t('dossiq', '{name} (you)', { name: row.displayName || row.handler })
-					: (row.displayName || row.handler),
+				label:
+					row.handler === this.ownUid
+						? this.t('dossiq', '{name} (you)', {
+								name: row.displayName || row.handler,
+							})
+						: row.displayName || row.handler,
 			}))
 		},
 
@@ -121,7 +132,10 @@ export default {
 		/** The handlers with the reader's own row first, the rest as the server ranked them. */
 		ordered() {
 			const own = this.rows.filter((row) => row.handler === this.ownUid)
-			return [...own, ...this.rows.filter((row) => row.handler !== this.ownUid)]
+			return [
+				...own,
+				...this.rows.filter((row) => row.handler !== this.ownUid),
+			]
 		},
 
 		/** The open-case count per chip, in chip order. */
@@ -131,7 +145,9 @@ export default {
 
 		/** The reader's own chip, or null when the reader holds no open cases. */
 		ownIndex() {
-			return this.ordered.findIndex((row) => row.handler === this.ownUid) === 0 ? 0 : null
+			return this.ordered.findIndex((row) => row.handler === this.ownUid) === 0
+				? 0
+				: null
 		},
 	},
 
@@ -176,7 +192,12 @@ export default {
 			}
 			this.$router.push({
 				name: 'Cases',
-				query: { assignee: row.handler, isFinalStatus: 'false', statusHiddenInLists: 'false', isDraft: 'false' },
+				query: {
+					assignee: row.handler,
+					isFinalStatus: 'false',
+					statusHiddenInLists: 'false',
+					isDraft: 'false',
+				},
 			})
 		},
 	},

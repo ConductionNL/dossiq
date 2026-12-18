@@ -21,7 +21,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/kcc-routing/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ final class RuleConditions {
 	 * @return bool False when the constraint is contradictory.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireEqual(string $column, string $value): bool {
 		if (array_key_exists($column, $this->equalities) === true) {
@@ -99,7 +99,7 @@ final class RuleConditions {
 	 * @return bool False when the value is not a time-of-day expression.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function narrowTime(string $value): bool {
 		if (preg_match('/^(after|before)_(\d{1,2}):(\d{2})$/', $value, $matches) !== 1) {
@@ -126,7 +126,7 @@ final class RuleConditions {
 	 * @return string|null The cell, or null when the rule carries no window.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function timeCell(): ?string {
 		if ($this->lowerBound !== null && $this->upperBound !== null) {

@@ -207,7 +207,7 @@ class ConflictOfInterestService {
 	 * @return array{conflict:bool, reason?:string, relationCheck?:string, relationCheckReason?:string}
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	public function checkConflict(string $userId, string $caseId, array $caseProperties = []): array {
 		$this->logger->debug('Conflict-of-interest probe', ['userId' => $userId, 'caseId' => $caseId]);
@@ -304,7 +304,7 @@ class ConflictOfInterestService {
 	 *
 	 * @return array{conflict:bool, reason?:string, relationCheck?:string, relationCheckReason?:string}
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	private function relationFromRegistry(array $bsns, string $caseId): array {
 		[$userBsn, $applicantBsn] = $bsns;
@@ -324,7 +324,7 @@ class ConflictOfInterestService {
 	 *
 	 * @return array{available:bool,reason:string,relations:array<int,array{relation:string,burgerservicenummer:string}>} The reader's answer.
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	private function readRelations(string $userBsn): array {
 		$answer = ['available' => false, 'reason' => PersonRelationReader::REASON_NO_INTEGRIQ, 'relations' => []];
@@ -347,7 +347,7 @@ class ConflictOfInterestService {
 	 *
 	 * @return array{conflict:bool, reason?:string, relationCheck?:string, relationCheckReason?:string}
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	private function unansweredRelationCheck(array $answer, string $caseId): array {
 		if (in_array($answer['reason'], self::RELATION_READ_ABSENT, true) === true) {
@@ -377,7 +377,7 @@ class ConflictOfInterestService {
 	 *
 	 * @return array{conflict:bool, reason?:string, relationCheck?:string, relationCheckReason?:string}
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	private function relationTo(array $relations, string $applicantBsn): array {
 		$applicantHash = self::hashBsn(bsn: $applicantBsn);

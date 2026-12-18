@@ -22,10 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\Task\EngineInboxQuery
@@ -70,4 +73,50 @@ class EngineInboxQueryResolutionTest extends TestCase {
 		self::assertSame([], $query->rows(criteria: [], limit: 10, failure: ['unused', []]));
 		self::assertSame('the task engine is not available', $query->lastError());
 	}//end testAnOpenRegisterWithoutAUsableInboxServiceIsNoEngine()
+
+	/**
+	 * With OpenRegister's inbox service installed, the container's instance is the engine; one it cannot build is none.
+	 *
+	 * @return void
+	 */
+	public function testAnInstalledInboxServiceIsTakenFromTheContainer(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$inbox = new class {
+			/**
+			 * One page of the inbox.
+			 *
+			 * @param object      $criteria The criteria.
+			 * @param object|null $page     The page.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function inbox(object $criteria, ?object $page = null): array {
+				return ['results' => [['id' => 't-1']], 'total' => 7];
+			}
+		};
+		$built = $this->createMock(ContainerInterface::class);
+		$built->expects(self::exactly(2))->method('get')->with('OCA\OpenRegister\Service\Task\TaskInboxService')->willReturn($inbox);
+		$broken = $this->createMock(ContainerInterface::class);
+		$broken->expects(self::once())->method('get')->willThrowException(new RuntimeException('not registered'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$withEngine = new EngineInboxQuery(settings: $settings, container: $built, logger: $logger);
+		$withoutEngine = new EngineInboxQuery(settings: $settings, container: $broken, logger: $logger);
+
+		[$rows, $total, $none] = FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => $class === 'OCA\OpenRegister\Service\Task\TaskInboxService' || \class_exists($class),
+			static fn (): array => [
+				$withEngine->rows(criteria: ['uid' => 'jan'], limit: 10, failure: ['unused', []]),
+				$withEngine->total(criteria: ['uid' => 'jan'], failure: ['unused', []]),
+				$withoutEngine->rows(criteria: ['uid' => 'jan'], limit: 10, failure: ['unused', []]),
+			]
+		);
+
+		self::assertSame([['id' => 't-1']], $rows);
+		self::assertSame(7, $total);
+		self::assertSame('', $withEngine->lastError());
+		self::assertSame([], $none);
+		self::assertSame('the task engine is not available', $withoutEngine->lastError());
+	}//end testAnInstalledInboxServiceIsTakenFromTheContainer()
 }//end class

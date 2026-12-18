@@ -502,7 +502,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-homed-document-keeps-its-record/specs/document-projection/spec.md#requirement-a-document-names-its-file-before-the-file-moves-into-the-case
+	 * @spec openspec/specs/document-projection/spec.md#requirement-a-document-names-its-file-before-the-file-moves-into-the-case
 	 */
 	public function testARecordNamesItsFileBeforeTheFileMoves(): void {
 		$steps = [];
@@ -546,6 +546,23 @@ class DocumentProjectionServiceTest extends TestCase {
 	}//end testASecondJoinLeavesTheFileWhereItIs()
 
 	/**
+	 * A join for a record that never stored a file (no record, so no file
+	 * name) moves nothing and does not look in any folder.
+	 *
+	 * @return void
+	 */
+	public function testAJoinForARecordWithoutAFileNameMovesNothing(): void {
+		$this->store->method('findRecord')->willReturn(null);
+		$own = $this->createMock(originalClassName: Folder::class);
+		$own->expects($this->never())->method('nodeExists');
+		$own->expects($this->never())->method('get');
+		$this->folders = [self::RECORD_ID => $own, self::CASE_ID => $own];
+		$this->store->expects($this->never())->method('saveRecord');
+
+		$this->assertFalse(condition: $this->service->homeDocument(recordId: self::RECORD_ID, caseId: self::CASE_ID));
+	}//end testAJoinForARecordWithoutAFileNameMovesNothing()
+
+	/**
 	 * @return void
 	 */
 	public function testAJoinToACaseWithoutAFolderIsRefusedBeforeAnythingMoves(): void {
@@ -564,7 +581,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+	 * @spec openspec/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
 	public function testAsSystemRunsTheProjectionInsideTheSystemOperation(): void {
 		$objectService = new class {

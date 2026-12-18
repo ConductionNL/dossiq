@@ -11,7 +11,7 @@
  * preference is never a choice, and a refusal reaches the handler with its
  * reason.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 
 import { fillTemplate } from '@conduction/nextcloud-vue/src/utils/fillTemplate.js'
@@ -102,53 +102,145 @@ describe('the sentences', () => {
 	 * @param {object} row The row.
 	 * @return {Array<string>} The badge texts.
 	 */
-	const countBadges = (row) => widget('linked-contact-moments').content.badges
-		.filter((badge) => badge.kind === 'count')
-		.map((badge) => {
-			const raw = row[badge.field]
-			const count = Array.isArray(raw) ? raw.length : Number(raw)
-			return Number.isFinite(count) && count > 0 ? (count === 1 ? badge.one : badge.other).replace('{count}', String(count)) : ''
-		})
-		.filter(Boolean)
+	const countBadges = (row) =>
+		widget('linked-contact-moments')
+			.content.badges.filter((badge) => badge.kind === 'count')
+			.map((badge) => {
+				const raw = row[badge.field]
+				const count = Array.isArray(raw) ? raw.length : Number(raw)
+				return Number.isFinite(count) && count > 0
+					? (count === 1 ? badge.one : badge.other).replace(
+							'{count}',
+							String(count),
+						)
+					: ''
+			})
+			.filter(Boolean)
 
 	it('counts a case the reader may not see, and never names it', () => {
 		expect(countBadges({ alsoOnCases: [], alsoOnHiddenCount: 0 })).toEqual([])
-		expect(countBadges({ alsoOnCases: ['a', 'b'], alsoOnHiddenCount: 0 })).toEqual(['Also on 2 other cases'])
-		expect(countBadges({ alsoOnCases: [], alsoOnHiddenCount: 1 })).toEqual(['Also on 1 case you may not see'])
-		expect(countBadges({ alsoOnCases: ['a', 'b'], alsoOnHiddenCount: 1 })).toEqual(['Also on 2 other cases', 'Also on 1 case you may not see'])
+		expect(
+			countBadges({ alsoOnCases: ['a', 'b'], alsoOnHiddenCount: 0 }),
+		).toEqual(['Also on 2 other cases'])
+		expect(countBadges({ alsoOnCases: [], alsoOnHiddenCount: 1 })).toEqual([
+			'Also on 1 case you may not see',
+		])
+		expect(
+			countBadges({ alsoOnCases: ['a', 'b'], alsoOnHiddenCount: 1 }),
+		).toEqual(['Also on 2 other cases', 'Also on 1 case you may not see'])
 	})
 
 	it('says an unset preference as unset, and an absent resolver as unreadable', () => {
 		const lines = widget('case-party-roles').content.extraLines[0].lines
-		expect(sentence(lines, { available: true, language: 'English', stated: true, rule: 'party' })).toBe('Writing language: English. Asked for by the party.')
+		expect(
+			sentence(lines, {
+				available: true,
+				language: 'English',
+				stated: true,
+				rule: 'party',
+			}),
+		).toBe('Writing language: English. Asked for by the party.')
 		// DqCaseParties draws an instance default as any unset preference: "Schrijftaal: Nederlands. Geen voorkeur vastgelegd."
-		expect(sentence(lines, { available: true, language: 'Dutch', stated: false, rule: 'instanceDefault' })).toBe('Writing language: Dutch. No preference recorded.')
-		expect(sentence(lines, { available: false, language: 'Dutch', stated: false, rule: 'unavailable' })).toBe('Writing language: Dutch. No preference can be read on this instance.')
+		expect(
+			sentence(lines, {
+				available: true,
+				language: 'Dutch',
+				stated: false,
+				rule: 'instanceDefault',
+			}),
+		).toBe('Writing language: Dutch. No preference recorded.')
+		expect(
+			sentence(lines, {
+				available: false,
+				language: 'Dutch',
+				stated: false,
+				rule: 'unavailable',
+			}),
+		).toBe(
+			'Writing language: Dutch. No preference can be read on this instance.',
+		)
 		expect(sentence(lines, {})).toBe('')
 	})
 
 	it('says an instance default on the simple Rollen card as the board does', () => {
-		const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+		const layout = JSON.parse(
+			fs.readFileSync(
+				path.join(ROOT, 'src', 'menu-layout.simple.json'),
+				'utf8',
+			),
+		)
 		const find = (node) => {
 			if (Array.isArray(node)) {
 				return node.map(find).find(Boolean)
 			}
 			if (node && typeof node === 'object') {
-				return node.id === 'case-party-roles-card' ? node : Object.values(node).map(find).find(Boolean)
+				return node.id === 'case-party-roles-card'
+					? node
+					: Object.values(node).map(find).find(Boolean)
 			}
 			return undefined
 		}
 		const lines = find(layout).content.extraLines[0].lines
-		expect(sentence(lines, { available: true, language: 'Dutch', stated: false, rule: 'instanceDefault' })).toBe('Writing language: Dutch. No preference recorded.')
-		expect(sentence(lines, { available: true, language: 'Dutch', stated: true, rule: 'party' })).toBe('Writing language: Dutch. Asked for by the party.')
+		expect(
+			sentence(lines, {
+				available: true,
+				language: 'Dutch',
+				stated: false,
+				rule: 'instanceDefault',
+			}),
+		).toBe('Writing language: Dutch. No preference recorded.')
+		expect(
+			sentence(lines, {
+				available: true,
+				language: 'Dutch',
+				stated: true,
+				rule: 'party',
+			}),
+		).toBe('Writing language: Dutch. Asked for by the party.')
 	})
 
 	it('names the mode beside a figure, and never draws an uncomputable one as zero', () => {
-		const lines = widget('case-programme').content.fields.find((field) => field.as === 'progress').lines
-		expect(sentence(lines, { progress: { available: true, computable: true, progress: 40, mode: 'fromTasks' } })).toBe('40 percent done, measured by the closed tasks of the programme.')
-		expect(sentence(lines, { progress: { available: true, computable: false, progress: null, mode: 'fromEffort', sentence: 'Nothing has been estimated, so progress cannot be computed.' } })).toBe('Progress cannot be computed: Nothing has been estimated, so progress cannot be computed.')
-		expect(sentence(lines, { progress: { available: true, computable: false, progress: null, mode: 'fromTasks', sentence: '' } })).toBe('Progress cannot be computed.')
-		expect(sentence(lines, { progress: { available: false } })).toBe('Progress cannot be read on this instance.')
+		const lines = widget('case-programme').content.fields.find(
+			(field) => field.as === 'progress',
+		).lines
+		expect(
+			sentence(lines, {
+				progress: {
+					available: true,
+					computable: true,
+					progress: 40,
+					mode: 'fromTasks',
+				},
+			}),
+		).toBe('40 percent done, measured by the closed tasks of the programme.')
+		expect(
+			sentence(lines, {
+				progress: {
+					available: true,
+					computable: false,
+					progress: null,
+					mode: 'fromEffort',
+					sentence:
+						'Nothing has been estimated, so progress cannot be computed.',
+				},
+			}),
+		).toBe(
+			'Progress cannot be computed: Nothing has been estimated, so progress cannot be computed.',
+		)
+		expect(
+			sentence(lines, {
+				progress: {
+					available: true,
+					computable: false,
+					progress: null,
+					mode: 'fromTasks',
+					sentence: '',
+				},
+			}),
+		).toBe('Progress cannot be computed.')
+		expect(sentence(lines, { progress: { available: false } })).toBe(
+			'Progress cannot be read on this instance.',
+		)
 	})
 
 	it('names the indicator in a refusal and says the moment is kept', () => {
@@ -322,7 +414,6 @@ describe('the case type party kinds', () => {
 		).toContain('Pipelinq is not installed')
 	})
 
-
 	it('reads nothing when the route carries no case type id', async () => {
 		axios.get.mockResolvedValue({ data: {} })
 		const wrapper = mount(CaseTypePartyKindsWidget, {
@@ -346,9 +437,16 @@ describe('the case type party kinds', () => {
 
 	it('shows the refusal sentence when the save is refused', async () => {
 		axios.get.mockResolvedValue({
-			data: { source: 'pipelinq', available: true, kinds: [{ code: 'aanvrager', label: 'Aanvrager' }], accepted: ['aanvrager'] },
+			data: {
+				source: 'pipelinq',
+				available: true,
+				kinds: [{ code: 'aanvrager', label: 'Aanvrager' }],
+				accepted: ['aanvrager'],
+			},
 		})
-		axios.put.mockRejectedValue({ response: { data: { error: 'Pipelinq refused the party kinds.' } } })
+		axios.put.mockRejectedValue({
+			response: { data: { error: 'Pipelinq refused the party kinds.' } },
+		})
 		const wrapper = mount(CaseTypePartyKindsWidget, {
 			global: { stubs, mocks: { $route: route('ct-1') } },
 		})

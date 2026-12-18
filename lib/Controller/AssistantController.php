@@ -134,7 +134,7 @@ class AssistantController extends Controller {
 	 * is read, so there is no per-object owner to check and a guard here would
 	 * be checking a permission on nothing.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
 	 */
 	public function aiFeatures(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -167,7 +167,7 @@ class AssistantController extends Controller {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
 	 */
 	private function featureRows(array $declared, string $surface): array {
 		$residency = $this->aiFeatureClient?->featureResidency() ?? [];
@@ -190,7 +190,7 @@ class AssistantController extends Controller {
 	 *
 	 * @return array{available: bool, provider: mixed, residency: mixed}
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-provider-and-the-place-are-read-from-hermiq-never-set-in-dossiq-req-aic-02
 	 */
 	private function residencyOf(mixed $row): array {
 		if (is_array($row) === false) {
@@ -216,7 +216,7 @@ class AssistantController extends Controller {
 	 * is one global list per record type, the same for every caller, and no
 	 * case, document or party is read.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
 	 */
 	public function prompts(): JSONResponse {
 		if ($this->userSession->getUser() === null) {

@@ -141,6 +141,23 @@ class CaseFolderNodeListenerTest extends TestCase {
 	}//end testARenameHandsOverSourceAndTarget()
 
 	/**
+	 * A renamed folder is not a document: nothing is re-homed and nothing fails.
+	 *
+	 * @return void
+	 */
+	public function testARenamedFolderIsNotRehomed(): void {
+		$source = $this->createMock(originalClassName: Folder::class);
+		$source->method('getPath')->willReturn('/admin/files/Open Registers/Dossiq Case Management Register/case-1/scans');
+		$target = $this->createMock(originalClassName: Folder::class);
+		$target->method('getPath')->willReturn('/admin/files/Open Registers/Dossiq Case Management Register/case-1/post');
+		$this->projection->expects($this->never())->method('isUnderRegisterTree');
+		$this->projection->expects($this->never())->method('rehomeNode');
+		$this->logger->expects($this->never())->method('error');
+
+		$this->listener->handle(event: new NodeRenamedEvent(source: $source, target: $target));
+	}//end testARenamedFolderIsNotRehomed()
+
+	/**
 	 * @return void
 	 */
 	public function testAMoveOutOfTheTreeStillReachesTheProjection(): void {

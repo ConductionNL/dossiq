@@ -37,7 +37,7 @@ vi.mock('@nextcloud/dialogs', () => ({
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
-const KINDS = ['page', 'widget', 'modal', 'handler', 'create-override']
+const KINDS = ['page', 'widget', 'modal', 'handler', 'create-override', 'form-field']
 const SLOTS = ['body', 'sidebar', 'header-actions', 'footer', 'modal']
 
 /**
@@ -69,10 +69,14 @@ function collect(node, keys, found = new Set()) {
  */
 function manifests() {
 	const dir = path.join(ROOT, 'src', 'manifest.d')
-	const fragments = fs.readdirSync(dir)
+	const fragments = fs
+		.readdirSync(dir)
 		.filter((name) => name.endsWith('.json'))
 		.map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')))
-	return [JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8')), ...fragments]
+	return [
+		JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8')),
+		...fragments,
+	]
 }
 
 describe('the component registry', () => {
@@ -83,7 +87,9 @@ describe('the component registry', () => {
 	})
 
 	it('gives every entry a known kind', () => {
-		const unknown = entries.filter(([, entry]) => !KINDS.includes(entry.kind)).map(([key]) => key)
+		const unknown = entries
+			.filter(([, entry]) => !KINDS.includes(entry.kind))
+			.map(([key]) => key)
 		expect(unknown).toEqual([])
 	})
 
@@ -98,6 +104,17 @@ describe('the component registry', () => {
 		}
 	})
 
+	it('gives every form field the appliesTo the registry validator requires', () => {
+		const missing = entries
+			.filter(([, entry]) => entry.kind === 'form-field')
+			.filter(
+				([, entry]) =>
+					!Array.isArray(entry.appliesTo) || entry.appliesTo.length === 0,
+			)
+			.map(([key]) => key)
+		expect(missing).toEqual([])
+	})
+
 	it('gives every page, widget and modal a component object', () => {
 		// The *LeafTab entries take their component from the library's
 		// builtinIntegrations through leafTab(), which the test stub of
@@ -105,8 +122,13 @@ describe('the component registry', () => {
 		// undefined. Only this app's own components are checked.
 		const missing = entries
 			.filter(([key]) => !key.endsWith('LeafTab'))
-			.filter(([, entry]) => ['page', 'widget', 'modal'].includes(entry.kind))
-			.filter(([, entry]) => entry.component === null || typeof entry.component !== 'object')
+			.filter(([, entry]) =>
+				['page', 'widget', 'modal', 'form-field'].includes(entry.kind),
+			)
+			.filter(
+				([, entry]) =>
+					entry.component === null || typeof entry.component !== 'object',
+			)
 			.map(([key]) => key)
 		expect(missing).toEqual([])
 	})
@@ -117,15 +139,22 @@ describe('the component registry', () => {
 
 		for (const [key, entry] of widgets) {
 			for (const size of ['defaultSize', 'minSize', 'maxSize']) {
-				expect(Number.isInteger(entry[size]?.w), `${key}.${size}.w`).toBe(true)
-				expect(Number.isInteger(entry[size]?.h), `${key}.${size}.h`).toBe(true)
+				expect(Number.isInteger(entry[size]?.w), `${key}.${size}.w`).toBe(
+					true,
+				)
+				expect(Number.isInteger(entry[size]?.h), `${key}.${size}.h`).toBe(
+					true,
+				)
 			}
 			expect(entry.minSize.w, key).toBeLessThanOrEqual(entry.defaultSize.w)
 			expect(entry.defaultSize.w, key).toBeLessThanOrEqual(entry.maxSize.w)
 			expect(entry.minSize.h, key).toBeLessThanOrEqual(entry.defaultSize.h)
 			expect(entry.defaultSize.h, key).toBeLessThanOrEqual(entry.maxSize.h)
 			expect(entry.allowedSlots.length, key).toBeGreaterThan(0)
-			expect(entry.allowedSlots.filter((slot) => !SLOTS.includes(slot)), key).toEqual([])
+			expect(
+				entry.allowedSlots.filter((slot) => !SLOTS.includes(slot)),
+				key,
+			).toEqual([])
 			expect(entry, key).toHaveProperty('propsSchema')
 		}
 	})

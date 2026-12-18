@@ -138,7 +138,7 @@ class TerugvorderingService {
 
 		$yearFaction = ($yearFaction ?? self::WETTELIJKE_RENTE_FRACTIE);
 		$days = $this->days->between(from: $from, to: $tot);
-		$rente = ($openstaandBedrag * $yearFaction * ($days / 365));
+		$rente = ($openstaandBedrag * $yearFaction * ((float)$days / 365.0));
 
 		return round($rente, 2);
 	}//end computeInvorderingsrente()
@@ -207,7 +207,7 @@ class TerugvorderingService {
 	 *
 	 * @throws OCSBadRequestException When the recovery is unknown, not a draft, or the save fails.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	public function impose(string $recoveryId, ?DateTimeImmutable $imposedOn = null): array {
 		[$objectService, $register, $schema] = $this->resolve();

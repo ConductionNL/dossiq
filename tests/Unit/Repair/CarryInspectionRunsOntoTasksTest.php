@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Inspection\OfflineChecklistResult
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class CarryInspectionRunsOntoTasksTest extends TestCase {
 

@@ -43,6 +43,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Re-arms every running beslistermijn timer once, so it breaches the day after the last day.
@@ -89,6 +90,7 @@ class RearmBeslistermijnTimers implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Re-arm Dossiq decision term timers so they breach the day after the last day';
 	}//end getName()
@@ -102,6 +104,7 @@ class RearmBeslistermijnTimers implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not available. Skipping the term timer re-arm.');

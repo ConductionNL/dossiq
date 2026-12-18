@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class CaseRelatedFacts {
 	use SearchesObjects;
@@ -77,7 +77,7 @@ class CaseRelatedFacts {
 	 *
 	 * @throws \Throwable When OpenRegister cannot read the case, its type or the cases counted.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function describe(string $caseId): array {
 		$objects = $this->settingsService->getObjectService();
@@ -118,7 +118,7 @@ class CaseRelatedFacts {
 	 *
 	 * @return array{title: string, meta: string}|null The row.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function factRow(array $fact, array $case, callable $peers): ?array {
 		if (is_string($fact['field'] ?? null) === true) {
@@ -157,7 +157,7 @@ class CaseRelatedFacts {
 	 *
 	 * @return int The count; 0 when the case holds no value of the field.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public static function countSame(array $case, string $field, array $peers, int $year): int {
 		$own = self::valueOf(case: $case, name: $field);
@@ -188,7 +188,7 @@ class CaseRelatedFacts {
 	 *
 	 * @return string The value, trimmed; '' when it holds none or a non-scalar.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public static function valueOf(array $case, string $name): string {
 		$stored = $case['properties'] ?? [];

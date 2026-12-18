@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 
 declare(strict_types=1);
@@ -31,11 +31,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeViewsInterface;
+use Override;
 
 /**
  * The view of the case list for one case type, and its menu entry.
  *
- * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+ * @spec openspec/specs/case-type-navigation/spec.md
  */
 final class CaseTypeViews implements CaseTypeViewsInterface {
 
@@ -61,7 +62,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
 	public function slugFor(string $caseTypeId): string {
 		if ($caseTypeId === MenuCaseTypesService::DEFAULT_CASE_TYPE) {
@@ -82,8 +83,9 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return array<int, array{slug: string, name: string, description: string, secondary: bool, filters: array<string, mixed>, icon?: string}>
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
+	#[Override]
 	public function views(array $caseTypes): array {
 		$views = [];
 		foreach ($caseTypes as $caseType) {
@@ -118,6 +120,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @spec openspec/specs/case-lists/spec.md
 	 */
+	#[Override]
 	public function declaredViews(): array {
 		$decoded = json_decode((string)file_get_contents(__DIR__ . '/../Settings/case-type-views.json'), true);
 		$views = [];
@@ -146,6 +149,7 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @spec openspec/specs/case-lists/spec.md
 	 */
+	#[Override]
 	public function instanceViews(array $byIdentifier): array {
 		$views = [];
 		foreach ($this->declaredViews() as $view) {
@@ -178,8 +182,9 @@ final class CaseTypeViews implements CaseTypeViewsInterface {
 	 *
 	 * @return array<int, array{id: string, page: string, name: string, icon?: string}> The entries.
 	 *
-	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
+	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
+	#[Override]
 	public function menuEntries(array $caseTypes): array {
 		return array_map(
 			function (array $caseType): array {

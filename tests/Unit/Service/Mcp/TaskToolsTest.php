@@ -15,14 +15,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Mcp\TaskTools;
 use OCA\Dossiq\Service\Transitions\ActionResult;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -74,8 +74,8 @@ final class TaskToolsTest extends TestCase {
 			static fn (string $caseId): ?array => (($readable === true && in_array($caseId, ['case-1', 'case-2'], true) === true) ? ['id' => $caseId, 'assignee' => 'bob'] : null)
 		);
 
-		$access = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$access->method('hasCaseMutationAccess')->willReturnCallback(
+		$access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$access->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $caller): bool => ($mayEdit === true && $caller->getUID() === $uid && in_array($caseId, $editable, true) === true)
 		);
 
@@ -284,7 +284,7 @@ final class TaskToolsTest extends TestCase {
 		$title = $method->getAttributes(McpTool::class)[0]->newInstance()->titleOn(method: $method);
 
 		self::assertSame(expected: 'Create a task', actual: $title);
-		$dutch = json_decode((string)file_get_contents(__DIR__.'/../../../../l10n/nl.json'), true);
+		$dutch = json_decode((string)file_get_contents(__DIR__.'/../../../../l10n/source/nl.json'), true);
 		self::assertArrayHasKey(key: $title, array: $dutch['translations']);
 	}//end testTheToolHasATranslatedTitle()
 }//end class

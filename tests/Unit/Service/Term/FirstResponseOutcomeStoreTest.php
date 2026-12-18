@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  *
  * @covers \OCA\Dossiq\Service\Term\FirstResponseOutcome
  * @uses   \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class FirstResponseOutcomeStoreTest extends TestCase {
 	/**

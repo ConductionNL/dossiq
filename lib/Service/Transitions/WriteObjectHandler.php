@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Runs `openregister.object-write` on the case, with the case's answers addressable by name.
@@ -38,7 +39,7 @@ use Throwable;
  * `{name, value}` entries, which a dotted `{{path}}` cannot address by name, so
  * the node gets the case plus `answers`: that list as a map from name to value.
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 class WriteObjectHandler implements ActionHandlerInterface {
 
@@ -84,8 +85,9 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 *
 	 * @return ActionResult The result.
 	 *
-	 * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			$registry = $this->registry();
@@ -129,7 +131,7 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 *
 	 * @return array<string, mixed> The case with `answers`.
 	 *
-	 * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
 	public static function withAnswers(array $case): array {
 		$answers = [];
@@ -162,7 +164,7 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 *
 	 * @return mixed The answer: a list or map for JSON list or map text.
 	 *
-	 * @spec openspec/changes/multi-value-answers-read-as-lists/specs/automatic-actions/spec.md
+	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
 	public static function answerValue(mixed $value): mixed {
 		if (is_string($value) === false) {
@@ -189,7 +191,7 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 *
 	 * @return array<string, mixed> The run context.
 	 *
-	 * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
 	public static function runContext(array $context): array {
 		$actor = trim((string)($context['userId'] ?? ''));

@@ -12,7 +12,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const nl = JSON.parse(
-	fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8'),
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
 ).translations
 
 describe('the notification section label', () => {

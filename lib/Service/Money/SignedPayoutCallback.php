@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SignedPayoutCallbackInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Override;
 
 /**
  * Signature check, body parsing and status mapping for payout callbacks.
@@ -98,6 +99,7 @@ class SignedPayoutCallback implements SignedPayoutCallbackInterface {
 	 *
 	 * @spec openspec/specs/payout/spec.md
 	 */
+	#[Override]
 	public function isSigned(string $rawBody, IRequest $request): bool {
 		$secret = $this->secret();
 		if ($secret === '') {
@@ -122,6 +124,7 @@ class SignedPayoutCallback implements SignedPayoutCallbackInterface {
 	 *
 	 * @spec openspec/specs/payout/spec.md
 	 */
+	#[Override]
 	public function hasSecret(): bool {
 		return $this->secret() !== '';
 	}//end hasSecret()
@@ -138,6 +141,7 @@ class SignedPayoutCallback implements SignedPayoutCallbackInterface {
 	 *
 	 * @spec openspec/specs/payout/spec.md
 	 */
+	#[Override]
 	public function read(string $rawBody): array {
 		$body = json_decode($rawBody, true);
 		if (is_array($body) === false) {

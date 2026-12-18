@@ -7,7 +7,7 @@
  * retired tenant store (tenancy-onto-openregister-organisation 6.10). The
  * organisation's uuid is the tenant id every onboarding route takes.
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
  */
 
 import { flushPromises, shallowMount } from '@vue/test-utils'
@@ -106,7 +106,12 @@ describe('TenantOnboardingTab', () => {
 
 	it('reads a bare list of organisations and keeps only those with a uuid', async () => {
 		mockGet.mockResolvedValue({
-			data: [{ uuid: 'org-1', slug: 'oost' }, { name: 'no id' }, null, { uuid: 'org-3' }],
+			data: [
+				{ uuid: 'org-1', slug: 'oost' },
+				{ name: 'no id' },
+				null,
+				{ uuid: 'org-3' },
+			],
 		})
 		const wrapper = shallowMount(TenantOnboardingTab)
 		await flushPromises()
@@ -144,7 +149,10 @@ describe('TenantOnboardingTab', () => {
 
 		await wrapper.vm.loadProgress()
 
-		expect(mockGet.mock.calls.map((c) => c[0])).toEqual([BASE + 'progress', BASE + 'progress'])
+		expect(mockGet.mock.calls.map((c) => c[0])).toEqual([
+			BASE + 'progress',
+			BASE + 'progress',
+		])
 		expect(mockPost.mock.calls.map((c) => c[0])).toEqual([BASE + 'initialise'])
 		expect(wrapper.vm.progress).toEqual({ steps: [] })
 		expect(wrapper.vm.error).toBeNull()
@@ -195,15 +203,23 @@ describe('TenantOnboardingTab', () => {
 
 	it.each([
 		[{ goLive: { ready: true, missing: [] } }, { ready: true, missing: [] }],
-		[{ readiness: { ready: false, missing: ['x'] } }, { ready: false, missing: ['x'] }],
+		[
+			{ readiness: { ready: false, missing: ['x'] } },
+			{ ready: false, missing: ['x'] },
+		],
 		[null, { ready: false, missing: ['Open onboarding steps'] }],
 	])('reads the go-live answer %j', async (data, result) => {
 		const wrapper = await mountWithTenant()
-		await wrapper.setData({ progress: { steps: [{ status: 'completed' }, { status: 'open' }] } })
+		await wrapper.setData({
+			progress: { steps: [{ status: 'completed' }, { status: 'open' }] },
+		})
 		mockGet.mockResolvedValueOnce({ data })
 		await wrapper.vm.checkGoLive()
 
-		expect(mockGet.mock.calls[0]).toEqual([BASE + 'progress', { params: { check: 'go-live' } }])
+		expect(mockGet.mock.calls[0]).toEqual([
+			BASE + 'progress',
+			{ params: { check: 'go-live' } },
+		])
 		expect(wrapper.vm.goLiveResult).toEqual(result)
 		expect(wrapper.vm.checkingGoLive).toBe(false)
 	})
@@ -227,7 +243,10 @@ describe('TenantOnboardingTab', () => {
 		mockGet.mockResolvedValue({ data: { steps: [] } })
 		await wrapper.vm.activate()
 		expect(mockPost.mock.calls[0][0]).toBe(BASE + 'activate')
-		expect(mockGet.mock.calls.map((c) => c[1])).toEqual([undefined, { params: { check: 'go-live' } }])
+		expect(mockGet.mock.calls.map((c) => c[1])).toEqual([
+			undefined,
+			{ params: { check: 'go-live' } },
+		])
 		expect(wrapper.vm.activating).toBe(false)
 
 		mockPost.mockRejectedValueOnce({})
@@ -236,4 +255,3 @@ describe('TenantOnboardingTab', () => {
 		expect(wrapper.vm.activating).toBe(false)
 	})
 })
-

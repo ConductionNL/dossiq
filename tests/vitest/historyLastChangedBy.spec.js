@@ -14,17 +14,22 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const full = expandedManifest()
 
 describe('the history side card names who changed the record last', () => {
 	it.each(['ContactDetail', 'OrganisationDetail'])('%s', (id) => {
 		const page = full.pages.find((entry) => entry.id === id)
 		expect(page.config.recordLastChange).toBe(true)
-		const card = page.config.sideColumn.find((widget) => widget.id === 'side-history')
+		const card = page.config.sideColumn.find(
+			(widget) => widget.id === 'side-history',
+		)
 		const parts = card.content.fields[0].parts
 		const last = parts[parts.length - 1]
-		expect(last).toEqual({ path: '_lastChange.userName', label: 'last changed by' })
+		expect(last).toEqual({
+			path: '_lastChange.userName',
+			label: 'last changed by',
+		})
 		expect(nl[last.label]).toBe('door')
 	})
 })

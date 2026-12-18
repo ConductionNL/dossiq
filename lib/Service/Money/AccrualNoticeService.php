@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * AWB 4:17 ingebrekestelling registration + DwangsomBerekening creation.
@@ -94,6 +95,7 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
+	#[Override]
 	public function termInstance(string $termInstanceId): ?array {
 		return $this->termService->getTermijnInstance($termInstanceId);
 	}//end termInstance()
@@ -111,6 +113,7 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
+	#[Override]
 	public function statutoryTermOf(string $caseId): ?array {
 		foreach ($this->termService->instancesForCase($caseId) as $instance) {
 			// A kind outside the vocabulary reads as statutory, as TermKind::ofInstance() does.
@@ -133,6 +136,7 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
+	#[Override]
 	public function prematureReason(array $instance, DateTimeImmutable $receiptDate): string {
 		if ($this->termHasPassed(instance: $instance, receiptDate: $receiptDate) === true) {
 			return '';
@@ -177,6 +181,7 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-05-ingebrekestelling/tasks.md
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	 */
+	#[Override]
 	public function registerNotice(
 		string $termInstanceId,
 		DateTimeImmutable $receiptDate,

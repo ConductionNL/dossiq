@@ -1,5 +1,5 @@
 {
-  "_note": "dossiq-procurement-supplier-management REQ-SUP-005; tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Prestaties: 'Op tijd geleverd 94% (47 van 50 leveringen, 12 maanden)', 'Afwijkingen 2% van de leveringen', 'Afgeleid uit de registers ... niet apart bijgehouden'; Leverancierslijst: 'Laatste levering'). A delivery under a supplier contract is its own record: when it was due, when it came, whether it deviated. onTimePoints and deviationPoints are calculations the register materialises (100 or 0), so OpenRegister's aggregation (avg over the supplier's deliveries) gives the on-time and deviation percentages without dossiq counting anything.",
+  "_note": "dossiq-procurement-supplier-management REQ-SUP-005; tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Prestaties: 'Op tijd geleverd 94% (47 van 50 leveringen, 12 maanden)', 'Afwijkingen 2% van de leveringen', 'Afgeleid uit de registers ... niet apart bijgehouden'; Leverancierslijst: 'Laatste levering'). A delivery under a supplier contract is its own record: when it was due, when it came, whether it deviated. onTimePoints and deviationPoints are calculations the register materialises (100 or 0), so OpenRegister's aggregation (avg over the supplier's deliveries) gives the on-time and deviation percentages without dossiq counting anything. SLA (4 Dec 2026, board 'SLA nagekomen 98% · 1 overschrijding'): slaBreached says the delivery broke the contract's service level; slaPoints (100 or 0) is materialised, so the average is the share of deliveries within the service level, and the breaches are counted as the deliveries with slaBreached.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -14,7 +14,7 @@
       "supplierDelivery": {
         "slug": "supplierDelivery",
         "icon": "TruckDeliveryOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "searchable": false,
         "title": "Supplier delivery",
         "description": "One delivery a supplier made under a contract: when it was due, when it came and whether it deviated (REQ-SUP-005).",
@@ -69,6 +69,20 @@
                   0
                 ]
               }
+            },
+            "slaPoints": {
+              "type": "integer",
+              "materialise": true,
+              "description": "0 when the delivery broke the contract's service level, 100 otherwise. The average over a supplier's deliveries is its share within the service level (SLA met).",
+              "expression": {
+                "if": [
+                  {
+                    "prop": "slaBreached"
+                  },
+                  0,
+                  100
+                ]
+              }
             }
           }
         },
@@ -110,6 +124,12 @@
             "title": "Deviation",
             "description": "Whether the delivery deviated from what was ordered."
           },
+          "slaBreached": {
+            "type": "boolean",
+            "title": "Service level breached",
+            "description": "Whether the delivery broke the contract's service level (a response, fix or delivery time the contract sets).",
+            "facetable": true
+          },
           "onTimePoints": {
             "type": "integer",
             "readOnly": true,
@@ -123,6 +143,13 @@
             "visible": false,
             "title": "Deviation (points)",
             "description": "100 or 0, written by the deviationPoints calculation; declared so the value gets a column OpenRegister can aggregate."
+          },
+          "slaPoints": {
+            "type": "integer",
+            "readOnly": true,
+            "visible": false,
+            "title": "Within service level (points)",
+            "description": "100 or 0, written by the slaPoints calculation; declared so the value gets a column OpenRegister can aggregate."
           }
         }
       }

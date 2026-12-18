@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/colleague-party/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The merged register declares the colleague party and the case accepts it.
  *
- * @spec openspec/changes/colleague-party/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
  */
 class ColleaguePartyTest extends TestCase {
 

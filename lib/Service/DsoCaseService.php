@@ -24,11 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\Dossiq\Service\Dso\DsoCaseSteps;
+use OCA\Dossiq\Service\Dso\DsoTriageNotice;
 use OCA\Dossiq\Service\Support\AssigneeOrAdminGuard;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -36,6 +36,7 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for DSO Omgevingsloket case management.
@@ -51,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * here from this class's own collaborators, so the constructor and the
  * container wiring are unchanged.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DsoCaseService implements DsoCaseServiceInterface {
 
@@ -79,10 +80,8 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @param DsoCaseSteps $steps The status change notifier, the intake case payload and the case journal.
 	 * @param LoggerInterface $logger The logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service (ADR-084)
-	 * @param WorkingDayCalculator $workingDays Weekend and Dutch-holiday
-	 *                                          arithmetic for the statutory deadlines
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -90,7 +89,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 		private readonly DsoCaseSteps $steps,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly WorkingDayCalculator $workingDays,
 	) {
 		$this->records = new IntakeSourceRecords(objectService: $objectService, appConfig: $appConfig, logger: $logger);
 		$this->guard = new AssigneeOrAdminGuard(container: $container, logger: $logger);
@@ -108,7 +106,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * The case is written in the shape the case schema accepts: `caseType` is
 	 * the uuid of the case type the activity mapping names, `status` is that
 	 * type's initial status type, and `dsoStatus` is `submitted`, the DSO-LV
-	 * status the DSO term timer (DsoDeadlineTimer) arms on. A record that names no case type that
+	 * status the integration reports back. A record that names no case type that
 	 * resolves writes nothing and throws: a case on a guessed type is worse
 	 * than a verzoek still waiting in integriq's list.
 	 *
@@ -124,8 +122,9 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function createZaakFromVergunningaanvraag(string $permitApplicationId, ?array $permitApplication = null): array {
 		$objectService = $this->objectService;
 		$permitApplication = ($permitApplication ?? $this->records->requirePermitApplication(permitApplicationId: $permitApplicationId));
@@ -143,8 +142,13 @@ class DsoCaseService implements DsoCaseServiceInterface {
 			return $existing[0];
 		}
 
-		$case = $this->steps->intakeCases->payloadFor(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
-		$case['deadlineDate'] = $this->computeDeadline(submissionDate: $case['startDate'], procedureType: $case['procedureType']);
+		// No deadline of its own: the case binds the statutory term of its case
+		// type on create, and its procedureType chooses the definition.
+		$case = $this->steps->intakeCases->payloadFor(
+			permitApplicationId: $permitApplicationId,
+			permitApplication: $permitApplication,
+			triageCaseType: $this->config(key: DsoTriageNotice::CASE_TYPE_KEY)
+		);
 
 		// The saveObject() call returns an ObjectEntityInterface (ADR-084); this
 		// method declares `: array`. Normalise, exactly as findObjectAsArray()
@@ -156,9 +160,33 @@ class DsoCaseService implements DsoCaseServiceInterface {
 			object: $case
 		) ?? [];
 		$this->logCreated(permitApplicationId: $permitApplicationId, case: $case);
+		$this->tellTriage(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication, created: $created);
 
 		return $created;
 	}//end createZaakFromVergunningaanvraag()
+
+	/**
+	 * Tell the DSO triage desk when the verzoek carries activities no case type answers to.
+	 *
+	 * The case is made either way (on the mapped type, or on the triage type
+	 * when nothing maps); this makes sure a person sees the activities that
+	 * found no case type (REQ-DSO-013, #3457).
+	 *
+	 * @param string               $permitApplicationId The UUID of the intake record.
+	 * @param array<string, mixed> $permitApplication   The intake record.
+	 * @param array<string, mixed> $created             The case as stored.
+	 *
+	 * @return void
+	 */
+	private function tellTriage(string $permitApplicationId, array $permitApplication, array $created): void {
+		$unmapped = $this->steps->intakeCases->unmappedActivities(permitApplication: $permitApplication);
+		if ($unmapped === [] || $this->steps->triage === null) {
+			return;
+		}
+
+		$caseId = (string)($created['id'] ?? ($created['uuid'] ?? ($created['@self']['id'] ?? '')));
+		$this->steps->triage->tell(caseId: $caseId, verzoekId: $permitApplicationId, activities: $unmapped);
+	}//end tellTriage()
 
 	/**
 	 * Log a case made from an intake record.
@@ -176,7 +204,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 				'vergunningaanvraagId' => $permitApplicationId,
 				'caseType' => $case['caseType'],
 				'procedureType' => $case['procedureType'],
-				'deadlineDate' => $case['deadlineDate'],
 			]
 		);
 	}//end logCreated()
@@ -187,7 +214,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * `newStatus` is a DSO-LV value (submitted, in_handling, granted, refused,
 	 * withdrawn), and it lands on `dsoStatus`, the field the schema declares
 	 * for it. The case's own `status` is the uuid of a status type and moves
-	 * through StatusTransitionService, never through a DSO value. The write is
+	 * through `GuardedMove`, never through a DSO value. The write is
 	 * a patch of the fields this act owns, so the case's computed fields are
 	 * not sent back. The linked vergunningaanvraag is synced and a
 	 * VergunningStatusChangedEvent is dispatched for downstream listeners.
@@ -204,8 +231,9 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function transitionStatus(
 		string $caseId,
 		string $newStatus,
@@ -255,7 +283,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function announce(array $change): void {
 		if ($change['requestRef'] !== '') {
@@ -284,40 +312,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	}//end config()
 
 	/**
-	 * Compute the statutory deadline for a vergunningaanvraag.
-	 *
-	 * Reguliere procedure: 40 working days (8 weeks).
-	 * Uitgebreide procedure: 130 working days (26 weeks).
-	 * Working days exclude weekends (Saturday = 6, Sunday = 7 per date('N'))
-	 * and a fixed set of Dutch national holidays.
-	 *
-	 * @param string $submissionDate ISO 8601 date of submission
-	 * @param string $procedureType 'reguliere' or 'uitgebreide'
-	 *
-	 * @return string ISO 8601 date string of the computed deadline
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
-	 */
-	public function computeDeadline(string $submissionDate, string $procedureType): string {
-		$workingDaysTarget = 40;
-		if ($procedureType === 'uitgebreide') {
-			$workingDaysTarget = 130;
-		}
-
-		$current = new DateTimeImmutable($submissionDate);
-		$workingDays = 0;
-
-		while ($workingDays < $workingDaysTarget) {
-			$current = $current->modify('+1 day');
-			if ($this->isWorkingDay(date: $current) === true) {
-				$workingDays++;
-			}
-		}
-
-		return $current->format('Y-m-d');
-	}//end computeDeadline()
-
-	/**
 	 * Authorise a zaak mutation for the given user.
 	 *
 	 * Checks whether the user is either the assigned user on the zaak or
@@ -333,23 +327,10 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function authorizeZaakMutation(array $case, IUser $user): void {
 		$this->guard->authorize(case: $case, user: $user);
 	}//end authorizeZaakMutation()
-
-	/**
-	 * Check whether a given date is a working day.
-	 *
-	 * Delegates to WorkingDayCalculator, the app's single implementation of
-	 * the weekend and Dutch-holiday rules.
-	 *
-	 * @param \DateTimeImmutable $date The date to check
-	 *
-	 * @return bool True when the date is a working day
-	 */
-	private function isWorkingDay(\DateTimeImmutable $date): bool {
-		return $this->workingDays->isWorkingDay(date: $date);
-	}//end isWorkingDay()
 }//end class

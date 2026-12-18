@@ -58,7 +58,9 @@ function runBody(reportData) {
  */
 async function recordRun(store, reportData) {
 	const response = await axios.post(
-		generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', { id: reportData.case }),
+		generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', {
+			id: reportData.case,
+		}),
 		runBody(reportData),
 	)
 	const saved = response.data
@@ -183,10 +185,9 @@ export const useInspectionStore = defineStore('inspection', {
 			this.error = null
 			try {
 				const response = await axios.get(
-					generateUrl(
-						'/apps/dossiq/api/cases/{id}/checklist-results',
-						{ id: caseId },
-					),
+					generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', {
+						id: caseId,
+					}),
 				)
 				this.reports = Array.isArray(response?.data) ? response.data : []
 				return this.reports

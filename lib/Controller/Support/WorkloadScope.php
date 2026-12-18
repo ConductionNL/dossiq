@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * The reader's teams, the coordinator check, and the workload rows those scope.
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-coordinator-workload-endpoint-mvp
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class WorkloadScope {
 
@@ -82,7 +82,7 @@ final class WorkloadScope {
 	 * coordinator gets that far without one).
 	 *
 	 * @param array<mixed>|null                                      $teamGroupIds The teams' groups, or null when unreadable.
-	 * @param array<int, array{handler: string, openCaseCount: int}> $handlers     The per-handler counts.
+	 * @param array<int, array<string, mixed>>                       $handlers     The per-handler counts.
 	 *
 	 * @return array<int, array<string, mixed>> The handlers of those teams.
 	 *
@@ -107,7 +107,7 @@ final class WorkloadScope {
 	 *
 	 * @return bool True for a coordinator.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isCoordinator(string $userId): bool {
 		return $userId !== '' && $this->groupManager->isAdmin($userId) === true;
@@ -155,7 +155,7 @@ final class WorkloadScope {
 
 		foreach (array_keys($members) as $uid) {
 			if (isset($listed[$uid]) === false) {
-				$result[] = ['handler' => $uid, 'openCaseCount' => 0];
+				$result[] = ['handler' => $uid, 'openCaseCount' => 0, 'overdueCount' => 0];
 			}
 		}
 
@@ -171,7 +171,7 @@ final class WorkloadScope {
 	 *
 	 * @return array<int, array<string, mixed>> The counts with names.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withDisplayNames(array $handlers): array {
 		foreach ($handlers as $index => $row) {

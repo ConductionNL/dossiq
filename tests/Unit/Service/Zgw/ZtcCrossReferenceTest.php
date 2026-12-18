@@ -25,11 +25,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Psr\Log\LoggerInterface;
 
 /**
  * The ObjectService shape the ZTC classes call.
@@ -50,6 +52,8 @@ interface ZtcCrossRefObjectServiceStub {
  * @covers \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
  * @covers \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcEnrichmentTarget
  */
 class ZtcCrossReferenceTest extends TestCase {
 
@@ -71,7 +75,6 @@ class ZtcCrossReferenceTest extends TestCase {
 	 */
 	private function zgw(?object $objectService, array $unmapped=[]): ZgwService {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getObjectService')->willReturn($objectService);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static function (string $api, string $resource) use ($unmapped): ?array {
 				if (in_array($resource, $unmapped, true) === true) {
@@ -85,6 +88,22 @@ class ZtcCrossReferenceTest extends TestCase {
 		return $zgw;
 
 	}//end zgw()
+
+	/**
+	 * A bridge that answers the given object store.
+	 *
+	 * @param object|null $objectService The ObjectService, or null
+	 * @param array       $unmapped      Unused; mirrors zgw()
+	 *
+	 * @return OpenRegisterBridge
+	 */
+	private function bridgeFor(?object $objectService, array $unmapped=[]): OpenRegisterBridge {
+		unset($unmapped);
+		$bridge = $this->createMock(OpenRegisterBridge::class);
+		$bridge->method('objectService')->willReturn($objectService);
+
+		return $bridge;
+	}//end bridgeFor()
 
 	/**
 	 * An ObjectService: finds answer "<schema>:<id>", searches answer "<schema>:<field>=<value>".
@@ -138,7 +157,7 @@ class ZtcCrossReferenceTest extends TestCase {
 			finds: ['besluittypen:'.self::BT => ['documentTypes' => json_encode([self::IOT, '', 7]), 'caseTypes' => [self::ZT]]]
 		);
 
-		$data = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects)))
+		$data = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects), openRegister: $this->bridgeFor(objectService: $objects), logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->enrich(resource: 'besluittypen', data: ['uuid' => self::BT], baseUrl: self::BASE);
 
 		$this->assertSame([self::BASE.'/informatieobjecttypen/'.self::IOT], $data['informatieobjecttypen']);
@@ -153,7 +172,8 @@ class ZtcCrossReferenceTest extends TestCase {
 	 */
 	public function testBesluittypeListShapes(): void {
 		$enrich = fn (array $stored): array => (new ZtcCrossReferenceEnricher(
-			zgwService: $this->zgw(objectService: $this->objects(finds: ['besluittypen:'.self::BT => $stored]))
+			zgwService: $this->zgw(objectService: $this->objects(finds: ['besluittypen:'.self::BT => $stored])), openRegister: $this->bridgeFor(objectService: $this->objects(finds: ['besluittypen:'.self::BT => $stored])),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		))->enrich(resource: 'besluittypen', data: ['uuid' => self::BT], baseUrl: self::BASE);
 
 		$this->assertSame(['uuid' => self::BT], $enrich(['documentTypes' => '[]', 'caseTypes' => []]));
@@ -170,7 +190,10 @@ class ZtcCrossReferenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBesluittypeWithoutStoredListsIsUnchanged(): void {
-		$enricher = new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $this->objects(finds: ['besluittypen:'.self::BT => []])));
+		$enricher = new ZtcCrossReferenceEnricher(
+			zgwService: $this->zgw(objectService: $this->objects(finds: ['besluittypen:'.self::BT => []])), openRegister: $this->bridgeFor(objectService: $this->objects(finds: ['besluittypen:'.self::BT => []])),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$this->assertSame(['uuid' => self::BT], $enricher->enrich(resource: 'besluittypen', data: ['uuid' => self::BT], baseUrl: self::BASE));
 		$this->assertSame(['uuid' => 'other'], $enricher->enrich(resource: 'besluittypen', data: ['uuid' => 'other'], baseUrl: self::BASE));
@@ -183,8 +206,8 @@ class ZtcCrossReferenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingToEnrichPassesThrough(): void {
-		$none = new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: null));
-		$some = new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $this->objects(finds: [])));
+		$none = new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: null), openRegister: $this->bridgeFor(objectService: null), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$some = new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $this->objects(finds: [])), openRegister: $this->bridgeFor(objectService: $this->objects(finds: [])), logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->assertSame(['uuid' => self::ZT], $none->enrich(resource: 'zaaktypen', data: ['uuid' => self::ZT], baseUrl: self::BASE));
 		$this->assertSame([], $some->enrich(resource: 'zaaktypen', data: [], baseUrl: self::BASE));
@@ -227,7 +250,7 @@ class ZtcCrossReferenceTest extends TestCase {
 			]
 		);
 
-		$data = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects)))
+		$data = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects), openRegister: $this->bridgeFor(objectService: $objects), logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->enrich(resource: 'zaaktypen', data: ['uuid' => self::ZT], baseUrl: self::BASE);
 
 		$this->assertSame(
@@ -271,7 +294,7 @@ class ZtcCrossReferenceTest extends TestCase {
 			]
 		);
 
-		$data = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects)))->enrich(
+		$data = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects), openRegister: $this->bridgeFor(objectService: $objects), logger: $this->createMock(originalClassName: LoggerInterface::class)))->enrich(
 			resource: 'zaaktypen',
 			data: ['uuid' => self::ZT, 'gerelateerdeZaaktypen' => [['caseType' => 'ZT-UNREADABLE']]],
 			baseUrl: self::BASE
@@ -292,7 +315,7 @@ class ZtcCrossReferenceTest extends TestCase {
 	public function testUnmappedZaaktypenBuildsNoStoredLists(): void {
 		$zgw = $this->zgw(objectService: $this->objects(finds: []), unmapped: ['zaaktypen', 'zaaktype-informatieobjecttypen', 'besluittypen']);
 
-		$data = (new ZtcCrossReferenceEnricher(zgwService: $zgw))->enrich(
+		$data = (new ZtcCrossReferenceEnricher(zgwService: $zgw, openRegister: $this->bridgeFor(objectService: $this->objects(finds: [])), logger: $this->createMock(originalClassName: LoggerInterface::class)))->enrich(
 			resource: 'zaaktypen',
 			data: ['uuid' => self::ZT, 'gerelateerdeZaaktypen' => [['caseType' => 'ZT-1']]],
 			baseUrl: self::BASE
@@ -318,7 +341,7 @@ class ZtcCrossReferenceTest extends TestCase {
 				'zaaktypen:'.self::ZT_DEEL_V2         => ['isDraft' => '0', 'validUntil' => '2026-01-01'],
 			]
 		);
-		$filter = new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: $objects));
+		$filter = new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: $objects), openRegister: $this->bridgeFor(objectService: $objects));
 
 		$data = $filter->filter(
 			fieldConfigs: [
@@ -354,11 +377,11 @@ class ZtcCrossReferenceTest extends TestCase {
 		$data = ['informatieobjecttypen' => ['x/'.self::IOT]];
 		$configs = ['informatieobjecttypen' => ['schemaKey' => 'document_type_schema', 'nested' => false]];
 
-		$this->assertSame($data, (new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: null)))->filter(fieldConfigs: $configs, data: $data, today: '2026-06-15'));
-		$this->assertSame($data, (new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: $this->objects(finds: []))))->filter(fieldConfigs: [], data: $data, today: '2026-06-15'));
+		$this->assertSame($data, (new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: null), openRegister: $this->bridgeFor(objectService: null)))->filter(fieldConfigs: $configs, data: $data, today: '2026-06-15'));
+		$this->assertSame($data, (new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: $this->objects(finds: [])), openRegister: $this->bridgeFor(objectService: $this->objects(finds: []))))->filter(fieldConfigs: [], data: $data, today: '2026-06-15'));
 		$this->assertSame(
 			$data,
-			(new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: $this->objects(finds: []), unmapped: ['informatieobjecttypen'])))
+			(new ZtcUrlValidityFilter(zgwService: $this->zgw(objectService: $this->objects(finds: []), unmapped: ['informatieobjecttypen']), openRegister: $this->bridgeFor(objectService: $this->objects(finds: []), unmapped: ['informatieobjecttypen'])))
 				->filter(fieldConfigs: $configs, data: $data, today: '2026-06-15')
 		);
 

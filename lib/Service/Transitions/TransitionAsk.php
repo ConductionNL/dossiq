@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
+use RuntimeException;
+
 /**
  * A declared move as asked: which case, which transition, by whom, and the result a closing move carries.
  *
@@ -51,13 +53,33 @@ final class TransitionAsk {
 	}//end __construct()
 
 	/**
+	 * What a lookup for this ask found, or the engine's error code when it found nothing.
+	 *
+	 * @param array<string, mixed>|null $found The case or the transition, or null.
+	 * @param string                    $error The error code: `case_not_found` or `transition_not_found`.
+	 *
+	 * @return array<string, mixed> What was found.
+	 *
+	 * @throws RuntimeException When nothing was found.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function present(?array $found, string $error): array {
+		if ($found === null) {
+			throw new RuntimeException($error);
+		}
+
+		return $found;
+	}//end present()
+
+	/**
 	 * This ask, made through the assistant or another way than by hand on a screen.
 	 *
 	 * @param string $via `assistant` when the actor confirmed the assistant's proposal.
 	 *
 	 * @return self A copy that carries `via`.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function withVia(string $via): self {
 		$copy = clone $this;
@@ -71,7 +93,7 @@ final class TransitionAsk {
 	 *
 	 * @return string The via.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function via(): string {
 		return $this->via;

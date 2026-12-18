@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Built-in handler for `createSubCase` automatic actions.
@@ -61,6 +62,7 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			$objectService = $this->settingsService->getObjectService();

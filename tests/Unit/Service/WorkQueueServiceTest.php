@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/werkvoorraad-intelligent-queue/specs/werkvoorraad-intelligent-queue/spec.md
+ * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
 
 declare(strict_types=1);
@@ -63,6 +63,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WorkQueueServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -825,12 +827,34 @@ class WorkQueueServiceTest extends TestCase {
 
 		self::assertSame(
 			[
-				['handler' => 'jan', 'openCaseCount' => 2],
-				['handler' => 'marie', 'openCaseCount' => 1],
+				['handler' => 'jan', 'openCaseCount' => 2, 'overdueCount' => 0],
+				['handler' => 'marie', 'openCaseCount' => 1, 'overdueCount' => 0],
 			],
 			$workload
 		);
 	}//end testComputeWorkloadCountsOpenCasesPerHandler()
+
+	/**
+	 * DASH-013a/013b: each handler's overdue part, and the open cases nobody holds apart.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 *
+	 * @return void
+	 */
+	public function testComputeTeamWorkloadSplitsOverdueAndTalliesTheUnassigned(): void {
+		$target = new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'case'));
+		$this->objects->saveObject(['id' => 'c1', 'assignee' => 'jan', 'endDate' => '', 'deadline' => '2026-07-01'], $target);
+		$this->objects->saveObject(['id' => 'c2', 'assignee' => 'jan', 'endDate' => '', 'deadline' => '2026-07-13'], $target);
+		$this->objects->saveObject(['id' => 'c3', 'assignee' => 'jan', 'endDate' => '', 'deadline' => ''], $target);
+		$this->objects->saveObject(['id' => 'c4', 'assignee' => '', 'endDate' => '', 'deadline' => '2026-07-12T10:00:00+00:00'], $target);
+		$this->objects->saveObject(['id' => 'c5', 'endDate' => ''], $target);
+		$this->objects->saveObject(['id' => 'c6', 'assignee' => '', 'endDate' => '2026-06-01', 'deadline' => '2026-05-01'], $target);
+
+		$workload = $this->service->computeTeamWorkload(new DateTimeImmutable('2026-07-13'));
+
+		self::assertSame([['handler' => 'jan', 'openCaseCount' => 3, 'overdueCount' => 1]], $workload['handlers']);
+		self::assertSame(['openCaseCount' => 2, 'overdueCount' => 1], $workload['unassigned']);
+	}//end testComputeTeamWorkloadSplitsOverdueAndTalliesTheUnassigned()
 
 	// ── Characterisation before the split (method-decomposition) ────────
 
@@ -1083,7 +1107,8 @@ class WorkQueueServiceTest extends TestCase {
 			],
 			$tiers
 		);
-		self::assertSame(['wide', 'gone'], $store->finds['caseType']);
+		// 'wide' comes from the one batched case type read; 'gone', which that read cannot answer, keeps its own find.
+		self::assertSame(expected: ['gone'], actual: $store->finds['caseType']);
 		self::assertSame([], array_filter($warnings, static fn (string $w): bool => str_starts_with($w, 'WorkQueue')));
 
 		$warnings = [];
@@ -1206,7 +1231,7 @@ class WorkQueueServiceTest extends TestCase {
 		$world = [
 			'queue' => $this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13 09:00'), $covered),
 			'unknownUser' => $this->service->computeQueue('', new DateTimeImmutable('2026-07-13')),
-			'workload' => $this->service->computeWorkload(),
+			'workload' => $this->service->computeWorkload(new DateTimeImmutable('2026-07-13')),
 			'waitingAll' => $this->service->countByWaitingOn(),
 			'waitingJan' => $this->service->countByWaitingOn('jan'),
 			'searches' => $this->objects->searches,
@@ -1221,6 +1246,21 @@ class WorkQueueServiceTest extends TestCase {
 
 		$this->assertMatchesGolden('work-queue-world', $world);
 	}//end testGoldenQueueWorld()
+
+	/**
+	 * `adminProfile()` is the profile the urgency settings read, unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAdminProfileIsTheConfiguredProfile(): void {
+		$this->config['queue_critical_days'] = '4';
+		$this->config['queue_warning_days']  = '9';
+
+		$profile = $this->service->adminProfile();
+
+		self::assertSame(expected: 4, actual: $profile->criticalDays);
+		self::assertSame(expected: 9, actual: $profile->warningDays);
+	}//end testAdminProfileIsTheConfiguredProfile()
 }//end class
 
 /**

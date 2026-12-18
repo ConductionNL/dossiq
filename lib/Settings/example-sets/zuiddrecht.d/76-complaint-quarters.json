@@ -1,0 +1,1812 @@
+{
+	"$comment": "The complaint quarters board DqProcessAnalysis draws in \"Klachten: terugkerende patronen\": 15 complaint cases received in the last full quarter and 8 in the one before, each with the klachtCategorie and afdeling the patterns read and an intake channel; the handled ones carry an end date and the verdict recorded on them. Wachttijd balie rises from 2 to 5 (+150 %, the category the system report names); no other category rises past the 50 % flag. Dates are anchored to the quarter ({{date:q-1+n}}, OpenRegister REQ-EXS-026), so the counts hold whatever day the set is installed. Handled by Daan, Esra and Anouk, never Pieter, so his work lists stay as drawn.",
+	"objects": [
+		{
+			"key": "klachtkwartaal-vorig-01",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Ruim een uur gewacht aan de balie voor een paspoort",
+				"description": "Ruim een uur gewacht aan de balie voor een paspoort.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-1+4}}",
+				"receivedAt": "{{datetime:q-1+4 10:00}}",
+				"deadline": "{{date:q-1+46}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+16 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+4 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+16 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-1+16}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-01-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-01.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-1+16 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-02",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Onvriendelijk te woord gestaan aan de telefoon",
+				"description": "Onvriendelijk te woord gestaan aan de telefoon.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "phone",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+11}}",
+				"receivedAt": "{{datetime:q-1+11 10:00}}",
+				"deadline": "{{date:q-1+53}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+31 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+11 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+31 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Bejegening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-1+31}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-02-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-02.id}}",
+				"verdict": "dismissed",
+				"verdictLabel": "Ongegrond",
+				"motivation": "De gemeente heeft gehandeld zoals mocht worden verwacht; de klacht is niet terecht.",
+				"recordedBy": "{{cast:anouk.uid}}",
+				"recordedAt": "{{datetime:q-1+31 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-03",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Afspraak voor een rijbewijs liep een half uur uit",
+				"description": "Afspraak voor een rijbewijs liep een half uur uit.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+17}}",
+				"receivedAt": "{{datetime:q-1+17 10:00}}",
+				"deadline": "{{date:q-1+59}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+26 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+17 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+26 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-1+26}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-03-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-03.id}}",
+				"verdict": "partly-upheld",
+				"verdictLabel": "Deels gegrond",
+				"motivation": "De klacht is voor een deel terecht; de gemeente neemt de verbeterpunten over.",
+				"recordedBy": "{{cast:daan.uid}}",
+				"recordedAt": "{{datetime:q-1+26 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-04",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Geen bericht over de stand van een vergunningaanvraag",
+				"description": "Geen bericht over de stand van een vergunningaanvraag.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-1+23}}",
+				"receivedAt": "{{datetime:q-1+23 10:00}}",
+				"deadline": "{{date:q-1+65}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+54 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+23 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+54 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Informatievoorziening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Vergunningen"
+					}
+				],
+				"endDate": "{{date:q-1+54}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-04-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-04.id}}",
+				"verdict": "partly-upheld",
+				"verdictLabel": "Deels gegrond",
+				"motivation": "De klacht is voor een deel terecht; de gemeente neemt de verbeterpunten over.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-1+54 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-05",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Melding over een kapotte lantaarnpaal bleef liggen",
+				"description": "Melding over een kapotte lantaarnpaal bleef liggen.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+28}}",
+				"receivedAt": "{{datetime:q-1+28 10:00}}",
+				"deadline": "{{date:q-1+70}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+53 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+28 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+53 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Niet tijdig handelen"
+					},
+					{
+						"name": "afdeling",
+						"value": "Beheer openbare ruimte"
+					}
+				],
+				"endDate": "{{date:q-1+53}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-05-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-05.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:anouk.uid}}",
+				"recordedAt": "{{datetime:q-1+53 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-06",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Lange wachtrij bij het ophalen van een identiteitskaart",
+				"description": "Lange wachtrij bij het ophalen van een identiteitskaart.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+34}}",
+				"receivedAt": "{{datetime:q-1+34 10:00}}",
+				"deadline": "{{date:q-1+76}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+48 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+34 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+48 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-1+48}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-06-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-06.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:daan.uid}}",
+				"recordedAt": "{{datetime:q-1+48 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-07",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Aanvraag bijzondere bijstand opnieuw moeten indienen",
+				"description": "Aanvraag bijzondere bijstand opnieuw moeten indienen.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "post",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-1+40}}",
+				"receivedAt": "{{datetime:q-1+40 10:00}}",
+				"deadline": "{{date:q-1+82}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+78 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+40 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+78 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Procedures"
+					},
+					{
+						"name": "afdeling",
+						"value": "Sociaal domein"
+					}
+				],
+				"endDate": "{{date:q-1+78}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-07-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-07.id}}",
+				"verdict": "dismissed",
+				"verdictLabel": "Ongegrond",
+				"motivation": "De gemeente heeft gehandeld zoals mocht worden verwacht; de klacht is niet terecht.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-1+78 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-08",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Medewerker buitendienst sprak bewoner onheus aan",
+				"description": "Medewerker buitendienst sprak bewoner onheus aan.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+46}}",
+				"receivedAt": "{{datetime:q-1+46 10:00}}",
+				"deadline": "{{date:q-1+88}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+64 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+46 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+64 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Bejegening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Beheer openbare ruimte"
+					}
+				],
+				"endDate": "{{date:q-1+64}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-08-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-08.id}}",
+				"verdict": "dismissed",
+				"verdictLabel": "Ongegrond",
+				"motivation": "De gemeente heeft gehandeld zoals mocht worden verwacht; de klacht is niet terecht.",
+				"recordedBy": "{{cast:anouk.uid}}",
+				"recordedAt": "{{datetime:q-1+64 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-09",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Wachttijd balie Burgerzaken op zaterdagochtend",
+				"description": "Wachttijd balie Burgerzaken op zaterdagochtend.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+52}}",
+				"receivedAt": "{{datetime:q-1+52 10:00}}",
+				"deadline": "{{date:q-1+94}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+62 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+52 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+62 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-1+62}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-09-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-09.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:daan.uid}}",
+				"recordedAt": "{{datetime:q-1+62 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-10",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Tegenstrijdige informatie over de Wmo-indicatie",
+				"description": "Tegenstrijdige informatie over de Wmo-indicatie.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "phone",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-1+57}}",
+				"receivedAt": "{{datetime:q-1+57 10:00}}",
+				"deadline": "{{date:q-1+99}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+84 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+57 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+84 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Informatievoorziening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Sociaal domein"
+					}
+				],
+				"endDate": "{{date:q-1+84}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-10-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-10.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-1+84 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-11",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Hoorgesprek"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Besluit op een kapvergunning laat op zich wachten",
+				"description": "Besluit op een kapvergunning laat op zich wachten.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+63}}",
+				"receivedAt": "{{datetime:q-1+63 10:00}}",
+				"deadline": "{{date:q-1+105}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+70 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+63 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+70 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Niet tijdig handelen"
+					},
+					{
+						"name": "afdeling",
+						"value": "Vergunningen"
+					}
+				]
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-12",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Te lang gewacht op een uittreksel BRP",
+				"description": "Te lang gewacht op een uittreksel BRP.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+69}}",
+				"receivedAt": "{{datetime:q-1+69 10:00}}",
+				"deadline": "{{date:q-1+111}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+77 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+69 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+77 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-1+77}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-12-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-vorig-12.id}}",
+				"verdict": "partly-upheld",
+				"verdictLabel": "Deels gegrond",
+				"motivation": "De klacht is voor een deel terecht; de gemeente neemt de verbeterpunten over.",
+				"recordedBy": "{{cast:daan.uid}}",
+				"recordedAt": "{{datetime:q-1+77 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-13",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Hoorgesprek"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Klacht over de toon van een baliemedewerker",
+				"description": "Klacht over de toon van een baliemedewerker.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-1+74}}",
+				"receivedAt": "{{datetime:q-1+74 10:00}}",
+				"deadline": "{{date:q-1+116}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+81 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+74 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+81 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Bejegening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				]
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-14",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Hoorgesprek"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Onduidelijke route voor een evenementenvergunning",
+				"description": "Onduidelijke route voor een evenementenvergunning.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+80}}",
+				"receivedAt": "{{datetime:q-1+80 10:00}}",
+				"deadline": "{{date:q-1+122}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+87 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+80 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+87 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Procedures"
+					},
+					{
+						"name": "afdeling",
+						"value": "Vergunningen"
+					}
+				]
+			}
+		},
+		{
+			"key": "klachtkwartaal-vorig-15",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Hoorgesprek"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Geen terugkoppeling op een melding over zwerfafval",
+				"description": "Geen terugkoppeling op een melding over zwerfafval.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-1+86}}",
+				"receivedAt": "{{datetime:q-1+86 10:00}}",
+				"deadline": "{{date:q-1+128}}",
+				"currentStatusEnteredAt": "{{datetime:q-1+93 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-1+86 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-1+93 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Informatievoorziening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Beheer openbare ruimte"
+					}
+				]
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-16",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Wachttijd bij het aanvragen van een paspoort",
+				"description": "Wachttijd bij het aanvragen van een paspoort.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-2+6}}",
+				"receivedAt": "{{datetime:q-2+6 10:00}}",
+				"deadline": "{{date:q-2+48}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+17 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+6 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+17 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-2+17}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-16-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-16.id}}",
+				"verdict": "partly-upheld",
+				"verdictLabel": "Deels gegrond",
+				"motivation": "De klacht is voor een deel terecht; de gemeente neemt de verbeterpunten over.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-2+17 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-17",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Gesprek met een consulent als kortaf ervaren",
+				"description": "Gesprek met een consulent als kortaf ervaren.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "phone",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-2+15}}",
+				"receivedAt": "{{datetime:q-2+15 10:00}}",
+				"deadline": "{{date:q-2+57}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+37 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+15 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+37 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Bejegening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Sociaal domein"
+					}
+				],
+				"endDate": "{{date:q-2+37}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-17-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-17.id}}",
+				"verdict": "dismissed",
+				"verdictLabel": "Ongegrond",
+				"motivation": "De gemeente heeft gehandeld zoals mocht worden verwacht; de klacht is niet terecht.",
+				"recordedBy": "{{cast:anouk.uid}}",
+				"recordedAt": "{{datetime:q-2+37 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-18",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Brief over een omgevingsvergunning was onduidelijk",
+				"description": "Brief over een omgevingsvergunning was onduidelijk.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-2+24}}",
+				"receivedAt": "{{datetime:q-2+24 10:00}}",
+				"deadline": "{{date:q-2+66}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+54 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+24 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+54 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Informatievoorziening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Vergunningen"
+					}
+				],
+				"endDate": "{{date:q-2+54}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-18-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-18.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:daan.uid}}",
+				"recordedAt": "{{datetime:q-2+54 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-19",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Losliggende stoeptegels niet hersteld",
+				"description": "Losliggende stoeptegels niet hersteld.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "website",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-2+33}}",
+				"receivedAt": "{{datetime:q-2+33 10:00}}",
+				"deadline": "{{date:q-2+75}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+68 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+33 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+68 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Niet tijdig handelen"
+					},
+					{
+						"name": "afdeling",
+						"value": "Beheer openbare ruimte"
+					}
+				],
+				"endDate": "{{date:q-2+68}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-19-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-19.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-2+68 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-20",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Wachttijd balie bij een verhuizing doorgeven",
+				"description": "Wachttijd balie bij een verhuizing doorgeven.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "balie",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-2+45}}",
+				"receivedAt": "{{datetime:q-2+45 10:00}}",
+				"deadline": "{{date:q-2+87}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+52 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+45 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+52 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Wachttijd balie"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-2+52}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-20-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-20.id}}",
+				"verdict": "dismissed",
+				"verdictLabel": "Ongegrond",
+				"motivation": "De gemeente heeft gehandeld zoals mocht worden verwacht; de klacht is niet terecht.",
+				"recordedBy": "{{cast:anouk.uid}}",
+				"recordedAt": "{{datetime:q-2+52 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-21",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Klacht over een e-mailantwoord van de gemeente",
+				"description": "Klacht over een e-mailantwoord van de gemeente.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-2+54}}",
+				"receivedAt": "{{datetime:q-2+54 10:00}}",
+				"deadline": "{{date:q-2+96}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+73 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+54 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+73 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Bejegening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Publiekszaken"
+					}
+				],
+				"endDate": "{{date:q-2+73}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-21-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-21.id}}",
+				"verdict": "dismissed",
+				"verdictLabel": "Ongegrond",
+				"motivation": "De gemeente heeft gehandeld zoals mocht worden verwacht; de klacht is niet terecht.",
+				"recordedBy": "{{cast:daan.uid}}",
+				"recordedAt": "{{datetime:q-2+73 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-22",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Geen uitleg bij een terugvordering",
+				"description": "Geen uitleg bij een terugvordering.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "post",
+				"confidentiality": "intern",
+				"assignee": "{{cast:esra.uid}}",
+				"assignedGroup": "zuiddrecht-publiekszaken",
+				"startDate": "{{date:q-2+66}}",
+				"receivedAt": "{{datetime:q-2+66 10:00}}",
+				"deadline": "{{date:q-2+108}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+92 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+66 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+92 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Informatievoorziening"
+					},
+					{
+						"name": "afdeling",
+						"value": "Sociaal domein"
+					}
+				],
+				"endDate": "{{date:q-2+92}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-22-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-22.id}}",
+				"verdict": "partly-upheld",
+				"verdictLabel": "Deels gegrond",
+				"motivation": "De klacht is voor een deel terecht; de gemeente neemt de verbeterpunten over.",
+				"recordedBy": "{{cast:esra.uid}}",
+				"recordedAt": "{{datetime:q-2+92 15:00}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-23",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "klacht-behandeling"
+					}
+				},
+				"ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"title": "Reactie op een zienswijze bleef uit",
+				"description": "Reactie op een zienswijze bleef uit.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status}}",
+				"intakeChannel": "phone",
+				"confidentiality": "intern",
+				"assignee": "{{cast:anouk.uid}}",
+				"assignedGroup": "zuiddrecht-kcc",
+				"startDate": "{{date:q-2+77}}",
+				"receivedAt": "{{datetime:q-2+77 10:00}}",
+				"deadline": "{{date:q-2+119}}",
+				"currentStatusEnteredAt": "{{datetime:q-2+117 16:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:ontvangen}}",
+						"enteredAt": "{{datetime:q-2+77 10:00}}"
+					},
+					{
+						"status": "{{lookup:status}}",
+						"enteredAt": "{{datetime:q-2+117 16:00}}"
+					}
+				],
+				"tags": [
+					"klacht"
+				],
+				"properties": [
+					{
+						"name": "klachtCategorie",
+						"value": "Niet tijdig handelen"
+					},
+					{
+						"name": "afdeling",
+						"value": "Vergunningen"
+					}
+				],
+				"endDate": "{{date:q-2+117}}"
+			}
+		},
+		{
+			"key": "klachtkwartaal-ervoor-23-oordeel",
+			"register": "dossiq",
+			"schema": "finding",
+			"data": {
+				"case": "{{object:klachtkwartaal-ervoor-23.id}}",
+				"verdict": "upheld",
+				"verdictLabel": "Gegrond",
+				"motivation": "De klacht is terecht: de gemeente heeft niet gedaan wat de klager mocht verwachten.",
+				"recordedBy": "{{cast:anouk.uid}}",
+				"recordedAt": "{{datetime:q-2+117 15:00}}"
+			}
+		}
+	]
+}

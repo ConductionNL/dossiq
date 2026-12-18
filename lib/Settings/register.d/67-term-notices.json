@@ -1,0 +1,567 @@
+{
+  "_note": "one-term-capability D5 (5.2). The eight term notices, the acknowledgement, the extension, the ingebrekestelling receipt, the dwangsom payment, the request for missing information and its reminder, the doorzending and the niet-ontvankelijk, were PHP strings in TermLetters. Their wording now ships here as noticeTemplate rows, one per key and language, and TermLetters picks the row by key and the context's declared language (falling back to nl) and fills the placeholders. The notices are case-type independent, so every row lives in this base fragment, not in a package. A dotted key is a part a letter includes only when it applies (a term line, a reason line), so no row needs conditional syntax. Rows whose wording exists in Dutch only (the extension, the ingebrekestelling receipt, the dwangsom payment, the default doorzending destination) ship in nl only and every language falls back to them, exactly as before. NOT RUN THROUGH IL10N: the reader is a resident without a Nextcloud session; the case type's declared language decides. tests/Unit/Service/Term/TermLettersGoldenTest.php holds the rendered letters byte for byte.",
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": [
+          "noticeTemplate"
+        ]
+      }
+    },
+    "schemas": {
+      "noticeTemplate": {
+        "slug": "noticeTemplate",
+        "icon": "EmailEditOutline",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Notice template",
+        "description": "The wording of a notice dossiq sends to a resident, in one language: a whole letter (subject and body) or a part a letter includes when it applies. Placeholders in braces are filled when the notice is written.",
+        "type": "object",
+        "required": [
+          "key",
+          "language",
+          "body"
+        ],
+        "authorization": {
+          "scope": "private",
+          "read": [
+            "dossiq-medewerkers",
+            "dossiq-background-service"
+          ],
+          "create": [
+            "dossiq-coordinators",
+            "dossiq-background-service"
+          ],
+          "update": [
+            "dossiq-coordinators",
+            "dossiq-background-service"
+          ],
+          "delete": [
+            "dossiq-coordinators"
+          ]
+        },
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Which notice or part this is, e.g. `ontvangstbevestiging` or `ontvangstbevestiging.term`. A dotted key is a part the letter includes when it applies."
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "description": "The language of this wording, e.g. `nl` or `en`. A notice in a language without a row is written from the `nl` row."
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject",
+            "description": "The subject line of a whole letter. Parts have none."
+          },
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "description": "The wording, with placeholders in braces such as {reference}."
+          },
+          "placeholders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Placeholders",
+            "description": "The placeholders this wording uses, for the editor. The renderer fills whatever it knows; an unknown one stays as written."
+          }
+        }
+      }
+    },
+    "objects": [
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-nl"
+        },
+        "key": "ontvangstbevestiging",
+        "language": "nl",
+        "subject": "Ontvangstbevestiging zaak {reference}",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag{subjectPhrase} ontvangen en geregistreerd onder kenmerk {reference}.\n{termStartLines}{termLine}U volgt deze zaak via het burgerportaal.\n{contactLine}\nMet vriendelijke groet",
+        "placeholders": [
+          "contactLine",
+          "reference",
+          "subjectPhrase",
+          "termLine",
+          "termStartLines"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-en"
+        },
+        "key": "ontvangstbevestiging",
+        "language": "en",
+        "subject": "Acknowledgement of receipt for case {reference}",
+        "body": "Dear applicant,\n\nWe have received your application{subjectPhrase} and registered it under reference {reference}.\n{termStartLines}{termLine}You can follow this case in the citizen portal.\n{contactLine}\nKind regards",
+        "placeholders": [
+          "contactLine",
+          "reference",
+          "subjectPhrase",
+          "termLine",
+          "termStartLines"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-subject-nl"
+        },
+        "key": "ontvangstbevestiging.subject",
+        "language": "nl",
+        "body": " over {subject}",
+        "placeholders": [
+          "subject"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-subject-en"
+        },
+        "key": "ontvangstbevestiging.subject",
+        "language": "en",
+        "body": " about {subject}",
+        "placeholders": [
+          "subject"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-term-nl"
+        },
+        "key": "ontvangstbevestiging.term",
+        "language": "nl",
+        "body": "Wij nemen uiterlijk op {end} een besluit op uw aanvraag. Hebben wij meer tijd nodig, dan laten wij u dat voor die datum weten.\n",
+        "placeholders": [
+          "end"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-term-en"
+        },
+        "key": "ontvangstbevestiging.term",
+        "language": "en",
+        "body": "We decide on your application by {end} at the latest. If we need more time, we tell you before that date.\n",
+        "placeholders": [
+          "end"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-no-term-nl"
+        },
+        "key": "ontvangstbevestiging.no-term",
+        "language": "nl",
+        "body": "Op deze aanvraag geldt geen wettelijke beslistermijn.\n",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-no-term-en"
+        },
+        "key": "ontvangstbevestiging.no-term",
+        "language": "en",
+        "body": "No statutory decision period applies to this application.\n",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-contact-nl"
+        },
+        "key": "ontvangstbevestiging.contact",
+        "language": "nl",
+        "body": "Met vragen kunt u terecht bij {contact}.\n",
+        "placeholders": [
+          "contact"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-contact-en"
+        },
+        "key": "ontvangstbevestiging.contact",
+        "language": "en",
+        "body": "Questions go to {contact}.\n",
+        "placeholders": [
+          "contact"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-term-start-nl"
+        },
+        "key": "ontvangstbevestiging.term-start",
+        "language": "nl",
+        "body": "Wij hebben uw aanvraag ontvangen op {received} en de beslistermijn start op {starts}.\n",
+        "placeholders": [
+          "received",
+          "starts"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-term-start-en"
+        },
+        "key": "ontvangstbevestiging.term-start",
+        "language": "en",
+        "body": "We received it on {received} and the decision period starts on {starts}.\n",
+        "placeholders": [
+          "received",
+          "starts"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-term-start-closed-nl"
+        },
+        "key": "ontvangstbevestiging.term-start-closed",
+        "language": "nl",
+        "body": "Uw aanvraag kwam binnen buiten onze openingstijden, daarom start de termijn op de eerstvolgende werkdag.\n",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-term-start-closed-en"
+        },
+        "key": "ontvangstbevestiging.term-start-closed",
+        "language": "en",
+        "body": "Your request arrived when we were closed, so the period starts on the first working day after it.\n",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-withheld-nl"
+        },
+        "key": "ontvangstbevestiging.withheld",
+        "language": "nl",
+        "subject": "Er staat een bericht over uw aanvraag voor u klaar",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag ontvangen en er staat een bericht voor u klaar.\nLog in op het burgerportaal om het te lezen.\n\nMet vriendelijke groet",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ontvangstbevestiging-withheld-en"
+        },
+        "key": "ontvangstbevestiging.withheld",
+        "language": "en",
+        "subject": "A message about your application is waiting for you",
+        "body": "Dear applicant,\n\nWe have received your application and a message about it is waiting for you.\nSign in to the citizen portal to read it.\n\nKind regards",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-extension-nl"
+        },
+        "key": "extension",
+        "language": "nl",
+        "subject": "Verlenging termijn zaak {reference}",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak {reference} is verlengd. De nieuwe deadline is {newEnd}.\n{reasonLine}U vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "placeholders": [
+          "newEnd",
+          "reasonLine",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-extension-reason-nl"
+        },
+        "key": "extension.reason",
+        "language": "nl",
+        "body": "De reden: {reason}.\n",
+        "placeholders": [
+          "reason"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-ingebrekestelling-receipt-nl"
+        },
+        "key": "ingebrekestelling-receipt",
+        "language": "nl",
+        "subject": "Bevestiging ingebrekestelling zaak {reference}",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak {reference} ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op {graceEnd}.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "placeholders": [
+          "graceEnd",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-dwangsom-payment-nl"
+        },
+        "key": "dwangsom-payment",
+        "language": "nl",
+        "subject": "Uitbetaling dwangsom zaak {reference}",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR {amount} voor zaak {reference} is overgemaakt.\nOnder betalingsreferentie {paymentReference}.",
+        "placeholders": [
+          "amount",
+          "paymentReference",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-hersteltermijn-request-nl"
+        },
+        "key": "hersteltermijn-request",
+        "language": "nl",
+        "subject": "Wij hebben nog iets nodig voor zaak {reference}",
+        "body": "Beste aanvrager,\n\nWij kunnen nog niet beslissen over zaak {reference}. Stuur ons:\n{itemList}\nWij ontvangen dit graag voor {due}.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "placeholders": [
+          "due",
+          "itemList",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-hersteltermijn-request-en"
+        },
+        "key": "hersteltermijn-request",
+        "language": "en",
+        "subject": "We need something more for case {reference}",
+        "body": "Dear applicant,\n\nWe cannot decide on case {reference} yet. Please send us:\n{itemList}\nWe need this by {due}.\nThe term for your case is paused until your answer arrives (Awb 4:5).",
+        "placeholders": [
+          "due",
+          "itemList",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-hersteltermijn-reminder-nl"
+        },
+        "key": "hersteltermijn-reminder",
+        "language": "nl",
+        "subject": "Herinnering over zaak {reference}",
+        "body": "Beste aanvrager,\n\nWij wachten nog op wat wij u gevraagd hebben voor zaak {reference}.\n{chaseLine}\nWij ontvangen dit graag voor {due}.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "placeholders": [
+          "chaseLine",
+          "due",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-hersteltermijn-reminder-en"
+        },
+        "key": "hersteltermijn-reminder",
+        "language": "en",
+        "subject": "A reminder about case {reference}",
+        "body": "Dear applicant,\n\nWe are still waiting for what we asked you for on case {reference}.\n{chaseLine}\nWe need this by {due}.\nThe term for your case stays paused until your answer arrives (Awb 4:5).",
+        "placeholders": [
+          "chaseLine",
+          "due",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-doorzending-nl"
+        },
+        "key": "doorzending",
+        "language": "nl",
+        "subject": "Uw zaak {reference} is doorgestuurd",
+        "body": "Beste aanvrager,\n\nWij hebben uw zaak {reference} doorgestuurd naar {destination}.\nZij behandelen de zaak verder. U hoeft niets opnieuw op te sturen.\nU volgt de zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "placeholders": [
+          "destination",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-doorzending-en"
+        },
+        "key": "doorzending",
+        "language": "en",
+        "subject": "Your case {reference} has moved",
+        "body": "Dear applicant,\n\nWe passed your case {reference} on to {destination}.\nThey handle it from here, and you do not need to send anything again.\nYou follow the case in the citizen portal.\n\nKind regards",
+        "placeholders": [
+          "destination",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-doorzending-default-destination-nl"
+        },
+        "key": "doorzending.default-destination",
+        "language": "nl",
+        "body": "de behandelende afdeling",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-niet-ontvankelijk-nl"
+        },
+        "key": "niet-ontvankelijk",
+        "language": "nl",
+        "subject": "Uw aanvraag {reference} is niet-ontvankelijk",
+        "body": "Beste aanvrager,\n\nWij nemen uw aanvraag {reference} niet in behandeling.\n{reason}\nU kunt bezwaar maken tegen dit besluit. In de brief staat waar en binnen welke termijn.\n\nMet vriendelijke groet",
+        "placeholders": [
+          "reason",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-niet-ontvankelijk-en"
+        },
+        "key": "niet-ontvankelijk",
+        "language": "en",
+        "subject": "We are not considering your application {reference}",
+        "body": "Dear applicant,\n\nWe are not taking your application {reference} into consideration.\n{reason}\nYou can object to this decision. The letter says where and within how long.\n\nKind regards",
+        "placeholders": [
+          "reason",
+          "reference"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-niet-ontvankelijk-default-reason-nl"
+        },
+        "key": "niet-ontvankelijk.default-reason",
+        "language": "nl",
+        "body": "Uw aanvraag voldoet niet aan de eisen om in behandeling te worden genomen.",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-niet-ontvankelijk-default-reason-en"
+        },
+        "key": "niet-ontvankelijk.default-reason",
+        "language": "en",
+        "body": "Your application does not meet the conditions for us to consider it.",
+        "placeholders": []
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-status-changed-nl"
+        },
+        "key": "status-changed",
+        "language": "nl",
+        "subject": "Uw zaak {reference} heeft een nieuwe status",
+        "body": "Beste aanvrager,\n\nUw zaak {reference}{subjectPhrase} heeft een nieuwe status: {status}.\nU volgt deze zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "placeholders": [
+          "reference",
+          "status",
+          "subjectPhrase"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-status-changed-en"
+        },
+        "key": "status-changed",
+        "language": "en",
+        "subject": "Your case {reference} has a new status",
+        "body": "Dear applicant,\n\nYour case {reference}{subjectPhrase} has a new status: {status}.\nYou can follow this case in the citizen portal.\n\nKind regards",
+        "placeholders": [
+          "reference",
+          "status",
+          "subjectPhrase"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-decision-made-nl"
+        },
+        "key": "decision-made",
+        "language": "nl",
+        "subject": "Er is een besluit genomen over zaak {reference}",
+        "body": "Beste aanvrager,\n\nEr is een besluit genomen over uw zaak {reference}{subjectPhrase}.\nU vindt het besluit in het burgerportaal. Daar staat ook of en hoe u bezwaar kunt maken.\n\nMet vriendelijke groet",
+        "placeholders": [
+          "reference",
+          "subjectPhrase"
+        ]
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "noticeTemplate",
+          "slug": "notice-template-decision-made-en"
+        },
+        "key": "decision-made",
+        "language": "en",
+        "subject": "A decision was made on case {reference}",
+        "body": "Dear applicant,\n\nA decision was made on your case {reference}{subjectPhrase}.\nYou find the decision in the citizen portal, with whether and how you can object to it.\n\nKind regards",
+        "placeholders": [
+          "reference",
+          "subjectPhrase"
+        ]
+      }
+    ]
+  }
+}

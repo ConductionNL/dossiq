@@ -14,14 +14,27 @@
 	<div class="search-index-facts" :data-testid="`search-index-facts-${variant}`">
 		<NcLoadingIcon v-if="loading" :size="24" />
 
-		<NcNoteCard v-else-if="error" type="warning" data-testid="search-index-facts-error">
-			{{ t('dossiq', 'OpenRegister does not answer: {error}. Try again later; searching in the app keeps working while the index itself runs.', { error }) }}
+		<NcNoteCard
+			v-else-if="error"
+			type="warning"
+			data-testid="search-index-facts-error">
+			{{
+				t(
+					'dossiq',
+					'OpenRegister does not answer: {error}. Try again later; searching in the app keeps working while the index itself runs.',
+					{ error },
+				)
+			}}
 		</NcNoteCard>
 
 		<template v-else>
-			<SettingsFactsList :rows="rows" :layout="variant === 'run' ? 'inline' : 'boxes'" />
+			<SettingsFactsList
+				:rows="rows"
+				:layout="variant === 'run' ? 'inline' : 'boxes'" />
 
-			<div v-if="variant === 'run'" class="search-index-facts__actions cn-settings-row-actions">
+			<div
+				v-if="variant === 'run'"
+				class="search-index-facts__actions cn-settings-row-actions">
 				<NcButton
 					variant="secondary"
 					:disabled="queueing"
@@ -39,7 +52,10 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import SettingsFactsList from './SettingsFactsList.vue'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
-import { queueSearchIndexRun, searchIndexStatus } from '../../../services/searchIndexApi.js'
+import {
+	queueSearchIndexRun,
+	searchIndexStatus,
+} from '../../../services/searchIndexApi.js'
 import { indexRowFacts, runFacts } from '../../../utils/searchIndexFacts.js'
 
 export default {
@@ -78,7 +94,9 @@ export default {
 			if (this.status === null) {
 				return []
 			}
-			return this.variant === 'run' ? runFacts(this.status) : indexRowFacts(this.status)
+			return this.variant === 'run'
+				? runFacts(this.status)
+				: indexRowFacts(this.status)
 		},
 	},
 
@@ -110,10 +128,24 @@ export default {
 		async queueRun() {
 			this.queueing = true
 			try {
-				await queueSearchIndexRun()
-				showSuccess(t('dossiq', 'The search index is updated in the background.'))
+				const answer = await queueSearchIndexRun()
+				showSuccess(
+					answer.alreadyQueued
+						? t(
+								'dossiq',
+								'An update of the search index is already waiting to run.',
+							)
+						: t(
+								'dossiq',
+								'The search index is updated in the background.',
+							),
+				)
 			} catch (e) {
-				showError(t('dossiq', 'The search index could not be updated: {error}', { error: String(e?.message ?? e) }))
+				showError(
+					t('dossiq', 'The search index could not be updated: {error}', {
+						error: String(e?.message ?? e),
+					}),
+				)
 			} finally {
 				this.queueing = false
 			}

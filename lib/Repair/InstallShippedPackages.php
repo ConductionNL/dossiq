@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -35,11 +35,12 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Installs the shipped packages that install on every instance.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class InstallShippedPackages implements IRepairStep {
 
@@ -66,8 +67,9 @@ class InstallShippedPackages implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Install the shipped case definition packages for Dossiq';
 	}//end getName()
@@ -105,8 +107,9 @@ class InstallShippedPackages implements IRepairStep {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
-	 * @spec openspec/changes/repair-updates-installed-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$outcomes = $this->reloadInstalledPackages();
 

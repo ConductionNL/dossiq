@@ -229,6 +229,13 @@ class ConnectedMailFilingTest extends TestCase {
 		self::assertSame(self::SOURCE, $read['source']);
 		self::assertSame([['name' => 'tekening.pdf', 'mimeType' => 'application/pdf', 'content' => '%PDF-1.4']], $read['attachments']);
 		self::assertSame(['behandelaar', 42], $manager->askedMessage);
+
+		// A message whose source Mail cannot give reads as an empty mail, not a failure.
+		$manager->noSource = true;
+		$empty = $reader->read(new ThreadingLookup(account: $account, manager: $manager), $factory, ['behandelaar', 7, 42]);
+		self::assertNotNull($empty);
+		self::assertSame('', $empty['source']);
+		self::assertSame('', $empty['subject']);
 	}//end testTheReaderReadsOnlyThePersonsOwnMail()
 
 	/**
@@ -251,6 +258,9 @@ class FakeMailManager {
 
 	/** @var array<int, mixed> The user and message id getMessage() was asked for. */
 	public array $askedMessage = [];
+
+	/** @var bool Whether getSource() answers no source at all, as an expunged message does. */
+	public bool $noSource = false;
 
 	/**
 	 * Constructor.
@@ -321,9 +331,13 @@ class FakeMailManager {
 	 * @param string  $mailbox The folder.
 	 * @param integer $uid     The uid.
 	 *
-	 * @return string The source.
+	 * @return string|null The source.
 	 */
-	public function getSource(object $account, string $mailbox, int $uid): string {
+	public function getSource(object $account, string $mailbox, int $uid): ?string {
+		if ($this->noSource === true) {
+			return null;
+		}
+
 		return ($mailbox === 'INBOX' && $uid === 501) ? "Message-ID: <abc@gemeente.nl>\r\nFrom: Jan de Vries <jan@example.nl>\r\nTo: zaken@gemeente.nl\r\nSubject: =?UTF-8?Q?Aanvulling_op_vergunning?=\r\nDate: Wed, 02 Dec 2026 10:00:00 +0100\r\n\r\nZie bijlage.\r\n" : '';
 	}//end getSource()
 

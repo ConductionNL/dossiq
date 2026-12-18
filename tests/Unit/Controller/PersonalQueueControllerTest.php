@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\PersonalQueueController;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Queue\DigestPreferences;
 use OCA\Dossiq\Service\Queue\PersonalAgendaItemService;
 use OCA\Dossiq\Service\Queue\PersonalQueueService;
@@ -97,6 +98,13 @@ class PersonalQueueControllerTest extends TestCase {
 	private DigestPreferences $digest;
 
 	/**
+	 * Whether the caller may read a case.
+	 *
+	 * @var CaseAccessQuestionInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private CaseAccessQuestionInterface $caseAccess;
+
+	/**
 	 * The controller under test.
 	 *
 	 * @var PersonalQueueController
@@ -116,6 +124,10 @@ class PersonalQueueControllerTest extends TestCase {
 		$this->stages = $this->createMock(PersonalStageService::class);
 		$this->agenda = $this->createMock(PersonalAgendaItemService::class);
 		$this->digest = $this->createMock(DigestPreferences::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->caseAccess->method('allowsRead')->willReturnCallback(
+			static fn (string $caseId): bool => $caseId === 'case-1'
+		);
 
 		$this->controller = new PersonalQueueController(
 			request: $this->request,
@@ -125,6 +137,7 @@ class PersonalQueueControllerTest extends TestCase {
 			stages: $this->stages,
 			agenda: $this->agenda,
 			digest: $this->digest,
+			caseAccess: $this->caseAccess,
 		);
 	}//end setUp()
 
@@ -329,6 +342,22 @@ class PersonalQueueControllerTest extends TestCase {
 		self::assertSame('Wachten op advies', $this->controller->stage(caseId: 'case-1')->getData()['stage']);
 		self::assertSame('Bijna klaar', $this->controller->setStage(caseId: 'case-1')->getData()['stage']);
 	}//end testTheStageEndpointsAnswerForTheCallerOnly()
+
+	/**
+	 * A stage on a case the caller may not read, or on an id that names no case, is refused before it is stored.
+	 *
+	 * @return void
+	 */
+	public function testAStageOnACaseTheCallerCannotReadIsRefused(): void {
+		$this->signIn(uid: 'alice');
+		$this->stages->expects(self::never())->method('set');
+		$this->request->method('getParam')->willReturn('Bijna klaar');
+
+		$response = $this->controller->setStage(caseId: 'made-up');
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		self::assertSame(expected: 'Not authorized', actual: $response->getData()['error']);
+	}//end testAStageOnACaseTheCallerCannotReadIsRefused()
 
 	/**
 	 * The digest settings round-trip.

@@ -42,6 +42,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Sends connection reports and refresh requests to integriq.
@@ -221,6 +222,7 @@ class IntegrationStatusService implements IntegrationStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function record(string $key, string $status, string $message = ''): bool {
 		if ($this->isKnownReport(key: $key, status: $status) === false) {
 			return false;

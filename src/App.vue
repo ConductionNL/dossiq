@@ -8,6 +8,7 @@
 		:registry="registry"
 		:pageTypes="pageTypes"
 		:formatters="formatters"
+		:cellWidgets="cellWidgets"
 		appId="dossiq"
 		:translate="translateForApp"
 		:notificationLabels="notificationLabels"
@@ -65,6 +66,7 @@
 				:tabs="objectSidebarState.tabs"
 				:hiddenTabs="objectSidebarState.hiddenTabs"
 				:open="objectSidebarState.open"
+				:requestedTab="objectSidebarState.requestedTab"
 				@update:open="objectSidebarState.open = $event" />
 			<!-- The manifest page's own sidebar (pages[].sidebarComponent). Passed in
 			     as a slot prop because filling this slot suppresses CnAppRoot's
@@ -101,8 +103,10 @@ const USER_SETTINGS_HASH = '#user-settings'
  *
  * @spec openspec/specs/performance-hardening/spec.md
  */
-export const LazyObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then((m) => m.default),
+export const LazyObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 export default {
@@ -172,6 +176,16 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
+
+		/**
+		 * The app's own cell widgets — forwarded to CnAppRoot as
+		 * `cnCellWidgets`. Resolves `pages[].config.columns[].widget` ids the
+		 * library does not ship (see src/cellWidgets.js).
+		 */
+		cellWidgets: {
+			type: Object,
+			default: () => ({}),
+		},
 	},
 
 	data() {
@@ -200,6 +214,9 @@ export default {
 				schema: '',
 				hiddenTabs: [],
 				tabs: undefined,
+				// The tab a header action (open-sidebar-tab) asks the sidebar
+				// to open on; null starts on the first tab (dossiq #5375).
+				requestedTab: null,
 				// --- Legacy index-sidebar fields (kept for the custom
 				// list components that inject `sidebarState`). ---
 				visibleColumns: null,

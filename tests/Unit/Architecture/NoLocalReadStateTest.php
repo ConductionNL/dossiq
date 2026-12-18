@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Scans lib/ for a read state dossiq would be keeping itself.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class NoLocalReadStateTest extends TestCase {
 
@@ -58,7 +58,7 @@ class NoLocalReadStateTest extends TestCase {
 	 */
 	private const ADVICE = 'Call OpenRegister\'s read-state endpoint '
 		.'(/apps/openregister/api/objects/{register}/{schema}/{id}/read-state) '
-		.'instead. See openspec/changes/unread-state-on-the-case, design D-1.';
+		.'instead. See openspec/changes/archive/2026-11-20-unread-state-on-the-case, design D-1.';
 
 	/**
 	 * No dossiq file creates a table whose name says read state.
@@ -69,7 +69,7 @@ class NoLocalReadStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNothingCreatesAReadStateTable(): void {
 		$offenders = [];
@@ -96,7 +96,7 @@ class NoLocalReadStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheScannerCanFindSomething(): void {
 		$files = $this->phpFiles(dir: self::LIB_DIR);
@@ -121,7 +121,7 @@ class NoLocalReadStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoClassHoldsAReadState(): void {
 		$offenders = [];
@@ -147,7 +147,7 @@ class NoLocalReadStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoUserPreferenceIsUsedAsAReadMarker(): void {
 		$offenders = [];
@@ -171,7 +171,7 @@ class NoLocalReadStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheTriggerServiceOnlyReadsADeclaration(): void {
 		$body = (string)file_get_contents(self::LIB_DIR.'/Service/UnreadTriggerService.php');

@@ -9,7 +9,7 @@
  * nothing itself. Also checks that the tender case page offers it as a header
  * action.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -32,16 +32,19 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (...a) => mockSuccess(...a) 
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelect: { props: ['modelValue', 'options'], template: '<select />' },
 	NcTextField: {
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	Scale: true,
 }
@@ -52,7 +55,13 @@ const SHEET = {
 	fixed: { qualityWeight: 0.6, priceWeight: 0.4, maxPoints: 100 },
 	submissions: [
 		{ id: 'bid-a', label: 'INS-A', price: 80000, total: null, scores: {} },
-		{ id: 'bid-b', label: 'INS-B', price: 100000, total: 74, scores: { quality: 70 } },
+		{
+			id: 'bid-b',
+			label: 'INS-B',
+			price: 100000,
+			total: 74,
+			scores: { quality: 70 },
+		},
 	],
 	refusal: null,
 }
@@ -75,10 +84,12 @@ describe('BidScoreDialog', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		mockGet.mockResolvedValue({ data: structuredClone(SHEET) })
-		mockPost.mockResolvedValue({ data: { evaluationId: 'evaluation-1', total: 70 } })
+		mockPost.mockResolvedValue({
+			data: { evaluationId: 'evaluation-1', total: 70 },
+		})
 	})
 
-	it('reads the case\'s scoring sheet and offers its bids with their price and score so far', async () => {
+	it("reads the case's scoring sheet and offers its bids with their price and score so far", async () => {
 		const wrapper = await mountDialog()
 
 		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/scoring')
@@ -86,16 +97,22 @@ describe('BidScoreDialog', () => {
 			{ id: 'bid-a', label: 'INS-A · price 80,000' },
 			{ id: 'bid-b', label: 'INS-B · price 100,000 · scored 74' },
 		])
-		expect(wrapper.find('[data-testid="bid-score-formula"]').text()).toBe('Scored with: Best price-quality ratio')
-		expect(wrapper.find('[data-testid="bid-score-fixed"]').text())
-			.toBe('From the case: Quality weight 0.6, Price weight 0.4, Maximum points 100')
+		expect(wrapper.find('[data-testid="bid-score-formula"]').text()).toBe(
+			'Scored with: Best price-quality ratio',
+		)
+		expect(wrapper.find('[data-testid="bid-score-fixed"]').text()).toBe(
+			'From the case: Quality weight 0.6, Price weight 0.4, Maximum points 100',
+		)
 	})
 
 	it('asks only for the values the formula takes per bid', async () => {
 		const wrapper = await mountDialog()
 
-		expect(wrapper.findAll('[data-testid^="bid-score-input-"]').map((w) => w.attributes('data-testid')))
-			.toEqual(['bid-score-input-quality'])
+		expect(
+			wrapper
+				.findAll('[data-testid^="bid-score-input-"]')
+				.map((w) => w.attributes('data-testid')),
+		).toEqual(['bid-score-input-quality'])
 		expect(wrapper.vm.labelOfInput('quality')).toBe('Quality score')
 		expect(wrapper.vm.labelOfInput('effort')).toBe('effort')
 	})
@@ -109,7 +126,7 @@ describe('BidScoreDialog', () => {
 		expect(wrapper.vm.canScore).toBe(true)
 	})
 
-	it('posts the entered values and shows the server\'s total', async () => {
+	it("posts the entered values and shows the server's total", async () => {
 		const wrapper = await mountDialog()
 		wrapper.vm.bidId = 'bid-a'
 		await wrapper.vm.$nextTick()
@@ -120,16 +137,32 @@ describe('BidScoreDialog', () => {
 		await wrapper.vm.score()
 		await wrapper.vm.$nextTick()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/scoring', { bid: 'bid-a', scores: { quality: 50 } })
-		expect(wrapper.find('[data-testid="bid-score-total"]').text()).toBe('Total: 70')
-		expect(wrapper.vm.bidOptions[0].label).toBe('INS-A · price 80,000 · scored 70')
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-1/scoring',
+			{ bid: 'bid-a', scores: { quality: 50 } },
+		)
+		expect(wrapper.find('[data-testid="bid-score-total"]').text()).toBe(
+			'Total: 70',
+		)
+		expect(wrapper.vm.bidOptions[0].label).toBe(
+			'INS-A · price 80,000 · scored 70',
+		)
 		expect(mockSuccess).toHaveBeenCalledWith('Bid scored.')
-		expect(wrapper.emitted('done')).toEqual([[{ evaluationId: 'evaluation-1', total: 70 }]])
+		expect(wrapper.emitted('done')).toEqual([
+			[{ evaluationId: 'evaluation-1', total: 70 }],
+		])
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
 
-	it('keeps the server\'s refusal in the dialog', async () => {
-		mockPost.mockRejectedValue({ response: { data: { message: 'This bid names no price, and the scoring formula scores the price.' } } })
+	it("keeps the server's refusal in the dialog", async () => {
+		mockPost.mockRejectedValue({
+			response: {
+				data: {
+					message:
+						'This bid names no price, and the scoring formula scores the price.',
+				},
+			},
+		})
 		const wrapper = await mountDialog()
 		wrapper.vm.bidId = 'bid-a'
 		await wrapper.vm.$nextTick()
@@ -138,19 +171,32 @@ describe('BidScoreDialog', () => {
 		await wrapper.vm.score()
 		await wrapper.vm.$nextTick()
 
-		expect(wrapper.find('[data-testid="bid-score-error"]').text())
-			.toBe('This bid names no price, and the scoring formula scores the price.')
+		expect(wrapper.find('[data-testid="bid-score-error"]').text()).toBe(
+			'This bid names no price, and the scoring formula scores the price.',
+		)
 		expect(wrapper.vm.total).toBe(null)
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
 	it('shows why nothing can be scored and offers no score button', async () => {
-		mockGet.mockResolvedValue({ data: { ...SHEET, formula: null, inputs: [], submissions: [], refusal: 'This case names no scoring formula. Set the scoring formula on the case first.' } })
+		mockGet.mockResolvedValue({
+			data: {
+				...SHEET,
+				formula: null,
+				inputs: [],
+				submissions: [],
+				refusal:
+					'This case names no scoring formula. Set the scoring formula on the case first.',
+			},
+		})
 		const wrapper = await mountDialog()
 
-		expect(wrapper.find('[data-testid="bid-score-refusal"]').text())
-			.toBe('This case names no scoring formula. Set the scoring formula on the case first.')
-		expect(wrapper.find('[data-testid="bid-score-submit"]').attributes('disabled')).toBeDefined()
+		expect(wrapper.find('[data-testid="bid-score-refusal"]').text()).toBe(
+			'This case names no scoring formula. Set the scoring formula on the case first.',
+		)
+		expect(
+			wrapper.find('[data-testid="bid-score-submit"]').attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('falls back to its own sentence when the read fails without one', async () => {
@@ -162,7 +208,9 @@ describe('BidScoreDialog', () => {
 })
 
 describe('bid-score header action', () => {
-	const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+	)
 
 	/**
 	 * Find the header action by id anywhere in the manifest.

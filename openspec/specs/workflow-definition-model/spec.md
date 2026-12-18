@@ -8,7 +8,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Workflow definition model is V1; data model and step validation are backend concerns covered by PHPUnit.
 
 ## Requirements
 
@@ -38,6 +37,7 @@ The system SHALL store workflow definitions as OpenRegister objects in the `doss
 - **AND** the template SHALL reference the zaaktype UUID in `caseType`
 
 #### Scenario: Workflow template references existing status types
+@e2e exclude a server-side rule (referential check on save that every transition status is a StatusType of the linked zaaktype) a browser cannot provoke, since the editor only offers the case type's own statuses
 
 - **WHEN** a workflow template defines transitions between statuses
 - **THEN** each status referenced in transitions SHALL correspond to a StatusType defined on the linked zaaktype
@@ -112,7 +112,6 @@ Guard types:
 A transition's `label` SHALL be either a plain string or a language map keyed by language code, the same shape as the other translatable names. Where a person reads a label (Next step, the bulk status dialog, the workflow editor) it SHALL read in that person's language, falling back to Dutch and then to the first text the map holds. A move SHALL be recorded with the label's source text, because a recorded label names an act that other rules (four-eyes) look up. The packages, templates and example sets dossiq ships SHALL give every transition label in Dutch and in English.
 
 #### Scenario: An English reader sees the English label
-@e2e exclude the shipped packages reach an instance only with a register import, which the e2e rig does not run; covered by OfferedTransitionsStatusNameTest and ShippedTransitionLabelsTest
 
 - **GIVEN** a transition labelled `{"nl": "In behandeling nemen", "en": "Take on"}`
 - **WHEN** a handler whose language is English opens Next step on a case where it applies
@@ -120,7 +119,6 @@ A transition's `label` SHALL be either a plain string or a language map keyed by
 - **AND** after the move the status record SHALL carry "In behandeling nemen"
 
 #### Scenario: The workflow editor edits the label in the reader's language
-@e2e exclude covered by tests/vitest/translatableLabel.spec.js; the editor's label field is a plain text input
 
 - **GIVEN** a transition labelled `{"nl": "Afwijzen", "en": "Reject"}`
 - **WHEN** an English administrator types "Refuse" in the editor's label field
@@ -161,6 +159,7 @@ The workflow template SHALL include workflow steps for each status phase:
 | Beslissing op bezwaar | Neem beslissing, Stel besluit op, Verstuur besluit met rechtsmiddelenclausule |
 
 #### Scenario: Bezwaar workflow template is seeded after repair
+@e2e exclude a repair step (seeding the published Bezwaar workflow template at install/upgrade) a browser cannot run, with no screen of its own
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Bezwaar case type
@@ -193,6 +192,7 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 | Any active | Schikking | Schikking treffen | requiredField: settlement details |
 
 #### Scenario: Beroep workflow template is seeded after repair
+@e2e exclude a repair step (seeding the published Beroep workflow template at install/upgrade) a browser cannot run, with no screen of its own
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Beroep case type
@@ -208,11 +208,13 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 `active($caseTypeId)` SHALL return the case type's default route. A clone SHALL carry its source definition's `variant`, so cloning a route produces a draft of that route and not of the default one.
 
 #### Scenario: Publish a draft
+@e2e exclude an HTTP contract (POST /api/workflow-definitions/{id}/publish auto-deprecating only the same route's active version) with no screen of its own; the API check is Newman's job
 - **WHEN** `POST /api/workflow-definitions/{id}/publish` is called on a draft definition
 - **THEN** the definition's status SHALL flip to active and any previously-active version **of the same route on the same case type** SHALL be auto-deprecated
 - **AND** an active definition on a different route of that case type SHALL be left published and active
 
 #### Scenario: A clone stays on its own route
+@e2e exclude an HTTP contract (POST /api/workflow-definitions/{id}/clone keeping the source's variant) with no screen of its own; the API check is Newman's job
 - **WHEN** `POST /api/workflow-definitions/{id}/clone` is called on a definition of the `spoedeisend` route
 - **THEN** the resulting draft SHALL be on the `spoedeisend` route
 
@@ -232,6 +234,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 - **THEN** `getDefinitionForCase(C.id)` SHALL still return v1 and only newly-created cases SHALL be bound to v2
 
 #### Scenario: Publishing a route deprecates only that route
+@e2e exclude a server-side rule (publishing one route deprecates only that route's version); no screen exists yet for workflow routes (variant)
 - **GIVEN** a case type with an active `regulier` v1 and an active `spoedeisend` v1
 - **WHEN** `regulier` v2 is published
 - **THEN** `regulier` v1 SHALL be deprecated
@@ -253,6 +256,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 `OCA\Dossiq\Repair\MigrateWorkflowDefinitions` SHALL run as a Nextcloud repair step that detects legacy inline workflow definitions on case-type records and lifts them into stand-alone workflow definition entities. The repair step SHALL be idempotent: on a fully-migrated dataset it SHALL be a no-op, and re-running it SHALL NOT duplicate definitions.
 
 #### Scenario: Idempotent re-run
+@e2e exclude a repair step (MigrateWorkflowDefinitions::run re-run is a logged no-op) a browser cannot run, with no screen of its own
 - **GIVEN** a dossiq instance where MigrateWorkflowDefinitions has already run
 - **WHEN** `MigrateWorkflowDefinitions::run($output)` runs again
 - **THEN** no new workflow definitions SHALL be created and the output SHALL log the no-op

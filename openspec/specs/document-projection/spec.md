@@ -83,7 +83,6 @@ A rename of the file SHALL update `bestandsnaam` and, when `titel` still equals 
 An `informatieobject` created through the DRC API with `inhoud` before any `zaakinformatieobject` names a case SHALL keep its file in the record's own folder. When the first `zaakinformatieobject` for it is created, the file SHALL move into that case's folder and the record SHALL keep its `fileId`. A later join to another case SHALL not move the file.
 
 #### Scenario: The first join moves the file
-@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
 
 - **GIVEN** an `informatieobject` created through the DRC API with `inhoud`, its file in the record's own folder
 - **WHEN** a `zaakinformatieobject` joins it to case A
@@ -91,14 +90,12 @@ An `informatieobject` created through the DRC API with `inhoud` before any `zaak
 - **AND** the record's own folder SHALL no longer hold it
 
 #### Scenario: A second join leaves the file where it is
-@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
 
 - **GIVEN** that document joined to case A
 - **WHEN** a `zaakinformatieobject` joins it to case B
 - **THEN** the file SHALL still be in case A's folder
 
 #### Scenario: A join to a case without a folder is refused
-@e2e exclude The ZGW APIs take a JWT the e2e suite has no helper for; pinned in tests/Unit/Service/CaseDocuments/DocumentJoinHomingTest.php and DocumentProjectionServiceTest.php (homeDocument).
 
 - **GIVEN** a case object whose folder cannot be resolved
 - **WHEN** a `zaakinformatieobject` joins a document to it
@@ -128,7 +125,6 @@ A case whose join points at a document whose file lives in another case's folder
 A repair step SHALL move every existing document's file into the folder of the case that owns it, the owning case being the case of its earliest `zaakinformatieobject` by `registratiedatum`, and SHALL refresh `fileId` when the move changed it. The step SHALL run once per version behind a persisted version key, SHALL be idempotent, and SHALL leave a document whose file cannot be found untouched, naming it in the log.
 
 #### Scenario: The migration moves a document once
-@e2e exclude An upgrade step, not a page; pinned in tests/Unit/Repair/MoveDocumentsIntoCaseFoldersTest.php.
 
 - **GIVEN** three documents whose files sit in their records' own folders, each joined to one case
 - **WHEN** the repair step runs
@@ -136,7 +132,6 @@ A repair step SHALL move every existing document's file into the folder of the c
 - **AND** running the step again SHALL move nothing
 
 #### Scenario: A missing file is reported, not invented
-@e2e exclude An upgrade step, not a page; pinned in tests/Unit/Repair/MoveDocumentsIntoCaseFoldersTest.php.
 
 - **GIVEN** a record whose `fileId` resolves to no node
 - **WHEN** the repair step runs
@@ -202,7 +197,6 @@ When a file in a case folder is created, written, renamed or deleted and no user
 - **AND** no "does not have permission to 'create' objects" error is logged
 
 #### Scenario: A handler's upload is not elevated
-@e2e exclude covered by CaseFolderNodeListenerTest
 
 - **GIVEN** a signed-in handler
 - **WHEN** they upload a file into a case folder
@@ -213,7 +207,6 @@ When a file in a case folder is created, written, renamed or deleted and no user
 When an `informatieobject` is updated and its `fileId` changes to a new file while the file is still in the record's own folder, the file SHALL move into the folder of the case of the record's earliest `zaakinformatieobject` (by `registrationDate`). An update that keeps the same `fileId`, a record without a file and a record without a join SHALL move nothing.
 
 #### Scenario: An example set names the file after the join
-@e2e exclude Needs an example-set install on a live stack; pinned in tests/Unit/Listener/DocumentJoinHomingListenerTest.php.
 
 - **GIVEN** an `informatieobject` whose file is in its own folder and a `zaakinformatieobject` joining it to case A
 - **WHEN** a change sets the record's `fileId`
@@ -221,7 +214,6 @@ When an `informatieobject` is updated and its `fileId` changes to a new file whi
 - **AND** case A's Files tab SHALL list it
 
 #### Scenario: A save that keeps the file moves nothing
-@e2e exclude Pinned in tests/Unit/Listener/DocumentJoinHomingListenerTest.php.
 
 - **GIVEN** an `informatieobject` with `fileId` 42
 - **WHEN** it is saved again with `fileId` 42
@@ -232,7 +224,6 @@ When an `informatieobject` is updated and its `fileId` changes to a new file whi
 When a file is written directly into the own folder of an object under the register tree that is not a case, the file SHALL be homed, when the writing process ends, into the folder of the case of that object's earliest `zaakinformatieobject` (by `registrationDate`), as the system. An object without a join, a file in a sub-folder and a file outside the register tree SHALL move nothing. A failure SHALL be logged and SHALL NOT be thrown. This covers writes OpenRegister makes as a system operation (an example-set install), in which it withholds object events, so the join and the `fileId` change never reach the join listener.
 
 #### Scenario: An example set installed with occ homes its confirmation letter
-@e2e exclude Needs an `occ openregister:example-set:install kvk` on a live stack; verified live, pinned in tests/Unit/Service/CaseDocuments/DeferredRecordHomingTest.php.
 
 - **GIVEN** a fresh stack with the KvK case-type packages installed
 - **WHEN** `occ openregister:example-set:install kvk` runs
@@ -241,7 +232,6 @@ When a file is written directly into the own folder of an object under the regis
 - **AND** HR-2026-0412's Files tab SHALL list it as one of its own files
 
 #### Scenario: A record without a join moves nothing
-@e2e exclude Pinned in tests/Unit/Service/CaseDocuments/DeferredRecordHomingTest.php.
 
 - **GIVEN** a file written into the own folder of an object that has no join
 - **WHEN** the process ends

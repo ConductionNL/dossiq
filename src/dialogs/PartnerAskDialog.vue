@@ -3,15 +3,21 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open === true"
+		width="form"
 		:name="t('dossiq', 'Ask a partner')"
 		size="normal"
 		data-testid="partner-ask-dialog"
 		@close="$emit('close')">
 		<div class="partner-ask">
 			<p class="partner-ask__intro">
-				{{ t('dossiq', 'The partner finds this task in their portal inbox and answers it there.') }}
+				{{
+					t(
+						'dossiq',
+						'The partner finds this task in their portal inbox and answers it there.',
+					)
+				}}
 			</p>
 			<NcTextField
 				:modelValue="form.title"
@@ -64,22 +70,26 @@
 					:disabled="sending"
 					data-testid="partner-ask-send"
 					@click="send">
-					{{ sending ? t('dossiq', 'Sending…') : t('dossiq', 'Send the ask') }}
+					{{
+						sending
+							? t('dossiq', 'Sending…')
+							: t('dossiq', 'Send the ask')
+					}}
 				</NcButton>
 				<NcButton @click="$emit('close')">
 					{{ t('dossiq', 'Cancel') }}
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcTextArea,
 	NcTextField,
@@ -100,7 +110,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextArea,
 		NcTextField,

@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Ai\AiAuditLog
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Ai\AuditPageWindow
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AiAuditLogTest extends TestCase {
 

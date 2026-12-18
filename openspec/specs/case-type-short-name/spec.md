@@ -16,10 +16,8 @@ when the short name is empty.
 - **GIVEN** Pieter's case 2026-4837 of the type Woo-verzoek (short name "Woo"), due this week
 - **WHEN** he opens Mijn werk
 - **THEN** its item in "Termijnen deze week" reads "2026-4837 · Woo"
-- @e2e exclude the strip's text comes from nextcloud-vue's week strip, unit-tested there; the configuration is pinned by tests/vitest/weekStripCaseTypeShortName.spec.js
 
 #### Scenario: A case type without a short name
 - **GIVEN** case 2026-4836 of the type Bezwaar, which has no short name
 - **WHEN** Pieter opens Mijn werk
 - **THEN** its item reads "2026-4836 · Bezwaar"
-- @e2e exclude as above

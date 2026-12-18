@@ -41,8 +41,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Queue\QueueCaseTypeRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class QueueCaseFactsTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -297,6 +299,66 @@ class QueueCaseFactsTest extends TestCase {
 		$this->assertSame(expected: 10, actual: $profile->criticalDays);
 		$this->assertSame(expected: [['find', 'caseType', 'ct-1'], ['find', 'caseType', 'ct-2']], actual: $store->calls);
 	}//end testACaseTypeIsReadOnceForTheWholeQueue()
+
+	/**
+	 * The queue's case types are read in one search; scoring then finds each without a find.
+	 *
+	 * @return void
+	 */
+	public function testPrimedCaseTypesAnswerWithoutAFindPerType(): void {
+		$instance = new UrgencyProfile(criticalDays: 3, warningDays: 7, priorityWeight: 10, idleWeight: 0.5);
+		$store    = $this->store(rows: [['id' => 'ct-1', 'queueCriticalDays' => 10], ['id' => 'ct-2', 'queueCriticalDays' => 5]]);
+		$facts    = $this->facts();
+
+		$facts->primeCaseTypes(objectService: $store, register: 'reg', caseTypeIds: ['ct-1', 'ct-2', 'ct-1', '']);
+		$first  = $facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-1', profile: $instance);
+		$second = $facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-2', profile: $instance);
+
+		$this->assertSame(expected: 10, actual: $first->criticalDays);
+		$this->assertSame(expected: 5, actual: $second->criticalDays);
+		$this->assertSame(expected: [['search', 'caseType', ['_ids' => ['ct-1', 'ct-2'], '_limit' => 2]]], actual: $store->calls);
+	}//end testPrimedCaseTypesAnswerWithoutAFindPerType()
+
+	/**
+	 * A type the batch does not answer keeps its own read, as before priming.
+	 *
+	 * @return void
+	 */
+	public function testATypeTheBatchDoesNotAnswerKeepsItsOwnRead(): void {
+		$instance = new UrgencyProfile(criticalDays: 3, warningDays: 7, priorityWeight: 10, idleWeight: 0.5);
+		$store    = $this->store(rows: [['@self' => ['id' => 'ct-1'], 'queueCriticalDays' => 10]], found: ['queueCriticalDays' => 4]);
+		$facts    = $this->facts();
+
+		$facts->primeCaseTypes(objectService: $store, register: 'reg', caseTypeIds: ['ct-1', 'ct-3']);
+		$primed = $facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-1', profile: $instance);
+		$missed = $facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-3', profile: $instance);
+
+		$this->assertSame(expected: 10, actual: $primed->criticalDays);
+		$this->assertSame(expected: 4, actual: $missed->criticalDays);
+		$this->assertSame(expected: ['find', 'caseType', 'ct-3'], actual: $store->calls[1]);
+		$this->assertCount(expectedCount: 2, haystack: $store->calls);
+	}//end testATypeTheBatchDoesNotAnswerKeepsItsOwnRead()
+
+	/**
+	 * One type, no case type schema or a failed batch: nothing primed, each type read on its own.
+	 *
+	 * @return void
+	 */
+	public function testOneTypeOrAFailedBatchLeavesEachTypeItsOwnRead(): void {
+		$instance = new UrgencyProfile(criticalDays: 3, warningDays: 7, priorityWeight: 10, idleWeight: 0.5);
+		$single   = $this->store(rows: [['id' => 'ct-1']]);
+		$this->facts()->primeCaseTypes(objectService: $single, register: 'reg', caseTypeIds: ['ct-1', 'ct-1']);
+		$this->facts(config: [])->primeCaseTypes(objectService: $single, register: 'reg', caseTypeIds: ['ct-1', 'ct-2']);
+		$this->assertSame(expected: [], actual: $single->calls);
+
+		$failing = $this->store(rows: new \RuntimeException('down'), found: ['queueCriticalDays' => 9]);
+		$facts   = $this->facts();
+		$facts->primeCaseTypes(objectService: $failing, register: 'reg', caseTypeIds: ['ct-1', 'ct-2']);
+		$profile = $facts->profileForCaseType(objectService: $failing, register: 'reg', caseTypeId: 'ct-2', profile: $instance);
+
+		$this->assertSame(expected: 9, actual: $profile->criticalDays);
+		$this->assertSame(expected: ['find', 'caseType', 'ct-2'], actual: $failing->calls[1]);
+	}//end testOneTypeOrAFailedBatchLeavesEachTypeItsOwnRead()
 
 	/**
 	 * No type, no schema, a type that is gone or one that cannot be read: the instance profile,

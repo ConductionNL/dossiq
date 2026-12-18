@@ -33,11 +33,14 @@ describe('isCaseOverdue / isCaseDueToday / isCaseDueTomorrow', () => {
 		['2026-10-07', false, true, false],
 		['2026-10-08', false, false, true],
 		['2026-10-20', false, false, false],
-	])('reads deadline %s as overdue %s, today %s, tomorrow %s', (deadline, overdue, today, tomorrow) => {
-		expect(isCaseOverdue({ deadline })).toBe(overdue)
-		expect(isCaseDueToday({ deadline })).toBe(today)
-		expect(isCaseDueTomorrow({ deadline })).toBe(tomorrow)
-	})
+	])(
+		'reads deadline %s as overdue %s, today %s, tomorrow %s',
+		(deadline, overdue, today, tomorrow) => {
+			expect(isCaseOverdue({ deadline })).toBe(overdue)
+			expect(isCaseDueToday({ deadline })).toBe(today)
+			expect(isCaseDueTomorrow({ deadline })).toBe(tomorrow)
+		},
+	)
 
 	it('answers no for a case without a deadline or at a final status', () => {
 		for (const check of [isCaseOverdue, isCaseDueToday, isCaseDueTomorrow]) {

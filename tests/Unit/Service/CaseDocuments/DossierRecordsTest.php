@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DossierRecords;
+use OCA\Dossiq\Tests\Support\FloorAskingRegister;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -34,7 +34,7 @@ use RuntimeException;
  * The dossier of a case in the register, through DossierRecords.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DossierRecordsTest extends TestCase {
 
@@ -64,15 +64,14 @@ class DossierRecordsTest extends TestCase {
 	/**
 	 * Records over the register.
 	 *
-	 * @param array<string, string>            $config The configuration values.
-	 * @param InformatieobjectAccessGuard|null $guard  The access guard; a mock when left out.
-	 * @param bool                             $withOr Whether OpenRegister is available.
+	 * @param array<string, string> $config        The configuration values.
+	 * @param bool                  $withOr        Whether OpenRegister is available.
+	 * @param object|null           $objectService The object service, the register when left out.
 	 *
 	 * @return DossierRecords The records.
 	 */
-	private function records(array $config = self::CONFIG, ?InformatieobjectAccessGuard $guard = null, bool $withOr = true): DossierRecords {
-		$objectService = null;
-		if ($withOr === true) {
+	private function records(array $config = self::CONFIG, bool $withOr = true, ?object $objectService = null): DossierRecords {
+		if ($objectService === null && $withOr === true) {
 			$objectService = $this->register;
 		}
 
@@ -82,10 +81,7 @@ class DossierRecordsTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new DossierRecords(
-			settingsService: $settings,
-			accessGuard: ($guard ?? $this->createMock(originalClassName: InformatieobjectAccessGuard::class))
-		);
+		return new DossierRecords(settingsService: $settings);
 	}//end records()
 
 	/**
@@ -97,9 +93,9 @@ class DossierRecordsTest extends TestCase {
 		$first = $this->records()->link(caseId: 'case-1', infoObjectId: 'doc-1');
 		$second = $this->records()->link(caseId: 'case-1', infoObjectId: 'doc-1');
 
-		$this->assertTrue(condition: $first['duplicated']);
+		$this->assertFalse(condition: $first['duplicated']);
 		$this->assertNotSame(expected: '', actual: $first['id']);
-		$this->assertFalse(condition: $second['duplicated']);
+		$this->assertTrue(condition: $second['duplicated']);
 		$this->assertSame(expected: $first['id'], actual: $second['id']);
 		$this->assertCount(expectedCount: 1, haystack: $this->register->all('zio'));
 		$this->assertSame(expected: 'doc-1', actual: array_values($this->register->all('zio'))[0]['informatieobject']);
@@ -121,6 +117,32 @@ class DossierRecordsTest extends TestCase {
 	}//end testUnlinkingRemovesTheJoinsOnly()
 
 	/**
+	 * A join row without an id cannot be deleted, so unlinking it removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAJoinWithoutAnIdIsNotUnlinked(): void {
+		$this->register->seed(schema: 'zio', uuid: '', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+
+		$this->assertFalse(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
+		$this->assertSame(expected: [], actual: $this->register->deletes);
+		$this->assertCount(expectedCount: 1, haystack: $this->register->all('zio'));
+	}//end testAJoinWithoutAnIdIsNotUnlinked()
+
+	/**
+	 * A case whose joins name no document has no documents, not every document in the register.
+	 *
+	 * @return void
+	 */
+	public function testJoinsWithoutADocumentReadNoDocuments(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1']);
+		$this->register->seed(schema: 'io', uuid: 'doc-1', row: ['title' => 'Brief']);
+
+		$this->assertSame(expected: [], actual: $this->records()->documentsOf(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->records()->documentsOf(caseId: 'case-without-joins'));
+	}//end testJoinsWithoutADocumentReadNoDocuments()
+
+	/**
 	 * The documents of a case are the ones its joins point at that resolve.
 	 *
 	 * @return void
@@ -137,6 +159,23 @@ class DossierRecordsTest extends TestCase {
 
 		$this->assertSame(expected: ['Brief'], actual: array_column($documents, 'title'));
 	}//end testTheDocumentsOfACaseAreItsResolvedJoins()
+
+	/**
+	 * The documents are read in one search and come back in the order of the joins.
+	 *
+	 * @return void
+	 */
+	public function testTheDocumentsFollowTheJoinsOrder(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1', 'informatieobject' => 'doc-2']);
+		$this->register->seed(schema: 'zio', uuid: 'j-2', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'io', uuid: 'doc-1', row: ['title' => 'Brief']);
+		$this->register->seed(schema: 'io', uuid: 'doc-2', row: ['title' => 'Besluit']);
+		$this->register->seed(schema: 'io', uuid: 'doc-3', row: ['title' => 'Van een andere zaak']);
+
+		$documents = $this->records()->documentsOf(caseId: 'case-1');
+
+		$this->assertSame(expected: ['Besluit', 'Brief'], actual: array_column($documents, 'title'));
+	}//end testTheDocumentsFollowTheJoinsOrder()
 
 	/**
 	 * Find and patch read and change one record; both need OpenRegister.
@@ -169,26 +208,56 @@ class DossierRecordsTest extends TestCase {
 	}//end testTheDefaultClassificationIsTheTypesLevel()
 
 	/**
-	 * An upload takes the type default, may tighten it, and may not loosen it.
+	 * An upload takes the type default, and a submitted level is asked of
+	 * OpenRegister's floor: refused only on a classification-floor verdict.
 	 *
 	 * @return void
 	 */
 	public function testAnUploadMayOnlyTightenTheClassification(): void {
-		$this->register->seed(schema: 'iot', uuid: 'type-1', row: ['vertrouwelijkheidaanduiding' => 'vertrouwelijk']);
-		$guard = $this->createMock(originalClassName: InformatieobjectAccessGuard::class);
-		$guard->method('isClassificationAllowed')->willReturnCallback(
-			static fn (string $default, string $requested): bool => $requested !== 'openbaar'
-		);
-		$records = $this->records(guard: $guard);
+		$floor = new FloorAskingRegister();
+		$floor->seed(schema: 'iot', uuid: 'type-1', row: ['vertrouwelijkheidaanduiding' => 'vertrouwelijk']);
+		$records = $this->records(objectService: $floor);
 
 		$this->assertSame(expected: 'vertrouwelijk', actual: $records->uploadClassification(type: 'type-1', metadata: []));
+		$this->assertSame(expected: [], actual: $floor->asked, message: 'the type default is not asked');
 		$this->assertSame(
 			expected: 'geheim',
 			actual: $records->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'geheim'])
 		);
+		$this->assertSame(
+			expected: [[['vertrouwelijkheidaanduiding' => 'geheim', 'informatieobjecttype' => 'type-1'], 'dossiq', 'io']],
+			actual: $floor->asked
+		);
 		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Classification may not be less restrictive than the document type default');
 		$records->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'openbaar']);
 	}//end testAnUploadMayOnlyTightenTheClassification()
+
+	/**
+	 * Another rule's refusal of the partial sample does not refuse the level.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheFloorVerdictRefusesALevel(): void {
+		$floor = new FloorAskingRegister(refusals: [['property' => 'titel', 'message' => 'required', 'rule' => 'required']]);
+
+		$this->assertSame(
+			expected: 'intern',
+			actual: $this->records(objectService: $floor)->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'intern'])
+		);
+	}//end testOnlyTheFloorVerdictRefusesALevel()
+
+	/**
+	 * An OpenRegister without a validate call refuses nothing before the write.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAValidateCallNothingIsRefusedBeforeTheWrite(): void {
+		$this->assertSame(
+			expected: 'openbaar',
+			actual: $this->records()->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'openbaar'])
+		);
+	}//end testWithoutAValidateCallNothingIsRefusedBeforeTheWrite()
 
 	/**
 	 * The saved uuid is read from an entity, an array id or its `@self`.

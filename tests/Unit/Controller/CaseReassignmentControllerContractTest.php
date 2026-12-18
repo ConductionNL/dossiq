@@ -241,4 +241,25 @@ class CaseReassignmentControllerContractTest extends TestCase {
 		$this->assertSame(['error' => 'fromUser is required'], $response->getData());
 	}//end testReassignPreviewAnswers400WhenTheServiceRejectsTheArguments()
 
+	/**
+	 * Any other failure is logged and answered 500 with its message.
+	 *
+	 * @return void
+	 */
+	public function testReassignPreviewAnswers500AndLogsWhenTheServiceFails(): void {
+		$this->signIn(uid: 'coordinator-1');
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->withRequestParams(['fromUser' => 'alice']);
+
+		$this->reassignmentService->method('preview')
+			->willThrowException(new \RuntimeException('register offline'));
+		$this->logger->expects($this->once())->method('error')
+			->with('Reassignment preview failed', ['error' => 'register offline']);
+
+		$response = $this->controller->reassignPreview();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'register offline'], $response->getData());
+	}//end testReassignPreviewAnswers500AndLogsWhenTheServiceFails()
+
 }//end class

@@ -331,35 +331,68 @@ describe('the translations summary (DqCaseTypeOverview)', () => {
 		const rowsShown = wrapper.findAll('.case-type-translations__summary-row')
 		expect(rowsShown).toHaveLength(2)
 		expect(rowsShown[0].attributes('data-language')).toBe('nl')
-		expect(rowsShown[0].find('.case-type-translations__summary-pill').text()).toBe('Fully translated')
+		expect(
+			rowsShown[0].find('.case-type-translations__summary-pill').text(),
+		).toBe('Fully translated')
 		expect(rowsShown[1].text()).toContain('1 of 2 labels')
-		expect(rowsShown[1].find('.case-type-translations__summary-pill').text()).toBe('1 missing')
-		expect(wrapper.find('[data-testid="case-type-translations-save"]').exists()).toBe(false)
+		expect(
+			rowsShown[1].find('.case-type-translations__summary-pill').text(),
+		).toBe('1 missing')
+		expect(
+			wrapper.find('[data-testid="case-type-translations-save"]').exists(),
+		).toBe(false)
 		expect(wrapper.find('.case-type-translations__tabs').exists()).toBe(false)
 	})
 
 	it('keeps the editor without the summary mode', async () => {
 		const wrapper = await mountWidget()
-		expect(wrapper.find('.case-type-translations__summary-row').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="case-type-translations-save"]').exists()).toBe(true)
+		expect(wrapper.find('.case-type-translations__summary-row').exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.find('[data-testid="case-type-translations-save"]').exists(),
+		).toBe(true)
 	})
 
 	it('puts the summary on the Overview tab and the editor on the Translations tab', () => {
-		const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+		const simple = JSON.parse(
+			fs.readFileSync(
+				path.join(ROOT, 'src', 'menu-layout.simple.json'),
+				'utf8',
+			),
+		)
 		const page = simple.pages.find((entry) => entry.id === 'CaseTypeDetail')
-		const tabs = page.configAppend.widgets.find((widget) => widget.id === 'case-type-panels').content.tabs
-		const summary = page.configAppend.widgets.find((widget) => widget.id === 'case-type-translations-summary')
-		expect(tabs.find((tab) => tab.id === 'overview').widgetIds).toContain('case-type-translations-summary')
-		expect(tabs.find((tab) => tab.id === 'overview').widgetIds).not.toContain('case-type-translations')
-		expect(tabs.find((tab) => tab.id === 'translations').widgetId).toBe('case-type-translations')
+		const tabs = page.configAppend.widgets.find(
+			(widget) => widget.id === 'case-type-panels',
+		).content.tabs
+		const summary = page.configAppend.widgets.find(
+			(widget) => widget.id === 'case-type-translations-summary',
+		)
+		expect(tabs.find((tab) => tab.id === 'overview').widgetIds).toContain(
+			'case-type-translations-summary',
+		)
+		expect(tabs.find((tab) => tab.id === 'overview').widgetIds).not.toContain(
+			'case-type-translations',
+		)
+		expect(tabs.find((tab) => tab.id === 'translations').widgetId).toBe(
+			'case-type-translations',
+		)
 		expect(summary.type).toBe('CaseTypeTranslationsWidget')
 		expect(summary.content.mode).toBe('summary')
-		expect(summary.headerActions).toEqual([{ label: 'Edit', icon: 'Pencil', action: { type: 'navigate', target: '/settings/case-types/@objectId#translations' } }])
+		expect(summary.headerActions).toEqual([
+			{
+				label: 'Edit',
+				icon: 'Pencil',
+				action: { type: 'open-tab', tab: 'translations' },
+			},
+		])
 		expect(summary.headerLink).toBeUndefined()
 	})
 
 	it('draws the Overview summary in a titled card, the tab editor bare (r25b)', () => {
-		const entry = registrySource.slice(registrySource.indexOf('CaseTypeTranslationsWidget: {'))
+		const entry = registrySource.slice(
+			registrySource.indexOf('CaseTypeTranslationsWidget: {'),
+		)
 		expect(entry.slice(0, entry.indexOf('},'))).toMatch(/chrome: 'card'/)
 	})
 })
@@ -381,8 +414,13 @@ describe('the translations editor edge paths', () => {
 		const first = wrapper.vm.activeLanguage
 		const other = first === 'nl' ? 'en' : 'nl'
 
-		const tab = wrapper.findAllComponents({ name: 'NcButton' })
-			.find((b) => b.attributes('role') === 'tab' && b.attributes('data-language') === other)
+		const tab = wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find(
+				(b) =>
+					b.attributes('role') === 'tab'
+					&& b.attributes('data-language') === other,
+			)
 		await tab.trigger('click')
 
 		expect(wrapper.vm.activeLanguage).toBe(other)
@@ -422,7 +460,9 @@ describe('the translations editor edge paths', () => {
 		wrapper.vm.setDraft('title', 'Environmental permit')
 		await flushPromises()
 
-		await wrapper.find('[data-testid="case-type-translations-save"]').trigger('click')
+		await wrapper
+			.find('[data-testid="case-type-translations-save"]')
+			.trigger('click')
 		await flushPromises()
 
 		expect(showError).toHaveBeenCalledWith('The labels could not be saved.')

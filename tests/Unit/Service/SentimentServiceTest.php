@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/kcc-werkplek-zaaksysteem-bridge/tasks.md#T09
+ * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T09
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -159,4 +159,42 @@ class SentimentServiceTest extends TestCase {
 
 		$this->assertStringContainsString(needle: 'rechtszaak', haystack: $result['snippet']);
 	}//end testSnippetCentredOnTrigger()
+	/**
+	 * Strong negative words without a serious trigger still read as angry.
+	 *
+	 * @return void
+	 */
+	public function testStrongNegativeWordsWithoutATriggerAreAngry(): void {
+		$result = $this->service->analyzeSentiment(text: 'Ik ben woedend', triggerWords: []);
+
+		$this->assertSame(expected: -0.7, actual: $result['score']);
+		$this->assertSame(expected: 'boos', actual: $result['label']);
+		$this->assertSame(expected: [], actual: $result['triggers']);
+	}//end testStrongNegativeWordsWithoutATriggerAreAngry()
+
+	/**
+	 * A mildly negative text reads as negative, not angry.
+	 *
+	 * @return void
+	 */
+	public function testMildlyNegativeTextIsNegative(): void {
+		$result = $this->service->analyzeSentiment(text: 'Ik ben teleurgesteld', triggerWords: []);
+
+		$this->assertSame(expected: -0.3, actual: $result['score']);
+		$this->assertSame(expected: 'negatief', actual: $result['label']);
+		$this->assertSame(expected: 'oranje', actual: $result['escalationLevel']);
+	}//end testMildlyNegativeTextIsNegative()
+
+	/**
+	 * Blank configured trigger words are ignored, and blank text gives no snippet.
+	 *
+	 * @return void
+	 */
+	public function testBlankTriggerWordsAndBlankTextAreIgnored(): void {
+		$result = $this->service->analyzeSentiment(text: '   ', triggerWords: ['', '  ', 'klacht']);
+
+		$this->assertSame(expected: [], actual: $result['triggers']);
+		$this->assertSame(expected: '', actual: $result['snippet']);
+		$this->assertSame(expected: 'neutraal', actual: $result['label']);
+	}//end testBlankTriggerWordsAndBlankTextAreIgnored()
 }//end class

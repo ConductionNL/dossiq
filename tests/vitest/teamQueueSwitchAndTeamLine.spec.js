@@ -12,16 +12,19 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 
 const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/index.php${url}` }))
 
-const { fetchMyTeamName, installMyTeamNameSource } = await import('../../src/services/myTeamSource.js')
+const { fetchMyTeamName, installMyTeamNameSource } =
+	await import('../../src/services/myTeamSource.js')
 
-const queue = manifest.pages.find((page) => page.id === 'Cases' && page.route === '/cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides
+const queue = manifest.pages
+	.find((page) => page.id === 'Cases' && page.route === '/cases')
+	.config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides
 
 beforeEach(() => get.mockReset())
 
@@ -34,12 +37,21 @@ describe('the team queue view switch', () => {
 
 describe('the team queue line names the team', () => {
 	it('carries the team as an optional part', () => {
-		expect(queue.countText).toBe('{shown} of {total} open cases without a handler[ · team {myTeam}] · oldest first')
-		expect(nl.translations[queue.countText]).toBe('{shown} van {total} open zaken zonder behandelaar[ · team {myTeam}] · oudste eerst')
+		expect(queue.countText).toBe(
+			'{shown} of {total} open cases without a handler[ · team {myTeam}] · oldest first',
+		)
+		expect(nl.translations[queue.countText]).toBe(
+			'{shown} van {total} open zaken zonder behandelaar[ · team {myTeam}] · oudste eerst',
+		)
 	})
 
 	it('reads the team name from /api/me/team', async () => {
-		get.mockResolvedValue({ data: { groupId: 'zuiddrecht-woo-en-informatie', name: 'Woo en informatie' } })
+		get.mockResolvedValue({
+			data: {
+				groupId: 'zuiddrecht-woo-en-informatie',
+				name: 'Woo en informatie',
+			},
+		})
 		await expect(fetchMyTeamName()).resolves.toBe('Woo en informatie')
 		get.mockResolvedValue({ data: { groupId: null, name: null } })
 		await expect(fetchMyTeamName()).resolves.toBeNull()

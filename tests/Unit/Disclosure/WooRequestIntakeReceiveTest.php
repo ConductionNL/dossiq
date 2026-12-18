@@ -31,7 +31,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The intake on an in-memory register that plays OpenRegister's part: a case
  * write gets an identifier, and the deadline the term engine mirrors onto it.
  *
- * @covers \OCA\Dossiq\Woo\WooRequestIntake
+ * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedAnswers
  * @covers \OCA\Dossiq\Disclosure\DisclosureReceivedTerm
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestForm
@@ -63,6 +63,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Disclosure\IntakeRegister
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooRequestIntakeReceiveTest extends TestCase {
 
@@ -167,7 +170,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 		};
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: WooRequestIntake::CASE_TYPE_ID,
+			uuid: RequestCaseIntake::CASE_TYPE_ID,
 			row: ['title' => 'Woo-verzoek', 'identifier' => 'woo-verzoek', 'initialStatus' => '3c0f5a00-0000-4000-a000-00000000b001']
 		);
 		$this->instances = [
@@ -181,9 +184,9 @@ class WooRequestIntakeReceiveTest extends TestCase {
 	 *
 	 * @param bool $withTerms Whether a term service is wired.
 	 *
-	 * @return WooRequestIntake
+	 * @return RequestCaseIntake
 	 */
-	private function intake(bool $withTerms = true): WooRequestIntake {
+	private function intake(bool $withTerms = true): RequestCaseIntake {
 		/** @var SettingsService&MockObject $settings */
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
@@ -215,7 +218,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 			$terms->method('instancesForCase')->willReturnCallback(fn (string $caseId): array => $this->instances);
 		}
 
-		return new WooRequestIntake(
+		return new RequestCaseIntake(
 			settingsService: $settings,
 			urlGenerator: $urls,
 			logger: $this->createMock(LoggerInterface::class),
@@ -261,7 +264,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 		self::assertSame('https://gemeente.test/index.php/apps/dossiq/cases/generated-1', $answer['caseUrl']);
 
 		$case = $this->store->row(schema: 'case', uuid: 'generated-1');
-		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $case['caseType']);
+		self::assertSame(RequestCaseIntake::CASE_TYPE_ID, $case['caseType']);
 		self::assertSame('website', $case['intakeChannel']);
 		self::assertSame('Alle adviezen over de Stationsweg 2025', $case['title']);
 		self::assertArrayNotHasKey('portalSubject', $case);
@@ -282,6 +285,18 @@ class WooRequestIntakeReceiveTest extends TestCase {
 	}//end testOpencatalogisAnswerKeysBecomeAWooCase()
 
 	/**
+	 * A signed-in resident's subject reference is kept on the case as its portal subject.
+	 *
+	 * @return void
+	 */
+	public function testASubjectReferenceBecomesThePortalSubject(): void {
+		$answer = $this->intake()->receive($this->answers(['subjectRef' => ' res-7 ']), '2026-11-27T10:15:00+01:00');
+
+		self::assertSame('armed', $answer['outcome'], $answer['message']);
+		self::assertSame('res-7', $this->store->row(schema: 'case', uuid: 'generated-1')['portalSubject']);
+	}//end testASubjectReferenceBecomesThePortalSubject()
+
+	/**
 	 * A request is filed on the version of the Woo case type that new cases
 	 * get: the fixed id names the first version, and a newer version that
 	 * superseded it is followed, with its own first status.
@@ -291,7 +306,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 	public function testARequestIsFiledOnTheCurrentVersionOfTheCaseType(): void {
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: WooRequestIntake::CASE_TYPE_ID,
+			uuid: RequestCaseIntake::CASE_TYPE_ID,
 			row: [
 				'title'         => 'Woo-verzoek',
 				'identifier'    => 'woo-verzoek',
@@ -308,7 +323,7 @@ class WooRequestIntakeReceiveTest extends TestCase {
 				'identifier'      => 'woo-verzoek',
 				'version'         => 2,
 				'initialStatus'   => 'woo-v2-ontvangen',
-				'previousVersion' => WooRequestIntake::CASE_TYPE_ID,
+				'previousVersion' => RequestCaseIntake::CASE_TYPE_ID,
 			]
 		);
 

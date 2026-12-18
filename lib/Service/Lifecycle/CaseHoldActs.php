@@ -92,12 +92,20 @@ class CaseHoldActs {
 	 * @return array<string, mixed> The hold as it was recorded.
 	 *
 	 * @throws RefusedException When the reason is empty, the date is unreadable,
-	 *                          or the date is not in the future.
+	 *                          the date is not in the future, or the case is already on hold.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function hold(string $caseId, string $reason, string $until): array {
 		$case = $this->load(caseId: $caseId);
+		if ($this->isHeld(case: $case) === true) {
+			throw new RefusedException(
+				rule: 'case-already-held',
+				sentence: 'This case is already on hold.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		self::assertReason(reason: $reason);
 
 		return $this->held(case: $case, hold: ['caseId' => $caseId, 'reason' => $reason, 'until' => $this->wakeDate(named: $until)]);

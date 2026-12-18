@@ -72,6 +72,7 @@ class StaffGroupCaseObjectService {
 
 /**
  * @covers \OCA\Dossiq\Repair\SeedStaffGroup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SeedStaffGroupEdgesTest extends TestCase {
 

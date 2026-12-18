@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads single case / caseType objects for the deelzaak relation.
@@ -68,6 +69,7 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[Override]
 	public function fetchCaseById(string $caseUuid): ?array {
 		$objectService = $this->objectServiceFor(caseUuid: $caseUuid);
 		if ($objectService === null) {
@@ -129,6 +131,7 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
+	#[Override]
 	public function loadCaseType(string $caseTypeId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
@@ -190,7 +193,7 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $obj): ?array {
 		return (new SerialisedResult())->rowOf(value: $obj);

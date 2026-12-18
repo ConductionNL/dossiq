@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Dossiq\Service\Support\DescribesValues;
 /**
  * Reads and checks a package's `adminTab` declaration.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 class PackageAdminTab {
 
@@ -61,7 +61,9 @@ class PackageAdminTab {
 	 * Each list a tab may show, and the ledger schema slugs its rows are recorded under.
 	 *
 	 * Fee rules live in shillinq (`FeeSchedule`); templates are the content
-	 * and mail templates; connections are the app's integration records.
+	 * and mail templates; connections are the rows of integriq's connection
+	 * registry (`app_connection`), where an app's connections live since the
+	 * Integrations page moved there (REQ-ADMIN-025).
 	 *
 	 * @var array<string, array<int, string>>
 	 */
@@ -70,7 +72,7 @@ class PackageAdminTab {
 		'flows' => ['workflowTemplate'],
 		'feeRules' => ['FeeSchedule'],
 		'templates' => ['contentTemplate', 'emailTemplate'],
-		'connections' => ['dossiqIntegration'],
+		'connections' => ['app_connection'],
 		'checklists' => ['inspectionChecklistTemplate'],
 	];
 
@@ -81,7 +83,7 @@ class PackageAdminTab {
 	 *
 	 * @return array<int, string> One message per problem.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function errors(mixed $adminTab): array {
 		if ($adminTab === null) {
@@ -107,7 +109,7 @@ class PackageAdminTab {
 	 *
 	 * @return array<int, string> One message per problem.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	private function listErrors(mixed $lists): array {
 		if (is_array($lists) === false || $lists === [] || array_is_list($lists) === false) {
@@ -134,7 +136,7 @@ class PackageAdminTab {
 	 *                                                              manifest declares none or a
 	 *                                                              malformed one.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function parse(array $manifest): ?array {
 		$adminTab = ($manifest[self::KEY] ?? null);

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
 use OCA\Dossiq\Service\BeschikkingService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
 use RuntimeException;
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * Draft a beschikking for a case.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 
@@ -49,12 +49,12 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession       $userSession The caller's session.
-	 * @param CaseAccessGuard    $caseAccess  Answers whether the caller may change the case.
+	 * @param CaseAccessQuestionInterface    $caseAccess  Answers whether the caller may change the case.
 	 * @param BeschikkingService $decisions   Composes the draft from a template.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly BeschikkingService $decisions,
 	) {
 	}//end __construct()
@@ -64,12 +64,12 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 	 *
 	 * @param string $caseId       The case UUID.
 	 * @param string $templateId   The template; the case type's default when empty.
-	 * @param string $decisionType The kind of decision, e.g. toewijzing.
+	 * @param string $decisionType The kind of decision: toekenning (a grant, e.g. a toewijzing), rejection, amendment or withdrawal.
 	 * @param string $rationale    The reasoning (motivering) to start from.
 	 *
 	 * @return array<string, mixed> The draft, with `_required` flags on missing fields, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'draftBeschikking',
@@ -87,7 +87,7 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 			return $this->error(code: 'not_authenticated', message: 'No user session.');
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this case.');
 		}
 

@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Asynchronous queued notification dispatcher.
@@ -70,6 +71,7 @@ class DeadlineNotificationDispatchJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[Override]
 	protected function run($argument): void {
 		$notice = $this->noticeOf(argument: $argument);
 		if ($notice === null) {

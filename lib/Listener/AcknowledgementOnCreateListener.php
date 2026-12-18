@@ -48,6 +48,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Queues the acknowledgement of receipt for a freshly created case.
@@ -82,8 +83,9 @@ class AcknowledgementOnCreateListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// A receipt is the create of a case that is not a draft, or the moment
 		// a draft is sent (decision 180). A draft owes nobody a confirmation.

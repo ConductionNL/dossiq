@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IAppConfig;
@@ -61,13 +62,32 @@ final class DatasetLoad {
 	 * @param IAppConfig                     $appConfig       Records the pick and the decision.
 	 * @param DemoDataServiceInterface       $demoDataService Offers and imports the datasets.
 	 * @param CaseTypePackageChoiceInterface $caseTypes       Writes the examples of the packages installed before the choice.
+	 * @param ExampleSetLoaderInterface|null $exampleSets     The OpenRegister example sets this app ships (none when null).
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly DemoDataServiceInterface $demoDataService,
 		private readonly CaseTypePackageChoiceInterface $caseTypes,
+		private readonly ?ExampleSetLoaderInterface $exampleSets=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Every dataset the wizard offers: the app's own answers, then the
+	 * OpenRegister example sets the app ships.
+	 *
+	 * @return array<int, array<string, mixed>> The choices.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function choices(): array {
+		$choices = $this->demoDataService->listChoices();
+		if ($this->exampleSets === null) {
+			return $choices;
+		}
+
+		return array_merge($choices, $this->exampleSets->listChoices());
+	}//end choices()
 
 	/**
 	 * Import the dataset a card's Load button posted as `dataset`, or the
@@ -80,7 +100,7 @@ final class DatasetLoad {
 	 * @return DataResponse The outcome, carrying the counts.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	public function load(string $actionId, mixed $posted): DataResponse {
 		// The card's Load button names its dataset in the body. An older wizard
@@ -105,8 +125,46 @@ final class DatasetLoad {
 			return $this->decline();
 		}
 
+		if ($this->exampleSets !== null && $this->exampleSets->isKnown(set: $picked) === true) {
+			return $this->loadExampleSet(set: $picked);
+		}
+
 		return $this->importDataset(picked: $picked);
 	}//end load()
+
+	/**
+	 * Load one OpenRegister example set and record the pick once it loaded.
+	 *
+	 * The passwords of accounts the set made come back once, in this
+	 * response, and are stored nowhere.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return DataResponse `{ success, message, passwords? }`.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function loadExampleSet(string $set): DataResponse {
+		$result = $this->exampleSets->load(set: $set);
+		if ($result['success'] === false) {
+			return new DataResponse(['success' => false, 'message' => $result['message']]);
+		}
+
+		$this->appConfig->setValueString('dossiq', self::DATASET_KEY, $set);
+		$this->appConfig->setValueString('dossiq', self::DECIDED_KEY, DemoDataServiceInterface::DECIDED_INSTALLED);
+
+		$message = $result['message'];
+		if ($result['passwords'] !== []) {
+			$lines = [];
+			foreach ($result['passwords'] as $uid => $password) {
+				$lines[] = $uid . ': ' . $password;
+			}
+
+			$message .= ' New accounts, shown only now: ' . implode(', ', $lines) . '.';
+		}
+
+		return new DataResponse(['success' => true, 'message' => $message, 'passwords' => $result['passwords']]);
+	}//end loadExampleSet()
 
 	/**
 	 * Record that no example data is wanted.
@@ -117,7 +175,7 @@ final class DatasetLoad {
 	 * @return DataResponse
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	public function decline(): DataResponse {
 		$this->appConfig->setValueString('dossiq', self::DATASET_KEY, DemoDataServiceInterface::NONE_DATASET);
@@ -134,7 +192,7 @@ final class DatasetLoad {
 	 * @return DataResponse|null
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function postedRefusal(mixed $posted): ?DataResponse {
 		if ($posted === null) {
@@ -156,7 +214,7 @@ final class DatasetLoad {
 	 * @return string The dataset id, or '' when none was chosen.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function chosenDataset(string $actionId, mixed $posted): string {
 		$picked = $this->appConfig->getValueString('dossiq', self::DATASET_KEY, '');
@@ -189,8 +247,8 @@ final class DatasetLoad {
 	 * @return DataResponse The outcome, carrying the counts.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function importDataset(string $picked): DataResponse {
 		try {
@@ -226,7 +284,7 @@ final class DatasetLoad {
 	 * @return DataResponse
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function importedAnswer(array $imported): DataResponse {
 		return new DataResponse(
@@ -252,7 +310,7 @@ final class DatasetLoad {
 	 * @return DataResponse|null The refusal, or null when the dataset is known.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function refuseDataset(mixed $value): ?DataResponse {
 		$named = 'that';
@@ -260,7 +318,7 @@ final class DatasetLoad {
 			$named = (string)$value;
 		}
 
-		$known = array_column($this->demoDataService->listChoices(), 'id');
+		$known = array_column($this->choices(), 'id');
 		if (is_scalar($value) === true && in_array($named, $known, true) === true) {
 			return null;
 		}

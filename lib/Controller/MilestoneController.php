@@ -27,13 +27,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\MilestoneServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\IUser;
 
 /**
  * Controller for milestone progress tracking.
@@ -48,14 +49,14 @@ class MilestoneController extends Controller {
 	 * @param IRequest $request The request
 	 * @param MilestoneServiceInterface $milestoneService The milestone service
 	 * @param IUserSession $userSession The user session
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly MilestoneServiceInterface $milestoneService,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -129,9 +130,9 @@ class MilestoneController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function mark(string $caseId, string $milestoneId): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		$user = $this->changer(caseId: $caseId, milestoneId: $milestoneId);
+		if ($user instanceof JSONResponse) {
+			return $user;
 		}
 
 		$userId = $user->getUID();
@@ -162,9 +163,9 @@ class MilestoneController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function reverse(string $caseId, string $milestoneId): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		$user = $this->changer(caseId: $caseId, milestoneId: $milestoneId);
+		if ($user instanceof JSONResponse) {
+			return $user;
 		}
 
 		$reason = $this->request->getParam('reason', '');
@@ -189,4 +190,42 @@ class MilestoneController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
 		}
 	}//end reverse()
+
+	/**
+	 * The caller who may change this case's milestones, else the refusal.
+	 *
+	 * 401 for nobody signed in, 403 for a caller who may not handle the case,
+	 * 404 for a case that does not exist or a definition that is not on its type.
+	 * The 404 comes after the access check, so an outsider learns nothing about
+	 * which cases exist.
+	 *
+	 * @param string $caseId      The case UUID.
+	 * @param string $milestoneId The milestone definition UUID.
+	 *
+	 * @return IUser|JSONResponse
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function changer(string $caseId, string $milestoneId): IUser|JSONResponse {
+		$user = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccessGuard))->writer(caseId: $caseId);
+		if ($user instanceof JSONResponse) {
+			return $user;
+		}
+
+		try {
+			$onCase = $this->milestoneService->definitionOnCase($caseId, $milestoneId);
+		} catch (\Throwable) {
+			return new JSONResponse(['error' => 'The milestones could not be read.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		if ($onCase === null) {
+			return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($onCase === false) {
+			return new JSONResponse(['error' => 'This milestone is not on the case type.'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $user;
+	}//end changer()
 }//end class

@@ -34,9 +34,15 @@
 						<a
 							v-if="item.screen"
 							:href="item.screen"
-							class="first-run-tab__title">{{ t('dossiq', item.title) }}</a>
-						<span v-else class="first-run-tab__title">{{ t('dossiq', item.title) }}</span>
-						<span class="first-run-tab__hint">{{ t('dossiq', item.body) }}</span>
+							class="first-run-tab__title"
+							>{{ t('dossiq', item.title) }}</a
+						>
+						<span v-else class="first-run-tab__title">{{
+							t('dossiq', item.title)
+						}}</span>
+						<span class="first-run-tab__hint">{{
+							t('dossiq', item.body)
+						}}</span>
 						<span v-if="item.failure" class="first-run-tab__failure">
 							{{
 								t('dossiq', 'This could not be read: {reason}', {
@@ -113,8 +119,11 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
+				// The full report is asked for: the status every admin page
+				// boot reads carries only the wizard's own readiness items.
 				const { data } = await axios.get(
 					generateUrl('/apps/dossiq/api/setup/status'),
+					{ params: { include: 'firstRun' } },
 				)
 				this.readiness = Array.isArray(data?.readiness) ? data.readiness : []
 				this.brokenSteps = (

@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/document-zaakdossier/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  * Dispatches the load events of a page.
  *
  * @spec openspec/specs/document-zaakdossier/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class SurfaceLoadEvents {
 
@@ -54,14 +54,14 @@ class SurfaceLoadEvents {
 	 *
 	 * @var list<string> Class names, looked up at run time.
 	 *
-	 * @spec openspec/changes/viewer-on-object-pages/specs/document-zaakdossier/spec.md
+	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	public const PAGE_SURFACE_EVENTS = [];
 
 	/**
 	 * The load events behind the files browser's actions and the Viewer, dispatched on the bare files page only.
 	 *
-	 * @spec openspec/changes/viewer-on-object-pages/specs/document-zaakdossier/spec.md
+	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 *
 	 * On this event the Files app and its plugins (files_sharing, text,
 	 * versions, and whatever else is installed) register their file actions
@@ -82,7 +82,7 @@ class SurfaceLoadEvents {
 	 *
 	 * @param IEventDispatcher $eventDispatcher Dispatches the load events.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
@@ -95,7 +95,7 @@ class SurfaceLoadEvents {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function forPage(): void {
 		$this->dispatchLoadEvents(eventClasses: self::PAGE_SURFACE_EVENTS);
@@ -114,7 +114,7 @@ class SurfaceLoadEvents {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function forFiles(): void {
 		if (class_exists('OC\\AppScriptDependency') === true) {
@@ -131,7 +131,7 @@ class SurfaceLoadEvents {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatchLoadEvents(array $eventClasses): void {
 		foreach ($eventClasses as $eventClass) {
