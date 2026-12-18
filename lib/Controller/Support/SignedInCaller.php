@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq DsoCaller support.
+ * Dossiq SignedInCaller support.
  *
  * The signed-in caller of the DSO endpoints, and the DSO cases that caller may
  * read. Fails closed: without a case-access question, no case is readable.
@@ -36,7 +36,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
  */
-class DsoCaller {
+class SignedInCaller {
 	use KeepsReadableCaseRows;
 
 	/**

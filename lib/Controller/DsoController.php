@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
-use OCA\Dossiq\Controller\Support\DsoCaller;
+use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
 use OCA\Dossiq\Exception\RefusedException;
 use OCP\AppFramework\Controller;
@@ -74,7 +74,7 @@ class DsoController extends Controller {
 	 * @param IRequest $request The HTTP request
 	 * @param GuardedCaseActions $cases The dashboard read and the guarded writes on a case
 	 * @param CooperationRequestActions $samenwerking The samenwerkverzoek writes
-	 * @param DsoCaller $caller The signed-in caller and the dashboard cases they may read
+	 * @param SignedInCaller $caller The signed-in caller and the dashboard cases they may read
 	 * @param LoggerInterface $logger The logger
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
@@ -84,7 +84,7 @@ class DsoController extends Controller {
 		IRequest $request,
 		private readonly GuardedCaseActions $cases,
 		private readonly CooperationRequestActions $samenwerking,
-		private readonly DsoCaller $caller,
+		private readonly SignedInCaller $caller,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -101,7 +101,7 @@ class DsoController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @no-admin-idor-exempt Takes no object id: DsoCaller::readableDashboard() keeps only the cases the
+	 * @no-admin-idor-exempt Takes no object id: SignedInCaller::readableDashboard() keeps only the cases the
 	 *   caller may read (CaseAccessGuard::allowsRead()).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07

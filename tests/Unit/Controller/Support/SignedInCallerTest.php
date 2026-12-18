@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DsoCaller Unit Tests
+ * SignedInCaller Unit Tests
  *
  * The signed-in caller of the DSO endpoints, and the dashboard narrowed to the
  * cases that caller may read: an error answer passes as is, and without a
@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
-use OCA\Dossiq\Controller\Support\DsoCaller;
+use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -35,10 +35,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * Who calls the DSO endpoints, and which dashboard cases they may read.
  *
- * @covers \OCA\Dossiq\Controller\Support\DsoCaller
+ * @covers \OCA\Dossiq\Controller\Support\SignedInCaller
  * @covers \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  */
-final class DsoCallerTest extends TestCase {
+final class SignedInCallerTest extends TestCase {
 
 	/**
 	 * The caller is whoever the session holds, or nobody.
@@ -49,7 +49,7 @@ final class DsoCallerTest extends TestCase {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
-		$caller = new DsoCaller(userSession: $session);
+		$caller = new SignedInCaller(userSession: $session);
 
 		$this->assertSame(expected: $user, actual: $caller->user());
 		$this->assertNull(actual: $caller->user());
@@ -63,7 +63,7 @@ final class DsoCallerTest extends TestCase {
 	public function testTheDashboardKeepsTheReadableCases(): void {
 		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$access->method('allowsRead')->willReturnCallback(static fn (string $caseId): bool => ($caseId === 'zaak-1'));
-		$caller = new DsoCaller(userSession: $this->createMock(originalClassName: IUserSession::class), caseAccess: $access);
+		$caller = new SignedInCaller(userSession: $this->createMock(originalClassName: IUserSession::class), caseAccess: $access);
 
 		$outcome = $caller->readableDashboard(
 			outcome: ['error' => null, 'results' => [['id' => 'zaak-1'], ['id' => 'zaak-2'], ['id' => ''], 'not a row']],
@@ -79,7 +79,7 @@ final class DsoCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnErrorPassesAndNoQuestionReadsNothing(): void {
-		$caller = new DsoCaller(userSession: $this->createMock(originalClassName: IUserSession::class));
+		$caller = new SignedInCaller(userSession: $this->createMock(originalClassName: IUserSession::class));
 		$reader = $this->createMock(originalClassName: IUser::class);
 
 		$failed = ['error' => 'OpenRegister is unavailable', 'results' => [['id' => 'zaak-1']]];
