@@ -145,7 +145,9 @@ async function showMatches(dialog) {
  */
 async function householdMatches(ground) {
 	const { data } = await axios.post(
-		generateUrl('/apps/dossiq/api/cases/{caseId}/household-cases/lookup', { caseId: caseIdFromLocation() }),
+		generateUrl('/apps/dossiq/api/cases/{caseId}/household-cases/lookup', {
+			caseId: caseIdFromLocation(),
+		}),
 		{ ground },
 	)
 	return Array.isArray(data?.results) ? data.results : []
@@ -282,7 +284,9 @@ export default {
 				// The server's own sentence, which names the rule it refused
 				// on. Replacing it here is how "choose the ground you are
 				// looking this person up on" becomes "request failed".
-				this.error = e?.response?.data?.message || t('dossiq', 'The lookup was not made.')
+				this.error =
+					e?.response?.data?.message
+					|| t('dossiq', 'The lookup was not made.')
 			} finally {
 				this.busy = false
 			}

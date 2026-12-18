@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Suspends and resumes a term's engine timer from the case's status.
@@ -104,6 +105,7 @@ class TermStatusClock implements TermStatusClockInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-declares-the-statuses-its-clock-runs-in-with-thresholds-as-days-or-shares-req-tcf-03
 	 */
+	#[Override]
 	public function reconcile(string $caseId, string $statusId, string $caseType): string {
 		$instance = $this->terms->getTermijnInstanceForZaak(caseId: $caseId);
 		if ($instance === null) {
@@ -128,7 +130,7 @@ class TermStatusClock implements TermStatusClockInterface {
 	 * @param bool                 $inside   Whether the case's status is one the clock runs in.
 	 *
 	 * @return string What changed.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function stopOrStart(array $instance, bool $inside): string {
 		$stopped = (($instance['clockStoppedByStatus'] ?? false) === true);

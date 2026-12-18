@@ -61,3 +61,13 @@
 	--cn-card-grid-min: 232px;
 	--cn-board-pager-gap: 20px;
 }
+
+/* An index page that carries page-level footer widgets (the Required apps
+   section under the Integrations connections, the Data model card under
+   Objects) grows to its content, so the footer stands under the rows instead
+   of on top of them. The library's index page is the viewport's height
+   (height: 100%) and a long table overflows that box, while the footer grid
+   is placed right after the box (dossiq#2452). */
+.cn-index-page:has(~ .cn-widget-grid) {
+	height: auto;
+}

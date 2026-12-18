@@ -19,12 +19,13 @@ namespace OCA\Dossiq\Service\Reporting;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\ReportPeriodInterface;
+use Override;
 
 /**
  * Resolves the period presets a report page offers (`1m`, `3m`, `6m`, `12m`,
  * `year`, `all`) into a start date and a trend window.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+ * @spec openspec/specs/analytics-dashboard-surface/spec.md
  */
 class ReportPeriod implements ReportPeriodInterface {
 
@@ -35,8 +36,9 @@ class ReportPeriod implements ReportPeriodInterface {
 	 *
 	 * @return bool True for a known preset.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+	 * @spec openspec/specs/analytics-dashboard-surface/spec.md
 	 */
+	#[Override]
 	public function isPreset(mixed $preset): bool {
 		return is_string($preset) === true && in_array($preset, self::PRESETS, true) === true;
 	}//end isPreset()
@@ -52,7 +54,7 @@ class ReportPeriod implements ReportPeriodInterface {
 	 *
 	 * @return DateTimeImmutable|null The first covered day, or null for `all`.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+	 * @spec openspec/specs/analytics-dashboard-surface/spec.md
 	 */
 	public function from(string $preset, DateTimeImmutable $today): ?DateTimeImmutable {
 		$firstOfMonth = $today->setTime(hour: 0, minute: 0)->modify(modifier: 'first day of this month');
@@ -75,7 +77,7 @@ class ReportPeriod implements ReportPeriodInterface {
 	 *
 	 * @return int The month count.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+	 * @spec openspec/specs/analytics-dashboard-surface/spec.md
 	 */
 	public function trendMonths(string $preset, DateTimeImmutable $today): int {
 		return match ($preset) {

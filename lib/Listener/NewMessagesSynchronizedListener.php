@@ -46,6 +46,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Runs intake on the messages Nextcloud Mail just synchronised.
@@ -83,6 +84,7 @@ class NewMessagesSynchronizedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$batch = $this->intakeBatch(event: $event);
 		if ($batch === null) {

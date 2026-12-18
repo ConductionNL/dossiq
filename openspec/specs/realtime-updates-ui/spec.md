@@ -64,7 +64,6 @@ on each event. No widget on `#CaseDetail` SHALL poll.
 - **THEN** the header SHALL show the new status without a reload
 
 #### Scenario: No poll on the page
-@e2e exclude structural; vitest over the manifest asserts no `pollSeconds` on `#CaseDetail`
 
 - **GIVEN** the manifest
 - **WHEN** `#CaseDetail`'s widgets are read

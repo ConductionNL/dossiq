@@ -26,15 +26,16 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseSharingServiceInterface;
 use OCA\Dossiq\Service\CaseShare\ShareStore;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Entry point for case sharing, and the owner of the in-app partner hand-off.
@@ -52,7 +53,7 @@ use Psr\Log\LoggerInterface;
  *    which crosses an org boundary and therefore shares a redacted snapshot
  *    rather than the live case.
  *
- * Access decisions for all three live in {@see CaseAccessPolicy}, and every
+ * Access decisions for all three are OpenRegister's, asked through {@see CaseAccessQuestionInterface}, and every
  * reach into OpenRegister goes through {@see OpenRegisterSharingGateway}.
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md
@@ -86,7 +87,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @param SettingsService $settingsService The settings service
 	 * @param OpenRegisterSharingGateway $gateway OpenRegister resolution for the sharing surface
-	 * @param CaseAccessPolicy $accessPolicy Per-case access decisions
+	 * @param CaseAccessQuestionInterface $caseAccess Asks OpenRegister whether the caller may act on the case
 	 * @param CaseAccessLinkService $accessLinks Public access links over the case
 	 * @param CaseLinkShares $linkShares The share records those links are stored on
 	 * @param FederatedCaseShareService $federatedShares Cross-org (OCM) case shares
@@ -98,7 +99,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	public function __construct(
 		private SettingsService $settingsService,
 		private OpenRegisterSharingGateway $gateway,
-		private CaseAccessPolicy $accessPolicy,
+		private CaseAccessQuestionInterface $caseAccess,
 		private CaseAccessLinkService $accessLinks,
 		private CaseLinkShares $linkShares,
 		private FederatedCaseShareService $federatedShares,
@@ -110,6 +111,9 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	/**
 	 * Check whether a given user may access a case for sharing purposes.
 	 *
+	 * The case's declared `handle` verb decides (its assignee, administrators),
+	 * asked of OpenRegister; no OpenRegister is no (case-access-declared-not-guarded 3.3).
+	 *
 	 * @param string $caseId The case UUID
 	 * @param string $userId The caller's user ID
 	 *
@@ -117,8 +121,9 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function canUserAccessCase(string $caseId, string $userId): bool {
-		return $this->accessPolicy->canUserAccessCase(caseId: $caseId, userId: $userId);
+		return $this->caseAccess->allowsUserToHandle(caseId: $caseId, userId: $userId);
 	}//end canUserAccessCase()
 
 	/**
@@ -141,6 +146,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
+	#[Override]
 	public function createTokenShare(
 		string $caseId,
 		string $label,
@@ -353,6 +359,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function createPartnerShare(string $caseId, string $partnerId, string $permissionLevel, string $createdBy,
 		string $message='', array $fieldExclusions=[]): array {
 		$request = ['caseId' => $caseId, 'partnerId' => $partnerId, 'permissionLevel' => $permissionLevel, 'createdBy' => $createdBy,
@@ -511,6 +518,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getCaseIdForShare(string $shareId): ?string {
 		$store = $this->configuredStore();
 		if ($store === null) {
@@ -562,6 +570,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function revokeShare(string $shareId, string $userId): array {
 		$store = $this->configuredStoreOrError();
 		if (is_array($store) === true) {
@@ -624,6 +633,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
+	#[Override]
 	public function createFederatedShare(
 		string $caseId,
 		string $remoteCloudId,
@@ -659,6 +669,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
 	 */
+	#[Override]
 	public function revokeFederatedShare(string $shareId, string $userId): array {
 		return $this->federatedShares->revokeFederatedShare(shareId: $shareId, userId: $userId);
 	}//end revokeFederatedShare()
@@ -673,6 +684,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
 	 */
+	#[Override]
 	public function getCaseIdForFederatedShare(string $shareId): ?string {
 		return $this->federatedShares->getCaseIdForFederatedShare(shareId: $shareId);
 	}//end getCaseIdForFederatedShare()

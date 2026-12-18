@@ -32,11 +32,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Money;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Stops an accruing amount and locks what it reached.
@@ -74,6 +76,7 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 	 *
 	 * @spec openspec/specs/accruing-amount/spec.md
 	 */
+	#[Override]
 	public function settle(
 		string $schemaConfigKey,
 		string $id,
@@ -107,6 +110,10 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 			return null;
 		}
 
+		if ($this->alreadySettled(row: $row, settlement: $settlement) === true) {
+			return $row;
+		}
+
 		if ((string)($row['stoppedOn'] ?? '') === '') {
 			$row['stoppedOn'] = $this->dates->formatCalendarDate(($stopAt ?? $this->dates->now()));
 		}
@@ -119,6 +126,40 @@ class AccruingAmountSettler implements AccruingAmountSettlerInterface {
 
 		return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $stopped) ?? $stopped);
 	}//end settled()
+
+	/**
+	 * Whether the amount was settled with this status already; refuses an amount whose amount is locked otherwise.
+	 *
+	 * A running amount, or one an objection froze, settles. One already
+	 * settled with the same status answers as it stands, so a repeated call
+	 * changes nothing. One whose amount another step locked (reconsidered
+	 * after an objection) keeps it: settling again would overwrite the
+	 * decided amount with what it accrued.
+	 *
+	 * @param array<string, mixed> $row        The stored object.
+	 * @param array<string, mixed> $settlement The `status` it moves to and the `lockField`.
+	 *
+	 * @return bool True when it already stands settled with this status.
+	 *
+	 * @throws RefusedException When another step locked the amount (409 amount-already-locked).
+	 *
+	 * @spec openspec/specs/accruing-amount/spec.md
+	 */
+	private function alreadySettled(array $row, array $settlement): bool {
+		$stopped = (string)($row['stoppedOn'] ?? '') !== '';
+		if ($stopped === true && (string)($row['status'] ?? '') === $settlement['status']) {
+			return true;
+		}
+
+		if (($row[$settlement['lockField']] ?? null) === null || $row[$settlement['lockField']] === '') {
+			return false;
+		}
+
+		throw new RefusedException(
+			rule: 'amount-already-locked',
+			sentence: 'The amount was decided already, so it cannot be settled again.'
+		);
+	}//end alreadySettled()
 
 	/**
 	 * The object service, register and schema of the store a config key names.

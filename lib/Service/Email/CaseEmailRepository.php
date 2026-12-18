@@ -5,8 +5,9 @@
  *
  * Owns every OpenRegister read and write that case-integrated email performs:
  * loading templates, flattening a case into template variables, resolving a
- * case identifier back to its UUID, and journalling sent/received messages as
- * email-message objects.
+ * case identifier back to its UUID, and handing out the message id a sent or
+ * received mail carries on the case timeline. The mail itself is not copied:
+ * it lives in Nextcloud Mail (#3454).
  *
  * Split out of CaseEmailService so that service keeps only the concerns that
  * are actually about *mail* — from-address policy, recipient policy,
@@ -40,15 +41,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Email;
 
-use Closure;
 use OCA\Dossiq\Kernel\Contracts\CaseEmailRepositoryInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 /**
  * OpenRegister persistence and lookup for case-integrated email.
  *
@@ -242,15 +241,22 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	}//end loadCaseVariables()
 
 	/**
-	 * Record a sent email as a case document.
+	 * Give a sent email its message id.
 	 *
-	 * @param string $caseId Case UUID
+	 * The mail itself lives in Nextcloud Mail (the account it left through
+	 * files it there); dossiq keeps no copy of it. The id ties the case
+	 * timeline line to this send. Decision on #3454: no `emailMessage`
+	 * schema, sending and threading stay in Nextcloud Mail.
+	 *
+	 * @param string $caseId      Case UUID
 	 * @param string $fromAddress The resolved envelope from-address
-	 * @param string $to Recipient
-	 * @param string $subject Subject
-	 * @param string $body Body
+	 * @param string $to          Recipient
+	 * @param string $subject     Subject
+	 * @param string $body        Body
 	 *
-	 * @return string The recorded message ID
+	 * @return string The message ID
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Callers pass the mail; it is filed in Nextcloud Mail, not here.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
@@ -261,35 +267,29 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 		string $subject,
 		string $body,
 	): string {
-		// Store as activity on the case.
-		$messageId = 'msg-' . uniqid();
-
-		return $this->recordMessage(messageId: $messageId, message: fn (): array => [
-			'case' => $caseId,
-			'direction' => 'outbound',
-			'from' => $fromAddress,
-			'to' => $to,
-			'subject' => $subject,
-			'body' => $body,
-			'messageId' => $messageId,
-			'sentAt' => date('Y-m-d\TH:i:s'),
-		]);
+		return self::newMessageId();
 	}//end recordSentEmail()
 
 	/**
-	 * Record a received email.
+	 * Give a received email its message id.
 	 *
-	 * @param string $caseId Case UUID
-	 * @param string $from Sender
+	 * The mail stays in the Nextcloud Mail mailbox it arrived in; dossiq
+	 * keeps no copy (see {@see self::recordSentEmail()}).
+	 *
+	 * @param string $caseId    Case UUID
+	 * @param string $from      Sender
 	 * @param string $recipient Recipient (the mailbox the message arrived on)
-	 * @param string $subject Subject
-	 * @param string $body Body
+	 * @param string $subject   Subject
+	 * @param string $body      Body
 	 * @param string $inReplyTo Threading header
 	 *
-	 * @return string The recorded message ID
+	 * @return string The message ID
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Callers pass the mail; it is filed in Nextcloud Mail, not here.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function recordReceivedEmail(
 		string $caseId,
 		string $from,
@@ -298,47 +298,17 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 		string $body,
 		string $inReplyTo,
 	): string {
-		$messageId = 'msg-' . uniqid();
-
-		return $this->recordMessage(messageId: $messageId, message: fn (): array => [
-			'case' => $caseId,
-			'direction' => 'inbound',
-			'from' => $from,
-			'to' => $recipient,
-			'subject' => $subject,
-			'body' => $body,
-			'messageId' => $messageId,
-			'inReplyTo' => $inReplyTo,
-			'receivedAt' => date('Y-m-d\TH:i:s'),
-		]);
+		return self::newMessageId();
 	}//end recordReceivedEmail()
 
 	/**
-	 * Store one email message on the case, when OpenRegister and the message schema are there.
+	 * A fresh message id.
 	 *
-	 * @param string                         $messageId The message ID, answered either way.
-	 * @param Closure(): array<string, mixed> $message   Builds the stored message.
-	 *
-	 * @return string The message ID.
+	 * @return string The id.
 	 */
-	private function recordMessage(string $messageId, Closure $message): string {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return $messageId;
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('email_message_schema');
-
-		if (empty($register) === false && empty($schema) === false) {
-			$objectService->saveObject(
-				object: $message(),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-		}
-
-		return $messageId;
-	}//end recordMessage()
+	private static function newMessageId(): string {
+		return 'msg-' . uniqid();
+	}//end newMessageId()
 
 	/**
 	 * Find a case UUID by its human-readable identifier.
@@ -349,6 +319,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function findCaseIdByIdentifier(string $identifier): ?string {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

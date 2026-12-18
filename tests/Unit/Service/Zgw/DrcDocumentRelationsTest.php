@@ -47,7 +47,7 @@ interface DrcRelationSearchStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses \OCA\Dossiq\Service\FieldValidator
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DrcDocumentRelationsTest extends TestCase {
 	private const DOCUMENT = '71000000-1111-4222-8333-444455556666';

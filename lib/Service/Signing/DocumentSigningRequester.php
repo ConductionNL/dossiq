@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+ * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Raises filinq's signing request for a document.
  *
- * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+ * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
  */
 class DocumentSigningRequester {
 	/**
@@ -106,7 +106,7 @@ class DocumentSigningRequester {
 	 *
 	 * @return array{requested:bool,requestId:string,reason:string,level:string} The answer, with the level asked for.
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
 	public function request(string $subjectId, string $subjectLabel, string $fileId, array $signerUserIds): array {
 		$level = $this->level();
@@ -174,7 +174,7 @@ class DocumentSigningRequester {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
 	public function level(): string {
 		$level = trim($this->appConfig->getValueString(Application::APP_ID, self::LEVEL_KEY, self::DEFAULT_LEVEL));

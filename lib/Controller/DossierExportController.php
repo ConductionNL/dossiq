@@ -9,7 +9,7 @@
  *  - GET /api/cases/{caseId}/dossier-export
  *
  * The endpoint returns the AWB-conventionally ordered, sequentially named
- * export plan built by {@see BeroepDossierExport}. Document gathering goes
+ * export plan built by {@see DossierExportPlan}. Document gathering goes
  * through the OpenRegister ObjectService, which enforces the caller's RBAC
  * — the controller never bypasses per-object access control, so a user can
  * only export documents they are permitted to read (IDOR-safe).
@@ -36,8 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\BeroepDossierExportInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -56,20 +56,20 @@ class DossierExportController extends Controller {
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The HTTP request.
-	 * @param BeroepDossierExportInterface $fileExport The export service.
+	 * @param DossierExportPlanInterface $fileExport The export service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly BeroepDossierExportInterface $fileExport,
+		private readonly DossierExportPlanInterface $fileExport,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -97,7 +97,7 @@ class DossierExportController extends Controller {
 
 		// The plan spans every case linked via `_sourceCase`, so one
 		// unauthorised export walks a whole bezwaar/beroep chain.
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 

@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\AccessLinkProjection;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
@@ -153,7 +153,7 @@ final class CsfFakeFederatedShare {
 /**
  * @covers \OCA\Dossiq\Service\CaseSharingService
  *
- * @uses \OCA\Dossiq\Service\Sharing\CaseAccessPolicy
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
  * @uses \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
@@ -161,6 +161,8 @@ final class CsfFakeFederatedShare {
  * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
  * @uses \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
  * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
+ * @uses \OCA\Dossiq\Service\Sharing\FederatedShareRequest
+ * @uses \OCA\Dossiq\Service\Sharing\FederatedShareStore
  */
 class CaseSharingServiceFederationTest extends TestCase {
 	private CsfFakeObjectService $objects;
@@ -208,7 +210,27 @@ class CaseSharingServiceFederationTest extends TestCase {
 		return new CaseSharingService(
 			settingsService: $settings,
 			gateway: $gateway,
-			accessPolicy: new CaseAccessPolicy($settings, $gateway, $groupManager, $logger),
+			caseAccess: new class implements CaseAccessQuestionInterface {
+
+				/** @inheritDoc */
+				public function allowsRead(string $caseId, \OCP\IUser $user): bool {
+					return false;
+				}
+
+				/** @inheritDoc */
+				public function allowsHandle(string $caseId, \OCP\IUser $user): bool {
+					return false;
+				}
+
+				/** @inheritDoc */
+				public function allowsUserToHandle(string $caseId, string $userId): bool {
+					return false;
+				}
+
+				/** @inheritDoc */
+				public function assertAllowsHandle(string $caseId, \OCP\IUser $user): void {
+				}
+			},
 			accessLinks: $accessLinks,
 			linkShares: new CaseLinkShares($settings, $gateway, $accessLinks, $logger),
 			federatedShares: new FederatedCaseShareService($settings, $gateway, $logger, $audit),

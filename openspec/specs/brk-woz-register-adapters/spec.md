@@ -10,7 +10,7 @@ Read BRK and WOZ data through adapters chosen by configuration. The default make
 `IntegrationMode` resolver. When the mode is unset or unknown, the Log adapter SHALL be bound so no
 external call to Kadaster is ever made unknowingly.
 
-#### Scenario: Fresh install calls nothing external
+#### Scenario: Fresh install calls no external BRK
 
 - **GIVEN** a fresh dossiq install with no `integration.brk.mode` config
 - **WHEN** any flow calls `BrkAdapterInterface::lookupByKadastraleAanduiding()` or `::lookupObject()`
@@ -91,7 +91,7 @@ a web-only individual-consultation viewer with no programmatic API.
 (`LogWozAdapter`), selected by the `integration.woz.mode` app-config key via `IntegrationMode`.
 When the mode is unset or unknown, the Log adapter SHALL be bound.
 
-#### Scenario: Fresh install calls nothing external
+#### Scenario: Fresh install calls no external WOZ
 
 - **GIVEN** a fresh dossiq install with no `integration.woz.mode` config
 - **WHEN** any flow calls a `WozAdapterInterface` lookup method

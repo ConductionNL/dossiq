@@ -41,6 +41,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Withdraws the statutory term a newly written one takes over from.
@@ -84,8 +85,9 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->createdTermInstance(event: $event);
 		if ($entity === null) {
@@ -159,7 +161,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function takenOver(array $other, string $id, string $writtenId): bool {
 		return $id !== ''
@@ -175,7 +177,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 *
 	 * @return string The uuid, empty when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function referenced(mixed $value): string {
 		return (new ReferencedUuid())->inReference(value: $value);

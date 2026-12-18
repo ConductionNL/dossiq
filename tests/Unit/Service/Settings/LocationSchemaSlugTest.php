@@ -35,7 +35,7 @@ class LocationSchemaSlugTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/bag-location-save-validation/spec.md#requirement-a-refused-location-save-names-why-by-code
+	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-a-refused-location-save-names-why-by-code
 	 */
 	public function testTheCaseLocationSchemaBacksTheLocationKey(): void {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/dossiq_register.json'), true);

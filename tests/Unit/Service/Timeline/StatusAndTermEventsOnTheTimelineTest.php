@@ -99,10 +99,13 @@ interface StatusStoreObjectServiceStub {
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
 class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
@@ -208,7 +211,7 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAStatusWithPublicWordsIsAnnouncedInThem(): void {
 		$store = $this->statusStore(actor: 'handler', publicLabel: 'In behandeling');
@@ -238,7 +241,7 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAStatusWithoutPublicWordsStaysInside(): void {
 		$store = $this->statusStore(actor: 'handler');

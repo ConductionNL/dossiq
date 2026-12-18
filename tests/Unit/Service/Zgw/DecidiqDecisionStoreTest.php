@@ -36,6 +36,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
  *
  * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+ * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
  */
 final class DecidiqDecisionStoreTest extends TestCase {
 

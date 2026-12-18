@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -195,7 +195,7 @@ class SupervisionPlanReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function testThePlanOfAYear(): void {
 		$objects = $this->objectService();

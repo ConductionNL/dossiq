@@ -40,11 +40,12 @@ namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\IUser;
+use Override;
 
 /**
  * Runs one act on a case as the system, for its handler, at its step.
@@ -58,12 +59,12 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseAccessGuard $guard    Whether the caller is the case's handler.
+	 * @param CaseAccessQuestionInterface $guard    Whether the caller is the case's handler.
 	 * @param CaseStatusStore $store    Reads the case.
 	 * @param SettingsService $settings The OpenRegister object service.
 	 */
 	public function __construct(
-		private readonly CaseAccessGuard $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly CaseStatusStore $store,
 		private readonly SettingsService $settings,
 	) {
@@ -85,6 +86,7 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function run(string $caseId, IUser $user, string $stepField, array $stepIn, callable $operation): mixed {
 		$this->assertHandler(caseId: $caseId, user: $user);
 		$this->assertAtStep(caseId: $caseId, step: ['field' => $stepField, 'in' => $stepIn]);
@@ -110,7 +112,7 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	private function assertHandler(string $caseId, IUser $user): void {
-		if ($this->guard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			throw new RefusedException(
 				rule: 'not-the-handler',
 				sentence: 'Claim this case first: only its handler can do this.',

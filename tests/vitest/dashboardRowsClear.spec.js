@@ -16,11 +16,17 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const clears = (layout) => layout.filter((item) => item.clear === true).map((item) => item.widgetId).sort()
+function clears(layout) {
+	return layout
+		.filter((item) => item.clear === true)
+		.map((item) => item.widgetId)
+		.sort()
+}
 
 describe('dashboard rows that clear the rows above', () => {
 	it('My work (simple menu): the followed cases and the archival reviews', () => {
-		const layout = read('src/menu-layout.simple.json').pages[0].configPatch.views.mine.layout
+		const layout = read('src/menu-layout.simple.json').pages[0].configPatch.views
+			.mine.layout
 		expect(clears(layout)).toEqual(['archival-reviews', 'followed-cases'])
 	})
 

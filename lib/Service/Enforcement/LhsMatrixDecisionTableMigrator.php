@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Project each LHS matrix onto a decision table.
@@ -126,6 +127,7 @@ class LhsMatrixDecisionTableMigrator implements LhsMatrixDecisionTableMigratorIn
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
 	 */
+	#[Override]
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

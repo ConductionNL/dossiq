@@ -52,7 +52,7 @@ final class TimerFire {
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function metadataFrom(FlowTimerFiredEvent $event, string $source): ?array {
 		$timer    = $event->getTimer();
@@ -75,7 +75,7 @@ final class TimerFire {
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isBreach(FlowTimerFiredEvent $event): bool {
 		return str_starts_with((string) $event->getRungKey(), 'slaBreached:');
@@ -94,7 +94,7 @@ final class TimerFire {
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function runAsAccount(BackgroundServiceAccount $account, callable $operation): ?Throwable {
 		try {

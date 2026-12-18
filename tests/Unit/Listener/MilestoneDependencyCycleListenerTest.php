@@ -77,6 +77,7 @@ class MilestoneDependencyCycleListenerTest extends TestCase {
 	 * @param string|null $live The id the slug resolves to live, or null when
 	 *                          OpenRegister cannot be reached at all.
 	 * @param array<int, array<string, mixed>> $stored The case type's other definitions.
+	 * @param LoggerInterface|null $logger The listener's logger, a silent one when null.
 	 *
 	 * @return MilestoneDependencyCycleListener The listener.
 	 */
@@ -84,6 +85,7 @@ class MilestoneDependencyCycleListenerTest extends TestCase {
 		string $configured = self::SCHEMA_ID,
 		?string $live = null,
 		array $stored = [],
+		?LoggerInterface $logger = null,
 	): MilestoneDependencyCycleListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -146,7 +148,7 @@ class MilestoneDependencyCycleListenerTest extends TestCase {
 			$repository,
 			new MilestoneSchedule(workingDays: new WorkingDayCalculator()),
 			$l10n,
-			$this->createMock(LoggerInterface::class),
+			$logger ?? $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 
@@ -305,6 +307,26 @@ class MilestoneDependencyCycleListenerTest extends TestCase {
 			'the payload fallback must not reach another schema'
 		);
 	}//end testAConsultationIsNotMistakenForAMilestoneWhenNothingNamesTheSchema()
+
+	/**
+	 * With nothing naming the schema, a payload without `dependsOn` is not
+	 * read as a milestone definition, even with an identifier and a case type:
+	 * no payload-only check runs and nothing is refused.
+	 *
+	 * @return void
+	 */
+	public function testAPayloadWithoutDependsOnIsNotCheckedWhenNothingNamesTheSchema(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$event = $this->create(
+			$this->listener(configured: '', live: null, logger: $logger),
+			['caseType' => self::CASE_TYPE, 'identifier' => 'received', 'label' => 'Received'],
+			'888'
+		);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testAPayloadWithoutDependsOnIsNotCheckedWhenNothingNamesTheSchema()
 
 	/**
 	 * A longer loop, through the definitions already stored on the case type.

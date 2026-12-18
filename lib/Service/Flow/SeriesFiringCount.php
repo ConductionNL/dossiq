@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IAppConfig;
  * Counts one firing of a series once.
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SeriesFiringCount {
 
@@ -65,7 +65,7 @@ final class SeriesFiringCount {
 	 *
 	 * @param IAppConfig $appConfig Remembers how often a series has fired.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -81,7 +81,7 @@ final class SeriesFiringCount {
 	 * @return integer The count including the firing just observed.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function count(string $flowId, mixed $lastRunAt): int {
 		$stamp = '';

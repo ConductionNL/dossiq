@@ -88,7 +88,16 @@ class OnboardingStepGuideTest extends TestCase {
 	private function guide(): OnboardingStepGuide {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$l10n->method('l')->willReturnCallback(static fn (string $type, mixed $date): string => $date->format('M j, Y'));
+		// As the server's L10N::l(): only a mutable \DateTime is formatted, anything else falls back to a timestamp.
+		$l10n->method('l')->willReturnCallback(
+			static function (string $type, mixed $date): string {
+				if ($date instanceof \DateTime) {
+					return $date->format('M j, Y');
+				}
+
+				return (new \DateTime('@0'))->format('M j, Y');
+			}
+		);
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (
 			string $route,

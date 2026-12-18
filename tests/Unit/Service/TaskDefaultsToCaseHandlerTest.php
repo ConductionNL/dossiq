@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-defaults-to-case-handler/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 declare(strict_types=1);
@@ -61,6 +61,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Flow\AskPersonTaskStore
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  * @uses \OCA\Dossiq\Service\Transitions\TaskAction
+ * @uses \OCA\Dossiq\Flow\AskPersonConfigCheck
+ * @uses \OCA\Dossiq\Flow\AskPersonExchange
+ * @uses \OCA\Dossiq\Flow\AskPersonRun
  */
 class TaskDefaultsToCaseHandlerTest extends TestCase {
 

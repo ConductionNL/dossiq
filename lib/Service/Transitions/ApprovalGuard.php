@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\Cases\ApprovalGate;
+use Override;
 
 /**
  * Evaluates the approval gate on one transition of one case.
@@ -73,6 +74,7 @@ class ApprovalGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$verdict = $this->gate->verdictFor(
 			case: $case,

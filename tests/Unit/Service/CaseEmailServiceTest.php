@@ -79,6 +79,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\CaseMailSend
  * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Email\SentMailRecorder
+ * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
 class CaseEmailServiceTest extends TestCase {
 
@@ -829,7 +831,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
 	 */
 	public function testARecipientWhoStoppedThisCaseGetsNoMailAndNoSentRecord(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -857,7 +859,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-every-non-exempt-case-mail-carries-the-unsubscribe-link-req-coo-003
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-every-non-exempt-case-mail-carries-the-unsubscribe-link-req-coo-003
 	 */
 	public function testACaseUpdateCarriesTheLinkInTheBody(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -879,7 +881,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
 	 */
 	public function testABesluitReachesAnOptedOutRecipientWithoutALink(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -903,7 +905,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
 	 */
 	public function testAnUnknownCategoryIsRefused(): void {
 		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*');
@@ -919,7 +921,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-a-handler-can-send-a-besluit-that-is-always-delivered-req-coo-002
 	 */
 	public function testATemplateMarkedBesluitIsSentToAnOptedOutRecipient(): void {
 		$service = $this->serviceWithCase(
@@ -936,11 +938,33 @@ class CaseEmailServiceTest extends TestCase {
 	}//end testATemplateMarkedBesluitIsSentToAnOptedOutRecipient()
 
 	/**
+	 * A template's subject is the one the template store writes (`subject`), not
+	 * only the older `subjectPattern`: a template sent on its moment went out
+	 * with an empty subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 */
+	public function testATemplateIsSentWithTheSubjectItsStoreWrites(): void {
+		$service = $this->serviceWithCase(
+			fromAddress: 'zaken@gemeente.nl',
+			allowlist: '*',
+			template: ['subject' => 'Er is een besluit genomen', 'body' => 'Uw besluit', 'messageCategory' => 'besluit'],
+		);
+		$this->mailer->expects($this->once())->method('sendMessage');
+
+		$result = $service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-1', to: 'burger@example.nl');
+
+		$this->assertSame('Er is een besluit genomen', $result['subject']);
+	}//end testATemplateIsSentWithTheSubjectItsStoreWrites()
+
+	/**
 	 * A template without a category is a case-update and respects the opt-out.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-case-mail-asks-integriq-before-it-is-sent-req-coo-001
 	 */
 	public function testATemplateWithoutACategoryRespectsTheOptOut(): void {
 		$service = $this->serviceWithCase(
@@ -955,4 +979,76 @@ class CaseEmailServiceTest extends TestCase {
 
 		$service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-1', to: 'burger@example.nl');
 	}//end testATemplateWithoutACategoryRespectsTheOptOut()
+	/**
+	 * A template naming a placeholder the case cannot fill is refused, naming each placeholder once.
+	 *
+	 * @return void
+	 */
+	public function testATemplateWithAnUnfillablePlaceholderIsRefused(): void {
+		$service = $this->serviceWithCase(
+			fromAddress: 'zaken@gemeente.nl',
+			allowlist: '*',
+			template: ['subject' => 'Zaak {{zaaknummer}}', 'body' => 'Beste {{contactNaam}}, zaak {{zaaknummer}}'],
+		);
+		$this->mailer->expects($this->never())->method('sendMessage');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Email not sent: the template names {{zaaknummer}}, {{contactNaam}}, which this case cannot fill.');
+
+		$service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-1', to: 'burger@example.nl');
+	}//end testATemplateWithAnUnfillablePlaceholderIsRefused()
+
+	/**
+	 * An unknown template is refused before anything is sent.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownTemplateIsRefused(): void {
+		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*', template: null);
+		$this->mailer->expects($this->never())->method('sendMessage');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Email template not found');
+
+		$service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-x', to: 'burger@example.nl');
+	}//end testAnUnknownTemplateIsRefused()
+
+	/**
+	 * Placeholders without a scalar value are reported once each.
+	 *
+	 * @return void
+	 */
+	public function testFindUnresolvedVariablesReportsMissingAndNonScalarValues(): void {
+		$unresolved = $this->service->findUnresolvedVariables(
+			template: '{{a}} {{b}} {{c}} {{b}}',
+			data: ['a' => 'x', 'b' => ['nested'], 'd' => 'y']
+		);
+
+		$this->assertSame(['b', 'c'], array_values($unresolved));
+	}//end testFindUnresolvedVariablesReportsMissingAndNonScalarValues()
+
+	/**
+	 * A case type's templates are the repository's.
+	 *
+	 * @return void
+	 */
+	public function testTemplatesForACaseTypeComeFromTheRepository(): void {
+		$repository = $this->createMock(CaseEmailRepository::class);
+		$repository->expects($this->once())->method('findTemplatesForCaseType')->with('type-1')
+			->willReturn([['id' => 'tpl-1']]);
+
+		$service = new CaseEmailService(
+			logger: $this->logger,
+			repository: $repository,
+			contactDirectory: new CaseContactDirectory(),
+			sending: new OutboundMailRules(
+				outbound: $this->outbound(),
+				allowlist: new RecipientAllowlist(appConfig: $this->appConfig),
+				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
+			),
+			timeline: $this->createMock(originalClassName: CaseTimeline::class),
+		);
+
+		$this->assertSame([['id' => 'tpl-1']], $service->getTemplatesForCaseType(caseTypeId: 'type-1'));
+	}//end testTemplatesForACaseTypeComeFromTheRepository()
 }//end class

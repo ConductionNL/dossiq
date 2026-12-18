@@ -21,8 +21,8 @@
  *  - A deepLink whose urlTemplate names a route the manifest does not carry
  *    turns a search result into a 404, and the search result still renders.
  *
- * @spec openspec/changes/contacts-you-can-find/specs/initiator-display/spec.md
- * @spec openspec/changes/contacts-you-can-find/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/specs/initiator-display/spec.md
+ * @spec openspec/specs/case-search-via-or-unified-search/spec.md
  */
 
 // The REAL implementation, by deep path: vitest.config.js aliases the bare

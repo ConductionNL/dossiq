@@ -30,18 +30,24 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
  * @param {string} tag The element it renders.
  * @return {object} The component.
  */
-function slotStub (name, tag) {
-  return {
-	name,
-	inheritAttrs: false,
-	props: ['type', 'variant', 'disabled', 'href', 'name', 'description'],
-	emits: ['click'],
-	template: `<${tag} :data-type="type" :data-variant="variant" :data-disabled="disabled ? 'true' : null" :data-href="href" :data-name="name" @click="$emit('click')"><slot /></${tag}>`,
+function slotStub(name, tag) {
+	return {
+		name,
+		inheritAttrs: false,
+		props: ['type', 'variant', 'disabled', 'href', 'name', 'description'],
+		emits: ['click'],
+		template: `<${tag} :data-type="type" :data-variant="variant" :data-disabled="disabled ? 'true' : null" :data-href="href" :data-name="name" @click="$emit('click')"><slot /></${tag}>`,
+	}
 }
-}
-vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: slotStub('NcButton', 'button') }))
-vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: slotStub('NcEmptyContent', 'div') }))
-vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: slotStub('NcNoteCard', 'aside') }))
+vi.mock('@nextcloud/vue/components/NcButton', () => ({
+	default: slotStub('NcButton', 'button'),
+}))
+vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({
+	default: slotStub('NcEmptyContent', 'div'),
+}))
+vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({
+	default: slotStub('NcNoteCard', 'aside'),
+}))
 
 const { default: DataSubjectRequestTab } =
 	await import('../../src/views/cases/components/DataSubjectRequestTab.vue')
@@ -81,41 +87,67 @@ describe('DataSubjectRequestTab on an erasure', () => {
 		expect(mockGet).not.toHaveBeenCalled()
 	})
 
-	it('posts the preview to the case\'s avg endpoint and then offers the run', async () => {
-		mockPost.mockResolvedValueOnce({ data: { report: { counts: { erase: { cases: 1 } }, protected: [] } } })
+	it("posts the preview to the case's avg endpoint and then offers the run", async () => {
+		mockPost.mockResolvedValueOnce({
+			data: { report: { counts: { erase: { cases: 1 } }, protected: [] } },
+		})
 		const w = await mountTab({ objectId: 'c 1', object: erasure })
 
 		await w.findAll('button')[0].trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/c%201/avg/erasure-preview')
-		expect(buttonLabels(w)).toEqual(['Take the preview', 'Run the approved erasure'])
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/c%201/avg/erasure-preview',
+		)
+		expect(buttonLabels(w)).toEqual([
+			'Take the preview',
+			'Run the approved erasure',
+		])
 		expect(w.findAll('button')[1].attributes('data-variant')).toBe('warning')
 	})
 
 	it('runs the erasure and draws an unfinished outcome as a warning', async () => {
-		mockPost.mockResolvedValueOnce({ data: { complete: false, withheld: [1], refused: [], failed: [2] } })
-		const w = await mountTab({ objectId: 'c1', object: { ...erasure, erasureCounts: { erase: { cases: 1 } } } })
+		mockPost.mockResolvedValueOnce({
+			data: { complete: false, withheld: [1], refused: [], failed: [2] },
+		})
+		const w = await mountTab({
+			objectId: 'c1',
+			object: { ...erasure, erasureCounts: { erase: { cases: 1 } } },
+		})
 
 		await w.findAll('button')[1].trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/c1/avg/erasure-run')
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/c1/avg/erasure-run',
+		)
 		const card = w.findAll('aside').at(-1)
 		expect(card.attributes('data-type')).toBe('warning')
-		expect(card.text()).toBe('The erasure did not finish. 2 records still hold this person.')
+		expect(card.text()).toBe(
+			'The erasure did not finish. 2 records still hold this person.',
+		)
 	})
 
 	it('draws a finished outcome as success', async () => {
-		const w = await mountTab({ objectId: 'c1', object: { ...erasure, erasureOutcome: { complete: true } } })
+		const w = await mountTab({
+			objectId: 'c1',
+			object: { ...erasure, erasureOutcome: { complete: true } },
+		})
 
 		const card = w.find('aside')
 		expect(card.attributes('data-type')).toBe('success')
 		expect(card.text()).toBe('The platform reports the erasure complete.')
 	})
 
-	it('shows the server\'s refusal message and rule, and is no longer busy', async () => {
-		mockPost.mockRejectedValueOnce({ response: { data: { error: 'erasure-not-approved', message: 'Approve the erasure first.' } } })
+	it("shows the server's refusal message and rule, and is no longer busy", async () => {
+		mockPost.mockRejectedValueOnce({
+			response: {
+				data: {
+					error: 'erasure-not-approved',
+					message: 'Approve the erasure first.',
+				},
+			},
+		})
 		const w = await mountTab({ objectId: 'c1', object: erasure })
 
 		await w.findAll('button')[0].trigger('click')
@@ -144,18 +176,34 @@ describe('DataSubjectRequestTab on an erasure', () => {
 
 describe('DataSubjectRequestTab on an access request', () => {
 	it('reads the export state on mount and offers the download once it is served', async () => {
-		mockGet.mockResolvedValueOnce({ data: { exportId: 'e/1', downloadable: true, expired: false } })
-		const w = await mountTab({ objectId: 'c1', object: { dataSubjectRequestType: 'inzage' } })
+		mockGet.mockResolvedValueOnce({
+			data: { exportId: 'e/1', downloadable: true, expired: false },
+		})
+		const w = await mountTab({
+			objectId: 'c1',
+			object: { dataSubjectRequestType: 'inzage' },
+		})
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/c1/avg/subject-export')
-		expect(buttonLabels(w)).toEqual(['Ask for the export', 'Download the export'])
-		expect(w.findAll('button')[1].attributes('data-href'))
-			.toBe('/apps/openregister/api/gdpr/subject-exports/e%2F1/download')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/c1/avg/subject-export',
+		)
+		expect(buttonLabels(w)).toEqual([
+			'Ask for the export',
+			'Download the export',
+		])
+		expect(w.findAll('button')[1].attributes('data-href')).toBe(
+			'/apps/openregister/api/gdpr/subject-exports/e%2F1/download',
+		)
 	})
 
 	it('says the export expired and offers no download', async () => {
-		mockGet.mockResolvedValueOnce({ data: { exportId: 'e1', downloadable: false, expired: true } })
-		const w = await mountTab({ objectId: 'c1', object: { dataSubjectRequestType: 'correctie' } })
+		mockGet.mockResolvedValueOnce({
+			data: { exportId: 'e1', downloadable: false, expired: true },
+		})
+		const w = await mountTab({
+			objectId: 'c1',
+			object: { dataSubjectRequestType: 'correctie' },
+		})
 
 		expect(w.find('aside').text()).toBe('This export expired. Ask for it again.')
 		expect(w.text()).not.toContain('The platform is still assembling the file.')
@@ -163,23 +211,37 @@ describe('DataSubjectRequestTab on an access request', () => {
 	})
 
 	it('says the file is still being assembled while an export exists but is not served', async () => {
-		mockGet.mockResolvedValueOnce({ data: { exportId: 'e1', downloadable: false, expired: false } })
-		const w = await mountTab({ objectId: 'c1', object: { dataSubjectRequestType: 'inzage' } })
+		mockGet.mockResolvedValueOnce({
+			data: { exportId: 'e1', downloadable: false, expired: false },
+		})
+		const w = await mountTab({
+			objectId: 'c1',
+			object: { dataSubjectRequestType: 'inzage' },
+		})
 
 		expect(w.find('p').text()).toBe('The platform is still assembling the file.')
 		expect(w.find('aside').exists()).toBe(false)
 	})
 
 	it('asks for the export, then reads its state again', async () => {
-		mockGet.mockResolvedValueOnce({ data: { exportId: '', downloadable: false, expired: false } })
+		mockGet.mockResolvedValueOnce({
+			data: { exportId: '', downloadable: false, expired: false },
+		})
 		mockPost.mockResolvedValueOnce({ data: {} })
-		mockGet.mockResolvedValueOnce({ data: { exportId: 'e9', downloadable: true, expired: false } })
-		const w = await mountTab({ objectId: 'c1', object: { dataSubjectRequestType: 'inzage' } })
+		mockGet.mockResolvedValueOnce({
+			data: { exportId: 'e9', downloadable: true, expired: false },
+		})
+		const w = await mountTab({
+			objectId: 'c1',
+			object: { dataSubjectRequestType: 'inzage' },
+		})
 
 		await w.findAll('button')[0].trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/c1/avg/subject-export')
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/c1/avg/subject-export',
+		)
 		expect(mockGet).toHaveBeenCalledTimes(2)
 		expect(w.vm.exportState.exportId).toBe('e9')
 	})
@@ -189,7 +251,9 @@ describe('DataSubjectRequestTab on any other case', () => {
 	it('says there is nothing to erase or export and asks the platform nothing', async () => {
 		const w = await mountTab({ objectId: 'c1' })
 
-		expect(w.find('div[data-name]').attributes('data-name')).toBe('Not a data subject request')
+		expect(w.find('div[data-name]').attributes('data-name')).toBe(
+			'Not a data subject request',
+		)
 		expect(w.findAll('button')).toHaveLength(0)
 		expect(mockGet).not.toHaveBeenCalled()
 		expect(mockPost).not.toHaveBeenCalled()

@@ -41,7 +41,10 @@ async function suppressOverlays(page: Page): Promise<void> {
 		try {
 			window.localStorage.setItem('cn-walkthrough-seen:dossiq', '999.0.0')
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:dossiq:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:dossiq:${v}`,
+					'1',
+				)
 			}
 		} catch {
 			// No localStorage: the overlays stay, the clicks below would show it.
@@ -56,8 +59,12 @@ async function suppressOverlays(page: Page): Promise<void> {
  */
 async function openDashboard(page: Page): Promise<void> {
 	await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible({ timeout: 30_000 })
-	await expect(page.locator('#content').getByText(WIDGET, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByRole('heading', { name: 'Dashboard', exact: true }),
+	).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator('#content').getByText(WIDGET, { exact: true }).first(),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 /**
@@ -77,7 +84,9 @@ function followedWidgets(page: Page) {
  */
 async function clearEdits(page: Page): Promise<void> {
 	const token = await page.evaluate(() => (window as any).OC?.requestToken ?? '')
-	const res = await page.request.delete(OVERRIDE, { headers: { requesttoken: token } })
+	const res = await page.request.delete(OVERRIDE, {
+		headers: { requesttoken: token },
+	})
 	expect([200, 204, 404]).toContain(res.status())
 }
 
@@ -89,7 +98,10 @@ async function clearEdits(page: Page): Promise<void> {
  * @return The page.
  */
 async function otherHandler(browser: Browser, baseURL: string): Promise<Page> {
-	const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await suppressOverlays(page)
 	await login(page, OTHER_USER, OTHER_PASS)
@@ -99,7 +111,11 @@ async function otherHandler(browser: Browser, baseURL: string): Promise<Page> {
 test.describe('The administrator arranges the Dashboard in buildiq edit mode', () => {
 	test.setTimeout(240_000)
 
-	test('a widget added and saved is there after a reload and for a second handler', async ({ page, browser, baseURL }) => {
+	test('a widget added and saved is there after a reload and for a second handler', async ({
+		page,
+		browser,
+		baseURL,
+	}) => {
 		await suppressOverlays(page)
 		await page.goto('/index.php/apps/dossiq/', { waitUntil: 'domcontentloaded' })
 		const buildiqEnabled = (await page.request.get(OVERRIDE)).status() !== 404
@@ -114,12 +130,18 @@ test.describe('The administrator arranges the Dashboard in buildiq edit mode', (
 		await page.getByText('Edit page', { exact: true }).click()
 		await menu.click()
 		await page.getByText('Add widget…', { exact: true }).click()
-		const preset = page.locator('[data-testid^="cn-add-widget-modal-preset-"]').filter({ hasText: WIDGET })
+		const preset = page
+			.locator('[data-testid^="cn-add-widget-modal-preset-"]')
+			.filter({ hasText: WIDGET })
 		await expect(preset).toBeVisible()
 		await preset.click()
 		await expect(preset).toBeHidden()
 
-		const saved = page.waitForResponse((r) => r.url().includes('/apps/buildiq/api/app-overrides/dossiq') && r.request().method() === 'PUT')
+		const saved = page.waitForResponse(
+			(r) =>
+				r.url().includes('/apps/buildiq/api/app-overrides/dossiq')
+				&& r.request().method() === 'PUT',
+		)
 		await menu.click()
 		await page.getByText('Save page', { exact: true }).click()
 		expect((await saved).status()).toBe(200)

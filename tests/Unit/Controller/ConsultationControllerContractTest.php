@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccessGuard
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationAccess
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class ConsultationControllerContractTest extends TestCase {
 
@@ -140,7 +141,7 @@ class ConsultationControllerContractTest extends TestCase {
 			consultationService: $this->consultationService,
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
-			caseAccess: $this->createMock(\OCA\Dossiq\Service\CaseAccessGuard::class),
+			caseAccess: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 			serviceAccount: $this->createMock(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class),
 		);
 	}//end guard()

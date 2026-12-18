@@ -22,8 +22,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,8 +40,8 @@ use Throwable;
 /**
  * The drain's store calls, over one drain setup.
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PortalDrainCalls {
 	use SearchesObjects;
@@ -52,7 +52,7 @@ final class PortalDrainCalls {
 	 * @param PortalDrainSetup $setup          The object service, form submit, admin, register and schemas.
 	 * @param string           $deliveredField The source property the case id is written to.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly PortalDrainSetup $setup,
@@ -65,7 +65,7 @@ final class PortalDrainCalls {
 	 *
 	 * @return callable(array): string
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function existingCase(): callable {
 		return fn (array $source): string => $this->caseHolding(source: $source);
@@ -76,7 +76,7 @@ final class PortalDrainCalls {
 	 *
 	 * @return callable(array): array
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function submitter(): callable {
 		return fn (array $case): array => $this->submit(case: $case);
@@ -87,7 +87,7 @@ final class PortalDrainCalls {
 	 *
 	 * @return callable(array, string): void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function sourceMarker(): callable {
 		return function (array $source, string $caseId): void {
@@ -102,7 +102,7 @@ final class PortalDrainCalls {
 	 *
 	 * @return array<string, mixed> `id`, or `findings`.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function submit(array $case): array {
 		try {
@@ -132,7 +132,7 @@ final class PortalDrainCalls {
 	 *
 	 * @return string The case id, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseHolding(array $source): string {
 		$sourceId = trim((string)($source['id'] ?? ''));
@@ -158,7 +158,7 @@ final class PortalDrainCalls {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function markSource(array $source, string $caseId): void {
 		$sourceId = (string)($source['id'] ?? '');

@@ -16,7 +16,7 @@
  *   2. the declared sources are the eight the design names, by name
  *   3. what a reader may do to an item cannot remove live work
  *
- * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+ * @spec openspec/specs/add-work-queue/spec.md
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -84,6 +84,11 @@ describe('every mechanism reaches the queue by declaring itself', () => {
 			// record existed and the person who had to act on it found out by
 			// opening the case.
 			'OpenIncidentSource',
+			// #7917. A supplier qualification ending within 90 days (or ended)
+			// is a renewal the account manager has to chase; the rule
+			// qualificationExpiringOfficers asks a person, so it declares a
+			// source rather than reaching them only by notification.
+			'QualificationRenewalSource',
 		])
 	})
 
@@ -121,14 +126,21 @@ describe('every mechanism reaches the queue by declaring itself', () => {
 			hide: '/apps/dossiq/api/personal-queue/groups/{group}/hide',
 			show: '/apps/dossiq/api/personal-queue/groups/{group}/show',
 			emptyText: 'Nothing is waiting on you.',
+			// #8104: a folded report group reads as one item with its count
+			// ("200 reports in this group") under the title.
+			subField: 'groupNote',
 		})
-		expect(page('PersonalQueue').config.layout.map((cell) => cell.widgetId)).toEqual([widgets[0].id])
+		expect(
+			page('PersonalQueue').config.layout.map((cell) => cell.widgetId),
+		).toEqual([widgets[0].id])
 	})
 
 	it('plans an item through the library action dialog, which refreshes the queue', () => {
 		// CnActionDialog posts the item and fires `cn:page:refresh`, and the
 		// work queue reads again on that channel.
-		const plan = page('PersonalQueue').config.headerActions.find((action) => action.id === 'plan-item')
+		const plan = page('PersonalQueue').config.headerActions.find(
+			(action) => action.id === 'plan-item',
+		)
 		expect(plan.type).toBe('open-modal')
 		expect(plan.target).toBe('CnActionDialog')
 		expect(plan.label).toBe('Plan an item')
@@ -136,11 +148,18 @@ describe('every mechanism reaches the queue by declaring itself', () => {
 			method: 'POST',
 			url: '/apps/dossiq/api/personal-queue/planned-items',
 		})
-		expect(plan.props.config.fields.map((field) => field.field)).toEqual(['template', 'title', 'startsAt'])
+		expect(plan.props.config.fields.map((field) => field.field)).toEqual([
+			'template',
+			'title',
+			'startsAt',
+		])
 	})
 
 	it('keeps the way back to My work', () => {
-		expect(page('PersonalQueue').config.breadcrumb).toEqual({ label: 'My work', route: 'MyWorkHome' })
+		expect(page('PersonalQueue').config.breadcrumb).toEqual({
+			label: 'My work',
+			route: 'MyWorkHome',
+		})
 	})
 })
 
@@ -159,7 +178,9 @@ describe('the page is a page, and not a second case index', () => {
 		// Two different questions. The team queue is every open case nobody has
 		// picked up, a team surface and a view of Cases now; `PersonalQueue` is
 		// one person's own, across stores, and stays a page.
-		const teamQueue = page('Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue')
+		const teamQueue = page('Cases').config.defaultSavedViews.find(
+			(view) => view.slug === 'team-queue',
+		)
 		expect(teamQueue.overrides.lockedFilters.assignee).toBe('IS NULL')
 		expect(page('Queue')).toBeUndefined()
 		expect(page('PersonalQueue').type).toBe('dashboard')

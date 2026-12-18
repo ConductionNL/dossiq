@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
+use RuntimeException;
 
 /**
  * A declared move on a loaded case: the ask, the case as read and the transition it takes.
@@ -34,6 +35,21 @@ final class TransitionStep {
 		public readonly array $transition,
 	) {
 	}//end __construct()
+
+	/**
+	 * Refuse a transition that names no target status.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the transition names no target status.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function assertHasTarget(): void {
+		if ($this->toStatus() === '') {
+			throw new RuntimeException('transition_missing_to_status');
+		}
+	}//end assertHasTarget()
 
 	/**
 	 * The same move on another copy of the case, such as the one just saved.
@@ -90,7 +106,7 @@ final class TransitionStep {
 	 * @return array<string, mixed> The move as CaseMoveLedger records and dispatches it.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function move(?string $comment, array $evaluatedGuards): array {
 		return [
@@ -124,42 +140,4 @@ final class TransitionStep {
 			);
 		}
 	}//end assertStartsFromCurrent()
-
-	/**
-	 * Refuse a move by a user outside the groups it is open to.
-	 *
-	 * @param bool $authorized Whether the acting user is in one of those groups.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When the user is not.
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	public function assertGroupAuthorized(bool $authorized): void {
-		if ($authorized === false) {
-			throw new RefusedException(
-				rule: 'transition-unauthorized',
-				sentence: 'You are not in a group this move is open to.',
-				status: RefusedException::STATUS_FORBIDDEN,
-			);
-		}
-	}//end assertGroupAuthorized()
-
-	/**
-	 * Refuse a move whose server-side guard evaluation failed.
-	 *
-	 * @param array<int, array<string, mixed>> $failed The failed guards, in evaluation order.
-	 *
-	 * @return void
-	 *
-	 * @throws GuardFailedException When any guard failed.
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	public function assertGuardsPassed(array $failed): void {
-		if (count($failed) > 0) {
-			throw new GuardFailedException(failedGuards: $failed);
-		}
-	}//end assertGuardsPassed()
 }//end class

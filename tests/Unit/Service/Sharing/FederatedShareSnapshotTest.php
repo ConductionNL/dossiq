@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Sharing\FederatedShareSnapshot
  * @uses   \OCA\Dossiq\Service\Sharing\FederatedShareRequest
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class FederatedShareSnapshotTest extends TestCase {
 
@@ -153,4 +153,18 @@ final class FederatedShareSnapshotTest extends TestCase {
 		self::assertSame(expected: ['id' => 's-1'], actual: $snapshot->recordOf(saved: $entity));
 		self::assertSame(expected: ['id' => 's-2'], actual: $snapshot->recordOf(saved: ['id' => 's-2']));
 	}//end testARevokedSnapshotAndItsSavedRecord()
+
+	/**
+	 * An undelivered snapshot is closed as revoked, without anyone named as revoking it.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeliveredSnapshotIsClosedWithoutARevoker(): void {
+		$closed = (new FederatedShareSnapshot())->undelivered(shareData: ['caseId' => 'case-1', 'status' => 'pending']);
+
+		self::assertSame(expected: 'revoked', actual: $closed['status']);
+		self::assertSame(expected: 'case-1', actual: $closed['caseId']);
+		self::assertArrayNotHasKey(key: 'revokedBy', array: $closed);
+		self::assertNotFalse(condition: \DateTime::createFromFormat(\DateTimeInterface::ATOM, $closed['revokedAt']));
+	}//end testAnUndeliveredSnapshotIsClosedWithoutARevoker()
 }//end class

@@ -34,7 +34,6 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
-	updateObject,
 } from '../helpers/fixtures.ts'
 import { dismissSupportDialog } from '../helpers/nav.ts'
 
@@ -165,30 +164,11 @@ async function seedParentWithSubCase(
 async function seedParentWithChildren(options: {
 	children: Array<Record<string, unknown>>
 	title?: string
-}): Promise<{ parentId: string; children: any[]; statusName: string }> {
+}): Promise<{ parentId: string; children: any[]; statusNames: string[] }> {
 	const api = await request.newContext({ storageState: STORAGE_STATE })
 	try {
 		const token = await getRequestToken(api)
 		const caseType = await ensureCaseType(api, token)
-
-		// A status of this run's own, so the Status column can be asserted
-		// against a value nothing else on the instance holds. `case.status` is
-		// a `$ref` to a statusType, so the column cannot be checked without
-		// one, and picking whatever status the demo data happens to use would
-		// make the assertion pass on another case's row.
-		//
-		// ONE PER RUN, cached, and not one per call. Six calls would leave six
-		// statusType rows on an instance whose teardown deliberately sweeps no
-		// cases (see `afterAll`), and every seeded case REFERENCES this row, so
-		// a teardown that removed it would leave dangling references behind
-		// rather than clean up — the failure mode `sweepPrefix`'s child-first
-		// ordering exists to avoid. One row is the smallest residue that still
-		// makes the column assertable.
-		const { id: statusId, name: statusName } = await ensureSubCaseStatus(
-			api,
-			token,
-			caseType.id,
-		)
 
 		const parent = await seedCase(api, token, {
 			title: options.title ?? `${RUN_PREFIX} deelzaak parent`,
@@ -199,11 +179,11 @@ async function seedParentWithChildren(options: {
 
 		const children: any[] = []
 		for (const [index, fields] of options.children.entries()) {
-			// Created in its lifecycle's initial state, THEN moved to this run's
-			// status. OpenRegister refuses a create that sets any other state
-			// ("A new object starts in <initial>; <status> cannot be set when it
-			// is created", 422), which turned every leg of this file red before
-			// it reached the page.
+			// Left in its lifecycle's initial status. Case status moves on
+			// OpenRegister's edges (dossiq#8543), so a status this run added to
+			// a shared case type is not one its lifecycle knows, and the PATCH
+			// that moved the child there was refused (422, no transition). The
+			// Status column is asserted against the status the child holds.
 			const created = await seedCase(api, token, {
 				title: `${RUN_PREFIX} deelzaak child ${index + 1}`,
 				caseType: caseType.id,
@@ -211,10 +191,29 @@ async function seedParentWithChildren(options: {
 				description: 'Seeded by deelzaak-support.spec.ts (section legs).',
 				...fields,
 			})
-			await updateObject(api, token, 'case', objectId(created), { status: statusId })
 			children.push(await showObject(api, 'case', objectId(created)))
 		}
-		return { parentId, children, statusName }
+		// The page prints the status in the reader's language (the stored
+		// 'Ontvangen' reads 'Received' in English), so both spellings count.
+		const statusNames: string[] = []
+		if (children.length > 0) {
+			const statusId = String(children[0].status ?? '')
+			statusNames.push(
+				String((await showObject(api, 'statusType', statusId)).name ?? ''),
+			)
+			const english = await api.get(
+				`/index.php/apps/openregister/api/objects/dossiq/statusType/${statusId}`,
+				{ headers: { 'OCS-APIRequest': 'true', 'Accept-Language': 'en' } },
+			)
+			statusNames.push(
+				String((await english.json().catch(() => ({})))?.name ?? ''),
+			)
+		}
+		return {
+			parentId,
+			children,
+			statusNames: statusNames.filter((name) => name !== ''),
+		}
 	} finally {
 		await api.dispose()
 	}
@@ -240,39 +239,6 @@ function subCasesSection(page) {
 
 /** The uid the sub-case fixtures assign, so the Assignee column has a value. */
 const SUB_CASE_ASSIGNEE = 'admin'
-
-/** The one statusType this run's sub-cases share, created on first use. */
-let subCaseStatus: { id: string; name: string } | null = null
-
-/**
- * The statusType every seeded sub-case in this file points at.
- *
- * Created once per run and memoised. See the call site for why one shared row
- * rather than one per fixture: the seeded cases reference it, and this file
- * deliberately sweeps no cases, so each extra statusType would be residue that
- * cannot safely be removed while a case still names it.
- *
- * @param  api        Authenticated request context.
- * @param  token      CSRF request-token.
- * @param  caseTypeId The case type the status belongs to.
- * @return The status id and its name.
- */
-async function ensureSubCaseStatus(
-	api: APIRequestContext,
-	token: string,
-	caseTypeId: string,
-): Promise<{ id: string; name: string }> {
-	if (subCaseStatus !== null) return subCaseStatus
-	const name = `${RUN_PREFIX} Deelzaak status`
-	const created = await createObject(api, token, 'statusType', {
-		name,
-		caseType: caseTypeId,
-		order: 1,
-		isFinal: false,
-	})
-	subCaseStatus = { id: objectId(created), name }
-	return subCaseStatus
-}
 
 /**
  * Quote a value for use inside a `RegExp`.
@@ -306,10 +272,18 @@ function deadlineSpellings(iso: string): RegExp {
 			escapeForRegExp(`${day}/${month}/${year}`),
 			// The medium forms the list's date formatter prints in the two
 			// languages the suite runs in ("Jan 20, 2027", "20 jan 2027").
-			...['en-US', 'nl-NL'].map((locale) => escapeForRegExp(
-				new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
-					.toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric' }),
-			)),
+			...['en-US', 'nl-NL'].map((locale) =>
+				escapeForRegExp(
+					new Date(
+						Date.UTC(Number(year), Number(month) - 1, Number(day)),
+					).toLocaleDateString(locale, {
+						day: 'numeric',
+						month: 'short',
+						timeZone: 'UTC',
+						year: 'numeric',
+					}),
+				),
+			),
 		].join('|'),
 	)
 }
@@ -385,9 +359,7 @@ async function openSubCasesSectionOrSkip(page, onCase?: string) {
 			async () =>
 				(await panel.locator('.viewTable, table').count())
 				+ (await panel
-					.getByText(
-						/No sub-cases yet|Nog geen deelzaken|geen deelzaken/i,
-					)
+					.getByText(/No sub-cases yet|Nog geen deelzaken|geen deelzaken/i)
 					.count()),
 			{
 				timeout: 20_000,
@@ -443,7 +415,7 @@ test.describe('Sub-case count badge (deelzaak-support REQ — case list)', () =>
 		// 🔴 THE OLD LOCATOR WAS DUTCH AND THE INSTANCE IS ENGLISH.
 		// It matched `/\d+ deelzaken/i`. `subCaseCountBadge()` in
 		// src/utils/subCaseHelpers.js returns `t('dossiq', '{count}
-		// sub-cases')`, and "N deelzaken" is only what l10n/nl.json renders
+		// sub-cases')`, and "N deelzaken" is only what l10n/source/nl.json renders
 		// that into. So on the English CI instance the badge is on the page and
 		// the assertion could not see it, which is why the old body could only
 		// ever take its own "no badge present" branch. Both spellings now.
@@ -538,7 +510,7 @@ test.describe('Sub-cases list + create (deelzaak-support REQ — section / creat
 		// fields because it cannot be: it is read-only and materialised from
 		// `startDate`, so the fixture reads the stored row back and this test
 		// asserts the value the server computed.
-		const { parentId, children, statusName } = await seedParentWithChildren({
+		const { parentId, children, statusNames } = await seedParentWithChildren({
 			children: [{ assignee: SUB_CASE_ASSIGNEE, startDate: '2026-09-01' }],
 		})
 		const child = children[0]
@@ -602,7 +574,9 @@ test.describe('Sub-cases list + create (deelzaak-support REQ — section / creat
 			'the row must carry the status the sub-case was seeded with',
 		).toContainText(
 			new RegExp(
-				`${escapeForRegExp(String(child.status))}|${escapeForRegExp(statusName)}`,
+				[String(child.status), ...statusNames]
+					.map(escapeForRegExp)
+					.join('|'),
 			),
 		)
 
@@ -711,8 +685,12 @@ test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigatio
 		await api.dispose()
 		const parentNumber = String(parent?.identifier ?? '')
 		const childNumber = String(child?.identifier ?? '')
-		expect(parentNumber, 'the seeded parent must carry a case number').not.toBe('')
-		expect(childNumber, 'the seeded sub-case must carry a case number').not.toBe('')
+		expect(parentNumber, 'the seeded parent must carry a case number').not.toBe(
+			'',
+		)
+		expect(childNumber, 'the seeded sub-case must carry a case number').not.toBe(
+			'',
+		)
 
 		await page.goto(`/index.php/apps/dossiq/cases/${objectId(child)}`, {
 			waitUntil: 'domcontentloaded',
@@ -723,13 +701,23 @@ test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigatio
 		await expect(
 			trail(page).locator('[data-testid^="cn-breadcrumbs-crumb-"]'),
 			'the trail must read All cases / parent number / own number',
-		).toHaveText([/^(All cases|Alle zaken)$/, parentNumber, childNumber], { timeout: 30_000 })
+		).toHaveText([/^(All cases|Alle zaken)$/, parentNumber, childNumber], {
+			timeout: 30_000,
+		})
 
 		// The parent's number is the way BACK.
-		const back = trail(page).getByRole('link', { name: parentNumber, exact: true })
-		await expect(back, 'the parent number in the trail must be a link').toHaveCount(1)
+		const back = trail(page).getByRole('link', {
+			name: parentNumber,
+			exact: true,
+		})
+		await expect(
+			back,
+			'the parent number in the trail must be a link',
+		).toHaveCount(1)
 		await back.click()
-		await expect(page).toHaveURL(new RegExp(`/cases/${parentId}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/cases/${parentId}`), {
+			timeout: 30_000,
+		})
 
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 	})
@@ -878,7 +866,10 @@ async function validateSubCase(
  * @param id   The case to open.
  */
 async function openSubCasesPage(page, id: string): Promise<void> {
-	expect(await openSubCasesSectionOrSkip(page, id), 'the case page must open').toBe(true)
+	expect(
+		await openSubCasesSectionOrSkip(page, id),
+		'the case page must open',
+	).toBe(true)
 	await expect(subCasesSection(page)).toBeVisible({ timeout: 30_000 })
 	await expect(page.locator('body')).not.toContainText('Internal Server Error')
 }
@@ -949,7 +940,6 @@ test.describe('Deelzaak creation eligibility', () => {
 				parentCase: eligibleParentId,
 			}),
 		)
-
 	})
 
 	test.afterAll(async () => {
@@ -975,6 +965,7 @@ test.describe('Deelzaak creation eligibility', () => {
 	})
 
 	// @e2e deelzaak-support::create-sub-case-from-parent-case-detail
+	// @e2e case-management::cm-18d-sub-case-type-restrictions-v1
 	test('an eligible parent offers Create sub-case, filtered to its own subCaseTypes, and the created case carries parentCase', async ({
 		page,
 	}) => {
@@ -1061,11 +1052,17 @@ test.describe('Deelzaak creation eligibility', () => {
 		// failed to draw.
 		await openSubCasesPage(page, barrenParentId)
 		await createControl(page).first().click()
-		const dialog = page.getByRole('dialog').filter({ hasText: /Create sub-case|Deelzaak aanmaken/ })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: /Create sub-case|Deelzaak aanmaken/ })
 		await expect(
 			dialog.getByText(/The parent case type does not allow any sub-cases/i),
 		).toBeVisible({ timeout: 15_000 })
-		await expect(dialog.getByRole('button', { name: /^(Create sub-case|Deelzaak aanmaken)$/ })).toHaveCount(0)
+		await expect(
+			dialog.getByRole('button', {
+				name: /^(Create sub-case|Deelzaak aanmaken)$/,
+			}),
+		).toHaveCount(0)
 	})
 
 	// @e2e deelzaak-support::sub-case-creation-blocked-when-parent-case-is-closed
@@ -1090,7 +1087,9 @@ test.describe('Deelzaak creation eligibility', () => {
 		// The section SAYS why, which is how a refusal is told apart from a
 		// section that failed to draw the control.
 		await expect(
-			subCasesSection(page).getByText(/This case is closed; sub-cases can no longer be added|Deze zaak is gesloten; er kunnen geen deelzaken meer worden toegevoegd/),
+			subCasesSection(page).getByText(
+				/This case is closed; sub-cases can no longer be added|Deze zaak is gesloten; er kunnen geen deelzaken meer worden toegevoegd/,
+			),
 		).toBeVisible({ timeout: 15_000 })
 	})
 
@@ -1115,7 +1114,9 @@ test.describe('Deelzaak creation eligibility', () => {
 		await openSubCasesPage(page, subCaseId)
 		await expect(createControl(page)).toHaveCount(0)
 		await expect(
-			subCasesSection(page).getByText(/Sub-cases cannot themselves have sub-cases|Deelzaken kunnen zelf geen deelzaken hebben/),
+			subCasesSection(page).getByText(
+				/Sub-cases cannot themselves have sub-cases|Deelzaken kunnen zelf geen deelzaken hebben/,
+			),
 		).toBeVisible({ timeout: 15_000 })
 	})
 })

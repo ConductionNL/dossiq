@@ -39,6 +39,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Remedy\RemedyLodging
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RemedyLodgingFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;

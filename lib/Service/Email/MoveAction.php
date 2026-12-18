@@ -38,6 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Files a message in another folder, and records it.
@@ -80,6 +81,7 @@ class MoveAction implements MoveActionInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function move(
 		InboundMessage $message,
 		string $target,

@@ -183,8 +183,8 @@ describe('the Cases index', () => {
 		expect(chip('Closed').filter.isFinalStatus).toBe(true)
 	})
 
-	it('draws the Status column through the library badge in the status colour', () => {
-		expect(casesColumn('status').widget).toBe('badge')
+	it('draws the Status column through the library badge in the status colour, inside the quick status cell (REQ-CM-05)', () => {
+		expect(casesColumn('status').widget).toBe('case-status-quick')
 		expect(casesColumn('status').widgetProps.resolve.colorField).toBe('colour')
 	})
 
@@ -398,15 +398,23 @@ describe('the Case types index shows one row per case type', () => {
 
 	it('counts All, Published and Draft as board DqCaseTypes draws them', () => {
 		const tabs = chips().filter((chip) => chip.showCount === true)
-		expect(tabs.map((chip) => [chip.label, chip.filter.isDraft])).toEqual([['All', undefined], ['Published', false], ['Draft', true]])
-		expect(tabs.every((chip) => chip.filter.supersededBy === 'IS NULL')).toBe(true)
+		expect(tabs.map((chip) => [chip.label, chip.filter.isDraft])).toEqual([
+			['All', undefined],
+			['Published', false],
+			['Draft', true],
+		])
+		expect(tabs.every((chip) => chip.filter.supersededBy === 'IS NULL')).toBe(
+			true,
+		)
 	})
 
 	it('spells the empty test as the sentinel the team queue uses', () => {
 		// `assignee: "IS NULL"` is the literal sentinel every OpenRegister
 		// condition builder matches by value. A different spelling here would
 		// contribute no condition at all and list every version.
-		const queue = page('Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides.lockedFilters.assignee
+		const queue = page('Cases').config.defaultSavedViews.find(
+			(view) => view.slug === 'team-queue',
+		).overrides.lockedFilters.assignee
 		expect(chips()[0].filter.supersededBy).toBe(queue)
 	})
 
@@ -423,16 +431,24 @@ describe('the Case types index shows one row per case type', () => {
 		const shipped = chips().find((chip) => chip.label === 'Shipped')
 		expect(shipped.filter).toEqual({ supersededBy: 'IS NULL', shipped: true })
 		expect(shipped.default).toBeUndefined()
-		expect(labels.indexOf('Shipped')).toBeLessThan(labels.indexOf('All versions'))
+		expect(labels.indexOf('Shipped')).toBeLessThan(
+			labels.indexOf('All versions'),
+		)
 		expect(labels.at(-1)).toBe('All versions')
 		expect(schema('caseType').properties.shipped.facetable).toBe(true)
 	})
 
 	// @spec openspec/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
 	it('reads each row as Shipped or Own', () => {
-		const origin = page('CaseTypes').config.columns.find((column) => column.key === 'shipped')
+		const origin = page('CaseTypes').config.columns.find(
+			(column) => column.key === 'shipped',
+		)
 		expect(origin.label).toBe('Origin')
-		expect(origin.widgetProps).toEqual({ trueLabel: 'Shipped', falseLabel: 'Own', pill: true })
+		expect(origin.widgetProps).toEqual({
+			trueLabel: 'Shipped',
+			falseLabel: 'Own',
+			pill: true,
+		})
 		expect(schema('caseType').properties.shipped.type).toBe('boolean')
 	})
 
@@ -567,17 +583,20 @@ describe('attributes are in folders', () => {
 	})
 
 	it('shows the category as a column too', () => {
-		expect(attributes().config.columns).toContain('category')
-		expect(attributes().config.columns).toContain('name')
+		const keys = attributes().config.columns.map((column) =>
+			typeof column === 'string' ? column : column.key,
+		)
+		expect(keys).toContain('category')
+		expect(keys).toContain('name')
 	})
 
 	it('binds every column to a property the schema declares', () => {
 		const properties = Object.keys(schema('propertyDefinition').properties)
 		for (const column of attributes().config.columns) {
-			expect(
-				properties,
-				`${column} is a propertyDefinition property`,
-			).toContain(column)
+			const key = typeof column === 'string' ? column : column.key
+			expect(properties, `${key} is a propertyDefinition property`).toContain(
+				key,
+			)
 		}
 	})
 
@@ -673,7 +692,7 @@ describe('the header actions', () => {
 	const action = (id) =>
 		page('CaseTypeDetail').config.headerActions.find((entry) => entry.id === id)
 
-	it('offers Export, Import, Duplicate, New version, Deprecate and Publish', () => {
+	it('offers Export, Import, Duplicate, New version, Deprecate, Withdraw, Restore and Publish', () => {
 		// Sentence case throughout, and the order is the one an author meets
 		// them in: what the type IS, then what to do with it, then the two acts
 		// that make the next version and close the last one.
@@ -685,6 +704,8 @@ describe('the header actions', () => {
 			'Duplicate',
 			'New version',
 			'Deprecate',
+			'Withdraw',
+			'Restore',
 			'Publish',
 		])
 	})

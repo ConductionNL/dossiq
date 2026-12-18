@@ -6,6 +6,7 @@
  * then batch-fetch tasks per case (DD-01 fallback strategy).
  */
 
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { useObjectStore } from '../store/modules/object.js'
 
 /**
@@ -169,7 +170,7 @@ function daysText(diffDays) {
 	if (diffDays === 0) {
 		return t('dossiq', 'Due today')
 	}
-	return t('dossiq', '{days} days', { days: diffDays })
+	return n('dossiq', '{days} day', '{days} days', diffDays, { days: diffDays })
 }
 
 /**

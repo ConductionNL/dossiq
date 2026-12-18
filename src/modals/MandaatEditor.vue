@@ -6,10 +6,8 @@
   file under src/modals/ per ADR-004. NcSelect inputs declare inputLabel.
 -->
 <template>
-	<NcModal :name="title" size="large" @close="$emit('close')">
+	<CnDialog :name="title" width="wizard" size="large" @closing="$emit('close')">
 		<div class="mandaat-editor">
-			<h2>{{ title }}</h2>
-
 			<div class="form-group">
 				<label class="required" for="me-num">{{
 					t('dossiq', 'Mandate number')
@@ -117,39 +115,34 @@
 						(v) => (form.toegewezenRol = v ? v.id : '')
 					" />
 			</div>
-
-			<div class="mandaat-editor__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton type="primary" :disabled="saving" @click="save">
-					<template #icon>
-						<NcLoadingIcon v-if="saving" :size="18" />
-						<ContentSave v-else :size="18" />
-					</template>
-					{{ saving ? t('dossiq', 'Saving…') : t('dossiq', 'Save') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton type="primary" :disabled="saving" @click="save">
+				<template #icon>
+					<NcLoadingIcon v-if="saving" :size="18" />
+					<ContentSave v-else :size="18" />
+				</template>
+				{{ saving ? t('dossiq', 'Saving…') : t('dossiq', 'Save') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcModal,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import { savingFormEditor } from '../mixins/formEditor.js'
 
 export default {
 	name: 'MandaatEditor',
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcSelect,
@@ -294,11 +287,4 @@ export default {
 }
 
 @include editor.field-error;
-
-.mandaat-editor__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 16px;
-}
 </style>

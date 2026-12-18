@@ -39,7 +39,6 @@ writer SHALL be a no-op that logs once. A case SHALL stay workable on an
 instance that has no pipelinq at all.
 
 #### Scenario: An absent pipelinq is said, not rendered as empty
-@e2e exclude The absence of an app cannot be staged in the browser on an instance that has it; PipelinqGatewayTest::testAnAbsentPipelinqIsUnavailable and ::testAPartialServiceIsRefused assert both halves.
 
 - **GIVEN** an instance without pipelinq
 - **WHEN** a case's party panel is read
@@ -47,7 +46,6 @@ instance that has no pipelinq at all.
 - **AND** it SHALL NOT report an empty list of indicators as though pipelinq had answered one
 
 #### Scenario: A pipelinq that cannot answer is refused before it is called
-@e2e exclude A partial service is a runtime shape, not a screen; PipelinqGatewayTest::testAPartialServiceIsRefused asserts it.
 
 - **GIVEN** a pipelinq whose service lacks a method this seam calls
 - **WHEN** the gateway is asked for it
@@ -55,7 +53,6 @@ instance that has no pipelinq at all.
 - **AND** it SHALL NOT return an object that would fatal on the first call
 
 #### Scenario: Only the gateway names pipelinq
-@e2e exclude A property of the tree, not of a screen; PipelinqGatewayTest::testOnlyTheGatewayNamesPipelinq greps lib/ for the namespace.
 
 - **WHEN** dossiq's `lib/` is inspected for the string `OCA\Pipelinq`
 - **THEN** it SHALL appear only in the gateway and in the constants it resolves
@@ -88,7 +85,6 @@ straight to the object API.
 - **AND** pipelinq SHALL have been asked to append the same moment with `direction = inbound` and the case as its host
 
 #### Scenario: The handler who logged a refused moment is told, with the indicator
-@e2e exclude A refusal from another app cannot be staged in the browser; PipelinqCaseControllerTest::testALoggedMomentCarriesPipelinqsRefusal and the vitest "the Log contact dialog" assert the answer and the dialog.
 
 - **GIVEN** a handler logging an outbound contact moment on a case from the case page
 - **AND** pipelinq refusing the append because the party carries an indicator that blocks outbound contact
@@ -127,7 +123,6 @@ itself and SHALL NOT create a second contact moment to put on a second case.
 - **AND** it SHALL say the moment is also on two other cases
 
 #### Scenario: Dossiq never writes the set itself
-@e2e exclude A property of the tree; ContactMomentBridgeTest::testFilingGoesThroughPipelinqsActs asserts every write path resolves to a pipelinq act.
 
 - **WHEN** dossiq's write paths for a contact moment are inspected
 - **THEN** no path SHALL write `caseReferences` or `primaryCaseReference` directly
@@ -155,7 +150,6 @@ DqCaseType) an admin SHALL declare the accepted kinds and their order.
 - **THEN** pipelinq SHALL hold `dossiq:case:<caseType>` with those two kinds in that order
 
 #### Scenario: The case shows what its type accepts and marks a party outside it
-@e2e exclude Needs a pipelinq party of a kind the case type does not accept; PipelinqCaseControllerTest::testPartyKindsAreAskedForTheCasesType asserts the read and the vitest suite covers the Roles section.
 
 - **GIVEN** a case whose type accepts an aanvrager and a gemachtigde
 - **AND** a party of another kind on the case
@@ -164,7 +158,6 @@ DqCaseType) an admin SHALL declare the accepted kinds and their order.
 - **AND** it SHALL mark the other party's kind as not accepted by this case type
 
 #### Scenario: Without pipelinq the picker still offers something
-@e2e exclude Needs an instance without pipelinq; PartyKindConsumerTest::testTheShippedKindsAreTheFallback asserts it.
 
 - **GIVEN** an instance without pipelinq
 - **WHEN** the party kinds are read
@@ -183,7 +176,6 @@ repoint its existing OpenRegister reader at pipelinq, because a duck-typed
 lookup aimed at a name nothing answers to no-ops silently rather than failing.
 
 #### Scenario: A send to a deceased party is refused with the indicator named
-@e2e exclude Needs a party carrying a blocking indicator in pipelinq; PartyRefusalReaderTest::testPipelinqRefusesTheSend asserts it.
 
 - **GIVEN** a party carrying a pipelinq indicator that blocks outbound contact
 - **WHEN** dossiq asks whether it may send to that party
@@ -191,7 +183,6 @@ lookup aimed at a name nothing answers to no-ops silently rather than failing.
 - **AND** it SHALL name the indicator and its label
 
 #### Scenario: Either source refusing is enough
-@e2e exclude Two sources cannot be staged in one browser run; PartyRefusalReaderTest::testEitherSourceRefusing asserts both directions and the both-silent case.
 
 - **GIVEN** OpenRegister's guard refusing and pipelinq answering nothing
 - **WHEN** dossiq asks
@@ -208,7 +199,6 @@ An unset preference SHALL be rendered as unset, naming what would be used
 instead, rather than as though the party had chosen it.
 
 #### Scenario: An unset preference is not dressed up as chosen
-@e2e exclude Needs pipelinq's resolver; CorrespondenceLanguageConsumerTest::testAnUnsetPreferenceIsSaid asserts it.
 
 - **GIVEN** a party that has stated no preference
 - **WHEN** the case surface reads the language to write in
@@ -216,7 +206,6 @@ instead, rather than as though the party had chosen it.
 - **AND** it SHALL name the language that would be used and why
 
 #### Scenario: Nobody reads the property directly
-@e2e exclude A property of the tree; CorrespondenceLanguageConsumerTest::testNoCallerReadsThePropertyDirectly greps lib/ for the property name.
 
 - **WHEN** dossiq's `lib/` is inspected for `correspondenceLanguage`
 - **THEN** it SHALL appear only in the consumer that calls the resolver
@@ -232,7 +221,6 @@ The hand-off SHALL NOT block the case's own save. A case closing is the
 handler's work; the survey is pipelinq's.
 
 #### Scenario: Closing a case hands off, and nothing more
-@e2e exclude Needs pipelinq's dispatch rules configured; SatisfactionHandoffTest::testAClosingCaseHandsOff and ::testTheHandoffNeverBlocksTheSave assert both.
 
 - **GIVEN** a case reaching a terminal status
 - **WHEN** it is saved
@@ -261,7 +249,6 @@ uncomputable rather than as zero.
 - **AND** the refusal SHALL name the programme that already holds it
 
 #### Scenario: An uncomputable progress is said, not shown as zero
-@e2e exclude Needs a programme in fromEffort mode without humaniq; ProgrammeConsumerTest::testAnUncomputableProgressIsSaid asserts it.
 
 - **GIVEN** pipelinq answering that progress cannot be computed
 - **WHEN** the figure is rendered
@@ -279,7 +266,6 @@ moment direction vocabulary of pipelinq's, no survey and no programme in its own
 register.
 
 #### Scenario: The leaves are declared and the data is not
-@e2e exclude A register inspection; PipelinqLeafDeclarationTest::testTheCaseDeclaresBothLeaves and ::testNoPipelinqOwnedSchemaIsDeclared assert it over the shipped fragments.
 
 - **WHEN** dossiq's register is inspected
 - **THEN** `case.configuration.linkedTypes` SHALL contain the two pipelinq leaf ids

@@ -34,12 +34,14 @@ use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
 use OCA\Dossiq\Service\Zgw\BrcHelperFactory;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * BRC (Besluiten) API Controller
@@ -100,20 +102,34 @@ class BrcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param LoggerInterface $logger Where a failed sync or delete is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		SettingsServiceInterface $settingsService,
+		LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
-		$this->sync = $helpers->brcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService);
-		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync);
-		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync);
+		$this->sync = $helpers->brcCrossRegisterSync(
+			zgwService: $zgwService,
+			settingsService: $settingsService,
+			logger: $logger,
+			openRegister: $openRegister
+		);
+		$this->documentLinks = $helpers->brcDocumentLinkHandler(
+			zgwService: $zgwService,
+			sync: $this->sync,
+			logger: $logger,
+			openRegister: $openRegister
+		);
+		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -147,7 +163,7 @@ class BrcController extends ZgwController {
 			return $this->documentLinks->index(request: $this->request);
 		}
 
-		return $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		return $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 	}//end listOf()
 
 	/**
@@ -183,7 +199,7 @@ class BrcController extends ZgwController {
 			return $this->createDecisionWithCaseSync();
 		}
 
-		return $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource, null, true);
+		return $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
 	}//end create()
 
 	/**
@@ -202,7 +218,7 @@ class BrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $resource, string $uuid): JSONResponse {
-		return $this->requireValidJwt() ?? $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		return $this->requireValidJwt() ?? $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 	}//end show()
 
 	/**
@@ -224,7 +240,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
+			?? $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
 	}//end update()
 
 	/**
@@ -246,7 +262,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
+			?? $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
 	}//end patch()
 
 	/**
@@ -284,7 +300,7 @@ class BrcController extends ZgwController {
 			return $this->documentLinks->destroy(request: $this->request, uuid: $uuid);
 		}
 
-		return $this->zgwService->handleDestroy(
+		return $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -314,7 +330,7 @@ class BrcController extends ZgwController {
 		// Brc-009d: Verify the parent resource exists before returning audit trail.
 		return $this->requireValidJwt()
 			?? $this->missingDecisionRefusal(resource: $resource, uuid: $uuid)
-			?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
+			?? $this->zgwService->auditTrail()->listAnswer($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
 
 	/**
@@ -381,7 +397,7 @@ class BrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function createDecisionWithCaseSync(): JSONResponse {
-		$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, 'besluiten', null, true);
+		$response = $this->zgwService->resources()->create($this->request, self::ZGW_API, 'besluiten', null, true);
 
 		// Brc-006: If created successfully and has a zaak, sync to ZRC.
 		if ($response->getStatus() === Http::STATUS_CREATED) {
@@ -409,18 +425,18 @@ class BrcController extends ZgwController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function destroyDecision(string $uuid): JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$resource = 'besluiten';
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		$refusal = $this->decisions->delete(
@@ -454,7 +470,12 @@ class BrcController extends ZgwController {
 			}
 		}
 
-		return $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
+		return $this->missingResourceRefusal(
+			objectService: $this->openRegister->objectService(),
+			resource: $resource,
+			uuid: $uuid,
+			detail: 'Not found'
+		);
 	}//end missingDecisionRefusal()
 
 	/**
@@ -471,7 +492,7 @@ class BrcController extends ZgwController {
 	 */
 	private function decisionMapping(string $uuid, array $mappingConfig): array {
 		try {
-			$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+			$records = $this->zgwService->resources()->decidiqBesluiten(mappingConfig: $mappingConfig);
 
 			return $records?->mappingFor(uuid: $uuid, mappingConfig: $mappingConfig) ?? $mappingConfig;
 		} catch (\Throwable) {
@@ -488,7 +509,7 @@ class BrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function notifiedDeletion(string $resource, string $uuid): JSONResponse {
-		$this->zgwService->notifyDeleted(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$this->zgwService->notifications()->deleted(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end notifiedDeletion()

@@ -15,24 +15,46 @@ const pages = expandedManifest().pages
 
 describe('OrganisationDetail contact persons', () => {
 	it('sits between the tickets and the latest contact moments, as DqOrganisation draws', () => {
-		const overview = pages.find((page) => page.id === 'OrganisationDetail').config.widgets.find((widget) => widget.type === 'tabs').content.tabs[0]
-		expect(overview.widgetIds.slice(2, 5)).toEqual(['contact-open-tickets', 'org-contact-persons', 'contact-latest-moments'])
+		const overview = pages
+			.find((page) => page.id === 'OrganisationDetail')
+			.config.widgets.find((widget) => widget.type === 'tabs').content.tabs[0]
+		expect(overview.widgetIds.slice(2, 5)).toEqual([
+			'contact-open-tickets',
+			'org-contact-persons',
+			'contact-latest-moments',
+		])
 	})
 })
 
 describe('ContactDetail contact card', () => {
 	it('names the account owner and shows four contact moments, as DqContact draws', () => {
 		const config = pages.find((page) => page.id === 'ContactDetail').config
-		const fields = config.widgets.find((widget) => widget.id === 'contact-card').content.fields
-		expect(fields.find((field) => field.label === 'Account owner').parts[0]).toEqual({ path: 'accountOwner', format: 'user' })
-		expect(config.widgets.find((widget) => widget.id === 'contact-latest-moments').content.limit).toBe(4)
+		const fields = config.widgets.find((widget) => widget.id === 'contact-card')
+			.content.fields
+		expect(
+			fields.find((field) => field.label === 'Account owner').parts[0],
+		).toEqual({ path: 'accountOwner', format: 'user' })
+		expect(
+			config.widgets.find((widget) => widget.id === 'contact-latest-moments')
+				.content.limit,
+		).toBe(4)
 	})
 })
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s overview', (id) => {
 	it('puts the tickets before the latest contact moments', () => {
 		const config = pages.find((page) => page.id === id).config
-		const overview = config.widgets.find((widget) => widget.type === 'tabs').content.tabs[0]
-		expect(overview.widgetIds.filter((widgetId) => !widgetId.startsWith('org-'))).toEqual(['contact-card', 'contact-open-cases', 'contact-open-tickets', 'contact-latest-moments'])
+		const overview = config.widgets.find((widget) => widget.type === 'tabs')
+			.content.tabs[0]
+		expect(
+			overview.widgetIds.filter((widgetId) => !widgetId.startsWith('org-')),
+		).toEqual([
+			'contact-card',
+			'contact-open-cases',
+			'contact-open-tickets',
+			...(id === 'ContactDetail' ? ['contact-latest-documents'] : []),
+			'contact-latest-moments',
+			...(id === 'ContactDetail' ? ['contact-notes'] : []),
+		])
 	})
 })

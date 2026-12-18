@@ -10,7 +10,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { caseActionRefusal, isPlanComplete } from '../../src/utils/caseActionsHelpers.js'
+import {
+	caseActionRefusal,
+	isPlanComplete,
+} from '../../src/utils/caseActionsHelpers.js'
 
 /**
  * A translate function that marks what it translated.
@@ -40,8 +43,12 @@ describe('caseActionRefusal codes', () => {
 	})
 
 	it('answers the generic line without a body', () => {
-		expect(caseActionRefusal(null, marked)).toBe('[This did not work. Try again.]')
-		expect(caseActionRefusal({ code: { toString: () => 'copy_failed' } }, marked)).toBe('[The copy could not be created.]')
+		expect(caseActionRefusal(null, marked)).toBe(
+			'[This did not work. Try again.]',
+		)
+		expect(
+			caseActionRefusal({ code: { toString: () => 'copy_failed' } }, marked),
+		).toBe('[The copy could not be created.]')
 	})
 })
 
@@ -61,8 +68,14 @@ describe('isPlanComplete cases', () => {
 		[{ ...BASE, recurrence: 'weekly', end: 'open' }, true],
 		[{ ...BASE, recurrence: 'weekly', end: 'other' }, true],
 		[{ ...BASE, recurrence: 'weekly', end: 'until', until: '2026-10-01' }, true],
-		[{ ...BASE, recurrence: 'weekly', end: 'until', until: ' 2026-12-01 ' }, true],
-		[{ ...BASE, recurrence: 'weekly', end: 'until', until: '2026-09-30' }, false],
+		[
+			{ ...BASE, recurrence: 'weekly', end: 'until', until: ' 2026-12-01 ' },
+			true,
+		],
+		[
+			{ ...BASE, recurrence: 'weekly', end: 'until', until: '2026-09-30' },
+			false,
+		],
 		[{ ...BASE, recurrence: 'weekly', end: 'until' }, false],
 		[{ ...BASE, recurrence: 'weekly', end: 'count', count: 1 }, true],
 		[{ ...BASE, recurrence: 'weekly', end: 'count', count: '2' }, true],

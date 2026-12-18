@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/tasks.md
  */
 
 declare(strict_types=1);

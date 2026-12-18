@@ -5,7 +5,7 @@
  * Board DqDeadlines draws its widgets without an Actions menu; the page keeps
  * its own Actions menu, which carries refresh and documentation.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+ * @spec openspec/specs/analytics-dashboard-surface/spec.md
  */
 
 import fs from 'fs'
@@ -13,7 +13,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((candidate) => candidate.id === 'TermijnDashboard')
 
 describe('the term dashboard widgets', () => {

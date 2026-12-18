@@ -8,7 +8,6 @@ note: Implemented and archived 2026-06-13 (change consultation-management). Sche
 
 ## Purpose
 
-@e2e exclude Consultation management is V1; consultation lifecycle endpoints are backend-only in the current build.
 
 Provide first-class lifecycle management for inter-departmental consultations (adviesaanvragen) — separate entities linked to a parent zaak, with their own create/list/status-transition/advice-submission/overdue-detection surface — so that a casehandler can request structured advice from another department, the advising department can respond with one of four codified outcomes, and the system can highlight requests that have passed their deadline.
 
@@ -19,11 +18,13 @@ Provide first-class lifecycle management for inter-departmental consultations (a
 The system SHALL expose five `@NoAdminRequired` JSON endpoints on `ConsultationController` — `index(caseId)`, `create()`, `updateStatus(id)`, `submitResponse(id)`, `overdue()` — that wrap `\RuntimeException` payloads as HTTP 400 `{error: <message>}` and delegate all business logic to `ConsultationService`.
 
 #### Scenario: Read endpoints
+@e2e exclude an HTTP contract ({results: [...]} envelope of GET index/overdue on ConsultationController, empty on OpenRegister unavailable) with no screen of its own; asserted by PHPUnit
 
 - WHEN `index(caseId)` or `overdue()` is called
 - THEN the controller SHALL return `{results: [...]}` with the service's response (empty array on OpenRegister unavailable, not an error)
 
 #### Scenario: Write-endpoint envelope
+@e2e exclude an HTTP contract (JSON body decoding, 201 on create and 400 {error} on RuntimeException in ConsultationController writes) with no screen of its own; asserted by PHPUnit
 
 - WHEN `create`, `updateStatus`, or `submitResponse` is called
 - THEN the controller SHALL read `getContent()`, JSON-decode it (falling back to `[]` on non-array), delegate, and catch `\RuntimeException` returning HTTP 400 `{error: <message>}`
@@ -34,16 +35,19 @@ The system SHALL expose five `@NoAdminRequired` JSON endpoints on `ConsultationC
 The system SHALL require both `parentZaak` (the case the consultation belongs to) and `adviesInstantie` (the department or organisation being asked) on creation, default `status` to `open`, stamp `createdAt` with ISO 8601 timestamp, and persist via OpenRegister.
 
 #### Scenario: Missing required field
+@e2e exclude a server-side validation rule (ConsultationService::createConsultation throws on empty parentZaak or adviesInstantie before OpenRegister) with no screen of its own; asserted by PHPUnit
 
 - WHEN `createConsultation` is called with empty `parentZaak` or empty `adviesInstantie`
 - THEN the service SHALL throw `\RuntimeException('parentZaak is required')` or `\RuntimeException('adviesInstantie is required')` before invoking OpenRegister
 
-#### Scenario: OpenRegister unavailable
+#### Scenario: OpenRegister unavailable on creation
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - WHEN OpenRegister is unavailable, the consultation schema is unconfigured, or the register id is empty
 - THEN the service SHALL throw `\RuntimeException('OpenRegister is not available')` or `\RuntimeException('Consultation schema not configured')`
 
 #### Scenario: Success shape
+@e2e exclude a PHP service return shape ({id, status: open} and the creation log line of ConsultationService::createConsultation) with no screen of its own; asserted by PHPUnit
 
 - WHEN creation succeeds
 - THEN the service SHALL return `{id: <new uuid>, status: 'open'}` and log `'Consultation created: <uuid> for case <parentZaak>'`
@@ -53,6 +57,7 @@ The system SHALL require both `parentZaak` (the case the consultation belongs to
 The system SHALL accept status transitions only to one of `open`, `in_behandeling`, `advies_uitgebracht`, `afgesloten`. When the target status is `afgesloten`, the service SHALL stamp `closedAt` with the current timestamp before persisting.
 
 #### Scenario: Reject invalid status
+@e2e exclude a server-side validation rule (ConsultationService::updateStatus throws Invalid status before OpenRegister) with no screen of its own; asserted by PHPUnit
 
 - WHEN `updateStatus` is called with a status outside the enum
 - THEN the service SHALL throw `\RuntimeException('Invalid status: <value>')` before contacting OpenRegister
@@ -63,6 +68,7 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 - THEN the update payload SHALL include `closedAt = date('Y-m-d\TH:i:s')` and the persisted object SHALL carry both `status` and `closedAt`
 
 #### Scenario: Other transitions update only status
+@e2e exclude a PHP service payload rule (ConsultationService::updateStatus sends only {status} for non-closing moves) with no screen of its own; asserted by PHPUnit
 
 - WHEN transitioning to `open`, `in_behandeling`, or `advies_uitgebracht`
 - THEN the update payload SHALL contain only `{status: <new>}` and the service SHALL return `{id, status}`
@@ -72,16 +78,19 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 The system SHALL accept advice responses with `advies` constrained to `positief`, `positief_met_voorwaarden`, `negatief`, `niet_van_toepassing`, optional `toelichting` (free text), and optional `voorwaarden` (any structured payload, JSON-encoded for storage); on submission it SHALL stamp `adviesDatum` (today, date only) and transition `status` to `advies_uitgebracht`.
 
 #### Scenario: Reject invalid advies enum
+@e2e exclude a server-side validation rule (ConsultationService::submitResponse throws Invalid advice type for an advies outside the enum) with no screen of its own; asserted by PHPUnit
 
 - WHEN `submitResponse` is called with `advies` not in the four-value enum
 - THEN the service SHALL throw `\RuntimeException('Invalid advice type: <value>')` before contacting OpenRegister
 
 #### Scenario: Conditions get JSON-encoded
+@e2e exclude a pure storage rule (voorwaarden json_encoded into the persisted adviceResponse, null when absent) with no screen of its own; asserted by PHPUnit
 
 - WHEN `voorwaarden` is supplied
 - THEN the service SHALL `json_encode` it into the persisted record; absent input SHALL persist as `null`
 
 #### Scenario: Success shape and side effect
+@e2e exclude a PHP service return shape and log line (ConsultationService::submitResponse stamps adviesDatum, sets advies_uitgebracht) with no screen of its own; asserted by PHPUnit
 
 - WHEN submission succeeds
 - THEN the service SHALL set `adviesDatum = date('Y-m-d')`, set `status = 'advies_uitgebracht'`, log `'Consultation <id> advice submitted: <advies>'`, and return `{id, advies, status: 'advies_uitgebracht'}`
@@ -91,11 +100,13 @@ The system SHALL accept advice responses with `advies` constrained to `positief`
 The system SHALL surface consultations whose `uiterlijkeReactiedatum` is before today and whose status is still `open` or `in_behandeling`.
 
 #### Scenario: Filter scope
+@e2e exclude a PHP query rule (getOverdueConsultations fetches 200 open plus 200 in_behandeling and filters on uiterlijkeReactiedatum) with no screen of its own; asserted by PHPUnit
 
 - WHEN `getOverdueConsultations` runs
 - THEN it SHALL fetch up to 200 consultations with `status=open` AND 200 with `status=in_behandeling`, merge them, and filter to those with non-empty `uiterlijkeReactiedatum < today (Y-m-d)`
 
-#### Scenario: OpenRegister unavailable
+#### Scenario: OpenRegister unavailable on overdue detection
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - WHEN OpenRegister is unavailable or the schema is unconfigured
 - THEN the service SHALL return an empty array (no error)
@@ -144,6 +155,7 @@ The system SHALL store consultations as first-class entities in OpenRegister wit
 The system SHALL support an independent consultation lifecycle with status progression and configurable deadline warnings, independent of the parent case.
 
 #### Scenario: Consultation lifecycle status transitions
+@e2e exclude a server-side transition rule (ConsultationStatusRules::assertMove forward-only moves, coordinator-only backward) with no screen of its own; asserted by PHPUnit
 - **GIVEN** consultation `ADV-2026-0015` is created with status `open`
 - **THEN** the following status transitions MUST be enforced:
   - `open` -> `ontvangen` (consulted department acknowledges receipt)
@@ -160,6 +172,16 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **THEN** the status MUST change to `ontvangen`
 - **AND** the acknowledgment timestamp and user MUST be recorded
 - **AND** the requesting case worker MUST receive a notification: "Adviesaanvraag ADV-2026-0015 ontvangen door Brandweer"
+
+#### Scenario: The assignee answers a request outside their organisation's read rules
+
+@e2e exclude Backend storage boundary with no browser surface; covered by `ConsultationRepositoryTest::testOneConsultationIsReadPastTheCallersReadRules` and the consultation service tests of the whole-row write; the flows collection asserts it as the non-admin assignee.
+
+- **GIVEN** consultation `ADV-2026-0015` whose `assignee` is a Brandweer user, stored in an organisation or under read rules that do not show the row to that user
+- **WHEN** the assignee opens it, moves its status, answers it or asks for an extension
+- **THEN** the system MUST read the request past the caller's read rules and let `ConsultationAccessGuard` decide (aanvrager, assignee or admin)
+- **AND** it MUST write the change past the caller's write rules, so the assignee is not answered 404 on their own request
+- **AND** any other non-admin user MUST still be refused with 403
 
 #### Scenario: Deadline warning at 5 days before due
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
@@ -318,6 +340,7 @@ The system SHALL provide dashboard KPIs for consultations, giving coordinators a
 - **AND** departments with >20% overdue rate MUST be highlighted
 
 #### Scenario: Consultation bottleneck detection
+@e2e exclude a timer-fired listener (AdviceBottleneckTimerFiredListener raising the AdviceBottleneckNotice coordinator alert) with no screen of its own; asserted by PHPUnit
 - **GIVEN** 8 consultations assigned to the Welstandscommissie are overdue
 - **AND** the average response time has increased from 10 days to 25 days in the last month
 - **WHEN** the daily analytics job runs
@@ -409,7 +432,6 @@ current behaviour.
 - **AND** recording the inspection SHALL release them
 
 #### Scenario: The advice request behaves as it does today
-@e2e exclude unit, behaviour parity over the existing service; ConsultationServiceTest
 
 - **GIVEN** a case with an advice request
 - **WHEN** the request is placed, chased and answered
@@ -481,3 +503,36 @@ When `consultation_external_response_url` is an https address, inviting an exter
 #### Scenario: A plain user
 - GIVEN a signed-in user outside those groups
 - THEN the report answers 403
+
+### Requirement: A case type lists its advice types and places the mandatory ones (REQ-CN-CT-01)
+
+A case type SHALL hold the advice types its cases know (`caseType.adviceTypes`): for each, a name, whether it is mandatory, a default advisor from the advisory body registry and a default term. When a case of the type is received (created as anything but a draft, or a draft sent), the system SHALL place one mandatory consultation for each mandatory advice type that the case does not carry yet. The consultation goes to the default advisor and is due after the default term, or after the instance's default advice term when the type names none. Placing SHALL run off the request, so that a failure to place does not stop the case being received, and running it twice SHALL NOT place a second request of the same type. An optional advice type SHALL place nothing.
+
+#### Scenario: a mandatory advice is placed on receipt
+
+- **GIVEN** case type Omgevingsvergunning with advice types Brandveiligheid (mandatory, Brandweer, 4 weeks) and Welstandstoets (optional)
+- **WHEN** a case of the type is received on 7 December 2026
+- **THEN** the case carries one mandatory consultation Brandveiligheid for the Brandweer, due on 4 January 2027
+- **AND** no Welstandstoets consultation
+
+#### Scenario: placing twice places once
+
+- **GIVEN** a received case that already carries a Brandveiligheid consultation
+- **WHEN** the placing runs again
+- **THEN** no second Brandveiligheid consultation is placed
+
+#### Scenario: a draft is not received
+
+- **GIVEN** a case of the type saved as a draft
+- **WHEN** it is saved
+- **THEN** no consultation is placed until the draft is sent
+
+### Requirement: The case type page lists its advice types (REQ-CN-CT-02)
+
+The Phases and tasks tab of the case type page SHALL show the case type's advice types as a table of advice type, mandatory or optional, default advisor and default term. An administrator SHALL be able to add, edit and remove an entry there, picking the advisor from the advisory body registry.
+
+#### Scenario: the board's table
+
+- **WHEN** an administrator opens Phases and tasks of the Omgevingsvergunning case type
+- **THEN** "Adviezen bij dit zaaktype" reads Brandveiligheid · Verplicht · Brandweer · 4 weken
+- **AND** "Adviestype toevoegen" adds an entry

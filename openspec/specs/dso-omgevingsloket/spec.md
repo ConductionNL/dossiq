@@ -8,12 +8,15 @@ note: Implemented and archived 2026-06-13 (change dso-omgevingsloket). Schemas, 
 ## Purpose
 Integrates Dossiq with the DSO/Omgevingsloket: ingests vergunningaanvragen from OpenConnector into Dossiq zaken with statutory working-day deadlines, drives the omgevingsvergunning status lifecycle (dual-write + event dispatch), supports samenwerkverzoek and doorstuur flows, generates beschikkingen, and surfaces a VTH dashboard.
 
+Scope of the browser tests: REQ-DSO-001 to REQ-DSO-013 describe the data of OpenRegister's `dso_register.json` mock register (vergunningaanvraag, activiteit, locatie, omgevingsdocument) and the DSO-LV protocol the connector speaks; no dossiq screen reads or writes those objects, so each of those scenarios carries an `@e2e exclude` that names why. Dossiq's own surface is the case (with `dsoStatus`), the Forward and Collaborate dialogs, document generation and the deadline job. OpenRegister's `openspec/specs/dso-omgevingsloket` is a redirect stub that points here.
+
 ## Requirements
 
 ### Requirement: REQ-DSO-001 -- Register schemas for core DSO entities
 OpenRegister MUST provide register schemas for the core DSO entity types, enabling structured storage of omgevingsvergunning-related data. All schemas MUST be defined as OpenRegister schemas per ADR-001 (OpenRegister as Universal Data Layer) and MUST NOT use custom database tables. Schemas SHALL be registered during installation via repair steps or the `openregister:load-register` CLI command using the `dso_register.json` template.
 
 #### Scenario: Create a vergunningaanvraag object
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register is configured with the `vergunningaanvraag` schema
 - **WHEN** an operator creates a new vergunningaanvraag with:
   - `identificatie`: `nl.dso.aanvraag.2026-AMS-001`
@@ -27,6 +30,7 @@ OpenRegister MUST provide register schemas for the core DSO entity types, enabli
 - **AND** the `identificatie` MUST be unique within the register
 
 #### Scenario: Create an activiteit object with hierarchy
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register is configured with the `activiteit` schema
 - **WHEN** an operator creates an activiteit with:
   - `identificatie`: `nl.imow-gm0363.activiteit.dakkapelPlaatsen`
@@ -39,6 +43,7 @@ OpenRegister MUST provide register schemas for the core DSO entity types, enabli
 - **AND** the `bovenliggendeActiviteit` reference MUST point to an existing activiteit object or be null for root-level activities
 
 #### Scenario: Create a locatie object with address
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register is configured with the `locatie` schema
 - **WHEN** an operator creates a locatie with:
   - `identificatie`: `nl.imow-gm0363.locatie.amsterdamCentrum`
@@ -51,6 +56,7 @@ OpenRegister MUST provide register schemas for the core DSO entity types, enabli
 - **AND** the locatie type MUST be one of: `adres`, `gebied`, `gemeente`, `waterschap`, `provincie`
 
 #### Scenario: Create an omgevingsdocument object
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register is configured with the `omgevingsdocument` schema
 - **WHEN** an operator creates an omgevingsdocument with:
   - `identificatie`: `nl.imow-gm0363.omgevingsdocument.omgevingsplanAmsterdam`
@@ -63,6 +69,7 @@ OpenRegister MUST provide register schemas for the core DSO entity types, enabli
 - **AND** the type MUST be one of: `omgevingsplan`, `omgevingsverordening`, `waterschapsverordening`, `AMvB`, `ministeriele_regeling`
 
 #### Scenario: Reject invalid enum values
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the `vergunningaanvraag` schema defines `status` as an enum with values `ingediend`, `in_behandeling`, `verleend`, `geweigerd`, `ingetrokken`
 - **WHEN** an operator attempts to create a vergunningaanvraag with `status`: `onbekend`
 - **THEN** the creation MUST fail with a 422 validation error per ADR-002 error response conventions
@@ -72,6 +79,7 @@ OpenRegister MUST provide register schemas for the core DSO entity types, enabli
 OpenRegister's DSO schemas MUST align with the STAM (Stelselcatalogus Activiteiten Module) data model, enabling interoperability with the national DSO-LV. The `activiteit` schema SHALL include all STAM-required properties: `identificatie`, `naam`, `activiteitgroep`, `regelkwalificatie`, and `bovenliggendeActiviteit` for hierarchical relationships. Per ADR-006, Dutch DSO-specific field names are acceptable since there is no schema.org equivalent for STAM concepts; the mapping layer handles translation for external APIs.
 
 #### Scenario: STAM-aligned activiteit schema validation
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the STAM defines activiteiten with properties: `identificatie`, `naam`, `groep`, `regelkwalificatie`, `bevoegdGezag`
 - **WHEN** the `activiteit` schema is configured in OpenRegister
 - **THEN** each STAM property MUST map to an OpenRegister schema property
@@ -79,6 +87,7 @@ OpenRegister's DSO schemas MUST align with the STAM (Stelselcatalogus Activiteit
 - **AND** the mapping between STAM and OpenRegister property names MUST be documented in the schema metadata
 
 #### Scenario: Import STAM reference data from register template
+@e2e exclude seed content of OpenRegister's dso_register.json, loaded by occ openregister:load-register; no browser gesture
 - **GIVEN** the `dso_register.json` template contains 25 standard STAM-aligned activiteiten
 - **WHEN** an admin loads the register via `openregister:load-register /var/www/html/custom_apps/openregister/lib/Settings/dso_register.json`
 - **THEN** all activiteiten from the template MUST be imported as register objects (bouwen, dakkapel plaatsen, aanbouw plaatsen, zonnepanelen plaatsen, slopen, kappen, milieu, uitrit, evenementen, etc.)
@@ -86,6 +95,7 @@ OpenRegister's DSO schemas MUST align with the STAM (Stelselcatalogus Activiteit
 - **AND** parent-child relationships via `bovenliggendeActiviteit` MUST be preserved
 
 #### Scenario: Custom activiteiten alongside STAM reference data
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** standard STAM activiteiten are imported from the register template
 - **WHEN** a municipality defines a custom activiteit (e.g., `nl.imow-gm0363.activiteit.terrasvergunning`)
 - **THEN** the custom activiteit MUST coexist with STAM activiteiten in the same register
@@ -93,6 +103,7 @@ OpenRegister's DSO schemas MUST align with the STAM (Stelselcatalogus Activiteit
 - **AND** querying activiteiten MUST return both STAM and custom entries
 
 #### Scenario: Activiteitgroep hierarchy navigation
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** activiteiten are organized by `activiteitgroep` (bouwactiviteiten, sloopactiviteiten, kapactiviteiten, milieuactiviteiten, gebruiksactiviteiten, uitritactiviteiten, evenementenactiviteiten)
 - **WHEN** a user queries activiteiten filtered by `activiteitgroep=bouwactiviteiten`
 - **THEN** only bouwactiviteiten MUST be returned (bouwen, dakkapel plaatsen, aanbouw plaatsen, zonnepanelen plaatsen, schutting plaatsen, kozijnen vervangen, gevel wijzigen)
@@ -102,6 +113,7 @@ OpenRegister's DSO schemas MUST align with the STAM (Stelselcatalogus Activiteit
 OpenRegister MUST provide a schema for omgevingsdocumenten (omgevingsplannen, -visies, -verordeningen) conforming to key IMOW (Informatiemodel Omgevingswet) data elements. The schema SHALL capture identification, type, status, competent authority (bevoegd gezag), and publication date. Full IMOW annotatie/juridische-regel support is out of scope (see Non-Requirements), but the schema MUST store sufficient metadata to reference and query omgevingsdocumenten within the DSO context.
 
 #### Scenario: Store a municipal omgevingsplan
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register has the `omgevingsdocument` schema
 - **WHEN** an operator creates an omgevingsdocument with:
   - `identificatie`: `nl.imow-gm0363.omgevingsdocument.omgevingsplanAmsterdam`
@@ -114,6 +126,7 @@ OpenRegister MUST provide a schema for omgevingsdocumenten (omgevingsplannen, -v
 - **AND** the `identificatie` MUST follow the pattern `nl.imow-{bevoegdGezagCode}.omgevingsdocument.{naam}`
 
 #### Scenario: Store a provincial omgevingsverordening
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register has the `omgevingsdocument` schema
 - **WHEN** an operator creates an omgevingsdocument with:
   - `identificatie`: `nl.imow-pv27.omgevingsdocument.omgevingsverordeningNH`
@@ -123,6 +136,7 @@ OpenRegister MUST provide a schema for omgevingsdocumenten (omgevingsplannen, -v
 - **AND** the type MUST correctly reflect `omgevingsverordening` as opposed to municipal `omgevingsplan`
 
 #### Scenario: Store a waterschapsverordening
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the DSO register has the `omgevingsdocument` schema
 - **WHEN** an operator creates an omgevingsdocument with:
   - `identificatie`: `nl.imow-ws0155.omgevingsdocument.waterschapsverordeningAGV`
@@ -132,12 +146,14 @@ OpenRegister MUST provide a schema for omgevingsdocumenten (omgevingsplannen, -v
 - **AND** querying by `type=waterschapsverordening` MUST return only waterschap documents
 
 #### Scenario: Track omgevingsdocument status lifecycle
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** an omgevingsdocument exists with `status`: `ontwerp`
 - **WHEN** the bevoegd gezag updates the status to `vastgesteld`
 - **THEN** the status change MUST be recorded in the object's audit trail (per ADR-001, all domain objects have audit trails via OpenRegister)
 - **AND** the valid status values MUST be: `ontwerp`, `vastgesteld`, `ingetrokken`
 
 #### Scenario: Query omgevingsdocumenten by bevoegd gezag
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** multiple omgevingsdocumenten exist for different municipalities, provinces, and waterschappen
 - **WHEN** a user queries with `_search=Amsterdam` or filters by `bevoegdGezag=Gemeente Amsterdam`
 - **THEN** only the Amsterdam-specific omgevingsdocumenten MUST be returned
@@ -146,6 +162,7 @@ OpenRegister MUST provide a schema for omgevingsdocumenten (omgevingsplannen, -v
 OpenRegister MUST support mapping internal objects to DSO-compatible API output formats, using the same Twig-based mapping engine defined in the `zgw-api-mapping` spec. The mapping engine (per `zgw-api-mapping` REQ) resides in OpenRegister as a core service and SHALL support bidirectional property mapping between English-internal names and Dutch DSO API names. For DSO schemas that already use Dutch property names natively (per ADR-006 exception for Dutch government standards), the mapping layer SHALL handle any additional transformations needed for DSO-LV API compliance.
 
 #### Scenario: Map vergunningaanvraag to DSO-LV verzoek format
+@e2e exclude a server-side mapping between OpenRegister objects and the external DSO-LV/STAM format; no browser surface
 - **GIVEN** a vergunningaanvraag object in OpenRegister with properties as stored (Dutch names per the schema)
 - **WHEN** the outbound DSO-LV mapping is applied for transmission to DSO-LV
 - **THEN** the API response MUST conform to the DSO-LV verzoek koppelvlak specification
@@ -153,6 +170,7 @@ OpenRegister MUST support mapping internal objects to DSO-compatible API output 
 - **AND** date fields MUST be formatted as ISO 8601 strings
 
 #### Scenario: Inbound mapping from DSO-LV verzoek format
+@e2e exclude a server-side mapping between OpenRegister objects and the external DSO-LV/STAM format; no browser surface
 - **GIVEN** OpenConnector receives a verzoek from DSO-LV via the triggerbericht/verzoek ophaal flow (VTH010-VTH012 per Zoetermeer tender)
 - **WHEN** the inbound mapping is applied
 - **THEN** the object MUST be stored in OpenRegister's `vergunningaanvraag` schema with field names matching the schema definition
@@ -160,12 +178,14 @@ OpenRegister MUST support mapping internal objects to DSO-compatible API output 
 - **AND** bijlagen referenced in the verzoek MUST be stored or linked via OpenRegister's file management
 
 #### Scenario: Map activiteit to STAM catalog format
+@e2e exclude a server-side mapping between OpenRegister objects and the external DSO-LV/STAM format; no browser surface
 - **GIVEN** an activiteit object in OpenRegister
 - **WHEN** the STAM output mapping is applied
 - **THEN** the response MUST include STAM-required fields: `identificatie`, `naam`, `activiteitgroep`, `regelkwalificatie`
 - **AND** the `bovenliggendeActiviteit` reference MUST be resolvable to a STAM-compatible activiteit identifier
 
 #### Scenario: Mapping preserves all fields on round-trip
+@e2e exclude a server-side mapping between OpenRegister objects and the external DSO-LV/STAM format; no browser surface
 - **GIVEN** a vergunningaanvraag is received from DSO-LV and stored via inbound mapping
 - **WHEN** the same object is exported via outbound mapping
 - **THEN** no data MUST be lost in the round-trip
@@ -175,6 +195,7 @@ OpenRegister MUST support mapping internal objects to DSO-compatible API output 
 OpenRegister MUST store the data needed to support DSO vergunningcheck (permit checker) functionality: which activiteiten require a vergunning, melding, or informatieplicht at a given locatie. The `regelkwalificatie` enum on each activiteit (vergunningplicht, meldingsplicht, informatieplicht, vergunningvrij) SHALL be the primary mechanism for determining permit requirements. Note that executing STTR rule sets is out of scope (see Non-Requirements); OpenRegister stores the reference data that feeds into vergunningcheck queries.
 
 #### Scenario: Query activiteit regelkwalificatie for a location
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** activiteiten with regelkwalificaties are stored:
   - `dakkapelPlaatsen` with `regelkwalificatie`: `vergunningplicht`
   - `sloopmeldingAsbest` with `regelkwalificatie`: `meldingsplicht`
@@ -185,17 +206,20 @@ OpenRegister MUST store the data needed to support DSO vergunningcheck (permit c
 - **AND** the response MUST distinguish between `vergunningplicht`, `meldingsplicht`, `informatieplicht`, and `vergunningvrij`
 
 #### Scenario: Filter activiteiten by regelkwalificatie
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** 25 activiteiten are stored with mixed regelkwalificaties
 - **WHEN** a client queries with filter `regelkwalificatie=vergunningplicht`
 - **THEN** only activiteiten requiring a vergunning MUST be returned (bouwen, dakkapel plaatsen, aanbouw plaatsen, schutting >2m, gevel wijzigen, kappen, boom kappen, opslag gevaarlijke stoffen, gebruik wijzigen, bestemmingswijziging, kamerverhuur, uitrit, uitrit aanleggen, evenement met vuurwerk)
 - **AND** the count MUST match the number of `vergunningplicht` activiteiten in the register
 
 #### Scenario: Filter activiteiten by activiteitgroep and regelkwalificatie combined
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** activiteiten exist in multiple activiteitgroepen with varying regelkwalificaties
 - **WHEN** a client queries with filters `activiteitgroep=bouwactiviteiten&regelkwalificatie=vergunningvrij`
 - **THEN** only vergunningvrije bouwactiviteiten MUST be returned (e.g., zonnepanelen plaatsen, schutting <2m, kozijnen vervangen)
 
 #### Scenario: Locatie-specific rules via omgevingsdocument linkage
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** activiteit `dakkapelPlaatsen` has default regelkwalificatie `vergunningplicht`
 - **AND** the omgevingsplan for Amsterdam references additional indieningsvereisten for beschermd stadsgezicht areas
 - **WHEN** a vergunningaanvraag for a locatie in Amsterdam Centrum is queried
@@ -206,6 +230,7 @@ OpenRegister MUST store the data needed to support DSO vergunningcheck (permit c
 OpenRegister serves as the data store for DSO entities; OpenConnector serves as the connection layer to DSO-LV. The boundary MUST be clearly defined: OpenRegister owns schema validation, storage, querying, and audit; OpenConnector owns protocol handling, mTLS/PKIoverheid authentication, triggerbericht reception, verzoek ophalen, and samenwerkfunctionaliteit coordination with DSO-LV.
 
 #### Scenario: OpenConnector receives verzoek from DSO-LV and stores in OpenRegister
+@e2e exclude the DSO-LV koppelvlak is an external system reached by the connector (OpenConnector/integriq), not through a dossiq page
 - **GIVEN** OpenConnector's DSO adapter receives a triggerbericht from DSO-LV (VTH010 per Zoetermeer tender)
 - **WHEN** the adapter retrieves the verzoek (VTH011) and its bijlagen (VTH012)
 - **THEN** the adapter MUST create an object in OpenRegister's `vergunningaanvraag` schema via the standard REST API (`POST /index.php/apps/openregister/api/objects/{register}/{schema}`)
@@ -213,6 +238,7 @@ OpenRegister serves as the data store for DSO entities; OpenConnector serves as 
 - **AND** the adapter MUST NOT use direct database access (per ADR-001)
 
 #### Scenario: OpenRegister provides data for OpenConnector to push to DSO-LV
+@e2e exclude the DSO-LV koppelvlak is an external system reached by the connector (OpenConnector/integriq), not through a dossiq page
 - **GIVEN** a vergunningaanvraag in OpenRegister has its status updated to `verleend`
 - **WHEN** OpenConnector needs to push the status update to DSO-LV
 - **THEN** OpenConnector reads the current state from OpenRegister via `GET /index.php/apps/openregister/api/objects/{register}/{schema}/{id}`
@@ -220,6 +246,7 @@ OpenRegister serves as the data store for DSO entities; OpenConnector serves as 
 - **AND** pushes to DSO-LV via its STAM koppelvlak adapter
 
 #### Scenario: Local data management without DSO-LV connection
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** a municipality wants to manage omgevingsvergunningen without a live DSO-LV connection
 - **WHEN** they use the DSO register schemas in OpenRegister
 - **THEN** all CRUD operations MUST work independently of OpenConnector/DSO-LV connectivity
@@ -244,6 +271,7 @@ OpenRegister serves as the data store for DSO entities; OpenConnector serves as 
 OpenRegister MUST provide demo/mock data for DSO entities via the `dso_register.json` register template to support development, testing, and tender demonstrations. The mock data SHALL include realistic Dutch addresses, IMOW-compliant identifiers, and a representative mix of activiteiten, locaties, omgevingsdocumenten, and vergunningaanvragen.
 
 #### Scenario: Seed DSO demo data from register template
+@e2e exclude seed content of OpenRegister's dso_register.json, loaded by occ openregister:load-register; no browser gesture
 - **GIVEN** a fresh OpenRegister installation
 - **WHEN** the admin loads the DSO register via `docker exec -u www-data nextcloud php occ openregister:load-register /var/www/html/custom_apps/openregister/lib/Settings/dso_register.json`
 - **THEN** the register MUST be populated with:
@@ -254,6 +282,7 @@ OpenRegister MUST provide demo/mock data for DSO entities via the `dso_register.
 - **AND** the demo data MUST use plausible Dutch addresses and valid CBS gemeentecodes
 
 #### Scenario: Demo data covers all regelkwalificaties
+@e2e exclude seed content of OpenRegister's dso_register.json, loaded by occ openregister:load-register; no browser gesture
 - **GIVEN** demo data is seeded
 - **WHEN** a developer queries activiteiten grouped by regelkwalificatie
 - **THEN** the results MUST include examples of all four types:
@@ -263,6 +292,7 @@ OpenRegister MUST provide demo/mock data for DSO entities via the `dso_register.
   - `vergunningvrij`: zonnepanelen plaatsen, schutting <2m, kozijnen vervangen
 
 #### Scenario: Demo vergunningaanvragen cover full lifecycle
+@e2e exclude seed content of OpenRegister's dso_register.json, loaded by occ openregister:load-register; no browser gesture
 - **GIVEN** demo data is seeded
 - **WHEN** a developer queries vergunningaanvragen
 - **THEN** the results MUST include applications demonstrating:
@@ -273,6 +303,7 @@ OpenRegister MUST provide demo/mock data for DSO entities via the `dso_register.
 - **AND** applications MUST reference both `particulier` and `bedrijf` initiatiefnemers
 
 #### Scenario: Demo data references are internally consistent
+@e2e exclude seed content of OpenRegister's dso_register.json, loaded by occ openregister:load-register; no browser gesture
 - **GIVEN** demo data is seeded
 - **WHEN** a vergunningaanvraag references an activiteit via `activiteiten` array
 - **THEN** the referenced activiteit `identificatie` MUST match an existing activiteit object in the register
@@ -282,12 +313,14 @@ OpenRegister MUST provide demo/mock data for DSO entities via the `dso_register.
 Vergunningaanvragen in OpenRegister MUST support the DSO status lifecycle. Status values SHALL be constrained to the enum defined in the schema: `ingediend`, `in_behandeling`, `verleend`, `geweigerd`, `ingetrokken`. All status transitions MUST be recorded in the audit trail, providing the immutable history required for government processes and potential Wob/Woo (transparency) requests.
 
 #### Scenario: Valid status transition from ingediend to in_behandeling
+@e2e exclude a status change on an OpenRegister vergunningaanvraag object; dossiq's VTH cases carry dsoStatus on the case, and no dossiq screen edits a vergunningaanvraag
 - **GIVEN** a vergunningaanvraag with status `ingediend`
 - **WHEN** the behandelaar updates the status to `in_behandeling`
 - **THEN** the status transition MUST be recorded in the object's audit trail
 - **AND** the audit trail entry MUST include the user who made the change, the timestamp, and the old and new status values
 
 #### Scenario: Valid status transition to verleend with besluitdatum
+@e2e exclude a status change on an OpenRegister vergunningaanvraag object; dossiq's VTH cases carry dsoStatus on the case, and no dossiq screen edits a vergunningaanvraag
 - **GIVEN** a vergunningaanvraag in status `in_behandeling`
 - **WHEN** the behandelaar updates the status to `verleend` and sets:
   - `besluitdatum`: `2026-05-01`
@@ -297,6 +330,7 @@ Vergunningaanvragen in OpenRegister MUST support the DSO status lifecycle. Statu
 - **AND** the `toelichting` MUST contain the decision motivation
 
 #### Scenario: Status transition to geweigerd with rejection reasoning
+@e2e exclude a status change on an OpenRegister vergunningaanvraag object; dossiq's VTH cases carry dsoStatus on the case, and no dossiq screen edits a vergunningaanvraag
 - **GIVEN** a vergunningaanvraag in status `in_behandeling`
 - **WHEN** the behandelaar updates the status to `geweigerd` with:
   - `besluitdatum`: `2026-05-01`
@@ -305,12 +339,14 @@ Vergunningaanvragen in OpenRegister MUST support the DSO status lifecycle. Statu
 - **AND** the `toelichting` MUST document the rejection reasoning for transparency (Woo)
 
 #### Scenario: Ingetrokken by initiatiefnemer
+@e2e exclude a status change on an OpenRegister vergunningaanvraag object; dossiq's VTH cases carry dsoStatus on the case, and no dossiq screen edits a vergunningaanvraag
 - **GIVEN** a vergunningaanvraag in status `ingediend` or `in_behandeling`
 - **WHEN** the initiatiefnemer requests withdrawal and the behandelaar sets status to `ingetrokken`
 - **THEN** the status MUST change to `ingetrokken`
 - **AND** the audit trail MUST record the withdrawal
 
 #### Scenario: Audit trail provides complete status history
+@e2e exclude a status change on an OpenRegister vergunningaanvraag object; dossiq's VTH cases carry dsoStatus on the case, and no dossiq screen edits a vergunningaanvraag
 - **GIVEN** a vergunningaanvraag that has gone through transitions: `ingediend` -> `in_behandeling` -> `verleend`
 - **WHEN** the audit trail is queried for this object
 - **THEN** all status transitions MUST be listed chronologically with timestamps and users
@@ -320,6 +356,7 @@ Vergunningaanvragen in OpenRegister MUST support the DSO status lifecycle. Statu
 OpenRegister MUST support attaching documents (bijlagen) to vergunningaanvragen, covering the document types required by VTH processes: bouwtekeningen, constructieberekeningen, situatietekeningen, asbestinventarisatierapporten, veiligheidsplannen, and beschikkingen. Document storage SHALL use OpenRegister's file management capabilities and Nextcloud's underlying file system.
 
 #### Scenario: Attach bijlagen to a vergunningaanvraag
+@e2e exclude file storage on an OpenRegister vergunningaanvraag object; no dossiq screen edits a vergunningaanvraag (case documents are covered under the case specs)
 - **GIVEN** a vergunningaanvraag exists in the register
 - **WHEN** the behandelaar adds bijlagen:
   - `{ "naam": "bouwtekening-dakkapel.pdf", "type": "bouwtekening" }`
@@ -328,6 +365,7 @@ OpenRegister MUST support attaching documents (bijlagen) to vergunningaanvragen,
 - **AND** the actual files MUST be stored in the Nextcloud file system under the register's folder (`Open Registers/DSO/`)
 
 #### Scenario: Retrieve bijlagen from DSO-LV verzoek
+@e2e exclude the DSO-LV koppelvlak is an external system reached by the connector (OpenConnector/integriq), not through a dossiq page
 - **GIVEN** OpenConnector receives a verzoek from DSO-LV with bijlagen references (VTH012 per Zoetermeer tender)
 - **WHEN** the bijlagen are downloaded from DSO-LV
 - **THEN** each bijlage MUST be stored in OpenRegister's file system
@@ -341,6 +379,7 @@ OpenRegister MUST support attaching documents (bijlagen) to vergunningaanvragen,
 - **AND** the beschikking MUST be linked to the vergunningaanvraag object
 
 #### Scenario: Document type validation
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the bijlage schema defines `type` values including: `bouwtekening`, `constructieberekening`, `situatietekening`, `rapport`, `foto`, `plan`, `veiligheidsplan`, `specificatie`, `omschrijving`, `werkplan`, `beschikking`
 - **WHEN** a bijlage is added to a vergunningaanvraag
 - **THEN** the `type` value SHOULD be from the known list but MUST NOT reject unknown types (municipalities may have custom document types)
@@ -349,24 +388,28 @@ OpenRegister MUST support attaching documents (bijlagen) to vergunningaanvragen,
 OpenRegister MUST support querying DSO entities by location criteria, leveraging the `locatie` schema's `gemeenteCode`, `gemeenteNaam`, and `type` fields. Full spatial querying (bounding box, radius) is defined in the `geo-metadata-kaart` spec; this requirement covers the structured location-based filtering specific to DSO data patterns.
 
 #### Scenario: Query vergunningaanvragen by municipality
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** vergunningaanvragen exist for multiple municipalities (Amsterdam 0363, Rotterdam 0599, Groningen 0014)
 - **WHEN** a user queries vergunningaanvragen with a search for `Amsterdam`
 - **THEN** only vergunningaanvragen with locatie references pointing to Amsterdam MUST be returned
 - **AND** the query MUST work via OpenRegister's standard `_search` parameter
 
 #### Scenario: Query locaties by gemeenteCode
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** locaties exist with various gemeenteCodes
 - **WHEN** a user queries `GET /api/objects/{register}/{schema}?gemeenteCode=0363`
 - **THEN** only locaties in Amsterdam (gemeenteCode 0363) MUST be returned
 - **AND** the query MUST follow ADR-002 pagination conventions (default 30 items, `_page` and `_limit` support)
 
 #### Scenario: Query locaties by type
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** locaties exist with types `adres`, `gebied`, `gemeente`
 - **WHEN** a user filters by `type=adres`
 - **THEN** only address-type locaties MUST be returned (e.g., `Prinsengracht, Amsterdam` and `Boterdiep, Groningen`)
 - **AND** gebieden and gemeente-level locaties MUST be excluded
 
 #### Scenario: Cross-entity location query
+@e2e exclude an OpenRegister API query over the dso_register.json mock register objects; no dossiq screen lists them
 - **GIVEN** a vergunningaanvraag references a locatie via `locatie.identificatie`
 - **WHEN** a user needs all vergunningaanvragen for a specific locatie
 - **THEN** the query MUST be possible via the locatie reference field
@@ -376,18 +419,21 @@ OpenRegister MUST support querying DSO entities by location criteria, leveraging
 OpenRegister MUST support multiple municipalities (bevoegd gezag) using the same DSO register instance with proper data isolation per ADR-001's multi-tenancy capability. Each municipality SHALL have its own register or tenant scope, ensuring that vergunningaanvragen, activiteiten, and omgevingsdocumenten from one municipality are not visible to another unless explicitly shared.
 
 #### Scenario: Municipality-scoped data access
+@e2e exclude a multi-tenancy data-isolation rule of OpenRegister over the dso_register.json objects; no dossiq screen shows these objects
 - **GIVEN** two municipalities (Amsterdam and Rotterdam) each have their own DSO register data
 - **WHEN** a behandelaar from Amsterdam queries vergunningaanvragen
 - **THEN** only Amsterdam's vergunningaanvragen MUST be returned
 - **AND** Rotterdam's data MUST NOT be visible
 
 #### Scenario: Shared STAM reference data across tenants
+@e2e exclude a multi-tenancy data-isolation rule of OpenRegister over the dso_register.json objects; no dossiq screen shows these objects
 - **GIVEN** STAM activiteiten are national reference data used by all municipalities
 - **WHEN** multiple municipalities use the same OpenRegister instance
 - **THEN** STAM activiteiten SHOULD be shareable across tenants (read-only reference data)
 - **AND** each municipality MAY add custom activiteiten visible only within their tenant scope
 
 #### Scenario: Provincial omgevingsverordening visible to all municipalities in province
+@e2e exclude a multi-tenancy data-isolation rule of OpenRegister over the dso_register.json objects; no dossiq screen shows these objects
 - **GIVEN** a provincial omgevingsverordening (e.g., Omgevingsverordening Noord-Holland) applies to all municipalities in that province
 - **WHEN** a behandelaar in Amsterdam queries relevant omgevingsdocumenten
 - **THEN** both the municipal omgevingsplan and the provincial omgevingsverordening MUST be returned
@@ -397,30 +443,35 @@ OpenRegister MUST support multiple municipalities (bevoegd gezag) using the same
 OpenRegister MUST validate all DSO entity data against schema constraints and provide clear error messages per ADR-002 error response conventions. Validation SHALL cover required fields, enum constraints, identification format, and referential integrity between DSO entities.
 
 #### Scenario: Missing required fields on vergunningaanvraag
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** the `vergunningaanvraag` schema requires `identificatie`, `activiteiten`, `locatie`, `status`, `indieningsdatum`
 - **WHEN** an operator attempts to create a vergunningaanvraag without `activiteiten`
 - **THEN** the creation MUST fail with HTTP 422
 - **AND** the error response MUST include a `message` indicating which required field is missing
 
 #### Scenario: Invalid IMOW identification format
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** IMOW identifiers follow the pattern `nl.imow-{code}.{type}.{naam}`
 - **WHEN** an operator creates an omgevingsdocument with `identificatie`: `invalid-format`
 - **THEN** the system SHOULD warn about non-standard identification format
 - **AND** the save SHOULD still succeed (soft validation) since strict IMOW format enforcement may block legitimate edge cases
 
 #### Scenario: Referential integrity warning for activiteit references
+@e2e exclude a server log warning on an OpenRegister save; not observable in a page
 - **GIVEN** a vergunningaanvraag references activiteiten via identification strings in the `activiteiten` array
 - **WHEN** a referenced activiteit identification does not match any existing activiteit in the register
 - **THEN** the system SHOULD log a warning about the unresolvable reference
 - **AND** the save MUST NOT be blocked (the activiteit may be loaded later or exist in an external system)
 
 #### Scenario: Concurrent update conflict
+@e2e exclude a concurrency (HTTP 409) property of OpenRegister saves, not reproducible as one browser gesture
 - **GIVEN** two behandelaars are editing the same vergunningaanvraag simultaneously
 - **WHEN** both attempt to update the status
 - **THEN** the second update MUST either succeed with a merge or fail with HTTP 409 Conflict
 - **AND** the audit trail MUST accurately reflect which update was applied
 
 #### Scenario: Schema validation with hardValidation disabled
+@e2e exclude a schema rule of OpenRegister's dso_register.json mock register (vergunningaanvraag/activiteit/locatie/omgevingsdocument); no dossiq screen reads or writes these objects
 - **GIVEN** DSO schemas have `hardValidation: false` (as configured in `dso_register.json`)
 - **WHEN** an object is created with properties not defined in the schema
 - **THEN** the extra properties MUST be stored (soft validation mode)
@@ -430,18 +481,21 @@ OpenRegister MUST validate all DSO entity data against schema constraints and pr
 OpenRegister SHOULD implement caching strategies for DSO reference data (activiteiten, omgevingsdocumenten) that changes infrequently but is queried frequently. Vergunningaanvragen, which change often, MUST NOT be served from stale cache. The caching strategy SHALL leverage OpenRegister's existing index backends (Solr, Elasticsearch) for search performance.
 
 #### Scenario: Cache activiteiten reference data
+@e2e exclude a caching and timing property of OpenRegister's index, not observable in a page
 - **GIVEN** 25 activiteiten are loaded as reference data
 - **WHEN** multiple clients query the activiteiten list within a short period
 - **THEN** the system SHOULD serve subsequent requests from cache (Solr/Elasticsearch index or APCu)
 - **AND** the cache MUST be invalidated when an activiteit is created, updated, or deleted
 
 #### Scenario: Vergunningaanvraag queries always return current data
+@e2e exclude a caching and timing property of OpenRegister's index, not observable in a page
 - **GIVEN** a vergunningaanvraag status was just updated from `in_behandeling` to `verleend`
 - **WHEN** a client queries the vergunningaanvraag immediately after the update
 - **THEN** the response MUST reflect the new status `verleend`
 - **AND** there MUST NOT be a cache delay causing stale `in_behandeling` status to be returned
 
 #### Scenario: Search performance with index backend
+@e2e exclude a caching and timing property of OpenRegister's index, not observable in a page
 - **GIVEN** the DSO register contains 1000+ vergunningaanvragen across multiple municipalities
 - **WHEN** a client performs a filtered search (e.g., `status=in_behandeling&_search=Amsterdam`)
 - **THEN** the query SHOULD complete within 3 seconds (per tender SLA requirements)
@@ -451,6 +505,7 @@ OpenRegister SHOULD implement caching strategies for DSO reference data (activit
 OpenRegister's DSO vergunningaanvraag objects SHALL be linkable to Dossiq zaak objects for full case lifecycle management. The vergunningaanvraag captures the DSO-specific data (activiteiten, locatie, initiatiefnemer); the zaak captures the case management workflow (deadlines, behandelaars, milestones). This integration is optional -- municipalities MAY use DSO data without Dossiq.
 
 #### Scenario: Link vergunningaanvraag to a Dossiq zaak
+@e2e exclude case creation from an incoming vergunningaanvraag runs in the background (VergunningaanvraagCreatedListener / intake), with no browser gesture
 - **GIVEN** a vergunningaanvraag is created in the DSO register
 - **WHEN** the vergunningaanvraag is taken into treatment
 - **THEN** a Dossiq zaak SHOULD be created automatically (via n8n workflow or OpenConnector event)
@@ -463,6 +518,7 @@ OpenRegister's DSO vergunningaanvraag objects SHALL be linkable to Dossiq zaak o
 - **AND** the activiteit regelkwalificatie MUST be visible to inform the behandelaar about permit type
 
 #### Scenario: Status synchronization between DSO and Dossiq
+@e2e exclude a background listener/event (VergunningaanvraagCreatedListener, VergunningStatusChangedEvent) with no browser gesture
 - **GIVEN** a vergunningaanvraag in OpenRegister is linked to a Dossiq zaak
 - **WHEN** the zaak status changes in Dossiq (e.g., case closed with result `verleend`)
 - **THEN** the corresponding vergunningaanvraag status in OpenRegister SHOULD be updated to match
@@ -472,18 +528,21 @@ OpenRegister's DSO vergunningaanvraag objects SHALL be linkable to Dossiq zaak o
 OpenRegister MUST fire typed events when DSO-relevant state changes occur, enabling notifications to behandelaars and integration with OpenConnector for DSO-LV synchronization. Notifications SHALL use Nextcloud's `INotifier` / `INotification` framework.
 
 #### Scenario: Notification on new vergunningaanvraag from DSO-LV
+@e2e exclude a background listener/event (VergunningaanvraagCreatedListener, VergunningStatusChangedEvent) with no browser gesture
 - **GIVEN** OpenConnector receives a new verzoek from DSO-LV and stores it in OpenRegister
 - **WHEN** the vergunningaanvraag object is created with status `ingediend`
 - **THEN** a notification MUST be sent to the assigned behandelaar or treatment team
 - **AND** the notification MUST include the aanvraag identificatie, activiteiten summary, and locatie
 
 #### Scenario: Notification on approaching deadline
+@e2e exclude a cron job (DsoDeadlineJob) with no browser gesture; covered by DsoDeadlineJobServiceAccountTest
 - **GIVEN** a vergunningaanvraag has been in status `in_behandeling` for more than 6 weeks (approaching the 8-week reguliere procedure deadline per Omgevingswet)
 - **WHEN** a scheduled background job checks for approaching deadlines
 - **THEN** a warning notification MUST be sent to the behandelaar
 - **AND** the notification MUST include the remaining days and the vergunningaanvraag details
 
 #### Scenario: Event dispatch for OpenConnector synchronization
+@e2e exclude a background listener/event (VergunningaanvraagCreatedListener, VergunningStatusChangedEvent) with no browser gesture
 - **GIVEN** a vergunningaanvraag status changes in OpenRegister
 - **WHEN** the update is saved
 - **THEN** OpenRegister MUST dispatch a typed event (e.g., `ObjectUpdatedEvent` with DSO schema context)

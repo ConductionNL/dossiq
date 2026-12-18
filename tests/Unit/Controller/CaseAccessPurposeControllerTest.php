@@ -136,4 +136,22 @@ class CaseAccessPurposeControllerTest extends TestCase {
 		$anonymous->expects($this->never())->method('check');
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(service: $anonymous, signedIn: false)->check(id: 'case-1')->getStatus());
 	}//end testTheCheckAnswersForTheReader()
+
+	/**
+	 * A refused check answers the refusal's status, rule and sentence, as a refused open does.
+	 *
+	 * @return void
+	 */
+	public function testARefusedCheckKeepsItsRuleAndStatus(): void {
+		$service = $this->createMock(CaseAccessPurposeService::class);
+		$service->method('check')->willThrowException(
+			new RefusedException(rule: 'case-not-readable', sentence: 'You may not open this case.', status: Http::STATUS_FORBIDDEN)
+		);
+
+		$response = $this->controller(service: $service)->check(id: 'case-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('case-not-readable', $response->getData()['error']);
+		$this->assertSame('You may not open this case.', $response->getData()['message']);
+	}//end testARefusedCheckKeepsItsRuleAndStatus()
 }//end class

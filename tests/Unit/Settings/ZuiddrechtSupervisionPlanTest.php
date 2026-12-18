@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class ZuiddrechtSupervisionPlanTest extends TestCase {
 	}//end testThePlanIsZuiddrechts2026Plan()
 
 	/**
-	 * Hospitality 40, construction 60 and environment 50 are planned, each demand equal to its plan and within capacity.
+	 * Horeca 40, bouw 60 and milieu 50 are planned, each demand equal to its plan and within capacity.
 	 *
 	 * @return void
 	 */
@@ -74,7 +74,7 @@ class ZuiddrechtSupervisionPlanTest extends TestCase {
 		$progress   = new SupervisionPlanProgress();
 		$hours      = 0;
 
-		$this->assertSame(expected: ['Hospitality' => 40, 'Construction' => 60, 'Environment' => 50], actual: array_column($categories, 'planned', 'name'));
+		$this->assertSame(expected: ['Horeca' => 40, 'Bouw' => 60, 'Milieu' => 50], actual: array_column($categories, 'planned', 'name'));
 		foreach ($categories as $category) {
 			$this->assertSame(expected: '{{object:toezichtplan-2026.id}}', actual: $category['plan']);
 			$this->assertSame(expected: $category['planned'], actual: $progress->demandOf(category: $category), message: $category['name']);

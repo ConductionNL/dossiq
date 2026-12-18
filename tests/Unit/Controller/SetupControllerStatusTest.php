@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SetupController;
+use OCA\Dossiq\Controller\Support\DatasetLoad;
 use OCA\Dossiq\Controller\Support\RegisterInstall;
 use OCA\Dossiq\Service\DemoDataService;
 use OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples;
@@ -54,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Controller\Support\RegisterInstall
  * @uses \OCA\Dossiq\Service\Setup\FirstRunReadiness
  * @uses \OCA\Dossiq\Service\Setup\CaseTypePackageChoice
+ * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
 class SetupControllerStatusTest extends TestCase {
 
@@ -175,15 +177,16 @@ class SetupControllerStatusTest extends TestCase {
 				);
 		}
 
+		$caseTypes = new CaseTypePackageChoice(packages: $packages, appConfig: $appConfig, examples: $examples);
 		$controller = new SetupController(
 			appName: 'dossiq',
 			request: $request,
 			appConfig: $appConfig,
-			demoDataService: $demo,
+			datasets: new DatasetLoad(appConfig: $appConfig, demoDataService: $demo, caseTypes: $caseTypes),
 			register: new RegisterInstall(appConfig: $appConfig, settingsService: $settings, packages: $packages),
 			readiness: new FirstRunReadiness(settingsService: $settings, appConfig: $appConfig),
 			organisationProfile: ($profile ?? $this->namedOrganisation()),
-			caseTypes: new CaseTypePackageChoice(packages: $packages, appConfig: $appConfig, examples: $examples),
+			caseTypes: $caseTypes,
 		);
 
 		return ['controller' => $controller, 'written' => &$written, 'settings' => $settings, 'asked' => &$asked];
@@ -607,6 +610,47 @@ class SetupControllerStatusTest extends TestCase {
 	}//end testStatusCarriesTheOptionListTheChoiceStepReads()
 
 	/**
+	 * The status every admin page boot reads carries only the wizard's readiness items.
+	 *
+	 * The full report searches OpenRegister three times and only the First
+	 * run tab shows it (PERF-HANDOFF perf-K1, 7 Dec 2026). The wizard's
+	 * closing step still marks its mail row from the item it names, so that
+	 * item stays in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testTheBootStatusCarriesOnlyTheWizardsReadinessItems(): void {
+		$data = $this->controller(config: ['email_mail_account_id' => '7'] + $this->provisioned())->status()->getData();
+
+		$this->assertSame(expected: ['mail-account'], actual: array_column($data['readiness'], 'id'));
+		$this->assertTrue(condition: $data['readiness'][0]['done']);
+		$this->assertArrayNotHasKey(key: 'tourSteps', array: $data);
+
+	}//end testTheBootStatusCarriesOnlyTheWizardsReadinessItems()
+
+	/**
+	 * Asked for, the status carries every readiness item and the broken tour steps.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testAskedForTheFirstRunTheStatusCarriesTheFullReport(): void {
+		$data = $this->build(config: $this->provisioned(), requestParams: ['include' => 'firstRun'])['controller']
+			->status()->getData();
+
+		$this->assertSame(
+			expected: ['organisation', 'mail-account', 'published-case-type', 'role-with-holder', 'working-calendar'],
+			actual: array_column($data['readiness'], 'id')
+		);
+		$this->assertArrayHasKey(key: 'tourSteps', array: $data);
+		$this->assertIsArray(actual: $data['tourSteps']);
+
+	}//end testAskedForTheFirstRunTheStatusCarriesTheFullReport()
+
+	/**
 	 * Running the load step with no dataset picked refuses rather than guessing.
 	 *
 	 * 🔴 NO SILENT DEFAULT. Importing because the operator clicked Run one step
@@ -774,7 +818,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice(): void {
 		$built = $this->build(
@@ -796,7 +840,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnUnknownPostedDatasetIsRefusedAndNothingLoads(): void {
 		$built = $this->build(
@@ -818,7 +862,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAFailedCardLoadStoresNothing(): void {
 		$built = $this->build(
@@ -1134,7 +1178,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testLoadingTheDemoDataWritesTheExamplesOfInstalledPackages(): void {
 		$outcome = ['status' => 'installed', 'package' => 'fixture', 'version' => '1.0.0', 'message' => 'ok', 'written' => 1];
@@ -1159,7 +1203,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAFailureWritingThePackageExamplesIsReportedBesideTheLoad(): void {
 		$built = $this->build(
@@ -1184,7 +1228,7 @@ class SetupControllerStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function testAFailedLoadWritesNoPackageExamples(): void {
 		$built = $this->build(

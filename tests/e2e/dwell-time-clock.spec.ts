@@ -144,6 +144,8 @@ test.describe('REQ-DT-30 the report says which clock it counted on', () => {
 		)
 	})
 
+	// @e2e doorlooptijd-dashboard::the-page-says-which-clock-it-counted-on
+	// @e2e doorlooptijd-dashboard::the-page-names-the-clock
 	test('the page prints the clock in the column header', async ({ page }) => {
 		const body = await report()
 		const expected: Record<string, string> = {
@@ -159,7 +161,9 @@ test.describe('REQ-DT-30 the report says which clock it counted on', () => {
 		// viewport, so scroll until it is there.
 		await page.goto('/index.php/apps/dossiq/process-mining')
 		const table = page.locator('.cn-widget-wrapper').filter({
-			has: page.getByRole('heading', { name: /^(Dwell time by handler|Doorlooptijd per behandelaar)$/ }),
+			has: page.getByRole('heading', {
+				name: /^(Dwell time by handler|Doorlooptijd per behandelaar)$/,
+			}),
 		})
 		for (let i = 0; i < 12 && (await table.count()) === 0; i++) {
 			await page.mouse.wheel(0, 800)

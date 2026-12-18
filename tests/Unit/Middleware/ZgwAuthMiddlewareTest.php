@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Middleware\ZgwAuthMiddleware
  * @uses   \OCA\Dossiq\Middleware\ZgwAuthException
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
 class ZgwAuthMiddlewareTest extends TestCase {
 

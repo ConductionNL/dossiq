@@ -118,6 +118,7 @@ class RetiredNodeTranslator {
 	 * @param RetiredTemplateSyntax $syntax          Template rewrites.
 	 * @param RetiredDocumentSteps  $documents       The document translations.
 	 * @param RetiredWebhookSteps   $webhooks        The webhook translations.
+	 * @param RetiredAskSteps|null  $asks            The askPerson translation; absent, an ask is left in place.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -126,6 +127,7 @@ class RetiredNodeTranslator {
 		private readonly RetiredTemplateSyntax $syntax,
 		private readonly RetiredDocumentSteps $documents,
 		private readonly RetiredWebhookSteps $webhooks,
+		private readonly ?RetiredAskSteps $asks = null,
 	) {
 	}//end __construct()
 
@@ -154,6 +156,7 @@ class RetiredNodeTranslator {
 			RetiredNodeMap::DOCUMENT_MERGE => [$this->documents->merge(config: $config)],
 			RetiredNodeMap::WEBHOOK_TRANSITION => [$this->webhooks->transition(config: $config)],
 			RetiredNodeMap::WEBHOOK_ACTION => [$this->webhooks->action(config: $config)],
+			RetiredNodeMap::ASK_PERSON => [$this->askStep(config: $config)],
 			default => throw new UnmappableStep(message: 'no translation is known for "' . $translation . '"'),
 		};
 	}//end translate()
@@ -185,6 +188,23 @@ class RetiredNodeTranslator {
 
 		return [['type' => $row['replacement'], 'config' => $config]];
 	}//end stepsFor()
+
+	/**
+	 * `dossiq.askPerson`: the same ask on OpenRegister's user-task step.
+	 *
+	 * @param array<string, mixed> $config The retired configuration.
+	 *
+	 * @return array{type: string, config: array<string, mixed>} The user-task step.
+	 *
+	 * @throws UnmappableStep When no ask translator is wired, or the ask cannot be carried.
+	 */
+	private function askStep(array $config): array {
+		if ($this->asks === null) {
+			throw new UnmappableStep(message: 'no ask translator is available');
+		}
+
+		return $this->asks->userTask(config: $config);
+	}//end askStep()
 
 	/**
 	 * `dossiq.action.sendEmail`: a templated mail to a role or a literal address.
@@ -380,7 +400,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @return array<int, array{type: string, config: array<string, mixed>}> The steps.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decision(array $config): array {
 		$key = trim((string)($config['decisionKey'] ?? ''));
@@ -409,7 +429,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @throws UnmappableStep When the table declares no outputs.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decisionOutputFields(array $table, array $step): array {
 		$outputMapping = (array)($step['config']['outputMapping'] ?? []);
@@ -436,7 +456,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @return array<string, mixed> The step configuration.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decisionStep(string $storedKey, array $config): array {
 		$step = ['tableRef' => $storedKey];
@@ -458,7 +478,7 @@ class RetiredNodeTranslator {
 	 *
 	 * @throws UnmappableStep When the table is not in the register, or the store is absent.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function decisionTable(string $key): array {
 		try {

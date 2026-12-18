@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\People\PartyIndicatorReader;
  * them says no. Taking the refusal is the safe direction, and it is the one
  * this takes.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
  */
 class PartyRefusalReader {
 
@@ -67,7 +67,7 @@ class PartyRefusalReader {
 	 * @return array{refused: bool, sources: array<int, string>, indicator: string}
 	 *   The verdict, which sources refused, and the indicator a handler reads.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
 	 */
 	public function maySendTo(string $partyUuid): array {
 		$partyUuid = trim($partyUuid);
@@ -108,7 +108,7 @@ class PartyRefusalReader {
 	 * @return array{refused: bool, sources: array<int, string>, indicator: string}
 	 *   The verdict.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
 	 */
 	public function mayPublish(string $caseId, array $partyUuids = []): array {
 		$sources = [];
@@ -154,7 +154,7 @@ class PartyRefusalReader {
 	 * @return array{available: bool, indicators: array<int, array<string, mixed>>}
 	 *   The indicators, and whether pipelinq answered at all.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-dossiq-asks-before-it-sends-and-before-it-publishes-and-either-refusal-stops-it-req-plq-05
 	 */
 	public function indicatorsOnParty(string $partyId): array {
 		$answer = $this->gateway->ask(

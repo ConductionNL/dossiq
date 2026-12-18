@@ -54,7 +54,7 @@ class CaseEnumLabelsTest extends TestCase {
 	 */
 	public function testTheCasePageEnumsLabelEveryValueInDutch(): void {
 		$properties = $this->caseProperties();
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 
 		foreach (['priorityDerived', 'priorityFloor', 'priorityOverride', 'intakeChannel', 'wooPublicationStatus'] as $key) {
 			$labels = ($properties[$key]['x-enum-labels'] ?? []);
@@ -72,7 +72,7 @@ class CaseEnumLabelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoredCodesAreNotCatalogueKeys(): void {
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 
 		$this->assertArrayNotHasKey('normal', $nl);
 		$this->assertArrayNotHasKey('ready', $nl);

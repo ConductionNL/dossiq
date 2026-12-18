@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
 
 declare(strict_types=1);
@@ -29,11 +29,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Event\DecisionRequestedEvent;
+use OCA\Decidiq\Event\GovernanceBodyStateRequestedEvent;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Cases\ApprovalRequest;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
+use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCP\EventDispatcher\Event;
@@ -69,10 +71,11 @@ class ApprovalRequestTest extends TestCase {
 	 *
 	 * @param string|null $answer The decision id decidiq answers, null for no listener.
 	 * @param string      $body   The governance body the gate names, '' for none.
+	 * @param string|null $known  How decidiq answers the body read: `found`, `missing`, or null for no reader.
 	 *
 	 * @return ApprovalRequest The service.
 	 */
-	private function requestOver(?string $answer, string $body = 'body-ops-1'): ApprovalRequest {
+	private function requestOver(?string $answer, string $body = 'body-ops-1', ?string $known = null): ApprovalRequest {
 		$store = $this->createMock(originalClassName: CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'title' => 'Dakkapel', 'caseType' => 'ct-omgeving']);
 		$store->method('saveCase')->willReturnCallback(
@@ -92,7 +95,16 @@ class ApprovalRequestTest extends TestCase {
 
 		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			function (Event $event) use ($answer): void {
+			function (Event $event) use ($answer, $known): void {
+				if ($known !== null && $event instanceof GovernanceBodyStateRequestedEvent) {
+					$event->setHandled(true);
+					if ($known === 'found') {
+						$event->setGovernanceBody(['id' => $event->getGovernanceBodyId()]);
+					}
+
+					return;
+				}
+
 				if ($answer === null || ($event instanceof DecisionRequestedEvent) === false) {
 					return;
 				}
@@ -112,6 +124,7 @@ class ApprovalRequestTest extends TestCase {
 			caseTypes: $resolver,
 			decisions: new ContractDecisionDelegationService(eventDispatcher: $dispatcher, logger: new NullLogger()),
 			settings: $settings,
+			bodies: new GovernanceBodyReader(eventDispatcher: $dispatcher, logger: new NullLogger()),
 		);
 	}//end requestOver()
 
@@ -169,6 +182,37 @@ class ApprovalRequestTest extends TestCase {
 		self::assertSame(expected: '', actual: $this->askedType);
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testAGateWithoutAGovernanceBodyIsRefusedNamingIt()
+
+	/**
+	 * A governance body decidiq says it does not hold is a misconfigured case
+	 * type: 422 naming the body, not the 503 an outage gets, and nothing raised.
+	 *
+	 * @return void
+	 */
+	public function testAGovernanceBodyDecidiqDoesNotHoldIsRefusedNamingIt(): void {
+		try {
+			$this->requestOver(answer: 'dec-7f3c', body: 'not-a-body', known: 'missing')->raise(caseId: 'case-1', act: 'send-besluit', userId: 'behandelaar');
+			self::fail(message: 'An approval under a body decidiq does not hold can never be decided.');
+		} catch (RefusedException $refusal) {
+			self::assertSame(expected: 'approval-governance-body-unknown', actual: $refusal->getRule());
+			self::assertSame(expected: RefusedException::STATUS_UNPROCESSABLE, actual: $refusal->getStatus());
+			self::assertStringContainsString(needle: 'not-a-body', haystack: $refusal->getSentence());
+		}
+
+		self::assertSame(expected: '', actual: $this->askedType);
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testAGovernanceBodyDecidiqDoesNotHoldIsRefusedNamingIt()
+
+	/**
+	 * A governance body decidiq holds is raised as before.
+	 *
+	 * @return void
+	 */
+	public function testAGovernanceBodyDecidiqHoldsIsRaised(): void {
+		$link = $this->requestOver(answer: 'dec-7f3c', known: 'found')->raise(caseId: 'case-1', act: 'send-besluit', userId: 'behandelaar');
+
+		self::assertSame(expected: 'dec-7f3c', actual: $link['decisionRef']);
+	}//end testAGovernanceBodyDecidiqHoldsIsRaised()
 
 	/**
 	 * A decidiq nobody can reach is a refusal with a status, and nothing is linked.

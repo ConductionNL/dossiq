@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -37,18 +37,24 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Controller\MandaatMatrixController;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Middleware\MandateDeniedException;
 use OCA\Dossiq\Middleware\MandateValidationMiddleware;
 use OCA\Dossiq\Service\BeschikkingService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\TenantAuthenticationService;
 use OCA\Dossiq\Service\TenantContext;
 use OCA\Dossiq\Service\TenantService;
@@ -69,12 +75,14 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
+ * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
  * @covers \OCA\Dossiq\Controller\BeschikkingController
  * @covers \OCA\Dossiq\Middleware\MandateValidationMiddleware
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses   \OCA\Dossiq\Middleware\MandateDeniedException
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class RefusalCarriesAStatusTest extends TestCase {
 	/**
@@ -94,13 +102,13 @@ class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * The transition controller, over a given engine.
 	 *
-	 * @param StatusTransitionService $engine The engine mock.
+	 * @param GuardedMove $engine The engine mock.
 	 * @param array<string, mixed>    $body   The request body.
 	 *
 	 * @return StatusTransitionController The controller.
 	 */
 	private function transitionController(
-		StatusTransitionService $engine,
+		GuardedMove $engine,
 		array $body = ['transitionId' => 't-close'],
 		?IL10N $l10n = null,
 	): StatusTransitionController {
@@ -110,10 +118,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $request,
-			transitionEngine: $engine,
+			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $engine, freeForm: $this->createMock(FreeFormMove::class)),
 			userSession: $this->session(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessGuard::class),
+			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),
 			l10n: $l10n,
 		);
 	}//end transitionController()
@@ -127,10 +135,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testARefusedTransitionAnswers409AndNamesTheRule(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'transition-from-status-mismatch',
@@ -153,10 +161,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnAllowedTransitionAnswers200(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willReturn(['status' => 'closed']);
 
 		$response = $this->transitionController(engine: $engine)->execute('case-1');
@@ -174,10 +182,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnauthorisedTransitionAnswers403(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'transition-unauthorized',
@@ -198,10 +206,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testClosingWithoutAResultAnswers422(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -235,7 +243,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testARefusalAnswersInTheReadersLanguage(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -244,7 +252,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			)
 		);
 
-		$catalogue = (array)json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true);
+		$catalogue = (array)json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true);
 		$dutch = (array)($catalogue['translations'] ?? []);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
@@ -266,7 +274,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	public function testARefusalWithoutATranslatorKeepsItsSentence(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new RefusedException(
 				rule: 'result-type-required',
@@ -285,10 +293,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAGuardRefusalNamesItsRuleAndKeepsTheGuards(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['type' => 'requiredDocument', 'passed' => false]])
 		);
@@ -305,11 +313,12 @@ class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * The mandate controller, over a given check service.
 	 *
-	 * @param MandaatCheckService $check The check mock.
+	 * @param MandaatCheckService  $check The check mock.
+	 * @param DecidiqMandates|null $held  The decidiq adapter mock.
 	 *
 	 * @return MandaatMatrixController The controller.
 	 */
-	private function mandateController(MandaatCheckService $check): MandaatMatrixController {
+	private function mandateController(MandaatCheckService $check, ?DecidiqMandates $held=null): MandaatMatrixController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(
 			['decisionType' => 'subsidie', 'caseId' => 'case-1', 'caseProperties' => []]
@@ -330,6 +339,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			import: $this->createMock(originalClassName: MandaatImportService::class),
 			settings: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			held: $held === null ? null : new CaseMandates($held, $this->createMock(originalClassName: MandaatVerifier::class)),
 		);
 	}//end mandateController()
 
@@ -341,13 +351,13 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableMandateRegisterAnswers200(): void {
-		$check = $this->createMock(originalClassName: MandaatCheckService::class);
-		$check->method('getApplicableForUser')->willReturn([['id' => 'm-1', 'unilateral' => true]]);
+		$held = $this->createMock(originalClassName: DecidiqMandates::class);
+		$held->method('heldBy')->willReturn([['allocation' => 'd-1', 'acts' => ['wmo-toekennen']]]);
 
-		$response = $this->mandateController(check: $check)->applicable('case-1');
+		$response = $this->mandateController(check: $this->createMock(originalClassName: MandaatCheckService::class), held: $held)->applicable('case-1');
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertCount(expectedCount: 1, haystack: (array)$response->getData());
@@ -362,22 +372,16 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheApplicableListDoesNotSwallowARefusal(): void {
-		$check = $this->createMock(originalClassName: MandaatCheckService::class);
-		$check->method('getApplicableForUser')->willThrowException(
-			new RefusedException(
-				rule: 'mandaat-register-unreadable',
-				sentence: 'The mandate register could not be read, so this decision cannot be authorised right now.',
-				status: RefusedException::STATUS_INDETERMINATE,
-			)
-		);
+		$held = $this->createMock(originalClassName: DecidiqMandates::class);
+		$held->method('heldBy')->willReturn(null);
 
-		$response = $this->mandateController(check: $check)->applicable('case-1');
+		$response = $this->mandateController(check: $this->createMock(originalClassName: MandaatCheckService::class), held: $held)->applicable('case-1');
 
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
-		self::assertSame(expected: 'mandaat-register-unreadable', actual: ((array)$response->getData())['error']);
+		self::assertSame(expected: 'mandate-register-unreadable', actual: ((array)$response->getData())['error']);
 	}//end testTheApplicableListDoesNotSwallowARefusal()
 
 	/**
@@ -394,7 +398,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			decisionService: $service,
 			userSession: $this->session(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			accessGuard: $this->createMock(originalClassName: \OCA\Dossiq\Service\CaseAccessGuard::class),
+			accessGuard: $this->createMock(originalClassName: \OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 		);
 	}//end decisionController()
 
@@ -403,7 +407,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateSchemeAnswers503(): void {
 		$service = $this->createMock(originalClassName: BeschikkingService::class);
@@ -427,7 +431,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnInsufficientMandateStillAnswers403(): void {
 		$service = $this->createMock(originalClassName: BeschikkingService::class);
@@ -461,7 +465,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnUnreadableMandateMatrixAnswers503(): void {
 		$middleware = $this->mandateMiddleware(auth: $this->createMock(originalClassName: TenantAuthenticationService::class));
@@ -487,7 +491,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testADeniedMandateStillAnswers403(): void {
 		$middleware = $this->mandateMiddleware(auth: $this->createMock(originalClassName: TenantAuthenticationService::class));
@@ -506,7 +510,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheRefusalCarriesAllFourFacts(): void {
 		$refusal = new RefusedException(

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Mcp\TermTools;
@@ -45,7 +45,7 @@ class TermToolsTest extends TestCase {
 
 	private IUserSession&MockObject $session;
 
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	/**
 	 * The terms the test works with.
@@ -62,7 +62,7 @@ class TermToolsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->session = $this->createMock(IUserSession::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->terms = $this->createMock(originalClassName: TermService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
@@ -107,7 +107,7 @@ class TermToolsTest extends TestCase {
 	public function testATermOnACaseTheCallerMayNotChangeIsRefused(): void {
 		$user = $this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('c-1', $user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
 		$this->pause->expects($this->never())->method('resumeAfterPauze');
 
 		$this->assertSame('forbidden', $this->tools->resumeDeadline(deadlineId: 'd-1')['error']);
@@ -116,7 +116,7 @@ class TermToolsTest extends TestCase {
 	public function testExtendNormalisesTheDateAndCallsTheExtensionService(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->extension->expects($this->once())->method('requestExtension')
 			->with('d-1', 'Advies van de commissie nodig', '2026-12-01', '')
 			->willReturn(['id' => 'd-1', 'extensionCount' => 1]);
@@ -129,7 +129,7 @@ class TermToolsTest extends TestCase {
 	public function testAnUnreadableDateIsRefusedBeforeTheService(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->extension->expects($this->never())->method('requestExtension');
 
 		$this->assertSame('invalid_date', $this->tools->extendDeadline(deadlineId: 'd-1', rationale: 'r', newEndDate: 'next tuesday-ish')['error']);
@@ -138,7 +138,7 @@ class TermToolsTest extends TestCase {
 	public function testPauseCallsThePauseServiceWithTheReason(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->pause->expects($this->once())->method('registerPauze')
 			->with('d-1', 14, 'Aanvulling gevraagd', '', 'awaiting-applicant')
 			->willReturn(['id' => 'd-1', 'status' => 'paused']);
@@ -149,7 +149,7 @@ class TermToolsTest extends TestCase {
 	public function testAServiceRefusalIsAnEnvelope(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->pause->method('registerPauze')->willThrowException(new RuntimeException('Pause duration must be positive (AWB 4:5)'));
 
 		$this->assertSame(
@@ -161,7 +161,7 @@ class TermToolsTest extends TestCase {
 	public function testResumePassesTheParsedDateOrNone(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => ['id' => 'c-1']]);
-		$this->guard->method('hasCaseMutationAccess')->with('c-1')->willReturn(true);
+		$this->guard->method('allowsHandle')->with('c-1')->willReturn(true);
 		$seen = [];
 		$this->pause->method('resumeAfterPauze')->willReturnCallback(
 			function (string $id, ?DateTimeImmutable $when) use (&$seen): array {
@@ -179,7 +179,7 @@ class TermToolsTest extends TestCase {
 	public function testAnExtensionRefusalIsAnEnvelope(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->extension->expects($this->once())->method('requestExtension')
 			->with('d-1', 'r', '2026-12-01', 'https://docs/brief-1')
 			->willThrowException(new RuntimeException('Maximum number of extensions reached'));
@@ -193,7 +193,7 @@ class TermToolsTest extends TestCase {
 	public function testAnUnreadableResumeDateIsRefusedBeforeTheService(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->pause->expects($this->never())->method('resumeAfterPauze');
 
 		$this->assertSame('invalid_date', $this->tools->resumeDeadline(deadlineId: 'd-1', resumeDate: 'sometime soon')['error']);
@@ -202,7 +202,7 @@ class TermToolsTest extends TestCase {
 	public function testAResumeRefusalIsAnEnvelope(): void {
 		$this->signIn();
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'd-1', 'case' => 'c-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->pause->method('resumeAfterPauze')->willThrowException(new RuntimeException('Term is not paused'));
 
 		$this->assertSame(

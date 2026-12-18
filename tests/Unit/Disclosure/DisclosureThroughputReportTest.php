@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Disclosure\ReportPeriod
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureThroughputReportTest extends TestCase {
 

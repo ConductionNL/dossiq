@@ -51,7 +51,7 @@ interface CaseRecycleServiceInterface {
 	 * instance, so an unscoped lens would hand any signed-in user the title
 	 * and number of every bezwaar anybody ever deleted. A row is shown to an
 	 * administrator, to the handler the case was assigned to, and to whoever
-	 * deleted it. That mirrors `CaseAccessGuard::hasCaseMutationAccess()`,
+	 * deleted it. That mirrors `CaseAccessQuestion::allowsHandle()`,
 	 * read off the stored payload because the live case is gone.
 	 *
 	 * @param string $forUser The caller's user id; an empty id sees nothing.

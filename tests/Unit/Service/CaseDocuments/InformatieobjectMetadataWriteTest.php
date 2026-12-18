@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\People\PersonLinkReader;
@@ -40,7 +39,6 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
@@ -50,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
  * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DossierRecords
+ * @uses \OCA\Dossiq\Service\CaseDocuments\UploadedDocumentWriter
  */
 class InformatieobjectMetadataWriteTest extends TestCase {
 
@@ -129,7 +129,6 @@ class InformatieobjectMetadataWriteTest extends TestCase {
 
 		return new CaseDocumentsService(
 			$settings,
-			new InformatieobjectAccessGuard($settings, $this->createMock(IGroupManager::class), $logger, $this->createConfiguredMock(DocumentAccessExceptionRule::class, ['admits' => true])),
 			new InformatieobjectStatusLifecycle($settings, $logger),
 			new InformatieobjectMetadataNormaliser(),
 			$logger,

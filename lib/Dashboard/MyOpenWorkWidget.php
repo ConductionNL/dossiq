@@ -40,6 +40,7 @@ use OCP\Dashboard\Model\WidgetButton;
 use OCP\Dashboard\Model\WidgetItems;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Override;
 
 /**
  * The person's open work as summary rows, with a button to My work.
@@ -88,6 +89,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-002-a-user-outside-the-audience-never-sees-the-widget
 	 */
+	#[Override]
 	public function isEnabled(): bool {
 		return $this->audience->admits(widgetId: $this->getId(), userId: $this->userSession->getUser()?->getUID());
 	}//end isEnabled()
@@ -99,6 +101,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getId(): string {
 		// A new widget, so it takes the app's current id. The seven older ones
 		// stay frozen at the old prefix, see CasesOverviewWidget::getId().
@@ -112,6 +115,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('My work');
 	}//end getTitle()
@@ -123,6 +127,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getOrder(): int {
 		return 11;
 	}//end getOrder()
@@ -134,6 +139,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getIconClass(): string {
 		return 'icon-dossiq-widget';
 	}//end getIconClass()
@@ -145,6 +151,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getIconUrl(): string {
 		return $this->summary->links()->iconUrl();
 	}//end getIconUrl()
@@ -156,6 +163,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getUrl(): ?string {
 		return $this->summary->links()->myWorkUrl();
 	}//end getUrl()
@@ -167,6 +175,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function load(): void {
 	}//end load()
 
@@ -185,6 +194,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 * @spec openspec/specs/dashboard/spec.md
 	 * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-002-a-user-outside-the-audience-never-sees-the-widget
 	 */
+	#[Override]
 	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems {
 		// The interface passes a cursor and a limit; the summary has at most two rows.
 		unset($since, $limit);
@@ -260,6 +270,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getWidgetButtons(string $userId): array {
 		// The button is the same for everyone.
 		unset($userId);
@@ -275,6 +286,7 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function getReloadInterval(): int {
 		return self::RELOAD_SECONDS;
 	}//end getReloadInterval()

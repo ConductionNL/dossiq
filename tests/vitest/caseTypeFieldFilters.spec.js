@@ -100,19 +100,32 @@ describe('the bar is placed where it can be reached', () => {
 	const registry = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 	const cases = (manifest.pages || []).find((p) => p.id === 'Cases')
 
-	it('reads the case\'s own answers in properties[], which the case schema holds (DQ-REINT 23 Oct)', () => {
+	it("reads the case's own answers in properties[], which the case schema holds (DQ-REINT 23 Oct)", () => {
 		const register = readJson('lib', 'Settings', 'dossiq_register.json')
 		const answers = register.components.schemas.case.properties.properties
-		const { element, definitionKey, valueKey } = cases.config.relatedFieldFilters.related
+		const { element, definitionKey, valueKey } =
+			cases.config.relatedFieldFilters.related
 		expect(answers.type).toBe('array')
-		expect(Object.keys(answers.items.properties)).toEqual(expect.arrayContaining([definitionKey, valueKey]))
+		expect(Object.keys(answers.items.properties)).toEqual(
+			expect.arrayContaining([definitionKey, valueKey]),
+		)
 		expect(element).toBe('properties')
 	})
 
 	it('is declared on the Cases page, scoped to the case type the route names', () => {
 		expect(cases.config.relatedFieldFilters).toEqual({
-			definitions: { register: 'dossiq', schema: 'propertyDefinition', filter: { caseType: '$route.query.caseType' } },
-			related: { element: 'properties', definitionKey: 'propertyDefinition', valueKey: 'value' },
+			// dossiq#5321: a filter is labelled with the definition's words ("Soort ondersteuning"), not its internal name.
+			definitions: {
+				register: 'dossiq',
+				schema: 'propertyDefinition',
+				filter: { caseType: '$route.query.caseType' },
+				labelKey: 'definition',
+			},
+			related: {
+				element: 'properties',
+				definitionKey: 'propertyDefinition',
+				valueKey: 'value',
+			},
 		})
 	})
 
@@ -122,10 +135,44 @@ describe('the bar is placed where it can be reached', () => {
 
 	it('no longer ships the dossiq copy of the bar', () => {
 		expect(registry).not.toContain('CaseTypeFieldFilters')
-		expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'search', 'CaseTypeFieldFilters.vue'))).toBe(false)
+		expect(
+			fs.existsSync(
+				path.join(
+					ROOT,
+					'src',
+					'components',
+					'search',
+					'CaseTypeFieldFilters.vue',
+				),
+			),
+		).toBe(false)
 	})
 
 	it('hangs off a folder sidebar that narrows by case type', () => {
 		expect(cases.config.folderSidebar.filterField).toBe('caseType')
+	})
+
+	it('keeps the case type scope in the simple profile, without a pane (dossiq#5321)', () => {
+		const simple = readJson('src', 'menu-layout.simple.json')
+		const found = []
+		const walk = (node) => {
+			if (node && typeof node === 'object') {
+				if (
+					node.folderSidebar
+					&& node.folderSidebar.filterField === 'caseType'
+				) {
+					found.push(node.folderSidebar)
+				}
+				Object.values(node).forEach(walk)
+			}
+		}
+		walk(simple)
+		expect(found).toHaveLength(1)
+		expect(found[0]).toMatchObject({
+			source: 'register',
+			schema: 'caseType',
+			idField: '@self.id',
+			pane: false,
+		})
 	})
 })

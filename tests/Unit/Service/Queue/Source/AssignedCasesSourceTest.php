@@ -28,6 +28,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ReadsQueueCaseSchema
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AssignedCasesSourceTest extends TestCase {
 	use PersonalSourcesL10n;

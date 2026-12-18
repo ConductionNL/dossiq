@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Golden test for PanelIndependenceChecker::check(): the verdict, every store and settings call, and the logs.
  *
  * @covers \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PanelIndependenceCheckerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

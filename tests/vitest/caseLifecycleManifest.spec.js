@@ -216,7 +216,18 @@ describe('CaseDetail: the timeline widget IS the transition surface', () => {
 	it('has retired the milestone progress tile from this page', () => {
 		expect(widget('case-kpi-progress')).toBeUndefined()
 		expect(cells('case-kpi-progress')).toHaveLength(0)
-		expect(JSON.stringify(caseDetail())).not.toContain('milestones/progress')
+		// The milestone endpoint is read by the Voortgang strip alone
+		// (milestone-tracking 'StatusTimeline and milestone indicator coexist'),
+		// inside the banner stack, never by a KPI tile.
+		const withoutStrip = JSON.stringify(caseDetail()).replace(
+			JSON.stringify(
+				widget('case-banner-stack').content.sections.find(
+					(s) => s.widget?.id === 'case-milestone-progress',
+				),
+			),
+			'',
+		)
+		expect(withoutStrip).not.toContain('milestones/progress')
 	})
 
 	it('has retired the lifecycleActions block that could not render', () => {
@@ -307,9 +318,7 @@ describe('CaseDetail: every icon it names is registered', () => {
 		// The stages card draws no title icon, as the boards draw none; the
 		// action button keeps its icon.
 		expect(widget('case-stages').icon).toBeUndefined()
-		const named = [
-			action('case-lifecycle-menu').icon,
-		]
+		const named = [action('case-lifecycle-menu').icon]
 		for (const name of named) {
 			expect(name, 'every new widget and action names an icon').toBeTruthy()
 			expect(

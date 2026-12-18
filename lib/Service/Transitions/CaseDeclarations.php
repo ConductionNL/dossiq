@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\ExternalHomeInterface;
 use OCA\Dossiq\Service\Status\StatusDeclarations;
 
 /**
@@ -43,6 +44,11 @@ use OCA\Dossiq\Service\Status\StatusDeclarations;
  */
 class CaseDeclarations {
 	/**
+	 * The rule name of a refusal for a case another application handles.
+	 */
+	public const RULE_HANDLED_ELSEWHERE = 'case-handled-elsewhere';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param StatusDeclarations $statuses What a status declares about itself.
@@ -51,6 +57,7 @@ class CaseDeclarations {
 	 * @param StatusChecklist $checklist The checklist a status brings with it.
 	 * @param CaseStatusStore $store Reads the row of a status.
 	 * @param PaymentFirstRule|null $paymentFirst Refuses a move while the case type requires payment first and it is not settled.
+	 * @param ExternalHomeInterface|null $externalHome Refuses every move on a case another application handles.
 	 */
 	public function __construct(
 		private readonly StatusDeclarations $statuses,
@@ -59,6 +66,7 @@ class CaseDeclarations {
 		private readonly StatusChecklist $checklist,
 		private readonly CaseStatusStore $store,
 		private readonly ?PaymentFirstRule $paymentFirst = null,
+		private readonly ?ExternalHomeInterface $externalHome = null,
 	) {
 	}//end __construct()
 
@@ -105,11 +113,49 @@ class CaseDeclarations {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function offered(array $transitions, array $case, string $currentId, string $userId): array {
-		return $this->offered->from(transitions: $transitions, case: $case, currentId: $currentId, userId: $userId);
+		$sorted = $this->offered->from(transitions: $transitions, case: $case, currentId: $currentId, userId: $userId);
+
+		return $this->blockedWhenHandledElsewhere(sorted: $sorted, case: $case);
 	}//end offered()
 
 	/**
-	 * Refuse a move its own declaration withholds: an open dependency first, then four eyes, then the payment rule.
+	 * Grey every offered move of a case another application handles, naming where the work is.
+	 *
+	 * 🔴 THE WRITE ALREADY REFUSES (assertHandledHere); THE OFFER MUST SAY SO
+	 * BEFOREHAND. A move left enabled sends the handler into a refusal they
+	 * could have read on the button. The moves stay listed, blocked by a failed
+	 * guard carrying the sentence, because a move that vanished would read as a
+	 * permission problem.
+	 *
+	 * @param array{transitions: array<int, array<string, mixed>>, withheld: array<int, array<string, mixed>>} $sorted The offered and withheld moves.
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return array{transitions: array<int, array<string, mixed>>, withheld: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	private function blockedWhenHandledElsewhere(array $sorted, array $case): array {
+		$elsewhere = (string)$this->externalHome?->whereTheWorkIs(case: $case);
+		if ($elsewhere === '') {
+			return $sorted;
+		}
+
+		$guard = ['type' => self::RULE_HANDLED_ELSEWHERE, 'passed' => false, 'failureMessage' => $elsewhere];
+		foreach ($sorted['transitions'] as $index => $entry) {
+			$failed = $entry['failedGuards'] ?? [];
+			if (is_array($failed) === false) {
+				$failed = [];
+			}
+
+			$sorted['transitions'][$index]['guardsPassed'] = false;
+			$sorted['transitions'][$index]['failedGuards'] = array_merge([$guard], array_values($failed));
+		}
+
+		return $sorted;
+	}//end blockedWhenHandledElsewhere()
+
+	/**
+	 * Refuse a move its own declaration withholds: a case handled elsewhere, an open dependency, four eyes, then the payment rule.
 	 *
 	 * @param array<string, mixed> $transition The transition.
 	 * @param array<string, mixed> $case The case.
@@ -118,16 +164,39 @@ class CaseDeclarations {
 	 *
 	 * @return void
 	 *
-	 * @throws RefusedException When something the move waits on is open, four eyes refuses the user, or the payment is owed first.
+	 * @throws RefusedException When the case is handled elsewhere, something the move waits on is open,
+	 *                          four eyes refuses the user, or the payment is owed first.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	public function assertOpen(array $transition, array $case, string $caseId, string $userId): void {
+		$this->assertHandledHere(case: $case);
 		$this->assertNothingWithheld(transition: $transition, case: $case);
 		$this->assertFourEyes(transition: $transition, taker: ['caseId' => $caseId, 'userId' => $userId]);
 		$this->paymentFirst?->assertSettled(case: $case, caseId: $caseId);
 	}//end assertOpen()
+
+	/**
+	 * Refuse a move on a case another application handles, with the sentence that names where the work is.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the case is homed in another application.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	private function assertHandledHere(array $case): void {
+		$elsewhere = (string)$this->externalHome?->whereTheWorkIs(case: $case);
+		if ($elsewhere === '') {
+			return;
+		}
+
+		throw new RefusedException(rule: self::RULE_HANDLED_ELSEWHERE, sentence: $elsewhere, status: RefusedException::STATUS_REFUSED);
+	}//end assertHandledHere()
 
 	/**
 	 * Refuse a move that waits on an open dependency.

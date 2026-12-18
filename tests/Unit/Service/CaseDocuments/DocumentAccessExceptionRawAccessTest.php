@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
  */
 
 declare(strict_types=1);
@@ -18,7 +18,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Dossiq\Tests\Support\BuildsDecisionDocumentSteps;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -34,9 +35,11 @@ use Psr\Log\NullLogger;
  * OpenRegister's own API applies the exception to the record; the derived readers follow the handler; copies carry
  * the exception.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
  */
 class DocumentAccessExceptionRawAccessTest extends TestCase {
+	use BuildsDecisionDocumentSteps;
+
 
 	private const EXCEPTION = ['users' => ['pieter'], 'groups' => ['woo-team'], 'reason' => 'Prijzen'];
 
@@ -221,9 +224,13 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				'signing' => ['state' => 'requested', 'requestId' => 'req-1', 'signatory' => 'pieter', 'level' => 'SES'],
 			]
 		);
-		$stateMachine = $this->createMock(StateMachineService::class);
-		$stateMachine->method('validateTransition')->willReturn(true);
-		$recorder = new SigningConclusionRecorder(repository: $repository, stateMachine: $stateMachine, readers: $this->readers());
+		$stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
+		$stateMachine->method('allowsMove')->willReturn(true);
+		$recorder = new SigningConclusionRecorder(
+			repository: $repository,
+			steps: $this->decisionDocumentSteps(moves: $stateMachine),
+			readers: $this->readers()
+		);
 
 		$conclusion = new SigningConclusion(decisionId: 'dec-1', requestId: 'req-1', status: 'signed', signedDocumentRef: '88', signedAt: null);
 

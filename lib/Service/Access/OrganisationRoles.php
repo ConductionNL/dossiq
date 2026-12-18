@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -31,11 +31,12 @@ namespace OCA\Dossiq\Service\Access;
 use OCA\Dossiq\Kernel\Contracts\OrganisationRolesInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use Override;
 
 /**
  * Reads the organisation roles.
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class OrganisationRoles implements OrganisationRolesInterface {
 	use SearchesObjects;
@@ -60,7 +61,7 @@ class OrganisationRoles implements OrganisationRolesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The roles.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function all(): array {
 		return $this->read(scope: []);
@@ -71,8 +72,9 @@ class OrganisationRoles implements OrganisationRolesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The roles.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function allUnscoped(): array {
 		return $this->read(scope: ['_rbac' => false, '_multitenancy' => false]);
 	}//end allUnscoped()
@@ -117,7 +119,7 @@ class OrganisationRoles implements OrganisationRolesInterface {
 	 *
 	 * @return array<int, string> The keys; just the given name when no role matches.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function keysOf(string $role, array $roles): array {
 		foreach ($roles as $candidate) {

@@ -175,7 +175,7 @@ interface TimelineKindsInterface {
 	/**
 	 * A session the case type declares (a hearing, a committee sitting) planned, held or waived.
 	 * @var string
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public const SESSION = 'sessie';
 
@@ -188,6 +188,17 @@ interface TimelineKindsInterface {
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public const REPORTER_REVEALED = 'melder-onthuld';
+
+	/**
+	 * The entry field that carries an entry's message in other languages,
+	 * `{<language>: {message: string}}`, declared on every kind. The portal's
+	 * case timeline reads the message in its reader's language from it
+	 * ({@see \OCA\Dossiq\Portal\OverviewWords::entriesSpoken()}).
+	 *
+	 * @var string
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	public const TRANSLATIONS_FIELD = 'portalTranslations';
 
 	/**
 	 * Every declaration, in the shape `TimelineKindService::declareKind()` takes.
@@ -466,7 +477,8 @@ interface TimelineKindsInterface {
 		[
 			'slug' => self::REPORTER_REVEALED,
 			'title' => 'Melder onthuld',
-			'description' => 'A custodian allowed the reveal of who made a report filed without an account. Names who asked, why and which fields were shown, never their values; read by the custodian group alone.',
+			'description' => 'A custodian allowed the reveal of who made a report filed without an account. Names who asked, why and '
+				.'which fields were shown, never their values; read by the custodian group alone.',
 			'properties' => [
 				'requestedBy' => ['type' => 'string'],
 				'custodian' => ['type' => 'string'],

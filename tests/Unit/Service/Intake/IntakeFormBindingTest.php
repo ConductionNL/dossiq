@@ -63,7 +63,7 @@ class IntakeFormBindingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testTheDeclaredAnswersAreTheMappingsFields(): void {
 		$mapping = (new IntakeFormBinding())->mappingFor(caseType: self::mappedType());
@@ -78,7 +78,7 @@ class IntakeFormBindingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testADeclaredFixedValueCannotSendTheCaseElsewhere(): void {
 		$binding = new IntakeFormBinding();
@@ -99,7 +99,7 @@ class IntakeFormBindingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testABindingWithoutAnswersKeepsWhatItDid(): void {
 		$binding = new IntakeFormBinding();
@@ -129,7 +129,7 @@ class IntakeFormBindingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testTheFixedValuesFitTheRealCaseSchema(): void {
 		$binding = new IntakeFormBinding();

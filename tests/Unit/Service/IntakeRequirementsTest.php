@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -81,7 +81,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testTheDefaultDeclarationAsksForTheChannelAndTheConfidentiality(): void {
 		$declaration = $this->requirements->declarationFor(
@@ -113,7 +113,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testACaseTypeThatDeclaredNothingRefusesNothing(): void {
 		$declaration = $this->requirements->declarationFor(caseType: ['title' => 'Melding']);
@@ -134,7 +134,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testCreationIsRefusedWithoutTheCommunicationChannel(): void {
 		$case = ['title' => 'Kapotte lantaarnpaal', 'confidentiality' => 'openbaar'];
@@ -148,7 +148,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testTheRefusalNamesTheField(): void {
 		$case = ['title' => 'Kapotte lantaarnpaal', 'confidentiality' => 'openbaar'];
@@ -168,7 +168,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testAnInternalCaseTypeCreatesWithoutEitherField(): void {
 		$caseType = [
@@ -189,7 +189,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testAFieldRequiredBeforeCompletionDoesNotRefuseTheCreation(): void {
 		$caseType = [
@@ -214,7 +214,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testACaseThatAnswersEverythingIsCreatedAndComplete(): void {
 		$caseType = [
@@ -242,7 +242,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testABlankStringIsNotAnAnswerAndFalseIs(): void {
 		$caseType = [
@@ -262,7 +262,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testAMalformedDeclarationIsReadAsNoDeclaration(): void {
 		$declaration = $this->requirements->declarationFor(
@@ -278,7 +278,7 @@ class IntakeRequirementsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testADeclaredListIsCleaned(): void {
 		$declaration = $this->requirements->declarationFor(

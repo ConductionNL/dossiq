@@ -78,7 +78,11 @@ const action = caseDetail.config.headerActions.find(
 
 const LIBRARY = [
 	{ id: 'woo-verzoek', title: 'WOO Verzoek', category: 'transparantie' },
-	{ id: 'ontvangstbevestiging', title: 'Ontvangstbevestiging', category: 'document' },
+	{
+		id: 'ontvangstbevestiging',
+		title: 'Ontvangstbevestiging',
+		category: 'document',
+	},
 	{ id: 'verdagingsbrief', title: 'Verdagingsbrief', category: 'document' },
 ]
 
@@ -88,12 +92,25 @@ const LIBRARY = [
  * @param {object} options Overrides for the mount.
  * @return {Promise<object>} The mounted wrapper.
  */
-async function mountDialog({ caseId = '@objectId', routeId = 'case-1', results = LIBRARY } = {}) {
-	axios.get.mockResolvedValue({ data: { results } })
+async function mountDialog({
+	caseId = '@objectId',
+	routeId = 'case-1',
+	results = LIBRARY,
+	template = undefined,
+} = {}) {
+	// Filinq is not installed here: its template list answers nothing.
+	axios.get.mockImplementation((url) =>
+		Promise.resolve({
+			data: { results: String(url).includes('/apps/filinq/') ? [] : results },
+		}),
+	)
 	axios.post.mockResolvedValue({ data: { informatieobject: 'inf-1' } })
 
 	const wrapper = mount(GenerateDocumentDialog, {
-		props: { open: true, caseId },
+		props:
+			template === undefined
+				? { open: true, caseId }
+				: { open: true, caseId, template },
 		global: { mocks: { $route: { params: { id: routeId } } } },
 	})
 	await flushPromises()
@@ -133,6 +150,16 @@ describe('the Generate document header action', () => {
 describe('GenerateDocumentDialog', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+	})
+
+	it('opens on the template it is asked for (dossiq#6062)', async () => {
+		const wrapper = await mountDialog({ template: 'verdagingsbrief' })
+		expect(wrapper.vm.templateId).toBe('verdagingsbrief')
+	})
+
+	it('keeps the first template when the asked one is not in the library', async () => {
+		const wrapper = await mountDialog({ template: 'handhaving-waarschuwing' })
+		expect(wrapper.vm.templateId).toBe('ontvangstbevestiging')
 	})
 
 	it('lists the library document templates by name, not its case-type templates', async () => {

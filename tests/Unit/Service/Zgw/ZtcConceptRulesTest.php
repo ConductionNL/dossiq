@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses \OCA\Dossiq\Service\Zgw\ZtcChange
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZtcConceptRulesTest extends TestCase {
 	/**

@@ -26,9 +26,13 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
-const notesPanel = caseDetail.config.widgets.find((widget) => widget.id === 'case-notes-panel')
+const notesPanel = caseDetail.config.widgets.find(
+	(widget) => widget.id === 'case-notes-panel',
+)
 
 // A note somebody ELSE wrote, deliberately: the library shows its own edit
 // and delete actions only on your own notes, so a colleague's note is the
@@ -44,11 +48,13 @@ const SOMEONE_ELSES_NOTE = {
 describe('the rendered notes tab keeps notes in dossiq', () => {
 	beforeEach(() => {
 		global.OC = { currentUser: 'admin' }
-		global.fetch = vi.fn(() => Promise.resolve({
-			ok: true,
-			status: 200,
-			json: () => Promise.resolve({ results: [SOMEONE_ELSES_NOTE] }),
-		}))
+		global.fetch = vi.fn(() =>
+			Promise.resolve({
+				ok: true,
+				status: 200,
+				json: () => Promise.resolve({ results: [SOMEONE_ELSES_NOTE] }),
+			}),
+		)
 	})
 
 	afterEach(() => {
@@ -63,7 +69,12 @@ describe('the rendered notes tab keeps notes in dossiq', () => {
 	 */
 	async function mountTab() {
 		const wrapper = mount(CnNotesTab, {
-			props: { objectId: 'case-1', register: 'dossiq', schema: 'case', ...notesPanel.props },
+			props: {
+				objectId: 'case-1',
+				register: 'dossiq',
+				schema: 'case',
+				...notesPanel.props,
+			},
 			global: { stubs: { NcRichContenteditable: true } },
 		})
 		await flushPromises()
@@ -81,7 +92,11 @@ describe('the rendered notes tab keeps notes in dossiq', () => {
 		const wrapper = await mountTab()
 		expect(notesPanel.props.noteActions).toBeUndefined()
 		expect(wrapper.find('[data-testid^="cn-note-action-"]').exists()).toBe(false)
-		expect(global.fetch.mock.calls.some(([url]) => String(url).includes('/notes/push'))).toBe(false)
+		expect(
+			global.fetch.mock.calls.some(([url]) =>
+				String(url).includes('/notes/push'),
+			),
+		).toBe(false)
 		wrapper.unmount()
 	})
 })

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -28,14 +28,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCP\IUserSession;
 
 /**
  * The case page's chain of beschikkingen, refused to whoever may not read the case.
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class DecisionLetterChainReader {
 
@@ -43,14 +43,14 @@ class DecisionLetterChainReader {
 	 * Constructor.
 	 *
 	 * @param IUserSession             $session    Who is asking.
-	 * @param CaseAccessGuardInterface $guard      Whether they may read the case (fails closed).
+	 * @param CaseAccessQuestionInterface $guard      Whether they may read the case (fails closed).
 	 * @param DecisionDocumentRepository    $repository Reads the case's beschikkingen.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IUserSession $session,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly DecisionDocumentRepository $repository,
 	) {
 	}//end __construct()
@@ -65,7 +65,7 @@ class DecisionLetterChainReader {
 	 * @throws RefusedException 401 without a signed-in user, 403 when they may not read the case.
 	 * @throws \Throwable When the beschikkingen cannot be read; that is not a case without any.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function forCase(string $caseId): array {
 		$reader = $this->session->getUser();
@@ -73,7 +73,7 @@ class DecisionLetterChainReader {
 			throw new RefusedException(rule: 'not-signed-in', sentence: 'Not authenticated', status: 401);
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $caseId, user: $reader) === false) {
+		if ($this->guard->allowsRead(caseId: $caseId, user: $reader) === false) {
 			throw new RefusedException(
 				rule: 'case-not-readable',
 				sentence: 'You may not read this case',

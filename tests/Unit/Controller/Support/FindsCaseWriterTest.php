@@ -19,13 +19,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\FindsCaseWriter;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\FindsCaseWriter
+ * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  */
 class FindsCaseWriterTest extends TestCase {
 
@@ -40,15 +41,15 @@ class FindsCaseWriterTest extends TestCase {
 	private function controller(?IUser $user, bool $access): object {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(CaseAccessGuardInterface::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($access);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$guard->method('allowsHandle')->willReturn($access);
 
 		return new class ($session, $guard) {
 			use FindsCaseWriter;
 
 			public function __construct(
 				private readonly IUserSession $userSession,
-				private readonly CaseAccessGuardInterface $accessGuard,
+				private readonly CaseAccessQuestionInterface $accessGuard,
 			) {
 			}
 

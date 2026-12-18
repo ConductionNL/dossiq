@@ -55,10 +55,12 @@ import { occRun } from './helpers/occ.ts'
 const APP = '/index.php/apps/dossiq/api'
 
 /** The finance app's register and the schema its payables live in. */
-const SHILLINQ_PAYABLES = '/index.php/apps/openregister/api/objects/shillinq/InboundPayable'
+const SHILLINQ_PAYABLES =
+	'/index.php/apps/openregister/api/objects/shillinq/InboundPayable'
 
 /** The finance app's payment requests (leges asked of the applicant). */
-const SHILLINQ_PAYMENT_REQUESTS = '/index.php/apps/openregister/api/objects/shillinq/PaymentRequest'
+const SHILLINQ_PAYMENT_REQUESTS =
+	'/index.php/apps/openregister/api/objects/shillinq/PaymentRequest'
 
 /** The definitive penalty, in cents: the scenario's 357 euros. */
 const AMOUNT_CENTS = 35700
@@ -91,16 +93,19 @@ function day(offset: number): string {
  * @param caseId The case.
  * @return The term's id.
  */
-async function exceedStatutoryTerm(api: APIRequestContext, caseId: string): Promise<string> {
+async function exceedStatutoryTerm(
+	api: APIRequestContext,
+	caseId: string,
+): Promise<string> {
 	const fields = {
 		startDate: `${day(-60)}T09:00:00+00:00`,
 		endDateCalculated: day(-3),
 		endDateCurrent: day(-3),
 		status: 'exceeded',
 	}
-	const terms = (await listObjects(api, 'deadlineInstance', { case: caseId })).filter(
-		(term: any) => term.kind === 'statutory',
-	)
+	const terms = (
+		await listObjects(api, 'deadlineInstance', { case: caseId })
+	).filter((term: any) => term.kind === 'statutory')
 	if (terms.length === 0) {
 		return objectId(
 			await createObject(api, token, 'deadlineInstance', {
@@ -111,11 +116,17 @@ async function exceedStatutoryTerm(api: APIRequestContext, caseId: string): Prom
 		)
 	}
 	const id = objectId(terms[0])
-	const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/deadlineInstance/${id}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: fields,
-	})
-	expect(res.ok(), `patch deadlineInstance -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	const res = await api.patch(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/deadlineInstance/${id}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: fields,
+		},
+	)
+	expect(
+		res.ok(),
+		`patch deadlineInstance -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	return id
 }
 
@@ -158,7 +169,11 @@ test.describe('A penalty payout shows on its case', () => {
 		// request is written straight into its register here because the
 		// scenario is about what the case SHOWS, not how leges are raised.
 		const raised = await api.post(SHILLINQ_PAYMENT_REQUESTS, {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data: {
 				amount: LEGES_EUROS,
 				currency: 'EUR',
@@ -198,13 +213,16 @@ test.describe('A penalty payout shows on its case', () => {
 		page,
 		request,
 	}) => {
-		const res = await request.post(`${APP}/accruing-amounts/${calculation}/payout`, {
-			headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' },
-			data: {
-				accountHolderName: 'J. de Vries',
-				iban: 'NL91ABNA0417164300',
+		const res = await request.post(
+			`${APP}/accruing-amounts/${calculation}/payout`,
+			{
+				headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' },
+				data: {
+					accountHolderName: 'J. de Vries',
+					iban: 'NL91ABNA0417164300',
+				},
 			},
-		})
+		)
 		expect(res.status(), await res.text()).toBe(201)
 		const payout = await res.json()
 		if (payout.id && !payout.payableId) {
@@ -216,10 +234,16 @@ test.describe('A penalty payout shows on its case', () => {
 		)
 
 		// THEN the finance app holds a payable whose links name this case.
-		const stored = await request.get(`${SHILLINQ_PAYABLES}/${String(payout.payableId)}`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
-		expect(stored.ok(), `read the payable -> ${stored.status()} ${await stored.text()}`).toBeTruthy()
+		const stored = await request.get(
+			`${SHILLINQ_PAYABLES}/${String(payout.payableId)}`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
+		expect(
+			stored.ok(),
+			`read the payable -> ${stored.status()} ${await stored.text()}`,
+		).toBeTruthy()
 		const body = await stored.json()
 		const payable = body.object ?? body
 		const links = JSON.stringify(payable.linkedObjects ?? [])
@@ -244,7 +268,10 @@ test.describe('A penalty payout shows on its case', () => {
 			/(Payout|Uitbetaling)[^\n]*?357[.,]00[^\n]*?(Outstanding|Open)/,
 			{ timeout: 30_000 },
 		)
-		expect(paymentRequest, 'the leges request should have been written to shillinq').not.toBe('')
+		expect(
+			paymentRequest,
+			'the leges request should have been written to shillinq',
+		).not.toBe('')
 		await expect(card).toContainText(
 			/(Payment request|Betaalverzoek)[^\n]*?58[.,]75[^\n]*?(Paid|Betaald)/,
 		)
@@ -285,7 +312,11 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 	 * @return The setting as it was, or '' when it was unset.
 	 */
 	async function grantPaymentRequest(): Promise<string> {
-		const before = await occRun(['config:app:get', 'shillinq', 'paymentActionApps'])
+		const before = await occRun([
+			'config:app:get',
+			'shillinq',
+			'paymentActionApps',
+		])
 		const previous = before.code === 0 ? before.output.trim() : ''
 		let parsed: Record<string, string[]>
 		try {
@@ -295,7 +326,12 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		}
 		const apps = new Set([...(parsed['payment.request'] || []), 'dossiq'])
 		parsed['payment.request'] = [...apps]
-		const set = await occRun(['config:app:set', 'shillinq', 'paymentActionApps', `--value=${JSON.stringify(parsed)}`])
+		const set = await occRun([
+			'config:app:set',
+			'shillinq',
+			'paymentActionApps',
+			`--value=${JSON.stringify(parsed)}`,
+		])
 		expect(set.code, set.output).toBe(0)
 		return previous
 	}
@@ -306,32 +342,50 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 	 * @param api   The API context.
 	 * @param email The address.
 	 */
-	async function setAdminEmail(api: APIRequestContext, email: string): Promise<void> {
+	async function setAdminEmail(
+		api: APIRequestContext,
+		email: string,
+	): Promise<void> {
 		const res = await api.put(OCS_USER, {
 			headers: { 'OCS-APIREQUEST': 'true', requesttoken: token },
 			form: { key: 'email', value: email },
 		})
-		expect(res.ok(), `set email -> ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`set email -> ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 	}
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
-		test.skip(!(await financeInstalled(api)), 'shillinq is not installed: nothing is raised without it (REQ-DQM-005)')
+		test.skip(
+			!(await financeInstalled(api)),
+			'shillinq is not installed: nothing is raised without it (REQ-DQM-005)',
+		)
 
 		grants = await grantPaymentRequest()
 
-		const me = await api.get(`${OCS_USER}?format=json`, { headers: { 'OCS-APIREQUEST': 'true' } })
+		const me = await api.get(`${OCS_USER}?format=json`, {
+			headers: { 'OCS-APIREQUEST': 'true' },
+		})
 		adminEmail = String((await me.json())?.ocs?.data?.email ?? '')
 		if (adminEmail === '') {
 			await setAdminEmail(api, 'handhaving-e2e@example.org')
 		}
 
-		const administrations = await api.get(`${OBJECTS}/${FINANCE}/Administration?_limit=1`, {
-			headers: { 'OCS-APIREQUEST': 'true' },
-		})
-		const administration = objectId(((await administrations.json()).results || [])[0] || {})
-		expect(administration, 'shillinq ships a default administration').not.toBe('')
+		const administrations = await api.get(
+			`${OBJECTS}/${FINANCE}/Administration?_limit=1`,
+			{
+				headers: { 'OCS-APIREQUEST': 'true' },
+			},
+		)
+		const administration = objectId(
+			((await administrations.json()).results || [])[0] || {},
+		)
+		expect(administration, 'shillinq ships a default administration').not.toBe(
+			'',
+		)
 
 		// The payer's role type: the first of the case's link vocabulary.
 		const caseType = await createObject(api, token, 'caseType', {
@@ -342,31 +396,50 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 			forfeitAdministration: administration,
 			forfeitRequestType: 'dwangsom',
 		})
-		caseId = objectId(await seedCase(api, token, { title: 'Penalty forfeited on the enforcement case', caseType: objectId(caseType) }))
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: 'Penalty forfeited on the enforcement case',
+				caseType: objectId(caseType),
+			}),
+		)
 
 		const contacts = `${OBJECTS}/${REGISTER}/case/${caseId}/contacts`
-		const vocabulary = await (await api.get(contacts, { headers: { 'OCS-APIREQUEST': 'true' } })).json()
+		const vocabulary = await (
+			await api.get(contacts, { headers: { 'OCS-APIREQUEST': 'true' } })
+		).json()
 		const roleType = String(vocabulary?.roles?.[0]?.key ?? '')
 		expect(roleType, 'the instance declares role types').not.toBe('')
-		const patched = await api.patch(`${OBJECTS}/${REGISTER}/caseType/${objectId(caseType)}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json' },
-			data: { forfeitPayerRoleType: roleType },
-		})
+		const patched = await api.patch(
+			`${OBJECTS}/${REGISTER}/caseType/${objectId(caseType)}`,
+			{
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { forfeitPayerRoleType: roleType },
+			},
+		)
 		expect(patched.ok(), `set payer role -> ${patched.status()}`).toBeTruthy()
 		const linked = await api.post(contacts, {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data: { userId: ADMIN, role: roleType, note: `${RUN_PREFIX} payer` },
 		})
-		expect(linked.ok(), `link the payer -> ${linked.status()} ${await linked.text()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`link the payer -> ${linked.status()} ${await linked.text()}`,
+		).toBeTruthy()
 
-		actId = objectId(await createObject(api, token, 'handhavingsactie', {
-			case: caseId,
-			type: 'last_under_penaltypayment',
-			behaviour: 'onverschillig',
-			severity: 'aanzienlijk',
-			status: 'opgelegd',
-			penaltyPaymentAmount: 2500,
-		}))
+		actId = objectId(
+			await createObject(api, token, 'handhavingsactie', {
+				case: caseId,
+				type: 'last_under_penaltypayment',
+				behaviour: 'onverschillig',
+				severity: 'aanzienlijk',
+				status: 'opgelegd',
+				penaltyPaymentAmount: 2500,
+			}),
+		)
 	})
 
 	test.afterAll(async ({ playwright, baseURL }) => {
@@ -374,23 +447,43 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		const fresh = await getRequestToken(api)
 		token = fresh
 		if (grants !== null) {
-			await occRun(grants === ''
-				? ['config:app:delete', 'shillinq', 'paymentActionApps']
-				: ['config:app:set', 'shillinq', 'paymentActionApps', `--value=${grants}`])
+			await occRun(
+				grants === ''
+					? ['config:app:delete', 'shillinq', 'paymentActionApps']
+					: [
+							'config:app:set',
+							'shillinq',
+							'paymentActionApps',
+							`--value=${grants}`,
+						],
+			)
 		}
 		if (adminEmail === '') {
 			await setAdminEmail(api, '').catch(() => undefined)
 		}
 		if (caseId !== '') {
 			for (const schema of ['PaymentRequest', 'ARInvoice']) {
-				const rows = await (await api.get(`${OBJECTS}/${FINANCE}/${schema}?_limit=50&_search=${caseId}`, {
-					headers: { 'OCS-APIREQUEST': 'true' },
-				})).json().catch(() => ({ results: [] }))
+				const rows = await (
+					await api.get(
+						`${OBJECTS}/${FINANCE}/${schema}?_limit=50&_search=${caseId}`,
+						{
+							headers: { 'OCS-APIREQUEST': 'true' },
+						},
+					)
+				)
+					.json()
+					.catch(() => ({ results: [] }))
 				for (const row of rows.results || []) {
 					if (JSON.stringify(row.linkedObjects || []).includes(caseId)) {
-						await api.delete(`${OBJECTS}/${FINANCE}/${schema}/${objectId(row)}`, {
-							headers: { requesttoken: fresh, 'OCS-APIREQUEST': 'true' },
-						})
+						await api.delete(
+							`${OBJECTS}/${FINANCE}/${schema}/${objectId(row)}`,
+							{
+								headers: {
+									requesttoken: fresh,
+									'OCS-APIREQUEST': 'true',
+								},
+							},
+						)
 					}
 				}
 			}
@@ -398,12 +491,21 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		await cleanupRunObjects(api, fresh, ['handhavingsactie', 'case', 'caseType'])
 	})
 
-	test('a forfeited penalty becomes an invoice on the enforcement case (REQ-DQM-005)', async ({ page, request }) => {
-		const forfeited = await request.patch(`${OBJECTS}/${REGISTER}/handhavingsactie/${actId}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json' },
-			data: { status: 'verbeurd' },
-		})
-		expect(forfeited.ok(), `mark forfeited -> ${forfeited.status()} ${await forfeited.text()}`).toBeTruthy()
+	test('a forfeited penalty becomes an invoice on the enforcement case (REQ-DQM-005)', async ({
+		page,
+		request,
+	}) => {
+		const forfeited = await request.patch(
+			`${OBJECTS}/${REGISTER}/handhavingsactie/${actId}`,
+			{
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { status: 'verbeurd' },
+			},
+		)
+		expect(
+			forfeited.ok(),
+			`mark forfeited -> ${forfeited.status()} ${await forfeited.text()}`,
+		).toBeTruthy()
 
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		const slot = page.getByRole('group', { name: 'case-payment-requests' })
@@ -412,7 +514,9 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		const panel = slot.getByTestId('shillinq-financial-documents-panel')
 		await expect(panel).toBeVisible({ timeout: 60_000 })
 		// One invoice, raised once, with the payment request behind it.
-		const invoices = panel.locator('.shillinq-leaf__row').filter({ hasText: /^\s*(Invoice|Factuur)\b/ })
+		const invoices = panel
+			.locator('.shillinq-leaf__row')
+			.filter({ hasText: /^\s*(Invoice|Factuur)\b/ })
 		await expect(invoices).toHaveCount(1, { timeout: 30_000 })
 		await expect(invoices.first()).toContainText(/2\.500,00/)
 	})

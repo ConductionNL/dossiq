@@ -1,0 +1,161 @@
+<?php
+
+/**
+ * Dossiq Record Lifecycle Observer
+ *
+ * Observes OR object create and update events on a procedure's records (the
+ * schemas in ObservedProcedureRecords; for the objection procedure the
+ * proceeding, hearingSession, advisoryReport and decision) and logs them.
+ * Pure observer: it does NOT bypass the status-transition-engine with
+ * bespoke case-mutation logic. All side effects route through:
+ *   - OCA\Dossiq\Service\Transitions\GuardedMove (transitions)
+ *   - OpenRegister object events (sister-capability hooks per REQ-BL-8)
+ *
+ * Guards on legal-posture transitions are declared on the seeded
+ * workflowTemplate; deadline maths is declared on the schema via
+ * x-openregister-calculations (ADR-022). This listener owns neither.
+ *
+ * @category Listener
+ * @package  OCA\Dossiq\Listener
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/bezwaar-lifecycle/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Listener;
+
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\Dossiq\Listener\Support\ObservedProcedureRecords;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
+use Override;
+
+/**
+ * Observes the create and update events of a procedure's records (the
+ * schemas in ObservedProcedureRecords) without owning any transition logic.
+ *
+ * @template-implements IEventListener<Event>
+ *
+ * @spec openspec/specs/bezwaar-lifecycle/spec.md
+ */
+class RecordLifecycleObserver implements IEventListener {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectSchemaSlugResolverInterface $slugResolver Schema id-to-slug resolver
+	 * @param LoggerInterface $logger Logger
+	 */
+	public function __construct(
+		private ObjectSchemaSlugResolverInterface $slugResolver,
+		private LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Handle an OR object event.
+	 *
+	 * @param Event $event The dispatched event
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	#[Override]
+	public function handle(Event $event): void {
+		if (($event instanceof ObjectCreatedEvent) === false
+			&& ($event instanceof ObjectUpdatedEvent) === false
+		) {
+			return;
+		}
+
+		$payload = $this->extractObject(event: $event);
+		if ($payload === null) {
+			return;
+		}
+
+		$schemaSlug = $this->resolveSchemaSlug(payload: $payload);
+		if (in_array($schemaSlug, ObservedProcedureRecords::SCHEMAS, true) === false) {
+			return;
+		}
+
+		// Log only — actual state machine work happens inside
+		// GuardedMove::execute(), driven by user-initiated
+		// transitions via the controller layer. This listener exists
+		// so the wiring is observable; sister capabilities trigger
+		// their own engine calls via their own listeners. Per ADR
+		// and REQ-BL-8 there is intentionally no bespoke transition
+		// logic here.
+		$this->logger->debug(
+			'Dossiq record-lifecycle: observed ' . $schemaSlug . ' ' . $event::class,
+			[
+				'app' => AppIdentity::APP_ID,
+				'schema' => $schemaSlug,
+				'objectId' => (string)($payload['id'] ?? ''),
+				'caseId' => (string)($payload['case'] ?? ''),
+				'status' => (string)($payload['status'] ?? ''),
+			]
+		);
+	}//end handle()
+
+	/**
+	 * Extract the OR object array from an event.
+	 *
+	 * `ObjectUpdatedEvent` carries the post-update entity on `getNewObject()`
+	 * and has no `getObject()`; reading only `getObject()` dropped every
+	 * update on the floor, so it is tried first.
+	 *
+	 * @param Event $event Event instance
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function extractObject(Event $event): ?array {
+		$object = null;
+
+		if (method_exists($event, 'getNewObject') === true) {
+			$object = $event->getNewObject();
+		} elseif (method_exists($event, 'getObject') === true) {
+			$object = $event->getObject();
+		}
+
+		return (new EventObjectPayload())->fromValue(object: $object);
+	}//end extractObject()
+
+	/**
+	 * Resolve the schema slug for an OR object payload.
+	 *
+	 * The payload carries the schema as an ID (`@self.schema` is
+	 * `ObjectEntity::$schema`, written as `(string) $schemaId`), and no
+	 * `schemaSlug` key exists on `@self`. Reading those keys directly — as this
+	 * method used to — yielded an id or an empty string, so the strict
+	 * `in_array()` against {@see ObservedProcedureRecords::SCHEMAS} never matched and this
+	 * listener's body had never run. Resolution goes through the shared
+	 * {@see ObjectSchemaSlugResolver} so every listener uses one lookup.
+	 *
+	 * @param array<string, mixed> $payload Object payload
+	 *
+	 * @return string
+	 */
+	private function resolveSchemaSlug(array $payload): string {
+		return $this->slugResolver->resolveFromPayload(payload: $payload);
+	}//end resolveSchemaSlug()
+}//end class

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,15 +28,22 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Unrestricted, unscoped, confidential, unreadable and listed zaken.
  *
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
 final class ZrcCaseReadAccessTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The denied response the controller hands in.
@@ -149,7 +156,9 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		return new ZrcCaseReadAccess(
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			denied: fn (): JSONResponse => $this->denied
+			denied: fn (): JSONResponse => $this->denied,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end gate()
 
@@ -163,10 +172,9 @@ final class ZrcCaseReadAccessTest extends TestCase {
 	 */
 	private function zgw(?array $autorisaties, mixed $row): ZgwServiceInterface {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('getConsumerAuthorisaties')->willReturn($autorisaties);
+		$this->authOf($zgw)->method('authorisaties')->willReturn($autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-		$zgw->method('getObjectService')->willReturn($this->store(row: $row));
-		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store(row: $row));
 
 		return $zgw;
 	}//end zgw()

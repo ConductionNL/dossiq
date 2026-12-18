@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\Support\ComposeRequestBody
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ComposeRequestBodyTest extends TestCase {
 
@@ -37,7 +37,7 @@ class ComposeRequestBodyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheTemplateIsReadAsAStringOrNull(): void {
 		$this->assertSame(expected: '42', actual: (new ComposeRequestBody(body: ['templateId' => 42]))->templateId());
@@ -50,7 +50,7 @@ class ComposeRequestBodyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyTheAddresseeAndTheDecisionFieldsAreSet(): void {
 		$body = new ComposeRequestBody(

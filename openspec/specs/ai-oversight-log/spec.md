@@ -13,14 +13,13 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** a behandelaar requests `GET /api/ai/audit?caseId=<case-a>`
 - **THEN** only case A's entries return, newest first, with paging metadata
 
-@e2e exclude Covered by PHPUnit with mocked ObjectService; no stable UI fixture for AI entries in e2e env.
+@e2e exclude the HTTP contract of GET /api/ai/audit (filter, order, paging; PHPUnit); the page over the same entries is scenario 'Oversight page lists AI activity'
 
 #### Scenario: Stub removed
 
 - **WHEN** the audit endpoint is called
 - **THEN** the response contains real entries (or an empty list) — never the placeholder message "implement with OpenRegister object listing"
 
-@e2e exclude Asserted by PHPUnit (stub-scan-style assertion on the controller behaviour).
 
 ### Requirement: RBAC-gated export
 
@@ -32,7 +31,6 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** they request the export
 - **THEN** they receive a `text/csv` download containing one row per audit entry with type, action, caseId, model, confidence, userAction, reason, userId and timestamps
 
-@e2e exclude PHPUnit covers RBAC and CSV shape; export endpoints have no browser UI beyond a link.
 
 #### Scenario: Unauthorized export denied
 
@@ -40,7 +38,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** they request the export
 - **THEN** the response is 403 and no data is returned
 
-@e2e exclude Same rationale.
+@e2e exclude an HTTP status (403) of GET /api/ai/audit/export for a user outside the allowed groups; the page offers no export to that user
 
 ### Requirement: Oversight surface
 
@@ -52,7 +50,6 @@ The manifest SHALL declare an "AI oversight" `index` page at `/settings/ai-overs
 - **THEN** a list of AI audit entries renders with type, action, model, userAction and user columns
 - **AND** opening a row shows the full prompt/suggestion/decision detail
 
-@e2e exclude Config-only manifest addition rendered by the OR AppHost (page host covered by nc-vue/OR suites); manifest consistency asserted by schema validation + vitest if a manifest test harness exists.
 
 ### Requirement: Suggestion-time logging completeness
 
@@ -64,5 +61,4 @@ Every AI operation exposed by `AiController` (classify, extract, ask, summarize,
 - **WHEN** a user requests a case summary
 - **THEN** an `aiAuditEntry` is recorded for the summarize operation before the response returns
 
-@e2e exclude PHPUnit asserts each AiService operation path invokes the audit writer (mocked ObjectService), independent of a live model.
 

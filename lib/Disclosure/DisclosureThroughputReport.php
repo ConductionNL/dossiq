@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserManager;
 use Throwable;
+use Override;
 
 /**
  * Counts the Woo document assessments per reviewer per day, split by verdict.
@@ -92,6 +93,7 @@ class DisclosureThroughputReport implements DisclosureThroughputReportInterface 
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
+	#[Override]
 	public function forCase(string $caseId, array $without = []): array {
 		return $this->report(filters: ['caseRef' => $caseId], period: new ReportPeriod(from: null, to: null), without: $without);
 	}//end forCase()
@@ -109,6 +111,7 @@ class DisclosureThroughputReport implements DisclosureThroughputReportInterface 
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
+	#[Override]
 	public function forPeriod(string $from, string $to, array $without = []): array {
 		foreach ([$from, $to] as $day) {
 			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1) {
@@ -132,6 +135,7 @@ class DisclosureThroughputReport implements DisclosureThroughputReportInterface 
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
 	 */
+	#[Override]
 	public function toCsv(array $rows): string {
 		$columns = array_merge(['reviewer', 'displayName', 'day'], self::VERDICTS, ['total']);
 		$lines = [(new CsvWriter())->line(cells: $columns)];

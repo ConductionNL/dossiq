@@ -13,16 +13,28 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
-const caseCard = (id) => read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').configAppend.widgets.find((widget) => widget.id === id)
-const organisationCard = (id) => read('src/manifest.d/67-environment-organisations.json').pages.flatMap((page) => page.config?.widgets || []).find((widget) => widget.id === id)
+const nl = read('l10n/source/nl.json').translations
+function caseCard(id) {
+	return read('src/menu-layout.simple.json')
+		.pages.find((page) => page.id === 'CaseDetail')
+		.configAppend.widgets.find((widget) => widget.id === id)
+}
+function organisationCard(id) {
+	return read('src/manifest.d/67-environment-organisations.json')
+		.pages.flatMap((page) => page.config?.widgets || [])
+		.find((widget) => widget.id === id)
+}
 
-describe('the advice and mandates cards\' subtitles', () => {
-	it('Adviezen reads the board\'s line', () => {
-		expect(nl[caseCard('case-advice-requests').subtitle]).toBe('Interne en externe adviezen op deze zaak')
+describe("the advice and mandates cards' subtitles", () => {
+	it("Adviezen reads the board's line", () => {
+		expect(nl[caseCard('case-advice-requests').subtitle]).toBe(
+			'Interne en externe adviezen op deze zaak',
+		)
 	})
 
-	it('Mandaten reads the board\'s line', () => {
-		expect(nl[organisationCard('organisation-mandates').subtitle]).toBe('Per organisatie; dossiq toetst ze bij elk besluit')
+	it("Mandaten reads the board's line", () => {
+		expect(nl[organisationCard('organisation-mandates').subtitle]).toBe(
+			'Per organisatie; dossiq toetst ze bij elk besluit',
+		)
 	})
 })

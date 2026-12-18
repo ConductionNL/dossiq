@@ -90,7 +90,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @param LoggerInterface $logger The logger.
 	 *
 	 * @return void
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -156,7 +156,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @throws RefusedException When the batch is incomplete, a document is not on the case or in another open batch, or nothing can be stored.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []): array {
 		$name = trim($name);
@@ -329,7 +329,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @throws RefusedException When the batch cannot be written.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function withTask(array $batch, string $taskId): array {
 		if ($taskId !== '') {
@@ -358,10 +358,10 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 * @throws RefusedException When the batch cannot be stored.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createSampleBatch(string $caseId, string $sampleId, string $assignee, array $documents, string $userId): array {
-		$name = $this->l10n->t('Recall sample of %d documents', [count($documents)]);
+		$name = $this->l10n->n('Recall sample of %n document', 'Recall sample of %n documents', count($documents));
 		$fields = ['case' => $caseId, 'name' => $name, 'documents' => $documents];
 		$fields += ['filter' => ['recallSample' => $sampleId], 'assignee' => $assignee, 'status' => 'open'];
 
@@ -428,7 +428,12 @@ class ReviewBatches implements ReviewBatchesInterface {
 			task: [
 				'id' => self::TASK_KIND.':'.$assignment['batchId'],
 				'title' => $this->l10n->t('Review the batch "%s"', [$assignment['name']]),
-				'description' => $this->l10n->t('%1$d documents to review in the batch "%2$s".', [$assignment['count'], $assignment['name']]),
+				'description' => $this->l10n->n(
+					'%n document to review in the batch "%s".',
+					'%n documents to review in the batch "%s".',
+					$assignment['count'],
+					[$assignment['name']]
+				),
 				'status' => 'available',
 				'assignee' => $assignment['assignee'],
 				'priority' => 'normal',

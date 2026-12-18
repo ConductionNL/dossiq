@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Kcc\RuleConditions
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class RuleConditionsTest extends TestCase {
 
@@ -37,7 +37,7 @@ class RuleConditionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAContradictoryEqualityIsRefused(): void {
 		$conditions = new RuleConditions();
@@ -53,7 +53,7 @@ class RuleConditionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTimeConditionsNarrowTheWindowAndWriteItsCell(): void {
 		$conditions = new RuleConditions();

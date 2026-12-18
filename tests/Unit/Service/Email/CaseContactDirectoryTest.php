@@ -59,6 +59,24 @@ class CaseContactDirectoryTest extends TestCase {
 		self::assertSame([], $directory->applicantAddresses(caseData: ['initiator' => 'jan@example.nl']));
 	}//end testAnInitiatorWithoutAUsableAddressAddsNothing()
 
+	/**
+	 * A case the intake filed names its requester the way the term notices read it.
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 */
+	public function testTheRequesterAddressOfAFiledRequestIsTheApplicants(): void {
+		$directory = new CaseContactDirectory();
+
+		self::assertSame(['verzoeker@example.nl'], $directory->applicantAddresses(caseData: ['verzoekerEmail' => 'Verzoeker@Example.nl']));
+		self::assertSame(['woo@example.nl'], $directory->applicantAddresses(caseData: ['wooRequest' => ['verzoekerEmail' => 'woo@example.nl']]));
+		self::assertSame(['bron@example.nl'], $directory->applicantAddresses(caseData: ['initiatorSourceId' => 'bron@example.nl']));
+		self::assertSame([], $directory->applicantAddresses(caseData: ['initiatorSourceId' => 'kvk:12345678', 'wooRequest' => 'x', 'verzoekerEmail' => ['a']]));
+		self::assertSame(
+			['aanvrager@example.nl', 'verzoeker@example.nl'],
+			$directory->applicantAddresses(caseData: ['email' => 'aanvrager@example.nl', 'verzoekerEmail' => 'verzoeker@example.nl', 'initiatorSourceId' => 'Aanvrager@example.nl'])
+		);
+	}//end testTheRequesterAddressOfAFiledRequestIsTheApplicants()
+
 	public function testCollectAddressesAddsEveryValidContactLowerCasedOnce(): void {
 		$addresses = (new CaseContactDirectory())->collectAddresses(caseData: self::caseData());
 

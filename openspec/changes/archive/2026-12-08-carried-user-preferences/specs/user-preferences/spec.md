@@ -1,0 +1,26 @@
+# user-preferences (delta)
+
+## ADDED Requirements
+
+### Requirement: The page carries the reader's preferences
+
+Dossiq's own logged-in page SHALL carry `user_preferences` in its initial state:
+`{values: {<lookup key>: <value>}}` with every non-empty preference the reader
+stored through `PUT /api/preferences/{key}`, keyed by the preference key
+lower-cased with every character outside `[a-z0-9-]` removed, at most 64
+characters (nextcloud-vue's `storedPreferenceKey`). When two stored keys reduce
+to the same lookup key, or the values exceed 64 KB, the page SHALL carry nothing,
+so every read asks the endpoint.
+
+#### Scenario: The column layout is carried
+
+- **GIVEN** the reader stored `columns.Cases`
+- **WHEN** a dossiq page renders
+- **THEN** its initial state carries `user_preferences.values.columnscases` with that value
+- **AND** the Cases list reads it without `GET /api/preferences/columns.Cases`
+
+#### Scenario: Colliding keys
+
+- **GIVEN** the reader stored both `case.view` and `caseview`
+- **WHEN** a dossiq page renders
+- **THEN** no `user_preferences` is carried

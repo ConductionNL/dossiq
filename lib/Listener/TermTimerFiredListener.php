@@ -37,7 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
@@ -79,7 +79,7 @@ class TermTimerFiredListener implements IEventListener {
 	 * @param BackgroundServiceAccount $serviceAccount Who writes when the fire comes
 	 *        from cron with nobody signed in. OpenRegister's FlowTimerWorker is a
 	 *        background job, and OpenRegister refuses a write from nobody.
-	 * @param AanvullingsverzoekResolutionServiceInterface|null $aanvullingen The request
+	 * @param SupplementRequestResolutionInterface|null $aanvullingen The request
 	 *        the hersteltermijn belonged to, so the day it runs out is recorded
 	 *        on the request and not only on the timer. Optional, so an instance
 	 *        without the schema fires exactly as it did before.
@@ -94,14 +94,14 @@ class TermTimerFiredListener implements IEventListener {
 	 *        handler the resume is told to and the title it names. Optional: without
 	 *        it the term still resumes, and nobody is told.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermServiceInterface $termService,
 		DeadlineEscalationServiceInterface $escalationService,
 		private readonly LoggerInterface $logger,
 		private readonly BackgroundServiceAccount $serviceAccount,
-		?AanvullingsverzoekResolutionServiceInterface $aanvullingen = null,
+		?SupplementRequestResolutionInterface $aanvullingen = null,
 		?PauseChaseServiceInterface $chases = null,
 		?DeadlinePauseServiceInterface $pauses = null,
 		?CaseObjectReaderInterface $cases = null,
@@ -123,7 +123,7 @@ class TermTimerFiredListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
@@ -154,7 +154,7 @@ class TermTimerFiredListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatch(FlowTimerFiredEvent $event): void {
 		$metadata = $this->actions->termMetadata(event: $event);

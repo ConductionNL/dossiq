@@ -14,7 +14,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DataSubjectRequestController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Gdpr\DataSubjectRequestCase;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -41,9 +41,9 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The controller under test.
@@ -59,7 +59,7 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->requests = $this->createMock(DataSubjectRequestCase::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 
 		$userSession = $this->createMock(IUserSession::class);
 		$user = $this->createMock(IUser::class);
@@ -128,7 +128,7 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWithoutAccessIsRefused(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->requests->expects(self::never())->method('preview');
 		$this->requests->expects(self::never())->method('run');
 
@@ -144,7 +144,7 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewAnswersWithTheCountsAndTheGrounds(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->requests->method('preview')->willReturn(
 			[
 				'uuid' => 'p1',
@@ -168,7 +168,7 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalKeepsItsRuleAndStatus(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->requests->method('run')->willThrowException(
 			new RefusedException(
 				rule: 'erasure-preview-stale',
@@ -191,7 +191,7 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testABreakageSaysNothingWasErased(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->requests->method('run')->willThrowException(new \RuntimeException('boom'));
 
 		$response = $this->controller->run(caseId: 'c1');
@@ -207,7 +207,7 @@ class DataSubjectRequestControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExportStateIsAnsweredAsItStands(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->requests->method('exportState')->willReturn(
 			['exportId' => 'e1', 'downloadable' => false, 'expiresAt' => '2026-09-08T10:00:00+00:00', 'expired' => true]
 		);

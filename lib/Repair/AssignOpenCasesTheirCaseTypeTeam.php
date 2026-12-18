@@ -32,6 +32,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Fills `assignedGroup` on open cases that have none, from their case type's handling block.
@@ -81,6 +82,7 @@ class AssignOpenCasesTheirCaseTypeTeam implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq: give open cases without a team the handling team of their case type';
 	}//end getName()
@@ -94,6 +96,7 @@ class AssignOpenCasesTheirCaseTypeTeam implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

@@ -25,7 +25,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 class RaiseDecisionHandlerTest extends TestCase {
 

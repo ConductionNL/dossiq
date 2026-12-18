@@ -261,4 +261,29 @@ class InformatieobjectApprovalGuardTest extends TestCase {
 			InformatieobjectStatusLifecycle::VALID_STATUSES
 		);
 	}//end testTheStoredStatusesAreTheEnglishOnes()
+
+	/**
+	 * An open route the reader cannot describe still says why the lock is refused.
+	 *
+	 * Without the fallback the refusal would end in a colon and nothing after it.
+	 *
+	 * @return void
+	 */
+	public function testAnUndescribedOpenRouteStillGivesAReason(): void {
+		$reader = $this->getMockBuilder(DocumentApprovalClearance::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['forDocument', 'describe'])
+			->getMock();
+		$reader->method('forDocument')->willReturn(['routed' => true, 'cleared' => false, 'waitingOn' => []]);
+		$reader->method('describe')->willReturn('');
+
+		try {
+			$this->lifecycle($reader)->transition(self::DOCUMENT_ID, 'final');
+			$this->fail('a document in an open route was made final');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringEndsWith('cannot be made final yet: a route is still open.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testAnUndescribedOpenRouteStillGivesAReason()
 }//end class

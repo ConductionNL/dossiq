@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Relation\RoleLinkScope
+ * @uses \OCA\Dossiq\Service\Relation\RoleLinkDefinition
+ * @uses \OCA\Dossiq\Service\Relation\RoleLinkRegister
  */
 class RoleLinkScopeTest extends TestCase {
 

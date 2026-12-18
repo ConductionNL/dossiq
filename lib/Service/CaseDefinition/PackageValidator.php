@@ -182,7 +182,7 @@ class PackageValidator {
 	 *
 	 * @return array{valid: bool, errors: string[], warnings: string[], manifest: ?array<string, mixed>}
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function validateShipped(array $package): array {
 		$shipped = new ShippedPackageRules();

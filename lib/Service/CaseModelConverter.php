@@ -17,8 +17,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use UnexpectedValueException;
  * {@see SentryConverter}. Moved out of {@see CasePlanProjectionService}
  * unchanged (method-decomposition).
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 final class CaseModelConverter {
 
@@ -44,7 +44,7 @@ final class CaseModelConverter {
 	 *
 	 * @param SentryConverter $sentries Converts every entry and exit criterion.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function __construct(
 		private readonly SentryConverter $sentries = new SentryConverter(),
@@ -64,7 +64,7 @@ final class CaseModelConverter {
 	 *
 	 * @throws UnexpectedValueException Naming the construct it refuses to convert.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function convertModel(array $caseModel): array {
 		$planItems = ($caseModel['planItems'] ?? []);

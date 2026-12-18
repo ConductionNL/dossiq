@@ -74,11 +74,21 @@ function cell(page: Page, event: string, channel: string = IN_APP) {
  * @param notification The rule's own key.
  * @return Nothing; the override is gone when it resolves.
  */
-async function handBack(api: APIRequestContext, schema: string, notification: string): Promise<void> {
-	const res = await api.put('/index.php/apps/openregister/api/notification-preferences', {
-		headers: { requesttoken: await getRequestToken(api), 'Content-Type': 'application/json' },
-		data: { schema, notification, reset: true },
-	})
+async function handBack(
+	api: APIRequestContext,
+	schema: string,
+	notification: string,
+): Promise<void> {
+	const res = await api.put(
+		'/index.php/apps/openregister/api/notification-preferences',
+		{
+			headers: {
+				requesttoken: await getRequestToken(api),
+				'Content-Type': 'application/json',
+			},
+			data: { schema, notification, reset: true },
+		},
+	)
 	expect(res.ok(), await res.text()).toBeTruthy()
 }
 
@@ -105,9 +115,76 @@ test.describe('notifications routed by role and domain', () => {
 		try {
 			await target.getByTestId('cn-nm-toggle').click()
 			await expect(target).toHaveAttribute('data-level', 'personal')
-			await expect(target.getByTestId('cn-nm-source')).toHaveText('Your choice')
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(
+				'Your choice',
+			)
 		} finally {
 			// Hand it back, so the instance is left as it was found.
+			await handBack(request, 'case', 'caseAssigned')
+		}
+	})
+
+	/**
+	 * E-mail is an opt-in channel: unchecked until the person checks it, and
+	 * the write then carries the row's FULL channel set, so switching e-mail
+	 * on does not switch the in-app notice off. Read back from the store and
+	 * from a reloaded matrix, so a cell that only looked checked cannot pass.
+	 */
+	// @e2e case-management::switch-e-mail-on
+	test('checking the e-mail cell stores the notification over both channels', async ({
+		page,
+		request,
+	}) => {
+		const inApp = cell(page, CASE_ASSIGNED)
+		const email = cell(page, CASE_ASSIGNED, 'email')
+		await expect(
+			inApp.getByTestId('cn-nm-toggle'),
+			'Nextcloud is on',
+		).toBeChecked()
+		await expect(
+			email.getByTestId('cn-nm-toggle'),
+			'e-mail is off until the person checks it',
+		).not.toBeChecked()
+		try {
+			const write = page.waitForRequest(
+				(req) =>
+					/notification-preferences/.test(req.url())
+					&& ['PUT', 'POST'].includes(req.method()),
+			)
+			await email.getByTestId('cn-nm-toggle').check()
+			const sent = (await write).postDataJSON()
+			expect(sent.notification).toBe('caseAssigned')
+			expect(sent.enabled).toBe(true)
+			expect([...sent.channels].sort()).toEqual(['email', 'nc-notification'])
+
+			await expect
+				.poll(
+					async () => {
+						const res = await request.get(
+							'/index.php/apps/openregister/api/notification-preferences',
+						)
+						const row = (await res.json()).results.find(
+							(r: { schema: string; notification: string }) =>
+								r.schema === 'case'
+								&& r.notification === 'caseAssigned',
+						)
+						return row
+							? {
+									enabled: row.enabled,
+									channels: [...row.channels].sort(),
+								}
+							: null
+					},
+					{ timeout: 20_000 },
+				)
+				.toEqual({ enabled: true, channels: ['email', 'nc-notification'] })
+
+			await page.reload()
+			await expect(email.getByTestId('cn-nm-toggle')).toBeChecked({
+				timeout: 30_000,
+			})
+			await expect(inApp.getByTestId('cn-nm-toggle')).toBeChecked()
+		} finally {
 			await handBack(request, 'case', 'caseAssigned')
 		}
 	})
@@ -126,7 +203,9 @@ test.describe('notifications routed by role and domain', () => {
 			target,
 			'once the reader has no value of their own, the layer below decides again',
 		).not.toHaveAttribute('data-level', 'personal', { timeout: 30_000 })
-		await expect(target.getByTestId('cn-nm-source')).not.toHaveText('Your choice')
+		await expect(target.getByTestId('cn-nm-source')).not.toHaveText(
+			'Your choice',
+		)
 	})
 
 	test('the settings can be shown as they apply to one domain', async ({
@@ -156,15 +235,140 @@ test.describe('notifications routed by role and domain', () => {
 
 		// The row is on while any of its channels is (notificationPreferenceProps
 		// writeFor), and the Daily overview switch reads that same preference.
-		const toggles = page.locator(`[data-testid="cn-nm-toggle"][data-event="${DIGEST}"]`)
+		const toggles = page.locator(
+			`[data-testid="cn-nm-toggle"][data-event="${DIGEST}"]`,
+		)
 		const states = await toggles.evaluateAll((els) =>
-			els.map((el) => (el as HTMLInputElement).checked))
+			els.map((el) => (el as HTMLInputElement).checked),
+		)
 		const routed = states.some(Boolean)
-		const own = await page.getByRole('switch', { name: /daily digest/ }).isChecked()
+		const own = await page
+			.getByRole('switch', { name: /daily digest/ })
+			.isChecked()
 
 		expect(
 			own,
 			'one switch stored in two places that can disagree is the drift this change removes',
 		).toBe(routed)
 	})
+
+	/**
+	 * A team default that switched a notification off, as the person meets it.
+	 *
+	 * The admin is a member of the `admin` group, so a group default written
+	 * there is the layer that decides for them once they hold no value of their
+	 * own. The cell must then read off AND say the group decided it, which is
+	 * the difference between "you are not told" and "you are not told, and this
+	 * is why". The person's own value is handed back first, so the group layer
+	 * really is the one deciding, and the group default is cleared again after.
+	 */
+	// @e2e case-management::a-person-sees-why-they-are-not-being-told
+	test("a group default that switches a notification off is shown as off and as the group's", async ({
+		page,
+		request,
+	}) => {
+		const target = cell(page, CASE_ASSIGNED)
+		// Control: before the group says anything, the app default decides.
+		await handBack(request, 'case', 'caseAssigned')
+		await page.reload()
+		await expect(target).toBeVisible({ timeout: 30_000 })
+		await expect(target).not.toHaveAttribute('data-level', 'group')
+
+		try {
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				enabled: false,
+			})
+			await page.reload()
+			await expect(target).toHaveAttribute('data-level', 'group', {
+				timeout: 30_000,
+			})
+			await expect(
+				target.getByTestId('cn-nm-toggle'),
+				'the team switched it off, so the person reads it off',
+			).not.toBeChecked()
+			await expect(
+				target.getByTestId('cn-nm-source'),
+				'and the layer that decided it is named beside the value',
+			).toHaveText('Follows your group')
+		} finally {
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				reset: true,
+			})
+		}
+	})
+
+	/**
+	 * The person switches back on what their team switched off. Their own
+	 * value decides, and the team default stays readable under it, so handing
+	 * it back holds no surprise (nextcloud-vue CnNotificationMatrix
+	 * `cn-nm-underneath`; the team default comes from the platform's layers).
+	 */
+	// @e2e case-management::a-person-overrules-the-team-default
+	test('a person who overrules the team default still sees the team default underneath', async ({
+		page,
+		request,
+	}) => {
+		const target = cell(page, CASE_ASSIGNED)
+		await handBack(request, 'case', 'caseAssigned')
+		try {
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				enabled: false,
+			})
+			await page.reload()
+			await expect(target).toHaveAttribute('data-level', 'group', {
+				timeout: 30_000,
+			})
+
+			await target.getByTestId('cn-nm-toggle').click()
+			await expect(target).toHaveAttribute('data-level', 'personal')
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(
+				'Your choice',
+			)
+
+			// The underneath line comes from a fresh read of the layers.
+			await page.reload()
+			await expect(target).toHaveAttribute('data-level', 'personal', {
+				timeout: 30_000,
+			})
+			await expect(
+				target.getByTestId('cn-nm-underneath'),
+				'the team default stays visible underneath the person own value',
+			).toHaveText('Your group: off')
+		} finally {
+			await handBack(request, 'case', 'caseAssigned')
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				reset: true,
+			})
+		}
+	})
 })
+
+/**
+ * Record or clear one group default, as a group administrator does.
+ *
+ * @param api A request context signed in as an administrator.
+ * @param group The group id.
+ * @param schema The schema the rule lives on.
+ * @param notification The rule's own key.
+ * @param value `{ enabled }` to record a default, `{ reset: true }` to clear it.
+ * @return Nothing; the default is written when it resolves.
+ */
+async function groupDefault(
+	api: APIRequestContext,
+	group: string,
+	schema: string,
+	notification: string,
+	value: { enabled?: boolean; reset?: boolean },
+): Promise<void> {
+	const res = await api.put(
+		'/index.php/apps/openregister/api/notification-group-preferences',
+		{
+			headers: {
+				requesttoken: await getRequestToken(api),
+				'Content-Type': 'application/json',
+			},
+			data: { group, schema, notification, ...value },
+		},
+	)
+	expect(res.ok(), await res.text()).toBeTruthy()
+}

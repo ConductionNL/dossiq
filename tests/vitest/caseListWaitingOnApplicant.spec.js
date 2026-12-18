@@ -20,7 +20,7 @@
  * The manifest is read rather than reproduced, so a chip that quietly changed
  * its filter fails here instead of reading fine in a diff.
  *
- * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
  */
 
 import fs from 'fs'

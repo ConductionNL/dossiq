@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Term\TermEndRoll;
 use OCA\Dossiq\Service\Term\TermTimerConfigs;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Arms, suspends, resumes, extends and cancels engine timers for AWB terms.
@@ -110,7 +111,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @param TermEndRoll|null $endRoll The Algemene termijnenwet roll. Defaulted for
 	 *        the same reason as the three above it; built here when it was not wired.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		SettingsService $settingsService,
@@ -181,6 +182,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function rollTermEndFor(
 		DateTimeImmutable $date,
 		array $definitie = [],
@@ -226,8 +228,9 @@ class TermTimerService implements TermTimerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-a-term-is-late-only-from-the-day-after-its-last-day-everywhere-req-ote-05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function armBeslistermijn(array $instance, array $definitie): ?string {
 		$instanceId = (string)($instance['id'] ?? '');
 		$start = $this->dates->tryParse($instance['startDate'] ?? null);
@@ -240,6 +243,32 @@ class TermTimerService implements TermTimerServiceInterface {
 			term: ['kind' => 'beslistermijn', 'instance' => $instanceId]
 		);
 	}//end armBeslistermijn()
+
+	/**
+	 * Arm the timer of a remedy term (bezwaar, beroep), counted from the day the decision went out.
+	 *
+	 * Its one rung is the term running out; the term core then runs what the
+	 * case type declares on its remedy (`onExpiry`).
+	 *
+	 * @param array<string, mixed> $instance The remedy TermijnInstance row.
+	 * @param int                  $days     How many calendar days the term runs.
+	 *
+	 * @return string|null The armed timer uuid, or null when the engine is unavailable.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	public function armRemedy(array $instance, int $days): ?string {
+		$instanceId = (string)($instance['id'] ?? '');
+		$start = $this->dates->tryParse($instance['startDate'] ?? null);
+		if ($instanceId === '' || $start === null || $days <= 0) {
+			return null;
+		}
+
+		return $this->calls->arm(
+			config: $this->configs->remedy(instance: $instance, days: $days, start: $start),
+			term: ['kind' => TermTimerServiceInterface::KIND_REMEDY, 'instance' => $instanceId]
+		);
+	}//end armRemedy()
 
 	/**
 	 * Arm the advisory hersteltermijn helper timer for a paused instance.
@@ -264,7 +293,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @return string|null The armed timer uuid, or null when the engine is unavailable.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function armHersteltermijn(array $instance, int $durationDays, array $chaseOffsets = []): ?string {
 		$instanceId = (string)($instance['id'] ?? '');
@@ -291,8 +320,9 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @return bool True when the engine suspended the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function suspendBeslistermijn(array $instance, string $reason, ?DateTimeImmutable $until): bool {
 		return $this->calls->suspend(timerId: (string)($instance['engineTimerId'] ?? ''), reason: $reason, until: $until);
 	}//end suspendBeslistermijn()
@@ -306,7 +336,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @return bool True when the engine resumed the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resumeBeslistermijn(array $instance, string $reason): bool {
 		return $this->calls->resume(timerId: (string)($instance['engineTimerId'] ?? ''), reason: $reason);
@@ -329,7 +359,7 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @return bool True when the engine extended the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function extendBeslistermijn(array $instance, int $days, string $rationale, bool $supervisor): bool {
 		return $this->calls->extendBy(
@@ -350,8 +380,9 @@ class TermTimerService implements TermTimerServiceInterface {
 	 * @return int How many timers were cancelled.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function cancelForInstance(string $instanceId, string $reason): int {
 		return $this->calls->cancel(instanceId: $instanceId, reason: $reason);
 	}//end cancelForInstance()

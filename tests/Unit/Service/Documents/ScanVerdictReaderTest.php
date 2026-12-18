@@ -14,7 +14,7 @@
  * clean, so every uncertainty in here is paired with the one case that does
  * read clean.
  *
- * @spec openspec/changes/scan-verdict-on-the-row/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 declare(strict_types=1);

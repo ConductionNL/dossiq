@@ -1,0 +1,40 @@
+{
+  "_note": "case-data-subject-discoverable (coordinator DECISION 12 Dec 15:12Z on cov-newman-n1's erasure QUESTION): OpenRegister's data subject discovery searches a schema only through the fields it declares under x-openregister-processing.subjectIdFields. The case declared none and dataSubject was not a declared property, so an erasure preview found nothing, not even the request case naming the subject (dossiq-api-flows part 43). dataSubject is declared under every id type dataSubjectType carries (OpenRegister's GdprEntity types). An erasure withholds the request case itself on its archival retention ground. case 1.97.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.97.0",
+        "properties": {
+          "dataSubject": {
+            "type": "string",
+            "maxLength": 255,
+            "matchType": "exact",
+            "inputControl": "text",
+            "title": "Data subject",
+            "description": "Who a data subject request (inzage, correctie, verwijdering) is about, as the requester identified them: an e-mail address, a name, a phone number or an organisation. OpenRegister's data subject search finds this case by it."
+          },
+          "dataSubjectType": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Data subject identifier type",
+            "description": "What kind of identifier the data subject is: person, email, phone or organization. Narrows the data subject search to that kind; empty searches every kind."
+          }
+        },
+        "configuration": {
+          "x-openregister-processing": {
+            "subjectIdFields": {
+              "person": "dataSubject",
+              "email": "dataSubject",
+              "phone": "dataSubject",
+              "organization": "dataSubject"
+            }
+          }
+        }
+      }
+    }
+  }
+}

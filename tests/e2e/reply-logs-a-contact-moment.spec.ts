@@ -54,16 +54,24 @@ async function openConversation(page: Page) {
 	await page.goto(`/index.php/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	const strip = page.locator('.cn-tabs-widget')
 	await expect(strip).toBeVisible({ timeout: 30_000 })
-	await strip.getByRole('tab', { name: /^Contact/ }).first().click()
+	await strip
+		.getByRole('tab', { name: /^Contact/ })
+		.first()
+		.click()
 	const option = page.getByTestId('cn-conversation-reply-option')
-	await expect(option, 'the reply box offers the contact-moment switch').toBeVisible({ timeout: 30_000 })
+	await expect(
+		option,
+		'the reply box offers the contact-moment switch',
+	).toBeVisible({ timeout: 30_000 })
 	return option
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(current.status(), 'GET /api/settings').toBe(200)
 	const settings = await current.json()
 	structureBefore = String((settings.config ?? settings).menu_structure ?? '')
@@ -100,7 +108,9 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 	test.setTimeout(120_000)
 
 	// @e2e openspec/specs/portal-contribution/spec.md#answer-a-residents-question-from-the-case
-	test('the reply box says where the answer goes and the switch is on by default', async ({ page }) => {
+	test('the reply box says where the answer goes and the switch is on by default', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		const option = await openConversation(page)
 
@@ -121,7 +131,9 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 
 	// @needs-live: sends a portal message and logs a contact moment.
 	// @e2e openspec/specs/portal-contribution/spec.md#answer-a-residents-question-from-the-case
-	test('@needs-live sending with the switch on logs an outgoing contact moment', async ({ page }) => {
+	test('@needs-live sending with the switch on logs an outgoing contact moment', async ({
+		page,
+	}) => {
 		test.fixme(
 			process.env.DOSSIQ_E2E_LIVE_SEND !== '1',
 			'@needs-live: sending writes a portal message and a contact moment. '
@@ -130,7 +142,11 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 		await openConversation(page)
 		const text = `${RUN_PREFIX} Uw aanvraag is in behandeling.`
 		await page.locator('.cn-conversation-thread textarea').first().fill(text)
-		await page.locator('.cn-conversation-thread').getByRole('button', { name: /^(Send|Versturen|Verstuur)/ }).first().click()
+		await page
+			.locator('.cn-conversation-thread')
+			.getByRole('button', { name: /^(Send|Versturen|Verstuur)/ })
+			.first()
+			.click()
 
 		const dialog = page.getByTestId('portal-message-dialog')
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
@@ -139,13 +155,19 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 
 		const moments = await api.get(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/contactmoment`,
-			{ params: { case: caseId, _limit: '50' }, headers: { requesttoken: token } },
+			{
+				params: { case: caseId, _limit: '50' },
+				headers: { requesttoken: token },
+			},
 		)
 		expect(moments.ok()).toBeTruthy()
 		const body = await moments.json()
 		const rows = (body?.results ?? body ?? []) as any[]
 		const logged = rows.find((row) => String(row.summary ?? '').includes(text))
-		expect(logged, 'the sent answer is a contact moment on the case').toBeTruthy()
+		expect(
+			logged,
+			'the sent answer is a contact moment on the case',
+		).toBeTruthy()
 		expect(logged.direction).toBe('outbound')
 
 		// The answer is in the thread once: as the logged contact moment, not
@@ -164,7 +186,9 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 	// It proves the scenario's last AND, the reply listed on the contact tab;
 	// portal-conversation-on-the-case.spec.ts proves the send and the read.
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-send-read-reply
-	test('a resident portal reply shows in the Contact tab thread', async ({ page }) => {
+	test('a resident portal reply shows in the Contact tab thread', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		const question = `${RUN_PREFIX} Wanneer hoor ik iets?`
 		await createObject(api, token, 'portaalBericht', {
@@ -179,7 +203,9 @@ test.describe('The reply to the resident can be logged as a contact moment', () 
 		})
 
 		await openConversation(page)
-		const message = page.getByTestId('cn-conversation-message').filter({ hasText: question })
+		const message = page
+			.getByTestId('cn-conversation-message')
+			.filter({ hasText: question })
 		await expect(message).toHaveCount(1, PAGE_LOAD)
 		expect(errors).toEqual([])
 	})

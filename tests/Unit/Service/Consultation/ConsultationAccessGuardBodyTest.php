@@ -42,7 +42,7 @@ class ConsultationAccessGuardBodyTest extends TestCase {
 			consultationService: $this->createMock(originalClassName: ConsultationService::class),
 			userSession: $this->createMock(originalClassName: IUserSession::class),
 			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			caseAccess: $this->createMock(\OCA\Dossiq\Service\CaseAccessGuard::class),
+			caseAccess: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 			serviceAccount: $this->createMock(\OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount::class),
 		);
 	}//end guard()
@@ -82,4 +82,41 @@ class ConsultationAccessGuardBodyTest extends TestCase {
 			actual: $this->guard(request: $this->createMock(originalClassName: IRequest::class))->requestBody(),
 		);
 	}//end testAnUnreachableGetContentFallsBackInsteadOfThrowing()
+
+	/**
+	 * A request whose getContent() is callable is read and decoded.
+	 *
+	 * @return void
+	 */
+	public function testACallableGetContentIsDecoded(): void {
+		$this->assertSame(
+			expected: ['adviceText' => 'Akkoord', 'status' => 'received'],
+			actual: $this->guard(request: $this->requestWithContent(content: '{"adviceText":"Akkoord","status":"received"}'))->requestBody(),
+		);
+	}//end testACallableGetContentIsDecoded()
+
+	/**
+	 * A body that is not a JSON object decodes to an empty array, not to a scalar.
+	 *
+	 * @return void
+	 */
+	public function testABodyThatIsNotAnObjectIsEmpty(): void {
+		foreach (['"just a string"', 'not json', '42'] as $content) {
+			$this->assertSame(expected: [], actual: $this->guard(request: $this->requestWithContent(content: $content))->requestBody(), message: $content);
+		}
+	}//end testABodyThatIsNotAnObjectIsEmpty()
+
+	/**
+	 * A request double with a public getContent() answering the given body.
+	 *
+	 * @param string $content The body.
+	 *
+	 * @return IRequest The request.
+	 */
+	private function requestWithContent(string $content): IRequest {
+		$request = $this->getMockBuilder(className: IRequest::class)->addMethods(methods: ['getContent'])->getMockForAbstractClass();
+		$request->method('getContent')->willReturn($content);
+
+		return $request;
+	}//end requestWithContent()
 }//end class

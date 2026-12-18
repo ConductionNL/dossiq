@@ -26,7 +26,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\CaseSharingService;
  * Builds a federated share's snapshot record.
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class FederatedShareSnapshot {
 
@@ -52,7 +52,7 @@ final class FederatedShareSnapshot {
 	 * @return array{error: string}|null The refusal naming the fields, or null.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fieldRefusal(array $sharedFields): ?array {
 		$invalidFields = array_diff($sharedFields, CaseSharingService::FEDERATION_ALLOWED_FIELDS);
@@ -72,7 +72,7 @@ final class FederatedShareSnapshot {
 	 * @return array<string, mixed> The record, still `pending`, or `{error}` naming a document not on the case.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function record(FederatedShareRequest $request, array $caseData): array {
 		$sharedFields = $request->sharedFields;
@@ -109,7 +109,7 @@ final class FederatedShareSnapshot {
 	 * @return string|null The caseId, or null when not found or when it names none.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseIdOf(mixed $stored): ?string {
 		if ($stored === null) {
@@ -137,7 +137,7 @@ final class FederatedShareSnapshot {
 	 * @return array<string, mixed> The snapshot to save.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function revoked(array $shareData, string $userId): array {
 		$shareData['status'] = 'revoked';
@@ -148,6 +148,27 @@ final class FederatedShareSnapshot {
 	}//end revoked()
 
 	/**
+	 * The snapshot closed because the other instance never got its share.
+	 *
+	 * OpenRegister marks its own share `revoked` when the delivery fails, and
+	 * this status mirrors that one. Nobody revoked it, so `revokedBy` stays
+	 * empty. Left `pending`, every failed attempt kept a row that would never
+	 * become active (dossiq#1296).
+	 *
+	 * @param array<string, mixed> $shareData The stored snapshot.
+	 *
+	 * @return array<string, mixed> The snapshot to save.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
+	 */
+	public function undelivered(array $shareData): array {
+		$shareData['status'] = 'revoked';
+		$shareData['revokedAt'] = (new DateTime())->format('c');
+
+		return $shareData;
+	}//end undelivered()
+
+	/**
 	 * A saved snapshot as a record: the array itself, or the entity's serialisation.
 	 *
 	 * @param mixed $saved What the object service answered for the save.
@@ -155,7 +176,7 @@ final class FederatedShareSnapshot {
 	 * @return array<string, mixed> The record.
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordOf(mixed $saved): array {
 		if (is_array($saved) === true) {
@@ -177,7 +198,7 @@ final class FederatedShareSnapshot {
 	 *
 	 * @return array<string, mixed> The redacted snapshot.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fieldSnapshot(array $caseData, array $sharedFields): array {
 		$fieldSnapshot = [];

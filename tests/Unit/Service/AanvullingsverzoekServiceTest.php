@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/aanvullingsverzoek-as-a-record/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Portal\ResidentQuestionTask;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -449,7 +449,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			question: 'Welke periode bedoelt u?',
 		);
 
-		self::assertSame(expected: 'verduidelijking', actual: $ask($this->serviceForCase(case: WooRequestIntake::CASE_TYPE_ID))['kind']);
+		self::assertSame(expected: 'verduidelijking', actual: $ask($this->serviceForCase(case: RequestCaseIntake::CASE_TYPE_ID))['kind']);
 		self::assertSame(expected: 'verduidelijking', actual: $ask($this->serviceForCase(case: 'woo-verzoek'))['kind']);
 
 		try {
@@ -803,7 +803,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testATaskNotRaisedOrARequestWithoutIdIsNotRemembered(): void {
 		$this->act->method('ask')->willReturn($this->sent());

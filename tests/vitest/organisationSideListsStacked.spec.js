@@ -11,11 +11,14 @@
 import { describe, expect, it } from 'vitest'
 import { expandedManifest } from './helpers/expandedManifest.js'
 
-const side = expandedManifest()
-	.pages.find((page) => page.id === 'OrganisationDetail').config.sideColumn
+const side = expandedManifest().pages.find(
+	(page) => page.id === 'OrganisationDetail',
+).config.sideColumn
 
 describe('organisation side lists (DqOrganisation)', () => {
 	it.each(['side-open-case', 'side-open-ticket'])('%s is a stacked list', (id) => {
-		expect(side.find((widget) => widget.id === id).content.density).toBe('stacked')
+		expect(side.find((widget) => widget.id === id).content.density).toBe(
+			'stacked',
+		)
 	})
 })

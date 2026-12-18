@@ -229,6 +229,29 @@ final class BackfillCaseLastActivityTest extends TestCase {
 	}//end testACaseWithoutADateGetsItsNewestActivityAndACaseWithOneIsUntouched()
 
 	/**
+	 * A case carrying no activity date and no creation date is left alone:
+	 * there is nothing to date it by, and no made-up date is written.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithNothingToDateItByIsLeftAlone(): void {
+		$store = $this->store(
+			cases: [
+				'c-undatable' => [
+					'id' => 'c-undatable',
+					'firstResponseAt' => 'not a date',
+					'@self' => ['id' => 'c-undatable'],
+				],
+			]
+		);
+
+		$lines = $this->runOver(store: $store);
+
+		$this->assertSame(expected: [], actual: $store->patches);
+		$this->assertSame(expected: ['lastActivityAt backfill: 0 dated, 0 failed, 1 already dated.'], actual: $lines);
+	}//end testACaseWithNothingToDateItByIsLeftAlone()
+
+	/**
 	 * After a run without failures the step does not run again.
 	 *
 	 * @return void

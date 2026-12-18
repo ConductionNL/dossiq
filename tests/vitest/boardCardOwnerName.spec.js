@@ -13,11 +13,13 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const card = manifest.pages.find((page) => page.id === 'Cases').config.board.card
 
 describe('the Werkbord card owner', () => {
-	it('reads the assignee as the handler\'s name', () => {
+	it("reads the assignee as the handler's name", () => {
 		expect(card.owner).toBe('assignee')
 		expect(card.formatters.assignee).toBe('userName')
 	})

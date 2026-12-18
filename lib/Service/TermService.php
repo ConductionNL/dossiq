@@ -106,7 +106,7 @@ class TermService implements TermServiceInterface {
 	 * @param IL10N|null $l10n Writes the start event's sentence in Nextcloud's language; left out it is the
 	 *        Dutch sentence the case history keys on.
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -157,7 +157,7 @@ class TermService implements TermServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createTermijnInstance(
 		string $caseId,
@@ -167,15 +167,91 @@ class TermService implements TermServiceInterface {
 	): array {
 		$start = $this->starts->begin(caseId: $caseId, start: ['caseType' => $caseType, 'startDate' => $startDate, 'resolution' => $resolution]);
 
-		$saved = $this->starts->store(start: $start);
+		$instance = $this->armedAtStart(instance: $this->starts->instance(start: $start), definitie: $start->definitie);
+		try {
+			$saved = $this->starts->store(start: $start, instance: $instance);
+		} catch (RuntimeException $e) {
+			$this->cancelUnstored(instance: $instance);
+			throw $e;
+		}
 
 		$this->recordStart(
 			saved: $saved,
 			start: ['definitie' => $start->definitie, 'durationDays' => $start->durationDays, 'startDate' => $start->startDate]
 		);
 
-		return $this->armOrFollow(saved: $saved, definitie: $start->definitie);
+		$this->followCase(instance: $saved);
+
+		return $saved;
 	}//end createTermijnInstance()
+
+	/**
+	 * The new instance with its engine timer armed, before it is stored.
+	 *
+	 * ONE WRITE, NOT TWO. The timer needs the instance's uuid and the instance
+	 * keeps the timer's uuid. The instance used to be created first and then
+	 * saved again to carry `engineTimerId`, which ran every save listener and
+	 * OpenRegister's update path a second time on each new case. The uuid is
+	 * now chosen here, so the timer is armed first and the instance is created
+	 * once, carrying it. OpenRegister creates an object under the uuid a save
+	 * names when none exists yet, and the engine does not look the subject up
+	 * when it arms, so nothing else changes.
+	 *
+	 * Without an engine the instance is left as it was and gets its uuid from
+	 * the store, as before.
+	 *
+	 * @param array<string, mixed> $instance  The instance as it will be stored.
+	 * @param array<string, mixed> $definitie The definition it starts under.
+	 *
+	 * @return array<string, mixed> The instance, with its uuid and, when armed, its timer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
+	 */
+	private function armedAtStart(array $instance, array $definitie): array {
+		if ($this->timerService === null) {
+			return $instance;
+		}
+
+		$instance['id'] = self::newUuid();
+		$timerId = $this->timerService->armBeslistermijn(instance: $instance, definitie: $definitie);
+		if ($timerId !== null) {
+			$instance['engineTimerId'] = $timerId;
+			$instance['timerBreachesAfterLastDay'] = true;
+		}
+
+		return $instance;
+	}//end armedAtStart()
+
+	/**
+	 * Cancel the timer armed for an instance that could not be stored.
+	 *
+	 * The timer was armed before the instance existed, so a failed store would
+	 * otherwise leave a timer running for a term that was never written.
+	 *
+	 * @param array<string, mixed> $instance The instance, as armedAtStart() answered it.
+	 *
+	 * @return void
+	 */
+	private function cancelUnstored(array $instance): void {
+		if ((string)($instance['engineTimerId'] ?? '') === '' || $this->timerService === null) {
+			return;
+		}
+
+		$this->timerService->cancelForInstance(instanceId: (string)$instance['id'], reason: 'The term instance could not be stored');
+	}//end cancelUnstored()
+
+	/**
+	 * A random (version 4) uuid.
+	 *
+	 * @return string The uuid.
+	 */
+	private static function newUuid(): string {
+		$bytes    = random_bytes(16);
+		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+		$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+	}//end newUuid()
 
 
 	/**
@@ -188,7 +264,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordStart(array $saved, array $start): void {
 		$this->recordEvent(
@@ -217,61 +293,6 @@ class TermService implements TermServiceInterface {
 
 		return $this->l10n->t('Deadline started when the case was created');
 	}//end startRationale()
-
-	/**
-	 * Arm the engine timer, or bring the case in line when no timer was armed.
-	 *
-	 * @param array<string, mixed> $saved    The stored instance.
-	 * @param array<string, mixed> $definitie The definition it started under.
-	 *
-	 * @return array<string, mixed> The instance as last written.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function armOrFollow(array $saved, array $definitie): array {
-		$armed = $this->armEngineTimer(instance: $saved, definitie: $definitie);
-		if ($armed !== null) {
-			// Arming wrote the instance again through updateTermijnInstance(),
-			// which has already brought the case in line.
-			return $armed;
-		}
-
-		$this->followCase(instance: $saved);
-
-		return $saved;
-	}//end armOrFollow()
-
-
-
-
-	/**
-	 * Arm the engine timer for a freshly created instance and store its
-	 * uuid as `engineTimerId` (REQ-TOT-001). A missing engine degrades to
-	 * a logged no-op inside {@see TermTimerService}; the instance then
-	 * simply carries no timer until the repair step re-arms it.
-	 *
-	 * @param array<string, mixed> $instance The saved TermijnInstance.
-	 * @param array<string, mixed> $definitie The resolved TermijnDefinitie.
-	 *
-	 * @return array<string, mixed>|null The instance carrying `engineTimerId`, or null.
-	 *
-	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 */
-	private function armEngineTimer(array $instance, array $definitie): ?array {
-		if ($this->timerService === null) {
-			return null;
-		}
-
-		$timerId = $this->timerService->armBeslistermijn(instance: $instance, definitie: $definitie);
-		if ($timerId === null) {
-			return null;
-		}
-
-		return $this->updateTermijnInstance(
-			termInstanceId: (string)($instance['id'] ?? ''),
-			patch: ['engineTimerId' => $timerId, 'timerBreachesAfterLastDay' => true]
-		);
-	}//end armEngineTimer()
 
 	/**
 	 * Get TermijnInstance by id.
@@ -319,6 +340,37 @@ class TermService implements TermServiceInterface {
 	public function instancesForCase(string $caseId): array {
 		return $this->store->allForCase(caseId: $caseId);
 	}//end instancesForCase()
+
+	/**
+	 * The case's statutory term that is not completed, or null.
+	 *
+	 * The term POST /api/deadlines/instances starts is the statutory one, and
+	 * a case has one: the created-case listener usually opened it already.
+	 * A completed term and the other kinds do not count.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed>|null The running statutory term, or null (also when the read fails).
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function runningStatutoryTerm(string $caseId): ?array {
+		try {
+			$instances = $this->instancesForCase(caseId: $caseId);
+		} catch (RuntimeException) {
+			return null;
+		}
+
+		foreach ($instances as $instance) {
+			// An instance without a kind predates the kinds and is statutory (TermKind::ofInstance).
+			$kind = (string)($instance['kind'] ?? 'statutory');
+			if (($kind === 'statutory' || $kind === '') && ($instance['status'] ?? null) !== 'completed') {
+				return $instance;
+			}
+		}
+
+		return null;
+	}//end runningStatutoryTerm()
 
 	/**
 	 * Persist a term instance of any kind.
@@ -552,7 +604,7 @@ class TermService implements TermServiceInterface {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
 	public function recordEvent(
 		string $termInstanceId,
@@ -571,7 +623,7 @@ class TermService implements TermServiceInterface {
 			'deadlineInstance' => $termInstanceId,
 			'type' => $type,
 			'moment' => $moment->format('Y-m-d\TH:i:sP'),
-			'actor' => $actor,
+			'actor' => $this->store->actorFor(actor: $actor),
 			'basis' => $basis,
 			'rationale' => $rationale,
 			'daysImpact' => $daysImpact,
@@ -616,7 +668,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @return array<string, mixed> The event row.
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
 	private function withNotice(array $event, array $notice): array {
 		foreach (self::NOTICE_FIELDS as $field) {

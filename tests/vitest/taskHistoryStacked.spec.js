@@ -12,10 +12,14 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const side = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages.find((page) => page.id === 'TaskDetail').config.sideColumn
+const side = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).pages.find((page) => page.id === 'TaskDetail').config.sideColumn
 
 describe('DqTask side history', () => {
 	it('stacks the moment under the action', () => {
-		expect(side.find((entry) => entry.id === 'side-history').content.layout).toBe('stacked')
+		expect(
+			side.find((entry) => entry.id === 'side-history').content.layout,
+		).toBe('stacked')
 	})
 })

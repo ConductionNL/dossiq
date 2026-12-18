@@ -22,13 +22,17 @@ vi.mock('../../src/store/modules/object.js', () => ({
 }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: { name: 'NcButton', template: '<button><slot /></button>' },
-	NcDialog: { name: 'NcDialog', template: '<div><slot /><slot name="actions" /></div>' },
+	NcDialog: {
+		name: 'NcDialog',
+		template: '<div><slot /><slot name="actions" /></div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 	NcSelect: { name: 'NcSelect', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<input />' },
 }))
 
-const { default: SubstitutionFormModal } = await import('../../src/modals/SubstitutionFormModal.vue')
+const { default: SubstitutionFormModal } =
+	await import('../../src/modals/SubstitutionFormModal.vue')
 
 /**
  * Mount the form and fill it.
@@ -105,7 +109,11 @@ describe('SubstitutionFormModal submit', () => {
 		wrapper.vm.selectedReason = null
 		wrapper.vm.selectedScope = null
 		await wrapper.vm.submit()
-		expect(mockCreate.mock.calls[1][0]).toMatchObject({ reason: 'verlof', scope: 'all', scopeRefs: [] })
+		expect(mockCreate.mock.calls[1][0]).toMatchObject({
+			reason: 'verlof',
+			scope: 'all',
+			scopeRefs: [],
+		})
 	})
 
 	it('refuses without a substitute before anything is sent', async () => {
@@ -122,7 +130,13 @@ describe('SubstitutionFormModal submit', () => {
 	})
 
 	it.each([
-		[{ response: { data: { error: 'Not allowed to act for anna' } }, message: 'x' }, 'Not allowed to act for anna'],
+		[
+			{
+				response: { data: { error: 'Not allowed to act for anna' } },
+				message: 'x',
+			},
+			'Not allowed to act for anna',
+		],
 		[{ message: 'Network Error' }, 'Network Error'],
 		[{}, 'Failed to register substitution.'],
 	])('shows the reason of a failed registration (%j)', async (error, shown) => {

@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -49,6 +49,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
+ * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
  */
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
@@ -175,7 +178,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 		);
 		$delegation = $this->double(AdviceDelegationService::class, ['raiseAdviceDecision' => ($world['raise'] ?? 'decision-1')]);
 		$audit = $this->double(
-			ObjectionAuditTrail::class,
+			RecordEntryTrail::class,
 			($world['audit'] ?? []) + [
 				'recordForNewRecord' => null,
 				'record' => null,

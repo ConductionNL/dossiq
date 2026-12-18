@@ -254,6 +254,21 @@ The system MUST support updating case properties. Changes MUST be recorded in th
 - THEN the `assignee` field MUST be updated to "Maria van den Berg"
 - AND the audit trail MUST record: "Handler changed from Jan de Vries to Maria van den Berg"
 
+#### Scenario CM-02d: Update deadline manually
+
+- GIVEN a case with deadline "2026-03-12"
+- WHEN an admin adjusts the deadline to "2026-04-15" with reason "Wachten op externe partij"
+- THEN the `deadline` MUST be updated to "2026-04-15"
+- AND the audit trail MUST record the old deadline, new deadline, reason, and user
+
+#### Scenario CM-02e: Concurrent edit conflict
+
+- GIVEN user Jan is editing case "2026-042" description
+- AND user Maria simultaneously edits the same case's priority
+- WHEN both save their changes
+- THEN the system MUST handle concurrent edits without data loss
+- AND both changes MUST be recorded in the audit trail with their respective timestamps
+
 ---
 
 ### REQ-CM-03: Case Deletion
@@ -275,6 +290,13 @@ The system MUST support deleting cases. Deletion SHOULD be restricted to cases w
 - WHEN an authorized user attempts to delete the case
 - THEN the system MUST display a warning: "This case has 3 tasks and 1 decision. Deleting the case will also remove these linked objects."
 - AND the user MUST confirm before proceeding
+
+#### Scenario CM-03c: Delete case in final status
+
+- GIVEN a case with status "Afgehandeld" (isFinal = true) and a result recorded
+- WHEN an authorized user attempts to delete the case
+- THEN the system SHOULD warn: "This case has been completed. Deletion may violate archival requirements."
+- AND the system MUST require admin-level permission to proceed
 
 ---
 
@@ -383,6 +405,14 @@ The system MUST support changing a case's status directly from the case list vie
 - THEN the system MUST reject the change
 - AND display a message: "Cannot advance to 'In behandeling': required property 'Kadastraal nummer' is missing. Open the case to complete the required fields."
 
+#### Scenario CM-05d: Quick status change to final status prompts for result
+
+- GIVEN a case at status "Besluitvorming"
+- AND the case type requires a result at the final status "Afgehandeld"
+- WHEN the user attempts a quick status change to "Afgehandeld"
+- THEN the system MUST prompt for a result selection before completing the status change
+- AND the result dropdown MUST show only result types defined by the case type
+
 ---
 
 ### REQ-CM-06: Case Detail View
@@ -425,14 +455,15 @@ The system MUST provide a comprehensive detail view for each case. See wireframe
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 #### Scenario CM-06g: Case detail shows sub-cases section
@@ -484,6 +515,13 @@ The case detail view MUST display a visual status timeline showing all statuses 
 - THEN all dots MUST appear as passed/completed (filled)
 - AND the timeline MUST visually indicate the case is complete
 
+#### Scenario CM-07d: Status timeline clickable for status change
+
+- GIVEN a case at "In behandeling"
+- WHEN the user clicks on the "Besluitvorming" dot in the timeline
+- THEN the system SHOULD trigger a status change to "Besluitvorming" (subject to validation)
+- OR the system SHOULD open a confirmation dialog before changing status
+
 ---
 
 ### REQ-CM-08: Participants Panel
@@ -495,10 +533,12 @@ The case detail view MUST display assigned participants with their roles. See wi
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 
@@ -506,6 +546,13 @@ The case detail view MUST display assigned participants with their roles. See wi
 - WHEN the user clicks "Add Participant"
 - THEN the role selection MUST only show roles defined by the case type
 - AND the user MUST NOT be able to assign a role type not in the case type's list
+
+#### Scenario CM-08c: Participant from BRP register
+
+- GIVEN a case with an initiator linked to BRP person BSN "999993653"
+- WHEN the user views the participants panel
+- THEN the initiator MUST show the person's name from BRP (e.g., "Jan Albert de Vries")
+- AND clicking the participant SHOULD show BRP details (address, BSN masked)
 
 ---
 
@@ -530,6 +577,12 @@ The case detail view MUST display custom properties defined by the case type. Se
 - WHEN the user views the custom properties panel
 - THEN all 4 properties MUST be displayed with empty/placeholder values
 - AND the panel SHOULD indicate "0 of 4 properties filled"
+
+#### Scenario CM-09c: Property validation on edit
+
+- GIVEN a property "Bouwkosten" of type number with min=0
+- WHEN the user enters "-5000" as the value
+- THEN the system MUST reject the value with error: "Bouwkosten must be 0 or greater"
 
 ---
 
@@ -567,6 +620,14 @@ The case detail view MUST display a checklist of required documents defined by t
 - WHEN the user views the case detail
 - THEN the documents panel SHOULD either be hidden or show "No required documents for this case type"
 
+#### Scenario CM-10d: Upload document from checklist
+
+- GIVEN a missing document "Welstandsadvies" in the checklist
+- WHEN the user clicks the upload button next to "Welstandsadvies"
+- THEN the system MUST open a file upload dialog
+- AND the uploaded file MUST be linked to the case with the document type "Welstandsadvies"
+- AND the checklist MUST update to show the document as present
+
 ---
 
 ### REQ-CM-11: Tasks Section
@@ -592,6 +653,12 @@ The case detail view MUST display tasks linked to the case. See wireframe 3.3 in
 - THEN the section MUST show "No tasks" or an empty state
 - AND the "Add Task" button MUST still be available
 
+#### Scenario CM-11c: Task click navigates to task detail
+
+- GIVEN a task "Review docs" in the tasks section
+- WHEN the user clicks on the task
+- THEN the system MUST navigate to the task detail view
+
 ---
 
 ### REQ-CM-12: Decisions Section
@@ -605,14 +672,21 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
+
+#### Scenario CM-12c: Decision with archival rules
+
+- GIVEN a decision "Vergunning verleend" with archiveAction "retain" and retentionPeriod "P20Y"
+- WHEN the user views the decision detail
+- THEN the system MUST display: "Archive: retain for 20 years"
+- AND the retention end date MUST be calculated and shown
 
 ---
 
@@ -641,6 +715,13 @@ The case detail view MUST display an activity timeline showing all events relate
 - WHEN the user clicks "Add note" and enters "Wachten op welstandsadvies van externe partij"
 - THEN the note MUST appear in the timeline with the current date and the user's name
 - AND the note MUST be stored via Nextcloud's ICommentsManager
+
+#### Scenario CM-13c: Activity timeline pagination
+
+- GIVEN a case with 50 activity events
+- WHEN the user views the activity timeline
+- THEN the timeline MUST show the most recent 20 events by default
+- AND a "Load more" button MUST be available to fetch older events
 
 ---
 
@@ -791,6 +872,13 @@ The system SHOULD support suspending a case when the case type allows it. When s
 - WHEN the handler attempts to suspend the case
 - THEN the system MUST reject the request
 - AND display: "Suspension is not allowed for case type 'Melding'"
+
+#### Scenario CM-17d: Suspension visibility in dashboard
+
+- GIVEN 2 suspended cases
+- WHEN the user views the dashboard
+- THEN suspended cases MUST NOT count toward the overdue KPI
+- AND the dashboard MAY show a separate "Suspended" indicator
 
 ---
 
@@ -961,6 +1049,48 @@ The system MUST maintain a complete audit trail for all case modifications. The 
 - GIVEN a user creating a new case
 - WHEN the case is successfully created
 - THEN the audit trail MUST record: event type "case_created", user, timestamp, case type, initial status, calculated deadline
+
+#### Scenario CM-22e: Audit trail immutability
+
+- GIVEN an audit trail entry for a status change
+- WHEN any user (including admin) attempts to modify or delete the entry
+- THEN the system MUST reject the modification
+- AND the audit trail MUST remain immutable
+
+---
+
+### REQ-CM-23: Case Search
+
+The system MUST provide full-text search across cases matching against title, description, identifier, and custom property values.
+
+**Feature tier**: MVP
+
+#### Scenario CM-23a: Search by identifier
+
+- GIVEN a case with identifier "2026-042"
+- WHEN the user searches for "2026-042"
+- THEN the case MUST appear in results
+- AND the search MUST be an exact or prefix match on the identifier field
+
+#### Scenario CM-23b: Search by title keyword
+
+- GIVEN cases with titles "Bouwvergunning Keizersgracht 100" and "Bouwvergunning Prinsengracht 50"
+- WHEN the user searches for "Prinsengracht"
+- THEN only "Bouwvergunning Prinsengracht 50" MUST appear
+- AND the search MUST be case-insensitive
+
+#### Scenario CM-23c: Search by description content
+
+- GIVEN a case with description "Verbouwing woonhuis, 3 bouwlagen, 180 m2"
+- WHEN the user searches for "bouwlagen"
+- THEN the case MUST appear in results
+
+#### Scenario CM-23d: Search with no results
+
+- GIVEN no cases match the search term "nonexistent"
+- WHEN the user searches
+- THEN the system MUST display "No cases found matching 'nonexistent'"
+- AND the system MUST NOT show an error
 
 ---
 
@@ -1460,36 +1590,78 @@ keep the input.
 - **WHEN** you reload the case
 - **THEN** Edit SHALL be enabled
 
-### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
+### Requirement: No case delete succeeds, and a refusal says why (REQ-CM-35)
 
-A delete of a `case` SHALL be refused while any of these hold: an open
-statutory term (`deadlineInstance` in `lopend`, `verlengd` or `paused`), a
-case naming it as `parentCase`, an active legal hold, or a closed case still
-inside its retention period. The refusal SHALL name every rule that holds in
-one message and SHALL carry a 4xx status.
+No user-driven delete of a `case` SHALL succeed (REQ-CM-90): the `case`
+schema declares `x-openregister-archival`, so OpenRegister's object API SHALL
+refuse every such delete with **403** `SCHEMA_ARCHIVAL_IMMUTABLE`, held or
+not, and the case SHALL be unchanged. On the path that still removes a case
+(the archival destruction list), a delete SHALL be refused while any of these
+hold: an open statutory term (`deadlineInstance` in `lopend`, `verlengd` or
+`paused`), a case naming it as `parentCase`, an active legal hold, or a closed
+case still inside its retention period; that refusal SHALL name every rule
+that holds in one message.
 
 #### Scenario: An open term blocks the delete
 @e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** an open case with a running beslistermijn
-- **WHEN** you delete the case
-- **THEN** the delete SHALL be refused with status 409
-- **AND** the message SHALL name the open term
+- **WHEN** you delete the case through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there
 
 #### Scenario: Two rules are named together
-@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; the two-rule fixture needs a sub-case and a term on one case
+@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; no user door reaches the listener since the case schema is archival
 
 - **GIVEN** a case with a sub-case and a running term
 - **WHEN** the delete event fires
 - **THEN** the event SHALL be stopped
 - **AND** the message SHALL name both the sub-case and the term
 
-#### Scenario: A free case is deleted
+#### Scenario: A free case is not deleted either
 @e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** a closed case past its retention with no sub-cases and no hold
-- **WHEN** you delete it
-- **THEN** the delete SHALL succeed
+- **WHEN** you delete it through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there; it leaves only through a destruction list
+
+### Requirement: A case is never deleted; it is withdrawn or closed (REQ-CM-90)
+
+A case SHALL NOT be deleted by any role. `POST /api/case/{caseId}/delete`
+SHALL answer **403** with the code `cases_are_archival` and SHALL NOT ask
+OpenRegister to delete, soft-delete or move the case. A case SHALL end through
+the lifecycle's ending acts, withdraw (`abort`) or close (`finish`), and SHALL
+leave the register only through an archival destruction list once its
+retention has run out. The case pages SHALL offer withdraw and close and SHALL
+NOT offer a delete.
+
+#### Scenario: A handler tries to delete a case
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** a handler who may change the case
+- **WHEN** they send a delete for the case
+- **THEN** the answer SHALL be 403 with code `cases_are_archival`
+- **AND** the case SHALL be unchanged
+
+#### Scenario: An administrator tries to delete a case
+
+- **GIVEN** an administrator
+- **WHEN** they send a delete for any case
+- **THEN** the answer SHALL be 403 with code `cases_are_archival`
+
+#### Scenario: A case started by mistake is withdrawn
+
+- **GIVEN** an open case the requester no longer wants
+- **WHEN** the handler opens the case's lifecycle menu
+- **THEN** the menu SHALL offer to withdraw and to close the case
+- **AND** SHALL NOT offer to delete it
+
+#### Scenario: There is no deleted cases page
+
+- **GIVEN** the app's manifest and menu layouts
+- **WHEN** they are read
+- **THEN** no page SHALL read `/api/cases/deleted` and no menu entry SHALL lead to one
 
 ### Requirement: You follow a case you do not own (REQ-CM-40)
 
@@ -1961,7 +2133,6 @@ so, and that refusal SHALL NOT be rendered as a case with no rules on it.
 - **THEN** the row SHALL name the role and the level the rule is written at
 
 #### Scenario: a verb outside the catalogue is shown as undeclared
-@e2e exclude the catalogue is read by the shaping function, and an undeclared verb needs a register that ships one. tests/vitest/caseAccessPanel.spec.js
 
 - **GIVEN** a grant naming a verb the catalogue does not publish
 - **WHEN** the panel lists it
@@ -1992,7 +2163,6 @@ It SHALL NOT be shown as a moment at which nobody held anything.
 - **THEN** the holders of that date SHALL be listed with who set them
 
 #### Scenario: a date the trail does not reach says so
-@e2e exclude a trail shorter than the question needs a register seeded months back, which no run has. tests/vitest/caseAccessPanel.spec.js
 
 - **GIVEN** a case whose audit trail starts after the date asked about
 - **WHEN** the panel reports that date
@@ -2013,7 +2183,6 @@ SHALL NOT decide whether such a grant still answers.
 - **THEN** the row SHALL name that date
 
 #### Scenario: a delegated administrator's area is on the row
-@e2e exclude the area is a property of the rule the panel renders, asserted on the shaping function. tests/vitest/caseAccessPanel.spec.js
 
 - **GIVEN** a manage grant confined to one register
 - **WHEN** the panel lists it
@@ -2042,83 +2211,6 @@ without an end.
 - **WHEN** the case type is saved
 - **THEN** the row SHALL remain valid
 
-### Requirement: A deleted case is recoverable for a stated period (REQ-CRW-01)
-
-Deleting a case SHALL pass `case-delete-guard` first, and a permitted
-delete SHALL put the case in openregister's recycle state rather than
-destroying it. The case SHALL read as deleted, SHALL show the date its
-recovery window ends, and SHALL be findable in a deleted lens on the case
-list. dossiq SHALL NOT implement a soft delete of its own.
-
-#### Scenario: a bezwaar deleted by mistake is still there
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a deleted bezwaar inside its recovery window
-- **WHEN** a handler opens the deleted lens
-- **THEN** the case SHALL be listed with the date its window ends
-
-#### Scenario: the guard still refuses what it refused before
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a case the delete guard refuses
-- **WHEN** a handler deletes it
-- **THEN** the delete SHALL be refused
-- **AND** the case SHALL NOT enter the recycle state
-
-#### Scenario: dossiq ships no soft delete
-
-- **GIVEN** the dossiq tree
-- **WHEN** it is read for a soft-delete implementation
-- **THEN** none SHALL exist
-
-### Requirement: The deleted lens MUST list every deleted case the caller may see
-
-The deleted lens SHALL read the soft-deleted rows of the case schema only, keep the rows the caller may see, and page after that, so a deleted case is listed however many other objects were deleted on the instance, and the total equals the number of rows the pages hold.
-
-Synced from `deleted-cases-read-the-case-table` (archived 2026-11-20). `cases-are-archival-no-delete` retires the deleted lens; this requirement goes with REQ-CRW-01 when that change is archived.
-
-#### Scenario: Other apps deleted more objects than one page holds
-
-- **GIVEN** 60 soft-deleted objects of other schemas and 1 soft-deleted case
-- **WHEN** an administrator opens Deleted cases
-- **THEN** the case is listed
-- **AND** the total is 1
-
-#### Scenario: A handler searches the deleted cases
-
-- **GIVEN** two deleted cases, ZAAK-2026-0009 and ZAAK-2026-0010
-- **WHEN** the handler searches for "0010"
-- **THEN** only ZAAK-2026-0010 is listed
-
-### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
-
-Restoring a deleted case SHALL record who restored it and when.
-Destroying one SHALL be a second act, distinct from deleting, SHALL record
-who decided, and SHALL be permitted only to the role the case type
-declares. Destroying SHALL also destroy the process data behind the case.
-
-#### Scenario: a case is got back
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a deleted case inside its window
-- **WHEN** a handler restores it
-- **THEN** the case SHALL be live again
-- **AND** the restore SHALL record who and when
-
-#### Scenario: only the declared role destroys
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a case type declaring a destroying role
-- **WHEN** a handler without that role tries to destroy a deleted case
-- **THEN** the act SHALL be refused
-
-#### Scenario: nothing survives a destruction
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a destroyed case
-- **WHEN** its task history and notes are searched for
-- **THEN** none SHALL remain
-
 ### Requirement: The lawful-purpose clock and the archive clock are kept apart (REQ-CRW-03)
 
 A case SHALL carry a lawful-purpose end date and an archive retention date
@@ -2146,7 +2238,7 @@ leave a reference in the original case, so the original file still reads as
 a whole. Splitting SHALL NOT copy the whole file to both cases.
 
 #### Scenario: A document goes to one half and not the other
-@e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
+@e2e tests/e2e/case-split-from-the-page.spec.ts
 
 - **GIVEN** a case with four documents and two parties
 - **WHEN** a handler splits it, choosing two documents and one party for the new case
@@ -2344,6 +2436,27 @@ It SHALL clear when the condition behind it stops being true.
 - **WHEN** the declarations are validated
 - **THEN** the validation SHALL fail naming the marker
 
+### Requirement: A system-raised attention reason is in the reader's language
+
+The reason a system-raised attention marker carries MUST be translated with the app's l10n when the marker is raised,
+so a case saved under a Dutch instance or user reads its reason in Dutch. Without l10n the reason MUST stay the English
+text.
+
+#### Scenario: Term exceeded on a Dutch instance
+@e2e exclude unit; CaseAttentionConditionServiceTest
+
+- GIVEN a case whose deadline has passed and whose status is not final
+- AND the app's l10n is Dutch
+- WHEN its attention markers are evaluated
+- THEN the term-exceeded reason MUST be "De datum waarop over deze zaak besloten moest zijn, is voorbij."
+
+#### Scenario: Several overdue advice requests
+@e2e exclude unit; CaseAttentionConditionServiceTest
+
+- GIVEN a case with two advice requests past their date
+- WHEN its attention markers are evaluated
+- THEN the reason MUST use the plural form for two requests, never "(s)"
+
 ### Requirement: A live conversation runs from any case (REQ-LIVE-01)
 
 A handler SHALL be able to start a live conversation from any case, in
@@ -2368,6 +2481,7 @@ its own.
 - **AND** it SHALL use the same conversation mechanism
 
 #### Scenario: no Talk, no affordance
+@e2e tests/e2e/live-conversation-without-talk.spec.ts
 
 - **GIVEN** an instance without the Talk app
 - **WHEN** a handler opens a case
@@ -2390,7 +2504,6 @@ declaration, and SHALL NOT be readable in the portal by default.
 - **THEN** the case SHALL record the moment, both participants and the duration
 
 #### Scenario: a held conversation reads as the board draws it
-@e2e exclude {display only: tests/vitest/conversationRecordLine.spec.js and caseConversationsPanelHostProps.spec.js assert the line, the pill and the footnote}
 
 - **GIVEN** a conversation held on 4 October from 10:30 to 10:42 by Pieter Jansen and Sanne de Vries
 - **WHEN** a Dutch handler opens the case's Live conversation card
@@ -2490,7 +2603,7 @@ team that cannot be resolved SHALL be refused rather than leaving the case
 unowned.
 
 #### Scenario: Vergunningen hands a case to Toezicht
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** an open case owned by Vergunningen
 - **WHEN** a handler hands it to Toezicht with a reason
@@ -2525,6 +2638,7 @@ sending team as outstanding.
 - **WHEN** Toezicht refuses it with a reason
 - **THEN** the case SHALL return to the sending team
 - **AND** the reason SHALL be on the custody trail
+- **AND** the transfer record SHALL name who refused it in `rejectedBy` and leave `acceptedBy` empty
 
 #### Scenario: an unaccepted handover does not vanish
 @e2e tests/e2e/handing-a-case-over.spec.ts
@@ -2549,7 +2663,7 @@ the applicant.
 - **THEN** the applicant SHALL be told the case moved and to whom
 
 #### Scenario: an internal move is not announced
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** a case handed from one internal team to another, not marked a doorzending
 - **WHEN** the handover completes
@@ -2612,6 +2726,7 @@ server before it posts.
 - **AND** it SHALL carry the guard's own sentence
 
 #### Scenario: an act a handler may not perform is not simply missing
+@e2e tests/e2e/case-act-refused-by-role-is-shown.spec.ts
 
 - **GIVEN** a handler without the archiving role
 - **WHEN** they open the menu
@@ -2665,7 +2780,7 @@ SHALL be refused. A close with a preset outcome SHALL still record its
 reason.
 
 #### Scenario: a niet-ontvankelijkverklaring arrives in phase two
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a case in phase two of five
 - **WHEN** a handler closes it as niet-ontvankelijk
@@ -2679,7 +2794,7 @@ reason.
 - **THEN** it SHALL be refused with the guard's sentence
 
 #### Scenario: a preset outcome still records a reason
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a quick close with a preset outcome
 - **WHEN** a handler uses it
@@ -2710,6 +2825,7 @@ field.
 - **THEN** the case SHALL be marked incomplete
 
 #### Scenario: an act that needs the field is refused
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** an incomplete case missing the applicant's address
 - **WHEN** a handler sends the besluit
@@ -2732,7 +2848,7 @@ case visible. The moment the draft was created SHALL be kept on the case.
 - **AND** the draft SHALL NOT be in the working list
 
 #### Scenario: a draft is private to its author
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-draft-is-private-to-its-author.spec.ts
 
 - **GIVEN** a draft created by one handler
 - **WHEN** another handler searches for it
@@ -2769,6 +2885,7 @@ NOT stop any statutory term.
 - **THEN** the term SHALL keep running
 
 #### Scenario: it comes back on its date
+@e2e tests/e2e/case-hold-comes-back-on-its-date.spec.ts
 
 - **GIVEN** a case held until yesterday
 - **WHEN** the working queue is read
@@ -2812,6 +2929,7 @@ reader who asks for it.
 - **AND** it SHALL NOT be empty
 
 #### Scenario: a case linked to nothing
+@e2e tests/e2e/case-objects-linked-to-nothing.spec.ts
 
 - **GIVEN** a case object whose link resolves to no record
 - **WHEN** the handler opens the Objects tab
@@ -2924,22 +3042,24 @@ connection, its location, its state and its settings exactly as they are.
 ### Requirement: A complaint number comes from the same counter mechanism (REQ-CNUM-01)
 
 A klachtnummer SHALL be issued by the platform and not counted in dossiq. The
-`complaint` schema SHALL declare `complaintNumber` through
+`complaint` schema, kept as the source of the carry-over onto
+`klacht-behandeling` cases, SHALL declare `complaintNumber` through
 `x-openregister-generated` with its own sequence `complaint`, format
-`KL-{year}-{seq:4}` and `resetOn: year`. `ComplaintService` SHALL NOT compute
-a number, and no dossiq class SHALL count existing rows to produce one.
+`KL-{year}-{seq:4}` and `resetOn: year`. No dossiq class SHALL count existing
+rows to produce one; a complaint filed today is a case and carries the case
+number.
 
 **Feature tier**: MVP
 
 #### Scenario: A complaint is filed and carries a KL number
-@e2e exclude {the complaint intake surface has no page of its own yet; the schema declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php and the service in tests/Unit/Service/ComplaintServiceTest.php}
+@e2e exclude {no surface files a complaint record any more; the schema declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php}
 
-- **GIVEN** a complaint filed through `ComplaintService`
+- **GIVEN** a complaint record saved to the `complaint` schema
 - **WHEN** it is saved
 - **THEN** its complaintNumber SHALL match `KL-YYYY-NNNN`
 
 #### Scenario: Deleting a complaint does not hand its number out again
-@e2e exclude {a deletion and a refile inside one run needs two writes against a shared counter; asserted in tests/Unit/Service/ComplaintServiceTest.php against the retired counter}
+@e2e exclude {the platform counter is the platform's; the declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php}
 
 - **GIVEN** this year's last complaint is KL-2026-0007
 - **WHEN** it is deleted and another complaint is filed
@@ -3327,7 +3447,7 @@ access on the case may accept or refuse, and asking needs read access
 When a decision is recorded for a case from its document assessments, the case's `decisions` SHALL list it, once, alongside any decision listed before. Failing to update the case SHALL NOT undo the decision.
 
 #### Scenario: The checklist ticks after the decision
-@e2e exclude {asserted in tests/Unit/Service/DisclosureDecisionServiceTest.php against an in-memory register; the checklist reads the field it fills}
+@e2e exclude {asserted in tests/Unit/Service/DecisionDocument/AssessedDecisionTest.php against an in-memory register; the checklist reads the field it fills}
 
 - **GIVEN** a case in its decision stage with every document assessed
 - **WHEN** the handler records the decision
@@ -3362,7 +3482,6 @@ The case page SHALL show every enum value of the case it displays through a labe
 - **THEN** the field SHALL read "Normaal"
 
 #### Scenario: The Files tab names its files
-@e2e exclude {asserted against the library's own column normaliser in tests/vitest/filesTabColumns.spec.js}
 
 - **GIVEN** a case with two documents in its folder
 - **WHEN** the handler opens the Files tab
@@ -3381,8 +3500,6 @@ The case page SHALL show the initiator type as a translated label, and SHALL NOT
 - **GIVEN** a case with `isFinalStatus: true` whose deadline passed 24 days ago
 - **WHEN** a Dutch handler opens the case page
 - **THEN** the deadline tile SHALL read "Afgehandeld" and SHALL NOT read "24 dagen te laat"
-
-@e2e exclude Configuration over library widgets; tests/vitest/caseSettledAndInitiatorLabels.spec.js checks the declarations and the Dutch labels, and nextcloud-vue's own tests cover the rendering.
 
 ### Requirement: A case's payment state reads as words
 
@@ -3423,7 +3540,6 @@ The Cases page SHALL name the assignee value `@me` "My cases" on its own in a sa
 The Finish and Abort acts SHALL offer the results a case of this case type can close with, including those a parent case type contributes, as a picker. The lifecycle dialog SHALL NOT ask for a result as free text. A close that names a result which is not one of the case type's results SHALL be refused with HTTP 422 and a sentence in the reader's language, before the case or a result row is written.
 
 #### Scenario: Finish offers the case type's results
-@e2e exclude {the picker is asserted in tests/vitest/finishingPicksAResult.spec.js and was checked on the rehearsal instance; no e2e fixture case type carries results}
 
 - **GIVEN** a case whose case type (or its parent) declares the results "Toegewezen" and "Deels toegewezen"
 - **WHEN** the handler opens Volgende stap and chooses Afronden
@@ -3462,7 +3578,6 @@ The dialog that lists what a handler can do with a case SHALL be wide enough tha
 its title does not run under the dialog's close button.
 
 #### Scenario: The title clears the close button
-@e2e exclude {a geometry check between two library-drawn elements; the size is asserted in tests/vitest/caseTransitionOutcome.spec.js and the result is checked on the live instance with a screenshot}
 
 - **GIVEN** a case page
 - **WHEN** the handler opens Meer and then Levensloop
@@ -3554,18 +3669,20 @@ reader's language. A task is cancelled through the task engine only, behind the 
 ### Requirement: A reader who is not the handler can claim the case to edit it
 
 The case page SHALL read the record rights, so its edit controls are off while `@self.can.update` is false. While
-`@self.can.update` is false and `@self.can["claim-as-handler"]` is true, the banner row SHALL show "Voeg jezelf toe als
-behandelaar om te kunnen bewerken" with one button that runs the declared action `claim-as-handler` on the case and
+`@self.can.update` is false and `@self.can.claim` is true, the banner row SHALL show "Voeg jezelf toe als
+behandelaar om te kunnen bewerken" with one button that runs the declared action `claim` on the case and
 reads the page again.
 
 #### Scenario: A group member opens a case they do not handle
+@e2e tests/e2e/case-claim-banner.spec.ts
 
-- **GIVEN** a case whose `@self.can` is `{ update: false, "claim-as-handler": true }` for the reader
+- **GIVEN** a case whose `@self.can` is `{ update: false, claim: true }` for the reader
 - **WHEN** the reader opens the case
 - **THEN** the edit controls are off and the banner offers "Voeg mij toe als behandelaar"
-- **AND** pressing it runs `claim-as-handler` on the case, after which the page follows the new rights
+- **AND** pressing it runs `claim` on the case, after which the page follows the new rights
 
 #### Scenario: The handler opens the case
+@e2e tests/e2e/case-claim-banner.spec.ts
 
 - **GIVEN** a case whose `@self.can.update` is true for the reader
 - **THEN** the banner does not show and every edit control is there
@@ -3587,7 +3704,6 @@ The simple profile SHALL list Objects in the Cases part of the menu, at `/object
 The Archiving tab SHALL draw each holding as a row with the unit's initials, the unit, its period (both ends for a closed holding) and a pill saying whether the unit holds the case now or handed it over.
 
 #### Scenario: a case handed from the KCC to the Woo team
-@e2e exclude covered by tests/vitest/caseCustodyPanel.spec.js; the live chain needs example holdings
 
 - **GIVEN** a case held by the KCC from 3 okt 14:10 to 14:18 and since then by Team Woo en informatie
 - **WHEN** the handler opens the Archiving tab
@@ -3749,9 +3865,15 @@ change's tasks.
 
 #### Scenario: a case type names a change nobody recognises
 
-- **GIVEN** a case type naming a trigger outside the vocabulary
-- **WHEN** it is published
-- **THEN** publication SHALL say so rather than drop the name in silence
+- **GIVEN** the vocabulary of changes a case type may name
+- **WHEN** a case type is saved naming a change outside it
+- **THEN** the save SHALL be refused on that field rather than the name being dropped in silence
+- **AND** no case type SHALL be stored that reads as configured while behaving as the default
+
+A name can only reach a stored case type past that refusal if the
+vocabulary narrows after it was saved. Publication then warns about it
+(`UnreadTriggerService::publicationWarnings()`, unit-tested), and the
+case type behaves as the default until it is corrected.
 
 ### Requirement: A notification preference says which layer decided it (REQ-URS-05)
 
@@ -3846,6 +3968,242 @@ that it happened.
 - **GIVEN** a case that integriq's synchronization "Zaken naar register" wrote from ZAAK-2026-0082
 - **WHEN** a case handler opens the case
 - **THEN** a "Synced from" tab names the source and ZAAK-2026-0082 and lists the latest log entries
+
+### Requirement: Suspending asks when the case comes back
+
+The Opschorten form SHALL show "De zaak komt terug op" as an optional date, prefilled with today plus the days given.
+Changing the date SHALL change the days the suspend act posts.
+
+#### Scenario: a later return day
+- **GIVEN** the Opschorten form with 14 days, on 7 Oct
+- **WHEN** the handler sets the date to 27 Oct
+- **THEN** the act posts 20 days
+
+### Requirement: The Recently opened tile says when you opened each case (REQ-FAV-02)
+
+The Dashboard's Recently opened tile SHALL show, per case, when the reader last
+opened it, as a relative date read from OpenRegister's `@self.viewedAt`. The
+chips and tiles themselves are REQ-FAV-03's: a Following chip and a Cases you
+follow tile, and no Favourites chip or favourites tile, because a favourite is
+a follow with notifications off (one-follow-control).
+
+**Feature tier**: MVP
+
+#### Scenario: The Recently opened tile says when you opened each case
+@e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
+
+- **GIVEN** a case you opened today and a case you opened three days ago
+- **WHEN** you open the Dashboard
+- **THEN** each row of the Recently opened tile SHALL show the relative date of your last opening, read from `@self.viewedAt`
+- **AND** the case opened today SHALL read "today" ("vandaag" in Dutch), and the case opened three days ago "3 days ago" ("3 dagen geleden")
+
+#### Scenario: The Recently opened tile says why it is empty when reads are not logged
+@e2e exclude depends on the instance's audit trail setting and on nextcloud-vue#1421; the reason texts and their Dutch translations are asserted in tests/vitest/recentTileViewedAt.spec.js
+
+- **GIVEN** an instance whose audit trail is off, so OpenRegister reports `@self.lenses.recent.available` false with reason `audit-trail-disabled`
+- **WHEN** you open the Dashboard
+- **THEN** the Recently opened tile SHALL hold no rows
+- **AND** it SHALL say "This server does not keep track of which cases you open." in place of its empty text
+- **AND** for reason `anonymous` it SHALL say "Sign in to see the cases you opened recently."
+- **AND** for reason `read-history-unavailable` it SHALL say "Your recent cases are not available right now."
+
+### Requirement: The Objects index MUST read like the All cases index
+
+The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
+
+#### Scenario: The schema cannot be read
+@e2e tests/e2e/case-objects-add-label-without-schema.spec.ts
+
+- **GIVEN** OpenRegister does not answer the schema request
+- **WHEN** a user opens Objects
+- **THEN** the add button reads "Add case object" and not the generic "Add Item"
+
+### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
+
+A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
+boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
+list, by the browser's Back or the breadcrumb, SHALL bring the list back at
+its scroll position and with its selection. No dossiq page SHALL declare a
+split view, and dossiq SHALL ship no split view component.
+
+#### Scenario: the queue does not scroll back to the top
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler scrolled to the fortieth case in the queue
+- **WHEN** they open that case
+- **THEN** the case SHALL open as its own page
+- **WHEN** they go back to the queue
+- **THEN** the list SHALL still be at the fortieth case
+
+#### Scenario: closing the case leaves the list where it was
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a case opened from a scrolled list
+- **WHEN** the handler goes back to the list
+- **THEN** the list SHALL be unchanged
+
+#### Scenario: no page declares a side-by-side case
+@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
+
+- **GIVEN** the app's manifest
+- **WHEN** its pages are read
+- **THEN** no page SHALL declare a split view
+
+### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
+
+`#Cases` and `#Queue` SHALL declare next and previous within the list. The
+step SHALL follow the filters and the ordering that were applied, and
+SHALL NOT step through an unfiltered list.
+
+#### Scenario: a handler walks a filtered queue
+@e2e tests/e2e/case-list-next-and-previous.spec.ts
+
+- **GIVEN** a queue filtered to one case type
+- **WHEN** a handler steps to the next case
+- **THEN** the next case SHALL be of that case type
+
+#### Scenario: the last case has no next
+@e2e tests/e2e/case-list-next-and-previous.spec.ts
+
+- **GIVEN** the last case of a filtered list
+- **WHEN** the handler looks for the next
+- **THEN** no next SHALL be offered
+
+### Requirement: A reference shows its summary in place (REQ-CPL-03)
+
+`#CaseDetail` SHALL declare that a reference to another case or to a
+catalogued object offers a summary without navigation. The summary SHALL
+show only what the reader may see.
+
+#### Scenario: a related case is read without leaving
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a case referencing another case
+- **WHEN** a handler asks for the reference's summary
+- **THEN** the summary SHALL appear without navigating away
+
+#### Scenario: a summary respects what the reader may see
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a reference to a case the reader may not open
+- **WHEN** the summary is requested
+- **THEN** it SHALL NOT disclose that case's content
+
+### Requirement: Each person sets their own interface options in one place (REQ-CPL-04)
+
+dossiq SHALL declare its per-person options in `src/personalSettings.js`,
+so they sit in the Nextcloud personal settings a user already uses. dossiq
+SHALL NOT offer a second place to set a personal preference.
+
+#### Scenario: a handler finds dossiq's options where every other app's are
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a signed-in handler
+- **WHEN** they open their personal settings
+- **THEN** dossiq's options SHALL be there
+
+#### Scenario: there is no second settings screen
+@e2e exclude the absence of a screen is a property of the tree, not of a page; asserted in tests/vitest/personalSettings.spec.js, "offers no second place to set a per-person preference"
+
+- **GIVEN** the dossiq tree
+- **WHEN** it is read for a per-person preference screen of its own
+- **THEN** none SHALL exist
+
+### Requirement: A handler may hold their own order on a case list (REQ-CPL-05)
+
+`#Cases` SHALL declare that a handler may place cases in an order of their
+own. The held order SHALL be that person's alone, SHALL NOT change what
+anyone else sees, and SHALL NOT be the default. A list with no held order
+SHALL sort as it does today.
+
+#### Scenario: one person's order is not everyone's
+@e2e tests/e2e/case-list-held-order-is-personal.spec.ts
+
+- **GIVEN** a handler who has ordered a list by hand
+- **WHEN** a colleague opens the same list
+- **THEN** the colleague SHALL see the unchanged order
+
+#### Scenario: a fresh list sorts as it does today
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler with no held order
+- **WHEN** they open the case list
+- **THEN** it SHALL sort as it does today
+
+### Requirement: A page added in buildiq opens in dossiq
+
+A page an administrator adds to dossiq in buildiq edit mode SHALL get a route once the saved edits have loaded, with the same permission check as a bundled page. A link to that page opened before the edits have loaded SHALL wait for them and then open the page, not the dashboard. Without buildiq, or when the edits fail to load, dossiq SHALL keep the routes of its bundled pages.
+
+#### Scenario: A deep link to an added page
+@e2e exclude needs buildiq and a released nextcloud-vue with syncManifestRoutes; covered by tests/vitest/buildiqPagesGetRoutes.spec.js and the library's router tests
+
+- **GIVEN** an administrator added a page "Bedrijven in behandeling" at `/company-queue` in buildiq edit mode
+- **WHEN** a handler opens `/apps/dossiq/company-queue` in a new tab
+- **THEN** that page opens, not the dashboard
+
+#### Scenario: An added admin page keeps its permission
+
+- **GIVEN** the added page declares `permission: admin`
+- **WHEN** a handler who is not an administrator opens its address
+- **THEN** `permissionGuard` sends them to the dashboard, as for a bundled admin page
+
+### Requirement: A starting document can follow the organisation's house style
+
+A document type with a starting file MAY declare what the file carries of its organisation's house style
+(`startingFileStyle`: `organisation`, `texts`, `colours` by role, `logo` part). When the app setting
+`starting_documents_follow_house_style` is on, a document made from that starting file SHALL carry Nextcloud theming's
+name, primary colour and PNG logo in place of the declared ones. What theming leaves unset SHALL stay as the file has
+it. With the setting off, or without a declaration, the document SHALL be the shipped file, byte for byte.
+
+#### Scenario: An advice in another organisation's house style
+
+- **GIVEN** the Collegeadvies declares organisation "Gemeente Zuiddrecht", its palette and `word/media/image1.png`
+- **AND** the setting is on, theming's name is "Gemeente Baarn", its primary colour #1A7ABF and its logo a PNG
+- **WHEN** a handler makes a Collegeadvies on a case
+- **THEN** the document names Gemeente Baarn and nowhere Zuiddrecht
+- **AND** its declared colours are #1A7ABF and the steps derived from it
+- **AND** its header shows the Baarn logo within the old logo's box
+- **AND** it carries no preview image of the old style
+
+#### Scenario: The setting is off
+
+- **GIVEN** the setting is not set
+- **WHEN** a handler makes a Collegeadvies on a case
+- **THEN** the document is the shipped Collegeadvies, byte for byte
+
+#### Scenario: Theming names the file's own organisation
+
+- **GIVEN** the setting is on and theming's name is "Gemeente Zuiddrecht" with no colour and no logo set
+- **WHEN** a handler makes a Collegeadvies on a case
+- **THEN** the document is the shipped Collegeadvies
+
+### Requirement: The public status page opens without a session (REQ-CM-84)
+
+The citizen's "track your case" page (`/public/status/:token`) SHALL be declared public in dossiq's manifest (`config.mode: "public"` under a `/public/` route), so OpenRegister's AppHost serves it through `dashboard#publicPage` to a visitor with no account; every other dossiq page SHALL keep its login. The page SHALL read the case through an OpenRegister access link (`GET /apps/openregister/api/public/links/{anchor}`), and a case token minted before access links SHALL keep resolving through `GET /apps/openregister/api/public/case-tokens/{token}` where the public group may read the case. A case token is an address, not a grant: it SHALL NOT open a case the public group may not read; such a case is shared through an access link. Origin: openregister `public-pages-open-without-a-session` 6.1.
+
+#### Scenario: A citizen with a link and no account reads the status
+@e2e tests/e2e/public-status-page-without-a-session.spec.ts
+- **GIVEN** an access link to a case
+- **WHEN** a visitor with no session opens `/apps/dossiq/public/status/{anchor}`
+- **THEN** the dossiq page is served, not the login, and it shows the case's public status read through the access link
+
+#### Scenario: An older case token keeps its page
+@e2e exclude No dossiq case can carry a resolvable case token on a stock install: OpenRegister resolves a case token as an address, never as a grant (integration-leaf-foundation, "Resolve a public case token RBAC-respecting"), and dossiq's case schema grants the public group no read, so the token read answers 404 by design. The fallback order is proven by tests/vitest/publicStatusLoadGolden.spec.js.
+- **GIVEN** a case token minted before access links, on a case whose schema lets the public group read it
+- **WHEN** the page is opened with it
+- **THEN** the access link read misses and the case-token read answers the status
+
+#### Scenario: A case token is no grant
+@e2e exclude Same reason as the scenario above: the refusal is OpenRegister's (CaseTokenService::resolve reads with RBAC as the public group) and is proven by CaseTokenServiceTest::testResolveRbacDeniedReturnsNull; dossiq only shows the page's not-found state.
+- **GIVEN** a case token on a case the public group may not read
+- **WHEN** the page is opened with it
+- **THEN** both reads miss and the page says the status is unavailable
+- **AND** the token is not turned into a read of the case
+
+#### Scenario: Other pages keep the login
+@e2e tests/e2e/public-status-page-without-a-session.spec.ts
+- **WHEN** a visitor with no session opens `/apps/dossiq/public/anything-else`
+- **THEN** they are sent to the login page
 
 ## Sharing, Transfer, Email & Public Access (retrofit)
 
@@ -3964,23 +4322,69 @@ the browser-verifiable rendered shell.
 - **AND** an "Actions" control MUST be present
 - **AND** the page MUST NOT show an Internal Server Error
 
-### REQ-CM-UI-02: The Voorstellen page SHALL render its shell on navigation
+### Requirement: A handler links an object to a case from its page (REQ-CRS-26)
 
-The Voorstellen page (route `/voorstellen`, the consolidated B&W-voorstel surface
-folded into the case lifecycle per ADR-022) SHALL mount and render its page shell —
-the page heading and a create entry point — independently of whether any voorstel
-cases exist. Voorstel lifecycle transitions and per-row data remain covered by the
-case lifecycle scenarios; this scenario asserts only the browser-verifiable
-rendered shell.
+The Objects tab of a case SHALL offer Link object. It SHALL ask the object type, the identification and a description, and SHALL save a caseObject on the open case.
 
-#### Scenario: Voorstellen page renders heading and create control
-- **GIVEN** an authenticated user on the Dossiq app
-- **WHEN** they navigate to the Voorstellen page
-- **THEN** the main content MUST render a page heading
-- **AND** a create / "Nieuw voorstel" entry point MUST be present
-- **AND** the page MUST NOT show an Internal Server Error
+Rows: `2.15` (dossiq matrix).
 
----
+#### Scenario: A building is linked
+@e2e tests/e2e/case-objects.spec.ts
+- **GIVEN** a case without objects
+- **WHEN** a handler links the building 0363100012345678
+- **THEN** the Objects tab lists that building
+
+### Requirement: An admin reads a case's flow variables and run log (REQ-CRS-27)
+
+An administrator inspecting a case SHALL be able to read, per flow run on that case, the variables the run holds and the log of the steps it took. A handler SHALL NOT be offered this view.
+
+Rows: `2.22` (dossiq matrix).
+
+#### Scenario: A run's variables and steps
+- **GIVEN** a case with one finished flow run
+- **WHEN** an administrator inspects its flow runs
+- **THEN** the run shows its variables and each step it took
+
+### Requirement: A handler looks up an address object and links it to the case (REQ-CRS-32)
+
+A handler SHALL be able to search an address, pick the address object the registry answers, and link it to the case. The link SHALL carry the registry identification of the object.
+
+Rows: `5.10` (dossiq matrix).
+
+#### Scenario: An address is linked
+@e2e exclude needs PDOK's address lookup, which the e2e instance cannot reach; covered by tests/vitest/caseLocationDialog.spec.js and tests/Unit/Service/Registry/BagObjectReaderTest.php
+- **GIVEN** a handler on a case
+- **WHEN** they search "Molenweg 4" and pick the answer
+- **THEN** the case is linked to that address object with its registry identification
+
+### Requirement: An approved destruction list destroys its cases (REQ-CRS-44)
+
+Once a destruction list is approved, every case on it SHALL be destroyed together with its documents and process data. The record SHALL name who approved the list, and a case under a legal hold SHALL be left out.
+
+Rows: `13.10` (dossiq matrix).
+
+#### Scenario: A held case stays
+@e2e exclude not ticked: task 1.23 waits on openregister#11629; destroys cases, which the e2e instance cannot do safely
+- **GIVEN** an approved destruction list of three cases, one under a legal hold
+- **WHEN** the destruction runs
+- **THEN** two cases are gone and the held case remains
+
+### Requirement: Next step links to the decision dialog
+
+"Next step" SHALL keep opening the lifecycle menu (board DqVolgendeStap). A page MAY configure the menu with `dialogLinks` (`[{ action: <header action id>, label }]`); the menu SHALL show each link only once the case is read, only where that header action's `visibleWhen` holds for the case, and only when the page can open it, and pressing it SHALL close the menu and open that dialog. The decide stage's Next step and the lifecycle menu SHALL link "Record the decision" to the Woo decision dialog (`assessment-decide`) (Ruben's decision on dossiq#5390, 8 Dec 2026).
+
+#### Scenario: Recording the decision from Next step
+
+- **GIVEN** a Woo request at the decide stage
+- **WHEN** the handler presses Next step
+- **THEN** the lifecycle menu opens and offers "Record the decision"
+- **AND** pressing it closes the menu and opens the Woo decision dialog
+
+#### Scenario: Another case type
+
+- **GIVEN** a case that is not a Woo request
+- **WHEN** the handler opens the lifecycle menu
+- **THEN** it offers no "Record the decision" link
 
 ## UI References
 
@@ -4059,1230 +4463,3 @@ This is the most detailed spec in the set -- highly implementation-ready with co
 1. Is the audit trail stored via Nextcloud Activity (`IManager`) or via OpenRegister's audit trail plugin -- or both?
 2. Should case search use OpenRegister's built-in search or Nextcloud's full-text search?
 3. How are case identifiers guaranteed unique across multiple Nextcloud instances?
-# Case Management Specification
-
-## Purpose
-
-Case management is the core capability of Dossiq. A case represents a coherent body of work with a defined lifecycle, initiation, and result. Cases are governed by configurable **case types** that control behavior: allowed statuses, required fields, processing deadlines, retention rules, and more. Cases follow CMMN 1.1 concepts (CasePlanModel) and are semantically typed as `schema:Project`.
-
-**Standards**: CMMN 1.1 (CasePlanModel), Schema.org (`Project`), ZGW (`Zaak`)
-**Feature tier**: MVP (core case CRUD, list, detail, status, deadline), V1 (sub-cases, confidentiality, result types, document checklist, suspension)
-
-## Data Model
-
-### Case Entity
-
-| Property | Type | CMMN/Schema.org | ZGW Mapping | Required |
-|----------|------|----------------|-------------|----------|
-| `title` | string | `schema:name` | `omschrijving` | Yes |
-| `description` | string | `schema:description` | `toelichting` | No |
-| `identifier` | string | `schema:identifier` | `identificatie` | Auto |
-| `caseType` | reference | CMMN CaseDefinition | `zaaktype` | Yes |
-| `status` | reference | CMMN PlanItem lifecycle | `status` | Yes |
-| `result` | reference | CMMN case outcome | `resultaat` | No |
-| `startDate` | date | `schema:startDate` | `startdatum` | Yes |
-| `endDate` | date | `schema:endDate` | `einddatum` | No |
-| `plannedEndDate` | date | -- | `einddatumGepland` | No |
-| `deadline` | date | -- | `uiterlijkeEinddatumAfdoening` | Auto (from caseType) |
-| `confidentiality` | enum | -- | `vertrouwelijkheidaanduiding` | No (default from caseType) |
-| `assignee` | string | CMMN HumanTask.assignee | -- | No |
-| `priority` | enum | `schema:priority` | -- | No |
-| `parentCase` | reference | CMMN CaseTask | `hoofdzaak` | No |
-| `relatedCases` | array | -- | `relevanteAndereZaken` | No |
-| `geometry` | GeoJSON | `schema:geo` | `zaakgeometrie` | No |
-
-### Case Type Behavioral Controls on Cases
-
-- `deadline` is auto-calculated: `startDate` + `caseType.processingDeadline`
-- `confidentiality` defaults from `caseType.confidentiality`
-- `status` MUST reference a status type linked to the case's case type
-- Only role types linked to the case type are allowed for participant assignment
-- Property definitions linked to the case type MUST be satisfied before reaching required statuses
-- Document types linked to the case type define which documents are expected at each status
-
-### Confidentiality Levels
-
-| Level | ZGW Dutch | Description |
-|-------|-----------|-------------|
-| `public` | openbaar | Publicly accessible |
-| `restricted` | beperkt_openbaar | Restricted public access |
-| `internal` | intern | Internal use only |
-| `case_sensitive` | zaakvertrouwelijk | Case-confidential |
-| `confidential` | vertrouwelijk | Confidential |
-| `highly_confidential` | confidentieel | Highly confidential |
-| `secret` | geheim | Secret |
-| `top_secret` | zeer_geheim | Top secret |
-
-## Requirements
-
----
-
-### REQ-CM-01: Case Creation
-
-The system MUST support creating new cases. Each case MUST be linked to a published, valid case type. The case type controls initial defaults and behavioral constraints.
-
-**Feature tier**: MVP
-
-#### Scenario CM-01a: Create a case with case type selection
-
-- GIVEN a user with case management access
-- AND a published case type "Omgevingsvergunning" with `processingDeadline = "P56D"`, `confidentiality = "internal"`, and status types ["Ontvangen", "In behandeling", "Besluitvorming", "Afgehandeld"]
-- WHEN the user opens the "New Case" form and selects case type "Omgevingsvergunning"
-- AND enters title "Bouwvergunning Keizersgracht 100"
-- AND submits the form
-- THEN the system MUST create an OpenRegister object in the `dossiq` register with the `case` schema
-- AND the `identifier` MUST be auto-generated (format: `YYYY-NNN`, e.g., "2026-042")
-- AND the `startDate` MUST default to the current date
-- AND the `deadline` MUST be auto-calculated as `startDate + P56D` (e.g., 2026-01-15 + 56 days = 2026-03-12)
-- AND the `confidentiality` MUST default to "internal" (inherited from case type)
-- AND the `status` MUST be set to "Ontvangen" (the first status type by `order`)
-
-#### Scenario CM-01b: Case type is required at creation
-
-- GIVEN a user opening the "New Case" form
-- WHEN the user attempts to submit without selecting a case type
-- THEN the system MUST reject the submission
-- AND the system MUST display a validation error: "Case type is required"
-
-#### Scenario CM-01c: Title is required at creation
-
-- GIVEN a user opening the "New Case" form with case type "Klacht behandeling" selected
-- WHEN the user attempts to submit without entering a title
-- THEN the system MUST reject the submission
-- AND the system MUST display a validation error: "Title is required"
-
-#### Scenario CM-01d: Cannot create case with draft case type
-
-- GIVEN a case type "Bezwaarschrift" with `isDraft = true`
-- WHEN a user attempts to create a case of type "Bezwaarschrift"
-- THEN the system MUST reject the creation
-- AND the system MUST display an error: "Cannot create a case with a draft case type. The case type must be published first."
-
-#### Scenario CM-01e: Cannot create case with expired case type
-
-- GIVEN a case type "Bouwvergunning Oud" with `validUntil = "2025-12-31"`
-- AND today is "2026-02-25"
-- WHEN a user attempts to create a case of this type
-- THEN the system MUST reject the creation
-- AND the system MUST display an error: "Cannot create a case with an expired case type. The case type was valid until 2025-12-31."
-
-#### Scenario CM-01f: Cannot create case with case type not yet valid
-
-- GIVEN a case type "Nieuwe Subsidie" with `validFrom = "2027-01-01"`
-- AND today is "2026-02-25"
-- WHEN a user attempts to create a case of this type
-- THEN the system MUST reject the creation
-- AND the system MUST display an error: "Cannot create a case with a case type that is not yet valid. The case type is valid from 2027-01-01."
-
-#### Scenario CM-01g: Default case type pre-selected
-
-- GIVEN a case type "Omgevingsvergunning" is marked as the default case type in admin settings
-- WHEN a user opens the "New Case" form
-- THEN the case type dropdown MUST pre-select "Omgevingsvergunning"
-- AND the user MAY change the selection to another published, valid case type
-
----
-
-### REQ-CM-02: Case Update
-
-The system MUST support updating case properties. Changes MUST be recorded in the audit trail.
-
-**Feature tier**: MVP
-
-#### Scenario CM-02a: Update case description
-
-- GIVEN an existing case "Bouwvergunning Keizersgracht 100" with identifier "2026-042"
-- WHEN the user updates the description to "Verbouwing woonhuis, 3 bouwlagen, 180 m2"
-- THEN the system MUST update the OpenRegister object
-- AND the audit trail MUST record: user, timestamp, field changed, old value, new value
-
-#### Scenario CM-02b: Update case priority
-
-- GIVEN an existing case with priority "normal"
-- WHEN the handler changes the priority to "high"
-- THEN the system MUST update the `priority` field
-- AND the audit trail MUST record the change
-
-#### Scenario CM-02c: Reassign case handler
-
-- GIVEN a case assigned to "Jan de Vries"
-- WHEN an authorized user reassigns the case to "Maria van den Berg"
-- THEN the `assignee` field MUST be updated to "Maria van den Berg"
-- AND the audit trail MUST record: "Handler changed from Jan de Vries to Maria van den Berg"
-
-#### Scenario CM-02d: Update deadline manually
-
-- GIVEN a case with deadline "2026-03-12"
-- WHEN an admin adjusts the deadline to "2026-04-15" with reason "Wachten op externe partij"
-- THEN the `deadline` MUST be updated to "2026-04-15"
-- AND the audit trail MUST record the old deadline, new deadline, reason, and user
-
-#### Scenario CM-02e: Concurrent edit conflict
-
-- GIVEN user Jan is editing case "2026-042" description
-- AND user Maria simultaneously edits the same case's priority
-- WHEN both save their changes
-- THEN the system MUST handle concurrent edits without data loss
-- AND both changes MUST be recorded in the audit trail with their respective timestamps
-
----
-
-### REQ-CM-03: Case Deletion
-
-The system MUST support deleting cases. Deletion SHOULD be restricted to cases without a final status.
-
-**Feature tier**: MVP
-
-#### Scenario CM-03a: Delete a case in initial status
-
-- GIVEN a case "Testmelding" with status "Ontvangen" and no linked tasks, decisions, or sub-cases
-- WHEN an authorized user deletes the case
-- THEN the system MUST remove the OpenRegister object
-- AND the system MUST display a confirmation dialog before deletion
-
-#### Scenario CM-03b: Warn before deleting case with linked objects
-
-- GIVEN a case with 3 linked tasks and 1 linked decision
-- WHEN an authorized user attempts to delete the case
-- THEN the system MUST display a warning: "This case has 3 tasks and 1 decision. Deleting the case will also remove these linked objects."
-- AND the user MUST confirm before proceeding
-
-#### Scenario CM-03c: Delete case in final status
-
-- GIVEN a case with status "Afgehandeld" (isFinal = true) and a result recorded
-- WHEN an authorized user attempts to delete the case
-- THEN the system SHOULD warn: "This case has been completed. Deletion may violate archival requirements."
-- AND the system MUST require admin-level permission to proceed
-
----
-
-### REQ-CM-04: Case List View
-
-The system MUST provide a list view of all cases with search, sort, filter, and pagination capabilities.
-
-**Feature tier**: MVP
-
-#### Scenario CM-04a: Default case list
-
-- GIVEN 24 open cases in the system
-- WHEN the user navigates to the Cases page
-- THEN the system MUST display a table with columns: ID, Title, Type, Status, Deadline, Handler
-- AND the list MUST be paginated at 20 items per page by default
-- AND overdue cases MUST be visually highlighted (red indicator)
-
-#### Scenario CM-04b: Filter by case type
-
-- GIVEN cases of types "Omgevingsvergunning" (10), "Subsidieaanvraag" (7), "Klacht" (4), "Melding" (3)
-- WHEN the user selects filter "Type: Omgevingsvergunning"
-- THEN only the 10 cases of type "Omgevingsvergunning" MUST be shown
-
-#### Scenario CM-04c: Filter by status
-
-- GIVEN cases in statuses "Ontvangen" (8), "In behandeling" (6), "Besluitvorming" (5), "Afgehandeld" (5)
-- WHEN the user selects filter "Status: In behandeling"
-- THEN only the 6 cases with status "In behandeling" MUST be shown
-
-#### Scenario CM-04d: Filter by handler
-
-- GIVEN cases assigned to "Jan de Vries" (8), "Maria van den Berg" (6), unassigned (10)
-- WHEN the user selects filter "Handler: Jan de Vries"
-- THEN only Jan's 8 cases MUST be shown
-
-#### Scenario CM-04e: Filter by priority
-
-- GIVEN cases with priorities "high" (4), "normal" (16), "low" (4)
-- WHEN the user selects filter "Priority: high"
-- THEN only the 4 high-priority cases MUST be shown
-
-#### Scenario CM-04f: Filter overdue cases
-
-- GIVEN 3 cases past their deadline
-- WHEN the user selects filter "Overdue: Yes"
-- THEN only the 3 overdue cases MUST be shown
-
-#### Scenario CM-04g: Search cases by keyword
-
-- GIVEN cases with titles "Bouwvergunning Keizersgracht 100", "Bouwvergunning Prinsengracht 50", "Subsidie innovatie"
-- WHEN the user searches for "Keizersgracht"
-- THEN only "Bouwvergunning Keizersgracht 100" MUST be shown
-- AND search MUST match against `title` and `description` fields
-
-#### Scenario CM-04h: Sort by deadline ascending
-
-- GIVEN multiple cases with different deadlines
-- WHEN the user sorts by "Deadline" ascending
-- THEN cases MUST be ordered with the nearest deadline first
-
-#### Scenario CM-04i: Paginate case list
-
-- GIVEN 24 cases matching the current filters
-- AND page size is 20
-- WHEN the user views the case list
-- THEN page 1 MUST show cases 1-20
-- AND the system MUST display "Showing 20 of 24 cases -- Page 1 of 2"
-- AND a "Next" button MUST navigate to page 2 (cases 21-24)
-
----
-
-### REQ-CM-05: Quick Status Change from List
-
-The system MUST support changing a case's status directly from the case list view without opening the detail page.
-
-**Feature tier**: MVP
-
-#### Scenario CM-05a: Quick status change via dropdown
-
-- GIVEN a case "Bouwvergunning Keizersgracht 100" with status "Ontvangen" in the case list
-- AND the case type defines statuses ["Ontvangen", "In behandeling", "Besluitvorming", "Afgehandeld"]
-- WHEN the user clicks the status cell/dropdown for this case
-- THEN a dropdown MUST appear showing only the statuses defined by the case type
-- AND the current status MUST be visually indicated (e.g., checked or highlighted)
-
-#### Scenario CM-05b: Quick status change succeeds
-
-- GIVEN the status dropdown is open for case "2026-042"
-- WHEN the user selects "In behandeling"
-- THEN the case status MUST be updated to "In behandeling"
-- AND the list row MUST update without a full page reload
-- AND the audit trail MUST record the status change
-
-#### Scenario CM-05c: Quick status change blocked by missing properties
-
-- GIVEN a case type "Omgevingsvergunning" with property "Kadastraal nummer" required at status "In behandeling"
-- AND the case has not filled "Kadastraal nummer"
-- WHEN the user attempts a quick status change to "In behandeling"
-- THEN the system MUST reject the change
-- AND display a message: "Cannot advance to 'In behandeling': required property 'Kadastraal nummer' is missing. Open the case to complete the required fields."
-
-#### Scenario CM-05d: Quick status change to final status prompts for result
-
-- GIVEN a case at status "Besluitvorming"
-- AND the case type requires a result at the final status "Afgehandeld"
-- WHEN the user attempts a quick status change to "Afgehandeld"
-- THEN the system MUST prompt for a result selection before completing the status change
-- AND the result dropdown MUST show only result types defined by the case type
-
----
-
-### REQ-CM-06: Case Detail View
-
-The system MUST provide a comprehensive detail view for each case. The detail view MUST include: status timeline, case info panel, deadline and timing panel, participants panel, custom properties panel, required documents checklist, tasks section, decisions section, activity timeline, and sub-cases section.
-
-**Feature tier**: MVP
-
-#### Scenario CM-06a: Case info panel
-
-- GIVEN a case "Bouwvergunning Keizersgracht 100" of type "Omgevingsvergunning"
-- WHEN the user navigates to the case detail view
-- THEN the case info panel MUST display: title, type, priority, confidentiality level, identifier, and creation date
-- AND a "Change Status" dropdown MUST be available
-
-#### Scenario CM-06b: Deadline and timing panel
-
-- GIVEN a case with `startDate = "2026-01-15"`, `deadline = "2026-03-12"`, `processingDeadline = "P56D"` (from case type)
-- AND today is "2026-02-25" (15 days remaining)
-- WHEN the user views the case detail
-- THEN the deadline panel MUST display: "Started: Jan 15, 2026", "Deadline: Mar 12, 2026"
-- AND the system MUST display "15 days remaining"
-- AND the processing deadline MUST show "56 days"
-- AND the days elapsed MUST show "41"
-
-#### Scenario CM-06c: Deadline countdown -- overdue
-
-- GIVEN a case with `deadline = "2026-02-20"`
-- AND today is "2026-02-25"
-- THEN the system MUST display "5 DAYS OVERDUE" with a red visual indicator
-- AND the deadline text MUST be styled in red/error state
-
-#### Scenario CM-06d: Deadline countdown -- on track
-
-- GIVEN a case with `deadline = "2026-03-15"`
-- AND today is "2026-02-25"
-- THEN the system MUST display "18 days remaining" with a neutral/green indicator
-
-#### Scenario CM-06e: Extension button visibility
-
-- GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
-- WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
-- AND the panel MUST show "Extension: allowed (+28 days)"
-
-#### Scenario CM-06f: Extension button hidden when not allowed
-
-- GIVEN a case type with `extensionAllowed = false`
-- WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
-- AND the panel MUST show "Extension: not allowed"
-
----
-
-### REQ-CM-07: Status Timeline Visualization
-
-The case detail view MUST display a visual status timeline showing all statuses defined by the case type. Passed statuses are filled, the current status is highlighted, and future statuses are greyed out.
-
-**Feature tier**: MVP
-
-#### Scenario CM-07a: Status timeline with current status
-
-- GIVEN a case of type "Omgevingsvergunning" with ordered statuses ["Ontvangen", "In behandeling", "Besluitvorming", "Afgehandeld"]
-- AND the case is currently at "In behandeling"
-- WHEN the user views the case detail
-- THEN the status timeline MUST display 4 dots/nodes in order
-- AND "Ontvangen" MUST appear as passed (filled dot with date)
-- AND "In behandeling" MUST appear as current (highlighted/active dot)
-- AND "Besluitvorming" and "Afgehandeld" MUST appear as future (greyed dots)
-
-#### Scenario CM-07b: Status timeline with dates
-
-- GIVEN a case that transitioned from "Ontvangen" (Jan 15) to "In behandeling" (Feb 1)
-- WHEN the user views the status timeline
-- THEN the date "Jan 15" MUST appear beneath the "Ontvangen" node
-- AND the date "Feb 1" MUST appear beneath the "In behandeling" node
-- AND future statuses MUST NOT show dates
-
-#### Scenario CM-07c: Status timeline at final status
-
-- GIVEN a case at status "Afgehandeld" (which has `isFinal = true`)
-- WHEN the user views the status timeline
-- THEN all dots MUST appear as passed/completed (filled)
-- AND the timeline MUST visually indicate the case is complete
-
-#### Scenario CM-07d: Status timeline clickable for status change
-
-- GIVEN a case at "In behandeling"
-- WHEN the user clicks on the "Besluitvorming" dot in the timeline
-- THEN the system SHOULD trigger a status change to "Besluitvorming" (subject to validation)
-- OR the system SHOULD open a confirmation dialog before changing status
-
----
-
-### REQ-CM-08: Participants Panel
-
-The case detail view MUST display assigned participants with their roles.
-
-**Feature tier**: MVP (handler assignment), V1 (full role types)
-
-#### Scenario CM-08a: Display participants
-
-- GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
-
-#### Scenario CM-08b: Add participant with role type restriction (V1)
-
-- GIVEN a case of type "Omgevingsvergunning" with allowed role types ["Aanvrager", "Behandelaar", "Technisch adviseur", "Beslisser"]
-- WHEN the user clicks "Add Participant"
-- THEN the role selection MUST only show roles defined by the case type
-- AND the user MUST NOT be able to assign a role type not in the case type's list
-
-#### Scenario CM-08c: Participant from BRP register
-
-- GIVEN a case with an initiator linked to BRP person BSN "999993653"
-- WHEN the user views the participants panel
-- THEN the initiator MUST show the person's name from BRP (e.g., "Jan Albert de Vries")
-- AND clicking the participant SHOULD show BRP details (address, BSN masked)
-
----
-
-### REQ-CM-09: Custom Properties Panel
-
-The case detail view MUST display custom properties defined by the case type.
-
-**Feature tier**: V1
-
-#### Scenario CM-09a: Display custom properties
-
-- GIVEN a case of type "Omgevingsvergunning" with property definitions ["Kadastraal nummer" (text), "Bouwkosten" (number), "Oppervlakte" (number), "Bouwlagen" (number)]
-- AND the case has values: Kadastraal nummer = "AMS04-A-1234", Bouwkosten = 250000, Oppervlakte = 180, Bouwlagen = 3
-- WHEN the user views the custom properties panel
-- THEN all 4 properties MUST be displayed with their values
-- AND an "Edit Properties" button MUST be available
-
-#### Scenario CM-09b: Empty custom properties
-
-- GIVEN a case of type "Omgevingsvergunning" with 4 property definitions
-- AND no property values have been filled
-- WHEN the user views the custom properties panel
-- THEN all 4 properties MUST be displayed with empty/placeholder values
-- AND the panel SHOULD indicate "0 of 4 properties filled"
-
-#### Scenario CM-09c: Property validation on edit
-
-- GIVEN a property "Bouwkosten" of type number with min=0
-- WHEN the user enters "-5000" as the value
-- THEN the system MUST reject the value with error: "Bouwkosten must be 0 or greater"
-
----
-
-### REQ-CM-10: Required Documents Checklist
-
-The case detail view MUST display a checklist of required documents defined by the case type, showing which are present and which are missing.
-
-**Feature tier**: V1
-
-#### Scenario CM-10a: Document checklist with mixed completion
-
-- GIVEN a case of type "Omgevingsvergunning" with required document types:
-  - "Bouwtekening" (incoming, required at "In behandeling")
-  - "Constructieberekening" (incoming, required at "In behandeling")
-  - "Situatietekening" (incoming, required at "In behandeling")
-  - "Welstandsadvies" (internal, required at "Besluitvorming")
-  - "Vergunningsbesluit" (outgoing, required at "Afgehandeld")
-- AND files uploaded: Bouwtekening (Jan 16), Constructieberekening (Jan 20), Situatietekening (Jan 22)
-- WHEN the user views the documents panel
-- THEN the header MUST show "3/5 complete"
-- AND Bouwtekening, Constructieberekening, Situatietekening MUST show a checkmark with upload date
-- AND Welstandsadvies MUST show a missing indicator with "required at: Besluitvorming"
-- AND Vergunningsbesluit MUST show a missing indicator with "required at: Afgehandeld"
-
-#### Scenario CM-10b: All documents present
-
-- GIVEN a case where all 5 required documents have been uploaded
-- WHEN the user views the documents panel
-- THEN the header MUST show "5/5 complete"
-- AND all items MUST show a checkmark
-
-#### Scenario CM-10c: No required documents defined
-
-- GIVEN a case type "Melding" with no document types defined
-- WHEN the user views the case detail
-- THEN the documents panel SHOULD either be hidden or show "No required documents for this case type"
-
-#### Scenario CM-10d: Upload document from checklist
-
-- GIVEN a missing document "Welstandsadvies" in the checklist
-- WHEN the user clicks the upload button next to "Welstandsadvies"
-- THEN the system MUST open a file upload dialog
-- AND the uploaded file MUST be linked to the case with the document type "Welstandsadvies"
-- AND the checklist MUST update to show the document as present
-
----
-
-### REQ-CM-11: Tasks Section
-
-The case detail view MUST display tasks linked to the case.
-
-**Feature tier**: MVP
-
-#### Scenario CM-11a: Display tasks with completion count
-
-- GIVEN a case with 5 tasks: 2 completed, 1 active, 2 available
-- WHEN the user views the tasks section
-- THEN the header MUST show "TASKS 3/5" (or similar completion indicator)
-- AND each task MUST show: title, status icon, due date (if set), assignee (if set)
-- AND completed tasks MUST show a checkmark
-- AND the active task MUST be visually distinct (e.g., spinner icon)
-- AND an "Add Task" button MUST be available
-
-#### Scenario CM-11b: No tasks
-
-- GIVEN a case with no linked tasks
-- WHEN the user views the tasks section
-- THEN the section MUST show "No tasks" or an empty state
-- AND the "Add Task" button MUST still be available
-
-#### Scenario CM-11c: Task click navigates to task detail
-
-- GIVEN a task "Review docs" in the tasks section
-- WHEN the user clicks on the task
-- THEN the system MUST navigate to the task detail view
-
----
-
-### REQ-CM-12: Decisions Section
-
-The case detail view MUST display decisions linked to the case.
-
-**Feature tier**: V1
-
-#### Scenario CM-12a: Display decisions
-
-- GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
-- WHEN the user views the decisions section
-- THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
-
-#### Scenario CM-12b: No decisions
-
-- GIVEN a case with no decisions
-- WHEN the user views the decisions section
-- THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
-
-#### Scenario CM-12c: Decision with archival rules
-
-- GIVEN a decision "Vergunning verleend" with archiveAction "retain" and retentionPeriod "P20Y"
-- WHEN the user views the decision detail
-- THEN the system MUST display: "Archive: retain for 20 years"
-- AND the retention end date MUST be calculated and shown
-
----
-
-### REQ-CM-13: Activity Timeline
-
-The case detail view MUST display an activity timeline showing all events related to the case in chronological order (newest first).
-
-**Feature tier**: MVP
-
-#### Scenario CM-13a: Activity timeline entries
-
-- GIVEN a case "2026-042" with the following events:
-  - Feb 25: Task "Review docs" assigned to Jan de Vries
-  - Feb 20: Deadline passed (case is now overdue)
-  - Feb 1: Status changed to "In behandeling" by Jan de Vries
-  - Jan 22: Document "Situatietekening" uploaded by Petra Jansen
-  - Jan 15: Case created
-- WHEN the user views the activity timeline
-- THEN all events MUST be displayed in reverse chronological order
-- AND each entry MUST show: date, event description, actor (if applicable)
-- AND deadline-passed events MUST be visually distinct (warning style)
-
-#### Scenario CM-13b: Add note to activity
-
-- GIVEN a case detail view with an activity timeline
-- WHEN the user clicks "Add note" and enters "Wachten op welstandsadvies van externe partij"
-- THEN the note MUST appear in the timeline with the current date and the user's name
-- AND the note MUST be stored via Nextcloud's ICommentsManager
-
-#### Scenario CM-13c: Activity timeline pagination
-
-- GIVEN a case with 50 activity events
-- WHEN the user views the activity timeline
-- THEN the timeline MUST show the most recent 20 events by default
-- AND a "Load more" button MUST be available to fetch older events
-
----
-
-### REQ-CM-14: Status Change
-
-The system MUST support changing a case's status. Status changes MUST respect case type constraints: only statuses defined by the case type are allowed, required properties MUST be satisfied, and required documents MUST be present.
-
-**Feature tier**: MVP
-
-#### Scenario CM-14a: Valid status change
-
-- GIVEN a case of type "Omgevingsvergunning" currently at "Ontvangen"
-- AND the case type defines statuses ["Ontvangen", "In behandeling", "Besluitvorming", "Afgehandeld"]
-- WHEN the handler changes the status to "In behandeling"
-- THEN the status MUST be updated
-- AND the audit trail MUST record: who (handler name), when (timestamp), from "Ontvangen" to "In behandeling"
-
-#### Scenario CM-14b: Reject status not in case type
-
-- GIVEN a case of type "Omgevingsvergunning" with statuses ["Ontvangen", "In behandeling", "Besluitvorming", "Afgehandeld"]
-- WHEN an API request attempts to set status to "Bezwaar" (not in this case type's list)
-- THEN the system MUST reject the change
-- AND return an error: "Status 'Bezwaar' is not defined for case type 'Omgevingsvergunning'"
-
-#### Scenario CM-14c: Status change blocked by required properties (V1)
-
-- GIVEN a case of type "Omgevingsvergunning"
-- AND property "Kadastraal nummer" has `requiredAtStatus` pointing to "In behandeling"
-- AND the case has not filled "Kadastraal nummer"
-- WHEN the user attempts to change status to "In behandeling"
-- THEN the system MUST reject the change
-- AND display: "Cannot advance to 'In behandeling': required properties missing: Kadastraal nummer"
-
-#### Scenario CM-14d: Status change blocked by required documents (V1)
-
-- GIVEN a case of type "Omgevingsvergunning"
-- AND document type "Welstandsadvies" has `requiredAtStatus` pointing to "Besluitvorming"
-- AND no file of type "Welstandsadvies" has been uploaded
-- WHEN the user attempts to change status to "Besluitvorming"
-- THEN the system MUST reject the change
-- AND display: "Cannot advance to 'Besluitvorming': required documents missing: Welstandsadvies"
-
-#### Scenario CM-14e: Status change triggers initiator notification
-
-- GIVEN a case with an initiator "Petra Jansen"
-- AND the target status type "In behandeling" has `notifyInitiator = true` and `notificationText = "Uw zaak is in behandeling genomen"`
-- WHEN the handler changes the case to "In behandeling"
-- THEN the system MUST send a notification to the initiator
-- AND the notification MUST contain the text "Uw zaak is in behandeling genomen"
-
-#### Scenario CM-14f: Status change to final status sets endDate
-
-- GIVEN a case currently at "Besluitvorming"
-- AND "Afgehandeld" is the final status (`isFinal = true`)
-- WHEN the handler changes the status to "Afgehandeld"
-- THEN the case `endDate` MUST be set to the current date
-- AND the case MUST be marked as closed
-- AND no further status changes SHOULD be allowed without explicit reopening
-
----
-
-### REQ-CM-15: Case Result Recording
-
-The system MUST support recording a result when closing a case.
-
-**Feature tier**: MVP (basic result), V1 (result types from case type)
-
-#### Scenario CM-15a: Record result from case type's allowed results (V1)
-
-- GIVEN a case of type "Omgevingsvergunning" with result types ["Vergunning verleend", "Vergunning geweigerd", "Ingetrokken"]
-- WHEN the handler closes the case and selects result "Vergunning verleend"
-- THEN a Result object MUST be created and linked to the case
-- AND the result MUST reference the "Vergunning verleend" result type
-- AND the result type's archival rules MUST be recorded: `archiveAction = "retain"`, `retentionPeriod = "P20Y"`
-
-#### Scenario CM-15b: Result required at final status
-
-- GIVEN a case type "Omgevingsvergunning" where the final status "Afgehandeld" requires a result
-- WHEN the handler attempts to set status to "Afgehandeld" without selecting a result
-- THEN the system MUST prompt for a result selection
-- AND the result dropdown MUST only show result types defined by the case type
-
-#### Scenario CM-15c: Result triggers archival rules (V1)
-
-- GIVEN a result type "Vergunning geweigerd" with `archiveAction = "destroy"` and `retentionPeriod = "P10Y"` and `retentionDateSource = "case_completed"`
-- WHEN a case is closed with this result
-- THEN the system MUST record: archive action = destroy, retention until = endDate + 10 years
-- AND the audit trail MUST record the archival determination
-
----
-
-### REQ-CM-16: Case Deadline Extension
-
-The system MUST support extending a case's deadline when the case type allows it.
-
-**Feature tier**: MVP
-
-#### Scenario CM-16a: Extend deadline when allowed
-
-- GIVEN a case of type "Omgevingsvergunning" with `extensionAllowed = true` and `extensionPeriod = "P28D"`
-- AND the case has `deadline = "2026-03-12"`
-- WHEN the handler requests an extension
-- THEN the deadline MUST be extended to "2026-04-09" (original + 28 days)
-- AND the audit trail MUST record: "Deadline extended from 2026-03-12 to 2026-04-09 by [handler name]"
-- AND the extension reason SHOULD be captured
-
-#### Scenario CM-16b: Reject extension when not allowed
-
-- GIVEN a case of type "Klacht behandeling" with `extensionAllowed = false`
-- WHEN the handler attempts to extend the deadline
-- THEN the system MUST reject the request
-- AND display: "Deadline extension is not allowed for case type 'Klacht behandeling'"
-
-#### Scenario CM-16c: Extension limit (single extension)
-
-- GIVEN a case that has already been extended once
-- WHEN the handler attempts a second extension
-- THEN the system SHOULD reject the request (default: one extension allowed)
-- AND display: "This case has already been extended"
-
----
-
-### REQ-CM-17: Case Suspension
-
-The system SHALL support suspending a case when the case type allows it. Suspension pauses the deadline countdown.
-
-**Feature tier**: V1
-
-#### Scenario CM-17a: Suspend a case
-
-- GIVEN a case of type "Omgevingsvergunning" with `suspensionAllowed = true`
-- AND the case has `deadline = "2026-03-12"` and 15 days remaining
-- WHEN the handler suspends the case with reason "Wachten op aanvullende gegevens van aanvrager"
-- THEN the case MUST enter a suspended state
-- AND the deadline countdown MUST pause (remaining days frozen at 15)
-- AND the audit trail MUST record: suspension start, reason, who suspended
-
-#### Scenario CM-17b: Resume a suspended case
-
-- GIVEN a case suspended for 10 days with 15 days remaining at suspension
-- WHEN the handler resumes the case
-- THEN the deadline MUST be recalculated: new deadline = today + 15 remaining days
-- AND the audit trail MUST record: suspension end, total suspended duration (10 days), who resumed
-
-#### Scenario CM-17c: Reject suspension when not allowed
-
-- GIVEN a case of type "Melding" with `suspensionAllowed = false`
-- WHEN the handler attempts to suspend the case
-- THEN the system MUST reject the request
-- AND display: "Suspension is not allowed for case type 'Melding'"
-
-#### Scenario CM-17d: Suspension visibility in dashboard
-
-- GIVEN 2 suspended cases
-- WHEN the user views the dashboard
-- THEN suspended cases MUST NOT count toward the overdue KPI
-- AND the dashboard MAY show a separate "Suspended" indicator
-
----
-
-### REQ-CM-18: Sub-Cases
-
-The system SHALL support parent/child case hierarchies. A sub-case is a full case linked to a parent case.
-
-**Feature tier**: V1
-
-#### Scenario CM-18a: Create a sub-case
-
-- GIVEN an existing case "Bouwproject Centrum" (identifier "2026-042")
-- WHEN the user clicks "Create Sub-case" and selects case type "Omgevingsvergunning" with title "Vergunning fundering"
-- THEN a new case MUST be created with `parentCase` referencing "2026-042"
-- AND the sub-case MUST have its own lifecycle, deadline, and status independent of the parent
-
-#### Scenario CM-18b: Sub-cases displayed on parent
-
-- GIVEN a parent case "2026-042" with 2 sub-cases: "Vergunning fundering" (active) and "Vergunning gevel" (completed)
-- WHEN the user views the parent case detail
-- THEN the sub-cases section MUST list both sub-cases with their status and deadline
-- AND each sub-case MUST be clickable to navigate to its detail view
-
-#### Scenario CM-18c: Navigate from sub-case to parent
-
-- GIVEN a sub-case "Vergunning fundering" with parent "Bouwproject Centrum"
-- WHEN the user views the sub-case detail
-- THEN a breadcrumb or link MUST be displayed: "Parent case: Bouwproject Centrum (2026-042)"
-- AND clicking it MUST navigate to the parent case detail
-
-#### Scenario CM-18d: Sub-case type restrictions (V1)
-
-- GIVEN a parent case type "Bouwproject" with `subCaseTypes` referencing ["Omgevingsvergunning", "Sloopvergunning"]
-- WHEN the user creates a sub-case
-- THEN the case type selection MUST only show "Omgevingsvergunning" and "Sloopvergunning"
-- AND the user MUST NOT be able to select a case type not in the parent's `subCaseTypes` list
-
----
-
-### REQ-CM-19: Confidentiality Levels
-
-The system SHALL support confidentiality levels on cases, defaulting from the case type.
-
-**Feature tier**: V1
-
-#### Scenario CM-19a: Inherit confidentiality from case type
-
-- GIVEN a case type "Omgevingsvergunning" with `confidentiality = "internal"`
-- WHEN a new case is created
-- THEN the case `confidentiality` MUST default to "internal"
-
-#### Scenario CM-19b: Override confidentiality on case
-
-- GIVEN a case with default confidentiality "internal"
-- WHEN the handler changes the confidentiality to "confidential"
-- THEN the case `confidentiality` MUST be updated to "confidential"
-- AND the audit trail MUST record the change
-
-#### Scenario CM-19c: Confidentiality level options
-
-- GIVEN the confidentiality enum with 8 levels (public through top_secret)
-- WHEN the user views the confidentiality dropdown on a case
-- THEN all 8 levels MUST be available for selection
-- AND the levels MUST be ordered from least to most restrictive
-
----
-
-### REQ-CM-20: Case Validation Rules
-
-The system MUST enforce validation rules when creating or modifying cases.
-
-**Feature tier**: MVP
-
-#### Scenario CM-20a: Title is required
-
-- GIVEN a case creation or update form
-- WHEN the user submits with an empty title
-- THEN the system MUST reject the submission with error: "Title is required"
-
-#### Scenario CM-20b: Case type is required
-
-- GIVEN a case creation form
-- WHEN the user submits without selecting a case type
-- THEN the system MUST reject the submission with error: "Case type is required"
-
-#### Scenario CM-20c: Case type must be published
-
-- GIVEN a case type "Bezwaarschrift" with `isDraft = true`
-- WHEN a user submits a case creation with this type
-- THEN the system MUST reject with error: "Case type 'Bezwaarschrift' is a draft and cannot be used to create cases"
-
-#### Scenario CM-20d: Case type must be within validity window
-
-- GIVEN a case type with `validFrom = "2026-06-01"` and today is "2026-02-25"
-- WHEN a user submits a case creation with this type
-- THEN the system MUST reject with error: "Case type is not yet valid (valid from 2026-06-01)"
-
-#### Scenario CM-20e: Start date must not be in the future
-
-- GIVEN a case creation form
-- WHEN the user sets startDate to a date in the future
-- THEN the system SHOULD warn but MAY allow (some jurisdictions allow future-dated cases)
-
----
-
-### REQ-CM-21: Case Deadline Countdown Display
-
-The system MUST display deadline countdowns on cases across all views (list, detail, My Work).
-
-**Feature tier**: MVP
-
-#### Scenario CM-21a: Days remaining display
-
-- GIVEN a case with `deadline = "2026-03-15"` and today is "2026-02-25"
-- WHEN displayed in the case list or detail view
-- THEN the system MUST show "18 days" (or "18 days remaining")
-- AND the indicator MUST use a neutral/positive style (e.g., no color or green)
-
-#### Scenario CM-21b: Due tomorrow
-
-- GIVEN a case with deadline = tomorrow
-- WHEN displayed in any view
-- THEN the system MUST show "1 day" (or "Due tomorrow")
-- AND the indicator MUST use a warning style (e.g., yellow/amber)
-
-#### Scenario CM-21c: Overdue display
-
-- GIVEN a case with `deadline = "2026-02-20"` and today is "2026-02-25"
-- WHEN displayed in any view
-- THEN the system MUST show "5 days overdue" (or "5d overdue")
-- AND the indicator MUST use an error/danger style (e.g., red)
-
-#### Scenario CM-21d: Due today
-
-- GIVEN a case with deadline = today
-- WHEN displayed in any view
-- THEN the system MUST show "Due today"
-- AND the indicator MUST use a warning style
-
----
-
-### REQ-CM-22: Audit Trail
-
-The system MUST maintain a complete audit trail for all case modifications. The audit trail is published via Nextcloud's Activity system (`OCP\Activity\IManager`).
-
-**Feature tier**: MVP
-
-#### Scenario CM-22a: Status change audit entry
-
-- GIVEN a case "2026-042"
-- WHEN the handler changes status from "Ontvangen" to "In behandeling"
-- THEN the audit trail MUST record: event type "case_status_change", user "Jan de Vries", timestamp, from status "Ontvangen", to status "In behandeling"
-
-#### Scenario CM-22b: Property change audit entry
-
-- GIVEN a case "2026-042"
-- WHEN the user changes description from "Verbouwing" to "Verbouwing woonhuis, 3 bouwlagen"
-- THEN the audit trail MUST record: event type "case_update", user, timestamp, field "description", old value, new value
-
-#### Scenario CM-22c: Deadline extension audit entry
-
-- GIVEN a case "2026-042"
-- WHEN the handler extends the deadline
-- THEN the audit trail MUST record: event type "case_extension", user, timestamp, old deadline, new deadline, reason
-
-#### Scenario CM-22d: Case creation audit entry
-
-- GIVEN a user creating a new case
-- WHEN the case is successfully created
-- THEN the audit trail MUST record: event type "case_created", user, timestamp, case type, initial status, calculated deadline
-
-#### Scenario CM-22e: Audit trail immutability
-
-- GIVEN an audit trail entry for a status change
-- WHEN any user (including admin) attempts to modify or delete the entry
-- THEN the system MUST reject the modification
-- AND the audit trail MUST remain immutable
-
----
-
-### REQ-CM-23: Case Search
-
-The system MUST provide full-text search across cases matching against title, description, identifier, and custom property values.
-
-**Feature tier**: MVP
-
-#### Scenario CM-23a: Search by identifier
-
-- GIVEN a case with identifier "2026-042"
-- WHEN the user searches for "2026-042"
-- THEN the case MUST appear in results
-- AND the search MUST be an exact or prefix match on the identifier field
-
-#### Scenario CM-23b: Search by title keyword
-
-- GIVEN cases with titles "Bouwvergunning Keizersgracht 100" and "Bouwvergunning Prinsengracht 50"
-- WHEN the user searches for "Prinsengracht"
-- THEN only "Bouwvergunning Prinsengracht 50" MUST appear
-- AND the search MUST be case-insensitive
-
-#### Scenario CM-23c: Search by description content
-
-- GIVEN a case with description "Verbouwing woonhuis, 3 bouwlagen, 180 m2"
-- WHEN the user searches for "bouwlagen"
-- THEN the case MUST appear in results
-
-#### Scenario CM-23d: Search with no results
-
-- GIVEN no cases match the search term "nonexistent"
-- WHEN the user searches
-- THEN the system MUST display "No cases found matching 'nonexistent'"
-- AND the system MUST NOT show an error
-
----
-
-### Requirement: Suspending asks when the case comes back
-
-The Opschorten form SHALL show "De zaak komt terug op" as an optional date, prefilled with today plus the days given.
-Changing the date SHALL change the days the suspend act posts.
-
-#### Scenario: a later return day
-- **GIVEN** the Opschorten form with 14 days, on 7 Oct
-- **WHEN** the handler sets the date to 27 Oct
-- **THEN** the act posts 20 days
-
-### Requirement: Favourites and recently opened are lenses and tiles (REQ-FAV-02)
-
-The Cases index SHALL offer a Favourites chip and a Recently opened chip, each
-narrowing the list through OpenRegister's own lens rather than a dossiq query.
-The Dashboard SHALL carry a Favourites tile and a Recently opened tile over
-the same two lenses, each linking through to the matching chip. The Recently
-opened tile SHALL show, per case, when the reader last opened it, as a
-relative date read from OpenRegister's `@self.viewedAt`.
-
-**Feature tier**: MVP
-
-#### Scenario: The Favourites chip lists only what you starred
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** two of five cases starred by you
-- **WHEN** you pick the Favourites chip on Cases
-- **THEN** the list SHALL hold those two cases and no others
-
-#### Scenario: The Recently opened chip leads with the last case you read
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** three cases you opened, the last of them case C
-- **WHEN** you pick the Recently opened chip on Cases
-- **THEN** case C SHALL be the first row
-
-#### Scenario: The dashboard tiles show the same two lists
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** a starred case and a case you opened
-- **WHEN** you open the Dashboard
-- **THEN** the Favourites tile SHALL name the starred case
-- **AND** the Recently opened tile SHALL name the case you opened
-
-#### Scenario: The Recently opened tile says when you opened each case
-@e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
-
-- **GIVEN** a case you opened today and a case you opened three days ago
-- **WHEN** you open the Dashboard
-- **THEN** each row of the Recently opened tile SHALL show the relative date of your last opening, read from `@self.viewedAt`
-- **AND** the case opened today SHALL read "today" ("vandaag" in Dutch), and the case opened three days ago "3 days ago" ("3 dagen geleden")
-
-#### Scenario: The Recently opened tile says why it is empty when reads are not logged
-@e2e exclude depends on the instance's audit trail setting and on nextcloud-vue#1421; the reason texts and their Dutch translations are asserted in tests/vitest/recentTileViewedAt.spec.js
-
-- **GIVEN** an instance whose audit trail is off, so OpenRegister reports `@self.lenses.recent.available` false with reason `audit-trail-disabled`
-- **WHEN** you open the Dashboard
-- **THEN** the Recently opened tile SHALL hold no rows
-- **AND** it SHALL say "This server does not keep track of which cases you open." in place of its empty text
-- **AND** for reason `anonymous` it SHALL say "Sign in to see the cases you opened recently."
-- **AND** for reason `read-history-unavailable` it SHALL say "Your recent cases are not available right now."
-
-## UI References
-
-- **Case List View**: See wireframe 3.2 in DESIGN-REFERENCES.md
-- **Case Detail View**: See wireframe 3.3 in DESIGN-REFERENCES.md (status timeline, info panel, deadline panel, participants, custom properties, document checklist, tasks, decisions, activity timeline, sub-cases)
-- **My Work View**: See wireframe 3.5 in DESIGN-REFERENCES.md (overdue / due this week / upcoming sections)
-- **Dashboard**: See wireframe 3.1 in DESIGN-REFERENCES.md (case count widgets, status distribution, overdue list)
-
-## Dependencies
-
-- **Case Types spec** (`../case-types/spec.md`): Case type MUST be published and valid to create cases. Case type controls statuses, deadlines, confidentiality defaults, document types, property definitions, result types, and role types.
-- **OpenRegister**: All case data is stored as OpenRegister objects in the `dossiq` register under the `case` schema.
-- **Nextcloud Activity**: Audit trail events are published via `OCP\Activity\IManager`.
-- **Nextcloud Comments**: Case notes use `OCP\Comments\ICommentsManager`.
-- **Nextcloud Files**: Document uploads reference Nextcloud file IDs via `OCP\Files\IRootFolder`.
-
-### Current Implementation Status
-
-**Substantially implemented (MVP).** Core case management functionality is in place.
-
-**Implemented:**
-- Case CRUD via OpenRegister object store (`src/store/modules/object.js` using `createObjectStore` with filesPlugin, auditTrailsPlugin, relationsPlugin).
-- Case list and detail are rendered by the CnAppRoot manifest shell (no `src/views/cases/CaseList.vue` / `CaseDetail.vue` SPA view files exist). The case components below (StatusTimeline, QuickStatusDropdown, DeadlinePanel, ParticipantsSection, ResultSection, etc.) are real and mounted within that manifest-driven layout.
-- Case creation dialog (`src/views/cases/CaseCreateDialog.vue`) with case type selection.
-- Status timeline visualization (`src/views/cases/components/StatusTimeline.vue`) showing passed/current/future status dots with dates.
-- Quick status change from list (`src/views/cases/components/QuickStatusDropdown.vue`).
-- Deadline panel (`src/views/cases/components/DeadlinePanel.vue`) with countdown, overdue display, extension info and request button.
-- Participants panel (`src/views/cases/components/ParticipantsSection.vue`) with role groups, add participant dialog, handler assignment.
-- Activity timeline (`src/views/cases/components/ActivityTimeline.vue`) with add note, chronological events.
-- Result section (`src/views/cases/components/ResultSection.vue`).
-- Case validation utilities (`src/utils/caseValidation.js`).
-- Case helper utilities (`src/utils/caseHelpers.js`) with `formatDeadlineCountdown`, `isCaseOverdue`, `formatDateShort`.
-- Duration helpers (`src/utils/durationHelpers.js`) for ISO 8601 duration display.
-- ZGW Zaken API compatibility via `ZrcController` (`lib/Controller/ZrcController.php`) and `ZgwZrcRulesService` (`lib/Service/ZgwZrcRulesService.php`) handling zaken, statussen, resultaten, rollen, zaakeigenschappen, zaakinformatieobjecten, zaakobjecten, klantcontacten.
-- ZGW business rules enforcement (`lib/Service/ZgwBusinessRulesService.php`, `lib/Service/ZgwRulesBase.php`).
-- OpenRegister schemas for case (`case_schema`), status (`status_schema`), statusRecord (`status_record_schema`), role (`role_schema`), result (`result_schema`), caseProperty (`case_property_schema`), caseDocument (`case_document_schema`), caseObject (`case_object_schema`).
-- Router with case routes: `/cases` (list), `/cases/:id` (detail).
-- Overdue case visual highlighting in case list (via `getRowClass` and `getDeadlineClass`).
-
-**Not yet implemented or partial:**
-- REQ-CM-09: Custom properties panel in case detail (schema exists but no property editor UI in case detail).
-- REQ-CM-10: Required documents checklist (document types exist but no checklist UI matching uploaded files against requirements).
-- REQ-CM-14c/d: Status change blocking by required properties or documents (V1).
-- REQ-CM-14e: Status change triggering initiator notification (schema supports it but notification delivery not confirmed).
-- REQ-CM-17: Case suspension with deadline pause/resume (V1).
-- REQ-CM-18: Sub-cases / parent-child relationships (V1).
-- REQ-CM-19: Confidentiality level enforcement (field exists in schema but no access control enforcement).
-- REQ-CM-22: Audit trail via Nextcloud Activity (`OCP\Activity\IManager`) -- not confirmed as implemented; audit trails plugin exists in object store but integration with Nextcloud Activity system unclear.
-- REQ-CM-23: Case search (keyword search against title and description) -- partial, relies on OpenRegister _search parameter.
-- Filter by priority, handler, overdue status in case list.
-
-### Standards & References
-
-- **ZGW Zaken API (VNG)**: Full compatibility layer via `ZrcController` and `ZgwZrcRulesService` implementing VNG Zaken API patterns (zaken, statussen, resultaten, rollen, zaakeigenschappen, zaakinformatieobjecten).
-- **CMMN 1.1**: Case modeled as CasePlanModel with HumanTask, Milestone, and case lifecycle concepts.
-- **Schema.org**: Case typed as `schema:Project` with `schema:name`, `schema:identifier`, `schema:startDate`, `schema:endDate`.
-- **ISO 8601**: Duration format for processing deadlines, extension periods.
-- **WCAG AA**: Accessible case list and detail views required.
-- **GEMMA**: Zaakgericht werken reference architecture compliance.
-- **Archiefwet**: Case result types with archival rules (retain/destroy, retention period).
-- **Awb**: Administrative law requirements for case handling deadlines and notifications.
-- **Competitor reference**: Dimpact ZAC uses Flowable CMMN engine for case lifecycle, Solr for case search, and OPA for authorization. CaseFabric provides visual CMMN case modeling. Flowable Platform has native CMMN case plan execution with milestone tracking.
-
-### Requirement: The Objects index MUST read like the All cases index
-
-The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
-
-#### Scenario: The schema cannot be read
-
-- **GIVEN** OpenRegister does not answer the schema request
-- **WHEN** a user opens Objects
-- **THEN** the add button reads "Add case object" and not the generic "Add Item"
-
-### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
-
-A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
-boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
-list, by the browser's Back or the breadcrumb, SHALL bring the list back at
-its scroll position and with its selection. No dossiq page SHALL declare a
-split view, and dossiq SHALL ship no split view component.
-
-#### Scenario: the queue does not scroll back to the top
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler scrolled to the fortieth case in the queue
-- **WHEN** they open that case
-- **THEN** the case SHALL open as its own page
-- **WHEN** they go back to the queue
-- **THEN** the list SHALL still be at the fortieth case
-
-#### Scenario: closing the case leaves the list where it was
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a case opened from a scrolled list
-- **WHEN** the handler goes back to the list
-- **THEN** the list SHALL be unchanged
-
-#### Scenario: no page declares a side-by-side case
-@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
-
-- **GIVEN** the app's manifest
-- **WHEN** its pages are read
-- **THEN** no page SHALL declare a split view
-
-### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
-
-`#Cases` and `#Queue` SHALL declare next and previous within the list. The
-step SHALL follow the filters and the ordering that were applied, and
-SHALL NOT step through an unfiltered list.
-
-#### Scenario: a handler walks a filtered queue
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a queue filtered to one case type
-- **WHEN** a handler steps to the next case
-- **THEN** the next case SHALL be of that case type
-
-#### Scenario: the last case has no next
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** the last case of a filtered list
-- **WHEN** the handler looks for the next
-- **THEN** no next SHALL be offered
-
-### Requirement: A reference shows its summary in place (REQ-CPL-03)
-
-`#CaseDetail` SHALL declare that a reference to another case or to a
-catalogued object offers a summary without navigation. The summary SHALL
-show only what the reader may see.
-
-#### Scenario: a related case is read without leaving
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a case referencing another case
-- **WHEN** a handler asks for the reference's summary
-- **THEN** the summary SHALL appear without navigating away
-
-#### Scenario: a summary respects what the reader may see
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a reference to a case the reader may not open
-- **WHEN** the summary is requested
-- **THEN** it SHALL NOT disclose that case's content
-
-### Requirement: Each person sets their own interface options in one place (REQ-CPL-04)
-
-dossiq SHALL declare its per-person options in `src/personalSettings.js`,
-so they sit in the Nextcloud personal settings a user already uses. dossiq
-SHALL NOT offer a second place to set a personal preference.
-
-#### Scenario: a handler finds dossiq's options where every other app's are
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a signed-in handler
-- **WHEN** they open their personal settings
-- **THEN** dossiq's options SHALL be there
-
-#### Scenario: there is no second settings screen
-@e2e exclude the absence of a screen is a property of the tree, not of a page; asserted in tests/vitest/personalSettings.spec.js, "offers no second place to set a per-person preference"
-
-- **GIVEN** the dossiq tree
-- **WHEN** it is read for a per-person preference screen of its own
-- **THEN** none SHALL exist
-
-### Requirement: A handler may hold their own order on a case list (REQ-CPL-05)
-
-`#Cases` SHALL declare that a handler may place cases in an order of their
-own. The held order SHALL be that person's alone, SHALL NOT change what
-anyone else sees, and SHALL NOT be the default. A list with no held order
-SHALL sort as it does today.
-
-#### Scenario: one person's order is not everyone's
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler who has ordered a list by hand
-- **WHEN** a colleague opens the same list
-- **THEN** the colleague SHALL see the unchanged order
-
-#### Scenario: a fresh list sorts as it does today
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler with no held order
-- **WHEN** they open the case list
-- **THEN** it SHALL sort as it does today
-
-### Requirement: A page added in buildiq opens in dossiq
-
-A page an administrator adds to dossiq in buildiq edit mode SHALL get a route once the saved edits have loaded, with the same permission check as a bundled page. A link to that page opened before the edits have loaded SHALL wait for them and then open the page, not the dashboard. Without buildiq, or when the edits fail to load, dossiq SHALL keep the routes of its bundled pages.
-
-#### Scenario: A deep link to an added page
-@e2e exclude needs buildiq and a released nextcloud-vue with syncManifestRoutes; covered by tests/vitest/buildiqPagesGetRoutes.spec.js and the library's router tests
-
-- **GIVEN** an administrator added a page "Bedrijven in behandeling" at `/company-queue` in buildiq edit mode
-- **WHEN** a handler opens `/apps/dossiq/company-queue` in a new tab
-- **THEN** that page opens, not the dashboard
-
-#### Scenario: An added admin page keeps its permission
-@e2e exclude covered by tests/vitest/buildiqPagesGetRoutes.spec.js
-
-- **GIVEN** the added page declares `permission: admin`
-- **WHEN** a handler who is not an administrator opens its address
-- **THEN** `permissionGuard` sends them to the dashboard, as for a bundled admin page

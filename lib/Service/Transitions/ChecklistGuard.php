@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Guard: verifies checklist items on the case's tasks are complete.
@@ -66,12 +67,13 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 	 *
 	 * @param array<string, mixed> $guardConfig Guard configuration
 	 * @param array<string, mixed> $case Case object; its tasks are the corpus when no taskId is named
-	 * @param string $userId Current user UID (unused)
+	 * @param string $userId Current user UID; reads the case's tasks, so a blank one fails closed
 	 *
 	 * @return GuardResult
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$taskId = (string)($guardConfig['taskId'] ?? '');
 		if ($taskId !== '') {
@@ -127,6 +129,14 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 		$caseId = (string)($case['id'] ?? ($case['uuid'] ?? ''));
 		if ($caseId === '') {
 			return new GuardResult(passed: false, failureMessage: $this->l10n->t('Case not recognised for the checklist check'));
+		}
+
+		// A blank actor reads as an empty task list with no error, which in
+		// derive mode PASSES; refuse it, as StatusChecklist::tasksFor() does (#2406).
+		if (trim($userId) === '') {
+			$this->logger->warning('ChecklistGuard: no acting user, so the case tasks cannot be read', ['case' => $caseId]);
+
+			return new GuardResult(passed: false, failureMessage: $this->l10n->t('No acting user for the checklist check'));
 		}
 
 		$tasks = $this->engineTasks->forCase(caseId: $caseId, actor: $userId);

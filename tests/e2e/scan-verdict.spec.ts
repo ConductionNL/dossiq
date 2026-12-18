@@ -27,6 +27,8 @@
  * Run live on Nextcloud 34 with OpenRegister main and ci-seed.sh: 2/2.
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
@@ -52,6 +54,22 @@ const FILE_NAME = `${RUN_PREFIX}-scan.pdf`
  */
 function folderUrl(caseId: string, suffix: string): string {
 	return `/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}${suffix}`
+}
+
+/**
+ * Whether an app is enabled on the instance under test.
+ *
+ * @param api   Authenticated request context.
+ * @param appId The app id.
+ * @return Whether it is enabled.
+ */
+async function appEnabled(api: APIRequestContext, appId: string): Promise<boolean> {
+	const res = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	expect(res.ok(), `The enabled-apps list answered ${res.status()}.`).toBeTruthy()
+	const apps = ((await res.json())?.ocs?.data?.apps ?? []) as string[]
+	return apps.includes(appId)
 }
 
 test.describe('scan verdict on the row', () => {
@@ -98,7 +116,10 @@ test.describe('scan verdict on the row', () => {
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim
 	test('no scanner, no claim', async ({ page, request }) => {
 		await page.goto(`/apps/dossiq/cases/${caseId}`)
-		await page.getByRole('tab', { name: /Documents|Files/ }).first().click()
+		await page
+			.getByRole('tab', { name: /Documents|Files/ })
+			.first()
+			.click()
 
 		// Document properties is in the row's own actions menu (CnFilesBrowser
 		// rowActions), as in document-acts.spec.ts.
@@ -109,7 +130,9 @@ test.describe('scan verdict on the row', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.locator('.cn-files-browser__col-actions button').first().click()
 		await page
-			.locator('[data-testid="cn-files-browser-host-action-document-properties"]')
+			.locator(
+				'[data-testid="cn-files-browser-host-action-document-properties"]',
+			)
 			.click()
 
 		const verdict = page.locator('[data-testid="document-scan-verdict"]')
@@ -121,16 +144,27 @@ test.describe('scan verdict on the row', () => {
 		// the scanner rather than about the file: an instance with no scanner
 		// reports one absent, so nobody can read the answer as a clean file.
 		const token = await getRequestToken(request)
-		const listed = await request.get(`/index.php/apps/dossiq/api/cases/${caseId}/dossier`, {
-			headers: { requesttoken: token },
-		})
+		const listed = await request.get(
+			`/index.php/apps/dossiq/api/cases/${caseId}/dossier`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 		expect(listed.ok(), await listed.text()).toBeTruthy()
 		const document = ((await listed.json()).informatieobjecten ?? []).find(
-			(entry: any) => String(entry.fileName ?? entry.title ?? '').includes(RUN_PREFIX),
+			(entry: any) =>
+				String(entry.fileName ?? entry.title ?? '').includes(RUN_PREFIX),
 		)
 		expect(document, 'the dropped file is in the dossier').toBeTruthy()
 		expect(document.scanVerdict.state).toBe('not-scanned')
-		expect(document.scanVerdict.scannerPresent).toBe(false)
+		// OpenRegister refuses every upload until files_antivirus has a
+		// working scanner (file-actions REQ-UMS-001), so the file this spec
+		// drops can only exist on an instance that has one. What stays true
+		// on both kinds of instance is the claim above: no verdict without a
+		// scan. `scannerPresent` reports the instance as it is.
+		expect(document.scanVerdict.scannerPresent).toBe(
+			await appEnabled(request, 'files_antivirus'),
+		)
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim

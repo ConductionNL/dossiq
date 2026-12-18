@@ -152,8 +152,8 @@ class PackageWriter {
 	 *         entry's row is the one the package ships, and a held entry says whether
 	 *         its group names a register of its own (`ownRegister`).
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/specs/case-types/spec.md#requirement-an-adopted-case-type-gets-the-fields-it-lacks-and-keeps-the-ones-it-has-req-ct-adopt-01
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
 	 */
@@ -186,7 +186,7 @@ class PackageWriter {
 	 *
 	 * @return array<string, mixed> The run.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function newRun(RowTarget $target, string $package): array {
 		return [
@@ -209,7 +209,7 @@ class PackageWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function writeGroups(array $groups, array &$run): void {
 		foreach ($groups as $group) {
@@ -225,7 +225,7 @@ class PackageWriter {
 	 *
 	 * @return array<string, mixed> The success report.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function installed(string $package, array $run): array {
 		$run['adopted'] = $this->fills()->withFillsPointedAt(adopted: $run['adopted'], ids: $run['ids']);
@@ -287,7 +287,7 @@ class PackageWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function undo(array $written): void {
 		$objectService = $this->settings->getObjectService();

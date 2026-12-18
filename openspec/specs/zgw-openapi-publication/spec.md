@@ -52,5 +52,4 @@ The discovery and spec-serving endpoints SHALL be annotated `#[PublicPage]` + `#
 - **WHEN** it requests the discovery endpoint or a spec document
 - **THEN** the request succeeds without login (documentation is public per NLGov API Design Rules)
 
-@e2e exclude Auth posture asserted by unit test on controller attributes; no data exposure possible from static YAML.
 

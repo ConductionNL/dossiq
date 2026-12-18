@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\Email\MailAddress;
  * One page of the intake log, optionally narrowed by sender or outcome.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class IntakeLogView {
 
@@ -50,7 +50,7 @@ class IntakeLogView {
 	 * @param FilterPipelineInterface $pipeline  The declared filter order.
 	 * @param JunkRulesInterface      $junkRules The readable junk rules.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeLogInterface $log,
@@ -68,7 +68,7 @@ class IntakeLogView {
 	 * @return array{results: array<int, array<string, mixed>>, filterOrder: mixed, junkRules: mixed}
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function page(string $sender, string $outcome): array {
 		$filters = ['_limit' => self::PAGE_SIZE];

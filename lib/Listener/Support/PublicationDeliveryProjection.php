@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Records a terminal delivery outcome on the matching publication of its case.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PublicationDeliveryProjection {
 	/**
@@ -48,7 +48,7 @@ final class PublicationDeliveryProjection {
 	 * @param SettingsServiceInterface $settingsService Resolves the ObjectService + register config.
 	 * @param LoggerInterface          $logger          Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -68,7 +68,7 @@ final class PublicationDeliveryProjection {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function project(ConcludedDelivery $delivery): void {
 		if ($delivery->caseId === '' || $delivery->correlationId === '') {
@@ -91,7 +91,7 @@ final class PublicationDeliveryProjection {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function projectWith(object $objectService, ConcludedDelivery $delivery): void {
 		$register = $this->settingsService->getConfigValue('register');
@@ -122,7 +122,7 @@ final class PublicationDeliveryProjection {
 	 *
 	 * @return array<string, mixed>|null The case data, or null when not found.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function concludedCase(mixed $found, ConcludedDelivery $delivery): ?array {
 		$case = $this->caseOf(obj: $found);
@@ -149,7 +149,7 @@ final class PublicationDeliveryProjection {
 	 *
 	 * @return array<int|string, mixed>|null The publications to save.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function publicationsWith(array $case, ConcludedDelivery $delivery): ?array {
 		$publications = $case['publications'] ?? [];
@@ -181,7 +181,7 @@ final class PublicationDeliveryProjection {
 	 *
 	 * @return array<string, mixed>|null The case data, or null when not found.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseOf(mixed $obj): ?array {
 		if ($obj === null) {
@@ -207,7 +207,7 @@ final class PublicationDeliveryProjection {
 	 *                                (idempotent no-op); null when nothing
 	 *                                matches.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function applyOutcome(array $publications, ConcludedDelivery $delivery): ?array {
 		foreach ($publications as $i => $pub) {
@@ -217,6 +217,11 @@ final class PublicationDeliveryProjection {
 
 			$stored = (array)($pub['delivery'] ?? []);
 			if ((string)($stored['correlationId'] ?? '') !== $delivery->correlationId) {
+				continue;
+			}
+
+			// The correlation id is the case uuid, shared by every channel.
+			if ($delivery->channel !== '' && (string)($pub['channel'] ?? '') !== $delivery->channel) {
 				continue;
 			}
 

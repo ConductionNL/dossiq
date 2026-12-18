@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Intake\DuplicatePolicy
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
 class IntakeRequirementsListenerTest extends TestCase {
 
@@ -82,6 +83,13 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private array $caseType = [];
+
+	/**
+	 * The configured case schema; '' while the app is not set up.
+	 *
+	 * @var string
+	 */
+	private string $caseSchema = self::CASE_SCHEMA;
 
 	/**
 	 * The listener under test.
@@ -106,9 +114,9 @@ class IntakeRequirementsListenerTest extends TestCase {
 
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static function (string $key, string $default = ''): string {
+			function (string $key, string $default = ''): string {
 				if ($key === 'case_schema') {
-					return self::CASE_SCHEMA;
+					return $this->caseSchema;
 				}
 
 				return $default;
@@ -165,7 +173,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testACreationMissingTheChannelIsStopped(): void {
 		$event = new ObjectCreatingEvent(
@@ -187,7 +195,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
 	 */
 	public function testACreationThatAnswersEverythingIsNotStopped(): void {
 		$event = new ObjectCreatingEvent(
@@ -211,7 +219,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-classification-that-is-an-access-rule-is-required-before-the-case-exists-req-triage-02
 	 */
 	public function testAnUnclassifiedCaseIsStopped(): void {
 		$this->caseType = [
@@ -234,7 +242,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testATeamOutsideTheNarrowingIsStopped(): void {
 		$this->caseType = [
@@ -256,7 +264,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-type-narrows-who-may-be-assigned-at-creation-req-triage-03
 	 */
 	public function testTheNarrowingIsEnforcedOnAnUpdate(): void {
 		$this->caseType = ['assigneeNarrowing' => ['allowedGroups' => ['handhaving']]];
@@ -274,7 +282,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testAnUpdateIsNotRefusedForACreationOnlyRequirement(): void {
 		$entity = $this->entity(payload: ['caseType' => 'ct-1']);
@@ -290,7 +298,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testASaveOfAnotherSchemaIsLeftAlone(): void {
 		$event = new ObjectCreatingEvent(
@@ -307,7 +315,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testAnUnreadablePayloadLeavesTheSaveAlone(): void {
 		$entity = new class extends ObjectEntity {
@@ -341,7 +349,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testAnUnresolvableCaseTypeLeavesTheSaveAlone(): void {
 		$this->caseType = [];
@@ -353,6 +361,40 @@ class IntakeRequirementsListenerTest extends TestCase {
 	}//end testAnUnresolvableCaseTypeLeavesTheSaveAlone()
 
 	/**
+	 * A case type named as an object (`{id}` or `{@self: {id}}`) is read as its id, so the declarations still hold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 */
+	public function testACaseTypeNamedAsAnObjectIsStillEnforced(): void {
+		foreach ([['id' => 'ct-1'], ['@self' => ['id' => 'ct-1']]] as $caseType) {
+			$event = new ObjectCreatingEvent($this->entity(payload: ['caseType' => $caseType, 'confidentiality' => 'openbaar']));
+
+			$this->listener->handle($event);
+
+			$this->assertTrue(condition: $event->isPropagationStopped());
+			$this->assertSame(expected: IntakeRequirements::RULE_MISSING_FIELD, actual: $event->getErrors()['error']);
+		}
+	}//end testACaseTypeNamedAsAnObjectIsStillEnforced()
+
+	/**
+	 * Before the case schema is configured no save is recognised as a case, so nothing is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-case-intake/spec.md
+	 */
+	public function testWithoutAConfiguredCaseSchemaNothingIsRefused(): void {
+		$this->caseSchema = '';
+		$event = new ObjectCreatingEvent($this->entity(payload: ['caseType' => 'ct-1', 'confidentiality' => 'openbaar']));
+
+		$this->listener->handle($event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}//end testWithoutAConfiguredCaseSchemaNothingIsRefused()
+
+	/**
 	 * A case type that declared nothing refuses nothing.
 	 *
 	 * The blast-radius control at the enforcement point: the payload every
@@ -361,7 +403,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testACaseTypeThatDeclaredNothingRefusesNothing(): void {
 		$this->caseType = ['title' => 'Melding openbare ruimte'];
@@ -388,7 +430,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function testACaseWithNoCaseTypeIsLeftAlone(): void {
 		$event = new ObjectCreatingEvent($this->entity(payload: ['title' => 'Concept']));
@@ -403,7 +445,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testADraftMissingTheChannelIsNotStopped(): void {
 		$entity = $this->entity(payload: ['caseType' => 'ct-1', 'confidentiality' => 'openbaar']);
@@ -420,7 +462,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testSendingADraftMissingTheChannelIsStopped(): void {
 		$before = $this->entity(payload: ['caseType' => 'ct-1', 'confidentiality' => 'openbaar']);
@@ -441,7 +483,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
 	public function testACaseWithoutItsSpecialCategoryIsStopped(): void {
 		$this->caseType = [

@@ -50,7 +50,7 @@
 
 @mixin form-errors {
 	.form-error {
-		color: var(--color-error);
+		color: var(--color-error-text, var(--color-error));
 		font-size: 0.85rem;
 		margin: 0;
 	}

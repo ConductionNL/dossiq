@@ -50,7 +50,7 @@ interface TransferredCaseFollowInterface {
 	 *
 	 * @return bool Whether the act was recorded.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
 	public function record(string $caseId, string $act, string $actor = ''): bool;
 }//end interface

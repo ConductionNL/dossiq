@@ -32,6 +32,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Moves open cases off the flow the backfill made up, onto the one their case type names.
@@ -85,6 +86,7 @@ class RebindCasesOffTheBasisFlow implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-16-woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq: move open cases off the backfilled basis flow onto the flow their case type names';
 	}//end getName()
@@ -98,6 +100,7 @@ class RebindCasesOffTheBasisFlow implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-16-woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');

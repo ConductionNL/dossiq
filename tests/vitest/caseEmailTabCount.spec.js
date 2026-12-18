@@ -12,12 +12,19 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const tab = simple.configPatch.widgets['case-panels'].content.tabs.find((entry) => entry.label === 'Email')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const tab = simple.configPatch.widgets['case-panels'].content.tabs.find(
+	(entry) => entry.label === 'Email',
+)
 
 describe('the case email tab', () => {
 	it('counts the mail linked to the case', () => {
 		expect(tab.widgetIds).toContain('case-email-panel')
-		expect(tab.countFrom).toEqual({ endpoint: '/apps/openregister/api/objects/dossiq/case/@objectId/emails', field: 'total' })
+		expect(tab.countFrom).toEqual({
+			endpoint: '/apps/openregister/api/objects/dossiq/case/@objectId/emails',
+			field: 'total',
+		})
 	})
 })

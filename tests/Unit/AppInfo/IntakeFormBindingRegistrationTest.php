@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\Dossiq\Tests\Support\SchemaRow;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The registered listener refuses a case type whose intake form the case schema refuses.
@@ -50,6 +51,8 @@ use OCA\Dossiq\Tests\Support\SchemaRow;
  * @uses   \OCA\Dossiq\Service\Intake\IntakeFormBinding
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class IntakeFormBindingRegistrationTest extends TestCase {
 
@@ -73,7 +76,8 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 
 		(new IntakeListenerRegistrar())->register(context: $context);
 
-		return ($registered[$event] ?? []);
+		// The priority-0 pre-save listeners come from the pre-save block at boot.
+		return PreSaveBlockRows::withBlock(registered: $registered, event: $event);
 	}//end registeredFor()
 
 	/**
@@ -166,7 +170,7 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testANewCaseTypeWithAWrongBindingIsRefused(): void {
 		$event = new ObjectCreatingEvent(self::entity(self::CASE_TYPE_SCHEMA, self::boundType('onderwerp')));
@@ -184,7 +188,7 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testAnEditIsJudgedTheSameWay(): void {
 		$before = self::entity(self::CASE_TYPE_SCHEMA, self::boundType('title'));
@@ -204,7 +208,7 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function testPublishingReChecksTheFormAgainstTheIntakeRequirements(): void {
 		$draft = array_merge(
@@ -230,7 +234,7 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function testOtherSavesAreLeftAlone(): void {
 		$case = new ObjectCreatingEvent(self::entity('3', self::boundType('onderwerp')));

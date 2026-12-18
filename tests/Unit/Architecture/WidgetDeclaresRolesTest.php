@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The declaration is not optional.
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 class WidgetDeclaresRolesTest extends TestCase {
 	/**
@@ -64,6 +64,8 @@ class WidgetDeclaresRolesTest extends TestCase {
 		'eod-tomorrow' => "The reader's own items due by tomorrow, from their own queue.",
 		'eod-how' => 'A fixed sentence on how the end-of-day page works; it shows no data.',
 		'eod-ready' => 'A fixed sentence above the close-out buttons of the reader\'s own notes; it shows no data.',
+		'pm-refused' => 'A fixed sentence on the Procesanalyse page saying who the page is for; it shows no data and appears only to a reader the page refuses.',
+		'lt-refused' => 'A fixed sentence on the Doorlooptijd page saying who the page is for; it shows no data and appears only to a reader the page refuses.',
 		'kpi-my-tasks' => "The reader's own tasks: it can hold nothing they may not see, because it is filtered to them.",
 		'personal-queue' => "Everything waiting on the reader, from their own queue, which the server filters to them.",
 		'cases-by-status' => 'Where the open caseload sits, which is the shape of the same list everyone can already read.',
@@ -77,6 +79,13 @@ class WidgetDeclaresRolesTest extends TestCase {
 		'followed-cases' => 'The cases this reader chose to follow.',
 		'archival-reviews' => "The reader's own archival reviews, assigned to them.",
 		'your-teams-queue' => 'Open cases nobody has picked up yet, the same set the Cases list shows anyone handling work.',
+		'my-complaints' => "The reader's own open complaint cases, assigned to them and read as them by the server.",
+		'milestone-figures' => 'Where the open caseload sits against its milestones: counts over cases the reader may already read.',
+		'milestone-progress' => 'The open cases per milestone, the same cases the reader may already read in the Cases list.',
+		'advice-figures' => "Counts of the advice requests addressed to the reader's own teams, on cases the reader may already read.",
+		'advice-nearest' => "The nearest deadlines of the advice requests addressed to the reader's own teams, on cases the reader may already read.",
+		'advice-bottleneck' => 'Shown only when the server answers hasBottleneck, which it sets for coordinators only (administrators and the coordinators group, as the bottleneck report).',
+		'advice-bodies' => 'Shown only when the server answers coordinator (administrators and the coordinators group, as the bottleneck report); for anyone else the endpoint leaves the rows empty.',
 	];
 
 	/**

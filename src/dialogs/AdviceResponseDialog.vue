@@ -29,7 +29,9 @@
 		v-bind="noticeProps"
 		@closing="$emit('close')">
 		<form class="advice-response" @submit.prevent="submit">
-			<fieldset class="advice-response__group" data-testid="advice-response-conclusion">
+			<fieldset
+				class="advice-response__group"
+				data-testid="advice-response-conclusion">
 				<legend>{{ t('dossiq', 'Conclusion') }}</legend>
 				<NcCheckboxRadioSwitch
 					v-for="option in conclusions"
@@ -65,7 +67,12 @@
 			</fieldset>
 
 			<p class="advice-response__hint">
-				{{ t('dossiq', 'After sending: the advice is marked as given, and the handler gets a notification with the summary.') }}
+				{{
+					t(
+						'dossiq',
+						'After sending: the advice is marked as given, and the handler gets a notification with the summary.',
+					)
+				}}
 			</p>
 
 			<DialogNotice :notice="notice" />
@@ -170,7 +177,11 @@ export default {
 		/** @spec openspec/specs/advice-management/spec.md */
 		subtitle() {
 			if (this.advisingBody !== '' && this.reference !== '') {
-				return t('dossiq', 'The form of the consulted department, here {department}, for {reference}.', { department: this.advisingBody, reference: this.reference })
+				return t(
+					'dossiq',
+					'The form of the consulted department, here {department}, for {reference}.',
+					{ department: this.advisingBody, reference: this.reference },
+				)
 			}
 			return t('dossiq', 'The form of the consulted department.')
 		},
@@ -179,25 +190,41 @@ export default {
 		conclusions() {
 			return [
 				{ value: 'positive', label: t('dossiq', 'Positive') },
-				{ value: 'positive-with-conditions', label: t('dossiq', 'Positive with conditions') },
+				{
+					value: 'positive-with-conditions',
+					label: t('dossiq', 'Positive with conditions'),
+				},
 				{ value: 'negative', label: t('dossiq', 'Negative') },
-				{ value: 'clarification', label: t('dossiq', 'Ask for clarification') },
+				{
+					value: 'clarification',
+					label: t('dossiq', 'Ask for clarification'),
+				},
 			]
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		checklist() {
-			return this.conditions.filter((condition) => typeof condition === 'string' && condition.trim() !== '')
+			return this.conditions.filter(
+				(condition) =>
+					typeof condition === 'string' && condition.trim() !== '',
+			)
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		canSubmit() {
-			return !this.busy && this.targetAdviceId !== '' && this.conclusion !== '' && this.summary.trim() !== ''
+			return (
+				!this.busy
+				&& this.targetAdviceId !== ''
+				&& this.conclusion !== ''
+				&& this.summary.trim() !== ''
+			)
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		notice() {
-			return this.error ? dialogNotice('error', t('dossiq', 'Advice not sent'), this.error) : null
+			return this.error
+				? dialogNotice('error', t('dossiq', 'Advice not sent'), this.error)
+				: null
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
@@ -246,7 +273,9 @@ export default {
 			this.error = ''
 			try {
 				await axios.post(
-					generateUrl(`/apps/dossiq/api/advice/${encodeURIComponent(this.targetAdviceId)}/transition`),
+					generateUrl(
+						`/apps/dossiq/api/advice/${encodeURIComponent(this.targetAdviceId)}/transition`,
+					),
 					{
 						to: 'received',
 						conclusion: this.conclusion,
@@ -254,12 +283,19 @@ export default {
 						conditionsChecked: this.checked,
 					},
 				)
-				emit('dossiq:advice:responded', { adviceId: this.targetAdviceId, caseId: this.targetCaseId, conclusion: this.conclusion })
+				emit('dossiq:advice:responded', {
+					adviceId: this.targetAdviceId,
+					caseId: this.targetCaseId,
+					conclusion: this.conclusion,
+				})
 				emit('cn:page:refresh', {})
 				this.$emit('responded', this.conclusion)
 				this.$emit('close')
 			} catch (e) {
-				this.error = String(e?.response?.data?.error || t('dossiq', 'The advice could not be sent.'))
+				this.error = String(
+					e?.response?.data?.error
+						|| t('dossiq', 'The advice could not be sent.'),
+				)
 			} finally {
 				this.busy = false
 			}

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,14 +31,29 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Builds and keeps the paths that change a zaak or one of its sub-resources.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcWriteParts {
+
+	/**
+	 * The resolver for the parent zaak's state, built on first use.
+	 *
+	 * @var ZgwParentStateResolver|null
+	 */
+	private ?ZgwParentStateResolver $parentState = null;
+
+	/**
+	 * The DRC document links, built on first use.
+	 *
+	 * @var ZrcDocumentLinkSync|null
+	 */
+	private ?ZrcDocumentLinkSync $documentLinks = null;
 
 	/**
 	 * The update and patch path after its refusals, built on first use.
@@ -87,13 +102,16 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcUpdate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updatePath(): ZrcUpdate {
 		return $this->updatePath ??= new ZrcUpdate(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
-			relatedCases: $this->caseParts->relatedCases()
+			relatedCases: $this->caseParts->relatedCases(),
+			parentState: $this->parentState(),
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end updatePath()
 
@@ -102,14 +120,17 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcDestroy
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroyPath(): ZrcDestroy {
 		return $this->destroyPath ??= new ZrcDestroy(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
-			documentLinks: $this->caseParts->documentLinks(),
-			caseRemoval: $this->caseParts->caseRemoval()
+			documentLinks: $this->documentLinks(),
+			caseRemoval: $this->caseRemoval(),
+			parentState: $this->parentState(),
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end destroyPath()
 
@@ -118,14 +139,16 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCreateChecks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createChecks(): ZrcCreateChecks {
 		return $this->createChecks ??= new ZrcCreateChecks(
 			zgwService: $this->caseParts->zgwService,
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
-			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope),
+			parentState: $this->parentState(),
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end createChecks()
 
@@ -134,7 +157,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCreate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createPath(): ZrcCreate {
 		return $this->createPath ??= new ZrcCreate(
@@ -143,10 +166,12 @@ class ZrcWriteParts {
 			checks: $this->createChecks(),
 			effects: new ZrcCreateEffects(
 				relatedCases: $this->caseParts->relatedCases(),
-				documentLinks: $this->caseParts->documentLinks(),
+				documentLinks: $this->documentLinks(),
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
-			)
+			),
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end createPath()
 
@@ -157,13 +182,73 @@ class ZrcWriteParts {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scopeDenial(string $scope): ?JSONResponse {
-		if ($this->caseParts->zgwService->consumerHasScope($this->caseParts->request, 'zrc', $scope) === false) {
+		if ($this->caseParts->zgwService->callerAuth()->hasScope($this->caseParts->request, 'zrc', $scope) === false) {
 			return $this->caseParts->deniedResponse();
 		}
 
 		return null;
 	}//end scopeDenial()
+
+	/**
+	 * The resolver for the parent zaak's state, built on first use.
+	 *
+	 * @return ZgwParentStateResolver
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function parentState(): ZgwParentStateResolver {
+		return $this->parentState ??= new ZgwParentStateResolver(
+			zgwMappingService: $this->caseParts->mappings,
+			logger: $this->caseParts->logger
+		);
+	}//end parentState()
+
+	/**
+	 * The DRC document links.
+	 *
+	 * @return ZrcDocumentLinkSync
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function documentLinks(): ZrcDocumentLinkSync {
+		return $this->documentLinks ??= new ZrcDocumentLinkSync(
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
+			l10n: $this->caseParts->l10n,
+			mappings: $this->caseParts->mappings,
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
+		);
+	}//end documentLinks()
+
+	/**
+	 * A new zaak delete, for the destroy path that is built once.
+	 *
+	 * @return ZrcCaseRemoval
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function caseRemoval(): ZrcCaseRemoval {
+		return new ZrcCaseRemoval(
+			zgwService: $this->caseParts->zgwService,
+			request: $this->caseParts->request,
+			l10n: $this->caseParts->l10n,
+			caseRelationService: $this->caseParts->caseRelationService,
+			logger: $this->caseParts->logger
+		);
+	}//end caseRemoval()
+
+	/**
+	 * The parts that read or check one zaak, which these paths build on.
+	 *
+	 * @return ZrcCaseParts
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function caseParts(): ZrcCaseParts {
+		return $this->caseParts;
+	}//end caseParts()
 }//end class

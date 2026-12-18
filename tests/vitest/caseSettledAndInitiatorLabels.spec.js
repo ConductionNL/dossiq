@@ -67,7 +67,7 @@ describe('the case page shows words, not raw values', () => {
 		const labels = property['x-enum-labels']
 		expect(Object.keys(labels).sort()).toEqual([...property.enum].sort())
 
-		const nl = read('l10n/nl.json').translations
+		const nl = read('l10n/source/nl.json').translations
 		for (const label of [...Object.values(labels), 'Handled']) {
 			expect(nl[label], label).toBeTruthy()
 		}

@@ -37,7 +37,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
  */
 
 declare(strict_types=1);
@@ -48,12 +48,16 @@ use OCA\Dossiq\Kernel\Contracts\CaseReceiptDatesInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
+use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Term\StatutoryDeadlineForecast;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The two moments, written on the case the moment it exists.
@@ -74,10 +78,13 @@ class IntakeTermStartListener implements IEventListener {
 	 * @param SettingsServiceInterface          $settingsService Bridge to OpenRegister.
 	 * @param LoggerInterface          $logger          Records a case that went unstamped.
 	 * @param ReceiptClock $clock The receipt dates, the receipt moment and the time factory.
+	 * @param StatutoryDeadlineForecast|null $forecast The end the case's statutory term will have, set
+	 *        on a case being created so the term engine need not save it again to copy the date.
+	 *        Optional: without it the case is created as before and the engine copies the date.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function __construct(
 		private readonly IntakeTermStartInterface $intake,
@@ -85,6 +92,7 @@ class IntakeTermStartListener implements IEventListener {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ReceiptClock $clock,
+		private readonly ?StatutoryDeadlineForecast $forecast = null,
 	) {
 	}//end __construct()
 
@@ -133,8 +141,9 @@ class IntakeTermStartListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-records-when-it-arrived-and-when-its-clock-starts-req-term-040
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->clock->receipt->objectBeingReceived(event: $event);
 		if ($entity !== null) {
@@ -203,6 +212,44 @@ class IntakeTermStartListener implements IEventListener {
 	}//end receivedPayload()
 
 	/**
+	 * The deadline and the statutory term end a case is created with.
+	 *
+	 * The term binding stores the term right after the case and then copies
+	 * its end onto the case (deadline and statutoryDeadline). A case that
+	 * already carries that end is left alone by the copy, which saves a whole
+	 * second save of every new case. The forecast uses the same resolution
+	 * and the same count and roll as the binding; when the two still differ,
+	 * or the binding finds no term, the copy writes the case exactly as before.
+	 *
+	 * @param array<string, mixed> $case The case as it is about to be stored.
+	 *
+	 * @return array<string, string> The two fields, or nothing when there is no forecast.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function forecastDeadline(array $case): array {
+		try {
+			$deadline = $this->forecast?->forCase(case: $case);
+		} catch (NoTermDefinitionException) {
+			// A case type without a statutory term: the ordinary path, nothing to forecast.
+			return [];
+		} catch (Throwable $e) {
+			// The forecast only spares a write; without it the term engine copies the date.
+			$this->logger->warning(
+				'Dossiq termijn: the statutory deadline of a new case could not be forecast, the term engine copies it',
+				['caseType' => (string)($case['caseType'] ?? ''), 'error' => $e->getMessage()],
+			);
+			return [];
+		}
+
+		if ($deadline === null || $deadline === '') {
+			return [];
+		}
+
+		return ['deadline' => $deadline, CaseDeadlineMirrorInterface::FIELD => $deadline];
+	}//end forecastDeadline()
+
+	/**
 	 * Set the stamp and the dates on a case that is about to be stored.
 	 *
 	 * @param ObjectEntity $entity The case being saved.
@@ -211,7 +258,7 @@ class IntakeTermStartListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	private function setBeforeStore(ObjectEntity $entity, string $sentAt): void {
 		try {
@@ -227,6 +274,10 @@ class IntakeTermStartListener implements IEventListener {
 		$changes = $this->changesFor(case: $payload, sentAt: $sentAt);
 		if ($changes === []) {
 			return;
+		}
+
+		if ($sentAt === '') {
+			$changes = array_merge($changes, $this->forecastDeadline(case: array_merge($payload, $changes)));
 		}
 
 		$entity->setObject(array_merge($entity->getObject(), $changes));

@@ -34,6 +34,7 @@ use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Registers dossiq's bulk actions when OpenRegister collects them.
@@ -91,6 +92,7 @@ class BulkActionRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'registerAction') === false) {
 			return;

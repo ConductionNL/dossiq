@@ -196,7 +196,9 @@ test.describe('Inspect, on a case page', () => {
 		await expect(dialog.getByTestId('case-flow-runs-error')).toHaveCount(0)
 		for (const href of await dialog
 			.getByTestId('case-flow-runs-link')
-			.evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) {
+			.evaluateAll((links) =>
+				links.map((a) => a.getAttribute('href') ?? ''),
+			)) {
 			expect(href).toMatch(/\/apps\/openregister\/flow-runs\/[^/]+$/)
 		}
 	})
@@ -215,7 +217,9 @@ test.describe('Inspect, on a case page', () => {
 		).toBeTruthy()
 		expect((await asAdmin.json())?.isAdmin).toBe(true)
 
-		const asHandler = await handlerApi!.get(AVAILABILITY, { headers: API_HEADERS })
+		const asHandler = await handlerApi!.get(AVAILABILITY, {
+			headers: API_HEADERS,
+		})
 		expect(
 			asHandler.ok(),
 			`a handler must be ANSWERED, not refused; a 403 hides the entry too, so a refusal here would look like a pass. Got ${asHandler.status()}`,

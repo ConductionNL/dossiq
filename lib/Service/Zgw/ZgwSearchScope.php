@@ -67,7 +67,7 @@ final class ZgwSearchScope {
 	 *
 	 * @throws InvalidArgumentException When either id is not positive.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		public readonly int $register,

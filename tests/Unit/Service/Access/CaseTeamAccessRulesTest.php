@@ -91,6 +91,24 @@ class CaseTeamAccessRulesTest extends TestCase {
 	}//end testTheShippedEntriesStayInFront()
 
 	/**
+	 * A shipped action that is not a list counts as empty: the team entry replaces it,
+	 * and keyed shipped entries are re-listed in front.
+	 *
+	 * @return void
+	 */
+	public function testAShippedActionThatIsNotAListCountsAsEmpty(): void {
+		$rules = new CaseTeamAccessRules();
+		$block = $rules->block(
+			shipped: ['read' => 'admin', 'update' => ['first' => 'admin']],
+			caseTypes: [['id' => 'ct-permit', 'teams' => ['vergunningen']]]
+		);
+		$entries = $rules->teamEntries(caseTypes: [['id' => 'ct-permit', 'teams' => ['vergunningen']]]);
+
+		$this->assertSame($entries, $block['read']);
+		$this->assertSame(array_merge(['admin'], $entries), $block['update']);
+	}//end testAShippedActionThatIsNotAListCountsAsEmpty()
+
+	/**
 	 * One entry per team, over every case type that team handles, sorted.
 	 *
 	 * Two case types for one team are one rule with two ids, not two rules; and

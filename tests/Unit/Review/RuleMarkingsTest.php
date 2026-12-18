@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Review\RuleMarkings
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class RuleMarkingsTest extends TestCase {
 
@@ -37,7 +37,7 @@ class RuleMarkingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testEachRuleIsListedWithWhatItDecidedAndWhatWasOverturned(): void {
 		$markings = new RuleMarkings(
@@ -63,7 +63,7 @@ class RuleMarkingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testARuleMarksAReviewWithItsEffectAndName(): void {
 		$marked = (new RuleMarkings(reviews: []))->marked(

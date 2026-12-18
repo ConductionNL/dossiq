@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  *
- * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+ * @spec openspec/specs/consultation-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
 class ObligationReleaseTest extends TestCase {
@@ -105,7 +105,7 @@ class ObligationReleaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testTheAdviceRequestBlocksExactlyAsItDidBefore(): void {
 		self::assertTrue(
@@ -145,7 +145,7 @@ class ObligationReleaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAWithdrawnRequestReleasesAndIsNotAnAnswer(): void {
 		self::assertFalse(
@@ -175,7 +175,7 @@ class ObligationReleaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/what-a-transition-declares/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function testAnOverdueObligationStillBlocks(): void {
 		$declaration = new ObligationDeclaration();

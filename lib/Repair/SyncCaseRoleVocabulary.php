@@ -19,6 +19,7 @@ use OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
+use Override;
 
 /**
  * Writes this instance's role types onto the case schema as the roles a
@@ -51,6 +52,7 @@ class SyncCaseRoleVocabulary implements IRepairStep {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-002-the-case-schema-shall-declare-the-instances-role-types-as-its-link-vocabulary
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Declare this instance\'s role types as the roles a person can hold on a case';
 	}//end getName()
@@ -64,6 +66,7 @@ class SyncCaseRoleVocabulary implements IRepairStep {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-002-the-case-schema-shall-declare-the-instances-role-types-as-its-link-vocabulary
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

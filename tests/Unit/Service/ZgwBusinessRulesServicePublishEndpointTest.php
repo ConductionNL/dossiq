@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\LookupNotCompleted
  *
  * @spec openspec/changes/archive/2026-11-25-zgw-publish-endpoint-guard/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
 class ZgwBusinessRulesServicePublishEndpointTest extends TestCase {
 	/**

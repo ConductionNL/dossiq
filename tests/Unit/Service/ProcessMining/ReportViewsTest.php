@@ -124,6 +124,26 @@ class ReportViewsTest extends TestCase {
 	}//end testReworkNotice()
 
 	/**
+	 * The notice survives Nextcloud's L10N, which formats every text with vsprintf.
+	 *
+	 * '{percent}% of' read '% o' as a directive with no argument and threw, so
+	 * the process-mining report answered 500 whenever the notice showed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
+	 */
+	public function testReworkNoticeSurvivesVsprintf(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf(format: $text, values: $parameters));
+		$views = new ReportViews(l10n: $l10n);
+
+		$summary = $views->summary(caseTypes: [['caseVolume' => 1, 'reworkPercent' => 25, 'transitionCount' => 4]]);
+
+		self::assertStringStartsWith(prefix: '25% of recorded transitions revisit a status', string: (string)$summary['reworkNotice']);
+	}//end testReworkNoticeSurvivesVsprintf()
+
+	/**
 	 * Every type's bottlenecks in one ranking, highest score first, capped.
 	 *
 	 * @return void
@@ -226,17 +246,17 @@ class ReportViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
 	 */
 	public function testHeatmapViewIsTheFocusedTypesGrid(): void {
-		$grid = ['columns' => ['2026-W12'], 'rows' => [['statusId' => 'review', 'label' => 'Review', 'values' => [100.0]]]];
+		$grid = ['columns' => ['2026-W12'], 'labels' => ['2026 W12'], 'rows' => [['statusId' => 'review', 'label' => 'Review', 'values' => [100.0]]]];
 		$caseTypes = $this->caseTypes();
 		$caseTypes[0]['dwellHeatmap'] = $grid;
 		$report = ['clock' => WorkingClock::CLOCK_CALENDAR, 'caseTypeFilter' => $caseTypes[0]['id'], 'caseTypes' => $caseTypes];
 
 		self::assertSame($grid, $this->views->shape(report: $report, view: 'heatmap')['heatmap']);
 		self::assertSame(
-			['columns' => [], 'rows' => []],
+			['columns' => [], 'labels' => [], 'rows' => []],
 			$this->views->shape(report: [...$report, 'caseTypeFilter' => 'none', 'caseTypes' => []], view: 'heatmap')['heatmap']
 		);
 	}//end testHeatmapViewIsTheFocusedTypesGrid()

@@ -64,13 +64,14 @@ class CaseSteps {
 	 *
 	 * @param array<string, mixed> $case The case row.
 	 * @param array<int, array<string, mixed>> $statusTypes The case type's status types.
+	 * @param string                           $language    The reader's language, '' for Dutch first.
 	 *
 	 * @return array<int, array<string, string>> The steps, in order.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-its-steps-req-srpd-003
 	 */
-	public function forCase(array $case, array $statusTypes): array {
-		$folded = $this->fold(statusTypes: $this->ordered(statusTypes: $statusTypes));
+	public function forCase(array $case, array $statusTypes, string $language = ''): array {
+		$folded = $this->fold(statusTypes: $this->ordered(statusTypes: $statusTypes), language: $language);
 		if ($folded === []) {
 			return [];
 		}
@@ -179,30 +180,34 @@ class CaseSteps {
 	 * found again, and the FIRST status's public description.
 	 *
 	 * @param array<int, array<string, mixed>> $statusTypes The ordered rows.
+	 * @param string                           $language    The reader's language, '' for Dutch first.
 	 *
-	 * @return array<int, array{label: string, description: string, ids: array<int, string>}> The steps.
+	 * @return array<int, array{key: string, label: string, description: string, ids: array<int, string>}> The steps.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-its-steps-req-srpd-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function fold(array $statusTypes): array {
+	private function fold(array $statusTypes, string $language = ''): array {
 		$labels = new StatusPublicLabels();
 		$steps  = [];
 		foreach ($statusTypes as $row) {
-			$label = $labels->publicLabelOf(statusType: $row);
-			if ($label === '') {
+			// Folded on the Dutch label, so a step is the same step in every
+			// language; shown in the reader's.
+			$key = $labels->publicLabelOf(statusType: $row);
+			if ($key === '') {
 				continue;
 			}
 
 			$last = (count($steps) - 1);
-			if ($last >= 0 && $steps[$last]['label'] === $label) {
+			if ($last >= 0 && $steps[$last]['key'] === $key) {
 				$steps[$last]['ids'][] = $this->idOf(row: $row);
 				continue;
 			}
 
 			$steps[] = [
-				'label'       => $label,
-				'description' => $labels->publicDescriptionOf(statusType: $row),
+				'key'         => $key,
+				'label'       => $labels->publicLabelOf(statusType: $row, language: $language),
+				'description' => $labels->publicDescriptionOf(statusType: $row, language: $language),
 				'ids'         => [$this->idOf(row: $row)],
 			];
 		}//end foreach

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * The term a child case type inherits, and the deadline it implies.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class InheritedCaseDeadline {
 	/**
@@ -50,7 +50,7 @@ final class InheritedCaseDeadline {
 	 * @param TermTimerServiceInterface|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseTypeResolverInterface $resolver,
@@ -71,7 +71,7 @@ final class InheritedCaseDeadline {
 	 * @return string The inherited ISO 8601 duration, or the empty string.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inheritedTerm(string $caseTypeId): string {
 		if ($caseTypeId === '') {
@@ -104,7 +104,7 @@ final class InheritedCaseDeadline {
 	 * @return string|null The `Y-m-d` deadline, or null when either is unusable.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deadlineFrom(string $startDate, string $term): ?string {
 		try {

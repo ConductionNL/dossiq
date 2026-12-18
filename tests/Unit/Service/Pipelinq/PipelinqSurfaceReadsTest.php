@@ -33,7 +33,7 @@ use RuntimeException;
  * because the gateway spreads named arguments and a renamed parameter fails
  * only at runtime.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
  */
 class PipelinqSurfaceReadsTest extends TestCase {
 

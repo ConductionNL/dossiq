@@ -36,7 +36,6 @@ use OCA\Dossiq\Controller\Support\DatasetLoad;
 use OCA\Dossiq\Controller\Support\RegisterInstall;
 use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\FirstRunReadinessInterface;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
@@ -95,37 +94,29 @@ class SetupController extends Controller {
 	private const DISMISSED_VERSION_KEY = 'setup_dismissed_version';
 
 	/**
-	 * Loads the picked example dataset, or records that none is wanted.
-	 *
-	 * @var DatasetLoad
-	 */
-	private readonly DatasetLoad $datasets;
-
-	/**
 	 * Construct the setup controller.
 	 *
 	 * @param string $appName The app id.
 	 * @param IRequest $request The request.
 	 * @param IAppConfig $appConfig App-config reader/writer.
-	 * @param DemoDataServiceInterface $demoDataService Demo dataset import (ADR-111 rule 4).
+	 * @param DatasetLoad $datasets The dataset import: demo data (ADR-111 rule 4) and the OpenRegister example sets this app ships.
 	 * @param RegisterInstall $register Register readiness, the register import and the `seed` package install.
 	 * @param FirstRunReadinessInterface $readiness The minimum an instance needs, read live.
 	 * @param ActiveOrganisationProfileInterface $organisationProfile The active organisation's name and logo (Organisation step).
 	 * @param CaseTypePackageChoiceInterface $caseTypes The on-request case type packages (Case types step).
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly IAppConfig $appConfig,
-		private readonly DemoDataServiceInterface $demoDataService,
+		private readonly DatasetLoad $datasets,
 		private readonly RegisterInstall $register,
 		private readonly FirstRunReadinessInterface $readiness,
 		private readonly ActiveOrganisationProfileInterface $organisationProfile,
 		private readonly CaseTypePackageChoiceInterface $caseTypes,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->datasets = new DatasetLoad(appConfig: $appConfig, demoDataService: $demoDataService, caseTypes: $caseTypes);
 	}//end __construct()
 
 	/**
@@ -143,7 +134,7 @@ class SetupController extends Controller {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): DataResponse {
@@ -163,7 +154,7 @@ class SetupController extends Controller {
 			// The choice step reads its options from here: it declares
 			// `optionsSource: datasets` and no options of its own, so a dataset
 			// missing from this list is a dataset nobody can pick.
-			'datasets' => $this->demoDataService->listChoices(),
+			'datasets' => $this->datasets->choices(),
 			'caseTypePackages' => $this->caseTypes->options(),
 			'steps' => $this->stepsDone(wizardDoneBefore: $wizardDoneBefore),
 		];
@@ -273,12 +264,26 @@ class SetupController extends Controller {
 	 * more of the first, and inlining it put that method one line over the
 	 * length the house allows.
 	 *
-	 * @return array{readiness: array<int, array<string, mixed>>, tourSteps: array<int, array<string, mixed>>}
-	 *         The readiness items and the broken tour steps.
+	 * @return array{readiness: array<int, array<string, mixed>>, tourSteps?: array<int, array<string, mixed>>}
+	 *         Every readiness item and the broken tour steps when asked, else the wizard's items only.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function firstRun(): array {
+		// ASKED FOR, not sent on every boot. CnAppRoot reads this status on
+		// every page an administrator opens, while only the First run tab
+		// shows the full report: its OpenRegister searches were a fifth of
+		// the answer's time on every one of those boots (PERF-HANDOFF perf-K1,
+		// 7 Dec 2026). `?include=firstRun` asks for it.
+		$include = $this->request->getParam('include');
+		if (is_string($include) === false
+			|| in_array('firstRun', explode(',', $include), true) === false
+		) {
+			// Only what the wizard's closing step marks its rows with: those
+			// items cost a config read, the OpenRegister searches stay out.
+			return ['readiness' => $this->readiness->report(only: $this->readiness->wizardItems())];
+		}
+
 		return [
 			'readiness' => $this->readiness->report(),
 			'tourSteps' => $this->readiness->brokenTourSteps(),
@@ -362,7 +367,7 @@ class SetupController extends Controller {
 	 * @return DataResponse|null The failure, or null when there was nothing to do or the load succeeded.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function loadPostedDataset(): ?DataResponse {
 		if ($this->request->getParam(self::DATASET_KEY) === null) {
@@ -388,7 +393,7 @@ class SetupController extends Controller {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function runAction(string $actionId): DataResponse {
@@ -462,7 +467,7 @@ class SetupController extends Controller {
 			$named = (string)$submitted;
 		}
 
-		$known = array_column($this->demoDataService->listChoices(), 'id');
+		$known = array_column($this->datasets->choices(), 'id');
 		if (is_scalar($submitted) === false || in_array($named, $known, true) === false) {
 			return new DataResponse(
 				['success' => false, 'message' => 'No dataset is called "' . $named . '".']

@@ -52,7 +52,7 @@ interface PlannedActionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The action planned next, or null.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function complete(
 		array $action,
@@ -73,7 +73,7 @@ interface PlannedActionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The next planned action, or null.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function nextFor(string $caseId): ?array;
 
@@ -84,7 +84,7 @@ interface PlannedActionServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The planned actions.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function plannedOn(string $caseId): array;
 }//end interface

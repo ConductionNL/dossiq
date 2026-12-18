@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
  */
 
 declare(strict_types=1);
@@ -36,6 +36,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Controller\BezwaarAdviceRequestController
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class BezwaarAdviceRequestControllerTest extends TestCase {
 
@@ -164,14 +167,18 @@ class BezwaarAdviceRequestControllerTest extends TestCase {
 
 		$refused = $this->controller(uid: 'chair-1', params: ['status' => 'advice-issued'])->transition(id: 'req-1');
 		$missing = $this->controller(uid: 'chair-1', params: ['status' => 'advice-issued'])->transition(id: 'req-404');
-		$notChair = $this->controller(uid: 'member-1', params: ['status' => 'advice-issued'])->transition(id: 'req-1');
+		// An administrator passes the committee check, so the service's own chair refusal is what answers.
+		$notChair = $this->controller(uid: 'admin-1', params: ['status' => 'advice-issued'])->transition(id: 'req-1');
 
 		$this->assertSame(
 			expected: [Http::STATUS_BAD_REQUEST, 'Transition from assigned to advice-issued is not permitted'],
 			actual: [$refused->getStatus(), $refused->getData()['error']]
 		);
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $missing->getStatus());
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $notChair->getStatus());
+		$this->assertSame(
+			expected: [Http::STATUS_FORBIDDEN, 'Only the chair of the committee can sign the advice'],
+			actual: [$notChair->getStatus(), $notChair->getData()['error']]
+		);
 	}//end testRefusalsCarryTheirReason()
 
 	/**
@@ -190,7 +197,7 @@ class BezwaarAdviceRequestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteReachesTheAction(): void {
-		$routes = (require __DIR__.'/../../../appinfo/routes.php')['routes'];
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__.'/../../../appinfo/routes.php')['routes'];
 		$found = array_values(
 			array_filter(
 				$routes,

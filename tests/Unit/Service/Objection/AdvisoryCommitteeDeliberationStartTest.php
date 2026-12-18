@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -56,9 +56,9 @@ class AdvisoryCommitteeDeliberationStartTest extends TestCase {
 	private PanelIndependenceChecker&MockObject $independence;
 
 	/**
-	 * @var ObjectionAuditTrail&MockObject
+	 * @var RecordEntryTrail&MockObject
 	 */
-	private ObjectionAuditTrail&MockObject $auditTrail;
+	private RecordEntryTrail&MockObject $auditTrail;
 
 	/**
 	 * Set up mocks with OpenRegister present.
@@ -69,7 +69,7 @@ class AdvisoryCommitteeDeliberationStartTest extends TestCase {
 		parent::setUp();
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->independence    = $this->createMock(PanelIndependenceChecker::class);
-		$this->auditTrail      = $this->createMock(originalClassName: ObjectionAuditTrail::class);
+		$this->auditTrail      = $this->createMock(originalClassName: RecordEntryTrail::class);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => 'reg', 'bac_advice_request_schema' => 'adviceRequest'][$key] ?? ''
 		);

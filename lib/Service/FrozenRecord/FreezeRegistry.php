@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\FreezeRegistryInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * The configured freeze entries, keyed by the schema they guard.
@@ -93,6 +94,7 @@ class FreezeRegistry implements FreezeRegistryInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function forRecord(array $record): ?FreezeDefinition {
 		$self = ($record['@self'] ?? []);
 		$candidate = '';

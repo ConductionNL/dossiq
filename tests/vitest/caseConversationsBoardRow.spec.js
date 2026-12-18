@@ -7,14 +7,20 @@
  * beside the badge, the footnote 12px under the list. Read from the panel's
  * style block, so Nextcloud's own look keeps the stacked rows.
  *
- * @spec openspec/changes/board-live-conversation-row/specs/board-live-conversation-row/spec.md
+ * @spec openspec/specs/board-live-conversation-row/spec.md
  */
 
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const source = fs.readFileSync(path.resolve(__dirname, '../../src/views/cases/components/CaseConversationsPanel.vue'), 'utf8')
+const source = fs.readFileSync(
+	path.resolve(
+		__dirname,
+		'../../src/views/cases/components/CaseConversationsPanel.vue',
+	),
+	'utf8',
+)
 const style = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
 
 /**
@@ -33,22 +39,32 @@ describe('CaseConversationsPanel in the board look', () => {
 		const row = rule('.cn-look-board .case-conversations__record')
 		expect(row).toContain('display: grid;')
 		expect(row).toContain('padding-block: 10px;')
-		expect(rule('.cn-look-board .case-conversations__head')).toContain('display: contents;')
-		expect(rule('.cn-look-board .case-conversations__head > .cn-status-badge')).toContain('grid-area: 1 / 2 / 3 / 3;')
+		expect(rule('.cn-look-board .case-conversations__head')).toContain(
+			'display: contents;',
+		)
+		expect(
+			rule('.cn-look-board .case-conversations__head > .cn-status-badge'),
+		).toContain('grid-area: 1 / 2 / 3 / 3;')
 	})
 
 	it('sets the subject and the meta line on the normal line, the meta at 13px', () => {
-		expect(rule('.cn-look-board .case-conversations__subject')).toContain('line-height: normal;')
+		expect(rule('.cn-look-board .case-conversations__subject')).toContain(
+			'line-height: normal;',
+		)
 		const meta = rule('.cn-look-board .case-conversations__meta')
 		expect(meta).toContain('font-size: 13px;')
 		expect(meta).toContain('line-height: normal;')
 	})
 
 	it('keeps the footnote 12px under the list', () => {
-		expect(rule('.cn-look-board .case-conversations__footnote')).toContain('margin-top: 12px;')
+		expect(rule('.cn-look-board .case-conversations__footnote')).toContain(
+			'margin-top: 12px;',
+		)
 	})
 
 	it('leaves the stacked row of the default look alone', () => {
-		expect(rule('.case-conversations__record')).toContain('flex-direction: column;')
+		expect(rule('.case-conversations__record')).toContain(
+			'flex-direction: column;',
+		)
 	})
 })

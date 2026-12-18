@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\Intake\CollectionCaseLinks
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
 class CollectionCaseLinksTest extends TestCase {
 
@@ -122,7 +123,7 @@ class CollectionCaseLinksTest extends TestCase {
 		self::assertCount(2, $objects);
 		self::assertSame(CollectionCaseLinks::OBJECT_TYPE, $objects[0]['objectType']);
 		self::assertSame('case-1', $objects[0]['case']);
-		self::assertSame('https://gemeente.test/index.php/apps/opencatalogi/publication/pub-a', $objects[0]['objectUrl']);
+		self::assertSame('https://gemeente.test/index.php/apps/opencatalogi/publications/publication/pub-a', $objects[0]['objectUrl']);
 		self::assertSame('Besluit: Het besluit', $objects[0]['description']);
 		self::assertSame('{"publication":"pub-b","attachment":"4711"}', $objects[1]['objectIdentification']);
 		self::assertSame('Een bijlage', $objects[1]['description']);
@@ -142,6 +143,6 @@ class CollectionCaseLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePublicationPath(): void {
-		self::assertSame('/index.php/apps/opencatalogi/publication/pub-a', $this->links->publicationPath(publicationId: 'pub-a'));
+		self::assertSame('/index.php/apps/opencatalogi/publications/publication/pub-a', $this->links->publicationPath(publicationId: 'pub-a'));
 	}//end testThePublicationPath()
 }//end class

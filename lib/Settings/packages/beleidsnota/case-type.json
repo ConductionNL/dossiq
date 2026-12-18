@@ -38,16 +38,125 @@
       "publicationRequired": false,
       "isDraft": false,
       "stepProgress": true,
+      "transitionActions": [],
       "headerActions": [
-        "request-information"
+        "request-information",
+        "route-return",
+        "route-sign-with-remark"
       ],
+      "primaryAction": "route-sign",
       "tabs": [
         "overview",
         "case-files",
         "case-tasks-card",
         "case-timeline-panel"
       ],
-      "initialStatus": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6"
+      "initialStatus": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
+      "overviewCards": [
+        "case-overview-sections",
+        "case-approval-route",
+        "case-documents-list"
+      ],
+      "sideCards": [
+        "case-banner-stack",
+        "case-tile-deadline",
+        "side-related-cases",
+        "side-case-tasks",
+        "side-case-course"
+      ],
+      "overviewSections": [
+        {
+          "id": "gevraagd-besluit",
+          "title": {
+            "nl": "Gevraagd besluit",
+            "en": "Decision requested"
+          },
+          "columns": 1,
+          "rows": [
+            {
+              "label": {
+                "nl": "Aan de besluitnemer",
+                "en": "To the decision maker"
+              },
+              "field": "gevraagdBesluit"
+            }
+          ]
+        },
+        {
+          "id": "kerngegevens",
+          "title": {
+            "nl": "Kerngegevens",
+            "en": "Key facts"
+          },
+          "columns": 3,
+          "rows": [
+            {
+              "label": {
+                "nl": "Soort",
+                "en": "Kind"
+              },
+              "field": "soortNota"
+            },
+            {
+              "label": {
+                "nl": "Beleidsterrein",
+                "en": "Policy area"
+              },
+              "field": "beleidsterrein"
+            },
+            {
+              "label": {
+                "nl": "Dossier",
+                "en": "Dossier"
+              },
+              "field": "dossier"
+            },
+            {
+              "label": {
+                "nl": "Datum",
+                "en": "Date"
+              },
+              "field": "receivedAt"
+            },
+            {
+              "label": {
+                "nl": "Rubricering",
+                "en": "Classification"
+              },
+              "field": "rubricering"
+            },
+            {
+              "label": {
+                "nl": "Woo",
+                "en": "Disclosure"
+              },
+              "field": "openbaarheid"
+            }
+          ]
+        },
+        {
+          "id": "kern",
+          "title": {
+            "nl": "Kern van de nota",
+            "en": "Core of the note"
+          },
+          "columns": 1,
+          "rows": [
+            {
+              "label": "1",
+              "field": "kernpunt1"
+            },
+            {
+              "label": "2",
+              "field": "kernpunt2"
+            },
+            {
+              "label": "3",
+              "field": "kernpunt3"
+            }
+          ]
+        }
+      ]
     }
   ],
   "propertyDefinitions": [
@@ -66,6 +175,86 @@
       "description": "Wie de nota vaststelt.",
       "propertyType": "string",
       "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "87b2e5f5-7a3e-5cba-802b-588a0bc0d47f",
+      "name": "gevraagdBesluit",
+      "definition": "Gevraagd besluit",
+      "description": "Wat de nota de besluitnemer vraagt te besluiten.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "3608e84f-c281-5eb8-a5d9-d4f4e550c15c",
+      "name": "soortNota",
+      "definition": "Soort nota",
+      "description": "Beslisnota, informatienota of memo.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "51623e16-71a3-5c6a-aad7-55f3e0379d71",
+      "name": "dossier",
+      "definition": "Dossier",
+      "description": "Het beleidsdossier waar de nota bij hoort.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "71a38ea2-8ad3-54be-8daa-cbacf420a92a",
+      "name": "rubricering",
+      "definition": "Rubricering",
+      "description": "De rubricering van de nota.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "42b0958d-d00e-510c-97c5-c737648ee075",
+      "name": "openbaarheid",
+      "definition": "Woo",
+      "description": "Of en wanneer de nota openbaar wordt onder de Wet open overheid.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "d1969e74-8288-5280-8648-d473c6305323",
+      "name": "kernpunt1",
+      "definition": "Kernpunt 1",
+      "description": "Het eerste punt van de kern van de nota.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "d4f8f5d0-aa6b-5855-9a9d-cc5647a3a9f5",
+      "name": "kernpunt2",
+      "definition": "Kernpunt 2",
+      "description": "Het tweede punt van de kern van de nota.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "92fb8ef0-a2ec-569a-a207-0cba5f4ba98b",
+      "name": "kernpunt3",
+      "definition": "Kernpunt 3",
+      "description": "Het derde punt van de kern van de nota.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ],
+  "documentTypes": [
+    {
+      "id": "84ba02da-7bc1-52e2-818d-130ed3f83fa2",
+      "name": {
+        "nl": "Nota",
+        "en": "Note"
+      },
+      "description": {
+        "nl": "De nota zelf: beslispunten, kernpunten en toelichting voor wie besluit.",
+        "en": "The note itself: decision points, key points and explanation for whoever decides."
+      },
+      "isRequired": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "startingFile": "packages/beleidsnota/documents/Nota.docx"
     }
   ],
   "statusTypes": [

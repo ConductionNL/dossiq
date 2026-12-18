@@ -40,6 +40,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Service for besluitvorming publication.
@@ -87,7 +88,7 @@ class PublicationService implements PublicationServiceInterface {
 	 * @param IEventDispatcher $eventDispatcher Dispatches the integriq delivery request (ADR-041).
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -120,8 +121,9 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-besluitvorming-workflow/tasks.md#task-7
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function publish(string $caseId, array $payload): array {
 		$channel = (string)($payload['channel'] ?? 'website');
 		if (in_array($channel, self::CHANNELS, true) === false) {
@@ -237,7 +239,10 @@ class PublicationService implements PublicationServiceInterface {
 			return ['status' => 'refused', 'reason' => 'integriq_not_installed', 'requestedAt' => $requestedAt];
 		}
 
-		$entry['correlationId'] = bin2hex(string: random_bytes(length: 16));
+		// The case uuid is the correlation id (dossiq#3186): integriq copies it
+		// into call_log.traceId, which is how the case's Calls tab finds the
+		// calls made for it. One entry per channel, so (case, channel) stays unique.
+		$entry['correlationId'] = (string)$entry['caseId'];
 		$event = $this->deliveryEvent(case: $case, entry: $entry);
 		$stamp = ['correlationId' => $entry['correlationId'], 'requestedAt' => $requestedAt];
 

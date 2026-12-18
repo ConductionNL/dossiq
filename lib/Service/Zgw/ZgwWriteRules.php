@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * The validation error body is asked of the ZGW service, so a service that
  * overrides it refuses with its own.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwWriteRules {
 
@@ -63,7 +63,7 @@ class ZgwWriteRules {
 	 *
 	 * @return array The rule result (`valid`, `status`, `enrichedBody`, ...)
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function check(ResourceWrite $write, RuleFlags $flags): array {
 		$check = new ZgwWriteCheck(zgwApi: $write->route->api, resource: $write->route->resource, action: $flags->action, body: $write->body);
@@ -84,11 +84,11 @@ class ZgwWriteRules {
 	 *
 	 * @return JSONResponse The ZGW validation error
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(array $ruleResult): JSONResponse {
 		return new JSONResponse(
-			data: $this->zgw->buildValidationError(ruleResult: $ruleResult),
+			data: $this->zgw->errorAnswers()->validationError(ruleResult: $ruleResult),
 			statusCode: $ruleResult['status']
 		);
 	}//end refusal()

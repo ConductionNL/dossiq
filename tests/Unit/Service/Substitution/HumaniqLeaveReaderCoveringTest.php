@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\Substitution\HumaniqLeaveReader
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class HumaniqLeaveReaderCoveringTest extends TestCase {
 

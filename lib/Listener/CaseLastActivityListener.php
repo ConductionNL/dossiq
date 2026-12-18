@@ -13,6 +13,11 @@
  * The stamp is itself a case save with the status unchanged, so it does not
  * stamp again.
  *
+ * The same work, done by a substitute on an absent handler's case, also gets
+ * a capacity entry ("namens", handler-vervanging-waarneming): the acting user,
+ * the absentee and the substitution. Own work gets none. That entry is again a
+ * save that keeps the status.
+ *
  * @category Listener
  * @package  OCA\Dossiq\Listener
  *
@@ -36,6 +41,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseActivityStampInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Listener\Support\ReadsCaseActEvents;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -44,6 +50,8 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\Comments\CommentsEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IUserSession;
+use Override;
 
 /**
  * Stamps `lastActivityAt` on the case the work was done on.
@@ -81,12 +89,16 @@ class CaseLastActivityListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseActivityStampInterface        $stamp        Writes the date onto the case.
-	 * @param ObjectSchemaSlugResolverInterface $slugResolver Resolves a schema id to its slug.
+	 * @param CaseActivityStampInterface             $stamp        Writes the date onto the case.
+	 * @param ObjectSchemaSlugResolverInterface      $slugResolver Resolves a schema id to its slug.
+	 * @param SubstitutionAuditServiceInterface|null $capacity     Writes the "namens" entry of a substitute's work.
+	 * @param IUserSession|null                      $userSession  The acting user.
 	 */
 	public function __construct(
 		private readonly CaseActivityStampInterface $stamp,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
+		private readonly ?SubstitutionAuditServiceInterface $capacity = null,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -99,12 +111,62 @@ class CaseLastActivityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md#requirement-work-on-a-case-stamps-its-last-activity
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$caseId = $this->workedOnCase(event: $event);
 		if ($caseId !== '') {
 			$this->stamp->stamp(caseId: $caseId);
+			$this->stampCapacity(caseId: $caseId, event: $event);
 		}
 	}//end handle()
+
+	/**
+	 * Record that the signed-in user did this work in an absent handler's name, if so.
+	 *
+	 * A failing stamp never fails the work it describes.
+	 *
+	 * @param string $caseId The case worked on.
+	 * @param Event  $event  The work.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-actions-performed-under-substitution-must-carry-a-capacity-audit-trail
+	 */
+	private function stampCapacity(string $caseId, Event $event): void {
+		$actor = $this->userSession?->getUser()?->getUID() ?? '';
+		if ($this->capacity === null || $actor === '') {
+			return;
+		}
+
+		try {
+			$this->capacity->stampIfSubstituted(caseId: $caseId, actorId: $actor, action: self::actionOf(event: $event));
+		} catch (\Throwable) {
+			return;
+		}
+	}//end stampCapacity()
+
+	/**
+	 * The short label of the work an event is.
+	 *
+	 * @param Event $event The work.
+	 *
+	 * @return string
+	 */
+	private static function actionOf(Event $event): string {
+		if ($event instanceof TaskTerminalEvent) {
+			return 'task-completed';
+		}
+
+		if ($event instanceof CommentsEvent) {
+			return 'note-added';
+		}
+
+		if ($event instanceof ObjectUpdatedEvent) {
+			return 'status-moved';
+		}
+
+		return 'record-added';
+	}//end actionOf()
 
 	/**
 	 * The case the event was work on, or '' when it was not work on a case.

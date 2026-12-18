@@ -118,4 +118,24 @@ final class PreSaveCheck {
 			return null;
 		}
 	}//end read()
+
+	/**
+	 * The payload, or null when it cannot be read or is not a row of the expected schema.
+	 *
+	 * @param ObjectEntity $entity   The object being saved.
+	 * @param string       $check    The check reading it, named in the debug line.
+	 * @param string       $expected The configured schema (slug or id) the row must belong to.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function readOfSchema(ObjectEntity $entity, string $check, string $expected): ?array {
+		$payload = $this->read(entity: $entity, check: $check);
+		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
+			return null;
+		}
+
+		return $payload;
+	}//end readOfSchema()
 }//end class

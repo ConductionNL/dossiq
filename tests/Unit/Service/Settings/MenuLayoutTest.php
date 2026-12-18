@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Settings\MenuLayout
  *
  * @spec openspec/specs/nav-dedup-and-grouping/spec.md#REQ-PNDG-007
+ * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
+ * @uses \OCA\Dossiq\Service\Settings\MenuStructure
  */
 final class MenuLayoutTest extends TestCase {
 

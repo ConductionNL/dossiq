@@ -42,7 +42,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\CaseReassignmentService
  *
  * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
- * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
+ * @covers \OCA\Dossiq\Service\CaseloadReleaseRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseReassignmentServiceTest extends TestCase {
 
@@ -271,7 +272,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleaseHandsTheCasesToTheJobWithTheReason(): void {
 		$os = $this->objectServiceMock();
@@ -329,7 +330,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAReleaseWritesNoCaseItself(): void {
 		$os = $this->objectServiceMock();
@@ -367,7 +368,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheTasksMoveThroughTheEngineVerb(): void {
 		$os = $this->objectServiceMock();
@@ -410,7 +411,7 @@ class CaseReassignmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAReleaseWithoutAReasonIsRefused(): void {
 		$service = $this->makeService(objectService: $this->objectServiceMock());
@@ -421,9 +422,40 @@ class CaseReassignmentServiceTest extends TestCase {
 		$service->releaseCaseload(fromUser: 'jan', toUser: 'pieter', justification: '   ', filter: null, actorId: 'coord', commit: false);
 	}//end testAReleaseWithoutAReasonIsRefused()
 
+	/**
+	 * A preview for nobody is refused before the register is read.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewForABlankHandlerIsRefused(): void {
+		$this->settingsService->expects($this->never())->method('getObjectService');
+		$service = new CaseReassignmentService($this->settingsService, $this->handoff, $this->engineTasks, $this->engineTask, $this->notificationManager, $this->logger);
 
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage('fromUser is required');
 
+		$service->preview('  ');
+	}//end testAPreviewForABlankHandlerIsRefused()
 
+	/**
+	 * Without a configured case schema no case is searched for, and the preview holds none.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewWithoutACaseSchemaHoldsNoCases(): void {
+		$os = $this->objectServiceMock();
+		$os->method('searchObjectsBySlug')->willReturnCallback(
+			function (string $reg, string $schema, array $filters): array {
+				$this->assertNotSame('', $schema, 'no search without a schema');
+				return [];
+			}
+		);
+		$this->settingsService->method('getObjectService')->willReturn($os);
+		$this->settingsService->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? $default)
+		);
+		$service = new CaseReassignmentService($this->settingsService, $this->handoff, $this->engineTasks, $this->engineTask, $this->notificationManager, $this->logger);
 
-
+		$this->assertSame(['cases' => [], 'tasks' => []], $service->preview('jan'));
+	}//end testAPreviewWithoutACaseSchemaHoldsNoCases()
 }//end class

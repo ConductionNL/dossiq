@@ -82,6 +82,11 @@
               "waarneming",
               "werkvoorraad"
             ],
+            "x-enum-labels": {
+              "zaken": "Zaken",
+              "waarneming": "Waarneming",
+              "werkvoorraad": "Werkvoorraad"
+            },
             "default": "zaken",
             "facetable": true
           }

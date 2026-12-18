@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 
 declare(strict_types=1);
@@ -37,13 +37,14 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Creates the OpenRegister case plan for a newly created case.
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+ * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 class CasePlanProjectionListener implements IEventListener {
 
@@ -70,8 +71,9 @@ class CasePlanProjectionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// A draft has no plan; the plan is projected when the draft is sent.
 		$payload = $this->receipt->receivedObject(event: $event, for: self::class);
@@ -100,7 +102,7 @@ class CasePlanProjectionListener implements IEventListener {
 	 *
 	 * @return array{0: string, 1: string} The case id and the case type id, '' when absent.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	private function caseAndType(array $payload): array {
 		$caseId = (string)($payload['id'] ?? ($payload['uuid'] ?? ''));
@@ -117,7 +119,7 @@ class CasePlanProjectionListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The projection result (`projected`, `reason`), or null.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	private function project(string $caseId, string $caseTypeId): ?array {
 		try {
@@ -140,7 +142,7 @@ class CasePlanProjectionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	private function reportUnplanned(array $case, array $result): void {
 		if ($result['projected'] === true || $result['reason'] === 'case_not_cmmn_managed') {

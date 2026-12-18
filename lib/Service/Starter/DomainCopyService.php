@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\DomainCopyServiceInterface;
 use OCA\Dossiq\Service\CaseTypeCopyService;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Copies a domain: its case types, and with each of them the role types,
@@ -111,6 +112,7 @@ class DomainCopyService implements DomainCopyServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function copy(string $domainId, string $name): array {
 		$source = $this->store->row(configKey: self::DOMAINS, id: $domainId);
 		if ($source === null) {

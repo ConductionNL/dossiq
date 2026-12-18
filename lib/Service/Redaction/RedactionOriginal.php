@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/document-redaction/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * The informatieobject and the file of the document being redacted.
  *
  * @spec openspec/specs/document-redaction/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class RedactionOriginal {
 
@@ -51,7 +51,7 @@ class RedactionOriginal {
 	 * @param ZgwDocumentService        $zgw       Finds a legacy document's file by its name.
 	 * @param IL10N                     $l10n      The refusals, in the officer's language.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly DisclosureCaseDocumentsInterface $documents,
@@ -68,7 +68,7 @@ class RedactionOriginal {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function meta(string $documentRef): ?array {
 		return $this->documents->meta(documentId: $documentRef);
@@ -84,7 +84,7 @@ class RedactionOriginal {
 	 * @throws RefusedException When the document cannot be read.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function read(string $documentRef): array {
 		$original = $this->meta(documentRef: $documentRef);
@@ -110,7 +110,7 @@ class RedactionOriginal {
 	 * @throws RefusedException When the document names no file that exists.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fileIdOf(string $documentRef, array $original): int {
 		$fileId = (int)($original['fileId'] ?? 0);

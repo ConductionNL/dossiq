@@ -48,6 +48,13 @@ use Throwable;
  * It runs as the background service account, because cron has no user and
  * OpenRegister refuses a write from nobody.
  *
+ * Decided 8 Dec 2026 (#3458): the background account does NOT join
+ * `dossiq-sensitive`, the only group that may read `contactmoment.transcript`.
+ * Sentiment scoring is optional and a transcript is personal data, so the
+ * job scores only what the account can read, skips the rest and says once per
+ * run how many contactmomenten it could not read. An admin who wants those
+ * scored runs the analysis as a member of that group instead.
+ *
  * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T15
  */
 class SentimentAnalysisJob extends TimedJob {
@@ -113,10 +120,58 @@ class SentimentAnalysisJob extends TimedJob {
 			return;
 		}
 
+		$unreadable = 0;
 		foreach ((array)$contacts as $contact) {
+			if ($this->transcriptIsReadable(contact: $contact) === false) {
+				$unreadable++;
+				continue;
+			}
+
 			$this->scoreContact(run: $run, contact: $contact);
 		}
+
+		$this->reportUnreadable(count: $unreadable);
 	}//end work()
+
+	/**
+	 * Whether the account was given the contactmoment's transcript at all.
+	 *
+	 * OpenRegister leaves out a property the reader may not see, so a missing
+	 * (or null) transcript is one this account may not read; an empty one is a
+	 * contactmoment without a transcription, which processContact() skips.
+	 *
+	 * @param mixed $contact One search result.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	private function transcriptIsReadable($contact): bool {
+		return ($this->objects()->toArray(result: $contact)['transcript'] ?? null) !== null;
+	}//end transcriptIsReadable()
+
+	/**
+	 * Say once per run how many contactmomenten had no transcript this account may read.
+	 *
+	 * Informational, not an error: skipping them is the decided behaviour (#3458).
+	 *
+	 * @param int $count The contactmomenten skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	private function reportUnreadable(int $count): void {
+		if ($count === 0) {
+			return;
+		}
+
+		$this->logger->info(
+			'Dossiq: sentiment job skipped ' . $count . ' contactmoment(en) without a transcript the background account may read'
+			. ' (transcripts are readable only by dossiq-sensitive, which the account does not join)',
+			['app' => AppIdentity::APP_ID],
+		);
+	}//end reportUnreadable()
 
 	/**
 	 * The run, or null without OpenRegister, its object service, a register or either schema.

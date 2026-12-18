@@ -47,6 +47,7 @@ use OCP\IAppConfig;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Files a flow-sent mail on its dossiq case.
@@ -91,6 +92,7 @@ class FlowEmailSentListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof FlowEmailSentEvent) === false) {
 			return;

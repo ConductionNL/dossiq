@@ -11,7 +11,13 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/views/settings/tabs/DeadlineDefinitionsTab.vue'), 'utf8')
+const sfc = fs.readFileSync(
+	path.resolve(
+		__dirname,
+		'../../src/views/settings/tabs/DeadlineDefinitionsTab.vue',
+	),
+	'utf8',
+)
 const style = sfc.slice(sfc.indexOf('<style'))
 
 /**

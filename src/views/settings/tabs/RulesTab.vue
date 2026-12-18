@@ -28,7 +28,14 @@
 		<div v-if="!loading && caseTypeId && !summary" class="rules-tab__head">
 			<NcButton
 				:disabled="!editable"
-				:title="editable ? '' : t('dossiq', 'A published version does not change. Make a new version to change its rules.')"
+				:title="
+					editable
+						? ''
+						: t(
+								'dossiq',
+								'A published version does not change. Make a new version to change its rules.',
+							)
+				"
 				data-testid="rules-add"
 				@click="dialog = { rule: null }">
 				<template #icon>
@@ -38,8 +45,15 @@
 			</NcButton>
 		</div>
 
-		<ul v-if="!loading && caseRuleRows.length > 0" class="rules-tab__rows" data-testid="case-rules-list">
-			<li v-for="(row, i) in caseRuleRows" :key="row.id" class="rules-tab__row" data-testid="case-rule-row">
+		<ul
+			v-if="!loading && caseRuleRows.length > 0"
+			class="rules-tab__rows"
+			data-testid="case-rules-list">
+			<li
+				v-for="(row, i) in caseRuleRows"
+				:key="row.id"
+				class="rules-tab__row"
+				data-testid="case-rule-row">
 				<span class="rules-tab__text">
 					<span class="rules-tab__title">{{ row.title }}</span>
 					<span class="rules-tab__line">{{ row.line }}</span>
@@ -47,16 +61,39 @@
 				<span class="rules-tab__end">
 					<span
 						class="rules-tab__pill cn-status-badge"
-						:class="row.pill === 'on' ? 'cn-status-badge--success' : 'cn-status-badge--default'"
-						data-testid="case-rule-pill">{{ pillLabel(row.pill) }}</span>
-					<NcActions v-if="editable && !summary" :aria-label="t('dossiq', 'Actions for {rule}', { rule: row.title })">
-						<NcActionButton data-testid="case-rule-edit" @click="dialog = { rule: caseRules[i] }">
+						:class="
+							row.pill === 'on'
+								? 'cn-status-badge--success'
+								: 'cn-status-badge--default'
+						"
+						data-testid="case-rule-pill"
+						>{{ pillLabel(row.pill) }}</span
+					>
+					<NcActions
+						v-if="editable && !summary"
+						:aria-label="
+							t('dossiq', 'Actions for {rule}', { rule: row.title })
+						">
+						<NcActionButton
+							data-testid="case-rule-edit"
+							:closeAfterClick="true"
+							@click="dialog = { rule: caseRules[i] }">
 							{{ t('dossiq', 'Edit') }}
 						</NcActionButton>
-						<NcActionButton data-testid="case-rule-toggle" @click="toggleRule(i)">
-							{{ row.pill === 'on' ? t('dossiq', 'Turn off') : t('dossiq', 'Turn on') }}
+						<NcActionButton
+							data-testid="case-rule-toggle"
+							:closeAfterClick="true"
+							@click="toggleRule(i)">
+							{{
+								row.pill === 'on'
+									? t('dossiq', 'Turn off')
+									: t('dossiq', 'Turn on')
+							}}
 						</NcActionButton>
-						<NcActionButton data-testid="case-rule-delete" @click="deleteRule(i)">
+						<NcActionButton
+							data-testid="case-rule-delete"
+							:closeAfterClick="true"
+							@click="deleteRule(i)">
 							{{ t('dossiq', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
@@ -71,7 +108,15 @@
 			{{ t('dossiq', 'No rules for cases yet') }}
 		</p>
 
-		<p v-if="!summary && !loading && !error && rules.length === 0 && caseRuleRows.length === 0" class="rules-tab__empty">
+		<p
+			v-if="
+				!summary
+				&& !loading
+				&& !error
+				&& rules.length === 0
+				&& caseRuleRows.length === 0
+			"
+			class="rules-tab__empty">
 			{{
 				t(
 					'dossiq',
@@ -80,16 +125,31 @@
 			}}
 		</p>
 
-		<ul v-if="!summary && !loading && !error && rows.length > 0" class="rules-tab__rows" data-testid="rules-list">
-			<li v-for="row in rows" :key="row.id" class="rules-tab__row" data-testid="rules-row">
+		<ul
+			v-if="!summary && !loading && !error && rows.length > 0"
+			class="rules-tab__rows"
+			data-testid="rules-list">
+			<li
+				v-for="row in rows"
+				:key="row.id"
+				class="rules-tab__row"
+				data-testid="rules-row">
 				<span class="rules-tab__text">
 					<span class="rules-tab__title">{{ row.title }}</span>
-					<span v-if="row.line" class="rules-tab__line">{{ row.line }}</span>
+					<span v-if="row.line" class="rules-tab__line">{{
+						row.line
+					}}</span>
 				</span>
 				<span
 					class="rules-tab__pill cn-status-badge"
-					:class="row.pill === 'on' ? 'cn-status-badge--success' : 'cn-status-badge--default'"
-					data-testid="rules-pill">{{ pillLabel(row.pill) }}</span>
+					:class="
+						row.pill === 'on'
+							? 'cn-status-badge--success'
+							: 'cn-status-badge--default'
+					"
+					data-testid="rules-pill"
+					>{{ pillLabel(row.pill) }}</span
+				>
 			</li>
 		</ul>
 
@@ -150,10 +210,22 @@
 </template>
 
 <script>
-import { NcActionButton, NcActions, NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcActionButton,
+	NcActions,
+	NcButton,
+	NcLoadingIcon,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import CaseTypeRuleDialog from '../../../modals/CaseTypeRuleDialog.vue'
-import { caseTypeRuleRow, fetchBlueprintCatalogue, newRuleId, ruleFields } from '../../../services/caseTypeRules.js'
+import {
+	caseTypeRuleRow,
+	fetchBlueprintCatalogue,
+	newRuleId,
+	ruleFields,
+} from '../../../services/caseTypeRules.js'
 import {
 	evaluateRule,
 	fetchRuleVocabulary,
@@ -162,6 +234,7 @@ import {
 	kindsByName,
 	ruleRows,
 	traceOf,
+	translatedFirstSentence,
 } from '../../../services/schemaRules.js'
 import { useObjectStore } from '../../../store/modules/object.js'
 import { useSettingsStore } from '../../../store/modules/settings.js'
@@ -185,7 +258,13 @@ async function loadSummary(view) {
  * @return {Promise<{list: Array<object>}|{e: Error}>} The rules, or the failure.
  */
 function fetchRulesOf(view) {
-	return fetchSchemaRules(view.schemaSlug(), view.caseTypeId ? { caseType: view.caseTypeId } : {}).then((list) => ({ list }), (e) => ({ e }))
+	return fetchSchemaRules(
+		view.schemaSlug(),
+		view.caseTypeId ? { caseType: view.caseTypeId } : {},
+	).then(
+		(list) => ({ list }),
+		(e) => ({ e }),
+	)
 }
 
 /**
@@ -279,7 +358,14 @@ export default {
 			trying: '',
 			trace: null,
 			caseType: null,
-			catalogue: { propertyDefinitions: [], statusTypes: [], documentTypes: [], emailTemplates: [], roleTypes: [] },
+			catalogue: {
+				propertyDefinitions: [],
+				statusTypes: [],
+				documentTypes: [],
+				emailTemplates: [],
+				roleTypes: [],
+			},
+
 			dialog: null,
 		}
 	},
@@ -293,12 +379,27 @@ export default {
 		 */
 		rows() {
 			// A flow scoped to this case type is one of its own rules, projected; the rule row stands for it.
-			const inventory = this.rules.filter((r) => !(r?.kind === 'flow' && r?.scope?.property === 'caseType'))
-			return ruleRows(inventory, this.properties, this.kinds).map((row) => ({
-				...row,
-				title: row.title ? t('dossiq', row.title) : row.id,
-				line: row.line ? t('dossiq', row.line) : '',
-			}))
+			const inventory = this.rules.filter(
+				(r) => !(r?.kind === 'flow' && r?.scope?.property === 'caseType'),
+			)
+			const translate = (text) => t('dossiq', text)
+			return ruleRows(inventory, this.properties, this.kinds).map(
+				(row, index) => {
+					// A field's line is the first sentence of its description, translated whole and then cut.
+					const description =
+						this.properties?.[String(inventory[index]?.key ?? '')]
+							?.description
+					return {
+						...row,
+						title: row.title ? t('dossiq', row.title) : row.id,
+						line: description
+							? translatedFirstSentence(description, translate)
+							: row.line
+								? translate(row.line)
+								: '',
+					}
+				},
+			)
 		},
 
 		/**
@@ -319,13 +420,20 @@ export default {
 		/** @return {object} The choices the rule dialog offers, as `[{ id, label }]` lists. */
 		choices() {
 			// A name or title can be a language map; the label is its text in the reader's language.
-			const options = (list, name = 'name') => list.map((o) => ({ id: o.id, label: resolveTranslatable(o[name] || o.title || o.id).text }))
+			const options = (list, name = 'name') =>
+				list.map((o) => ({
+					id: o.id,
+					label: resolveTranslatable(o[name] || o.title || o.id).text,
+				}))
 			return {
 				statuses: options(this.catalogue.statusTypes),
 				documentTypes: options(this.catalogue.documentTypes),
 				templates: options(this.catalogue.emailTemplates),
 				roles: options(this.catalogue.roleTypes || []),
-				variants: (this.caseType?.variants || []).map((v) => ({ id: v.name, label: v.name })),
+				variants: (this.caseType?.variants || []).map((v) => ({
+					id: v.name,
+					label: v.name,
+				})),
 			}
 		},
 
@@ -336,14 +444,17 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
 		 */
 		caseRuleRows() {
-			const byId = (list) => Object.fromEntries(list.map((o) => [o.id, o.label]))
+			const byId = (list) =>
+				Object.fromEntries(list.map((o) => [o.id, o.label]))
 			const names = {
 				statuses: byId(this.choices.statuses),
 				documentTypes: byId(this.choices.documentTypes),
 				templates: byId(this.choices.templates),
 				fields: byId(this.fields),
 			}
-			return this.caseRules.map((rule) => caseTypeRuleRow(rule, this.fields, names))
+			return this.caseRules.map((rule) =>
+				caseTypeRuleRow(rule, this.fields, names),
+			)
 		},
 
 		/** @return {string} The id a new rule gets. */
@@ -425,7 +536,12 @@ export default {
 			if (this.summary) {
 				return loadSummary(this)
 			}
-			const reads = [fetchRuleVocabulary(), fetchSchemaProperties(this.schemaSlug()), fetchRulesOf(this), this.loadCaseType()]
+			const reads = [
+				fetchRuleVocabulary(),
+				fetchSchemaProperties(this.schemaSlug()),
+				fetchRulesOf(this),
+				this.loadCaseType(),
+			]
 			const [vocabulary, properties, rules] = await Promise.all(reads)
 			this.kinds = kindsByName(vocabulary)
 			this.properties = properties
@@ -444,19 +560,32 @@ export default {
 				return
 			}
 			const store = useObjectStore()
-			const list = async (type) => (await store.fetchCollection(type, { caseType: this.caseTypeId, _limit: 200 }).catch(() => [])) || []
-			const [caseType, blueprint, documentTypes, emailTemplates, roleTypes] = await Promise.all([
-				store.fetchObject('caseType', this.caseTypeId).catch(() => null),
-				fetchBlueprintCatalogue(this.caseTypeId),
-				list('documentType'),
-				list('emailTemplate'),
-				list('roleType'),
-			])
+			const list = async (type) =>
+				(await store
+					.fetchCollection(type, {
+						caseType: this.caseTypeId,
+						_limit: 200,
+					})
+					.catch(() => [])) || []
+			const [caseType, blueprint, documentTypes, emailTemplates, roleTypes] =
+				await Promise.all([
+					store.fetchObject('caseType', this.caseTypeId).catch(() => null),
+					fetchBlueprintCatalogue(this.caseTypeId),
+					list('documentType'),
+					list('emailTemplate'),
+					list('roleType'),
+				])
 			this.caseType = caseType || null
 			const [propertyDefinitions, statusTypes] = blueprint
 				? [blueprint.propertyDefinitions, blueprint.statusTypes]
 				: await Promise.all([list('propertyDefinition'), list('statusType')])
-			this.catalogue = { propertyDefinitions, statusTypes, documentTypes, emailTemplates, roleTypes }
+			this.catalogue = {
+				propertyDefinitions,
+				statusTypes,
+				documentTypes,
+				emailTemplates,
+				roleTypes,
+			}
 		},
 
 		/**
@@ -470,7 +599,8 @@ export default {
 			const next = { ...this.caseType, rules }
 			try {
 				const saved = await useObjectStore().saveObject('caseType', next)
-				this.caseType = saved && typeof saved === 'object' ? { ...next, ...saved } : next
+				this.caseType =
+					saved && typeof saved === 'object' ? { ...next, ...saved } : next
 			} catch {
 				this.error = t('dossiq', 'The rule could not be saved.')
 			}
@@ -501,7 +631,9 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async toggleRule(i) {
-			const rules = this.caseRules.map((r, j) => (j === i ? { ...r, enabled: r.enabled === false } : r))
+			const rules = this.caseRules.map((r, j) =>
+				j === i ? { ...r, enabled: r.enabled === false } : r,
+			)
 			await this.storeRules(rules)
 		},
 
@@ -548,7 +680,13 @@ export default {
 		 * @return {string} The text.
 		 */
 		pillLabel(pill) {
-			return { calculated: t('dossiq', 'Calculated'), on: t('dossiq', 'On'), off: t('dossiq', 'Off') }[pill] || ''
+			return (
+				{
+					calculated: t('dossiq', 'Calculated'),
+					on: t('dossiq', 'On'),
+					off: t('dossiq', 'Off'),
+				}[pill] || ''
+			)
 		},
 
 		/**
@@ -697,7 +835,11 @@ export default {
    rows set their own padding, so no first line carries the half-leading the
    card content takes off for text (r31 DqCaseTypeOverview Regels sat 2.3px
    high). */
-.cn-look-board .cn-detail-page .cn-widget-wrapper__content:has(> .rules-tab > .rules-tab__rows:first-child):not(.cn-look-nextcloud *) {
+.cn-look-board
+	.cn-detail-page
+	.cn-widget-wrapper__content:has(> .rules-tab > .rules-tab__rows:first-child):not(
+		.cn-look-nextcloud *
+	) {
 	padding-top: 12px;
 }
 </style>

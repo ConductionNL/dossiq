@@ -6,7 +6,7 @@
  * chart and task work items, with the clock frozen.
  *
  * @spec openspec/specs/dashboard/spec.md
- * @spec openspec/changes/retrofit-2026-05-24-dashboard/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,22 +28,53 @@ afterEach(() => {
 
 describe('getRecentActivity', () => {
 	const cases = [
-		{ identifier: 'Z-1', activity: [{ date: '2026-03-01', type: 'a', description: 'one', user: 'ann' }] },
+		{
+			identifier: 'Z-1',
+			activity: [
+				{ date: '2026-03-01', type: 'a', description: 'one', user: 'ann' },
+			],
+		},
 		{ activity: 'not a list' },
-		{ identifier: '', activity: [{ date: '2026-03-05', type: 'b', description: 'two' }, { date: '2026-02-01', type: 'c', description: 'three', user: '' }] },
+		{
+			identifier: '',
+			activity: [
+				{ date: '2026-03-05', type: 'b', description: 'two' },
+				{ date: '2026-02-01', type: 'c', description: 'three', user: '' },
+			],
+		},
 		{},
 	]
 
 	it('flattens, defaults the user and case, and sorts newest first', () => {
 		expect(getRecentActivity(cases)).toEqual([
-			{ date: '2026-03-05', type: 'b', description: 'two', user: '—', caseIdentifier: '—' },
-			{ date: '2026-03-01', type: 'a', description: 'one', user: 'ann', caseIdentifier: 'Z-1' },
-			{ date: '2026-02-01', type: 'c', description: 'three', user: '—', caseIdentifier: '—' },
+			{
+				date: '2026-03-05',
+				type: 'b',
+				description: 'two',
+				user: '—',
+				caseIdentifier: '—',
+			},
+			{
+				date: '2026-03-01',
+				type: 'a',
+				description: 'one',
+				user: 'ann',
+				caseIdentifier: 'Z-1',
+			},
+			{
+				date: '2026-02-01',
+				type: 'c',
+				description: 'three',
+				user: '—',
+				caseIdentifier: '—',
+			},
 		])
 	})
 
 	it('cuts the list at the limit', () => {
-		expect(getRecentActivity(cases, 1).map((e) => e.description)).toEqual(['two'])
+		expect(getRecentActivity(cases, 1).map((e) => e.description)).toEqual([
+			'two',
+		])
 		expect(getRecentActivity([], 3)).toEqual([])
 	})
 })
@@ -55,7 +86,7 @@ describe('formatRelativeTime', () => {
 		['2026-03-10T08:59:30', 'just now'],
 		['2026-03-10T09:00:30', 'just now'],
 		['2026-03-10T08:15:00', '45 min ago'],
-		['2026-03-10T08:00:00', '1 hours ago'],
+		['2026-03-10T08:00:00', '1 hour ago'],
 		['2026-03-09T10:00:00', '23 hours ago'],
 		['2026-03-09T08:00:00', 'yesterday'],
 		['2026-03-07T08:00:00', '3 days ago'],
@@ -65,10 +96,18 @@ describe('formatRelativeTime', () => {
 	})
 
 	it('falls back to the short date a week out, and for an unreadable date', () => {
-		expect(formatRelativeTime('2026-03-01T08:00:00'))
-			.toBe(new Date('2026-03-01T08:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))
-		expect(formatRelativeTime('nonsense'))
-			.toBe(new Date('nonsense').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))
+		expect(formatRelativeTime('2026-03-01T08:00:00')).toBe(
+			new Date('2026-03-01T08:00:00').toLocaleDateString(undefined, {
+				month: 'short',
+				day: 'numeric',
+			}),
+		)
+		expect(formatRelativeTime('nonsense')).toBe(
+			new Date('nonsense').toLocaleDateString(undefined, {
+				month: 'short',
+				day: 'numeric',
+			}),
+		)
 	})
 })
 
@@ -79,7 +118,14 @@ describe('aggregateByType', () => {
 			{ id: 'b', name: 'Beta' },
 			{ id: 'c' },
 		]
-		const cases = [{ caseType: 'b' }, { caseType: 'a' }, { caseType: 'b' }, {}, { caseType: 'c' }, { caseType: 'z' }]
+		const cases = [
+			{ caseType: 'b' },
+			{ caseType: 'a' },
+			{ caseType: 'b' },
+			{},
+			{ caseType: 'c' },
+			{ caseType: 'z' },
+		]
 		expect(aggregateByType(cases, types)).toEqual([
 			{ type: 'b', label: 'Beta', count: 2 },
 			{ type: 'a', label: 'Alpha', count: 1 },
@@ -107,7 +153,25 @@ describe('task work items', () => {
 	})
 
 	it('names the case and reads the due date', () => {
-		const [item] = getMyWorkItems([], [{ id: 't', title: 'Bel', case: 'Z-9', dueDate: '2026-03-08', status: 'open', priority: 'high' }])
-		expect(item).toMatchObject({ title: 'Bel', reference: 'Case: Z-9', deadline: '2026-03-08', isOverdue: true, priority: 'high' })
+		const [item] = getMyWorkItems(
+			[],
+			[
+				{
+					id: 't',
+					title: 'Bel',
+					case: 'Z-9',
+					dueDate: '2026-03-08',
+					status: 'open',
+					priority: 'high',
+				},
+			],
+		)
+		expect(item).toMatchObject({
+			title: 'Bel',
+			reference: 'Case: Z-9',
+			deadline: '2026-03-08',
+			isOverdue: true,
+			priority: 'high',
+		})
 	})
 })

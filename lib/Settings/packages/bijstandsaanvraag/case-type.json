@@ -107,6 +107,12 @@
             "from": "@id"
           },
           {
+            "to": "gdprClassification",
+            "value": [
+              "health"
+            ]
+          },
+          {
             "to": "properties",
             "property": {
               "definition": "55df1373-602f-5308-a6de-32b279199b53",
@@ -302,7 +308,8 @@
       "category": "Bijstand",
       "propertyType": "object",
       "caseType": "c39ea4aa-a078-57c4-a2df-8f4ad1507a87",
-      "isRequired": true
+      "isRequired": false,
+      "hideOnCreate": true
     },
     {
       "id": "bd94299a-a94b-55d1-b123-c816652ffa82",

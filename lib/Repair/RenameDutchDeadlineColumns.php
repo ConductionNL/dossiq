@@ -74,6 +74,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Rename dossiq's Dutch deadline columns to their English equivalents.
@@ -198,6 +199,7 @@ class RenameDutchDeadlineColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move dossiq data from the Dutch columns to the English ones';
 	}//end getName()
@@ -211,6 +213,7 @@ class RenameDutchDeadlineColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$tables = $this->shardTables();
 		if ($tables === []) {
@@ -235,6 +238,7 @@ class RenameDutchDeadlineColumns implements IRepairStep {
 	 *
 	 * @return bool True when the rename is ambiguous and must be skipped.
 	 */
+	#[Override]
 	protected function refusesMove(string $table, ColumnMove $move): bool {
 		return $this->hasCollision(table: $table, columns: $move->columns, target: $move->new);
 	}//end refusesMove()

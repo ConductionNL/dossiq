@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Disclosure\DisclosureCollection;
@@ -49,6 +49,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Disclosure\DisclosureGatherAdd
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickRun
  * @uses \OCA\Dossiq\Disclosure\DisclosurePickedFile
+ * @uses \OCA\Dossiq\Service\Documents\CallerReadable
  */
 class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 
@@ -73,7 +74,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 	private $sources;
 
 	/**
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
 	private $accessGuard;
 
@@ -102,7 +103,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 		$this->store = $this->createMock(DocumentRecordStore::class);
 		$this->collector = $this->createMock(CaseFileCollector::class);
 		$this->sources = $this->createMock(originalClassName: DisclosureSources::class);
-		$this->accessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->accessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->collection = $this->createMock(originalClassName: DisclosureCollection::class);
 		$this->user = $this->createMock(IUser::class);
@@ -378,7 +379,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 	public function testALinkIsAllowedThroughAReadableCase(): void {
 		$this->store->method('findRecord')->with('doc-9')->willReturn(['id' => 'doc-9']);
 		$this->store->method('joinsFor')->with('doc-9')->willReturn([['case' => ''], ['case' => 'case-2'], ['case' => 'case-3']]);
-		$this->accessGuard->method('hasCaseReadAccess')->willReturnCallback(
+		$this->accessGuard->method('allowsRead')->willReturnCallback(
 			fn (string $caseId, IUser $user): bool => $caseId === 'case-3' && $user === $this->user
 		);
 		$joined = [];
@@ -404,7 +405,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 	public function testALinkWithoutAReadableCaseIsRefused(): void {
 		$this->store->method('findRecord')->willReturn(['id' => 'doc-9']);
 		$this->store->method('joinsFor')->willReturn([['case' => 'case-2']]);
-		$this->accessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->accessGuard->method('allowsRead')->willReturn(false);
 		$this->store->expects($this->never())->method('ensureJoin');
 		$this->collection->expects($this->once())->method('record')
 			->with('case-1', $this->callback(static fn (array $fields): bool => $fields['reason'] === 'unreadable'));
@@ -422,7 +423,7 @@ class DisclosureGatherAddAnswerGoldenTest extends TestCase {
 	public function testALinkAlreadyOnTheCaseIsRefused(): void {
 		$this->store->method('findRecord')->willReturn(['id' => 'doc-9']);
 		$this->store->method('joinsFor')->willReturn([['case' => 'case-1'], ['case' => 'case-2']]);
-		$this->accessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->accessGuard->expects($this->never())->method('allowsRead');
 		$this->store->expects($this->never())->method('ensureJoin');
 		$this->collection->expects($this->never())->method('record');
 

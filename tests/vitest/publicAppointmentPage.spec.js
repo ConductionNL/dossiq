@@ -23,12 +23,22 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	translate: (app, text) => text,
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['type'], emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['type'],
+		emits: ['click'],
+		template: '<button @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span class="loading" />' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note"><slot /></div>',
+	},
 }))
 
-const { default: PublicAppointmentPage } = await import('../../src/views/public/PublicAppointmentPage.vue')
+const { default: PublicAppointmentPage } =
+	await import('../../src/views/public/PublicAppointmentPage.vue')
 
 /**
  * @return {object} The mounted page.
@@ -58,10 +68,14 @@ describe('PublicAppointmentPage', () => {
 		expect(wrapper.find('.loading').exists()).toBe(true)
 		await flushPromises()
 
-		expect(mockGet).toHaveBeenCalledWith('/index.php/apps/dossiq/api/public/appointment/tok-1')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/public/appointment/tok-1',
+		)
 		expect(wrapper.find('.loading').exists()).toBe(false)
 		expect(wrapper.find('h2').text()).toBe('Your Appointment')
-		const details = wrapper.findAll('.public-appointment-page__details p').map((p) => p.text())
+		const details = wrapper
+			.findAll('.public-appointment-page__details p')
+			.map((p) => p.text())
 		expect(details[0]).toContain('14 oktober 2026')
 		expect(details[1]).toBe('Status: Completed')
 		expect(wrapper.find('button').exists()).toBe(false)
@@ -78,7 +92,9 @@ describe('PublicAppointmentPage', () => {
 		const wrapper = page()
 		await flushPromises()
 
-		const details = wrapper.findAll('.public-appointment-page__details p').map((p) => p.text())
+		const details = wrapper
+			.findAll('.public-appointment-page__details p')
+			.map((p) => p.text())
 		expect(details).toEqual(['Date and time: -', `Status: ${label}`])
 	})
 
@@ -89,8 +105,12 @@ describe('PublicAppointmentPage', () => {
 		await flushPromises()
 
 		expect(wrapper.find('h2').text()).toBe('Appointment not found')
-		expect(wrapper.find('.public-appointment-page__error p').text()).toBe('This appointment link is invalid or has expired.')
-		expect(wrapper.find('.public-appointment-page__content').exists()).toBe(false)
+		expect(wrapper.find('.public-appointment-page__error p').text()).toBe(
+			'This appointment link is invalid or has expired.',
+		)
+		expect(wrapper.find('.public-appointment-page__content').exists()).toBe(
+			false,
+		)
 	})
 
 	it('cancels a scheduled appointment and says so', async () => {
@@ -102,9 +122,15 @@ describe('PublicAppointmentPage', () => {
 		await wrapper.find('button').trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/index.php/apps/dossiq/api/public/appointment/tok-1/cancel')
-		expect(wrapper.find('.note').text()).toBe('Your appointment has been cancelled.')
-		expect(wrapper.findAll('.public-appointment-page__details p')[1].text()).toBe('Status: Cancelled')
+		expect(mockPost).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/public/appointment/tok-1/cancel',
+		)
+		expect(wrapper.find('.note').text()).toBe(
+			'Your appointment has been cancelled.',
+		)
+		expect(
+			wrapper.findAll('.public-appointment-page__details p')[1].text(),
+		).toBe('Status: Cancelled')
 		expect(wrapper.find('button').exists()).toBe(false)
 	})
 
@@ -118,7 +144,9 @@ describe('PublicAppointmentPage', () => {
 		await flushPromises()
 
 		expect(wrapper.find('.note').exists()).toBe(false)
-		expect(wrapper.findAll('.public-appointment-page__details p')[1].text()).toBe('Status: Scheduled')
+		expect(
+			wrapper.findAll('.public-appointment-page__details p')[1].text(),
+		).toBe('Status: Scheduled')
 		expect(wrapper.find('button').exists()).toBe(true)
 	})
 })

@@ -42,8 +42,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DocumentRedactionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentTextInterface;
 use OCA\Dossiq\Service\FilinqRedactionClient;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -64,21 +64,21 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDocumentAssessmentService  $assessments The assessments the redaction is recorded on.
+	 * @param DocumentAssessments  $assessments The assessments the redaction is recorded on.
 	 * @param FilinqRedactionClient         $filinq      Detection, the review mark and the redaction.
-	 * @param DisclosureAnonymisationAssistService $assist      The rules floor and Hermiq's spans.
+	 * @param AnonymisationAssist $assist      The rules floor and Hermiq's spans.
 	 * @param DocumentTextInterface                  $text        The text OpenRegister extracted from the file.
 	 * @param RedactionOriginal             $originals   The original's informatieobject and file.
 	 * @param RedactedCopyRecorder          $copies      Records the copy as a document of the case.
 	 * @param RedactionEntities             $entities    One list of passages from every source.
 	 * @param IL10N                         $l10n        The refusals, in the officer's language.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly DisclosureDocumentAssessmentService $assessments,
+		private readonly DocumentAssessments $assessments,
 		private readonly FilinqRedactionClient $filinq,
-		private readonly DisclosureAnonymisationAssistService $assist,
+		private readonly AnonymisationAssist $assist,
 		private readonly DocumentTextInterface $text,
 		private readonly RedactionOriginal $originals,
 		private readonly RedactedCopyRecorder $copies,
@@ -95,7 +95,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @return array<int, array<string, mixed>> `{documentRef, title, redactedDocumentRef, redaction}` per document.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function forCase(string $caseId): array {
 		$rows = [];
@@ -377,7 +377,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @return array{redactedDocumentRef: string, redaction: array<string, mixed>}
 	 *
 	 * @throws RefusedException When the document is not partly public, the upload is empty, or it cannot be stored.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function uploadFor(RedactionRun $run, RedactedUpload $upload): array {
 		$run->assessment = $this->partlyPublic(caseId: $run->caseId, documentRef: $run->documentRef);
@@ -473,7 +473,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @return void
 	 *
 	 * @throws RefusedException When the document cannot be read or names no file.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readOriginal(RedactionRun $run): void {
 		$run->original = $this->originals->read(documentRef: $run->documentRef);

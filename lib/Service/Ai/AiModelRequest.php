@@ -142,6 +142,10 @@ final class AiModelRequest {
 	 */
 	public function openGenerateRequest(string $endpoint, string|false $payload): \CurlHandle {
 		$ch = curl_init($endpoint);
+		if ($ch === false) {
+			throw new RuntimeException('Could not open a request to the AI model endpoint.');
+		}
+
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_POST, true);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);

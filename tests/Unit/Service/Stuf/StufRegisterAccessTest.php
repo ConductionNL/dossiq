@@ -233,11 +233,24 @@ class StufRegisterAccessTest extends TestCase {
 	}//end testNoSourceOrAFailingReadIsNoEndpoint()
 
 	/**
+	 * Without OpenRegister's ObjectService a source has no endpoint, and the
+	 * only thing logged is that the service could not be resolved.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnObjectServiceASourceHasNoEndpoint(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Dossiq StUF: could not resolve OpenRegister ObjectService: no ObjectService');
+
+		$this->assertNull(actual: $this->access(service: null, logger: $logger)->endpointOfSource(sourceId: 'src-9'));
+	}//end testWithoutAnObjectServiceASourceHasNoEndpoint()
+
+	/**
 	 * A list read that throws is logged with its schema and reads as empty.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAFailingListReadIsLoggedAndReadsAsEmpty(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

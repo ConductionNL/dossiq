@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Suggests the open case a message refers to, read through the caller's own permissions.
@@ -81,6 +82,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function annotate(array $items): array {
 		$found = [];
 		foreach ($items as $index => $item) {
@@ -100,6 +102,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function narrow(array $items, string $suggestion): array {
 		$wanted = strtoupper(trim($suggestion));
 		if ($wanted !== 'IS NULL' && $wanted !== 'IS NOT NULL') {

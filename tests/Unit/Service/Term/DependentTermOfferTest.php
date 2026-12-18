@@ -299,7 +299,7 @@ class DependentTermOfferTest extends TestCase {
 		$this->offerIsOnTheTask();
 		$this->extension->expects($this->never())->method('requestExtension');
 		$this->tasks->expects($this->once())->method('complete')
-			->with('task-1', [], 'declined', 'behandelaar')
+			->with('task-1', [], 'declined', 'behandelaar', DependentTermOffer::DECLINE_COMMENT)
 			->willReturn(true);
 
 		$this->assertTrue($this->offer()->decline(taskId: 'task-1', actor: 'behandelaar'));
@@ -322,6 +322,37 @@ class DependentTermOfferTest extends TestCase {
 		);
 		$this->assertFalse($this->offer()->decline(taskId: 'task-9', actor: 'behandelaar'));
 	}//end testAnUnrelatedTaskIsRefused()
+
+	/**
+	 * An offer that was already answered is gone: it can be neither accepted nor declined again.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredOfferIsRefused(): void {
+		$this->tasks->method('find')->willReturn(
+			[
+				'id' => 'task-1',
+				'objectUuid' => 'case-b',
+				'status' => 'completed',
+				'metadata' => [
+					'dossiq' => [
+						'kind' => 'term-follow',
+						'sourceCase' => 'case-a',
+						'daysImpact' => 14,
+						'deadlineInstance' => 'term-case-b',
+					],
+				],
+			]
+		);
+		$this->extension->expects($this->never())->method('requestExtension');
+		$this->tasks->expects($this->never())->method('complete');
+
+		$this->assertSame(
+			'not-a-term-follow-task',
+			$this->offer()->accept(taskId: 'task-1', actor: 'behandelaar')['refused']
+		);
+		$this->assertFalse($this->offer()->decline(taskId: 'task-1', actor: 'behandelaar'));
+	}//end testAnAnsweredOfferIsRefused()
 
 	/**
 	 * The reverse index answers these rows as waits.

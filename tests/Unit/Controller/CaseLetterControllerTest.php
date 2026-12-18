@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseLetterController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCP\AppFramework\Http;
@@ -54,9 +54,9 @@ class CaseLetterControllerTest extends TestCase {
 	/**
 	 * The case access guard double.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	/**
 	 * The drafts double.
@@ -72,7 +72,7 @@ class CaseLetterControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->letters = $this->createMock(DecisionLetter::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->drafts = $this->createMock(CaseDocumentDrafts::class);
 	}//end setUp()
 
@@ -114,7 +114,7 @@ class CaseLetterControllerTest extends TestCase {
 	 */
 	public function testShowRequiresReadAccess(): void {
 		$user = $this->createMock(IUser::class);
-		$this->guard->expects($this->once())->method('hasCaseReadAccess')->with('case-1', $user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(false);
 		$this->letters->expects($this->never())->method('forCase');
 
 		$response = $this->controller(user: $user)->show('case-1', 'besluit');
@@ -129,7 +129,7 @@ class CaseLetterControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowReturnsTheLetterForThePurpose(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->letters->expects($this->once())->method('forCase')->with('case-1', 'besluit')->willReturn(['letter' => 'L-1']);
 
 		$response = $this->controller(user: $this->createMock(IUser::class))->show('case-1', 'besluit');
@@ -144,7 +144,7 @@ class CaseLetterControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDraftRequiresMutationAccess(): void {
-		$this->guard->method('assertCaseMutationAccess')->willThrowException(new OCSForbiddenException('Not authorized to modify case case-1'));
+		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('Not authorized to modify case case-1'));
 		$this->drafts->expects($this->never())->method('draft');
 
 		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class))->draft('case-1', 'besluit');

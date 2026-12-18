@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Intake\ClassificationSchemes
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  */
 class ClassificationSchemesAdministeredTest extends TestCase {
 
@@ -63,8 +64,8 @@ class ClassificationSchemesAdministeredTest extends TestCase {
 	 * @return void
 	 */
 	public function testASettingThatIsNoObjectAddsNothing(): void {
-		self::assertSame(ClassificationSchemes::SHIPPED, $this->schemes(stored: 'not json')->schemes());
-		self::assertSame(ClassificationSchemes::SHIPPED, $this->schemes(stored: '"text"')->schemes());
+		self::assertSame(ClassificationSchemes::shipped(), $this->schemes(stored: 'not json')->schemes());
+		self::assertSame(ClassificationSchemes::shipped(), $this->schemes(stored: '"text"')->schemes());
 	}//end testASettingThatIsNoObjectAddsNothing()
 
 	/**
@@ -85,7 +86,7 @@ class ClassificationSchemesAdministeredTest extends TestCase {
 		);
 
 		self::assertSame(
-			ClassificationSchemes::SHIPPED + ['zone' => ['noord', 'zuid'], 'flat' => []],
+			ClassificationSchemes::shipped() + ['zone' => ['noord', 'zuid'], 'flat' => []],
 			$schemes->schemes()
 		);
 		self::assertTrue($schemes->allows(scheme: 'zone', value: ' zuid '));

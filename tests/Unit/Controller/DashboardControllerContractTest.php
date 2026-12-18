@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DashboardController;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -56,6 +57,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\DashboardController
  * @uses \OCA\Dossiq\Service\Settings\MenuStructure
+ * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
+ * @uses \OCA\Dossiq\Service\Settings\MenuLayout
+ * @uses \OCA\Dossiq\Service\Settings\MenuOverlay
  */
 class DashboardControllerContractTest extends TestCase {
 
@@ -166,6 +170,56 @@ class DashboardControllerContractTest extends TestCase {
 
 		$this->assertArrayHasKey('features_roadmap_app_version', $provided, 'the board header names the installed version');
 	}//end testPageProvidesTheRoadmapFeaturesFromDocsFeaturesJson()
+
+	/**
+	 * The ways docs/features.json can fail to give a feature list.
+	 *
+	 * @return array<string, array{0: string, 1: callable}>
+	 */
+	public static function unreadableFeatureLists(): array {
+		return [
+			'not readable' => ['is_readable', static fn (string $path): bool => false],
+			'read fails' => ['file_get_contents', static fn (string $path): bool => false],
+			'not JSON' => ['file_get_contents', static fn (string $path): string => '[{"slug": '],
+		];
+	}//end unreadableFeatureLists()
+
+	/**
+	 * A feature list that cannot be read gives the roadmap an empty list, not a failed page.
+	 *
+	 * @param string   $function    The built-in that fails.
+	 * @param callable $replacement What it answers instead.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider unreadableFeatureLists
+	 */
+	public function testAnUnreadableFeatureListGivesAnEmptyRoadmap(string $function, callable $replacement): void {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')
+			->willReturnCallback(
+				static function (string $key, mixed $data) use (&$provided): void {
+					$provided[$key] = $data;
+				}
+			);
+		$controller = new DashboardController(
+			request: $this->request,
+			initialState: $initialState,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+		);
+
+		FunctionShadow::override($function, $replacement);
+		try {
+			$response = $controller->page();
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertInstanceOf(TemplateResponse::class, $response);
+		$this->assertSame([], $provided['features_roadmap_features']);
+	}//end testAnUnreadableFeatureListGivesAnEmptyRoadmap()
 
 	/**
 	 * `catchAll` serves the SAME shell as `page` — a deep link must reach the

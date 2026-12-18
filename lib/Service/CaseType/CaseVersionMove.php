@@ -51,10 +51,12 @@ namespace OCA\Dossiq\Service\CaseType;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRecordAccess;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * What a move to another version would change, and the move itself.
@@ -62,7 +64,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseVersionMove implements CaseVersionMoveInterface {
 
@@ -100,6 +102,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 * @param CaseTypeVersionChain $chain           The versions a case could move to.
 	 * @param CaseVersionDiff      $diff            How the two versions differ, for this case.
 	 * @param LoggerInterface      $logger          The logger.
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves the status off the case's edges.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -107,6 +110,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 		private readonly CaseTypeVersionChain $chain,
 		private readonly CaseVersionDiff $diff,
 		private readonly LoggerInterface $logger,
+		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
 		$this->templates = new WorkflowTemplateBinding(store: $store);
 	}//end __construct()
@@ -122,6 +126,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function options(string $caseId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$caseTypeId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -159,6 +164,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function preview(string $caseId, string $targetCaseTypeId): array {
 		$case = $this->readCase(caseId: $caseId);
 		$sourceId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
@@ -197,6 +203,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function move(string $caseId, string $targetCaseTypeId, string $reason, string $actorUid): array {
 		$reason = $this->requiredReason(reason: $reason);
 		$preview = $this->movablePreview(caseId: $caseId, targetCaseTypeId: $targetCaseTypeId);
@@ -281,6 +288,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 		$targetCaseTypeId = $act->targetCaseTypeId;
 		$case = $this->readCase(caseId: $caseId);
 		$sourceId = $this->store->referenceId(value: ($case['caseType'] ?? ''));
+		$fromStatus = $this->store->referenceId(value: ($case['status'] ?? ''));
 
 		$case['caseType'] = $targetCaseTypeId;
 		$case['status'] = (string)$act->preview['status']['targetStatusId'];
@@ -289,7 +297,7 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 		$entries[] = $this->journalEntry(sourceId: $sourceId, act: $act);
 		$case['activity'] = json_encode($entries);
 
-		$this->write(caseId: $caseId, case: $case);
+		$this->records()->writeMovingStatus(caseId: $caseId, case: $case, rule: 'version-move-not-written', fromStatus: $fromStatus);
 
 		$this->logger->info(
 			'CaseVersionMove: a case moved to another version of its case type',
@@ -474,19 +482,6 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 		return $this->records()->read(caseId: $caseId);
 	}//end readCase()
 
-	/**
-	 * Write the moved case back.
-	 *
-	 * @param string               $caseId The case uuid.
-	 * @param array<string, mixed> $case   The case, moved.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When the write fails.
-	 */
-	private function write(string $caseId, array $case): void {
-		$this->records()->write(caseId: $caseId, case: $case, rule: 'version-move-not-written');
-	}//end write()
 
 	/**
 	 * The case read and written back, refusing what cannot be done.
@@ -494,6 +489,6 @@ class CaseVersionMove implements CaseVersionMoveInterface {
 	 * @return CaseRecordAccess
 	 */
 	private function records(): CaseRecordAccess {
-		return new CaseRecordAccess(settingsService: $this->settingsService, store: $this->store, done: 'moved');
+		return new CaseRecordAccess(settingsService: $this->settingsService, store: $this->store, done: 'moved', moves: $this->moves);
 	}//end records()
 }//end class

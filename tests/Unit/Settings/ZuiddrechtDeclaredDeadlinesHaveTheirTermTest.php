@@ -69,4 +69,44 @@ class ZuiddrechtDeclaredDeadlinesHaveTheirTermTest extends TestCase {
 			$this->assertGreaterThan(expected: array_search($case, $keys, true), actual: array_search($term['key'], $keys, true), message: $case);
 		}
 	}//end testEachDeclaredDeadlineIsTheEndOfAStatutoryTerm()
+
+	/**
+	 * Every open statutory term the set or one of its fragments declares ends on its case's
+	 * declared deadline: the case follows its term on install, so a term that disagrees
+	 * leaves the case's declared deadline 'written but not kept'.
+	 *
+	 * @return void
+	 */
+	public function testEveryOpenStatutoryTermEndsOnItsCasesDeadline(): void {
+		$dir   = __DIR__.'/../../../lib/Settings/example-sets/';
+		$files = array_merge([$dir.'zuiddrecht.json'], glob(pattern: $dir.'zuiddrecht.d/*.json'));
+		$objects = [];
+		foreach ($files as $file) {
+			$objects = array_merge($objects, (json_decode(json: (string)file_get_contents(filename: $file), associative: true)['objects'] ?? []));
+		}
+
+		$isCase  = static fn (array $o): bool => $o['schema'] === 'case';
+		$cases   = array_column(array: array_filter(array: $objects, callback: $isCase), column_key: null, index_key: 'key');
+		$checked = 0;
+		foreach ($objects as $object) {
+			$data = $object['data'] ?? [];
+			if ($object['schema'] !== 'deadlineInstance' || ($data['kind'] ?? '') !== 'statutory' || ($data['status'] ?? '') === 'completed') {
+				continue;
+			}
+
+			$case = null;
+			if (preg_match(pattern: '/^\{\{object:(.+)\.id\}\}$/', subject: ($data['case'] ?? ''), matches: $match) === 1) {
+				$case = ($cases[$match[1]] ?? null);
+			}
+
+			if ($case === null || isset($case['data']['deadline']) === false) {
+				continue;
+			}
+
+			$this->assertSame(expected: $case['data']['deadline'], actual: ($data['endDateCurrent'] ?? null), message: $object['key']);
+			$checked++;
+		}
+
+		$this->assertGreaterThan(expected: 5, actual: $checked);
+	}//end testEveryOpenStatutoryTermEndsOnItsCasesDeadline()
 }//end class

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\PaymentScheduleOverviewInterface;
 use OCA\Dossiq\Kernel\Contracts\PaymentScheduleRaiserInterface;
 use OCP\AppFramework\Controller;
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * The payment schedule of a case, for a reader of that case.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 class PaymentScheduleController extends Controller {
 
@@ -52,7 +52,7 @@ class PaymentScheduleController extends Controller {
 	 * @param IRequest                $request     The request.
 	 * @param PaymentScheduleOverviewInterface $overview    Reads the schedule.
 	 * @param IUserSession            $userSession The user session.
-	 * @param CaseAccessGuardInterface         $caseAccess  Per-case authorization guard.
+	 * @param CaseAccessQuestionInterface         $caseAccess  Per-case authorization guard.
 	 * @param PaymentScheduleRaiserInterface   $raiser      Raises an instalment with finance.
 	 */
 	public function __construct(
@@ -60,7 +60,7 @@ class PaymentScheduleController extends Controller {
 		IRequest $request,
 		private readonly PaymentScheduleOverviewInterface $overview,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly PaymentScheduleRaiserInterface $raiser,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -75,13 +75,13 @@ class PaymentScheduleController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
 	#[NoAdminRequired]
 	public function forCase(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not read this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -109,7 +109,7 @@ class PaymentScheduleController extends Controller {
 	public function advance(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 

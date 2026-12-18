@@ -174,16 +174,18 @@ test.describe('A case says what needs looking at, and who said so', () => {
 
 		// The marker: an advice request nobody answered by the date it was
 		// asked for. The CONDITION is seeded, never the marker, and it is
-		// seeded as its own object because `adviceRequest` points back at the
-		// case rather than living on it.
+		// seeded as its own `adviesAanvraag` object because a request points
+		// back at the case rather than living on it. Its deadline is past, so
+		// the advice timer may store it `expired` at once; that still counts
+		// as overdue, because expiry is not an answer.
 		await seed('marked', plainType)
 		markedAdvice = objectId(
-			await createObject(api, token, 'adviceRequest', {
+			await createObject(api, token, 'adviesAanvraag', {
 				case: cases.marked,
-				question: `${RUN_PREFIX} advies brandveiligheid`,
+				type: 'extern',
+				subject: `${RUN_PREFIX} advies brandveiligheid`,
 				advisor: 'brandweer',
-				requestedBy: 'admin',
-				status: 'open',
+				status: 'requested',
 				deadline: '2020-01-01',
 			}),
 		)
@@ -420,12 +422,17 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		// requirement names: may see the case, may not see the assessment.
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', READER, READER_PASSWORD)
-		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: HANDLER_GROUP } })
+		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: HANDLER_GROUP },
+		})
 		const joined = await provisioning.post(
 			`/ocs/v2.php/cloud/users/${READER}/groups?format=json`,
 			{ form: { groupid: HANDLER_GROUP } },
 		)
-		expect(joined.ok(), `the reader joins ${HANDLER_GROUP}: ${await joined.text()}`).toBeTruthy()
+		expect(
+			joined.ok(),
+			`the reader joins ${HANDLER_GROUP}: ${await joined.text()}`,
+		).toBeTruthy()
 		await provisioning.dispose()
 
 		const api = await playwright.request.newContext({
@@ -435,7 +442,11 @@ test.describe('A case says what needs looking at, and who said so', () => {
 			// after a 401 challenge, and OpenRegister answers an anonymous read
 			// of a case with 404, so the probe went out anonymous and read as
 			// "the handler is refused the whole case".
-			httpCredentials: { username: READER, password: READER_PASSWORD, send: 'always' },
+			httpCredentials: {
+				username: READER,
+				password: READER_PASSWORD,
+				send: 'always',
+			},
 		})
 
 		const response = await api.get(
@@ -530,7 +541,9 @@ test.describe('A case says what needs looking at, and who said so', () => {
 
 		await openCase(page, 'marked')
 		await expect(
-			page.locator('[data-testid="cn-attention-flag-marker-advice-request-overdue"]'),
+			page.locator(
+				'[data-testid="cn-attention-flag-marker-advice-request-overdue"]',
+			),
 		).toBeVisible({
 			timeout: 30_000,
 		})
@@ -567,10 +580,10 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
-		// The work: the advice arrived. No gesture anywhere touches the
-		// marker, and the case itself is saved only to trigger the derivation
-		// that reads the request again.
-		await updateObject(api, token, 'adviceRequest', markedAdvice, {
+		// The work: the advice arrived, late (expired -> received is allowed).
+		// No gesture anywhere touches the marker, and the case itself is saved
+		// only to trigger the derivation that reads the request again.
+		await updateObject(api, token, 'adviesAanvraag', markedAdvice, {
 			status: 'received',
 		})
 		await updateObject(api, token, 'case', cases.marked, {

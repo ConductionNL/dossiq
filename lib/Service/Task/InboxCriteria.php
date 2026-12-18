@@ -24,7 +24,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Db\TaskInboxSelection;
  * Builds the engine's inbox criteria from named filters.
  *
  * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class InboxCriteria {
 
@@ -58,7 +58,7 @@ final class InboxCriteria {
      * @return TaskInboxCriteria The criteria.
      *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function forFilters(array $criteria): TaskInboxCriteria {
         $parts = [

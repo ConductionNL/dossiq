@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
  * The start of a statutory term and its first stored instance.
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermStarts {
 
@@ -51,7 +51,7 @@ final class TermStarts {
 	 * @param TermDefinitions   $definitions What a case type's term definitions say.
 	 * @param TermInstanceStore $store       Where a term instance is written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermDefinitions $definitions,
@@ -75,7 +75,7 @@ final class TermStarts {
 	 * @throws NoTermDefinitionException When no TermijnDefinitie matches the zaaktype.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function begin(string $caseId, array $start): TermStart {
 		[$caseType, $startDate, $resolution] = [$start['caseType'], $start['startDate'], $start['resolution']];
@@ -99,7 +99,7 @@ final class TermStarts {
 	 *
 	 * @throws NoTermDefinitionException When the case type has no active definition.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function definitionToStart(TermStart $start): array {
 		$definitie = (($start->resolution['definition'] ?? null) ?? $this->definitions->activeFor(caseType: $start->caseType));
@@ -118,17 +118,19 @@ final class TermStarts {
 	/**
 	 * Store the new statutory term instance.
 	 *
-	 * @param TermStart $start The term start.
+	 * @param TermStart                 $start    The term start.
+	 * @param array<string, mixed>|null $instance The instance to store, as {@see self::instance()} built it
+	 *                                            and its caller completed it; null builds it here.
 	 *
 	 * @return array<string, mixed> The stored instance.
 	 *
 	 * @throws RuntimeException When the instance could not be persisted.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function store(TermStart $start): array {
-		$saved = $this->store->save(schemaConfigKey: 'termijn_instance_schema', object: $this->startedInstance(start: $start));
+	public function store(TermStart $start, ?array $instance = null): array {
+		$saved = $this->store->save(schemaConfigKey: 'termijn_instance_schema', object: ($instance ?? $this->startedInstance(start: $start)));
 		if ($saved === null) {
 			throw new RuntimeException(
 				'Failed to persist TermijnInstance for zaak "' . $start->caseId . '" (persistence unavailable)'
@@ -139,22 +141,55 @@ final class TermStarts {
 	}//end store()
 
 	/**
+	 * The end of a term that starts here: counted and rolled, as the stored instance carries it.
+	 *
+	 * The one place the end of a new statutory term is worked out, so the
+	 * forecast a case is created with ({@see StatutoryDeadlineForecast}) and
+	 * the instance stored a moment later cannot disagree.
+	 *
+	 * @param TermStart $start The term start.
+	 *
+	 * @return string The end date, `Y-m-d`.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function endDate(TermStart $start): string {
+		return $this->definitions
+			->endDateFor(start: $start->startDate, days: $start->durationDays, definitie: $start->definitie)
+			->format('Y-m-d');
+	}//end endDate()
+
+	/**
+	 * The new instance as it will be stored, before it is stored.
+	 *
+	 * Lets the caller complete it first (its engine timer), so the instance is
+	 * written once rather than created and then saved again.
+	 *
+	 * @param TermStart $start The term start.
+	 *
+	 * @return array<string, mixed> The instance.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function instance(TermStart $start): array {
+		return $this->startedInstance(start: $start);
+	}//end instance()
+
+	/**
 	 * The new instance: its definition, its kind, and its end counted and rolled.
 	 *
 	 * @param TermStart $start The term start.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function startedInstance(TermStart $start): array {
 		// COUNTED AND ROLLED IN ONE CALL. The Algemene termijnenwet roll used to
 		// sit here, one line below the count, and the two always ran together.
 		// They live together now, on the class that reads what the definition
 		// declares, so no caller can take the count without the roll.
-		$endDate = $this->definitions
-			->endDateFor(start: $start->startDate, days: $start->durationDays, definitie: $start->definitie)
-			->format('Y-m-d');
+		$endDate = $this->endDate(start: $start);
 
 		$instance = [
 			'case' => $start->caseId,

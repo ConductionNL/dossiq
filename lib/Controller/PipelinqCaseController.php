@@ -19,7 +19,7 @@
  * reader may not see. A browser calling pipelinq directly would have to
  * reimplement each of them, and the consumers would stay without a caller.
  *
- * Every case route checks the caller against the case first (CaseAccessGuard,
+ * Every case route checks the caller against the case first (CaseAccessQuestion,
  * fail closed). Filing onto another case needs mutation access on BOTH cases:
  * putting a call on a case is a change to that case.
  *
@@ -37,14 +37,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CorrespondenceLanguageConsumerInterface;
 use OCA\Dossiq\Kernel\Contracts\MilestoneRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\PartyKindConsumerInterface;
@@ -62,7 +62,7 @@ use OCP\IUserSession;
 /**
  * Read and act through pipelinq on a case, over the consumers.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 class PipelinqCaseController extends Controller {
 
@@ -77,7 +77,7 @@ class PipelinqCaseController extends Controller {
 	 * @param PartyKindConsumerInterface              $kinds       The kinds and the per-case-type acceptance.
 	 * @param CorrespondenceLanguageConsumerInterface $languages   The language to write in, with its reason.
 	 * @param MilestoneRepositoryInterface            $cases       Reads a case's type without the client supplying it.
-	 * @param CaseAccessGuardInterface                $access      Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface                $access      Per-case authorization (fails closed).
 	 * @param IUserSession                   $userSession The current session.
 	 * @param IL10N                          $l10n        The translations.
 	 */
@@ -88,7 +88,7 @@ class PipelinqCaseController extends Controller {
 		private readonly PartyKindConsumerInterface $kinds,
 		private readonly CorrespondenceLanguageConsumerInterface $languages,
 		private readonly MilestoneRepositoryInterface $cases,
-		private readonly CaseAccessGuardInterface $access,
+		private readonly CaseAccessQuestionInterface $access,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -102,7 +102,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @return JSONResponse `{source, kinds, available}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	#[NoAdminRequired]
 	public function partyKinds(string $caseId): JSONResponse {
@@ -128,7 +128,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @return JSONResponse `{available, language, rule, stated, sentence}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
 	#[NoAdminRequired]
 	public function partyLanguage(string $caseId, string $partyId): JSONResponse {
@@ -137,7 +137,7 @@ class PipelinqCaseController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -153,7 +153,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @no-admin-idor-exempt Reads one case type's declared party kinds: configuration every
 	 * signed-in user already reads to fill in a case form, with no case or party data in it.
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	#[NoAdminRequired]
 	public function caseTypePartyKinds(string $caseTypeId): JSONResponse {
@@ -181,7 +181,7 @@ class PipelinqCaseController extends Controller {
 	 *
 	 * @return JSONResponse `{declared: true}`, or the reason it was not written.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function declarePartyKinds(string $caseTypeId, array $kinds = []): JSONResponse {

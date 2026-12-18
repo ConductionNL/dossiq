@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Arms engine timers for existing in-flight TermijnInstances.
@@ -84,6 +85,7 @@ class ArmTermijnEngineTimers implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Arm OpenRegister engine timers for in-flight Dossiq termijnen';
 	}//end getName()
@@ -97,6 +99,7 @@ class ArmTermijnEngineTimers implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not available. Skipping termijn timer migration.');

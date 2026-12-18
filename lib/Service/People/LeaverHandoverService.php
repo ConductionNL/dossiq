@@ -69,6 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Previews and performs the handover of everything a leaver holds.
@@ -129,6 +130,7 @@ class LeaverHandoverService implements LeaverHandoverServiceInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
+	#[Override]
 	public function preview(string $fromUser): array {
 		$fromUser = trim($fromUser);
 		if ($fromUser === '') {
@@ -170,6 +172,7 @@ class LeaverHandoverService implements LeaverHandoverServiceInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-everything-a-leaver-holds-moves-in-one-act-req-hand-07
 	 */
+	#[Override]
 	public function execute(string $fromUser, string $toUser, string $actor): array {
 		$fromUser = trim($fromUser);
 		$toUser = trim($toUser);

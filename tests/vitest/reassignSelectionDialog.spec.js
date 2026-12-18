@@ -5,7 +5,7 @@
  *
  * Giving a selection of cases to another handler: the rehearsal sent, and the refusals shown.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -16,12 +16,19 @@ const preview = vi.fn()
 
 vi.mock('../../src/services/bulkJobApi.js', async (importOriginal) => {
 	const real = await importOriginal()
-	return { ACTION_REASSIGN: real.ACTION_REASSIGN, readRefusal: real.readRefusal, previewBulkJob: (...args) => preview(...args) }
+	return {
+		ACTION_REASSIGN: real.ACTION_REASSIGN,
+		readRefusal: real.readRefusal,
+		previewBulkJob: (...args) => preview(...args),
+	}
 })
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: plain('NcButton'),
@@ -30,9 +37,14 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextArea: plain('NcTextArea'),
 	NcTextField: plain('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnBulkJobProgress: plain('CnBulkJobProgress'), CnSelectionScope: plain('CnSelectionScope') }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnBulkJobProgress: plain('CnBulkJobProgress'),
+	CnDialog: plain('CnDialog'),
+	CnSelectionScope: plain('CnSelectionScope'),
+}))
 
-const { default: ReassignSelectionDialog } = await import('../../src/dialogs/ReassignSelectionDialog.vue')
+const { default: ReassignSelectionDialog } =
+	await import('../../src/dialogs/ReassignSelectionDialog.vue')
 
 /**
  * Mount the dialog over a selection.
@@ -41,7 +53,12 @@ const { default: ReassignSelectionDialog } = await import('../../src/dialogs/Rea
  */
 function dialog() {
 	return mount(ReassignSelectionDialog, {
-		props: { open: true, selectedIds: [4, 'c-5'], matchingTotal: 40, filters: { status: 'open' } },
+		props: {
+			open: true,
+			selectedIds: [4, 'c-5'],
+			matchingTotal: 40,
+			filters: { status: 'open' },
+		},
 	})
 }
 
@@ -90,7 +107,9 @@ describe('ReassignSelectionDialog', () => {
 
 		await w.vm.rehearse()
 
-		expect(preview.mock.calls[0][0].selection).toEqual({ query: { status: 'open' } })
+		expect(preview.mock.calls[0][0].selection).toEqual({
+			query: { status: 'open' },
+		})
 	})
 
 	it('explains a missing justification, passes other refusals on, and falls back', async () => {
@@ -98,11 +117,23 @@ describe('ReassignSelectionDialog', () => {
 		w.vm.handler = 'marieke'
 		w.vm.justification = 'x'
 
-		preview.mockImplementationOnce(() => Promise.reject({ response: { data: { reason: 'justification-required', error: 'ignored' } } }))
+		preview.mockImplementationOnce(() =>
+			Promise.reject({
+				response: {
+					data: { reason: 'justification-required', error: 'ignored' },
+				},
+			}),
+		)
 		await w.vm.rehearse()
-		expect(w.vm.error).toBe('Say why these cases are moving. The reason is kept with the act.')
+		expect(w.vm.error).toBe(
+			'Say why these cases are moving. The reason is kept with the act.',
+		)
 
-		preview.mockImplementationOnce(() => Promise.reject({ response: { data: { error: 'Marieke is not a handler here' } } }))
+		preview.mockImplementationOnce(() =>
+			Promise.reject({
+				response: { data: { error: 'Marieke is not a handler here' } },
+			}),
+		)
 		await w.vm.rehearse()
 		expect(w.vm.error).toBe('Marieke is not a handler here')
 

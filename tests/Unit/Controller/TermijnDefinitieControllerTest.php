@@ -25,6 +25,7 @@ use OCA\Dossiq\Controller\TermijnDefinitieController;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -130,6 +131,7 @@ class TermijnDefinitieControllerTest extends TestCase {
 				return ['id' => ($id ?? 'new')] + $data;
 			}
 		);
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 't-1'], 'id' => 't-1', 'name' => 'Oud', 'legalBasis' => 'Awb 4:13']]);
 		$controller = $this->controller(params: $params);
 
 		$created = $controller->create();
@@ -142,12 +144,14 @@ class TermijnDefinitieControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $controller->updateLegacyPath(id: 't-1')->getStatus());
 
 		$body = ['name' => 'Bezwaar', 'days' => 42];
+		// An update lays the body over the stored row: the fields it leaves out stay.
+		$merged = ['name' => 'Bezwaar', 'legalBasis' => 'Awb 4:13', 'days' => 42];
 		$this->assertSame(
 			[
 				['termijn_definitie_schema', $body, null],
 				['termijn_definitie_schema', $body, null],
-				['termijn_definitie_schema', $body, 't-1'],
-				['termijn_definitie_schema', $body, 't-1'],
+				['termijn_definitie_schema', $merged, 't-1'],
+				['termijn_definitie_schema', $merged, 't-1'],
 			],
 			$calls
 		);
@@ -174,6 +178,7 @@ class TermijnDefinitieControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureIs500AndLogged(): void {
+		$this->registry->method('list')->willReturn([['id' => 't-1']]);
 		$this->registry->method('save')->willThrowException(new \LogicException('schema niet ingesteld'));
 		$this->logger->expects($this->once())->method('error')
 			->with('Failed to save TermijnDefinitie: schema niet ingesteld', ['app' => 'dossiq']);
@@ -183,4 +188,34 @@ class TermijnDefinitieControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertSame(['message' => 'Failed to save term definition: schema niet ingesteld'], $response->getData());
 	}//end testAnUnexpectedFailureIs500AndLogged()
+
+	/**
+	 * An update of a definition that does not exist is 404 and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownDefinitionIs404AndNothingIsSaved(): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 't-1'], 'id' => 't-1']]);
+		$this->registry->expects($this->never())->method('save');
+
+		$response = $this->controller(params: ['days' => 70])->update(id: 'made-up');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Not found'], $response->getData());
+	}//end testAnUnknownDefinitionIs404AndNothingIsSaved()
+
+	/**
+	 * A body the schema refuses is 422 with OpenRegister's message, not a logged 500.
+	 *
+	 * @return void
+	 */
+	public function testASchemaRefusalIs422(): void {
+		$this->registry->method('save')->willThrowException(new ValidationException('The required properties (legalBasis, validFrom) are missing.'));
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller(params: ['caseType' => 'x'])->create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame(['message' => 'The required properties (legalBasis, validFrom) are missing.'], $response->getData());
+	}//end testASchemaRefusalIs422()
 }//end class

@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use OCP\IUser;
  * The intake declaration of one case type.
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class IntakeDeclarationView {
 
@@ -43,7 +43,7 @@ class IntakeDeclarationView {
 	 * @param IntakeFormDeclarations    $form             What the form must ask.
 	 * @param IntakeRoutingDeclarations $routing          Where the case may go.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly CaseTypeResolverInterface $caseTypeResolver,
@@ -61,7 +61,7 @@ class IntakeDeclarationView {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function declarationOf(string $caseTypeId, IUser $user): ?array {
 		$caseType = $this->caseTypeResolver->effectiveCaseType(caseTypeId: $caseTypeId);

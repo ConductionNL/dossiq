@@ -8,7 +8,7 @@
  * what it was, attach a capture, declare a case major and close its channel.
  *
  * Every endpoint is `#[NoAdminRequired]` and authenticated, and every one of
- * them asks {@see CaseAccessGuard} for the case first, so a user can only act
+ * them asks {@see CaseAccessQuestion} for the case first, so a user can only act
  * on a case they may already act on. Reads use the read guard and writes the
  * mutation guard.
  *
@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCaptureServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseConversationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MajorCaseDeclarationInterface;
@@ -79,7 +79,7 @@ class CaseConversationController extends Controller {
 	 * @param CaseConversationServiceInterface  $conversations   Conversations and the record they leave.
 	 * @param MajorCaseDeclarationInterface     $major           Declaring a case major, and closing its channel.
 	 * @param CaseCaptureServiceInterface       $captures        Voice notes and screen captures.
-	 * @param CaseAccessGuardInterface          $caseAccessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface          $caseAccessGuard Per-case authorization, failing closed.
 	 * @param IUserSession             $userSession     Current user session.
 	 * @param LoggerInterface          $logger          Logger, used by the refusal translator.
 	 */
@@ -88,7 +88,7 @@ class CaseConversationController extends Controller {
 		private readonly CaseConversationServiceInterface $conversations,
 		private readonly MajorCaseDeclarationInterface $major,
 		private readonly CaseCaptureServiceInterface $captures,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -117,7 +117,7 @@ class CaseConversationController extends Controller {
 	/**
 	 * Start a live conversation from a case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 	 *
 	 * @param string      $caseId  Case UUID.
 	 * @param string|null $subject What the conversation is about.
@@ -149,7 +149,7 @@ class CaseConversationController extends Controller {
 	/**
 	 * Record that a conversation ended: who joined, and for how long.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 	 *
 	 * @param string        $caseId          Case UUID, from the URL.
 	 * @param string        $roomId          The Talk conversation id, from the body.
@@ -180,7 +180,7 @@ class CaseConversationController extends Controller {
 	/**
 	 * Attach a voice note or a screen capture to a case, or to a task on it.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 	 *
 	 * @param string      $caseId   Case UUID.
 	 * @param string      $fileName The file the recorder produced.
@@ -220,7 +220,7 @@ class CaseConversationController extends Controller {
 	/**
 	 * Declare a case major, opening exactly one working channel.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 	 *
 	 * @param string $caseId Case UUID.
 	 *
@@ -247,7 +247,7 @@ class CaseConversationController extends Controller {
 	/**
 	 * Close a major case's working channel, keeping what was said on the case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 	 *
 	 * @param string $caseId Case UUID.
 	 *
@@ -281,7 +281,7 @@ class CaseConversationController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['ok' => false, 'reason' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 

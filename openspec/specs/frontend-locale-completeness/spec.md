@@ -30,19 +30,20 @@ translation key. Dutch text MUST NOT be used directly as a translation key.
 
 ### Requirement: en.json and nl.json key sets match
 
-`l10n/en.json` and `l10n/nl.json` MUST contain the same set of translation keys — every key
-present in one MUST be present in the other with a non-empty value.
+`l10n/source/en.json` and `l10n/source/nl.json`, the catalogues a person edits, MUST contain
+the same set of translation keys — every key present in one MUST be present in the other with
+a non-empty value.
 
 #### Scenario: No missing Dutch translation
 
-- **GIVEN** a translation key exists in `l10n/en.json`
-- **WHEN** `l10n/nl.json` is checked for the same key
+- **GIVEN** a translation key exists in `l10n/source/en.json`
+- **WHEN** `l10n/source/nl.json` is checked for the same key
 - **THEN** the key MUST be present with a non-empty Dutch translation
 - **AND** a Dutch-locale user MUST NOT see the raw English key literal as fallback text
 
 #### Scenario: Coverage check is automated
 
-- **GIVEN** a new translation key is added to `en.json` without a corresponding `nl.json` entry
+- **GIVEN** a new translation key is added to `l10n/source/en.json` without a corresponding `l10n/source/nl.json` entry
 - **WHEN** `npm run test:l10n` is executed
 - **THEN** the check MUST fail, reporting the specific key(s) missing from `nl.json`
 
@@ -55,7 +56,6 @@ own labels. A Dutch reader SHALL see the case page's tabs and the panels under
 them in Dutch.
 
 #### Scenario: The case tabs are Dutch
-@e2e exclude {the translation pass runs on the built manifest before render; asserted for both structure profiles in tests/vitest/dutchCopyOnTheCasePage.spec.js and checked live with a screenshot}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open a case
@@ -63,7 +63,6 @@ them in Dutch.
 - **AND** the first panel SHALL be headed "Kerngegevens van de zaak"
 
 #### Scenario: The dashboard captions are Dutch
-@e2e exclude {asserted on the translated manifest in tests/vitest/dutchCopyOnTheCasePage.spec.js}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open the Dashboard
@@ -76,7 +75,6 @@ SHALL show the translated sentence for that code and not the server's English
 `error`.
 
 #### Scenario: A failed gesture reads Dutch
-@e2e exclude {the failure needs a server fault to provoke; the code mapping is asserted in tests/vitest/dutchCopyOnTheCasePage.spec.js}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** a pause, resume or extend fails on the server with `change_failed`
@@ -90,14 +88,12 @@ relabels reads in the reader's language on the create form, the edit form and
 the case panels.
 
 #### Scenario: The requester field reads Aanvrager
-@e2e exclude {the translation pass runs on the built manifest before render; asserted for both structure profiles in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live with a screenshot}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open the new case form, the case edit form or the case's Overview tab
 - **THEN** the requester field SHALL be labelled "Aanvrager"
 
 #### Scenario: The term card has one Dutch heading
-@e2e exclude {asserted on the translated manifest in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live with a screenshot}
 
 - **GIVEN** a reader whose language is Dutch, in the simple structure
 - **WHEN** they open a case
@@ -110,7 +106,6 @@ translated on the server, so the lifecycle dialog shows it in the reader's
 language.
 
 #### Scenario: An act that needs an administrator
-@e2e exclude {needs a non-admin user on a case type without a declared group; the translation is asserted in tests/Unit/Service/CaseLifecycleGateTest.php}
 
 - **GIVEN** a reader whose language is Dutch who is not an administrator
 - **WHEN** they open the lifecycle dialog on a case whose type declares no group for archiving
@@ -132,3 +127,28 @@ A refusal's `message` SHALL be its sentence translated through the reader's tran
 - **GIVEN** a request with no translator available
 - **WHEN** the same refusal is answered
 - **THEN** `message` is "Pick a result before closing this case."
+
+### Requirement: The server catalogue holds only what PHP translates (REQ-FLC-014)
+
+`l10n/<lang>.json`, the file Nextcloud's PHP side decodes whole, SHALL be generated from
+`l10n/source/<lang>.json` and SHALL hold only the keys the server tree can translate
+(`scripts/backend-l10n-keys.js`), without the entries whose value equals their key. The
+browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
+
+#### Scenario: A server string stays translated
+
+- **GIVEN** a string PHP translates, with a Dutch value in `l10n/source/nl.json`
+- **WHEN** `npm run l10n:build` runs
+- **THEN** `l10n/nl.json` carries that key with the Dutch value
+
+#### Scenario: A frontend-only string leaves the server file
+
+- **GIVEN** a string only the browser translates
+- **WHEN** `npm run l10n:build` runs
+- **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
+
+#### Scenario: A stale server file fails the gate
+
+- **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
+- **WHEN** `npm run check:l10n-js` runs
+- **THEN** it exits 1 naming `l10n/nl.json`

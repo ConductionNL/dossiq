@@ -72,6 +72,13 @@ class WorkflowVariantLifecycleTest extends TestCase {
 	private array $pins = [];
 
 	/**
+	 * The uuids whose save the fake repository refuses (answers null).
+	 *
+	 * @var array<int, string>
+	 */
+	private array $refused = [];
+
+	/**
 	 * The case type row the repository answers with.
 	 *
 	 * @var array<string, mixed>
@@ -110,8 +117,12 @@ class WorkflowVariantLifecycleTest extends TestCase {
 		$this->repository->method('isConfiguredFor')->willReturn(true);
 		$this->repository->method('nextVersionFor')->willReturn(2);
 		$this->repository->method('save')->willReturnCallback(
-			function (array $payload, ?string $uuid = null): array {
+			function (array $payload, ?string $uuid = null): ?array {
 				$uuid = ($uuid ?? 'new-row');
+				if (in_array($uuid, $this->refused, true) === true) {
+					return null;
+				}
+
 				$this->saves[] = [$uuid, $payload];
 				$this->rows[$uuid] = array_merge(($this->rows[$uuid] ?? ['id' => $uuid]), $payload);
 				return $this->rows[$uuid];
@@ -416,4 +427,44 @@ class WorkflowVariantLifecycleTest extends TestCase {
 
 		self::assertNull($this->service->deprecate(id: 'reg-1'));
 	}//end testACaseTypeIsNeverLeftWithoutAnyRoute()
+
+	/**
+	 * When the previous version of the route cannot be retired, the draft is
+	 * not published and the default route is not moved.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRetirementPublishesNothing(): void {
+		$this->rows = [
+			'reg-1' => $this->row('reg-1', 'regulier', WorkflowDefinitionService::STATUS_PUBLISHED, true),
+			'reg-2' => $this->row('reg-2', 'regulier', WorkflowDefinitionService::STATUS_DRAFT, false, 2),
+		];
+		$this->caseType['workflowDefinition'] = 'reg-1';
+		$this->refused = ['reg-1'];
+
+		self::assertNull($this->service->publish(id: 'reg-2'));
+		self::assertSame([], $this->saves, 'the draft is not flipped to published');
+		self::assertSame([], $this->pins);
+		self::assertSame(WorkflowDefinitionService::STATUS_DRAFT, $this->rows['reg-2']['lifecycleStatus']);
+	}//end testARefusedRetirementPublishesNothing()
+
+	/**
+	 * When the draft itself cannot be saved as published, the publish answers
+	 * null and the default route is not pointed at it.
+	 *
+	 * @return void
+	 */
+	public function testARefusedPublishSaveMovesNoDefault(): void {
+		$this->rows = [
+			'reg-1' => $this->row('reg-1', 'regulier', WorkflowDefinitionService::STATUS_PUBLISHED, true),
+			'reg-2' => $this->row('reg-2', 'regulier', WorkflowDefinitionService::STATUS_DRAFT, false, 2),
+		];
+		$this->caseType['workflowDefinition'] = 'reg-1';
+		$this->refused = ['reg-2'];
+
+		self::assertNull($this->service->publish(id: 'reg-2'));
+		self::assertSame([], $this->pins);
+		self::assertSame('reg-1', $this->caseType['workflowDefinition']);
+	}//end testARefusedPublishSaveMovesNoDefault()
 }//end class
+

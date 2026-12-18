@@ -41,6 +41,7 @@ namespace OCA\Dossiq\Service\CaseType;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeVersionChainInterface;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Support\TranslatedText;
+use Override;
 
 /**
  * Reads a case type's version chain, newest version first.
@@ -80,6 +81,7 @@ class CaseTypeVersionChain implements CaseTypeVersionChainInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function versionsOf(string $caseTypeId): array {
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);
 		if ($caseType === []) {

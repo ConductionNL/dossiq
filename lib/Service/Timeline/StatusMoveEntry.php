@@ -124,7 +124,7 @@ class StatusMoveEntry {
 	 * entry carries it in its fields, and the handler's sentence names it.
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function recordMove(string $caseId, array $move): void {
 		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $move['to']);
@@ -193,7 +193,7 @@ class StatusMoveEntry {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function sentence(array $move, string $publicLabel): string {
 		if ($publicLabel !== '') {
@@ -226,7 +226,7 @@ class StatusMoveEntry {
 	 *
 	 * @return string The name, the id, or '' when nothing was asked for.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function statusName(string $statusTypeId): string {
 		return $this->statusNames->nameOf(statusTypeId: $statusTypeId);

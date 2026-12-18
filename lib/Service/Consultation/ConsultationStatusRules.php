@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The status graph, the advice types, the blocking rule and the mirroring obligation of an advice request.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ConsultationStatusRules {
 
@@ -74,6 +74,19 @@ final class ConsultationStatusRules {
 	];
 
 	/**
+	 * The status an answer writes.
+	 */
+	private const ANSWERED = 'advice_uitgebracht';
+
+	/**
+	 * The forward step out of each status that comes before the answer.
+	 */
+	private const FORWARD_STEPS = [
+		'open' => 'received',
+		'received' => 'in_handling',
+	];
+
+	/**
 	 * The statuses in which a request no longer holds its case.
 	 */
 	private const RELEASED_STATUSES = ['advice_uitgebracht', 'closed', 'withdrawn'];
@@ -87,7 +100,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @throws RuntimeException If the status is unknown.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertKnownStatus(string $newStatus): void {
 		if (in_array($newStatus, self::VALID_STATUSES, true) === false) {
@@ -109,7 +122,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @throws RuntimeException If the graph refuses the move.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertMove(string $current, string $newStatus): void {
 		if (array_key_exists($current, self::STATUS_TRANSITIONS) === false) {
@@ -122,6 +135,43 @@ final class ConsultationStatusRules {
 	}//end assertMove()
 
 	/**
+	 * The statuses a request walks through, in order, before its answer is written.
+	 *
+	 * The declared lifecycle lets an answer be given from in_handling only, so
+	 * an advisor who answers a request that is still open or received first
+	 * takes the declared steps to in_handling (receipt, then work). A request
+	 * already answered, closed or withdrawn takes no answer. A stored status
+	 * outside the graph, or none, does not constrain the answer, as in assertMove().
+	 *
+	 * @param string $current The stored status, empty when absent.
+	 *
+	 * @return array<int, string> The statuses to write before the answer, in order.
+	 *
+	 * @throws RuntimeException If the request no longer takes an answer.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function stepsBeforeAnswer(string $current): array {
+		if (array_key_exists($current, self::STATUS_TRANSITIONS) === false) {
+			return [];
+		}
+
+		$steps  = [];
+		$status = $current;
+		while (in_array(self::ANSWERED, self::STATUS_TRANSITIONS[$status], true) === false) {
+			$next = (self::FORWARD_STEPS[$status] ?? null);
+			if ($next === null) {
+				throw new RuntimeException('Consultation no longer takes an answer: ' . $current);
+			}
+
+			$steps[] = $next;
+			$status  = $next;
+		}
+
+		return $steps;
+	}//end stepsBeforeAnswer()
+
+	/**
 	 * The advice type of a response, refused when it is not a declared type.
 	 *
 	 * @param array<string, mixed> $response Response data (advice, notes, terms).
@@ -130,7 +180,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @throws RuntimeException If the advice type is unknown.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function adviceOf(array $response): mixed {
 		$advies = $response['advice'] ?? '';
@@ -149,7 +199,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function blocks(array $consultation): bool {
 		if (($consultation['mandatory'] ?? false) !== true) {
@@ -173,7 +223,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @return array<string, string>|null The obligation to place.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mirroringObligation(string $consultationId, array $data): ?array {
 		if (($data['mandatory'] ?? false) !== true) {

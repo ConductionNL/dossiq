@@ -21,6 +21,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Which kinds of party a case type accepts, and who says so.
@@ -36,7 +37,7 @@ use Throwable;
  * party at all". The fallback is what the app shipped last week and it keeps
  * working; it is simply not offered BESIDE pipelinq's when pipelinq answers.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
  */
 class PartyKindConsumer implements PartyKindConsumerInterface {
 	use SearchesObjects;
@@ -81,7 +82,7 @@ class PartyKindConsumer implements PartyKindConsumerInterface {
 	 * @param string $caseType The case type's key.
 	 *
 	 * @return string The target.
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	public function targetFor(string $caseType): string {
 		return self::TARGET_PREFIX . trim($caseType);
@@ -95,8 +96,9 @@ class PartyKindConsumer implements PartyKindConsumerInterface {
 	 * @return array{source: string, kinds: array<int, array<string, mixed>>}
 	 *   The kinds and who answered: `pipelinq` or `dossiq`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
+	#[Override]
 	public function kindsFor(string $caseType): array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::PARTY_KINDS,
@@ -133,8 +135,9 @@ class PartyKindConsumer implements PartyKindConsumerInterface {
 	 * @return array{source: string, kinds: array<int, array<string, mixed>>}
 	 *   Every kind and who answered: `pipelinq` or `dossiq`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
+	#[Override]
 	public function vocabulary(): array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::PARTY_KINDS,
@@ -165,8 +168,9 @@ class PartyKindConsumer implements PartyKindConsumerInterface {
 	 *
 	 * @return array<int, string>|null The declared codes, or null.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
+	#[Override]
 	public function acceptanceOf(string $caseType): ?array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::PARTY_KINDS,
@@ -193,8 +197,9 @@ class PartyKindConsumer implements PartyKindConsumerInterface {
 	 *
 	 * @return array{declared: bool, target: string, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
+	#[Override]
 	public function declareAcceptance(string $caseType, array $kinds): array {
 		$target = $this->targetFor(caseType: $caseType);
 
@@ -397,7 +402,7 @@ class PartyKindConsumer implements PartyKindConsumerInterface {
 	 * The two are not merged here, deliberately.
 	 *
 	 * @return array<int, array<string, mixed>> The `linkRoles` entries.
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 	 */
 	public function roles(): array {
 		return $this->vocabulary->roles();

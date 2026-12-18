@@ -35,8 +35,7 @@
 				class="rebind-impact__row"
 				:data-testid="`case-rebind-dropped-${row.name}`">
 				<p>
-					<strong>{{ row.name }}</strong
-					>: {{ row.value }}
+					<strong>{{ row.name }}</strong>: {{ row.value }}
 				</p>
 				<p class="rebind-impact__note">
 					{{ droppedReason(row) }}
@@ -279,12 +278,21 @@ export default {
 		 * @spec openspec/specs/zaaktype-versioning/spec.md
 		 */
 		requiredField(row) {
-			const types = { choice: 'select', boolean: 'switch', number: 'number', integer: 'number', date: 'date', 'date-time': 'datetime-local', email: 'email', url: 'url' }
+			const types = {
+				choice: 'select',
+				boolean: 'switch',
+				number: 'number',
+				integer: 'number',
+				date: 'date',
+				'date-time': 'datetime-local',
+				email: 'email',
+				url: 'url',
+			}
 			return {
 				key: row.name,
 				label: row.name,
 				type: types[row.kind] || 'text',
-				options: row.kind === 'choice' ? (row.choices || []) : undefined,
+				options: row.kind === 'choice' ? row.choices || [] : undefined,
 			}
 		},
 

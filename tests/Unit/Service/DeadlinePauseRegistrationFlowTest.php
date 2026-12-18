@@ -170,6 +170,24 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 	}//end testAResumeClearsThePauseAndRecordsTheUnusedDays()
 
 	/**
+	 * A handler's resume records their reason and how many days the case was suspended (CM-17b).
+	 *
+	 * @return void
+	 */
+	public function testAResumeWithAReasonRecordsItAndTheDaysSuspended(): void {
+		$sentences = [];
+		foreach (['2026-11-04' => 'Termijn hervat na 3 dagen opschorting: Gegevens ontvangen', '2026-11-02' => 'Termijn hervat na 1 dag opschorting: Gegevens ontvangen'] as $day => $sentence) {
+			$this->calls = [];
+			$this->instance = ['id' => 't1', 'status' => 'paused', 'endDateCurrent' => '2026-11-20', 'pauzeStartDatum' => '2026-11-01', 'pauzeDuurDagen' => 10];
+			$this->service(timers: null)->resumeAfterPauze(termInstanceId: 't1', aanvullingDatum: new DateTimeImmutable($day . 'T15:30:00'), reason: '  Gegevens ontvangen ');
+			$sentences[] = $this->calls[1][4];
+			self::assertSame($sentence, $this->calls[1][4]);
+		}
+
+		self::assertCount(2, $sentences);
+	}//end testAResumeWithAReasonRecordsItAndTheDaysSuspended()
+
+	/**
 	 * A missing instance and a running one cannot be resumed.
 	 *
 	 * @return void

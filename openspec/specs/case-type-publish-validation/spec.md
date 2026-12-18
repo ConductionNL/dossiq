@@ -185,7 +185,6 @@ The system SHALL pin the walk with unit tests pairing every refusal with
 an acceptance, so a guard that refused every case type could not pass.
 
 #### Scenario: unit tests cover every refusal and its control
-@e2e exclude Unit tests are the assertion; an e2e run would only restate them.
 
 - **GIVEN** the `CaseTypeReachabilityTest` suite
 - **WHEN** `composer test` runs

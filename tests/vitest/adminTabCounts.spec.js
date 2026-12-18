@@ -21,7 +21,7 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}`
  * @param {object|Error} body The JSON body, or an error its read throws.
  * @return {object} The response.
  */
-function answer (status, body) {
+function answer(status, body) {
 	const read = vi.fn(async () => {
 		if (body instanceof Error) {
 			throw body
@@ -40,10 +40,15 @@ describe('the admin tab counts', () => {
 		globalThis.fetch = (...args) => get(...args)
 	})
 
-	it('counts dossiq\'s connections and the map layers from the list totals', async () => {
-		get.mockImplementation(async (url) => answer(200, { total: url.includes('app_connection') ? 9 : 4 }))
+	it("counts dossiq's connections and the map layers from the list totals", async () => {
+		get.mockImplementation(async (url) =>
+			answer(200, { total: url.includes('app_connection') ? 9 : 4 }),
+		)
 
-		expect(await fetchAdminTabCounts()).toEqual({ integrations: 9, 'map-layers': 4 })
+		expect(await fetchAdminTabCounts()).toEqual({
+			integrations: 9,
+			'map-layers': 4,
+		})
 		const urls = get.mock.calls.map(([url]) => url)
 		expect(urls).toEqual([
 			'/index.php/apps/openregister/api/objects/integriq/app_connection?app=dossiq&_limit=1',
@@ -60,9 +65,11 @@ describe('the admin tab counts', () => {
 		expect(get).toHaveBeenCalledTimes(2)
 	})
 
-	it('leaves a tab without a number when its list cannot be read, and reads the refusal\'s body', async () => {
+	it("leaves a tab without a number when its list cannot be read, and reads the refusal's body", async () => {
 		const refused = answer(404, { message: 'Register not found' })
-		get.mockImplementation(async (url) => (url.includes('app_connection') ? refused : answer(200, {})))
+		get.mockImplementation(async (url) =>
+			url.includes('app_connection') ? refused : answer(200, {}),
+		)
 
 		expect(await fetchAdminTabCounts()).toEqual({})
 		expect(refused.read).toHaveBeenCalled()
@@ -82,7 +89,9 @@ describe('the admin tab counts', () => {
 
 describe('the house style logo field', () => {
 	it('reads Other logo on its upload button, as the board draws it', () => {
-		const logo = houseStyleFields((app, text) => text).find((field) => field.key === 'logo')
+		const logo = houseStyleFields((app, text) => text).find(
+			(field) => field.key === 'logo',
+		)
 
 		expect(logo.uploadLabel).toBe('Other logo')
 	})

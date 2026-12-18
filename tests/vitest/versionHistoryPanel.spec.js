@@ -16,7 +16,7 @@
  * Handed neither prop, it refuses by name rather than rendering the empty
  * version list, because "no versions" and "no file" are different sentences.
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
@@ -28,7 +28,11 @@ const mockRequest = vi.fn()
 const mockGet = vi.fn()
 
 vi.mock('@nextcloud/axios', () => ({
-	default: { request: (...a) => mockRequest(...a), get: (...a) => mockGet(...a), post: vi.fn() },
+	default: {
+		request: (...a) => mockRequest(...a),
+		get: (...a) => mockGet(...a),
+		post: vi.fn(),
+	},
 }))
 vi.mock('@nextcloud/router', () => ({
 	generateRemoteUrl: (u) => u,
@@ -74,15 +78,30 @@ const { default: VersionHistoryPanel } =
 /** The case route's answer: two earlier versions, newest first. */
 const VERSIONS = {
 	versions: [
-		{ revision: '1788347200', timestamp: '2026-09-02T10:00:00+00:00', size: null, author: '' },
-		{ revision: '1788260800', timestamp: '2026-09-01T10:00:00+00:00', size: null, author: '' },
+		{
+			revision: '1788347200',
+			timestamp: '2026-09-02T10:00:00+00:00',
+			size: null,
+			author: '',
+		},
+		{
+			revision: '1788260800',
+			timestamp: '2026-09-01T10:00:00+00:00',
+			size: null,
+			author: '',
+		},
 	],
 }
 
 /** The same with the author and the byte count a real backend sends. */
 const FULL_VERSIONS = {
 	versions: [
-		{ revision: '1788260800', timestamp: '2026-09-01T10:00:00+00:00', size: 2048, author: 'bkeeper' },
+		{
+			revision: '1788260800',
+			timestamp: '2026-09-01T10:00:00+00:00',
+			size: 2048,
+			author: 'bkeeper',
+		},
 	],
 }
 
@@ -93,9 +112,11 @@ const FULL_VERSIONS = {
  * @return {void}
  */
 function answering(versions) {
-	mockGet.mockImplementation((url) => Promise.resolve({
-		data: url.endsWith('/dossier') ? { informatieobjecten: [] } : versions,
-	}))
+	mockGet.mockImplementation((url) =>
+		Promise.resolve({
+			data: url.endsWith('/dossier') ? { informatieobjecten: [] } : versions,
+		}),
+	)
 }
 
 /** The calls that read versions, not the dossier listing. */
@@ -116,24 +137,32 @@ describe('VersionHistoryPanel', () => {
 			id: 'zio-1',
 			informatieobject: { fileId: 42, status: 'draft' },
 		}
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', row },
+		})
 		await flushPromises()
 
-		expect(versionReads()).toEqual([['/apps/dossiq/api/cases/case-7/files/42/versions']])
+		expect(versionReads()).toEqual([
+			['/apps/dossiq/api/cases/case-7/files/42/versions'],
+		])
 		expect(wrapper.vm.versions).toHaveLength(2)
 	})
 
 	// Decision 29 Nov 2026 (a): the reader's versions DAV holds no version of
 	// a dossier file, so the panel must never ask it again.
 	it('sends no DAV request at all', async () => {
-		mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', fileId: 42 } })
+		mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', fileId: 42 },
+		})
 		await flushPromises()
 
 		expect(mockRequest).not.toHaveBeenCalled()
 	})
 
 	it('reads nothing without a case to read the file through', async () => {
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42 } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, fileId: 42 },
+		})
 		await flushPromises()
 
 		expect(versionReads()).toHaveLength(0)
@@ -167,13 +196,17 @@ describe('VersionHistoryPanel', () => {
 		const axios = (await import('@nextcloud/axios')).default
 		axios.post = post
 		const row = { informatieobject: { fileId: 42, status: 'draft' } }
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', row },
+		})
 		await flushPromises()
 		mockGet.mockClear()
 
 		await wrapper.vm.restoreVersion({ id: '1788260800' })
 
-		expect(post).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-7/files/42/versions/1788260800/restore')
+		expect(post).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-7/files/42/versions/1788260800/restore',
+		)
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
 		expect(versionReads()).toHaveLength(1)
 	})
@@ -183,7 +216,9 @@ describe('VersionHistoryPanel', () => {
 		const axios = (await import('@nextcloud/axios')).default
 		axios.post = post
 		const row = { informatieobject: { fileId: 42, status: 'final' } }
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', row },
+		})
 		await flushPromises()
 
 		await wrapper.vm.restoreVersion({ id: '1788260800' })
@@ -205,11 +240,18 @@ describe('VersionHistoryPanel', () => {
 describe('VersionHistoryPanel handed a file id', () => {
 	it('reads the versions of the fileId the files browser clicked', async () => {
 		const wrapper = mount(VersionHistoryPanel, {
-			props: { open: true, caseId: 'case-7', fileId: 77, fileName: 'besluit.pdf' },
+			props: {
+				open: true,
+				caseId: 'case-7',
+				fileId: 77,
+				fileName: 'besluit.pdf',
+			},
 		})
 		await flushPromises()
 
-		expect(versionReads()).toEqual([['/apps/dossiq/api/cases/case-7/files/77/versions']])
+		expect(versionReads()).toEqual([
+			['/apps/dossiq/api/cases/case-7/files/77/versions'],
+		])
 		expect(wrapper.vm.versions).toHaveLength(2)
 	})
 
@@ -272,10 +314,14 @@ describe('VersionHistoryPanel handed a file id', () => {
 	})
 
 	it('lists nothing when the route refuses', async () => {
-		mockGet.mockImplementation((url) => (url.endsWith('/dossier')
-			? Promise.resolve({ data: { informatieobjecten: [] } })
-			: Promise.reject(new Error('403'))))
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', fileId: 42 } })
+		mockGet.mockImplementation((url) =>
+			url.endsWith('/dossier')
+				? Promise.resolve({ data: { informatieobjecten: [] } })
+				: Promise.reject(new Error('403')),
+		)
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', fileId: 42 },
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.versions).toEqual([])
@@ -293,20 +339,39 @@ describe('VersionHistoryPanel handed a file id', () => {
 	})
 
 	it('maps each route row into the same shape, numbered newest first', () => {
-		const wrapper = mount(VersionHistoryPanel, { props: { open: false, fileId: 42 } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: false, fileId: 42 },
+		})
 		const data = {
 			versions: [
-				{ revision: 'a', timestamp: '2026-09-01T10:00:00+00:00', size: 0, author: 'anna' },
+				{
+					revision: 'a',
+					timestamp: '2026-09-01T10:00:00+00:00',
+					size: 0,
+					author: 'anna',
+				},
 				{ timestamp: 'x' },
 				{ revision: 'b' },
 			],
 		}
 
 		expect(wrapper.vm.parseVersions(data)).toEqual([
-			{ id: 'a', number: 2, timestamp: '2026-09-01T10:00:00+00:00', author: 'anna', size: 0 },
+			{
+				id: 'a',
+				number: 2,
+				timestamp: '2026-09-01T10:00:00+00:00',
+				author: 'anna',
+				size: 0,
+			},
 			{ id: 'b', number: 1, timestamp: '', author: '', size: null },
 		])
-		expect(Object.keys(wrapper.vm.parseVersions(data)[0])).toEqual(['id', 'number', 'timestamp', 'author', 'size'])
+		expect(Object.keys(wrapper.vm.parseVersions(data)[0])).toEqual([
+			'id',
+			'number',
+			'timestamp',
+			'author',
+			'size',
+		])
 		expect(wrapper.vm.parseVersions({})).toEqual([])
 		expect(wrapper.vm.parseVersions(null)).toEqual([])
 	})
@@ -330,8 +395,19 @@ describe('VersionHistoryPanel opened from the case files (fileId, no row)', () =
 	// REQ-ZAK-006b: the case-files leaf hands only `fileId`, so the panel reads
 	// the document's status from the case's dossier listing by that file id.
 	it('disables restore when the dossier lists the file as final', async () => {
-		mockGet.mockImplementation(() => Promise.resolve({ data: { informatieobjecten: [{ fileId: 41, status: 'draft' }, { fileId: 42, status: 'final' }] } }))
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42, caseId: 'case-7' } })
+		mockGet.mockImplementation(() =>
+			Promise.resolve({
+				data: {
+					informatieobjecten: [
+						{ fileId: 41, status: 'draft' },
+						{ fileId: 42, status: 'final' },
+					],
+				},
+			}),
+		)
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, fileId: 42, caseId: 'case-7' },
+		})
 		await flushPromises()
 
 		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-7/dossier')
@@ -339,8 +415,14 @@ describe('VersionHistoryPanel opened from the case files (fileId, no row)', () =
 	})
 
 	it('keeps restore active for a draft file in the dossier', async () => {
-		mockGet.mockImplementation(() => Promise.resolve({ data: { informatieobjecten: [{ fileId: 42, status: 'draft' }] } }))
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42, caseId: 'case-7' } })
+		mockGet.mockImplementation(() =>
+			Promise.resolve({
+				data: { informatieobjecten: [{ fileId: 42, status: 'draft' }] },
+			}),
+		)
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, fileId: 42, caseId: 'case-7' },
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.restoreDisabled).toBe(false)
@@ -348,17 +430,25 @@ describe('VersionHistoryPanel opened from the case files (fileId, no row)', () =
 
 	it('reads no listing when a row is handed in, and the row decides', async () => {
 		const wrapper = mount(VersionHistoryPanel, {
-			props: { open: true, caseId: 'case-7', row: { informatieobject: { fileId: 42, status: 'final' } } },
+			props: {
+				open: true,
+				caseId: 'case-7',
+				row: { informatieobject: { fileId: 42, status: 'final' } },
+			},
 		})
 		await flushPromises()
 
-		expect(mockGet.mock.calls.filter(([url]) => url.endsWith('/dossier'))).toHaveLength(0)
+		expect(
+			mockGet.mock.calls.filter(([url]) => url.endsWith('/dossier')),
+		).toHaveLength(0)
 		expect(wrapper.vm.restoreDisabled).toBe(true)
 	})
 
 	it('leaves restore active when the listing cannot be read', async () => {
 		mockGet.mockImplementation(() => Promise.reject(new Error('503')))
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, fileId: 42, caseId: 'case-7' } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, fileId: 42, caseId: 'case-7' },
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.record).toBeNull()

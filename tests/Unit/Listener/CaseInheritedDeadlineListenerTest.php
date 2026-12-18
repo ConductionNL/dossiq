@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * @covers \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
@@ -49,6 +50,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class CaseInheritedDeadlineListenerTest extends TestCase {
 
@@ -268,6 +275,7 @@ class CaseInheritedDeadlineListenerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
 	public function testTheDeadlineListenerIsRegisteredBelowTheCalculation(): void {
 		$registered = [];
 		$context = $this->createMock(IRegistrationContext::class);
@@ -280,8 +288,24 @@ class CaseInheritedDeadlineListenerTest extends TestCase {
 		(new CaseTypeListenerRegistrar())->register($context);
 
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$this->assertContains([$event, CaseTypeParentCycleListener::class, 0], $registered);
-			$this->assertContains([$event, CaseInheritedDeadlineListener::class, -100], $registered);
+			// Subscribed at boot in the pre-save block, at priority 0.
+			$this->assertTrue(PreSaveBlock::holds(event: $event, listener: CaseTypeParentCycleListener::class));
+			$this->assertNotContains([$event, CaseTypeParentCycleListener::class, 0], $registered);
+		}
+
+		// The inherited deadline subscribes from boot(); without an OpenRegister
+		// that takes a priority (a separate process, so no stub of it) it is the
+		// plain service listener at -100.
+		$subscribed = [];
+		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->method('addServiceListener')->willReturnCallback(
+			static function (string $event, string $listener, int $priority = 0) use (&$subscribed): void {
+				$subscribed[] = [$event, $listener, $priority];
+			}
+		);
+		(new \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: new \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription());
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$this->assertContains([$event, CaseInheritedDeadlineListener::class, -100], $subscribed);
 		}
 
 		$this->assertLessThan(0, CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY);

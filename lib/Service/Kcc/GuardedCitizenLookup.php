@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Service\Kcc;
 use OCA\Dossiq\Kernel\Contracts\GuardedCitizenLookupInterface;
 use OCA\Dossiq\Service\CitizenLookupGuard;
 use OCP\IUser;
+use Override;
 
 /**
  * The citizen-lookup guard and its audit row, together.
@@ -62,6 +63,7 @@ class GuardedCitizenLookup implements GuardedCitizenLookupInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
+	#[Override]
 	public function isAllowed(IUser $user): bool {
 		return $this->guard->isCitizenLookupAllowed(user: $user);
 	}//end isAllowed()
@@ -76,6 +78,7 @@ class GuardedCitizenLookup implements GuardedCitizenLookupInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
+	#[Override]
 	public function recordRefusal(string $uid, string $burgerId): void {
 		$this->recorder->record(
 			employeeId: $uid,
@@ -96,6 +99,7 @@ class GuardedCitizenLookup implements GuardedCitizenLookupInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
+	#[Override]
 	public function recordAnswer(IUser $user, string $burgerId): void {
 		$this->recorder->record(
 			employeeId: $user->getUID(),
@@ -116,6 +120,7 @@ class GuardedCitizenLookup implements GuardedCitizenLookupInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
 	 */
+	#[Override]
 	public function redactForCaller(IUser $user, array $payload): array {
 		return $this->guard->redactForCaller(user: $user, payload: $payload);
 	}//end redactForCaller()

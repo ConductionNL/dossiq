@@ -23,6 +23,8 @@ use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds the BRC helpers the ZGW controllers use, so the controllers name
@@ -42,13 +44,25 @@ final class BrcHelperFactory {
 	 *
 	 * @param ZgwServiceInterface      $zgwService      The ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param LoggerInterface          $logger          Where a failed sync is written.
+	 * @param OpenRegisterBridge       $openRegister    Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @return BrcCrossRegisterSyncInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function brcCrossRegisterSync(ZgwServiceInterface $zgwService, SettingsServiceInterface $settingsService): BrcCrossRegisterSyncInterface {
-		return new BrcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService);
+	public function brcCrossRegisterSync(
+		ZgwServiceInterface $zgwService,
+		SettingsServiceInterface $settingsService,
+		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
+	): BrcCrossRegisterSyncInterface {
+		return new BrcCrossRegisterSync(
+			zgwService: $zgwService,
+			settingsService: $settingsService,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 	}//end brcCrossRegisterSync()
 
 	/**
@@ -56,12 +70,19 @@ final class BrcHelperFactory {
 	 *
 	 * @param ZgwServiceInterface           $zgwService The ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync       The cross-register sync.
+	 * @param LoggerInterface               $logger     Where a failure is written.
+	 * @param OpenRegisterBridge            $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @return BrcDocumentLinkHandlerInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function brcDocumentLinkHandler(ZgwServiceInterface $zgwService, BrcCrossRegisterSyncInterface $sync): BrcDocumentLinkHandlerInterface {
-		return new BrcDocumentLinkHandler(zgwService: $zgwService, sync: $sync);
+	public function brcDocumentLinkHandler(
+		ZgwServiceInterface $zgwService,
+		BrcCrossRegisterSyncInterface $sync,
+		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
+	): BrcDocumentLinkHandlerInterface {
+		return new BrcDocumentLinkHandler(zgwService: $zgwService, sync: $sync, logger: $logger, openRegister: $openRegister);
 	}//end brcDocumentLinkHandler()
 }//end class

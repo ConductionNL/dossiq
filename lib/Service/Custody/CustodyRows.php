@@ -4,8 +4,14 @@
  * Reading custody holdings from the dossier register.
  *
  * The chain reads the holdings of one case and the query reads the holdings of
- * one unit. Both read the same schema the same way and answer an empty list,
- * after a warning, when the register cannot be read; this is that read.
+ * one unit. Both read the same schema and answer an empty list, after a
+ * warning, when the register cannot be read; this is that read.
+ *
+ * The holdings of one case are read past the caller's read rules: the
+ * per-case routes ask the case access guard first, and the custody schema
+ * declares no authorization of its own, so a case holder would otherwise read
+ * an empty chain. The holdings of one unit keep the caller's rules, because no
+ * case guard fronts that report.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Custody
@@ -68,14 +74,55 @@ final class CustodyRows {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function find(array $filters, string $failure): array {
+		return $this->read(filters: $filters, failure: $failure, pastReadRules: false);
+	}//end find()
+
+	/**
+	 * The holdings of one case, read past the caller's read rules.
+	 *
+	 * Only for a caller the case access guard already let in: the filter
+	 * must name the case.
+	 *
+	 * @param string $caseId  The case, trimmed and not empty.
+	 * @param int    $limit   The page size.
+	 * @param string $failure The warning logged when the read fails.
+	 *
+	 * @return array<int, array<string, mixed>> The holdings, in the order the register gave them.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	public function ofCase(string $caseId, int $limit, string $failure): array {
+		return $this->read(filters: ['caseId' => $caseId, '_limit' => $limit], failure: $failure, pastReadRules: true);
+	}//end ofCase()
+
+	/**
+	 * The one read both entry points share.
+	 *
+	 * @param array<string, mixed> $filters       The search filters.
+	 * @param string               $failure       The warning logged when the read fails.
+	 * @param bool                 $pastReadRules Whether to read past the caller's RBAC and organisation.
+	 *
+	 * @return array<int, array<string, mixed>> The holdings.
+	 */
+	private function read(array $filters, string $failure, bool $pastReadRules): array {
 		try {
 			$register = new DossierRegister(settingsService: $this->settingsService);
 			[$objectService, $registerId] = $register->context();
+			$schema = $register->schema(key: 'case_custody_schema');
+
+			if ($pastReadRules === true) {
+				return $this->searchObjectsAsArraysUnscoped(
+					objectService: $objectService,
+					register: $registerId,
+					schema: $schema,
+					filters: $filters,
+				);
+			}
 
 			return $this->searchObjectsAsArrays(
 				objectService: $objectService,
 				register: $registerId,
-				schema: $register->schema(key: 'case_custody_schema'),
+				schema: $schema,
 				filters: $filters,
 			);
 		} catch (Throwable $e) {
@@ -86,5 +133,5 @@ final class CustodyRows {
 
 			return [];
 		}
-	}//end find()
+	}//end read()
 }//end class

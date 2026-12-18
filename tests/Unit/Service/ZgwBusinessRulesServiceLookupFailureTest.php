@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
  * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
  */
 final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	/**

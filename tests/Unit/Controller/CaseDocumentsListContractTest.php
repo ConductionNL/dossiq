@@ -7,20 +7,17 @@
  * executed proof of its wire behaviour: `listDossier()`, the case dossier
  * listing. It is `@NoAdminRequired` and returns document metadata whose
  * visibility depends on the caller's clearance
- * (`vertrouwelijkheidaanduiding`), enforced server-side by
- * `InformatieobjectReader::filterForUser()` (ADR-005 Rule 3). These tests pin:
+ * (`vertrouwelijkheidaanduiding`), enforced server-side by OpenRegister on the
+ * caller's own read of the dossier, from the classification the
+ * informatieobject schema declares (ADR-005 Rule 3). These tests pin:
  *
  *  - an anonymous caller is refused 401 and the dossier is never fetched;
  *  - an unavailable dossier store is a 503 carrying the store's own message,
  *    not an empty 200 a client would render as "this case has no documents";
- *  - the clearance filter is applied for the SESSION user, and — the assertion
- *    that matters — the list that gets GROUPED and returned is the FILTERED
- *    one. Grouping the raw list instead would put every confidential document
- *    back on the wire while the filter still ran and still reported success:
- *    the filter would be executed, correct, and bypassed. Only comparing what
- *    goes INTO `groupByType()` against what came OUT of the filter can see that;
- *  - a dossier with no `informatieobjecten` key still reaches the filter with an
- *    empty list rather than throwing on the missing key.
+ *  - the list that gets GROUPED and returned is the dossier exactly as the
+ *    caller's read answered it, with nothing re-added;
+ *  - a dossier with no `informatieobjecten` key is grouped as an empty list
+ *    rather than throwing on the missing key.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -193,7 +190,6 @@ class CaseDocumentsListContractTest extends TestCase {
 	public function testListDossierRefusesAnAnonymousCallerWithoutFetchingTheDossier(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->fileService->expects($this->never())->method('getDossierForCase');
-		$this->reader->expects($this->never())->method('filterForUser');
 
 		$response = $this->controller->listDossier(caseId: 'case-1');
 
@@ -211,7 +207,6 @@ class CaseDocumentsListContractTest extends TestCase {
 		$this->signIn();
 		$this->fileService->method('getDossierForCase')
 			->willThrowException(new \RuntimeException('OpenRegister register not configured'));
-		$this->reader->expects($this->never())->method('filterForUser');
 		$this->fileService->expects($this->never())->method('groupByType');
 
 		$response = $this->controller->listDossier(caseId: 'case-1');
@@ -221,31 +216,19 @@ class CaseDocumentsListContractTest extends TestCase {
 	}//end testListDossierAnswers503WhenTheDossierStoreIsUnavailable()
 
 	/**
-	 * The clearance filter runs for the session user, and the list that is
-	 * grouped and returned is the FILTERED one — a confidential document the
-	 * reader removed must not reappear in the response because the grouping was
-	 * fed the raw dossier.
+	 * The list that is grouped and returned is the dossier as the caller's read
+	 * answered it: OpenRegister already left out what the caller may not see,
+	 * and nothing is re-added on the way to the response.
 	 *
 	 * @return void
 	 */
-	public function testListDossierGroupsTheClearanceFilteredListAndNotTheRawDossier(): void {
+	public function testListDossierGroupsTheDossierTheCallerRead(): void {
 		$this->signIn(uid: 'handler-1');
 
 		$public = ['id' => 'doc-1', 'vertrouwelijkheidaanduiding' => 'openbaar'];
-		$secret = ['id' => 'doc-2', 'vertrouwelijkheidaanduiding' => 'zeer_geheim'];
 		$this->fileService->method('getDossierForCase')->willReturn(
-			['informatieobjecten' => [$public, $secret]]
+			['informatieobjecten' => [$public]]
 		);
-
-		$filterSeen = [];
-		$this->reader->expects($this->once())
-			->method('filterForUser')
-			->willReturnCallback(
-				static function (IUser $user, array $informatieobjecten) use (&$filterSeen, $public): array {
-					$filterSeen = ['uid' => $user->getUID(), 'offered' => $informatieobjecten];
-					return [$public];
-				}
-			);
 
 		$grouped = [];
 		$this->fileService->expects($this->once())
@@ -260,23 +243,13 @@ class CaseDocumentsListContractTest extends TestCase {
 		$response = $this->controller->listDossier(caseId: 'case-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(
-			['uid' => 'handler-1', 'offered' => [$public, $secret]],
-			$filterSeen,
-			'the whole dossier must be offered to the clearance filter for the session user'
-		);
-		$this->assertSame(
-			[[...$public, 'canChangeAccess' => false]],
-			$grouped,
-			'grouping must consume the FILTERED list — the removed document must not be regrouped'
-		);
+		$this->assertSame([[...$public, 'canChangeAccess' => false]], $grouped);
 		$this->assertSame(['overig' => [[...$public, 'canChangeAccess' => false]]], $response->getData());
-	}//end testListDossierGroupsTheClearanceFilteredListAndNotTheRawDossier()
+	}//end testListDossierGroupsTheDossierTheCallerRead()
 
 	/**
-	 * A dossier without an `informatieobjecten` key still reaches the filter,
-	 * with an empty list — the endpoint must not throw on a case that has no
-	 * documents yet.
+	 * A dossier without an `informatieobjecten` key is grouped as an empty
+	 * list — the endpoint must not throw on a case that has no documents yet.
 	 *
 	 * @return void
 	 */
@@ -284,21 +257,18 @@ class CaseDocumentsListContractTest extends TestCase {
 		$this->signIn();
 		$this->fileService->method('getDossierForCase')->willReturn(['zaak' => 'case-1']);
 
-		$offered = null;
-		$this->reader->expects($this->once())
-			->method('filterForUser')
-			->willReturnCallback(
-				static function (IUser $user, array $informatieobjecten) use (&$offered): array {
-					$offered = $informatieobjecten;
-					return [];
-				}
-			);
-		$this->fileService->method('groupByType')->willReturn([]);
+		$grouped = null;
+		$this->fileService->method('groupByType')->willReturnCallback(
+			static function (array $documents) use (&$grouped): array {
+				$grouped = $documents;
+				return [];
+			}
+		);
 
 		$response = $this->controller->listDossier(caseId: 'case-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame([], $offered);
+		$this->assertSame([], $grouped);
 		$this->assertSame([], $response->getData());
 	}//end testListDossierOffersAnEmptyListWhenTheDossierHasNoDocuments()
 
@@ -319,7 +289,6 @@ class CaseDocumentsListContractTest extends TestCase {
 			}
 		);
 		$reader = $this->createMock(originalClassName: InformatieobjectReader::class);
-		$reader->method('filterForUser')->willReturnArgument(argumentIndex: 1);
 		$reader->method('withScanVerdicts')->willReturnArgument(argumentIndex: 0);
 		$reader->method('withAccessExceptionNames')->willReturnArgument(argumentIndex: 0);
 		$reader->expects($this->once())->method('withReviewVerdicts')

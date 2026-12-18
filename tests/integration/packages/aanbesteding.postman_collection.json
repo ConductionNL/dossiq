@@ -485,14 +485,16 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "// The fixture places the case in evaluation by an administrator's free-form move: under the edges lifecycle a save may not skip the guarded edges before it.",
               "pm.test('the case moves to evaluation (200)', () => pm.response.to.have.status(200));",
-              "pm.test('the case is in evaluation', () => pm.expect(pm.response.json().status).to.eql('f7d821cb-59f6-52b4-bc18-772734ad5336'));"
+              "pm.test('the move ran', () => pm.expect(pm.response.json().status).to.be.oneOf(['ok', 'partial']));",
+              "pm.test('the move lands in evaluation', () => pm.expect(pm.response.json().statusRecord.statusType).to.eql('f7d821cb-59f6-52b4-bc18-772734ad5336'));"
             ]
           }
         }
       ],
       "request": {
-        "method": "PATCH",
+        "method": "POST",
         "header": [
           {
             "key": "Accept",
@@ -509,7 +511,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"status\": \"f7d821cb-59f6-52b4-bc18-772734ad5336\"}",
+          "raw": "{\"toStatusId\": \"f7d821cb-59f6-52b4-bc18-772734ad5336\", \"comment\": \"Newman fixture: places the tender mid-lifecycle\"}",
           "options": {
             "raw": {
               "language": "json"
@@ -517,19 +519,18 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{tenderCaseId}}",
+          "raw": "{{baseUrl}}/index.php/apps/dossiq/api/case/{{tenderCaseId}}/transition-freeform",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "index.php",
             "apps",
-            "openregister",
-            "api",
-            "objects",
             "dossiq",
+            "api",
             "case",
-            "{{tenderCaseId}}"
+            "{{tenderCaseId}}",
+            "transition-freeform"
           ]
         }
       }
@@ -1042,14 +1043,16 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "// The fixture places the case in award sent by an administrator's free-form move: under the edges lifecycle a save may not skip the guarded edges before it.",
               "pm.test('the case moves to award sent (200)', () => pm.response.to.have.status(200));",
-              "pm.test('the case is in award sent', () => pm.expect(pm.response.json().status).to.eql('c6314335-bd99-5577-af9a-4520bf3bfa15'));"
+              "pm.test('the move ran', () => pm.expect(pm.response.json().status).to.be.oneOf(['ok', 'partial']));",
+              "pm.test('the move lands in award sent', () => pm.expect(pm.response.json().statusRecord.statusType).to.eql('c6314335-bd99-5577-af9a-4520bf3bfa15'));"
             ]
           }
         }
       ],
       "request": {
-        "method": "PATCH",
+        "method": "POST",
         "header": [
           {
             "key": "Accept",
@@ -1066,7 +1069,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"status\": \"c6314335-bd99-5577-af9a-4520bf3bfa15\"}",
+          "raw": "{\"toStatusId\": \"c6314335-bd99-5577-af9a-4520bf3bfa15\", \"comment\": \"Newman fixture: places the tender mid-lifecycle\"}",
           "options": {
             "raw": {
               "language": "json"
@@ -1074,19 +1077,18 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{tenderAwardCaseId}}",
+          "raw": "{{baseUrl}}/index.php/apps/dossiq/api/case/{{tenderAwardCaseId}}/transition-freeform",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "index.php",
             "apps",
-            "openregister",
-            "api",
-            "objects",
             "dossiq",
+            "api",
             "case",
-            "{{tenderAwardCaseId}}"
+            "{{tenderAwardCaseId}}",
+            "transition-freeform"
           ]
         }
       }

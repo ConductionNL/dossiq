@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Support\CastArray;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Builds the KCC case-voorblad for an identified burger.
@@ -67,6 +68,7 @@ class CaseVoorbladService implements CaseVoorbladServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T10
 	 */
+	#[Override]
 	public function getCaseVoorblad(string $burgerId): array {
 		$maxCases = max(1, (int)$this->settingsService->getKccConfigValue('max_zaken_voorblad'));
 		$maxContactmomenten = max(1, (int)$this->settingsService->getKccConfigValue('max_contactmomenten_history'));
@@ -150,7 +152,7 @@ class CaseVoorbladService implements CaseVoorbladServiceInterface {
 			objectService: $scope[0],
 			register: $scope[1],
 			schema: $scope[2],
-			filters: ['initiator' => $burgerId, '_limit' => 50],
+			filters: ['initiatorSourceId' => $burgerId, '_limit' => 50],
 		);
 	}//end searchCasesOf()
 
@@ -238,7 +240,7 @@ class CaseVoorbladService implements CaseVoorbladServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray($result): array {
 		return (new CastArray())->toArray(value: $result);

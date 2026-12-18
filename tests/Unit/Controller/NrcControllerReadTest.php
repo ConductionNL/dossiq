@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each read verb: a JWT refusal short-circuits, otherwise the service's answer for the notificaties API.
@@ -37,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Controller\NrcController
  */
 class NrcControllerReadTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The request double.
@@ -77,11 +80,11 @@ class NrcControllerReadTest extends TestCase {
 	 */
 	public function testAJwtRefusalShortCircuitsEveryRead(): void {
 		$refusal = new JSONResponse(['detail' => 'Invalid token'], 403);
-		$this->zgw->expects($this->exactly(4))->method('validateJwtAuth')->with($this->request)->willReturn($refusal);
-		$this->zgw->expects($this->never())->method('handleIndex');
-		$this->zgw->expects($this->never())->method('handleShow');
-		$this->zgw->expects($this->never())->method('handleAudittrailIndex');
-		$this->zgw->expects($this->never())->method('handleAudittrailShow');
+		$this->authOf($this->zgw)->expects($this->exactly(4))->method('refusal')->with($this->request)->willReturn($refusal);
+		$this->resourcesOf($this->zgw)->expects($this->never())->method('index');
+		$this->resourcesOf($this->zgw)->expects($this->never())->method('show');
+		$this->auditOf($this->zgw)->expects($this->never())->method('listAnswer');
+		$this->auditOf($this->zgw)->expects($this->never())->method('entryAnswer');
 
 		$this->assertSame($refusal, $this->controller->index(resource: 'abonnement'));
 		$this->assertSame($refusal, $this->controller->show(resource: 'abonnement', uuid: 'u-1'));
@@ -96,8 +99,8 @@ class NrcControllerReadTest extends TestCase {
 	 */
 	public function testIndexDelegatesToTheNotificatiesApi(): void {
 		$answer = new JSONResponse(['count' => 0, 'results' => []]);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects($this->once())->method('handleIndex')
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('index')
 			->with($this->request, 'notificaties', 'kanaal')
 			->willReturn($answer);
 
@@ -111,8 +114,8 @@ class NrcControllerReadTest extends TestCase {
 	 */
 	public function testShowDelegatesToTheNotificatiesApi(): void {
 		$answer = new JSONResponse(['uuid' => 'u-1']);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects($this->once())->method('handleShow')
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('show')
 			->with($this->request, 'notificaties', 'kanaal', 'u-1')
 			->willReturn($answer);
 
@@ -127,11 +130,11 @@ class NrcControllerReadTest extends TestCase {
 	public function testTheAuditTrailReadsDelegate(): void {
 		$list = new JSONResponse([['uuid' => 'a-1']]);
 		$one = new JSONResponse(['uuid' => 'a-1']);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects($this->once())->method('handleAudittrailIndex')
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->auditOf($this->zgw)->expects($this->once())->method('listAnswer')
 			->with($this->request, 'notificaties', 'abonnement', 'u-1')
 			->willReturn($list);
-		$this->zgw->expects($this->once())->method('handleAudittrailShow')
+		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')
 			->with($this->request, 'notificaties', 'abonnement', 'u-1', 'a-1')
 			->willReturn($one);
 

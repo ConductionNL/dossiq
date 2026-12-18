@@ -16,28 +16,41 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = expandedManifest().pages
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
 const config = (id) => pages.find((page) => page.id === id).config
 
-describe.each(['ContactDetail', 'OrganisationDetail'])('%s Tickets card', (pageId) => {
-	const card = config(pageId).widgets.find((widget) => widget.id === 'contact-open-tickets').content
+describe.each(['ContactDetail', 'OrganisationDetail'])(
+	'%s Tickets card',
+	(pageId) => {
+		const card = config(pageId).widgets.find(
+			(widget) => widget.id === 'contact-open-tickets',
+		).content
 
-	it('asks for all of the party\'s tickets', () => {
-		expect(card.endpointSource.params.status).toBe('all')
-	})
+		it("asks for all of the party's tickets", () => {
+			expect(card.endpointSource.params.status).toBe('all')
+		})
 
-	it('reads reference, type and handler, and a handled ticket green with its done date', () => {
-		expect(card.meta.parts).toEqual(['{reference}', '{ticketType}', 'handler {assigneeName}'])
-		expect(card.pill.colorMap.resolved).toBe('success')
-		expect(card.trailing[0]).toBe('Done {resolvedAt|date}')
-		expect(nl['handler {assigneeName}']).toBe('behandelaar {assigneeName}')
-		expect(nl['Done {resolvedAt|date}']).toBe('Klaar {resolvedAt|date}')
-	})
-})
+		it('reads reference, type and handler, and a handled ticket green with its done date', () => {
+			expect(card.meta.parts).toEqual([
+				'{reference}',
+				'{ticketType}',
+				'handler {assigneeName}',
+			])
+			expect(card.pill.colorMap.resolved).toBe('success')
+			expect(card.trailing[0]).toBe('Done {resolvedAt|date}')
+			expect(nl['handler {assigneeName}']).toBe('behandelaar {assigneeName}')
+			expect(nl['Done {resolvedAt|date}']).toBe('Klaar {resolvedAt|date}')
+		})
+	},
+)
 
 describe('OrganisationDetail open ticket side card', () => {
 	it('reads the reference and the handler', () => {
-		const side = config('OrganisationDetail').sideColumn.find((widget) => widget.id === 'side-open-ticket').content
+		const side = config('OrganisationDetail').sideColumn.find(
+			(widget) => widget.id === 'side-open-ticket',
+		).content
 		expect(side.meta.parts).toEqual(['{reference}', 'handler {assigneeName}'])
 	})
 })

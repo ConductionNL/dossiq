@@ -28,8 +28,17 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnAppRoot: {
 		name: 'CnAppRoot',
 		props: [
-			'aiCompanion', 'manifest', 'registry', 'pageTypes', 'formatters', 'appId', 'translate',
-			'notificationLabels', 'permissions', 'supportDialog', 'userSettingsSections',
+			'aiCompanion',
+			'manifest',
+			'registry',
+			'pageTypes',
+			'formatters',
+			'appId',
+			'translate',
+			'notificationLabels',
+			'permissions',
+			'supportDialog',
+			'userSettingsSections',
 			'userSettingsNextcloudLinks',
 		],
 		data: () => ({ userSettingsOpen: false }),
@@ -47,8 +56,18 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 const sidebarStub = vi.hoisted(() => ({
 	name: 'CnObjectSidebar',
 	props: [
-		'useRegistry', 'title', 'subtitle', 'objectType', 'objectId', 'register', 'schema',
-		'objectSchema', 'objectData', 'tabs', 'hiddenTabs', 'open',
+		'useRegistry',
+		'title',
+		'subtitle',
+		'objectType',
+		'objectId',
+		'register',
+		'schema',
+		'objectSchema',
+		'objectData',
+		'tabs',
+		'hiddenTabs',
+		'open',
 	],
 	emits: ['update:open'],
 	render: () => h('aside', { class: 'object-sidebar' }),
@@ -56,11 +75,15 @@ const sidebarStub = vi.hoisted(() => ({
 
 // The host-mounted sidebar is a lazy component (App.vue `LazyObjectSidebar`):
 // it loads this module when a detail page first shows it.
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({
-	default: sidebarStub,
-}))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({
+		default: sidebarStub,
+	}),
+)
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (app, key, fallback) => (key in shell.states ? shell.states[key] : fallback),
+	loadState: (app, key, fallback) =>
+		key in shell.states ? shell.states[key] : fallback,
 }))
 vi.mock('../../src/store/store.js', () => ({
 	initializeStores: async () => {
@@ -68,7 +91,10 @@ vi.mock('../../src/store/store.js', () => ({
 	},
 }))
 vi.mock('../../src/views/settings/UserSettings.vue', () => ({
-	default: { name: 'UserSettings', render: () => h('section', { class: 'user-settings' }) },
+	default: {
+		name: 'UserSettings',
+		render: () => h('section', { class: 'user-settings' }),
+	},
 }))
 
 const { default: App } = await import('../../src/App.vue')
@@ -130,7 +156,11 @@ describe('what the shell hands CnAppRoot', () => {
 
 	it('defaults the registry, page types and formatters to empty maps', () => {
 		const props = rootProps(mountApp())
-		expect([props.registry, props.pageTypes, props.formatters]).toEqual([{}, {}, {}])
+		expect([props.registry, props.pageTypes, props.formatters]).toEqual([
+			{},
+			{},
+			{},
+		])
 	})
 
 	it('translates through the dossiq catalogue', () => {
@@ -141,11 +171,28 @@ describe('what the shell hands CnAppRoot', () => {
 
 	it('lists the user settings sections in order and the eight Nextcloud links', () => {
 		const props = rootProps(mountApp())
-		expect(props.userSettingsSections).toEqual(['views', 'app', 'credentials', 'walkthrough', 'integrations'])
-		expect(props.userSettingsNextcloudLinks.map((l) => l.section)).toEqual([
-			'personal-info', 'security', 'notifications', 'sync-clients', 'sharing', 'theming', 'availability', 'privacy',
+		expect(props.userSettingsSections).toEqual([
+			'views',
+			'app',
+			'credentials',
+			'walkthrough',
+			'integrations',
 		])
-		expect(props.userSettingsNextcloudLinks[0]).toEqual({ label: 'Personal info', section: 'personal-info', icon: 'AccountOutline' })
+		expect(props.userSettingsNextcloudLinks.map((l) => l.section)).toEqual([
+			'personal-info',
+			'security',
+			'notifications',
+			'sync-clients',
+			'sharing',
+			'theming',
+			'availability',
+			'privacy',
+		])
+		expect(props.userSettingsNextcloudLinks[0]).toEqual({
+			label: 'Personal info',
+			section: 'personal-info',
+			icon: 'AccountOutline',
+		})
 	})
 
 	it('passes the permissions of the current user', () => {
@@ -161,7 +208,9 @@ describe('what the shell hands CnAppRoot', () => {
 	})
 
 	it('passes the notification rule labels', () => {
-		expect(rootProps(mountApp()).notificationLabels).toEqual(notificationLabels())
+		expect(rootProps(mountApp()).notificationLabels).toEqual(
+			notificationLabels(),
+		)
 	})
 })
 
@@ -189,7 +238,7 @@ describe('boot and slots', () => {
 		expect(shell.storeBoots).toBe(1)
 	})
 
-	it('renders the app\'s user settings into the dialog slot', () => {
+	it("renders the app's user settings into the dialog slot", () => {
 		expect(mountApp().find('section.user-settings').exists()).toBe(true)
 	})
 
@@ -204,7 +253,13 @@ describe('boot and slots', () => {
 		shell.pageSidebar = Probe
 		mountApp()
 		expect(seen[0]).toBe(seen[1])
-		expect(seen[0]).toMatchObject({ active: false, open: true, objectId: '', hiddenTabs: [], tabs: undefined })
+		expect(seen[0]).toMatchObject({
+			active: false,
+			open: true,
+			objectId: '',
+			hiddenTabs: [],
+			tabs: undefined,
+		})
 	})
 
 	it('mounts the object sidebar only while the state is active, with the resolved schema and record', async () => {
@@ -216,7 +271,9 @@ describe('boot and slots', () => {
 			},
 		}
 		const wrapper = mountApp()
-		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(
+			false,
+		)
 
 		Object.assign(state, {
 			active: true,
@@ -254,19 +311,28 @@ describe('boot and slots', () => {
 		expect(await LazyObjectSidebar.__asyncLoader()).toBe(sidebarStub)
 	})
 
-	it('renders the page\'s own sidebar component next to it', () => {
-		shell.pageSidebar = { name: 'FlowSidebar', render: () => h('nav', { class: 'flow-sidebar' }) }
+	it("renders the page's own sidebar component next to it", () => {
+		shell.pageSidebar = {
+			name: 'FlowSidebar',
+			render: () => h('nav', { class: 'flow-sidebar' }),
+		}
 		expect(mountApp().find('nav.flow-sidebar').exists()).toBe(true)
 	})
 })
 
 describe('the #user-settings hash', () => {
 	it('opens the user settings dialog on load and drops the hash, keeping path and query', () => {
-		window.history.replaceState({ k: 1 }, '', '/apps/dossiq/cases?tab=open#user-settings')
+		window.history.replaceState(
+			{ k: 1 },
+			'',
+			'/apps/dossiq/cases?tab=open#user-settings',
+		)
 		mountApp()
 		expect(shell.rootInstance.userSettingsOpen).toBe(true)
 		expect(window.location.hash).toBe('')
-		expect(window.location.pathname + window.location.search).toBe('/apps/dossiq/cases?tab=open')
+		expect(window.location.pathname + window.location.search).toBe(
+			'/apps/dossiq/cases?tab=open',
+		)
 		expect(window.history.state).toEqual({ k: 1 })
 	})
 

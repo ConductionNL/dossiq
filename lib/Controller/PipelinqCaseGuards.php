@@ -4,11 +4,11 @@
  * Dossiq Pipelinq Case Guards.
  *
  * The caller checks both pipelinq case controllers make before they touch a
- * case: signed in, then allowed to read or to change THIS case (CaseAccessGuard,
+ * case: signed in, then allowed to read or to change THIS case (CaseAccessQuestion,
  * fail closed). One place, so the two controllers cannot drift apart on what a
  * refusal looks like.
  *
- * The using class provides `$access` (CaseAccessGuard), `$userSession`
+ * The using class provides `$access` (CaseAccessQuestion), `$userSession`
  * (IUserSession) and `$l10n` (IL10N).
  *
  * @category Controller
@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Caller checks shared by the pipelinq case controllers.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 trait PipelinqCaseGuards {
 
@@ -55,7 +55,7 @@ trait PipelinqCaseGuards {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -75,7 +75,7 @@ trait PipelinqCaseGuards {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 

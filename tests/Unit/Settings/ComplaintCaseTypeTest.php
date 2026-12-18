@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
  */
 class ComplaintCaseTypeTest extends TestCase {
 	use MakesCaseDateNormaliser;

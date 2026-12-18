@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Grant\CofinancieringValidator
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-26
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-26
  */
 class CofinancieringValidatorTest extends TestCase {
 

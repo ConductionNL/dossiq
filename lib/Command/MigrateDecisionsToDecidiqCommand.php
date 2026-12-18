@@ -32,6 +32,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
+use Override;
 
 /**
  * Migrate this app's besluiten onto decidiq's `Decision` schema.
@@ -58,6 +59,7 @@ class MigrateDecisionsToDecidiqCommand extends Command {
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:migrate-besluiten')
 			->setDescription(
@@ -80,6 +82,7 @@ class MigrateDecisionsToDecidiqCommand extends Command {
 	 *
 	 * @spec openspec/specs/zgw-brc/spec.md#requirement-besluiten-move-onto-decidiq-only-when-asked-req-brc-021
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$commit = ($input->getOption('commit') === true);
 

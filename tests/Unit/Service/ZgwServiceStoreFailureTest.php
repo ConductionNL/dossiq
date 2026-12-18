@@ -52,6 +52,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  *
  * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwErrorAnswers
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwNotifications
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceDestroy
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceShow
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwStoredObject
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
  */
 final class ZgwServiceStoreFailureTest extends TestCase {
 	/**
@@ -158,8 +169,8 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 				$service->logger               = $logger;
 				$service->objectService        = $store;
 				$service->zgwMappingService    = $mappings;
-				$service->businessRulesService = $rules;
-				$service->notificationService  = $notifications;
+				$service->operations = new \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory(pagination: (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor(), rules: $rules, logger: $logger);
+				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
 			},
 			null,
 			ZgwService::class
@@ -185,7 +196,7 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 	 * @return array{0: int, 1: array}
 	 */
 	private function destroy(object $store): array {
-		$response = $this->service(store: $store)->handleDestroy(
+		$response = $this->service(store: $store)->resources()->destroy(
 			request: $this->createMock(IRequest::class),
 			zgwApi: 'zaken',
 			resource: 'zaken',
@@ -279,11 +290,11 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 		$absent  = $this->service(store: $this->store(find: static fn (): never => throw new DoesNotExistException('gone')));
 		$down    = $this->service(store: $this->store(find: static fn (): never => self::down()));
 
-		$this->assertSame(404, $absent->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(503, $down->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$absentAnswer = $absent->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(404, $absent->resources()->show(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
+		$this->assertSame(503, $down->resources()->show(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
+		$absentAnswer = $absent->resources()->update($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
 		$this->assertSame(expected: 404, actual: $absentAnswer->getStatus());
-		$downAnswer = $down->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$downAnswer = $down->resources()->update($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
 		$this->assertSame(expected: 503, actual: $downAnswer->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

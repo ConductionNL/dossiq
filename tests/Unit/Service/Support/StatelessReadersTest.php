@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
+use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
@@ -67,8 +68,9 @@ use ReflectionClass;
  * @covers \OCA\Dossiq\Service\Queue\JsonPreference
  * @covers \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  * @covers \OCA\Dossiq\Service\Transitions\StatusPublicLabels
+ * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class StatelessReadersTest extends TestCase {
 
@@ -77,7 +79,7 @@ final class StatelessReadersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAStoredValueReadsAsItsArray(): void {
 		$reader = new StoredArray();
@@ -93,7 +95,7 @@ final class StatelessReadersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAStoredListReadsAsItsRows(): void {
 		$reader = new RowList();
@@ -108,7 +110,7 @@ final class StatelessReadersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNoReaderMethodIsStatic(): void {
 		$classes = [
@@ -139,6 +141,7 @@ final class StatelessReadersTest extends TestCase {
 			TermKind::class,
 			ZgwSearchScope::class,
 			ZgwSearchScopes::class,
+			TermDefinitionReadings::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {

@@ -42,6 +42,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Carries stack A, B and C runs onto inspection tasks.
@@ -115,6 +116,7 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-rapport-creation
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Carry Dossiq inspection runs onto OpenRegister tasks';
 	}//end getName()
@@ -128,6 +130,7 @@ class CarryInspectionRunsOntoTasks implements IRepairStep {
 	 *
 	 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-rapport-creation
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objects = $this->settingsService->getObjectService();
 		$tasks = $this->settingsService->getOpenRegisterClass(class: InspectionRunServiceInterface::TASK_SERVICE);

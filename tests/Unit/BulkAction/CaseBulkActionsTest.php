@@ -25,7 +25,8 @@ use OCA\Dossiq\BulkAction\TransitionCasesAction;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\OpenRegister\BulkAction\BulkStep;
@@ -49,9 +50,26 @@ use RuntimeException;
  * method with `$commit` flipped and a rehearsal that wrote would be invisible
  * in a green suite.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseBulkActionsTest extends TestCase {
+
+	/**
+	 * The status panel double.
+	 *
+	 * @var CaseStatusPanel&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private CaseStatusPanel $panel;
+
+	/**
+	 * Build the panel double.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->panel = $this->createMock(CaseStatusPanel::class);
+	}//end setUp()
 
 	/**
 	 * An object entity carrying one case.
@@ -87,14 +105,14 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARehearsedTransitionThatIsNotOfferedIsSkipped(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
-		$engine->method('getAvailableTransitions')->willReturn(['transitions' => [['id' => 'to-closed', 'guardsPassed' => true]]]);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$this->panel->method('getAvailableTransitions')->willReturn(['transitions' => [['id' => 'to-closed', 'guardsPassed' => true]]]);
 		$engine->expects($this->never())->method('execute');
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided'],
@@ -112,11 +130,11 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARehearsedTransitionWhoseGuardFailsIsRefusedWithTheGuardMessage(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
-		$engine->method('getAvailableTransitions')->willReturn([
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$this->panel->method('getAvailableTransitions')->willReturn([
 			'transitions' => [
 				[
 					'id' => 'to-decided',
@@ -126,7 +144,7 @@ class CaseBulkActionsTest extends TestCase {
 			],
 		]);
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided'],
@@ -145,16 +163,16 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACommittedTransitionGoesThroughTheEngine(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->expects($this->once())
 			->method('execute')
 			->with('case-1', 'to-decided', 'Handled in bulk')
 			->willReturn(['statusRecord' => ['id' => 'sr-1']]);
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided', 'comment' => 'Handled in bulk'],
@@ -172,15 +190,15 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACommittedTransitionRefusedByAGuardIsRefusedNotFailed(): void {
-		$engine = $this->createMock(originalClassName: StatusTransitionService::class);
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
 		$engine->method('execute')->willThrowException(
 			new GuardFailedException(failedGuards: [['message' => 'The term has not expired']])
 		);
 
-		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n()))->apply(
+		$result = (new TransitionCasesAction(engine: $engine, l10n: $this->l10n(), panel: $this->panel))->apply(
 			step: new BulkStep(
 				object: $this->caseObject(uuid: 'case-1'),
 				parameters: ['transitionId' => 'to-decided'],
@@ -198,14 +216,15 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testATransitionWithoutATransitionIdIsRefusedBeforeAJobExists(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
 
 		(new TransitionCasesAction(
-			engine: $this->createMock(originalClassName: StatusTransitionService::class),
+			engine: $this->createMock(originalClassName: GuardedMove::class),
 			l10n: $this->l10n(),
+			panel: $this->panel,
 		))->validateParameters(['comment' => 'no id here']);
 	}//end testATransitionWithoutATransitionIdIsRefusedBeforeAJobExists()
 
@@ -215,7 +234,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testALifecycleGestureTheCaseTypeForbidsIsSkipped(): void {
 		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
@@ -241,7 +260,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testAnExtensionPastTheLimitIsSkippedWithItsOwnCode(): void {
 		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
@@ -268,7 +287,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPermittedLifecycleGestureWritesWithItsReason(): void {
 		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
@@ -296,7 +315,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARehearsedLifecycleGestureWritesNothing(): void {
 		$lifecycle = $this->createMock(originalClassName: CaseLifecycleService::class);
@@ -321,7 +340,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testALifecycleGestureDeclaresThatItNeedsAJustification(): void {
 		$action = new LifecycleCasesAction(
@@ -342,7 +361,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARedistributionWithoutAWrittenReasonIsRefused(): void {
 		$action = new ReassignCasesAction(
@@ -364,7 +383,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseAlreadyHeldByTheReceiverIsSkipped(): void {
 		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
@@ -389,7 +408,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARedistributionWriteThatDoesNotLandIsFailed(): void {
 		$writer = $this->createMock(originalClassName: CaseAssigneeWriter::class);
@@ -415,7 +434,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheAttributeWriteDeclaresTheHomogeneityGuard(): void {
 		$action = new SetCaseAttributeAction(
@@ -436,7 +455,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @dataProvider reservedProperties
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAFieldWithItsOwnWritePathIsNotSetInBulk(string $property): void {
 		$action = new SetCaseAttributeAction(
@@ -462,7 +481,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseAlreadyCarryingTheValueIsSkipped(): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
@@ -487,7 +506,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAttributeWriteWithoutOpenRegisterFailsThatMemberOnly(): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
@@ -516,7 +535,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheFiveActionsCarryFiveDistinctDossiqIds(): void {
 		$ids = [
@@ -544,7 +563,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testARehearsedVersionMoveAsksThePreviewAndWritesNothing(): void {
 		$move = $this->createMock(originalClassName: CaseVersionMove::class);
@@ -575,7 +594,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testACaseWithNowhereToLandIsRefusedWithTheReason(): void {
 		$move = $this->createMock(originalClassName: CaseVersionMove::class);
@@ -604,7 +623,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testACommittedVersionMoveGoesThroughTheService(): void {
 		$move = $this->createMock(originalClassName: CaseVersionMove::class);
@@ -639,7 +658,7 @@ class CaseBulkActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function testTheVersionMoveRequiresATargetAndAReason(): void {
 		$action = new MoveCaseTypeVersionAction(

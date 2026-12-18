@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureGatherAddInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
@@ -46,7 +46,7 @@ use OCP\IUserSession;
 /**
  * The three Gather documents endpoints, each behind a per-case guard.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  */
 class WooSourcesController extends Controller {
 
@@ -57,7 +57,7 @@ class WooSourcesController extends Controller {
 	 * @param IRequest        $request     The request.
 	 * @param DisclosureSourcesInterface      $sources     The sources, and integriq's search.
 	 * @param DisclosureGatherAddInterface    $gatherAdd   Adds picks to the case.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case read and change access, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case read and change access, failing closed.
 	 * @param IUserSession    $userSession The caller.
 	 * @param IL10N           $l10n        Refusal sentences.
 	 * @param DisclosureSearchPlansInterface  $plans       The recorded search plan collection waits for (woo-request-corpus-collection).
@@ -68,7 +68,7 @@ class WooSourcesController extends Controller {
 		IRequest $request,
 		private readonly DisclosureSourcesInterface $sources,
 		private readonly DisclosureGatherAddInterface $gatherAdd,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly DisclosureSearchPlansInterface $plans,
@@ -84,7 +84,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse `{sources}`, or 401/403.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {
@@ -93,7 +93,7 @@ class WooSourcesController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->accessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->accessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -107,7 +107,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse `{source, rows, remaining, notices}`, or a refusal.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	#[NoAdminRequired]
 	public function search(string $id): JSONResponse {
@@ -145,7 +145,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return WooSourceSearch
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function requestedSearch(string $caseId, IUser $user): WooSourceSearch {
 		$search = new WooSourceSearch();
@@ -166,7 +166,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse|null The 400, or null when the search may run.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function searchRefusal(WooSourceSearch $search): ?JSONResponse {
 		if ($search->source !== DisclosureSourcesInterface::SOURCE_MICROSOFT365) {
@@ -191,7 +191,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function searchAnswer(WooSourceSearch $search, array $answer): JSONResponse {
 		$query = $this->queries->store(
@@ -225,7 +225,7 @@ class WooSourcesController extends Controller {
 	 * @return JSONResponse `{results, added, excluded, refused}`: 200 when at least one was added or recorded as
 	 *         an exclusion, 422 when none was, 409 while the case has no recorded search plan.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 	 */
 	#[NoAdminRequired]
 	public function add(string $id): JSONResponse {
@@ -260,7 +260,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return array<mixed>|null
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function requestedPicks(): ?array {
 		$picks = $this->request->getParam('picks', []);
@@ -282,7 +282,7 @@ class WooSourcesController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 	 */
 	private function addAnswer(array $results): JSONResponse {
 		$counts = array_count_values(array_column($results, 'status'));
@@ -310,7 +310,7 @@ class WooSourcesController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 

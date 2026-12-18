@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in. Groenwerk's bv registration (HR-2026-0378) and continuation (HR-2026-0379) have the bv as requester, so the bv's company page lists them with its UBO filing; their initiator is the bv too, as Dossiq's requester projection writes it (the description names the notary and the vof). Appointments put today's agenda in the staff's calendars (board LpStart: 09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO), each linked to its case; --daily moves them to the day the demo is viewed. Sanne Verhoeven has her own saved views Inschrijvingen vandaag and Termijn deze week in her menu (`views` and `pref_cn_saved_view_menu`), as board kvk/Sidebar draws them under Mijn weergaven. The five cases that wait on the entrepreneur (HR-2026-0405 on its accounts, HR-2026-0410, 0393, 0392 and 0391 on a supplement) carry their statutory term, paused from the day the case entered that status and ending where the case type's processing period ends from the start date (P4W, P2W, P2W, P2W, P8W), so board kvk/LpTeamLead counts 'wacht op ondernemer 5, klok staat stil'. The set writes them itself: the snapshot seed found no running term on these cases to pause. Fenna Roelofs' registration HR-2026-0412 carries the confirmation letter Sanne Verhoeven edits in the word processor during the KVK movie (step 3e): 'Bevestiging inschrijving Bakkerij De Gouden Korst.docx' (kvk/, outgoing, draft), addressed to Fenna Roelofs at Broodmarkt 12, 3811 KX Amersfoort, naming the case number and the trade names Bakkerij De Gouden Korst and De Gouden Korst Banket, signed by Sanne Verhoeven, team Registratie; a change sets its fileId so dossiq opens the attached file. The staff are in dossiq-medewerkers, which the informatieobject read rule admits, so they can open it.",
+	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in. Groenwerk's bv registration (HR-2026-0378) and continuation (HR-2026-0379) have the bv as requester, so the bv's company page lists them with its UBO filing; their initiator is the bv too, as Dossiq's requester projection writes it (the description names the notary and the vof). Appointments put today's agenda in the staff's calendars (board LpStart: 09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO), each linked to its case; --daily moves them to the day the demo is viewed. Fenna Roelofs' appointment is the only one with a `public` block: the words her own case page shows her ('Identiteitscontrole en KVK-nummer', 'KVK-kantoor Utrecht, balie 2') instead of the staff summary 'Afspraak Fenna Roelofs' at 'balie 2' (board kvk/PtStatus, aside 'Afspraak'). Every other appointment stays internal, which is the default: an event without public words never reaches a portal. Sanne Verhoeven has her own saved views Inschrijvingen vandaag and Termijn deze week in her menu (`views` and `pref_cn_saved_view_menu`), as board kvk/Sidebar draws them under Mijn weergaven. The five cases that wait on the entrepreneur (HR-2026-0405 on its accounts, HR-2026-0410, 0393, 0392 and 0391 on a supplement) carry their statutory term, paused from the day the case entered that status and ending where the case type's processing period ends from the start date (P4W, P2W, P2W, P2W, P8W), so board kvk/LpTeamLead counts 'wacht op ondernemer 5, klok staat stil'. The set writes them itself: the snapshot seed found no running term on these cases to pause. Fenna Roelofs' registration HR-2026-0412 carries the confirmation letter Sanne Verhoeven edits in the word processor during the KVK movie (step 3e): 'Bevestiging inschrijving Bakkerij De Gouden Korst.docx' (kvk/, outgoing, draft), addressed to Fenna Roelofs at Broodmarkt 12, 3811 KX Amersfoort, naming the case number and the trade names Bakkerij De Gouden Korst and De Gouden Korst Banket, signed by Sanne Verhoeven, team Registratie; a change sets its fileId so dossiq opens the attached file. The staff are in dossiq-medewerkers, which the informatieobject read rule admits, so they can open it.",
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -161,8 +161,8 @@
 	"appConfig": [
 		{
 			"key": "menu_overlay",
-			"$comment": "The navigation of the KvK boards (Sidebar, app dossiq): the cases caption reads Handelsregister and holds the case types, the relations are Ondernemingen and Personen (one person, as the board draws it), Zaaktypen shows the filled book, the help entry reads Hulp en werkinstructies, and Objecten is not part of the story. Applied over the simple structure profile (MenuOverlay). The Werkvoorraad entry opens the cases list on the team view werkvoorraad (board DqWorkQueue): every case of the reader's team, the columns Zaak, Onderneming, KVK-nummer (the case's own answers handelsnaam and kvkNummer), Stap, Status, Termijn and Behandelaar, and the tabs Open, Termijn deze week, Wacht op ondernemer and Afgesloten. The companies are Ondernemingen as the board DqCompany draws them: the list is called that and drops the municipality's place filter (the register is national), and a company's header carries the Ondernemingen breadcrumb, its legal status pill (Actief), its KVK number and the line ingeschreven <date>.",
-			"value": "{\"menu\":[{\"id\":\"Queue\",\"label\":\"Werkvoorraad\",\"query\":{\"savedView\":\"default:werkvoorraad\"},\"count\":{\"register\":\"dossiq\",\"schema\":\"case\",\"filter\":{\"assignedGroup\":\"@myTeam\",\"isFinalStatus\":false,\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false}}},{\"id\":\"CasesCaption\",\"type\":\"caption\",\"label\":\"Handelsregister\"},{\"id\":\"CaseTypesMenu\",\"section\":\"main\",\"order\":29,\"icon\":\"Book\"},{\"id\":\"OrganisationsMenu\",\"label\":\"Ondernemingen\",\"order\":81},{\"id\":\"Contacts\",\"label\":\"Personen\",\"order\":83,\"icon\":\"Account\"},{\"id\":\"Documentation\",\"label\":\"Hulp en werkinstructies\"}],\"removals\":[\"CaseObjectsMenu\"],\"pages\":[{\"id\":\"CaseTypes\",\"title\":\"Zaaktypen Handelsregister\"},{\"id\":\"Cases\",\"configAppend\":{\"defaultSavedViews\":[{\"slug\":\"werkvoorraad\",\"icon\":\"AccountGroupOutline\",\"name\":\"Werkvoorraad\",\"description\":\"Alle zaken van mijn team\",\"secondary\":true,\"filters\":{\"assignedGroup\":\"@myTeam\"},\"sort\":[{\"key\":\"deadline\",\"order\":\"asc\"}],\"overrides\":{\"title\":\"Werkvoorraad Handelsregister\",\"showTitle\":true,\"breadcrumb\":{\"label\":\"Handelsregister\",\"route\":\"Cases\"},\"headerMeta\":\"{total} zaken\",\"searchPlaceholder\":\"Zoek in de werkvoorraad\",\"lockedFilters\":{\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false},\"columns\":[{\"key\":\"title\",\"label\":\"Zaak\",\"secondary\":\"{identifier}\"},{\"id\":\"onderneming\",\"key\":\"properties\",\"label\":\"Onderneming\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"handelsnaam\"}},{\"id\":\"kvk-nummer\",\"key\":\"properties\",\"label\":\"KVK-nummer\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"kvkNummer\"}},{\"key\":\"step\",\"label\":\"Stap\",\"sortable\":false,\"hidden\":false,\"widget\":\"steps\",\"widgetProps\":{\"stepsSource\":{\"url\":\"/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId\",\"path\":\"statusTypes\",\"labelField\":\"name\",\"orderField\":\"order\",\"dateField\":\"reachedAt\",\"offPathField\":\"offPath\"},\"currentField\":\"status\",\"missedWhenSkipped\":\"caseType.stepProgress\"}},{\"key\":\"status\",\"label\":\"Status\",\"formatter\":\"statusTypeName\",\"widget\":\"badge\",\"widgetProps\":{\"resolve\":{\"register\":\"dossiq\",\"schema\":\"statusType\",\"colorField\":\"colour\"}}},{\"key\":\"deadline\",\"label\":\"Termijn\",\"widget\":\"date\",\"widgetProps\":{\"due\":{\"upcomingLabel\":{\"one\":\"{count} day left\",\"other\":\"{count} days left\"}}}},{\"key\":\"assignee\",\"label\":\"Behandelaar\",\"widget\":\"avatar\",\"widgetProps\":{\"user\":true,\"size\":28}}],\"quickFilters\":[{\"label\":\"Open (state)\",\"filter\":{\"isFinalStatus\":false},\"default\":true,\"showCount\":true},{\"label\":\"Termijn deze week\",\"filter\":{\"isFinalStatus\":false,\"deadline[gte]\":\"@today\",\"deadline[lt]\":\"@today+7d\"},\"showCount\":true},{\"label\":\"Wacht op ondernemer\",\"filter\":{\"isFinalStatus\":false,\"waitingOnApplicant\":true},\"showCount\":true},{\"label\":\"Afgesloten\",\"filter\":{\"isFinalStatus\":true},\"showCount\":true}],\"quickFilterMaxVisible\":0}}]}},{\"id\":\"Organisations\",\"title\":\"Ondernemingen\",\"config\":{\"defaultFilters\":null,\"searchPlaceholder\":\"Zoek op naam, KVK-nummer of plaats\"}},{\"id\":\"OrganisationDetail\",\"config\":{\"breadcrumb\":{\"label\":\"Ondernemingen\",\"route\":\"Organisations\"},\"statusPill\":{\"field\":\"legalStatus\",\"variant\":\"success\"},\"headerFields\":[{\"key\":\"kvkNumber\",\"format\":\"mono\"}],\"headerMeta\":\"ingeschreven {registeredOn|longdate:year}\",\"headerMetaCounts\":null}}]}"
+			"$comment": "The navigation of the KvK boards (Sidebar, app dossiq): the cases caption reads Handelsregister and holds the case types, the relations are Ondernemingen and Personen (one person, as the board draws it), Zaaktypen shows the filled book, the help entry reads Hulp en werkinstructies, and Objecten is not part of the story. Applied over the simple structure profile (MenuOverlay). The Werkvoorraad entry opens the cases list on the team view werkvoorraad (board DqWorkQueue): every case of the reader's team, the columns Zaak, Onderneming, KVK-nummer (the case's own answers handelsnaam and kvkNummer), Stap, Status, Termijn and Behandelaar, and the tabs Open, Termijn deze week, Wacht op ondernemer and Afgesloten. The companies are Ondernemingen as the board DqCompany draws them: the list is called that and drops the municipality's place filter (the register is national), and a company's header carries the Ondernemingen breadcrumb, its legal status pill (Actief) and the line ingeschreven <date> (with ' · voortzetting van <predecessor>' when its first related organisation is its voorganger), and under its name the facts KVK-nummer, Hoofdvestiging and Bezoekadres, a muted label and a bold value each (OrganisationDetail headerFacts, nextcloud-vue detail-header-facts). The record pages draw their breadcrumb above the header card and a case's transition buttons on the card's first row, as kvk/DqCaseSoleProprietorship, kvk/DqCaseAnnualAccounts and kvk/DqCompany draw them (CaseDetail and OrganisationDetail breadcrumbPlacement above, nextcloud-vue detail-breadcrumb-above-header; CaseDetail headerActionsBelow false); beside the case-type chip and the status pill a case reads one muted line 'HR-2026-0412 · stap 4 van 5 · behandelaar Sanne Verhoeven' (CaseDetail headerFieldsPlain with the case number, the step position as 'stap {current} van {total}' and 'behandelaar {assignee|user}', nextcloud-vue detail-header-fields-plain); an annual-accounts filing case puts them under the header line instead, as kvk/DqCaseAnnualAccounts draws it (CaseDetail headerActionsBelowWhen on caseTypeIdentifier kvk-deponering-jaarrekening, nextcloud-vue#2786). Under the name a case reads the line the boards draw (CaseDetail headerLine: an annual-accounts case its last filing date and how many days late it is, a registration who filed it and when), a late open case marks its header 'late' so the kvk theme draws the top line red (headerStateWhen, kvk/DqCaseAnnualAccounts), and a company shows the building tile left of its name (OrganisationDetail headerTile, kvk/DqCompany); nextcloud-vue detail-header-line-tile-state. The header row holds only the record's own moves, as the boards draw them (three on a registration: Aanvulling vragen, Weigeren, Inschrijving bevestigen); Bewerken sits in the Meer menu on a case (CaseDetail editInMenu, nextcloud-vue), so the meta line under the name stays on one line. A company's row is the board's (kvk/DqCompany): Uittreksel, Wijziging doorgeven and Nieuwe zaak (OrganisationDetail quickActions); the first two open the new-case form with the requester and the case type Uittreksel Handelsregister or Wijziging gegevens already filled in (their package ids), and the company draws no Meer beside them (kvk/DqCompany): its facts are read from the Handelsregister and change through Wijziging doorgeven, so it has no Bewerken (OrganisationDetail showEditAction false), Contact vastleggen leaves the header (configPatch; the board logs contact on the Contactmomenten card), and the menu's own entries (Refresh, the help links, Mark unread, Open sidebar) are off (actionsMenu), so the menu is not drawn at all; only where portaliq offers a portal account does Meer appear, holding Create account. Nieuwe zaak is the row's primary button and Wijziging doorgeven an outline in the primary colour, as the board draws them (header action variant primary and outline; nextcloud-vue quick-action variant). The company's tab strip (Overzicht, Vestigingen, Functionarissen, ...) is the header card's last row, under a hairline across the card, as kvk/DqCompany draws it (OrganisationDetail tabsInHeader, nextcloud-vue detail-tabs-in-header).",
+			"value": "{\"menu\":[{\"id\":\"Queue\",\"label\":\"Werkvoorraad\",\"query\":{\"savedView\":\"default:werkvoorraad\"},\"count\":{\"register\":\"dossiq\",\"schema\":\"case\",\"filter\":{\"assignedGroup\":\"@myTeam\",\"isFinalStatus\":false,\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false}}},{\"id\":\"CasesCaption\",\"type\":\"caption\",\"label\":\"Handelsregister\"},{\"id\":\"CaseTypesMenu\",\"section\":\"main\",\"order\":29,\"icon\":\"Book\"},{\"id\":\"OrganisationsMenu\",\"label\":\"Ondernemingen\",\"order\":81},{\"id\":\"Contacts\",\"label\":\"Personen\",\"order\":83,\"icon\":\"Account\"},{\"id\":\"Documentation\",\"label\":\"Hulp en werkinstructies\"}],\"removals\":[\"CaseObjectsMenu\"],\"pages\":[{\"id\":\"CaseTypes\",\"title\":\"Zaaktypen Handelsregister\"},{\"id\":\"Cases\",\"configAppend\":{\"defaultSavedViews\":[{\"slug\":\"werkvoorraad\",\"icon\":\"AccountGroupOutline\",\"name\":\"Werkvoorraad\",\"description\":\"Alle zaken van mijn team\",\"secondary\":true,\"filters\":{\"assignedGroup\":\"@myTeam\"},\"sort\":[{\"key\":\"deadline\",\"order\":\"asc\"}],\"overrides\":{\"title\":\"Werkvoorraad Handelsregister\",\"showTitle\":true,\"breadcrumb\":{\"label\":\"Handelsregister\",\"route\":\"Cases\"},\"headerMeta\":\"{total} zaken\",\"searchPlaceholder\":\"Zoek in de werkvoorraad\",\"lockedFilters\":{\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false},\"columns\":[{\"key\":\"title\",\"label\":\"Zaak\",\"secondary\":\"{identifier}\"},{\"id\":\"onderneming\",\"key\":\"properties\",\"label\":\"Onderneming\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"handelsnaam\"}},{\"id\":\"kvk-nummer\",\"key\":\"properties\",\"label\":\"KVK-nummer\",\"sortable\":false,\"formatter\":\"caseAnswer\",\"formatterOptions\":{\"name\":\"kvkNummer\"}},{\"key\":\"step\",\"label\":\"Stap\",\"sortable\":false,\"hidden\":false,\"widget\":\"steps\",\"widgetProps\":{\"stepsSource\":{\"url\":\"/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId\",\"path\":\"statusTypes\",\"labelField\":\"name\",\"orderField\":\"order\",\"dateField\":\"reachedAt\",\"offPathField\":\"offPath\"},\"currentField\":\"status\",\"missedWhenSkipped\":\"caseType.stepProgress\"}},{\"key\":\"status\",\"label\":\"Status\",\"formatter\":\"statusTypeName\",\"widget\":\"badge\",\"widgetProps\":{\"resolve\":{\"register\":\"dossiq\",\"schema\":\"statusType\",\"colorField\":\"colour\"}}},{\"key\":\"deadline\",\"label\":\"Termijn\",\"widget\":\"date\",\"widgetProps\":{\"due\":{\"upcomingLabel\":{\"one\":\"{count} day left\",\"other\":\"{count} days left\"}}}},{\"key\":\"assignee\",\"label\":\"Behandelaar\",\"widget\":\"avatar\",\"widgetProps\":{\"user\":true,\"size\":28}}],\"quickFilters\":[{\"label\":\"Open (state)\",\"filter\":{\"isFinalStatus\":false},\"default\":true,\"showCount\":true},{\"label\":\"Termijn deze week\",\"filter\":{\"isFinalStatus\":false,\"deadline[gte]\":\"@today\",\"deadline[lt]\":\"@today+7d\"},\"showCount\":true},{\"label\":\"Wacht op ondernemer\",\"filter\":{\"isFinalStatus\":false,\"waitingOnApplicant\":true},\"showCount\":true},{\"label\":\"Afgesloten\",\"filter\":{\"isFinalStatus\":true},\"showCount\":true}],\"quickFilterMaxVisible\":0}}]}},{\"id\":\"Organisations\",\"title\":\"Ondernemingen\",\"config\":{\"defaultFilters\":null,\"searchPlaceholder\":\"Zoek op naam, KVK-nummer of plaats\"}},{\"id\":\"OrganisationDetail\",\"config\":{\"showEditAction\":false,\"actionsMenu\":{\"showRefresh\":false,\"showHelpLinks\":false,\"showMarkUnread\":false,\"showOpenSidebar\":false},\"breadcrumb\":{\"label\":\"Ondernemingen\",\"route\":\"Organisations\"},\"statusPill\":{\"field\":\"legalStatus\",\"variant\":\"success\"},\"headerFields\":[],\"headerMeta\":\"ingeschreven {registeredOn|longdate:year}\",\"headerMetaCounts\":null,\"breadcrumbPlacement\":\"above\",\"headerTile\":{\"icon\":\"OfficeBuildingOutline\"},\"quickActions\":[\"kvk-extract\",\"kvk-report-change\",\"new-case-for-contact\"],\"headerFacts\":[{\"key\":\"kvk\",\"label\":\"KVK-nummer\",\"text\":\"{kvkNumber}\"},{\"key\":\"hoofdvestiging\",\"label\":\"Hoofdvestiging\",\"text\":\"{establishments.0.identifier}\",\"when\":{\"field\":\"establishments.0.main\",\"value\":true}},{\"key\":\"bezoekadres\",\"label\":\"Bezoekadres\",\"text\":\"{address.streetName} {address.houseNumber}, {address.postcode|postcode} {address.place}\"}],\"headerMetaWhen\":[{\"when\":{\"field\":\"relatedOrganisations.0.relation\",\"value\":\"voorganger\"},\"text\":\"ingeschreven {registeredOn|longdate:year} · voortzetting van {relatedOrganisations.0.name}\"}],\"tabsInHeader\":true},\"configPatch\":{\"headerActions\":{\"log-contact\":null,\"new-case-for-contact\":{\"variant\":\"primary\"}}},\"configAppend\":{\"headerActions\":[{\"id\":\"kvk-extract\",\"type\":\"open-form\",\"label\":\"Uittreksel\",\"icon\":\"FileDocumentOutline\",\"size\":\"normal\",\"columns\":1,\"register\":\"dossiq\",\"schema\":\"case\",\"includeFields\":[\"caseType\",\"title\",\"requester\",\"intakeChannel\",\"description\",\"plannedEndDate\",\"assignee\",\"confidentiality\",\"gdprClassification\",\"impact\",\"urgency\"],\"fieldOverrides\":{\"gdprClassification\":{\"_note\":\"social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes; see the Dashboard new-case form.\",\"enumLabels\":{\"health\":\"Health\",\"ethnicity\":\"Racial or ethnic origin\",\"religion\":\"Religion or belief\",\"politicalOpinion\":\"Political opinions\",\"criminal\":\"Criminal convictions and offences\"}},\"description\":{\"widget\":\"textarea\"},\"requester\":{\"widget\":\"party\",\"placeholder\":\"Name, BSN, trade name or KvK number\",\"testid\":\"initiator-picker-search\",\"kindSwitch\":{\"label\":\"Kind of requester\"},\"choiceKey\":\"requesterChoice\",\"sources\":[{\"id\":\"person\",\"kind\":\"Person\",\"register\":\"dossiq\",\"schema\":\"brpPerson\",\"lookup\":{\"url\":\"/apps/dossiq/api/people/lookup\",\"when\":\"^[0-9]{9}$\"},\"label\":\"BRP\",\"title\":\"{displayName}\",\"secondary\":\"born {birth.date|date} · BSN {citizenServiceNumber|masked}\"},{\"id\":\"company\",\"kind\":\"Organisation\",\"register\":\"dossiq\",\"schema\":\"kvkCompany\",\"label\":\"CoC\",\"title\":\"{tradeName}\",\"secondary\":\"trade name {tradeName} · CoC number {kvkNumber}\"},{\"id\":\"contact\",\"type\":\"contacts\",\"kind\":\"Contact\",\"label\":\"Contact\"}],\"label\":\"Requester\"},\"confidentiality\":{\"enumLabels\":{\"openbaar\":\"Public\",\"beperkt_openbaar\":\"Restricted public\",\"intern\":\"Internal\",\"zaakvertrouwelijk\":\"Case confidential\",\"vertrouwelijk\":\"Confidential\",\"confidentieel\":\"Classified confidential\",\"geheim\":\"Secret\",\"zeer_geheim\":\"Top secret\"}}},\"createOverride\":\"caseCreateWithDuplicateCheck\",\"layoutFrom\":{\"key\":\"caseType\",\"handler\":\"caseTypeServedLayout\"},\"draftFrom\":{\"key\":\"caseType\",\"handler\":\"caseTypeServedDraft\"},\"successMessage\":\"Uittreksel aangevraagd voor deze onderneming.\",\"props\":{\"requester\":\"@objectId\",\"caseType\":\"fd42a55f-3774-5fce-967b-e51efba9c692\"}},{\"id\":\"kvk-report-change\",\"type\":\"open-form\",\"label\":\"Wijziging doorgeven\",\"icon\":\"PencilOutline\",\"variant\":\"outline\",\"size\":\"normal\",\"columns\":1,\"register\":\"dossiq\",\"schema\":\"case\",\"includeFields\":[\"caseType\",\"title\",\"requester\",\"intakeChannel\",\"description\",\"plannedEndDate\",\"assignee\",\"confidentiality\",\"gdprClassification\",\"impact\",\"urgency\"],\"fieldOverrides\":{\"gdprClassification\":{\"_note\":\"social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes; see the Dashboard new-case form.\",\"enumLabels\":{\"health\":\"Health\",\"ethnicity\":\"Racial or ethnic origin\",\"religion\":\"Religion or belief\",\"politicalOpinion\":\"Political opinions\",\"criminal\":\"Criminal convictions and offences\"}},\"description\":{\"widget\":\"textarea\"},\"requester\":{\"widget\":\"party\",\"placeholder\":\"Name, BSN, trade name or KvK number\",\"testid\":\"initiator-picker-search\",\"kindSwitch\":{\"label\":\"Kind of requester\"},\"choiceKey\":\"requesterChoice\",\"sources\":[{\"id\":\"person\",\"kind\":\"Person\",\"register\":\"dossiq\",\"schema\":\"brpPerson\",\"lookup\":{\"url\":\"/apps/dossiq/api/people/lookup\",\"when\":\"^[0-9]{9}$\"},\"label\":\"BRP\",\"title\":\"{displayName}\",\"secondary\":\"born {birth.date|date} · BSN {citizenServiceNumber|masked}\"},{\"id\":\"company\",\"kind\":\"Organisation\",\"register\":\"dossiq\",\"schema\":\"kvkCompany\",\"label\":\"CoC\",\"title\":\"{tradeName}\",\"secondary\":\"trade name {tradeName} · CoC number {kvkNumber}\"},{\"id\":\"contact\",\"type\":\"contacts\",\"kind\":\"Contact\",\"label\":\"Contact\"}],\"label\":\"Requester\"},\"confidentiality\":{\"enumLabels\":{\"openbaar\":\"Public\",\"beperkt_openbaar\":\"Restricted public\",\"intern\":\"Internal\",\"zaakvertrouwelijk\":\"Case confidential\",\"vertrouwelijk\":\"Confidential\",\"confidentieel\":\"Classified confidential\",\"geheim\":\"Secret\",\"zeer_geheim\":\"Top secret\"}}},\"createOverride\":\"caseCreateWithDuplicateCheck\",\"layoutFrom\":{\"key\":\"caseType\",\"handler\":\"caseTypeServedLayout\"},\"draftFrom\":{\"key\":\"caseType\",\"handler\":\"caseTypeServedDraft\"},\"successMessage\":\"Wijziging doorgegeven voor deze onderneming.\",\"props\":{\"requester\":\"@objectId\",\"caseType\":\"bcd969fd-ae15-5c99-96d6-5e4635c2834f\"}}]}},{\"id\":\"CaseDetail\",\"config\":{\"editInMenu\":true,\"breadcrumbPlacement\":\"above\",\"headerActionsBelow\":false,\"headerFieldsPlain\":true,\"headerFields\":[\"identifier\",{\"key\":\"step\",\"format\":\"steps\",\"widgetProps\":{\"stepsSource\":{\"url\":\"/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId\",\"path\":\"statusTypes\",\"labelField\":\"name\",\"orderField\":\"order\",\"dateField\":\"reachedAt\",\"offPathField\":\"offPath\"},\"currentField\":\"status\",\"missedWhenSkipped\":\"caseType.stepProgress\",\"dots\":false,\"text\":\"stap {current} van {total}\"}},{\"key\":\"assignee\",\"text\":\"behandelaar {assignee|user}\"}],\"headerActionsBelowWhen\":{\"field\":\"caseTypeIdentifier\",\"value\":\"kvk-deponering-jaarrekening\"},\"headerLine\":[{\"when\":{\"all\":[{\"field\":\"caseTypeIdentifier\",\"value\":\"kvk-deponering-jaarrekening\"},{\"field\":\"deadline\",\"op\":\"lt\",\"value\":\"@today-1d\"},{\"field\":\"isFinalStatus\",\"op\":\"neq\",\"value\":true}]},\"text\":\"Uiterste deponeerdatum {deadline|longdate:year} · {deadline|days} dagen te laat\"},{\"when\":{\"all\":[{\"field\":\"caseTypeIdentifier\",\"value\":\"kvk-deponering-jaarrekening\"},{\"field\":\"deadline\",\"op\":\"lt\",\"value\":\"@today\"},{\"field\":\"isFinalStatus\",\"op\":\"neq\",\"value\":true}]},\"text\":\"Uiterste deponeerdatum {deadline|longdate:year} · 1 dag te laat\"},{\"when\":{\"field\":\"caseTypeIdentifier\",\"value\":\"kvk-deponering-jaarrekening\"},\"text\":\"Uiterste deponeerdatum {deadline|longdate:year}\"},{\"when\":{\"all\":[{\"field\":\"caseTypeIdentifier\",\"op\":\"in\",\"value\":[\"kvk-inschrijving-eenmanszaak\",\"kvk-inschrijving-samenwerkingsverband\"]},{\"field\":\"intakeChannel\",\"value\":\"website\"}]},\"text\":\"Online ingediend op {receivedAt|longdate}\"},{\"when\":{\"field\":\"caseTypeIdentifier\",\"op\":\"in\",\"value\":[\"kvk-inschrijving-eenmanszaak\",\"kvk-inschrijving-samenwerkingsverband\"]},\"text\":\"Ingediend op {receivedAt|longdate}\"}],\"headerStateWhen\":[{\"when\":{\"all\":[{\"field\":\"deadline\",\"op\":\"lt\",\"value\":\"@today\"},{\"field\":\"isFinalStatus\",\"op\":\"neq\",\"value\":true}]},\"state\":\"late\"}]}}]}"
 		}
 	],
 	"objects": [
@@ -172,11 +172,13 @@
 			"schema": "organisatieRol",
 			"data": {
 				"roleName": "Team registratie",
+				"publicName": "team Registratie, kantoor Utrecht",
 				"description": "inschrijvingen, wijzigingen en uitschrijvingen in het Handelsregister",
 				"roleType": "ambtelijk",
 				"ncGroupId": "kvk-registratie",
 				"teamLead": "{{cast:ruud.uid}}",
-				"queueIncludesSubTeams": true
+				"queueIncludesSubTeams": true,
+				"publishesHandlerName": true
 			}
 		},
 		{
@@ -294,6 +296,7 @@
 				"citizenServiceNumber": "{{cast:gerrit.bsn}}",
 				"name": {
 					"givenNames": "{{cast:gerrit.givenName}}",
+					"namePrefix": "{{cast:gerrit.prefix}}",
 					"surname": "{{cast:gerrit.familyName}}"
 				},
 				"birth": {
@@ -317,6 +320,7 @@
 				"citizenServiceNumber": "{{cast:mila.bsn}}",
 				"name": {
 					"givenNames": "{{cast:mila.givenName}}",
+					"namePrefix": "{{cast:mila.prefix}}",
 					"surname": "{{cast:mila.familyName}}"
 				},
 				"birth": {
@@ -503,6 +507,7 @@
 				"citizenServiceNumber": "{{cast:sem.bsn}}",
 				"name": {
 					"givenNames": "{{cast:sem.givenName}}",
+					"namePrefix": "{{cast:sem.prefix}}",
 					"surname": "{{cast:sem.familyName}}"
 				},
 				"birth": {
@@ -537,8 +542,68 @@
 				"legalStatus": "{{cast:goudenkorst.legalStatus}}",
 				"statutorySeat": "{{cast:goudenkorst.statutorySeat}}",
 				"financialYearEnd": "{{cast:goudenkorst.financialYearEnd}}",
-				"activityCodes": "{{cast:goudenkorst.activityCodes}}",
-				"establishments": "{{cast:goudenkorst.establishments}}",
+				"incorporatedOn": "{{date:-5}}",
+				"registeredOn": "{{date:-3}}",
+				"employees": 3,
+				"lastChangedAt": "{{datetime:0 09:14}}",
+				"tradeNames": ["{{cast:goudenkorst.name}}", "De Gouden Korst Banket"],
+				"registrationChannel": "Online via Mijn KVK, afgerond op KVK-kantoor Utrecht",
+				"activityDescription": "het bakken en verkopen van brood, banket en taarten op bestelling, in de winkel en op de markt.",
+				"representationNote": "Er zijn geen gevolmachtigden ingeschreven.",
+				"contactDetails": {
+					"phone": "033 123 45 67 (voorbeeldnummer)",
+					"email": "{{cast:goudenkorst.email}}",
+					"website": "www.degoudenkorst.example",
+					"messageBox": "{{cast:goudenkorst.name}}"
+				},
+				"pendingChange": {
+					"title": "Nevenvestiging Marktplein 4, 3811 LP Amersfoort",
+					"reportedOn": "{{date:-5}}",
+					"caseReference": "HR-2026-0431"
+				},
+				"activityCodes": [
+					{
+						"code": "10.71",
+						"description": "Vervaardiging van brood en vers banketbakkerswerk",
+						"main": true,
+						"kind": "Hoofdactiviteit",
+						"note": "Hoofdactiviteit"
+					},
+					{
+						"code": "47.24",
+						"description": "Winkels in brood en banket",
+						"main": false,
+						"kind": "Nevenactiviteit",
+						"note": "De winkel aan de Broodmarkt"
+					},
+					{
+						"code": "47.81",
+						"description": "Markthandel in voedings- en genotmiddelen",
+						"main": false,
+						"kind": "Nevenactiviteit",
+						"note": "De kraam op de zaterdagmarkt"
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "{{cast:goudenkorst.vestigingsnummer}}",
+						"name": "{{cast:goudenkorst.name}}",
+						"address": {
+							"street": "{{cast:goudenkorst.address.street}}",
+							"houseNumber": "12",
+							"postcode": "{{cast:goudenkorst.address.postcode}}",
+							"place": "{{cast:goudenkorst.address.city}}",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 3,
+						"startedOn": "{{date:-5}}",
+						"tradeNames": ["{{cast:goudenkorst.name}}", "De Gouden Korst Banket"],
+						"postalAddress": "Zelfde als het bezoekadres",
+						"addressShielding": "Nee, dit is ook je winkeladres"
+					}
+				],
 				"officers": "{{cast:goudenkorst.officers}}"
 			}
 		},
@@ -9835,7 +9900,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "kamer 3.08",
+				"location": "kamer 3.08 · verdeling december",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9859,7 +9924,7 @@
 				"summary": "Bila Lotte de Graaf",
 				"start": "{{datetime:0 10:30}}",
 				"end": "{{datetime:0 11:00}}",
-				"location": "kamer 3.08",
+				"location": "deponeringen en de signalen aan het OM",
 				"description": "Deponeringen en de signalen aan het OM, zoals de jaarrekening van Kwakkel Advies B.V.",
 				"attendees": [
 					{
@@ -9878,7 +9943,7 @@
 				"summary": "Overleg KCC",
 				"start": "{{datetime:0 13:00}}",
 				"end": "{{datetime:0 13:30}}",
-				"location": "kamer 3.08",
+				"location": "met {{cast:esmee.displayName}} en {{cast:bas.displayName}} · terugbelverzoeken",
 				"description": "Terugbelverzoeken met Esmée Vos en Bas Wolters.",
 				"attendees": [
 					{
@@ -9902,7 +9967,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "online",
+				"location": "online · {{cast:iris.displayName}}",
 				"description": "De nieuwe werkinstructie, met Iris Brouwer.",
 				"attendees": [
 					{
@@ -9918,10 +9983,10 @@
 			"data": {
 				"object": "{{object:kvk-sem-inschrijving.id}}",
 				"owner": "{{cast:ruud.uid}}",
-				"summary": "Rooster balie zaterdag",
+				"summary": "Rooster balie zaterdag 5 december",
 				"start": "{{datetime:0 16:30}}",
 				"end": "{{datetime:0 17:00}}",
-				"location": "kamer 3.08",
+				"location": "met facilitair",
 				"description": "Extra baliedienst voor starters, met facilitair.",
 				"attendees": []
 			}
@@ -9934,7 +9999,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "kamer 3.08",
+				"location": "kamer 3.08 · {{cast:ruud.displayName}}",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9960,6 +10025,10 @@
 				"end": "{{datetime:0 11:30}}",
 				"location": "balie 2",
 				"description": "Fenna Roelofs komt met haar identiteitsbewijs. Daarna wordt Bakkerij De Gouden Korst ingeschreven.",
+				"public": {
+					"summary": "Identiteitscontrole en KVK-nummer",
+					"location": "KVK-kantoor Utrecht, balie 2"
+				},
 				"attendees": [
 					{
 						"name": "{{cast:fenna.displayName}}",
@@ -9997,7 +10066,7 @@
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
 				"location": "online",
-				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
+				"description": "geldt vanaf 1 december · online sessie van {{cast:iris.displayName}}",
 				"attendees": [
 					{
 						"name": "{{cast:iris.displayName}}",

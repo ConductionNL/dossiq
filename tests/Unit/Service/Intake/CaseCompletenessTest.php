@@ -23,9 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
-use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +45,6 @@ class CaseCompletenessTest extends TestCase {
 			cases: $this->createMock(CaseStatusStore::class),
 			caseTypes: $this->createMock(CaseTypeResolver::class),
 			dossier: $this->createMock(CaseDocumentsService::class),
-			reader: $this->createMock(InformatieobjectReader::class),
 		);
 	}//end service()
 
@@ -76,7 +73,7 @@ class CaseCompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testTwoOfFivePresentReadsIncomplete(): void {
 		$service = $this->service();
@@ -106,7 +103,7 @@ class CaseCompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testAnUnreadableDocumentCountsWithoutItsName(): void {
 		$service = $this->service();
@@ -125,7 +122,7 @@ class CaseCompletenessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-completeness-checklist/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
 	public function testNoDeclaredListAnswersAnEmptyList(): void {
 		$service = $this->service();
@@ -235,9 +232,8 @@ class CaseCompletenessTest extends TestCase {
 		$cases     = $this->createMock(CaseStatusStore::class);
 		$caseTypes = $this->createMock(CaseTypeResolver::class);
 		$dossier   = $this->createMock(CaseDocumentsService::class);
-		$reader    = $this->createMock(InformatieobjectReader::class);
-		$user      = $this->createMock(IUser::class);
 		$doc       = ['id' => 'd1', 'bestandsnaam' => 'machtiging.pdf', 'informatieobjecttype' => 'machtiging'];
+		$hidden    = ['id' => 'd2', 'bestandsnaam' => 'geheim.pdf', 'informatieobjecttype' => 'machtiging'];
 
 		$cases->method('loadCase')->willReturnMap([
 			['missing', null],
@@ -248,15 +244,16 @@ class CaseCompletenessTest extends TestCase {
 			['ct-1', $this->wooCaseType()],
 			['ct-2', []],
 		]);
+		// Presence counts every document (the system read); a name comes only from the caller's own read.
+		$dossier->expects(self::once())->method('presentDocumentsOfCase')->with('nested')->willReturn([$hidden, $doc]);
 		$dossier->expects(self::once())->method('getDossierForCase')->with('nested')->willReturn(['informatieobjecten' => [$doc]]);
-		$reader->expects(self::once())->method('filterForUser')->with($user, [$doc])->willReturn([$doc]);
 
-		$service = new CaseCompleteness(cases: $cases, caseTypes: $caseTypes, dossier: $dossier, reader: $reader);
+		$service = new CaseCompleteness(cases: $cases, caseTypes: $caseTypes, dossier: $dossier);
 
-		self::assertNull($service->forCase(caseId: 'missing', user: $user));
-		self::assertSame(['items' => []], $service->forCase(caseId: 'flat', user: $user));
+		self::assertNull($service->forCase(caseId: 'missing'));
+		self::assertSame(['items' => []], $service->forCase(caseId: 'flat'));
 
-		$answer = $service->forCase(caseId: 'nested', user: $user);
+		$answer = $service->forCase(caseId: 'nested');
 		self::assertSame('machtiging.pdf', $answer['items'][3]['evidence']);
 		self::assertSame(1, $answer['present']);
 	}//end testForCaseReadsTheCaseTypeAndTheReadableDocuments()

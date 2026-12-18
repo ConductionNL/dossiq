@@ -33,7 +33,7 @@ use Throwable;
  * it: the scheme applied under, the amount asked for, and the latest decision
  * with its amount, kind and day. The rows are read by the caller.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 final class GrantingSummary {
 
@@ -56,7 +56,7 @@ final class GrantingSummary {
 	 *
 	 * @return string The title, '' when it cannot be read.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	public function schemeTitle(?object $objectService, string $caseTypeId): string {
 		if ($objectService === null || $caseTypeId === '') {
@@ -89,7 +89,7 @@ final class GrantingSummary {
 	 * @return array<string, string|float|null> scheme, requestedAmount, decisionNumber, decisionType,
 	 *                                           decisionDate, grantedAmount, termStart and termEnd.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	public function summaryOf(array $applications, array $decisions, string $scheme): array {
 		$requested = null;

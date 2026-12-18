@@ -53,24 +53,18 @@
 						'toewijzingen-table__row--waarnemer': isWaarnemer(a),
 					}">
 					<td>
-						{{
-							a.personLabel
-							|| a.medewerkerLabel
-							|| a.persoonId
-							|| a.medewerker
-							|| '—'
-						}}
+						{{ a.userId || a.personLabel || '—' }}
 					</td>
 					<td>{{ roleLabel(a) }}</td>
 					<td>
 						<span
 							class="toewijzingen-table__type"
 							:class="typeClass(a)"
-							>{{ a.allocationType || a.type || 'reguliere' }}</span
+							>{{ typeLabel(a) }}</span
 						>
 					</td>
-					<td>{{ a.vanaf || a.geldigVanaf || '—' }}</td>
-					<td>{{ a.totEnMet || a.geldigTotEnMet || '—' }}</td>
+					<td>{{ a.validFrom || '—' }}</td>
+					<td>{{ a.validUntil || '—' }}</td>
 					<td>
 						<NcButton size="small" @click="openEnd(a)">
 							{{ t('dossiq', 'End') }}
@@ -137,8 +131,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md
 		 */
 		isWaarnemer(a) {
-			const tt = (a.allocationType || a.type || '').toLowerCase()
-			return tt === 'observer' || tt === 'plaatsvervanger'
+			return (a.allocationType || '').toLowerCase() === 'observer'
 		},
 
 		/**
@@ -154,6 +147,19 @@ export default {
 		/**
 		 * @param {object} a The item to compare.
 		 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md
+		 */
+		typeLabel(a) {
+			const labels = {
+				primair: t('dossiq', 'Regular assignment'),
+				observer: t('dossiq', 'Substitute'),
+				tijdelijk: t('dossiq', 'Temporary'),
+			}
+			return labels[a.allocationType] || a.allocationType || '—'
+		},
+
+		/**
+		 * @param {object} a The assignment.
+		 * @spec openspec/specs/mandaat-matrix/spec.md
 		 */
 		roleLabel(a) {
 			const opt = this.roleOptions.find((o) => o.id === (a.roleId || a.role))

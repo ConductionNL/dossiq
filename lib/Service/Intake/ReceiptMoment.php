@@ -34,7 +34,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Tells a receipt from a draft save.
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
  */
 class ReceiptMoment {
 
@@ -95,7 +95,7 @@ class ReceiptMoment {
 	 *
 	 * @return bool True for a draft.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function isDraft(mixed $object): bool {
 		if (is_object($object) === true && method_exists($object, 'isDraft') === true) {
@@ -123,7 +123,7 @@ class ReceiptMoment {
 	 *
 	 * @return bool True when the stored object was a draft and the saved one is not.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function leavesDraft(mixed $before, mixed $after): bool {
 		if ($before === null) {
@@ -144,7 +144,7 @@ class ReceiptMoment {
 	 *
 	 * @return ObjectEntity|null The object being stored, or null when this save receives nothing.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function objectBeingReceived(Event $event): ?ObjectEntity {
 		if ($event instanceof ObjectCreatingEvent && $this->isDraft(object: $event->getObject()) === false) {
@@ -168,7 +168,7 @@ class ReceiptMoment {
 	 *
 	 * @return bool True for the update that sends a draft.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 *
 	 * @psalm-assert-if-true ObjectUpdatingEvent $event
 	 */
@@ -201,7 +201,7 @@ class ReceiptMoment {
 	 *
 	 * @return array<string, mixed>|null The serialised object, or null when this is no receipt or a repeated one.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function receivedObject(Event $event, string $for): ?array {
 		$isCreate = ($event instanceof ObjectCreatedEvent);
@@ -268,7 +268,7 @@ class ReceiptMoment {
 	 *
 	 * @return array<string, mixed>|null The array, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function serialised(mixed $object): ?array {
 		return (new SerialisedResult())->rowOf(value: $object);
@@ -281,7 +281,7 @@ class ReceiptMoment {
 	 *
 	 * @return DateTimeImmutable|null The moment the draft left draft.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function activatedAt(Event $event): ?DateTimeImmutable {
 		if ($this->isActivation(event: $event) === false || method_exists($event, 'getReceivedAt') === false) {

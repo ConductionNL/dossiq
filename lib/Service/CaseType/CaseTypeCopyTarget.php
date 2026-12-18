@@ -74,7 +74,7 @@ final class CaseTypeCopyTarget {
 	 *
 	 * @return mixed What the object service answers.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(array $payload): mixed {
 		return $this->objectService->saveObject(
@@ -92,7 +92,7 @@ final class CaseTypeCopyTarget {
 	 *
 	 * @return mixed What the object service answers, null when it found nothing.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function find(string $id): mixed {
 		return $this->objectService->find($id, new ObjectFindOptions(register: $this->register, schema: $this->schema));

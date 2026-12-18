@@ -12,6 +12,12 @@
  * lifecycle `status` is NEVER touched, so an FG activation (published)
  * or archival in OpenRegister is preserved across dossiq upgrades.
  *
+ * Each activity belongs to OpenRegister's default organisation, unless it
+ * is already bound to one. OpenRegister shows a non-admin only the
+ * activities of their active organisation and hides an unbound one
+ * (fail-closed), so an unbound catalogue was invisible to the data
+ * protection officer it is seeded for (admin-processing-register 3.1).
+ *
  * Dossiq ships no processing-log, retention, export, or steward
  * machinery of its own — those are OpenRegister's (OR-PA-1..9); this
  * step only contributes the domain catalogue content. Note: OR has no
@@ -38,11 +44,13 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Seeds the dossiq verwerkingsactiviteiten catalogue into OpenRegister (draft, upsert-by-code).
@@ -81,6 +89,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 * @param SettingsServiceInterface $settingsService OpenRegister availability check.
 	 * @param ContainerInterface $container DI container (lazy OR mapper resolution).
 	 * @param LoggerInterface $logger Logger.
+	 * @param IAppConfig $appConfig Reads OpenRegister's default organisation.
 	 *
 	 * @return void
 	 */
@@ -88,6 +97,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 		private SettingsServiceInterface $settingsService,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
@@ -98,6 +108,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Seed dossiq verwerkingsactiviteiten catalogue into OpenRegister (draft, upsert-by-code)';
 	}//end getName()
@@ -111,6 +122,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingenlogging/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not installed or enabled. Skipping verwerkingsactiviteiten seed.');
@@ -187,6 +199,8 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 	 * @param array<string, mixed> $definition A catalogue definition with a code.
 	 *
 	 * @return string `created` or `updated`.
+	 *
+	 * @psalm-return 'created'|'updated'
 	 */
 	private function seedOne(object $mapper, array $definition): string {
 		$code = (string)($definition['code'] ?? '');
@@ -195,6 +209,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 			$entity = new Verwerkingsactiviteit();
 			$entity->setCode($code);
 			$this->hydrate(entity: $entity, definition: $definition);
+			$this->bindToDefaultOrganisation(entity: $entity);
 			// Draft for FG review: OR defaults blank status to `concept`.
 			$mapper->insert(entity: $entity);
 			return 'created';
@@ -203,6 +218,7 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 		// Refresh descriptive fields; NEVER touch lifecycle status —
 		// FG activation in OpenRegister survives dossiq upgrades.
 		$this->hydrate(entity: $existing, definition: $definition);
+		$this->bindToDefaultOrganisation(entity: $existing);
 		$mapper->update(entity: $existing);
 		return 'updated';
 	}//end seedOne()
@@ -272,6 +288,37 @@ class SeedVerwerkingsactiviteiten implements IRepairStep {
 
 		return array_values(array_filter($decoded['activities'], 'is_array'));
 	}//end loadCatalogue()
+
+	/**
+	 * Bind an activity that belongs to no organisation to OpenRegister's default one.
+	 *
+	 * OpenRegister answers a non-admin only the activities of their active
+	 * organisation and hides an unbound activity from every non-admin, the
+	 * data protection officer included, so the processing register page read
+	 * "no activities" for the DPO. An activity already bound to an
+	 * organisation keeps it; an OpenRegister without a default organisation,
+	 * or an entity without the column, leaves the activity as it is.
+	 *
+	 * @param object $entity OR Verwerkingsactiviteit entity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 */
+	private function bindToDefaultOrganisation(object $entity): void {
+		if (property_exists($entity, 'organisationId') === false) {
+			return;
+		}
+
+		if ((string)$entity->getOrganisationId() !== '') {
+			return;
+		}
+
+		$organisation = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
+		if ($organisation !== '') {
+			$entity->setOrganisationId($organisation);
+		}
+	}//end bindToDefaultOrganisation()
 
 	/**
 	 * Copy the catalogue definition's descriptive fields onto the entity.

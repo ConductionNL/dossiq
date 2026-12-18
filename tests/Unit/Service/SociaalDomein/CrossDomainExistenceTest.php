@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\SettingsService
+ * @uses \OCA\Dossiq\Service\SociaalDomein\DomainLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CrossDomainExistenceTest extends TestCase {
 
@@ -354,4 +356,35 @@ class CrossDomainExistenceTest extends TestCase {
 
 		$this->existence->lookUp(bsn: '  ', ownDomain: 'Wmo', ground: 'wettelijke-taak', requester: 'anna');
 	}//end testALookupWithNoPersonIsRefused()
+
+	/**
+	 * A case with neither handler nor team names its domain as the contact.
+	 *
+	 * @return void
+	 */
+	public function testTheContactFallsBackToTheDomain(): void {
+		unset($this->objects->store['jeugdwetZaak']['jw-1']['handlerId']);
+		$this->objects->store['jeugdwetZaak']['jw-1']['districtTeam'] = '   ';
+
+		$found = $this->existence->lookUp(
+			bsn: self::BSN,
+			ownDomain: 'Wmo',
+			ground: 'wettelijke-taak',
+			requester: 'anna',
+		);
+
+		self::assertSame('Jeugdwet', $found[0]['domain']);
+		self::assertSame('Jeugdwet', $found[0]['contact']);
+	}//end testTheContactFallsBackToTheDomain()
+
+	/**
+	 * Asking what was looked up about nobody answers nothing, even after a lookup was logged.
+	 *
+	 * @return void
+	 */
+	public function testTheLookupsAboutNobodyAreNone(): void {
+		$this->existence->lookUp(bsn: self::BSN, ownDomain: 'Wmo', ground: 'wettelijke-taak', requester: 'anna');
+
+		self::assertSame([], $this->existence->lookupsAbout(bsn: '  '));
+	}//end testTheLookupsAboutNobodyAreNone()
 }//end class

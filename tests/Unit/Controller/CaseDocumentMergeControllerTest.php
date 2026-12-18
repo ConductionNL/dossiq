@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseDocumentMergeController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\FilinqMergeClient;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -46,8 +46,8 @@ class CaseDocumentMergeControllerTest extends TestCase {
 	 * @return CaseDocumentMergeController
 	 */
 	private function controller(FilinqMergeClient&MockObject $merges, bool $mutate = true): CaseDocumentMergeController {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn(value: $mutate);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn(value: $mutate);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn(value: $this->createMock(originalClassName: IUser::class));
 		$l10n = $this->createMock(originalClassName: IL10N::class);
@@ -121,4 +121,43 @@ class CaseDocumentMergeControllerTest extends TestCase {
 
 		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 	}//end testRefusesFewerThanTwoFiles()
+
+	/**
+	 * Any other refusal from filinq is a 422 carrying its message.
+	 *
+	 * @return void
+	 */
+	public function testAnotherFilinqRefusalIsUnprocessable(): void {
+		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges->method('merge')->willThrowException(exception: new RuntimeException(message: 'file 12 is not a PDF'));
+
+		$response = $this->controller(merges: $merges)->merge(caseId: 'case-1', fileIds: [11, 12]);
+
+		self::assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'merge-refused', 'message' => 'file 12 is not a PDF'], actual: $response->getData());
+	}//end testAnotherFilinqRefusalIsUnprocessable()
+
+	/**
+	 * Without a signed-in user the merge is a 401 and filinq is not asked.
+	 *
+	 * @return void
+	 */
+	public function testASignedOutCallerIsUnauthenticated(): void {
+		$merges = $this->createMock(originalClassName: FilinqMergeClient::class);
+		$merges->expects($this->never())->method('merge');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn(value: null);
+
+		$controller = new CaseDocumentMergeController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),
+			userSession: $session,
+			merges: $merges,
+			l10n: $this->createMock(originalClassName: IL10N::class),
+		);
+		$response = $controller->merge(caseId: 'case-1', fileIds: [11, 12]);
+
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'not-authenticated'], actual: $response->getData());
+	}//end testASignedOutCallerIsUnauthenticated()
 }//end class

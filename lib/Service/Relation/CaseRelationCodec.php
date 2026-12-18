@@ -166,7 +166,7 @@ class CaseRelationCodec {
 	 *
 	 * @return string The uuid, or '' when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function uuidOf(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

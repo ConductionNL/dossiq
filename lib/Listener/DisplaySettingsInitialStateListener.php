@@ -34,6 +34,7 @@ use OCA\Dossiq\Listener\Support\OwnPageRender;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Provides `dateFormat` and `features` when dossiq's own page renders.
@@ -66,6 +67,7 @@ class DisplaySettingsInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/tenant-configuration/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ((new OwnPageRender())->matches(event: $event) === false) {
 			return;

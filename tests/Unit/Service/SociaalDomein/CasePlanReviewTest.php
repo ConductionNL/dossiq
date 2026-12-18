@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 declare(strict_types=1);
@@ -207,4 +207,18 @@ class CasePlanReviewTest extends TestCase {
 
 		self::assertArrayNotHasKey('reviews', $this->objects->rowsOf('gezinsplan')[0]);
 	}//end testAReviewWithoutAReviewerIsRefusedFirst()
+
+	/**
+	 * Without a date of its own the check reads today's calendar date.
+	 *
+	 * @return void
+	 */
+	public function testWithoutATodayTheCurrentDateIsRead(): void {
+		self::assertTrue($this->review->isDue(plan: ['id' => 'plan-3', 'reviewDate' => '2000-01-01']));
+		self::assertFalse($this->review->isDue(plan: ['id' => 'plan-4', 'reviewDate' => '2999-12-31']));
+		self::assertFalse(
+			$this->review->isDue(plan: ['id' => 'plan-5', 'reviewDate' => (new \DateTimeImmutable())->format('Y-m-d')]),
+			'a plan whose review date is today is not yet past it'
+		);
+	}//end testWithoutATodayTheCurrentDateIsRead()
 }//end class

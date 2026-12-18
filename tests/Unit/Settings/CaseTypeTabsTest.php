@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +48,7 @@ class CaseTypeTabsTest extends TestCase {
 	}//end caseType()
 
 	/**
-	 * The tabs are an optional, ordered list of distinct ids.
+	 * The tabs are an optional, ordered list of distinct entries: a tab's id, or { id, label } naming it for this type.
 	 *
 	 * @return void
 	 */
@@ -57,7 +58,7 @@ class CaseTypeTabsTest extends TestCase {
 
 		$this->assertIsArray(actual: $property, message: 'caseType declares tabs, or OpenRegister stores it nowhere');
 		$this->assertSame(expected: 'array', actual: $property['type']);
-		$this->assertSame(expected: 'string', actual: $property['items']['type']);
+		$this->assertArrayNotHasKey(key: 'type', array: $property['items'], message: 'an entry is an id or { id, label }, so items carry no type');
 		$this->assertTrue(condition: $property['uniqueItems']);
 		$this->assertSame(expected: [], actual: $property['default']);
 		$this->assertNotContains(needle: 'tabs', haystack: ($schema['required'] ?? []), message: 'a case type without tabs keeps every tab');
@@ -69,6 +70,39 @@ class CaseTypeTabsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchemaVersionMovesWithTheFragment(): void {
-		$this->assertTrue(condition: version_compare(version1: (string)$this->caseType()['version'], version2: '1.54.0', operator: '>='));
+		$this->assertTrue(condition: version_compare(version1: (string)$this->caseType()['version'], version2: '1.66.0', operator: '>='));
 	}//end testTheSchemaVersionMovesWithTheFragment()
+
+	/**
+	 * A case type stores both shapes of entry, and the subsidie case type names its files and decisions as DqGrant does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
+	 */
+	public function testAnEntryMayNameItsTab(): void {
+		$errors = (new RealSchemaValidator())->errors(
+			slug: 'caseType',
+			payload: ['tabs' => ['overview', ['id' => 'case-grant-decisions', 'label' => ['nl' => 'Besluiten', 'en' => 'Decisions']]]],
+			creating: false
+		);
+		$this->assertSame(expected: [], actual: $errors);
+
+		$root  = dirname(__DIR__, 3);
+		$grant = json_decode((string)file_get_contents($root.'/lib/Settings/packages/subsidie/case-type.json'), true);
+		$named = [];
+		foreach ($grant['caseType']['tabs'] as $entry) {
+			if (is_array($entry) === true) {
+				$named[$entry['id']] = $entry['label'];
+			}
+		}
+
+		$this->assertSame(
+			expected: [
+				'case-files'           => ['nl' => 'Documenten', 'en' => 'Documents'],
+				'case-grant-decisions' => ['nl' => 'Besluiten', 'en' => 'Decisions'],
+			],
+			actual: $named
+		);
+	}//end testAnEntryMayNameItsTab()
 }//end class

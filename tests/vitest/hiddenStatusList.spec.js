@@ -24,7 +24,7 @@
  * the same reading on the dashboard. Asserting their absence is what stops
  * somebody later adding the filter there in the belief it was an oversight.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 
 import fs from 'fs'
@@ -79,18 +79,24 @@ function widget(pageId, widgetId) {
 describe('a hidden status leaves every working lens', () => {
 	// The chips that list work somebody is expected to do. Closed is absent
 	// on purpose and has its own assertion below.
-	it.each(['All', 'Unread', 'My cases', 'Unclaimed', 'Overdue', 'Deadline this week'])(
-		'the %s chip narrows on the hidden mirror',
-		(label) => {
-			expect(chip('Cases', label).filter[FLAG]).toBe(false)
-		},
-	)
+	it.each([
+		'All',
+		'Unread',
+		'My cases',
+		'Unclaimed',
+		'Overdue',
+		'Deadline this week',
+	])('the %s chip narrows on the hidden mirror', (label) => {
+		expect(chip('Cases', label).filter[FLAG]).toBe(false)
+	})
 
 	it('the team queue and Assigned to me views narrow on it too', () => {
 		// The two lists that were pages are views of Cases now. The team
 		// queue stays equal to the Unclaimed chip: both answer the same
 		// question and nothing at runtime compares them.
-		const view = (slug) => page('Cases').config.defaultSavedViews.find((v) => v.slug === slug).overrides.lockedFilters
+		const view = (slug) =>
+			page('Cases').config.defaultSavedViews.find((v) => v.slug === slug)
+				.overrides.lockedFilters
 		expect(view('team-queue')[FLAG]).toBe(false)
 		expect(view('team-queue')).toEqual(chip('Cases', 'Unclaimed').filter)
 		expect(view('my-work')[FLAG]).toBe(false)

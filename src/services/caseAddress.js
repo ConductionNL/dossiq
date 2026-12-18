@@ -31,10 +31,18 @@ export function caseAddress(caseId) {
 	}
 	if (!started.has(caseId)) {
 		started.add(caseId)
-		axios.get(generateUrl('/apps/openregister/api/objects/dossiq/case-location'), { params: { case: caseId, _limit: 1 } })
+		axios
+			.get(
+				generateUrl('/apps/openregister/api/objects/dossiq/case-location'),
+				{ params: { case: caseId, _limit: 1 } },
+			)
 			.then(({ data }) => {
-				const first = (data && Array.isArray(data.results) ? data.results : [])[0]
-				addresses[caseId] = first ? String(first.label || first.formattedAddress || '') : ''
+				const first = (
+					data && Array.isArray(data.results) ? data.results : []
+				)[0]
+				addresses[caseId] = first
+					? String(first.label || first.formattedAddress || '')
+					: ''
 			})
 			.catch(() => {
 				started.delete(caseId)

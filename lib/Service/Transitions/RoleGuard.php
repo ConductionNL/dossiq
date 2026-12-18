@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Guard: verifies the current user has at least one allowed role on the case.
@@ -69,6 +70,7 @@ class RoleGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$allowed = $guardConfig['allowedRoles'] ?? [];
 		if (is_array($allowed) === false || count($allowed) === 0) {

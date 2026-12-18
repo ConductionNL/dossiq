@@ -38,6 +38,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
  * @uses   \OCA\Dossiq\Service\Intake\CollectionCaseLinks
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
 class LinkCollectionToCaseJobTest extends TestCase {
 
@@ -176,6 +177,68 @@ class LinkCollectionToCaseJobTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $objectService->calls);
 	}//end testAnIncompleteArgumentLinksNothing()
+
+	/**
+	 * A dossier the resident still owns is linked: each published item becomes a case object of the case.
+	 *
+	 * @return void
+	 */
+	public function testADossierTheResidentStillOwnsIsLinkedToTheCase(): void {
+		$objectService = new class {
+
+			/**
+			 * Saves made on the service.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $saved = [];
+
+			/**
+			 * The collection, still the resident's.
+			 *
+			 * @param mixed ...$arguments The lookup.
+			 *
+			 * @return array<string, mixed> The collection.
+			 */
+			public function find(mixed ...$arguments): array {
+				return ['owner' => 'bsn-1', 'items' => [['publication' => 'pub-1'], ['publication' => '']]];
+			}//end find()
+
+			/**
+			 * Record a save.
+			 *
+			 * @param mixed ...$arguments The save.
+			 *
+			 * @return array<string, mixed> The saved object.
+			 */
+			public function saveObject(mixed ...$arguments): array {
+				$arguments = LegacyObjectArgs::flatten(args: $arguments);
+				$this->saved[] = $arguments;
+				return ['id' => 'saved-' . count($this->saved)];
+			}//end saveObject()
+		};
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objectService);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($key === 'case_object_schema' ? 'caseObject' : $default));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$job = $this->job(
+			settings: $settings,
+			jobList: $this->createMock(originalClassName: IJobList::class),
+			logger: $logger,
+			account: $this->createMock(originalClassName: BackgroundServiceAccount::class)
+		);
+		$job->link(argument: self::ARGUMENT);
+
+		$this->assertCount(expectedCount: 2, haystack: $objectService->saved, message: 'one case object for the published item, one source mark on the dossier');
+		$this->assertSame(expected: 'zaken', actual: $objectService->saved[0]['register']);
+		$this->assertSame(expected: 'caseObject', actual: $objectService->saved[0]['schema']);
+		$this->assertSame(expected: 'case-1', actual: $objectService->saved[0]['object']['case']);
+		$this->assertSame(expected: '{"publication":"pub-1","attachment":null}', actual: $objectService->saved[0]['object']['objectIdentification']);
+		$this->assertSame(expected: 'col-1', actual: $objectService->saved[1]['uuid']);
+		$this->assertSame(expected: ['dossiq:case:case-1'], actual: $objectService->saved[1]['object']['sourceOf']);
+	}//end testADossierTheResidentStillOwnsIsLinkedToTheCase()
 
 	/**
 	 * A dossier that is no longer the resident's is left alone and the case gets no link.

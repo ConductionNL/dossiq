@@ -190,4 +190,17 @@ class CaseTypeRightsMatrixRowsEdgeTest extends TestCase {
 
 		self::assertSame(CaseTypeRightsMatrixRows::LEVELS, $rows[0]['where']['confidentiality']['$in']);
 	}//end testTheHighestLevelCoversAllLevels()
+
+	/**
+	 * A right that names no role grants nothing, even when a role without a name would match the blank.
+	 *
+	 * @return void
+	 */
+	public function testARightWithoutARoleGrantsNothing(): void {
+		$roles = [...self::ROLES, ['id' => 'r-loos', 'department' => 'Toezicht', 'ncGroupId' => 'iedereen']];
+
+		$rows = (new CaseTypeRightsMatrixRows())->rows([['id' => 'ct-1', 'rightsMatrix' => [$this->right(['role' => '  '])]]], $roles);
+
+		self::assertSame([], $rows);
+	}//end testARightWithoutARoleGrantsNothing()
 }//end class

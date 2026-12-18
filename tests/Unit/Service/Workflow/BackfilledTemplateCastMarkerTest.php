@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class BackfilledTemplateCastMarkerTest extends TestCase {
 
@@ -38,7 +38,7 @@ class BackfilledTemplateCastMarkerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyATemplateWithAnIdAndTheMarkerIsHealed(): void {
 		$labels = new BackfilledTemplateLabels();

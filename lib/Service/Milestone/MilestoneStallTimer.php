@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\FlowTimerEngine;
 use OCA\Dossiq\Service\Term\DayCount;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Keeps one engine timer per case on the milestone it waits on.
@@ -108,6 +109,7 @@ class MilestoneStallTimer implements MilestoneStallTimerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[Override]
 	public function sync(array $case): string {
 		$caseId = (string) ($case['id'] ?? ($case['uuid'] ?? ($case['@self']['id'] ?? '')));
 		if ($caseId === '') {

@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Service for LHS matrix lookups.
@@ -121,6 +122,7 @@ class LhsLookupService implements LhsLookupServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-8
 	 */
+	#[Override]
 	public function lookup(string $behaviour, string $gevolg): array {
 		$behaviour = strtoupper(string: trim(string: $behaviour));
 		$gevolg = trim(string: $gevolg);
@@ -194,7 +196,7 @@ class LhsLookupService implements LhsLookupServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The cell, or null when the store or the table is absent or does not answer.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function lookupFromDecisionTable(string $behaviour, string $gevolg): ?array {
 		$answer = null;

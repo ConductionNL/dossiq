@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Gdpr\DataSubjectRequestCase
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Transitions\FourEyesRule
+ * @uses \OCA\Dossiq\Service\Support\SystemOperation
  */
 class DataSubjectRequestCaseEdgesTest extends TestCase {
 

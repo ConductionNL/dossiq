@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\PackageAdminTabsInterface;
 use OCA\Dossiq\Kernel\Contracts\QueueUrgencySettingsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Settings\MenuStructure;
+use OCA\Dossiq\Service\TenantConfigurationService;
 use OCP\AppFramework\Services\IInitialState;
 
 /**
@@ -62,7 +63,7 @@ class AdminTabState {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	public function provide(IInitialState $initialState): void {
 		// The publication card on VTH: the template and the publication date rule.
@@ -76,6 +77,12 @@ class AdminTabState {
 		$initialState->provideInitialState(
 			'consultationSettings',
 			$this->consultationSettings()
+		);
+		// The time zones the save accepts: the General tab offers exactly
+		// these, so the select and the server rule cannot drift apart (#6600).
+		$initialState->provideInitialState(
+			'allowedTimezones',
+			TenantConfigurationService::ALLOWED_TIMEZONES
 		);
 		$initialState->provideInitialState(
 			'mandaatSettings',

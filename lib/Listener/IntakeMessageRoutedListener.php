@@ -57,6 +57,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hands a routed channel message to the intake, and answers the result slot.
@@ -100,6 +101,7 @@ class IntakeMessageRoutedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// Integriq raises this from its own background work, with nobody
 		// signed in, and OpenRegister refuses a write from nobody. A
@@ -163,6 +165,7 @@ class IntakeMessageRoutedListener implements IEventListener {
 			message: $getters->arrayFrom(event: $event, method: 'getMessage'),
 			targetPayload: $getters->arrayFrom(event: $event, method: 'getTargetPayload'),
 			ruleName: $getters->stringFrom(event: $event, method: 'getRuleName'),
+			files: $getters->arrayFrom(event: $event, method: 'getFiles'),
 		);
 
 		if ($caseId === '' || method_exists($event, 'setCreatedRef') === false) {

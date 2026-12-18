@@ -45,7 +45,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Service\Bulk\MixedCaseTypeVersionsException
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
@@ -186,7 +186,7 @@ class BulkHandoffTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheActIsHandedOverScopedToTheCaseRegisterAndSchema(): void {
 		$job = $this->handoff()->create(
@@ -213,7 +213,7 @@ class BulkHandoffTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheJustificationTravelsWithARedistribution(): void {
 		$this->handoff()->create(
@@ -236,7 +236,7 @@ class BulkHandoffTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActionDossiqDoesNotDeclareIsRefused(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -260,7 +260,7 @@ class BulkHandoffTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAMixedVersionSelectionIsRefusedBeforeTheJobIsCreated(): void {
 		$this->versionGuard->method('assertOneVersion')->willThrowException(
@@ -297,7 +297,7 @@ class BulkHandoffTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOnlyTheAttributeWriteIsVersionGuarded(): void {
 		$this->versionGuard->expects($this->never())->method('assertOneVersion');
@@ -319,7 +319,7 @@ class BulkHandoffTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnInstanceWithoutOpenRegisterRefusesTheAct(): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);

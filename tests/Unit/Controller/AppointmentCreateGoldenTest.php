@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\AppointmentController;
 use OCA\Dossiq\Service\AppointmentService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
@@ -91,8 +91,8 @@ class AppointmentCreateGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId) use ($mayWrite): bool {
 				$this->calls[] = 'hasCaseMutationAccess ' . $caseId;
 				return $mayWrite;

@@ -277,7 +277,7 @@ export default {
 		 */
 		wayInLabel(id) {
 			return id === 'reference'
-				? t('dossiq', 'With the case number and an e-mail address')
+				? t('dossiq', 'With a case number and an e-mail address')
 				: t('dossiq', 'With an account (DigiD or eHerkenning)')
 		},
 

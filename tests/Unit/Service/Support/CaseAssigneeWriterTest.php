@@ -27,11 +27,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Support\ReassignmentBatch;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Random\RandomException;
 use RuntimeException;
 
 /**
@@ -40,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(CaseAssigneeWriter::class)]
 #[UsesClass(ReassignmentBatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ReassignedItem::class)]
 class CaseAssigneeWriterTest extends TestCase {
 
 	/**
@@ -208,4 +211,23 @@ class CaseAssigneeWriterTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^batch-[0-9a-f]{16}$/', $first);
 		$this->assertNotSame($first, $second);
 	}//end testNewBatchIdsAreFresh()
+
+	/**
+	 * Without a source of randomness the batch id falls back to a unique id, still prefixed.
+	 *
+	 * @return void
+	 */
+	public function testABatchIdWithoutRandomnessFallsBackToAUniqueId(): void {
+		$writer = $this->writer(objectService: $this->objects());
+
+		$id = FunctionShadow::with(
+			'random_bytes',
+			static function (int $length): string {
+				throw new RandomException('no entropy');
+			},
+			static fn (): string => $writer->newBatchId()
+		);
+
+		$this->assertMatchesRegularExpression('/^batch-[0-9a-f]{14}\.[0-9]{8}$/', $id);
+	}//end testABatchIdWithoutRandomnessFallsBackToAUniqueId()
 }//end class

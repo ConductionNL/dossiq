@@ -15,7 +15,10 @@
  * a notification, the shipped default underneath is not in the answer, and
  * writing the effective value into `appDefault` would put a made-up value on a
  * layer the screen displays. It is left false and corrected by the next read,
- * which is what happens the moment anybody clears their own value.
+ * which is what happens the moment anybody clears their own value. When the
+ * platform sends its `layers` (each layer it stacked, with the value after
+ * it), the shipped default and the team default are read from there, so the
+ * screen can show the team default under a person's own value.
  *
  * 🔴 THE CHANNEL AXIS IS THE PLATFORM'S, NOT THIS FILE'S. Each entry says
  * which channels its rule can deliver on (`availableChannels`, the default
@@ -39,6 +42,39 @@ export const SOURCE_PERSONAL = 'user-override'
 
 /** What the platform calls a value a team lead set. */
 export const SOURCE_GROUP = 'group-default'
+
+/** What the platform calls the shipped default in an entry's `layers`. */
+const LAYER_DEFAULT = 'schema-default'
+
+/**
+ * One of the layers the platform recorded under an entry, read as an entry
+ * of its own: its on/off and channels, with the entry's channel axis.
+ *
+ * The platform lists every layer it stacked (`layers`: the schema default,
+ * a group value, the person's own), each with the value as it stood after
+ * that layer. Only the global record counts: a domain-scoped layer answers a
+ * narrower question.
+ *
+ * @param {object} entry - One entry.
+ * @param {string} name - The layer, as the platform names it.
+ * @return {?object} The layer as an entry, or null when the platform did not send it.
+ */
+function layerOf(entry, name) {
+	const layers = Array.isArray(entry?.layers) ? entry.layers : []
+	const found = layers.find(
+		(layer) => layer?.layer === name && (layer?.scope ?? 'global') === 'global',
+	)
+	if (found === undefined) {
+		return null
+	}
+
+	return {
+		enabled: found.enabled === true,
+		channels: Array.isArray(found.channels) ? found.channels : null,
+		optInChannels: entry?.optInChannels,
+		availableChannels: entry?.availableChannels,
+	}
+}
 
 /**
  * A call's options with its defaults filled in: a default applies to an
@@ -79,7 +115,10 @@ export function keyFor(entry) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function channelsFrom(options = {}) {
-	const call = withDefaults(options, { channels: [], singleChannelLabel: 'Notifications' })
+	const call = withDefaults(options, {
+		channels: [],
+		singleChannelLabel: 'Notifications',
+	})
 	if (isFilledList(call.channels)) {
 		return call.channels.map(channelColumn)
 	}
@@ -175,7 +214,9 @@ export function channelsOnFor(entry) {
 		return entry.channels.map(String)
 	}
 	const optIn = Array.isArray(entry?.optInChannels) ? entry.optInChannels : []
-	const available = Array.isArray(entry?.availableChannels) ? entry.availableChannels : []
+	const available = Array.isArray(entry?.availableChannels)
+		? entry.availableChannels
+		: []
 	return available.filter((id) => optIn.includes(id) === false).map(String)
 }
 
@@ -214,10 +255,15 @@ export function eventsFrom(options = {}) {
 		id: keyFor(entry),
 		label: String(label(entry)),
 		group: String(entry?.schema ?? ''),
-		groupLabel: String(groupLabel(String(entry?.schemaTitle ?? entry?.schema ?? ''))),
+		groupLabel: String(
+			groupLabel(String(entry?.schemaTitle ?? entry?.schema ?? '')),
+		),
 		// Only when the platform says so. See the header: an effective value
 		// is not the shipped default, and a guess would render as one.
-		appDefault: channelIds.length > 0 ? appDefaultPerChannel(entry, channelIds) : appDefaultOf(entry),
+		appDefault:
+			channelIds.length > 0
+				? appDefaultPerChannel(entry, channelIds)
+				: appDefaultOf(entry),
 		immediate: entry?.immediate === true,
 	}))
 }
@@ -231,6 +277,12 @@ export function eventsFrom(options = {}) {
 function appDefaultOf(entry) {
 	if (typeof entry?.appDefault === 'boolean') {
 		return entry.appDefault
+	}
+
+	// The platform's own record of the shipped default, when it sent one.
+	const shipped = layerOf(entry, LAYER_DEFAULT)
+	if (shipped !== null) {
+		return shipped.enabled === true
 	}
 
 	// The effective value IS the default when no layer above it decided.
@@ -251,10 +303,21 @@ function appDefaultOf(entry) {
  * @return {object} `{ [channelId]: boolean }`.
  */
 function appDefaultPerChannel(entry, channelIds) {
+	const shipped = layerOf(entry, LAYER_DEFAULT)
+	if (shipped !== null) {
+		const on = channelsOnFor(shipped)
+		return perChannel(channelIds, (id) => on.includes(id))
+	}
+
 	const optIn = Array.isArray(entry?.optInChannels) ? entry.optInChannels : []
-	const available = Array.isArray(entry?.availableChannels) ? entry.availableChannels : []
+	const available = Array.isArray(entry?.availableChannels)
+		? entry.availableChannels
+		: []
 	const on = appDefaultOf(entry)
-	return perChannel(channelIds, (id) => on && available.includes(id) && optIn.includes(id) === false)
+	return perChannel(
+		channelIds,
+		(id) => on && available.includes(id) && optIn.includes(id) === false,
+	)
 }
 
 /**
@@ -269,12 +332,21 @@ function appDefaultPerChannel(entry, channelIds) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function valuesFrom(options = {}) {
-	const call = withDefaults(options, { entries: [], channelId: SINGLE_CHANNEL_ID, channelIds: [] })
+	const call = withDefaults(options, {
+		entries: [],
+		channelId: SINGLE_CHANNEL_ID,
+		channelIds: [],
+	})
 	const run = {
 		channelId: call.channelId,
 		channelIds: call.channelIds,
 		columns: call.channelIds.length > 0 ? call.channelIds : [call.channelId],
-		values: { groupValues: {}, personalValues: {}, forcedValues: {}, refusals: {} },
+		values: {
+			groupValues: {},
+			personalValues: {},
+			forcedValues: {},
+			refusals: {},
+		},
 	}
 
 	for (const entry of call.entries) {
@@ -321,6 +393,15 @@ function keepOn(run, row) {
 	if (kept !== undefined) {
 		run.values[kept][row.id] = on
 	}
+
+	// A person's own value hides the team default in the effective answer;
+	// the platform's layers still carry it, and the screen shows it under
+	// "Your choice".
+	const group =
+		source === SOURCE_PERSONAL ? layerOf(row.entry, SOURCE_GROUP) : null
+	if (group !== null) {
+		run.values.groupValues[row.id] = onPerColumn(run, group)
+	}
 }
 
 /**
@@ -345,7 +426,9 @@ function keepForced(run, row) {
 function keepRefused(run, row) {
 	const refused = row.entry?.refused
 	if (refused !== undefined && refused !== null) {
-		run.values.refusals[row.id] = perChannel(run.columns, () => ({ reason: String(refused?.reason ?? '') }))
+		run.values.refusals[row.id] = perChannel(run.columns, () => ({
+			reason: String(refused?.reason ?? ''),
+		}))
 	}
 }
 
@@ -358,7 +441,9 @@ function keepRefused(run, row) {
  */
 function onPerColumn(run, entry) {
 	return run.channelIds.length > 0
-		? perChannel(run.channelIds, (channel) => channelsOnFor(entry).includes(channel))
+		? perChannel(run.channelIds, (channel) =>
+				channelsOnFor(entry).includes(channel),
+			)
 		: { [run.channelId]: entry?.enabled === true }
 }
 
@@ -397,10 +482,17 @@ function forcedPerColumn(run, forced) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function propsFor(options = {}) {
-	const call = withDefaults(options, { entries: [], channels: [], channelLabel: (id) => id })
+	const call = withDefaults(options, {
+		entries: [],
+		channels: [],
+		channelLabel: (id) => id,
+	})
 	const { entries, label, groupLabel, singleChannelLabel } = call
 	const axis = channelAxisFrom(entries)
-	const columns = channelsFrom({ channels: declaredChannels(axis, call), singleChannelLabel })
+	const columns = channelsFrom({
+		channels: declaredChannels(axis, call),
+		singleChannelLabel,
+	})
 	const channelIds = axis.length > 0 ? columns.map((column) => column.id) : []
 
 	return {
@@ -452,7 +544,11 @@ function declaredChannels(axis, call) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function writeFor(options = {}) {
-	const call = withDefaults(options, { scope: '', channelId: SINGLE_CHANNEL_ID, current: null })
+	const call = withDefaults(options, {
+		scope: '',
+		channelId: SINGLE_CHANNEL_ID,
+		current: null,
+	})
 	const write = notificationWrite(call.eventId, call.value)
 	if (write === null) {
 		return null
@@ -461,7 +557,13 @@ export function writeFor(options = {}) {
 	// One cell of several channels: the write is the row's whole channel set
 	// with this one switched, and the row is on while any channel is.
 	if (isChannelCell(call)) {
-		Object.assign(write, switchedChannels({ channelId: call.channelId, current: call.current }, call.value))
+		Object.assign(
+			write,
+			switchedChannels(
+				{ channelId: call.channelId, current: call.current },
+				call.value,
+			),
+		)
 	}
 
 	if (call.scope !== '') {
@@ -479,7 +581,9 @@ export function writeFor(options = {}) {
  * @return {boolean} True for a cell of a named channel with a current list.
  */
 function isChannelCell(call) {
-	return call.channelId !== SINGLE_CHANNEL_ID && Array.isArray(call.current) === true
+	return (
+		call.channelId !== SINGLE_CHANNEL_ID && Array.isArray(call.current) === true
+	)
 }
 
 /**

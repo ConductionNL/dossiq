@@ -44,10 +44,11 @@ class RequestCaseFactsListenerTest extends TestCase {
 	 *
 	 * @param bool                 $fails  Whether reading the case fails.
 	 * @param LoggerInterface|null $logger The logger.
+	 * @param string               $caseSchema The configured case schema, '' when unconfigured.
 	 *
 	 * @return RequestCaseFactsListener
 	 */
-	private function listener(bool $fails = false, ?LoggerInterface $logger = null): RequestCaseFactsListener {
+	private function listener(bool $fails = false, ?LoggerInterface $logger = null, string $caseSchema = 'case-schema-id'): RequestCaseFactsListener {
 		$objects = new class ($fails) {
 			/**
 			 * @param bool $fails Whether find throws.
@@ -77,7 +78,7 @@ class RequestCaseFactsListenerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => match ($key) {
 				'register' => 'dossiq',
-				'case_schema' => 'case-schema-id',
+				'case_schema' => $caseSchema,
 				default => '',
 			}
 		);
@@ -190,4 +191,19 @@ class RequestCaseFactsListenerTest extends TestCase {
 		$this->listener(fails: true, logger: $logger)->handle($event);
 		$this->assertSame(expected: [], actual: $event->getModifiedData());
 	}//end testAnUnreadableCaseIsLogged()
+
+	/**
+	 * With no case schema configured the case is not read and the save is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredCaseSchemaLeavesTheSaveAlone(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-parking']));
+		$this->listener(fails: true, logger: $logger, caseSchema: '')->handle($event);
+
+		$this->assertSame(expected: [], actual: $event->getModifiedData());
+	}//end testAnUnconfiguredCaseSchemaLeavesTheSaveAlone()
 }//end class

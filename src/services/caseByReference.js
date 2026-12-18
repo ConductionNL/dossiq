@@ -28,7 +28,9 @@ export async function caseIdByReference(reference, sourceSchema = '') {
 	}
 	try {
 		const { data } = await axios.get(
-			generateUrl(`/apps/openregister/api/objects/dossiq/${encodeURIComponent(sourceSchema)}/${encodeURIComponent(reference)}`),
+			generateUrl(
+				`/apps/openregister/api/objects/dossiq/${encodeURIComponent(sourceSchema)}/${encodeURIComponent(reference)}`,
+			),
 		)
 		return String(data?.migratedTo ?? '')
 	} catch {

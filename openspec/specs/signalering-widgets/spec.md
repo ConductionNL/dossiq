@@ -30,7 +30,6 @@ All signalering widget data is computed client-side from the same OpenRegister c
 The dashboard SHALL display a Deadline Alerts widget that lists cases approaching their processing deadline and cases already overdue, enabling proactive case management. The widget uses a configurable warning threshold (default: 3 days) to identify "at risk" cases before they become overdue. The widget RENDERS as a titled card ("Deadline Alerts") in the in-app dashboard grid with a data-independent empty-state — these UI surfaces are browser-verifiable; the data-row/sort/navigation behaviours require pre-seeded cases with specific dates and stay excluded per-scenario.
 
 #### Scenario: Cases approaching deadline within warning threshold
-@e2e exclude Requires 2+ cases with deadlines within 3 days plus sort assertions; data-dependent, not testable without pre-seeded cases with specific dates.
 - **WHEN** there are 2 open cases with deadlines within the next 3 days (warning threshold) and 1 case with deadline in 5 days
 - **THEN** the Deadline Alerts widget MUST display the 2 at-risk cases
 - **THEN** each case MUST show: title, identifier, case type name, days remaining, and assigned handler
@@ -38,7 +37,6 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 - **THEN** the case with 5 days remaining MUST NOT appear in the widget
 
 #### Scenario: Overdue cases shown above at-risk cases
-@e2e exclude Requires seeded overdue + at-risk cases and section-ordering/severity assertions; data-dependent, not testable without pre-seeded cases with specific dates.
 - **WHEN** there are 2 overdue cases (3 days overdue, 1 day overdue) and 1 at-risk case (due tomorrow)
 - **THEN** the widget MUST display overdue cases in a section above at-risk cases
 - **THEN** overdue cases MUST use a red/error severity indicator
@@ -46,18 +44,15 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 - **THEN** overdue cases MUST be sorted by days overdue descending (most overdue first)
 
 #### Scenario: No deadline alerts
-@e2e exclude The "No deadline alerts" empty message lives inside DeadlineAlertsWidget.vue, which only mounts on the Nextcloud SYSTEM dashboard (OCA.Dashboard.register) after the user adds it via the widget picker; the in-app dashboard grid renders only the titled placeholder card (covered by default-layout-includes-signalering-row), so the widget-internal empty-state is not reachable as an in-app browser surface.
 - **WHEN** all open cases have deadlines more than 3 days away (or no deadline)
 - **THEN** the widget MUST display "Geen termijnsignalen" (en "No deadline alerts"), as board DqNextcloudDashboard draws it
 - **THEN** the widget MUST NOT show an error or empty broken state
 
 #### Scenario: Clicking a deadline alert row navigates to case detail
-@e2e exclude Requires a seeded at-risk/overdue case row to click; navigation-on-data-row is data-dependent, not testable without pre-seeded cases.
 - **WHEN** the user clicks on a case row in the Deadline Alerts widget
 - **THEN** the system MUST navigate to the case detail view for that case
 
 #### Scenario: View all link navigates to filtered case list
-@e2e exclude The "View all" link only renders when alerts are present (data-dependent) and asserts a filtered cross-view navigation; not testable without pre-seeded cases.
 - **WHEN** the user clicks "View all deadline alerts"
 - **THEN** the system MUST navigate to the Cases view filtered to show overdue and at-risk cases
 
@@ -66,31 +61,26 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 The dashboard SHALL display a Task Due Reminders widget showing the current user's tasks that are approaching or past their due date, sorted by urgency. The widget RENDERS as a titled card ("Task Due Reminders") in the in-app dashboard grid with a data-independent empty-state — these UI surfaces are browser-verifiable; the data-row/sort/navigation behaviours require pre-seeded tasks and stay excluded per-scenario.
 
 #### Scenario: Tasks approaching due date
-@e2e exclude Requires 3+ tasks with due dates within threshold plus sort assertions; data-dependent, not testable without pre-seeded tasks.
 - **WHEN** the current user has 3 tasks with due dates within the next 3 days and 2 tasks due in 7 days
 - **THEN** the widget MUST display the 3 urgent tasks
 - **THEN** each task MUST show: title, parent case reference, days remaining or "due today", and priority badge
 - **THEN** tasks MUST be sorted by due date ascending (most urgent first)
 
 #### Scenario: Overdue tasks shown with error indicator
-@e2e exclude Requires seeded overdue tasks and ordering/severity assertions; data-dependent, not testable without pre-seeded tasks.
 - **WHEN** the current user has 2 tasks past their due date (2 days overdue, 1 day overdue)
 - **THEN** the widget MUST display overdue tasks above upcoming tasks
 - **THEN** overdue tasks MUST show "N dagen te laat" (en "N days overdue") with a red/error visual indicator, as the board `DqNextcloudDashboard` draws "2 dagen te laat"
 - **THEN** overdue tasks MUST be sorted by days overdue descending
 
 #### Scenario: No task reminders
-@e2e exclude The "No task reminders" empty message lives inside TaskRemindersWidget.vue, which only mounts on the Nextcloud SYSTEM dashboard (OCA.Dashboard.register) after the user adds it via the widget picker; the in-app dashboard grid renders only the titled placeholder card (covered by default-layout-includes-signalering-row), so the widget-internal empty-state is not reachable as an in-app browser surface.
 - **WHEN** the current user has no tasks approaching or past their due date within the warning threshold
 - **THEN** the widget MUST display a message such as "No task reminders"
 
 #### Scenario: Clicking a task reminder navigates to task detail
-@e2e exclude Requires a seeded task row to click; navigation-on-data-row is data-dependent, not testable without pre-seeded tasks.
 - **WHEN** the user clicks on a task in the Task Due Reminders widget
 - **THEN** the system MUST navigate to the task detail view
 
 #### Scenario: Tasks without due dates excluded
-@e2e exclude Filtering logic on a seeded task without a due date; backend/helper filter behaviour, covered by dashboardHelpers unit tests, not browser-verifiable.
 - **WHEN** a task has no due date set
 - **THEN** the task MUST NOT appear in the Task Due Reminders widget
 
@@ -99,7 +89,6 @@ The dashboard SHALL display a Task Due Reminders widget showing the current user
 The dashboard SHALL display a Stalled Cases widget identifying cases that have had no status change or activity for a configurable period (default: 7 days), indicating they may need attention. The widget RENDERS as a titled card ("Stalled Cases") in the in-app dashboard grid with a data-independent empty-state ("All cases active") — these UI surfaces are browser-verifiable; the stall-detection/sort/navigation behaviours require time-controlled case data and stay excluded per-scenario.
 
 #### Scenario: Cases with no recent activity
-@e2e exclude Requires 3+ cases with dateModified older than 7 days plus sort assertions; data-dependent, not testable without time-controlled case data.
 - **WHEN** there are 3 open cases with no status change in the last 7 days and 2 open cases that had a status change 2 days ago
 - **THEN** the Stalled Cases widget MUST display the 3 stalled cases
 - **THEN** each case MUST show: title, identifier, case type name, days since last activity, and assigned handler
@@ -107,23 +96,19 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 - **THEN** the 2 recently-active cases MUST NOT appear
 
 #### Scenario: Stalled case detection uses dateModified
-@e2e exclude dateModified-based stall detection threshold logic; backend/helper computation, covered by dashboardHelpers unit tests, not browser-verifiable.
 - **WHEN** a case object has a `dateModified` field with value 10 days ago
 - **THEN** the case MUST be identified as stalled (10 days > 7 day threshold)
 - **THEN** the widget MUST show "10 days inactive" for that case
 
 #### Scenario: No stalled cases
-@e2e exclude The "All cases active" empty message lives inside StalledCasesWidget.vue, which only mounts on the Nextcloud SYSTEM dashboard (OCA.Dashboard.register) after the user adds it via the widget picker; the in-app dashboard grid renders only the titled placeholder card (covered by default-layout-includes-signalering-row), so the widget-internal empty-state is not reachable as an in-app browser surface.
 - **WHEN** all open cases have had activity within the last 7 days
 - **THEN** the widget MUST display a positive message such as "All cases active"
 
 #### Scenario: Clicking a stalled case navigates to case detail
-@e2e exclude Requires a seeded stalled-case row to click; navigation-on-data-row is data-dependent, not testable without time-controlled case data.
 - **WHEN** the user clicks on a case in the Stalled Cases widget
 - **THEN** the system MUST navigate to the case detail view for that case
 
 #### Scenario: Final-status cases excluded from stalled detection
-@e2e exclude Final-status filtering of a seeded completed case; backend/helper filter behaviour, covered by dashboardHelpers unit tests, not browser-verifiable.
 - **WHEN** a case has a final status and no activity in 30 days
 - **THEN** the case MUST NOT appear in the Stalled Cases widget (completed cases are not stalled)
 
@@ -131,7 +116,6 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 
 The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the signalering components so they appear on the main Nextcloud dashboard.
 
-@e2e exclude NC dashboard widget picker requires opening the Nextcloud system dashboard widget picker; NC IWidget registration is covered by PHPUnit, not Playwright.
 
 #### Scenario: Deadline Alerts Nextcloud widget available
 - **WHEN** the user views the main Nextcloud dashboard widget picker
@@ -154,7 +138,6 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 
 The system SHALL provide dashboard helper functions for computing deadline proximity, stalled case detection, and alert urgency sorting.
 
-@e2e exclude Dashboard helper functions (getDeadlineAlerts, getTaskDueReminders, getStalledCases) are pure JS utility functions; covered by dashboardHelpers.js unit tests, not browser Playwright.
 
 #### Scenario: getDeadlineAlerts returns at-risk and overdue cases
 - **WHEN** called with open cases array, case types array, and warning threshold of 3
@@ -196,7 +179,6 @@ The existing dashboard layout SHALL be extended to include the signalering widge
 
 Each signalering widget SHALL implement Nextcloud IWidget with id/title/order/icon/url metadata.
 
-@e2e exclude PHP IWidget getId() method return value; widget metadata is covered by PHPUnit, not Playwright.
 
 Each of `DeadlineAlertsWidget`, `OverdueCasesWidget`, `StalledCasesWidget`, and `TaskRemindersWidget` SHALL implement `OCP\Dashboard\IWidget` and expose the canonical metadata via `getId()`, `getTitle()`, `getOrder()`, `getIconClass()`, and `getUrl()`. The widget id SHALL be a stable kebab-case identifier (`dossiq-deadline-alerts`, `dossiq-overdue-cases`, `dossiq-stalled-cases`, `dossiq-task-reminders`) used by both the Nextcloud dashboard registry and the in-app `widgetDefs` map. The title SHALL be returned through `IL10N::t()` so it follows the user locale.
 
@@ -209,7 +191,6 @@ Each of `DeadlineAlertsWidget`, `OverdueCasesWidget`, `StalledCasesWidget`, and 
 
 Each signalering widget SHALL register its frontend bundle via `load()`.
 
-@e2e exclude PHP IWidget::load() bundle registration; covered by PHPUnit and smoke test verifying script tags, not Playwright.
 
 `IWidget::load()` SHALL call `Util::addScript('dossiq', '<widget>-main')` and `Util::addStyle('dossiq', '<widget>-main')` for the widget's compiled Vue bundle. The widget SHALL NOT compute its data payload server-side in PHP — the Vue component fetches data via the Dossiq API after mounting. The PHP class exists solely to register the widget with Nextcloud's dashboard system and load the frontend bundle.
 
@@ -221,7 +202,6 @@ Each signalering widget SHALL register its frontend bundle via `load()`.
 
 All four signalering widgets SHALL be registered at app boot via `Application`.
 
-@e2e exclude NC Application::register() PHP bootstrap; widget picker registration covered by PHPUnit.
 
 `OCA\Dossiq\AppInfo\Application::register()` SHALL register all four signalering widgets with the Nextcloud dashboard container so they appear in the dashboard widget picker. Registration order in `Application` SHALL match the canonical `getOrder()` return values to avoid layout drift between dashboard picker and saved user layouts.
 
@@ -245,7 +225,6 @@ The Dashboard SHALL show, in one table titled "Termijnsignalen" (English source 
 - **GIVEN** an open case with five days of a 56-day term left
 - **WHEN** you open the Dashboard
 - **THEN** the Termijnsignalen table does not list it
-- @e2e exclude the window is one server-side filter on the materialised `termSignalFrom`, held by `tests/vitest/dashboardWorkTables.spec.js`; the e2e seeds one case type with a seven-day term
 
 #### Scenario: Closed cases stay out
 - **GIVEN** a case in a final status whose deadline is past
@@ -323,7 +302,6 @@ nextcloud-vue change.
 The Dashboard SHALL draw, under the case tiles, five signal tiles as library record lists: "Mijn open werk" (the reader's open cases and open tasks, soonest first), "Wachtrij van uw teams" (unclaimed open cases of the reader's own teams, each with Oppakken), "Termijnsignalen" (late cases, then cases in the last quarter of their term), "Taakherinneringen" (the reader's late tasks, then those due within three days) and "Woo-termijnen" (every running Woo request by days to its decision date). The Woo case type SHALL be named by configuration, not in code. A reader in no team SHALL get no team queue rows.
 
 #### Scenario: A handler opens the dashboard
-@e2e exclude manifest configuration over library widgets; covered by tests/vitest/dashboardSignalTiles.spec.js
 - **GIVEN** a handler with open cases, open tasks and a team with unclaimed cases
 - **WHEN** they open the Dashboard
 - **THEN** they see the five tiles with the board's titles

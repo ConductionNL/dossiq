@@ -42,6 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Repair\Support\InformatieobjectFileWrite
  * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Repair\InformatieobjectTarget
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class BackfillInformatieobjectMetadataTest extends TestCase {
 	/** 2025-10-12 12:00 UTC: the same calendar day in every time zone within twelve hours. */
@@ -302,4 +304,25 @@ final class BackfillInformatieobjectMetadataTest extends TestCase {
 		$this->assertSame(['Dossiq backfill: cannot resolve storage folder: storage offline'], $this->warnings);
 		$this->assertSame([], $store->saved);
 	}//end testAMissingOrUnreadableStorageFolderIsNothingToDo()
+
+	/**
+	 * A file where the storage folder should be is no storage folder: nothing
+	 * is read or saved, and nothing is reported as failing.
+	 *
+	 * @return void
+	 */
+	public function testAFileAtTheStoragePathIsNothingToDo(): void {
+		$store = $this->store();
+		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder->method('nodeExists')->with('dossiq/documenten')->willReturn(true);
+		$userFolder->method('get')->with('dossiq/documenten')->willReturn($this->file(name: 'documenten'));
+		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root->method('getUserFolder')->with('admin')->willReturn($userFolder);
+
+		$this->backfill(store: $store, root: $root);
+
+		$this->assertSame(['Dossiq backfill: storage folder absent; nothing to back-fill.'], $this->lines);
+		$this->assertSame([], $this->warnings);
+		$this->assertSame([], $store->saved);
+	}//end testAFileAtTheStoragePathIsNothingToDo()
 }//end class

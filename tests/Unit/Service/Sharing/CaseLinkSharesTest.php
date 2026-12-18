@@ -48,6 +48,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(OpenRegisterSharingGateway::class)]
 #[UsesClass(CaseAccessLinkService::class)]
 #[UsesClass(AccessLinkProjection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 final class CaseLinkSharesTest extends TestCase {
 	/**
 	 * Calls made on the OpenRegister stand-ins, in order.
@@ -335,6 +337,21 @@ final class CaseLinkSharesTest extends TestCase {
 			['id' => 'share-1', 'accessLinkId' => 7, 'status' => 'active'],
 			$this->callsOf(kind: 'saveObject')[1][1]
 		);
+	}
+
+	/**
+	 * Without a share schema configured, a pause still switches the link and
+	 * writes no share record, without logging a failed write.
+	 *
+	 * @return void
+	 */
+	public function testPauseWithoutAShareSchemaSwitchesTheLinkOnly(): void {
+		$shares = $this->shares(objects: $this->objects(), config: ['register' => '5'], links: $this->links());
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame(['id' => 7, 'disabled' => true], $shares->pauseLink(linkId: 7, userId: 'ann', paused: true));
+		$this->assertSame([], $this->callsOf(kind: 'findAll'));
+		$this->assertSame([], $this->callsOf(kind: 'saveObject'));
 	}
 
 	/**

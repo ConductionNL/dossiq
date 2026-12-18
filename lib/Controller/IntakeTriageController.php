@@ -9,7 +9,7 @@
  * out into several cases.
  *
  * 🔴 THE THREE ACTS ARE GATED, THE READ IS NOT THE SAME GATE. Refusing a case
- * is a mutation of that case, so it goes through {@see CaseAccessGuard} like
+ * is a mutation of that case, so it goes through {@see CaseAccessQuestion} like
  * every other case mutation. Sleeping an item and fanning a submission out
  * touch the intake log and the triage queue, which hold the original of
  * everything the mailbox received, so they are gated on the intake role the
@@ -62,7 +62,7 @@ use OCP\IUserSession;
  * acts CaseIntakeActs and TriageItemActs, and the admission CaseHandlerGate and
  * IntakeRoleGate; each is injected, so a test can still replace exactly one.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  * @spec openspec/specs/semantic-case-intake/spec.md
  * @spec openspec/specs/kcc-routing/spec.md
  */
@@ -80,7 +80,7 @@ class IntakeTriageController extends Controller {
 	 * @param CaseIntakeActs        $caseActs     Refuse a case, and judge its admissibility.
 	 * @param TriageItemActs        $itemActs     Sleep a triage item, and fan a submission out.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -115,7 +115,7 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 * @spec openspec/specs/friendly-case-create-form/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function requirements(string $caseTypeId): JSONResponse {
@@ -141,7 +141,7 @@ class IntakeTriageController extends Controller {
 	 * @return JSONResponse The refusal record, or the refusal of the refusal.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function refuse(string $caseId, string $reason = ''): JSONResponse {
@@ -169,7 +169,7 @@ class IntakeTriageController extends Controller {
 	 * @return JSONResponse What was recorded, or the refusal.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function judgeAdmissibility(string $caseId, string $verdict = '', string $reason = ''): JSONResponse {
@@ -196,7 +196,7 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function queue(string $suggestion = '', string $channel = ''): JSONResponse {
@@ -218,7 +218,7 @@ class IntakeTriageController extends Controller {
 	 * @return JSONResponse The sleep record, or the refusal.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function sleepItem(string $entryId, string $until = '', string $reason = ''): JSONResponse {
@@ -240,7 +240,7 @@ class IntakeTriageController extends Controller {
 	 * @return JSONResponse What was created, and what was not.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function fanOut(

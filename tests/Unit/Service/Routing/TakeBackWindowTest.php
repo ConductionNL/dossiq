@@ -73,6 +73,8 @@ class TakeBackWindowTest extends TestCase {
 		$config = $engine->calls['arm'][0]['config'];
 		$this->assertSame(expected: 'case-1:take-back', actual: $config['subjectUuid']);
 		$this->assertSame(expected: ['value' => 2, 'unit' => 'businessDays'], actual: $config['sla']);
+		// Counted on the routed person's working days (openregister REQ-WCA-006).
+		$this->assertSame(expected: 'aad', actual: $config['person']);
 		$this->assertSame(expected: 'slaBreached', actual: $config['escalationRules'][0]['trigger']);
 		$this->assertSame(expected: $routedAt, actual: $config['anchorEventAt']);
 		$this->assertSame(

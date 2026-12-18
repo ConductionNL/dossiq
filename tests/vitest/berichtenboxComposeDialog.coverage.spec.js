@@ -43,7 +43,11 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 					onClick: () => this.$emit('closing'),
 				}),
 				this.$slots.default?.(),
-				h('footer', { 'data-testid': 'stub-actions' }, this.$slots.actions?.()),
+				h(
+					'footer',
+					{ 'data-testid': 'stub-actions' },
+					this.$slots.actions?.(),
+				),
 			])
 		},
 	}),
@@ -219,9 +223,9 @@ describe('BerichtenboxComposeDialog — through its controls', () => {
 
 		await bsnField.trigger('focusout')
 		expect(bsnInput(wrapper).element.value).toBe('*****7609')
-		expect(
-			wrapper.find('[data-testid="compose-bsn-optional"]').text(),
-		).toBe('(optional)')
+		expect(wrapper.find('[data-testid="compose-bsn-optional"]').text()).toBe(
+			'(optional)',
+		)
 	})
 
 	it('sends what was picked, ticked and typed, and reports it sent', async () => {

@@ -8,6 +8,7 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 
+import { loadState } from '@nextcloud/initial-state'
 import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
 
 /**
@@ -28,7 +29,8 @@ import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function houseStyleFields(t, roots = globalThis.OC?.appswebroots) {
-	const thematiq = roots === undefined || roots === null || Object.hasOwn(roots, 'thematiq')
+	const thematiq =
+		roots === undefined || roots === null || Object.hasOwn(roots, 'thematiq')
 	return [
 		organisationNameField(t),
 		{
@@ -116,7 +118,7 @@ function logoField(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
  */
 export function textsAndAccessFields(t) {
 	return [
@@ -135,14 +137,21 @@ export function textsAndAccessFields(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
  */
 export function notificationTextFields(t) {
 	const kinds = [
 		['note_mention', t('dossiq', 'You were mentioned in a note')],
 		['case_status_changed', t('dossiq', 'A case you handle changed status')],
-		['case_role_notified', t('dossiq', 'A case you handle needs your attention')],
+		[
+			'case_role_notified',
+			t('dossiq', 'A case you handle needs your attention'),
+		],
 		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
+		[
+			'advice_bottleneck',
+			t('dossiq', 'Advice is piling up at an advisory body'),
+		],
 		['cases_reassigned', t('dossiq', 'Cases were transferred to you')],
 		['advice_requested', t('dossiq', 'Advice requested')],
 		['advies_ontvangen', t('dossiq', 'Advice received')],
@@ -152,6 +161,7 @@ export function notificationTextFields(t) {
 		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
 		['dso_deadline_critical', t('dossiq', 'Permit deadline critical')],
 		['dso_deadline_overdue', t('dossiq', 'Permit deadline passed')],
+		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
 		['term_nearing', t('dossiq', 'Term nearing')],
 		['term_exceeded', t('dossiq', 'Term exceeded')],
 		['applicant_responded', t('dossiq', 'The applicant responded')],
@@ -159,17 +169,20 @@ export function notificationTextFields(t) {
 		['stuf_circuit_open', t('dossiq', 'StUF connection paused')],
 		['stuf_timeout', t('dossiq', 'StUF request timed out')],
 		['stuf_permanent_error', t('dossiq', 'StUF request refused')],
-		['background_service_account_missing', t('dossiq', 'Background account missing')],
+		[
+			'background_service_account_missing',
+			t('dossiq', 'Background account missing'),
+		],
 		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
 	]
 	return [
 		{
 			key: 'notificationTextsNote',
-			label: t('dossiq', 'Notification texts'),
+			// No label: the card is already called Notification texts (#6599).
 			type: 'note',
 			text: t(
 				'dossiq',
-				'The text under the title of each notification. Empty keeps the standard text. {name} is filled with the notification\'s own value of that name.',
+				"The text under the title of each notification. Empty keeps the standard text. {name} is filled with the notification's own value of that name.",
 			),
 		},
 		...kinds.map(([subject, label]) => ({
@@ -186,7 +199,7 @@ export function notificationTextFields(t) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
- * @spec openspec/changes/admin-message-and-portal-texts/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-shall-set-the-message-and-portal-texts-in-the-admin-settings
  */
 function messageTextFields(t) {
 	return [
@@ -211,6 +224,31 @@ function messageTextFields(t) {
 }
 
 /**
+ * The time zones the save accepts, as the server hands them to the page
+ * (TenantConfigurationService::ALLOWED_TIMEZONES). The fallback is the same
+ * list, for a page rendered without that state.
+ *
+ * @return {Array<string>} The zones.
+ */
+export function allowedTimezones() {
+	let zones = null
+	try {
+		zones = loadState('dossiq', 'allowedTimezones', null)
+	} catch {
+		// No page to read state from (a field list built outside the browser).
+	}
+	return Array.isArray(zones) && zones.length > 0
+		? zones
+		: [
+				'Europe/Amsterdam',
+				'Europe/Brussels',
+				'Europe/Berlin',
+				'Europe/Paris',
+				'UTC',
+			]
+}
+
+/**
  * The time zone and the date format.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
@@ -221,14 +259,19 @@ function dateAndTimeFields(t) {
 		{
 			key: 'timezone',
 			label: t('dossiq', 'Time zone'),
-			placeholder: 'Europe/Amsterdam',
+			type: 'select',
+			options: allowedTimezones().map((value) => ({ value, label: value })),
 			default: 'Europe/Amsterdam',
+			required: true,
 		},
 		{
 			key: 'date_format',
 			label: t('dossiq', 'Date format'),
 			type: 'select',
-			options: ['DD-MM-YYYY', 'YYYY-MM-DD', 'D MMMM YYYY'].map((value) => ({ value, label: value })),
+			options: ['DD-MM-YYYY', 'YYYY-MM-DD', 'D MMMM YYYY'].map((value) => ({
+				value,
+				label: value,
+			})),
 			default: 'DD-MM-YYYY',
 			required: true,
 		},
@@ -251,7 +294,10 @@ function betaFeatureFields(t) {
 		{
 			key: 'feature_new_case_page',
 			label: t('dossiq', 'New case page'),
-			hint: t('dossiq', 'visible to everyone at once, without waiting for the cache'),
+			hint: t(
+				'dossiq',
+				'visible to everyone at once, without waiting for the cache',
+			),
 			type: 'switch',
 			trueValue: 'true',
 			falseValue: 'false',
@@ -279,11 +325,46 @@ export function queueOrderFields(t) {
 		default: value,
 	})
 	return [
-		field('queue_critical_days', t('dossiq', 'Late within (days)'), t('dossiq', 'red'), 3, 60, true),
-		field('queue_warning_days', t('dossiq', 'Soon within (days)'), t('dossiq', 'orange'), 7, 120, true),
-		field('queue_in_sight_days', t('dossiq', 'In sight within (days)'), t('dossiq', 'grey'), 10, 180, true),
-		field('queue_idle_weight', t('dossiq', 'Weight per day waiting'), t('dossiq', 'per day without action'), 0.5, 1.5, false),
-		field('queue_resident_wait_weight', t('dossiq', 'Weight of waiting on the resident'), t('dossiq', 'from 0 to 50'), 5, 50, false),
+		field(
+			'queue_critical_days',
+			t('dossiq', 'Late within (days)'),
+			t('dossiq', 'red'),
+			3,
+			60,
+			true,
+		),
+		field(
+			'queue_warning_days',
+			t('dossiq', 'Soon within (days)'),
+			t('dossiq', 'orange'),
+			7,
+			120,
+			true,
+		),
+		field(
+			'queue_in_sight_days',
+			t('dossiq', 'In sight within (days)'),
+			t('dossiq', 'grey'),
+			10,
+			180,
+			true,
+		),
+		field(
+			'queue_idle_weight',
+			t('dossiq', 'Weight per day waiting'),
+			t('dossiq', 'per day without action'),
+			0.5,
+			1.5,
+			false,
+		),
+		field(
+			'queue_resident_wait_weight',
+			t('dossiq', 'Weight of waiting on the resident'),
+			t('dossiq', 'from 0 to 50'),
+			5,
+			50,
+			false,
+		),
 	]
 }
 
@@ -366,12 +447,18 @@ export function menuStructureFields(t) {
 				{
 					value: 'simple',
 					label: t('dossiq', 'Simple'),
-					description: t('dossiq', 'Dashboard, My work, cases and relations'),
+					description: t(
+						'dossiq',
+						'Dashboard, My work, cases and relations',
+					),
 				},
 				{
 					value: 'full',
 					label: t('dossiq', 'Full'),
-					description: t('dossiq', 'Also reports, administration and every module'),
+					description: t(
+						'dossiq',
+						'Also reports, administration and every module',
+					),
 				},
 			],
 		},
@@ -517,7 +604,10 @@ export function reviewReportFields(t) {
 		},
 		{
 			key: 'collectionPartiesReport',
-			label: t('dossiq', 'Report collected mail by sender, recipient and domain'),
+			label: t(
+				'dossiq',
+				'Report collected mail by sender, recipient and domain',
+			),
 			type: 'switch',
 			trueValue: 'true',
 			falseValue: 'false',
@@ -714,7 +804,10 @@ function identificationMethodField(t) {
 		default: 'both',
 		options: [
 			{ value: 'digid', label: 'DigiD' },
-			{ value: 'bsn_questions', label: t('dossiq', 'Identification questions') },
+			{
+				value: 'bsn_questions',
+				label: t('dossiq', 'Identification questions'),
+			},
 			{ value: 'both', label: t('dossiq', 'Both') },
 		],
 		hint: t(
@@ -756,12 +849,54 @@ function identificationThresholdField(t) {
  */
 function contactCentreNumberFields(t) {
 	return [
-		contactCentreNumber({ key: 'sentiment_polling_interval', label: t('dossiq', 'Sentiment polling interval (seconds)') }, 5),
-		contactCentreNumber({ key: 'specialist_availability_polling_interval', label: t('dossiq', 'Specialist availability polling interval (seconds)') }, 30),
-		contactCentreNumber({ key: 'max_zaken_voorblad', label: t('dossiq', 'Max open zaken in voorblad') }, 10),
-		contactCentreNumber({ key: 'max_contactmomenten_history', label: t('dossiq', 'Max contactmomenten in history') }, 5),
-		contactCentreNumber({ key: 'belplan_overflow_threshold_wachttijd', label: t('dossiq', 'Belplan overflow threshold: wachttijd (seconds)') }, 180),
-		contactCentreNumber({ key: 'belplan_overflow_threshold_wachtrij_lengte', label: t('dossiq', 'Belplan overflow threshold: wachtrij lengte') }, 5),
+		contactCentreNumber(
+			{
+				key: 'sentiment_polling_interval',
+				label: t('dossiq', 'Sentiment polling interval (seconds)'),
+			},
+			5,
+		),
+		contactCentreNumber(
+			{
+				key: 'specialist_availability_polling_interval',
+				label: t(
+					'dossiq',
+					'Specialist availability polling interval (seconds)',
+				),
+			},
+			30,
+		),
+		contactCentreNumber(
+			{
+				key: 'max_zaken_voorblad',
+				label: t('dossiq', 'Max open zaken in voorblad'),
+			},
+			10,
+		),
+		contactCentreNumber(
+			{
+				key: 'max_contactmomenten_history',
+				label: t('dossiq', 'Max contactmomenten in history'),
+			},
+			5,
+		),
+		contactCentreNumber(
+			{
+				key: 'belplan_overflow_threshold_wachttijd',
+				label: t(
+					'dossiq',
+					'Belplan overflow threshold: wachttijd (seconds)',
+				),
+			},
+			180,
+		),
+		contactCentreNumber(
+			{
+				key: 'belplan_overflow_threshold_wachtrij_lengte',
+				label: t('dossiq', 'Belplan overflow threshold: wachtrij lengte'),
+			},
+			5,
+		),
 	]
 }
 
@@ -845,7 +980,11 @@ export function backgroundAccountFields(t) {
 export function aiFields(t) {
 	const on = { key: 'ai_enabled', equals: true }
 	const fields = [
-		{ key: 'ai_enabled', label: t('dossiq', 'Switch on AI-assisted processing'), type: 'switch' },
+		{
+			key: 'ai_enabled',
+			label: t('dossiq', 'Switch on AI-assisted processing'),
+			type: 'switch',
+		},
 		...aiModelFields(t, on),
 		...aiFeatureFields(t, on),
 		...aiPrivacyFields(t, on),
@@ -864,7 +1003,9 @@ export function aiFields(t) {
  * @return {object} The field, wide when it is a switch or a choice.
  */
 function widenOwnRowField(field) {
-	return field.type === 'switch' || field.type === 'radio' ? { ...field, wide: true } : field
+	return field.type === 'switch' || field.type === 'radio'
+		? { ...field, wide: true }
+		: field
 }
 
 /**
@@ -880,8 +1021,17 @@ function aiModelFields(t, on) {
 	return [
 		aiModelKindField(t, on),
 		aiCloudWarningField(t, [on, cloud]),
-		{ key: 'ai_model_url', label: t('dossiq', 'Address of the model'), visibleWhen: on },
-		{ key: 'ai_model_name', label: t('dossiq', 'Model name'), placeholder: 'llama3.1', visibleWhen: on },
+		{
+			key: 'ai_model_url',
+			label: t('dossiq', 'Address of the model'),
+			visibleWhen: on,
+		},
+		{
+			key: 'ai_model_name',
+			label: t('dossiq', 'Model name'),
+			placeholder: 'llama3.1',
+			visibleWhen: on,
+		},
 		{
 			key: 'ai_api_key',
 			label: t('dossiq', 'API Key'),
@@ -906,8 +1056,16 @@ function aiModelKindField(t, on) {
 		type: 'radio',
 		default: 'local',
 		options: [
-			{ value: 'local', label: t('dossiq', 'Local (Ollama)'), description: t('dossiq', 'Data stays on your own servers') },
-			{ value: 'cloud', label: t('dossiq', 'Cloud'), description: t('dossiq', 'A provider outside your organisation') },
+			{
+				value: 'local',
+				label: t('dossiq', 'Local (Ollama)'),
+				description: t('dossiq', 'Data stays on your own servers'),
+			},
+			{
+				value: 'cloud',
+				label: t('dossiq', 'Cloud'),
+				description: t('dossiq', 'A provider outside your organisation'),
+			},
 		],
 		visibleWhen: on,
 	}
@@ -950,7 +1108,13 @@ function aiFeatureFields(t, on) {
 		['ai_feature_decision_support', t('dossiq', 'Decision support')],
 	]
 	return [
-		{ key: 'heading-features', label: t('dossiq', 'Features'), type: 'heading', advanced: true, visibleWhen: on },
+		{
+			key: 'heading-features',
+			label: t('dossiq', 'Features'),
+			type: 'heading',
+			advanced: true,
+			visibleWhen: on,
+		},
 		...features.map(([key, label]) => advancedSwitch({ key, label }, on)),
 	]
 }
@@ -963,7 +1127,13 @@ function aiFeatureFields(t, on) {
  * @return {object} The field.
  */
 function advancedSwitch(setting, on) {
-	return { key: setting.key, label: setting.label, type: 'switch', advanced: true, visibleWhen: on }
+	return {
+		key: setting.key,
+		label: setting.label,
+		type: 'switch',
+		advanced: true,
+		visibleWhen: on,
+	}
 }
 
 /**
@@ -976,13 +1146,31 @@ function advancedSwitch(setting, on) {
  */
 function aiPrivacyFields(t, on) {
 	return [
-		{ key: 'heading-privacy', label: t('dossiq', 'Privacy and compliance'), type: 'heading', advanced: true, visibleWhen: on },
+		{
+			key: 'heading-privacy',
+			label: t('dossiq', 'Privacy and compliance'),
+			type: 'heading',
+			advanced: true,
+			visibleWhen: on,
+		},
 		advancedSwitch(
-			{ key: 'ai_pii_stripping', label: t('dossiq', 'Strip PII (BSN, financial data) from AI prompts') },
+			{
+				key: 'ai_pii_stripping',
+				label: t(
+					'dossiq',
+					'Strip PII (BSN, financial data) from AI prompts',
+				),
+			},
 			on,
 		),
 		advancedSwitch(
-			{ key: 'ai_dpia_acknowledged', label: t('dossiq', 'DPIA (Data Protection Impact Assessment) has been completed') },
+			{
+				key: 'ai_dpia_acknowledged',
+				label: t(
+					'dossiq',
+					'DPIA (Data Protection Impact Assessment) has been completed',
+				),
+			},
 			on,
 		),
 		aiDpiaWarningField(t, [on, { key: 'ai_dpia_acknowledged', equals: false }]),
@@ -1018,7 +1206,12 @@ function aiDpiaWarningField(t, visibleWhen) {
  */
 function aiConnectionTestFields(t, on) {
 	return [
-		{ key: 'heading-test', label: t('dossiq', 'Connection test'), type: 'heading', visibleWhen: on },
+		{
+			key: 'heading-test',
+			label: t('dossiq', 'Connection test'),
+			type: 'heading',
+			visibleWhen: on,
+		},
 		{
 			key: 'test-connection',
 			label: t('dossiq', 'Test connection'),
@@ -1031,7 +1224,7 @@ function aiConnectionTestFields(t, on) {
 }
 
 /**
- * The daily digest a person gets: on or off, the hour, and who decided it.
+ * The daily digest a person gets: on or off, and the hour (DqPersoonlijkeInstellingen "Dagoverzicht", #5348).
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @return {Array<object>} The fields.
@@ -1046,12 +1239,6 @@ export function workDigestFields(t) {
 			default: true,
 		},
 		digestHourField(t),
-		digestSourceField(t),
-		{
-			key: 'nothing-waiting',
-			type: 'status',
-			text: t('dossiq', 'A day with nothing waiting sends nothing.'),
-		},
 	]
 }
 
@@ -1072,25 +1259,6 @@ function digestHourField(t) {
 		})),
 		default: 8,
 		visibleWhen: { key: 'enabled', equals: true },
-	}
-}
-
-/**
- * Who decided the digest setting: the person, their team, or nobody yet.
- *
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {object} The field.
- */
-function digestSourceField(t) {
-	return {
-		key: 'source',
-		type: 'status',
-		textMap: {
-			'user-override': t('dossiq', 'You set this.'),
-			'group-default': t('dossiq', 'Your team set this. You can decide for yourself.'),
-			'schema-default': t('dossiq', 'Nobody has changed this, so it is on the setting it ships with.'),
-			'*': t('dossiq', 'This instance keeps the setting here rather than with your other notifications.'),
-		},
 	}
 }
 
@@ -1168,7 +1336,10 @@ function intakeAccountField(t) {
 		optionValue: 'id',
 		optionDetail: 'email',
 		placeholder: t('dossiq', 'Pick the mailbox intake reads'),
-		hint: t('dossiq', 'Nextcloud Mail keeps the account and the password. Pick the mailbox dossiq reads. Dossiq stores no password of its own.'),
+		hint: t(
+			'dossiq',
+			'Nextcloud Mail keeps the account and the password. Pick the mailbox dossiq reads. Dossiq stores no password of its own.',
+		),
 	}
 }
 
@@ -1186,7 +1357,10 @@ function mailAppMissingField(t) {
 		url: '/apps/dossiq/api/settings/email/mail-accounts',
 		valuePath: 'available',
 		textMap: {
-			false: t('dossiq', 'The Mail app is not installed, so intake reads nothing. Your messages stay in the mailbox and none are lost. Install Mail to start reading them.'),
+			false: t(
+				'dossiq',
+				'The Mail app is not installed, so intake reads nothing. Your messages stay in the mailbox and none are lost. Install Mail to start reading them.',
+			),
 			'*': '',
 		},
 	}
@@ -1272,12 +1446,16 @@ function fallbackCaseTypeField(t) {
 		key: 'email_fallback_case_type',
 		label: t('dossiq', 'Case type for mail nobody claims'),
 		type: 'select',
-		optionsUrl: '/apps/openregister/api/objects/dossiq/caseType?_limit=100&isDraft=false',
+		optionsUrl:
+			'/apps/openregister/api/objects/dossiq/caseType?_limit=100&isDraft=false',
 		optionsPath: 'results',
 		optionLabel: 'title',
 		optionValue: 'id',
 		placeholder: t('dossiq', 'Leave it in the mailbox'),
-		hint: t('dossiq', 'A mail whose subject carries no case number, or one that no longer exists, becomes a case of this type. Leave it empty and the mail stays unread in the mailbox, which is what happens today.'),
+		hint: t(
+			'dossiq',
+			'A mail whose subject carries no case number, or one that no longer exists, becomes a case of this type. Leave it empty and the mail stays unread in the mailbox, which is what happens today.',
+		),
 	}
 }
 
@@ -1297,7 +1475,10 @@ function caseMatchingField(t) {
 		url: CASE_MATCHING_URL,
 		saveMethod: 'PUT',
 		wide: true,
-		hint: t('dossiq', 'Each user still switches it on for their own mailbox. Until then, nothing is linked.'),
+		hint: t(
+			'dossiq',
+			'Each user still switches it on for their own mailbox. Until then, nothing is linked.',
+		),
 	}
 }
 
@@ -1316,8 +1497,14 @@ function caseMatchingPatternField(t) {
 		saveMethod: 'PUT',
 		placeholder: DEFAULT_CASE_PATTERN,
 		hint: [
-			t('dossiq', 'Leave it empty to match numbers like 2026-0042 and [ZAAK-2026-0042]. The first group in the pattern must capture the case number.'),
-			t('dossiq', 'Only the subject and the start of each message are read. A case number further down is missed.'),
+			t(
+				'dossiq',
+				'Leave it empty to match numbers like 2026-0042 and [ZAAK-2026-0042]. The first group in the pattern must capture the case number.',
+			),
+			t(
+				'dossiq',
+				'Only the subject and the start of each message are read. A case number further down is missed.',
+			),
 		].join(' '),
 	}
 }
@@ -1496,7 +1683,9 @@ export function registerMappingGroups(t) {
 			types: [
 				{ slug: 'case', label: t('dossiq', 'Case schema') },
 				{ slug: 'case_type', label: t('dossiq', 'Case type schema') },
-				{ slug: 'status', label: t('dossiq', 'Status schema') },
+				// A case's status entries live in statusRecord; the register has no
+				// schema `status`, so `status_schema` could only stay empty (#6609).
+				{ slug: 'status_record', label: t('dossiq', 'Status schema') },
 				{ slug: 'role', label: t('dossiq', 'Role schema') },
 				{ slug: 'result', label: t('dossiq', 'Result schema') },
 				{ slug: 'decision', label: t('dossiq', 'Decision schema') },
@@ -1524,10 +1713,19 @@ export const WIDGET_AUDIENCE_URL = '/apps/dossiq/api/settings/widget-audience'
  */
 export function contributedWidgets(t) {
 	return [
-		{ id: 'procest_cases_overview_widget', title: t('dossiq', 'Cases overview') },
+		{
+			id: 'procest_cases_overview_widget',
+			title: t('dossiq', 'Cases overview'),
+		},
 		{ id: 'dossiq_my_open_work_widget', title: t('dossiq', 'My work') },
-		{ id: 'procest_deadline_alerts_widget', title: t('dossiq', 'Deadline signals') },
-		{ id: 'procest_task_reminders_widget', title: t('dossiq', 'Task reminders') },
+		{
+			id: 'procest_deadline_alerts_widget',
+			title: t('dossiq', 'Deadline signals'),
+		},
+		{
+			id: 'procest_task_reminders_widget',
+			title: t('dossiq', 'Task reminders'),
+		},
 		{ id: 'procest_stalled_cases_widget', title: t('dossiq', 'Stalled cases') },
 		{ id: 'procest_start_case_widget', title: t('dossiq', 'Start case') },
 	]
@@ -1543,6 +1741,13 @@ export function contributedWidgets(t) {
  * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-004-an-administrator-sets-the-audience-per-widget
  */
 export function widgetAudienceFields(t) {
-	const hint = t('dossiq', 'Group names, separated by commas. Empty: everybody sees the widget.')
-	return contributedWidgets(t).map((widget) => ({ key: widget.id, label: widget.title, hint }))
+	const hint = t(
+		'dossiq',
+		'Group names, separated by commas. Empty: everybody sees the widget.',
+	)
+	return contributedWidgets(t).map((widget) => ({
+		key: widget.id,
+		label: widget.title,
+		hint,
+	}))
 }

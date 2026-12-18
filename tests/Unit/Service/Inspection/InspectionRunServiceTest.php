@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
+ * @uses \OCA\Dossiq\Service\Inspection\InspectionRunStart
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class InspectionRunServiceTest extends TestCase {
 
@@ -175,6 +177,28 @@ final class InspectionRunServiceTest extends TestCase {
 		$this->assertSame(['lat' => 1], $runs[0]['location']);
 		$this->assertSame([], $service->runsForCase(caseId: 'case-1', actor: ''), 'no identity is no read');
 	}//end testACasesRunsAreItsInspectionTasks()
+
+	/**
+	 * One run of a case: by its task uuid, or by the older report it was carried from; nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom(): void {
+		$inbox = $this->createMock(originalClassName: EngineInboxQuery::class);
+		$inbox->method('scope')->willReturn('all');
+		$inbox->method('rows')->willReturn([
+			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectieRapport/rapport-9']],
+			['uuid' => 'task-2', 'objectUuid' => 'case-1', 'state' => 'completed'],
+		]);
+		$service = new InspectionRunService(settingsService: $this->settings(templates: []), inbox: $inbox);
+
+		$this->assertSame(expected: 'task-2', actual: $service->runOfCase(caseId: 'case-1', runId: 'task-2', actor: 'jamal')['id']);
+		$this->assertSame(expected: 'task-1', actual: $service->runOfCase(caseId: 'case-1', runId: 'rapport-9', actor: 'jamal')['id']);
+		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: 'inspectieRapport', actor: 'jamal'));
+		$this->assertNull(actual: $service->runOfCase(caseId: 'case-1', runId: ' ', actor: 'jamal'));
+	}//end testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom()
 
 	/**
 	 * Without the object service there is no template to fill, so the run is refused.

@@ -12,9 +12,15 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const nl = read('l10n/nl.json').translations
-const tab = simple.configPatch.widgets['case-panels'].content.tabs.find((entry) => entry.widgetId === 'case-files' || (entry.widgetIds || []).includes('case-files'))
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const nl = read('l10n/source/nl.json').translations
+const tab = simple.configPatch.widgets['case-panels'].content.tabs.find(
+	(entry) =>
+		entry.widgetId === 'case-files'
+		|| (entry.widgetIds || []).includes('case-files'),
+)
 
 describe('the case files tab', () => {
 	it('is called Bestanden, as the boards call it', () => {
@@ -22,6 +28,9 @@ describe('the case files tab', () => {
 	})
 
 	it('counts the files in the case folder', () => {
-		expect(tab.countFrom).toEqual({ endpoint: '/apps/openregister/api/objects/dossiq/case/@objectId/files', field: 'total' })
+		expect(tab.countFrom).toEqual({
+			endpoint: '/apps/openregister/api/objects/dossiq/case/@objectId/files',
+			field: 'total',
+		})
 	})
 })

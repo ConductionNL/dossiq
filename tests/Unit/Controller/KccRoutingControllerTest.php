@@ -26,6 +26,7 @@ use OCA\Dossiq\Controller\KccRoutingController;
 use OCA\Dossiq\Service\Kcc\RoutingRuleService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -199,6 +200,27 @@ class KccRoutingControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'gone'], $response->getData());
+	}
+
+	public function testUpdateTurnsAMissingRuleIntoNotFound(): void {
+		$this->groups->method('isAdmin')->willReturn(true);
+		$this->request->method('getParams')->willReturn([]);
+		$this->service->method('updateRule')->willThrowException(new OCSNotFoundException('no rule r9'));
+
+		$response = $this->controller('admin')->update('r9');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'no rule r9'], $response->getData());
+	}
+
+	public function testDestroyTurnsAMissingRuleIntoNotFound(): void {
+		$this->groups->method('isAdmin')->willReturn(true);
+		$this->service->method('deleteRule')->willThrowException(new OCSNotFoundException('no rule r9'));
+
+		$response = $this->controller('admin')->destroy('r9');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'no rule r9'], $response->getData());
 	}
 
 	public function testEvaluateRefusesAnonymousCaller(): void {

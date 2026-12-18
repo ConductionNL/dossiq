@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Ships a set of municipal roles nobody has to type, and lets an administrator
@@ -110,7 +111,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ShippedRoleSources $shippedRoles The starter store, the shipped configuration ledger and the shipped sets.
+	 * @param ShippedRoleSources $shippedRoles The starter store, the shipped configuration ledger, the shipped sets and the card's offer facts.
 	 * @param IUserSession                $session Who is acting.
 	 * @param LoggerInterface             $logger  Logger.
 	 * @param LanguageMapText             $text    Reads a role type name Dutch first, the key it is seeded by.
@@ -223,6 +224,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function offer(): ?array {
 		$roles = $this->shippedRoles();
 		if ($roles === null) {
@@ -230,6 +232,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 		}
 
 		$adoption = $this->openAdoption();
+		$grants = $this->shippedRoles->facts->grantsPerRole(store: $this->shippedRoles->store, roles: $roles);
 
 		return [
 			'set' => ShippedSets::MUNICIPAL_ROLES,
@@ -237,15 +240,18 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 			'adopted' => ($adoption !== null),
 			'adoptedBy' => (string)(($adoption['adoptedBy'] ?? '')),
 			'adoptedAt' => (string)(($adoption['adoptedAt'] ?? '')),
-			'rolesInUse' => $this->rolesHoldingGrants(roles: $roles),
+			'adoptedByName' => $this->shippedRoles->facts->displayNameOf(uid: (string)(($adoption['adoptedBy'] ?? ''))),
+			'rolesInUse' => $this->shippedRoles->facts->namesInUse(roles: $roles, grants: $grants),
 			'roles' => array_map(
-				fn (array $role): array => [
+				fn (array $role, ?int $count): array => [
 					'id' => $this->shippedRoles->store->idOf(row: $role),
 					'name' => $this->reader->forReader(value: ($role['name'] ?? '')),
 					'description' => $this->reader->forReader(value: ($role['description'] ?? '')),
 					'dormant' => (($role['dormant'] ?? false) === true),
+					'grants' => $count,
 				],
-				$roles
+				$roles,
+				$grants
 			),
 		];
 	}//end offer()
@@ -257,6 +263,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function adopt(): array {
 		$roles = $this->shippedRoles();
 		$refusal = $this->adoptRefusal(roles: $roles);
@@ -341,6 +348,7 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function undoAdoption(): array {
 		$roles = $this->shippedRoles();
 		if ($roles === null) {

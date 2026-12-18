@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Http\RangeStreamResponse;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectReaderInterface;
 use OCP\AppFramework\Controller;
@@ -68,7 +68,7 @@ class CaseDocumentsDownloadController extends Controller {
 	 * @param DossierZipExporterInterface $zipExporter The ZIP export collaborator.
 	 * @param IUserSession $userSession The user session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 *
 	 * @return void
 	 */
@@ -79,7 +79,7 @@ class CaseDocumentsDownloadController extends Controller {
 		private readonly DossierZipExporterInterface $zipExporter,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -87,20 +87,19 @@ class CaseDocumentsDownloadController extends Controller {
 	/**
 	 * Export a case dossier as a ZIP with manifest, clearance-filtered.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`.
 	 *
-	 * ⚠️ THE CLEARANCE FILTER DEEPER DOWN IS NOT THIS GUARD. `buildZipData()`
-	 * routes through `ZipManifestBuilder::filterByClearance()` →
-	 * `InformatieobjectAccessGuard::filterDossierForUser()`, which compares the
-	 * caller's clearance ORDINAL against each document's
-	 * `vertrouwelijkheidaanduiding`. That is a classification filter: it decides
-	 * how sensitive a document the caller may see, and says nothing about
-	 * whether the caller has anything to do with THIS case. So before this
+	 * ⚠️ THE CLEARANCE FILTER DEEPER DOWN IS NOT THIS GUARD. `collectDocuments()`
+	 * reads the dossier as the caller, and OpenRegister compares the caller's
+	 * clearance against each document's `vertrouwelijkheidaanduiding` (the
+	 * schema's declared classification). That is a classification filter: it
+	 * decides how sensitive a document the caller may see, and says nothing
+	 * about whether the caller has anything to do with THIS case. So before this
 	 * guard, any authenticated account whose clearance cleared the documents
 	 * could download any case's dossier by supplying its id.
 	 *
 	 * The sibling capability was already guarded this way:
-	 * `DossierExportController::plan()` calls `hasCaseReadAccess()` before
+	 * `DossierExportController::plan()` calls `allowsRead()` before
 	 * returning the export PLAN. This endpoint returns the BYTES the plan
 	 * describes, so the two were inconsistent rather than deliberately
 	 * different.
@@ -130,7 +129,6 @@ class CaseDocumentsDownloadController extends Controller {
 
 		try {
 			$data = $this->zipExporter->buildZipData(
-				user: $user,
 				documents: $documents,
 				flatLayout: ($this->request->getParam('subfolderPerType', '1') === '0'),
 			);
@@ -157,7 +155,7 @@ class CaseDocumentsDownloadController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -189,20 +187,19 @@ class CaseDocumentsDownloadController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->readableDownload(user: $user, objectId: $objectId);
+		return $this->readableDownload(objectId: $objectId);
 	}//end downloadFile()
 
 	/**
 	 * The document's file for a user cleared to read it.
 	 *
-	 * @param IUser  $user     The signed-in user.
 	 * @param string $objectId The informatieobject UUID.
 	 *
 	 * @return DataDownloadResponse|JSONResponse
 	 */
-	private function readableDownload(IUser $user, string $objectId): DataDownloadResponse|JSONResponse {
-		// Per-object clearance gate before any content is read (OWASP A01:2021).
-		$doc = $this->reader->loadReadable(user: $user, infoObjectId: $objectId);
+	private function readableDownload(string $objectId): DataDownloadResponse|JSONResponse {
+		// Read as the caller before any content is read (OWASP A01:2021).
+		$doc = $this->reader->loadReadable(infoObjectId: $objectId);
 		if ($doc instanceof JSONResponse) {
 			return $doc;
 		}
@@ -234,7 +231,7 @@ class CaseDocumentsDownloadController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$doc = $this->reader->loadReadable(user: $user, infoObjectId: $uuid);
+		$doc = $this->reader->loadReadable(infoObjectId: $uuid);
 		if ($doc instanceof JSONResponse) {
 			return $doc;
 		}

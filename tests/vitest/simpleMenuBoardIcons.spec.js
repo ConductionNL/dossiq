@@ -62,16 +62,29 @@ function iconOf(menu, id) {
 }
 
 describe('the simple menu icons', () => {
-	const simple = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, readJson('src', 'menu-layout.simple.json'))
+	const simple = buildProfiledManifest(
+		buildManifest,
+		readJson('src', 'manifest.json'),
+		fragments,
+		readJson('src', 'menu-layout.simple.json'),
+	)
 
-	it.each(Object.entries(BOARD_ICONS))('draws %s with %s, as the board does', (id, icon) => {
-		expect(iconOf(simple.menu, id)).toBe(icon)
-	})
+	it.each(Object.entries(BOARD_ICONS))(
+		'draws %s with %s, as the board does',
+		(id, icon) => {
+			expect(iconOf(simple.menu, id)).toBe(icon)
+		},
+	)
 
 	it('registers every icon it names', () => {
 		const icons = read('src', 'icons.js')
 		for (const icon of Object.values(BOARD_ICONS)) {
-			expect(icons, icon).toMatch(new RegExp(`^import ${icon} from 'vue-material-design-icons/${icon}\\.vue'$`, 'm'))
+			expect(icons, icon).toMatch(
+				new RegExp(
+					`^import ${icon} from 'vue-material-design-icons/${icon}\\.vue'$`,
+					'm',
+				),
+			)
 			expect(icons, icon).toMatch(new RegExp(`^\\t${icon},$`, 'm'))
 		}
 	})

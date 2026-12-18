@@ -71,10 +71,16 @@
 					</span>
 					<span class="case-terms-tab__hint">
 						{{
-							t('dossiq', '{done} of {total} phases done', {
-								done: progress.phasesDone || 0,
-								total: progress.phasesTotal || 0,
-							})
+							n(
+								'dossiq',
+								'{done} of {total} phase done',
+								'{done} of {total} phases done',
+								progress.phasesTotal || 0,
+								{
+									done: progress.phasesDone || 0,
+									total: progress.phasesTotal || 0,
+								},
+							)
 						}}
 					</span>
 				</div>
@@ -95,7 +101,9 @@
 							v-for="row in rule.rows"
 							:key="row.key"
 							class="case-terms-tab__rule-row"
-							:class="{ 'case-terms-tab__rule-row--decides': row.decides }"
+							:class="{
+								'case-terms-tab__rule-row--decides': row.decides,
+							}"
 							data-testid="case-terms-rule-row">
 							<span class="case-terms-tab__kind">{{ row.label }}</span>
 							<span
@@ -103,7 +111,9 @@
 								:class="{ 'case-terms-tab__hint': row.waiting }">
 								{{ row.detail }}
 							</span>
-							<span v-if="row.note" class="case-terms-tab__hint">{{ row.note }}</span>
+							<span v-if="row.note" class="case-terms-tab__hint">{{
+								row.note
+							}}</span>
 						</li>
 					</ul>
 				</section>
@@ -150,6 +160,12 @@
 								<span class="case-terms-tab__hint">{{
 									row.hint
 								}}</span>
+								<span
+									v-if="row.condition"
+									class="case-terms-tab__hint"
+									:data-testid="`case-terms-condition-${row.kind}`">
+									{{ row.condition }}
+								</span>
 							</td>
 							<td>{{ row.endDate || t('dossiq', 'Not set') }}</td>
 							<td>

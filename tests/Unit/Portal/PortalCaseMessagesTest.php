@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\Dossiq\Portal\PortalCaseMessages;
+use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -33,8 +34,13 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Portal\PortalCaseMessages
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\PortalCaseScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalCaseMessagesTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';
@@ -219,7 +225,7 @@ class PortalCaseMessagesTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheContributionAnswersCaseMessages(): void {
-		$provider = new PortalContributionProvider(null, null, null, null, $this->service());
+		$provider = new PortalContributionProvider(readers: new PortalCaseReaders(messages: $this->service()));
 		$this->assertSame(['m-answer', 'm-question'], array_column($provider->caseMessages(self::CASE_ID), 'id'));
 
 		$this->assertSame([], (new PortalContributionProvider())->caseMessages(self::CASE_ID));

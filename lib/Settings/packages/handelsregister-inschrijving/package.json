@@ -2,7 +2,7 @@
   "id": "handelsregister-inschrijving",
   "title": "Handelsregister: inschrijven",
   "summary": "Five case types for a first registration in the Handelsregister.",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "requires": [],
   "parts": [
     "case-type",

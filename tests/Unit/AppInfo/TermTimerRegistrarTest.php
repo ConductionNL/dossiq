@@ -31,12 +31,9 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\Registrar\TermTimerRegistrar;
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
-use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
-use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerListener;
-use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
-use OCA\Dossiq\Listener\DsoDeadlineTimerListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerListener;
+use OCA\Dossiq\Listener\TermExpiryActsListener;
 use OCA\Dossiq\Listener\TermTimerFiredListener;
 use OCA\Dossiq\Listener\TermStatusClockListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -68,12 +65,6 @@ class TermTimerRegistrarTest extends TestCase {
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', AdviceTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', AdviceTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', AdviceTimerListener::class],
-			['OCA\OpenRegister\Event\FlowTimerFiredEvent', ObjectionPeriodArchiveTimerFiredListener::class],
-			['OCA\OpenRegister\Event\ObjectCreatedEvent', ObjectionPeriodArchiveTimerListener::class],
-			['OCA\OpenRegister\Event\ObjectUpdatedEvent', ObjectionPeriodArchiveTimerListener::class],
-			['OCA\OpenRegister\Event\FlowTimerFiredEvent', DsoDeadlineTimerFiredListener::class],
-			['OCA\OpenRegister\Event\ObjectCreatedEvent', DsoDeadlineTimerListener::class],
-			['OCA\OpenRegister\Event\ObjectUpdatedEvent', DsoDeadlineTimerListener::class],
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', MilestoneStallTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', MilestoneStallTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', MilestoneStallTimerListener::class],
@@ -105,7 +96,8 @@ class TermTimerRegistrarTest extends TestCase {
 		$last = $registered[(count($registered) - 1)];
 		self::assertSame(expected: ['OCA\OpenRegister\Event\ObjectUpdatedEvent', TermStatusClockListener::class], actual: $last);
 		self::assertNotContains(needle: ['OCA\OpenRegister\Event\ObjectCreatedEvent', TermStatusClockListener::class], haystack: $registered);
-		// One term listener, the deadline registrar's seventeen, and the status clock.
-		self::assertCount(expectedCount: 19, haystack: $registered);
+		// The term listener, its expiry acts, the deadline registrar's fifteen, and the status clock.
+		self::assertCount(expectedCount: 18, haystack: $registered);
+		self::assertSame(expected: ['OCA\OpenRegister\Event\FlowTimerFiredEvent', TermExpiryActsListener::class], actual: $registered[1]);
 	}//end testTheTermStatusClockFollowsUpdatesOnly()
 }//end class

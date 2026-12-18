@@ -50,6 +50,7 @@ use ReflectionMethod;
  * @covers \OCA\Dossiq\Service\KpiSources
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Dashboard\ClosedCaseMeasures
+ * @uses \OCA\Dossiq\Service\Zgw\SchemaFilter
  */
 class TranslatableTypeNamesReadAsTextTest extends TestCase {
 

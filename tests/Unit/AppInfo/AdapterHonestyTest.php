@@ -104,6 +104,7 @@ class NotAnAdapter {
  * @uses \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
  * @uses \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
+ * @uses \OCA\Dossiq\Service\Registrar\AdapterBinding
  */
 class AdapterHonestyTest extends TestCase {
 
@@ -130,8 +131,21 @@ class AdapterHonestyTest extends TestCase {
 		);
 		$appManager->method('isEnabledForUser')->willReturn($filinq);
 
+		// The stored value answers reads and takes writes, so a shorthand the
+		// registrar rewrites to a class name is read back as that class name.
+		$stored = $named;
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn($named);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function () use (&$stored): string {
+				return $stored;
+			}
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored = $value;
+				return true;
+			}
+		);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -256,6 +270,20 @@ class AdapterHonestyTest extends TestCase {
 		$template = $factories[TemplateEngineAdapterInterface::class]($this->container(named: ''));
 		$this->assertInstanceOf(MockTemplateEngineAdapter::class, $template);
 	}//end testTheRegistrarBindsBothSeams()
+
+	/**
+	 * An administrator may write `mock` (in any case) instead of the class
+	 * name: the registrar writes the class name back and binds the mock.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox-integration/spec.md
+	 */
+	public function testTheMockShorthandBindsTheMockAdapter(): void {
+		$factory = $this->registeredFactories()[BerichtenboxAdapterInterface::class];
+
+		$this->assertInstanceOf(MockAdapter::class, $factory($this->container(named: ' Mock ')));
+	}//end testTheMockShorthandBindsTheMockAdapter()
 
 	/**
 	 * Filinq absent: the mock, and the warning says to install filinq.

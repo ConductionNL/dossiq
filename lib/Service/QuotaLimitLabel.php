@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\IL10N;
 /**
  * A quota limit in words.
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
  */
 class QuotaLimitLabel {
 	/**
@@ -41,18 +41,18 @@ class QuotaLimitLabel {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	public function label(IL10N $l, string $quotaType, int $limit): string {
 		if ($quotaType === 'active_users') {
-			return $l->t('%s users', [(string)$limit]);
+			return $l->n('%n user', '%n users', $limit);
 		}
 
 		if ($quotaType === 'storage_mb') {
 			return $l->t('%s MB of storage', [(string)$limit]);
 		}
 
-		return $l->t('%s cases per month', [(string)$limit]);
+		return $l->n('%n case per month', '%n cases per month', $limit);
 	}//end label()
 }//end class

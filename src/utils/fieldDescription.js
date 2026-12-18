@@ -5,15 +5,17 @@
  * A case type field (propertyDefinition) described in words for the Velden
  * table: the kind of answer it holds and how it is filled in.
  *
- * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { resolveTranslatable } from './i18nResolver.js'
 
 /**
- * The words for each property type. A type not named here is shown as stored.
+ * The words for each property type: every value propertyDefinition.propertyType
+ * allows has one (#6396). A type not named here is shown as stored.
  *
+ * @spec openspec/specs/case-types/spec.md
  * @return {Object<string, string>} Type to label.
  */
 function typeLabels() {
@@ -29,6 +31,19 @@ function typeLabels() {
 		geo: t('dossiq', 'Location'),
 		array: t('dossiq', 'List'),
 		object: t('dossiq', 'Group of fields'),
+		enum: t('dossiq', 'Choice list'),
+		json: t('dossiq', 'Structured data'),
+		null: t('dossiq', 'Empty'),
+		color: t('dossiq', 'Colour'),
+		recurrence: t('dossiq', 'Repeat pattern'),
+		NcFile: t('dossiq', 'Nextcloud file'),
+		NcMail: t('dossiq', 'Nextcloud mail'),
+		NcContact: t('dossiq', 'Nextcloud contact'),
+		NcNote: t('dossiq', 'Nextcloud note'),
+		NcTodo: t('dossiq', 'Nextcloud task'),
+		NcCalendarEvent: t('dossiq', 'Nextcloud calendar event'),
+		NcTalk: t('dossiq', 'Nextcloud Talk conversation'),
+		NcDeck: t('dossiq', 'Nextcloud Deck card'),
 	}
 }
 
@@ -84,7 +99,10 @@ function typeKind(row) {
  */
 function sourcedKind(row, kind) {
 	if (typeof row.propertySource === 'string' && row.propertySource !== '') {
-		return t('dossiq', '{kind} from {source}', { kind, source: row.propertySource.toUpperCase() })
+		return t('dossiq', '{kind} from {source}', {
+			kind,
+			source: row.propertySource.toUpperCase(),
+		})
 	}
 	return kind
 }
@@ -115,7 +133,9 @@ export function fieldFill(field) {
 	if (typeof row.calculation === 'string' && row.calculation !== '') {
 		return t('dossiq', 'Read only')
 	}
-	return row.isRequired === true ? t('dossiq', 'Required') : t('dossiq', 'Optional')
+	return row.isRequired === true
+		? t('dossiq', 'Required')
+		: t('dossiq', 'Optional')
 }
 
 /**
@@ -142,8 +162,13 @@ export function fieldTitle(field) {
 export function fieldOrigin(field) {
 	const row = field && typeof field === 'object' ? field : {}
 	if (row.origin === 'inherited') {
-		const title = typeof row.originCaseTypeTitle === 'string' ? row.originCaseTypeTitle : ''
-		return title !== '' ? t('dossiq', 'Inherited from {caseType}', { caseType: title }) : t('dossiq', 'Inherited')
+		const title =
+			typeof row.originCaseTypeTitle === 'string'
+				? row.originCaseTypeTitle
+				: ''
+		return title !== ''
+			? t('dossiq', 'Inherited from {caseType}', { caseType: title })
+			: t('dossiq', 'Inherited')
 	}
 	if (row.origin === 'shared') {
 		return t('dossiq', 'Shared')
@@ -160,7 +185,31 @@ export function fieldOrigin(field) {
  * @return {string} Yes or No.
  */
 export function fieldInCaseList(field, caseType) {
-	const columns = caseType && caseType['x-index'] && Array.isArray(caseType['x-index'].columns) ? caseType['x-index'].columns : []
+	return fieldShownInCaseList(field, caseType)
+		? t('dossiq', 'Yes')
+		: t('dossiq', 'No')
+}
+
+/**
+ * Whether the case type's case list shows a field: the state of the "In the
+ * list" switch (dossiq#6402). A column is a bare name or a `{ key }` entry.
+ *
+ * @param {object} field The field.
+ * @param {object|null} caseType The case type the page shows.
+ * @return {boolean} Whether `x-index.columns` names the field.
+ */
+export function fieldShownInCaseList(field, caseType) {
+	const columns =
+		caseType && caseType['x-index'] && Array.isArray(caseType['x-index'].columns)
+			? caseType['x-index'].columns
+			: []
 	const name = field && typeof field.name === 'string' ? field.name : ''
-	return name !== '' && columns.includes(name) ? t('dossiq', 'Yes') : t('dossiq', 'No')
+	return (
+		name !== ''
+		&& columns.some(
+			(column) =>
+				(typeof column === 'string' ? column : column && column.key)
+				=== name,
+		)
+	)
 }

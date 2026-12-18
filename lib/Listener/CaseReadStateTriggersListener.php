@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\UnreadTriggerService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Enforces `caseType.unreadTriggers` per case (unread-state-on-the-case 3.1b).
@@ -45,7 +46,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseReadStateTriggersListener implements IEventListener {
 
@@ -70,7 +71,7 @@ class CaseReadStateTriggersListener implements IEventListener {
 	 * @param CaseTypeResolverInterface $caseTypes       Reads the case's effective case type.
 	 * @param UnreadTriggerService      $triggers        Maps the type's triggers onto case properties.
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -86,8 +87,9 @@ class CaseReadStateTriggersListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false || $this->isCase(schema: $event->getSchema()) === false) {
 			return;

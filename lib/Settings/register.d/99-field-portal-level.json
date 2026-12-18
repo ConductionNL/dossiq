@@ -1,0 +1,35 @@
+{
+  "_note": "competitor-parity-2026-09 15.7, decision D16: whether a resident may see or change an answer is a property of the field, not of the form. A case type's question carries `portal` (none, read, edit; none when absent), set on the attribute catalogue form, and the case form's extends-form map hands it to the generated field as OpenRegister's `portal` property key (openregister a-property-says-what-the-portal-may-do-with-it, PortalPropertyPolicy). The order and channel of a public form stay on buildiq's form. A fragment rather than an edit to dossiq_register.json, per ADR-037.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "propertyDefinition": {
+        "version": "1.12.0",
+        "properties": {
+          "portal": {
+            "type": "string",
+            "title": "Portal",
+            "description": "What a portal may do with this answer on behalf of the resident: none (the default, the portal does not show it), read (shown, not changeable) or edit (shown and changeable). Staff are not affected.",
+            "enum": ["none", "read", "edit"],
+            "default": "none"
+          }
+        }
+      },
+      "case": {
+        "version": "1.77.0",
+        "properties": {
+          "caseType": {
+            "x-openregister-extends-form": {
+              "map": {
+                "portal": "portal"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  * @covers \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwSearchScopesTest extends TestCase {
 	/**
@@ -138,7 +138,7 @@ final class ZgwSearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAScopeBuiltDirectlyNeedsPositiveIds(): void {
 		$scope = new ZgwSearchScope(register: 3, schema: 9);

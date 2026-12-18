@@ -8,7 +8,7 @@
  * listing's `reviewGrounds`, so a verdict without a cited ground draws the
  * pill alone.
  *
- * @spec openspec/changes/verdict-row-cites-its-ground/specs/verdict-row-cites-its-ground/spec.md
+ * @spec openspec/specs/verdict-row-cites-its-ground/spec.md
  */
 
 import fs from 'fs'
@@ -16,7 +16,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 /**
  * Every object in a JSON tree that satisfies the test.
@@ -39,14 +41,25 @@ function findAll(node, test, found = []) {
 }
 
 describe('the case files Assessment column cites the ground', () => {
-	const [column] = findAll(readJson('src', 'manifest.json'), (o) => o.id === 'review-verdict' && o.key === 'reviewVerdict')
+	const [column] = findAll(
+		readJson('src', 'manifest.json'),
+		(o) => o.id === 'review-verdict' && o.key === 'reviewVerdict',
+	)
 
 	it('declares the ground line under the verdict', () => {
 		expect(column.subline).toBe('ground {reviewGrounds|values}')
 	})
 
 	it('translates the ground line', () => {
-		expect(readJson('l10n', 'en.json').translations['ground {reviewGrounds|values}']).toBe('ground {reviewGrounds|values}')
-		expect(readJson('l10n', 'nl.json').translations['ground {reviewGrounds|values}']).toBe('grond {reviewGrounds|values}')
+		expect(
+			readJson('l10n', 'source', 'en.json').translations[
+				'ground {reviewGrounds|values}'
+			],
+		).toBe('ground {reviewGrounds|values}')
+		expect(
+			readJson('l10n', 'source', 'nl.json').translations[
+				'ground {reviewGrounds|values}'
+			],
+		).toBe('grond {reviewGrounds|values}')
 	})
 })

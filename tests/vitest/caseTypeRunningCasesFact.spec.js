@@ -13,15 +13,28 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-const page = readJson('src', 'menu-layout.simple.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
-const facts = page.config.sideColumn.find((card) => card.id === 'side-case-type-facts').content.fields
-const nl = readJson('l10n', 'nl.json').translations
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
+const page = readJson('src', 'menu-layout.simple.json').pages.find(
+	(entry) => entry.id === 'CaseTypeDetail',
+)
+const facts = page.config.sideColumn.find(
+	(card) => card.id === 'side-case-type-facts',
+).content.fields
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the case type Gegevens card', () => {
 	it('holds the running cases of this case type', () => {
 		const last = facts.find((field) => field.label === 'Running cases')
-		expect(last).toEqual({ label: 'Running cases', countFrom: { register: 'dossiq', schema: 'case', filter: { caseType: '@objectId', isFinalStatus: false } } })
+		expect(last).toEqual({
+			label: 'Running cases',
+			countFrom: {
+				register: 'dossiq',
+				schema: 'case',
+				filter: { caseType: '@objectId', isFinalStatus: false },
+			},
+		})
 		expect(nl[last.label]).toBe('Lopende zaken')
 	})
 })

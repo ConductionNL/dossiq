@@ -21,8 +21,16 @@ vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => mockUser() }))
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
-	NcButton: { emits: ['click'], template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
-	NcTextField: { props: ['modelValue'], template: '<input :value="modelValue" />' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	NcButton: {
+		emits: ['click'],
+		template:
+			'<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>',
+	},
+	NcTextField: {
+		props: ['modelValue'],
+		template: '<input :value="modelValue" />',
+	},
 }
 
 /**
@@ -47,7 +55,15 @@ describe('RecallSampleDialog', () => {
 		const wrapper = mountDialog({ caseId: 'c1', nullSetSize: 900 })
 		expect(wrapper.vm.size).toBe('200')
 		expect(wrapper.vm.assignee).toBe('anna')
-		expect(wrapper.text()).toContain('The sample is drawn from the 900 documents')
+		expect(wrapper.text()).toContain(
+			'The sample is drawn from the 900 documents',
+		)
+	})
+
+	it('says one document in the singular', () => {
+		expect(mountDialog({ caseId: 'c1', nullSetSize: 1 }).text()).toContain(
+			'The sample is drawn from the 1 document that is not relevant',
+		)
 	})
 
 	it('leaves the reviewer empty when nobody is logged in', () => {
@@ -71,17 +87,25 @@ describe('RecallSampleDialog', () => {
 		)
 		expect(wrapper.emitted('drawn')).toEqual([[{ id: 'sample-1', size: 25 }]])
 		expect(wrapper.vm.saving).toBe(false)
-		expect(wrapper.find('[data-testid="recall-sample-error"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="recall-sample-error"]').exists()).toBe(
+			false,
+		)
 	})
 
-	it('shows the server\'s refusal and draws nothing', async () => {
-		mockPost.mockRejectedValue({ response: { data: { message: 'The sample is larger than the null set.' } } })
+	it("shows the server's refusal and draws nothing", async () => {
+		mockPost.mockRejectedValue({
+			response: {
+				data: { message: 'The sample is larger than the null set.' },
+			},
+		})
 		const wrapper = mountDialog({ caseId: 'c1', nullSetSize: 10 })
 
 		await wrapper.vm.draw()
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="recall-sample-error"]').text()).toBe('The sample is larger than the null set.')
+		expect(wrapper.find('[data-testid="recall-sample-error"]').text()).toBe(
+			'The sample is larger than the null set.',
+		)
 		expect(wrapper.emitted('drawn')).toBeUndefined()
 		expect(wrapper.vm.saving).toBe(false)
 	})
@@ -92,7 +116,9 @@ describe('RecallSampleDialog', () => {
 
 		await wrapper.vm.draw()
 
-		expect(wrapper.vm.error).toBe('The Recall sample cannot be stored, so nothing was drawn or judged.')
+		expect(wrapper.vm.error).toBe(
+			'The Recall sample cannot be stored, so nothing was drawn or judged.',
+		)
 	})
 
 	it('closes on cancel', async () => {

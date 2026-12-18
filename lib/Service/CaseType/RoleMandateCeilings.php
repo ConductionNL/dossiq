@@ -4,9 +4,13 @@
  * Dossiq mandate ceilings per role for one case type.
  *
  * The Decide column of a case type's rights by role: for each role, the
- * highest ceiling of the mandates it holds for this case type, Unlimited
- * when one of them has no ceiling, No without a mandate, Unknown when the
- * mandate register cannot be read.
+ * highest ceiling of the authorities its current holders hold in decidiq for
+ * this case type's acts, Unlimited when one of them has no ceiling, No without
+ * one, Unknown when decidiq or the role assignments cannot be read.
+ *
+ * The case type's acts are the values of its `decisionActs`; a case type that
+ * declares none counts every authority, as a local mandate without case types
+ * did.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\CaseType
@@ -22,36 +26,40 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseType;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\OrganisationRoles;
-use OCA\Dossiq\Service\MandaatCheckService;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Mandate\RoleHolders;
 use OCP\IL10N;
 
 /**
- * Reads the mandate register into one Decide cell per role.
+ * Reads decidiq's authorities into one Decide cell per role.
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class RoleMandateCeilings {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param MandaatCheckService $mandates Reads the mandates that apply to the case type.
-	 * @param OrganisationRoles   $roles    Knows a role by id and by name.
-	 * @param IL10N               $l10n     Words the cells.
+	 * @param DecidiqMandates   $mandates Asks decidiq which authorities an account holds.
+	 * @param RoleHolders       $holders  Knows who holds a role today.
+	 * @param OrganisationRoles $roles    Knows a role by id and by name.
+	 * @param IL10N             $l10n     Words the cells.
 	 */
 	public function __construct(
-		private readonly MandaatCheckService $mandates,
+		private readonly DecidiqMandates $mandates,
+		private readonly RoleHolders $holders,
 		private readonly OrganisationRoles $roles,
 		private readonly IL10N $l10n,
 	) {
@@ -60,77 +68,84 @@ class RoleMandateCeilings {
 	/**
 	 * The Decide cell of each role.
 	 *
-	 * @param array<string, mixed> $caseType   The effective case type.
-	 * @param string               $caseTypeId Its id.
-	 * @param array<int, mixed>    $roles      The roles of the card, as the matrix names them.
+	 * @param array<string, mixed> $caseType The effective case type.
+	 * @param array<int, mixed>    $roles    The roles of the card, as the matrix names them.
 	 *
 	 * @return array<string, string> The cell per role.
 	 *
-	 * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
-	public function byRole(array $caseType, string $caseTypeId, array $roles): array {
+	public function byRole(array $caseType, array $roles): array {
+		$acts  = array_values(
+			array_filter((array)($caseType[MandaatVerifier::ACTS_PROPERTY] ?? []), static fn (mixed $act): bool => is_string($act) && trim($act) !== '')
+		);
 		$cells = [];
 		try {
-			$mandates = $this->forCaseType(
-				mandates: $this->mandates->activeRows(date: new DateTimeImmutable(), context: ['caseType' => $caseTypeId]),
-				keys: [$caseTypeId, (string)($caseType['slug'] ?? ''), (string)($caseType['identifier'] ?? '')]
-			);
 			$known = $this->roles->all();
 		} catch (RefusedException $e) {
-			foreach ($roles as $role) {
-				$cells[(string)$role] = $this->l10n->t('Unknown');
-			}
-
-			return $cells;
+			$known = null;
 		}
 
 		foreach ($roles as $role) {
-			$keys = $this->roles->keysOf(role: (string)$role, roles: $known);
-			$held = array_filter($mandates, static fn (array $mandate): bool => in_array((string)($mandate['mandateeRole'] ?? ''), $keys, true));
-			$cells[(string)$role] = $this->ceiling(mandates: array_values($held));
+			$cells[(string)$role] = $this->cellOf(role: (string)$role, known: $known, acts: $acts);
 		}
 
 		return $cells;
 	}//end byRole()
 
 	/**
-	 * The mandates for this case type: those naming one of its keys, or none.
+	 * One role's cell.
 	 *
-	 * @param array<int, array<string, mixed>> $mandates The active mandates.
-	 * @param array<int, string>               $keys     The case type's id, slug and identifier.
+	 * @param string                                $role  The role, as the matrix names it.
+	 * @param array<int, array<string, mixed>>|null $known Every role, or null when they could not be read.
+	 * @param array<int, string>                    $acts  The case type's acts; empty counts every authority.
 	 *
-	 * @return array<int, array<string, mixed>> The mandates that apply.
+	 * @return string
 	 */
-	private function forCaseType(array $mandates, array $keys): array {
-		$keys = array_values(array_filter($keys, static fn (string $key): bool => $key !== ''));
+	private function cellOf(string $role, ?array $known, array $acts): string {
+		if ($known === null) {
+			return $this->l10n->t('Unknown');
+		}
 
-		return array_values(
-			array_filter(
-				$mandates,
-				static function (array $mandate) use ($keys): bool {
-					$caseTypes = (array)($mandate['terms']['caseTypes'] ?? []);
-					return $caseTypes === [] || array_intersect($keys, $caseTypes) !== [];
+		try {
+			$accounts = $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
+		} catch (RefusedException $e) {
+			return $this->l10n->t('Unknown');
+		}
+
+		$authorities = [];
+		foreach ($accounts as $account) {
+			$held = $this->mandates->heldBy(actor: $account);
+			if ($held === null) {
+				return $this->l10n->t('Unknown');
+			}
+
+			foreach ($held as $authority) {
+				if ($acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []) {
+					$authorities[] = $authority;
 				}
-			)
-		);
-	}//end forCaseType()
+			}
+		}
+
+		return $this->ceiling(authorities: $authorities);
+	}//end cellOf()
 
 	/**
-	 * The highest ceiling of a role's mandates, worded.
+	 * The highest ceiling of a role's authorities, worded.
 	 *
-	 * @param array<int, array<string, mixed>> $mandates The role's mandates.
+	 * @param array<int, array<string, mixed>> $authorities The authorities its holders hold for the case type.
 	 *
 	 * @return string No, Unlimited, or Up to the highest ceiling in whole euros.
 	 */
-	private function ceiling(array $mandates): string {
-		if ($mandates === []) {
+	private function ceiling(array $authorities): string {
+		if ($authorities === []) {
 			return $this->l10n->t('No');
 		}
 
 		$highest = 0;
-		foreach ($mandates as $mandate) {
-			$cents = ($mandate['terms']['plafondCents'] ?? null);
+		foreach ($authorities as $authority) {
+			$cents = ($authority['ceilingCents'] ?? null);
 			if (is_int($cents) === false) {
 				return $this->l10n->t('Unlimited');
 			}

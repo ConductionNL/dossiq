@@ -48,7 +48,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
  * — while it is the thing that decides whether a status change fires its
  * actions at all.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 class SideEffectDispatcherTest extends TestCase {
 
@@ -127,7 +127,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testActionsRunThroughTheSharedNode(): void {
         $registry = $this->registry();
@@ -152,7 +152,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testItResolvesTheLiveIdSpace(): void {
         $registry = $this->registry();
@@ -176,7 +176,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testAFailedActionDoesNotAbortTheRest(): void {
         $registry = $this->registry();
@@ -202,7 +202,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testUnknownActionTypeIsReported(): void {
         $results = $this->dispatcher($this->registry())->dispatch(
@@ -227,7 +227,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testFallsBackToTheLocalHandlersWithoutOpenRegister(): void {
         $handler = $this->createMock(ActionHandlerInterface::class);
@@ -248,7 +248,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testTypelessActionIsSkipped(): void {
         $this->assertSame(
@@ -295,7 +295,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testARetiredDeclarationRunsAsItsReplacement(): void {
         $seen     = [];
@@ -333,7 +333,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testATwoStepReplacementRunsInOrder(): void {
         $order    = [];
@@ -375,7 +375,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/webhook-steps-through-integriq/specs/webhook-steps-through-integriq/spec.md
+     * @spec openspec/specs/webhook-steps-through-integriq/spec.md
      */
     public function testARetiredWebhookRunsAsASourceCall(): void {
         $requested = [];
@@ -429,7 +429,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/webhook-steps-through-integriq/specs/webhook-steps-through-integriq/spec.md
+     * @spec openspec/specs/webhook-steps-through-integriq/spec.md
      */
     public function testARetiredWebhookReportsWhyItCannotRun(): void {
         $registry = $this->registry();
@@ -452,7 +452,7 @@ class SideEffectDispatcherTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testAKeptTypeStillRunsItsOwnNode(): void {
         $registry = $this->registry();

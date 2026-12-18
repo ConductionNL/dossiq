@@ -94,11 +94,14 @@ class OrganisationOnboardingPackageTest extends TestCase {
 		$this->assertSame(expected: 'Intake afronden', actual: $action['label']);
 
 		$target = $this->statusType(id: $action['to']);
-		$this->assertSame(expected: 'In uitvoering', actual: $target['name']);
+		$this->assertSame(expected: ['nl' => 'In uitvoering', 'en' => 'Being set up'], actual: $target['name']);
 		$this->assertSame(expected: 'Inrichten tenant', actual: $target['phase']);
 		$this->assertFalse(condition: $target['isFinal']);
 
-		$statuses = array_column(array: $this->document()['statusTypes'], column_key: 'phase', index_key: 'name');
+		$statuses = [];
+		foreach ($this->document()['statusTypes'] as $status) {
+			$statuses[$status['name']['nl']] = $status['phase'];
+		}
 		$this->assertSame(expected: 'Intake', actual: $statuses['In behandeling']);
 	}//end testIntakeAfrondenMovesTheCaseIntoSetUp()
 
@@ -116,7 +119,7 @@ class OrganisationOnboardingPackageTest extends TestCase {
 		$this->assertNotSame(expected: '', actual: trim(string: (string)$action['reason']['label']));
 
 		$target = $this->statusType(id: $action['to']);
-		$this->assertSame(expected: 'Beëindigd', actual: $target['name']);
+		$this->assertSame(expected: ['nl' => 'Beëindigd', 'en' => 'Ended'], actual: $target['name']);
 		$this->assertTrue(condition: $target['isFinal']);
 		$this->assertSame(expected: 'closed', actual: $target['role'], message: 'a final status the flow closes on carries role closed');
 	}//end testAfbrekenAsksWhyAndEndsTheCase()

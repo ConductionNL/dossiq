@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
  * {@see self::requestOptions()} and the request goes to the address that was
  * inspected, follows no redirect and verifies TLS.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class OutboundUrlGuard {
 	/**
@@ -116,7 +116,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null The address to connect to, or null when the URL is refused.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function publicAddress(string $url): ?string {
 		return $this->addressFor(url: $url, insideOwnNetwork: false);
@@ -132,7 +132,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null The address to connect to, or null when the URL is refused.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ownNetworkAddress(string $url): ?string {
 		return $this->addressFor(url: $url, insideOwnNetwork: true);
@@ -151,7 +151,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return array<string, mixed> Options to merge into the request.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requestOptions(string $url, string $address): array {
 		$options = ['allow_redirects' => false, 'verify' => true];

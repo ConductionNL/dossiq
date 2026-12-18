@@ -17,20 +17,23 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a zaak body whose communicatiekanaal is not a resource URL (zrc-010) or that names a product its zaaktype does not list (zrc-015).
@@ -38,7 +41,7 @@ use OCP\IRequest;
  * Best effort: a check that cannot run lets the write go on, where the ZGW
  * business rules check the body again.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseBodyChecks {
 	use NormalisesObjectRows;
@@ -49,11 +52,17 @@ class ZrcCaseBodyChecks {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request whose body is checked.
 	 * @param IL10N               $l10n       The localization service.
+	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
+		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -67,11 +76,11 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null A 400 response if validation fails, null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bodyRefusal(): ?JSONResponse {
 		try {
-			$body = $this->zgwService->getRequestBody($this->request);
+			$body = $this->zgwService->requestParts()->body($this->request);
 
 			// Zrc-010: Validate communicatiekanaal URL.
 			$channelError = $this->communicationChannelRefusal(channel: ($body['communicatiekanaal'] ?? null));
@@ -83,7 +92,7 @@ class ZrcCaseBodyChecks {
 			return $this->productsRefusal(body: $body);
 		} catch (\Throwable $e) {
 			// Pre-validation is best-effort; fall through to handleUpdate.
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'preValidateZaakBody: ' . $e->getMessage()
 			);
 		}//end try
@@ -98,7 +107,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function productsRefusal(array $body): ?JSONResponse {
 		if ($this->hasProductsToCheck(body: $body) === false) {
@@ -117,7 +126,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function hasProductsToCheck(array $body): bool {
 		$producten = $body['productenOfDiensten'] ?? null;
@@ -125,7 +134,7 @@ class ZrcCaseBodyChecks {
 
 		return is_array($producten) === true
 			&& empty($producten) === false
-			&& $this->zgwService->getObjectService() !== null
+			&& $this->openRegister->objectService() !== null
 			&& empty($caseTypeUrl) === false;
 	}//end hasProductsToCheck()
 
@@ -139,7 +148,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function communicationChannelRefusal(mixed $channel): ?JSONResponse {
 		$code = $this->communicationChannelProblem(channel: $channel);
@@ -171,7 +180,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function communicationChannelProblem(mixed $channel): ?string {
 		if ($channel === null || $channel === '') {
@@ -193,7 +202,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return string|null `bad-url` for a garbled UUID, `invalid-resource` for a collection endpoint.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resourceUrlProblem(string $path): ?string {
 		if (preg_match('/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i', $path) === 1) {
@@ -216,7 +225,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null A 400 response if invalid, null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function preValidateProductenOfDiensten(
 		array $producten,
@@ -242,7 +251,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return array|null The zaaktype data.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseTypeDataFor(string $caseTypeUrl): ?array {
 		$uuidPattern = '/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i';
@@ -250,13 +259,13 @@ class ZrcCaseBodyChecks {
 			return null;
 		}
 
-		$ztConfig = $this->zgwService->getZgwMappingService()->getMapping('caseType');
+		$ztConfig = $this->mappings->getMapping('caseType');
 		if ($ztConfig === null) {
 			return null;
 		}
 
 		try {
-			$ztObj = $this->zgwService->getObjectService()->find(
+			$ztObj = $this->openRegister->objectService()->find(
 				$matches[1],
 				new ObjectFindOptions(
 					register: $ztConfig['sourceRegister'],
@@ -278,7 +287,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return array|null The allowed products.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function allowedProductsOf(array $ztData): ?array {
 		$allowed = $ztData['productsOrServices'] ?? ($ztData['productsAndServices'] ?? ($ztData['productenOfDiensten'] ?? []));
@@ -301,7 +310,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null A 400 response if a product is not allowed, null if all are.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function refuseUnlistedProduct(array $producten, array $allowed): ?JSONResponse {
 		foreach ($producten as $product) {

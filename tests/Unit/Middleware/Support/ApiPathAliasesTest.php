@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class ApiPathAliasesTest extends TestCase {
 
@@ -222,7 +223,7 @@ class ApiPathAliasesTest extends TestCase {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function shippedRoutes(): array {
-		$declared = require dirname(__DIR__, 4).'/appinfo/routes.php';
+		$declared = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require dirname(__DIR__, 4).'/appinfo/routes.php');
 
 		return $declared['routes'];
 	}//end shippedRoutes()

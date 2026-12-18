@@ -46,6 +46,10 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\Kernel\Contracts\FormsIntakeServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Hands a Forms submission to the case-type binding.
@@ -66,12 +70,30 @@ class FormSubmittedListener implements IEventListener {
 	public const EVENT = 'OCA\\Forms\\Events\\FormSubmittedEvent';
 
 	/**
+	 * The Forms mapper that lists the answers of one submission.
+	 *
+	 * @var string
+	 */
+	public const ANSWER_MAPPER = 'OCA\\Forms\\Db\\AnswerMapper';
+
+	/**
+	 * The Forms mapper that reads one question.
+	 *
+	 * @var string
+	 */
+	public const QUESTION_MAPPER = 'OCA\\Forms\\Db\\QuestionMapper';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FormsIntakeServiceInterface $intake Decides whether a submission opens a case.
+	 * @param FormsIntakeServiceInterface $intake    Decides whether a submission opens a case.
+	 * @param ContainerInterface          $container Resolves the Forms mappers when Forms is enabled.
+	 * @param LoggerInterface             $logger    Logger.
 	 */
 	public function __construct(
 		private readonly FormsIntakeServiceInterface $intake,
+		private readonly ContainerInterface $container,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -84,6 +106,7 @@ class FormSubmittedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$form = $this->call(subject: $event, method: 'getForm');
 		$hash = trim((string)$this->read(subject: $form, key: 'hash'));
@@ -91,43 +114,98 @@ class FormSubmittedListener implements IEventListener {
 			return;
 		}
 
-		$submission = $this->call(subject: $event, method: 'getSubmission');
-
 		$this->intake->caseFor(
 			formHash: $hash,
-			answers: $this->answers(submission: $submission),
+			answers: $this->answers(event: $event),
 		);
 	}//end handle()
 
 	/**
 	 * The answers, question text to value.
 	 *
-	 * @param mixed $submission The submission the event carries.
+	 * Forms' event carries no submission object. Its webhook payload names the
+	 * submission by id (and holds no answers), so the answers are read from
+	 * Forms' own mapper for that one id and nothing else. No Forms mapper, no
+	 * submission id or a failed read all answer no answers, and are logged.
+	 *
+	 * @param Event $event The Forms submission event.
 	 *
 	 * @return array<string, mixed> The answers.
 	 */
-	private function answers(mixed $submission): array {
-		$answers = $this->call(subject: $submission, method: 'getAnswers');
-		if (is_array($answers) === false) {
+	private function answers(Event $event): array {
+		$payload = $this->call(subject: $event, method: 'getWebhookSerializable');
+		$id      = null;
+		if (is_array($payload) === true && is_array($payload['submission'] ?? null) === true) {
+			$id = ($payload['submission']['id'] ?? null);
+		}
+
+		if (is_int($id) === false && (is_string($id) === false || ctype_digit($id) === false)) {
+			$this->logger->warning('FormSubmittedListener: the Forms event names no submission, so no answers were read');
 			return [];
 		}
 
-		$rows = [];
-		foreach ($answers as $answer) {
-			$question = trim((string)$this->read(subject: $answer, key: 'questionText'));
-			if ($question === '') {
-				$question = trim((string)$this->read(subject: $answer, key: 'questionId'));
-			}
+		if ($this->container->has(self::ANSWER_MAPPER) === false || $this->container->has(self::QUESTION_MAPPER) === false) {
+			$this->logger->warning('FormSubmittedListener: the Forms mappers are not available, so no answers were read');
+			return [];
+		}
 
-			if ($question === '') {
+		try {
+			$answers   = $this->container->get(self::ANSWER_MAPPER)->findBySubmission((int)$id);
+			$questions = $this->container->get(self::QUESTION_MAPPER);
+			return $this->keyed(answers: $answers, questions: $questions);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'FormSubmittedListener: could not read the answers of submission {id}: {message}',
+				['id' => $id, 'message' => $e->getMessage(), 'exception' => $e]
+			);
+			return [];
+		}
+	}//end answers()
+
+	/**
+	 * Key the answers by question text, falling back to the question id.
+	 *
+	 * A question answered more than once (multiple choice) gives a list.
+	 *
+	 * @param mixed  $answers   The answers of the submission.
+	 * @param object $questions The Forms question mapper.
+	 *
+	 * @return array<string, mixed> The answers.
+	 */
+	private function keyed(mixed $answers, object $questions): array {
+		$rows = [];
+		if (is_array($answers) === false) {
+			return $rows;
+		}
+
+		foreach ($answers as $answer) {
+			$questionId = $this->read(subject: $answer, key: 'questionId');
+			if ($questionId === null || $questionId === '') {
 				continue;
 			}
 
-			$rows[$question] = $this->read(subject: $answer, key: 'text');
+			try {
+				$question = trim((string)$this->read(subject: $questions->findById($questionId), key: 'text'));
+			} catch (Throwable $e) {
+				// A deleted question still has its id.
+				$question = '';
+			}
+
+			if ($question === '') {
+				$question = trim((string)$questionId);
+			}
+
+			$value = $this->read(subject: $answer, key: 'text');
+			if (array_key_exists($question, $rows) === false) {
+				$rows[$question] = $value;
+				continue;
+			}
+
+			$rows[$question] = [...(array)$rows[$question], $value];
 		}
 
 		return $rows;
-	}//end answers()
+	}//end keyed()
 
 	/**
 	 * Call a method on the event's payload, when it has one.

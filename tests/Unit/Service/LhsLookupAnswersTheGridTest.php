@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
+ * @spec openspec/changes/archive/2026-11-20-decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\LhsLookupService
  * @uses \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class LhsLookupAnswersTheGridTest extends TestCase {
 
@@ -63,7 +64,7 @@ class LhsLookupAnswersTheGridTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
+	 * @spec openspec/changes/archive/2026-11-20-decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
 	 */
 	public function testTheEmbeddedTableAnswersTheGrid(): void {
 		$grid = $this->shippedGrid();
@@ -81,7 +82,7 @@ class LhsLookupAnswersTheGridTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
+	 * @spec openspec/changes/archive/2026-11-20-decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
 	 */
 	public function testWithoutATableRowTheCellsAnswer(): void {
 		$grid = $this->shippedGrid();
@@ -100,7 +101,7 @@ class LhsLookupAnswersTheGridTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
+	 * @spec openspec/changes/archive/2026-11-20-decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
 	 */
 	public function testEveryShippedTableRowAnswersTheGrid(): void {
 		$grid = $this->shippedGrid();
@@ -126,7 +127,7 @@ class LhsLookupAnswersTheGridTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
+	 * @spec openspec/changes/archive/2026-11-20-decision-tables-live-in-openregister/specs/decision-tables/spec.md#REQ-DTO-005
 	 */
 	public function testOneChangedCellIsReported(): void {
 		$grid = $this->shippedGrid();

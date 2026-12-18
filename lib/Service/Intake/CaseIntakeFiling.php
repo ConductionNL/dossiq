@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use Throwable;
 /**
  * Files one case from an intake conversation, or refuses it in words.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
  */
 class CaseIntakeFiling {
 
@@ -105,7 +105,7 @@ class CaseIntakeFiling {
 	 * @throws RefusedException When the case type is unknown or not published, the subject is empty,
 	 *                          storage is unavailable, or the create path refuses the write.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
 	 */
 	public function file(string $type, string $subject, string $person, array $messages): array {
 		$subject = trim($subject);
@@ -131,7 +131,7 @@ class CaseIntakeFiling {
 	 *
 	 * @throws RefusedException When the subject is empty.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
 	 */
 	private function assertSubject(string $subject): void {
 		if ($subject === '') {
@@ -150,7 +150,7 @@ class CaseIntakeFiling {
 	 *
 	 * @throws RefusedException When storage is unavailable.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
 	 */
 	private function storage(): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -177,7 +177,7 @@ class CaseIntakeFiling {
 	 *
 	 * @throws RefusedException When the create path refuses the write.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
 	 */
 	private function save(array $storage, array $payload): mixed {
 		[$objectService, $register, $schema] = $storage;
@@ -210,7 +210,7 @@ class CaseIntakeFiling {
 	 *
 	 * @return array<string, string> The case payload.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-intake-tool-creates-through-the-existing-path
 	 */
 	public function payload(string $caseTypeId, string $subject, string $person, array $messages): array {
 		$payload = [
@@ -336,7 +336,7 @@ class CaseIntakeFiling {
 	 *
 	 * @return array<string, mixed> The array.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

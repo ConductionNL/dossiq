@@ -138,6 +138,13 @@ Built by `columns-follow-the-case-type`, archived 2026-09-20.
 - **THEN** the columns SHALL follow the case type
 - **AND** clearing it SHALL bring the shared columns back
 
+#### Scenario: Picking one case type under Filter in the simple profile (dossiq#5321)
+
+- **GIVEN** the simple menu profile, whose Cases list draws no case type pane
+- **WHEN** a handler picks one case type under Filter, Case type
+- **THEN** the columns SHALL follow that case type and the field filters of its filterable fields SHALL show
+- **AND** removing the Case type chip SHALL bring the shared columns back and hide the field filters
+
 ### Requirement: A saved list of cases is a lens, not a place (REQ-CSL-05)
 
 A saved view on the Cases and Queue pages SHALL be applied in place. The page's own
@@ -219,7 +226,6 @@ active filters as the filter panel, so the list, its count and the panel
 agree.
 
 #### Scenario: Every column of the Cases list has a funnel
-@e2e exclude The page and column configuration is asserted in tests/vitest/simpleListAndDashboard.spec.js; the funnel itself is the library's CnIndexPage, covered by nextcloud-vue's own tests.
 
 - **GIVEN** the simple structure is on
 - **WHEN** a handler opens the Cases list
@@ -231,7 +237,7 @@ agree.
 The Cases page SHALL offer, in this order, sorting by deadline, case title, handler and last change (newest first),
 followed by urgency and newest. A list sorted by deadline SHALL show "Termijn" as the chosen order.
 
-#### Scenario: DqCasesSort
+#### Scenario: DqCasesSort Sorteren op reads the order in words
 
 - GIVEN the Cases cards sorted by deadline, ascending, with the side panel open
 - THEN "Sorteren op" reads "Termijn" and the line under the direction reads the order in words, not the field name
@@ -241,7 +247,7 @@ followed by urgency and newest. A list sorted by deadline SHALL show "Termijn" a
 In the board look dossiq's index pages SHALL set the card track minimum to 232px, so the case cards fit three beside the
 open side panel and four at full width.
 
-#### Scenario: DqCasesSort
+#### Scenario: DqCasesSort three cards in a row with the side panel open
 
 - GIVEN the Cases cards with the side panel open
 - THEN three cards of about 240px stand in a row
@@ -254,7 +260,7 @@ opened. A reader in no team SHALL get no team filter. When the address carries f
 views SHALL still hide closed cases (`heldDefaultFilters: ["isFinalStatus"]`) unless the address names `isFinalStatus`
 itself (Ruben, 29 October).
 
-#### Scenario: DqCases
+#### Scenario: DqCases opened from the menu lists my team's running cases
 
 - GIVEN /apps/dossiq/cases opened from the menu
 - THEN no closed case and no other team's case is listed, and the Active line reads "Status: lopend" and "Team: Woo en informatie"
@@ -269,7 +275,7 @@ itself (Ruben, 29 October).
 In the simple profile the Cases list SHALL show its first three lenses (All, Mine, Due this week) as chips on the row and
 every other lens, in its order, behind the More chip.
 
-#### Scenario: DqCases
+#### Scenario: DqCases quick filter row
 
 - GIVEN the Cases list
 - THEN the row reads "Alles · Mijn zaken · Termijn deze week · ⋯"
@@ -389,3 +395,26 @@ Stated here rather than left for a reader to discover.
   analytics, not on a saved search.
 - **A filter on what a case has ever been.** Every transition is stored and queried
   by process mining, and no list filter asks "was ever in status X".
+
+### Requirement: A handler saves a search as a view of their own (REQ-CRS-08)
+
+A handler SHALL be able to save the current filters, search term and sort of the Cases page as a named view. The view SHALL be offered to that handler only, and applying it SHALL restore the list as it was saved.
+
+Rows: `9.3` (dossiq matrix).
+
+#### Scenario: A handler saves and reapplies a view
+- **GIVEN** a handler who filtered the Cases page to their open permits
+- **WHEN** they save it as "My permits" and later apply it
+- **THEN** the list shows the same filters and only they see the view
+
+### Requirement: The search page finds a document by the text in it (REQ-CRS-09)
+
+The search page SHALL find a case document by a word that appears only in its file's text, read as the reader, and SHALL show the passage around the word with the word marked. The document's Kind SHALL read "Document" over "hit in the content". A document the reader may not read SHALL not appear.
+
+Rows: `9.6` (dossiq matrix). Board DqZoekresultaten. Issue dossiq#6607.
+
+#### Scenario: A word only in a document's text finds it
+- **GIVEN** a case document whose file reads "de masten langs de Lindelaan worden vervangen door ledarmaturen" and whose title and file name do not hold "Lindelaan"
+- **WHEN** a handler who may read the case opens `/apps/dossiq/search?q=Lindelaan`
+- **THEN** the document is a result, its Kind reads "Document" over "hit in the content"
+- **AND** the Result cell shows "de masten langs de **Lindelaan** worden vervangen" with Lindelaan marked

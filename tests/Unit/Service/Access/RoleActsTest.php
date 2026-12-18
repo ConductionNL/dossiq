@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ final class RoleActsTest extends TestCase {
 	 */
 	public function testTheAdminScreenWordsEveryAct(): void {
 		$source = (string)file_get_contents(dirname(__DIR__, 4) . '/src/views/settings/roleActs.js');
-		preg_match_all("/^\\t\\t'([a-z-]+)': t\\('dossiq'/m", $source, $matches);
+		preg_match_all("/^\\t\\t'([a-z-]+)': t\\(\\s*'dossiq'/m", $source, $matches);
 
 		$acts = array_values(array_unique(array_merge(...array_values(RoleActs::ACTS))));
 		sort($acts);

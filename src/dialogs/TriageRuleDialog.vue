@@ -14,7 +14,8 @@
   @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="rule ? t('dossiq', 'Change the rule') : t('dossiq', 'Add a rule')"
 		data-testid="triage-rule-dialog"
 		@closing="$emit('close')">
@@ -108,16 +109,16 @@
 				{{ t('dossiq', 'Save the rule') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 
 /**
@@ -146,9 +147,16 @@ function emptyConditions() {
  */
 function storeRule(dialog) {
 	const base = `/apps/dossiq/api/cases/${encodeURIComponent(dialog.caseId)}/review/triage/rules`
-	const body = { name: dialog.name.trim(), effect: dialog.effect, conditions: dialog.filled }
+	const body = {
+		name: dialog.name.trim(),
+		effect: dialog.effect,
+		conditions: dialog.filled,
+	}
 	if (dialog.rule?.id) {
-		return axios.put(generateUrl(`${base}/${encodeURIComponent(dialog.rule.id)}`), body)
+		return axios.put(
+			generateUrl(`${base}/${encodeURIComponent(dialog.rule.id)}`),
+			body,
+		)
 	}
 	return axios.post(generateUrl(base), body)
 }
@@ -156,7 +164,7 @@ function storeRule(dialog) {
 export default {
 	name: 'TriageRuleDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcTextField },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcTextField },
 
 	props: {
 		/** The case uuid. */
@@ -263,7 +271,12 @@ export default {
 				const { data } = await storeRule(this)
 				this.$emit('saved', data)
 			} catch (e) {
-				this.error = e?.response?.data?.message || t('dossiq', 'The triage rules cannot be stored or applied, so nothing was marked.')
+				this.error =
+					e?.response?.data?.message
+					|| t(
+						'dossiq',
+						'The triage rules cannot be stored or applied, so nothing was marked.',
+					)
 			} finally {
 				this.saving = false
 			}

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTermFollowController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -41,15 +41,15 @@ class CaseTermFollowControllerTest extends TestCase {
 	/** @var DependentTermOffer&MockObject */
 	private DependentTermOffer $offers;
 
-	/** @var CaseAccessGuard&MockObject */
-	private CaseAccessGuard $guard;
+	/** @var CaseAccessQuestion&MockObject */
+	private CaseAccessQuestion $guard;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $session;
 
 	protected function setUp(): void {
 		$this->offers = $this->createMock(DependentTermOffer::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->session = $this->createMock(IUserSession::class);
 	}
 
@@ -64,7 +64,7 @@ class CaseTermFollowControllerTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler');
 		$this->session->method('getUser')->willReturn($user);
-		$this->guard->method('hasCaseMutationAccess')->with('case-1', $user)->willReturn($handles);
+		$this->guard->method('allowsHandle')->with('case-1', $user)->willReturn($handles);
 
 		return $user;
 	}

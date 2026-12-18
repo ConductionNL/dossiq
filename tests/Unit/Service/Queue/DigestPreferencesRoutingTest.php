@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+ * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
 /**
  * The digest switch: the platform decides, the local value is the fallback.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+ * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
  */
 class DigestPreferencesRoutingTest extends TestCase {
 
@@ -77,7 +77,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheRoutedAnswerWinsOverTheLocalMirror(): void {
 		[$settings] = $this->build(routed: false, local: true);
@@ -93,7 +93,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheRoutedAnswerWinsWhenItSwitchesOn(): void {
 		[$settings] = $this->build(routed: true, local: false);
@@ -109,7 +109,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheLocalValueAnswersWhenNothingRoutes(): void {
 		[$settings] = $this->build(routed: null, local: false);
@@ -127,7 +127,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheDecidingLayerTravelsWithTheValue(): void {
 		[$settings] = $this->build(routed: false);
@@ -144,7 +144,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheJobHonoursTheTeamDefault(): void {
 		[$settings] = $this->build(routed: false, local: true, hour: 8);
@@ -160,7 +160,7 @@ class DigestPreferencesRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testSavingRoutesTheSwitchAndKeepsTheHour(): void {
 		[$settings, $routing] = $this->build(routed: true, local: true, hour: 8);

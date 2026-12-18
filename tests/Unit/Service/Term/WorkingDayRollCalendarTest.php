@@ -37,6 +37,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
  * @uses   \OCA\Dossiq\Service\SettingsService
  * @uses   \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
 class WorkingDayRollCalendarTest extends TestCase {
 

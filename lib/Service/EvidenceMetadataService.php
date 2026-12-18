@@ -37,6 +37,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\EvidenceMetadataServiceInterface;
+use Override;
 
 /**
  * Validates and enriches offline field-evidence metadata.
@@ -237,6 +238,7 @@ class EvidenceMetadataService implements EvidenceMetadataServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
+	#[Override]
 	public function buildEvidencePayload(
 		string $inspectionRef,
 		string $type,

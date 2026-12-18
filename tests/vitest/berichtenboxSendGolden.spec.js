@@ -18,10 +18,13 @@ vi.mock('../../src/services/berichtenboxApi.js', () => ({
 	sendMessage: (...a) => mockSend(...a),
 }))
 
-const { default: Dialog } = await import('../../src/dialogs/BerichtenboxComposeDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/BerichtenboxComposeDialog.vue')
 
-const OPTED_OUT = 'This person asked not to receive updates about this case. Nothing was sent.'
-const UNAVAILABLE = 'integriq is not available, so dossiq cannot check whether this person may be messaged. Nothing was sent.'
+const OPTED_OUT =
+	'This person asked not to receive updates about this case. Nothing was sent.'
+const UNAVAILABLE =
+	'integriq is not available, so dossiq cannot check whether this person may be messaged. Nothing was sent.'
 const NO_REASON = 'This letter was not sent, and no reason was given.'
 const FAILED = 'Failed to send message'
 
@@ -34,7 +37,14 @@ const FAILED = 'Failed to send message'
 function instance(form = {}) {
 	return {
 		...Dialog.methods,
-		form: { bsn: '123', subject: 'S', body: 'B', berichtTypeCode: null, isBesluit: false, ...form },
+		form: {
+			bsn: '123',
+			subject: 'S',
+			body: 'B',
+			berichtTypeCode: null,
+			isBesluit: false,
+			...form,
+		},
 		errors: {},
 		resolvedCaseId: 'case-1',
 		sending: null,
@@ -79,7 +89,12 @@ describe('berichtenbox send golden', () => {
 		expect(vm.sendCode).toBe('')
 	})
 
-	it.each([[{ success: true }], [null], [undefined], [{ message: { refused: 'yes' } }]])('emits sent for %j', async (answer) => {
+	it.each([
+		[{ success: true }],
+		[null],
+		[undefined],
+		[{ message: { refused: 'yes' } }],
+	])('emits sent for %j', async (answer) => {
 		mockSend.mockResolvedValue(answer)
 		const vm = instance()
 		await vm.send()
@@ -88,11 +103,27 @@ describe('berichtenbox send golden', () => {
 
 	it.each([
 		[{ success: false, code: 'opted-out', error: 'x' }, 'opted-out', OPTED_OUT],
-		[{ message: { refused: true, code: 'authority-unavailable' } }, 'authority-unavailable', UNAVAILABLE],
+		[
+			{ message: { refused: true, code: 'authority-unavailable' } },
+			'authority-unavailable',
+			UNAVAILABLE,
+		],
 		[{ success: false, message: { code: 'opted-out' } }, 'opted-out', OPTED_OUT],
-		[{ success: false, code: 'other', error: 'Provider said no.' }, 'other', 'Provider said no.'],
-		[{ success: false, message: { error: 'Message said no.' } }, '', 'Message said no.'],
-		[{ success: false, error: '', message: { error: 'Message said no.' } }, '', 'Message said no.'],
+		[
+			{ success: false, code: 'other', error: 'Provider said no.' },
+			'other',
+			'Provider said no.',
+		],
+		[
+			{ success: false, message: { error: 'Message said no.' } },
+			'',
+			'Message said no.',
+		],
+		[
+			{ success: false, error: '', message: { error: 'Message said no.' } },
+			'',
+			'Message said no.',
+		],
 		[{ success: false }, '', NO_REASON],
 		[{ message: { refused: true } }, '', NO_REASON],
 	])('keeps the refusal of %j', async (answer, code, sentence) => {
@@ -106,9 +137,21 @@ describe('berichtenbox send golden', () => {
 	})
 
 	it.each([
-		[{ response: { data: { code: 'opted-out', error: 'x' } } }, 'opted-out', OPTED_OUT],
-		[{ response: { data: { code: 'authority-unavailable' } } }, 'authority-unavailable', UNAVAILABLE],
-		[{ response: { data: { code: 'pki', error: 'No certificate.' } } }, 'pki', 'No certificate.'],
+		[
+			{ response: { data: { code: 'opted-out', error: 'x' } } },
+			'opted-out',
+			OPTED_OUT,
+		],
+		[
+			{ response: { data: { code: 'authority-unavailable' } } },
+			'authority-unavailable',
+			UNAVAILABLE,
+		],
+		[
+			{ response: { data: { code: 'pki', error: 'No certificate.' } } },
+			'pki',
+			'No certificate.',
+		],
 		[{ response: { data: {} } }, '', FAILED],
 		[{}, '', FAILED],
 	])('keeps what a failed send answered (%j)', async (failure, code, sentence) => {

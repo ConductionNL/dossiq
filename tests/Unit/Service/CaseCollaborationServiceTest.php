@@ -149,6 +149,7 @@ final class CcaFakeFederatedShareMapper {
 
 /**
  * @covers \OCA\Dossiq\Service\CaseCollaborationService
+ * @uses \OCA\Dossiq\Service\FederatedActivityStore
  */
 class CaseCollaborationServiceTest extends TestCase {
 	private CcaFakeObjectService $objects;
@@ -339,4 +340,51 @@ class CaseCollaborationServiceTest extends TestCase {
 		$result = $service->postLocalActivity('share-1', 'alice', 'hello');
 		self::assertArrayHasKey('error', $result);
 	}//end testPostLocalActivityFailsClosedWhenOrUnavailable()
+
+	/**
+	 * A valid remote token on an instance without the activity schema configured
+	 * gets the configuration error, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testRemotePostOnAnUnconfiguredActivityStoreReturnsTheError(): void {
+		$this->mapper->byToken['tok-good'] = new CcaFakeFederatedShareRow(
+			direction: 'outgoing',
+			status: 'accepted',
+			objectUri: 'share-1',
+			sharedWith: 'partner@remote.example',
+		);
+
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => '1',
+				'case_federated_share_schema' => '3',
+				default => '',
+			}
+		);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isInstalled')->willReturn(true);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				'OCA\OpenRegister\Service\ObjectService' => $this->objects,
+				'OCA\OpenRegister\Db\FederatedShareMapper' => $this->mapper,
+				default => throw new \RuntimeException('unexpected container lookup: ' . $id),
+			}
+		);
+
+		$service = new CaseCollaborationService(
+			settingsService: $settings,
+			appManager: $appManager,
+			container: $container,
+			logger: $this->createMock(LoggerInterface::class),
+			tenantAuditTrail: $this->createMock(TenantAuditTrailService::class),
+		);
+
+		$result = $service->postRemoteActivity('tok-good', 'share-1', 'Received, will follow up');
+
+		self::assertSame(['error' => 'Federated case collaboration is not configured'], $result);
+		self::assertSame(['share-1'], array_keys($this->objects->store));
+	}//end testRemotePostOnAnUnconfiguredActivityStoreReturnsTheError()
 }//end class

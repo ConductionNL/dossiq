@@ -10,10 +10,7 @@
 -->
 <template>
 	<ul class="dependency-apps" data-testid="dependency-apps">
-		<li
-			v-for="app in apps"
-			:key="app.name"
-			class="dependency-apps__row">
+		<li v-for="app in apps" :key="app.name" class="dependency-apps__row">
 			<span class="dependency-apps__name">
 				<strong>{{ app.name }}</strong>
 				<span class="dependency-apps__id">
@@ -22,8 +19,16 @@
 			</span>
 			<span
 				class="cn-status-badge"
-				:class="app.present ? 'cn-status-badge--success' : 'cn-status-badge--default'">
-				{{ app.present ? t('dossiq', 'Present') : t('dossiq', 'Not installed') }}
+				:class="
+					app.present
+						? 'cn-status-badge--success'
+						: 'cn-status-badge--default'
+				">
+				{{
+					app.present
+						? t('dossiq', 'Present')
+						: t('dossiq', 'Not installed')
+				}}
 			</span>
 		</li>
 	</ul>

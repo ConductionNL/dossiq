@@ -147,6 +147,10 @@ class OrganisatieRolController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function rollenDestroy(string $id): JSONResponse {
 		try {
+			if ($this->writes()->exists(schemaConfigKey: MandaatRegistryServiceInterface::SCHEMA_ROL, id: $id) === false) {
+				return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
+			}
+
 			$this->registry->deleteRole(id: $id);
 			return new JSONResponse(data: ['message' => 'Deleted'], statusCode: Http::STATUS_OK);
 		} catch (RuntimeException $e) {

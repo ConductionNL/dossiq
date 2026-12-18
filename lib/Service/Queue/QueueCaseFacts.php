@@ -74,14 +74,11 @@ class QueueCaseFacts {
 	private array $primedTermDeadlines = [];
 
 	/**
-	 * The case type rows read while scoring this request's queue, by id.
+	 * The case type rows read while scoring this request's queue.
 	 *
-	 * Every case of a type asked for the same row; a queue is a read, so
-	 * nothing in it changes a case type.
-	 *
-	 * @var array<string, array|null>
+	 * @var QueueCaseTypeRows
 	 */
-	private array $caseTypeRows = [];
+	private readonly QueueCaseTypeRows $caseTypes;
 
 	/**
 	 * Constructor.
@@ -97,6 +94,7 @@ class QueueCaseFacts {
 		private readonly CaseDateNormaliser $dates,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->caseTypes = new QueueCaseTypeRows();
 	}//end __construct()
 
 	/**
@@ -215,25 +213,28 @@ class QueueCaseFacts {
 	}//end profileForCaseType()
 
 	/**
-	 * A case type row, read once per request.
+	 * Read the case types of a queue's cases in one request, so scoring finds each row ready.
 	 *
-	 * @param array{objectService: object, register: string, schema: string, id: string} $caseType Where the row lives.
+	 * Scoring asks for each distinct case type once; without this every type was its
+	 * own find. Ids the batch does not answer (a slug, a type this reader cannot see,
+	 * a failed read) keep their own read when scoring asks for them, exactly as before.
 	 *
-	 * @return array<string, mixed>|null The row, or null when absent.
+	 * @param object             $objectService OpenRegister ObjectService.
+	 * @param string             $register      Register slug/id.
+	 * @param array<int, string> $caseTypeIds   The case type ids the cases name ('' allowed).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
-	private function caseTypeRow(array $caseType): ?array {
-		$key = $caseType['register'].'|'.$caseType['schema'].'|'.$caseType['id'];
-		if (array_key_exists($key, $this->caseTypeRows) === false) {
-			$this->caseTypeRows[$key] = $this->findObjectAsArray(
-				objectService: $caseType['objectService'],
-				register: $caseType['register'],
-				schema: $caseType['schema'],
-				id: $caseType['id']
-			);
-		}
-
-		return $this->caseTypeRows[$key];
-	}//end caseTypeRow()
+	public function primeCaseTypes(object $objectService, string $register, array $caseTypeIds): void {
+		$this->caseTypes->prime(
+			objectService: $objectService,
+			register: $register,
+			schema: (string)$this->settingsService->getConfigValue('case_type_schema'),
+			ids: $caseTypeIds
+		);
+	}//end primeCaseTypes()
 
 	/**
 	 * The profile with the thresholds of the case type it reads; the profile as it is when the read fails or finds none.
@@ -246,7 +247,12 @@ class QueueCaseFacts {
 	 */
 	private function withThresholdsOf(UrgencyProfile $profile, array $caseType): UrgencyProfile {
 		try {
-			$row = $this->caseTypeRow(caseType: $caseType);
+			$row = $this->caseTypes->row(
+				objectService: $caseType['objectService'],
+				register: $caseType['register'],
+				schema: $caseType['schema'],
+				id: $caseType['id']
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'WorkQueue: case type read failed, scoring with the instance thresholds',

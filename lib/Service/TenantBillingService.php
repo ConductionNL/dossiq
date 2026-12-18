@@ -132,7 +132,7 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When month is malformed.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
 	 */
 	public function runInvoicing(string $tenantId, string $month): array {
 		$month = $this->invoiceMonth(month: $month);
@@ -173,7 +173,7 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When month is malformed.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
 	 */
 	private function invoiceMonth(string $month): string {
 		if ($month === self::PREVIOUS_MONTH) {
@@ -197,7 +197,7 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @return array{tenantId:string, month:string, eventCount:int, amount:float, currency:string, exported:bool, invoiceRef:?string, error:?string}
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
 	 */
 	private function invoiceResult(string $tenantId, string $month, array $unbilled, array $summary): array {
 		$amount = (float)$summary['totalAmount'];
@@ -228,7 +228,7 @@ class TenantBillingService implements TenantBillingServiceInterface {
 	 *
 	 * @return array{tenantId:string, month:string, eventCount:int, amount:float, currency:string, exported:bool, invoiceRef:?string, error:?string}
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
 	 */
 	private function exportUnbilled(string $tenantId, string $month, array $unbilled, array $result): array {
 		$payload = $this->shillinq->buildInvoicePayload(tenantId: $tenantId, month: $month, events: $unbilled);

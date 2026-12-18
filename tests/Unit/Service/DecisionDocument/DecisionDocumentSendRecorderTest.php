@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
  *
- * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class DecisionDocumentSendRecorderTest extends TestCase {

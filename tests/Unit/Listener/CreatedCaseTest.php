@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Listener\CreatedCase
+ * @uses \OCA\Dossiq\Listener\NewCaseIdentity
  */
 class CreatedCaseTest extends TestCase {
 

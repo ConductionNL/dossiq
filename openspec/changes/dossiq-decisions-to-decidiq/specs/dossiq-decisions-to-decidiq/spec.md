@@ -22,7 +22,6 @@ dossiq SHALL NOT author a decision verdict it computed itself. Every new decisio
 - **WHEN** an entry is added without a reason string
 - **THEN** the test fails
 
-`@e2e exclude` structural invariant over source files; asserted by the PHPUnit structural test.
 
 ### Requirement: REQ-DDTD-002 — No local decision-authoring UI
 
@@ -46,4 +45,3 @@ dossiq's decision-table stack (schema, service, controller, transition handler, 
 - **WHEN** `LocalDecisionAuthoringTest` runs
 - **THEN** the test fails and points at openregister `flow-decision-tables`
 
-`@e2e exclude` structural invariant over source files; asserted by the PHPUnit structural test.

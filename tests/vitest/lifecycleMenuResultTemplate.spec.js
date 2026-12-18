@@ -17,7 +17,7 @@
  * the menu owes is to ask with the right case type, because asking with ''
  * returns only the templates meant for every case type.
  *
- * @spec openspec/changes/the-close-form-keeps-its-template/specs/template-library/spec.md
+ * @spec openspec/specs/template-library/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -114,7 +114,10 @@ async function formFor(actId) {
  * @return {object|undefined} The declaration.
  */
 function templateInput(wrapper) {
-	return wrapper.findComponent({ name: 'CnTransitionInputFields' }).props('inputs').find((input) => input.widget === 'template')
+	return wrapper
+		.findComponent({ name: 'CnTransitionInputFields' })
+		.props('inputs')
+		.find((input) => input.widget === 'template')
 }
 
 describe('a result template on the lifecycle menu', () => {
@@ -149,7 +152,13 @@ describe('a result template on the lifecycle menu', () => {
 		const input = templateInput(wrapper)
 
 		expect(input.applyTo).toBe('reason')
-		expect(input.mapOption({ id: 'tpl-1', name: 'Niet-ontvankelijk', body: 'Uw bezwaar is niet-ontvankelijk verklaard.' })).toEqual({
+		expect(
+			input.mapOption({
+				id: 'tpl-1',
+				name: 'Niet-ontvankelijk',
+				body: 'Uw bezwaar is niet-ontvankelijk verklaard.',
+			}),
+		).toEqual({
 			id: 'tpl-1',
 			name: 'Niet-ontvankelijk',
 			body: 'Uw bezwaar is niet-ontvankelijk verklaard.',
@@ -160,7 +169,12 @@ describe('a result template on the lifecycle menu', () => {
 	it('does not send the template itself', async () => {
 		const wrapper = await formFor('finish')
 		axios.post.mockResolvedValue({ data: {} })
-		wrapper.vm.values = { ...wrapper.vm.values, resultTemplate: 'tpl-1', reason: 'Klaar.', resultTypeId: 'rt-nok' }
+		wrapper.vm.values = {
+			...wrapper.vm.values,
+			resultTemplate: 'tpl-1',
+			reason: 'Klaar.',
+			resultTypeId: 'rt-nok',
+		}
 
 		await wrapper.vm.confirm()
 
@@ -171,7 +185,10 @@ describe('a result template on the lifecycle menu', () => {
 		const wrapper = await formFor('finish')
 		axios.post.mockResolvedValue({ data: {} })
 		const fields = wrapper.findComponent({ name: 'CnTransitionInputFields' })
-		fields.vm.$emit('update:modelValue', { ...fields.props('modelValue'), reason: 'Niet-ontvankelijk.' })
+		fields.vm.$emit('update:modelValue', {
+			...fields.props('modelValue'),
+			reason: 'Niet-ontvankelijk.',
+		})
 		wrapper.vm.values = { ...wrapper.vm.values, resultTypeId: 'rt-nok' }
 
 		await wrapper.vm.confirm()

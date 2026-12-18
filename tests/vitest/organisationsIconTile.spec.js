@@ -12,7 +12,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages.find((page) => page.id === 'Organisations').config
+const config = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).pages.find((page) => page.id === 'Organisations').config
 
 describe('DqOrganisations row icon', () => {
 	it('is a building on a teal tile', () => {

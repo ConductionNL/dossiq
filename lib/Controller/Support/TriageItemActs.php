@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  * Puts a triage item to sleep and fans a submission out, a refusal answered at its own status.
  *
  * @spec openspec/specs/kcc-routing/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class TriageItemActs {
 
@@ -48,7 +48,7 @@ class TriageItemActs {
 	 * @param IntakeFanOutInterface $fanOut One submission, several cases.
 	 * @param LoggerInterface       $logger Logger, for the refusals; protected because only TranslatesRefusals reads it.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly TriageSleepInterface $sleep,
@@ -67,7 +67,7 @@ class TriageItemActs {
 	 * @return JSONResponse The sleeping item, or the refusal.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function sleepUntil(string $entryId, array $sleep, string $actorId): JSONResponse {
 		try {
@@ -93,7 +93,7 @@ class TriageItemActs {
 	 * @return JSONResponse What was opened, or the refusal.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function submitFanOut(string $caseTypeId, array $form): JSONResponse {
 		try {

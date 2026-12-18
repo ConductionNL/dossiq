@@ -120,6 +120,7 @@ class FakeMenuCaseTypeObjectService {
  * @uses \OCA\Dossiq\Service\CaseType\SupersededCaseTypes
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MenuCaseTypesServiceTest extends TestCase {
 
@@ -521,4 +522,57 @@ class MenuCaseTypesServiceTest extends TestCase {
 			$service->byIdentifier(['KL', 'BZ'])
 		);
 	}//end testByIdentifierCarriesTheDescription()
+	/**
+	 * Without OpenRegister or a configured register there are no case types to offer.
+	 *
+	 * @return void
+	 */
+	public function testNoCaseTypesWhenTheRegisterIsNotConfigured(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$settings->method('getConfigValue')->willReturn('dossiq');
+
+		$service = new MenuCaseTypesService(
+			settingsService: $settings,
+			config: $this->createMock(IConfig::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			userManager: $this->createMock(IUserManager::class),
+			text: $this->text(language: 'nl'),
+		);
+
+		$this->assertSame([], $service->visibleCaseTypes());
+		$this->assertSame([], $service->offeredCaseTypes('u'));
+	}//end testNoCaseTypesWhenTheRegisterIsNotConfigured()
+
+	/**
+	 * A stored choice that is not a string is skipped, the rest is kept.
+	 *
+	 * @return void
+	 */
+	public function testANonStringChoiceIsSkipped(): void {
+		$service = $this->service([['id' => 'b', 'title' => 'Bezwaar']], (string)json_encode([42, ['b'], 'b']));
+
+		$this->assertSame([['id' => 'b', 'title' => 'Bezwaar']], $service->chosen('u', $service->visibleCaseTypes()));
+	}//end testANonStringChoiceIsSkipped()
+
+	/**
+	 * The menu holds at most MAX_ENTRIES case types, in the chosen order.
+	 *
+	 * @return void
+	 */
+	public function testTheChoiceIsCappedAtTheMaximum(): void {
+		$visible = [];
+		$ids = [];
+		for ($i = 0; $i < (MenuCaseTypesService::MAX_ENTRIES + 5); $i++) {
+			$id = sprintf('ct-%02d', $i);
+			$visible[] = ['id' => $id, 'title' => 'T' . $id];
+			$ids[] = $id;
+		}
+
+		$chosen = $this->service([], (string)json_encode($ids))->chosen('u', $visible);
+
+		$this->assertCount(MenuCaseTypesService::MAX_ENTRIES, $chosen);
+		$this->assertSame('ct-00', $chosen[0]['id']);
+		$this->assertSame(sprintf('ct-%02d', (MenuCaseTypesService::MAX_ENTRIES - 1)), $chosen[(MenuCaseTypesService::MAX_ENTRIES - 1)]['id']);
+	}//end testTheChoiceIsCappedAtTheMaximum()
 }//end class

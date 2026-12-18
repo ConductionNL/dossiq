@@ -41,7 +41,6 @@ day, and only while its clock still runs (`lopend`, `verlengd`, `paused`,
 - **AND** it SHALL be overdue
 
 #### Scenario: A term ending on a Saturday ends on Monday
-@e2e exclude a calendar roll over the working calendar; covered by tests/Unit/Service/Term/WorkingDayRollTest.php
 
 - **GIVEN** a term definition that leaves the Awt roll on, and a count that lands on a Saturday
 - **WHEN** the term is created
@@ -232,14 +231,12 @@ clock SHALL be bound from the `planned` definition that resolves for the case, f
 declares its own `plannedLeadTime` SHALL keep it.
 
 #### Scenario: A case of an English demo type gets a planned end and no statutory term
-@e2e exclude bound on the case-created event; proven by tests/Unit/Service/CaseTermsServicePlannedDefinitionTest.php and tests/Unit/Listener/DeadlineCaseCreatedListenerPlannedTest.php
 
 - **GIVEN** a case type with no `plannedLeadTime` and a `planned` definition of 56 calendar days
 - **WHEN** a case of that type is created
 - **THEN** a term instance of kind `planned` SHALL be bound ending 56 calendar days after the start, rolled off a closed day
 
 #### Scenario: The case type's own planned lead time wins
-@e2e exclude engine-internal precedence; proven by tests/Unit/Service/CaseTermsServicePlannedDefinitionTest.php
 
 - **GIVEN** a case type declaring `plannedLeadTime` of 10 days and a `planned` definition of 56 days
 - **WHEN** a case of that type is created
@@ -250,7 +247,6 @@ declares its own `plannedLeadTime` SHALL keep it.
 A term instance written while nobody is signed in (an install, an example set, a cron job) MUST be written as the system, so the case gets its term. A term written by a signed-in user MUST be written with that user's rights and never elevated.
 
 #### Scenario: The example set's cases get their terms
-@e2e exclude {asserted in tests/Unit/Service/Term/TermInstanceStoreSystemWriteTest.php with an object service that refuses an anonymous create}
 
 - **GIVEN** the example set install creating cases from occ, with no user
 - **WHEN** a case binds its statutory term
@@ -296,7 +292,6 @@ term.
 - **AND** a `TermijnGebeurtenis` of type `start` SHALL be recorded with the term's start as its moment and "AWB 4:13" as its basis
 
 #### Scenario: TermijnDefinitie versioning does not affect existing instances
-@e2e exclude a versioning rule over stored rows; covered by the TermService unit tests
 
 - **GIVEN** a `TermijnDefinitie` is updated (e.g. duration 56 → 70 days)
 - **WHEN** the change takes effect
@@ -316,7 +311,6 @@ without a statutory instance SHALL keep the calculated fallback: its start date
 plus the case type's own or inherited `processingDeadline`.
 
 #### Scenario: A pause moves the deadline on the list
-@e2e exclude the write happens in TermService behind the pause route; covered by tests/Unit/Service/Term/CaseDeadlineMirrorTest.php and tests/Unit/Service/TermServiceTest.php
 
 - **GIVEN** a case whose statutory term ends on 2026-11-02
 - **WHEN** the term is paused for 10 days
@@ -365,7 +359,6 @@ was written when an earlier arrival is known.
 - **AND** its end date SHALL be counted from that Monday
 
 #### Scenario: A back-dated receipt counts from the receipt
-@e2e exclude as above
 
 - **GIVEN** a case registered today with `receivedAt` ten days ago, a working day
 - **WHEN** the case is created
@@ -382,7 +375,6 @@ term from, with the term's own length as its SLA, so it breaches at the start of
 the day after the end day.
 
 #### Scenario: The timer does not mark a term exceeded on its last day
-@e2e exclude an engine timer configuration; covered by tests/Unit/Service/TermTimerServiceTest.php
 
 - **GIVEN** a statutory term starting 2026-10-01 at 14:00 and ending 2026-10-29
 - **WHEN** its beslistermijn timer is armed
@@ -390,7 +382,6 @@ the day after the end day.
 - **AND** it SHALL breach at 2026-10-30 00:00, the day after the end day
 
 #### Scenario: The last day is not red in the list, on the board or in the week strip
-@e2e exclude a manifest rule; the rule values are asserted in tests/vitest/simpleListAndDashboard.spec.js
 
 - **GIVEN** a case whose deadline is today
 - **WHEN** it is shown in the simple structure's case list, on the workflow board and in the week strip
@@ -434,7 +425,6 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL be marked as deciding, and the second SHALL read 2026-12-31
 
 #### Scenario: A term whose anchor is empty waits
-@e2e exclude covered by tests/Unit/Service/Term/AnchoredDeadlineTest.php
 
 - **GIVEN** the same case type and a case that carries only `einddatumBoekjaar` 2025-12-31
 - **WHEN** the case is saved
@@ -442,14 +432,12 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL carry an empty date
 
 #### Scenario: Changing an anchor moves the deadline
-@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php
 
 - **GIVEN** a case due 2026-12-31 on the end of its financial year
 - **WHEN** a handler fills in `vaststellingsdatum` 2026-10-31 and saves
 - **THEN** `deadline` SHALL be 2026-11-08
 
 #### Scenario: A case type without a rule is unchanged
-@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php
 
 - **GIVEN** a case type that declares no `deadlineRule`
 - **WHEN** a case of it is saved
@@ -472,7 +460,6 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** `deadlineOpensAt` SHALL stay Saturday 2026-11-28
 
 #### Scenario: Without the flag the window stays in calendar days
-@e2e exclude covered by tests/Unit/Service/Term/AnchoredDeadlineTest.php
 
 - **GIVEN** the same rule without `rollToWorkingDay`
 - **WHEN** the case is created with `startdatumOnderneming` = 2026-12-05
@@ -483,8 +470,85 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 `GET /api/cases/{id}/terms` SHALL answer the case's `rule` as `{opensAt, deadline, basis}`, empty when its case type declares none. The Terms tab SHALL show the window from `opensAt` to `deadline` and one line per basis row with its label and date, the deciding row marked, and a row whose anchor is empty saying which date it waits for.
 
 #### Scenario: The handler sees why the deadline is 8 November
-@e2e exclude rendered by CaseTermsTab; covered by tests/vitest/caseDeadlineRule.spec.js
 
 - **GIVEN** a case due 2026-11-08 on the eight-day term, with the twelve-month term on 2026-12-31
 - **WHEN** the handler opens the Terms tab
 - **THEN** it SHALL list both terms with their dates, the first marked as the one that sets the deadline
+
+### Requirement: Every clock on a case is a term instance (REQ-TERM-ONE-01)
+
+A deadline a case runs against SHALL be a `deadlineInstance` bound from a `deadlineDefinition` of its case type and
+measured by one OpenRegister FlowTimer armed by the term core. No procedure SHALL compute a case deadline or arm a
+deadline timer of its own. A definition MAY declare `whenCase`, a map of case properties to required values; a
+definition whose `whenCase` holds SHALL be preferred over one without it, and one whose `whenCase` does not hold SHALL
+NOT be a candidate.
+
+#### Scenario: A regular DSO application runs the eight-week term
+
+- **GIVEN** the `vth` package with an 8-week definition and a 6-month definition with `whenCase.procedureType` `uitgebreide`
+- **WHEN** a DSO intake creates a case with `procedureType` `reguliere`, submitted 2 March 2027
+- **THEN** the case SHALL have one statutory term instance ending 28 April 2027 (the term counts from the day after receipt)
+- **AND** no timer with subject `<case>:dso` SHALL exist
+
+#### Scenario: An extended DSO application runs the six-month term
+
+- **GIVEN** the same package
+- **WHEN** a DSO intake creates a case with `procedureType` `uitgebreide`
+- **THEN** the case's statutory term instance SHALL come from the 6-month definition
+- **AND** the case page's term card SHALL name the condition that chose it
+
+#### Scenario: An open DSO case from before is re-bound once
+
+- **GIVEN** an open DSO case with a `deadlineDate` computed in working days and a running `<case>:dso` timer
+- **WHEN** the repair step runs
+- **THEN** the case SHALL have a statutory term instance and its DSO timer SHALL be cancelled
+- **AND** when the date moved, a `termijnGebeurtenis` of type `rebound` SHALL record the old and the new date
+
+### Requirement: What happens when a remedy term expires is declared (REQ-TERM-ONE-02)
+
+A case type's remedy declaration MAY carry `onExpiry`, a list of acts from a closed set. When the remedy instance of a
+decision breaches, the term core SHALL run the declared acts for that decision. An objection lodged within the term
+SHALL complete the remedy instance, so no act runs.
+
+#### Scenario: A decision nobody objected to is archived
+
+- **GIVEN** a case type whose remedy declares `onExpiry: ["archiveDecision"]`
+- **AND** a decision sent on 1 March 2027 with a six-week remedy term
+- **WHEN** the term runs out without an objection
+- **THEN** the decision SHALL move to `archived` through its lifecycle, the day after the term's last day
+
+#### Scenario: An objection in time keeps the decision open
+
+- **GIVEN** the same decision
+- **WHEN** an objection is lodged on 2 April 2027
+- **THEN** the remedy instance SHALL be completed and the decision SHALL NOT be archived
+
+### Requirement: A transition can refuse once a term ran out (REQ-TERM-ONE-03)
+
+A lifecycle transition MAY require `dossiq.termNotExceeded` with a term kind. The guard SHALL refuse the transition when
+the case's running instance of that kind is `exceeded` and no extension was recorded after the breach, and SHALL allow
+it otherwise.
+
+#### Scenario: A late objection decision is refused
+
+- **GIVEN** the `bezwaar-beroep` package declaring the guard on `beslissen` with kind `statutory`
+- **AND** a bezwaar case whose statutory term is exceeded
+- **WHEN** a handler decides it
+- **THEN** the transition SHALL be refused with the guard's message
+
+#### Scenario: An extension after the breach lets it through
+
+- **GIVEN** the same case with a verdaging recorded after the breach
+- **WHEN** a handler decides it
+- **THEN** the transition SHALL be allowed
+
+### Requirement: A lead time in days yields the case's target date (REQ-CRS-19)
+
+A case type whose term is a lead time in days SHALL give each new case a target date that many days after its start date. The case page SHALL show that date.
+
+Rows: `8.1` (dossiq matrix).
+
+#### Scenario: Eight weeks from the start
+- **GIVEN** a case type with a lead time of 56 days
+- **WHEN** a case starts on 1 March
+- **THEN** its target date reads 26 April

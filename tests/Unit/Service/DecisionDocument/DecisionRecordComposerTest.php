@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DecisionRecordComposerTest extends TestCase {
 

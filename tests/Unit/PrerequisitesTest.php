@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/declared-prerequisites/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -211,14 +211,14 @@ class PrerequisitesTest extends TestCase {
 		$tooOld = $prerequisites->check(
 			$this->appManager([]),
 			static fn (): bool => true,
-			80200
+			80399
 		);
 		$this->assertFalse($tooOld['php']['present']);
 
 		$new = $prerequisites->check(
 			$this->appManager([]),
 			static fn (): bool => true,
-			80300
+			80400
 		);
 		$this->assertTrue($new['php']['present']);
 	}//end testAnOldPhpIsReported()
@@ -229,7 +229,7 @@ class PrerequisitesTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePhpMinimumConverts(): void {
-		$this->assertSame(80300, Prerequisites::phpMinVersionId());
+		$this->assertSame(80400, Prerequisites::phpMinVersionId());
 	}//end testThePhpMinimumConverts()
 
 	/**
@@ -478,7 +478,7 @@ class PrerequisitesTest extends TestCase {
 			}
 		);
 
-		$report = (new Prerequisites())->check($appManager, static fn (): bool => true, 80300, 33);
+		$report = (new Prerequisites())->check($appManager, static fn (): bool => true, 80400, 33);
 
 		$this->assertSame(
 			[['id' => 'openregister', 'name' => 'OpenRegister', 'unlocks' => Prerequisites::APPS_REQUIRED['openregister'], 'present' => false]],
@@ -523,12 +523,12 @@ class PrerequisitesTest extends TestCase {
 				$asked[] = $name;
 				return ($name === 'json') ? 1 : 0;
 			},
-			80399
+			80499
 		);
 
 		$this->assertSame(['php', 'nextcloud', 'extensions', 'apps'], array_keys($report));
 		$this->assertSame(['required', 'optional'], array_keys($report['apps']));
-		$this->assertSame(['required' => '8.3', 'running' => PHP_VERSION, 'present' => true], $report['php']);
+		$this->assertSame(['required' => '8.4', 'running' => PHP_VERSION, 'present' => true], $report['php']);
 		$this->assertSame(['json', 'mbstring', 'zip'], $asked);
 		$this->assertSame(
 			[
@@ -551,7 +551,7 @@ class PrerequisitesTest extends TestCase {
 	public function testWithoutDoublesThisPhpIsRead(): void {
 		$report = (new Prerequisites())->check($this->appManager([]));
 
-		$this->assertSame(PHP_VERSION_ID >= 80300, $report['php']['present']);
+		$this->assertSame(PHP_VERSION_ID >= 80400, $report['php']['present']);
 		foreach ($report['extensions'] as $row) {
 			$this->assertSame(extension_loaded($row['name']), $row['present'], $row['name']);
 		}

@@ -27,8 +27,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Portal\CollectionPages
  * @uses   \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
+ * @uses \OCA\Dossiq\Portal\OverviewWords
  */
 class CollectionPagesTest extends TestCase {
 

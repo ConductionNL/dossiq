@@ -1,0 +1,162 @@
+{
+	"$comment": "The project board of the Wet digitale toegang overheid (Wdto) in Nextcloud Deck, for the ministry movie 'working from the mailbox' (MINISTRY-MOVIE.md): Wouter Dijkstra's board with the lists Binnengekomen, In behandeling, Ter besluitvorming and Afgerond (in that order: a list is written where its first card is), shared with every employee of the ministry (Medewerkers Voorbeeldzaken), so the assignees Daan Mulder and Yasmin Bouzid, director Annemiek Vos and Hans Koster see it. Each card is linked to the case it is about (the Wdto policy note MVZ-2026-4021 and its two Kamervragen), so the case's Kaarten card lists it too. In the movie Wouter adds a card from Hanna Veldkamp's mail through the mail panel (Kaart toevoegen); it lands in Binnengekomen with the mail linked.",
+	"deckCards": [
+		{
+			"key": "wdto-kaart-reactie-zuiddrecht",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"board": "Wet digitale toegang overheid",
+				"list": "Binnengekomen",
+				"title": "Reactie Gemeente Zuiddrecht op de conceptnota verwerken",
+				"description": "Pieter-Jan Groen steunt de lijn, maar vraagt meer tijd voor gemeenten om de informatiecategorieën op te nemen. Volledig commentaar volgt deze week.",
+				"owner": "{{cast:wouter.uid}}",
+				"shareWith": [
+					"{{cast:medewerkers.gid}}"
+				],
+				"color": "154273",
+				"assignees": [
+					"{{cast:wouter.uid}}"
+				],
+				"due": "{{date:4}}",
+				"labels": [
+					{
+						"title": "Consultatie",
+						"color": "39870c"
+					}
+				]
+			}
+		},
+		{
+			"key": "wdto-kaart-hoofdlijnennota",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"board": "Wet digitale toegang overheid",
+				"list": "In behandeling",
+				"title": "Hoofdlijnennota Wdto, versie 3",
+				"description": "Versie 3 na de wetgevingstoets van Daan en het advies van de toezichthouder; woensdag voor 17:00 bij de minister voor de ministerstaf van donderdag.",
+				"owner": "{{cast:wouter.uid}}",
+				"shareWith": [
+					"{{cast:medewerkers.gid}}"
+				],
+				"color": "154273",
+				"assignees": [
+					"{{cast:wouter.uid}}",
+					"{{cast:daan.uid}}"
+				],
+				"due": "{{date:0}}",
+				"labels": [
+					{
+						"title": "Nota",
+						"color": "154273"
+					}
+				]
+			}
+		},
+		{
+			"key": "wdto-kaart-kamervragen-websites",
+			"data": {
+				"object": "{{object:mvz-kv-wdto-websites.id}}",
+				"board": "Wet digitale toegang overheid",
+				"list": "In behandeling",
+				"title": "Kamervragen toegankelijke overheidswebsites (2026Z04512)",
+				"description": "Antwoorden liggen bij Hans voor paraaf; de termijn van drie weken loopt vrijdag af.",
+				"owner": "{{cast:wouter.uid}}",
+				"shareWith": [
+					"{{cast:medewerkers.gid}}"
+				],
+				"color": "154273",
+				"assignees": [
+					"{{cast:wouter.uid}}",
+					"{{cast:yasmin.uid}}"
+				],
+				"due": "{{date:2}}",
+				"labels": [
+					{
+						"title": "Kamervragen",
+						"color": "a90061"
+					}
+				]
+			}
+		},
+		{
+			"key": "wdto-kaart-kosten-gemeenten",
+			"data": {
+				"object": "{{object:mvz-kv-wdto-kosten.id}}",
+				"board": "Wet digitale toegang overheid",
+				"list": "In behandeling",
+				"title": "Kosten voor gemeenten afstemmen met Financiën",
+				"description": "De cijfers over invoering en het loket als vangnet ophalen voor vraag 2 en 3.",
+				"owner": "{{cast:wouter.uid}}",
+				"shareWith": [
+					"{{cast:medewerkers.gid}}"
+				],
+				"color": "154273",
+				"assignees": [
+					"{{cast:yasmin.uid}}"
+				],
+				"due": "{{date:3}}",
+				"labels": [
+					{
+						"title": "Kamervragen",
+						"color": "a90061"
+					}
+				]
+			}
+		},
+		{
+			"key": "wdto-kaart-toezichthouder",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"board": "Wet digitale toegang overheid",
+				"list": "Ter besluitvorming",
+				"title": "Nota reactie op het advies van de toezichthouder (2026-0469)",
+				"description": "Daan Mulder legt de nota voor; de wetgevingstoets is afgerond. Ligt bij Hans voor paraaf.",
+				"owner": "{{cast:wouter.uid}}",
+				"shareWith": [
+					"{{cast:medewerkers.gid}}"
+				],
+				"color": "154273",
+				"assignees": [
+					"{{cast:daan.uid}}"
+				],
+				"due": "{{date:1}}",
+				"labels": [
+					{
+						"title": "Nota",
+						"color": "154273"
+					},
+					{
+						"title": "Besluit",
+						"color": "e17000"
+					}
+				]
+			}
+		},
+		{
+			"key": "wdto-kaart-internetconsultatie",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"board": "Wet digitale toegang overheid",
+				"list": "Afgerond",
+				"title": "Internetconsultatie Wdto gesloten",
+				"description": "32 reacties, waaronder Koepel Digitale Gemeenten (24 maanden invoeringstermijn) en Gemeente Zuiddrecht. Het consultatieverslag gaat met de Kamerbrief mee.",
+				"owner": "{{cast:wouter.uid}}",
+				"shareWith": [
+					"{{cast:medewerkers.gid}}"
+				],
+				"color": "154273",
+				"assignees": [
+					"{{cast:wouter.uid}}"
+				],
+				"due": "{{date:-14}}",
+				"done": "{{datetime:-14 16:00}}",
+				"labels": [
+					{
+						"title": "Consultatie",
+						"color": "39870c"
+					}
+				]
+			}
+		}
+	]
+}

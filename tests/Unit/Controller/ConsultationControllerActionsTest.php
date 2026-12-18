@@ -22,11 +22,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ConsultationController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
+use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -44,6 +46,7 @@ use RuntimeException;
 #[CoversClass(ConsultationController::class)]
 #[UsesClass(ConsultationAccessGuard::class)]
 #[UsesClass(ConsultationAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\SessionUid::class)]
 final class ConsultationControllerActionsTest extends TestCase {
 
 	/**
@@ -114,7 +117,7 @@ final class ConsultationControllerActionsTest extends TestCase {
 				consultationService: $this->consultationService,
 				userSession: $this->userSession,
 				groupManager: $this->groupManager,
-				caseAccess: $this->createMock(CaseAccessGuard::class),
+				caseAccess: $this->createMock(CaseAccessQuestion::class),
 				serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			),
 		);
@@ -218,6 +221,38 @@ final class ConsultationControllerActionsTest extends TestCase {
 	}//end testCreateReportsARefusalAs400()
 
 	/**
+	 * OpenRegister refusing the caller create rights on the schema is a 403, not a 500 page.
+	 *
+	 * @return void
+	 */
+	public function testCreateAnswers403WhenOpenRegisterRefusesTheCaller(): void {
+		$this->signIn('anna');
+		$this->body = (string)json_encode(['parentCase' => 'case-1']);
+		$this->consultationService->method('createConsultation')->willThrowException(
+			new NotAuthorizedException("User 'anna' does not have permission to 'create' objects in schema 'Consultation'")
+		);
+
+		$response = $this->controller()->create();
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(['error' => 'You may not do this'], $response->getData());
+	}//end testCreateAnswers403WhenOpenRegisterRefusesTheCaller()
+
+	/**
+	 * A failure that is not a refusal still reaches the framework.
+	 *
+	 * @return void
+	 */
+	public function testCreateLetsAnOtherFailureThrough(): void {
+		$this->signIn('anna');
+		$this->body = (string)json_encode(['parentCase' => 'case-1']);
+		$this->consultationService->method('createConsultation')->willThrowException(new \LogicException('broken'));
+
+		$this->expectException(\LogicException::class);
+		$this->controller()->create();
+	}//end testCreateLetsAnOtherFailureThrough()
+
+	/**
 	 * updateStatus passes the requested status on; a missing one is passed as empty.
 	 *
 	 * @return void
@@ -284,4 +319,41 @@ final class ConsultationControllerActionsTest extends TestCase {
 		$this->signIn(null);
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->submitResponse(id: 'c-1')->getStatus());
 	}//end testSubmitResponse()
+
+	/**
+	 * A write the stored lifecycle refuses answers 409, not a server error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testALifecycleRefusalIsAConflict(): void {
+		$this->signIn(uid: 'bert');
+		$this->body = (string)json_encode(['advice' => 'positive']);
+		$this->consultationService->method('submitResponse')->willThrowException(
+			new HookStoppedException('No transition allows moving "status" from "open" to "advice_uitgebracht"', ['error' => 'lifecycle'])
+		);
+
+		$refused = $this->controller()->submitResponse(id: 'c-1');
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $refused->getStatus());
+		self::assertSame(
+			expected: ['error' => 'No transition allows moving "status" from "open" to "advice_uitgebracht"'],
+			actual: $refused->getData()
+		);
+	}//end testALifecycleRefusalIsAConflict()
+
+	/**
+	 * A request body cannot claim the answer came in through the case link (advice-onto-task 4.5).
+	 *
+	 * @return void
+	 */
+	public function testSubmitResponseDropsAnsweredOutside(): void {
+		$this->signIn('bert');
+		$this->body = (string)json_encode(['advice' => 'positief', 'answeredOutside' => true]);
+		$this->consultationService->expects(self::once())->method('submitResponse')
+			->with(consultationId: 'c-1', response: ['advice' => 'positief'])
+			->willReturn(['id' => 'c-1', 'status' => 'advice_uitgebracht']);
+
+		self::assertSame(Http::STATUS_OK, $this->controller()->submitResponse(id: 'c-1')->getStatus());
+	}//end testSubmitResponseDropsAnsweredOutside()
 }//end class

@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\ICacheFactory;
 /**
  * Remembers the compiled case type rights rows for a minute.
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class CaseTypeRightsRowsCache {
 
@@ -65,7 +65,7 @@ class CaseTypeRightsRowsCache {
 	 *
 	 * @param ICacheFactory $cacheFactory The cache factory.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function __construct(ICacheFactory $cacheFactory) {
 		$this->cache = $cacheFactory->createDistributed(AppIdentity::APP_ID . '_rights');
@@ -76,7 +76,7 @@ class CaseTypeRightsRowsCache {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function get(): ?array {
 		$rows = $this->cache->get(self::KEY);
@@ -94,7 +94,7 @@ class CaseTypeRightsRowsCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function remember(array $rows): void {
 		$this->cache->set(self::KEY, $rows, self::TTL);
@@ -105,7 +105,7 @@ class CaseTypeRightsRowsCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function forget(): void {
 		$this->cache->remove(self::KEY);

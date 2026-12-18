@@ -17,7 +17,7 @@ namespace OCA\Dossiq\Service\Zgw;
  * How a stored object is mapped to its ZGW shape: the outbound mapping
  * entity, the resource's ZGW mapping and the collection URL.
  *
- * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 final class ZgwOutboundMapping {
 	/**

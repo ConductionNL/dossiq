@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Controller;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -59,7 +59,7 @@ class AccrualNoticeController extends Controller {
 	 * @param SettingsServiceInterface $settings Settings.
 	 * @param IUserSession $userSession User session.
 	 * @param LoggerInterface $logger Logger.
-	 * @param CaseAccessGuardInterface $caseAccess Who may change the case the notice is given on.
+	 * @param CaseAccessQuestionInterface $caseAccess Who may change the case the notice is given on.
 	 */
 	public function __construct(
 		string $appName,
@@ -68,7 +68,7 @@ class AccrualNoticeController extends Controller {
 		private readonly SettingsServiceInterface $settings,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -209,7 +209,7 @@ class AccrualNoticeController extends Controller {
 
 		$owningCase = (string)($instance['case'] ?? '');
 		if ($owningCase === '' || ($caseId !== '' && $owningCase !== $caseId)
-			|| $this->caseAccess->hasCaseMutationAccess(caseId: $owningCase, user: $user) === false
+			|| $this->caseAccess->allowsHandle(caseId: $owningCase, user: $user) === false
 		) {
 			return new JSONResponse(['message' => 'Not authorized for this case'], Http::STATUS_FORBIDDEN);
 		}

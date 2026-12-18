@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/email-case-matching/specs/email-case-matching/spec.md
+ * @spec openspec/specs/email-case-matching/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Email\MailMatchSources;
 use Generator;
 use InvalidArgumentException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseEmailMatchService;
 use OCA\Dossiq\Service\CaseMergeService;
 use OCA\Dossiq\Service\Cases\CaseMergeRelink;
@@ -72,6 +72,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\CaseEmailMatchRun
  * @uses \OCA\Dossiq\Service\Email\MatchRunReadiness
  * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseEmailMatchServiceTest extends TestCase {
 
@@ -541,8 +543,8 @@ class CaseEmailMatchServiceTest extends TestCase {
 			}
 		);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			function (string $caseId, IUser $user): bool {
 				if (in_array($caseId, $this->guardThrowsFor, true) === true) {
 					throw new RuntimeException('guard broke');
@@ -851,7 +853,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function testMergedResolvesToSurvivor(): void {
 		$this->mergedCases = ['case-43' => ['id' => 'case-43', 'mergedInto' => 'case-42']];
@@ -867,7 +869,7 @@ class CaseEmailMatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
 	public function testAMailNamingBothHalvesOfAMergeLinksOnce(): void {
 		$this->mergedCases = ['case-43' => ['id' => 'case-43', 'mergedInto' => 'case-42']];
@@ -1295,4 +1297,174 @@ class CaseEmailMatchServiceTest extends TestCase {
 
 		$this->assertSame(100, $this->prefs[self::OWNER][CaseEmailMatchPreferences::PREF_CURSOR]);
 	}//end testSavingUnchangedSettingsKeepsTheCursor()
+	/**
+	 * A leaf that cannot list its links is asked to link anyway: it is idempotent on its own.
+	 *
+	 * @return void
+	 */
+	public function testALeafThatCannotListItsLinksStillLinks(): void {
+		$this->leaf = new class {
+			/**
+			 * The links made.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $links = [];
+
+			/**
+			 * @param LinkTarget      $target  The case.
+			 * @param EmailMessageRef $message The message.
+			 *
+			 * @return array<string, mixed> The link.
+			 */
+			public function linkEmail(LinkTarget $target, EmailMessageRef $message): array {
+				$this->links[] = $target->objectUuid;
+				return ['objectUuid' => $target->objectUuid];
+			}
+		};
+		$this->receive(id: 101, subject: 'Aanvulling zaak 2026-0042');
+
+		$result = $this->service()->runForUser(userId: self::OWNER);
+
+		$this->assertSame(['case-42'], $this->leaf->links);
+		$this->assertSame(['linked' => 1, 'scanned' => 1], $result);
+	}//end testALeafThatCannotListItsLinksStillLinks()
+
+	/**
+	 * The existing link is found on a later page of the leaf's list, so no second link is made.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingLinkOnALaterPageIsFound(): void {
+		$this->leaf->existing = [['objectUuid' => 'case-42', 'mailAccountId' => self::ACCOUNT, 'mailMessageId' => 101]];
+		$inner = $this->leaf;
+		$this->leaf = new class($inner) {
+			/**
+			 * The cursors asked, in order.
+			 *
+			 * @var array<int, string|null>
+			 */
+			public array $cursors = [];
+
+			/**
+			 * @param object $inner The leaf whose links the second page answers.
+			 */
+			public function __construct(public object $inner) {
+			}
+
+			/**
+			 * @param LinkTarget      $target  The case.
+			 * @param EmailMessageRef $message The message.
+			 *
+			 * @return array<string, mixed> The link.
+			 */
+			public function linkEmail(LinkTarget $target, EmailMessageRef $message): array {
+				return $this->inner->linkEmail($target, $message);
+			}
+
+			/**
+			 * The first page is empty and points at a second.
+			 *
+			 * @param string      $objectUuid The case.
+			 * @param string|null $cursor     The cursor.
+			 * @param integer     $limit      The page size.
+			 *
+			 * @return array<string, mixed> The page.
+			 */
+			public function getLinkedEmails(string $objectUuid, ?string $cursor = null, int $limit = 50): array {
+				$this->cursors[] = $cursor;
+				if ($cursor === null) {
+					return ['items' => [], 'nextCursor' => 'page-2'];
+				}
+
+				return $this->inner->getLinkedEmails($objectUuid, $cursor, $limit);
+			}
+		};
+		$this->receive(id: 101, subject: 'Aanvulling zaak 2026-0042');
+
+		$result = $this->service()->runForUser(userId: self::OWNER);
+
+		$this->assertSame([null, 'page-2'], $this->leaf->cursors);
+		$this->assertSame([], $this->leaf->inner->links);
+		$this->assertSame(0, $result['linked']);
+	}//end testAnExistingLinkOnALaterPageIsFound()
+
+	/**
+	 * A leaf that keeps paging is read up to a bound, then the message is linked.
+	 *
+	 * @return void
+	 */
+	public function testAnEndlessLinkListIsReadToItsBound(): void {
+		$this->leaf = new class {
+			/**
+			 * Pages read.
+			 *
+			 * @var integer
+			 */
+			public int $pages = 0;
+
+			/**
+			 * The links made.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $links = [];
+
+			/**
+			 * @param LinkTarget      $target  The case.
+			 * @param EmailMessageRef $message The message.
+			 *
+			 * @return array<string, mixed> The link.
+			 */
+			public function linkEmail(LinkTarget $target, EmailMessageRef $message): array {
+				$this->links[] = $target->objectUuid;
+				return ['objectUuid' => $target->objectUuid];
+			}
+
+			/**
+			 * @param string      $objectUuid The case.
+			 * @param string|null $cursor     The cursor.
+			 * @param integer     $limit      The page size.
+			 *
+			 * @return array<string, mixed> The page.
+			 */
+			public function getLinkedEmails(string $objectUuid, ?string $cursor = null, int $limit = 50): array {
+				$this->pages++;
+				return ['items' => [], 'nextCursor' => 'more-'.$this->pages];
+			}
+		};
+		$this->receive(id: 101, subject: 'Aanvulling zaak 2026-0042');
+
+		$result = $this->service()->runForUser(userId: self::OWNER);
+
+		$this->assertSame(25, $this->leaf->pages);
+		$this->assertSame(['case-42'], $this->leaf->links);
+		$this->assertSame(1, $result['linked']);
+	}//end testAnEndlessLinkListIsReadToItsBound()
+
+	/**
+	 * An owner scope that answers no outcome counts nothing and leaves the cursor where it was.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerScopeWithoutAnOutcomeCountsNothing(): void {
+		$this->objectService = new class {
+			/**
+			 * @param IUser    $user      The user.
+			 * @param callable $operation The operation, never run.
+			 *
+			 * @return mixed
+			 */
+			public function runAs(IUser $user, callable $operation): mixed {
+				return null;
+			}
+		};
+		$this->receive(id: 101, subject: 'Aanvulling zaak 2026-0042');
+
+		$result = $this->service()->runForUser(userId: self::OWNER);
+
+		$this->assertSame(['linked' => 0, 'scanned' => 0], $result);
+		$this->assertSame(100, $this->prefs[self::OWNER][CaseEmailMatchPreferences::PREF_CURSOR]);
+		$this->assertSame([], $this->leaf->links);
+	}//end testAnOwnerScopeWithoutAnOutcomeCountsNothing()
 }//end class

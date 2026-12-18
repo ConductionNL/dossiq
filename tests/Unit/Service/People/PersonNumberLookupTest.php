@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\People\PersonNumberLookup
  * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PersonNumberLookupTest extends TestCase {
 
@@ -67,6 +68,13 @@ class PersonNumberLookupTest extends TestCase {
 			public array $searches = [];
 
 			/**
+			 * The ids read by find, in order.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $finds = [];
+
+			/**
 			 * The BSN search: p9 matches, and p-hidden, a row the caller may not read.
 			 *
 			 * @param string               $register      The register.
@@ -96,6 +104,8 @@ class PersonNumberLookupTest extends TestCase {
 				return [
 					['id' => 'p9', 'displayName' => 'Sanne de Vries', 'citizenServiceNumber' => '999990627', 'residence' => ['street' => 'Lindelaan']],
 					['id' => 'p-hidden'],
+					['displayName' => 'A row without an id'],
+					['id' => ''],
 				];
 			}
 
@@ -108,6 +118,7 @@ class PersonNumberLookupTest extends TestCase {
 			 * @return array<string, mixed>
 			 */
 			public function find(string $id, object $options): array {
+				$this->finds[] = $id;
 				if ($id !== 'p9') {
 					throw new \OCP\AppFramework\Db\DoesNotExistException('not readable');
 				}
@@ -170,6 +181,18 @@ class PersonNumberLookupTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'slug', array: $people[0]['@self']);
 		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode($people));
 	}//end testTheFilterRunsUnscopedAndThePersonIsReadUnderTheCallersRights()
+
+	/**
+	 * A search row without an id is never read: only rows that name a person are looked up by id.
+	 *
+	 * @return void
+	 */
+	public function testASearchRowWithoutAnIdIsNotRead(): void {
+		$people = $this->lookup(allowed: true)->find(user: $this->user(), bsn: self::BSN);
+
+		$this->assertSame(expected: ['p9', 'p-hidden'], actual: $this->objects->finds);
+		$this->assertSame(expected: ['p9'], actual: array_column($people, 'id'));
+	}//end testASearchRowWithoutAnIdIsNotRead()
 
 	/**
 	 * A refused caller reads nothing; the refusal is recorded.

@@ -7,7 +7,7 @@
  * The writer's OpenRegister calls, against a stub object service that records
  * every dispatch row it was asked to store.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 declare(strict_types=1);
@@ -128,7 +128,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
 	 */
 	public function testTwoAddresseesGiveTwoDispatchRows(): void {
 		$written = $this->writer->recordDispatches(
@@ -161,7 +161,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
 	 */
 	public function testASenderGivesARowWithAReceiveDateAndNoSendDate(): void {
 		$this->writer->recordDispatches(
@@ -182,7 +182,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
 	 */
 	public function testTheSameCorrespondentIsNotRecordedTwice(): void {
 		$first = $this->writer->recordDispatches(
@@ -206,7 +206,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-014-a-dispatch-record-is-written-per-correspondent
 	 */
 	public function testNoCorrespondentsWritesNothing(): void {
 		$this->assertSame(
@@ -285,7 +285,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	public function testTheWriterResolvesAgainstTheCasesOwnParties(): void {
 		$resolved = $this->writer->resolveFor(
@@ -312,7 +312,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testAListingIsNamedAndCanBeNarrowedToOneParty(): void {
 		$documents = [
@@ -339,7 +339,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
 	 */
 	public function testTheListingReadsThePartiesOnce(): void {
 		$people = $this->createMock(originalClassName: PersonLinkReader::class);
@@ -375,7 +375,7 @@ class CorrespondentWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	public function testTheFirstRoleThatAnswersWinsAndTheRolesAreNotMerged(): void {
 		$people = $this->createMock(originalClassName: PersonLinkReader::class);

@@ -47,7 +47,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 	use OCA\Dossiq\Controller\Support\CaseFileChecks;
 	use OCA\Dossiq\Controller\Support\EditShare;
 	use OCP\App\IAppManager;
-	use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+	use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 	use OCA\Dossiq\Kernel\Contracts\DocumentWriteGateInterface;
 	use OCA\Dossiq\Kernel\Contracts\FileDocumentLookupInterface;
 	use OCP\AppFramework\Http;
@@ -72,7 +72,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 
 		private const CASE_ID = 'd0d1386f-8bc6-4759-b5c6-33f552faf2bd';
 
-		private CaseAccessGuardInterface $guard;
+		private CaseAccessQuestionInterface $guard;
 
 		private DocumentWriteGateInterface $writeGate;
 
@@ -107,8 +107,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 			$user->method('getUID')->willReturn('pieter');
 			$this->session = $this->createMock(IUserSession::class);
 			$this->session->method('getUser')->willReturn($user);
-			$this->guard = $this->createMock(CaseAccessGuardInterface::class);
-			$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+			$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+			$this->guard->method('allowsHandle')->willReturn(true);
 			$this->writeGate = $this->createMock(DocumentWriteGateInterface::class);
 			$this->documents = $this->createMock(FileDocumentLookupInterface::class);
 			$this->documents->method('recordIdOfFile')->willReturn('');
@@ -305,8 +305,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 		 * @return void
 		 */
 		public function testRefusesACallerWhoMayNotChangeTheCase(): void {
-			$this->guard = $this->createMock(CaseAccessGuardInterface::class);
-			$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+			$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+			$this->guard->method('allowsHandle')->willReturn(false);
 
 			$response = $this->controller()->open(caseId: self::CASE_ID, fileId: 42);
 
@@ -368,6 +368,22 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 			$this->session->method('getUser')->willReturn(null);
 
 			self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->open(caseId: self::CASE_ID, fileId: 42)->getStatus());
+		}
+
+		/**
+		 * A blank case id is a bad request: no access is asked and nothing is shared.
+		 *
+		 * @return void
+		 */
+		public function testRefusesABlankCaseId(): void {
+			$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+			$this->guard->expects($this->never())->method('allowsHandle');
+
+			$response = $this->controller()->open(caseId: '   ', fileId: 42);
+
+			self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			self::assertSame('A case id is required', $response->getData()['error']);
+			self::assertSame([], $this->sharing->grants);
 		}
 	}
 }

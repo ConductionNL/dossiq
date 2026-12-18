@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use Throwable;
  * Installs a store item's components as new configuration objects.
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class StoreItemInstall {
 
@@ -77,7 +77,7 @@ class StoreItemInstall {
 	 * @param ConfiguredRegistryServiceInterface $registry Dossiq's configured object-write seam.
 	 * @param LoggerInterface                    $logger   PSR logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly ConfiguredRegistryServiceInterface $registry,
@@ -93,7 +93,7 @@ class StoreItemInstall {
 	 * @return array{success: bool, components: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function install(array $item): array {
 		return $this->installComponents(components: $this->components(item: $item));

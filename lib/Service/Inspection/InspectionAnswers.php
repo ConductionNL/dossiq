@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Inspection;
 
 use OCA\Dossiq\Service\ChecklistService;
+use OCA\Dossiq\Service\Support\ChecklistPayloadReader;
 
 /**
  * Normalises answers and decides the outcome.
@@ -119,6 +120,45 @@ class InspectionAnswers {
 
 		return $out;
 	}//end fromPayload()
+
+	/**
+	 * The answers with each item named the way the frozen template keys it.
+	 *
+	 * The template keys an item by its `id`, else by its `order` (as
+	 * ChecklistPayloadReader collects them). A client that names items by
+	 * `order` (the case page's checklist run, whose seeded templates carry
+	 * no item ids) gets its answers moved onto the item's key; an answer that
+	 * already names a key, or names nothing the template knows, is left as is.
+	 *
+	 * @param array<string, mixed>             $snapshot The frozen template.
+	 * @param array<int, array<string, mixed>> $answers  The answers.
+	 *
+	 * @return array<int, array<string, mixed>> The answers, keyed to the template.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function keyedTo(array $snapshot, array $answers): array {
+		$items = (new ChecklistPayloadReader())->items(checklist: ['templateSnapshot' => $snapshot]);
+		$byOrder = [];
+		foreach ($items as $key => $item) {
+			$order = (string)($item['order'] ?? '');
+			if ($order !== '' && isset($byOrder[$order]) === false) {
+				$byOrder[$order] = (string)$key;
+			}
+		}
+
+		return array_map(
+			static function (array $answer) use ($items, $byOrder): array {
+				$itemId = (string)($answer['itemId'] ?? '');
+				if (array_key_exists($itemId, $items) === false && isset($byOrder[$itemId]) === true) {
+					$answer['itemId'] = $byOrder[$itemId];
+				}
+
+				return $answer;
+			},
+			$answers
+		);
+	}//end keyedTo()
 
 	/**
 	 * What keeps the run from being submitted: required items left open and
@@ -264,7 +304,7 @@ class InspectionAnswers {
 	 * @return array<string, mixed>|null The answer.
 	 */
 	private function answer(array $raw): ?array {
-		$itemId = trim((string)($raw['itemId'] ?? $raw['itemRef'] ?? ''));
+		$itemId = trim((string)($raw['itemId'] ?? $raw['itemRef'] ?? $raw['questionId'] ?? ''));
 		if ($itemId === '') {
 			return null;
 		}
@@ -293,7 +333,7 @@ class InspectionAnswers {
 	 * @return array<string, mixed> The answer.
 	 */
 	private function withExtras(array $answer, array $raw): array {
-		foreach (['choice' => 'choice', 'comment' => 'comment', 'remark' => 'comment'] as $from => $to) {
+		foreach (['choice' => 'choice', 'comment' => 'comment', 'remark' => 'comment', 'note' => 'comment'] as $from => $to) {
 			if (trim((string)($raw[$from] ?? '')) !== '' && isset($answer[$to]) === false) {
 				$answer[$to] = (string)$raw[$from];
 			}
@@ -304,8 +344,9 @@ class InspectionAnswers {
 			$answer['photos'] = $photos;
 		}
 
-		if (is_array($raw['gpsAtAnswer'] ?? null) === true) {
-			$answer['gpsAtAnswer'] = $raw['gpsAtAnswer'];
+		$place = ($raw['gpsAtAnswer'] ?? $raw['location'] ?? null);
+		if (is_array($place) === true) {
+			$answer['gpsAtAnswer'] = $place;
 		}
 
 		return $answer;

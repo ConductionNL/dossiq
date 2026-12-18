@@ -94,6 +94,12 @@
             "from": "@id"
           },
           {
+            "to": "gdprClassification",
+            "value": [
+              "health"
+            ]
+          },
+          {
             "to": "properties",
             "property": {
               "definition": "9bc4bfe9-8458-58ad-b24b-2205a60e4526",

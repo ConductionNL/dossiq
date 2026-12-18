@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Remedy\RemedyLodging
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -190,6 +191,13 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 	public function testTheAnswerFallsBackToUuidsAndTheCaseId(): void {
 		$objects = new class extends RemedyObjectServiceDouble {
 			/**
+			 * How often find was asked.
+			 *
+			 * @var integer
+			 */
+			public int $finds = 0;
+
+			/**
 			 * The decided case is gone.
 			 *
 			 * @param mixed ...$arguments Ignored.
@@ -198,6 +206,12 @@ class RemedyLodgingDecisionAndAnswerTest extends TestCase {
 			 */
 			public function find(mixed ...$arguments): array {
 				$arguments = LegacyObjectArgs::flatten(args: $arguments);
+				// The first read is the made-known check (dossiq #5387); the case is gone by the time its title is read.
+				$this->finds++;
+				if ($this->finds === 1) {
+					return ['decisionSentOn' => '2026-10-30'];
+				}
+
 				throw new \OCP\AppFramework\Db\DoesNotExistException('gone');
 			}//end find()
 

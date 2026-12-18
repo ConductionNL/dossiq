@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Service for milestone tracking and progress calculation.
@@ -121,6 +122,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getCaseProgressForCase(string $caseId): array {
 		$caseTypeId = $this->repository->findCaseTypeId(caseId: $caseId);
 		if ($caseTypeId === null) {
@@ -129,6 +131,37 @@ class MilestoneService implements MilestoneServiceInterface {
 
 		return $this->getCaseProgress(caseId: $caseId, caseTypeId: $caseTypeId);
 	}//end getCaseProgressForCase()
+
+	/**
+	 * Whether a milestone definition belongs to the case's own type.
+	 *
+	 * @param string $caseId       The case UUID.
+	 * @param string $definitionId The milestone definition UUID.
+	 *
+	 * @return bool|null Null when the case (or its type) is unknown, else whether the definition is on that type.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	#[Override]
+	public function definitionOnCase(string $caseId, string $definitionId): ?bool {
+		$caseTypeId = $this->repository->findCaseTypeId(caseId: $caseId);
+		if ($caseTypeId === null) {
+			return null;
+		}
+
+		// An empty id names no definition; without this a definition lacking both id and uuid matched it.
+		if ($definitionId === '') {
+			return false;
+		}
+
+		foreach ($this->getMilestones(caseTypeId: $caseTypeId) as $def) {
+			if (($def['id'] ?? $def['uuid'] ?? '') === $definitionId) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end definitionOnCase()
 
 	/**
 	 * Get milestone progress for a specific case.
@@ -140,6 +173,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getCaseProgress(string $caseId, string $caseTypeId): array {
 		$definitions = $this->getMilestones(caseTypeId: $caseTypeId);
 		if (count($definitions) === 0) {
@@ -191,7 +225,7 @@ class MilestoneService implements MilestoneServiceInterface {
 			}
 		}
 
-		$percentage = (int)round(($reached / $total) * 100);
+		$percentage = (int)round(((float)$reached / (float)$total) * 100.0);
 
 		return [
 			'milestones' => $milestones,
@@ -259,12 +293,13 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @param string $userId The user marking the milestone
 	 * @param string $trigger How it was triggered (manual, workflow, auto)
 	 *
-	 * @return array<string, mixed> The created milestone record
+	 * @return array<string, mixed> The created milestone record, or the one already there
 	 *
 	 * @throws \RuntimeException If OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function markMilestone(
 		string $caseId,
 		string $definitionId,
@@ -272,6 +307,24 @@ class MilestoneService implements MilestoneServiceInterface {
 		string $trigger = 'manual',
 	): array {
 		[$objectService, $register, $schema] = $this->milestoneRecordStore();
+
+		// A milestone is reached once. Marking it again answers the record
+		// that is already there, so a repeated click or a second trigger does
+		// not write a duplicate that a later reverse would have to delete too.
+		$existing = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['case' => $caseId, 'milestoneDefinition' => $definitionId],
+		);
+		if (empty($existing) === false) {
+			$first = reset($existing);
+			return [
+				'id' => (string) ($first['id'] ?? $first['uuid'] ?? ''),
+				'reachedAt' => (string) ($first['reachedAt'] ?? ''),
+				'reachedBy' => (string) ($first['reachedBy'] ?? ''),
+			];
+		}
 
 		$recordData = $this->milestoneRecord(caseId: $caseId, definitionId: $definitionId, userId: $userId, trigger: $trigger);
 
@@ -346,6 +399,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function reverseMilestone(string $caseId, string $definitionId, string $userId, string $reason): bool {
 		$objectService = $this->requireObjectService();
 

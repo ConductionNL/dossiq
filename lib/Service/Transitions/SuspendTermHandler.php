@@ -22,6 +22,7 @@ use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Suspends the case's term, the counterpart of {@see ResumeTermHandler}.
@@ -64,6 +65,7 @@ class SuspendTermHandler implements ActionHandlerInterface, SuspendTermHandlerIn
 	 *
 	 * @spec openspec/specs/case-dashboard-view/spec.md#requirement-the-case-schema-ships-the-boards-two-macros
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
 		if ($caseId === '') {

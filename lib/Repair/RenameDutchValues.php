@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Repair;
 
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Rewrites stored Dutch enum values to their English replacements.
@@ -58,6 +59,7 @@ class RenameDutchValues implements IRepairStep {
 	 *
 	 * @spec exclude Data migration for the Dutch-to-English vocabulary change.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Translate stored dossiq Dutch enum values to English';
 	}//end getName()
@@ -71,6 +73,7 @@ class RenameDutchValues implements IRepairStep {
 	 *
 	 * @spec exclude Data migration for the Dutch-to-English vocabulary change.
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$tables = $this->gateway->shardTables();
 		if ($tables === []) {

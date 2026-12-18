@@ -62,14 +62,32 @@
 				</p>
 
 				<div v-if="grounds.length" class="assessment-decision__field">
-					<span class="assessment-decision__label">{{ t('dossiq', 'Refusal grounds') }}</span>
+					<span class="assessment-decision__label">{{
+						t('dossiq', 'Refusal grounds')
+					}}</span>
 					<span class="assessment-decision__chips">
-						<span v-for="ground in grounds" :key="ground.code" class="assessment-decision__chip">
-							{{ n('dossiq', '{ground} · %n document', '{ground} · %n documents', ground.count, { ground: ground.code }) }}
+						<span
+							v-for="ground in grounds"
+							:key="ground.code"
+							class="assessment-decision__chip">
+							{{
+								n(
+									'dossiq',
+									'{ground} · %n document',
+									'{ground} · %n documents',
+									ground.count,
+									{ ground: ground.name },
+								)
+							}}
 						</span>
 					</span>
 					<span class="assessment-decision__hint">
-						{{ t('dossiq', 'Taken over from the assessment. You change them per document.') }}
+						{{
+							t(
+								'dossiq',
+								'Taken over from the assessment. You change them per document.',
+							)
+						}}
 					</span>
 				</div>
 
@@ -77,7 +95,12 @@
 					v-if="outstanding.length > 0"
 					type="warning"
 					:showAlert="true"
-					:heading="t('dossiq', 'Assess these documents first. The decision covers every document on the case.')"
+					:heading="
+						t(
+							'dossiq',
+							'Assess these documents first. The decision covers every document on the case.',
+						)
+					"
 					class="assessment-decision__blocked"
 					data-testid="assessment-decision-blocked">
 					<ul>
@@ -90,10 +113,25 @@
 					</ul>
 				</NcNoteCard>
 
+				<NcNoteCard
+					v-else-if="nothingToDecideOn"
+					type="warning"
+					class="assessment-decision__blocked"
+					data-testid="assessment-decision-no-documents">
+					{{
+						t(
+							'dossiq',
+							'No documents have been gathered yet. Gather documents, or record in the search plan that nothing was found; then the decision can be recorded.',
+						)
+					}}
+				</NcNoteCard>
+
 				<template v-else-if="loadError === ''">
 					<div class="assessment-decision__row">
 						<div class="assessment-decision__field">
-							<label class="assessment-decision__label" for="assessment-decision-date">
+							<label
+								class="assessment-decision__label"
+								for="assessment-decision-date">
 								{{ t('dossiq', 'Decision date') }}
 							</label>
 							<span class="assessment-decision__date-wrap">
@@ -102,23 +140,54 @@
 									v-model="decisionDate"
 									class="assessment-decision__date"
 									type="date"
-									data-testid="assessment-decision-date">
-								<CalendarBlankOutline :size="18" class="assessment-decision__date-icon" aria-hidden="true" />
+									data-testid="assessment-decision-date" />
+								<CalendarBlankOutline
+									:size="18"
+									class="assessment-decision__date-icon"
+									aria-hidden="true" />
 							</span>
-							<span v-if="kase && kase.deadline" class="assessment-decision__hint">
-								{{ t('dossiq', 'At the latest {date}', { date: formatDate(kase.deadline) }) }}
+							<span
+								v-if="kase && kase.deadline"
+								class="assessment-decision__hint">
+								{{
+									t('dossiq', 'At the latest {date}', {
+										date: formatDate(kase.deadline),
+									})
+								}}
 							</span>
 						</div>
-						<div v-if="daysLeft !== null" class="assessment-decision__field">
-							<span class="assessment-decision__label">{{ t('dossiq', 'Deadline') }}</span>
+						<div
+							v-if="daysLeft !== null"
+							class="assessment-decision__field">
+							<span class="assessment-decision__label">{{
+								t('dossiq', 'Deadline')
+							}}</span>
 							<span class="assessment-decision__term">
-								{{ daysLeft >= 0 ? n('dossiq', '%n day left', '%n days left', daysLeft) : n('dossiq', '%n day late', '%n days late', -daysLeft) }}
+								{{
+									daysLeft >= 0
+										? n(
+												'dossiq',
+												'%n day left',
+												'%n days left',
+												daysLeft,
+											)
+										: n(
+												'dossiq',
+												'%n day late',
+												'%n days late',
+												-daysLeft,
+											)
+								}}
 							</span>
 						</div>
 					</div>
 
 					<div class="assessment-decision__field">
-						<label class="assessment-decision__label" for="assessment-decision-reasons">{{ t('dossiq', 'Reasoning') }}</label>
+						<label
+							class="assessment-decision__label"
+							for="assessment-decision-reasons"
+							>{{ t('dossiq', 'Reasoning') }}</label
+						>
 						<NcTextArea
 							id="assessment-decision-reasons"
 							v-model="description"
@@ -128,24 +197,52 @@
 							:rows="4"
 							resize="vertical" />
 						<span class="assessment-decision__hint">
-							{{ t('dossiq', 'Goes into the decision and into the reason of this step.') }}
+							{{
+								t(
+									'dossiq',
+									'Goes into the decision and into the reason of this step.',
+								)
+							}}
 						</span>
 					</div>
 
 					<div
-						v-if="letterPurpose && (letterDeclaration || letterReadError)"
+						v-if="
+							letterPurpose && (letterDeclaration || letterReadError)
+						"
 						class="assessment-decision__field"
 						data-testid="assessment-decision-letter">
-						<span class="assessment-decision__label">{{ t('dossiq', 'Decision letter') }}</span>
+						<span class="assessment-decision__label">{{
+							t('dossiq', 'Decision letter')
+						}}</span>
 						<div class="assessment-decision__letter">
-							<span class="assessment-decision__letter-icon"><FileDocumentCheckOutline :size="18" /></span>
+							<span class="assessment-decision__letter-icon"
+								><FileDocumentCheckOutline :size="18"
+							/></span>
 							<div class="assessment-decision__letter-text">
 								<template v-if="letter">
-									<strong data-testid="assessment-decision-letter-title">{{ letter.title }}</strong>
-									<span class="assessment-decision__hint">{{ letterLine }}</span>
+									<strong
+										data-testid="assessment-decision-letter-title"
+										>{{ letter.title }}</strong
+									>
+									<span class="assessment-decision__hint">{{
+										letterLine
+									}}</span>
 								</template>
-								<span v-else-if="letterReadError" class="assessment-decision__hint" data-testid="assessment-decision-letter-unread">{{ t('dossiq', 'The letter of this case could not be read.') }}</span>
-								<span v-else class="assessment-decision__hint">{{ t('dossiq', 'No letter on this case yet.') }}</span>
+								<span
+									v-else-if="letterReadError"
+									class="assessment-decision__hint"
+									data-testid="assessment-decision-letter-unread"
+									>{{
+										t(
+											'dossiq',
+											'The letter of this case could not be read.',
+										)
+									}}</span
+								>
+								<span v-else class="assessment-decision__hint">{{
+									t('dossiq', 'No letter on this case yet.')
+								}}</span>
 							</div>
 							<NcButton
 								v-if="letter"
@@ -161,9 +258,19 @@
 								{{ t('dossiq', 'Draft the letter') }}
 							</NcButton>
 						</div>
-						<span v-if="letterError" class="assessment-decision__error" role="alert">{{ letterError }}</span>
+						<span
+							v-if="letterError"
+							class="assessment-decision__error"
+							role="alert"
+							>{{ letterError }}</span
+						>
 						<span class="assessment-decision__hint">
-							{{ t('dossiq', 'What now? Deciding asks two things: draft the decision and record it. The letter comes first.') }}
+							{{
+								t(
+									'dossiq',
+									'What now? Deciding asks two things: draft the decision and record it. The letter comes first.',
+								)
+							}}
 						</span>
 					</div>
 				</template>
@@ -172,11 +279,16 @@
 					v-if="asideShown"
 					class="assessment-decision__aside"
 					data-testid="assessment-decision-aside">
-					<AccountGroupOutline :size="18" class="assessment-decision__aside-icon" />
+					<AccountGroupOutline
+						:size="18"
+						class="assessment-decision__aside-icon" />
 					<span>{{ t('dossiq', aside.text) }}</span>
 				</div>
 
-				<NcNoteCard v-if="note" type="info" :heading="noteHeading ? t('dossiq', noteHeading) : undefined">
+				<NcNoteCard
+					v-if="note"
+					type="info"
+					:heading="noteHeading ? t('dossiq', noteHeading) : undefined">
 					{{ t('dossiq', note) }}
 				</NcNoteCard>
 
@@ -225,7 +337,11 @@
 import { CnChoiceCards, CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
-import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as n,
+	translate as t,
+} from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -238,6 +354,7 @@ import GenerateDocumentDialog from './GenerateDocumentDialog.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { nextStepOf } from '../utils/caseNextStep.js'
+import { serverSentence } from '../utils/serverSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 
@@ -273,6 +390,35 @@ async function readAssessedDocuments(source, caseId) {
 		},
 	)
 	return data?.results || []
+}
+
+/**
+ * The refusal grounds' labels by code, from the register's ground catalogue
+ * (`wooRefusalGround`), so a chip names the ground as board DqDecision draws
+ * it ("5.1.2.e Eerbiediging van de persoonlijke levenssfeer"). A failure
+ * leaves the codes bare.
+ *
+ * @param {string} register The register the catalogue lives in.
+ * @return {Promise<object>} The label per code.
+ */
+async function readGroundLabels(register) {
+	try {
+		const { data } = await axios.get(
+			generateUrl(
+				`/apps/openregister/api/objects/${encodeURIComponent(register)}/wooRefusalGround`,
+			),
+			{ params: { _limit: 200 } },
+		)
+		const labels = {}
+		for (const row of data?.results || []) {
+			if (row?.code && row?.label) {
+				labels[String(row.code)] = String(row.label)
+			}
+		}
+		return labels
+	} catch {
+		return {}
+	}
 }
 
 /**
@@ -350,6 +496,16 @@ export default {
 				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
 		},
 
+		/**
+		 * Every document under review with its assessment, read to tell a case
+		 * without documents from one whose documents are all assessed. ''
+		 * skips the read.
+		 */
+		assessedUrl: {
+			type: String,
+			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
+		},
+
 		/** Where the decision is posted; `{caseId}` is filled in. Empty disables saving. */
 		decideUrl: {
 			type: String,
@@ -425,8 +581,12 @@ export default {
 			loading: true,
 			loadError: '',
 			outstanding: [],
+			// How many documents are under review, assessed or not; null until
+			// read or when the read failed (dossiq #5389).
+			documentTotal: null,
 			tally: {},
 			groundTally: {},
+			groundLabels: {},
 			kase: null,
 			decisionDate: new Date().toISOString().slice(0, 10),
 			countsError: '',
@@ -452,12 +612,23 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		subtitle() {
-			const total = Object.values(this.tally).reduce((sum, count) => sum + count, 0)
-			const built = n('dossiq', 'The decision is built from the %n assessed document.', 'The decision is built from the %n assessed documents.', total)
+			const total = Object.values(this.tally).reduce(
+				(sum, count) => sum + count,
+				0,
+			)
+			const built = n(
+				'dossiq',
+				'The decision is built from the %n assessed document.',
+				'The decision is built from the %n assessed documents.',
+				total,
+			)
 			if (this.nextStep === null) {
 				return built
 			}
-			const step = t('dossiq', 'The case moves to step {number}, {status}.', { number: this.nextStep.number, status: this.nextStep.name.toLowerCase() })
+			const step = t('dossiq', 'The case moves to step {number}, {status}.', {
+				number: this.nextStep.number,
+				status: this.nextStep.name.toLowerCase(),
+			})
 			return step + ' ' + built
 		},
 
@@ -471,7 +642,10 @@ export default {
 			if (!this.aside || !this.aside.text) {
 				return false
 			}
-			const apps = [].concat(this.aside.whenApp ?? []).map(String).filter(Boolean)
+			const apps = []
+				.concat(this.aside.whenApp ?? [])
+				.map(String)
+				.filter(Boolean)
 			const roots = globalThis.OC?.appswebroots ?? {}
 			return apps.length === 0 || apps.some((app) => Boolean(roots[app]))
 		},
@@ -481,9 +655,12 @@ export default {
 			return this.counts.map((row) => ({
 				value: row.value,
 				label: row.decisionLabel,
-				description: row.value === this.proposedOutcome && this.countsError === ''
-					? t('dossiq', 'Proposal from the assessment: {counts}', { counts: this.countsSummary })
-					: row.description,
+				description:
+					row.value === this.proposedOutcome && this.countsError === ''
+						? t('dossiq', 'Proposal from the assessment: {counts}', {
+								counts: this.countsSummary,
+							})
+						: row.description,
 			}))
 		},
 
@@ -511,7 +688,13 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		grounds() {
-			return Object.entries(this.groundTally).map(([code, count]) => ({ code, count }))
+			return Object.entries(this.groundTally).map(([code, count]) => ({
+				code,
+				count,
+				name: this.groundLabels[code]
+					? `${code} ${this.groundLabels[code]}`
+					: code,
+			}))
 		},
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
@@ -523,7 +706,9 @@ export default {
 			const end = new Date(deadline + 'T00:00:00')
 			const today = new Date()
 			today.setHours(0, 0, 0, 0)
-			return Number.isNaN(end.getTime()) ? null : Math.round((end - today) / 86400000)
+			return Number.isNaN(end.getTime())
+				? null
+				: Math.round((end - today) / 86400000)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
@@ -539,10 +724,17 @@ export default {
 				return {
 					value,
 					label,
-					decisionLabel: option?.decisionLabel ? t('dossiq', String(option.decisionLabel)) : label,
+					decisionLabel: option?.decisionLabel
+						? t('dossiq', String(option.decisionLabel))
+						: label,
 					description: option?.description
 						? t('dossiq', String(option.description))
-						: n('dossiq', '%n document assessed this way', '%n documents assessed this way', this.tally[value] ?? 0),
+						: n(
+								'dossiq',
+								'%n document assessed this way',
+								'%n documents assessed this way',
+								this.tally[value] ?? 0,
+							),
 					count: this.tally[value] ?? 0,
 				}
 			})
@@ -555,8 +747,12 @@ export default {
 		 * @spec openspec/specs/decision-document/spec.md
 		 */
 		letterLine() {
-			const date = this.letter?.creatiedatum ? this.formatDate(this.letter.creatiedatum) : ''
-			return [this.letterDeclaration?.documentType, date].filter(Boolean).join(' · ')
+			const date = this.letter?.creatiedatum
+				? this.formatDate(this.letter.creatiedatum)
+				: ''
+			return [this.letterDeclaration?.documentType, date]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
@@ -568,7 +764,26 @@ export default {
 				&& this.decideUrl !== ''
 				&& this.targetCaseId !== ''
 				&& this.outstanding.length === 0
+				&& this.nothingToDecideOn === false
 			)
+		},
+
+		/**
+		 * A case with no document under review that does not record its search
+		 * found nothing: there is nothing to decide on yet (board
+		 * DqVolgendeStap, dossiq #5389). The server refuses it too.
+		 *
+		 * @return {boolean} True when the decision has to wait.
+		 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 */
+		nothingToDecideOn() {
+			if (this.documentTotal !== 0) {
+				return false
+			}
+			const nothingFound =
+				String(this.kase?.documentSearchOutcome ?? '') === 'nothing_found'
+				&& String(this.kase?.documentSearchNote ?? '').trim() !== ''
+			return nothingFound === false
 		},
 	},
 
@@ -590,7 +805,13 @@ export default {
 		 */
 		formatDate(value) {
 			const date = new Date(String(value).slice(0, 10) + 'T00:00:00')
-			return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(getCanonicalLocale() || undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+			return Number.isNaN(date.getTime())
+				? String(value)
+				: date.toLocaleDateString(getCanonicalLocale() || undefined, {
+						day: 'numeric',
+						month: 'long',
+						year: 'numeric',
+					})
 		},
 
 		/**
@@ -606,8 +827,18 @@ export default {
 				return
 			}
 			try {
-				const { data } = await axios.get(this.urlOf(this.stepsUrl.replace('{caseType}', encodeURIComponent(caseType))))
-				this.nextStep = nextStepOf(data?.statusTypes, String(this.kase?.status ?? ''))
+				const { data } = await axios.get(
+					this.urlOf(
+						this.stepsUrl.replace(
+							'{caseType}',
+							encodeURIComponent(caseType),
+						),
+					),
+				)
+				this.nextStep = nextStepOf(
+					data?.statusTypes,
+					String(this.kase?.status ?? ''),
+				)
 			} catch {
 				this.nextStep = null
 			}
@@ -637,8 +868,34 @@ export default {
 		 */
 		async load() {
 			this.loading = true
-			await Promise.all([this.loadOutstanding(), this.loadCounts()])
+			await Promise.all([
+				this.loadOutstanding(),
+				this.loadCounts(),
+				this.loadDocumentTotal(),
+			])
 			this.loading = false
+		},
+
+		/**
+		 * Count the documents under review. A failure leaves the count unknown
+		 * and blocks nothing: the server refuses a case without documents.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 */
+		async loadDocumentTotal() {
+			this.documentTotal = null
+			if (this.assessedUrl === '') {
+				return
+			}
+			try {
+				const { data } = await axios.get(this.urlOf(this.assessedUrl))
+				this.documentTotal = Number(
+					data?.count ?? (data?.documents || []).length,
+				)
+			} catch {
+				this.documentTotal = null
+			}
 		},
 
 		/**
@@ -683,8 +940,15 @@ export default {
 			}
 
 			try {
-				const rows = await readAssessedDocuments(source, this.targetCaseId)
-				const counts = assessmentCounts(rows, source.classificationField || 'classification')
+				const [rows, labels] = await Promise.all([
+					readAssessedDocuments(source, this.targetCaseId),
+					readGroundLabels(source.register),
+				])
+				this.groundLabels = labels
+				const counts = assessmentCounts(
+					rows,
+					source.classificationField || 'classification',
+				)
 				this.tally = counts.tally
 				this.groundTally = counts.grounds
 			} catch {
@@ -730,8 +994,11 @@ export default {
 				const { data } = await axios.post(this.letterUrl())
 				this.letterDeclaration = data?.declaration || this.letterDeclaration
 				this.letter = data?.document || null
-			} catch {
-				this.letterError = t('dossiq', 'The letter could not be drafted.')
+			} catch (failure) {
+				this.letterError = serverSentence(
+					failure,
+					t('dossiq', 'The letter could not be drafted.'),
+				)
 			} finally {
 				this.drafting = false
 			}
@@ -742,7 +1009,9 @@ export default {
 		 * @spec openspec/specs/decision-document/spec.md
 		 */
 		letterUrl() {
-			return this.urlOf(`/apps/dossiq/api/cases/{caseId}/letters/${encodeURIComponent(this.letterPurpose)}`)
+			return this.urlOf(
+				`/apps/dossiq/api/cases/{caseId}/letters/${encodeURIComponent(this.letterPurpose)}`,
+			)
 		},
 
 		/**
@@ -756,7 +1025,10 @@ export default {
 			if (this.description.trim() !== '') {
 				decision.description = this.description.trim()
 			}
-			if (this.decisionDate !== '' && this.decisionDate !== new Date().toISOString().slice(0, 10)) {
+			if (
+				this.decisionDate !== ''
+				&& this.decisionDate !== new Date().toISOString().slice(0, 10)
+			) {
 				decision.decisionDate = this.decisionDate
 			}
 

@@ -35,11 +35,14 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\CaseDateNormaliser;
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
+use Override;
 /**
  * The zaak-level effects of creating a status or a resultaat.
  *
@@ -66,14 +69,18 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
+	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where the effects' failures are written.
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 * @param ArchivalNominationDeriver $archivalDeriver The one zrc-021 derivation.
 	 * @param ZrcUsageRights $usageRights Settles and checks indicatieGebruiksrecht on the zaak's documents.
 	 * @param ZrcEindstatus $eindstatus Decides whether a status type is the eindstatus.
 	 */
 	public function __construct(
-		private readonly ZgwService $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
+		private readonly ZgwMappingService $mappings,
+		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ArchivalNominationDeriver $archivalDeriver,
 		private readonly ZrcUsageRights $usageRights,
@@ -94,6 +101,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function unsetUsageRightsRefusal(array $body): ?array {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
@@ -107,7 +115,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 
 			return $this->usageRights->firstUnsetRefusal(caseUuid: $caseUuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-007q: Could not check indicatieGebruiksrecht: ' . $e->getMessage()
 			);
 		}
@@ -128,6 +136,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function isReopenAttempt(array $body): bool {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
@@ -137,7 +146,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 
 			return $this->eindstatus->explicitlyFinal(body: $body) === false;
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-008c: Unexpected error in checkReopenScope — denying request (fail-closed)',
 				['exception' => $e->getMessage()]
 			);
@@ -155,11 +164,12 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function applyStatusEffect(array $body, array $objectData): void {
 		try {
 			$this->applyFinalState(body: $body, objectData: $objectData);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'handleEindstatusEffect failed: ' . $e->getMessage(),
 				['exception' => $e]
 			);
@@ -231,7 +241,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 */
 	private function loadStatusCase(array $body): ?array {
 		$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
-		$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
+		$caseConfig = $this->mappings->getMapping('case');
 		if ($caseUuid === null || $caseConfig === null) {
 			return null;
 		}
@@ -258,10 +268,11 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function applyResultEffect(array $body): void {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
-			$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
+			$caseConfig = $this->mappings->getMapping('case');
 			if ($caseUuid === null || $caseConfig === null) {
 				return;
 			}
@@ -276,7 +287,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 			$caseData = $this->withStringFields(caseData: $caseData);
 			$this->saveCase(loaded: [$caseUuid, $caseConfig, $caseData]);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-021: handleResultaatCreated failed: ' . $e->getMessage(),
 				['exception' => $e]
 			);
@@ -291,7 +302,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 * @return bool
 	 */
 	private function caseIsClosed(string $caseUuid): bool {
-		$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
+		$caseConfig = $this->mappings->getMapping('case');
 		if ($caseConfig === null) {
 			return false;
 		}
@@ -349,7 +360,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 		$caseData['archiveNomination'] = null;
 		$this->saveCase(loaded: [$caseUuid, $caseConfig, $caseData]);
 
-		$this->zgwService->getLogger()->info(
+		$this->logger->info(
 			'zrc-008: Heropened zaak ' . $caseUuid . ' — cleared endDate, archiveActionDate, archiveNomination'
 		);
 	}//end reopenCase()
@@ -413,7 +424,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	private function saveCase(array $loaded): void {
 		[$caseUuid, $caseConfig, $caseData] = $loaded;
 		$caseData['id'] = $caseUuid;
-		$this->zgwService->getObjectService()->saveObject(
+		$this->openRegister->objectService()->saveObject(
 			object: $caseData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(

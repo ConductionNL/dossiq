@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -83,4 +83,22 @@ class TermDashboardFiguresTallyTest extends TestCase {
 			$this->figures()->tally(rows: [], filters: [])
 		);
 	}//end testACaseTypeFilterCountsOnlyThatType()
+	/**
+	 * The penalty sums each counted term's accrued cents, honouring the case-type filter.
+	 *
+	 * @return void
+	 */
+	public function testThePenaltySumsTheCountedTermsAccruals(): void {
+		$rows     = [
+			['id' => 't-1', 'caseType' => 'woo'],
+			['id' => 't-2', 'caseType' => 'melding'],
+			['id' => 't-3', 'caseType' => 'woo'],
+			['caseType' => 'woo'],
+		];
+		$accruals = ['t-1' => ['cents' => 1250], 't-2' => ['cents' => 700], '' => ['cents' => 5]];
+
+		$this->assertSame(1955, $this->figures()->penaltyCents(rows: $rows, filters: [], accruals: $accruals));
+		$this->assertSame(1255, $this->figures()->penaltyCents(rows: $rows, filters: ['caseType' => 'woo'], accruals: $accruals));
+		$this->assertSame(0, $this->figures()->penaltyCents(rows: [], filters: [], accruals: $accruals));
+	}//end testThePenaltySumsTheCountedTermsAccruals()
 }//end class

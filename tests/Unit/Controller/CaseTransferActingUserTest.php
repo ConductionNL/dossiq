@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\CaseFederationController
  * @covers \OCA\Dossiq\Service\CaseTransferService
  * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
+ * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
 class CaseTransferActingUserTest extends TestCase {
 	use MakesRecordedCaseTransfers;

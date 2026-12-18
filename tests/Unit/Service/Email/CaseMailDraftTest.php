@@ -7,7 +7,7 @@
  * CaseMailDraft: a draft written from a case lands in the handler's Mail with
  * the case documents the handler picked, and with nothing from elsewhere.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
  */
 
 declare(strict_types=1);
@@ -17,6 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCA\Dossiq\Service\Email\CaseMailDraft;
 use OCA\Dossiq\Service\Email\MailDraftHandoff;
+use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -27,7 +28,7 @@ use RuntimeException;
 /**
  * The case-side handoff of a draft to Nextcloud Mail.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
  */
 class CaseMailDraftTest extends TestCase {
 
@@ -204,4 +205,40 @@ class CaseMailDraftTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->draft->open(userId: 'handler', draft: self::rendered(), fileIds: range(1, CaseMailDraft::MAX_DOCUMENTS + 1));
 	}//end testTooManyDocumentsAreRefused()
+
+	/**
+	 * A picked document on a case whose folder cannot be read is refused before anything is drafted.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCaseFolderIsRefused(): void {
+		try {
+			$this->draft->open(userId: 'handler', draft: self::rendered(['caseId' => 'case-2']), fileIds: [11]);
+			$this->fail('a case whose documents cannot be read must refuse the draft');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The documents of this case cannot be read.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->mail->drafts);
+	}//end testAnUnreadableCaseFolderIsRefused()
+
+	/**
+	 * Without a Mail route or a Drafts folder the link points at Mail's index under index.php.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARouteOrDraftsFolderTheLinkIsMailItself(): void {
+		$gateway = $this->createMock(MailGatewayInterface::class);
+		$gateway->method('saveDraft')->willReturn(['state' => MailDraftHandoff::STATE_DRAFTED, 'accountId' => 7, 'draftsMailboxId' => null]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturn('');
+		$urls->expects($this->once())->method('linkTo')->with('', 'index.php')->willReturn('/index.php');
+
+		$draft = new CaseMailDraft(gateway: $gateway, documents: $this->createMock(DocumentProjectionService::class), urls: $urls);
+		$answer = $draft->open(userId: 'handler', draft: self::rendered(), fileIds: []);
+
+		$this->assertSame('/index.php/apps/mail/', $answer['draftUrl']);
+		$this->assertSame(MailDraftHandoff::STATE_DRAFTED, $answer['draftState']);
+		$this->assertSame([], $answer['attachments']);
+	}//end testWithoutARouteOrDraftsFolderTheLinkIsMailItself()
 }//end class

@@ -14,13 +14,21 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const fields = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-	.pages.find((page) => page.id === 'ContactDetail').config.sideColumn.find((widget) => widget.id === 'side-reach').content.fields
+const fields = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+	.pages.find((page) => page.id === 'ContactDetail')
+	.config.sideColumn.find((widget) => widget.id === 'side-reach').content.fields
 
 describe('DqContact Bereikbaar via', () => {
 	it('writes the last contact as a muted line and joins the note to it', () => {
 		const note = fields[fields.length - 1]
 		expect(fields[fields.length - 2].as).toBe('line')
-		expect(note).toMatchObject({ as: 'line', from: 'object', joinPrevious: true, joinSeparator: '. ' })
+		expect(note).toMatchObject({
+			as: 'line',
+			from: 'object',
+			joinPrevious: true,
+			joinSeparator: '. ',
+		})
 	})
 })

@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * OpenRegister persistence for workflowTemplate objects and their references.
  *
  * @spec openspec/specs/workflow-definition-model/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class WorkflowDefinitionRepository {
 
@@ -119,7 +119,7 @@ class WorkflowDefinitionRepository {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -253,7 +253,7 @@ class WorkflowDefinitionRepository {
 	 * @return array<int, array<string, mixed>> The versions, newest first.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function listVersionsForCaseType(string $caseTypeId): array {
 		$context = $this->context(schemaKey: self::SCHEMA_DEFINITION);
@@ -440,7 +440,7 @@ class WorkflowDefinitionRepository {
 	 * @return array<string, mixed>|null The full object to store, or null when the row is unreadable.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function mergeOntoStored(array $context, string $uuid, array $payload, array $jsonProperties = []): ?array {
 		$current = $this->storedRow(context: $context, uuid: $uuid);
@@ -556,7 +556,7 @@ class WorkflowDefinitionRepository {
 	 * @return array<int, string> The statusType UUIDs.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function listStatusTypeIds(string $caseTypeId): array {
 		$context = $this->context(schemaKey: self::SCHEMA_STATUS_TYPE);

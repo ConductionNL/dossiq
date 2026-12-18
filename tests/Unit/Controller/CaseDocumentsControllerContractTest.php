@@ -188,6 +188,8 @@ class CaseDocumentsControllerContractTest extends TestCase {
 	private function signIn(string $uid = 'handler'): IUser {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
+		// An unstubbed mock answers null where the server's IUser declares no return type.
+		$user->method('getDisplayName')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 
 		return $user;
@@ -311,7 +313,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('guardReadable')
-			->with($user, 'io-confidential')
+			->with('io-confidential')
 			->willReturn($refusal);
 		$this->fileService->expects($this->never())->method('linkExistingInformatieobject');
 
@@ -372,7 +374,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('guardReadable')
-			->with($user, 'io-confidential')
+			->with('io-confidential')
 			->willReturn($refusal);
 		$this->fileService->expects($this->never())->method('unlinkInformatieobject');
 
@@ -421,7 +423,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 		);
 
 		$this->reader->method('guardReadable')->willReturnCallback(
-			static function (IUser $user, string $infoObjectId): ?JSONResponse {
+			static function (string $infoObjectId): ?JSONResponse {
 				if ($infoObjectId === 'io-secret') {
 					return new JSONResponse(data: ['error' => 'denied'], statusCode: Http::STATUS_FORBIDDEN);
 				}
@@ -501,7 +503,7 @@ class CaseDocumentsControllerContractTest extends TestCase {
 		);
 
 		$this->reader->method('guardReadable')->willReturnCallback(
-			static fn (IUser $user, string $infoObjectId) => (
+			static fn (string $infoObjectId) => (
 				$infoObjectId === 'doc-b' ? new JSONResponse([], Http::STATUS_FORBIDDEN) : null
 			)
 		);

@@ -6,7 +6,7 @@
  * of its own, so it needs a <label for> pointing at its id, or a screen reader
  * announces an unnamed text box (WCAG 1.3.1, 4.1.2).
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'node:fs'
@@ -41,7 +41,9 @@ describe('a field with its label outside carries an associated label', () => {
 			for (const field of fields) {
 				const id = field.match(/\s:?id="([^"]+)"/)
 				expect(id, `${file}: ${field.slice(0, 60)} has no id`).toBeTruthy()
-				expect(source, `${file}: no <label> for ${id[1]}`).toContain(`for="${id[1]}"`)
+				expect(source, `${file}: no <label> for ${id[1]}`).toContain(
+					`for="${id[1]}"`,
+				)
 			}
 		})
 	}
@@ -54,7 +56,9 @@ describe('a field with its label outside carries an associated label', () => {
 describe('an act input with its label outside names its id', () => {
 	for (const id of ['suspend', 'abort', 'finish', 'hold', 'archive']) {
 		it(id, () => {
-			for (const input of actForm({ id }).inputs.filter((row) => row.labelOutside)) {
+			for (const input of actForm({ id }).inputs.filter(
+				(row) => row.labelOutside,
+			)) {
 				expect(input.id, `${id}: ${input.field} has no id`).toBeTruthy()
 			}
 		})

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooCaseLedgerTest extends TestCase {
 

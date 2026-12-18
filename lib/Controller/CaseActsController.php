@@ -63,7 +63,7 @@ use OCP\IRequest;
  * Finish, abort, hold, draft, promote and record incompleteness, and the menu read.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseActsController extends Controller {
 	/**
@@ -74,7 +74,7 @@ class CaseActsController extends Controller {
 	 * @param CaseActCalls $calls Every act on a case, behind the session check and the per-case guard.
 	 * @param CaseActsOverviewInterface $overview The read the menu is drawn from.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -101,7 +101,7 @@ class CaseActsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	#[NoAdminRequired]
 	public function acts(string $caseId): JSONResponse {
@@ -154,7 +154,7 @@ class CaseActsController extends Controller {
 	 *
 	 * @return array<string, mixed> The overview the caller is answered.
 	 *
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	private function refusedUnlessHandler(array $overview, bool $mayAct): array {
 		if ($mayAct === true) {
@@ -189,7 +189,7 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function finish(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'finish', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->finish(
 				caseId: $caseId,
@@ -197,7 +197,7 @@ class CaseActsController extends Controller {
 				resultTypeId: (string)$this->request->getParam('resultTypeId', ''),
 				toStatus: (string)$this->request->getParam('status', ''),
 			),
-		);
+		));
 	}//end finish()
 
 	/**
@@ -211,7 +211,7 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function abort(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'abort', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->abort(
 				caseId: $caseId,
@@ -219,7 +219,7 @@ class CaseActsController extends Controller {
 				resultTypeId: (string)$this->request->getParam('resultTypeId', ''),
 				toStatus: (string)$this->request->getParam('status', ''),
 			),
-		);
+		));
 	}//end abort()
 
 	/**
@@ -233,14 +233,14 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function hold(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'hold', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->hold(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 				until: (string)$this->request->getParam('until', ''),
 			),
-		);
+		));
 	}//end hold()
 
 	/**
@@ -254,13 +254,13 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function releaseHold(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'release-hold', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->releaseHold(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 			),
-		);
+		));
 	}//end releaseHold()
 
 	/**
@@ -313,9 +313,27 @@ class CaseActsController extends Controller {
 			$fields = [];
 		}
 
-		return $this->calls->guarded(
-			caseId: $caseId,
-			run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
+		return $this->deprecatedBy(
+			action: 'record-incompleteness',
+			response: $this->calls->guarded(
+				caseId: $caseId,
+				run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
+			),
 		);
 	}//end incompleteness()
+
+	/**
+	 * Marks a route's answer as deprecated in favour of the case's declared action.
+	 *
+	 * @param string       $action   The declared action that succeeds the route.
+	 * @param JSONResponse $response The route's answer.
+	 *
+	 * @return JSONResponse The same answer with Deprecation and successor headers.
+	 */
+	private function deprecatedBy(string $action, JSONResponse $response): JSONResponse {
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.'.$action);
+
+		return $response;
+	}//end deprecatedBy()
 }//end class

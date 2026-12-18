@@ -185,14 +185,12 @@ stand in for a goal or an intervention.
 - **THEN** the intervention SHALL be shown as overdue
 
 #### Scenario: The provider is a party, not a name typed twice
-@e2e exclude unit; InterventionProviderTest
 
 - **GIVEN** an intervention with a provider
 - **WHEN** the provider is read
 - **THEN** it SHALL be a party in the platform's contact model with its contact details
 
 #### Scenario: A goal can be evaluated
-@e2e exclude unit; CasePlanGoalTest
 
 - **GIVEN** a goal naming what would count as met
 - **WHEN** a review records that it was met
@@ -229,7 +227,6 @@ due for review.
 - **THEN** the plan SHALL be shown as due for review
 
 #### Scenario: A review records what changed
-@e2e exclude unit; CasePlanReviewTest
 
 - **GIVEN** a plan under review
 - **WHEN** one goal is closed and one intervention is added
@@ -290,7 +287,7 @@ Saving a goal, closing a goal, saving an intervention and recording a review SHA
 that the caller may change the case the plan (or the goal) belongs to. A write that names an existing goal or
 intervention by id SHALL also need the right to change that record's case. A plan without a case SHALL NOT be written.
 
-#### Scenario: A caller without access to the case
+#### Scenario: A caller who may not change the case writes a family plan
 
 - **GIVEN** a family plan of case A and a signed-in user who may not change case A
 - **WHEN** they `POST /api/family-plans/{planId}/goals`, `/interventions` or `/reviews`, or close one of its goals
@@ -309,7 +306,7 @@ intervention by id SHALL also need the right to change that record's case. A pla
 `GET /api/cases/{caseId}/family-plan` only when the caller may read that case, checked before any plan, goal or
 intervention is read. A plan without a case SHALL NOT be answered.
 
-#### Scenario: A caller without access to the case
+#### Scenario: A caller who may not read the case reads a family plan
 
 - **GIVEN** a family plan of case A and a signed-in user who may not read case A
 - **WHEN** they ask `/api/family-plans/{planId}` or `/api/cases/A/family-plan`

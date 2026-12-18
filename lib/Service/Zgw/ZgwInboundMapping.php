@@ -16,7 +16,7 @@ namespace OCA\Dossiq\Service\Zgw;
 /**
  * How a Dutch request body is mapped to English: the inbound mapping entity and the resource's ZGW mapping.
  *
- * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 final class ZgwInboundMapping {
 	/**

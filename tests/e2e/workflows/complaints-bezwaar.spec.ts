@@ -86,10 +86,13 @@ test.describe('Complaint-family workflow: bezwaren (objections)', () => {
 		// full PUT: a read-back holds decoded values the PUT refuses.
 		for (const id of trackedObjects('objectionProceeding')) {
 			await api
-				.patch(`/index.php/apps/openregister/api/objects/dossiq/objectionProceeding/${id}`, {
-					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-					data: { status: 'Withdrawn' },
-				})
+				.patch(
+					`/index.php/apps/openregister/api/objects/dossiq/objectionProceeding/${id}`,
+					{
+						headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+						data: { status: 'Withdrawn' },
+					},
+				)
 				.catch(() => {})
 		}
 		await cleanupRunObjects(api, token)

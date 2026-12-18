@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -144,7 +144,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheMarkerIsReadOffSelf(): void {
 		$state = $this->state(handler: $this->handler());
@@ -160,7 +160,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseWithoutAMarkerIsNotArchived(): void {
 		$state = $this->state(handler: $this->handler());
@@ -177,7 +177,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheZgwFieldAloneDoesNotMakeACaseArchived(): void {
 		$state = $this->state(handler: $this->handler());
@@ -190,7 +190,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testMarkingPassesTheRegisterAndSchema(): void {
 		$handler = $this->handler();
@@ -209,7 +209,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testClearingCallsTheRestore(): void {
 		$handler = $this->handler();
@@ -226,7 +226,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAbsentHandlerIsARefusalAndNotAShrug(): void {
 		$state = $this->state(handler: null);
@@ -245,7 +245,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnconfiguredRegisterRefusesBeforeCalling(): void {
 		$handler = $this->handler();
@@ -266,7 +266,7 @@ class CaseArchiveStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testThePlatformsRefusalIsCarriedThroughWordsAndAll(): void {
 		$handler = new class {

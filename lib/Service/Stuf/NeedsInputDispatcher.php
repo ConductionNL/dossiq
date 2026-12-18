@@ -47,6 +47,7 @@ use OCA\Dossiq\Kernel\Contracts\NeedsInputDispatcherInterface;
 use OCP\IGroupManager;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Dispatches needs-input events for the StUF adapter.
@@ -78,6 +79,7 @@ class NeedsInputDispatcher implements NeedsInputDispatcherInterface {
 	 *
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md#requirement-needs-input-escalation
 	 */
+	#[Override]
 	public function dispatch(string $type, array $context = []): void {
 		$this->logger->warning(
 			message: 'StUF needs-input event: {type}',

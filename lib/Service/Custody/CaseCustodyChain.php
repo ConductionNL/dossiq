@@ -39,6 +39,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Opening, closing and reading the holdings of a case.
@@ -66,6 +67,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * @var int
 	 */
 	public const PAGE_SIZE = 200;
+
+	/**
+	 * Write scope that respects the caller's write rules.
+	 */
+	private const SCOPE_SCOPED = 'scoped';
+
+	/**
+	 * Write scope that writes past the caller's write rules.
+	 */
+	private const SCOPE_UNSCOPED = 'unscoped';
 
 	/**
 	 * Constructor.
@@ -150,11 +161,15 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		$moment = $this->moment(candidate: $move->movedAt);
 		$previous = $this->openHoldingFor(caseId: $caseId);
 		$sequence = $this->sequenceAfter(previous: $previous);
+		$writeScope = self::SCOPE_SCOPED;
+		if ($move->pastWriteRules === true) {
+			$writeScope = self::SCOPE_UNSCOPED;
+		}
 
-		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null);
+		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null, writeScope: $writeScope);
 
 		if ($previous !== null) {
-			$this->close(holding: $previous, closedAt: $moment);
+			$this->close(holding: $previous, closedAt: $moment, writeScope: $writeScope);
 		}
 
 		$this->logMove(move: $move, sequence: $sequence);
@@ -239,6 +254,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function begin(
 		string $caseId,
 		string $organisationUnit,
@@ -275,8 +291,33 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			return null;
 		}
 
-		return $this->writeOpening(holding: $move->openHolding(from: $this->moment(candidate: $move->movedAt), sequence: 1));
+		return $this->writeOpening(holding: $move->openHolding(from: $this->openingMoment(candidate: $move->movedAt), sequence: 1));
 	}//end beginCase()
+
+	/**
+	 * The moment a first holding began, never later than now.
+	 *
+	 * A case is held from the moment it is registered. Its start date may lie
+	 * ahead (a case registered today that starts next week), and dating the
+	 * first holding from it opened a holding that began after the moment it
+	 * was written: the first handover then closed it before it had begun. A
+	 * start date in the past still dates the holding back, as the backfill
+	 * needs.
+	 *
+	 * @param string $candidate The proposed start in ISO 8601, or an empty string for now.
+	 *
+	 * @return string The moment in ISO 8601.
+	 */
+	private function openingMoment(string $candidate): string {
+		$moment = $this->moment(candidate: $candidate);
+		$now = $this->dates->now();
+		$parsed = $this->dates->tryParse($moment);
+		if ($parsed !== null && $parsed > $now) {
+			return $this->dates->formatMoment($now);
+		}
+
+		return $moment;
+	}//end openingMoment()
 
 	/**
 	 * The holding that is running now, or null when the chain is empty.
@@ -290,6 +331,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function openHoldingFor(string $caseId): ?array {
 		$open = [];
 		foreach ($this->holdings(caseId: $caseId) as $holding) {
@@ -314,14 +356,17 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function holdings(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
 			return [];
 		}
 
-		$rows = (new CustodyRows(settingsService: $this->settingsService, logger: $this->logger))->find(
-			filters: ['caseId' => $caseId, '_limit' => self::PAGE_SIZE],
+		// Past the caller's read rules: every caller reached the case through its access guard.
+		$rows = (new CustodyRows(settingsService: $this->settingsService, logger: $this->logger))->ofCase(
+			caseId: $caseId,
+			limit: self::PAGE_SIZE,
 			failure: 'Dossiq custody: the chain could not be read',
 		);
 
@@ -339,11 +384,12 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * Close a holding at a moment.
 	 *
 	 * @param array<string, mixed> $holding The holding as it was read.
-	 * @param string               $closedAt The closing moment in ISO 8601.
+	 * @param string               $closedAt       The closing moment in ISO 8601.
+	 * @param string               $writeScope     SCOPE_UNSCOPED writes past the caller's write rules, SCOPE_SCOPED respects them.
 	 *
 	 * @return void
 	 */
-	private function close(array $holding, string $closedAt): void {
+	private function close(array $holding, string $closedAt, string $writeScope = self::SCOPE_SCOPED): void {
 		$uuid = trim((string)($holding['id'] ?? ($holding['uuid'] ?? '')));
 		if ($uuid === '') {
 			$this->logger->error(
@@ -356,9 +402,12 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 
 		$holding['until'] = $closedAt;
 		$holding['open'] = false;
+		// A case registered without a team opened a holding with no unit, read back
+		// as null; the close writes it as the empty unit it is, not as a null.
+		$holding['organisationUnit'] = trim((string)($holding['organisationUnit'] ?? ''));
 
 		try {
-			$this->write(holding: $holding, uuid: $uuid);
+			$this->write(holding: $holding, uuid: $uuid, writeScope: $writeScope);
 		} catch (RefusedException $e) {
 			// The next holding is already open, so the case is held by
 			// somebody. Two open holdings is the recoverable half of the pair;
@@ -375,15 +424,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding.
 	 * @param string|null          $uuid    The uuid to update, or null to create.
+	 * @param string               $writeScope     SCOPE_UNSCOPED writes past the caller's write rules, SCOPE_SCOPED respects them.
 	 *
 	 * @return array<string, mixed> The stored holding.
 	 *
 	 * @throws RefusedException When it could not be stored.
 	 */
-	private function write(array $holding, ?string $uuid): array {
+	private function write(array $holding, ?string $uuid, string $writeScope = self::SCOPE_SCOPED): array {
 		return $this->stored(
 			holding: $holding,
-			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid)
+			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid, writeScope: $writeScope)
 		);
 	}//end write()
 
@@ -454,13 +504,24 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding, without its identifiers.
 	 * @param string|null          $uuid    The uuid to update, or null to create.
+	 * @param string               $writeScope     SCOPE_UNSCOPED writes past the caller's write rules, SCOPE_SCOPED respects them.
 	 *
 	 * @return array<string, mixed>|null The stored holding, or null when nothing was stored.
 	 *
 	 * @throws Throwable When the register is unavailable or refuses the write.
 	 */
-	private function saveHolding(array $holding, ?string $uuid): ?array {
+	private function saveHolding(array $holding, ?string $uuid, string $writeScope = self::SCOPE_SCOPED): ?array {
 		[$objectService, $register] = $this->dossierRegister()->context();
+
+		if ($writeScope === self::SCOPE_UNSCOPED) {
+			return $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
+				object: $holding,
+				uuid: $uuid,
+			);
+		}
 
 		return $this->saveObjectAsArray(
 			objectService: $objectService,
@@ -503,7 +564,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		// Read through CaseDateNormaliser and not parsed here. A holding is a
 		// case date, and a second rule for what a date is, is how one moment
 		// on the chain ends up in the server zone and the next in the
-		// administered one (openspec/changes/one-date-write-path). An
+		// administered one (openspec/changes/archive/2026-10-07-one-date-write-path). An
 		// unreadable value reads as now, which is what it read as before.
 		$parsed = $this->dates->tryParse($candidate);
 		if ($parsed === null) {

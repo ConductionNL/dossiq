@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureAssessmentValidatorTest extends TestCase {
 

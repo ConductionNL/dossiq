@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/payout-goes-through-finance/specs/payout/spec.md
+ * @spec openspec/specs/payout/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\PayoutController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Money\PayoutService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCP\AppFramework\Http;
@@ -56,9 +56,9 @@ class PayoutControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$owning = $this->createMock(OwningCaseResolver::class);
 		$owning->method('resolveVia')->willReturn($caseId);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayMutate);
-		$guard->expects($this->never())->method('hasCaseReadAccess');
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayMutate);
+		$guard->expects($this->never())->method('allowsRead');
 
 		return new class('dossiq', $this->createMock(IRequest::class), $payouts, $session, $guard, $owning, $body) extends PayoutController {
 			/**
@@ -66,7 +66,7 @@ class PayoutControllerTest extends TestCase {
 			 * @param IRequest $request Request.
 			 * @param PayoutService $payouts Payouts.
 			 * @param IUserSession $userSession Session.
-			 * @param CaseAccessGuard $caseAccess Guard.
+			 * @param CaseAccessQuestion $caseAccess Guard.
 			 * @param OwningCaseResolver $owningCase Resolver.
 			 * @param array<string, mixed> $body The body this request carries.
 			 */
@@ -75,7 +75,7 @@ class PayoutControllerTest extends TestCase {
 				IRequest $request,
 				PayoutService $payouts,
 				IUserSession $userSession,
-				CaseAccessGuard $caseAccess,
+				CaseAccessQuestion $caseAccess,
 				OwningCaseResolver $owningCase,
 				private readonly array $body,
 			) {
@@ -123,4 +123,25 @@ class PayoutControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller('case-1', true, $payouts, $body)->prepare('calc-1')->getStatus());
 	}//end testAnAuthorisedCallerPreparesThePayout()
+
+	/**
+	 * The old path answers as prepare() does: 201 with the payable, and 403 for a caller without mutation access.
+	 *
+	 * @return void
+	 */
+	public function testTheLegacyPathPreparesThePayoutToo(): void {
+		$body = ['accountHolderName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'receiptDate' => '2026-04-01'];
+		$payouts = $this->createMock(originalClassName: PayoutService::class);
+		$payouts->expects($this->once())->method('preparePayoutFrom')
+			->with('calc-1', $body)
+			->willReturn(value: ['id' => 'u-1', 'payableId' => 'p-1']);
+
+		$created = $this->controller('case-1', true, $payouts, $body)->prepareLegacyPath(id: 'calc-1');
+		self::assertSame(expected: Http::STATUS_CREATED, actual: $created->getStatus());
+		self::assertSame(expected: 'p-1', actual: $created->getData()['payableId']);
+		self::assertSame(
+			expected: Http::STATUS_FORBIDDEN,
+			actual: $this->controller('case-1', false, $payouts)->prepareLegacyPath(id: 'calc-1')->getStatus()
+		);
+	}//end testTheLegacyPathPreparesThePayoutToo()
 }//end class

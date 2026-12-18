@@ -104,7 +104,11 @@ class DelegatedAuthorityGuardGoldenTest extends TestCase {
 			'me'
 		);
 
-		self::assertSame([true, null, ['authority' => 'confirmed', 'allocation' => 'mandaat-7']], $this->row($result));
+		// The confirmed verdict carries its use, so the committed move can record it in decidiq (mandate-matrix-asks-decidiq 1.2).
+		self::assertSame(
+			[true, null, ['authority' => 'confirmed', 'allocation' => 'mandaat-7', 'use' => ['actor' => 'alice', 'act' => 'sign', 'amountCents' => 1250050]]],
+			$this->row($result)
+		);
 		self::assertSame([['actor' => 'alice', 'act' => 'sign', 'amount' => 12500.5]], $this->asked);
 	}//end testAnAuthorisedAnswerPassesWithItsAllocation()
 

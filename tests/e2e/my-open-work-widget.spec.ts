@@ -110,6 +110,7 @@ test.describe('Mijn werk on the start page', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#items-reach-a-host-without-dossiqs-bundle
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015b-my-work-widget
 	test('answers a cases row and a tasks row through the item API', async ({
 		playwright,
 		baseURL,
@@ -119,9 +120,13 @@ test.describe('Mijn werk on the start page', () => {
 		await api.dispose()
 
 		const titles = items.map((item) => item.title)
-		expect(titles[0]).toMatch(/^\d+ open (cases? on your name|zaak op uw naam|zaken op uw naam)$/)
+		expect(titles[0]).toMatch(
+			/^\d+ open (cases? on your name|zaak op uw naam|zaken op uw naam)$/,
+		)
 		expect(titles[1]).toMatch(/^\d+ open (tasks?|taak|taken)$/)
-		expect(items[1].subtitle).toMatch(/^\d+ (late|te laat), \d+ (today|vandaag)$/)
+		expect(items[1].subtitle).toMatch(
+			/^\d+ (late|te laat), \d+ (today|vandaag)$/,
+		)
 		for (const item of items) {
 			expect(item.link).toMatch(/\/apps\/dossiq\/my-work$/)
 		}
@@ -147,6 +152,8 @@ test.describe('Mijn werk on the start page', () => {
 		await dismissSupportDialog(page)
 		// /my-work is a retired route (RETIRED_ROUTES, 19 October 2026): My work
 		// is a view of the case list now, and the bookmark lands on it.
-		await expect(page).toHaveURL(/\/apps\/dossiq\/cases\?savedView=default(:|%3A)my-work/)
+		await expect(page).toHaveURL(
+			/\/apps\/dossiq\/cases\?savedView=default(:|%3A)my-work/,
+		)
 	})
 })

@@ -41,7 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCopyServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseFlowActionsInterface;
 use OCP\AppFramework\Controller;
@@ -83,7 +83,7 @@ class CaseActionsController extends Controller {
 	 * @param IRequest $request The HTTP request.
 	 * @param CaseCopyServiceInterface $copyService Copies a case.
 	 * @param CaseFlowActionsInterface $flowActions Starts a flow and plans a follow-up.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
 	 */
@@ -92,7 +92,7 @@ class CaseActionsController extends Controller {
 		IRequest $request,
 		private readonly CaseCopyServiceInterface $copyService,
 		private readonly CaseFlowActionsInterface $flowActions,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -329,9 +329,9 @@ class CaseActionsController extends Controller {
 	 */
 	private function allowed(string $caseId, IUser $user, bool $write): bool {
 		if ($write === true) {
-			return $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+			return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 		}
 
-		return $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user);
 	}//end allowed()
 }//end class

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The two lists agree, and every item leads to a screen that exists.
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 class SetupDeclaredMatchesReportedTest extends TestCase {
 
@@ -67,7 +67,7 @@ class SetupDeclaredMatchesReportedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheDeclarationIsNotEmpty(): void {
 		$declared = $this->readiness()->declared();
@@ -84,7 +84,7 @@ class SetupDeclaredMatchesReportedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testTheTwoListsAgree(): void {
 		$readiness = $this->readiness();
@@ -104,7 +104,7 @@ class SetupDeclaredMatchesReportedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testEveryReportedItemCanBeSatisfied(): void {
 		foreach ($this->readiness()->report() as $item) {
@@ -127,7 +127,7 @@ class SetupDeclaredMatchesReportedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAReadinessItemIsNotAWizardStep(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
@@ -150,8 +150,8 @@ class SetupDeclaredMatchesReportedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testNoWizardStepGates(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);

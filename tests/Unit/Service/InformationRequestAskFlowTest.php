@@ -37,6 +37,7 @@ use Stringable;
  * @covers \OCA\Dossiq\Service\InformationRequestService
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\InformationRequestRun
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class InformationRequestAskFlowTest extends TestCase {
 	use BindsTermFixtures;

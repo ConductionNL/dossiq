@@ -55,6 +55,7 @@ use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Confirms receipt of one case, and queues the next attempt when it fails.
@@ -95,6 +96,7 @@ class AcknowledgementDispatchJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[Override]
 	protected function run($argument): void {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser(null);

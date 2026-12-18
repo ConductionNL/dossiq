@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 
 declare(strict_types=1);
@@ -120,7 +120,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testOffByDefault(): void {
 		$decision = $this->service(period: 0)->decide(
@@ -136,7 +136,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testACaseReachingItsPeriodIsClosed(): void {
 		$decision = $this->service(period: 60)->decide(
@@ -154,7 +154,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testTheApplicantIsWarnedFirst(): void {
 		$decision = $this->service(period: 60, warning: 7)->decide(
@@ -174,7 +174,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testNothingHappensBeforeTheWarningIsDue(): void {
 		$decision = $this->service(period: 60, warning: 7)->decide(
@@ -190,7 +190,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testTheWarningIsNotRepeatedDaily(): void {
 		$case = $this->caseSilentFor(
@@ -216,7 +216,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testAWarningDoesNotPostponeTheClose(): void {
 		$case = $this->caseSilentFor(
@@ -240,7 +240,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testARealActivityResetsTheSilence(): void {
 		$case = $this->caseSilentFor(
@@ -259,7 +259,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testACaseWithNoJournalCountsFromTheRow(): void {
 		$case = [
@@ -276,7 +276,7 @@ class AutoCloseOnSilenceJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function testACaseWithNoReadableMomentIsLeftAlone(): void {
 		$decision = $this->service(period: 60)->decide(

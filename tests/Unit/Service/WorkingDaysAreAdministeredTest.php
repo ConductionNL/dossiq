@@ -35,7 +35,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 declare(strict_types=1);
@@ -126,6 +126,23 @@ class WorkingDaysAreAdministeredTest extends TestCase {
 		self::assertTrue($calculator->isWorkingDay(date: $christmas));
 		self::assertFalse($calculator->isHoliday(date: $christmas));
 	}//end testTheBuiltInHolidayListDoesNotOverrideTheCalendar()
+
+	/**
+	 * A day outside the administered working week is closed but not a
+	 * holiday: an ordinary Sunday must not read as Koningsdag does.
+	 *
+	 * @return void
+	 */
+	public function testADayOutsideTheWorkingWeekIsNotAHoliday(): void {
+		$calculator = new WorkingDayCalculator(administered: $this->administering(closures: ['2026-09-13']));
+
+		$sunday = new DateTimeImmutable('2026-09-13 10:00:00');
+
+		self::assertSame(7, (int)$sunday->format('N'), 'the fixture date is a Sunday');
+		self::assertFalse($calculator->isWorkingDay(date: $sunday));
+		self::assertTrue($calculator->isWeekend(date: $sunday));
+		self::assertFalse($calculator->isHoliday(date: $sunday));
+	}//end testADayOutsideTheWorkingWeekIsNotAHoliday()
 
 	/**
 	 * The working week is configuration. An organisation working Tuesday to

@@ -104,10 +104,12 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"// The children endpoint returns a results array (empty for an",
-							"// unknown parent), never a 500.",
-							"pm.test('status is 200 or 401, never 5xx', function () {",
-							"  pm.expect([200, 401]).to.include(pm.response.code)",
+							"// The children endpoint returns a results array, never a 500. A case",
+							"// the caller may not read, an unknown one included, is refused (403)",
+							"// before any lookup, so the answer says nothing about whether it exists",
+							"// (SubCaseController::readRefusal, authz-bypass-fixes).",
+							"pm.test('status is 200, 401 or 403, never 5xx', function () {",
+							"  pm.expect([200, 401, 403]).to.include(pm.response.code)",
 							"})",
 							"if (pm.response.code === 200) {",
 							"  const body = pm.response.json()",
@@ -142,9 +144,11 @@
 						"type": "text/javascript",
 						"exec": [
 							"// A child with no resolvable parent yields 404 (404-safe path the",
-							"// breadcrumb relies on), or 401 when unauthenticated.",
-							"pm.test('status is 404 or 401, never 5xx', function () {",
-							"  pm.expect([404, 401]).to.include(pm.response.code)",
+							"// breadcrumb relies on), 401 when unauthenticated, or 403 for a child",
+							"// the caller may not read, an unknown one included: the read is refused",
+							"// before the lookup, so it does not tell whether the case exists.",
+							"pm.test('status is 404, 401 or 403, never 5xx', function () {",
+							"  pm.expect([404, 401, 403]).to.include(pm.response.code)",
 							"})"
 						]
 					}

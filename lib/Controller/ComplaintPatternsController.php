@@ -86,7 +86,7 @@ class ComplaintPatternsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $quarter = '', string $format = ''): Response {
-		$denied = $this->refuseOutsideReportingAudience(userSession: $this->userSession, audience: $this->audience);
+		$denied = $this->ensureInProcessAnalysisAudience(userSession: $this->userSession, audience: $this->audience);
 		if ($denied !== null) {
 			return $denied;
 		}

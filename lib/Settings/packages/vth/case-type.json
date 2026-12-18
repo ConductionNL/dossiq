@@ -650,7 +650,8 @@
       "name": "activiteiten",
       "propertyType": "json",
       "description": "Activiteiten uit DSO verzoek",
-      "caseType": "cde0095e-f462-5781-ae3b-3b994a56c3c4"
+      "caseType": "cde0095e-f462-5781-ae3b-3b994a56c3c4",
+      "hideOnCreate": true
     },
     {
       "id": "9d92e44f-adea-54ab-9708-b10a12e4029f",
@@ -703,7 +704,8 @@
       "name": "inspectieFases",
       "propertyType": "json",
       "description": "Lijst van inspectiefases (fundering, ruwbouw, oplevering)",
-      "caseType": "fd452b2a-0f6c-5dee-9f52-339e836567bd"
+      "caseType": "fd452b2a-0f6c-5dee-9f52-339e836567bd",
+      "hideOnCreate": true
     },
     {
       "id": "0cef59bb-7fc5-5d88-a5f0-49291de6336a",

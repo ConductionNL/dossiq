@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ final class DefaultNotificationChannels {
 	 *
 	 * @return array<int, array{name: string, filters: list<string>}> The default kanaal data
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function defaults(): array {
@@ -62,7 +62,7 @@ final class DefaultNotificationChannels {
 	 *
 	 * @return bool True when the default channels can be written
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function mappingReady(IOutput $output, ?array $channelMapping): bool {
@@ -92,7 +92,7 @@ final class DefaultNotificationChannels {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function report(IOutput $output, array $result): void {

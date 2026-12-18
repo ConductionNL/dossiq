@@ -50,7 +50,9 @@ async function openRelatedTab(page: Page, caseId: string) {
 	// REQ-CDV-16 (boards DqCase, DqCaseMore): five tabs on the strip, Related
 	// under More; openCaseTab takes the More menu when the tab is not shown.
 	await openCaseTab(page, /^(Related|Gerelateerd)/)
-	return caseStrip(page).locator('.cn-tabs__content > [role="tabpanel"]:not([hidden])')
+	return caseStrip(page).locator(
+		'.cn-tabs__content > [role="tabpanel"]:not([hidden])',
+	)
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -79,20 +81,28 @@ test.describe('Link case searches for the case to link', () => {
 	// Not a citation of related-case-linking's validation scenarios: they need the
 	// relations API to refuse a missing or unknown type and a self-relation, and
 	// this test only drives the dialog's search.
-	test('typing a title finds the other case and never offers this one', async ({ page }) => {
+	test('typing a title finds the other case and never offers this one', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		const panel = await openRelatedTab(page, cases.from)
 
-		await panel.getByRole('button', { name: /^(Link case|Zaak koppelen)$/ }).first().click()
+		await panel
+			.getByRole('button', { name: /^(Link case|Zaak koppelen)$/ })
+			.first()
+			.click()
 		const dialog = page.getByTestId('cn-action-dialog')
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		await expect(page.getByRole('dialog', { name: /^(Link case|Zaak koppelen)$/ })).toBeVisible()
+		await expect(
+			page.getByRole('dialog', { name: /^(Link case|Zaak koppelen)$/ }),
+		).toBeVisible()
 
 		// The search asks OpenRegister's case list with the typed term.
 		const field = dialog.getByTestId('cn-action-dialog-field-targetId')
 		await expect(field.getByTestId('cn-search-select')).toBeVisible()
 		const searched = page.waitForRequest(
-			(request) => isOrApiPath(request.url(), 'objects/dossiq/case')
+			(request) =>
+				isOrApiPath(request.url(), 'objects/dossiq/case')
 				&& new URL(request.url()).searchParams.get('_search') === WORD,
 			{ timeout: 20_000 },
 		)
@@ -100,7 +110,9 @@ test.describe('Link case searches for the case to link', () => {
 		await searched
 
 		const options = page.getByRole('option')
-		await expect(options.filter({ hasText: `${WORD} target` })).toHaveCount(1, { timeout: 20_000 })
+		await expect(options.filter({ hasText: `${WORD} target` })).toHaveCount(1, {
+			timeout: 20_000,
+		})
 		await expect(options.filter({ hasText: `${WORD} from` })).toHaveCount(0)
 
 		// The relation type offers the five the relations API takes, no more.
@@ -114,4 +126,3 @@ test.describe('Link case searches for the case to link', () => {
 		expect(errors, 'no dossiq errors while searching').toEqual([])
 	})
 })
-

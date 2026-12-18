@@ -1,0 +1,402 @@
+{
+    "ontvangstbevestiging|nl|minimal": {
+        "subject": "Ontvangstbevestiging zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag ontvangen en geregistreerd onder kenmerk case-uuid-1.\nWij nemen uiterlijk op 27 april 2027 een besluit op uw aanvraag. Hebben wij meer tijd nodig, dan laten wij u dat voor die datum weten.\nU volgt deze zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "ontvangstbevestiging|nl|full": {
+        "subject": "Ontvangstbevestiging zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag over een dakkapel aan de Lindelaan 4 ontvangen en geregistreerd onder kenmerk 2027-0042.\nWij hebben uw aanvraag ontvangen op 2 maart 2027 en de beslistermijn start op 3 maart 2027.\nUw aanvraag kwam binnen buiten onze openingstijden, daarom start de termijn op de eerstvolgende werkdag.\nWij nemen uiterlijk op 27 april 2027 een besluit op uw aanvraag. Hebben wij meer tijd nodig, dan laten wij u dat voor die datum weten.\nU volgt deze zaak via het burgerportaal.\nMet vragen kunt u terecht bij het team Vergunningen, 14 0123.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "ontvangstbevestiging|nl|withheld": {
+        "subject": "Er staat een bericht over uw aanvraag voor u klaar",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag ontvangen en er staat een bericht voor u klaar.\nLog in op het burgerportaal om het te lezen.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "ontvangstbevestiging|nl|withinHours": {
+        "subject": "Ontvangstbevestiging zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag over een dakkapel aan de Lindelaan 4 ontvangen en geregistreerd onder kenmerk 2027-0042.\nWij hebben uw aanvraag ontvangen op 2 maart 2027 en de beslistermijn start op 3 maart 2027.\nWij nemen uiterlijk op 27 april 2027 een besluit op uw aanvraag. Hebben wij meer tijd nodig, dan laten wij u dat voor die datum weten.\nU volgt deze zaak via het burgerportaal.\nMet vragen kunt u terecht bij het team Vergunningen, 14 0123.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "ontvangstbevestiging|nl|noReason": {
+        "subject": "Ontvangstbevestiging zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw aanvraag over een dakkapel aan de Lindelaan 4 ontvangen en geregistreerd onder kenmerk 2027-0042.\nWij hebben uw aanvraag ontvangen op 2 maart 2027 en de beslistermijn start op 3 maart 2027.\nUw aanvraag kwam binnen buiten onze openingstijden, daarom start de termijn op de eerstvolgende werkdag.\nWij nemen uiterlijk op 27 april 2027 een besluit op uw aanvraag. Hebben wij meer tijd nodig, dan laten wij u dat voor die datum weten.\nU volgt deze zaak via het burgerportaal.\nMet vragen kunt u terecht bij het team Vergunningen, 14 0123.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "ontvangstbevestiging|en|minimal": {
+        "subject": "Acknowledgement of receipt for case case-uuid-1",
+        "body": "Dear applicant,\n\nWe have received your application and registered it under reference case-uuid-1.\nWe decide on your application by 27 April 2027 at the latest. If we need more time, we tell you before that date.\nYou can follow this case in the citizen portal.\n\nKind regards",
+        "locale": "en"
+    },
+    "ontvangstbevestiging|en|full": {
+        "subject": "Acknowledgement of receipt for case 2027-0042",
+        "body": "Dear applicant,\n\nWe have received your application about een dakkapel aan de Lindelaan 4 and registered it under reference 2027-0042.\nWe received it on 2 March 2027 and the decision period starts on 3 March 2027.\nYour request arrived when we were closed, so the period starts on the first working day after it.\nWe decide on your application by 27 April 2027 at the latest. If we need more time, we tell you before that date.\nYou can follow this case in the citizen portal.\nQuestions go to het team Vergunningen, 14 0123.\n\nKind regards",
+        "locale": "en"
+    },
+    "ontvangstbevestiging|en|withheld": {
+        "subject": "A message about your application is waiting for you",
+        "body": "Dear applicant,\n\nWe have received your application and a message about it is waiting for you.\nSign in to the citizen portal to read it.\n\nKind regards",
+        "locale": "en"
+    },
+    "ontvangstbevestiging|en|withinHours": {
+        "subject": "Acknowledgement of receipt for case 2027-0042",
+        "body": "Dear applicant,\n\nWe have received your application about een dakkapel aan de Lindelaan 4 and registered it under reference 2027-0042.\nWe received it on 2 March 2027 and the decision period starts on 3 March 2027.\nWe decide on your application by 27 April 2027 at the latest. If we need more time, we tell you before that date.\nYou can follow this case in the citizen portal.\nQuestions go to het team Vergunningen, 14 0123.\n\nKind regards",
+        "locale": "en"
+    },
+    "ontvangstbevestiging|en|noReason": {
+        "subject": "Acknowledgement of receipt for case 2027-0042",
+        "body": "Dear applicant,\n\nWe have received your application about een dakkapel aan de Lindelaan 4 and registered it under reference 2027-0042.\nWe received it on 2 March 2027 and the decision period starts on 3 March 2027.\nYour request arrived when we were closed, so the period starts on the first working day after it.\nWe decide on your application by 27 April 2027 at the latest. If we need more time, we tell you before that date.\nYou can follow this case in the citizen portal.\nQuestions go to het team Vergunningen, 14 0123.\n\nKind regards",
+        "locale": "en"
+    },
+    "extension|nl|minimal": {
+        "subject": "Verlenging termijn zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak case-uuid-1 is verlengd. De nieuwe deadline is 27 april 2027.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "nl"
+    },
+    "extension|nl|full": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nDe reden: Er is advies nodig van de welstandscommissie.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "nl"
+    },
+    "extension|nl|withheld": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nDe reden: Er is advies nodig van de welstandscommissie.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "nl"
+    },
+    "extension|nl|withinHours": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nDe reden: Er is advies nodig van de welstandscommissie.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "nl"
+    },
+    "extension|nl|noReason": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "nl"
+    },
+    "extension|en|minimal": {
+        "subject": "Verlenging termijn zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak case-uuid-1 is verlengd. De nieuwe deadline is 27 april 2027.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "en"
+    },
+    "extension|en|full": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nDe reden: Er is advies nodig van de welstandscommissie.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "en"
+    },
+    "extension|en|withheld": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nDe reden: Er is advies nodig van de welstandscommissie.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "en"
+    },
+    "extension|en|withinHours": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nDe reden: Er is advies nodig van de welstandscommissie.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "en"
+    },
+    "extension|en|noReason": {
+        "subject": "Verlenging termijn zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe termijn voor zaak 2027-0042 is verlengd. De nieuwe deadline is 8 juni 2027.\nU vindt de officiele verlengingsbrief in uw burgerportaal.",
+        "locale": "en"
+    },
+    "ingebrekestelling-receipt|nl|minimal": {
+        "subject": "Bevestiging ingebrekestelling zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak case-uuid-1 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op –.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "nl"
+    },
+    "ingebrekestelling-receipt|nl|full": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "nl"
+    },
+    "ingebrekestelling-receipt|nl|withheld": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "nl"
+    },
+    "ingebrekestelling-receipt|nl|withinHours": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "nl"
+    },
+    "ingebrekestelling-receipt|nl|noReason": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "nl"
+    },
+    "ingebrekestelling-receipt|en|minimal": {
+        "subject": "Bevestiging ingebrekestelling zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak case-uuid-1 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op –.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "en"
+    },
+    "ingebrekestelling-receipt|en|full": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "en"
+    },
+    "ingebrekestelling-receipt|en|withheld": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "en"
+    },
+    "ingebrekestelling-receipt|en|withinHours": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "en"
+    },
+    "ingebrekestelling-receipt|en|noReason": {
+        "subject": "Bevestiging ingebrekestelling zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij hebben uw ingebrekestelling voor zaak 2027-0042 ontvangen.\nDe wettelijke begunstigingstermijn (AWB 4:17) eindigt op 11 mei 2027.\nIndien er voor dat moment een beschikking is afgegeven, vervalt de dwangsom.",
+        "locale": "en"
+    },
+    "hersteltermijn-request|nl|minimal": {
+        "subject": "Wij hebben nog iets nodig voor zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nWij kunnen nog niet beslissen over zaak case-uuid-1. Stuur ons:\n\nWij ontvangen dit graag voor -.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-request|nl|full": {
+        "subject": "Wij hebben nog iets nodig voor zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij kunnen nog niet beslissen over zaak 2027-0042. Stuur ons:\n- Een bouwtekening\n- Een foto van de gevel\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-request|nl|withheld": {
+        "subject": "Wij hebben nog iets nodig voor zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij kunnen nog niet beslissen over zaak 2027-0042. Stuur ons:\n- Een bouwtekening\n- Een foto van de gevel\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-request|nl|withinHours": {
+        "subject": "Wij hebben nog iets nodig voor zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij kunnen nog niet beslissen over zaak 2027-0042. Stuur ons:\n- Een bouwtekening\n- Een foto van de gevel\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-request|nl|noReason": {
+        "subject": "Wij hebben nog iets nodig voor zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij kunnen nog niet beslissen over zaak 2027-0042. Stuur ons:\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-request|en|minimal": {
+        "subject": "We need something more for case case-uuid-1",
+        "body": "Dear applicant,\n\nWe cannot decide on case case-uuid-1 yet. Please send us:\n\nWe need this by -.\nThe term for your case is paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-request|en|full": {
+        "subject": "We need something more for case 2027-0042",
+        "body": "Dear applicant,\n\nWe cannot decide on case 2027-0042 yet. Please send us:\n- Een bouwtekening\n- Een foto van de gevel\n\nWe need this by 30 March 2027.\nThe term for your case is paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-request|en|withheld": {
+        "subject": "We need something more for case 2027-0042",
+        "body": "Dear applicant,\n\nWe cannot decide on case 2027-0042 yet. Please send us:\n- Een bouwtekening\n- Een foto van de gevel\n\nWe need this by 30 March 2027.\nThe term for your case is paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-request|en|withinHours": {
+        "subject": "We need something more for case 2027-0042",
+        "body": "Dear applicant,\n\nWe cannot decide on case 2027-0042 yet. Please send us:\n- Een bouwtekening\n- Een foto van de gevel\n\nWe need this by 30 March 2027.\nThe term for your case is paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-request|en|noReason": {
+        "subject": "We need something more for case 2027-0042",
+        "body": "Dear applicant,\n\nWe cannot decide on case 2027-0042 yet. Please send us:\n\nWe need this by 30 March 2027.\nThe term for your case is paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-reminder|nl|minimal": {
+        "subject": "Herinnering over zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nWij wachten nog op wat wij u gevraagd hebben voor zaak case-uuid-1.\n\nWij ontvangen dit graag voor -.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-reminder|nl|full": {
+        "subject": "Herinnering over zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij wachten nog op wat wij u gevraagd hebben voor zaak 2027-0042.\nWij missen nog de bouwtekening.\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-reminder|nl|withheld": {
+        "subject": "Herinnering over zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij wachten nog op wat wij u gevraagd hebben voor zaak 2027-0042.\nWij missen nog de bouwtekening.\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-reminder|nl|withinHours": {
+        "subject": "Herinnering over zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij wachten nog op wat wij u gevraagd hebben voor zaak 2027-0042.\nWij missen nog de bouwtekening.\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-reminder|nl|noReason": {
+        "subject": "Herinnering over zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nWij wachten nog op wat wij u gevraagd hebben voor zaak 2027-0042.\n\nWij ontvangen dit graag voor 30 maart 2027.\nDe termijn van uw zaak staat stil tot uw antwoord binnen is (Awb 4:5).",
+        "locale": "nl"
+    },
+    "hersteltermijn-reminder|en|minimal": {
+        "subject": "A reminder about case case-uuid-1",
+        "body": "Dear applicant,\n\nWe are still waiting for what we asked you for on case case-uuid-1.\n\nWe need this by -.\nThe term for your case stays paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-reminder|en|full": {
+        "subject": "A reminder about case 2027-0042",
+        "body": "Dear applicant,\n\nWe are still waiting for what we asked you for on case 2027-0042.\nWij missen nog de bouwtekening.\n\nWe need this by 30 March 2027.\nThe term for your case stays paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-reminder|en|withheld": {
+        "subject": "A reminder about case 2027-0042",
+        "body": "Dear applicant,\n\nWe are still waiting for what we asked you for on case 2027-0042.\nWij missen nog de bouwtekening.\n\nWe need this by 30 March 2027.\nThe term for your case stays paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-reminder|en|withinHours": {
+        "subject": "A reminder about case 2027-0042",
+        "body": "Dear applicant,\n\nWe are still waiting for what we asked you for on case 2027-0042.\nWij missen nog de bouwtekening.\n\nWe need this by 30 March 2027.\nThe term for your case stays paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "hersteltermijn-reminder|en|noReason": {
+        "subject": "A reminder about case 2027-0042",
+        "body": "Dear applicant,\n\nWe are still waiting for what we asked you for on case 2027-0042.\n\nWe need this by 30 March 2027.\nThe term for your case stays paused until your answer arrives (Awb 4:5).",
+        "locale": "en"
+    },
+    "doorzending|nl|minimal": {
+        "subject": "Uw zaak case-uuid-1 is doorgestuurd",
+        "body": "Beste aanvrager,\n\nWij hebben uw zaak case-uuid-1 doorgestuurd naar de behandelende afdeling.\nZij behandelen de zaak verder. U hoeft niets opnieuw op te sturen.\nU volgt de zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "doorzending|nl|full": {
+        "subject": "Uw zaak 2027-0042 is doorgestuurd",
+        "body": "Beste aanvrager,\n\nWij hebben uw zaak 2027-0042 doorgestuurd naar de provincie Utrecht.\nZij behandelen de zaak verder. U hoeft niets opnieuw op te sturen.\nU volgt de zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "doorzending|nl|withheld": {
+        "subject": "Uw zaak 2027-0042 is doorgestuurd",
+        "body": "Beste aanvrager,\n\nWij hebben uw zaak 2027-0042 doorgestuurd naar de provincie Utrecht.\nZij behandelen de zaak verder. U hoeft niets opnieuw op te sturen.\nU volgt de zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "doorzending|nl|withinHours": {
+        "subject": "Uw zaak 2027-0042 is doorgestuurd",
+        "body": "Beste aanvrager,\n\nWij hebben uw zaak 2027-0042 doorgestuurd naar de provincie Utrecht.\nZij behandelen de zaak verder. U hoeft niets opnieuw op te sturen.\nU volgt de zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "doorzending|nl|noReason": {
+        "subject": "Uw zaak 2027-0042 is doorgestuurd",
+        "body": "Beste aanvrager,\n\nWij hebben uw zaak 2027-0042 doorgestuurd naar de provincie Utrecht.\nZij behandelen de zaak verder. U hoeft niets opnieuw op te sturen.\nU volgt de zaak via het burgerportaal.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "doorzending|en|minimal": {
+        "subject": "Your case case-uuid-1 has moved",
+        "body": "Dear applicant,\n\nWe passed your case case-uuid-1 on to de behandelende afdeling.\nThey handle it from here, and you do not need to send anything again.\nYou follow the case in the citizen portal.\n\nKind regards",
+        "locale": "en"
+    },
+    "doorzending|en|full": {
+        "subject": "Your case 2027-0042 has moved",
+        "body": "Dear applicant,\n\nWe passed your case 2027-0042 on to de provincie Utrecht.\nThey handle it from here, and you do not need to send anything again.\nYou follow the case in the citizen portal.\n\nKind regards",
+        "locale": "en"
+    },
+    "doorzending|en|withheld": {
+        "subject": "Your case 2027-0042 has moved",
+        "body": "Dear applicant,\n\nWe passed your case 2027-0042 on to de provincie Utrecht.\nThey handle it from here, and you do not need to send anything again.\nYou follow the case in the citizen portal.\n\nKind regards",
+        "locale": "en"
+    },
+    "doorzending|en|withinHours": {
+        "subject": "Your case 2027-0042 has moved",
+        "body": "Dear applicant,\n\nWe passed your case 2027-0042 on to de provincie Utrecht.\nThey handle it from here, and you do not need to send anything again.\nYou follow the case in the citizen portal.\n\nKind regards",
+        "locale": "en"
+    },
+    "doorzending|en|noReason": {
+        "subject": "Your case 2027-0042 has moved",
+        "body": "Dear applicant,\n\nWe passed your case 2027-0042 on to de provincie Utrecht.\nThey handle it from here, and you do not need to send anything again.\nYou follow the case in the citizen portal.\n\nKind regards",
+        "locale": "en"
+    },
+    "niet-ontvankelijk|nl|minimal": {
+        "subject": "Uw aanvraag case-uuid-1 is niet-ontvankelijk",
+        "body": "Beste aanvrager,\n\nWij nemen uw aanvraag case-uuid-1 niet in behandeling.\nUw aanvraag voldoet niet aan de eisen om in behandeling te worden genomen.\nU kunt bezwaar maken tegen dit besluit. In de brief staat waar en binnen welke termijn.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "niet-ontvankelijk|nl|full": {
+        "subject": "Uw aanvraag 2027-0042 is niet-ontvankelijk",
+        "body": "Beste aanvrager,\n\nWij nemen uw aanvraag 2027-0042 niet in behandeling.\nEr is advies nodig van de welstandscommissie\nU kunt bezwaar maken tegen dit besluit. In de brief staat waar en binnen welke termijn.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "niet-ontvankelijk|nl|withheld": {
+        "subject": "Uw aanvraag 2027-0042 is niet-ontvankelijk",
+        "body": "Beste aanvrager,\n\nWij nemen uw aanvraag 2027-0042 niet in behandeling.\nEr is advies nodig van de welstandscommissie\nU kunt bezwaar maken tegen dit besluit. In de brief staat waar en binnen welke termijn.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "niet-ontvankelijk|nl|withinHours": {
+        "subject": "Uw aanvraag 2027-0042 is niet-ontvankelijk",
+        "body": "Beste aanvrager,\n\nWij nemen uw aanvraag 2027-0042 niet in behandeling.\nEr is advies nodig van de welstandscommissie\nU kunt bezwaar maken tegen dit besluit. In de brief staat waar en binnen welke termijn.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "niet-ontvankelijk|nl|noReason": {
+        "subject": "Uw aanvraag 2027-0042 is niet-ontvankelijk",
+        "body": "Beste aanvrager,\n\nWij nemen uw aanvraag 2027-0042 niet in behandeling.\nUw aanvraag voldoet niet aan de eisen om in behandeling te worden genomen.\nU kunt bezwaar maken tegen dit besluit. In de brief staat waar en binnen welke termijn.\n\nMet vriendelijke groet",
+        "locale": "nl"
+    },
+    "niet-ontvankelijk|en|minimal": {
+        "subject": "We are not considering your application case-uuid-1",
+        "body": "Dear applicant,\n\nWe are not taking your application case-uuid-1 into consideration.\nYour application does not meet the conditions for us to consider it.\nYou can object to this decision. The letter says where and within how long.\n\nKind regards",
+        "locale": "en"
+    },
+    "niet-ontvankelijk|en|full": {
+        "subject": "We are not considering your application 2027-0042",
+        "body": "Dear applicant,\n\nWe are not taking your application 2027-0042 into consideration.\nEr is advies nodig van de welstandscommissie\nYou can object to this decision. The letter says where and within how long.\n\nKind regards",
+        "locale": "en"
+    },
+    "niet-ontvankelijk|en|withheld": {
+        "subject": "We are not considering your application 2027-0042",
+        "body": "Dear applicant,\n\nWe are not taking your application 2027-0042 into consideration.\nEr is advies nodig van de welstandscommissie\nYou can object to this decision. The letter says where and within how long.\n\nKind regards",
+        "locale": "en"
+    },
+    "niet-ontvankelijk|en|withinHours": {
+        "subject": "We are not considering your application 2027-0042",
+        "body": "Dear applicant,\n\nWe are not taking your application 2027-0042 into consideration.\nEr is advies nodig van de welstandscommissie\nYou can object to this decision. The letter says where and within how long.\n\nKind regards",
+        "locale": "en"
+    },
+    "niet-ontvankelijk|en|noReason": {
+        "subject": "We are not considering your application 2027-0042",
+        "body": "Dear applicant,\n\nWe are not taking your application 2027-0042 into consideration.\nYour application does not meet the conditions for us to consider it.\nYou can object to this decision. The letter says where and within how long.\n\nKind regards",
+        "locale": "en"
+    },
+    "dwangsom-payment|nl|minimal": {
+        "subject": "Uitbetaling dwangsom zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 0,00 voor zaak case-uuid-1 is overgemaakt.\nOnder betalingsreferentie –.",
+        "locale": "nl"
+    },
+    "dwangsom-payment|nl|full": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "nl"
+    },
+    "dwangsom-payment|nl|withheld": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "nl"
+    },
+    "dwangsom-payment|nl|withinHours": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "nl"
+    },
+    "dwangsom-payment|nl|noReason": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "nl"
+    },
+    "dwangsom-payment|en|minimal": {
+        "subject": "Uitbetaling dwangsom zaak case-uuid-1",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 0,00 voor zaak case-uuid-1 is overgemaakt.\nOnder betalingsreferentie –.",
+        "locale": "en"
+    },
+    "dwangsom-payment|en|full": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "en"
+    },
+    "dwangsom-payment|en|withheld": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "en"
+    },
+    "dwangsom-payment|en|withinHours": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "en"
+    },
+    "dwangsom-payment|en|noReason": {
+        "subject": "Uitbetaling dwangsom zaak 2027-0042",
+        "body": "Beste aanvrager,\n\nDe dwangsom van EUR 1.425,00 voor zaak 2027-0042 is overgemaakt.\nOnder betalingsreferentie DW-2027-0042.",
+        "locale": "en"
+    }
+}

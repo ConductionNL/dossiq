@@ -32,16 +32,15 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Lists, creates and deletes besluitinformatieobjecten.
@@ -64,10 +63,14 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync Keeps the Documenten register in step.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly BrcCrossRegisterSyncInterface $sync,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -82,6 +85,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function index(IRequest $request): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -90,7 +94,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 
 		try {
 			$objects = $this->searchLinks(bio: $bio);
-			$baseUrl = $this->zgwService->buildBaseUrl($request, self::ZGW_API, 'besluitinformatieobjecten');
+			$baseUrl = $this->zgwService->requestParts()->baseUrl($request, self::ZGW_API, 'besluitinformatieobjecten');
 			$mapped = $this->mapOutbound(objects: $objects, mappingConfig: $bio->mappingConfig, baseUrl: $baseUrl);
 
 			return new JSONResponse(data: $mapped);
@@ -139,6 +143,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function create(IRequest $request): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -161,23 +166,20 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 */
 	private function createChecked(BioRequest $bio): JSONResponse {
 		$mappingConfig = $bio->mappingConfig;
-		$body = $this->zgwService->getRequestBody($bio->request);
+		$body = $this->zgwService->requestParts()->body($bio->request);
 
 		$ruleResult = $this->validateCreate(body: $body, bio: $bio);
 		if ($ruleResult['valid'] === false) {
-			return new JSONResponse(data: $this->zgwService->buildValidationError($ruleResult), statusCode: $ruleResult['status']);
+			return new JSONResponse(data: $this->zgwService->errorAnswers()->validationError($ruleResult), statusCode: $ruleResult['status']);
 		}
 
 		$enrichedBody = $ruleResult['enrichedBody'];
 
 		// Create the BIO via standard mapping flow.
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig);
-		$englishData = $this->zgwService->applyInboundMapping(body: $enrichedBody, mapping: $inboundMapping, mappingConfig: $mappingConfig);
-
-		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
-		if (is_array($englishData) === false) {
-			return new JSONResponse(data: ['detail' => 'Invalid mapping result'], statusCode: Http::STATUS_BAD_REQUEST);
-		}
+		$englishData = $this->zgwService->fieldMapping()->inboundFor(
+			body: $enrichedBody,
+			mappingConfig: $mappingConfig
+		);
 
 		$objectData = $this->saveCreated(bio: $bio, englishData: $englishData);
 
@@ -199,7 +201,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$check->objectService = $bio->objectService;
 		$check->mappingConfig = $bio->mappingConfig;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end validateCreate()
 
 	/**
@@ -211,12 +213,10 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 * @return array<string, mixed> The stored BIO.
 	 */
 	private function saveCreated(BioRequest $bio, array $englishData): array {
-		$object = $bio->objectService->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $bio->mappingConfig['sourceRegister'],
-					schema: $bio->mappingConfig['sourceSchema']
-				))
+		$object = (new MappedObjectCalls())->save(
+			objectService: $bio->objectService,
+			data: $englishData,
+			mapping: $bio->mappingConfig
 		);
 
 		return $this->objectToArray(row: $object);
@@ -236,11 +236,9 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$resource = 'besluitinformatieobjecten';
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
 
-		$baseUrl = $this->zgwService->buildBaseUrl($bio->request, self::ZGW_API, $resource);
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
-		$mapped = $this->zgwService->applyOutboundMapping(
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($bio->request, self::ZGW_API, $resource);
+		$mapped = $this->zgwService->fieldMapping()->outboundFor(
 			objectData: $objectData,
-			mapping: $outboundMapping,
 			mappingConfig: $mappingConfig,
 			baseUrl: $baseUrl
 		);
@@ -252,7 +250,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 			$this->sync->createOioInDrc(decisionUrl: $decisionUrl, ioUrl: $ioUrl);
 		}
 
-		$this->zgwService->publishNotification(
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			$resource,
 			$baseUrl . '/' . $objectUuid,
@@ -272,6 +270,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function destroy(IRequest $request, string $uuid): JSONResponse {
 		$bio = $this->bioRequest(request: $request);
 		if ($bio instanceof JSONResponse) {
@@ -288,12 +287,12 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		try {
 			[$decisionUrl, $ioUrl] = $this->deleteBio(bio: $bio, bioObj: $bioObj, uuid: $uuid);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete BIO', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete BIO', object: $object);
 		}
 
 		$this->deleteMatchingOio(decisionUrl: $decisionUrl, ioUrl: $ioUrl);
 
-		$this->zgwService->notifyDeleted(request: $request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$this->zgwService->notifications()->deleted(request: $request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end destroy()
@@ -312,19 +311,17 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	private function readBio(BioRequest $bio, string $uuid, string $object): mixed {
 		try {
 			// Read the BIO to get besluit URL before deletion.
-			$bioObj = $bio->objectService->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $bio->mappingConfig['sourceRegister'],
-					schema: $bio->mappingConfig['sourceSchema']
-				)
+			$bioObj = (new MappedObjectCalls())->find(
+				objectService: $bio->objectService,
+				uuid: $uuid,
+				mapping: $bio->mappingConfig
 			);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete BIO', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete BIO', object: $object);
 		}
 
 		if ($bioObj === null) {
-			return $this->zgwService->notFoundResponse();
+			return $this->zgwService->errorAnswers()->notFound();
 		}
 
 		return $bioObj;
@@ -348,7 +345,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$decisionUuid = $bioData['decision'] ?? '';
 		$decisionUrl = '';
 		if ($decisionUuid !== '') {
-			$decisionUrl = $this->zgwService->buildBaseUrl(
+			$decisionUrl = $this->zgwService->requestParts()->baseUrl(
 				$bio->request,
 				self::ZGW_API,
 				'besluiten'
@@ -358,7 +355,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$ioUrl = $bioData['document'] ?? '';
 
 		// Delete the BIO.
-		$bio->objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
+		(new MappedObjectCalls())->delete(objectService: $bio->objectService, uuid: $uuid);
 
 		return [$decisionUrl, $ioUrl];
 	}//end deleteBio()
@@ -371,15 +368,15 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 * @return BioRequest|JSONResponse
 	 */
 	private function bioRequest(IRequest $request): BioRequest|JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$resource = 'besluitinformatieobjecten';
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		return new BioRequest(request: $request, objectService: $objectService, mappingConfig: $mappingConfig);

@@ -25,7 +25,7 @@
  *
  * @spec exclude A declaration-only mirror of another app's event contract, not
  * behaviour of this one; the dossiq side it lets the analysers see is specified
- * in openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md.
+ * in openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md.
  */
 
 declare(strict_types=1);

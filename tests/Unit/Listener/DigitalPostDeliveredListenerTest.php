@@ -148,6 +148,41 @@ class DigitalPostDeliveredListenerTest extends TestCase {
 	}//end testASimulatedSendIsPassedThroughAsSimulated()
 
 	/**
+	 * An event from an integriq that does not say whether it simulated is
+	 * recorded as a real send, with no error.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutTheSimulatedFlagIsRecordedAsReal(): void {
+		$this->berichtenbox->expects($this->once())
+			->method('recordDeliveryStatus')
+			->with('dp-9', 'delivered', '', false)
+			->willReturn(true);
+
+		$this->listener()->handle(
+			new class extends Event {
+				/**
+				 * The message id.
+				 *
+				 * @return string
+				 */
+				public function getMessageId(): string {
+					return 'dp-9';
+				}
+
+				/**
+				 * The status.
+				 *
+				 * @return string
+				 */
+				public function getStatus(): string {
+					return 'delivered';
+				}
+			}
+		);
+	}//end testAnEventWithoutTheSimulatedFlagIsRecordedAsReal()
+
+	/**
 	 * An event of another shape is ignored rather than guessed at.
 	 *
 	 * @return void

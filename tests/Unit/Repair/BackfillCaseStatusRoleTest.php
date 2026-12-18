@@ -310,4 +310,20 @@ final class BackfillCaseStatusRoleTest extends TestCase {
 
 		(new BackfillCaseStatusRole($settings, $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testWithoutOpenRegisterItSkips()
+
+	/**
+	 * The step names itself, and writes the role of the case's status only when the case lacks it.
+	 *
+	 * @return void
+	 */
+	public function testTheNameAndTheRoleToWrite(): void {
+		$step = new BackfillCaseStatusRole($this->createMock(SettingsService::class), $this->createMock(LoggerInterface::class));
+		$roles = ['st-1' => 'intake', 'st-2' => 'decision'];
+
+		$this->assertSame('Give existing cases the role of the status they sit in (statusRole)', $step->getName());
+		$this->assertSame('intake', $step->roleToWrite(['status' => 'st-1'], $roles));
+		$this->assertSame('decision', $step->roleToWrite(['status' => ['id' => 'st-2'], 'statusRole' => 'intake'], $roles));
+		$this->assertSame('', $step->roleToWrite(['status' => 'st-1', 'statusRole' => 'intake'], $roles));
+		$this->assertSame('', $step->roleToWrite(['status' => 'st-unknown'], $roles));
+	}//end testTheNameAndTheRoleToWrite()
 }//end class

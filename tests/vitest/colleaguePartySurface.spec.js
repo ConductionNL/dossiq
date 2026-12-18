@@ -6,7 +6,7 @@
  * its picker offers residents, organisations and colleagues, so a colleague
  * (the colleague party schema) can be added to a case.
  *
- * @spec openspec/changes/colleague-party/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
  */
 
 import fs from 'fs'
@@ -53,7 +53,14 @@ describe.each([
 ])('%s parties card', (file, id) => {
 	it('adds residents, organisations and colleagues', () => {
 		const sources = widgetById(read(file), id).content.manage.add.sources
-		expect(sources.map((source) => source.schema)).toEqual(['brpPerson', 'kvkCompany', 'colleague'])
-		expect(sources[2]).toMatchObject({ register: 'dossiq', title: '{displayName}' })
+		expect(sources.map((source) => source.schema)).toEqual([
+			'brpPerson',
+			'kvkCompany',
+			'colleague',
+		])
+		expect(sources[2]).toMatchObject({
+			register: 'dossiq',
+			title: '{displayName}',
+		})
 	})
 })

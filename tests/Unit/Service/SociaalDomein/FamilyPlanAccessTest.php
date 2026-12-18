@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\SociaalDomein;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SociaalDomein\FamilyPlanAccess;
 use OCA\Dossiq\Service\SociaalDomein\SociaalDomeinStore;
 use OCP\IUser;
@@ -72,12 +72,12 @@ class FamilyPlanAccessTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		/** @var CaseAccessGuard&MockObject $guard */
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		/** @var CaseAccessQuestion&MockObject $guard */
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			fn (string $caseId, IUser $user): bool => in_array($caseId, $this->readable, true)
 		);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$guard->method('allowsHandle')->willReturnCallback(
 			fn (string $caseId, IUser $user): bool => in_array($caseId, $this->writable, true)
 		);
 

@@ -21,6 +21,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -42,10 +45,10 @@ class ZgwCommunicationChannelBoundaryTest extends TestCase {
 	private function service(array $mapped): ZgwService {
 		$reflection = new ReflectionClass(ZgwService::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('mappingService');
+		$property = $reflection->getProperty('fieldMapping');
 		$property->setValue(
 			$service,
-			new class($mapped) {
+			new ZgwFieldMapping(mappingService: new class($mapped) {
 				/**
 				 * @param array<string, mixed> $mapped The output.
 				 */
@@ -61,7 +64,7 @@ class ZgwCommunicationChannelBoundaryTest extends TestCase {
 				public function executeMapping(mixed $mapping, array $input): array {
 					return $this->mapped;
 				}
-			}
+			})
 		);
 
 		return $service;
@@ -74,11 +77,7 @@ class ZgwCommunicationChannelBoundaryTest extends TestCase {
 	 */
 	public function testAZaakWithAChannelUrlIsWrittenWithASlug(): void {
 		$url = 'https://referentielijsten.example/api/v1/communicatiekanalen/1';
-		$mapped = $this->service(mapped: ['title' => 'Kapvergunning'])->applyInboundMapping(
-			body: ['omschrijving' => 'Kapvergunning', 'communicatiekanaal' => $url],
-			mapping: new \stdClass(),
-			mappingConfig: ['zgwResource' => 'zaak']
-		);
+		$mapped = $this->service(mapped: ['title' => 'Kapvergunning'])->fieldMapping()->inbound(body: ['omschrijving' => 'Kapvergunning', 'communicatiekanaal' => $url], inbound: new ZgwInboundMapping(mapping: new \stdClass(), mappingConfig: ['zgwResource' => 'zaak']));
 
 		$this->assertSame('zgw-api', $mapped['communicationChannel']);
 		$this->assertSame($url, $mapped['communicationChannelSource']);
@@ -92,20 +91,10 @@ class ZgwCommunicationChannelBoundaryTest extends TestCase {
 	 */
 	public function testAZaakAnswersWithItsUrlAndOtherResourcesAreLeftAlone(): void {
 		$url = 'https://referentielijsten.example/api/v1/communicatiekanalen/1';
-		$zaak = $this->service(mapped: ['url' => 'u'])->applyOutboundMapping(
-			objectData: ['communicationChannel' => 'zgw-api', 'communicationChannelSource' => $url],
-			mapping: new \stdClass(),
-			mappingConfig: ['zgwResource' => 'zaak'],
-			baseUrl: 'https://nc.example/zaken'
-		);
+		$zaak = $this->service(mapped: ['url' => 'u'])->fieldMapping()->outbound(objectData: ['communicationChannel' => 'zgw-api', 'communicationChannelSource' => $url], outbound: new ZgwOutboundMapping(mapping: new \stdClass(), mappingConfig: ['zgwResource' => 'zaak'], baseUrl: 'https://nc.example/zaken'));
 		$this->assertSame($url, $zaak['communicatiekanaal']);
 
-		$status = $this->service(mapped: ['url' => 'u'])->applyOutboundMapping(
-			objectData: ['communicationChannel' => 'zgw-api'],
-			mapping: new \stdClass(),
-			mappingConfig: ['zgwResource' => 'status'],
-			baseUrl: 'https://nc.example/zaken'
-		);
+		$status = $this->service(mapped: ['url' => 'u'])->fieldMapping()->outbound(objectData: ['communicationChannel' => 'zgw-api'], outbound: new ZgwOutboundMapping(mapping: new \stdClass(), mappingConfig: ['zgwResource' => 'status'], baseUrl: 'https://nc.example/zaken'));
 		$this->assertArrayNotHasKey('communicatiekanaal', $status);
 	}//end testAZaakAnswersWithItsUrlAndOtherResourcesAreLeftAlone()
 }//end class

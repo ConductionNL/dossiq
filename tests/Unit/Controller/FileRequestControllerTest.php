@@ -12,7 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\FileRequestController;
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\People\FileRequestService;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCP\AppFramework\Http;
@@ -48,9 +48,9 @@ class FileRequestControllerTest extends TestCase {
 	/**
 	 * Whether the handler may see the case.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $access;
+	private CaseAccessQuestion&MockObject $access;
 
 	/**
 	 * The controller under test.
@@ -87,9 +87,9 @@ class FileRequestControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$this->session = $session;
 
-		$this->access = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
-		$this->access->method('hasCaseMutationAccess')->willReturn(true);
+		$this->access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->access->method('allowsRead')->willReturn(true);
+		$this->access->method('allowsHandle')->willReturn(true);
 
 		$this->controller = new FileRequestController(
 			request: $this->createMock(originalClassName: IRequest::class),
@@ -286,9 +286,9 @@ class FileRequestControllerTest extends TestCase {
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 	 */
 	public function testACaseTheHandlerCannotSeeAnswersNotFound(): void {
-		$access = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$access->method('hasCaseReadAccess')->willReturn(false);
-		$access->method('hasCaseMutationAccess')->willReturn(false);
+		$access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$access->method('allowsRead')->willReturn(false);
+		$access->method('allowsHandle')->willReturn(false);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('outsider');
 		$session = $this->createMock(originalClassName: IUserSession::class);

@@ -8,7 +8,7 @@
  * stored, leaves a draft alone, and queues the dossier link once the case
  * exists.
  *
- * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+ * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
  * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class CaseTypeIntakeListenerTest extends TestCase {
 

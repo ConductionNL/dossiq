@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanGoalsInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseReasonReaderInterface;
 use OCP\AppFramework\Controller;
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Read and add the goals of one case.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 class CaseGoalController extends Controller {
 
@@ -58,7 +58,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @param IRequest          $request         Inbound request.
 	 * @param IUserSession      $userSession     Current user session.
-	 * @param CaseAccessGuardInterface   $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface   $caseAccessGuard Per-case authorization (fails closed).
 	 * @param CasePlanGoalsInterface     $goals           The goal store's rules.
 	 * @param PauseReasonReaderInterface $caseTypes       The one walk from a case to its case type.
 	 * @param LoggerInterface   $logger          Logger.
@@ -66,7 +66,7 @@ class CaseGoalController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly CasePlanGoalsInterface $goals,
 		private readonly PauseReasonReaderInterface $caseTypes,
 		private readonly LoggerInterface $logger,
@@ -77,13 +77,13 @@ class CaseGoalController extends Controller {
 	/**
 	 * The case's goals, and the case type's prompt for a case without any.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`, before the read.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`, before the read.
 	 *
 	 * @param string $caseId Case UUID.
 	 *
 	 * @return JSONResponse `{ results, prompt }`, or the refusal.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
+	 * @spec openspec/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
 	 */
 	#[NoAdminRequired]
 	public function index(string $caseId): JSONResponse {
@@ -92,7 +92,7 @@ class CaseGoalController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -115,13 +115,13 @@ class CaseGoalController extends Controller {
 	/**
 	 * Add a goal to the case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`, before the write.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`, before the write.
 	 *
 	 * @param string $caseId Case UUID.
 	 *
 	 * @return JSONResponse The stored goal, or the refusal.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
+	 * @spec openspec/specs/case-goals/spec.md#requirement-goals-are-read-and-written-through-the-cases-own-access
 	 */
 	#[NoAdminRequired]
 	public function create(string $caseId): JSONResponse {
@@ -159,7 +159,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @return JSONResponse The closed goal, or the refusal.
 	 *
-	 * @spec openspec/changes/case-goals/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-11-16-case-goals/tasks.md#2.1
 	 */
 	#[NoAdminRequired]
 	public function close(string $caseId, string $goalId): JSONResponse {
@@ -192,7 +192,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+	 * @spec openspec/specs/case-goals/spec.md
 	 */
 	private function broke(string $op, Throwable $e): JSONResponse {
 		$this->logger->error('CaseGoalController: ' . $op . ' failed', ['exception' => $e->getMessage()]);
@@ -216,7 +216,7 @@ class CaseGoalController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 

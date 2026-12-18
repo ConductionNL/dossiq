@@ -17,7 +17,7 @@
  * mapping and only this app decides which of it to put on screen. So the
  * thing worth asserting here is that the two halves agree.
  *
- * @spec openspec/changes/task-search-fields/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import { indexSources } from '@conduction/nextcloud-vue/src/composables/indexSources.js'

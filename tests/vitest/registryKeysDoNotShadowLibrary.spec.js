@@ -18,8 +18,13 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const source = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
-const body = source.slice(source.indexOf('const registry = {'), source.indexOf('export default registry'))
-const keys = [...body.matchAll(/^\t'?([A-Za-z0-9-]+)'?: \{/gm)].map((match) => match[1])
+const body = source.slice(
+	source.indexOf('const registry = {'),
+	source.indexOf('export default registry'),
+)
+const keys = [...body.matchAll(/^\t'?([A-Za-z0-9-]+)'?: \{/gm)].map(
+	(match) => match[1],
+)
 
 describe('the dossiq widget registry', () => {
 	it('is read', () => {
@@ -31,8 +36,12 @@ describe('the dossiq widget registry', () => {
 	})
 
 	it('renders the case Review tab with the dossiq panel under its own key', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-		const found = JSON.stringify(manifest).match(/"id":"case-document-review","type":"([^"]+)"/)
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+		)
+		const found = JSON.stringify(manifest).match(
+			/"id":"case-document-review","type":"([^"]+)"/,
+		)
 
 		expect(found && found[1]).toBe('document-relevance-review')
 		expect(keys).toContain('document-relevance-review')

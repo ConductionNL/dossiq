@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Related card's fact lines (board DqComplaints Gerelateerd).
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class CaseRelatedFactsTest extends TestCase {
 

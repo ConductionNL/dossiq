@@ -38,7 +38,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubCaseController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SubCaseService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -78,9 +78,9 @@ class SubCaseControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The controller under test.
@@ -100,7 +100,7 @@ class SubCaseControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->subCaseService = $this->createMock(SubCaseService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new SubCaseController(
 			request: $this->request,
@@ -160,7 +160,7 @@ class SubCaseControllerContractTest extends TestCase {
 			'childCaseTypeId' => 'ct-deelzaak',
 			'object' => ['title' => 'Deelzaak'],
 		]);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$this->subCaseService->expects($this->never())->method('createSubCase');
 
 		$response = $this->controller->create();
@@ -182,7 +182,7 @@ class SubCaseControllerContractTest extends TestCase {
 			'childCaseTypeId' => 'ct-deelzaak',
 			'object' => ['title' => 'Deelzaak'],
 		]);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->subCaseService->method('createSubCase')->willReturn(
 			[
 				'ok' => true,
@@ -217,6 +217,21 @@ class SubCaseControllerContractTest extends TestCase {
 	}//end testCreateRefusesAnIncompleteBodyWith400()
 
 	/**
+	 * create() refuses a body without `object` with 400, not a later 409 create_failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deelzaak-support/spec.md
+	 */
+	public function testCreateRefusesABodyWithoutAnObjectWith400(): void {
+		$this->signIn();
+		$this->withRequestParams(['parentCaseUuid' => 'parent-1', 'childCaseTypeId' => 'type-1']);
+		$this->subCaseService->expects($this->never())->method('createSubCase');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->create()->getStatus());
+	}//end testCreateRefusesABodyWithoutAnObjectWith400()
+
+	/**
 	 * Both endpoints refuse an anonymous caller with 401 and read nothing.
 	 *
 	 * @return void
@@ -248,7 +263,7 @@ class SubCaseControllerContractTest extends TestCase {
 
 		$seen = [];
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->willReturnCallback(
 				static function (string $caseId, IUser $user) use (&$seen): bool {
 					$seen = ['caseId' => $caseId, 'uid' => $user->getUID()];
@@ -276,7 +291,7 @@ class SubCaseControllerContractTest extends TestCase {
 	 */
 	public function testParentResolvesTheParentFromTheChildUuidAndAnswers404WhenThereIsNone(): void {
 		$this->signIn(uid: 'handler-1');
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$asked = [];
 		$this->subCaseService->expects($this->exactly(2))
@@ -354,7 +369,7 @@ class SubCaseControllerContractTest extends TestCase {
 	 * SOMEONE is signed in, then answers with the sub-case count of every uuid
 	 * the caller cares to name. Every one of its siblings on this controller —
 	 * `list()`, `parent()`, `validate()`, `unlink()` — calls
-	 * `CaseAccessGuard::hasCaseReadAccess()` (or the mutation equivalent) first,
+	 * `CaseAccessQuestion::allowsRead()` (or the mutation equivalent) first,
 	 * and `validate()` carries an explicit comment about not becoming an
 	 * "existence oracle over every case on the instance". `counts()` is exactly
 	 * that oracle at a lower resolution: a count of 0 for an unknown uuid and a
@@ -372,8 +387,8 @@ class SubCaseControllerContractTest extends TestCase {
 		$this->signIn(uid: 'unrelated-user');
 		$this->withRequestParams(['ids' => 'someone-elses-case,another-tenants-case']);
 
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
 		$this->subCaseService->method('getSubCaseCounts')->willReturn(
 			['someone-elses-case' => 4, 'another-tenants-case' => 0]
 		);

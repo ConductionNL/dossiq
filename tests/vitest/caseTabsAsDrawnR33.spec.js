@@ -14,7 +14,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+)
 
 /**
  * The widget with this id anywhere in the layout.
@@ -45,8 +47,10 @@ describe('case cards as drawn (r33)', () => {
 		expect(map.content.markers.popupField).toBe('label')
 	})
 
-	it('names the Behandeling team by the case group\'s display name', () => {
-		const team = widget('side-handling').content.fields.find((field) => field.label === 'Team')
+	it("names the Behandeling team by the case group's display name", () => {
+		const team = widget('side-handling').content.fields.find(
+			(field) => field.label === 'Team',
+		)
 		expect(team).toMatchObject({ path: 'assignedGroup', format: 'group' })
 	})
 

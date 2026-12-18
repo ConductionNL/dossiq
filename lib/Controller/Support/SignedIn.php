@@ -47,7 +47,7 @@ final class SignedIn {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(IUserSession $session): ?JSONResponse {
 		if ($session->getUser() === null) {

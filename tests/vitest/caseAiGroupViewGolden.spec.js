@@ -21,7 +21,13 @@ describe('groupView', () => {
 			{ declared: 'true' },
 			{ declared: true },
 			{ declared: true, available: true, group: null },
-			{ declared: true, available: true, group: 'x', reason: 'busy', gate: 'hermiq.reports' },
+			{
+				declared: true,
+				available: true,
+				group: 'x',
+				reason: 'busy',
+				gate: 'hermiq.reports',
+			},
 			{ declared: true, available: false, group: {}, reason: '' },
 			{ declared: true, available: true, group: {} },
 			{
@@ -38,7 +44,11 @@ describe('groupView', () => {
 					],
 				},
 			},
-			{ declared: true, available: true, group: { count: 3, nearDuplicates: 'r1' } },
+			{
+				declared: true,
+				available: true,
+				group: { count: 3, nearDuplicates: 'r1' },
+			},
 		]
 		expect(answers.map((answer) => groupView(answer))).toMatchSnapshot()
 	})

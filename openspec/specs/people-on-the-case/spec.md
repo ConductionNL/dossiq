@@ -89,6 +89,7 @@ The Files tab's New menu SHALL offer "Request a file from a party". The dialog S
 - **THEN** that person MUST be listed, not selectable, with the reason beside them
 
 #### Scenario: REQ-POC-005c A person who is not on the case is refused
+@e2e exclude The file request dialog lists only the people linked to the case, so a browser cannot name somebody who is not on it; the refusal is an API answer (404, no share). Pinned by tests/Unit/Service/People/FileRequestServiceTest.php testSomebodyWhoIsNotOnTheCaseIsRefused; the 404 belongs in the Newman collection.
 - **WHEN** a request names a person with no link to the case
 - **THEN** the response MUST be 404 and no share MUST be created
 
@@ -192,6 +193,33 @@ started by an administrator naming the person.
 - **GIVEN** a completed leaver handover
 - **WHEN** a case that moved is opened
 - **THEN** it SHALL record that it moved, from whom, and by whose act
+
+### Requirement: A leaver's open work is counted for integriq's directory sync (REQ-HAND-08)
+
+When integriq's directory sync or a SCIM deactivate removes an account, it
+dispatches `OCA\Integriq\Event\OpenWorkQueryEvent` and reports `unknown` for
+every app that does not answer. dossiq SHALL answer with the number of items
+REQ-HAND-07's preview counts for that account: the open cases they handle, the
+cases they coordinate and their open tasks. It SHALL count as the background
+service account, because the caller has no handler session. It SHALL NOT answer
+when it cannot count, so that a failure reads as `unknown` and never as zero.
+Answering SHALL move nothing.
+
+#### Scenario: a leaver's open work is reported by count
+@e2e exclude integriq dispatches the event from a directory run or a SCIM call, which no browser drives; tests/Unit/Listener/OpenWorkQueryListenerTest.php covers it.
+
+- **GIVEN** a removed account that handles two open cases, coordinates one and holds three open tasks
+- **WHEN** integriq asks for the account's open work
+- **THEN** dossiq SHALL answer `6` under its app id
+- **AND** no case or task SHALL change hands
+
+#### Scenario: a count that cannot be made stays unknown
+@e2e exclude Same reason; covered by tests/Unit/Listener/OpenWorkQueryListenerTest.php.
+
+- **GIVEN** the background service account is not configured, or the case read fails
+- **WHEN** integriq asks for a removed account's open work
+- **THEN** dossiq SHALL NOT answer
+- **AND** a warning SHALL be logged naming the account
 
 ### Requirement: The case schema's role vocabulary survives a rewrite of the schema
 

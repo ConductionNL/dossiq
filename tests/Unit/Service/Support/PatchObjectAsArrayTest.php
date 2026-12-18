@@ -45,6 +45,34 @@ class PatchingHost {
 			changes: $changes
 		);
 	}
+
+	/**
+	 * Call the unscoped patch seam.
+	 *
+	 * @param object               $objectService The object service.
+	 * @param array<string, mixed> $changes       The fields to write.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function patchUnscoped(object $objectService, array $changes): ?array {
+		return $this->patchObjectAsArrayUnscoped(objectService: $objectService, target: ['dossiq', 'consultation'], id: 'obj-1', changes: $changes);
+	}
+
+	/**
+	 * Call the stored-read seam.
+	 *
+	 * @param object $objectService The object service.
+	 * @param bool   $scoped        Whether the read keeps RBAC and tenancy.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function stored(object $objectService, bool $scoped): ?array {
+		if ($scoped === false) {
+			return $this->findStoredObjectAsArrayUnscoped(objectService: $objectService, register: 'dossiq', schema: 'consultation', id: 'obj-1');
+		}
+
+		return $this->findStoredObjectAsArray(objectService: $objectService, register: 'dossiq', schema: 'consultation', id: 'obj-1');
+	}
 }//end class
 
 /**
@@ -177,4 +205,53 @@ class PatchObjectAsArrayTest extends TestCase {
 		(new PatchingHost())->patch(objectService: $objectService, changes: ['status' => 'closed']);
 
 	}//end testAServiceWithNoSeamIsRefused()
+	/**
+	 * The unscoped patch reads past RBAC and tenancy and refuses a row that is not there,
+	 * saving nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnscopedPatchOfAMissingRowIsRefused(): void {
+		$objectService = new class {
+			public array $finds = [];
+
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$this->finds[] = [$id, $options?->register, $options?->schema, $_rbac, $_multitenancy];
+				throw new \OCP\AppFramework\Db\DoesNotExistException('gone');
+			}
+
+			public function saveObject(array $object, mixed ...$rest): array {
+				throw new RuntimeException('nothing may be saved when the read found nothing');
+			}
+		};
+
+		try {
+			(new PatchingHost())->patchUnscoped(objectService: $objectService, changes: ['status' => 'closed']);
+			self::fail('a missing row must be refused');
+		} catch (RuntimeException $e) {
+			self::assertSame('object_not_found_for_partial_write', $e->getMessage());
+		}
+
+		self::assertSame([['obj-1', 'dossiq', 'consultation', false, false]], $objectService->finds);
+	}//end testAnUnscopedPatchOfAMissingRowIsRefused()
+
+	/**
+	 * A stored read of a row that does not exist answers null, scoped or not, without a render.
+	 *
+	 * @return void
+	 */
+	public function testAStoredReadOfAMissingRowIsNull(): void {
+		$objectService = new class {
+			public array $finds = [];
+
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$this->finds[] = [$options?->render, $_rbac, $_multitenancy];
+				throw new \OCP\AppFramework\Db\DoesNotExistException('gone');
+			}
+		};
+
+		self::assertNull((new PatchingHost())->stored(objectService: $objectService, scoped: true));
+		self::assertNull((new PatchingHost())->stored(objectService: $objectService, scoped: false));
+		self::assertSame([[false, true, true], [false, false, false]], $objectService->finds);
+	}//end testAStoredReadOfAMissingRowIsNull()
 }//end class

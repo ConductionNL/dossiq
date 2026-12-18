@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Task\TaskDeclaration
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowJsonProperty
  * @uses \OCA\Dossiq\Service\Task\TaskFormAt
+ * @uses \OCA\Dossiq\Service\Task\TaskKeyAt
  */
 class TaskDeclarationValidatorPublishTest extends TestCase {
 

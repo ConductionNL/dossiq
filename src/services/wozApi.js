@@ -9,7 +9,7 @@
  *
  * Deliberately NOT wired to the public WOZ-waardeloket (wozwaardeloket.nl)
  * — it has no programmatic API (web-only individual-consultation viewer) —
- * see openspec/changes/brk-woz-register-adapters/design.md Decision 2.
+ * see openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md Decision 2.
  *
  * No UI component consumes this yet — mirrors the BAG/BRP/KvK precedent.
  *
@@ -19,7 +19,7 @@
  * Callers should branch on `lookupStatus`, not on HTTP status, except for
  * 400 (malformed request) and 401 (no session).
  *
- * @see openspec/changes/brk-woz-register-adapters/design.md
+ * @see openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md
  */
 
 import axios from '@nextcloud/axios'

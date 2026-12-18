@@ -32,7 +32,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/status-capacity-limit/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,9 @@ class CapacityGuardWiringTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const ASSEMBLERS = [
-		'lib/Service/StatusTransitionService.php',
+		// The move's guards: the case edge guard, which the engine runs through
+		// GuardedMove and OpenRegister's edges lifecycle runs on its own.
+		'lib/Lifecycle/CaseEdgeGuard.php',
 		'lib/Service/Transitions/OfferedTransitions.php',
 	];
 

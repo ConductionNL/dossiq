@@ -77,6 +77,7 @@ class DerivedStatusUpdatingEvent extends ObjectUpdatingEvent {
  *
  * @covers \OCA\Dossiq\Listener\DerivedStatusListener
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
  */
 class DerivedStatusListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

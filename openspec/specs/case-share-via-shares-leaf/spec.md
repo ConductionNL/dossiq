@@ -11,7 +11,6 @@ Dossiq SHALL create, list, and revoke public share links for a case through Open
 `shares` integration leaf (ADR-019). Dossiq SHALL NOT generate share tokens of its own after this
 migration.
 
-@e2e exclude Token mint / revoke / public resolution are owned by OpenRegister's `shares` integration leaf (cross-app, ADR-019): mint runs through OR's `SharesProvider::create({type:'public-token'})` / `CaseTokenService::mint`, revoke through the leaf `delete(token:)`, and anonymous resolution through OR's `#[PublicPage]` `GET /api/public/case-tokens/{token}` (RBAC-respecting). None is a dossiq-only browser UI surface drivable without the OR shares leaf installed; the dossiq side is the in-process consumer wiring (verified by PHPUnit + code review). Mirrors the case-map-via-maps-leaf / inspection-forms-via-forms-leaf precedent.
 
 #### Scenario: Creating a share link uses the shares leaf
 
@@ -84,7 +83,6 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** no dossiq-minted token SHALL be written on the share
 
 #### Scenario: Revoking the share revokes the link
-@e2e exclude unit over the service; CaseAccessLinkServiceTest::testRevokeShareRevokesTheLink
 
 - **GIVEN** a case share carrying an access link
 - **WHEN** the handler revokes the share
@@ -92,7 +90,6 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** the share SHALL record who revoked it and when
 
 #### Scenario: Only the colleague who minted a link can revoke it
-@e2e exclude unit over the service; CaseAccessLinkServiceTest::testRevokeByAnotherUserIsReported
 
 - **GIVEN** a link minted by one handler and a second handler on the same case
 - **WHEN** the second handler revokes the share
@@ -100,7 +97,6 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** dossiq SHALL report the refusal rather than reporting a revoke that did not happen
 
 #### Scenario: A share over a case the caller cannot open is refused
-@e2e exclude unit over the controller; CaseSharingControllerAccessLinkTest::testCreateShareRefusesAnUnrelatedCase
 
 - **GIVEN** a user who is not assigned to the case
 - **WHEN** they ask for a share on it
@@ -118,7 +114,6 @@ a file link SHALL receive that file and nothing else of the case. Revoking the
 share SHALL revoke every file link it minted.
 
 #### Scenario: One report leaves the dossier, the dossier does not
-@e2e exclude unit over the service; CaseAccessLinkServiceTest::testSharedDocumentsMintFileLinks
 
 - **GIVEN** a case carrying four documents
 - **WHEN** the handler shares one of them
@@ -127,7 +122,6 @@ share SHALL revoke every file link it minted.
 - **AND** the other three documents SHALL have no link
 
 #### Scenario: Revoking the share takes the file links with it
-@e2e exclude unit over the service; CaseAccessLinkServiceTest::testRevokeTakesFileLinksWithIt
 
 - **GIVEN** a share carrying a case link and two file links
 - **WHEN** the handler revokes the share
@@ -177,7 +171,6 @@ ever minted the token they read, so the surface could never be entered.
 - **THEN** only the comment written by that link SHALL be recorded
 
 #### Scenario: The token page is gone
-@e2e exclude static removal check; grep over lib, src and appinfo, verified by ConsultationRoutesTest
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** `ConsultationPublicController`, `ExternalConsultationResponsePage.vue` and `/api/public/consultations/{token}` are looked for
@@ -214,7 +207,6 @@ a holder through dossiq today.
 - **AND** the uuid, the name and the published date SHALL still be present
 
 #### Scenario: A preview of a link on another case is refused
-@e2e exclude unit over the controller; CaseSharingControllerAccessLinkTest::testPreviewRefusesALinkOnAnotherCase
 
 - **GIVEN** a handler assigned to case A and a share on case B
 - **WHEN** the handler asks for the preview of case B's share

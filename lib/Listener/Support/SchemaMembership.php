@@ -48,7 +48,7 @@ final class SchemaMembership {
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function belongsTo(array $object, string $expected): bool {
 		if ($expected === '') {

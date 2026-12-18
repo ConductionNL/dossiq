@@ -37,7 +37,7 @@ use Throwable;
  * task the resume slot names, and its terminal status, not the signal,
  * decides the answer.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 final class AskPersonExchange {
@@ -96,7 +96,7 @@ final class AskPersonExchange {
      *
      * @return void
      *
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function __construct(
         private readonly AskPersonTaskStore $tasks,
@@ -125,9 +125,9 @@ final class AskPersonExchange {
      *                          gone, or the ask was withdrawn.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function run(FlowNodeCall $call): array {
         $items = $call->items;
@@ -253,7 +253,7 @@ final class AskPersonExchange {
      * @return void
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function createTask(AskPersonRun $run): void {
         $caseId   = $this->caseIdFrom(items: $run->items);
@@ -293,7 +293,7 @@ final class AskPersonExchange {
      * @return FlowSuspension The suspension to throw.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function suspension(array $config): FlowSuspension {
         $question = trim((string) ($config['question'] ?? ''));
@@ -326,7 +326,7 @@ final class AskPersonExchange {
      * @return array The answer bag.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function answerFor(array $task, string $taskId, AskPersonRun $run): array {
         $signal = ($run->context[FlowRunService::SIGNAL_CONTEXT_KEY] ?? null);
@@ -370,7 +370,7 @@ final class AskPersonExchange {
      * @return array The items, each carrying the answer.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function placeAnswer(AskPersonRun $run, array $answer): array {
         $key = trim((string) ($run->config['signalKey'] ?? ''));
@@ -404,7 +404,7 @@ final class AskPersonExchange {
      * @throws RuntimeException When there is no case to attach a task to.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function caseIdFrom(array $items): string {
         $case  = [];
@@ -478,7 +478,7 @@ final class AskPersonExchange {
      *                          fallback resolves to a principal.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function renderedAssignee(array $config, array $items): string {
         $case  = [];
@@ -518,7 +518,7 @@ final class AskPersonExchange {
      * @return array The task to persist.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function buildTask(string $caseId, string $assignee, AskPersonRun $run): array {
         $config  = $run->config;

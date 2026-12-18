@@ -30,11 +30,31 @@ describe('translateFieldOverrideLabels golden', () => {
 		const keep = { width: 2 }
 		const manifest = {
 			pages: [
-				{ config: { fieldOverrides: { requester: { label: 'Requester', hidden: false }, notes: keep, odd: { label: 3 }, gone: null } } },
-				{ headerActions: [{ form: { overrides: { title: { label: 'Title' } } } }] },
+				{
+					config: {
+						fieldOverrides: {
+							requester: { label: 'Requester', hidden: false },
+							notes: keep,
+							odd: { label: 3 },
+							gone: null,
+						},
+					},
+				},
+				{
+					headerActions: [
+						{ form: { overrides: { title: { label: 'Title' } } } },
+					],
+				},
 			],
 			nav: { primary: { overrides: [{ label: 'not a map' }] } },
-			widgets: [{ content: { overrides: { amount: { label: 'Amount' } }, extra: { fieldOverrides: 'x' } } }],
+			widgets: [
+				{
+					content: {
+						overrides: { amount: { label: 'Amount' } },
+						extra: { fieldOverrides: 'x' },
+					},
+				},
+			],
 		}
 		const seen = []
 		const out = translateFieldOverrideLabels(manifest, recorder(seen))
@@ -47,9 +67,13 @@ describe('translateFieldOverrideLabels golden', () => {
 			gone: null,
 		})
 		expect(manifest.pages[0].config.fieldOverrides.notes).toBe(keep)
-		expect(manifest.pages[1].headerActions[0].form.overrides.title).toEqual({ label: '[Title]' })
+		expect(manifest.pages[1].headerActions[0].form.overrides.title).toEqual({
+			label: '[Title]',
+		})
 		expect(manifest.nav.primary.overrides).toEqual([{ label: 'not a map' }])
-		expect(manifest.widgets[0].content.overrides.amount).toEqual({ label: '[Amount]' })
+		expect(manifest.widgets[0].content.overrides.amount).toEqual({
+			label: '[Amount]',
+		})
 	})
 
 	it('walks a shared node once, and tolerates cycles', () => {
@@ -68,7 +92,10 @@ describe('translateFieldOverrideLabels golden', () => {
 		const seen = []
 		translateFieldOverrideLabels(manifest, recorder(seen))
 		expect(seen).toEqual(['A', 'B'])
-		expect(manifest.overrides.a).toEqual({ label: '[A]', overrides: { b: { label: '[B]' } } })
+		expect(manifest.overrides.a).toEqual({
+			label: '[A]',
+			overrides: { b: { label: '[B]' } },
+		})
 	})
 
 	it.each([null, undefined, 'manifest', 4])('hands %j back', (manifest) => {

@@ -49,12 +49,13 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Migrates subsidieRegeling objects onto caseType + propertyDefinition.
  *
  * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class MigrateGrantSchemeToCaseType implements IRepairStep {
 	use RunsUnderSystemIdentity;
@@ -137,7 +138,7 @@ class MigrateGrantSchemeToCaseType implements IRepairStep {
 	 * @param IAppConfig      $appConfig       App configuration (register + schema ids)
 	 * @param LoggerInterface $logger          Logger
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -154,6 +155,7 @@ class MigrateGrantSchemeToCaseType implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq: migrate subsidieregelingen onto case types';
 	}
@@ -167,6 +169,7 @@ class MigrateGrantSchemeToCaseType implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-subsidieregeling-is-a-casetype/proposal.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not available. Skipping the subsidieregeling migration.');
@@ -549,7 +552,7 @@ class MigrateGrantSchemeToCaseType implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveDefinitions(MigratedScheme $migrated, string $propertySchema): void {
 		$scheme = $migrated->scheme;

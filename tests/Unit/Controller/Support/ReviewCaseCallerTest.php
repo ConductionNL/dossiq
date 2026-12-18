@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ReviewCaseCaller;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IUser;
@@ -53,14 +53,14 @@ final class ReviewCaseCallerTest extends TestCase {
 	private function caller(?IUser $user, bool $reads, bool $changes): ReviewCaseCaller {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		if ($user === null) {
-			$guard->expects($this->never())->method('hasCaseReadAccess');
-			$guard->expects($this->never())->method('hasCaseMutationAccess');
+			$guard->expects($this->never())->method('allowsRead');
+			$guard->expects($this->never())->method('allowsHandle');
 		}
 
-		$guard->method('hasCaseReadAccess')->with('case-1', $user)->willReturn($reads);
-		$guard->method('hasCaseMutationAccess')->with('case-1', $user)->willReturn($changes);
+		$guard->method('allowsRead')->with('case-1', $user)->willReturn($reads);
+		$guard->method('allowsHandle')->with('case-1', $user)->willReturn($changes);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
 		return new ReviewCaseCaller(userSession: $session, accessGuard: $guard, l10n: $l10n);

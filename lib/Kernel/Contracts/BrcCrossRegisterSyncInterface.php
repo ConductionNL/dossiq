@@ -43,7 +43,7 @@ interface BrcCrossRegisterSyncInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function deleteOiosForDecision(string $decisionUrl): void;
 
@@ -83,7 +83,7 @@ interface BrcCrossRegisterSyncInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function deleteOioByDecisionAndIo(string $decisionUrl, string $ioUrl): void;
 }//end interface

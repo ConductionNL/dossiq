@@ -108,6 +108,7 @@ class TaskEffectsRunGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			[
+				['warning', 'Dossiq: task effects[] are deprecated; declare a case action and name it as the task\'s completionAction', ['task' => 'task-1', 'effects' => [' ok ', 'refuse', 'refuse-null', 'boom', 'gone', 'legacy', 'legacy-bad']]],
 				['warning', 'Dossiq: a task effect refused', ['effect' => 'refuse', 'error' => 'nope', 'task' => 'task-1']],
 				['warning', 'Dossiq: a task effect refused', ['effect' => 'refuse-null', 'error' => null, 'task' => 'task-1']],
 				['error', 'Dossiq: a task effect failed', ['effect' => 'boom', 'exception' => 'boom', 'task' => 'task-1']],
@@ -125,6 +126,7 @@ class TaskEffectsRunGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			[
+				['warning', 'Dossiq: task effects[] are deprecated; declare a case action and name it as the task\'s completionAction', ['task' => '', 'effects' => ['legacy', 'refuse']]],
 				['error', 'Dossiq: a completed task declared an effect no handler answers to', ['effect' => 'legacy', 'case' => '', 'task' => '']],
 				['warning', 'Dossiq: a task effect refused', ['effect' => 'refuse', 'error' => 'nope', 'task' => '']],
 			],

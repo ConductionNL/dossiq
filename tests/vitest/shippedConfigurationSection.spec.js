@@ -22,13 +22,17 @@ vi.mock('../../src/utils/starterStates.js', () => ({
 	hasUpdate: (row) => Boolean(row.updateAvailable),
 	adoptionLosesLocalChange: (row) => row.state === 'changed',
 }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : text) }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars) =>
+		vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : text,
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: { name: 'NcButton', render: () => null },
 	NcSelect: { name: 'NcSelect', render: () => null },
 }))
 
-const { default: ShippedConfiguration } = await import('../../src/views/settings/ShippedConfiguration.vue')
+const { default: ShippedConfiguration } =
+	await import('../../src/views/settings/ShippedConfiguration.vue')
 
 async function mounted() {
 	const wrapper = shallowMount(ShippedConfiguration)
@@ -39,7 +43,17 @@ async function mounted() {
 describe('the shipped-configuration section', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		api.listShipped.mockResolvedValue({ items: [{ state: 'changed', targetObject: 'o-1', set: 's-1', latestVersion: '2.0', updateAvailable: true }] })
+		api.listShipped.mockResolvedValue({
+			items: [
+				{
+					state: 'changed',
+					targetObject: 'o-1',
+					set: 's-1',
+					latestVersion: '2.0',
+					updateAvailable: true,
+				},
+			],
+		})
 	})
 
 	it('lists the shipped rows for the default schema on mount', async () => {
@@ -52,13 +66,15 @@ describe('the shipped-configuration section', () => {
 		expect(wrapper.vm.schemaOption.label).toBe('Case types')
 	})
 
-	it('counts the register\'s objects when nothing is shipped, and writes the empty text', async () => {
+	it("counts the register's objects when nothing is shipped, and writes the empty text", async () => {
 		api.listShipped.mockResolvedValue({ items: [] })
 		api.countObjects.mockResolvedValue(4)
 		const wrapper = await mounted()
 
 		expect(wrapper.vm.present).toBe(4)
-		expect(wrapper.vm.emptyText).toBe('The register holds 4 of these. None came from a starter set, so there is no shipped version to compare with.')
+		expect(wrapper.vm.emptyText).toBe(
+			'The register holds 4 of these. None came from a starter set, so there is no shipped version to compare with.',
+		)
 		api.countObjects.mockResolvedValue(0)
 		wrapper.vm.present = null
 		expect(wrapper.vm.emptyText).toBe('Nothing has been seeded yet.')
@@ -84,7 +100,9 @@ describe('the shipped-configuration section', () => {
 		expect(wrapper.vm.rows).toEqual([])
 		expect(wrapper.vm.present).toBe(null)
 		expect(wrapper.vm.loadError).toBe('Could not read the shipped configuration')
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not read the shipped configuration')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not read the shipped configuration',
+		)
 	})
 
 	it('maps a row to its tone and adopt label', async () => {
@@ -94,8 +112,12 @@ describe('the shipped-configuration section', () => {
 		expect(wrapper.vm.stateTone({ state: 'other' })).toBe('default')
 		expect(wrapper.vm.label({ state: 'changed' })).toBe('label:changed')
 		expect(wrapper.vm.updatable({ updateAvailable: true })).toBe(true)
-		expect(wrapper.vm.adoptLabel({ state: 'changed', latestVersion: '2.0' })).toBe('Take 2.0 and lose your change')
-		expect(wrapper.vm.adoptLabel({ state: 'shipped', latestVersion: '2.0' })).toBe('Take 2.0')
+		expect(
+			wrapper.vm.adoptLabel({ state: 'changed', latestVersion: '2.0' }),
+		).toBe('Take 2.0 and lose your change')
+		expect(
+			wrapper.vm.adoptLabel({ state: 'shipped', latestVersion: '2.0' }),
+		).toBe('Take 2.0')
 	})
 
 	it('adopts a newer version, flagging the local-change loss, then reloads', async () => {
@@ -105,19 +127,30 @@ describe('the shipped-configuration section', () => {
 
 		await wrapper.vm.adopt({ state: 'changed', targetObject: 'o-1', set: 's-1' })
 
-		expect(api.adoptShipped).toHaveBeenCalledWith('caseType', 'o-1', { set: 's-1', acceptLocalChangeLoss: true })
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('The newer version was taken')
+		expect(api.adoptShipped).toHaveBeenCalledWith('caseType', 'o-1', {
+			set: 's-1',
+			acceptLocalChangeLoss: true,
+		})
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'The newer version was taken',
+		)
 		expect(api.listShipped).toHaveBeenCalledTimes(1)
 	})
 
 	it('shows the server reason when an adoption fails', async () => {
 		const wrapper = await mounted()
-		api.adoptShipped.mockRejectedValueOnce(Object.assign(new Error('x'), { response: { data: { reason: 'Already current' } } }))
+		api.adoptShipped.mockRejectedValueOnce(
+			Object.assign(new Error('x'), {
+				response: { data: { reason: 'Already current' } },
+			}),
+		)
 		await wrapper.vm.adopt({ state: 'shipped', targetObject: 'o-1', set: 's-1' })
 		expect(dialogs.showError).toHaveBeenLastCalledWith('Already current')
 
 		api.adoptShipped.mockRejectedValueOnce(new Error('down'))
 		await wrapper.vm.adopt({ state: 'shipped', targetObject: 'o-1', set: 's-1' })
-		expect(dialogs.showError).toHaveBeenLastCalledWith('The newer version was not taken')
+		expect(dialogs.showError).toHaveBeenLastCalledWith(
+			'The newer version was not taken',
+		)
 	})
 })

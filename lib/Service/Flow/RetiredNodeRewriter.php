@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Flow;
 
 use OCA\Dossiq\Kernel\Contracts\RetiredNodeRewriterInterface;
+use Override;
 
 /**
  * Applies {@see RetiredNodeMap} to a flow's nodes and edges.
@@ -66,7 +67,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *                                               left in place and reported, never renamed
 	 *                                               with a config its replacement cannot read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly RetiredNodeMap $map,
@@ -91,6 +92,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
+	#[Override]
 	public function rewrite(array $nodes, array $edges): array {
 		$run = new NodeRewrite();
 		$run->edges = $edges;
@@ -249,7 +251,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @return array<int, mixed> The edges.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function chain(array $edges, array $ids): array {
 		if (count($ids) < 2) {
@@ -336,7 +338,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @return array<int, mixed>|null The edges it becomes, or null when the step had no successor.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function retargeted(array $edge, RemovedStep $removed): ?array {
 		$stepId = $removed->stepId;
@@ -365,7 +367,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function withoutSource(array $edge, string $stepId): ?array {
 		$from = $this->endpoints->idsOf(value: ($edge['from'] ?? null));
@@ -391,7 +393,7 @@ class RetiredNodeRewriter implements RetiredNodeRewriterInterface {
 	 *
 	 * @return array<int, string> The successor ids, each once.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function successorsOf(array $edges, string $stepId): array {
 		$successors = [];

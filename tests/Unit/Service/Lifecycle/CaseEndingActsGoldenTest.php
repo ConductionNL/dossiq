@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -251,19 +251,20 @@ class CaseEndingActsGoldenTest extends TestCase {
 			'abort, named terminal status' => ['call' => $abort(to: 's-end-b')],
 			'abort, gate refuses' => ['gate' => 'refuse', 'call' => $abort()],
 			'abort, blank reason' => ['call' => $abort(reason: '')],
-			'archive' => ['case' => $ended, 'call' => $archive()],
-			'archive, no end date' => ['case' => ['endDate' => ''] + $ended, 'call' => $archive()],
-			'archive, end date missing' => ['case' => array_diff_key($ended, ['endDate' => 1]), 'call' => $archive()],
-			'archive, no action date' => ['case' => $ended, 'results' => ['archivalFuture' => ['archiveNomination' => 'bewaren']], 'call' => $archive()],
-			'archive, empty action date' => ['case' => $ended, 'results' => ['archivalFuture' => ['archiveNomination' => 'bewaren', 'archiveActionDate' => '']], 'call' => $archive()],
-			'archive, empty future' => ['case' => $ended, 'results' => ['archivalFuture' => []], 'call' => $archive()],
-			'archive, no ending in the journal' => ['case' => $ended, 'latest' => [], 'call' => $archive()],
-			'archive, marker answers nothing' => ['case' => $ended, 'archive' => ['mark' => []], 'call' => $archive()],
-			'archive, open case' => ['call' => $archive()],
-			'archive, blank ending field' => ['case' => [CaseEndingActs::ENDING_FIELD => ' '] + $ended, 'call' => $archive()],
-			'archive, blank reason' => ['case' => $ended, 'call' => $archive(reason: ' ')],
-			'archive, gate refuses' => ['case' => $ended, 'gate' => 'refuse', 'call' => $archive()],
-			'archive, case not found' => ['case' => null, 'call' => $archive()],
+			'archive' => ['case' => $ended, 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, no end date' => ['case' => ['endDate' => ''] + $ended, 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, end date missing' => ['case' => array_diff_key($ended, ['endDate' => 1]), 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, no action date' => ['case' => $ended, 'results' => ['archivalFuture' => ['archiveNomination' => 'bewaren']], 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, empty action date' => ['case' => $ended, 'results' => ['archivalFuture' => ['archiveNomination' => 'bewaren', 'archiveActionDate' => '']], 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, empty future' => ['case' => $ended, 'results' => ['archivalFuture' => []], 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, no ending in the journal' => ['case' => $ended, 'latest' => [], 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, marker answers nothing' => ['case' => $ended, 'archive' => ['mark' => [], 'isArchived' => false], 'call' => $archive()],
+			'archive, open case' => ['archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, blank ending field' => ['case' => [CaseEndingActs::ENDING_FIELD => ' '] + $ended, 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, blank reason' => ['case' => $ended, 'archive' => ['isArchived' => false], 'call' => $archive(reason: ' ')],
+			'archive, gate refuses' => ['case' => $ended, 'gate' => 'refuse', 'archive' => ['isArchived' => false], 'call' => $archive()],
+			'archive, already archived' => ['case' => $ended, 'call' => $archive()],
+			'archive, case not found' => ['case' => null, 'archive' => ['isArchived' => false], 'call' => $archive()],
 			'unarchive' => ['case' => $ended, 'call' => $unarchive()],
 			'unarchive, not archived' => ['case' => $ended, 'archive' => ['isArchived' => false], 'call' => $unarchive()],
 			'unarchive, blank reason' => ['case' => $ended, 'call' => $unarchive(reason: '')],

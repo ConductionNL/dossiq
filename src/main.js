@@ -30,6 +30,7 @@ import { generateUrl } from '@nextcloud/router'
 import { computed, createApp, h, markRaw, shallowRef, watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
+import cellWidgets from './cellWidgets.js'
 import { servedLayoutDetailPage } from './components/case/ServedLayoutDetailPage.js'
 import appIcons from './icons.js'
 import logger from './logger.js'
@@ -42,15 +43,28 @@ import { installCaseLiveUpdates } from './services/caseLiveUpdates.js'
 import { installFilesSurfaces } from './services/filesSurfaces.js'
 import formatters from './services/formatters.js'
 import mapFormatters from './services/mapFormatters.js'
-import { installMyTeamNameSource, installMyTeamSource } from './services/myTeamSource.js'
-import { applyOverrides, editBase, loadPersistedOverrides, persistOverrides } from './services/persistedOverrides.js'
+import {
+	installMyTeamNameSource,
+	installMyTeamSource,
+} from './services/myTeamSource.js'
+import {
+	applyOverrides,
+	editBase,
+	loadPersistedOverrides,
+	persistOverrides,
+} from './services/persistedOverrides.js'
 import { installRelatedLabelPrime } from './services/relatedLabelPrime.js'
 import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
 import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
-import { followManifestPages, manifestRouteOptions, permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
+import {
+	followManifestPages,
+	manifestRouteOptions,
+	permissionGuard,
+	routesFromManifest,
+} from './utils/manifestRoutes.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
@@ -262,7 +276,13 @@ const appConfig = loadState('dossiq', 'config', {})
 const builtManifest = markRaw(
 	translateFieldOverrideLabels(
 		translateBannerCopy(
-			translateLensLabels(withConfigLabels(withConfiguredLenses(profiledManifest, appConfig), appConfig), (label) => t('dossiq', label)),
+			translateLensLabels(
+				withConfigLabels(
+					withConfiguredLenses(profiledManifest, appConfig),
+					appConfig,
+				),
+				(label) => t('dossiq', label),
+			),
 			(label) => t('dossiq', label),
 		),
 		(label) => t('dossiq', label),
@@ -301,7 +321,9 @@ const pristineManifest = editBase(builtManifest)
 const savedEditsLanded = loadPersistedOverrides().then((delta) => {
 	savedEdits.value = delta
 })
-const editedManifest = computed(() => applyOverrides(resolvedManifest.value, savedEdits.value))
+const editedManifest = computed(() =>
+	applyOverrides(resolvedManifest.value, savedEdits.value),
+)
 
 /**
  * CnAppRoot's persistManifestDelta: store an edit, then show the stored state.
@@ -310,7 +332,11 @@ const editedManifest = computed(() => applyOverrides(resolvedManifest.value, sav
  * @return {Promise<void>}
  */
 async function persistManifestDelta(edit) {
-	savedEdits.value = await persistOverrides(pristineManifest ?? builtManifest, savedEdits.value, edit)
+	savedEdits.value = await persistOverrides(
+		pristineManifest ?? builtManifest,
+		savedEdits.value,
+		edit,
+	)
 }
 
 // Shallow-clone CnPageRenderer because the lib's barrel exports are
@@ -352,7 +378,10 @@ const addPageRoutes = followManifestPages(
 	// Only the two hooks it feature-detects: passing the whole namespace makes
 	// webpack keep every library export (the manifest validator, every
 	// component) in the chunk every page loads.
-	{ syncManifestRoutes: ncVue.syncManifestRoutes, holdUnmatchedNavigation: ncVue.holdUnmatchedNavigation },
+	{
+		syncManifestRoutes: ncVue.syncManifestRoutes,
+		holdUnmatchedNavigation: ncVue.holdUnmatchedNavigation,
+	},
 )
 if (addPageRoutes) {
 	watch(() => editedManifest.value?.pages, addPageRoutes)
@@ -385,8 +414,8 @@ watch(() => editedManifest.value?.menu, retitlePage)
 // screen". See src/services/caseLiveUpdates.js for what an event does, and for
 // the one thing it deliberately does not cover.
 installCaseLiveUpdates(router, () => useObjectStore())
-// The files browser's actions load on an object's page only. See `services/filesSurfaces.js`.
-installFilesSurfaces(router)
+// The files browser's actions load when a files browser is on the page. See `services/filesSurfaces.js`.
+installFilesSurfaces()
 // The case list's type and status labels load beside the list. See `services/relatedLabelPrime.js`.
 installRelatedLabelPrime(router, storesReady)
 // The team the team queue opens on (@myTeam). Read through the namespace so
@@ -408,10 +437,16 @@ tryLoadTranslations()
 // The detail page type hears the layout buildiq serves for the record where a
 // page declares `servedLayout`, and passes every other detail page through
 // unchanged (competitor-parity-2026-09 15.2).
-const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
+const pageTypesProp = {
+	...defaultPageTypes,
+	index: CnIndexPage,
+	dashboard: CnDashboardPage,
+	detail: servedLayoutDetailPage(defaultPageTypes.detail),
+}
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }
+const cellWidgetsProp = { ...cellWidgets }
 
 const app = createApp({
 	// This root uses a native Vue-3 render() (h from 'vue'). @vue/compat would
@@ -445,6 +480,7 @@ const app = createApp({
 			pageTypes: pageTypesProp,
 			mapFormatters: mapFormattersProp,
 			formatters: formattersProp,
+			cellWidgets: cellWidgetsProp,
 		})
 	},
 })

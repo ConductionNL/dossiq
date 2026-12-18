@@ -31,7 +31,7 @@
  *
  * An icon outside `src/icons.js` renders a question mark rather than failing.
  *
- * @spec openspec/changes/data-model-link/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 // The REAL utilities, by source path. `vitest.config.js` aliases the package
@@ -57,7 +57,12 @@ const menuLayout = readJson('src', 'menu-layout.json')
 const iconsSource = read('src', 'icons.js')
 const libraryDir = ['node_modules', '@conduction', 'nextcloud-vue', 'src']
 const dispatchSource = read(...libraryDir, 'utils', 'widgetDispatch.js')
-const builtInSource = read(...libraryDir, 'components', 'CnWidgetGrid', 'builtInWidgets.js')
+const builtInSource = read(
+	...libraryDir,
+	'components',
+	'CnWidgetGrid',
+	'builtInWidgets.js',
+)
 const mainSource = read('src', 'main.js')
 
 /** OpenRegister's schema list for the dossiq register. One target, two doors. */
@@ -241,7 +246,9 @@ describe('Manage object types', () => {
 		// nothing and logs nothing. Read from source: the library's Vue
 		// components do not load in this environment.
 		expect(caseObjectTypesSection().widget.type).toBe('nav-card-grid')
-		expect(dispatchSource).toMatch(/export function resolveRegistryRenderer[\s\S]*?return BUILT_IN_WIDGETS\[/)
+		expect(dispatchSource).toMatch(
+			/export function resolveRegistryRenderer[\s\S]*?return BUILT_IN_WIDGETS\[/,
+		)
 		expect(builtInSource).toContain("'nav-card-grid': CnNavCardGrid")
 	})
 

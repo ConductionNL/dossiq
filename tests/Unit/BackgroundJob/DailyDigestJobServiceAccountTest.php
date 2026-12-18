@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Service\Queue\PersonalQueueRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DailyDigestJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;

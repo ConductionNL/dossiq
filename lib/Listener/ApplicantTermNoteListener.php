@@ -43,12 +43,14 @@ use OCA\Dossiq\Kernel\Contracts\ApplicantTermNoteInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Keep the applicant's term note on a case about to be written.
@@ -64,6 +66,23 @@ class ApplicantTermNoteListener implements IEventListener {
 	 * @var string
 	 */
 	public const PLANNED_FIELD = 'plannedDecisionDate';
+
+	/**
+	 * The case field holding the applicant's words in other languages:
+	 * `{"en": {"statusPublicLabel": "In progress", "termNote": "..."}}`. The
+	 * portal reads a field in the reader's language from it (portaliq
+	 * PortalFieldProjector); the Dutch stays in the fields themselves.
+	 *
+	 * @var string
+	 */
+	public const TRANSLATIONS_FIELD = 'portalTranslations';
+
+	/**
+	 * The languages besides Dutch the term note is written in.
+	 *
+	 * @var array<int, string>
+	 */
+	private const NOTE_LANGUAGES = ['en'];
 
 	/**
 	 * Constructor.
@@ -90,6 +109,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false && ($event instanceof ObjectCreatingEvent) === false) {
 			return;
@@ -104,6 +124,21 @@ class ApplicantTermNoteListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The object a create or an update carries.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The create or the update.
+	 *
+	 * @return ObjectEntity The object as it will be stored.
+	 */
+	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
+		if ($event instanceof ObjectCreatingEvent) {
+			return $event->getObject();
+		}
+
+		return $event->getNewObject();
+	}//end entityOf()
+
+	/**
 	 * The payload being saved, when it is a case.
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The create or the update.
@@ -112,14 +147,15 @@ class ApplicantTermNoteListener implements IEventListener {
 	 */
 	private function casePayload(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?array {
 		try {
-			$entity  = ($event instanceof ObjectCreatingEvent) ? $event->getObject() : $event->getNewObject();
+			$entity = $this->entityOf(event: $event);
+
 			$payload = $entity->jsonSerialize();
 		} catch (Throwable $e) {
 			$this->logger->debug('Dossiq: the applicant term note listener could not read the payload: ' . $e->getMessage());
 			return null;
 		}
 
-		if (is_array($payload) === false || $this->isCaseSchema(object: $payload) === false) {
+		if ($this->isCaseSchema(object: $payload) === false) {
 			return null;
 		}
 
@@ -162,6 +198,14 @@ class ApplicantTermNoteListener implements IEventListener {
 		$changes = [];
 		foreach ($fields as $field => $value) {
 			$stored = ($case[$field] ?? null);
+			if ($field === self::TRANSLATIONS_FIELD) {
+				if (json_encode($stored) !== json_encode($value)) {
+					$changes[$field] = $value;
+				}
+
+				continue;
+			}
+
 			if ((string)($stored ?? '') !== (string)($value ?? '')) {
 				$changes[$field] = $value;
 			}
@@ -177,16 +221,23 @@ class ApplicantTermNoteListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	private function noteFields(array $case): ?array {
 		try {
+			$period = fn (string $caseTypeId): string => $this->caseTypes->read(caseTypeId: $caseTypeId)['extensionPeriod'];
 			$fields = $this->note->fieldsFor(
 				case: $case,
 				deadline: (string)($case['deadline'] ?? ''),
-				extensionPeriod: fn (string $caseTypeId): string => $this->caseTypes->read(caseTypeId: $caseTypeId)['extensionPeriod'],
+				extensionPeriod: $period,
 			);
-			return array_merge($fields, [self::PLANNED_FIELD => $this->plannedDay(case: $case)]);
+			return array_merge(
+				$fields,
+				[
+					self::PLANNED_FIELD      => $this->plannedDay(case: $case),
+					self::TRANSLATIONS_FIELD => $this->translations(case: $case, extensionPeriod: $period),
+				]
+			);
 		} catch (Throwable $e) {
 			// The save goes on with what it carried; the next save puts the
 			// note right. A sentence is never a reason to refuse a save.
@@ -199,6 +250,68 @@ class ApplicantTermNoteListener implements IEventListener {
 	}//end noteFields()
 
 	/**
+	 * The applicant's words in the languages besides Dutch: the status label
+	 * and description the statusType carries in that language, and the term
+	 * note.
+	 *
+	 * @param array<string, mixed>     $case            What the save will hold.
+	 * @param callable(string): string $extensionPeriod Answers the extension period of a case type id.
+	 *
+	 * @return array<string, array<string, string>>|null Language => field => text, or null when there is none.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	private function translations(array $case, callable $extensionPeriod): ?array {
+		$translations = [];
+		$status = $this->statusId(case: $case);
+		foreach ($this->caseTypes->statusPublicLabels(statusTypeId: $status) as $language => $label) {
+			if ($language !== 'nl') {
+				$translations[$language]['statusPublicLabel'] = $label;
+			}
+		}
+
+		foreach ($this->caseTypes->statusPublicDescriptions(statusTypeId: $status) as $language => $description) {
+			if ($language !== 'nl') {
+				$translations[$language]['statusPublicDescription'] = $description;
+			}
+		}
+
+		foreach (self::NOTE_LANGUAGES as $language) {
+			$note = $this->note->noteIn(case: $case, extensionPeriod: $extensionPeriod, language: $language);
+			if ($note !== '') {
+				$translations[$language]['termNote'] = $note;
+			}
+		}
+
+		ksort($translations);
+		if ($translations === []) {
+			return null;
+		}
+
+		return $translations;
+	}//end translations()
+
+	/**
+	 * The id of the status the case sits in, a uuid or a reference.
+	 *
+	 * @param array<string, mixed> $case What the save will hold.
+	 *
+	 * @return string The statusType id, or ''.
+	 */
+	private function statusId(array $case): string {
+		$status = ($case['status'] ?? '');
+		if (is_array($status) === true) {
+			$status = ($status['id'] ?? ($status['uuid'] ?? ($status['@self']['id'] ?? '')));
+		}
+
+		if (is_string($status) === false) {
+			return '';
+		}
+
+		return trim($status);
+	}//end statusId()
+
+	/**
 	 * The day the handler plans to decide: the date part of `plannedEndDate`.
 	 *
 	 * The portal shows it as "Verwacht besluit" beside the day the decision
@@ -208,7 +321,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 *
 	 * @return string|null The day as `Y-m-d`, or null when none is planned.
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	private function plannedDay(array $case): ?string {
 		$planned = ($case['plannedEndDate'] ?? null);
@@ -226,7 +339,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 *
 	 * @return bool True when this is a case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isCaseSchema(array $object): bool {
 		return (new SchemaMembership())->belongsTo(object: $object, expected: (string)$this->settingsService->getConfigValue('case_schema'));

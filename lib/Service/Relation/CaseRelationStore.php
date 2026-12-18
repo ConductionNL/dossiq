@@ -319,7 +319,7 @@ class CaseRelationStore {
 	 *
 	 * @return array<string, mixed>|null The case as an array, or null when unusable.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalizeCaseObject(mixed $object): ?array {
 		return (new SerialisedResult())->rowOf(value: $object);

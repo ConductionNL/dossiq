@@ -56,6 +56,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Resumes a suspended flow run when the task it is waiting on is completed.
@@ -97,6 +98,7 @@ class TaskCompletionResumeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/task-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TaskTerminalEvent) === false) {
 			return;

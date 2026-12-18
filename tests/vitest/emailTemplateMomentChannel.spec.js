@@ -6,13 +6,16 @@
  * The message template editor sets when a message goes out (a case event)
  * and how it reaches the applicant, and saves both with the template.
  *
- * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import { MESSAGE_CHANNELS, MESSAGE_MOMENTS } from '../../src/utils/messageDelivery.js'
+import {
+	MESSAGE_CHANNELS,
+	MESSAGE_MOMENTS,
+} from '../../src/utils/messageDelivery.js'
 
 /**
  * A stub that renders its default slot.
@@ -26,7 +29,11 @@ function boxStub(name, tag = 'div') {
 		name,
 		emits: ['click'],
 		render() {
-			return h(tag, { class: name, onClick: () => this.$emit('click') }, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				tag,
+				{ class: name, onClick: () => this.$emit('click') },
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	}
 }
@@ -39,7 +46,11 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextArea: boxStub('NcTextArea'),
 	NcSelect: {
 		name: 'NcSelect',
-		props: { modelValue: { type: [Object, String], default: null }, options: { type: Array, default: () => [] }, inputLabel: { type: String, default: '' } },
+		props: {
+			modelValue: { type: [Object, String], default: null },
+			options: { type: Array, default: () => [] },
+			inputLabel: { type: String, default: '' },
+		},
 		emits: ['update:modelValue'],
 		render() {
 			return h('div', { class: 'NcSelect', 'data-label': this.inputLabel })
@@ -48,7 +59,9 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
-const EmailTemplateAdmin = (await import('../../src/views/casetypes/components/EmailTemplateAdmin.vue')).default
+const EmailTemplateAdmin = (
+	await import('../../src/views/casetypes/components/EmailTemplateAdmin.vue')
+).default
 
 describe('the message template editor', () => {
 	let fetchMock
@@ -56,7 +69,9 @@ describe('the message template editor', () => {
 	beforeEach(() => {
 		globalThis.t = (app, text) => text
 		globalThis.OC = { requestToken: 'tok' }
-		fetchMock = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve([]) }))
+		fetchMock = vi.fn(() =>
+			Promise.resolve({ ok: true, json: () => Promise.resolve([]) }),
+		)
 		globalThis.fetch = fetchMock
 	})
 
@@ -66,19 +81,37 @@ describe('the message template editor', () => {
 		w.vm.startCreate()
 		await flushPromises()
 		const selects = w.findAllComponents({ name: 'NcSelect' })
-		expect(selects.map((select) => select.props('inputLabel'))).toEqual(['Moment', 'Channel'])
-		expect(selects[0].props('options').map((option) => option.value)).toEqual(MESSAGE_MOMENTS.map((option) => option.value))
-		expect(selects[1].props('options').map((option) => option.value)).toEqual(MESSAGE_CHANNELS.map((option) => option.value))
+		expect(selects.map((select) => select.props('inputLabel'))).toEqual([
+			'Moment',
+			'Channel',
+		])
+		expect(selects[0].props('options').map((option) => option.value)).toEqual(
+			MESSAGE_MOMENTS.map((option) => option.value),
+		)
+		expect(selects[1].props('options').map((option) => option.value)).toEqual(
+			MESSAGE_CHANNELS.map((option) => option.value),
+		)
 	})
 
 	it('saves them with the template, and an unset one as null', async () => {
 		const w = mount(EmailTemplateAdmin, { props: { caseTypeId: 'ct-1' } })
 		await flushPromises()
-		w.vm.selectTemplate({ id: 't-1', name: 'Besluit', subject: 'S', body: 'B', moment: 'decision-made' })
+		w.vm.selectTemplate({
+			id: 't-1',
+			name: 'Besluit',
+			subject: 'S',
+			body: 'B',
+			moment: 'decision-made',
+		})
 		await w.vm.save()
-		const [url, init] = fetchMock.mock.calls.find(([, options]) => options && options.method === 'PUT')
+		const [url, init] = fetchMock.mock.calls.find(
+			([, options]) => options && options.method === 'PUT',
+		)
 		expect(url).toBe('/apps/dossiq/api/email-templates/t-1')
-		expect(JSON.parse(init.body)).toMatchObject({ moment: 'decision-made', channel: null })
+		expect(JSON.parse(init.body)).toMatchObject({
+			moment: 'decision-made',
+			channel: null,
+		})
 	})
 
 	/**
@@ -89,7 +122,9 @@ describe('the message template editor', () => {
 	 * @return {void}
 	 */
 	function answerReads(templates, variables) {
-		fetchMock.mockImplementation((url) => Promise.resolve(url.endsWith('/variables') ? variables : templates))
+		fetchMock.mockImplementation((url) =>
+			Promise.resolve(url.endsWith('/variables') ? variables : templates),
+		)
 	}
 
 	const ok = (body) => ({ ok: true, json: () => Promise.resolve(body) })
@@ -100,8 +135,14 @@ describe('the message template editor', () => {
 		await flushPromises()
 
 		expect(fetchMock.mock.calls).toEqual([
-			['/apps/dossiq/api/casetypes/ct%201/email-templates', { headers: { requesttoken: 'tok' } }],
-			['/apps/dossiq/api/casetypes/ct%201/email-templates/variables', { headers: { requesttoken: 'tok' } }],
+			[
+				'/apps/dossiq/api/casetypes/ct%201/email-templates',
+				{ headers: { requesttoken: 'tok' } },
+			],
+			[
+				'/apps/dossiq/api/casetypes/ct%201/email-templates/variables',
+				{ headers: { requesttoken: 'tok' } },
+			],
 		])
 		expect(w.vm.templates).toEqual([{ id: 't-1' }])
 		expect(w.vm.variables).toEqual({ case: ['zaaknummer'] })
@@ -146,8 +187,22 @@ describe('the message template editor', () => {
 		w.vm.activeField = 'subject'
 		w.vm.selectTemplate({ name: 'Besluit', body: '', extra: 'x' })
 
-		expect(w.vm.draft).toEqual({ id: null, name: 'Besluit', subject: '', body: '', moment: null, channel: null })
-		expect(Object.keys(w.vm.draft)).toEqual(['id', 'name', 'subject', 'body', 'moment', 'channel'])
+		expect(w.vm.draft).toEqual({
+			id: null,
+			name: 'Besluit',
+			subject: '',
+			body: '',
+			moment: null,
+			channel: null,
+		})
+		expect(Object.keys(w.vm.draft)).toEqual([
+			'id',
+			'name',
+			'subject',
+			'body',
+			'moment',
+			'channel',
+		])
 		expect(w.vm.editing).toBe(true)
 		expect(w.vm.activeField).toBe('body')
 	})
@@ -165,8 +220,19 @@ describe('the message template editor', () => {
 		const [url, init] = fetchMock.mock.calls[0]
 		expect(url).toBe('/apps/dossiq/api/casetypes/ct%201/email-templates')
 		expect(init.method).toBe('POST')
-		expect(init.headers).toEqual({ 'Content-Type': 'application/json', requesttoken: 'tok' })
-		expect(init.body).toBe(JSON.stringify({ name: 'Ontvangst', subject: '', body: '', moment: null, channel: 'email' }))
+		expect(init.headers).toEqual({
+			'Content-Type': 'application/json',
+			requesttoken: 'tok',
+		})
+		expect(init.body).toBe(
+			JSON.stringify({
+				name: 'Ontvangst',
+				subject: '',
+				body: '',
+				moment: null,
+				channel: 'email',
+			}),
+		)
 		expect(fetchMock).toHaveBeenCalledTimes(3)
 		expect(w.vm.editing).toBe(false)
 		expect(w.vm.saving).toBe(false)
@@ -183,4 +249,3 @@ describe('the message template editor', () => {
 		expect(w.vm.saving).toBe(false)
 	})
 })
-

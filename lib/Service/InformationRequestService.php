@@ -435,7 +435,7 @@ class InformationRequestService {
 	 * @return array<string, mixed> The instance.
 	 *
 	 * @throws RefusedException When there is no running term to suspend.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function runningTermFor(string $caseId): array {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
@@ -463,7 +463,7 @@ class InformationRequestService {
 	 * @return array<string, mixed> The instance.
 	 *
 	 * @throws RefusedException When there is no suspended term to resume.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function suspendedTermFor(string $caseId): array {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * error logged. The base URL and the mapping are asked of the ZGW service,
  * so a service that overrides them shows with its own.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceShow {
 
@@ -69,7 +69,7 @@ class ZgwResourceShow {
 	 *
 	 * @return JSONResponse The mapped object, or the 404 or store failure answer
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function show(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
@@ -108,11 +108,11 @@ class ZgwResourceShow {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
 		if ($object === null) {
-			return $this->zgw->notFoundResponse();
+			return $this->zgw->errorAnswers()->notFound();
 		}
 
 		return $object;
@@ -127,11 +127,10 @@ class ZgwResourceShow {
 	 *
 	 * @return JSONResponse The mapped object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 
 		$objectData = $object;
 		if (is_array($object) === false) {
@@ -139,9 +138,8 @@ class ZgwResourceShow {
 		}
 
 		return new JSONResponse(
-			data: $this->zgw->applyOutboundMapping(
+			data: $this->zgw->fieldMapping()->outboundFor(
 				objectData: $objectData,
-				mapping: $outboundMapping,
 				mappingConfig: $mappingConfig,
 				baseUrl: $baseUrl
 			)

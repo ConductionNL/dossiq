@@ -9,7 +9,7 @@
  * Scope attributes (`data-v-…`) are build output, not markup a reader or a
  * test id sees, so they are stripped before comparing.
  *
- * @spec openspec/changes/declared-prerequisites/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -26,11 +26,21 @@ vi.mock('@nextcloud/initial-state', () => ({
 		],
 		apps: {
 			required: [
-				{ id: 'openregister', name: 'Open Register', unlocks: 'Stores every case.', present: false },
+				{
+					id: 'openregister',
+					name: 'Open Register',
+					unlocks: 'Stores every case.',
+					present: false,
+				},
 			],
 			optional: [
 				{ id: 'humaniq', unlocks: 'Books the hours.', present: false },
-				{ id: 'hermiq', name: 'Hermiq', unlocks: 'Answers the AI steps.', present: true },
+				{
+					id: 'hermiq',
+					name: 'Hermiq',
+					unlocks: 'Answers the AI steps.',
+					present: true,
+				},
 			],
 		},
 	}),
@@ -56,7 +66,9 @@ const PrerequisitesTab = (
 
 describe('The Prerequisites block markup', () => {
 	it('renders every table, header and row as pinned', () => {
-		const html = mount(PrerequisitesTab).html().replace(/ data-v-[a-z0-9]+=""/g, '')
+		const html = mount(PrerequisitesTab)
+			.html()
+			.replace(/ data-v-[a-z0-9]+=""/g, '')
 
 		expect(html).toMatchInlineSnapshot(`
 			"<div class="prerequisites" data-testid="prerequisites-block">

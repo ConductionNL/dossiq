@@ -129,6 +129,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	updateObject,
 } from './helpers/fixtures.ts'
 import { occRun } from './helpers/occ.ts'
 
@@ -392,6 +393,13 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 		})
 		seeded.statusOpen = objectId(open)
 		seeded.statusClosed = objectId(closed)
+
+		// A case is born in its type's initial status: under OpenRegister's
+		// edges no move leads from no status at all, so a case type without
+		// one leaves every case it starts stuck there.
+		await updateObject(api, token, 'caseType', seeded.caseType, {
+			initialStatus: seeded.statusOpen,
+		})
 
 		// The transition that creates a task as a side effect. `createTask` is
 		// the action `CreateTaskHandler` serves, and after task 3.1 its only

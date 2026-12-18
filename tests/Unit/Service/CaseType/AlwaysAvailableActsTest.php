@@ -166,9 +166,9 @@ class AlwaysAvailableActsTest extends TestCase {
 
 		self::assertSame(
 			[
-				['id' => 'note', 'label' => 'Notitie toevoegen', 'description' => '', 'alwaysAvailable' => true, 'available' => true, 'reason' => ''],
-				['id' => 'withdraw', 'label' => 'Intrekken', 'description' => 'Trek de aanvraag in', 'alwaysAvailable' => true, 'available' => true, 'reason' => ''],
-				['id' => 'escalate', 'label' => 'Escaleren', 'description' => '', 'alwaysAvailable' => true, 'available' => false, 'reason' => 'Alleen een teamleider mag escaleren.'],
+				['id' => 'note', 'label' => 'Notitie toevoegen', 'description' => '', 'alwaysAvailable' => true, 'available' => true, 'reason' => '', 'action' => ''],
+				['id' => 'withdraw', 'label' => 'Intrekken', 'description' => 'Trek de aanvraag in', 'alwaysAvailable' => true, 'available' => true, 'reason' => '', 'action' => ''],
+				['id' => 'escalate', 'label' => 'Escaleren', 'description' => '', 'alwaysAvailable' => true, 'available' => false, 'reason' => 'Alleen een teamleider mag escaleren.', 'action' => ''],
 			],
 			$acts
 		);

@@ -4,6 +4,8 @@ status: done
 
 ## Purpose
 
+Ready-to-use VTH case types (Vergunningen, Toezicht, Handhaving) come with a fresh install, as an idempotent seed and as a case definition package.
+
 ## Requirements
 
 ### Requirement: VTH case type seed data for Vergunningen

@@ -50,7 +50,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const ACKNOWLEDGEMENT_JOB = 'OCA\\Dossiq\\BackgroundJob\\AcknowledgementDispatchJob'
@@ -86,6 +91,8 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 	 * comparison is the assertion: the same creation with `balie` in place of
 	 * `website` must produce no acknowledgement at all.
 	 */
+	// @e2e burger-notifications::an-aanvraag-arrives-through-the-portal
+	// @e2e burger-notifications::an-aanvraag-arrives-by-mail
 	test('an electronic aanvraag is confirmed and a balie case is not', async ({
 		playwright,
 		baseURL,
@@ -141,6 +148,7 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 	 * proved is that a real case write lands a real record, not that the
 	 * background runner is scheduled.
 	 */
+	// @e2e burger-notifications::a-handler-can-see-that-receipt-was-confirmed
 	test('a confirmed case carries the record a handler can read', async ({
 		playwright,
 		baseURL,
@@ -205,6 +213,7 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 	 * in the instance; what the browser proves is the gesture that clears it,
 	 * and that clearing it names who said so.
 	 */
+	// @e2e burger-notifications::an-acknowledgement-that-never-went-out-is-findable
 	test('an unmet duty is findable and a handler can record it met', async ({
 		playwright,
 		baseURL,
@@ -309,13 +318,77 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 
 		// Board DqCase (REQ-CDV-16) labels the communication panel's tab
 		// Contact; it holds the receipt confirmation section.
-		const contactTab = page.getByRole('tab', { name: /^(Contact|Communication|Communicatie)$/i })
+		const contactTab = page.getByRole('tab', {
+			name: /^(Contact|Communication|Communicatie)$/i,
+		})
 		await expect(contactTab).toBeVisible(PAGE_LOAD)
 		await contactTab.click()
 
 		await expect(
 			page.getByText(/Receipt confirmation|Ontvangstbevestiging/i).first(),
 		).toBeVisible(PAGE_LOAD)
+
+		expect(
+			errors,
+			`dossiq errors on the case page: ${errors.join(' | ')}`,
+		).toEqual([])
+	})
+	/**
+	 * A handler who confirmed receipt by post records it from the case page's
+	 * Actions menu, and the duty then reads met, naming who said so and when.
+	 *
+	 * The unmet state is seeded because a mail outage cannot be staged here.
+	 * The duty object is not drawn by the Receipt confirmation card (a data
+	 * widget skips it), so the THEN is read from the case the action wrote,
+	 * after the on-screen notice the action answers with.
+	 */
+	// @e2e burger-notifications::a-handler-records-that-it-was-met-another-way
+	test('a handler records the confirmation from the Actions menu and the duty reads met', async ({
+		page,
+		playwright,
+		baseURL,
+	}) => {
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+		const row = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Ontvangst per post`,
+			caseType: caseTypeId,
+			intakeChannel: 'website',
+		})
+		const id = objectId(row)
+		await updateObject(api, token, 'case', id, {
+			acknowledgementDuty: {
+				required: true,
+				status: 'unmet',
+				attempts: 3,
+				lastError: 'The acknowledgement of receipt could not be delivered.',
+			},
+		})
+
+		const errors = trackDossiqErrors(page)
+		await page.goto(`/index.php/apps/dossiq/cases/${id}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+
+		await clickHeaderAction(page, 'cn-action-case-acknowledgement-met')
+		await page.getByRole('button', { name: /^(Record it|Vastleggen)$/i }).click()
+		await expect(
+			page
+				.getByText(
+					/Receipt confirmation recorded on this case|Ontvangstbevestiging vastgelegd/i,
+				)
+				.first(),
+		).toBeVisible(PAGE_LOAD)
+
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'case', id)).acknowledgementDuty?.status,
+			)
+			.toBe('met')
+		const duty = (await showObject(api, 'case', id)).acknowledgementDuty
+		expect(duty.metBy, 'the record names who said so').toBe('admin')
+		expect(duty.metAt, 'the record names when').toBeTruthy()
+		await api.dispose()
 
 		expect(
 			errors,

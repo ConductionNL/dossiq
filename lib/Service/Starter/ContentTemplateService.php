@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\EmailTemplateService;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * One library, six kinds, offered where each kind is created.
@@ -132,6 +133,7 @@ class ContentTemplateService implements ContentTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
+	#[Override]
 	public function offered(string $kind, string $caseTypeId, string $search = ''): ?array {
 		if (in_array($kind, self::KINDS, true) === false) {
 			return [];

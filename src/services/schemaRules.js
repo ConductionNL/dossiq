@@ -142,7 +142,10 @@ export async function fetchSchemaRules(schema, scope = {}) {
 	for (const [property, value] of Object.entries(scope || {})) {
 		params[`scope[${property}]`] = value
 	}
-	const { data } = await axios.get(ruleInventoryUrl(schema), Object.keys(params).length > 0 ? { params } : undefined)
+	const { data } = await axios.get(
+		ruleInventoryUrl(schema),
+		Object.keys(params).length > 0 ? { params } : undefined,
+	)
 
 	return Array.isArray(data?.rules) ? data.rules : []
 }
@@ -200,8 +203,16 @@ export function traceOf(result) {
  */
 export async function fetchSchemaProperties(schema) {
 	try {
-		const { data } = await axios.get(generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(schema)}`))
-		return data && typeof data.properties === 'object' && data.properties !== null ? data.properties : {}
+		const { data } = await axios.get(
+			generateUrl(
+				`/apps/openregister/api/schemas/${encodeURIComponent(schema)}`,
+			),
+		)
+		return data
+			&& typeof data.properties === 'object'
+			&& data.properties !== null
+			? data.properties
+			: {}
 	} catch {
 		return {}
 	}
@@ -216,7 +227,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * @return {string} The words.
  */
 function wordsOf(key) {
-	const words = String(key).replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+	const words = String(key)
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.toLowerCase()
 	return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
@@ -230,6 +243,29 @@ function firstSentence(text) {
 	const s = String(text || '').trim()
 	const end = s.search(/[.!?](\s|$)/)
 	return end === -1 ? s : s.slice(0, end + 1)
+}
+
+/**
+ * The first sentence of a description, in the reader's language. The
+ * catalogue holds a schema description whole, so the whole text is translated
+ * first and cut after; only when it has no entry is its first sentence looked
+ * up on its own. Cutting first asked the catalogue for a key it never holds,
+ * and a two-sentence description stayed English in a Dutch tab.
+ *
+ * @param {string} description The description, untranslated.
+ * @param {(text: string) => string} translate The translate function.
+ * @return {string} Its first sentence, translated where the catalogue can.
+ * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-lists-rules-as-rows
+ */
+export function translatedFirstSentence(description, translate) {
+	const whole = String(description || '').trim()
+	if (whole === '') {
+		return ''
+	}
+	const translated = translate(whole)
+	return translated !== whole
+		? firstSentence(translated)
+		: translate(firstSentence(whole))
 }
 
 /**
@@ -247,7 +283,9 @@ function firstSentence(text) {
  * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-lists-rules-as-rows
  */
 export function ruleRows(rules, properties = {}, kinds = {}) {
-	return (Array.isArray(rules) ? rules : []).map((rule) => ruleRow(rule, { properties, kinds }))
+	return (Array.isArray(rules) ? rules : []).map((rule) =>
+		ruleRow(rule, { properties, kinds }),
+	)
 }
 
 /**
@@ -260,7 +298,10 @@ export function ruleRows(rules, properties = {}, kinds = {}) {
 function ruleRow(rule, vocabulary) {
 	const key = String(rule?.key ?? '')
 	const prop = propertyOf(vocabulary.properties, key)
-	const fallback = fallbackText(ruleLabel(rule, key), kindTextOf(rule, vocabulary.kinds))
+	const fallback = fallbackText(
+		ruleLabel(rule, key),
+		kindTextOf(rule, vocabulary.kinds),
+	)
 	return {
 		id: String(rule?.id ?? ''),
 		title: propertyTitle(prop) || fallback.title,

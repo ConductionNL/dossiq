@@ -20,3 +20,10 @@ and the parent type beside Fields. The Overview body SHALL NOT show the publish 
 
 - **GIVEN** a case type page on Fields
 - **THEN** the side column shows the parent type only
+
+#### Scenario: The tabs take the open tab's height (dossiq#6399)
+
+- **GIVEN** the case type page at 1024px wide, where the side cards sit under the tabs
+- **WHEN** a tab is open
+- **THEN** the side cards SHALL follow directly under that tab's last card, on every tab
+- **AND** a tab taller than the tabs' first-paint height (`gridHeight`) SHALL show all of it, without an inner scroll

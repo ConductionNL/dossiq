@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
@@ -32,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
  *
- * @spec openspec/changes/scan-verdict-on-the-row/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 class InformatieobjectReaderScanVerdictTest extends TestCase {
 
@@ -49,7 +48,6 @@ class InformatieobjectReaderScanVerdictTest extends TestCase {
 
 		$reader = new InformatieobjectReader(
 			fileService: $this->createMock(CaseDocumentsService::class),
-			accessGuard: $this->createMock(InformatieobjectAccessGuard::class),
 			documentService: $this->createMock(ZgwDocumentService::class),
 			verdicts: $verdicts,
 		);
@@ -68,7 +66,6 @@ class InformatieobjectReaderScanVerdictTest extends TestCase {
 	public function testWithoutAReaderTheRowsAreUnchanged(): void {
 		$reader = new InformatieobjectReader(
 			fileService: $this->createMock(CaseDocumentsService::class),
-			accessGuard: $this->createMock(InformatieobjectAccessGuard::class),
 			documentService: $this->createMock(ZgwDocumentService::class),
 		);
 

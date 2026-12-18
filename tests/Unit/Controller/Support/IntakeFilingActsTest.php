@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\Dossiq\Controller\Support\IntakeEntries;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
 use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCP\AppFramework\Http;
@@ -43,30 +43,31 @@ final class IntakeFilingActsTest extends TestCase {
 	/**
 	 * The case access guard the entries ask, when a test sets one.
 	 *
-	 * @var CaseAccessGuardInterface|null
+	 * @var CaseAccessQuestionInterface|null
 	 */
-	private ?CaseAccessGuardInterface $caseAccessGuard = null;
+	private ?CaseAccessQuestionInterface $caseAccessGuard = null;
 
 	/**
 	 * Log entries over a log double, with a caller "intaker" who holds the intake role.
 	 *
-	 * @param IntakeLogInterface $log The log.
+	 * @param IntakeLogInterface $log    The log.
+	 * @param bool               $mayRun Whether the caller holds the intake role.
 	 *
 	 * @return IntakeEntries
 	 */
-	private function entries(IntakeLogInterface $log): IntakeEntries {
+	private function entries(IntakeLogInterface $log, bool $mayRun = true): IntakeEntries {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('intaker');
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
-		$policy->method('mayRunIntake')->willReturn(true);
+		$policy->method('mayRunIntake')->willReturn($mayRun);
 
 		return new IntakeEntries(
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 
@@ -105,8 +106,8 @@ final class IntakeFilingActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilingNeedsACaseAReasonAndReadAccess(): void {
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$acts = new IntakeFilingActs(
 			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class)),
 			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),
@@ -117,4 +118,21 @@ final class IntakeFilingActsTest extends TestCase {
 		self::assertSame(expected: ['message' => 'reason_required'], actual: $acts->requireFiling(caseId: 'c-1', reason: '')?->getData());
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: 'c-1', reason: 'r')?->getStatus());
 	}//end testAFilingNeedsACaseAReasonAndReadAccess()
+
+	/**
+	 * A caller without the intake role is refused before the case or the reason is looked at.
+	 *
+	 * @return void
+	 */
+	public function testAFilingNeedsTheIntakeRoleFirst(): void {
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
+		$acts = new IntakeFilingActs(
+			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: false),
+			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+		);
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: '', reason: '')?->getStatus());
+	}//end testAFilingNeedsTheIntakeRoleFirst()
 }//end class

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceRepository;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,8 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 /**
  * @covers \OCA\Dossiq\Service\Advice\AdviceRepository
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AdviceRepositoryTest extends TestCase {
 	/**
@@ -85,10 +88,10 @@ class AdviceRepositoryTest extends TestCase {
 				return ($this->answers['searchObjectsBySlug'])($args);
 			}
 
-			public function patchObject(...$args): mixed {
+			public function saveObject(...$args): mixed {
 				$args = LegacyObjectArgs::flatten(args: $args);
-				$this->calls[] = ['patchObject', $args];
-				return ($this->answers['patchObject'])($args);
+				$this->calls[] = ['saveObject', $args];
+				return ($this->answers['saveObject'])($args);
 			}
 		};
 	}//end objectService()
@@ -98,7 +101,8 @@ class AdviceRepositoryTest extends TestCase {
 		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(['id' => 'a1', 'status' => 'requested'], $repository->find('a1'));
-		$this->assertSame([['find', [0 => 'a1', 'register' => '5', 'schema' => '7']]], $service->calls);
+		// Past the caller's read rules: the adviseur is often outside the row's organisation.
+		$this->assertSame([['find', ['id' => 'a1', 'register' => '5', 'schema' => '7', '_rbac' => false, '_multitenancy' => false]]], $service->calls);
 	}//end testFindReturnsTheRecordFromTheConfiguredRegisterAndSchema()
 
 	public function testFindSerialisesAnEntityResult(): void {
@@ -112,6 +116,15 @@ class AdviceRepositoryTest extends TestCase {
 
 		$this->assertSame(['id' => 'a2'], $repository->find('a2'));
 	}//end testFindSerialisesAnEntityResult()
+
+	public function testFindIsNullForARowThatIsNotThere(): void {
+		$service = $this->objectService(['find' => static fn (): ?array => null]);
+		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class));
+
+		// Null, not []: the reminder and the transition refuse on null, and an
+		// empty array let an admin "remind" a request that does not exist.
+		$this->assertNull($repository->find('missing'));
+	}//end testFindIsNullForARowThatIsNotThere()
 
 	public function testFindIsNullWithoutAnObjectService(): void {
 		$repository = new AdviceRepository($this->settings(null), $this->createMock(LoggerInterface::class));
@@ -223,19 +236,83 @@ class AdviceRepositoryTest extends TestCase {
 		);
 	}//end testFailingSearchesAreLoggedAndEmpty()
 
-	public function testSavePatchesTheAdviceAndReturnsTheStoredRecord(): void {
-		$service = $this->objectService(['patchObject' => static fn (): array => ['id' => 'a1', 'status' => 'given']]);
+	public function testSaveWritesTheStoredRowWithTheUpdatePastTheCallersRules(): void {
+		$service = $this->objectService(['find' => static fn (): array => ['id' => 'a1', 'status' => 'requested', 'advisor' => 'u2'], 'saveObject' => static fn (): array => ['id' => 'a1', 'status' => 'given']]);
 		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(['id' => 'a1', 'status' => 'given'], $repository->save(['status' => 'given'], 'a1'));
 		$this->assertSame(
-			[['patchObject', ['objectId' => 'a1', 'data' => ['status' => 'given'], 'register' => '5', 'schema' => '7']]],
+			[
+				['find', ['id' => 'a1', 'register' => '5', 'schema' => '7', '_rbac' => false, '_multitenancy' => false]],
+				['saveObject', ['object' => ['status' => 'given', 'advisor' => 'u2'], 'register' => '5', 'schema' => '7', 'uuid' => 'a1', '_rbac' => false]],
+			],
 			$service->calls
 		);
-	}//end testSavePatchesTheAdviceAndReturnsTheStoredRecord()
+	}//end testSaveWritesTheStoredRowWithTheUpdatePastTheCallersRules()
+
+	/**
+	 * A saved transition is handed to the advice_store gateway; a refused one is not.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testASavedTransitionFollowsOntoTheTask(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'status' => 'received'])->willReturn(true);
+
+		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
+		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		(new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
+			->save(update: ['status' => 'received'], adviceId: 'a1');
+
+		$refusing = $this->objectService(
+			answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static function (): never {
+				throw new RuntimeException('constraint violated');
+			}]
+		);
+		$untouched = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$untouched->expects($this->never())->method('followAdviceRequest');
+		try {
+			(new AdviceRepository(settingsService: $this->settings(objectService: $refusing), logger: $logger, taskStore: $untouched))
+				->save(update: ['status' => 'received'], adviceId: 'a1');
+		} catch (RuntimeException) {
+			// The refusal is the point: the task is left alone.
+		}
+	}//end testASavedTransitionFollowsOntoTheTask()
+
+	/**
+	 * The saved row says whether the advice is external, so its task can be closed by dossiq (4.5).
+	 *
+	 * @return void
+	 */
+	public function testAnExternalRowFollowsAsExternal(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'], ['id' => 'a1', 'type' => 'extern', 'status' => 'received'])->willReturn(true);
+
+		$service = $this->objectService(answers: ['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static fn (): array => ['id' => 'a1', 'type' => 'extern', 'status' => 'received']]);
+		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$saved   = (new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
+			->save(update: ['status' => 'received'], adviceId: 'a1');
+
+		$this->assertSame(expected: 'extern', actual: $saved['type']);
+	}//end testAnExternalRowFollowsAsExternal()
+
+	public function testSavingAGoneRowRefusesAndWritesNothing(): void {
+		$service = $this->objectService(['find' => static fn (): ?array => null, 'saveObject' => static fn (): array => ['id' => 'a1']]);
+
+		try {
+			(new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class)))->save(['status' => 'given'], 'a1');
+			$this->fail('A gone row must refuse the write.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('Could not update advice request', $e->getMessage());
+		}
+
+		$this->assertSame(['find'], array_column($service->calls, 0));
+	}//end testSavingAGoneRowRefusesAndWritesNothing()
 
 	public function testAFailingSaveIsLoggedAndRefusedWithoutDetail(): void {
-		$service = $this->objectService(['patchObject' => static function (): never {
+		$service = $this->objectService(['find' => static fn (): array => ['id' => 'a1'], 'saveObject' => static function (): never {
 			throw new RuntimeException('constraint violated on column x');
 		}]);
 		$logger = $this->createMock(LoggerInterface::class);

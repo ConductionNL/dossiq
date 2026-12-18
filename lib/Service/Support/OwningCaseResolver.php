@@ -10,7 +10,7 @@
  * `POST /api/appointments/{appointmentId}/no-show` and
  * `POST /api/bezwaar/hearings/{sessionId}/attendance`. There is nothing in
  * those signatures to authorise against, so each one first resolves the owning
- * case and then applies the ordinary `CaseAccessGuard` check. Three services
+ * case and then applies the ordinary `CaseAccessQuestion` check. Three services
  * needed exactly the same lookup; it lives here once rather than three times.
  *
  * FAILS CLOSED. Every branch that cannot establish the owning case returns
@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Resolves the owning case of a child object, failing closed.
@@ -107,6 +108,7 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 	 *
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
+	#[Override]
 	public function resolveVia(
 		string $objectId,
 		string $schemaKey,
@@ -130,6 +132,41 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 			caseField: $caseField
 		);
 	}//end resolveVia()
+
+	/**
+	 * Resolve the owning case along a chain of links of any length.
+	 *
+	 * @param string                                          $objectId  The first object's UUID.
+	 * @param array<int, array{schema: string, link: string}> $hops      The links to follow, first object first.
+	 * @param string                                          $schemaKey The settings key of the last object's schema.
+	 * @param string                                          $caseField The property on the last object holding the case ref.
+	 *
+	 * @return string|null The owning case UUID, or null when unresolvable.
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md
+	 */
+	#[Override]
+	public function resolveAlong(string $objectId, array $hops, string $schemaKey, string $caseField = 'case'): ?string {
+		$currentId = $objectId;
+		foreach ($hops as $hop) {
+			$object = $this->loadChild(objectId: $currentId, schemaKey: $hop['schema']);
+			if ($object === null) {
+				return null;
+			}
+
+			$currentId = (new ReferenceId())->idOf(value: ($object[$hop['link']] ?? ''));
+			if ($currentId === '') {
+				return null;
+			}
+		}
+
+		$caseId = $this->resolve(objectId: $currentId, schemaKey: $schemaKey, caseField: $caseField);
+		if ($caseId === null) {
+			return null;
+		}
+
+		return (new ReferenceId())->idOf(value: $caseId);
+	}//end resolveAlong()
 
 	/**
 	 * Load the child object as a plain array.

@@ -19,16 +19,33 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const overlay = JSON.parse(fs.readFileSync(path.join(ROOT, 'openspec/features.overlay.json'), 'utf8'))
-const features = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/features.json'), 'utf8'))
+const overlay = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'openspec/features.overlay.json'), 'utf8'),
+)
+const features = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'docs/features.json'), 'utf8'),
+)
 
 describe('features overlay category', () => {
 	it('gives every overlay entry a category', () => {
-		expect(overlay.filter((entry) => typeof entry.category !== 'string' || entry.category === '').map((entry) => entry.slug)).toEqual([])
+		expect(
+			overlay
+				.filter(
+					(entry) =>
+						typeof entry.category !== 'string' || entry.category === '',
+				)
+				.map((entry) => entry.slug),
+		).toEqual([])
 	})
 
 	it('matches the category docs/features.json holds for the same feature', () => {
-		const bySlug = Object.fromEntries(features.map((entry) => [entry.slug, entry.category]))
-		expect(overlay.filter((entry) => bySlug[entry.slug] !== entry.category).map((entry) => entry.slug)).toEqual([])
+		const bySlug = Object.fromEntries(
+			features.map((entry) => [entry.slug, entry.category]),
+		)
+		expect(
+			overlay
+				.filter((entry) => bySlug[entry.slug] !== entry.category)
+				.map((entry) => entry.slug),
+		).toEqual([])
 	})
 })

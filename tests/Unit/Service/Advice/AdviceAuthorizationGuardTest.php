@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
 class AdviceAuthorizationGuardTest extends TestCase {
 	/**

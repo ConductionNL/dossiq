@@ -258,7 +258,6 @@ and SHALL NOT fail the act.
 - **THEN** a `termijngebeurtenis` entry SHALL be written naming the phase clock and its due date
 
 #### Scenario: moving a running term's end date is not a new start
-@e2e exclude Whether a start is announced is counted against a double; a live instance would need two writes of the same term to tell the two apart.
 
 - **GIVEN** a case whose fixed end date moves
 - **WHEN** the running term is re-bound to the new date

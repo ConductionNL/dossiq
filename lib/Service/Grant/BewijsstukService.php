@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Evidence document upload, retention, hashing and immutability.
@@ -152,20 +153,6 @@ class BewijsstukService implements BewijsstukServiceInterface {
 	}//end computeHash()
 
 	/**
-	 * Verify file contents against a recorded hash (REQ-SUB-007).
-	 *
-	 * @param string $contents The raw file contents.
-	 * @param string $expectedHash The recorded digest.
-	 *
-	 * @return bool True when the hash matches (constant-time compare).
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
-	 */
-	public function verifyHash(string $contents, string $expectedHash): bool {
-		return hash_equals($expectedHash, $this->computeHash(contents: $contents));
-	}//end verifyHash()
-
-	/**
 	 * Create a bewijsstuk with type validation, retention assignment and a
 	 * content hash (REQ-SUB-007).
 	 *
@@ -267,6 +254,7 @@ class BewijsstukService implements BewijsstukServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-007-bewijsstukken-management-with-bewaartermijn
 	 */
+	#[Override]
 	public function assertMutable(array $bewijsstuk): void {
 		if (($bewijsstuk['immutable'] ?? false) === true) {
 			throw new OCSBadRequestException('Dit bewijsstuk is gekoppeld aan een vaststelling en is onveranderlijk');

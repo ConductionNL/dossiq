@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\Dossiq\Controller\Support\ForwardActs;
 use OCA\Dossiq\Controller\Support\IntakeEntries;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCA\Dossiq\Kernel\Contracts\MoveActionInterface;
@@ -43,9 +43,9 @@ final class ForwardActsTest extends TestCase {
 	/**
 	 * The case access guard the entries ask, when a test sets one.
 	 *
-	 * @var CaseAccessGuardInterface|null
+	 * @var CaseAccessQuestionInterface|null
 	 */
-	private ?CaseAccessGuardInterface $caseAccessGuard = null;
+	private ?CaseAccessQuestionInterface $caseAccessGuard = null;
 
 	/**
 	 * Log entries over a log double, with a caller "intaker" who holds the intake role.
@@ -66,7 +66,7 @@ final class ForwardActsTest extends TestCase {
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 

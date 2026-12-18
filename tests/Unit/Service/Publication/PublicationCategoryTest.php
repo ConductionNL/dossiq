@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/publication-category-from-decision-type/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-is-filed-under-its-decision-types-publication-category
+ * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-is-filed-under-its-decision-types-publication-category
  */
 
 declare(strict_types=1);
@@ -138,6 +138,35 @@ class PublicationCategoryTest extends TestCase {
 			actual: (new PublicationCategory())->forDecision(decision: ['decisionType' => 'type-1'])
 		);
 	}//end testEverythingElseFallsBack()
+
+	/**
+	 * Without a store or a configured decision type schema nothing is read: the category falls back.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredStoreIsNotAskedAndFallsBack(): void {
+		$this->store->seed(schema: 'decisionType', uuid: 'type-1', row: ['publicationCategory' => self::DECISIONS]);
+		// OpenRegister cannot resolve an empty schema slug: a read there would throw.
+		$this->store->missingSchemas = [''];
+
+		$unconfigured = $this->createMock(originalClassName: SettingsService::class);
+		$unconfigured->method('getObjectService')->willReturn($this->store);
+		$unconfigured->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)
+		);
+		$this->assertSame(
+			expected: PublicationCategory::FALLBACK,
+			actual: (new PublicationCategory(settingsService: $unconfigured))->forDecision(decision: ['decisionType' => 'type-1'])
+		);
+
+		$storeless = $this->createMock(originalClassName: SettingsService::class);
+		$storeless->method('getObjectService')->willReturn(null);
+		$storeless->method('getConfigValue')->willReturn('decisionType');
+		$this->assertSame(
+			expected: PublicationCategory::FALLBACK,
+			actual: (new PublicationCategory(settingsService: $storeless))->forDecision(decision: ['decisionType' => 'type-1'])
+		);
+	}//end testAnUnconfiguredStoreIsNotAskedAndFallsBack()
 
 	/**
 	 * A decision type read that fails is the publish's failure: no category is guessed.

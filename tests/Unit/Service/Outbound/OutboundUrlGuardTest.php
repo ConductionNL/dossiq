@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
  * @uses \OCA\Dossiq\Service\Outbound\HostResolver
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class OutboundUrlGuardTest extends TestCase {
 	use OutboundFakes;

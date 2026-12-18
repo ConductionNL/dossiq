@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
 class TransitionPreconditionsEdgeTest extends TestCase {
 

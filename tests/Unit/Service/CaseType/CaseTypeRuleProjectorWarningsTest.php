@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\CaseType\RuleFlowScope
  *
  * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class CaseTypeRuleProjectorWarningsTest extends TestCase {
 

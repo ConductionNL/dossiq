@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * AC (Autorisaties) API Controller
@@ -52,6 +53,20 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass
  */
 class AcController extends ZgwController {
+	/**
+	 * The scope reading applicaties requires (#603).
+	 *
+	 * @var string
+	 */
+	private const READ_SCOPE = 'ac.lezen';
+
+	/**
+	 * The ZGW error title of a refused read.
+	 *
+	 * @var string
+	 */
+	private const READ_REFUSAL = 'U heeft geen toestemming om autorisaties te lezen.';
+
 	/**
 	 * The consumer fields an update body may set (L2: no mass-assignment).
 	 *
@@ -71,12 +86,14 @@ class AcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IL10N $l10n The localization service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IL10N $l10n,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -97,7 +114,9 @@ class AcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function index(): JSONResponse {
-		$refusal = $this->handler()->verifyClient() ?? $this->consumerServiceUnavailable();
+		// #603: listing applicaties reveals every consumer and its grants, so it
+		// needs the ac.lezen scope, as the writes need theirs.
+		$refusal = $this->guardScope(scope: self::READ_SCOPE, title: self::READ_REFUSAL);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -108,11 +127,10 @@ class AcController extends ZgwController {
 				clientId: $this->request->getParam('clientId'),
 				clientIds: $this->request->getParam('clientIds')
 			);
-			$consumers = $directory->listConsumers(filterClientId: $filterClientId);
 
-			return $this->applicatieList(consumers: $consumers);
+			return $this->listApplicaties(filterClientId: $filterClientId);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error('AC list error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('AC list error: ' . $e->getMessage(), ['exception' => $e]);
 
 			return new JSONResponse(
 				data: ['detail' => 'Internal server error'],
@@ -120,6 +138,52 @@ class AcController extends ZgwController {
 			);
 		}//end try
 	}//end index()
+
+	/**
+	 * The caller's own applicatie: any verified consumer may read itself, nobody else.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
+	 */
+	private function ownApplicatie(): JSONResponse {
+		$refusal = $this->consumerServiceUnavailable();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$presentedToken = str_replace('Bearer ', '', $this->request->getHeader('Authorization'));
+		$clientId = $this->directory()->clientIdOf(presentedToken: $presentedToken);
+		if ($clientId === 'onbekend') {
+			return $this->notFound();
+		}
+
+		try {
+			return $this->listApplicaties(filterClientId: $clientId);
+		} catch (\Throwable $e) {
+			$this->logger->error('AC consumer error: ' . $e->getMessage(), ['exception' => $e]);
+
+			return new JSONResponse(
+				data: ['detail' => 'Internal server error'],
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}//end try
+	}//end ownApplicatie()
+
+	/**
+	 * List the applicaties matching a clientId filter (null lists all).
+	 *
+	 * @param mixed $filterClientId The clientId to match, or null
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
+	 */
+	private function listApplicaties(mixed $filterClientId): JSONResponse {
+		$consumers = $this->directory()->listConsumers(filterClientId: $filterClientId);
+
+		return $this->applicatieList(consumers: $consumers);
+	}//end listApplicaties()
 
 	/**
 	 * Answer with consumers as a ZGW list of applicaties.
@@ -166,7 +230,7 @@ class AcController extends ZgwController {
 	public function create(): JSONResponse {
 		// C2: Gate writes on the ac.aanmaken scope. The credential, the refusal and
 		// the ZGW error body all live in AutorisatieHandler::requireScope().
-		$refused = $this->guardWrite(
+		$refused = $this->guardScope(
 			scope: 'ac.aanmaken',
 			title: 'U heeft geen toestemming om autorisaties aan te maken.'
 		);
@@ -175,7 +239,7 @@ class AcController extends ZgwController {
 		}
 
 		try {
-			$body = $this->zgwService->getRequestBody($this->request);
+			$body = $this->zgwService->requestParts()->body($this->request);
 
 			// C2: Block setting superuser=true unless the requesting consumer is itself a superuser.
 			// Then run the AC business rules validation.
@@ -211,18 +275,16 @@ class AcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $uuid): JSONResponse {
-		$authError = $this->handler()->verifyClient();
-		if ($authError !== null) {
-			return $authError;
-		}
-
 		if ($uuid === 'consumer') {
-			return $this->index();
+			$authError = $this->handler()->verifyClient();
+
+			return ($authError ?? $this->ownApplicatie());
 		}
 
-		$unavailable = $this->consumerServiceUnavailable();
-		if ($unavailable !== null) {
-			return $unavailable;
+		// #603: reading another consumer's applicatie needs the ac.lezen scope.
+		$refusal = $this->guardScope(scope: self::READ_SCOPE, title: self::READ_REFUSAL);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -233,7 +295,7 @@ class AcController extends ZgwController {
 
 			return $this->applicatieResponse(consumer: $consumer, statusCode: Http::STATUS_OK);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error('AC show error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('AC show error: ' . $e->getMessage(), ['exception' => $e]);
 
 			return $this->notFound();
 		}//end try
@@ -257,7 +319,7 @@ class AcController extends ZgwController {
 	public function update(string $uuid): JSONResponse {
 		// C2: Gate writes on the ac.bijwerken scope. The credential, the refusal and
 		// the ZGW error body all live in AutorisatieHandler::requireScope().
-		$refused = $this->guardWrite(
+		$refused = $this->guardScope(
 			scope: 'ac.bijwerken',
 			title: 'U heeft geen toestemming om autorisaties bij te werken.'
 		);
@@ -271,7 +333,7 @@ class AcController extends ZgwController {
 				return $this->notFound();
 			}
 
-			$body = $this->zgwService->getRequestBody($this->request);
+			$body = $this->zgwService->requestParts()->body($this->request);
 
 			// C1: Block setting heeftAlleAutorisaties=true unless caller has ac.superuser scope,
 			// then run the same AC business rules as create (ac-001/002/003). The
@@ -285,7 +347,7 @@ class AcController extends ZgwController {
 			$consumerData = $this->representation()->toConsumer(body: $body);
 			$this->applyConsumerFields(consumer: $consumer, consumerData: $consumerData);
 
-			$updated = $this->zgwService->getConsumerMapper()->update(entity: $consumer);
+			$updated = $this->zgwService->callerAuth()->consumers()->update(entity: $consumer);
 
 			return $this->applicatieResponse(consumer: $updated, statusCode: Http::STATUS_OK);
 		} catch (\Throwable $e) {
@@ -356,7 +418,7 @@ class AcController extends ZgwController {
 	public function destroy(string $uuid): JSONResponse {
 		// C2: Gate writes on the ac.verwijderen scope. The credential, the refusal and
 		// the ZGW error body all live in AutorisatieHandler::requireScope().
-		$refused = $this->guardWrite(
+		$refused = $this->guardScope(
 			scope: 'ac.verwijderen',
 			title: 'U heeft geen toestemming om autorisaties te verwijderen.'
 		);
@@ -370,7 +432,7 @@ class AcController extends ZgwController {
 				return $this->notFound();
 			}
 
-			$this->zgwService->getConsumerMapper()->delete(entity: $consumer);
+			$this->zgwService->callerAuth()->consumers()->delete(entity: $consumer);
 
 			return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 		} catch (\Throwable $e) {
@@ -379,7 +441,7 @@ class AcController extends ZgwController {
 	}//end destroy()
 
 	/**
-	 * Refuse a write the caller may not make, or that cannot be served.
+	 * Refuse a call the caller may not make, or that cannot be served.
 	 *
 	 * The scope check runs first; only a caller holding the scope learns
 	 * whether the consumer service is available.
@@ -391,9 +453,9 @@ class AcController extends ZgwController {
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
-	private function guardWrite(string $scope, string $title): ?JSONResponse {
+	private function guardScope(string $scope, string $title): ?JSONResponse {
 		return ($this->handler()->requireScope(scope: $scope, title: $title) ?? $this->consumerServiceUnavailable());
-	}//end guardWrite()
+	}//end guardScope()
 
 	/**
 	 * Answer 503 when OpenRegister's consumer mapper is not available.
@@ -403,7 +465,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function consumerServiceUnavailable(): ?JSONResponse {
-		if ($this->zgwService->getConsumerMapper() !== null) {
+		if ($this->zgwService->callerAuth()->consumers() !== null) {
 			return null;
 		}
 
@@ -438,7 +500,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function failedWrite(string $context, \Throwable $exception): JSONResponse {
-		$this->zgwService->getLogger()->error($context . $exception->getMessage(), ['exception' => $exception]);
+		$this->logger->error($context . $exception->getMessage(), ['exception' => $exception]);
 
 		return new JSONResponse(
 			data: ['detail' => $exception->getMessage()],
@@ -454,7 +516,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function applicatieBaseUrl(): string {
-		return $this->zgwService->buildBaseUrl($this->request, 'autorisaties', 'applicaties');
+		return $this->zgwService->requestParts()->baseUrl($this->request, 'autorisaties', 'applicaties');
 	}//end applicatieBaseUrl()
 
 	/**
@@ -478,7 +540,7 @@ class AcController extends ZgwController {
 	 *
 	 * @return AutorisatieHandler
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handler(): AutorisatieHandler {
 		return new AutorisatieHandler(zgwService: $this->zgwService, l10n: $this->l10n, request: $this->request);
@@ -489,10 +551,10 @@ class AcController extends ZgwController {
 	 *
 	 * @return ApplicatieDirectory
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function directory(): ApplicatieDirectory {
-		return new ApplicatieDirectory(consumerMapper: $this->zgwService->getConsumerMapper());
+		return new ApplicatieDirectory(consumerMapper: $this->zgwService->callerAuth()->consumers());
 	}//end directory()
 
 	/**
@@ -516,7 +578,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function findConsumerByUuid(string $uuid): ?object {
-		$consumers = $this->zgwService->getConsumerMapper()->findAll(filters: ['uuid' => $uuid]);
+		$consumers = $this->zgwService->callerAuth()->consumers()->findAll(filters: ['uuid' => $uuid]);
 		if (count($consumers) === 0) {
 			return null;
 		}

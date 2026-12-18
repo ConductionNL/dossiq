@@ -437,12 +437,28 @@ SHALL show the planned case with its date.
 - **AND** no case of type Controle SHALL exist yet
 
 #### Scenario: The follow-up is created when due
-@e2e exclude the schedule trigger fires from OpenRegister's timer; PHPUnit covers the flow the controller writes, including `runAs`
 
 - **GIVEN** a planned follow-up whose date has arrived
 - **WHEN** OpenRegister runs the scheduled flow
 - **THEN** a case of the planned type SHALL exist with this case under related cases
 - **AND** the planned row SHALL be gone from the Related cases tab
+
+#### Scenario: A follow-up dated in the past is refused
+@e2e exclude API refusal with no screen state of its own; asserted by phpunit:CaseFlowActionsTest::testAFollowUpDatedBeforeTodayIsRefused and testAFollowUpDatedTodayIsAllowed
+
+- **GIVEN** an open case
+- **WHEN** the handler plans a follow-up dated before today
+- **THEN** `POST /api/case/{id}/plan` SHALL answer 400 with code `date_in_past`
+- **AND** no scheduled flow SHALL be written
+- **AND** a follow-up dated today SHALL still be accepted
+
+#### Scenario: A follow-up of an unknown case type is refused
+@e2e exclude API refusal with no screen state of its own (the dialog offers existing case types only); asserted by phpunit:PlannedFollowUpDocumentEdgesTest::testAPlannedCaseTypeMustExist
+
+- **GIVEN** an open case
+- **WHEN** the handler plans a follow-up whose case type id names no case type
+- **THEN** `POST /api/case/{id}/plan` SHALL answer 400 with code `invalid_case_type`
+- **AND** no scheduled flow SHALL be written
 
 ### Requirement: A planned follow-up can repeat (REQ-WDE-PS-1)
 
@@ -476,7 +492,6 @@ or its count of occurrences is reached, and SHALL then switch the flow off
 with the reason recorded on the flow.
 
 #### Scenario: The third occurrence is the last
-@e2e exclude time-dependent; covered by a PlannedFollowUpDocument unit pair that steps the sweep clock through three fires
 
 - **GIVEN** a series with a count of 3 and two occurrences created
 - **WHEN** the third occurrence fires and the sweep runs

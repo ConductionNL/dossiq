@@ -297,4 +297,14 @@ class StatusTypeLookupTest extends TestCase {
 		self::assertSame('s-1', $lookup->idForRole(caseTypeId: 'ct-1', role: 'in-progress'));
 		self::assertSame('', $lookup->idForRole(caseTypeId: 'ct-1', role: 'closed'));
 	}//end testTheRoleMatchIsTrimmedAndAnUnannotatedStatusNeverMatches()
+	/**
+	 * A blank status-type id has no row, even when status types exist.
+	 *
+	 * @return void
+	 */
+	public function testABlankStatusTypeIdHasNoRow(): void {
+		$lookup = $this->lookup(statusRows: [['id' => '', 'name' => 'Leeg', 'caseType' => 'ct-1']], throws: false, byId: ['' => ['id' => '', 'name' => 'Leeg']]);
+
+		self::assertSame(expected: [], actual: $lookup->rowFor(statusTypeId: ''));
+	}//end testABlankStatusTypeIdHasNoRow()
 }//end class

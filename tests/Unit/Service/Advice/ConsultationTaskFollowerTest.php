@@ -1,0 +1,166 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Advice;
+
+use ArrayObject;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\Advice\ConsultationTaskFollower;
+use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A consultation's answer and withdrawal follow onto its advice task.
+ *
+ * @covers \OCA\Dossiq\Service\Advice\ConsultationTaskFollower
+ *
+ * @spec openspec/changes/advice-onto-task/tasks.md
+ */
+class ConsultationTaskFollowerTest extends TestCase {
+
+	/**
+	 * A follower on the given setting and engine keys, recording every engine verb.
+	 *
+	 * @param string               $setting The advice_store value.
+	 * @param array<string,string> $keys    Key => task uuid.
+	 * @param string|null          $uid     The acting user, or null for none.
+	 *
+	 * @return array{0: ConsultationTaskFollower, 1: ArrayObject<int, array<string, mixed>>}
+	 */
+	private function follower(string $setting, array $keys, ?string $uid = 'welstand'): array {
+		$verbs = new ArrayObject();
+
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('writesTasks')->willReturn($setting === 'task');
+
+		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks->method('keyedTaskId')->willReturnCallback(fn (string $key): string => ($keys[$key] ?? ''));
+		$tasks->method('completeWithResult')->willReturnCallback(
+			function (string $taskId, string $outcome, ?string $resultText, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['complete' => compact('taskId', 'outcome', 'resultText', 'actor')];
+				return true;
+			}
+		);
+		$tasks->method('cancel')->willReturnCallback(
+			function (string $taskId, ?string $reason, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['cancel' => compact('taskId', 'reason', 'actor')];
+				return true;
+			}
+		);
+		$tasks->method('closeBySystem')->willReturnCallback(
+			function (string $taskId, string $outcome, string $reason) use ($verbs): bool {
+				$verbs[] = ['closeBySystem' => compact('taskId', 'outcome')];
+				return true;
+			}
+		);
+
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+
+		$session->method('getUser')->willReturn($user);
+
+		return [new ConsultationTaskFollower(store: $store, tasks: $tasks, session: $session), $verbs];
+	}//end follower()
+
+	/**
+	 * An answered consultation completes its task as received, by the acting user, with the notes as result.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredConsultationCompletesItsTask(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$followed = $follower->follow(rowId: ' cn-1 ', update: ['advice' => 'positive', 'notes' => 'Akkoord', 'status' => 'advice_uitgebracht']);
+
+		$this->assertTrue(condition: $followed);
+		$this->assertSame(
+			expected: [['complete' => ['taskId' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testAnAnsweredConsultationCompletesItsTask()
+
+	/**
+	 * An answer collected from the case link is completed by dossiq, not by whoever collected it (4.5).
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFromTheCaseLinkIsClosedByDossiq(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$followed = $follower->follow(rowId: 'cn-1', update: ['notes' => 'Welstand: akkoord', 'status' => 'advice_uitgebracht'], response: ['answeredOutside' => true]);
+
+		$this->assertTrue(condition: $followed);
+		$this->assertSame(expected: [['closeBySystem' => ['taskId' => 'task-1', 'outcome' => 'received']]], actual: $verbs->getArrayCopy());
+
+		// A withdrawal is still a cancel by the acting user, wherever it was asked.
+		$follower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn'], response: ['answeredOutside' => true]);
+		$this->assertArrayHasKey(key: 'cancel', array: $verbs[1]);
+	}//end testAnAnswerFromTheCaseLinkIsClosedByDossiq()
+
+	/**
+	 * Without notes the result is empty; in a background job there is no actor.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredConsultationWithoutNotesOrUser(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1'], uid: null);
+
+		$follower->follow(rowId: 'cn-1', update: ['status' => 'advice_uitgebracht', 'notes' => ' ']);
+
+		$this->assertNull(actual: $verbs[0]['complete']['resultText']);
+		$this->assertNull(actual: $verbs[0]['complete']['actor']);
+	}//end testAnAnsweredConsultationWithoutNotesOrUser()
+
+	/**
+	 * A withdrawn consultation cancels its task, by the acting user, with a reason.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnConsultationCancelsItsTask(): void {
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: ['dossiq:consultation/cn-1' => 'task-1']);
+
+		$this->assertTrue(condition: $follower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn']));
+		$this->assertSame(
+			expected: [['cancel' => ['taskId' => 'task-1', 'reason' => 'The consultation was withdrawn.', 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testAWithdrawnConsultationCancelsItsTask()
+
+	/**
+	 * Received, in handling and closed, the schema store, or a consultation without a task leave the engine alone.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnAnswerOrAWithdrawalFollows(): void {
+		$keys = ['dossiq:consultation/cn-1' => 'task-1', 'dossiq:adviesAanvraag/row-1' => 'task-2'];
+		[$follower, $verbs] = $this->follower(setting: 'task', keys: $keys);
+		foreach (['open', 'received', 'in_handling', 'closed'] as $status) {
+			$this->assertFalse(condition: $follower->follow(rowId: 'cn-1', update: ['status' => $status]), message: $status);
+		}
+
+		$this->assertFalse(condition: $follower->follow(rowId: 'cn-1', update: ['latestResponseDate' => '2026-12-31']));
+		$this->assertFalse(condition: $follower->follow(rowId: 'cn-2', update: ['status' => 'withdrawn']));
+		$this->assertFalse(
+			condition: $follower->follow(rowId: 'row-1', update: ['status' => 'withdrawn']),
+			message: 'An advice request key is not a consultation key'
+		);
+
+		[$schemaFollower, $schemaVerbs] = $this->follower(setting: 'schema', keys: $keys);
+		$this->assertFalse(condition: $schemaFollower->follow(rowId: 'cn-1', update: ['status' => 'withdrawn']));
+
+		$this->assertSame(expected: [], actual: $verbs->getArrayCopy());
+		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
+	}//end testOnlyAnAnswerOrAWithdrawalFollows()
+}//end class

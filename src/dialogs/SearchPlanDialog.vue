@@ -18,7 +18,8 @@
   @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Search plan')"
 		size="normal"
 		data-testid="woo-search-plan-dialog"
@@ -65,6 +66,7 @@
 						:data-testid="`woo-plan-custodian-function-${index}`"
 						:label="t('dossiq', 'Department (optional)')" />
 					<NcButton
+						class="woo-search-plan__remove"
 						:aria-label="t('dossiq', 'Remove')"
 						variant="tertiary"
 						@click="custodians.splice(index, 1)">
@@ -141,18 +143,17 @@
 				{{ t('dossiq', 'Record plan') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnTemplateSelect } from '@conduction/nextcloud-vue'
+import { CnDialog, CnTemplateSelect } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { caseDialog } from '../mixins/caseDialog.js'
 
@@ -180,7 +181,9 @@ const custodianRow = (name = '', role = '') => ({ name, [FUNCTION]: role })
 function planCustodianRows(custodians) {
 	const list = Array.isArray(custodians) ? custodians : []
 	return list.length > 0
-		? list.map((custodian) => custodianRow(custodian.name ?? '', custodian.function ?? ''))
+		? list.map((custodian) =>
+				custodianRow(custodian.name ?? '', custodian.function ?? ''),
+			)
 		: [custodianRow()]
 }
 
@@ -233,9 +236,7 @@ function historyRow(row, index) {
  * @return {string} What the history says happened.
  */
 function historyAction(action) {
-	return action === 'create'
-		? t('dossiq', 'created')
-		: t('dossiq', 'changed')
+	return action === 'create' ? t('dossiq', 'created') : t('dossiq', 'changed')
 }
 
 /**
@@ -249,7 +250,9 @@ function planBody(dialog) {
 	const body = {
 		custodians: dialog.custodians
 			.filter((custodian) => custodian.name.trim() !== '')
-			.map((custodian) => custodianRow(custodian.name.trim(), custodian.function.trim())),
+			.map((custodian) =>
+				custodianRow(custodian.name.trim(), custodian.function.trim()),
+			),
 
 		systems: dialog.systems,
 		periodFrom: dialog.periodFrom,
@@ -282,7 +285,10 @@ function keepPlan(dialog, data) {
  * @return {string} The sentence.
  */
 function planRefusal(error) {
-	return error?.response?.data?.message || t('dossiq', 'The search plan was not recorded.')
+	return (
+		error?.response?.data?.message
+		|| t('dossiq', 'The search plan was not recorded.')
+	)
 }
 
 export default {
@@ -291,7 +297,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		CnTemplateSelect,
 	},
@@ -337,21 +343,27 @@ export default {
 		 * Whether the plan names someone whose files are searched, and a system.
 		 *
 		 * @return {boolean} True when both are given.
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		custodianAndSystemNamed() {
-			return this.custodians.some((custodian) => custodian.name.trim() !== '')
+			return (
+				this.custodians.some((custodian) => custodian.name.trim() !== '')
 				&& this.systems.length > 0
+			)
 		},
 
 		/**
 		 * Whether the period is two dates and does not end before it starts.
 		 *
 		 * @return {boolean} True when the period is complete.
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		periodComplete() {
-			return DATE.test(this.periodFrom)
+			return (
+				DATE.test(this.periodFrom)
 				&& DATE.test(this.periodTo)
 				&& this.periodFrom <= this.periodTo
+			)
 		},
 
 		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
@@ -533,7 +545,10 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				keepPlan(this, (await axios.put(this.url('/woo/plan'), planBody(this))).data)
+				keepPlan(
+					this,
+					(await axios.put(this.url('/woo/plan'), planBody(this))).data,
+				)
 			} catch (error) {
 				this.error = planRefusal(error)
 			} finally {
@@ -566,6 +581,11 @@ export default {
 	display: flex;
 	gap: 8px;
 	align-items: flex-end;
+}
+
+/* #5381: the two text fields take the room; the button keeps its label whole. */
+.woo-search-plan__remove {
+	flex-shrink: 0;
 }
 
 .woo-search-plan__muted {

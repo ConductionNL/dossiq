@@ -44,6 +44,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Controller\CaseDocumentGenerationController
  *
  * @uses \OCA\Dossiq\Service\Actions\ActionResult
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class CaseDocumentGenerationControllerTest extends TestCase {
 
@@ -210,7 +213,7 @@ class CaseDocumentGenerationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGenerateRouteIsRegistered(): void {
-		$routes = (require __DIR__ . '/../../../appinfo/routes.php')['routes'];
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php')['routes'];
 
 		$match = array_values(
 			array_filter(

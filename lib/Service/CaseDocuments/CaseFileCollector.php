@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
 use OCP\Files\File;
+use Override;
 
 /**
  * Writes collected bytes as a document on a case, with their provenance.
@@ -81,6 +82,7 @@ class CaseFileCollector implements CaseFileCollectorInterface {
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-collected-mail-keeps-its-header-fields-req-wrr-003
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 */
+	#[Override]
 	public function collect(string $caseId, string $fileName, string $content, array $provenance, string $mimeType = ''): string {
 		$collected = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'mimeType' => $mimeType];
 		$stored = $this->storedRecord(caseId: $caseId, file: $collected);

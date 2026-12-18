@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\MailPartiesReportInterface;
 use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Controller;
@@ -53,7 +53,7 @@ class MailPartiesReportController extends Controller {
 	 *
 	 * @param IRequest          $request       The request.
 	 * @param DisclosureReportSwitches $switches      The organisation's report switches.
-	 * @param CaseAccessGuardInterface   $accessGuard   Whether the caller may read the case.
+	 * @param CaseAccessQuestionInterface   $accessGuard   Whether the caller may read the case.
 	 * @param MailPartiesReportInterface $partiesReport The parties of a case's collected mail.
 	 * @param IUserSession      $userSession   The user session.
 	 * @param IL10N             $l10n          The translations.
@@ -63,7 +63,7 @@ class MailPartiesReportController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly DisclosureReportSwitches $switches,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly MailPartiesReportInterface $partiesReport,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
@@ -98,7 +98,7 @@ class MailPartiesReportController extends Controller {
 			);
 		}
 
-		if ($this->accessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->accessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return new JSONResponse(
 				['error' => 'case-not-readable', 'message' => $this->l10n->t('You cannot read this case, so its report cannot be shown.')],
 				Http::STATUS_FORBIDDEN

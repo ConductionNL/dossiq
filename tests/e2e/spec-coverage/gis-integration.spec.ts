@@ -101,7 +101,9 @@ test.describe('GIS integration spec coverage', () => {
 		// full profile's Cases mapConfig.count reads "Showing {located} of
 		// {total} located cases".
 		await expect(
-			page.getByText(/\b2 with an address on the map\b|\bShowing 2 of 3 located cases\b|\b2 van de 3\b|\b2 met een adres op de kaart\b/),
+			page.getByText(
+				/\b2 with an address on the map\b|\bShowing 2 of 3 located cases\b|\b2 van de 3\b|\b2 met een adres op de kaart\b/,
+			),
 			'two of the three cases have a location',
 		).toBeVisible({ timeout: 15_000 })
 		// Two drawn features, one per located case, and nothing for the case

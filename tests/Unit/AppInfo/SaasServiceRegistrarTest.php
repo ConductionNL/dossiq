@@ -16,6 +16,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * An organisation's status change is followed, and quota is checked before a
@@ -25,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class SaasServiceRegistrarTest extends TestCase {
 	use RecordsRegistrations;
@@ -35,10 +37,14 @@ class SaasServiceRegistrarTest extends TestCase {
 		self::assertSame(
 			[
 				[OrganisationUpdatedEvent::class, OrganisationStatusChangeListener::class, 0],
-				[ObjectCreatingEvent::class, QuotaConsumptionListener::class, 0],
 				[ObjectCreatedEvent::class, QuotaConsumptionListener::class, 0],
 			],
 			$this->listeners
+		);
+		// The refusing side, before the save, is subscribed at boot in the pre-save block.
+		self::assertSame(
+			[],
+			PreSaveBlockRows::outside(rows: [[ObjectCreatingEvent::class, QuotaConsumptionListener::class, 0]])
 		);
 	}//end testStatusChangesAndQuotaOnBothSidesOfACreateAreFollowed()
 }//end class

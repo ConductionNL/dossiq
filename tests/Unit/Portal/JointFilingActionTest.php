@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\PortalConversation
  * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\PortalStarts
  */
 class JointFilingActionTest extends TestCase {
 

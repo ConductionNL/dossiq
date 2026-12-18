@@ -15,19 +15,25 @@ import { defineComponent, h } from 'vue'
 const post = vi.fn()
 const emitted = vi.fn()
 
-vi.mock('@nextcloud/axios', () => ({ default: { post: (...args) => post(...args) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { post: (...args) => post(...args) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...args) => emitted(...args) }))
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: plain('NcButton') }))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: plain('NcDialog') }))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: plain('NcSelect') }))
 
-const { default: CaseTypeImportDialog } = await import('../../src/dialogs/CaseTypeImportDialog.vue')
+const { default: CaseTypeImportDialog } =
+	await import('../../src/dialogs/CaseTypeImportDialog.vue')
 
 describe('CaseTypeImportDialog', () => {
 	beforeEach(() => {
@@ -37,8 +43,15 @@ describe('CaseTypeImportDialog', () => {
 
 	it('starts on the strategy that keeps what is already here', () => {
 		const w = mount(CaseTypeImportDialog)
-		expect(w.vm.strategies.map((s) => s.id)).toEqual(['skip', 'merge', 'overwrite'])
-		expect(w.vm.strategy).toEqual({ id: 'skip', label: 'Keep what is already here' })
+		expect(w.vm.strategies.map((s) => s.id)).toEqual([
+			'skip',
+			'merge',
+			'overwrite',
+		])
+		expect(w.vm.strategy).toEqual({
+			id: 'skip',
+			label: 'Keep what is already here',
+		})
 	})
 
 	it('takes the picked file and clears an earlier error', () => {
@@ -80,15 +93,30 @@ describe('CaseTypeImportDialog', () => {
 		const w = mount(CaseTypeImportDialog)
 		w.vm.onPick({ target: { files: [new File(['{}'], 'bundle.json')] } })
 
-		post.mockImplementationOnce(() => Promise.reject({ response: { status: 422, data: { error: 'The bundle has no case type' } } }))
+		post.mockImplementationOnce(() =>
+			Promise.reject({
+				response: {
+					status: 422,
+					data: { error: 'The bundle has no case type' },
+				},
+			}),
+		)
 		await w.vm.confirm()
 		expect(w.vm.error).toBe('The bundle has no case type')
 
-		post.mockImplementationOnce(() => Promise.reject({ response: { status: 500, data: { error: '/var/www/secret path' } } }))
+		post.mockImplementationOnce(() =>
+			Promise.reject({
+				response: { status: 500, data: { error: '/var/www/secret path' } },
+			}),
+		)
 		await w.vm.confirm()
-		expect(w.vm.error).toBe('That did not work. Try again, or ask an administrator.')
+		expect(w.vm.error).toBe(
+			'That did not work. Try again, or ask an administrator.',
+		)
 
-		post.mockImplementationOnce(() => Promise.reject({ response: { status: 403, data: {} } }))
+		post.mockImplementationOnce(() =>
+			Promise.reject({ response: { status: 403, data: {} } }),
+		)
 		await w.vm.confirm()
 		expect(w.vm.error).toBe('Your account may not do this.')
 		expect(w.emitted('close')).toBeUndefined()

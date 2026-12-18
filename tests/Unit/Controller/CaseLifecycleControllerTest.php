@@ -29,9 +29,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseLifecycleController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseLifecycleService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -58,16 +58,16 @@ class CaseLifecycleControllerTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The engine, consulted only for the reopen authority.
 	 *
-	 * @var StatusTransitionService&MockObject
+	 * @var TransitionAuthorizer&MockObject
 	 */
-	private StatusTransitionService $engine;
+	private TransitionAuthorizer $engine;
 
 	/**
 	 * The session.
@@ -90,8 +90,8 @@ class CaseLifecycleControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->lifecycle = $this->createMock(CaseLifecycleService::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
-		$this->engine = $this->createMock(StatusTransitionService::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->engine = $this->createMock(TransitionAuthorizer::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->request = $this->createMock(IRequest::class);
 
@@ -132,7 +132,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuspendIsRefusedWithoutCaseAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->lifecycle->expects($this->never())->method('suspend');
 
 		$response = $this->controller()->suspend(caseId: 'case-1');
@@ -158,7 +158,7 @@ class CaseLifecycleControllerTest extends TestCase {
 			}
 		);
 		$this->request = $request;
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->lifecycle->expects($this->once())
 			->method('suspend')
 			->with(caseId: 'case-1', reason: '', days: 14, pauseReason: 'made-up')
@@ -178,7 +178,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 */
 	public function testTheGuardIsAskedWithTheRoutesCaseAndTheSessionUser(): void {
 		$seen = [];
-		$this->guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$this->guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId, IUser $user) use (&$seen): bool {
 				$seen = [$caseId, $user->getUID()];
 				return false;
@@ -197,7 +197,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReopenIsRefusedWithoutTheReopenAuthority(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->engine->method('isAdmin')->willReturn(false);
 		$this->lifecycle->expects($this->never())->method('reopen');
 
@@ -215,7 +215,7 @@ class CaseLifecycleControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->userSession = $session;
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 
 		$response = $this->controller()->extend(caseId: 'case-1');
 
@@ -228,7 +228,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReopenRunsForAnAuthorisedUser(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->engine->method('isAdmin')->willReturn(true);
 		$this->lifecycle->expects($this->once())
 			->method('reopen')
@@ -248,7 +248,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedGestureAnswersItsCode(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->lifecycle->method('suspend')
 			->willThrowException(new RuntimeException('suspension_not_allowed'));
 
@@ -266,7 +266,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testAnExtensionPastTheLimitAnswers409(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->lifecycle->method('extend')
 			->willThrowException(new RuntimeException('extension_limit_reached'));
 
@@ -282,7 +282,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureWithholdsItsDetail(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->lifecycle->method('extend')
 			->willThrowException(new \LogicException('connection string leaked here'));
 
@@ -302,7 +302,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStateReadIsGuarded(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->lifecycle->expects($this->never())->method('state');
 
 		$response = $this->controller()->state(caseId: 'case-1');
@@ -317,10 +317,10 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testDeleteIsRefusedBecauseCasesAreArchival(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->lifecycle->expects($this->never())->method($this->anything());
 
 		$response = $this->controller()->delete(caseId: 'case-7');
@@ -334,10 +334,10 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testAnAdministratorCannotDeleteACaseEither(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->engine->method('isAdmin')->willReturn(true);
 		$this->lifecycle->expects($this->never())->method($this->anything());
 
@@ -352,10 +352,10 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testDeleteIsRefusedWithoutCaseAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->lifecycle->expects($this->never())->method($this->anything());
 
 		$response = $this->controller()->delete(caseId: 'case-1');
@@ -374,7 +374,7 @@ class CaseLifecycleControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	public function testDossiqShipsNoSoftDeleteOfItsOwn(): void {
 		$root = dirname(__DIR__, 3) . '/lib';

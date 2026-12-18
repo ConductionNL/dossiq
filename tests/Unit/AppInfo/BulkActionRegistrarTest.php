@@ -13,6 +13,7 @@ use OCA\Dossiq\Listener\BulkActionRegistrationListener;
 use OCA\Dossiq\Listener\Registrar\BulkActionRegistrar;
 use OCA\OpenRegister\Event\BulkActionRegistrationEvent;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * Where OpenRegister publishes its bulk-action registration event, dossiq
@@ -34,4 +35,28 @@ class BulkActionRegistrarTest extends TestCase {
 		self::assertSame([[BulkActionRegistrationEvent::class, BulkActionRegistrationListener::class, 0]], $this->listeners);
 		self::assertSame([], $this->services);
 	}//end testTheBulkActionListenerJoinsOpenRegistersRegistrationEvent()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without OpenRegister's bulk action event no listener is registered.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegistersEventNothingIsRegistered(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === BulkActionRegistrationEvent::class ? false : \class_exists($class, $autoload)));
+
+		(new BulkActionRegistrar())->register(context: $this->recordingContext());
+
+		self::assertSame([], $this->listeners);
+		self::assertSame([], $this->services);
+	}//end testWithoutOpenRegistersEventNothingIsRegistered()
 }//end class

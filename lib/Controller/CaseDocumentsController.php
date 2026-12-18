@@ -11,10 +11,10 @@
  * streaming endpoint — lives on {@see CaseDocumentsDownloadController}. Upload
  * decoding and screening is delegated to {@see DossierUploadHandler} (ADR-022).
  *
- * Every read endpoint enforces {@see InformatieobjectReader}, which wraps
- * InformatieobjectAccessGuard, so confidentiality
- * (`vertrouwelijkheidaanduiding`) is gated server-side and per-object — never
- * relying on the UI alone (OWASP A01:2021, ADR-005 Rule 3).
+ * Every read endpoint reads through {@see InformatieobjectReader} as the caller,
+ * so confidentiality (`vertrouwelijkheidaanduiding`, declared on the
+ * informatieobject schema) is gated server-side and per-object by OpenRegister —
+ * never relying on the UI alone (OWASP A01:2021, ADR-005 Rule 3).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -124,10 +124,8 @@ class CaseDocumentsController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
 	private function visibleDossier($user, string $caseId, array $file): array {
-		$filtered = $this->reader->filterForUser(
-			user: $user,
-			informatieobjecten: ($file['informatieobjecten'] ?? []),
-		);
+		// The dossier was read as the caller: OpenRegister left out what their clearance or an access exception hides.
+		$filtered = ($file['informatieobjecten'] ?? []);
 
 		return $this->fileService->groupByType(
 			documents: $this->writes->withChangeRight(
@@ -304,7 +302,7 @@ class CaseDocumentsController extends Controller {
 			return $refusal;
 		}
 
-		return $this->reader->guardReadable(user: $user, infoObjectId: $infoObjectId);
+		return $this->reader->guardReadable(infoObjectId: $infoObjectId);
 	}//end requireDocumentWrite()
 
 	/**
@@ -330,7 +328,7 @@ class CaseDocumentsController extends Controller {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->reader->guardReadable(user: $user, infoObjectId: $infoObjectId);
+		return $this->reader->guardReadable(infoObjectId: $infoObjectId);
 	}//end linkRefusal()
 
 	/**
@@ -438,7 +436,7 @@ class CaseDocumentsController extends Controller {
 
 		$markers = [];
 		foreach ($ids as $id) {
-			if ($this->reader->guardReadable(user: $user, infoObjectId: $id) !== null) {
+			if ($this->reader->guardReadable(infoObjectId: $id) !== null) {
 				continue;
 			}
 
@@ -541,7 +539,7 @@ class CaseDocumentsController extends Controller {
 		}
 
 		return new JSONResponse(
-			['results' => $this->writes->updateAll(user: $user, ids: $ids, metadata: $metadata)]
+			['results' => $this->writes->updateAll(ids: $ids, metadata: $metadata)]
 		);
 	}//end bulkUpdateMetadata()
 

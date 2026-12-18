@@ -215,15 +215,15 @@ test.describe('A case names the source of every grant on it', () => {
 		// without its title is refused), so the row is merged onto the stored
 		// case type rather than sent alone.
 		const stored = await updateObject(api, token, 'caseType', caseTypeId, {
-					rightsMatrix: [
-						{
-							department: `${RUN_PREFIX} Vergunningen`,
-							role: 'behandelaar',
-							confidentiality: 'openbaar',
-							actions: ['read', 'list'],
-						},
-					],
-				})
+			rightsMatrix: [
+				{
+					department: `${RUN_PREFIX} Vergunningen`,
+					role: 'behandelaar',
+					confidentiality: 'openbaar',
+					actions: ['read', 'list'],
+				},
+			],
+		})
 		const row = stored.rightsMatrix?.[0]
 		expect(
 			row,

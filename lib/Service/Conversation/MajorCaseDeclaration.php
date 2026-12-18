@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Service\Conversation;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\MajorCaseDeclarationInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Declares a case major, and closes the channel that declaration opened.
@@ -80,6 +81,7 @@ class MajorCaseDeclaration implements MajorCaseDeclarationInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function declareMajor(string $caseId, ?string $declaredBy = null): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {
@@ -183,6 +185,7 @@ class MajorCaseDeclaration implements MajorCaseDeclarationInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function closeMajorChannel(string $caseId): array {
 		$case = $this->cases->read(caseId: $caseId);
 		if ($case === null) {

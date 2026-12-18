@@ -1,5 +1,5 @@
 {
-  "_note": "woo-request-from-a-portal-dossier (hydra woo-citizen-journey C5), design D1 and D3. Seeds the Woo request case type the template library only offered: eight statuses, four result types (woo-case-type requires them), the intake properties and portal windows open in its first two statuses. The fixed uuid is what WooRequestIntake opens a resident's request on. case.wooRequest carries the request itself: what was asked, for which period, where it came from and the dossier it was started from, which the publish side reads to bring the decision back. Every reference is the fixed uuid of the row it names: OpenRegister refuses a slug in a uuid-format property, and on 30 Sep the first import skipped every row of this file for that reason.",
+  "_note": "woo-request-from-a-portal-dossier (hydra woo-citizen-journey C5), design D1 and D3. Seeds the Woo request case type the template library only offered: eight statuses, four result types (woo-case-type requires them), the intake properties and portal windows open in its first two statuses. The fixed uuid is what RequestCaseIntake opens a resident's request on. case.wooRequest carries the request itself: what was asked, for which period, where it came from and the dossier it was started from, which the publish side reads to bring the decision back. Every reference is the fixed uuid of the row it names: OpenRegister refuses a slug in a uuid-format property, and on 30 Sep the first import skipped every row of this file for that reason.",
   "components": {
     "schemas": {
       "case": {
@@ -135,6 +135,7 @@
         "remedy": {
           "enabled": true,
           "kind": "bezwaar",
+          "onExpiry": ["archiveDecision"],
           "termDays": 42,
           "body": "het college van burgemeester en wethouders",
           "caseType": "b3c1a000-0000-4000-a000-00000000be2a"
@@ -652,7 +653,7 @@
         "isFinal": true,
         "role": "closed",
         "colour": "green",
-        "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+        "publicLabel": {"nl": "Afgerond", "en": "Completed"},
         "publicDescription": "Uw verzoek is afgehandeld."
       },
       {
@@ -797,6 +798,47 @@
         "description": "Einddatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
         "isRequired": false
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-soortdocumenten"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
+        "name": "soortDocumenten",
+        "definition": "Soort documenten",
+        "description": "Welke soorten documenten de verzoeker vraagt, zoals nota's, adviezen of verslagen",
+        "propertyType": "string",
+        "isRequired": false
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-ontvangenvia"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
+        "name": "ontvangenVia",
+        "definition": "Ontvangen via",
+        "description": "Langs welke weg het verzoek binnenkwam, zoals het portaal met DigiD, de post of e-mail",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-contactpersoon"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
+        "name": "contactpersoon",
+        "definition": "Contactpersoon",
+        "description": "Bij wie de verzoeker terecht kan met vragen over het verzoek, naam en functie",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true
       },
       {
         "@self": {

@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OutstandingDocumentsCollaboratorsTest extends TestCase {
 

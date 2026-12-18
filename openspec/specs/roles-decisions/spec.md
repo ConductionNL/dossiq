@@ -114,7 +114,6 @@ Stored as an OpenRegister object in the `dossiq` register under the `decisionTyp
 
 The system MUST support role assignment on cases.
 
-@e2e exclude Role assignment requires existing cases with access; data-dependent participant assignment flows not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -228,7 +227,6 @@ The system SHOULD enforce that only role types linked to the case's case type ca
 
 The system MUST provide a handler assignment shortcut.
 
-@e2e exclude Handler assignment shortcut requires existing cases in the list/detail view; data-dependent user assignment not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -289,7 +287,6 @@ The system SHOULD support controlling who can see and edit a case based on their
 
 The system MUST support case result recording.
 
-@e2e exclude Case result recording requires closing a case with a specific result type; data-dependent result flows not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -361,7 +358,6 @@ The system MUST support recording a result when a case is being completed. Each 
 
 Admin users MUST be able to configure result types.
 
-@e2e exclude Result type configuration is V1; covered by REQ-ADMIN-009 admin settings tab; not testable separately without a published case type.
 
 **Tier**: V1
 
@@ -405,7 +401,6 @@ Admin users MUST be able to configure result types per case type, including arch
 
 The system SHALL support decision create, read, update, and delete operations.
 
-@e2e exclude Decision CRUD is V1; decision panel on case detail is not yet built in the current Playwright-testable build.
 
 **Tier**: V1
 
@@ -564,7 +559,6 @@ The system SHOULD support linking decision types to case types. When creating a 
 
 The system MUST validate decision data.
 
-@e2e exclude Decision validation is V1; decision form is not yet built in the current Playwright-testable build.
 
 **Tier**: V1
 
@@ -604,7 +598,6 @@ The system MUST validate decision data to ensure consistency and completeness.
 
 The case detail view MUST display participants grouped by role type.
 
-@e2e exclude Participant display on case detail requires an existing case with/without assigned participants; data-dependent case detail section not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -659,7 +652,6 @@ The case detail view MUST display all assigned participants grouped by role type
 
 The system MUST validate role assignments.
 
-@e2e exclude Role validation scenarios require submitting invalid role assignments against existing cases; data-dependent validation flows not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -698,7 +690,6 @@ The system MUST validate role assignments to ensure data integrity.
 
 The case detail view MUST display all decisions linked to the case.
 
-@e2e exclude Decisions section on case detail is V1; decision panel is not yet built in the current Playwright-testable build.
 
 **Tier**: V1
 
@@ -770,7 +761,6 @@ and read only.
 - **AND** the saved role row SHALL reference the case you were on
 
 #### Scenario: Role validation still runs
-@e2e exclude REQ-ROLE-006 validation runs in OpenRegister and is covered by tests/Unit for the schema; the form only forwards the error
 
 - **GIVEN** the Add party form
 - **WHEN** you save without a role type
@@ -783,7 +773,7 @@ A generic `roleType` Gemachtigde with `genericRole: gemachtigde` and no
 case type after the type's own role types. When a type declares its own
 `gemachtigde` role, the generic one SHALL NOT be listed twice.
 
-#### Scenario: A representative on a permit case
+#### Scenario: A representative on a permit case gets the seeded Gemachtigde role
 @e2e tests/e2e/case-parties.spec.ts
 
 - **GIVEN** a case of a type that declares no Gemachtigde role
@@ -833,14 +823,12 @@ The schemas whose objects are parties SHALL declare
 name, the addresses, the indicators and, for an organisation, the parent.
 
 #### Scenario: A party of an undeclared kind is refused
-@e2e exclude {the refusal is OpenRegister's validator; asserted in tests/Unit/Service/People/CaseRoleVocabularyTest.php, which checks the declaration this app writes}
 
 - **GIVEN** a case whose schema declares person, organisation and address
 - **WHEN** a party of another kind is added to it
 - **THEN** the write SHALL be refused and the message SHALL name the kind
 
 #### Scenario: An address holds only the location role
-@e2e exclude {vocabulary shape, asserted in tests/Unit/Service/People/CaseRoleVocabularyTest.php::testTheCaseDeclaresTheKindsOfPartyItTakes}
 
 - **GIVEN** the declaration above
 - **WHEN** an address party is added in the role of representative
@@ -855,7 +843,7 @@ and location. A generic role whose key a role type already claims SHALL
 NOT be listed twice. The labels SHALL be translated, so a reader sees them
 in their own language.
 
-#### Scenario: A representative on a permit case
+#### Scenario: A representative on a permit case from the generic party roles
 @e2e tests/e2e/case-parties.spec.ts
 
 - **GIVEN** a case of a type that declares no representative role type
@@ -863,7 +851,6 @@ in their own language.
 - **THEN** it SHALL carry `gemachtigde` after the type's own role types
 
 #### Scenario: A role type keeps the key it claims
-@e2e exclude {vocabulary shape, asserted in tests/Unit/Service/People/CaseRoleVocabularyTest.php::testAGenericRoleIsNotListedTwice}
 
 - **GIVEN** an instance whose own role type is keyed `gemachtigde`
 - **WHEN** the vocabulary is written
@@ -883,7 +870,6 @@ did before: nothing refuses the act here, and the refusal that matters is
 the one OpenRegister makes at the same two acts.
 
 #### Scenario: A protected party is listed and cannot be asked for a file
-@e2e exclude {the indicator is an OpenRegister party record; asserted in tests/Unit/Controller/FileRequestControllerTest.php::testAPartyWhoseIndicatorRefusesASendIsListedAndNamed}
 
 - **GIVEN** a party on a case whose indicator refuses a send
 - **WHEN** the handler opens the file request dialog
@@ -897,7 +883,6 @@ the one OpenRegister makes at the same two acts.
 - **THEN** the response SHALL be 403 naming the indicator and the party, and no share SHALL be created
 
 #### Scenario: Publishing is refused and says why
-@e2e exclude {the publication path needs a DROP/LVBB endpoint no e2e instance has; asserted in tests/vitest/caseParties.spec.js}
 
 - **GIVEN** a case with a party whose indicator refuses publication
 - **WHEN** the handler opens the publication panel
@@ -919,7 +904,6 @@ be made SHALL say so, and SHALL NOT be drawn as a case with no parties.
 - **THEN** the primary party SHALL be the first party shown, marked as primary
 
 #### Scenario: A failed read is not an empty case
-@e2e exclude {the failure is an OpenRegister outage; asserted in tests/vitest/caseParties.spec.js}
 
 - **WHEN** the parties of a case cannot be read
 - **THEN** the section SHALL say the parties could not be read, and SHALL NOT show an empty party list
@@ -932,14 +916,12 @@ one does, the requester SHALL name that party rather than a second
 record. When none does, the choice SHALL be recorded as it was.
 
 #### Scenario: A contact whose address a party already holds
-@e2e exclude {the resolve endpoint is OpenRegister's; asserted in tests/vitest/initiatorPicker.spec.js}
 
 - **GIVEN** a party holding the address `jan@example.nl`
 - **WHEN** a handler picks a Nextcloud contact with that address as the requester
 - **THEN** the case SHALL name that party as its requester and no second party SHALL be created
 
 #### Scenario: An address nobody holds
-@e2e exclude {same endpoint; asserted in tests/vitest/initiatorPicker.spec.js}
 
 - **GIVEN** an address no party holds
 - **WHEN** the same choice is made

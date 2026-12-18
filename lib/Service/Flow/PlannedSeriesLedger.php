@@ -48,7 +48,7 @@ use Throwable;
  * Counts a series' firings and reads the cases it opened.
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PlannedSeriesLedger {
 
@@ -96,7 +96,7 @@ class PlannedSeriesLedger {
 	 * @param IAppConfig $appConfig Remembers how often a series has fired.
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -118,7 +118,7 @@ class PlannedSeriesLedger {
 	 * @return integer The count including the firing just observed.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function firedCount(string $flowId, mixed $lastRunAt): int {
 		return $this->firingCount->count(flowId: $flowId, lastRunAt: $lastRunAt);
@@ -137,7 +137,7 @@ class PlannedSeriesLedger {
 	 * @return array<int, array{id: string, title: string}> The occurrences.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function occurrencesOf(string $flowId, bool $single): array {
 		if ($single === true) {
@@ -157,7 +157,7 @@ class PlannedSeriesLedger {
 	 * @return mixed The store's answer, or an empty list.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rowsOf(string $flowId): mixed {
 		$scope = $this->seriesScope();

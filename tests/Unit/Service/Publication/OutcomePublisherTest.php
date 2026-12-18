@@ -132,6 +132,7 @@ class OutcomePublisherTest extends TestCase {
 				'status' => 'published',
 				'publicationKind' => 'woo-besluit',
 				'wooCategory' => 'infocat014',
+				'soortHandeling' => 'vaststelling',
 				'caseReference' => 'case-1',
 				'sourceIdentifiers' => [['system' => 'dossiq', 'identifier' => 'case-1', 'public' => false]],
 				'period' => ['from' => '2025-01-01', 'to' => '2025-12-31'],
@@ -171,5 +172,22 @@ class OutcomePublisherTest extends TestCase {
 
 		$half = $publisher->buildPayload(case: ['id' => 'c', 'wooRequest' => ['periodeVan' => '2025-01-01']], decision: []);
 		$this->assertSame(expected: ['from' => '2025-01-01', 'to' => ''], actual: $half['period']);
+		$this->assertArrayNotHasKey(key: 'organization', array: $half);
 	}//end testThePayloadFallbacks()
+
+	/**
+	 * The organisation that owns the case publishes: opencatalogi requires `organization` on a
+	 * published publication and reads its DiWoo publisher from it.
+	 *
+	 * @return void
+	 */
+	public function testThePayloadNamesTheCasesOrganisation(): void {
+		$publisher = $this->publisher();
+
+		$fromEnvelope = $publisher->buildPayload(case: ['id' => 'c', '@self' => ['organisation' => 'org-zuiddrecht']], decision: []);
+		$this->assertSame(expected: 'org-zuiddrecht', actual: $fromEnvelope['organization']);
+
+		$fromField = $publisher->buildPayload(case: ['id' => 'c', 'organisation' => 'org-waterland'], decision: []);
+		$this->assertSame(expected: 'org-waterland', actual: $fromField['organization']);
+	}//end testThePayloadNamesTheCasesOrganisation()
 }//end class

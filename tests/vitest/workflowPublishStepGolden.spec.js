@@ -17,7 +17,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const engine = { create: vi.fn(), error: null }
 
 vi.mock('../../src/store/modules/object.js', () => ({
-	useObjectStore: () => ({ saveObject: vi.fn(), fetchObject: vi.fn(), fetchCollection: vi.fn() }),
+	useObjectStore: () => ({
+		saveObject: vi.fn(),
+		fetchObject: vi.fn(),
+		fetchCollection: vi.fn(),
+	}),
 }))
 vi.mock('../../src/store/modules/engineTask.js', () => ({
 	useEngineTaskStore: () => engine,
@@ -72,15 +76,28 @@ describe('publishVersion golden', () => {
 		store.validateWorkflow = vi.fn(() => [])
 		store.validationErrors = [{ message: 'old' }]
 		store.error = 'old'
-		answer({ ok: true, json: async () => ({ success: true, definition: { id: 'w1', version: 2 } }) })
+		answer({
+			ok: true,
+			json: async () => ({
+				success: true,
+				definition: { id: 'w1', version: 2 },
+			}),
+		})
 
 		const definition = await store.publishVersion('w1')
 
 		expect(store.validateWorkflow).toHaveBeenCalledWith([])
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/dossiq/api/workflow-definitions/w1/publish', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' },
-		})
+		expect(globalThis.fetch).toHaveBeenCalledWith(
+			'/apps/dossiq/api/workflow-definitions/w1/publish',
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'tok',
+					'OCS-APIREQUEST': 'true',
+				},
+			},
+		)
 		expect(definition).toEqual({ id: 'w1', version: 2 })
 		expect(store.currentTemplate).toEqual({ id: 'w1', version: 2 })
 		expect(store.validationErrors).toEqual([])
@@ -89,11 +106,36 @@ describe('publishVersion golden', () => {
 	})
 
 	it.each([
-		['a refusal with its own text', { ok: false, json: async () => ({ error: 'Dangling transition' }) }, 'Dangling transition'],
-		['a refusal without text', { ok: false, json: async () => ({}) }, 'Could not publish workflow definition'],
-		['an ok answer that did not succeed', { ok: true, json: async () => ({ success: false, error: 'Locked' }) }, 'Locked'],
-		['an unreadable body', { ok: true, json: async () => { throw new Error('not json') } }, 'Could not publish workflow definition'],
-		['an empty error text', { ok: false, json: async () => ({ error: '' }) }, 'Could not publish workflow definition'],
+		[
+			'a refusal with its own text',
+			{ ok: false, json: async () => ({ error: 'Dangling transition' }) },
+			'Dangling transition',
+		],
+		[
+			'a refusal without text',
+			{ ok: false, json: async () => ({}) },
+			'Could not publish workflow definition',
+		],
+		[
+			'an ok answer that did not succeed',
+			{ ok: true, json: async () => ({ success: false, error: 'Locked' }) },
+			'Locked',
+		],
+		[
+			'an unreadable body',
+			{
+				ok: true,
+				json: async () => {
+					throw new Error('not json')
+				},
+			},
+			'Could not publish workflow definition',
+		],
+		[
+			'an empty error text',
+			{ ok: false, json: async () => ({ error: '' }) },
+			'Could not publish workflow definition',
+		],
 	])('keeps the error of %s', async (_name, response, error) => {
 		store.validateWorkflow = vi.fn(() => [])
 		store.currentTemplate = { id: 'w0' }
@@ -110,7 +152,9 @@ describe('publishVersion golden', () => {
 
 	it('keeps the message of a failed request', async () => {
 		store.validateWorkflow = vi.fn(() => [])
-		globalThis.fetch = vi.fn(async () => { throw new Error('offline') })
+		globalThis.fetch = vi.fn(async () => {
+			throw new Error('offline')
+		})
 
 		expect(await store.publishVersion('w1')).toBeNull()
 		expect(store.error).toBe('offline')
@@ -122,15 +166,21 @@ describe('dispatchCreateTaskAction refusal golden', () => {
 	it('throws the engine error when it has one, else a fixed text', async () => {
 		engine.create.mockResolvedValue(null)
 		engine.error = 'Not allowed'
-		await expect(store.dispatchCreateTaskAction({}, { id: 'c1' })).rejects.toThrow('Not allowed')
+		await expect(
+			store.dispatchCreateTaskAction({}, { id: 'c1' }),
+		).rejects.toThrow('Not allowed')
 
 		engine.error = null
-		await expect(store.dispatchCreateTaskAction({}, { id: 'c1' })).rejects.toThrow('The task engine refused the task')
+		await expect(
+			store.dispatchCreateTaskAction({}, { id: 'c1' }),
+		).rejects.toThrow('The task engine refused the task')
 	})
 
 	it('answers nothing when the engine creates the task', async () => {
 		engine.create.mockResolvedValue({ uuid: 't1' })
-		expect(await store.dispatchCreateTaskAction({ title: 'T' }, { id: 'c1' })).toBeUndefined()
+		expect(
+			await store.dispatchCreateTaskAction({ title: 'T' }, { id: 'c1' }),
+		).toBeUndefined()
 	})
 })
 
@@ -147,7 +197,9 @@ describe('addStep golden', () => {
 		const step = store.addStep('s1')
 
 		expect(step).toEqual({
-			id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
+			id: expect.stringMatching(
+				/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+			),
 			title: 'New step',
 			description: '',
 			status: 's1',
@@ -175,10 +227,29 @@ describe('addStep golden', () => {
 			checklist: ['x'],
 			automaticActions: [{ type: 'notify' }],
 		})
-		expect(step).toMatchObject({ title: 'Toets', description: 'Lees', assigneeRole: 'r1', isRequired: true, checklist: ['x'], automaticActions: [{ type: 'notify' }], order: 1 })
+		expect(step).toMatchObject({
+			title: 'Toets',
+			description: 'Lees',
+			assigneeRole: 'r1',
+			isRequired: true,
+			checklist: ['x'],
+			automaticActions: [{ type: 'notify' }],
+			order: 1,
+		})
 
-		const blank = store.addStep('s1', { title: '', assigneeRole: '', isRequired: 0, checklist: null })
-		expect(blank).toMatchObject({ title: 'New step', assigneeRole: null, isRequired: false, checklist: [], order: 2 })
+		const blank = store.addStep('s1', {
+			title: '',
+			assigneeRole: '',
+			isRequired: 0,
+			checklist: null,
+		})
+		expect(blank).toMatchObject({
+			title: 'New step',
+			assigneeRole: null,
+			isRequired: false,
+			checklist: [],
+			order: 2,
+		})
 	})
 
 	it('answers the step without a template to write it to', () => {

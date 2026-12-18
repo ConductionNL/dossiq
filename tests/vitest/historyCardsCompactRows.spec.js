@@ -13,11 +13,21 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
-const caseDetail = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').config
-const advice = readJson('src', 'manifest.json').pages.find((page) => page.id === 'LhsRecommendationDetail').config
-const sideCard = (config, id) => config.sideColumn.find((entry) => typeof entry === 'object' && entry.id === id)
+const caseDetail = readJson('src', 'menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+).config
+const advice = readJson('src', 'manifest.json').pages.find(
+	(page) => page.id === 'LhsRecommendationDetail',
+).config
+function sideCard(config, id) {
+	return config.sideColumn.find(
+		(entry) => typeof entry === 'object' && entry.id === id,
+	)
+}
 
 describe('the Historie side cards with compact rows', () => {
 	it('draws the social case history compact, as DqSocialDomain does', () => {

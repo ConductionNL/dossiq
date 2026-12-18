@@ -239,7 +239,10 @@ test.describe('REQ-PC-10 an outsider sees the public entries and no others', () 
 			`${OR}/objects/${REGISTER}/${SCHEMA}/${caseId}/timeline`,
 			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
-		expect(response.ok(), `${response.status()} ${await response.text()}`).toBeTruthy()
+		expect(
+			response.ok(),
+			`${response.status()} ${await response.text()}`,
+		).toBeTruthy()
 
 		const messages = ((await response.json()).results ?? []).map((row: any) =>
 			String(row?.message ?? ''),

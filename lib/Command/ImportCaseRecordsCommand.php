@@ -34,6 +34,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Runs a case type's declared record imports from occ.
@@ -60,6 +61,7 @@ class ImportCaseRecordsCommand extends Command {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:case:import-records')
 			->setDescription(description: 'Import another app\'s stored records as cases, by the case type\'s recordImports declaration.')
@@ -84,6 +86,7 @@ class ImportCaseRecordsCommand extends Command {
 	 *
 	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$caseType = (string)$input->getArgument('caseType');
 		$answer = $this->answerFor(input: $input, caseType: $caseType);

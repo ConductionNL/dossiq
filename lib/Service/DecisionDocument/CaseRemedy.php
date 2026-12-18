@@ -43,6 +43,8 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseReadAndPatch;
+use OCA\Dossiq\Service\Term\RemedyTermTimer;
+use OCA\Dossiq\Service\Term\RunningTermCompletion;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use Psr\Log\LoggerInterface;
@@ -67,6 +69,9 @@ class CaseRemedy {
 	 * @param RemedyClauseDeclaration $declaration What that case type declares.
 	 * @param CaseTermsService        $terms       Binds the clock, on the administered calendar.
 	 * @param LoggerInterface         $logger      Says why a decision carries no clause.
+	 * @param SettingsService|null    $settings    Writes the day the decision was sent onto the case.
+	 * @param RunningTermCompletion|null $completion Completes the remedy term an objection in time ends.
+	 * @param RemedyTermTimer|null    $timer       Arms the remedy term's timer, so it runs out.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
@@ -75,8 +80,29 @@ class CaseRemedy {
 		private readonly CaseTermsService $terms,
 		private readonly LoggerInterface $logger,
 		private readonly ?SettingsService $settings = null,
+		private readonly ?RunningTermCompletion $completion = null,
+		private readonly ?RemedyTermTimer $timer = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Complete the remedy term of a decision an objection arrived in time against, so it never breaches.
+	 *
+	 * @param string $caseId     The decided case.
+	 * @param string $decisionId The decision objected to.
+	 *
+	 * @return int How many remedy terms were completed; 0 without a term store.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	public function completeTerm(string $caseId, string $decisionId): int {
+		return ($this->completion?->complete(
+			caseId: $caseId,
+			kind: TermKind::REMEDY,
+			decisionId: $decisionId,
+			rationale: 'An objection was lodged within the term.'
+		) ?? 0);
+	}//end completeTerm()
 
 	/**
 	 * The clause this case's decisions print, or ''.
@@ -109,7 +135,8 @@ class CaseRemedy {
 	 *
 	 * @param string $caseId The case UUID.
 	 *
-	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
+	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string,
+	 *               description: string, onExpiry: array<int, string>}
 	 *         The declaration.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
@@ -139,7 +166,7 @@ class CaseRemedy {
 			return null;
 		}
 
-		return $this->terms->bindLeadTime(
+		$bound = $this->terms->bindLeadTime(
 			caseId: $caseId,
 			kind: TermKind::REMEDY,
 			days: $days,
@@ -149,6 +176,12 @@ class CaseRemedy {
 			// saying open against what.
 			extra: ['decision' => $decisionId],
 		);
+		if ($bound === null || $this->timer === null) {
+			return $bound;
+		}
+
+		// A remedy term runs out on its engine timer, which is what runs the case type's onExpiry.
+		return $this->timer->arm(instance: $bound, days: $days);
 	}//end bindTerm()
 
 	/**
@@ -177,7 +210,7 @@ class CaseRemedy {
 			return;
 		}
 
-		// decisionSentOn is readOnly on the case schema: the server's own
+		// The field decisionSentOn is readOnly on the case schema: the server's own
 		// account of when the decision went out. OpenRegister refuses a
 		// changed readOnly value from every caller ('Cannot modify readOnly
 		// property: decisionSentOn', every verzend answered 500, 30 Nov 2026

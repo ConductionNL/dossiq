@@ -13,10 +13,15 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const card = simple.configAppend.widgets.find((widget) => widget.id === 'case-contact-moments-card')
-const schema = read('lib/Settings/register.d/40-kcc-werkplek.json').components.schemas.contactmoment.properties
-const nl = read('l10n/nl.json').translations
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const card = simple.configAppend.widgets.find(
+	(widget) => widget.id === 'case-contact-moments-card',
+)
+const schema = read('lib/Settings/register.d/40-kcc-werkplek.json').components
+	.schemas.contactmoment.properties
+const nl = read('l10n/source/nl.json').translations
 const column = (key) => card.content.columns.find((entry) => entry.key === key)
 
 describe('the contact moments on the Contact tab', () => {
@@ -27,7 +32,10 @@ describe('the contact moments on the Contact tab', () => {
 	it('reads as a plain log: the date with its time as regular text, the channel as an icon and its name', () => {
 		expect(card.content.rowTitle).toBe('text')
 		expect(column('startTime').widget).toBe('date')
-		expect(column('startTime').widgetProps).toEqual({ short: true, showTime: true })
+		expect(column('startTime').widgetProps).toEqual({
+			short: true,
+			showTime: true,
+		})
 		const channel = column('notificationChannel')
 		expect(channel.widget).toBe('iconLabel')
 		const icons = fs.readFileSync(path.join(ROOT, 'src/icons.js'), 'utf8')
@@ -43,7 +51,10 @@ describe('the contact moments on the Contact tab', () => {
 			expect(column(key).enum).toEqual(schema[key].enum)
 			for (const value of schema[key].enum) {
 				// `config:portalName|Web form`: the portal's name, else the fallback label.
-				const label = String(column(key).enumLabels[value]).replace(/^config:\w+\|/, '')
+				const label = String(column(key).enumLabels[value]).replace(
+					/^config:\w+\|/,
+					'',
+				)
 				expect(label, `${key}.${value}`).toBeTruthy()
 				expect(nl[label], label).toBeTruthy()
 			}
@@ -59,7 +70,11 @@ describe('the contact moments on the Contact tab', () => {
 
 describe('the answer to the resident', () => {
 	it('can be kept as a draft on the case (DqCaseContact "Opslaan als concept")', () => {
-		const thread = simple.configAppend.widgets.find((widget) => widget.id === 'case-resident-thread')
-		expect(thread.content.draft).toEqual({ url: '/apps/dossiq/api/cases/@objectId/reply-draft' })
+		const thread = simple.configAppend.widgets.find(
+			(widget) => widget.id === 'case-resident-thread',
+		)
+		expect(thread.content.draft).toEqual({
+			url: '/apps/dossiq/api/cases/@objectId/reply-draft',
+		})
 	})
 })

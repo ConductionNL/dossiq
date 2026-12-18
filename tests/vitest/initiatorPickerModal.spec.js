@@ -26,6 +26,7 @@ function control(name) {
 			'sources',
 			'selectedLabel',
 			'inputLabel',
+			'inputId',
 			'labelOutside',
 			'placeholder',
 			'disabled',
@@ -33,18 +34,21 @@ function control(name) {
 			'name',
 			'size',
 		],
-		emits: ['select', 'click', 'close'],
+		emits: ['select', 'click', 'close', 'closing'],
 		render() {
-			return h('div', { class: name }, this.$slots.default?.() ?? [])
+			return h('div', { class: name }, [
+				...(this.$slots.default?.() ?? []),
+				...(this.$slots.actions?.() ?? []),
+			])
 		},
 	})
 }
 
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
-	NcModal: control('NcModal'),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: control('CnDialog'),
 	CnPartyPicker: control('CnPartyPicker'),
 }))
 
@@ -86,6 +90,23 @@ describe('InitiatorPickerModal', () => {
 		expect(
 			wrapper.find('[data-testid="initiator-picker-selection"]').exists(),
 		).toBe(false)
+	})
+
+	it('names the search field for a screen reader and looks a KvK or BSN number up exactly', () => {
+		const wrapper = mount(InitiatorPickerModal)
+		const picker = wrapper.findComponent({ name: 'CnPartyPicker' })
+		const label = wrapper.find('label[for="initiator-picker-search-input"]')
+
+		expect(picker.props('inputId')).toBe('initiator-picker-search-input')
+		expect(label.text()).toBe('Search initiator')
+		expect(picker.props('sources')[0].lookup).toEqual({
+			url: '/apps/dossiq/api/people/lookup',
+			when: '^[0-9]{9}$',
+		})
+		expect(picker.props('sources')[1].lookup).toEqual({
+			url: '/apps/dossiq/api/companies/lookup',
+			when: '^[0-9]{8}$',
+		})
 	})
 
 	it('turns a pick into the initiator choice and confirms it', async () => {
@@ -139,10 +160,15 @@ describe('InitiatorPickerModal', () => {
 		})
 		const wrapper = mount(InitiatorPickerModal)
 
-		await wrapper.vm.onSelect({ source: 'organisation', row: { id: 'uuid-org-1' } })
+		await wrapper.vm.onSelect({
+			source: 'organisation',
+			row: { id: 'uuid-org-1' },
+		})
 		await flushPromises()
 
-		const text = wrapper.find('[data-testid="initiator-picker-selection"]').text()
+		const text = wrapper
+			.find('[data-testid="initiator-picker-selection"]')
+			.text()
 		expect(text).toContain('Stadt Freiburg')
 		expect(text).not.toContain('(')
 		expect(
@@ -154,7 +180,7 @@ describe('InitiatorPickerModal', () => {
 		const wrapper = mount(InitiatorPickerModal)
 
 		wrapper.findAllComponents({ name: 'NcButton' })[0].vm.$emit('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('skip')).toHaveLength(1)
 		expect(wrapper.emitted('close')).toHaveLength(1)

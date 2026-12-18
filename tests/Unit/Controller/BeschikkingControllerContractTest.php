@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\BeschikkingController
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
+ * @uses \OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals
  */
 class BeschikkingControllerContractTest extends TestCase {
 
@@ -104,7 +105,7 @@ class BeschikkingControllerContractTest extends TestCase {
 			decisionService: $this->decisionService,
 			userSession: $this->userSession,
 			logger: $this->logger,
-			accessGuard: $this->createMock(\OCA\Dossiq\Service\CaseAccessGuard::class),
+			accessGuard: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 		);
 	}//end setUp()
 

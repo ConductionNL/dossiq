@@ -6,7 +6,7 @@
  * draws: a WMS service as image tiles, a WFS service as features, and an
  * ArcGIS map service from its cached tiles.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+ * @spec openspec/specs/gis-integration/spec.md
  */
 
 /**
@@ -45,7 +45,8 @@ export function mapLayerDefinition(layer) {
 		return { type: 'tile', url: arcgisTileUrl(url), options }
 	}
 
-	const layerName = typeof layer.layerName === 'string' ? layer.layerName.trim() : ''
+	const layerName =
+		typeof layer.layerName === 'string' ? layer.layerName.trim() : ''
 	if (layerName === '' || (kind !== 'wms' && kind !== 'wfs')) {
 		return null
 	}
@@ -53,6 +54,11 @@ export function mapLayerDefinition(layer) {
 	return {
 		type: kind,
 		url,
-		options: { ...options, layers: layerName, format: 'image/png', transparent: true },
+		options: {
+			...options,
+			layers: layerName,
+			format: 'image/png',
+			transparent: true,
+		},
 	}
 }

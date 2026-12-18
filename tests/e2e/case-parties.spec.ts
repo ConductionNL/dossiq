@@ -178,7 +178,9 @@ async function seedRole(
  * @return The party's uuid.
  */
 async function seedParty(tradeName: string, kvkNumber: string): Promise<string> {
-	return objectId(await createObject(api, token, 'kvkCompany', { tradeName, kvkNumber }))
+	return objectId(
+		await createObject(api, token, 'kvkCompany', { tradeName, kvkNumber }),
+	)
 }
 
 /**
@@ -208,7 +210,9 @@ async function linkParty(
 			data: { partyUuid, role, ...period },
 		},
 	)
-	expect(res.status(), `link ${role} -> ${res.status()} ${await res.text()}`).toBe(201)
+	expect(res.status(), `link ${role} -> ${res.status()} ${await res.text()}`).toBe(
+		201,
+	)
 }
 
 /**
@@ -301,7 +305,9 @@ test.describe('Case detail — the Parties tab', () => {
 		// folds no Parties tab, so this file was red on every new instance.
 		// Set the profile the board draws for the run, and put back what was
 		// there (the same pattern as reply-logs-a-contact-moment.spec.ts).
-		const settings = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		const settings = await api.get(SETTINGS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(settings.status(), 'GET /api/settings').toBe(200)
 		const current = await settings.json()
 		structureBefore = String((current.config ?? current).menu_structure ?? '')
@@ -474,8 +480,13 @@ test.describe('Case detail — the Parties tab', () => {
 		// open panel holds the `case-party-roles` section (the id the strip
 		// draws since the tab was renamed from `case-roles`), and the Data
 		// section is not drawn beside it.
-		await expect(widget).toHaveAttribute('data-testid', 'cn-section-case-party-roles')
-		await expect(page.locator('[data-testid="cn-section-case-core"]')).toBeHidden()
+		await expect(widget).toHaveAttribute(
+			'data-testid',
+			'cn-section-case-party-roles',
+		)
+		await expect(
+			page.locator('[data-testid="cn-section-case-core"]'),
+		).toBeHidden()
 
 		// One ruled row per party, grouped by role (board DqCaseParties
 		// "Rollen"). The parties are named by the trade names this spec wrote.
@@ -486,11 +497,15 @@ test.describe('Case detail — the Parties tab', () => {
 		// pill naming when the authorisation ends. The pill's date is the
 		// board's short date, so its words are asserted, not a locale format.
 		const representative = widget
-			.locator('[data-testid="cn-object-parties-role"][data-role="gemachtigde"]')
+			.locator(
+				'[data-testid="cn-object-parties-role"][data-role="gemachtigde"]',
+			)
 			.locator('[data-testid="cn-object-parties-party"]')
 		await expect(representative).toHaveCount(1)
 		await expect(representative).toContainText(REPRESENTATIVE_NAME)
-		const until = representative.locator('[data-testid="cn-object-parties-until"]')
+		const until = representative.locator(
+			'[data-testid="cn-object-parties-until"]',
+		)
 		await expect(until).toContainText(/Authorisation until|Machtiging tot/)
 		// And the date is the link's own end date (REPRESENTATION_UNTIL,
 		// 31 December), in the board's short form, in the reader's locale
@@ -664,7 +679,9 @@ test.describe('Case detail — the Parties tab', () => {
 			.click()
 
 		await dialog
-			.getByRole('button', { name: /^(Add|Toevoegen|Create|Save|Aanmaken|Opslaan)$/ })
+			.getByRole('button', {
+				name: /^(Add|Toevoegen|Create|Save|Aanmaken|Opslaan)$/,
+			})
 			.click()
 
 		// The SAVED OBJECT, not the prefilled field. `props` seeding the case
@@ -677,7 +694,11 @@ test.describe('Case detail — the Parties tab', () => {
 			// By participant and case, not by the typed name: the link the row
 			// makes is projected back onto this same row (CaseRoleProjection),
 			// which names it after the party.
-			saved = rows.find((r) => String(r.participant ?? '') === typedParticipantId && String(r.case ?? '') === formCaseId)
+			saved = rows.find(
+				(r) =>
+					String(r.participant ?? '') === typedParticipantId
+					&& String(r.case ?? '') === formCaseId,
+			)
 			expect(saved, 'the role should have been created').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
 
@@ -712,8 +733,8 @@ test.describe('Case detail — the Parties tab', () => {
 	// rather than fails: the route 404s there, and a red on an older
 	// OpenRegister would say this app is broken when it is not.
 
-	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case
-	// @e2e roles-decisions::a-representative-on-a-permit-case
+	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case-from-the-generic-party-roles
+	// @e2e roles-decisions::a-representative-on-a-permit-case-from-the-generic-party-roles
 	//
 	// BREAKS IF: `CaseRoleVocabulary::sync()` stops appending the generic
 	// party roles, or the case schema stops carrying `partyKinds`. Both are
@@ -793,8 +814,8 @@ test.describe('Case detail — the Parties tab', () => {
 	// no Playwright runner on the build host. Each one names what would break
 	// it, so the citation can be checked the first time the suite runs.
 
-	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case
-	// @e2e roles-decisions::a-representative-on-a-permit-case
+	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case-gets-the-seeded-gemachtigde-role
+	// @e2e roles-decisions::a-representative-on-a-permit-case-gets-the-seeded-gemachtigde-role
 	//
 	// BREAKS IF: SeedGemachtigdeRoleType stops writing the row, or writes it
 	// with a `caseType`. The seeded case type in this spec declares a handler
@@ -970,7 +991,11 @@ test.describe('Case detail — the Parties tab', () => {
 			await picker.fill(teamName)
 			// The option's text is the group's display name (drawn shortened
 			// with an ellipsis), so it is found by its text, not its role name.
-			await page.locator('.vs__dropdown-option').filter({ hasText: teamName }).first().click({ timeout: 15_000 })
+			await page
+				.locator('.vs__dropdown-option')
+				.filter({ hasText: teamName })
+				.first()
+				.click({ timeout: 15_000 })
 			// Picking an option commits it and closes the editor; a build that
 			// keeps the editor open needs its Save. Either way the stored value
 			// below is the check, so a Save that is already gone is no failure.
@@ -1156,12 +1181,17 @@ test.describe('Case detail — the Parties tab', () => {
 			// other one counts under No value).
 			await openIndex(page, '/cases', { competentAuthority: TEAM_MARKER })
 			await expect(indexRows(page)).toHaveCount(2, { timeout: 30_000 })
-			await page.getByRole('button', { name: /^Filter/ }).first().click()
+			await page
+				.getByRole('button', { name: /^Filter/ })
+				.first()
+				.click()
 			const escaped = teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 			await expect(
 				page.locator('.cn-index-sidebar-panel'),
 				'the Team facet in the filter sidebar must list the team with a count of one',
-			).toContainText(new RegExp(`Team\\s*Team\\s*${escaped}\\s*1(?!\\d)`), { timeout: 30_000 })
+			).toContainText(new RegExp(`Team\\s*Team\\s*${escaped}\\s*1(?!\\d)`), {
+				timeout: 30_000,
+			})
 		})
 
 		// 🔴 REMOVED 2026-09-11: `a task with a team shows it on its row and

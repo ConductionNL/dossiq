@@ -12,9 +12,10 @@ API endpoints and response shapes, plus a one-time idempotent data migration
 (`occ dossiq:migrate-tenants`) from dossiq's deprecated private `tenant` schema to OR
 Organisations. References `consume-or-tenant-fleet-wide` as the authoritative fleet policy.
 
-@e2e exclude Backend tenant-infrastructure migration with no UI surface — middleware 403/context-injection, service delegation, the `dossiq:migrate-tenants` OCC command, and schema deprecation are covered by PHPUnit (`tests/Unit/Service/TenantMigrationServiceTest.php`) and the live-NC integration round-trip (deferred TEST-1), not Playwright.
+@e2e exclude Backend tenant-infrastructure migration with no UI surface — middleware 403/context-injection, service delegation and schema deprecation are covered by PHPUnit and the live-NC integration round-trip (deferred TEST-1), not Playwright. The one-time migration (`occ dossiq:migrate-tenants`) ran and was removed (tenancy-onto-openregister-organisation 6.4).
 
 ## Requirements
+
 ### Requirement: TenantMiddleware MUST Delegate Status Check to OR
 
 dossiq's `TenantMiddleware::beforeController()` MUST check tenant status by calling OR's
@@ -113,43 +114,6 @@ and response shapes after the migration. No client-facing API changes are permit
 
 ---
 
-### Requirement: One-Time Data Migration MUST Preserve Tenant Records
-
-A one-time data migration script MUST transfer all existing dossiq `tenant` schema objects
-to OR Organisation entities. The migration MUST be idempotent and MUST preserve object UUIDs
-where possible.
-
-#### Scenario: Migration creates OR Organisation for each dossiq tenant
-
-- GIVEN dossiq has 3 existing tenant objects in its `tenant` OR schema
-- WHEN the migration script `occ dossiq:migrate-tenants` runs
-- THEN 3 OR Organisation objects MUST exist after the run
-- AND each Organisation MUST have the same UUID as the corresponding dossiq tenant object
-- AND `name`, `slug`, `groupId`, `oin`, `domain`, `brandingTokens`, `registerId` MUST be preserved as fields or custom properties
-
-#### Scenario: Migration maps isActive boolean to OR lifecycle status
-
-- GIVEN dossiq tenant object `T1` has `isActive: true` and tenant object `T2` has `isActive: false`
-- WHEN the migration runs
-- THEN OR Organisation for `T1` MUST have `status: "active"`
-- AND OR Organisation for `T2` MUST have `status: "suspended"`
-
-#### Scenario: Migration is idempotent
-
-- GIVEN the migration script has already run and 3 Organisations exist
-- WHEN the script is run a second time
-- THEN no duplicate Organisation objects MUST be created
-- AND the script MUST log a summary indicating N tenants already existed
-
-#### Scenario: Migration preserves maxUsers as custom property
-
-- GIVEN dossiq tenant object `T1` has `maxUsers: 50`
-- WHEN the migration runs
-- THEN OR Organisation for `T1` MUST have a custom property `maxUsers: 50`
-- AND OR's `storageQuota` field MUST be set to `maxStorageMb * 1048576` (bytes conversion)
-
----
-
 ### Requirement: Dossiq Tenant Schema MUST Be Deprecated After Migration
 
 dossiq's `tenant` schema entry in `dossiq_register.json` MUST be marked deprecated after
@@ -192,4 +156,3 @@ objects.
 - THEN `OrganisationMapper::findAll()` MUST include 2 new Organisations
 - AND the first MUST have `status: "active"`, the second MUST have `status: "suspended"`
 - AND all non-status fields MUST match the source tenant objects
-

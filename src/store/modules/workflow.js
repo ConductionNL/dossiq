@@ -47,8 +47,7 @@ async function keepPublishedDefinition(store, response) {
 	const body = await response.json().catch(() => null)
 	if (!response.ok || !body?.success) {
 		store.error =
-			body?.error
-			|| t('dossiq', 'Could not publish workflow definition')
+			body?.error || t('dossiq', 'Could not publish workflow definition')
 		return null
 	}
 
@@ -179,10 +178,7 @@ function templateAsText(templateData) {
  * @return {number} The next version number
  */
 function nextVersion(versions) {
-	const maxVersion = versions.reduce(
-		(max, v) => Math.max(max, v.version || 0),
-		0,
-	)
+	const maxVersion = versions.reduce((max, v) => Math.max(max, v.version || 0), 0)
 	return maxVersion + 1
 }
 
@@ -469,7 +465,10 @@ export const useWorkflowStore = defineStore('workflow', {
 		async saveTemplate(templateData) {
 			return this.whileLoading(null, async () => {
 				const objectStore = useObjectStore()
-				const result = await objectStore.saveObject('workflowTemplate', templateAsText(templateData))
+				const result = await objectStore.saveObject(
+					'workflowTemplate',
+					templateAsText(templateData),
+				)
 				this.currentTemplate = result
 				return result
 			})
@@ -554,7 +553,10 @@ export const useWorkflowStore = defineStore('workflow', {
 					return null
 				}
 
-				const draft = await objectStore.saveObject('workflowTemplate', draftOf(source, nextVersion(this.versions)))
+				const draft = await objectStore.saveObject(
+					'workflowTemplate',
+					draftOf(source, nextVersion(this.versions)),
+				)
 				this.currentTemplate = draft
 				return draft
 			})
@@ -711,9 +713,11 @@ export const useWorkflowStore = defineStore('workflow', {
 				if (unchecked.length > 0) {
 					return {
 						met: false,
-						message: t(
+						message: n(
 							'dossiq',
-							'{count} checklist item(s) not completed: {items}',
+							'{count} checklist item not completed: {items}',
+							'{count} checklist items not completed: {items}',
+							unchecked.length,
 							{
 								count: unchecked.length,
 								items: unchecked.map((i) => i.label).join(', '),
@@ -821,7 +825,9 @@ export const useWorkflowStore = defineStore('workflow', {
 		async dispatchActions(actions, caseData, transition) {
 			const results = []
 			for (const action of actions) {
-				results.push(await this.dispatchAction(action, { caseData, transition }))
+				results.push(
+					await this.dispatchAction(action, { caseData, transition }),
+				)
 			}
 			return results
 		},
@@ -1189,13 +1195,24 @@ export const useWorkflowStore = defineStore('workflow', {
 			const missingRoles = (importData.manifest?.roleTypes || []).filter(
 				(name) => !roleNameMap[name],
 			)
+			// The export writes the document types too (dossiq#5835); a step
+			// that asks for one the target lacks is as broken as a missing status.
+			const docNames = new Set((docTypes || []).map((d) => d.name))
+			const missingDocs = (importData.manifest?.documentTypes || []).filter(
+				(name) => !docNames.has(name),
+			)
 
-			if (missingStatuses.length > 0 || missingRoles.length > 0) {
+			if (
+				missingStatuses.length > 0
+				|| missingRoles.length > 0
+				|| missingDocs.length > 0
+			) {
 				return {
 					success: false,
 					missingTypes: {
 						statusTypes: missingStatuses,
 						roleTypes: missingRoles,
+						documentTypes: missingDocs,
 					},
 					template: null,
 				}
@@ -1240,6 +1257,47 @@ export const useWorkflowStore = defineStore('workflow', {
 
 			this.currentTemplate = template
 			return { success: true, template, missingTypes: null }
+		},
+
+		/**
+		 * Create the types an import named and the case type lacks, on that
+		 * case type, so the import can go ahead (dossiq#5835). A new status
+		 * type goes after the existing ones; a role or document type carries
+		 * its name only, to be completed on the case type page.
+		 *
+		 * @param {string} caseTypeId   UUID of the target case type
+		 * @param {object} missingTypes {statusTypes, roleTypes, documentTypes}, names
+		 * @param {number} statusCount  How many status types the case type has
+		 * @return {Promise<number>} How many types were created
+		 * @spec openspec/specs/workflow-import-export/spec.md
+		 */
+		async createMissingTypes(caseTypeId, missingTypes, statusCount = 0) {
+			const objectStore = useObjectStore()
+			let created = 0
+			const statuses = missingTypes?.statusTypes || []
+			for (let i = 0; i < statuses.length; i++) {
+				await objectStore.saveObject('statusType', {
+					name: statuses[i],
+					caseType: caseTypeId,
+					order: statusCount + i + 1,
+				})
+				created++
+			}
+			for (const name of missingTypes?.roleTypes || []) {
+				await objectStore.saveObject('roleType', {
+					name,
+					caseType: caseTypeId,
+				})
+				created++
+			}
+			for (const name of missingTypes?.documentTypes || []) {
+				await objectStore.saveObject('documentType', {
+					name,
+					caseType: caseTypeId,
+				})
+				created++
+			}
+			return created
 		},
 
 		// --- Step/Transition Helpers ---

@@ -39,6 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
@@ -47,8 +48,12 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Controller\Support\ApplicatieRules
  * @uses   \OCA\Dossiq\Controller\Support\AutorisatieScopeFields
  * @covers \OCA\Dossiq\Controller\Support\ApplicatieRepresentation
+ * @uses \OCA\Dossiq\Controller\Support\ApplicatieDirectory
+ * @uses \OCA\Dossiq\Controller\Support\AutorisatieHandler
  */
 class AcControllerCharacterisationTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The shared ZGW service.
@@ -79,11 +84,11 @@ class AcControllerCharacterisationTest extends TestCase {
 	private AcFakeConsumerMapper $mapper;
 
 	/**
-	 * Scopes the calling consumer holds.
+	 * Scopes the calling consumer holds; ac.lezen by default, so reads pass.
 	 *
 	 * @var array<int, string>
 	 */
-	private array $heldScopes = [];
+	private array $heldScopes = ['ac.lezen'];
 
 	/**
 	 * Request parameters.
@@ -132,16 +137,15 @@ class AcControllerCharacterisationTest extends TestCase {
 		);
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturnCallback(fn () => $this->authError);
-		$this->zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturnCallback(fn () => $this->authError);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			fn ($request, string $component, string $scope) => in_array($scope, $this->heldScopes, true)
 		);
-		$this->zgwService->method('getConsumerMapper')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('consumers')->willReturnCallback(
 			fn () => ($this->mapperAvailable === true ? $this->mapper : null)
 		);
-		$this->zgwService->method('getRequestBody')->willReturnCallback(fn () => $this->body);
-		$this->zgwService->method('buildBaseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
-		$this->zgwService->method('getLogger')->willReturn($this->logger);
+		$this->partsOf($this->zgwService)->method('body')->willReturnCallback(fn () => $this->body);
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
 	}//end setUp()
 
 	/**
@@ -153,7 +157,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text) => 'T:' . $text);
 
-		return new AcController('dossiq', $this->request, $this->zgwService, $l10n);
+		return new AcController('dossiq', $this->request, $this->zgwService, $l10n, $this->logger);
 	}//end controller()
 
 	/**
@@ -310,7 +314,7 @@ class AcControllerCharacterisationTest extends TestCase {
 
 		$this->authError = null;
 		$this->seedConsumers();
-		$this->assertSame(2, $this->controller()->show('consumer')->getData()['count']);
+		$this->assertSame(expected: 0, actual: $this->controller()->show('consumer')->getData()['count']);
 
 		$found = $this->controller()->show('u-2');
 		$this->assertSame(Http::STATUS_OK, $found->getStatus());
@@ -323,6 +327,41 @@ class AcControllerCharacterisationTest extends TestCase {
 		$this->mapperAvailable = false;
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller()->show('u-1')->getStatus());
 	}//end testShowOutcomes()
+
+	/**
+	 * #603: index and show refuse a verified consumer without ac.lezen.
+	 *
+	 * @return void
+	 */
+	public function testReadsRefuseAConsumerWithoutReadScope(): void {
+		$this->seedConsumers();
+		$this->heldScopes = [];
+
+		$list = $this->controller()->index();
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $list->getStatus());
+		$this->assertSame(expected: 'U heeft geen toestemming om autorisaties te lezen.', actual: $list->getData()['title']);
+		$this->assertSame(expected: 'Consumer caller-app heeft scope ac.lezen niet.', actual: $list->getData()['detail']);
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->show('u-1')->getStatus());
+		$this->assertSame(expected: [], actual: $this->mapper->calls);
+	}//end testReadsRefuseAConsumerWithoutReadScope()
+
+	/**
+	 * #603: /applicaties/consumer answers only the caller's own applicatie, without ac.lezen.
+	 *
+	 * @return void
+	 */
+	public function testConsumerReadsOnlyItsOwnApplicatie(): void {
+		$this->seedConsumers();
+		$this->mapper->consumers[] = new AcFakeConsumer('u-3', 'caller-app', 'Caller', ['superuser' => false, 'scopes' => []]);
+		$this->heldScopes = [];
+		$this->params = ['clientId' => 'app-one'];
+
+		$data = $this->controller()->show('consumer')->getData();
+
+		$this->assertSame(expected: 1, actual: $data['count']);
+		$this->assertSame(expected: 'u-3', actual: $data['results'][0]['uuid']);
+	}//end testConsumerReadsOnlyItsOwnApplicatie()
 
 	/**
 	 * Create refuses a consumer without ac.aanmaken.
@@ -774,7 +813,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer not-a-jwt');
 		$l10n = $this->createMock(IL10N::class);
-		$controller = new AcController('dossiq', $request, $this->zgwService, $l10n);
+		$controller = new AcController('dossiq', $request, $this->zgwService, $l10n, $this->logger);
 
 		$this->assertSame(
 			'Consumer onbekend heeft scope ac.verwijderen niet.',

@@ -14,7 +14,8 @@
   @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', title)"
 		data-testid="create-record-dialog"
 		@closing="$emit('close')">
@@ -40,17 +41,17 @@
 				{{ saving ? t('dossiq', 'Creating …') : t('dossiq', confirmLabel) }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 
 /** The signal every list on the page refetches on. */
 const PAGE_REFRESH_CHANNEL = 'cn:page:refresh'
@@ -58,7 +59,7 @@ const PAGE_REFRESH_CHANNEL = 'cn:page:refresh'
 export default {
 	name: 'CreateRecordDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** The register the record is written to. */
@@ -96,14 +97,18 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const url = generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(this.register)}/${encodeURIComponent(this.schema)}`)
+				const url = generateUrl(
+					`/apps/openregister/api/objects/${encodeURIComponent(this.register)}/${encodeURIComponent(this.schema)}`,
+				)
 				const { data } = await axios.post(url, { ...this.values })
 				showSuccess(t('dossiq', this.successText))
 				emit(PAGE_REFRESH_CHANNEL, {})
 				this.$emit('done', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = e?.response?.data?.message || t('dossiq', 'The record could not be created.')
+				this.error =
+					e?.response?.data?.message
+					|| t('dossiq', 'The record could not be created.')
 			} finally {
 				this.saving = false
 			}

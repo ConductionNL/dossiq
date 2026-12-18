@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * The stored assessments of a case: where they are, who may change them, find, read partly public, and change one.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AssessmentRecords {
 
@@ -60,7 +60,7 @@ final class AssessmentRecords {
 	 * @param IUserSession            $userSession     Who is changing an assessment.
 	 * @param CaseReviewerAccess|null $reviewerAccess  Who may change an assessment; null lets everyone.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -81,7 +81,7 @@ final class AssessmentRecords {
 	 * @throws RuntimeException If OpenRegister is unavailable or the schema is not configured.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function batchTarget(string $caseId, string $userId): AssessmentBatchTarget {
 		$objectService = $this->settingsService->getObjectService();
@@ -114,7 +114,7 @@ final class AssessmentRecords {
 	 * @return array<int, array<string, mixed>> At most one assessment.
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storedOf(AssessmentBatchTarget $target, mixed $documentRef): array {
 		return $this->searchObjectsAsArraysUnscoped(
@@ -135,7 +135,7 @@ final class AssessmentRecords {
 	 * @return mixed The refusal, or null.
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusalOn(AssessmentBatchTarget $target, array $record, string $reference): mixed {
 		return $this->reviewerAccess?->refusalFor(
@@ -155,7 +155,7 @@ final class AssessmentRecords {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function reconcileAfterCreate(string $caseId, int $created): void {
 		$this->reviewerAccess?->reconcileAfterCreate(caseId: $caseId, created: $created);
@@ -170,7 +170,7 @@ final class AssessmentRecords {
 	 * @return array<string, mixed>|null The assessment record, or null if not yet assessed.
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function find(string $caseId, string $documentRef): ?array {
 		$location = $this->assessmentLocation();
@@ -193,7 +193,7 @@ final class AssessmentRecords {
 	 *
 	 * @return DisclosureAssessmentLocation|null The location.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function assessmentLocation(): ?DisclosureAssessmentLocation {
 		$objectService = $this->settingsService->getObjectService();
@@ -218,7 +218,7 @@ final class AssessmentRecords {
 	 *
 	 * @return array<string, mixed>|null The assessment record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function firstAssessment(DisclosureAssessmentLocation $location, array $filters): ?array {
 		$existing = $this->searchObjectsAsArrays(
@@ -243,7 +243,7 @@ final class AssessmentRecords {
 	 * @return array<int, array<string, mixed>> The assessments.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function partlyPublic(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -273,7 +273,7 @@ final class AssessmentRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md#requirement-a-move-may-require-every-partly-public-document-redacted
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function partlyPublicWithoutCopy(string $caseId): array {
 		$objectService = $this->requireObjectService();
@@ -305,7 +305,7 @@ final class AssessmentRecords {
 	 * @throws RefusedException When the caller may not change this assessment.
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function update(string $caseId, string $documentRef, array $fields): array {
 		$objectService = $this->settingsService->getObjectService();

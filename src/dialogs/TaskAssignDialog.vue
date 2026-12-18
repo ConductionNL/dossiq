@@ -16,10 +16,11 @@
 	unresolved `@objectId` token, as every open-modal dialog on a detail page
 	must (open-modal forwards props verbatim).
 
-	@spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+	@spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Assign task')"
 		data-testid="task-assign-dialog"
 		@closing="$emit('close')">
@@ -49,7 +50,9 @@
 			<NcTextField
 				v-model="query"
 				data-testid="task-assign-search"
-				:label="kind === 'group' ? t('dossiq', 'Team') : t('dossiq', 'Colleague')"
+				:label="
+					kind === 'group' ? t('dossiq', 'Team') : t('dossiq', 'Colleague')
+				"
 				:placeholder="t('dossiq', 'Name or id')"
 				@update:modelValue="search" />
 
@@ -71,7 +74,12 @@
 			</p>
 
 			<p v-if="kind === 'group'" class="task-assign__hint">
-				{{ t('dossiq', 'The task waits in the team\'s pool until someone in it picks it up.') }}
+				{{
+					t(
+						'dossiq',
+						"The task waits in the team's pool until someone in it picks it up.",
+					)
+				}}
 			</p>
 
 			<p
@@ -95,17 +103,17 @@
 				{{ t('dossiq', 'Assign') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { searchGroups, searchUsers } from '../services/userSearch.js'
 import { assignRequest } from '../utils/taskAssign.js'
@@ -113,7 +121,7 @@ import { assignRequest } from '../utils/taskAssign.js'
 export default {
 	name: 'TaskAssignDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcTextField },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcTextField },
 
 	props: {
 		/** The task uuid, or the unresolved `@objectId` token. */
@@ -142,7 +150,7 @@ export default {
 		 * The task this dialog assigns: the prop when it holds an id, else the route's.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		resolvedTaskId() {
 			const given = String(this.taskId || '')
@@ -161,7 +169,7 @@ export default {
 		 *
 		 * @param {string} kind `user` or `group`.
 		 * @return {void}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		setKind(kind) {
 			if (this.kind === kind) {
@@ -181,7 +189,7 @@ export default {
 		 * Find the colleagues or teams the reader may mean.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		async search() {
 			const term = this.query.trim()
@@ -191,7 +199,8 @@ export default {
 				return
 			}
 			const kind = this.kind
-			const found = kind === 'group' ? await searchGroups(term) : await searchUsers(term)
+			const found =
+				kind === 'group' ? await searchGroups(term) : await searchUsers(term)
 			if (kind !== this.kind) {
 				return
 			}
@@ -206,7 +215,7 @@ export default {
 		 * Ask the engine to assign the task, and show its refusal as it said it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		async confirm() {
 			if (this.target === '' || this.resolvedTaskId === '') {
@@ -214,7 +223,11 @@ export default {
 			}
 			this.busy = true
 			this.error = ''
-			const { url, body } = assignRequest(this.resolvedTaskId, this.kind, this.target)
+			const { url, body } = assignRequest(
+				this.resolvedTaskId,
+				this.kind,
+				this.target,
+			)
 			try {
 				await axios.post(generateUrl(url), body)
 				this.$emit('assigned', { kind: this.kind, id: this.target })
@@ -223,9 +236,10 @@ export default {
 				this.$emit('close')
 			} catch (error) {
 				const said = error?.response?.data?.error
-				this.error = typeof said === 'string' && said !== ''
-					? said
-					: t('dossiq', 'The task could not be assigned.')
+				this.error =
+					typeof said === 'string' && said !== ''
+						? said
+						: t('dossiq', 'The task could not be assigned.')
 			} finally {
 				this.busy = false
 			}

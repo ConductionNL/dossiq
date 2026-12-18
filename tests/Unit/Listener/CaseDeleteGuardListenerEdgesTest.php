@@ -16,7 +16,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/case-delete-guard/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\CaseDeleteGuardListener
  *
  * @uses \OCA\Dossiq\Exception\CaseHeldException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseDeleteGuardListenerEdgesTest extends TestCase {
 
@@ -142,6 +143,19 @@ class CaseDeleteGuardListenerEdgesTest extends TestCase {
 
 		$this->assertFalse(condition: $event->isPropagationStopped());
 	}//end testAnUnreadableDisposalDateHoldsNothing()
+
+	/**
+	 * A closed case with no disposal date at all holds nothing, and logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testAClosedCaseWithoutADisposalDateHoldsNothing(): void {
+		$this->logger->expects($this->never())->method('debug');
+		$event = $this->deleteEventFor(entity: $this->entity(payload: ['endDate' => '2006-01-31', 'archiveActionDate' => '  ']));
+		$this->listener(settings: $this->settings(objectService: null))->handle($event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}//end testAClosedCaseWithoutADisposalDateHoldsNothing()
 
 	/**
 	 * An entity whose payload cannot be read is let through, and the failure logged.

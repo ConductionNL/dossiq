@@ -42,11 +42,13 @@ namespace OCA\OpenRegister\Db;
  * @method void setDataSubjectCategories(?array $categories)
  * @method void setPersonalDataCategories(?array $categories)
  * @method void setRecipients(?array $recipients)
+ * @method void setOrganisationId(?string $organisationId)
  * @method string|null getCode()
  * @method string|null getName()
  * @method string|null getPurpose()
  * @method string|null getLegalBasis()
  * @method string|null getStatus()
+ * @method string|null getOrganisationId()
  */
 class Verwerkingsactiviteit {
 	/**
@@ -113,6 +115,9 @@ class Verwerkingsactiviteit {
 	protected ?array $recipients = null;
 
 	protected ?string $status = null;
+
+	/** @var string|null The organisation the activity belongs to (OpenRegister's tenant). */
+	protected ?string $organisationId = null;
 
 	/**
 	 * Magic setter/getter over DECLARED properties only, like QBMapper's.

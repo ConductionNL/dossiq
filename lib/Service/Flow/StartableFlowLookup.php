@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Flow;
  * Where a case's startable flows are looked up, and how what it answers is read.
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class StartableFlowLookup {
 
@@ -59,7 +59,7 @@ final class StartableFlowLookup {
 	 * @return array<int, string> The uuids.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function flowIdsOf(mixed $declared): array {
 		if (is_array($declared) === false) {
@@ -92,7 +92,7 @@ final class StartableFlowLookup {
 	 * @return array<string, mixed>|null The object, or null.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function asArray(mixed $found): ?array {
 		if ($found === null) {

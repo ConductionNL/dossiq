@@ -67,6 +67,9 @@ class OldDecisionTableObjectService {
 
 /**
  * @covers \OCA\Dossiq\Repair\MoveDecisionTablesToOpenRegister
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MoveDecisionTablesToOpenRegisterEdgesTest extends TestCase {
 

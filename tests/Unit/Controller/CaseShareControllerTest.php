@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseShareController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\CaseShareList;
@@ -45,9 +45,9 @@ class CaseShareControllerTest extends TestCase {
 	/**
 	 * Case guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $access;
+	private CaseAccessQuestion $access;
 
 	/**
 	 * Link shares mock.
@@ -69,7 +69,7 @@ class CaseShareControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(static fn (string $one, string $more, int $count): string => str_replace('%n', (string)$count, ($count === 1) ? $one : $more));
-		$this->access     = $this->createMock(CaseAccessGuard::class);
+		$this->access     = $this->createMock(CaseAccessQuestion::class);
 		$this->linkShares = $this->createMock(CaseLinkShares::class);
 
 		return new CaseShareController(
@@ -87,11 +87,11 @@ class CaseShareControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
 	public function testTheListMapsEachShare(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('listForCase')->with('case-1')->willReturn(
 			[
 				['accessLinkId' => 7, 'state' => 'live', 'createdBy' => 'anouk', 'label' => '', 'sharedDocuments' => '["d1","d2"]', 'accessLinkUrl' => 'https://x/s/7', 'expiresAt' => '2026-12-01T00:00:00Z'],
@@ -117,11 +117,11 @@ class CaseShareControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
 	public function testTheListIsRefusedWithoutCaseAccess(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(false);
+		$this->access->method('allowsRead')->willReturn(false);
 		$this->linkShares->expects($this->never())->method('listForCase');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $controller->index(caseId: 'case-1')->getStatus());
@@ -132,11 +132,11 @@ class CaseShareControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
 	public function testAShareOfAnotherCaseIsNotRevoked(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('belongsToCase')->with(7, 'case-1')->willReturn(false);
 		$this->linkShares->expects($this->never())->method('revokeLink');
 
@@ -148,11 +148,11 @@ class CaseShareControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
 	public function testARefusedRevokeAnswersWithANotice(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('belongsToCase')->willReturn(true);
 		$this->linkShares->method('revokeLink')->with(7, 'anouk')->willReturn(false);
 
@@ -168,14 +168,43 @@ class CaseShareControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
 	public function testARevokeIsDone(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('belongsToCase')->willReturn(true);
 		$this->linkShares->method('revokeLink')->willReturn(true);
 
 		self::assertSame(['revoked' => true], $controller->destroy(caseId: 'case-1', shareId: '7')->getData());
 	}//end testARevokeIsDone()
+
+	/**
+	 * Without a signed-in user the list and the revoke answer 401 and touch nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUserBothEndpointsAnswer401(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$l10n = $this->createMock(IL10N::class);
+		$linkShares = $this->createMock(CaseLinkShares::class);
+		$linkShares->expects($this->never())->method($this->anything());
+		$access = $this->createMock(CaseAccessQuestion::class);
+		$access->expects($this->never())->method($this->anything());
+
+		$controller = new CaseShareController(
+			request: $this->createMock(IRequest::class),
+			caseAccess: $access,
+			shares: new CaseShareList(linkShares: $linkShares, l10n: $l10n),
+			linkShares: $linkShares,
+			userSession: $session,
+			notices: new CaseActNotices(l10n: $l10n),
+		);
+
+		foreach ([$controller->index('case-1'), $controller->destroy('case-1', '7')] as $response) {
+			$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+			$this->assertSame(['message' => 'Not authenticated'], $response->getData());
+		}
+	}//end testWithoutAUserBothEndpointsAnswer401()
 }//end class

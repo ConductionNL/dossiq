@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -105,7 +105,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testCompletingOneActionPlansTheNext(): void {
 		$next = $this->chain->next(
@@ -145,7 +145,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testOnlyOneStepIsPlanned(): void {
 		$next = $this->chain->next(
@@ -167,7 +167,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAChainEndsWhereTheTypeSaysSo(): void {
 		$this->assertNull(
@@ -187,7 +187,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testACancelledActionPlansNothing(): void {
 		$this->assertNull(
@@ -213,7 +213,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testABrokenSuccessorDeclarationPlansNothing(): void {
 		$this->assertNull(
@@ -235,7 +235,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAnActionOfADeletedTypePlansNothing(): void {
 		$this->assertNull(
@@ -255,7 +255,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAnOwnerIsNeverGuessed(): void {
 		$types = $this->types();
@@ -281,7 +281,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testARoleNobodyHoldsLeavesTheActionUnowned(): void {
 		$next = $this->chain->next(
@@ -299,7 +299,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testTheLabelIsCopiedAtPlanningTime(): void {
 		$next = $this->chain->next(
@@ -318,7 +318,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testTheSuccessorKeepsWhatPlannedTheChain(): void {
 		$next = $this->chain->next(
@@ -342,7 +342,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testALoopInTheSuccessorsIsReported(): void {
 		$loop = $this->chain->isCyclic(
@@ -364,7 +364,7 @@ class PlannedActionChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testAChainThatEndsIsNotALoop(): void {
 		$this->assertSame([], $this->chain->isCyclic($this->types()));

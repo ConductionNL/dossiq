@@ -51,6 +51,7 @@ use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Registers a generated file as an informatieobject on its case.
@@ -93,6 +94,7 @@ class DocumentGeneratedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof DocumentGeneratedEvent) === false) {
 			return;

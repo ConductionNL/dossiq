@@ -13,16 +13,19 @@
   @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Draw a sample')"
 		data-testid="recall-sample-dialog"
 		@closing="$emit('close')">
 		<div class="recall-sample">
 			<p>
 				{{
-					t(
+					n(
 						'dossiq',
+						'The sample is drawn from the {count} document that is not relevant or not marked yet. Judging a sampled document does not change its marking.',
 						'The sample is drawn from the {count} documents that are not relevant or not marked yet. Judging a sampled document does not change its marking.',
+						nullSetSize,
 						{ count: nullSetSize },
 					)
 				}}
@@ -56,22 +59,22 @@
 				{{ t('dossiq', 'Draw the sample') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 
 export default {
 	name: 'RecallSampleDialog',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		/** The case uuid. */
@@ -93,6 +96,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Ask the server to draw the sample.

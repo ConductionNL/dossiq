@@ -67,7 +67,10 @@ function listText(value) {
 	} catch {
 		return value
 	}
-	if (!Array.isArray(list) || list.some((item) => item === null || typeof item === 'object')) {
+	if (
+		!Array.isArray(list)
+		|| list.some((item) => item === null || typeof item === 'object')
+	) {
 		return ''
 	}
 	return list.join(', ')

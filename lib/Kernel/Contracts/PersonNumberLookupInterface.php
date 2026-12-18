@@ -51,4 +51,20 @@ interface PersonNumberLookupInterface {
 	 * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
 	public function find(IUser $user, string $bsn): ?array;
+
+	/**
+	 * The people with this BSN, asking the connected registry when the register
+	 * knows nobody, with a notice when it could not be asked; null when the
+	 * caller may not look citizens up.
+	 *
+	 * @param IUser  $user The caller.
+	 * @param string $bsn  The BSN typed.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, notice?: string}|null
+	 *
+	 * @throws Throwable When the register cannot be read.
+	 *
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	public function findWithRegistry(IUser $user, string $bsn): ?array;
 }//end interface

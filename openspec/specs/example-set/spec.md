@@ -14,14 +14,12 @@ Dossiq SHALL ship `lib/Settings/example-sets/zuiddrecht.json` in the format of O
 - **WHEN** every placeholder of the fragment is resolved and every object is validated against its schema
 - **THEN** every lookup SHALL find a shipped row, every object SHALL satisfy its schema, and no object SHALL carry a key its schema does not declare
 
-@e2e exclude Example data, not behaviour. The loader that installs it is not merged (openregister#4603). The fragment is checked statically against the merged register; the loader's own `--check` and read-back proof run it against a live instance.
 
 #### Scenario: The set adds cases for the cast residents and businesses
 - **GIVEN** an instance with openregister, opencatalogi and dossiq enabled
 - **WHEN** `occ openregister:example-set:install zuiddrecht` runs
 - **THEN** dossiq SHALL hold a granted parking permit for Henk Bakker with its KCC phone contact, a licence plate change for Henk Bakker with Linda Bakker as Gemachtigde, a report by Fatima El-Amrani with a planned desk appointment, a canopy permit for Slagerij Van der Berg filed under its KVK number, and a handled Woo request of CloudGemeente B.V.
 
-@e2e exclude Needs the unmerged loader (openregister#4603) on a live instance; verified by the loader's read-back proof at install.
 
 ### Requirement: The cast employees get dossiq's groups (REQ-ZES-002)
 
@@ -32,7 +30,6 @@ The fragment SHALL add these memberships: Daan, Esra, Thomas and Marleen to `dos
 - **WHEN** Thomas Kuiper signs in
 - **THEN** he SHALL be a member of `dossiq-medewerkers`, `behandelaars` and `dossiq-sensitive`, and not of `admin`
 
-@e2e exclude Group memberships are written and proven by the loader (REQ-EXS-006 in openregister#4603); dossiq adds no code that could fail here.
 
 ### Requirement: The published Woo request shows its decision and its publication (REQ-ZES-003)
 
@@ -54,7 +51,6 @@ The fragment SHALL declare the service account `dossiq-background` in group `dos
 - **WHEN** the set is installed
 - **THEN** `dossiq background_service_account` SHALL name an enabled account in `dossiq-background-service`, and both finished cases SHALL point at their result
 
-@e2e exclude Accounts, app config and changes are written, recorded and proven by the loader (REQ-EXS-014, REQ-EXS-015, REQ-EXS-018 in openregister#4603); dossiq adds no code here.
 
 ### Requirement: The kvk set pauses the terms of cases waiting on the entrepreneur
 
@@ -109,3 +105,20 @@ waiting status, and SHALL give each of their paused statutory terms `pauseWaitin
 - GIVEN the `kvk` example set
 - WHEN the cases with a filled `pauseWaitingOn` are listed
 - THEN they are exactly HR-2026-0405, HR-2026-0410, HR-2026-0393, HR-2026-0392 and HR-2026-0391
+
+### Requirement: Two of the kvk team's deadlines this week are already past
+
+The `kvk` example set SHALL date its cases so that, of the open cases with a deadline up to today + 7, exactly two
+are past their deadline: HR-2026-0349 (Lotte de Graaf) and HR-2026-0410 (Iris Brouwer, waiting on the entrepreneur
+for 12 days), and the number of such cases stays six.
+
+#### Scenario: The team lead sees two cases over time
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud Hofstede opens his team page
+- THEN six of the team's open cases fall due up to today + 7, two of them before today
+- AND Iris Brouwer's bar reads one case over time of her six
+
+#### Scenario: The paused UBO-opgave has waited twelve days
+- GIVEN the `kvk` example set is installed
+- WHEN HR-2026-0410 is opened
+- THEN it has waited on the entrepreneur since twelve days ago and its paused term ended two days ago

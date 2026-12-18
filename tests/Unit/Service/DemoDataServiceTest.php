@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * Covers the demo import's decision table.
@@ -58,6 +59,7 @@ class DemoDataServiceTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$file = $this->appDir . '/lib/Settings/dossiq_mock_register.json';
 		if (is_file($file) === true) {
 			unlink($file);
@@ -254,7 +256,7 @@ class DemoDataServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function testAnImportThatOnlyFoundExistingObjectsIsStillASuccess(): void {
 		$this->shipDescriptor(objects: 4);
@@ -540,4 +542,38 @@ class DemoDataServiceTest extends TestCase {
 		$this->assertSame(3, $first['requested']);
 		$this->assertSame(2, $second['requested'], 'only the generated set is asked for again');
 	}
+
+	/**
+	 * An unreadable descriptor offers only starting empty; one without objects offers the example data with a count of 0.
+	 *
+	 * @return void
+	 */
+	public function testTheChoicesFollowWhatTheDescriptorHolds(): void {
+		file_put_contents($this->appDir . '/lib/Settings/dossiq_mock_register.json', 'not json');
+		$this->assertCount(1, $this->service->listChoices(), 'only starting empty');
+		$this->assertSame(0, $this->service->listChoices()[0]['objectCount']);
+
+		file_put_contents($this->appDir . '/lib/Settings/dossiq_mock_register.json', '{"components":{"schemas":{}}}');
+		$choices = array_column($this->service->listChoices(), 'objectCount', 'id');
+		$this->assertCount(2, $choices);
+		$this->assertSame([0, 0], array_values($choices));
+	}
+
+	/**
+	 * A descriptor that ships but cannot be read is not offered, and an install refuses by name.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDescriptorIsNotOfferedAndRefusesTheInstall(): void {
+		$this->shipDescriptor(objects: 3);
+		$path = $this->appDir . '/lib/Settings/dossiq_mock_register.json';
+		FunctionShadow::override('file_get_contents', static fn (string $file): string|false => ($file === $path ? false : \file_get_contents($file)));
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame(['none'], array_column($this->service->listChoices(), 'id'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The demo dataset could not be read: ' . $path);
+		$this->service->install();
+	}//end testAnUnreadableDescriptorIsNotOfferedAndRefusesTheInstall()
 }

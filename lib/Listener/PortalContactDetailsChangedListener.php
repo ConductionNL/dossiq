@@ -22,6 +22,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * A resident's contact channel, chosen in the portal, reaches their running cases.
@@ -89,6 +90,7 @@ class PortalContactDetailsChangedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getSubjectRef') === false || method_exists($event, 'getChannel') === false) {
 			return;

@@ -31,7 +31,7 @@ use OCA\Dossiq\Review\BatchSelection;
 use OCA\Dossiq\Review\ReviewBatches;
 use OCA\Dossiq\Review\ReviewSummary;
 use OCA\Dossiq\Review\ReviewWrites;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -103,8 +103,8 @@ class ReviewBatchCreateGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($world['user'] === true ? $user : null);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId) use ($world): bool {
 				$this->calls[] = 'hasCaseMutationAccess ' . $caseId;
 				return $world['mutate'];
@@ -113,6 +113,9 @@ class ReviewBatchCreateGoldenTest extends TestCase {
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $one, string $many, int $count, array $parameters = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $parameters)
+		);
 
 		return new DocumentReviewController(
 			request: $request,

@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/ai-oversight-dispatch/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
  * A reported action on a suggestion: its refusal, and the parts the oversight entry stores.
  *
  * @spec openspec/specs/ai-oversight-dispatch/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SuggestionActionReport {
 
@@ -72,7 +72,7 @@ final class SuggestionActionReport {
 	 * @return string|null The refusal, or null when the report may be recorded.
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(): ?string {
 		$caseId = (string)$this->request->getParam('caseId', '');
@@ -93,7 +93,7 @@ final class SuggestionActionReport {
 	 * @return array<mixed>
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function suggestion(): array {
 		return $this->asPayload(value: $this->request->getParam('suggestion', [])) ?? [];
@@ -105,7 +105,7 @@ final class SuggestionActionReport {
 	 * @return array<mixed>|null
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function actualValue(): ?array {
 		return $this->asPayload(value: $this->request->getParam('actualValue'));
@@ -117,7 +117,7 @@ final class SuggestionActionReport {
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function reason(): ?string {
 		$value = $this->request->getParam('reason');
@@ -134,7 +134,7 @@ final class SuggestionActionReport {
 	 * @return array<string, string>
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function context(): array {
 		return [

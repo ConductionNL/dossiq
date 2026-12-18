@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseHandoverController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTransferService;
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCP\AppFramework\Http;
@@ -56,7 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Controller\Support\CaseCaller
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseHandoverControllerTest extends TestCase {
 
@@ -70,9 +70,9 @@ class CaseHandoverControllerTest extends TestCase {
 	/**
 	 * The per-case guard, which fails closed.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The teams the caller belongs to.
@@ -109,13 +109,13 @@ class CaseHandoverControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->transfers = $this->createMock(originalClassName: CaseTransferService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->body[$key] ?? $default)
 		);
@@ -126,11 +126,11 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testACallerWithoutCaseAccessCannotHandTheCaseOn(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->transfers->expects(self::never())->method('handToTeam');
 		$this->body = ['team' => 'toezicht', 'reason' => 'handhaving'];
 
@@ -145,7 +145,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testAnAnonymousCallerIsRefused(): void {
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
@@ -160,7 +160,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testAHandoverWithoutAReasonIsRefused(): void {
 		$this->transfers->expects(self::never())->method('handToTeam');
@@ -177,7 +177,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-doorzending-tells-the-applicant-where-the-case-went-req-hand-03
 	 */
 	public function testTheDoorzendingDeclarationReachesTheService(): void {
 		$this->transfers->expects(self::once())
@@ -194,7 +194,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testARefusalKeepsItsRuleAndItsStatus(): void {
 		$this->transfers->method('handToTeam')->willThrowException(
@@ -221,7 +221,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testAcceptingNamesTheCallerWhoAcceptedIt(): void {
 		$this->transfers->expects(self::once())
@@ -240,7 +240,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testSendingItBackNeedsAReason(): void {
 		$this->transfers->expects(self::never())->method('refuseHandover');
@@ -256,7 +256,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testSendingItBackPassesTheReasonOn(): void {
 		$this->transfers->expects(self::once())
@@ -276,7 +276,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testTheOutstandingListRefusesATeamTheCallerIsNotIn(): void {
 		$this->groups->method('getUserGroupIds')->willReturn(['vergunningen']);
@@ -295,7 +295,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
 	public function testAMemberOfTheSendingTeamSeesTheOutstandingHandovers(): void {
 		$this->groups->method('getUserGroupIds')->willReturn(['vergunningen']);

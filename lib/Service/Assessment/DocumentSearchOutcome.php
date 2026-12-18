@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Assessment;
  * The fields are the case's own (register.d/89-search-outcome-and-admissibility.json),
  * named by what they record, so any case type that searches for documents can use them.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class DocumentSearchOutcome {
 	/**
@@ -59,7 +59,7 @@ class DocumentSearchOutcome {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function recordsNothingFound(array $case): bool {
 		if ((string)($case[self::FIELD] ?? '') !== self::NOTHING_FOUND) {

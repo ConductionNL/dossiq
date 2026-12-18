@@ -220,6 +220,10 @@ class InspectionTemplateMapper {
 	/**
 	 * A template rendered in the editor's flat view.
 	 *
+	 * Each item keeps its photo gate (`nooit`, `if_no`, `altijd`) and shows its
+	 * numeric range as `numericMin`/`numericMax`, so the editor can offer them
+	 * and a save without changes gives them back (dossiq#6024).
+	 *
 	 * @param array<string, mixed> $template The template object.
 	 *
 	 * @return array<string, mixed> `id`, `name`, `caseTypeRef`, `version`, `active`, `status`, `items`.
@@ -232,8 +236,8 @@ class InspectionTemplateMapper {
 			foreach ($this->listOf(value: ($section['items'] ?? [])) as $item) {
 				$item['question'] = (string)($item['label'] ?? '');
 				$item['type'] = (string)($item['responseType'] ?? '');
-				$item['photoRequired'] = (($item['photoRequired'] ?? 'nooit') !== 'nooit');
-				$items[] = $item;
+				$item['photoRequired'] = $this->photoGate(value: ($item['photoRequired'] ?? 'nooit'));
+				$items[] = $this->withFlatRange(item: $item);
 			}
 		}
 
@@ -286,15 +290,23 @@ class InspectionTemplateMapper {
 	}//end item()
 
 	/**
-	 * The template item with the source item's choices, help text, parent and weight, when it has them.
+	 * The template item with the source item's choices, numeric range, help text, parent, weight and
+	 * follow-up action, when it has them.
 	 *
 	 * @param array<string, mixed> $item The source item.
 	 * @param array<string, mixed> $out  The template item so far.
 	 *
 	 * @return array<string, mixed> The item.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
 	 */
 	private function withOptionalFields(array $item, array $out): array {
 		$out = $this->withChoices(item: $item, out: $out);
+		$out = $this->withRange(item: $item, out: $out);
+
+		if (is_array($item['failureAction'] ?? null) === true && $item['failureAction'] !== []) {
+			$out['failureAction'] = $item['failureAction'];
+		}
 
 		foreach (['helpText', 'parent'] as $key) {
 			if (trim((string)($item[$key] ?? '')) !== '') {
@@ -308,6 +320,67 @@ class InspectionTemplateMapper {
 
 		return $out;
 	}//end withOptionalFields()
+
+	/**
+	 * The template item with the source item's numeric range, when it has one.
+	 *
+	 * Read from a template's `numericRange`, else from the editor's flat
+	 * `numericMin`/`numericMax`; a bound that is not a number is left out.
+	 *
+	 * @param array<string, mixed> $item The source item.
+	 * @param array<string, mixed> $out  The template item so far.
+	 *
+	 * @return array<string, mixed> The item.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+	 */
+	private function withRange(array $item, array $out): array {
+		$range = [];
+		if (is_array($item['numericRange'] ?? null) === true) {
+			$range = $item['numericRange'];
+		}
+
+		$bounds = [
+			'min' => ($item['numericMin'] ?? $range['min'] ?? null),
+			'max' => ($item['numericMax'] ?? $range['max'] ?? null),
+		];
+		$kept = [];
+		foreach ($bounds as $key => $value) {
+			if (is_numeric($value) === true) {
+				$kept[$key] = (float)$value;
+			}
+		}
+
+		if ($kept !== []) {
+			$out['numericRange'] = $kept;
+		}
+
+		return $out;
+	}//end withRange()
+
+	/**
+	 * An item for the editor's flat view, its numeric range as `numericMin`/`numericMax`.
+	 *
+	 * @param array<string, mixed> $item The template item.
+	 *
+	 * @return array<string, mixed> The item, with the bounds it has.
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md#inspection-checklist-admin-ui
+	 */
+	private function withFlatRange(array $item): array {
+		$range = $item['numericRange'] ?? null;
+		if (is_array($range) === false) {
+			return $item;
+		}
+
+		foreach (['min' => 'numericMin', 'max' => 'numericMax'] as $bound => $field) {
+			if (is_numeric($range[$bound] ?? null) === true) {
+				$item[$field] = $range[$bound];
+			}
+		}
+
+		return $item;
+	}//end withFlatRange()
 
 	/**
 	 * The template item with the source item's choices, when it has any.

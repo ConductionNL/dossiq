@@ -199,7 +199,7 @@ class QuickActionComplaintFindsAShippedCaseTypeTest extends TestCase {
 
 		$identifiers = [];
 		foreach ($this->rows as $row) {
-			if (($row['@self']['schema'] ?? '') === 'caseType') {
+			if (($row['@self']['schema'] ?? '') === 'caseType' && isset($row['identifier']) === true) {
 				$identifiers[] = $row['identifier'];
 			}
 		}

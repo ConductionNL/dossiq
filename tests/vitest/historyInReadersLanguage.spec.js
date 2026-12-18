@@ -14,8 +14,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-const nl = read('l10n', 'nl.json').translations
+function read(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
+const nl = read('l10n', 'source', 'nl.json').translations
 const manifest = read('src', 'manifest.json')
 const simple = read('src', 'menu-layout.simple.json')
 
@@ -30,7 +32,11 @@ function timelines(node, found = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => timelines(child, found))
 	} else if (node && typeof node === 'object') {
-		if (node.manage === true && node.kindLabels && node.kindLabels.termijngebeurtenis) {
+		if (
+			node.manage === true
+			&& node.kindLabels
+			&& node.kindLabels.termijngebeurtenis
+		) {
 			found.push(node)
 		}
 		Object.values(node).forEach((child) => timelines(child, found))
@@ -38,7 +44,7 @@ function timelines(node, found = []) {
 	return found
 }
 
-describe('the case history in the reader\'s language', () => {
+describe("the case history in the reader's language", () => {
 	const contents = [...timelines(manifest), ...timelines(simple)]
 
 	it('is declared in both layouts', () => {
@@ -56,7 +62,9 @@ describe('the case history in the reader\'s language', () => {
 
 	it('reads every stored term sentence through a key that translates back to that sentence', () => {
 		for (const content of contents) {
-			expect(content.messageKeys['Termijn gestart bij zaak-aanmaak']).toBe('Deadline started when the case was created')
+			expect(content.messageKeys['Termijn gestart bij zaak-aanmaak']).toBe(
+				'Deadline started when the case was created',
+			)
 			for (const [stored, key] of Object.entries(content.messageKeys)) {
 				expect(nl[key], key).toBe(stored)
 			}
@@ -64,12 +72,16 @@ describe('the case history in the reader\'s language', () => {
 	})
 
 	/** @spec openspec/changes/archive/2026-11-28-history-note-card/specs/case-page/spec.md */
-	it('titles the card Historie van de zaak under the board\'s subtitle (DqCaseHistory)', () => {
+	it("titles the card Historie van de zaak under the board's subtitle (DqCaseHistory)", () => {
 		for (const content of contents) {
 			expect(content.title).toBe('History of the case')
 			expect(nl[content.title]).toBe('Historie van de zaak')
-			expect(content.subtitle).toBe('What happened, who did it and when, newest first')
-			expect(nl[content.subtitle]).toBe('Wat er gebeurde, wie het deed en wanneer, nieuwste bovenaan')
+			expect(content.subtitle).toBe(
+				'What happened, who did it and when, newest first',
+			)
+			expect(nl[content.subtitle]).toBe(
+				'Wat er gebeurde, wie het deed en wanneer, nieuwste bovenaan',
+			)
 		}
 	})
 })

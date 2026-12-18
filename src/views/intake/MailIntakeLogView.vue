@@ -114,6 +114,18 @@
 								{{
 									entry.junkRule ? junkReason(entry) : entry.reason
 								}}
+								<!-- The case this message opened or was filed on.
+								     The log stores it; without the link a reader
+								     knew a case exists but not which one. -->
+								<router-link
+									v-if="entry.case"
+									:to="{
+										name: 'CaseDetail',
+										params: { id: entry.case },
+									}"
+									:data-testid="`intake-log-case-${entryId(entry)}`">
+									{{ t('dossiq', 'Open the case') }}
+								</router-link>
 							</td>
 							<td>
 								<NcButton
@@ -186,7 +198,10 @@ function fetchLog(sender, outcome) {
 	if (outcome) {
 		params.set('outcome', outcome)
 	}
-	return fetch(generateUrl('/apps/dossiq/api/mail-intake/log?' + params.toString()), { headers: { 'OCS-APIRequest': 'true' } })
+	return fetch(
+		generateUrl('/apps/dossiq/api/mail-intake/log?' + params.toString()),
+		{ headers: { 'OCS-APIRequest': 'true' } },
+	)
 }
 
 /**

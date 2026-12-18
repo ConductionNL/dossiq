@@ -19,7 +19,7 @@
  *  - clearing a statutory duty is not a click to make by accident, so the
  *    action is asserted to be confirm-gated.
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  */
 
 import fs from 'fs'

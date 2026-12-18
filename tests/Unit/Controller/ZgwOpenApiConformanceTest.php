@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zgw-openapi-publication/specs/zgw-openapi-publication/spec.md
+ * @spec openspec/specs/zgw-openapi-publication/spec.md
  */
 
 declare(strict_types=1);

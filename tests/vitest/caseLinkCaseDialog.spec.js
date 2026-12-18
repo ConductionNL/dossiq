@@ -16,10 +16,19 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
-const relationService = fs.readFileSync(path.join(ROOT, 'lib', 'Service', 'CaseRelationService.php'), 'utf8')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
+const relationService = fs.readFileSync(
+	path.join(ROOT, 'lib', 'Service', 'CaseRelationService.php'),
+	'utf8',
+)
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
 
 /**
@@ -58,7 +67,9 @@ function widgetWithId(node, id) {
  */
 function linkCase() {
 	const related = widgetWithId(manifest, 'case-related')
-	const action = (related.content.footerActions || []).find((entry) => entry.label === 'Link case')
+	const action = (related.content.footerActions || []).find(
+		(entry) => entry.label === 'Link case',
+	)
 	expect(action).toBeDefined()
 	return action
 }
@@ -66,7 +77,10 @@ function linkCase() {
 describe('Link case on the Related tab', () => {
 	it('opens a CnActionDialog for the case on the page, before Plan follow-up', () => {
 		const related = widgetWithId(manifest, 'case-related')
-		expect(related.content.footerActions.map((entry) => entry.label)).toEqual(['Link case', 'Plan follow-up'])
+		expect(related.content.footerActions.map((entry) => entry.label)).toEqual([
+			'Link case',
+			'Plan follow-up',
+		])
 
 		const action = linkCase()
 		expect(action.type).toBe('open-modal')
@@ -92,21 +106,34 @@ describe('Link case on the Related tab', () => {
 			optionSecondary: '{identifier}',
 			excludeSelf: true,
 		})
-		expect(kind).toMatchObject({ field: 'aardRelatie', type: 'select', label: 'Relation type', required: true })
-		expect(notes).toMatchObject({ field: 'notes', type: 'text', required: false })
+		expect(kind).toMatchObject({
+			field: 'aardRelatie',
+			type: 'select',
+			label: 'Relation type',
+			required: true,
+		})
+		expect(notes).toMatchObject({
+			field: 'notes',
+			type: 'text',
+			required: false,
+		})
 	})
 
 	it('offers exactly the relation types the relations API accepts', () => {
-		const declared = /RELATION_TYPES = \[([^\]]*)\]/.exec(relationService)[1]
-			.split(',').map((entry) => entry.trim().replace(/'/g, ''))
-		const kind = linkCase().props.config.fields.find((field) => field.field === 'aardRelatie')
+		const declared = /RELATION_TYPES = \[([^\]]*)\]/
+			.exec(relationService)[1]
+			.split(',')
+			.map((entry) => entry.trim().replace(/'/g, ''))
+		const kind = linkCase().props.config.fields.find(
+			(field) => field.field === 'aardRelatie',
+		)
 		expect(kind.options.map((option) => option.value)).toEqual(declared)
 		for (const option of kind.options) {
 			expect(nl[option.label], option.label).toBeTruthy()
 		}
 	})
 
-	it('is offered in the header of the simple profile\'s Related cases card, the same dialog', () => {
+	it("is offered in the header of the simple profile's Related cases card, the same dialog", () => {
 		const card = widgetWithId(simple, 'case-related-cases-card')
 		const [entry] = card.headerActions
 		const { label, icon, ...action } = linkCase()
@@ -116,8 +143,13 @@ describe('Link case on the Related tab', () => {
 
 	it('posts to the relations API and needs no reason', () => {
 		const { config } = linkCase().props
-		expect(config.confirm.request).toEqual({ method: 'POST', url: '/apps/dossiq/api/cases/@objectId/relations' })
-		expect(routes).toContain("'url' => '/api/cases/{caseId}/relations',                          'verb' => 'POST'")
+		expect(config.confirm.request).toEqual({
+			method: 'POST',
+			url: '/apps/dossiq/api/cases/@objectId/relations',
+		})
+		expect(routes).toContain(
+			"'url' => '/api/cases/{caseId}/relations',                          'verb' => 'POST'",
+		)
 		expect(config.reason).toBeUndefined()
 		expect(nl[config.confirm.label]).toBe('Koppelen')
 	})

@@ -269,7 +269,7 @@ class LhsRecommendationStore {
 	 *
 	 * @spec openspec/specs/enforcement-lhs/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function toArray(mixed $value): array {
 		return (new ObjectArray())->toArray(value: $value);

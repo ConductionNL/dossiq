@@ -573,7 +573,7 @@ class EngineTaskGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-as-a-first-class-record/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function testFindReadsTheEntitysMagicColumns(): void {
 		$service = new class {
@@ -659,7 +659,7 @@ class EngineTaskGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-page-answers-in-card-notices/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-action-on-the-case-page-answers-with-a-card-notice
 	 */
 	public function testCancelAsksTheEngineAndKeepsItsRefusal(): void {
 		$engine = new class {

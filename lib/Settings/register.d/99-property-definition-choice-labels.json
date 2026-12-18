@@ -1,0 +1,18 @@
+{
+  "_note": "dossiq#5321. A choice list (`enumValues`) holds the values a case stores, which are often codes ('N', 'Z', 'vergunningvrij'). The field filter on the case list, the case-type rules and the form showed those codes as they are. `enumLabels` gives each value the words a person reads; the value stays what is stored and filtered on. A fragment rather than an edit to dossiq_register.json, per ADR-037.",
+  "components": {
+    "schemas": {
+      "propertyDefinition": {
+        "properties": {
+          "enumLabels": {
+            "type": "object",
+            "title": "Choice labels",
+            "description": "The words shown for each value of the choice list, as { value: label }. A value without a label is shown as it is. The stored and filtered value does not change.",
+            "additionalProperties": { "type": "string" },
+            "default": {}
+          }
+        }
+      }
+    }
+  }
+}

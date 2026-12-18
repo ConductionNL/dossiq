@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -181,4 +181,29 @@ final class OnboardingRegisterReadsTest extends TestCase {
 		$store->fails = true;
 		$this->assertSame(expected: 0, actual: $reads->countSchemaRows(objectService: $store, schema: 'caseType', filters: []));
 	}//end testACountAsksForOneRowAndAFailureCountsNone()
+
+	/**
+	 * A store that answers something other than a row list counts none.
+	 *
+	 * @return void
+	 */
+	public function testANonListAnswerCountsNone(): void {
+		$store = new class {
+			/**
+			 * Answer no list at all.
+			 *
+			 * @param array<string, mixed> $config The read.
+			 *
+			 * @return null
+			 */
+			public function findAll(array $config): mixed {
+				return null;
+			}
+		};
+
+		$this->assertSame(
+			expected: 0,
+			actual: $this->reads(activeMandate: null)->countSchemaRows(objectService: $store, schema: 'tenantUser', filters: [])
+		);
+	}//end testANonListAnswerCountsNone()
 }//end class

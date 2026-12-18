@@ -38,7 +38,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-publication-in-process-object-writes/specs/woo-publication-via-opencatalogi/spec.md
+ * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  */
 
 declare(strict_types=1);
@@ -316,6 +316,7 @@ class OpenCatalogiApiClientFileServiceDouble {
  * @uses   \OCA\Dossiq\AppInfo\Application
  * @uses   \OCA\Dossiq\Service\SettingsService
  * @uses   \OCA\Dossiq\Service\Publication\PublicationTarget
+ * @uses \OCA\Dossiq\Service\Publication\FileAttachment
  */
 class OpenCatalogiApiClientTest extends TestCase {
 

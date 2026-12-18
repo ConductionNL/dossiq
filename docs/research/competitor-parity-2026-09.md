@@ -7,7 +7,7 @@ Every batch is folded in. Ledger v7 took batches 9 and 10: Request Tracker 5.0.1
 What followed from the results is written elsewhere and cited here:
 
 - the re-read of the stale rows, [competitor gap re-read 2026-09-13](competitor-gap-re-read-2026-09-13.md), which closed 12 of the 36 rows the register marked stale
-- dossiq's OpenSpec umbrella, `openspec/changes/competitor-parity-2026-09/proposal.md`, merged as [dossiq#2643](https://github.com/ConductionNL/dossiq/pull/2643), 33 changes
+- dossiq's OpenSpec umbrella, `openspec/changes/archive/2026-12-07-competitor-parity-2026-09/proposal.md`, merged as [dossiq#2643](https://github.com/ConductionNL/dossiq/pull/2643), 33 changes
 - openregister's umbrella, merged as [openregister#3688](https://github.com/ConductionNL/openregister/pull/3688), 26 changes
 - the discovery sweep and the twenty-two decisions Ruben took on 2026-09-14, [competitor discovery, September 2026](competitor-discovery-2026-09.md)
 - the case-type depth study, `procest/_round4/discovery/casetype-configurability.md`, which moved four ledger cells and is summarised below

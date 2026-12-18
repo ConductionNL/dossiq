@@ -21,7 +21,12 @@ describe('resolveCaseId', () => {
 	})
 
 	it('tries the route params in the order given', () => {
-		expect(resolveCaseId('@objectId', { params: { objectId: 'from-object' } }, ['id', 'objectId'])).toBe('from-object')
+		expect(
+			resolveCaseId('@objectId', { params: { objectId: 'from-object' } }, [
+				'id',
+				'objectId',
+			]),
+		).toBe('from-object')
 	})
 
 	it('answers an empty string without a case anywhere', () => {

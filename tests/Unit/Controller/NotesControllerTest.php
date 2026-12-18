@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
+ * @spec openspec/changes/archive/2026-07-14-ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\NotesController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MentionNotificationService;
 use OCA\Dossiq\Service\Notes\MentionedNote;
 use OCP\AppFramework\Http;
@@ -65,9 +65,9 @@ class NotesControllerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var CaseAccessGuard|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseAccessQuestion|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * @var IUserManager|\PHPUnit\Framework\MockObject\MockObject
@@ -92,9 +92,9 @@ class NotesControllerTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessGuard::class)
+		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseMutationAccess', 'hasCaseReadAccess'])
+			->onlyMethods(['allowsHandle', 'allowsRead'])
 			->getMock();
 		$this->userManager = $this->createMock(IUserManager::class);
 
@@ -114,7 +114,7 @@ class NotesControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function withReadableCaseAndKnownUsers(): void {
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->mockUser($uid, $uid));
 	}//end withReadableCaseAndKnownUsers()
 
@@ -249,7 +249,7 @@ class NotesControllerTest extends TestCase {
 		$this->withBody(['objectId' => 'case-1', 'mentionedUserIds' => ['bob']]);
 		$this->userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->mockUser($uid, $uid));
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with(caseId: 'case-1', user: $user)
 			->willReturn(false);
 		$this->service->expects($this->never())->method('notifyMention');
@@ -268,7 +268,7 @@ class NotesControllerTest extends TestCase {
 	public function testMentionSkipsUsersThatDoNotExist(): void {
 		$this->userSession->method('getUser')->willReturn($this->mockUser());
 		$this->withBody(['objectId' => 'case-1', 'mentionedUserIds' => ['bob', 'ghost', 'carol']]);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->userManager->method('get')
 			->willReturnCallback(fn (string $uid): ?IUser => ($uid === 'ghost' ? null : $this->mockUser($uid, $uid)));
 		$this->service->expects($this->once())
@@ -290,7 +290,7 @@ class NotesControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->mockUser());
 		$this->withBody(['objectId' => 'case-1', 'mentionedUserIds' => ['bob', 'outsider', 'carol']]);
 		$this->userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->mockUser($uid, $uid));
-		$this->caseAccessGuard->method('hasCaseReadAccess')
+		$this->caseAccessGuard->method('allowsRead')
 			->willReturnCallback(static fn (string $caseId, IUser $user): bool => $caseId === 'case-1' && $user->getUID() !== 'outsider');
 		$this->service->expects($this->once())
 			->method('notifyMention')
@@ -311,7 +311,7 @@ class NotesControllerTest extends TestCase {
 	public function testMentionOfOnlyUnknownUsersNotifiesNobody(): void {
 		$this->userSession->method('getUser')->willReturn($this->mockUser());
 		$this->withBody(['objectId' => 'case-1', 'mentionedUserIds' => ['ghost']]);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->userManager->method('get')->willReturn(null);
 		$this->service->expects($this->never())->method('notifyMention');
 
@@ -328,7 +328,7 @@ class NotesControllerTest extends TestCase {
 	 */
 	public function testAFailingMentionDispatchIsALoggedServerError(): void {
 		$this->userSession->method('getUser')->willReturn($this->mockUser('alice', 'Alice'));
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->mockUser($uid, $uid));
 		$this->request->method('getParams')->willReturn(['objectId' => 'case-1', 'mentionedUserIds' => ['bob']]);
 		$this->service->method('notifyMention')->willThrowException(new \RuntimeException('bus down'));

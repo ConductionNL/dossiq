@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * Which payloads are case types.
  *
  * @covers \OCA\Dossiq\Listener\CaseTypeSchema
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class CaseTypeSchemaTest extends TestCase {
 

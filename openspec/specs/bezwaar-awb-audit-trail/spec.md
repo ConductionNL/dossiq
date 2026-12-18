@@ -74,18 +74,14 @@ the write throws, the act SHALL NOT be reported as done.
 - **THEN** the trail SHALL hold `dossiq.bezwaar.advice-signed-by-chair` followed by `dossiq.bezwaar.advice-signed-by-chair-not-applied`
 - **AND** the service SHALL raise an error
 
-### Requirement: Entries already in the arrays are copied across once and kept (REQ-BAT-004)
+### Requirement: Entries already in the arrays stay as written (REQ-BAT-004)
 
-A repair step SHALL copy every entry of every `hearingSession.auditTrail` and
-`bacAdviceRequest.auditTrail` onto OpenRegister's trail of that object, in array order, with action
-`dossiq.bezwaar.<event>`, actor `system`, and context holding the original `event`, `tag`, `actor`,
-`at` and `payload` plus `migratedFrom: auditTrail` and `migratedIndex`. It SHALL NOT change or delete
-the array. Run twice, it SHALL write nothing the second time. An object whose entries it cannot write
-SHALL be reported by uuid, and the repair SHALL go on with the next object.
+The `hearingSession.auditTrail` and `bacAdviceRequest.auditTrail` arrays written before the move to
+OpenRegister's trail SHALL be kept as written: dossiq SHALL NOT change, append to or delete them, and
+SHALL NOT ship a repair step that copies their entries onto OpenRegister's trail again.
 
-#### Scenario: Three old entries arrive once, in order, with their original time and actor
-- **GIVEN** a `hearingSession` whose `auditTrail` holds three entries written by `handler-1` in June
-- **WHEN** the repair step runs twice
-- **THEN** the session's trail SHALL hold exactly three copied rows, `migratedIndex` 0, 1 and 2
-- **AND** each row's context SHALL carry the original `at` and `actor: handler-1`
-- **AND** the session's `auditTrail` array SHALL be byte-for-byte unchanged
+#### Scenario: The old arrays stay as written
+- **GIVEN** a `hearingSession` whose `auditTrail` array holds entries written before the move
+- **WHEN** dossiq is upgraded and its repair steps run
+- **THEN** the session's `auditTrail` array SHALL be byte-for-byte unchanged
+- **AND** no repair step SHALL write a row with `migratedFrom: auditTrail` onto its trail

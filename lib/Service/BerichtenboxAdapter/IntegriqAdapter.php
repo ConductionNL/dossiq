@@ -61,6 +61,7 @@ use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Sends digital post by asking integriq to send it.
@@ -125,6 +126,7 @@ class IntegriqAdapter implements BerichtenboxAdapterInterface {
 	 * @spec openspec/specs/berichtenbox-integration/spec.md
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
+	#[Override]
 	public function sendMessage(
 		string $bsn,
 		string $subject,

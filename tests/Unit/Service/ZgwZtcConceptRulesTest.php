@@ -46,7 +46,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\ZtcChange
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZtcConceptRulesTest extends TestCase {
 	/**
@@ -211,6 +212,21 @@ class ZgwZtcConceptRulesTest extends TestCase {
 		$this->assertNotNull($patch($meta));
 		$this->assertNotNull($patch(['endValidity' => '2027-01-01', 'omschrijving' => 'x']));
 		$this->assertNotNull($rules->checkConceptProtection('zaaktypen', 'update', ['endValidity' => '2027-01-01'], ['isDraft' => false], null));
+
+		// The ZGW spelling the VNG collection sends (ztc-009c/g/k).
+		$this->assertNull(actual: $patch(body: ['eindeGeldigheid' => '2009-12-12']));
+		$this->assertNull(actual: $patch(body: ($meta + ['eindeGeldigheid' => '2027-01-01', 'beginGeldigheid' => '2026-01-01'])));
+		$this->assertNotNull(actual: $patch(body: ['beginGeldigheid' => '2026-01-01']));
+		$this->assertNotNull(actual: $patch(body: ['eindeGeldigheid' => '2027-01-01', 'omschrijving' => 'x']));
+		$this->assertNotNull(
+			actual: $rules->checkConceptProtection(
+				resource: 'besluittypen',
+				action: 'update',
+				body: ['eindeGeldigheid' => '2027-01-01'],
+				existingObject: ['isDraft' => false],
+				parentCaseTypeDraft: null
+			)
+		);
 	}//end testAPublishedTypeMayBeGivenAnEndDate()
 
 	/**

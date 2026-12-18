@@ -47,6 +47,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Starter\ShippedRowShape
  * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Starter\InstalledSetVersions
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PackageRowRefreshAsSystemTest extends TestCase {
 

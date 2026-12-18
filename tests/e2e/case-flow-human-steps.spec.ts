@@ -59,7 +59,13 @@ const COMPLETE_CASE = `${RUN_PREFIX} Dakkapel Kerkstraat 12`
 const INCOMPLETE_CASE = `${RUN_PREFIX} Schuur Molenweg 3`
 
 /** The statuses the flow moves a case through, by name (case_flow_seed_data.json). */
-const FLOW_STATUSES = ['Ontvangen', 'Wacht op aanvulling', 'In behandeling', 'Afgehandeld', 'Gestrand']
+const FLOW_STATUSES = [
+	'Ontvangen',
+	'Wacht op aanvulling',
+	'In behandeling',
+	'Afgehandeld',
+	'Gestrand',
+]
 
 /** The planted cases, by title. */
 const planted: Record<string, string> = {}
@@ -107,33 +113,45 @@ async function shippedFlow(page: Page): Promise<Record<string, unknown> | null> 
 test.describe('Case flow — human steps', () => {
 	test.beforeAll(async ({ baseURL }) => {
 		test.setTimeout(120_000)
-		const api = await request.newContext({ baseURL, storageState: STORAGE_STATE })
+		const api = await request.newContext({
+			baseURL,
+			storageState: STORAGE_STATE,
+		})
 		try {
 			const token = await getRequestToken(api)
-			const caseType = (await listObjects(api, 'caseType'))
-				.find((row: any) => String(row.title ?? '') === CASE_TYPE)
+			const caseType = (await listObjects(api, 'caseType')).find(
+				(row: any) => String(row.title ?? '') === CASE_TYPE,
+			)
 			if (!caseType) {
 				return
 			}
 			// Born in Ontvangen, as the seed writes its demo cases: a case with
 			// no status has no current step for a person to read.
-			const received = (await listObjects(api, 'statusType', { caseType: objectId(caseType) }))
-				.find((row: any) => String(row.name ?? '') === 'Ontvangen')
+			const received = (
+				await listObjects(api, 'statusType', {
+					caseType: objectId(caseType),
+				})
+			).find((row: any) => String(row.name ?? '') === 'Ontvangen')
 			const status = received ? objectId(received) : undefined
-			planted[COMPLETE_CASE] = objectId(await seedCase(api, token, {
-				title: COMPLETE_CASE,
-				caseType: objectId(caseType),
-				description: 'Aanvraag voor het plaatsen van een dakkapel. Compleet ingediend: bouwtekening, constructieberekening en situatieschets zijn bijgevoegd.',
-				intakeChannel: 'website',
-				status,
-			}))
-			planted[INCOMPLETE_CASE] = objectId(await seedCase(api, token, {
-				title: INCOMPLETE_CASE,
-				caseType: objectId(caseType),
-				description: '',
-				intakeChannel: 'website',
-				status,
-			}))
+			planted[COMPLETE_CASE] = objectId(
+				await seedCase(api, token, {
+					title: COMPLETE_CASE,
+					caseType: objectId(caseType),
+					description:
+						'Aanvraag voor het plaatsen van een dakkapel. Compleet ingediend: bouwtekening, constructieberekening en situatieschets zijn bijgevoegd.',
+					intakeChannel: 'website',
+					status,
+				}),
+			)
+			planted[INCOMPLETE_CASE] = objectId(
+				await seedCase(api, token, {
+					title: INCOMPLETE_CASE,
+					caseType: objectId(caseType),
+					description: '',
+					intakeChannel: 'website',
+					status,
+				}),
+			)
 		} finally {
 			await api.dispose()
 		}
@@ -141,7 +159,10 @@ test.describe('Case flow — human steps', () => {
 
 	test.afterAll(async ({ baseURL }) => {
 		test.setTimeout(120_000)
-		const api = await request.newContext({ baseURL, storageState: STORAGE_STATE })
+		const api = await request.newContext({
+			baseURL,
+			storageState: STORAGE_STATE,
+		})
 		try {
 			await cleanupRunObjects(api, await getRequestToken(api))
 		} finally {
@@ -184,9 +205,16 @@ test.describe('Case flow — human steps', () => {
 			flow?.enabled,
 			'A shipped flow must arrive disabled until somebody adopts it.',
 		).toBeFalsy()
+		// Adoption cannot be undone (OpenRegister has no release), and a
+		// re-import keeps the owner. So on an instance where somebody adopted
+		// the flow, `occ dossiq:flows:adopt` or the opt-in live-journeys project
+		// (case-flow-live-journeys adopts it to start its runs), this check
+		// cannot pass, and the message says so instead of pointing at the import.
 		expect(
 			flow?.owner ?? null,
-			'A shipped flow must arrive with no owner.',
+			`A shipped flow must arrive with no owner, and this one is owned by "${String(flow?.owner)}". `
+				+ 'Either the import set an owner (a defect), or the flow was adopted on this instance '
+				+ '(dossiq:flows:adopt, or the live-journeys project ran here): run on an instance where nobody adopted it.',
 		).toBeFalsy()
 	})
 
@@ -201,9 +229,11 @@ test.describe('Case flow — human steps', () => {
 
 		const types = nodes.map((n) => String(n.type ?? ''))
 
-		// The human steps are the point of the change.
+		// The human steps are the point of the change. They are OpenRegister's
+		// user-task node now (ask-person-onto-the-user-task-node 2.1), which
+		// replaced dossiq.askPerson in the shipped flows.
 		expect(
-			types.filter((t) => t === 'dossiq.askPerson').length,
+			types.filter((t) => t === 'openregister.user-task').length,
 		).toBeGreaterThanOrEqual(2)
 		// Decisions are decidiq's now (dossiq-decisions-to-decidiq): the flow
 		// asks decidiq for them.
@@ -257,8 +287,9 @@ test.describe('Case flow — human steps', () => {
 			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
 		expect(types.ok()).toBeTruthy()
-		const caseType = ((await types.json())?.results ?? [])
-			.find((row: any) => String(row.title ?? '') === CASE_TYPE)
+		const caseType = ((await types.json())?.results ?? []).find(
+			(row: any) => String(row.title ?? '') === CASE_TYPE,
+		)
 		expect(
 			caseType,
 			`The seeded case type "${CASE_TYPE}" is missing, so every status the flow `
@@ -273,9 +304,13 @@ test.describe('Case flow — human steps', () => {
 			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
 		expect(statuses.ok()).toBeTruthy()
-		const names = ((await statuses.json())?.results ?? []).map((row: any) => String(row.name ?? ''))
+		const names = ((await statuses.json())?.results ?? []).map((row: any) =>
+			String(row.name ?? ''),
+		)
 		for (const name of FLOW_STATUSES) {
-			expect(names, `the case type must ship the status "${name}"`).toContain(name)
+			expect(names, `the case type must ship the status "${name}"`).toContain(
+				name,
+			)
 		}
 	})
 
@@ -312,7 +347,9 @@ test.describe('Case flow — human steps', () => {
 		test.slow()
 
 		const id = planted[INCOMPLETE_CASE] ?? ''
-		expect(id, `The case "${INCOMPLETE_CASE}" could not be planted.`).not.toBe('')
+		expect(id, `The case "${INCOMPLETE_CASE}" could not be planted.`).not.toBe(
+			'',
+		)
 
 		// The RELOAD of a deep link is the test. Sidebar navigation stays
 		// inside the loaded SPA and never re-derives the router base, so it
@@ -325,12 +362,17 @@ test.describe('Case flow — human steps', () => {
 			{ timeout: 45000 },
 		)
 		// The ROW, not the text: the title also reads in the filter chip.
-		const row = page.locator('[data-testid="cn-object-row"]').filter({ hasText: INCOMPLETE_CASE }).first()
+		const row = page
+			.locator('[data-testid="cn-object-row"]')
+			.filter({ hasText: INCOMPLETE_CASE })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30000 })
 		await row.click()
 		// The row link carries where it came from (`?_from=Cases&…`), so the
 		// query is allowed here; the deep link below is the path alone.
-		await expect(page).toHaveURL(/\/cases\/[^/?#]+(\?[^#]*)?$/, { timeout: 15000 })
+		await expect(page).toHaveURL(/\/cases\/[^/?#]+(\?[^#]*)?$/, {
+			timeout: 15000,
+		})
 
 		const deepLink = new URL(page.url())
 
@@ -363,7 +405,9 @@ test.describe('Case flow — human steps', () => {
 		expect(id, `The case "${COMPLETE_CASE}" could not be planted.`).not.toBe('')
 
 		await page.goto(`/index.php/apps/dossiq/cases/${id}`)
-		await expect(page.locator('body')).toContainText(COMPLETE_CASE, { timeout: 30000 })
+		await expect(page.locator('body')).toContainText(COMPLETE_CASE, {
+			timeout: 30000,
+		})
 
 		// It must never land in the applicant-wait status: it was complete.
 		await expect(currentStep(page)).toBeVisible({ timeout: 15000 })

@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Complaint;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Complaint\ComplaintCaseRows;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternFigures;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
@@ -30,7 +31,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for QuarterPeriod, ComplaintPatternFigures, ComplaintPatterns and ComplaintPatternsPdf.
+ * Tests for QuarterPeriod, ComplaintCaseRows, ComplaintPatternFigures, ComplaintPatterns and ComplaintPatternsPdf.
  *
  * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
  */
@@ -62,7 +63,7 @@ class ComplaintPatternsTest extends TestCase {
 	public function testFiguresCountTheQuarterAgainstTheOneBefore(): void {
 		$figures = (new ComplaintPatternFigures())->compute(
 			period: new QuarterPeriod(year: 2026, quarter: 3),
-			complaints: $this->complaints(),
+			complaints: (new ComplaintCaseRows())->complaints(cases: $this->complaints()),
 			dispositions: [
 				'a1' => ['closureDate' => '2026-07-20', 'opinion' => 'upheld'],
 				'a2' => ['closureDate' => '2026-09-30', 'opinion' => 'dismissed'],
@@ -110,7 +111,7 @@ class ComplaintPatternsTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
-			'complaint_schema' => '2',
+			'case_schema' => '2',
 			'complaint_target_per_month' => '0',
 		][$key] ?? $default);
 
@@ -125,6 +126,9 @@ class ComplaintPatternsTest extends TestCase {
 		$this->assertSame(expected: 'Target: at most 0. Above target', actual: $answer['kpis']['perMonthNote']);
 		$this->assertSame(expected: 'No complaint was handled this quarter', actual: $answer['kpis']['upheldNote']);
 		$this->assertSame(expected: array_fill(0, 12, 0), actual: $answer['byMonth']['target']);
+		// The channel breakdown names each intake channel in words, not by its stored code.
+		$this->assertNotContains(needle: 'email', haystack: $answer['byChannel']['labels']);
+		$this->assertContains(needle: 'Email', haystack: $answer['byChannel']['labels']);
 		$this->assertStringContainsString(needle: 'Wachttijd balie (3 complaints, from 1 to 3)', haystack: $answer['findings'][0]['text']);
 		$this->assertStringNotContainsString(needle: 'j.jansen', haystack: json_encode($answer));
 		$this->assertArrayNotHasKey(key: 'employeeAlerts', array: $answer);
@@ -136,7 +140,7 @@ class ComplaintPatternsTest extends TestCase {
 	}//end testTheAnswerCarriesNoEmployee()
 
 	/**
-	 * Without the complaint schema the answer says it is not available.
+	 * Without the object service the answer says it is not available.
 	 *
 	 * @return void
 	 */
@@ -162,22 +166,29 @@ class ComplaintPatternsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFinalDispositionsAndConfiguredTargetsShapeTheAnswer(): void {
-		$dispositions = [
-			['complaint' => 'a1', 'closureDate' => '2026-07-11', 'opinion' => 'upheld', 'approvalStatus' => 'approved'],
-			['complaint' => 'a2', 'closureDate' => '2026-07-05', 'opinion' => 'upheld', 'approvalStatus' => 'awaiting_approval'],
-			['complaint' => 'a3', 'closureDate' => 'unknown', 'opinion' => 'upheld'],
-			['complaint' => 'a4', 'closureDate' => '2026-09-20', 'opinion' => 'rejected'],
-			['complaint' => '', 'closureDate' => '2026-09-20', 'opinion' => 'upheld'],
+		$closed = [
+			'a1' => '2026-07-11',
+			'a3' => 'unknown',
+			'a4' => '2026-09-20',
 		];
-		$store = new class($this->complaints(), $dispositions) {
+		$cases = array_map(static fn (array $case): array => $case + ['endDate' => ($closed[$case['id']] ?? '')], $this->complaints());
+		$findings = [
+			['case' => 'a1', 'verdict' => 'upheld', 'recordedAt' => '2026-07-10T09:00:00+00:00'],
+			['case' => 'a1', 'verdict' => 'dismissed', 'recordedAt' => '2026-07-02T09:00:00+00:00'],
+			['case' => 'a2', 'verdict' => 'upheld', 'recordedAt' => '2026-07-04T09:00:00+00:00'],
+			['case' => 'a3', 'verdict' => 'upheld', 'recordedAt' => '2026-08-11T09:00:00+00:00'],
+			['case' => 'a4', 'verdict' => 'dismissed', 'recordedAt' => '2026-09-19T09:00:00+00:00'],
+			['case' => 'zz', 'verdict' => 'upheld', 'recordedAt' => '2026-09-19T09:00:00+00:00'],
+		];
+		$store = new class($cases, $findings) {
 			/** @var list<array<string, mixed>> */
 			public array $queries = [];
 
 			/**
-			 * @param list<array<string, mixed>> $complaints   The complaints.
-			 * @param list<array<string, mixed>> $dispositions The dispositions.
+			 * @param list<array<string, mixed>> $cases    The complaint cases.
+			 * @param list<array<string, mixed>> $findings The findings.
 			 */
-			public function __construct(private array $complaints, private array $dispositions) {
+			public function __construct(private array $cases, private array $findings) {
 			}
 
 			/**
@@ -186,19 +197,27 @@ class ComplaintPatternsTest extends TestCase {
 			 */
 			public function searchObjects(array $query): array {
 				$this->queries[] = $query;
-				if (($query['@self']['schema'] ?? null) === 3) {
-					return $this->dispositions;
-				}
 
-				return $this->complaints;
+				return $this->cases;
+			}
+
+			/**
+			 * @param string               $register The register slug.
+			 * @param string               $schema   The schema slug.
+			 * @param array<string, mixed> $filters  The filters.
+			 * @return list<array<string, mixed>>
+			 */
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+				$this->queries[] = ['register' => $register, 'schema' => $schema] + $filters;
+
+				return $this->findings;
 			}
 		};
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
-			'complaint_schema' => '2',
-			'complaint_disposition_schema' => '3',
+			'case_schema' => '2',
 			'complaint_target_per_month' => ' 7 ',
 			'complaint_target_within_awb' => 'many',
 		][$key] ?? $default);
@@ -209,8 +228,10 @@ class ComplaintPatternsTest extends TestCase {
 			figures: new ComplaintPatternFigures()
 		))->forQuarter(period: new QuarterPeriod(year: 2026, quarter: 3));
 
-		$this->assertSame(expected: ['register' => 1, 'schema' => 3], actual: $store->queries[1]['@self']);
-		$this->assertSame(expected: 10000, actual: $store->queries[1]['_limit']);
+		$this->assertSame(expected: ['register' => 1, 'schema' => 2], actual: $store->queries[0]['@self']);
+		$this->assertSame(expected: 'klacht-behandeling', actual: $store->queries[0]['caseTypeIdentifier']);
+		$this->assertSame(expected: ['gte' => '2025-10-01', 'lte' => '2026-09-30'], actual: $store->queries[0]['startDate']);
+		$this->assertSame(expected: ['register' => 'dossiq', 'schema' => 'finding', '_limit' => 10000], actual: $store->queries[1]);
 		$this->assertSame(expected: array_fill(0, 12, 7), actual: $answer['byMonth']['target']);
 		$this->assertSame(expected: 'Target: at most 7. On target', actual: $answer['kpis']['perMonthNote']);
 		$this->assertSame(
@@ -235,9 +256,9 @@ class ComplaintPatternsTest extends TestCase {
 	 */
 	public function testAQuarterWithoutARiseHasNoFinding(): void {
 		$rows = [
-			['id' => 'c1', 'receiptDate' => '2026-07-02', 'category' => 'Bejegening'],
-			['id' => 'p1', 'receiptDate' => '2026-04-02', 'category' => 'Bejegening'],
-			['id' => 'p2', 'receiptDate' => '2026-05-02', 'category' => 'Bejegening'],
+			['id' => 'c1', 'startDate' => '2026-07-02', 'properties' => [['name' => 'klachtCategorie', 'value' => 'Bejegening']]],
+			['id' => 'p1', 'startDate' => '2026-04-02', 'properties' => [['name' => 'klachtCategorie', 'value' => 'Bejegening']]],
+			['id' => 'p2', 'startDate' => '2026-05-02', 'properties' => [['name' => 'klachtCategorie', 'value' => 'Bejegening']]],
 		];
 		$store = new class($rows) {
 			/**
@@ -258,7 +279,7 @@ class ComplaintPatternsTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => [
 			'register' => '1',
-			'complaint_schema' => '2',
+			'case_schema' => '2',
 		][$key] ?? $default);
 
 		$answer = (new ComplaintPatterns(
@@ -273,18 +294,20 @@ class ComplaintPatternsTest extends TestCase {
 	}//end testAQuarterWithoutARiseHasNoFinding()
 
 	/**
-	 * Complaints over the third quarter of 2026 and the quarter before.
+	 * Complaint cases over the third quarter of 2026 and the quarter before.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	private function complaints(): array {
 		$row = static fn (string $id, string $date, string $category): array => [
 			'id' => $id,
-			'receiptDate' => $date,
-			'category' => $category,
-			'receiptChannel' => 'email',
-			'involvedDepartment' => 'Publiekszaken',
-			'involvedEmployee' => 'j.jansen',
+			'startDate' => $date,
+			'intakeChannel' => 'email',
+			'assignee' => 'j.jansen',
+			'properties' => [
+				['name' => 'klachtCategorie', 'value' => $category],
+				['name' => 'afdeling', 'value' => 'Publiekszaken'],
+			],
 		];
 
 		return [

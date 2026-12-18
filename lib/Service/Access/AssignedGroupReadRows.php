@@ -64,7 +64,7 @@ class AssignedGroupReadRows {
 	 *
 	 * @var array<int, string>
 	 */
-	private const RESERVED_GROUPS = ['public', 'authenticated', 'admin'];
+	public const RESERVED_GROUPS = ['public', 'authenticated', 'admin'];
 
 	/**
 	 * The highest confidentiality level the assigned group reads.

@@ -216,7 +216,7 @@ class MessageThreadReader {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function date(string $value): string {
 		$value = trim((string)preg_replace('/\s*\([^)]*\)\s*$/', '', $value));

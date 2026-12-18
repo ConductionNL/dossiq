@@ -15,31 +15,41 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The rules run on an open and a closed zaak, the status and join refusals, and the join's case.
  *
  * @covers \OCA\Dossiq\Controller\Support\ZrcCreateChecks
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
 final class ZrcCreateChecksTest extends TestCase {
+	use StubsZgwServiceParts;
+	use StubsObjectStoreBridge;
+
 
 	/**
 	 * The ZGW service.
@@ -109,11 +119,12 @@ final class ZrcCreateChecksTest extends TestCase {
 				return ['valid' => true];
 			}
 		));
-		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
-		$this->zgw->method('resolveZaakClosedFromBody')->willReturnOnConsecutiveCalls(false, true);
+		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
+		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState->method('resolveZaakClosedFromBody')->willReturnOnConsecutiveCalls(false, true);
 		$this->scopes['zaken.geforceerd-bijwerken'] = false;
 
-		$checks = $this->checks();
+		$checks = $this->checks(parentState: $parentState);
 		$this->assertSame(expected: ['valid' => true], actual: $checks->rulesResult(resource: 'statussen', body: [], mappingConfig: []));
 		$checks->rulesResult(resource: 'statussen', body: [], mappingConfig: []);
 
@@ -176,9 +187,11 @@ final class ZrcCreateChecksTest extends TestCase {
 	/**
 	 * The checks over the test's collaborators.
 	 *
+	 * @param ZgwParentStateResolver|null $parentState The parent state answers; the real resolver when null.
+	 *
 	 * @return ZrcCreateChecks
 	 */
-	private function checks(): ZrcCreateChecks {
+	private function checks(?ZgwParentStateResolver $parentState=null): ZrcCreateChecks {
 		return new ZrcCreateChecks(
 			zgwService: $this->zgw,
 			statusEffects: $this->status,
@@ -190,7 +203,9 @@ final class ZrcCreateChecksTest extends TestCase {
 				}
 
 				return null;
-			}
+			},
+			parentState: $parentState ?? new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end checks()
 }//end class

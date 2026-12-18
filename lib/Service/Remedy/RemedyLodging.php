@@ -124,6 +124,11 @@ class RemedyLodging implements RemedyLodgingInterface {
 			]
 		);
 
+		if ($isTimely === true) {
+			// A remedy term completed in time breaches no more, so its declared expiry acts never run.
+			$this->caseRemedy->completeTerm(caseId: $caseId, decisionId: (string)($decision['id'] ?? ($decision['uuid'] ?? '')));
+		}
+
 		return self::lodged(record: $record, opened: $opened, isTimely: $isTimely);
 	}//end lodge()
 
@@ -182,14 +187,14 @@ class RemedyLodging implements RemedyLodgingInterface {
 	}//end lodged()
 
 	/**
-	 * The latest decision of the case, refusing when there is none.
+	 * The latest decision of the case, refusing when there is none or it was not made known.
 	 *
 	 * @param array{objectService: object, register: string, caseSchema: string} $store  Where the cases and decisions live.
 	 * @param string                                                            $caseId The decided case.
 	 *
 	 * @return array<string, mixed> The decision.
 	 *
-	 * @throws RefusedException When the case has no decision.
+	 * @throws RefusedException When the case has no decision, or its decision was not sent (no decisionSentOn).
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
 	 */
@@ -203,6 +208,23 @@ class RemedyLodging implements RemedyLodgingInterface {
 			);
 		}
 
+		// One rule with the menu and the Next step answer (dossiq #5387): a remedy
+		// runs against a decision made known, which is the day CaseRemedy::recordSent
+		// stamped on the case. A recorded but unsent decision is not yet contestable.
+		$case = $this->findObjectAsArray(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['caseSchema'],
+			id: $caseId
+		) ?? [];
+		if (trim((string)($case[CaseRemedy::SENT_FIELD] ?? '')) === '') {
+			throw new RefusedException(
+				rule: 'remedy-no-decision',
+				sentence: 'The decision of this case has not been made known yet, so nothing can be lodged against it.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		return $decision;
 	}//end requireDecision()
 
@@ -211,7 +233,8 @@ class RemedyLodging implements RemedyLodgingInterface {
 	 *
 	 * @param string $caseId The decided case.
 	 *
-	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
+	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string,
+	 *               description: string, onExpiry: array<int, string>}
 	 *         The remedy declaration.
 	 *
 	 * @throws RefusedException When the case type declares no remedy case type.

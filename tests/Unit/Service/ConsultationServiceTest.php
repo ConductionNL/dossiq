@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * ObjectService stub matching the named-arg signatures used in ConsultationService.
@@ -113,6 +114,7 @@ interface ConsultationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConsultationServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -252,6 +254,198 @@ class ConsultationServiceTest extends TestCase {
 	}//end testCreateConsultationFailsWhenParentZaakMissing()
 
 	/**
+	 * A consultation without its question is refused on the question (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testCreateConsultationFailsWhenTheQuestionIsMissing(): void {
+		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'vraagstelling is required');
+
+		$this->service->createConsultation(data: [
+			'adviceAuthority' => 'Brandweer',
+			'parentCase' => 'case-1',
+			'latestResponseDate' => '2026-07-01',
+		]);
+	}//end testCreateConsultationFailsWhenTheQuestionIsMissing()
+
+	/**
+	 * A consultation whose latest response date is empty() after defaulting ("0") is refused on that date.
+	 *
+	 * @return void
+	 */
+	public function testCreateConsultationFailsWhenTheResponseDateIsEmpty(): void {
+		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService->expects($this->never())->method('saveObject');
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'uiterlijkeReactiedatum is required');
+
+		$this->service->createConsultation(data: [
+			'adviceAuthority' => 'Brandweer',
+			'parentCase' => 'case-1',
+			'questionFormulation' => 'Is het brandveilig?',
+			'latestResponseDate' => '0',
+		]);
+	}//end testCreateConsultationFailsWhenTheResponseDateIsEmpty()
+
+	/**
+	 * The overdue consultations a reader filter is given are only those it may read; without one, all (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testTheOverdueReadKeepsOnlyWhatTheReaderMayRead(): void {
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository->method('getOverdueConsultations')->willReturn([['id' => 'c-1'], ['id' => 'c-2']]);
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $this->createMock(originalClassName: ObligationService::class),
+			),
+			dates: $this->caseDates(),
+		);
+
+		$mayRead = static fn (array $row): bool => $row['id'] === 'c-2';
+		$this->assertSame(expected: [['id' => 'c-2']], actual: $service->getOverdueConsultations(mayRead: $mayRead));
+		$this->assertSame(expected: ['c-1', 'c-2'], actual: array_column($service->getOverdueConsultations(), 'id'));
+	}//end testTheOverdueReadKeepsOnlyWhatTheReaderMayRead()
+
+	/**
+	 * An answered request with no obligation behind it settles nothing; one with an obligation meets it (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnObligationThatExistsIsSettled(): void {
+		$objectService = new class {
+			/**
+			 * The stored consultation.
+			 *
+			 * @param string                 $id      The object id.
+			 * @param ObjectFindOptions|null $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				return ['id' => $id, 'status' => 'legacy'];
+			}
+
+			/**
+			 * Accept a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Accept a partial write made past the caller's rules.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return ['id' => (string)$options->uuid] + $object;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository  = new ConsultationRepository(settingsService: $this->settings, logger: $this->logger);
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
+		$obligations->method('idForSource')->willReturnMap([['con-none', ''], ['con-held', 'obl-1']]);
+		$obligations->expects($this->once())->method('meet')->with('obl-1', $this->anything());
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+			),
+			dates: $this->caseDates(),
+		);
+
+		$service->updateStatus(consultationId: 'con-none', newStatus: 'closed');
+		$service->updateStatus(consultationId: 'con-held', newStatus: 'closed');
+	}//end testOnlyAnObligationThatExistsIsSettled()
+
+	/**
+	 * A save that answers the stored array names the consultation by the id it was stored under (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testASavedArrayNamesTheConsultation(): void {
+		$objectService = new class {
+			/**
+			 * Store the consultation under a new id.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param mixed                $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): array {
+				return ['id' => 'con-9'] + $object;
+			}
+
+			/**
+			 * Accept a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
+		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
+		$this->adviceDelegation->expects($this->once())->method('raiseAdviceDecision')
+			->with('consultation', 'con-9', $this->anything())->willReturn('dec-1');
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $this->createMock(originalClassName: ObligationService::class),
+			),
+			dates: $this->caseDates(),
+		);
+
+		$created = $service->createConsultation(
+			data: [
+				'parentCase' => 'case-1',
+				'adviceAuthority' => 'Brandweer',
+				'questionFormulation' => 'Is het brandveilig?',
+				'latestResponseDate' => '2026-07-01',
+			]
+		);
+
+		$this->assertSame(expected: 'con-9', actual: $created['id']);
+	}//end testASavedArrayNamesTheConsultation()
+
+	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
 	 *
 	 * @return void
@@ -369,7 +563,7 @@ class ConsultationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAMoveTheStatusGraphDoesNotAllowIsRefused(): void {
 		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
@@ -390,7 +584,7 @@ class ConsultationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAStoredStatusOutsideTheGraphDoesNotConstrainTheMove(): void {
 		$objectService = new class {
@@ -410,7 +604,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => 'legacy'];
 			}
 
@@ -424,6 +618,19 @@ class ConsultationServiceTest extends TestCase {
 			public function patchObject(ObjectPatch $patch): array {
 				$this->patches[] = $patch;
 				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules (the stored row saved whole).
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
 			}
 
 			/**
@@ -452,11 +659,94 @@ class ConsultationServiceTest extends TestCase {
 	}//end testAStoredStatusOutsideTheGraphDoesNotConstrainTheMove()
 
 	/**
+	 * Answering a request still open first writes receipt and work, then the answer,
+	 * so the declared lifecycle (answer from in_handling only) never refuses it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps(): void {
+		$objectService = new class {
+
+			/**
+			 * The patches written, in order.
+			 *
+			 * @var array<int, ObjectPatch>
+			 */
+			public array $patches = [];
+
+			/**
+			 * The stored consultation, still open.
+			 *
+			 * @param string                 $id      The object id.
+			 * @param ObjectFindOptions|null $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				return ['id' => $id, 'status' => 'open'];
+			}
+
+			/**
+			 * Record a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				$this->patches[] = $patch;
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules (the stored row saved whole).
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
+			}
+
+			/**
+			 * No rows.
+			 *
+			 * @param array<string, mixed> $query    The query.
+			 * @param mixed                ...$scope Ignored.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjects(array $query, mixed ...$scope): array {
+				return [];
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$result = $this->service->submitResponse(consultationId: 'con-uuid', response: ['advice' => 'positive', 'notes' => 'No objection']);
+
+		$this->assertSame(expected: 'advice_uitgebracht', actual: $result['status']);
+		$this->assertSame(
+			expected: ['received', 'in_handling', 'advice_uitgebracht'],
+			actual: array_map(static fn (ObjectPatch $patch): string => (string)$patch->data['status'], $objectService->patches)
+		);
+		$this->assertSame(expected: ['status' => 'received'], actual: $objectService->patches[0]->data);
+		$this->assertSame(expected: 'positive', actual: $objectService->patches[2]->data['advice']);
+		$this->assertSame(expected: 'No objection', actual: $objectService->patches[2]->data['notes']);
+
+	}//end testAnAnswerOnAnOpenRequestWalksTheDeclaredSteps()
+
+	/**
 	 * Only a request flagged mandatory with the boolean true, and not answered, closed or withdrawn, blocks.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyAnUnansweredMandatoryRequestBlocks(): void {
 		$this->assertTrue(condition: $this->service->consultationBlocks(consultation: ['mandatory' => true, 'status' => 'received']));

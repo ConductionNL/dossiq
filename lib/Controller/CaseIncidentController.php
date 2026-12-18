@@ -7,7 +7,7 @@
  * the case, because they are part of what the case is about. Recording,
  * assigning and settling need mutation access, because each writes on the case
  * file even though none of them touches the case row
- * ({@see CaseAccessGuard}, ADR-005 Rule 3).
+ * ({@see CaseAccessQuestion}, ADR-005 Rule 3).
  *
  * 🔴 ASSIGNING AN INCIDENT DOES NOT MOVE THE CASE, and nothing here offers a
  * verb that would. The case's own hand-off lives in `CaseHandoverController`
@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IncidentStoreInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -64,7 +64,7 @@ class CaseIncidentController extends Controller {
 	 * @param string          $appName     The app name.
 	 * @param IRequest        $request     The request.
 	 * @param IncidentStoreInterface   $incidents   The dated events inside a case.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession    $userSession The session.
 	 * @param LoggerInterface $logger      The logger.
 	 *
@@ -76,7 +76,7 @@ class CaseIncidentController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly IncidentStoreInterface $incidents,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

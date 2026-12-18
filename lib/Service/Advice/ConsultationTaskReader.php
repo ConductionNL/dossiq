@@ -1,0 +1,193 @@
+<?php
+
+/**
+ * ConsultationTaskReader: a case's consultations read from their advice tasks.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Advice
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Advice;
+
+use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+
+/**
+ * Reads a case's consultations from their tasks of kind `advice`, in the fields a reader of `consultation` knows (advice-onto-task 4.3).
+ *
+ * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+ */
+class ConsultationTaskReader {
+
+	/**
+	 * The `legacyRef` prefix of a consultation's task.
+	 *
+	 * @var string
+	 */
+	public const LEGACY_PREFIX = 'consultation/';
+
+	/**
+	 * The consultation fields the task keeps in its metadata (design D2 stack B).
+	 *
+	 * @var list<string>
+	 */
+	private const METADATA_FIELDS = ['consultationNumber', 'adviceAuthority', 'advisoryBodyId'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param AdviceTaskStore        $store Says whether advice is written as tasks.
+	 * @param EngineTaskKeyedGateway $tasks The seam onto OpenRegister's task engine.
+	 */
+	public function __construct(
+		private readonly AdviceTaskStore $store,
+		private readonly EngineTaskKeyedGateway $tasks,
+	) {
+	}//end __construct()
+
+	/**
+	 * The consultations on a case, read from their advice tasks.
+	 *
+	 * Only the tasks standing for a `consultation` row, each as that row.
+	 * Null when the schemas are the store or the engine cannot be asked: the
+	 * caller then reads the rows.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>|null The consultations, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationsOn(string $caseId): ?array {
+		$tasks = null;
+		if ($this->store->writesTasks() === true) {
+			$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
+		}
+
+		if ($tasks === null) {
+			return null;
+		}
+
+		$consultations = [];
+		foreach ($tasks as $task) {
+			if (($task['kind'] ?? null) === AdviceTaskStore::KIND && $this->standsForConsultation(task: $task) === true) {
+				$consultations[] = $this->fromTask(task: $task, caseId: $caseId);
+			}
+		}
+
+		return $consultations;
+	}//end consultationsOn()
+
+	/**
+	 * One consultation task as the consultation row it stands for.
+	 *
+	 * The id is the row's uuid (from `legacyRef`), so a transition or response
+	 * posted on it still reaches the row while both stores are written. The
+	 * task's due date is the latest response date, its title the subject.
+	 *
+	 * @param array<string, mixed> $task   The task row.
+	 * @param string               $caseId The case the task is on.
+	 *
+	 * @return array<string, mixed> The consultation row.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function fromTask(array $task, string $caseId): array {
+		$metadata = (array)($task['metadata'] ?? []);
+		$status   = $this->status(task: $task);
+
+		$row = [
+			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
+			'task'               => (string)$task['uuid'],
+			'parentCase'         => $caseId,
+			'subject'            => (string)($task['title'] ?? ''),
+			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
+			'assignee'           => (string)($task['assignee'] ?? ''),
+			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
+			'createdAt'          => $this->orNull(value: $task['createdAt'] ?? null),
+			'closedAt'           => null,
+			'status'             => $status,
+		];
+		foreach (self::METADATA_FIELDS as $field) {
+			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
+		}
+
+		if ($status === 'closed') {
+			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
+		}
+
+		return $row;
+	}//end fromTask()
+
+	/**
+	 * The consultation status a task stands for.
+	 *
+	 * Open: `in_handling` once someone took it (`active`), else `open`; the
+	 * task cannot tell `received` from `in_handling` (design D4). Finished:
+	 * `withdrawn` for a cancelled task, `closed` once the case worker
+	 * processed the advice (`metadata.processedAt`), else `advice_uitgebracht`.
+	 *
+	 * @param array<string, mixed> $task The task row.
+	 *
+	 * @return string One of the consultation schema's statuses.
+	 */
+	private function status(array $task): string {
+		if (($task['isTerminal'] ?? false) !== true) {
+			if (($task['state'] ?? '') === 'active') {
+				return 'in_handling';
+			}
+
+			return 'open';
+		}
+
+		if (($task['state'] ?? '') === 'cancelled') {
+			return 'withdrawn';
+		}
+
+		if (trim((string)(((array)($task['metadata'] ?? []))['processedAt'] ?? '')) !== '') {
+			return 'closed';
+		}
+
+		return 'advice_uitgebracht';
+	}//end status()
+
+	/**
+	 * Whether a task stands for a consultation row.
+	 *
+	 * @param array<string, mixed> $task The task row.
+	 *
+	 * @return boolean True when its `legacyRef` names a consultation.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function standsForConsultation(array $task): bool {
+		$legacy = (string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '');
+
+		return str_starts_with($legacy, self::LEGACY_PREFIX) === true && strlen($legacy) > strlen(self::LEGACY_PREFIX);
+	}//end standsForConsultation()
+
+	/**
+	 * A text value, or null when it is empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The trimmed text, or null.
+	 */
+	private function orNull(mixed $value): ?string {
+		$texts = array_filter([trim((string)($value ?? ''))], static fn (string $text): bool => $text !== '');
+
+		return (array_shift($texts) ?? null);
+	}//end orNull()
+}//end class

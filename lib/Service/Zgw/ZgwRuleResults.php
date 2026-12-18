@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwRuleResultsInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Builds the valid and the refused result of a rule.
@@ -78,6 +79,7 @@ class ZgwRuleResults implements ZgwRuleResultsInterface {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function notVerified(string $rule, string $object, string $cause): array {
 		$this->logNotVerified(rule: $rule, object: $object, cause: $cause);
 
@@ -210,7 +212,7 @@ class ZgwRuleResults implements ZgwRuleResultsInterface {
 	 * @return array{valid: bool, status: int, detail: string, invalidParams: array, enrichedBody: array}
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fieldRefusal(string $fieldName, string $code, string $detail, string $reason): array {
 		return $this->error(

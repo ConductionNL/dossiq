@@ -15,7 +15,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { subCaseInitialStatus } from '../../src/utils/subCaseHelpers.js'
 
-vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' }) }))
+vi.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'behandelaar' }),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {},
 	NcDialog: {},
@@ -25,7 +27,9 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: () => {} }))
 const sent = []
@@ -36,7 +40,8 @@ vi.mock('../../src/services/subCaseApi.js', () => ({
 	},
 }))
 
-const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
+const { default: SubCaseCreateModal } =
+	await import('../../src/modals/SubCaseCreateModal.vue')
 
 /**
  * Submit the modal for one selected sub-case type and return the case it sent.
@@ -50,7 +55,11 @@ async function submitFor(caseType) {
 		serverError: '',
 		saving: false,
 		parentCase: 'parent-1',
-		selectedCaseType: { title: 'Advies', processingDeadline: 'P10D', ...caseType },
+		selectedCaseType: {
+			title: 'Advies',
+			processingDeadline: 'P10D',
+			...caseType,
+		},
 		statusTypes: [{ id: 'st-lowest-order', order: 0 }],
 		form: { title: 'Advies brandweer', description: '', caseType: caseType.id },
 		validate: () => true,
@@ -63,7 +72,10 @@ async function submitFor(caseType) {
 
 describe('the status a new sub-case is sent with', () => {
 	it('is the initial status of the sub-case type', async () => {
-		const object = await submitFor({ id: 'ct-child', initialStatus: 'st-initial' })
+		const object = await submitFor({
+			id: 'ct-child',
+			initialStatus: 'st-initial',
+		})
 		expect(object.status).toBe('st-initial')
 		expect(JSON.parse(object.statusHistory)[0].status).toBe('st-initial')
 	})

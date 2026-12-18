@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\JsonEncodedStringPropertiesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -43,6 +43,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Links in-flight contract/besluitvorming cases forward to decidesk Decisions.
@@ -77,13 +78,13 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContractDecisionDelegationServiceInterface $delegationService Decision delegation service.
+	 * @param ContractDecisionDelegationInterface $delegationService Decision delegation service.
 	 * @param SettingsServiceInterface $settingsService Settings / ObjectService resolver.
 	 * @param JsonEncodedStringPropertiesInterface $jsonProperties Restores the declared string shape of JSON-encoded properties.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly ContractDecisionDelegationServiceInterface $delegationService,
+		private readonly ContractDecisionDelegationInterface $delegationService,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly JsonEncodedStringPropertiesInterface $jsonProperties,
 		private readonly LoggerInterface $logger,
@@ -97,6 +98,7 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Link in-flight Dossiq contract/besluitvorming cases to decidesk Decisions';
 	}//end getName()
@@ -110,6 +112,7 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Linking in-flight contract/besluitvorming cases to decidesk Decisions...');
 
@@ -332,8 +335,8 @@ class LinkInFlightContractDecisionsRepair implements IRepairStep {
 	 */
 	private function mapCaseTypeToDecisionType(string $caseTypeSlug): string {
 		return match ($caseTypeSlug) {
-			'leverancier-contractverlenging-verzoek' => ContractDecisionDelegationServiceInterface::DECISION_TYPE_CONTRACT_RENEWAL,
-			default => ContractDecisionDelegationServiceInterface::DECISION_TYPE_REPORT_ADOPTION,
+			'leverancier-contractverlenging-verzoek' => ContractDecisionDelegationInterface::DECISION_TYPE_CONTRACT_RENEWAL,
+			default => ContractDecisionDelegationInterface::DECISION_TYPE_REPORT_ADOPTION,
 		};
 	}//end mapCaseTypeToDecisionType()
 }//end class

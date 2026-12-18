@@ -28,7 +28,11 @@ function boxStub(name, tag = 'div') {
 		name,
 		emits: ['click', 'focus'],
 		render() {
-			return h(tag, { class: name, onClick: () => this.$emit('click') }, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				tag,
+				{ class: name, onClick: () => this.$emit('click') },
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	}
 }
@@ -42,7 +46,9 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
-const EmailTemplateAdmin = (await import('../../src/views/casetypes/components/EmailTemplateAdmin.vue')).default
+const EmailTemplateAdmin = (
+	await import('../../src/views/casetypes/components/EmailTemplateAdmin.vue')
+).default
 
 const VARIABLES = { case: ['zaakNummer', 'zaakTitel'], contact: ['contactNaam'] }
 
@@ -67,22 +73,36 @@ async function openEditor(template) {
  * @return {object} The props.
  */
 function editorProps(w) {
-	return JSON.parse(w.find('[data-testid="cn-markdown-editor"]').attributes('data-props'))
+	return JSON.parse(
+		w.find('[data-testid="cn-markdown-editor"]').attributes('data-props'),
+	)
 }
 
 describe('the message template body', () => {
 	beforeEach(() => {
 		globalThis.t = (app, text) => text
 		globalThis.OC = { requestToken: 'tok' }
-		globalThis.fetch = vi.fn((url) => Promise.resolve({
-			ok: true,
-			json: () => Promise.resolve(String(url).endsWith('/variables') ? VARIABLES : []),
-		}))
+		globalThis.fetch = vi.fn((url) =>
+			Promise.resolve({
+				ok: true,
+				json: () =>
+					Promise.resolve(
+						String(url).endsWith('/variables') ? VARIABLES : [],
+					),
+			}),
+		)
 	})
 
 	it('is a plain-text editor with {{name}} variables, each described by its group', async () => {
-		const props = editorProps(await openEditor({ subject: 'S', body: 'Zaak {{zaakNummer}}' }))
-		expect(props).toMatchObject({ modelValue: 'Zaak {{zaakNummer}}', mode: 'split', variableSyntax: '{{name}}', ariaLabel: 'Body' })
+		const props = editorProps(
+			await openEditor({ subject: 'S', body: 'Zaak {{zaakNummer}}' }),
+		)
+		expect(props).toMatchObject({
+			modelValue: 'Zaak {{zaakNummer}}',
+			mode: 'split',
+			variableSyntax: '{{name}}',
+			ariaLabel: 'Body',
+		})
 		// A bare `plainText` attribute reaches the untyped stand-in as '';
 		// the library's Boolean prop reads it as true.
 		expect([true, '']).toContain(props.plainText)
@@ -96,21 +116,31 @@ describe('the message template body', () => {
 
 	it('keeps what is typed in the body', async () => {
 		const w = await openEditor({ subject: 'S', body: '' })
-		w.findComponent({ name: 'CnMarkdownEditor' }).vm.$emit('update:modelValue', 'Beste {{contactNaam}}')
+		w.findComponent({ name: 'CnMarkdownEditor' }).vm.$emit(
+			'update:modelValue',
+			'Beste {{contactNaam}}',
+		)
 		expect(w.vm.draft.body).toBe('Beste {{contactNaam}}')
 	})
 
-	it('names the subject\'s unresolved variables only; the body editor names its own', async () => {
-		const w = await openEditor({ subject: 'Zaak {{onbekend}}', body: '{{ookOnbekend}}' })
+	it("names the subject's unresolved variables only; the body editor names its own", async () => {
+		const w = await openEditor({
+			subject: 'Zaak {{onbekend}}',
+			body: '{{ookOnbekend}}',
+		})
 		expect(w.vm.unresolved).toEqual(['onbekend'])
 		expect(w.find('.email-template-admin__warning').text()).toContain('onbekend')
-		expect(w.find('.email-template-admin__warning').text()).not.toContain('ookOnbekend')
+		expect(w.find('.email-template-admin__warning').text()).not.toContain(
+			'ookOnbekend',
+		)
 	})
 
 	it('inserts a sidebar variable into the body once the body was focused after the subject', async () => {
 		const w = await openEditor({ subject: '', body: 'Beste ' })
 		w.vm.activeField = 'subject'
-		await w.find('[data-testid="cn-markdown-editor"]').element.parentElement.dispatchEvent(new Event('focusin'))
+		await w
+			.find('[data-testid="cn-markdown-editor"]')
+			.element.parentElement.dispatchEvent(new Event('focusin'))
 		w.vm.insertVariable('contactNaam')
 		expect(w.vm.draft.body).toBe('Beste {{contactNaam}}')
 		expect(w.vm.draft.subject).toBe('')

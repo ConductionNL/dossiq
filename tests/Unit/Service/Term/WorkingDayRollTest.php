@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Term\WorkingDayRoll
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
 class WorkingDayRollTest extends TestCase {
 	/**
@@ -156,7 +157,7 @@ class WorkingDayRollTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testAWorkingDayTermSkipsTheWeekend(): void {
 		$thursday = new DateTimeImmutable('2026-09-10T09:00:00+02:00');
@@ -176,7 +177,7 @@ class WorkingDayRollTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testTheSpanBetweenTwoDatesMovesWithTheMode(): void {
 		$thursday = new DateTimeImmutable('2026-09-10T09:00:00+02:00');
@@ -199,7 +200,7 @@ class WorkingDayRollTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testWithoutACalendarOnlyTheWorkingDayAnswerIsRefused(): void {
 		$thursday = new DateTimeImmutable('2026-09-10T09:00:00+02:00');

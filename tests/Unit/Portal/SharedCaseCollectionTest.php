@@ -31,9 +31,18 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\SharedCaseCollection
  * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @covers \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class SharedCaseCollectionTest extends TestCase {
 

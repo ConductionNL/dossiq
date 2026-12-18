@@ -15,7 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Assessment;
 
 use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
 use OCA\Dossiq\Service\Assessment\NothingToDisclose;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -31,13 +31,13 @@ class NothingToDiscloseTest extends TestCase {
 	/**
 	 * The assessment service double.
 	 *
-	 * @var DisclosureDocumentAssessmentService&MockObject
+	 * @var DocumentAssessments&MockObject
 	 */
-	private DisclosureDocumentAssessmentService&MockObject $assessments;
+	private DocumentAssessments&MockObject $assessments;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessments = $this->createMock(originalClassName: DocumentAssessments::class);
 	}//end setUp()
 
 	private function check(): NothingToDisclose {

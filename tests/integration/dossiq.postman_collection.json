@@ -80,6 +80,10 @@
 		{
 			"key": "crudCaseStatus",
 			"value": ""
+		},
+		{
+			"key": "guardPathIds",
+			"value": "[]"
 		}
 	],
 	"auth": {
@@ -195,7 +199,7 @@
 									"  // The engine offers only the ACTIVE template of a case type's default route",
 									"  // (WorkflowTemplateLoader::getActiveTemplate); a draft or a variant route",
 									"  // template's transitions are never offered on a plain new case.",
-									"  const live = results.filter(t => t.isActive === true && t.isDraft !== true && (t.variant === undefined || t.variant === null || t.variant === 'regulier'));",
+									"  const live = results.filter(t => t.isActive === true && t.isDraft !== true && (t.variant === undefined || t.variant === null || t.variant === '' || t.variant === 'standaard'));",
 									"  const usable = live.filter(t => asksSpecial.has(String(t.caseType)) === false);",
 									"  // OpenRegister's lifecycle starts a new case in its case type's first",
 									"  // status and refuses any other status on create, so the seeds carry none",
@@ -220,9 +224,45 @@
 									"",
 									"function pickTemplate(results, initialOf) {",
 									"  let chosen = null;",
+									"  // The guard case is created where the lifecycle starts a new case and",
+									"  // can be moved nowhere else first, so the guarded move under test has",
+									"  // to leave that same status: prefer a template offering both an open",
+									"  // and a guarded move out of its initial status.",
 									"  for (const t of results) {",
-									"    const trans = t.transitions || [];",
-									"    if (trans.length >= 2 && trans.some(x => (x.guards||[]).length > 0)) { chosen = t; break; }",
+									"    const fromInit = (t.transitions || []).filter(x => String(x.fromStatus) === initialOf(t));",
+									"    if (fromInit.some(x => (x.guards||[]).length === 0) && fromInit.some(x => (x.guards||[]).length > 0)) { chosen = t; break; }",
+									"  }",
+									"  // Under OpenRegister's edges lifecycle a move is refused for its starting",
+									"  // status before any guard runs, so the guarded move has to start where the",
+									"  // guard case can be walked to. Next best: a template with an open move out",
+									"  // of its first status and a requiredField-guarded move reachable from there",
+									"  // along open moves only; 'Seed guard case' walks that path first.",
+									"  let guardPath = [];",
+									"  if (chosen === null) {",
+									"    for (const t of results) {",
+									"      const trans = t.transitions || [];",
+									"      const open = trans.filter(x => (x.guards||[]).length === 0);",
+									"      if (!open.some(x => String(x.fromStatus) === initialOf(t))) { continue; }",
+									"      const via = { [initialOf(t)]: null };",
+									"      const queue = [initialOf(t)];",
+									"      while (queue.length > 0) {",
+									"        const at = queue.shift();",
+									"        for (const x of open) {",
+									"          if (String(x.fromStatus) === at && via[String(x.toStatus)] === undefined) { via[String(x.toStatus)] = x; queue.push(String(x.toStatus)); }",
+									"        }",
+									"      }",
+									"      const target = trans.find(x => (x.guards||[]).some(g => g.type === 'requiredField') && via[String(x.fromStatus)] !== undefined);",
+									"      if (target === undefined) { continue; }",
+									"      chosen = t;",
+									"      for (let s = String(target.fromStatus); via[s] !== null; s = String(via[s].fromStatus)) { guardPath.unshift(String(via[s].id)); }",
+									"      break;",
+									"    }",
+									"  }",
+									"  if (chosen === null) {",
+									"    for (const t of results) {",
+									"      const trans = t.transitions || [];",
+									"      if (trans.length >= 2 && trans.some(x => (x.guards||[]).length > 0)) { chosen = t; break; }",
+									"    }",
 									"  }",
 									"  if (chosen === null) { chosen = results.find(t => (t.transitions||[]).length >= 1) || results[0]; }",
 									"  const trans = chosen.transitions || [];",
@@ -230,12 +270,14 @@
 									"  const initial = initialOf(chosen);",
 									"  const fromInitial = trans.filter(x => String(x.fromStatus) === initial);",
 									"  const start = fromInitial.find(x => (x.guards||[]).length === 0) || fromInitial[0] || trans.find(x => (x.guards||[]).length === 0) || trans[0];",
-									"  const guarded = fromInitial.find(x => (x.guards||[]).length > 0) || trans.find(x => (x.guards||[]).length > 0) || trans[trans.length - 1];",
+									"  const reachable = guardPath.length > 0 ? trans.find(x => (x.guards||[]).some(g => g.type === 'requiredField') && String(x.fromStatus) === String((trans.find(y => String(y.id) === guardPath[guardPath.length - 1]) || {}).toStatus)) : undefined;",
+									"  const guarded = reachable || fromInitial.find(x => (x.guards||[]).some(g => g.type === 'requiredField')) || fromInitial.find(x => (x.guards||[]).length > 0) || trans.find(x => (x.guards||[]).length > 0) || trans[trans.length - 1];",
 									"  pm.collectionVariables.set('caseTypeId', String(chosen.caseType));",
 									"  pm.collectionVariables.set('startStatusId', String(start.fromStatus));",
 									"  pm.collectionVariables.set('startTransitionId', String(start.id));",
 									"  pm.collectionVariables.set('midStatusId', String(guarded.fromStatus));",
 									"  pm.collectionVariables.set('guardTransitionId', String(guarded.id));",
+									"  pm.collectionVariables.set('guardPathIds', JSON.stringify(guardPath));",
 									"}"
 								],
 								"type": "text/javascript"
@@ -364,7 +406,25 @@
 									"const b = pm.response.json();",
 									"const id = b.id || (b['@self'] && b['@self'].id);",
 									"pm.expect(id, 'created guard case id').to.be.a('string').and.not.empty;",
-									"pm.collectionVariables.set('guardCaseId', id);"
+									"pm.collectionVariables.set('guardCaseId', id);",
+									"// Walk the guard case along the open moves to where the guarded move starts",
+									"// (empty when it starts at the first status). Each step must land, or the",
+									"// guarded move below is refused for its starting status, not for its guard.",
+									"const path = JSON.parse(pm.collectionVariables.get('guardPathIds') || '[]');",
+									"const auth = 'Basic ' + btoa(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass'));",
+									"const step = (n) => {",
+									"  if (n >= path.length) { return; }",
+									"  pm.sendRequest({",
+									"    url: pm.variables.get('baseUrl') + '/index.php/apps/dossiq/api/case/' + id + '/transition',",
+									"    method: 'POST',",
+									"    header: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json', Authorization: auth },",
+									"    body: { mode: 'raw', raw: JSON.stringify({ transitionId: path[n] }) },",
+									"  }, (err, res) => {",
+									"    pm.test('Setup: guard case moved along open move ' + (n + 1) + ' of ' + path.length, () => pm.expect(err).to.equal(null) && pm.expect(res.code).to.equal(200));",
+									"    step(n + 1);",
+									"  });",
+									"};",
+									"step(0);"
 								],
 								"type": "text/javascript"
 							}
@@ -1376,34 +1436,19 @@
 			]
 		},
 		{
-			"name": "4. Complaints (klachtafhandeling)",
-			"description": "FIXED: the complaints surface previously 500'd because lib/Service/ComplaintService.php (and the hearing/DSO/feed services + ComplaintController) called the non-existent OCA\\OpenRegister\\Service\\ObjectService::findObjects()/findObject(). They now route through the real OR search API (searchObjects() for numeric register/schema, searchObjectsBySlug() for slugs) and find() for single-object lookups, via the OCA\\Dossiq\\Service\\Support\\SearchesObjects trait. The previously-quarantined complaints-index request is un-quarantined and asserts a happy-path 200. The auth case is a real contract assertion.",
+			"name": "4. Complaints (klachtafhandeling): the patterns report",
+			"description": "A complaint is a case of the klacht-behandeling case type (complaints-are-a-case-type, archived 3 Dec 2026); the /api/complaints CRUD retired with ComplaintService. What stays under /api/complaints is the quarterly patterns report of the process analysis page.",
 			"item": [
 				{
-					"name": "complaints index NO AUTH (authz: 401 — real contract)",
+					"name": "patterns NO AUTH (authz: 401)",
 					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"// Cookie isolation: authenticated requests run against {{baseUrl}} (localhost) and",
-									"// establish an NC session cookie scoped to that host. These authz requests run",
-									"// against {{noAuthBase}} (127.0.0.1) so that host-scoped session cookie is NOT",
-									"// sent, guaranteeing the request is genuinely unauthenticated. As a belt-and-",
-									"// braces measure we also clear the jar for this host.",
-									"const jar = pm.cookies.jar();",
-									"jar.clear(pm.request.url.toString(), function () {});"
-								]
-							}
-						},
 						{
 							"listen": "test",
 							"script": {
+								"type": "text/javascript",
 								"exec": [
 									"pm.test('401 Unauthorized without credentials', () => pm.response.to.have.status(401));"
-								],
-								"type": "text/javascript"
+								]
 							}
 						}
 					],
@@ -1422,37 +1467,23 @@
 								"value": "application/json"
 							}
 						],
-						"url": {
-							"raw": "{{noAuthBase}}/index.php/apps/dossiq/api/complaints",
-							"host": [
-								"{{noAuthBase}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"dossiq",
-								"api",
-								"complaints"
-							]
-						}
+						"url": "{{noAuthBase}}/index.php/apps/dossiq/api/complaints/patterns"
 					}
 				},
 				{
-					"name": "complaints index (happy path: 200 — findObjects -> searchObjects fix)",
+					"name": "patterns of the last full quarter (happy: 200)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
+								"type": "text/javascript",
 								"exec": [
-									"// Previously QUARANTINED: ComplaintService::listComplaints() called the",
-									"// non-existent ObjectService::findObjects(), 500-ing the whole complaints",
-									"// surface. Now routed through the real searchObjects()/searchObjectsBySlug()",
-									"// API, so this returns a 200 with a results array.",
-									"pm.test('complaints index returns 200 (not 500)', () => pm.response.to.have.status(200));",
-									"pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
-									"pm.test('body has a results array', () => { const b = pm.response.json(); pm.expect(b.results).to.be.an('array'); });"
-								],
-								"type": "text/javascript"
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('says whether figures are available', () => pm.expect(b.available).to.be.a('boolean'));",
+									"pm.test('names the quarter it reports', () => pm.expect(b.quarterLabel).to.be.a('string').that.is.not.empty);",
+									"pm.test('carries the KPI block', () => pm.expect(b.kpis).to.be.an('object'));"
+								]
 							}
 						}
 					],
@@ -1479,33 +1510,20 @@
 								"value": "true"
 							}
 						],
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/complaints",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"dossiq",
-								"api",
-								"complaints"
-							]
-						}
+						"url": "{{baseUrl}}/index.php/apps/dossiq/api/complaints/patterns"
 					}
 				},
 				{
-					"name": "complaint create missing fields (error: 400 validation — real contract)",
+					"name": "patterns with an unreadable quarter (error: 400 validation)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
+								"type": "text/javascript",
 								"exec": [
-									"// Validation runs BEFORE the buggy klachtnummer generation, so this is a genuine 4xx.",
-									"pm.test('400 Bad Request for missing required fields (not 500)', () => pm.response.to.have.status(400));",
-									"pm.test('names the missing required fields', () => pm.expect(pm.response.json().error).to.include('Required fields missing'));"
-								],
-								"type": "text/javascript"
+									"pm.test('400 Bad Request, not 500', () => pm.response.to.have.status(400));",
+									"pm.test('says how a quarter reads', () => pm.expect(pm.response.json().message).to.eql('quarter must read YYYY-Qn'));"
+								]
 							}
 						}
 					],
@@ -1525,34 +1543,14 @@
 								}
 							]
 						},
-						"method": "POST",
+						"method": "GET",
 						"header": [
 							{
 								"key": "OCS-APIRequest",
 								"value": "true"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
 							}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"omschrijving\": \"missing onderwerp + ontvangstdatum\"\n}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/complaints",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"dossiq",
-								"api",
-								"complaints"
-							]
-						}
+						"url": "{{baseUrl}}/index.php/apps/dossiq/api/complaints/patterns?quarter=2026-Q9"
 					}
 				}
 			]

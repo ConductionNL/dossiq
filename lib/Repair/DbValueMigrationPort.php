@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Repair\Support\ListsOpenRegisterTables;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * The real storage implementation behind ValueMigrationPort.
@@ -50,6 +51,13 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 * @var array<int, string>
 	 */
 	public const TEXT_TYPES = ['text', 'character varying', 'character', 'varchar', 'char', 'tinytext', 'mediumtext', 'longtext'];
+
+	/**
+	 * The declared length of the listed text columns, by table and column.
+	 *
+	 * @var array<string, array<string, int>>
+	 */
+	private array $lengths = [];
 
 	/**
 	 * Constructor.
@@ -72,6 +80,7 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 *
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary migration.
 	 */
+	#[Override]
 	public function shardTables(): array {
 		try {
 			$rows = $this->openRegisterTableListing()->fetchAll();
@@ -95,10 +104,11 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 *
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary migration.
 	 */
+	#[Override]
 	public function columnsOf(string $table): array {
 		try {
 			$stmt = $this->db->prepare(
-				'SELECT column_name FROM information_schema.columns WHERE table_name = :table'
+				'SELECT column_name, character_maximum_length FROM information_schema.columns WHERE table_name = :table'
 				." AND data_type IN ('".implode("', '", self::TEXT_TYPES)."')"
 			);
 			$stmt->bindValue('table', $table);
@@ -115,8 +125,27 @@ class DbValueMigrationPort implements ValueMigrationPort {
 			return [];
 		}
 
+		$this->rememberLengths(table: $table, rows: $rows);
+
 		return $this->decisions->column(rows: $rows, key: 'column_name');
 	}//end columnsOf()
+
+	/**
+	 * Remember the declared length of each listed column that has one.
+	 *
+	 * @param string                           $table The table.
+	 * @param array<int, array<string, mixed>> $rows  The information_schema rows.
+	 *
+	 * @return void
+	 */
+	private function rememberLengths(string $table, array $rows): void {
+		foreach ($rows as $row) {
+			$length = ($row['character_maximum_length'] ?? null);
+			if (isset($row['column_name']) === true && is_numeric($length) === true) {
+				$this->lengths[$table][(string)$row['column_name']] = (int)$length;
+			}
+		}
+	}//end rememberLengths()
 
 	/**
 	 * {@inheritDoc}
@@ -130,7 +159,16 @@ class DbValueMigrationPort implements ValueMigrationPort {
 	 *
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary migration.
 	 */
+	#[Override]
 	public function rewrite(string $table, string $column, string $old, string $new): int {
+		// A value longer than the column can hold is in no row of it. Another
+		// schema's column of the same name (a ZGW catalogue's five-letter
+		// domain) would refuse the bound value outright.
+		$length = ($this->lengths[$table][$column] ?? null);
+		if ($length !== null && mb_strlen($old) > $length) {
+			return 0;
+		}
+
 		$quote = fn (string $identifier): string => $this->db->getDatabasePlatform()->quoteSingleIdentifier($identifier);
 		$sql = 'UPDATE ' . $quote($table) . ' SET ' . $quote($column) . ' = ? WHERE ' . $quote($column) . ' = ?';
 

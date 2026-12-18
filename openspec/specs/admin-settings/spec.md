@@ -48,15 +48,12 @@ The system MUST register a settings page in the Nextcloud admin panel under the 
 
 #### Scenario: Group admin access
 
-@e2e exclude Requires creating a group-admin user and verifying settings section visibility; setup complexity exceeds headless Playwright test scope.
-
 - GIVEN a Nextcloud group admin (not full admin)
 - WHEN they attempt to access Dossiq admin settings
 - THEN the system MUST deny access (only full Nextcloud admins may configure case types)
 
 #### Scenario: Admin settings page loads with OpenRegister unavailable
 
-@e2e exclude Requires disabling the OpenRegister app; cannot be safely tested in shared CI environment.
 
 - GIVEN the OpenRegister app is not installed or disabled
 - WHEN the admin navigates to Dossiq admin settings
@@ -90,7 +87,6 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 #### Scenario: List all case types
 
-@e2e exclude Requires pre-seeded case types to be visible in the list; data-dependent scenario tested via the empty state scenario instead.
 
 - GIVEN the following case types exist:
   | title                | isDraft | processingDeadline | statusCount | resultTypeCount | validFrom  | validUntil | isDefault |
@@ -109,7 +105,6 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 #### Scenario: Draft types visually distinguished
 
-@e2e exclude Requires a draft case type to exist in the list; data-dependent visual distinction not testable without pre-seeded data.
 
 - GIVEN case type "Bezwaarschrift" has `isDraft = true`
 - WHEN the admin views the case type list
@@ -118,7 +113,6 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 #### Scenario: Click to edit case type
 
-@e2e exclude Requires a published case type in the list to click; data-dependent navigation tested via create flow instead.
 
 - GIVEN the case type list is displayed
 - WHEN the admin clicks on "Omgevingsvergunning" or its "Edit" button
@@ -143,7 +137,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 #### Scenario: Created case type appears in list
 
-@e2e exclude Full create-and-verify flow requires form fill + save + re-load; covered by the add-a-new-case-type test verifying the form opens.
 
 - GIVEN the admin fills in the required fields and saves a new case type "Bezwaarschrift"
 - WHEN the save completes successfully
@@ -152,7 +145,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 #### Scenario: Validation on required fields
 
-@e2e exclude Form validation requires submitting with empty fields; submit-and-assert-error flow deferred; covered by unit tests on caseTypeValidation.js.
 
 - GIVEN the admin tries to save a case type without filling in the title
 - WHEN they click Save
@@ -162,7 +154,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 #### Scenario: Duplicate case type title warning
 
-@e2e exclude Duplicate title warning requires a case type "Omgevingsvergunning" to already exist; data-dependent scenario not testable without pre-seeded data.
 
 - GIVEN a case type "Omgevingsvergunning" already exists
 - WHEN the admin creates a new case type with the same title "Omgevingsvergunning"
@@ -173,7 +164,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 The case type detail view MUST use a tabbed interface for organizing the various type definitions, following the `CaseTypeDetail.vue` component pattern.
 
-@e2e exclude Tabbed detail view requires navigating into an existing case type; a case type must be created first; covered by the create + list tests for now; deep-dive tab tests deferred.
 
 #### Scenario: Tab layout
 - GIVEN the admin opens the detail view for case type "Omgevingsvergunning"
@@ -202,7 +192,6 @@ The case type detail view MUST use a tabbed interface for organizing the various
 
 The General tab MUST allow editing all core case type fields, as implemented in `GeneralTab.vue`.
 
-@e2e exclude General tab field editing requires an existing case type to navigate into; data-dependent CRUD scenarios not testable without pre-seeded case types.
 
 #### Scenario: Display and edit general fields
 - GIVEN the admin is on the General tab for "Omgevingsvergunning"
@@ -210,7 +199,7 @@ The General tab MUST allow editing all core case type fields, as implemented in 
 - AND the Gegevens card MUST show Domein, Herkomst, Behandelende teams, Lopende zaken, Iv3-taakveld, Kleur en pictogram and Wachtrij
 - AND "Bewerken" MUST open the core fields for editing, among them Behandeltermijn, Geldig vanaf, Geldig tot, Verlenging toegestaan and Verlengingstermijn
 
-#### Scenario: Processing deadline format validation
+#### Scenario: Processing deadline format validation on the General tab
 - GIVEN the admin enters "abc" in the processing deadline field
 - WHEN they try to save
 - THEN the system MUST display a validation error indicating the deadline must be a valid duration
@@ -236,7 +225,6 @@ The General tab MUST allow editing all core case type fields, as implemented in 
 
 The Statuses tab MUST allow managing the ordered list of status types for a case type, as implemented in `StatusesTab.vue`. Status types correspond to ZGW `StatusType` and CMMN Milestone concepts.
 
-@e2e exclude Status type management requires an existing case type to navigate into; data-dependent CRUD and reorder scenarios not testable without pre-seeded case types.
 
 #### Scenario: List status types
 - GIVEN case type "Omgevingsvergunning" has the following status types:
@@ -282,7 +270,6 @@ The Statuses tab MUST allow managing the ordered list of status types for a case
 
 The admin pages MUST NOT offer a default case type, as boards DqCaseTypes and DqNewCase draw it. A person creating a case MUST choose its case type.
 
-@e2e exclude The list needs published case types to exist; data-dependent interaction not testable without pre-seeded case types.
 
 #### Scenario: The case type list marks no default
 - GIVEN published case types "Omgevingsvergunning", "Subsidieaanvraag" and "Klacht behandeling"
@@ -299,7 +286,6 @@ The admin pages MUST NOT offer a default case type, as boards DqCaseTypes and Dq
 
 The admin MUST be able to publish a draft case type after validating its completeness. This corresponds to the ZGW Catalogi concept of activating a `ZaakType`.
 
-@e2e exclude Publish action requires a draft case type with/without statuses; data-dependent validation flow not testable without pre-seeded data.
 
 #### Scenario: Publish a complete case type
 - GIVEN draft case type "Bezwaarschrift" with:
@@ -545,9 +531,8 @@ The Decisions tab SHALL allow managing decision type definitions per case type. 
 
 The admin settings MUST enforce validation rules on case type configuration, with validation logic implemented in `src/utils/caseTypeValidation.js`.
 
-@e2e exclude Validation rules require editing an existing case type with specific data states; data-dependent flows not testable without pre-seeded case types.
 
-#### Scenario: Processing deadline format validation
+#### Scenario: Processing deadline is stored as an ISO 8601 duration
 - GIVEN the admin enters a processing deadline
 - THEN the system MUST validate it as a valid ISO 8601 duration (e.g., "P56D", "P8W", "P2M")
 - AND if using a simplified input (number + unit), the system MUST convert to ISO 8601 on save
@@ -556,7 +541,7 @@ The admin settings MUST enforce validation rules on case type configuration, wit
 #### Scenario: Valid from must precede valid until
 - GIVEN the admin sets validFrom = 2027-01-01 and validUntil = 2026-12-31
 - WHEN they try to save
-- THEN the system MUST display: "Valid from date must be before valid until date"
+- THEN the system MUST display: "'Valid until' must be after 'Valid from'" (in Dutch: "'Geldig tot' moet na 'Geldig vanaf' liggen"), the sentence case-types CT-14f ships
 - AND the save MUST be blocked
 
 #### Scenario: At least one non-final status required
@@ -607,7 +592,6 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 
 ### Requirement: SettingsController SHALL expose `index`, `create`, and `load` JSON endpoints for the admin UI runtime
 
-@e2e exclude Backend PHP controller spec; covered by PHPUnit controller tests.
 
 `OCA\Dossiq\Controller\SettingsController` SHALL expose three action endpoints:
 - `index()` — `#[NoAdminRequired]`. SHALL return `{success: true, openRegisters: <bool>, isAdmin: <bool>, config: <SettingsService::getSettings()>}` so the admin Vue app can render itself for both admins and non-admins (read-only view).
@@ -672,7 +656,8 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 
 You see every external connection on one page. The app SHALL offer a page
 Integrations of type `settings` under the gear foldout, admin only, that
-lists one card per `dossiqIntegration` object in `order`, with the
+lists one row per connection dossiq declares, read from integriq's
+connection registry (REQ-ADMIN-025) in declared order, with the
 connection's title, its status, its status message and when it was last
 checked. The page SHALL carry no configuration fields of its own: each card
 SHALL offer an Open settings action that opens the section of the Nextcloud
@@ -681,27 +666,27 @@ NOT see the menu entry and SHALL NOT reach the route.
 
 The rows SHALL be admin only as well as the page. A menu filter and a router
 guard stop the page rendering; they cannot narrow a list the browser fetches
-from OpenRegister. The `dossiqIntegration` schema SHALL therefore declare an
-`authorization` block restricting `read` to admins, and SHALL name `create`,
-`update` and `delete` in the same block, because OpenRegister treats an absent
-block as open and fails an unnamed action closed once the block exists.
+from OpenRegister. The registry's `app_connection` schema, which integriq
+owns, SHALL therefore carry an `authorization` block restricting `read` to
+admins (hydra connection-registry D3), because OpenRegister treats an absent
+block as open. Dossiq ships no schema of its own for these rows.
 
 **Feature tier**: MVP
 
-#### Scenario: The page lists the ten connections
+#### Scenario: The page lists the declared connections
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** an admin on a fresh instance with the seed loaded
+- **GIVEN** an admin on an instance where integriq has synced dossiq's declaration
 - **WHEN** they open the gear and choose Integrations
-- **THEN** the page SHALL show ten cards in the seeded order, ZGW first and PDOK last
-- **AND** each card SHALL show a title and a status
+- **THEN** the page SHALL show one row per connection in `lib/Settings/connections.json`, in declared order, ZGW first
+- **AND** each row SHALL show a title and a status
 
 #### Scenario: Open settings lands on the section
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** the Integrations page
 - **WHEN** the admin chooses Open settings on the StUF card
-- **THEN** the browser SHALL be at `/settings/admin/dossiq#section-stuf`
+- **THEN** the browser SHALL be at `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** the StUF-ZKN Endpoints section SHALL be in view
 
 #### Scenario: A regular user does not reach the page
@@ -717,8 +702,8 @@ block as open and fails an unnamed action closed once the block exists.
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** a user who is signed in, is not an admin, and holds no group
-- **AND** an admin who reads the same endpoint and is answered the seeded rows
-- **WHEN** they request `GET /apps/openregister/api/objects/dossiq/dossiqIntegration`
+- **AND** an admin who reads the same endpoint and is answered dossiq's rows
+- **WHEN** they request `GET /apps/openregister/api/objects/integriq/app_connection?app=dossiq`
 - **THEN** the response SHALL be `200` with an empty result set and a total of zero
 - **AND** the admin's non-empty result SHALL be what proves the endpoint and the register are working
 
@@ -726,11 +711,11 @@ block as open and fails an unnamed action closed once the block exists.
 
 A status is a claim the app can back. A card SHALL show one of five states:
 Configured, Not configured, Not available, Simulated and Error. A connection
-that no code path calls SHALL be seeded Not available, and its message SHALL say
+that no code path calls SHALL be declared Not available, and its message SHALL say
 why in words the reader can act on. No card SHALL claim a connection is not
 built when the adapter, its DI binding and its tests ship. A card SHALL NOT
-offer Open settings for a section that does not exist. A seed SHALL NOT claim
-Configured: only a save or a probe may set it.
+offer Open settings for a section that does not exist. A declaration SHALL NOT
+claim Configured: only a save or a probe may set it.
 
 A connection that IS called, and that reaches nothing until a setting is made,
 SHALL read Not configured and its message SHALL name the setting and where it
@@ -748,7 +733,7 @@ making.
 #### Scenario: KvK reads Not available because nothing calls it
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** the seeded Integrations page
+- **GIVEN** the Integrations page after integriq synced dossiq's declaration
 - **WHEN** the admin reads the KvK card
 - **THEN** it SHALL show Not available
 - **AND** its message SHALL say dossiq ships no KvK client and that integriq holds the KvK source
@@ -758,7 +743,7 @@ making.
 #### Scenario: BRP reads Not configured and names the key that wakes it
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** the seeded Integrations page
+- **GIVEN** the Integrations page after integriq synced dossiq's declaration
 - **WHEN** the admin reads the BRP card
 - **THEN** it SHALL show Not configured
 - **AND** its message SHALL say the conflict-of-interest check reads family relations from Integriq's BRP source
@@ -770,7 +755,7 @@ making.
 #### Scenario: A fresh instance claims nothing
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** a fresh instance with the seed loaded and no section saved
+- **GIVEN** a fresh instance with dossiq's declaration synced and no section saved
 - **WHEN** the admin opens the Integrations page
 - **THEN** no card SHALL read Configured
 - **AND** every card that is neither Not available, Simulated nor BRP SHALL read Not configured with the message "Not checked yet"
@@ -778,11 +763,12 @@ making.
 #### Scenario: A mock adapter reads Simulated, and says the word
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** an instance with no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates cards SHALL read Simulated
-- **AND** each message SHALL name the mock, on the row itself, without the reader opening a settings page
-- **AND** neither SHALL read Configured or Not available
+- **THEN** the Document templates card SHALL read Simulated
+- **AND** its message SHALL name the mock, on the row itself, without the reader opening a settings page
+- **AND** it SHALL NOT read Configured or Not available
+- **AND** the Berichtenbox card SHALL read Not configured rather than Simulated: with no adapter named, integriq sends the letters and refuses until a source is set
 
 #### Scenario: Naming a real adapter class flips the card
 @e2e exclude Substituting an adapter means installing a class this repo does not ship, which no browser flow can do; AdapterHonestyTest asserts the resolution and IntegrationProbesRecordTest the save-to-card seam.
@@ -795,12 +781,14 @@ making.
 ### Requirement: A probe or a save updates the card (REQ-ADMIN-020)
 
 What the admin did last is what the card shows. When the StUF health check
-or the read of the Nextcloud Mail accounts intake can use runs, the matching `dossiqIntegration`
-object SHALL be updated with the outcome as `status` (Configured on
-success, Error on failure), the outcome text as `statusMessage` and the
-time as `checkedAt`. When a section without a probe is saved, its object
-SHALL become Configured when the section's required fields are filled and
-Not configured when they are cleared. The page SHALL show the new state on
+or the read of the Nextcloud Mail accounts intake can use runs, dossiq
+SHALL report the outcome to integriq's registry (REQ-ADMIN-027), and the
+matching row SHALL read the outcome as its status (Configured on success,
+Error on failure), the outcome text as its message and the time as its
+checked-at. When a section without a probe is saved, dossiq SHALL ask
+integriq to look again, and the row SHALL become Configured when the
+section's required fields are filled and Not configured when they are
+cleared. The page SHALL show the new state on
 its next load.
 
 **Feature tier**: MVP
@@ -893,7 +881,6 @@ SHALL show each with present or missing, read live. `composer.json`,
 declaration, proven by a unit test.
 
 #### Scenario: A missing extension is named
-@e2e exclude the check reads `extension_loaded()`; covered by PrerequisitesTest over an injected checker with `zip` reported absent
 
 - **GIVEN** `ext-zip` is absent
 - **WHEN** the admin opens the dossiq settings section
@@ -907,7 +894,6 @@ declaration, proven by a unit test.
 - **THEN** humaniq SHALL be listed as optional, missing, with what it unlocks
 
 #### Scenario: The four sources agree
-@e2e exclude structural; PrerequisitesTest::testSourcesAgree
 
 - **GIVEN** the declaration
 - **WHEN** `composer.json`, `info.xml` and the README table are parsed
@@ -928,7 +914,7 @@ English and in Dutch.
 
 This requirement replaces the data source of REQ-ADMIN-018. The page, its
 route, its columns and its admin gate stay as REQ-ADMIN-018 describes them.
-The rows are no longer `dossiqIntegration` objects: the page SHALL be an
+The rows are not dossiq's own objects: the page SHALL be an
 `index` page over integriq's `app_connection` schema, preset to `app` equal to
 `dossiq` through its menu entry's `query`, and SHALL declare Integriq as the
 app it requires (hydra REQ-CONN-006). The menu entry SHALL only render when
@@ -945,18 +931,16 @@ Add integration action SHALL open integriq's Connections overview with
 
 - **GIVEN** dossiq and integriq are installed and integriq has synced dossiq's declaration
 - **WHEN** an admin opens the gear and chooses Integrations
-- **THEN** the page SHALL list the twelve declared connections in declared order
+- **THEN** the page SHALL list every connection dossiq declares in `lib/Settings/connections.json`, in declared order
 - **AND** every listed row SHALL have `app` equal to `dossiq`
 
 #### Scenario: A connection that works in part reads Limited
-@e2e exclude No dossiq declaration or report produces limited, so no browser flow reaches it; tests/vitest/formatters.spec.js asserts the label and that it differs from Configured, Not available and Error.
 
 - **GIVEN** a dossiq row whose status is `limited`
 - **WHEN** the admin reads the Integrations page
 - **THEN** the status column SHALL read Limited, or Beperkt on a Dutch instance
 
 #### Scenario: Without integriq the page says what is missing
-@e2e exclude The CI instance installs integriq, so no browser flow can reach a dossiq without it; the manifest declaration is asserted in tests/vitest/integrationsPage.spec.js and the screen is nextcloud-vue's CnPageRenderer.
 
 - **GIVEN** integriq is not installed
 - **WHEN** an admin opens `/settings/integrations` by URL
@@ -997,17 +981,18 @@ promise holds on the registry.
 
 - **GIVEN** the declaration integriq synced
 - **WHEN** the admin reads the Integrations page
-- **THEN** the twelve rows SHALL carry the titles and order the seed carried
-- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq#section-stuf`
+- **THEN** the declared rows SHALL carry the titles and order the seed carried
+- **AND** the StUF row's settings link SHALL open `/settings/admin/dossiq?tab=advanced#section-stuf`
 - **AND** BRP, KvK, PDOK, Berichtenbox and Document templates SHALL offer no settings link
 
 #### Scenario: A mock adapter still reads Simulated
 @e2e tests/e2e/integrations-page.spec.ts
 
-- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured
+- **GIVEN** no `berichtenbox_adapter` and no `beschikking_template_adapter` configured, and Filinq not installed
 - **WHEN** the admin opens the Integrations page
-- **THEN** the Berichtenbox and Document templates rows SHALL read Simulated
-- **AND** each message SHALL say a mock adapter answers
+- **THEN** the Document templates row SHALL read Simulated
+- **AND** its message SHALL say a mock adapter answers
+- **AND** the Berichtenbox row SHALL NOT read Simulated, because its default adapter is integriq's
 
 #### Scenario: Naming the mock class still reads Simulated
 @e2e exclude Rule 3 runs in integriq, and the CI instance cannot set berichtenbox_adapter without occ; tests/Unit/Settings/ConnectionsDeclarationTest.php::testMockBackedSeamsNameTheirMockAsSimulated asserts both lists and that each class implements its seam.
@@ -1016,7 +1001,7 @@ promise holds on the registry.
 - **WHEN** integriq resolves the Berichtenbox row
 - **THEN** the row SHALL read Simulated, not Configured
 
-#### Scenario: BRP reads Not configured and names the key that wakes it
+#### Scenario: The declared BRP row reads not configured and names the key that wakes it
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** the declaration integriq synced
@@ -1066,7 +1051,6 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **AND** the KCC row SHALL read Configured on the next page load
 
 #### Scenario: Without integriq nothing is sent and nothing breaks
-@e2e exclude The CI instance installs integriq; tests/Unit/Service/IntegrationStatusServiceTest.php asserts that nothing is dispatched or logged when the event class is absent.
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin's page reads the Nextcloud Mail accounts
@@ -1081,21 +1065,33 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **THEN** the endpoint list SHALL answer as it would without the report
 - **AND** the failure SHALL be logged as a warning naming the connection
 
-### Requirement: The old integration schema stays one release and is no longer fed (REQ-ADMIN-028)
+### Requirement: The old integration schema is gone, and its rows with it (REQ-ADMIN-028)
 
-Dossiq SHALL stop seeding `dossiqIntegration` rows and SHALL keep the schema in
-its register for one release, with a note naming this change. Its removal SHALL
-be a tracked follow-up (hydra REQ-CONN-008, contract D10 step 4).
+Dossiq SHALL NOT ship the connection-status schema the Integrations page read
+before adopt-connection-registry, nor a config key that maps it. On upgrade, a
+repair step SHALL delete the rows an older version left in that schema, found
+through the config key the older register import stored, and SHALL then drop
+that key. The rows hold no user data: integriq rebuilds a connection's state
+from dossiq's declaration (hydra REQ-CONN-008, contract D10 step 4;
+dossiq#2716). A row that cannot be deleted SHALL be logged by its id, and the
+step SHALL run again on the next repair until none is left.
 
 **Feature tier**: MVP
 
-#### Scenario: A fresh install seeds no dossiqIntegration rows
-@e2e exclude Asserted on the shipped files: tests/vitest/integrationsPage.spec.js checks that no register.d fragment seeds the schema and that the schema carries the note.
+#### Scenario: A fresh install has no old schema
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
-- **THEN** the `dossiqIntegration` schema SHALL exist
-- **AND** it SHALL hold no rows
+- **THEN** no connection-status schema of dossiq's own SHALL be imported
+- **AND** no config key for one SHALL be set
+
+#### Scenario: An upgrade deletes the leftover rows
+
+- **GIVEN** an instance upgraded from a version that held the old connection-status rows
+- **WHEN** the repair step runs
+- **THEN** every row of that schema SHALL be deleted
+- **AND** the config key that named the schema SHALL be dropped
+- **AND** a row that could not be deleted SHALL be named in the log and keep the step open for the next repair
 
 ### Requirement: The admin settings carry the queue urgency section
 
@@ -1122,7 +1118,6 @@ section is part of the Nextcloud admin settings page, not a route of the app.
 - THEN the field MUST show 5
 
 #### Scenario: An out-of-bounds weight is refused in the form
-@e2e exclude Asserted by tests/vitest/queueUrgencySettings.spec.js over the form validator; the browser path adds nothing the validator does not decide.
 
 - GIVEN an administrator enters 80 as the priority weight
 - WHEN they save
@@ -1138,13 +1133,11 @@ it has no finish time) as a date and time, and "Never" when OpenRegister
 reports no run.
 
 #### Scenario: Maintenance never ran
-<!-- @e2e exclude Read-model normalisation; proven by tests/vitest/searchIndexApi.spec.js (fails on the old String() of the report) and live on :8099. -->
 - **GIVEN** OpenRegister answers `lastRun: []`
 - **WHEN** the admin opens the search index section
 - **THEN** "Last run" reads "Never"
 
 #### Scenario: Maintenance ran
-<!-- @e2e exclude Read-model normalisation; proven by tests/vitest/searchIndexApi.spec.js. -->
 - **GIVEN** OpenRegister answers `lastRun: {startedAt: "2026-10-01T02:00:00+00:00", finishedAt: "2026-10-01T02:03:00+00:00", state: "done"}`
 - **WHEN** the admin opens the search index section
 - **THEN** "Last run" shows 1 October 2026 at the finish time, and never "[object Object]" or an empty value
@@ -1160,7 +1153,6 @@ variable as ink, and SHALL NOT put white or `--color-main-background` ink on a
 status fill.
 
 #### Scenario: A present mark
-<!-- @e2e exclude Style contract; proven by tests/vitest/adminSettingsTruth.spec.js, which scans the settings styles, and the live contrast read on :8099. -->
 - **GIVEN** PHP is present
 - **WHEN** the prerequisites section draws its row
 - **THEN** the word "present" is drawn in `--color-success-text`
@@ -1173,7 +1165,6 @@ range. The prerequisites section SHALL draw that row with a present or missing
 mark like every other row.
 
 #### Scenario: An instance inside the range
-<!-- @e2e exclude Server read; proven by tests/Unit/PrerequisitesTest.php::testTheNextcloudRowSaysWhetherThisInstanceIsInRange and tests/vitest/prerequisitesBlock.spec.js. -->
 - **GIVEN** the range 32 to 35 and an instance on 34
 - **WHEN** the admin opens the prerequisites section
 - **THEN** the Nextcloud row reads "present", and names 34
@@ -1185,7 +1176,6 @@ stay the key passed to `IAppManager::isInstalled()` until that app's own
 `<id>` moves. The section SHALL show the `name`.
 
 #### Scenario: A renamed app whose id has not moved
-<!-- @e2e exclude Server read; proven by tests/Unit/PrerequisitesTest.php::testARenamedAppShowsItsNewNameAndKeepsItsLookupId. -->
 - **GIVEN** the optional app with id `docudesk`
 - **WHEN** the admin opens the prerequisites section
 - **THEN** the row reads "filinq"
@@ -1197,7 +1187,6 @@ The case type list in the admin settings SHALL show title, identifier,
 published or draft, processing deadline and valid from, in that order.
 
 #### Scenario: A schema with 96 properties
-<!-- @e2e exclude Column derivation; proven by tests/vitest/caseTypeColumns.spec.js. -->
 - **GIVEN** the case type schema declares 96 properties
 - **WHEN** the admin opens case type management
 - **THEN** the table has those five columns and the first is the title
@@ -1209,12 +1198,10 @@ repeats the section's name. The admin settings page SHALL show one "Case
 email: shared mailbox" section.
 
 #### Scenario: The checklists section
-<!-- @e2e exclude Template contract; proven by tests/vitest/adminSettingsTruth.spec.js and live on :8099. -->
 - **GIVEN** the admin opens the VTH inspection checklists section
 - **THEN** the section name appears once
 
 #### Scenario: The delegated email form
-<!-- @e2e exclude Template contract; proven by tests/Unit/Settings/EmailSettingsTest.php and live on :8099. -->
 - **GIVEN** the `EmailSettings` registration stays for delegated administration
 - **WHEN** the settings page renders its form
 - **THEN** the form draws nothing, and the mailbox settings appear once, in the main page
@@ -1226,7 +1213,6 @@ sentence case in English and in Dutch: only the first word, acronyms and
 proper names start with a capital.
 
 #### Scenario: A Title Case heading
-<!-- @e2e exclude Copy contract; proven by tests/vitest/adminSettingsTruth.spec.js. -->
 - **GIVEN** a section named "Case Type Management"
 - **THEN** `tests/vitest/adminSettingsTruth.spec.js` fails
 
@@ -1235,7 +1221,6 @@ proper names start with a capital.
 An empty state on the admin settings page SHALL say what is empty.
 
 #### Scenario: Tenant onboarding without a tenant
-<!-- @e2e exclude Template contract; proven by tests/vitest/adminSettingsTruth.spec.js and live on :8099. -->
 - **GIVEN** no tenant is selected
 - **THEN** tenant onboarding reads "Select a tenant to view onboarding progress."
 
@@ -1247,7 +1232,6 @@ any, it SHALL say how many there are and that none came from a starter set.
 It SHALL say nothing has been seeded only when there are none.
 
 #### Scenario: 24 case types from the register import
-<!-- @e2e exclude Copy and count; proven by tests/vitest/shippedConfiguration.spec.js and live on :8099. -->
 - **GIVEN** the ledger is empty and the register holds 24 case types
 - **WHEN** the admin opens "What shipped with dossiq"
 - **THEN** it says 24 are here and none came from a starter set
@@ -1259,7 +1243,6 @@ The case type list on the admin settings page SHALL carry its heading as an
 render an `<h1>`. Its Add button SHALL read "Add case type".
 
 #### Scenario: Reading the heading outline
-<!-- @e2e exclude Heading level; proven by tests/vitest/caseTypeListHeading.spec.js (fails on the old h1) and live on :8099. -->
 - **GIVEN** an admin opens the dossiq admin settings
 - **WHEN** a screen reader lists the headings
 - **THEN** "Case types" is a level 3 heading under "Case type management", and the page has no second level 1 heading
@@ -1285,13 +1268,11 @@ The preferences endpoint SHALL read and write a key of the form
 still be refused with 400.
 
 #### Scenario: Opening the landing page
-<!-- @e2e exclude Controller validation; proven by PreferencesControllerTest::testThePageViewKeyIsAccepted (fails on the old charset) and live on :8099. -->
 - **GIVEN** a signed-in user
 - **WHEN** the landing page reads `GET /apps/dossiq/api/preferences/cn_page_view:MyWorkHome`
 - **THEN** the answer is 200
 
 #### Scenario: Any other colon
-<!-- @e2e exclude Controller validation; proven by PreferencesControllerTest::testAColonOutsideThePageViewPrefixIsRefused. -->
 - **WHEN** a caller reads `other:key` or `cn_page_view:a:b`
 - **THEN** the answer is 400 and nothing is read
 
@@ -1308,14 +1289,12 @@ rejects the whole schema and keeps the one the instance already had.
 - **GIVEN** a shipped property declaring `inputControl: textarea`
 - **WHEN** the unit suite runs
 - **THEN** the shipped-declarations test fails naming the property and the value
-- @e2e exclude {build-time guard on shipped JSON, covered by a unit test and the live register import}
 
 #### Scenario: the case form maps a role OpenRegister accepts
 
 - **GIVEN** the case form declaration mapping `hideOnCreate`
 - **WHEN** the unit suite runs against the accepted-vocabulary snapshot
 - **THEN** the role is accepted and the test pins that the declaration still maps it
-- @e2e exclude {build-time guard on shipped JSON, covered by a unit test and the live register import}
 
 ### Requirement: The Systeem cards read as the board
 
@@ -1459,6 +1438,112 @@ Rows: `11.24` (dossiq matrix).
 - **WHEN** an administrator looks for the allowed websites
 - **THEN** the block says they are set in the portal app and in Nextcloud, and offers no field
 
+### Requirement: Integrations MUST list the apps dossiq needs and works with
+
+The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
+
+#### Scenario: An app installed under its former id
+
+- **GIVEN** an instance that has integriq installed as `openconnector`
+- **WHEN** an administrator opens Integrations
+- **THEN** Integriq reads "looked up as openconnector" and Present
+
+### Requirement: Integrations MUST carry the terms, the queue urgency, the search index run and the Woo refusal grounds
+
+After the Kadaster card the tab SHALL show one table of every statutory term (basis, duration, version, counts in, on a closed day, valid, status) with Add definition, Urgency in the queue beside the Search index, and the Woo refusal grounds with Add ground. Saving the urgency SHALL send only the values that changed.
+
+#### Scenario: A search index that never ran
+
+- **GIVEN** OpenRegister reports no maintenance run
+- **WHEN** an administrator opens Integrations
+- **THEN** Latest run reads Never, Duration "no run yet" and Indexed "nothing yet", never an empty value
+
+#### Scenario: Indexed counts by the schema slugs OpenRegister answers
+
+- **GIVEN** OpenRegister answers a run and `indexed` with `case` 118 and `document` 7, keyed by schema slug
+- **WHEN** an administrator opens Integrations
+- **THEN** Indexed reads "118 cases, 7 documents", and a slug other than `case` or `document` is not named
+
+#### Scenario: Update now
+
+- **WHEN** an administrator presses Update now
+- **THEN** dossiq asks OpenRegister to queue a maintenance run as a background job and says so, or shows OpenRegister's refusal
+
+### Requirement: Advanced MUST show the search index rows and the command that rebuilds
+
+The Advanced tab SHALL show, after the KCC settings, the rows in the tables and in the index when OpenRegister reports them, the last run with its duration, and `occ openregister:tables:search-index rebuild`. When OpenRegister does not answer the card SHALL say what went wrong instead of drawing a table of zeros.
+
+#### Scenario: OpenRegister does not answer
+
+- **GIVEN** the search index status request fails
+- **THEN** the card reads "OpenRegister does not answer" with the error, and no figures
+
+### Requirement: The admin page keeps the open tab in the address fragment
+
+The admin settings page SHALL keep the open tab in the address fragment (`#<tab id>`), follow the fragment when it changes, and fall back to the last tab opened in this browser when the fragment names no tab. An address that names the tab in the query (`?tab=<id>`, optionally followed by `#section-<x>`) SHALL still open that tab and bring the named section into view.
+
+#### Scenario: A link to a tab
+- GIVEN an administrator opening `/settings/admin/dossiq#system`
+- THEN the System tab is open
+- WHEN they open the Mail tab
+- THEN the address reads `#mail`, as a new history entry
+- WHEN they go Back
+- THEN the address reads `#system` and the System tab is open again
+
+#### Scenario: An old address
+- GIVEN an administrator opening `/settings/admin/dossiq?tab=advanced#section-term-definitions-all`
+- THEN the address becomes `/settings/admin/dossiq#advanced`, the Advanced tab is open and the term definitions card is scrolled into view
+
+### Requirement: The admin page is one delegated settings panel
+
+dossiq SHALL register one admin settings panel. Its delegation SHALL hand a delegated administrator the configuration keys of the Mail tab's shared mailbox settings.
+
+#### Scenario: Delegating the mailbox
+- GIVEN the admin settings panel
+- THEN `getAuthorizedAppConfig()` lists `email_mail_account_id` and `email_imap_folder` for dossiq
+- AND `appinfo/info.xml` registers no second `<admin>` panel
+
+### Requirement: No admin card promises what it does not do
+
+An admin settings card SHALL NOT show text saying a later delivery will fill it, and SHALL NOT offer only settings that nothing reads.
+
+#### Scenario: Mandate matrix settings
+- GIVEN the Geavanceerd tab
+- THEN there is no "Mandaatmatrix: systeeminstellingen" card, and no card reads "Dit paneel zal … bevatten"
+
+### Requirement: An administrator edits the text of each resident notice (REQ-NTX-001)
+
+The General tab of the admin settings SHALL show a card with one row per resident notice: the acknowledgement of
+receipt, the status change, the reminder for missing information and the decision. Each row SHALL show the notice,
+its subject, its text and the channels it goes out through. Editing a row SHALL open an inline editor with the subject,
+the text and the keys the text may use, each named in words. Saving SHALL store the instance-wide wording that the next
+notice of that kind uses. Restoring SHALL put the standard wording back. A preview SHALL show the text filled in for a
+case number the administrator gives. Only an administrator SHALL read or change these texts.
+
+#### Scenario: an administrator changes the status-change text
+
+- **GIVEN** an administrator on the General tab
+- **WHEN** they edit the status-change row, change its subject and save
+- **THEN** the row shows the new subject
+- **AND** the next instance-text status-change notice uses it
+
+#### Scenario: restoring the standard text
+
+- **GIVEN** a notice whose text was changed
+- **WHEN** the administrator restores the standard text
+- **THEN** the row shows the shipped wording again
+
+#### Scenario: a preview with a case
+
+- **GIVEN** the editor of a row is open
+- **WHEN** the administrator previews it with case number 2026-0110
+- **THEN** the subject and text show 2026-0110 where `{reference}` stands
+
+#### Scenario: a non-administrator
+
+- **WHEN** a user who is not an administrator asks for the texts
+- **THEN** the request is refused
+
 ## Non-Functional Requirements
 
 - **Performance**: Case type list MUST load within 1 second for up to 50 case types. Case type detail view (including all linked type definitions) MUST load within 2 seconds.
@@ -1524,47 +1609,78 @@ This spec is highly specific and implementation-ready. Requirements are well-str
 2. How should the system handle case type versioning -- can a published case type be edited, or must it be unpublished first?
 3. Should delete of status types cascade to status records on existing cases?
 
-### Requirement: Integrations MUST list the apps dossiq needs and works with
+### Requirement: An administrator keeps the advisory bodies on the Advanced tab
 
-The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
+The Advanced tab of dossiq's admin settings SHALL carry the card 'Advisory bodies' between 'Mandate matrix:
+administration' and 'Archiving', as board DqAdminAdvanced draws it. The card SHALL list every `advisoryBody` object of
+the dossiq register, active or not, five at a time, with Name, Kind, Contact group, E-mail address and Specialisations,
+an empty cell read as a dash, and SHALL say under the table how many of how many it shows. A search on name or
+specialisation SHALL put the bodies whose specialisation matches first, then those whose name matches, and SHALL leave
+no body out. 'Add advisory body' and 'Edit' SHALL open one form that saves the object in OpenRegister; a body without a
+name, or with an e-mail address that is not one, SHALL NOT be saved, and a refusal from OpenRegister SHALL be shown in
+the form.
 
-#### Scenario: An app installed under its former id
-@e2e exclude The pill is read from the page's initial state; tests/Unit/Settings/DependencyAppsTest.php covers the lookup.
+#### Scenario: A search on a specialisation brings its bodies up
 
-- **GIVEN** an instance that has integriq installed as `openconnector`
-- **WHEN** an administrator opens Integrations
-- **THEN** Integriq reads "looked up as openconnector" and Present
+- **GIVEN** 15 advisory bodies, three of which carry the specialisation 'brandveiligheid'
+- **WHEN** the administrator searches 'brand'
+- **THEN** those three are the first rows, and the card says the three are on top and all 15 stay to choose
 
-### Requirement: Integrations MUST carry the terms, the queue urgency, the search index run and the Woo refusal grounds
+#### Scenario: An administrator adds an outside body
 
-After the Kadaster card the tab SHALL show one table of every statutory term (basis, duration, version, counts in, on a closed day, valid, status) with Add definition, Urgency in the queue beside the Search index, and the Woo refusal grounds with Add ground. Saving the urgency SHALL send only the values that changed.
+- **GIVEN** the Advanced tab
+- **WHEN** the administrator chooses 'Add advisory body', names it, leaves the kind on external organisation, gives an
+  e-mail address and the specialisations 'milieu, bodem', and saves
+- **THEN** an `advisoryBody` object is created with type `external`, the address and the specialisations `milieu` and
+  `bodem`, and the card lists it
 
-#### Scenario: A search index that never ran
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
+#### Scenario: A body without a name is not saved
 
-- **GIVEN** OpenRegister reports no maintenance run
-- **WHEN** an administrator opens Integrations
-- **THEN** Latest run reads Never, Duration "no run yet" and Indexed "nothing yet", never an empty value
+- **WHEN** the form's name is empty
+- **THEN** Save is not available and the form says the body needs a name
 
-#### Scenario: Indexed counts by the schema slugs OpenRegister answers
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
+### Requirement: An administrator exports the filtered audit log (REQ-CRS-09)
 
-- **GIVEN** OpenRegister answers a run and `indexed` with `case` 118 and `document` 7, keyed by schema slug
-- **WHEN** an administrator opens Integrations
-- **THEN** Indexed reads "118 cases, 7 documents", and a slug other than `case` or `document` is not named
+An administrator SHALL be able to export the audit log as a file, holding the rows the current filters show. The export SHALL be refused to a user who may not read the audit log.
 
-#### Scenario: Update now
-@e2e exclude Needs OpenRegister's run endpoint.
+Rows: `10.5` (dossiq matrix).
 
-- **WHEN** an administrator presses Update now
-- **THEN** dossiq asks OpenRegister to queue a maintenance run as a background job and says so, or shows OpenRegister's refusal
+#### Scenario: An export holds the filtered rows
+@e2e exclude provided by OpenRegister's audit trail export, not a dossiq screen; verified live 2 Dec 2026 (tasks.md 1.2): filtered by user and dates, 403 for a non-administrator
+- **GIVEN** an audit log filtered to one user and one week
+- **WHEN** an administrator exports it
+- **THEN** the file holds only that user's entries of that week
 
-### Requirement: Advanced MUST show the search index rows and the command that rebuilds
+### Requirement: An administrator creates and edits an object type (REQ-CRS-12)
 
-The Advanced tab SHALL show, after the KCC settings, the rows in the tables and in the index when OpenRegister reports them, the last run with its duration, and `occ openregister:tables:search-index rebuild`. When OpenRegister does not answer the card SHALL say what went wrong instead of drawing a table of zeros.
+An administrator SHALL be able to create a new object type and change the properties of an existing one. A new object type SHALL be offered when a handler links an object to a case.
 
-#### Scenario: OpenRegister does not answer
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js covers the rows; the notice is the component's error branch.
+Rows: `11.17` (dossiq matrix).
 
-- **GIVEN** the search index status request fails
-- **THEN** the card reads "OpenRegister does not answer" with the error, and no figures
+#### Scenario: A new object type is offered on the case
+@e2e tests/e2e/case-objects.spec.ts
+- **GIVEN** an administrator who creates the object type "Tree"
+- **WHEN** a handler links an object to a case
+- **THEN** Tree is offered as the object type
+
+### Requirement: An administrator edits the text of each notification (REQ-CRS-13)
+
+The admin settings SHALL let an administrator change the text of each notification dossiq sends. Saving SHALL store the text, and the next notification of that kind SHALL carry it.
+
+Rows: `11.24` (dossiq matrix).
+
+#### Scenario: A changed assignment notice
+- **GIVEN** an administrator who changes the text of the case assigned notification
+- **WHEN** a case is assigned to a handler
+- **THEN** the handler's notification reads the new text
+
+### Requirement: An administrator manages departments and assigns users to roles in the app (REQ-CRS-22)
+
+The admin settings SHALL let an administrator create and edit departments and assign a Nextcloud user to a role within a department. An assignment SHALL take effect on that user's next request.
+
+Rows: `11.19` (dossiq matrix).
+
+#### Scenario: A user joins a department role
+- **GIVEN** a department "Vergunningen" and the user bea
+- **WHEN** an administrator assigns bea the role handler in Vergunningen
+- **THEN** bea is listed under that role

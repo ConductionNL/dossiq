@@ -24,9 +24,12 @@ vi.mock('../../src/store/modules/object.js', () => ({
 		return store
 	},
 }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 
-const { default: formatters, resetRelatedLabels } = await import('../../src/services/formatters.js')
+const { default: formatters, resetRelatedLabels } =
+	await import('../../src/services/formatters.js')
 
 /**
  * Let pending promise callbacks run.
@@ -47,7 +50,9 @@ describe('related name lookup', () => {
 	})
 
 	it.each([undefined, null, ''])('answers a dash for %j', (value) => {
-		expect(formatters.caseTypeName(value)).toBe('-')
+		expect(
+			formatters.caseTypeName(value, {}, undefined, undefined, undefined),
+		).toBe('-')
 	})
 
 	it('answers the uuid when the store cannot be reached', () => {
@@ -69,12 +74,14 @@ describe('related name lookup', () => {
 	})
 
 	it('looks the labels up once per type and reads them afterwards', async () => {
-		store.fetchCollectionForOptions = vi.fn(() => Promise.resolve([
-			{ id: 'ct-9', title: 'Negen' },
-			{ '@self': { id: 'ct-8' }, name: 'Acht' },
-			{ id: 'ct-7' },
-			null,
-		]))
+		store.fetchCollectionForOptions = vi.fn(() =>
+			Promise.resolve([
+				{ id: 'ct-9', title: 'Negen' },
+				{ '@self': { id: 'ct-8' }, name: 'Acht' },
+				{ id: 'ct-7' },
+				null,
+			]),
+		)
 		// While the lookup is under way the cell is blank, never the id (DqCases).
 		expect(formatters.caseTypeName('ct-9')).toBe('')
 		expect(formatters.caseTypeName('ct-8')).toBe('')
@@ -83,7 +90,9 @@ describe('related name lookup', () => {
 		expect(formatters.caseTypeName('ct-8')).toBe('Acht')
 		expect(formatters.caseTypeName('ct-7')).toBe('ct-7')
 		expect(store.fetchCollectionForOptions).toHaveBeenCalledTimes(1)
-		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('caseType', { _limit: 500 })
+		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('caseType', {
+			_limit: 500,
+		})
 		expect(formatters.statusTypeName('st-1')).toBe('')
 		expect(store.fetchCollectionForOptions).toHaveBeenCalledTimes(2)
 	})

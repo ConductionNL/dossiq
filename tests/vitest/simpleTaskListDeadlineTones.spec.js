@@ -15,14 +15,20 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const tasks = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'Tasks').config
-const nl = read('l10n/nl.json').translations
+const tasks = read('src/menu-layout.simple.json').pages.find(
+	(entry) => entry.id === 'Tasks',
+).config
+const nl = read('l10n/source/nl.json').translations
 
 describe('simple profile task list (DqTasks) deadlines', () => {
 	const due = tasks.columns.find((entry) => entry.key === 'dueAt').widgetProps.due
 
 	it('draws today red, the next two days orange, the coming week by name', () => {
-		expect(due).toMatchObject({ todayTone: 'danger', soonWithin: 2, nearWithin: 6 })
+		expect(due).toMatchObject({
+			todayTone: 'danger',
+			soonWithin: 2,
+			nearWithin: 6,
+		})
 	})
 
 	it('reads a finished task\'s deadline as "Klaar op ..."', () => {
@@ -31,9 +37,14 @@ describe('simple profile task list (DqTasks) deadlines', () => {
 	})
 
 	it('marks an open task due today or earlier with the overdue edge', () => {
-		expect(tasks.rowClass).toEqual([{
-			when: [{ field: 'dueAt', op: 'lt', value: '@today+1d' }, { field: 'isTerminal', op: 'eq', value: false }],
-			class: 'cn-row--overdue',
-		}])
+		expect(tasks.rowClass).toEqual([
+			{
+				when: [
+					{ field: 'dueAt', op: 'lt', value: '@today+1d' },
+					{ field: 'isTerminal', op: 'eq', value: false },
+				],
+				class: 'cn-row--overdue',
+			},
+		])
 	})
 })

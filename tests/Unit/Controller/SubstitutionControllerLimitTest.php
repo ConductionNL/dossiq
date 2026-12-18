@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/performance-hardening-audit-log-and-boot/specs/performance-hardening/spec.md
+ * @spec openspec/specs/performance-hardening/spec.md#substitution-index-is-bounded
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * Pagination-hardening test for the substitution surface.
  *
  * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SubstitutionControllerLimitTest extends TestCase {
 	/**

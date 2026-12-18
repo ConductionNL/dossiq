@@ -79,7 +79,7 @@ class TranslatedText {
 	 *
 	 * @return string The language code, or ''.
 	 *
-	 * @spec openspec/changes/reader-language-without-catalogue/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	private function readerLanguage(): string {
 		if ($this->languages !== null) {

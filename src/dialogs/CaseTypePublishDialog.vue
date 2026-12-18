@@ -19,7 +19,8 @@
   @spec openspec/specs/zaaktype-versioning/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Publish case type')"
 		data-testid="case-type-publish-dialog"
 		@closing="$emit('close')">
@@ -100,16 +101,16 @@
 				{{ t('dossiq', 'Publish') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import { caseTypeDialog } from '../mixins/caseTypeDialog.js'
@@ -120,7 +121,7 @@ const PAGE_REFRESH = 'cn:page:refresh'
 export default {
 	name: 'CaseTypePublishDialog',
 
-	components: { NcButton, NcDialog, NcLoadingIcon, NcTextArea },
+	components: { NcButton, CnDialog, NcLoadingIcon, NcTextArea },
 
 	mixins: [caseTypeDialog],
 

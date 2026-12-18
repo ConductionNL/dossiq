@@ -32,11 +32,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Golden tests for ZgwService::handleAudittrailIndex() and handleAudittrailShow().
+ * Golden tests for ZgwService::auditTrail(): listAnswer() and entryAnswer().
  *
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwAuditTrail
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
 class ZgwAuditTrailGoldenTest extends TestCase {
 
@@ -169,7 +171,7 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListMapsEveryLog(): void {
-		$data = $this->service(self::logs())->handleAudittrailIndex($this->request(), 'zaken', 'zaken', 'z-1')->getData();
+		$data = $this->service(self::logs())->auditTrail()->listAnswer($this->request(), 'zaken', 'zaken', 'z-1')->getData();
 
 		$expected = [
 			['a-1', 'u1', 'Ann', 'create', 'Object aangemaakt', '2026-01-01T10:00:00+00:00'],
@@ -197,7 +199,7 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 	 */
 	public function testAnEmptyListHoldsTheSyntheticEntry(): void {
 		foreach ([[], null, new RuntimeException('down')] as $logs) {
-			$data = $this->service($logs)->handleAudittrailIndex($this->request(), 'zaken', 'zaken', 'z-1')->getData();
+			$data = $this->service($logs)->auditTrail()->listAnswer($this->request(), 'zaken', 'zaken', 'z-1')->getData();
 
 			$this->assertCount(1, $data);
 			$entry = $data[0];
@@ -228,7 +230,7 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 			}
 		};
 
-		$data = $this->service([['uuid' => 'a-1', 'action' => 'update', 'created' => 'c1'], $broken])->handleAudittrailIndex($this->request(), 'zaken', 'zaken', 'z-1')->getData();
+		$data = $this->service([['uuid' => 'a-1', 'action' => 'update', 'created' => 'c1'], $broken])->auditTrail()->listAnswer($this->request(), 'zaken', 'zaken', 'z-1')->getData();
 
 		$this->assertSame(['a-1'], array_column($data, 'uuid'));
 		$this->assertSame('Object bijgewerkt', $data[0]['actieWeergave']);
@@ -243,10 +245,10 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 	public function testShowAnswersTheMatchingLog(): void {
 		$service = $this->service(self::logs());
 
-		$this->assertSame('partial_update', $service->handleAudittrailShow($this->request(), 'zaken', 'zaken', 'z-1', 'a-2')->getData()['action']);
+		$this->assertSame('partial_update', $service->auditTrail()->entryAnswer($this->request(), 'zaken', 'zaken', 'z-1', 'a-2')->getData()['action']);
 		$this->assertSame(
 			['uuid' => 'a-3', 'bron' => 'procest', 'applicatieId' => 'procest', 'applicatieWeergave' => 'Dossiq', 'action' => 'destroy', 'actieWeergave' => 'Object verwijderd', 'result' => 200] + self::resourceFields() + ['aanmaakdatum' => 'c3'],
-			$service->handleAudittrailShow($this->request(), 'zaken', 'zaken', 'z-1', 'a-3')->getData()
+			$service->auditTrail()->entryAnswer($this->request(), 'zaken', 'zaken', 'z-1', 'a-3')->getData()
 		);
 		$this->assertSame([], $this->warnings);
 	}//end testShowAnswersTheMatchingLog()
@@ -258,7 +260,7 @@ class ZgwAuditTrailGoldenTest extends TestCase {
 	 */
 	public function testShowFallsBackToASyntheticEntry(): void {
 		foreach ([self::logs(), null, new RuntimeException('down')] as $logs) {
-			$data = $this->service($logs)->handleAudittrailShow($this->request(), 'zaken', 'zaken', 'z-1', 'a-9')->getData();
+			$data = $this->service($logs)->auditTrail()->entryAnswer($this->request(), 'zaken', 'zaken', 'z-1', 'a-9')->getData();
 
 			unset($data['aanmaakdatum']);
 			$this->assertSame(

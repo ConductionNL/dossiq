@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
+ * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
 class CaseTypeSlugResolverReadTest extends TestCase {
 
@@ -44,6 +45,13 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 	 * @var integer
 	 */
 	public int $reads = 0;
+
+	/**
+	 * Whether each read asked OpenRegister to render the case type.
+	 *
+	 * @var array<int, bool>
+	 */
+	public array $rendered = [];
 
 	/**
 	 * The warnings logged.
@@ -92,6 +100,31 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 	}//end testEveryWayToReadNoSlug()
 
 	/**
+	 * A blank reference is no case type, and a slug passes through; neither reads the store.
+	 *
+	 * @return void
+	 */
+	public function testBlankAndSlugReferencesNeverReadTheStore(): void {
+		$resolver = $this->resolver(['identifier' => 'never-read']);
+
+		self::assertSame('', $resolver->toSlug('   '));
+		self::assertSame('omgevingsvergunning', $resolver->toSlug(' omgevingsvergunning '));
+		self::assertSame(0, $this->reads);
+	}//end testBlankAndSlugReferencesNeverReadTheStore()
+
+	/**
+	 * The identifier is a stored value: the case type is read without a render.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseTypeIsReadWithoutARender(): void {
+		$resolver = $this->resolver(['identifier' => 'omgevingsvergunning']);
+
+		self::assertSame('omgevingsvergunning', $resolver->toSlug('715feaca-7050-4562-96fd-53d904529e09'));
+		self::assertSame([false], $this->rendered);
+	}//end testTheCaseTypeIsReadWithoutARender()
+
+	/**
 	 * A resolver over a store holding this case type (null: none).
 	 *
 	 * @param array<string, mixed>|null $caseType The stored case type; `throw` makes the read fail.
@@ -119,6 +152,7 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				$this->test->reads++;
+				$this->test->rendered[] = ($options?->render ?? true);
 				if (($this->caseType['throw'] ?? false) === true) {
 					throw new RuntimeException('store down');
 				}

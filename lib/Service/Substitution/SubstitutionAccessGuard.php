@@ -91,7 +91,7 @@ class SubstitutionAccessGuard {
 	 * Whether a user holds the dossiq coordinator role (NC admin).
 	 *
 	 * Coordinator authority is delegated to Nextcloud admin membership, the
-	 * same model used elsewhere in dossiq (e.g. ComplaintController).
+	 * same model used elsewhere in dossiq (e.g. the case access checks).
 	 *
 	 * @param string $userId The user id.
 	 *

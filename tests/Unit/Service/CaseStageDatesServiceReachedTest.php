@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * creation day for the first status, and every missing-configuration exit.
  *
  * @covers \OCA\Dossiq\Service\CaseStageDatesService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseStageDatesServiceReachedTest extends TestCase {
 

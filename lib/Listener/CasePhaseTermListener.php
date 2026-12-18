@@ -49,6 +49,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Starting and stopping a phase clock as the case moves (REQ-TERM-061).
@@ -83,6 +84,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -150,7 +152,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @return bool True when a clock for this phase is already running.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function alreadyClocked(string $caseId, string $statusTypeId): bool {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
@@ -192,7 +194,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The object, or null when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
 		return (new EventObjectPayload())->payloadOf(event: $event);

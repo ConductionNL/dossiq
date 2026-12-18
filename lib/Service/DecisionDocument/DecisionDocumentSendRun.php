@@ -52,6 +52,13 @@ final class DecisionDocumentSendRun {
 	public string $current = '';
 
 	/**
+	 * The status it takes once a transport took it, as the decision-document core names it.
+	 *
+	 * @var string
+	 */
+	public string $sentStatus = 'sent';
+
+	/**
 	 * The objection term in days the case type declares, 0 when it declares none.
 	 *
 	 * @var integer

@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Mandate-matrix middleware. Audit-logs every decision (allow + deny).
@@ -112,13 +113,11 @@ class MandateValidationMiddleware extends Middleware {
 	 * @return void
 	 *
 	 * @throws MandateDeniedException When the action is denied, or the organisation is not active.
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is fixed by
-	 * OCP\AppFramework\Middleware::beforeController(); this middleware
-	 * dispatches on the controller class and the request URI instead.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function beforeController($controller, $methodName): void {
 		$user = $this->userSession->getUser();
 		if ($user === null || $this->context->isBound() === false) {
@@ -160,12 +159,9 @@ class MandateValidationMiddleware extends Middleware {
 	 *
 	 * @throws \Exception When not owned by this middleware.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $controller and $methodName are
-	 * fixed by OCP\AppFramework\Middleware::afterException(); only $exception is
-	 * inspected.
-	 *
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-06-mandate-validation/tasks.md
 	 */
+	#[Override]
 	public function afterException($controller, $methodName, \Exception $exception): \OCP\AppFramework\Http\Response {
 		if ($exception instanceof MandateDeniedException) {
 			return $this->deniedResponse(exception: $exception);
@@ -292,7 +288,7 @@ class MandateValidationMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	private function logDecision(array $asked, array $decision): void {
 		$outcome = 'denied';

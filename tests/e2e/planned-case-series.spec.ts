@@ -192,7 +192,9 @@ test.describe('A planned follow-up that repeats', () => {
 
 		// Ends is offered beside Repeat but cannot be set until a repeat is
 		// chosen: "ends after 3" says nothing about a case that happens once.
-		await expect(dialog.getByTestId('case-plan-end').locator('input').first()).toBeDisabled()
+		await expect(
+			dialog.getByTestId('case-plan-end').locator('input').first(),
+		).toBeDisabled()
 		// Let the dialog finish opening before it is cancelled. NcModal arms
 		// its focus trap on the fade-in's after-enter; a cancel inside that
 		// window unmounts the mask first and the trap throws "`fallbackFocus`
@@ -200,9 +202,15 @@ test.describe('A planned follow-up that repeats', () => {
 		// race no person closing a dialog by hand can hit. Focus inside the
 		// dialog is the sign the trap is armed.
 		await expect
-			.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('.modal-mask'))), {
-				timeout: 10_000,
-			})
+			.poll(
+				() =>
+					page.evaluate(() =>
+						Boolean(document.activeElement?.closest('.modal-mask')),
+					),
+				{
+					timeout: 10_000,
+				},
+			)
 			.toBe(true)
 		await page.getByTestId('case-plan-cancel').click()
 		await expect(dialog).toHaveCount(0, { timeout: 20_000 })
@@ -368,7 +376,9 @@ test.describe('A planned follow-up that repeats', () => {
 
 		// Stop series is offered on the series row, and only on a row that
 		// repeats: a single follow-up has nothing to stop.
-		const stop = page.getByTestId('cn-related-row-action').filter({ hasText: 'Stop series' })
+		const stop = page
+			.getByTestId('cn-related-row-action')
+			.filter({ hasText: 'Stop series' })
 		await expect(stop).toBeVisible({ timeout: 30_000 })
 		for (const id of occurrences) {
 			await expect(

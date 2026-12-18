@@ -193,6 +193,7 @@ test.describe('Unread state on the case', () => {
 	/**
 	 * @e2e REQ-URS-01 the unread lens narrows the list to what moved
 	 */
+	// @e2e case-management::what-moved-overnight-is-visible-from-the-list
 	test('the Unread chip shows the case that changed and not the one that did not', async ({
 		page,
 	}) => {
@@ -217,6 +218,7 @@ test.describe('Unread state on the case', () => {
 	/**
 	 * @e2e REQ-URS-01 a handler puts a case back to unread
 	 */
+	// @e2e case-management::a-handler-puts-a-case-back-to-unread
 	test('marking a case unread from its row puts it back on the lens', async ({
 		page,
 	}) => {
@@ -241,6 +243,16 @@ test.describe('Unread state on the case', () => {
 				timeout: 15_000,
 			})
 			.toBe(true)
+
+		// And it reads unread in the list again: the Unread lens holds it.
+		await page.goto(CASES_URL, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await page.getByRole('button', { name: /^(Unread|Ongelezen)$/ }).click()
+		await narrowToThisRun(page)
+		await expect(
+			page.getByText(`${RUN_PREFIX} unread seen`),
+			'the case is back among the unread',
+		).toBeVisible(PAGE_LOAD)
 	})
 
 	/**
@@ -281,7 +293,9 @@ test.describe('Unread state on the case', () => {
 		await page.goto(`${APP_URL}cases/${cases.withDocument}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const filesTab = page.locator('.cn-tabs-widget').getByRole('tab', { name: /^Files/ })
+		const filesTab = page
+			.locator('.cn-tabs-widget')
+			.getByRole('tab', { name: /^Files/ })
 		const newOnFiles = filesTab.getByTestId('cn-tabs-count-label')
 		if (Number(counts.files ?? 0) === 0 || somethingNew === false) {
 			await expect(newOnFiles).toHaveCount(0)
@@ -328,5 +342,103 @@ test.describe('Unread state on the case', () => {
 		} else {
 			expect([400, 403]).toContain(res.status())
 		}
+	})
+
+	/**
+	 * A document that really arrived after the handler last read the files.
+	 *
+	 * The test above asserts the silence when there is nothing new, because its
+	 * case has no files. This one makes the something-new happen, the way it
+	 * happens: the handler had read the case's files, and a document is then
+	 * attached to the case (a WebDAV upload into their own folder plus
+	 * OpenRegister's attach, because the multipart upload is refused on an
+	 * instance without files_antivirus). Only then is opening the case
+	 * meaningful for the three scenarios: the strip names Files, opening the
+	 * case reads the case but not its files, and reading Files clears Files.
+	 */
+	// @e2e case-management::a-document-waiting-on-a-case-is-visible-from-its-header
+	// @e2e case-management::opening-the-case-does-not-clear-where-the-unread-thing-is
+	// @e2e case-management::reading-a-panel-clears-its-own-count-and-nothing-else
+	test('a document attached after the files were read is named on Files until Files is read', async ({
+		page,
+	}) => {
+		const caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} unread files`,
+				caseType: caseTypeId,
+			}),
+		)
+		await markRead(caseId, 'files')
+		// The seen moment is stored to the second; a file in the same second
+		// is not after it.
+		await new Promise((resolve) => setTimeout(resolve, 1500))
+
+		const name = `${RUN_PREFIX.toLowerCase()}-aanvulling-${Date.now()}.txt`
+		const put = await api.put(
+			`/remote.php/dav/files/admin/${encodeURIComponent(name)}`,
+			{
+				headers: { requesttoken: token },
+				data: `Aanvulling op ${caseId}`,
+			},
+		)
+		expect(put.ok(), `upload ${name} answered ${put.status()}`).toBeTruthy()
+		const nodeId = parseInt(put.headers()['oc-fileid'] ?? '', 10)
+		const attached = await api.post(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/files/attach`,
+			{
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { nodeId },
+			},
+		)
+		expect(attached.ok(), await attached.text()).toBeTruthy()
+		// Attach copies the node into the case folder; the original in the
+		// admin's own files is residue.
+		await api.delete(`/remote.php/dav/files/admin/${encodeURIComponent(name)}`, {
+			headers: { requesttoken: token },
+		})
+		expect(
+			Number(((await readState(caseId)).unreadCounts ?? {}).files ?? 0),
+			'the fixture really is a file the handler has not seen',
+		).toBe(1)
+
+		// A document waiting on a case is visible from its header.
+		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		const filesTab = page
+			.locator('.cn-tabs-widget')
+			.getByRole('tab', { name: /^Files/ })
+		const newOnFiles = filesTab.getByTestId('cn-tabs-count-label')
+		await expect(
+			newOnFiles,
+			'the strip names Files as holding something new',
+		).toContainText('new', PAGE_LOAD)
+
+		// Opening the case does not clear where the unread thing is.
+		await expect
+			.poll(async () => (await readState(caseId)).unread, { timeout: 20_000 })
+			.toBe(false)
+		expect(
+			Number(((await readState(caseId)).unreadCounts ?? {}).files ?? 0),
+			'the case reads read, and its files still read unread',
+		).toBe(1)
+		await page.reload()
+		await dismissSupportDialog(page)
+		await expect(
+			newOnFiles,
+			'and the page still says so after the read',
+		).toContainText('new', PAGE_LOAD)
+
+		// Reading a panel clears its own count.
+		await filesTab.click()
+		await expect(newOnFiles).toHaveCount(0)
+		await expect
+			.poll(
+				async () =>
+					Number(
+						((await readState(caseId)).unreadCounts ?? {}).files ?? 0,
+					),
+				{ timeout: 15_000 },
+			)
+			.toBe(0)
 	})
 })

@@ -45,6 +45,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Offers a moved term to the cases waiting on it.
@@ -86,8 +87,9 @@ class DependentTermListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$object = (new EventObjectPayload())->firstOf(event: $event, methods: ['getObject', 'getNewObject']);
@@ -214,7 +216,7 @@ class DependentTermListener implements IEventListener {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isTermEvent(array $object): bool {
 		return (new SchemaMembership())->belongsTo(

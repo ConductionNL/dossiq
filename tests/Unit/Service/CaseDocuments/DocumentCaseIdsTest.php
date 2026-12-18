@@ -27,6 +27,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DocumentCaseIdsTest extends TestCase {
 

@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\DocumentRelevance
  *
  * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CreateDocumentReviewsTest extends TestCase {
 
@@ -111,6 +112,26 @@ class CreateDocumentReviewsTest extends TestCase {
 		$this->assertSame($writes, $this->store->writes);
 		$this->assertCount(3, $this->store->all('documentReview'));
 	}//end testASecondRunCreatesNothing()
+
+	/**
+	 * A review the store refuses is counted as failed, and the run goes on to
+	 * the next document instead of aborting the upgrade.
+	 *
+	 * @return void
+	 */
+	public function testARefusedReviewIsCountedFailedAndTheRunGoesOn(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->store);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'][$key] ?? $default));
+		$reviews = $this->createMock(\OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface::class);
+		$reviews->method('isAvailable')->willReturn(true);
+		$reviews->method('forCase')->willReturn([]);
+		$reviews->expects($this->exactly(3))->method('save')->willThrowException(new \RuntimeException('store refused'));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Document reviews: 0 created, 3 failed.');
+
+		(new CreateDocumentReviews(settingsService: $settings, reviews: $reviews))->run($output);
+	}//end testARefusedReviewIsCountedFailedAndTheRunGoesOn()
 
 	/**
 	 * Without the review schema configured, the step skips and writes nothing.

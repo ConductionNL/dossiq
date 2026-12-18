@@ -19,7 +19,13 @@ import FederatedActivityPanel from '../../src/dialogs/FederatedActivityPanel.vue
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
-	NcButton: { emits: ['click'], props: ['disabled'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	NcButton: {
+		emits: ['click'],
+		props: ['disabled'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcSelect: { template: '<div />' },
 	NcDateTimePicker: { template: '<div />' },
 	NcLoadingIcon: { template: '<span class="loading" />' },
@@ -49,22 +55,42 @@ function button(wrapper, text) {
 
 describe('CreateShareDialog', () => {
 	it('shares view-only by default, without a partner', async () => {
-		const wrapper = mountDialog(CreateShareDialog, { caseId: 'case-1', open: true })
+		const wrapper = mountDialog(CreateShareDialog, {
+			caseId: 'case-1',
+			open: true,
+		})
 
 		await button(wrapper, 'Create share').trigger('click')
 
-		expect(wrapper.emitted('created')).toEqual([[{ caseId: 'case-1', shareType: 'partner', permissionLevel: 'bekijken', partnerId: undefined }]])
+		expect(wrapper.emitted('created')).toEqual([
+			[
+				{
+					caseId: 'case-1',
+					shareType: 'partner',
+					permissionLevel: 'bekijken',
+					partnerId: undefined,
+				},
+			],
+		])
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
 	it('shares with the chosen partner and permission level', async () => {
-		const wrapper = mountDialog(CreateShareDialog, { caseId: 'case-1', partners: [{ id: 'p-9', label: 'Gemeente Zuiddrecht' }] })
+		const wrapper = mountDialog(CreateShareDialog, {
+			caseId: 'case-1',
+			partners: [{ id: 'p-9', label: 'Gemeente Zuiddrecht' }],
+		})
 		wrapper.vm.form.partnerId = { id: 'p-9', label: 'Gemeente Zuiddrecht' }
 		wrapper.vm.form.permissionLevel = wrapper.vm.permissionOptions[2]
 
 		await wrapper.vm.createShare()
 
-		expect(wrapper.emitted('created')[0][0]).toEqual({ caseId: 'case-1', shareType: 'partner', permissionLevel: 'bekijken_bijdragen', partnerId: 'p-9' })
+		expect(wrapper.emitted('created')[0][0]).toEqual({
+			caseId: 'case-1',
+			shareType: 'partner',
+			permissionLevel: 'bekijken_bijdragen',
+			partnerId: 'p-9',
+		})
 	})
 
 	it('falls back to view-only when the permission is cleared', async () => {
@@ -79,7 +105,11 @@ describe('CreateShareDialog', () => {
 	it('offers three permission levels and closes on cancel', async () => {
 		const wrapper = mountDialog(CreateShareDialog, { caseId: 'case-1' })
 
-		expect(wrapper.vm.permissionOptions.map((o) => o.value)).toEqual(['bekijken', 'bekijken_reageren', 'bekijken_bijdragen'])
+		expect(wrapper.vm.permissionOptions.map((o) => o.value)).toEqual([
+			'bekijken',
+			'bekijken_reageren',
+			'bekijken_bijdragen',
+		])
 		await button(wrapper, 'Cancel').trigger('click')
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 		expect(wrapper.emitted('created')).toBeUndefined()
@@ -100,20 +130,27 @@ describe('CaseTransferDialog', () => {
 
 	it('submits the target id, the reason, the date as YYYY-MM-DD and the trimmed cloud id', async () => {
 		const wrapper = mountDialog(CaseTransferDialog, { caseId: 'case-1' })
-		wrapper.vm.form.targetOrganization = { id: 'org-2', label: 'Omgevingsdienst' }
+		wrapper.vm.form.targetOrganization = {
+			id: 'org-2',
+			label: 'Omgevingsdienst',
+		}
 		wrapper.vm.form.reason = 'Bevoegd gezag wijzigt'
 		wrapper.vm.form.requestedDate = new Date(Date.UTC(2026, 10, 20, 12))
 		wrapper.vm.form.remoteCloudId = '  admin@od.example  '
 
 		await wrapper.vm.submitTransfer()
 
-		expect(wrapper.emitted('submitted')).toEqual([[{
-			caseId: 'case-1',
-			targetOrganization: 'org-2',
-			reason: 'Bevoegd gezag wijzigt',
-			requestedDate: '2026-11-20',
-			remoteCloudId: 'admin@od.example',
-		}]])
+		expect(wrapper.emitted('submitted')).toEqual([
+			[
+				{
+					caseId: 'case-1',
+					targetOrganization: 'org-2',
+					reason: 'Bevoegd gezag wijzigt',
+					requestedDate: '2026-11-20',
+					remoteCloudId: 'admin@od.example',
+				},
+			],
+		])
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
@@ -129,7 +166,9 @@ describe('CaseTransferDialog', () => {
 
 		const payload = wrapper.emitted('submitted')[0][0]
 		expect(payload.remoteCloudId).toBeNull()
-		expect([before, new Date().toISOString().slice(0, 10)]).toContain(payload.requestedDate)
+		expect([before, new Date().toISOString().slice(0, 10)]).toContain(
+			payload.requestedDate,
+		)
 	})
 
 	it('closes on cancel without submitting', async () => {
@@ -144,7 +183,10 @@ describe('CaseTransferDialog', () => {
 
 describe('FederatedActivityPanel', () => {
 	it('shows a loading state, then an empty state', async () => {
-		const wrapper = mountDialog(FederatedActivityPanel, { federatedShareId: 'fs-1', loading: true })
+		const wrapper = mountDialog(FederatedActivityPanel, {
+			federatedShareId: 'fs-1',
+			loading: true,
+		})
 		expect(wrapper.find('.loading').exists()).toBe(true)
 		expect(wrapper.text()).toContain('Loading activity...')
 
@@ -156,7 +198,11 @@ describe('FederatedActivityPanel', () => {
 		const wrapper = mountDialog(FederatedActivityPanel, {
 			federatedShareId: 'fs-1',
 			entries: [
-				{ actorType: 'remote', actor: 'od-admin', message: 'Stukken ontvangen' },
+				{
+					actorType: 'remote',
+					actor: 'od-admin',
+					message: 'Stukken ontvangen',
+				},
 				{ actorType: 'local', actor: 'anna', message: 'Graag uw advies' },
 			],
 		})
@@ -165,12 +211,16 @@ describe('FederatedActivityPanel', () => {
 		expect(items).toHaveLength(2)
 		expect(items[0].text()).toContain('Remote')
 		expect(items[0].text()).toContain('Stukken ontvangen')
-		expect(items[0].find('.federated-activity-panel__actor-badge--remote').exists()).toBe(true)
+		expect(
+			items[0].find('.federated-activity-panel__actor-badge--remote').exists(),
+		).toBe(true)
 		expect(items[1].text()).toContain('Local')
 	})
 
 	it('keeps Post disabled until a message is typed', async () => {
-		const wrapper = mountDialog(FederatedActivityPanel, { federatedShareId: 'fs-1' })
+		const wrapper = mountDialog(FederatedActivityPanel, {
+			federatedShareId: 'fs-1',
+		})
 		expect(button(wrapper, 'Post').attributes('disabled')).toBeDefined()
 
 		await wrapper.find('textarea').setValue('  ')
@@ -181,18 +231,24 @@ describe('FederatedActivityPanel', () => {
 	})
 
 	it('posts the trimmed message for the share and clears the field', async () => {
-		const wrapper = mountDialog(FederatedActivityPanel, { federatedShareId: 'fs-1' })
+		const wrapper = mountDialog(FederatedActivityPanel, {
+			federatedShareId: 'fs-1',
+		})
 		await wrapper.find('textarea').setValue('  Akkoord met overdracht  ')
 
 		await button(wrapper, 'Post').trigger('click')
 
-		expect(wrapper.emitted('post')).toEqual([[{ federatedShareId: 'fs-1', message: 'Akkoord met overdracht' }]])
+		expect(wrapper.emitted('post')).toEqual([
+			[{ federatedShareId: 'fs-1', message: 'Akkoord met overdracht' }],
+		])
 		expect(wrapper.vm.message).toBe('')
 		expect(wrapper.vm.posting).toBe(false)
 	})
 
 	it('closes on Close', async () => {
-		const wrapper = mountDialog(FederatedActivityPanel, { federatedShareId: 'fs-1' })
+		const wrapper = mountDialog(FederatedActivityPanel, {
+			federatedShareId: 'fs-1',
+		})
 
 		await button(wrapper, 'Close').trigger('click')
 

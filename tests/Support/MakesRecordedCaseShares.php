@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
@@ -79,8 +79,8 @@ trait MakesRecordedCaseShares {
 				'objectService' => (($behaviour['noObjectService'] ?? false) === true) ? null : $this->objects,
 				'toArray' => static fn (array $args): array => is_object($args['value']) ? $args['value']->jsonSerialize() : (array)$args['value'],
 			]),
-			accessPolicy: $this->shareRecorder(class: CaseAccessPolicy::class, answers: [
-				'canUserAccessCase' => static fn (array $args): bool => $args['userId'] === 'alice',
+			caseAccess: $this->shareRecorder(class: CaseAccessQuestionInterface::class, answers: [
+				'allowsUserToHandle' => static fn (array $args): bool => $args['userId'] === 'alice',
 			]),
 			accessLinks: $this->shareRecorder(class: CaseAccessLinkService::class, answers: [
 				'mintCaseLink' => ($behaviour['caseLink'] ?? ['id' => 11, 'uuid' => 'link-11', 'url' => 'https://cloud.example/l/abc', 'expiresAt' => '2026-12-01']),

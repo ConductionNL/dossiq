@@ -162,6 +162,14 @@ final class CitizenCaseCollection {
 			'label' => 'Waar staat uw aanvraag?',
 			'provider' => 'caseSteps',
 		],
+		// THE APPOINTMENTS MARKED FOR THE RESIDENT: calendar events linked
+		// to the case that carry words written for them. Read per case like
+		// the steps; a portal shows them only where its layout asks
+		// (case-appointments-for-the-resident).
+		'appointments' => [
+			'label' => 'Afspraak',
+			'provider' => 'caseAppointments',
+		],
 		// WHO IS AT TURN AND BY WHEN, on the case card. Portaliq reads
 		// one field for the turn (`turnField`) and one for the date
 		// (`dueField`). The WORDS are dossiq's and live here, so a

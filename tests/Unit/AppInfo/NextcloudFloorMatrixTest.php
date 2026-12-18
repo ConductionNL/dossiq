@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * `appinfo/info.xml` states which Nextcloud versions this app supports.
- * `.github/workflows/code-quality.yml` states which it actually runs against.
+ * `.github/workflows/ci.yml` states which it actually runs against.
  * Nothing has ever held the two together, and they have drifted in both
  * directions within one week:
  *
@@ -111,8 +111,8 @@ class NextcloudFloorMatrixTest extends TestCase {
 	 * @return array<int, int> The major version of every tested leg.
 	 */
 	private function testedRefs(): array {
-		$workflow = file_get_contents(__DIR__ . '/../../../.github/workflows/code-quality.yml');
-		$this->assertIsString($workflow, '.github/workflows/code-quality.yml must be readable');
+		$workflow = file_get_contents(__DIR__ . '/../../../.github/workflows/ci.yml');
+		$this->assertIsString($workflow, '.github/workflows/ci.yml must be readable');
 
 		$matched = preg_match(
 			"/^\s*nextcloud-test-refs:\s*'(?<json>\[[^\]]*\])'/m",

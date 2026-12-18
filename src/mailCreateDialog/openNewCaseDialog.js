@@ -9,13 +9,18 @@
  */
 
 import { openActionForm, useObjectStore } from '@conduction/nextcloud-vue'
+import { showWarning } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
 import registry from '../registry.js'
+import { caseTarget, fileMailOnCase } from './fileMailOnCase.js'
 import { readMailQuestions } from './mailAnswers.js'
 import { actionFromMail, findNewCaseAction } from './newCaseAction.js'
-import { prefetchFormSchema, prefetchReferencedObject } from './prefetchFormSchema.js'
+import {
+	prefetchFormSchema,
+	prefetchReferencedObject,
+} from './prefetchFormSchema.js'
 
 import '@conduction/nextcloud-vue/css/index.css'
 
@@ -42,15 +47,24 @@ export async function openNewCaseDialog(context) {
 		prefetchFormSchema(store, action),
 		prefetchReferencedObject(store, action.register, 'caseType', caseType),
 	])
-	const opened = actionFromMail(action, { ...(context?.initialData || {}), ...answers })
+	const opened = actionFromMail(action, {
+		...(context?.initialData || {}),
+		...answers,
+	})
 	// The questions were read for the case type the form opens on: the
 	// dialog shows them instead of reading them a second time.
 	if (definitions) {
-		opened.preloadedDefinitions = { caseType: { value: caseType, records: definitions } }
+		opened.preloadedDefinitions = {
+			caseType: { value: caseType, records: definitions },
+		}
 	}
 	// The library mounts the action's dialog without its button bar and
 	// resolves with the created case, or null when it closes without one.
-	return openActionForm(opened, { setup: installPageContext })
+	const created = await openActionForm(opened, { setup: installPageContext })
+	if (created) {
+		await fileTheMail(context, created)
+	}
+	return created || null
 }
 
 /**
@@ -70,4 +84,37 @@ export function installPageContext(app) {
 	app.provide('cnTranslate', (key) => t('dossiq', key))
 	app.config.globalProperties.t = t
 	app.config.globalProperties.n = n
+}
+
+/**
+ * File the mail the case was made from, and its attachments, on the new case.
+ * A failure leaves the case as it is and says so: the panel still connects
+ * the mail to it.
+ *
+ * @param {object} context What the Mail panel passed (`register`, `schema`, `mail`).
+ * @param {object} created The created case.
+ * @return {Promise<void>}
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-case-made-from-a-mail-keeps-the-mail-and-its-attachments
+ */
+export async function fileTheMail(context, created) {
+	const target = caseTarget(context, created)
+	const messageId = context?.mail?.messageId
+	if (
+		!target
+		|| messageId === undefined
+		|| messageId === null
+		|| messageId === ''
+	) {
+		return
+	}
+	try {
+		await fileMailOnCase(target, messageId)
+	} catch {
+		showWarning(
+			t(
+				'dossiq',
+				'The case was created, but the mail and its attachments could not be saved on it',
+			),
+		)
+	}
 }

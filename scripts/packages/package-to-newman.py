@@ -29,6 +29,7 @@ Usage:
 
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass
 from typing import Any
@@ -155,8 +156,27 @@ def case_type_read(label: str, case_type: dict) -> dict:
     return item
 
 
-def schema_slug(settings_key: str) -> str:
-    """`inspection_checklist_template_schema` is stored under `inspectionChecklistTemplate`."""
+SLUG_MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "Service", "Settings", "SchemaSlugMap.php")
+
+
+def mapped_slugs(path: str = SLUG_MAP) -> dict:
+    """The settings key -> schema slug pairs SchemaSlugMap::SLUG_TO_CONFIG_KEY spells out as literals."""
+    with open(path, encoding="utf-8") as handle:
+        source = handle.read()
+    table = source.split("SLUG_TO_CONFIG_KEY = [", 1)[1].split("];", 1)[0]
+    return {key: slug for slug, key in re.findall(r"'([A-Za-z0-9]+)'\s*=>\s*'([a-z0-9_]+)'", table)}
+
+
+def schema_slug(settings_key: str, mapped: dict | None = None) -> str:
+    """The slug the app stores a seed's rows under.
+
+    SchemaSlugMap decides: `termijn_definitie_schema` is stored under `deadlineDefinition`,
+    not under a slug spelled from the key. A key the map does not name falls back to that
+    spelling (`inspection_checklist_template_schema` -> `inspectionChecklistTemplate`).
+    """
+    slugs = mapped_slugs() if mapped is None else mapped
+    if settings_key in slugs:
+        return slugs[settings_key]
     words = settings_key.removesuffix("_schema").split("_")
     return words[0] + "".join(word.capitalize() for word in words[1:])
 
@@ -286,7 +306,8 @@ def ledger_read(release: Release, first: str) -> dict:
         "pm.test('a ledger row names the package and its version', () => {",
         "    pm.expect(row, 'ledger row for the case type').to.be.an('object');",
         f"    pm.expect(row.set).to.eql('{release.package_id}');",
-        f"    pm.expect(row.setVersion).to.eql('{release.version}');",
+        # The runner passes the installed version (packageVersion), so a version bump keeps the collection.
+        "    pm.expect(row.setVersion).to.eql(pm.variables.get('packageVersion'));",
         "});",
     ])
 

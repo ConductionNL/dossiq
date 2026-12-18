@@ -26,7 +26,8 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar;
 use OCA\Dossiq\Service\Map\MapLayerHosts;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
-use OCP\Security\IContentSecurityPolicyManager;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -34,42 +35,33 @@ use Psr\Container\ContainerInterface;
  * The image hosts of the map policy.
  */
 class MapCspRegistrarTest extends TestCase {
-
 	/**
-	 * A WMS layer is an image per map tile, so PDOK's service host is an
-	 * allowed image source beside the base-map tiles.
+	 * The base-map tile hosts and PDOK may load their images on a page.
 	 *
 	 * @return void
 	 */
 	public function testPdokMapLayersMayLoadTheirImages(): void {
-		$policy  = null;
-		$manager = $this->createMock(originalClassName: IContentSecurityPolicyManager::class);
-		$manager->method('addDefaultPolicy')->willReturnCallback(
-			static function (ContentSecurityPolicy $added) use (&$policy): void {
-				$policy = $added;
-			}
-		);
 		$server = $this->createMock(originalClassName: ContainerInterface::class);
-		$server->method('get')->willReturn(value: $manager);
+		$server->method('get')->willThrowException(new \RuntimeException('no layer hosts'));
 
-		(new MapCspRegistrar())->register(server: $server);
+		$imageSources = $this->directive(policy: $this->policyAddedOnAPage(server: $server)->buildPolicy(), directive: 'img-src');
 
-		$this->assertInstanceOf(expected: ContentSecurityPolicy::class, actual: $policy);
-		$imageSources = $this->directive(policy: $policy->buildPolicy(), directive: 'img-src');
 		$this->assertContains(needle: 'https://service.pdok.nl', haystack: $imageSources);
 		$this->assertContains(needle: 'https://*.tile.openstreetmap.org', haystack: $imageSources);
 	}//end testPdokMapLayersMayLoadTheirImages()
 
 	/**
-	 * The hosts of the configured map layers are allowed image sources too.
+	 * The hosts of configured map layers may load their images too.
 	 *
 	 * @return void
 	 */
 	public function testConfiguredLayerHostsMayLoadTheirImages(): void {
 		$hosts = $this->createMock(originalClassName: MapLayerHosts::class);
 		$hosts->method('hosts')->willReturn(['https://gis.example.nl', 'https://services.arcgis.com']);
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server->method('get')->with(MapLayerHosts::class)->willReturn($hosts);
 
-		$imageSources = $this->directive(policy: $this->policyWith(hosts: $hosts)->buildPolicy(), directive: 'img-src');
+		$imageSources = $this->directive(policy: $this->policyAddedOnAPage(server: $server)->buildPolicy(), directive: 'img-src');
 
 		$this->assertContains(needle: 'https://gis.example.nl', haystack: $imageSources);
 		$this->assertContains(needle: 'https://services.arcgis.com', haystack: $imageSources);
@@ -77,58 +69,98 @@ class MapCspRegistrarTest extends TestCase {
 	}//end testConfiguredLayerHostsMayLoadTheirImages()
 
 	/**
-	 * Hosts that cannot be read leave the base policy standing.
+	 * Unreadable layer hosts leave the base policy in place.
 	 *
 	 * @return void
 	 */
 	public function testUnreadableLayerHostsLeaveTheBasePolicy(): void {
-		$imageSources = $this->directive(policy: $this->policyWith(hosts: new \RuntimeException('no config'))->buildPolicy(), directive: 'img-src');
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server->method('get')->willThrowException(new \RuntimeException('no config'));
+
+		$imageSources = $this->directive(policy: $this->policyAddedOnAPage(server: $server)->buildPolicy(), directive: 'img-src');
 
 		$this->assertContains(needle: 'https://service.pdok.nl', haystack: $imageSources);
 		$this->assertNotContains(needle: 'https://gis.example.nl', haystack: $imageSources);
 	}//end testUnreadableLayerHostsLeaveTheBasePolicy()
 
 	/**
-	 * The policy registered over a container that answers these layer hosts.
+	 * Registering only subscribes: nothing is read until a page builds its policy.
 	 *
-	 * @param MapLayerHosts|\Throwable $hosts The hosts, or what resolving them throws.
+	 * @return void
+	 */
+	public function testRegisteringReadsNothing(): void {
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server->expects($this->never())->method('get');
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->expects($this->once())->method('addListener')
+			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
+
+		(new MapCspRegistrar())->register(dispatcher: $dispatcher, server: $server);
+	}//end testRegisteringReadsNothing()
+
+	/**
+	 * A policy that cannot be added does not fail the page.
+	 *
+	 * @return void
+	 */
+	public function testAFailingPolicyAddDoesNotFailThePage(): void {
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server->method('get')->willThrowException(new \RuntimeException('no layer hosts'));
+		$event = $this->createMock(originalClassName: AddContentSecurityPolicyEvent::class);
+		$event->expects($this->once())->method('addPolicy')->willThrowException(new \RuntimeException('no CSP manager'));
+
+		$this->listenerFor(server: $server)($event);
+	}//end testAFailingPolicyAddDoesNotFailThePage()
+
+	/**
+	 * The listener the registrar subscribes.
+	 *
+	 * @param ContainerInterface $server The server container.
+	 *
+	 * @return callable
+	 */
+	private function listenerFor(ContainerInterface $server): callable {
+		$listener   = null;
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->method('addListener')->willReturnCallback(
+			static function (string $event, callable $added) use (&$listener): void {
+				$listener = $added;
+			}
+		);
+
+		(new MapCspRegistrar())->register(dispatcher: $dispatcher, server: $server);
+		$this->assertIsCallable(actual: $listener);
+
+		return $listener;
+	}//end listenerFor()
+
+	/**
+	 * Fire the page-policy event and return the policy the registrar added.
+	 *
+	 * @param ContainerInterface $server The server container.
 	 *
 	 * @return ContentSecurityPolicy
 	 */
-	private function policyWith(MapLayerHosts|\Throwable $hosts): ContentSecurityPolicy {
-		$policy  = null;
-		$manager = $this->createMock(originalClassName: IContentSecurityPolicyManager::class);
-		$manager->method('addDefaultPolicy')->willReturnCallback(
+	private function policyAddedOnAPage(ContainerInterface $server): ContentSecurityPolicy {
+		$policy = null;
+		$event  = $this->createMock(originalClassName: AddContentSecurityPolicyEvent::class);
+		$event->method('addPolicy')->willReturnCallback(
 			static function (ContentSecurityPolicy $added) use (&$policy): void {
 				$policy = $added;
 			}
 		);
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
-		$server->method('get')->willReturnCallback(
-			static function (string $id) use ($manager, $hosts): object {
-				if ($id === MapLayerHosts::class) {
-					if ($hosts instanceof \Throwable) {
-						throw $hosts;
-					}
 
-					return $hosts;
-				}
-
-				return $manager;
-			}
-		);
-
-		(new MapCspRegistrar())->register(server: $server);
-
+		$this->listenerFor(server: $server)($event);
 		$this->assertInstanceOf(expected: ContentSecurityPolicy::class, actual: $policy);
+
 		return $policy;
-	}//end policyWith()
+	}//end policyAddedOnAPage()
 
 	/**
-	 * The sources of one directive of a built policy.
+	 * The sources of one directive in a built policy string.
 	 *
-	 * @param string $policy    The policy header value.
-	 * @param string $directive The directive, such as img-src.
+	 * @param string $policy    The built policy.
+	 * @param string $directive The directive name.
 	 *
 	 * @return list<string>
 	 */

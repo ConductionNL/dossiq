@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Dossiq\Service\Checklist\ChecklistTemplateStore
  * @uses \OCA\Dossiq\Service\Inspection\InspectionTemplateMapper
+ * @uses \OCA\Dossiq\Service\Inspection\TemplateIdentity
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ChecklistTemplateStoreTest extends TestCase {
 

@@ -44,7 +44,6 @@ the next requirement.
 - **THEN** the case appears as a result under the OpenRegister objects provider
 - **AND** activating it navigates to `/apps/dossiq/cases/{uuid}`
 
-@e2e exclude Requires the OR ObjectsProvider pipeline and NC search UI; provider behaviour is covered by openregister's own unified-search-provider e2e suite.
 
 #### Scenario: Non-flagged schema absent from search
 
@@ -52,7 +51,6 @@ the next requirement.
 - **WHEN** a user searches for its title
 - **THEN** it does not appear in unified search results (schema not flagged searchable)
 
-@e2e exclude Same rationale — declarative flag asserted by unit test on the register JSON.
 
 #### Scenario: A schema flagged out stays out
 
@@ -60,7 +58,6 @@ the next requirement.
 - **WHEN** a user searches for the title of one of its objects
 - **THEN** it does not appear in unified search results
 
-@e2e exclude Declarative opt-out asserted by unit test on the register JSON; the provider's allow-list behaviour is openregister's.
 
 #### Scenario: RBAC-restricted case hidden
 
@@ -68,7 +65,6 @@ the next requirement.
 - **WHEN** the user searches for its title
 - **THEN** the case does not appear (OR provider delegates to `searchObjectsPaginated(_rbac: true)`)
 
-@e2e exclude Enforced and tested in openregister (provider security contract); dossiq adds no code path.
 
 ### Requirement: Version-gated re-import
 
@@ -80,7 +76,6 @@ The change SHALL bump both the register `info.version` and the app version in `a
 - **WHEN** the app upgrades and the repair step runs
 - **THEN** the register import re-runs (version gate passes) and the five schemas carry `searchable: true` in OR
 
-@e2e exclude Repair-step import mechanics are owned and tested by openregister; the version bump is asserted by unit test comparing info.xml and register JSON versions advanced together.
 
 ### Requirement: Deep links resolve to real pages
 
@@ -119,7 +114,6 @@ visible in the search itself.
 - **WHEN** each `deepLinks[].urlTemplate` is compared against `pages[].route`
 - **THEN** each SHALL correspond to a page route, with `{uuid}` standing where the route has `:id`
 
-@e2e exclude Declarative cross-file consistency asserted by unit test (vitest) on the manifest.
 
 ### Requirement: REQ-CSD-06 A boolean a register fragment adds declares its control
 
@@ -226,7 +220,6 @@ them is an answer.
 - **THEN** the page SHALL show the refusal and name the field
 - **AND** SHALL NOT show the empty-result state
 
-@e2e exclude Refusal shapes are openregister's contract; the dossiq half is asserted by vitest over a stubbed ApiError.
 
 ### Requirement: REQ-CTF-04 A whole-result act carries the field filters
 
@@ -243,7 +236,6 @@ prevent.
 - **WHEN** the handler selects the whole result and starts a bulk act
 - **THEN** the job SHALL receive 43 cases
 
-@e2e exclude Asserted by vitest over `selectionScope`, mutation-checked; the bulk job itself is covered by `bulk-actions-report-progress`.
 
 ### Requirement: A hit on a record with no page opens its case
 
@@ -255,21 +247,18 @@ bare uuid SHALL be flagged `searchable: false` instead. Audit and log schemas
 SHALL be flagged `searchable: false` even when they name a case.
 
 #### Scenario: A document hit opens its case
-@e2e exclude Requires the OR ObjectsProvider pipeline and the Nextcloud search UI; the manifest mapping is asserted by vitest and the provider by openregister's own suite.
 
 - **GIVEN** a `caseDocument` titled "Situatietekening Dorpsstraat 12" on case `<case uuid>`
 - **WHEN** a handler who may read the case searches "Situatietekening" in the Nextcloud search
 - **THEN** the hit SHALL carry the url `/apps/dossiq/cases/<case uuid>`
 
 #### Scenario: A contact moment hit opens its case
-@e2e exclude Same surface; asserted by vitest on the manifest.
 
 - **GIVEN** a `contactmoment` with summary "Belt over de stukken" whose `case` is `<case uuid>`
 - **WHEN** a handler searches "stukken"
 - **THEN** the hit SHALL carry the url `/apps/dossiq/cases/<case uuid>`
 
 #### Scenario: An audit log is not a hit
-@e2e exclude Declarative flag; asserted by vitest on the register JSON.
 
 - **GIVEN** a `sociaalDomeinAuditLog` entry that names a case and a resident
 - **WHEN** a handler searches the resident's surname
@@ -284,14 +273,12 @@ Nextcloud search SHALL open `openregister.objects.show`. A schema with a
 detail page SHALL link to that page, not to a case.
 
 #### Scenario: A configuration object is not a hit
-@e2e exclude Declarative flag; asserted by vitest on the register JSON.
 
 - **GIVEN** a `decisionType` titled "Omgevingsvergunning verleend"
 - **WHEN** a handler searches "Omgevingsvergunning"
 - **THEN** the `decisionType` SHALL NOT be a hit
 
 #### Scenario: A bezwaar decision opens its own page
-@e2e exclude Requires the Nextcloud search UI; the mapping is asserted by vitest.
 
 - **GIVEN** a `bezwaarDecision` the handler may read
 - **WHEN** the handler searches its title
@@ -340,7 +327,6 @@ list, the facet, the API and the portal read one answer.
 - **AND** the second SHALL be found by its description and not by its identifier
 
 #### Scenario: Every declared property is one openregister accepts
-@e2e exclude structural; a vitest reads the merged register and asserts every declared matchType and inputControl is a member of openregister's PropertySearchProfile vocabularies
 
 - **GIVEN** the merged register definition
 - **WHEN** every `case` property that declares a match type or an input control is read
@@ -348,7 +334,6 @@ list, the facet, the API and the portal read one answer.
 - **AND** a schema save SHALL NOT be refused for an unknown one
 
 #### Scenario: A boolean is filterable without joining the scan
-@e2e exclude structural; asserted by the same vitest over the merged register
 
 - **GIVEN** the merged register definition
 - **WHEN** the boolean `case` properties are read
@@ -386,7 +371,6 @@ message on its own rather than nothing.
 - **AND** no hint SHALL be shown
 
 #### Scenario: The initiator picker refuses out loud
-@e2e exclude structural; covered by a vitest mounting the picker over a refused fetch and asserting the hint rather than the empty state
 
 - **GIVEN** the initiator picker on the person tab
 - **WHEN** the register refuses the typed term
@@ -404,7 +388,6 @@ Paging and sorting keys SHALL still be dropped, because they describe the
 page rather than the result.
 
 #### Scenario: The term reaches the job
-@e2e exclude structural; covered by a vitest over readListFilters and buildSelection
 
 - **GIVEN** a Cases list narrowed by a search term and a case type
 - **WHEN** the selection is widened to the whole result
@@ -441,7 +424,6 @@ dossiq SHALL keep no copy of that state. When openregister does not
 answer, the panel SHALL say so rather than show an empty table.
 
 #### Scenario: The status is read from openregister
-@e2e exclude structural; covered by a vitest mounting the panel over a stubbed endpoint
 
 - **GIVEN** an administrator on the dossiq settings page
 - **WHEN** the search index panel loads
@@ -449,7 +431,6 @@ answer, the panel SHALL say so rather than show an empty table.
 - **AND** it SHALL name the occ command that rebuilds them
 
 #### Scenario: openregister does not answer
-@e2e exclude structural; covered by the same vitest over a failing endpoint
 
 - **GIVEN** openregister refuses the status request
 - **WHEN** the panel loads

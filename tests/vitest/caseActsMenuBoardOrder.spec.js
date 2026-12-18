@@ -4,7 +4,7 @@
  *
  * The lifecycle menu lists its acts in the order of board DqNextStep, each with its icon.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -19,19 +19,42 @@ const ACTS = {
 	alwaysAvailable: [{ id: 'note', label: 'Note', icon: 'NoteOutline' }],
 }
 
-const STATE = { canSuspend: true, canResume: false, canExtend: true, canReopen: false }
+const STATE = {
+	canSuspend: true,
+	canResume: false,
+	canExtend: true,
+	canReopen: false,
+}
 
 const TRANSITIONS = [{ id: 't-decide', label: 'Naar Besluit', guardsPassed: true }]
 
 describe('the lifecycle menu order', () => {
 	it('puts the moves first, then the always acts, then the board order', () => {
-		const ids = buildActsMenu({ transitions: TRANSITIONS, state: STATE, acts: ACTS }).map((entry) => entry.id)
+		const ids = buildActsMenu({
+			transitions: TRANSITIONS,
+			state: STATE,
+			acts: ACTS,
+		}).map((entry) => entry.id)
 
-		expect(ids).toEqual(['t-decide', 'note', 'finish', 'suspend', 'extend', 'hold', 'resume', 'abort', 'archive', 'reopen'])
+		expect(ids).toEqual([
+			't-decide',
+			'note',
+			'finish',
+			'suspend',
+			'extend',
+			'hold',
+			'resume',
+			'abort',
+			'archive',
+			'reopen',
+		])
 	})
 
 	it('puts Restore where Reopen stands on an archived case, as the one last entry', () => {
-		const ids = buildActsMenu({ state: STATE, acts: { ...ACTS, archived: true } }).map((entry) => entry.id)
+		const ids = buildActsMenu({
+			state: STATE,
+			acts: { ...ACTS, archived: true },
+		}).map((entry) => entry.id)
 
 		expect(ids.indexOf('unarchive')).toBeGreaterThan(ids.indexOf('abort'))
 		expect(ids).not.toContain('reopen')
@@ -41,8 +64,14 @@ describe('the lifecycle menu order', () => {
 
 describe('the lifecycle menu icons', () => {
 	it('gives every act its icon, a move an arrow and an always act its declared icon', () => {
-		const menu = buildActsMenu({ transitions: TRANSITIONS, state: STATE, acts: ACTS })
-		const icons = Object.fromEntries(menu.map((entry) => [entry.id, iconFor(entry)]))
+		const menu = buildActsMenu({
+			transitions: TRANSITIONS,
+			state: STATE,
+			acts: ACTS,
+		})
+		const icons = Object.fromEntries(
+			menu.map((entry) => [entry.id, iconFor(entry)]),
+		)
 
 		expect(icons).toEqual({
 			't-decide': 'ArrowRight',

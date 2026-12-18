@@ -10,6 +10,8 @@
         "version": "1.64.0",
         "properties": {
           "portalReportDeclaration": {
+            "title": "Report without an account",
+            "description": "Fill this in when this case type receives reports that people file without an account, for instance an internal reporting channel for suspected wrongdoing. custodianGroup: the group whose members may reveal who made a report, on a motivated request. handlerGroup: the group that reads the reports and answers on their thread. acknowledgementDays and feedbackDays: the terms the reporter is shown, counted from receipt; leave a term empty and no term is shown. Leave the whole declaration empty when this case type takes no such reports.",
             "properties": {
               "reporterFields": {
                 "type": "array",

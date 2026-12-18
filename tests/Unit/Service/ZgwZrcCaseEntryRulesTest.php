@@ -53,7 +53,8 @@ interface CaseEntryObjectServiceStub {
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZrcCaseEntryRulesTest extends TestCase {
 	private const TYPE_UUID = 'aabbccdd-1111-2222-3333-444455556666';

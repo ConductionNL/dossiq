@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Service\Email\EmailTemplateRepository;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * CRUD + prefill for emailTemplate records.
@@ -48,7 +49,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	/**
 	 * The template id the case E-mail tab sends for an empty draft.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public const BLANK_TEMPLATE_ID = 'blank';
 
@@ -103,6 +104,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function recordMailboxStatus(string $status, string $message): void {
 		$this->integrationStatus->record(key: 'mailbox', status: $status, message: $message);
 	}//end recordMailboxStatus()
@@ -117,6 +119,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[Override]
 	public function createTemplate(string $caseTypeId, array $data): array {
 		$payload = [
 			'caseType' => $caseTypeId,
@@ -143,6 +146,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[Override]
 	public function updateTemplate(string $templateId, array $data): array {
 		$existing = $this->repository->findTemplate(templateId: $templateId);
 		if ($existing === null) {
@@ -214,7 +218,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The payload with the delivery fields.
 	 *
-	 * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
 	 */
 	private function withDelivery(array $payload, array $delivery): array {
 		foreach (['moment', 'channel', 'messageCategory'] as $field) {
@@ -236,6 +240,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[Override]
 	public function listTemplates(string $caseTypeId): array {
 		return $this->repository->findActiveByCaseType(caseTypeId: $caseTypeId);
 	}//end listTemplates()
@@ -252,9 +257,8 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 * @return array<string, array<int, string>>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[Override]
 	public function getAvailableVariables(string $caseTypeId): array {
 		return [
 			'case' => [
@@ -298,6 +302,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
+	#[Override]
 	public function prefillDraft(string $caseId, string $templateId): array {
 		$template = ['subject' => '', 'body' => ''];
 		if ($templateId !== self::BLANK_TEMPLATE_ID) {

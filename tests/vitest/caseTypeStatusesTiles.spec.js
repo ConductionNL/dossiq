@@ -15,15 +15,23 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const layout = readJson('src', 'menu-layout.simple.json')
 const page = layout.pages.find((entry) => entry.id === 'CaseTypeDetail')
-const statuses = page.configAppend.widgets.find((widget) => widget.id === 'case-type-statuses').content
-const nl = readJson('l10n', 'nl.json').translations
+const statuses = page.configAppend.widgets.find(
+	(widget) => widget.id === 'case-type-statuses',
+).content
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the Statuses card on the case type Overview', () => {
 	it('draws the statuses as tiles in order', () => {
-		expect(statuses).toMatchObject({ presentation: 'rows', tiles: true, sort: { field: 'order', dir: 'asc' } })
+		expect(statuses).toMatchObject({
+			presentation: 'rows',
+			tiles: true,
+			sort: { field: 'order', dir: 'asc' },
+		})
 	})
 
 	it('draws each status in its own colour', () => {
@@ -32,7 +40,7 @@ describe('the Statuses card on the case type Overview', () => {
 		expect(Object.keys(statuses.dot.colorMap)).toHaveLength(14)
 	})
 
-	it('names the start, a suspended term and the end at the tile\'s end', () => {
+	it("names the start, a suspended term and the end at the tile's end", () => {
 		expect(statuses.flags).toEqual([
 			{ field: 'role', value: 'intake', label: 'Start' },
 			{ field: 'waitingOn', value: 'applicant', label: 'Term suspended' },
@@ -43,6 +51,8 @@ describe('the Statuses card on the case type Overview', () => {
 	})
 
 	it('says where colour and order apply', () => {
-		expect(nl[statuses.footnote[0]]).toMatch(/^Kleur en volgorde gelden in lijsten, op het werkbord en in het portaal/)
+		expect(nl[statuses.footnote[0]]).toMatch(
+			/^Kleur en volgorde gelden in lijsten, op het werkbord en in het portaal/,
+		)
 	})
 })

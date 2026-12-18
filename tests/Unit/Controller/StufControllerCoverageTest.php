@@ -8,7 +8,8 @@
  *
  * Covers the outbound vrijBericht send (its required fields, an unknown
  * endpoint, integriq's answer and both failure codes) and the audit-log query
- * (its clamped limit and the optional filters it passes on).
+ * (its clamped limit and the optional filters it passes on), and the StUF
+ * card message the endpoint list records, translated with its parameters.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -67,6 +68,13 @@ class StufControllerCoverageTest extends TestCase {
 	private StufIntegriqBridgeInterface $bridge;
 
 	/**
+	 * The integration status double.
+	 *
+	 * @var IntegrationStatusServiceInterface&MockObject
+	 */
+	private IntegrationStatusServiceInterface $integrationStatus;
+
+	/**
 	 * Build the doubles.
 	 *
 	 * @return void
@@ -79,7 +87,102 @@ class StufControllerCoverageTest extends TestCase {
 		);
 		$this->register = $this->createMock(originalClassName: StufRegisterAccessInterface::class);
 		$this->bridge = $this->createMock(originalClassName: StufIntegriqBridgeInterface::class);
+		$this->integrationStatus = $this->createMock(originalClassName: IntegrationStatusServiceInterface::class);
 	}//end setUp()
+
+	/**
+	 * An endpoint without an integriq source puts the card on error, naming it in a translated message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-a-probe-or-a-save-updates-the-card-req-admin-020
+	 */
+	public function testEndpointListRecordsATranslatedErrorNamingTheUnlinkedEndpoints(): void {
+		$this->endpointRows(
+			rows: [
+				['id' => 'e1', 'name' => 'Key2Zaken', 'integriqSource' => 'src-1'],
+				['id' => 'e2', 'name' => 'Mozard', 'integriqSource' => ''],
+				['id' => 'e3', 'name' => 'Decos JOIN'],
+			]
+		);
+		$this->integrationStatus->expects(self::once())->method('record')->with(
+			'stuf',
+			'error',
+			'[nl] No integriq source on Mozard, Decos JOIN'
+		);
+
+		$response = $this->controller(l10n: $this->translatingL10n())->endpoints();
+
+		self::assertSame(expected: 3, actual: $response->getData()['total']);
+	}//end testEndpointListRecordsATranslatedErrorNamingTheUnlinkedEndpoints()
+
+	/**
+	 * When every endpoint names an integriq source the card is configured, naming the first one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-a-probe-or-a-save-updates-the-card-req-admin-020
+	 */
+	public function testEndpointListRecordsATranslatedConfiguredMessage(): void {
+		$this->endpointRows(rows: [['id' => 'e1', 'name' => 'Zaakmagazijn Drechtsteden', 'integriqSource' => 'src-1']]);
+		$this->integrationStatus->expects(self::once())->method('record')->with(
+			'stuf',
+			'configured',
+			'[nl] Set up: endpoint Zaakmagazijn Drechtsteden names an integriq source.'
+		);
+
+		$this->controller(l10n: $this->translatingL10n())->endpoints();
+	}//end testEndpointListRecordsATranslatedConfiguredMessage()
+
+	/**
+	 * Without endpoints the card is unconfigured with the translated "Not checked yet".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-a-probe-or-a-save-updates-the-card-req-admin-020
+	 */
+	public function testEmptyEndpointListRecordsATranslatedNotCheckedYet(): void {
+		$this->register->method('findAll')->willReturn([]);
+		$this->integrationStatus->expects(self::once())->method('record')->with(
+			'stuf',
+			'unconfigured',
+			'[nl] Not checked yet'
+		);
+
+		$this->controller(l10n: $this->translatingL10n())->endpoints();
+	}//end testEmptyEndpointListRecordsATranslatedNotCheckedYet()
+
+	/**
+	 * Let the register answer the endpoint schema with these rows and every other schema with none.
+	 *
+	 * @param list<array<string, mixed>> $rows The endpoint rows.
+	 *
+	 * @return void
+	 */
+	private function endpointRows(array $rows): void {
+		$this->register->method('findAll')->willReturnCallback(
+			static function (string $schema) use ($rows): array {
+				if ($schema === StufRegisterAccessInterface::SCHEMA_ENDPOINT) {
+					return $rows;
+				}
+
+				return [];
+			}
+		);
+	}//end endpointRows()
+
+	/**
+	 * An IL10N double that marks its output and fills the parameters, as Nextcloud's t() does.
+	 *
+	 * @return IL10N&MockObject The double.
+	 */
+	private function translatingL10n(): IL10N {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters = []): string => '[nl] ' . vsprintf($text, $parameters)
+		);
+		return $l10n;
+	}//end translatingL10n()
 
 	/**
 	 * Without endpointId or berichtNaam the send is a 400 and nothing is looked up or sent.
@@ -219,15 +322,17 @@ class StufControllerCoverageTest extends TestCase {
 	/**
 	 * The controller over the doubles.
 	 *
+	 * @param IL10N|null $l10n The l10n double, or the pass-through one.
+	 *
 	 * @return StufController The controller.
 	 */
-	private function controller(): StufController {
+	private function controller(?IL10N $l10n = null): StufController {
 		return new StufController(
 			request: $this->request,
 			register: $this->register,
 			bridge: $this->bridge,
-			l10n: $this->l10n(),
-			integrationStatus: $this->createMock(originalClassName: IntegrationStatusServiceInterface::class),
+			l10n: $l10n ?? $this->l10n(),
+			integrationStatus: $this->integrationStatus,
 		);
 	}//end controller()
 }//end class

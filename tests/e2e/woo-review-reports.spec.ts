@@ -30,6 +30,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { confirmSessionPassword } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -141,6 +142,8 @@ test.describe('Review reports', () => {
 			previous[key] = String(config[key] ?? '')
 		}
 
+		// Group writes need a recent password confirmation on the session.
+		await confirmSessionPassword(api)
 		const group = await api.post(GROUPS, {
 			headers: writeHeaders(),
 			data: { groupid: READERS },
@@ -193,13 +196,13 @@ test.describe('Review reports', () => {
 		// The switches first: the reader group cannot go while the report that names it is on.
 		await saveSettings({
 			reviewerThroughputReport: 'false',
-			collectionPartiesReport:
-				previous.collectionPartiesReport || 'false',
+			collectionPartiesReport: previous.collectionPartiesReport || 'false',
 			reviewerThroughputReaders: previous.reviewerThroughputReaders,
 		})
 		if (previous.reviewerThroughputReport === 'true') {
 			await saveSettings({ reviewerThroughputReport: 'true' })
 		}
+		await confirmSessionPassword(api).catch(() => undefined)
 		await api.delete(`${GROUPS}/${READERS}`, { headers: writeHeaders() })
 		await cleanupRunObjects(api, token)
 		await api.dispose()
@@ -228,7 +231,9 @@ test.describe('Review reports', () => {
 
 		// The address still resolves; it draws neither half.
 		await navToRoute(page, '/document-review-reports')
-		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(0)
+		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(
+			0,
+		)
 		await expect(page.getByTestId('case-mail-parties')).toHaveCount(0)
 		expect(errors).toEqual([])
 	})
@@ -244,6 +249,7 @@ test.describe('Review reports', () => {
 		expect((await after.json()).error).toBe('woo-report-off')
 	})
 
+	// @e2e woo-review-reports::a-reviewer-cannot-read-their-colleagues-numbers
 	test('somebody outside the reader group gets no throughput and no screen (REQ-WRR-002)', async ({
 		page,
 	}) => {
@@ -264,7 +270,9 @@ test.describe('Review reports', () => {
 			sidebarNav(page).locator('a[href$="/document-review-reports"]'),
 		).toHaveCount(0)
 		await navToRoute(page, '/document-review-reports')
-		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(0)
+		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(
+			0,
+		)
 	})
 
 	test('a member of the reader group sees the throughput table (REQ-WRR-002)', async ({
@@ -299,8 +307,12 @@ test.describe('Review reports', () => {
 
 		// The report is a widget over the route, for the page's own period, and
 		// it reads only when asked. The counts themselves are WooThroughputReportTest's.
-		await expect(page.getByText('Assessments per reviewer per day')).toBeVisible(PAGE_LOAD)
-		const shown = page.waitForResponse((res) => res.url().includes('/document-review/reports/throughput'))
+		await expect(page.getByText('Assessments per reviewer per day')).toBeVisible(
+			PAGE_LOAD,
+		)
+		const shown = page.waitForResponse((res) =>
+			res.url().includes('/document-review/reports/throughput'),
+		)
 		// The parties report is off here, so its Show button is not on the page.
 		await page.getByRole('button', { name: 'Show', exact: true }).click()
 		expect((await shown).status(), 'the widget read the route').toBe(200)
@@ -309,6 +321,7 @@ test.describe('Review reports', () => {
 		expect(errors).toEqual([])
 	})
 
+	// @e2e woo-review-reports::by-sender-recipient-and-domain
 	test('the parties report lists the collected mail by sender, recipient and domain (REQ-WRR-003, REQ-WRR-004)', async ({
 		page,
 	}) => {
@@ -342,7 +355,11 @@ test.describe('Review reports', () => {
 		await expect(page.getByTestId('case-mail-parties')).toBeVisible(PAGE_LOAD)
 		// The widget is the library's count-tables report; its test ids carry the library's prefix.
 		await expect(
-			page.locator('input[data-testid="cn-count-tables-report-object"], [data-testid="cn-count-tables-report-object"] input').first(),
+			page
+				.locator(
+					'input[data-testid="cn-count-tables-report-object"], [data-testid="cn-count-tables-report-object"] input',
+				)
+				.first(),
 		).toHaveValue(caseId)
 		await page.getByTestId('cn-count-tables-report-show').click()
 
@@ -365,7 +382,9 @@ test.describe('Review reports', () => {
 		await expect(
 			page.getByTestId('cn-count-tables-report-domains').locator('tbody tr'),
 		).toHaveCount(2)
-		await expect(page.getByTestId('cn-count-tables-report-totals')).toContainText('4')
+		await expect(
+			page.getByTestId('cn-count-tables-report-totals'),
+		).toContainText('4')
 		await expect(page.getByTestId('cn-count-tables-report-csv')).toBeVisible()
 		expect(errors).toEqual([])
 	})

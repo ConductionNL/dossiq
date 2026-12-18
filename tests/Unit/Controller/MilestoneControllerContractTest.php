@@ -9,7 +9,7 @@
  * The contract pinned here:
  *
  *  - no session answers 401 on all three, before MilestoneService is entered;
- *  - `progress` is guarded per case by `CaseAccessGuard::hasCaseReadAccess()`,
+ *  - `progress` is guarded per case by `CaseAccessQuestion::allowsRead()`,
  *    asked about the caseId from the URL and the session user, and refuses with
  *    403 without reading any progress;
  *  - `progress` forwards caseId and caseTypeId in that order — the route
@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MilestoneController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MilestoneService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * Wire-contract tests for MilestoneController.
  *
  * @covers \OCA\Dossiq\Controller\MilestoneController
+ * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
 class MilestoneControllerContractTest extends TestCase {
 
@@ -79,9 +80,9 @@ class MilestoneControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The controller under test.
@@ -101,7 +102,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->milestoneService = $this->createMock(MilestoneService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new MilestoneController(
 			appName: 'dossiq',
@@ -167,7 +168,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$user = $this->signIn(uid: 'mallory');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('zaak-1', $user)
 			->willReturn(false);
 		$this->milestoneService->expects($this->never())->method('getCaseProgress');
@@ -186,7 +187,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testProgressForwardsTheCaseAndCaseTypeInThatOrder(): void {
 		$this->signIn();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->milestoneService->expects($this->once())
 			->method('getCaseProgress')
@@ -229,7 +230,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$user = $this->signIn(uid: 'mallory');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('zaak-1', $user)
 			->willReturn(false);
 		$this->milestoneService->expects($this->never())->method('getCaseProgressForCase');
@@ -248,7 +249,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testCaseProgressDelegatesToTheTypeResolvingRead(): void {
 		$this->signIn();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->milestoneService->expects($this->once())
 			->method('getCaseProgressForCase')
@@ -268,7 +269,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testProgressReportsAServiceFailureAs500(): void {
 		$this->signIn();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->milestoneService->method('getCaseProgress')
 			->willThrowException(new \RuntimeException('Milestone schema not configured'));
 
@@ -301,6 +302,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testMarkStampsManualProvenanceAndAttributesTheSessionUser(): void {
 		$this->signIn(uid: 'alice');
+		$this->allowChange();
 
 		$this->milestoneService->expects($this->once())
 			->method('markMilestone')
@@ -313,26 +315,6 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->assertSame(['id' => 'record-1', 'source' => 'manual'], $response->getData());
 	}//end testMarkStampsManualProvenanceAndAttributesTheSessionUser()
 
-	/**
-	 * `mark` consults NO per-case guard — authentication alone is enough.
-	 *
-	 * This is asserted, not assumed: it is the live behaviour and it differs
-	 * from the sibling `progress` on the same case id. The test is a tripwire —
-	 * adding a guard (which would bring `mark` in line with `progress`) makes it
-	 * fail, forcing a deliberate update rather than a silent drift.
-	 *
-	 * @return void
-	 */
-	public function testMarkCurrentlyConsultsNoPerCaseGuard(): void {
-		$this->signIn(uid: 'someone-not-on-this-case');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
-		$this->milestoneService->method('markMilestone')->willReturn(['id' => 'record-1']);
-
-		$response = $this->controller->mark(caseId: 'zaak-of-another-handler', milestoneId: 'ms-1');
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-	}//end testMarkCurrentlyConsultsNoPerCaseGuard()
 
 	/**
 	 * A rejected milestone (already reached, unknown definition) answers 400
@@ -342,6 +324,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testMarkReportsADomainRefusalAs400(): void {
 		$this->signIn();
+		$this->allowChange();
 		$this->milestoneService->method('markMilestone')
 			->willThrowException(new \RuntimeException('Milestone already reached'));
 
@@ -374,6 +357,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testReverseRejectsAMissingReasonWith400(): void {
 		$this->signIn();
+		$this->allowChange();
 		$this->withParams([]);
 		$this->milestoneService->expects($this->never())->method('reverseMilestone');
 
@@ -394,6 +378,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testReverseRejectsAWhitespaceOnlyReasonWith400(): void {
 		$this->signIn();
+		$this->allowChange();
 		$this->withParams(['reason' => "   \t\n"]);
 		$this->milestoneService->expects($this->never())->method('reverseMilestone');
 
@@ -414,6 +399,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testReverseForwardsTheReasonAndReportsTheOutcome(): void {
 		$this->signIn(uid: 'alice');
+		$this->allowChange();
 		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
 
 		$this->milestoneService->expects($this->once())
@@ -435,6 +421,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testReverseCarriesAFalseOutcomeThroughRatherThanClaimingSuccess(): void {
 		$this->signIn();
+		$this->allowChange();
 		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
 		$this->milestoneService->method('reverseMilestone')->willReturn(false);
 
@@ -444,23 +431,6 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->assertSame(['success' => false], $response->getData());
 	}//end testReverseCarriesAFalseOutcomeThroughRatherThanClaimingSuccess()
 
-	/**
-	 * `reverse` likewise consults no per-case guard today — pinned as a
-	 * tripwire alongside `mark`.
-	 *
-	 * @return void
-	 */
-	public function testReverseCurrentlyConsultsNoPerCaseGuard(): void {
-		$this->signIn(uid: 'someone-not-on-this-case');
-		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
-		$this->milestoneService->method('reverseMilestone')->willReturn(true);
-
-		$response = $this->controller->reverse(caseId: 'zaak-of-another-handler', milestoneId: 'ms-1');
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-	}//end testReverseCurrentlyConsultsNoPerCaseGuard()
 
 	/**
 	 * A failure during reversal answers 400 with the service's message.
@@ -469,6 +439,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testReverseReportsADomainRefusalAs400(): void {
 		$this->signIn();
+		$this->allowChange();
 		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
 		$this->milestoneService->method('reverseMilestone')
 			->willThrowException(new \RuntimeException('Milestone was never reached'));
@@ -478,4 +449,82 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'Milestone was never reached'], $response->getData());
 	}//end testReverseReportsADomainRefusalAs400()
+	/**
+	 * Let the signed-in caller change the case, and put ms-1 on its type.
+	 *
+	 * @return void
+	 */
+	private function allowChange(): void {
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->milestoneService->method('definitionOnCase')->willReturn(true);
+	}//end allowChange()
+
+	/**
+	 * An outsider who may not handle the case is refused with 403 JSON, and nothing is marked or reversed.
+	 *
+	 * @return void
+	 */
+	public function testAnOutsiderIsRefusedWith403(): void {
+		$this->signIn(uid: 'someone-not-on-this-case');
+		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(false);
+		$this->milestoneService->expects($this->never())->method('markMilestone');
+		$this->milestoneService->expects($this->never())->method('reverseMilestone');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->mark(caseId: 'zaak-1', milestoneId: 'ms-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->reverse(caseId: 'zaak-1', milestoneId: 'ms-1')->getStatus());
+	}//end testAnOutsiderIsRefusedWith403()
+
+	/**
+	 * An unknown case, or a definition that is not on the case's type, answers 404 and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCaseOrADefinitionOffTheTypeIsA404(): void {
+		$this->signIn();
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->milestoneService->method('definitionOnCase')->willReturnMap([
+			['made-up', 'ms-1', null],
+			['zaak-1', 'ms-other', false],
+		]);
+		$this->milestoneService->expects($this->never())->method('markMilestone');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->mark(caseId: 'made-up', milestoneId: 'ms-1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->mark(caseId: 'zaak-1', milestoneId: 'ms-other')->getStatus());
+	}//end testAnUnknownCaseOrADefinitionOffTheTypeIsA404()
+
+	/**
+	 * A failure computing case progress answers 500 with the service's message.
+	 *
+	 * @return void
+	 */
+	public function testCaseProgressReportsAServiceFailureAs500(): void {
+		$this->signIn();
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
+		$this->milestoneService->method('getCaseProgressForCase')
+			->willThrowException(new \RuntimeException('Case type not found'));
+
+		$response = $this->controller->caseProgress(caseId: 'zaak-1');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Case type not found'], $response->getData());
+	}//end testCaseProgressReportsAServiceFailureAs500()
+
+	/**
+	 * A failing definition lookup answers 503 and changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDefinitionAnswers503(): void {
+		$this->signIn();
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->milestoneService->method('definitionOnCase')
+			->willThrowException(new \RuntimeException('store down'));
+		$this->milestoneService->expects($this->never())->method('markMilestone');
+
+		$response = $this->controller->mark(caseId: 'zaak-1', milestoneId: 'ms-1');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'The milestones could not be read.'], $response->getData());
+	}//end testAnUnreadableDefinitionAnswers503()
 }//end class

@@ -41,7 +41,8 @@ class ZgwPatchMerger {
 	 *
 	 * Only English fields whose reverse-mapping template reads a ZGW field present in the body
 	 * are taken from the mapped data. Stored arrays travel as JSON strings during the merge and
-	 * come back as arrays afterwards, except fields the schema stores as JSON strings.
+	 * come back as arrays afterwards, except fields the schema stores as JSON strings. The
+	 * schema's lens keys are read-only and are left out.
 	 *
 	 * @param array $existingData The stored object, serialised
 	 * @param array $body The ZGW PATCH body (Dutch field names)
@@ -53,6 +54,9 @@ class ZgwPatchMerger {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function merge(array $existingData, array $body, array $englishData, array $mappingConfig): array {
+		// The stored read carries the schema's lenses (caseObject.objectTitle, ...); OpenRegister
+		// refuses any write that names one, so they never travel into the save.
+		$existingData = array_diff_key($existingData, array_flip((new ZgwStoredStringFields())->lensesOf(mappingConfig: $mappingConfig)));
 		$stored = $this->storedForTwig(existingData: $existingData);
 
 		$reverseMap = $mappingConfig['reverseMapping'] ?? [];

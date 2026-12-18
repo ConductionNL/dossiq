@@ -8,8 +8,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 
 declare(strict_types=1);
@@ -196,6 +196,21 @@ class PackageAdminTabsTest extends TestCase {
 
 		$this->assertSame([], $this->tabs($store)->installed());
 	}//end testAPackageWithoutATabIsNeverAskedAbout()
+
+	/**
+	 * A package whose manifest does not decode declares no tab, and the
+	 * ledger is never asked about it.
+	 *
+	 * @return void
+	 */
+	public function testAPackageWithAnUnreadableManifestHasNoTab(): void {
+		mkdir($this->root . '/garbled');
+		file_put_contents($this->root . '/garbled/package.json', '{"id": "garbled", "adminTab": ');
+		$store = $this->createMock(StarterStore::class);
+		$store->expects($this->never())->method('rows');
+
+		$this->assertSame([], $this->tabs($store)->installed());
+	}//end testAPackageWithAnUnreadableManifestHasNoTab()
 
 	/**
 	 * Every package that declares a tab is read from the ledger in one request,

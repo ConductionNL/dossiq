@@ -13,8 +13,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const steps = manifest.setup.steps
 
 describe('the setup wizard order', () => {
@@ -36,7 +40,10 @@ describe('the setup wizard order', () => {
 	})
 
 	it('has Dutch keys for the welcome and the organisation copy', () => {
-		for (const step of [steps[0], steps.find((s) => s.id === 'organisation-details')]) {
+		for (const step of [
+			steps[0],
+			steps.find((s) => s.id === 'organisation-details'),
+		]) {
 			expect(nl[step.title], step.title).toBeTruthy()
 			expect(nl[step.body], step.body).toBeTruthy()
 		}

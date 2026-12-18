@@ -44,10 +44,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Turns the caseType uuid a case carries into the slug the register keys by.
@@ -57,8 +57,6 @@ use Throwable;
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
-
-	use SearchesObjects;
 
 	/**
 	 * Resolved slugs keyed by caseType uuid, for the lifetime of the request.
@@ -71,18 +69,29 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 	private array $slugs = [];
 
 	/**
+	 * The case-type read shared with the other readers of this request.
+	 *
+	 * @var StoredCaseTypeReader
+	 */
+	private readonly StoredCaseTypeReader $caseTypes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService   $settingsService Register/schema configuration and the ObjectService.
-	 * @param LoggerInterface   $logger          Logger.
-	 * @param IUserSession|null $userSession     Who is signed in; nobody means a background
-	 *                                           run, which reads as the system.
+	 * @param SettingsService           $settingsService Register/schema configuration and the ObjectService.
+	 * @param LoggerInterface           $logger          Logger.
+	 * @param IUserSession|null         $userSession     Who is signed in; nobody means a background
+	 *                                                   run, which reads as the system.
+	 * @param StoredCaseTypeReader|null $caseTypes       The request's shared case-type read; one of
+	 *                                                   its own when none is given.
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?IUserSession $userSession = null,
+		?IUserSession $userSession = null,
+		?StoredCaseTypeReader $caseTypes = null,
 	) {
+		$this->caseTypes = ($caseTypes ?? new StoredCaseTypeReader(settingsService: $settingsService, userSession: $userSession));
 	}//end __construct()
 
 	/**
@@ -96,6 +105,7 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function toSlug(string $reference): string {
 		$reference = trim($reference);
 		if ($reference === '') {
@@ -140,13 +150,8 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 	 * @return string The slug, or an empty string.
 	 */
 	private function readSlug(string $caseTypeId): string {
-		$scope = $this->caseTypeScope();
-		if ($scope === null) {
-			return '';
-		}
-
 		try {
-			$caseType = $this->readCaseTypeAsSystem(scope: $scope, caseTypeId: $caseTypeId);
+			$caseType = $this->caseTypes->read(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: could not read the case type behind a case, so its statutory term cannot be resolved',
@@ -162,48 +167,6 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 
 		return $this->slugOf(caseType: $caseType);
 	}//end readSlug()
-
-	/**
-	 * The object service, register and case type schema, or null when
-	 * OpenRegister or either setting is missing.
-	 *
-	 * @return array{0: object, 1: string, 2: string}|null
-	 */
-	private function caseTypeScope(): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('case_type_schema');
-		if ($register === '' || $schema === '') {
-			return null;
-		}
-
-		return [$objectService, $register, $schema];
-	}//end caseTypeScope()
-
-	/**
-	 * Read the case type, as the system when nobody is signed in.
-	 *
-	 * @param array{0: object, 1: string, 2: string} $scope      The object service, register and schema.
-	 * @param string                                 $caseTypeId The caseType uuid.
-	 *
-	 * @return array<string, mixed>|null The case type, or null when there is none.
-	 */
-	private function readCaseTypeAsSystem(array $scope, string $caseTypeId): ?array {
-		return $this->asSystemWithoutUser(
-			objectService: $scope[0],
-			userSession: $this->userSession,
-			operation: fn (): ?array => $this->findObjectAsArrayUnscoped(
-				objectService: $scope[0],
-				register: $scope[1],
-				schema: $scope[2],
-				id: $caseTypeId,
-			),
-		);
-	}//end readCaseTypeAsSystem()
 
 	/**
 	 * The slug of a stored case type: its identifier, else its metadata slug,

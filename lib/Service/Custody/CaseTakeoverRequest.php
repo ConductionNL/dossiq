@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The pull: request, accept, refuse, escalate.
@@ -140,6 +141,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function request(string $caseId, string $requestedBy, string $reason): array {
 		$caseId = trim($caseId);
 		$requestedBy = trim($requestedBy);
@@ -294,6 +296,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function accept(string $takeoverId, string $acceptedBy, string $caseId): array {
 		return $this->acceptOpen(record: $this->requireOpenRequest(takeoverId: $takeoverId, caseId: $caseId), acceptedBy: $acceptedBy);
 	}//end accept()
@@ -311,13 +314,17 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 		$asker = trim((string)($record['requestedBy'] ?? ''));
 		$unit = trim((string)($record['holdingUnit'] ?? ''));
 
-		$this->custody->move(
-			caseId: $caseId,
-			organisationUnit: $unit,
-			handler: $asker,
-			reason: trim((string)($record['reason'] ?? '')),
-			movedBy: trim($acceptedBy),
-		);
+		// The holder answering may be a non-admin: the case access guard let
+		// them in, and caseCustody declares no authorization, so the chain is
+		// written past their write rules.
+		$move = new CustodyMove();
+		$move->caseId = $caseId;
+		$move->organisationUnit = $unit;
+		$move->handler = $asker;
+		$move->reason = trim((string)($record['reason'] ?? ''));
+		$move->movedBy = trim($acceptedBy);
+		$move->pastWriteRules = true;
+		$this->custody->moveCase(move: $move);
 
 		$case = $this->store->requireCase(caseId: $caseId);
 		$this->store->writeCase(case: $case, changes: ['assignee' => $asker]);
@@ -326,7 +333,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 		$record['answeredBy'] = trim($acceptedBy);
 		$record['answeredAt'] = (new DateTimeImmutable())->format('c');
 
-		return $this->store->write(record: $record, uuid: $this->store->uuidOf(row: $record));
+		return $this->store->writeAnswer(record: $record);
 	}//end acceptOpen()
 
 	/**
@@ -343,6 +350,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function refuse(string $takeoverId, string $reason, string $refusedBy, string $caseId): array {
 		$reason = trim($reason);
 		$this->assertReasonGiven(reason: $reason, sentence: 'A refusal without a reason is not an answer, so nothing was recorded.');
@@ -373,7 +381,7 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 			['caseId' => ($record['caseId'] ?? ''), 'refusedBy' => $refusedBy],
 		);
 
-		return $this->store->write(record: $record, uuid: $this->store->uuidOf(row: $record));
+		return $this->store->writeAnswer(record: $record);
 	}//end refuseOpen()
 
 	/**
@@ -464,13 +472,15 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-colleague-may-ask-the-holder-for-a-case-req-cus-02
 	 */
+	#[Override]
 	public function onCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
 			return [];
 		}
 
-		$rows = $this->store->rows(filters: ['caseId' => $caseId, '_limit' => self::PAGE_SIZE]);
+		// Past the caller's read rules: the route asked the case access guard first.
+		$rows = $this->store->rowsOfCase(caseId: $caseId, limit: self::PAGE_SIZE);
 		usort(
 			$rows,
 			static function (array $left, array $right): int {
@@ -603,13 +613,9 @@ class CaseTakeoverRequest implements CaseTakeoverRequestInterface {
 	 */
 	private function readRequest(string $takeoverId): ?array {
 		try {
-			[$objectService, $register] = $this->store->context();
-			return $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->store->schema(key: 'case_takeover_schema'),
-				id: $takeoverId,
-			);
+			// Past the caller's read rules: accept and refuse ask the case access
+			// guard first, and requireOnCase() ties the request to that case.
+			return $this->store->findOnGuardedCase(takeoverId: $takeoverId);
 		} catch (Throwable $e) {
 			throw $this->unreadableRequest(previous: $e);
 		}

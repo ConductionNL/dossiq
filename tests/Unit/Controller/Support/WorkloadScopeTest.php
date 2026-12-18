@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -95,7 +95,7 @@ final class WorkloadScopeTest extends TestCase {
 		self::assertSame(expected: $handlers, actual: $scope->ofTeams(teamGroupIds: null, handlers: $handlers));
 		self::assertSame(expected: $handlers, actual: $scope->ofTeams(teamGroupIds: [], handlers: $handlers));
 		self::assertSame(
-			expected: [['handler' => 'alice', 'openCaseCount' => 4], ['handler' => 'dave', 'openCaseCount' => 0]],
+			expected: [['handler' => 'alice', 'openCaseCount' => 4], ['handler' => 'dave', 'openCaseCount' => 0, 'overdueCount' => 0]],
 			actual: $scope->ofTeams(teamGroupIds: ['team-a'], handlers: $handlers),
 		);
 	}//end testTeamsKeepTheirMembersAndAddTheIdleOnes()

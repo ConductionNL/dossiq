@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ final class DeletedCaseLinks {
 	 * @return int Number of counterpart cases updated.
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function strip(string $caseId): int {
 		if ($caseId === '') {
@@ -81,7 +81,7 @@ final class DeletedCaseLinks {
 	 * @param string $caseId        The case being deleted.
 	 *
 	 * @return bool True when the counterpart was written.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function stripCounterpart(string $counterpartId, string $caseId): bool {
 		$counterpart = $this->store->fetchCase(caseUuid: $counterpartId);
@@ -99,7 +99,7 @@ final class DeletedCaseLinks {
 	 * @param string               $caseId      The case being deleted.
 	 *
 	 * @return bool True when the counterpart was written.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function stripLinksTo(array $counterpart, string $caseId): bool {
 		$relations = $this->codec->decode(case: $counterpart);
@@ -130,7 +130,7 @@ final class DeletedCaseLinks {
 	 * @return array<int, string> The counterpart uuids, de-duplicated.
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function counterpartIdsOf(string $caseId): array {
 		$ids = array_merge(
@@ -154,7 +154,7 @@ final class DeletedCaseLinks {
 	 * @param string $caseId The case being deleted.
 	 *
 	 * @return array<int, string> The ids, possibly empty or repeated.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function declaredCounterpartIds(string $caseId): array {
 		// Even when the case is already gone we still scan counterparts: the
@@ -178,7 +178,7 @@ final class DeletedCaseLinks {
 	 * @param string $caseId The case being deleted.
 	 *
 	 * @return array<int, string> The ids, possibly empty or repeated.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function incomingCounterpartIds(string $caseId): array {
 		$ids = [];

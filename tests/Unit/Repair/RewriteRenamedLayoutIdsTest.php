@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 /**
  * @covers \OCA\Dossiq\Repair\RewriteRenamedLayoutIds
  * @uses   \OCA\Dossiq\Service\Dashboard\RenamedLayoutIds
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class RewriteRenamedLayoutIdsTest extends TestCase {
 

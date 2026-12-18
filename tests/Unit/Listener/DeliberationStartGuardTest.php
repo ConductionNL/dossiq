@@ -15,20 +15,20 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md
- * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md
- * @spec openspec/changes/only-the-advice-transition-sets-the-outcome/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
@@ -49,17 +49,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Writes and creates of an advice request, through the listeners the app registers on OpenRegister's pre-save events.
  *
  * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
- * @covers \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  *
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Objection\PanelIndependenceChecker
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
+ * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  */
 class DeliberationStartGuardTest extends TestCase {
 	use MakesBezwaarAuditTrail;
@@ -197,7 +199,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 		$recorded = [];
-		$trail = $this->createMock(originalClassName: ObjectionAuditTrail::class);
+		$trail = $this->createMock(originalClassName: RecordEntryTrail::class);
 		$trail->method('recordRefusal')->willReturnCallback(
 			static function (string $register, string $schema, string $objectUuid, string $event) use (&$recorded): bool {
 				$recorded[] = [$register, $schema, $objectUuid, $event];
@@ -714,7 +716,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 
-		(new ObjectionListenerRegistrar())->register(context: $context);
+		(new UnnarrowedListenerRegistrar())->register(context: $context);
 
 		$this->assertArrayHasKey(key: InternalWriteMarker::class, array: $services);
 		[$factory, $shared] = $services[InternalWriteMarker::class];
@@ -909,7 +911,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 
-		(new ObjectionListenerRegistrar())->register(context: $context);
+		(new UnnarrowedListenerRegistrar())->register(context: $context);
 
 		return $bound;
 	}//end boundListeners()

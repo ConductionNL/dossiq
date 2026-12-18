@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,12 +25,13 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\FileDocumentLookupInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use Override;
 
 /**
  * Read regardless of the caller: OpenRegister asks about a restricted file on behalf of somebody who may not see the
  * record. Only the id leaves this class.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
  */
 class FileDocumentLookup implements FileDocumentLookupInterface {
 	use SearchesObjects;
@@ -54,8 +55,9 @@ class FileDocumentLookup implements FileDocumentLookupInterface {
 	 *
 	 * @return string The record uuid, '' when no record names the file or OpenRegister is not configured.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
+	#[Override]
 	public function recordIdOfFile(int $fileId): string {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');

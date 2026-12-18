@@ -56,6 +56,7 @@ interface BrcObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
  * @uses \OCA\Dossiq\Service\Zgw\BrcImmutabilityRules
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwBrcRulesServiceTest extends TestCase {
 
@@ -251,6 +252,23 @@ class ZgwBrcRulesServiceTest extends TestCase {
 		$this->assertTrue($this->createBesluit(service: $this->buildService(objects: $world))['valid']);
 
 	}//end testUnknownZaakSkipsTheRelationCheck()
+
+	/**
+	 * Brc-007: a zaak whose zaaktype no longer exists cannot list the besluittype, so a
+	 * besluittype that does not list the zaaktype either is refused.
+	 *
+	 * @return void
+	 */
+	public function testUnknownZaaktypeIsRefusedWhenTheBesluittypeDoesNotListIt(): void {
+		$world = $this->caseWorld(besluittype: ['caseTypes' => ['https://ztc.example.com/zaaktypen/'.self::OTHER_ZT_UUID]]);
+		unset($world[self::ZT_UUID]);
+
+		$result = $this->createBesluit(service: $this->buildService(objects: $world));
+
+		$this->assertFalse($result['valid']);
+		$this->assertSame('zaaktype-mismatch', $result['invalidParams'][0]['code']);
+
+	}//end testUnknownZaaktypeIsRefusedWhenTheBesluittypeDoesNotListIt()
 
 	/**
 	 * Brc-001: a draft besluittype is refused before the relation check runs.

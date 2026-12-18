@@ -37,7 +37,10 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Settings\AdminSettingsReads
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class AdminSettingsReadsTest extends TestCase {
 
@@ -165,7 +168,7 @@ class AdminSettingsReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryPathIsTheGetRouteOfItsAction(): void {
-		$routes = require __DIR__.'/../../../appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__.'/../../../appinfo/routes.php');
 		$gets   = [];
 		foreach ($routes['routes'] as $route) {
 			if (($route['verb'] ?? 'GET') === 'GET') {

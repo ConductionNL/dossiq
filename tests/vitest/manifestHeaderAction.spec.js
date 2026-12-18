@@ -33,10 +33,13 @@ const manifest = {
 
 describe('finding a header action', () => {
 	it('answers the action a page declares', () => {
-		expect(findHeaderAction(manifest, 'new-case')).toEqual({ id: 'new-case', label: 'New case' })
+		expect(findHeaderAction(manifest, 'new-case')).toEqual({
+			id: 'new-case',
+			label: 'New case',
+		})
 	})
 
-	it('answers the first page\'s action when two pages declare the id', () => {
+	it("answers the first page's action when two pages declare the id", () => {
 		expect(findHeaderAction(manifest, 'export').label).toBe('Export')
 	})
 

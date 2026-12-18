@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\CaseFindingController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\FindingRecorderInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -42,8 +42,8 @@ class CaseFindingControllerTest extends TestCase {
 	/** @var FindingRecorderInterface&MockObject */
 	private FindingRecorderInterface $findings;
 
-	/** @var CaseAccessGuardInterface&MockObject */
-	private CaseAccessGuardInterface $caseAccess;
+	/** @var CaseAccessQuestionInterface&MockObject */
+	private CaseAccessQuestionInterface $caseAccess;
 
 	/** @var IRequest&MockObject */
 	private IRequest $request;
@@ -58,7 +58,7 @@ class CaseFindingControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->findings   = $this->createMock(originalClassName: FindingRecorderInterface::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$this->request    = $this->createMock(originalClassName: IRequest::class);
 		$this->user       = $this->createMock(originalClassName: IUser::class);
 		$this->user->method('getUID')->willReturn('jan');
@@ -96,7 +96,7 @@ class CaseFindingControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheVerdictsAndFindings(): void {
 		$read = ['verdicts' => [['key' => 'upheld', 'label' => 'Upheld']], 'findings' => []];
-		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->user)->willReturn(true);
+		$this->caseAccess->method('allowsRead')->with('case-1', $this->user)->willReturn(true);
 		$this->findings->expects($this->once())->method('findingsFor')->with('case-1')->willReturn($read);
 
 		$response = $this->controller()->index(caseId: ' case-1 ');
@@ -111,7 +111,7 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReadIsRefusedToANonReaderAndToNobody(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccess->method('allowsRead')->willReturn(false);
 		$this->findings->expects($this->never())->method('findingsFor');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: 'case-1')->getStatus());
@@ -124,7 +124,7 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccess->method('allowsRead')->willReturn(true);
 		$this->findings->method('findingsFor')->willThrowException(new RuntimeException('down'));
 
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $this->controller()->index(caseId: 'case-1')->getStatus());
@@ -136,7 +136,7 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWorkerRecordsAFindingAsThemselves(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->user)->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->with('case-1', $this->user)->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([['verdict', '', 'upheld'], ['motivation', '', 'Too late.']]);
 		$this->findings->expects($this->once())
 			->method('record')
@@ -155,7 +155,7 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordingIsRefusedToSomeoneWhoMayNotChangeTheCase(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccess->method('allowsHandle')->willReturn(false);
 		$this->findings->expects($this->never())->method('record');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->create(caseId: 'case-1')->getStatus());
@@ -167,7 +167,7 @@ class CaseFindingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedVerdictAnswersBadRequestAndAFailingRegisterUnavailable(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->findings->method('record')->willReturnOnConsecutiveCalls(
 			$this->throwException(exception: new InvalidArgumentException('Choose one of the verdicts this case type offers.')),
 			$this->throwException(exception: new RuntimeException('down'))

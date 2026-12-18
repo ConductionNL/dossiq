@@ -30,73 +30,132 @@ import { generateFilePath } from '@nextcloud/router'
 import StartCaseWidget from './views/widgets/StartCaseWidget.vue'
 import pinia from './pinia.js'
 
-
 const OPEN = { isFinalStatus: { ne: true, orNull: true } }
 const CASE_HREF = '/apps/dossiq/cases/{id}'
 const CASES = { href: '/apps/dossiq/cases' }
 const TASK_HREF = '/apps/dossiq/tasks/{uuid}'
 const TASKS = { href: '/apps/dossiq/tasks' }
-const MY_TASKS = { url: '/apps/openregister/api/flow-tasks', responsePath: 'results' }
+const MY_TASKS = {
+	url: '/apps/openregister/api/flow-tasks',
+	responsePath: 'results',
+}
 // A date still to come reads as the days left, as the widgets always said it.
-const DUE = { todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } }
+const DUE = {
+	todayLabel: 'Due today',
+	upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' },
+}
 
 /** The widgets' mount callbacks, by widget id. */
 const mounts = new Map()
 
-registerNcDashboardWidgets([
+registerNcDashboardWidgets(
+	[
+		{
+			id: 'procest_cases_overview_widget',
+			config: {
+				source: {
+					register: 'dossiq',
+					schema: 'case',
+					params: { ...OPEN, _order: { deadline: 'asc' } },
+				},
+				subtitle: '#{identifier}',
+				href: CASE_HREF,
+				viewAll: CASES,
+				emptyText: 'No cases found',
+			},
+		},
+		{
+			id: 'procest_deadline_alerts_widget',
+			config: {
+				// Board DqNextcloudDashboard: "number · case type" under the title; the
+				// case type is extended so its title reads, not its uuid.
+				source: {
+					register: 'dossiq',
+					schema: 'case',
+					params: {
+						...OPEN,
+						deadline: { lte: '@today+3d' },
+						_extend: ['caseType'],
+						_order: { deadline: 'asc' },
+					},
+				},
+				limit: 10,
+				meta: ['#{identifier}', '{caseType.title}'],
+				// DASH-V1-001b: overdue (deadline ascending, so the most overdue first)
+				// reads red, today and the next three days amber; each also in words.
+				due: { field: 'deadline', ...DUE, soonWithin: 3 },
+				href: CASE_HREF,
+				viewAll: CASES,
+				emptyText: 'No deadline alerts',
+			},
+		},
+		{
+			id: 'procest_stalled_cases_widget',
+			config: {
+				// Idle by `lastActivityAt`, the moment someone last worked on the case, as
+				// the in-app Stalled cases card reads it (menu-layout.simple.json), with
+				// the register's virtual `daysSinceActivity` as the count. Not
+				// `@self.lastUserActivity`: OpenRegister leaves it empty on every case an
+				// import or an example set wrote, so the widget listed any such case with
+				// a dash for its idle time (board DqNextcloudDashboard draws "31 dagen stil").
+				source: {
+					register: 'dossiq',
+					schema: 'case',
+					params: {
+						...OPEN,
+						lastActivityAt: { lt: '@today-7d' },
+						_extend: ['calculations'],
+						_order: { lastActivityAt: 'asc' },
+					},
+				},
+				limit: 5,
+				subtitle: '{daysSinceActivity} days idle',
+				href: CASE_HREF,
+				viewAll: CASES,
+				emptyText: 'All cases active',
+			},
+		},
+		{
+			id: 'procest_task_reminders_widget',
+			config: {
+				source: {
+					...MY_TASKS,
+					params: {
+						scope: 'assigned',
+						isTerminal: 'false',
+						dueBefore: '@today+3d',
+						sort: 'due',
+					},
+				},
+				limit: 10,
+				// Board DqNextcloudDashboard: "zaak N · priority" under the title.
+				meta: ['Case {subject.identifier}', '{priority}'],
+				valueLabels: {
+					priority: {
+						low: 'Low',
+						normal: 'Normal',
+						high: 'High',
+						urgent: 'Urgent',
+					},
+				},
+				due: { field: 'dueAt', ...DUE },
+				href: TASK_HREF,
+				viewAll: TASKS,
+				emptyText: 'No task reminders',
+			},
+		},
+		{ id: 'procest_start_case_widget', component: StartCaseWidget },
+	],
 	{
-		id: 'procest_cases_overview_widget',
-		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, _order: { deadline: 'asc' } } },
-			subtitle: '#{identifier}',
-			href: CASE_HREF,
-			viewAll: CASES,
-			emptyText: 'No cases found',
+		appId: 'dossiq',
+		dashboard: { register: (id, mount) => mounts.set(id, mount) },
+		setup(app) {
+			app.use(pinia)
+			app.config.globalProperties.t = t
+			app.config.globalProperties.n = n
 		},
 	},
-	{
-		id: 'procest_deadline_alerts_widget',
-		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _order: { deadline: 'asc' } } },
-			limit: 10,
-			due: { field: 'deadline', ...DUE },
-			href: CASE_HREF,
-			viewAll: CASES,
-			emptyText: 'No deadline alerts',
-		},
-	},
-	{
-		id: 'procest_stalled_cases_widget',
-		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, '@self': { lastUserActivity: { lt: '@today-7d', orNull: true } }, _order: { '@self.lastUserActivity': 'asc' } } },
-			limit: 5,
-			subtitle: '{@self.lastUserActivity|days} days inactive',
-			href: CASE_HREF,
-			viewAll: CASES,
-			emptyText: 'All cases active',
-		},
-	},
-	{
-		id: 'procest_task_reminders_widget',
-		config: {
-			source: { ...MY_TASKS, params: { scope: 'assigned', isTerminal: 'false', dueBefore: '@today+3d', sort: 'due' } },
-			limit: 10,
-			due: { field: 'dueAt', ...DUE },
-			href: TASK_HREF,
-			viewAll: TASKS,
-			emptyText: 'No task reminders',
-		},
-	},
-	{ id: 'procest_start_case_widget', component: StartCaseWidget },
-], {
-	appId: 'dossiq',
-	dashboard: { register: (id, mount) => mounts.set(id, mount) },
-	setup(app) {
-		app.use(pinia)
-		app.config.globalProperties.t = t
-		app.config.globalProperties.n = n
-	},
-})
+)
 
 /**
  * Link the library stylesheet (css/nextcloud-vue.css, copied there by the
@@ -107,8 +166,13 @@ registerNcDashboardWidgets([
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 function linkLibraryStylesheet(version) {
-	const href = generateFilePath('dossiq', 'css', 'nextcloud-vue.css') + (version ? '?v=' + encodeURIComponent(version) : '')
-	if (document.querySelector('link[data-dossiq-library-css]') || document.querySelector('link[href*="/dossiq/css/nextcloud-vue.css"]')) {
+	const href =
+		generateFilePath('dossiq', 'css', 'nextcloud-vue.css')
+		+ (version ? '?v=' + encodeURIComponent(version) : '')
+	if (
+		document.querySelector('link[data-dossiq-library-css]')
+		|| document.querySelector('link[href*="/dossiq/css/nextcloud-vue.css"]')
+	) {
 		return
 	}
 	const link = document.createElement('link')

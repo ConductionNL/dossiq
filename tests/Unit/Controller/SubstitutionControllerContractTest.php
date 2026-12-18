@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\SubstitutionController
  *
  * @uses \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class SubstitutionControllerContractTest extends TestCase {
 

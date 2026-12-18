@@ -154,7 +154,6 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 
 #### Scenario: a fee shillinq could not price is not a fee that is owed
 
-@e2e exclude backend/data: needs a shillinq request whose stored amount is unreadable, and shillinq's write paths refuse to create one; asserted in CasePaymentStateTest
 
 - **GIVEN** a case whose payment request shillinq reports as indeterminate
 - **WHEN** the projection is derived
@@ -163,7 +162,6 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 
 #### Scenario: a request this app cannot parse is not a waiver
 
-@e2e exclude backend/data: a malformed leaf item cannot be produced through the browser; asserted in CasePaymentStateTest
 
 - **GIVEN** a case whose only payment request cannot be parsed
 - **WHEN** the projection is derived

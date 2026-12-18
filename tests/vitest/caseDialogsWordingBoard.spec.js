@@ -12,16 +12,34 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
+import { fold } from './support/foldSource.js'
 
-const source = (name) => fs.readFileSync(path.resolve(__dirname, '../../src/dialogs', `${name}.vue`), 'utf8')
+function source(name) {
+	return fs.readFileSync(
+		path.resolve(__dirname, '../../src/dialogs', `${name}.vue`),
+		'utf8',
+	)
+}
 const dutch = (key) => nl.translations[key]
 
 describe('case dialogs in the words of DqCaseDialogs', () => {
 	it.each([
-		['CaseSplitDialog', 'What you tick moves to the new case.', 'Wat je aanvinkt gaat naar de nieuwe zaak.'],
-		['CaseCopyDialog', 'The copy gets its own case number.', 'De kopie krijgt een eigen zaaknummer.'],
-		['CrossDomainLookupDialog', 'Only whether an open case exists elsewhere, and who to call.', 'Alleen of er elders een lopende zaak is, en wie je kunt bellen.'],
+		[
+			'CaseSplitDialog',
+			'What you tick moves to the new case.',
+			'Wat je aanvinkt gaat naar de nieuwe zaak.',
+		],
+		[
+			'CaseCopyDialog',
+			'The copy gets its own case number.',
+			'De kopie krijgt een eigen zaaknummer.',
+		],
+		[
+			'CrossDomainLookupDialog',
+			'Only whether an open case exists elsewhere, and who to call.',
+			'Alleen of er elders een lopende zaak is, en wie je kunt bellen.',
+		],
 	])('%s opens with one short line', (name, key, words) => {
 		expect(source(name)).toContain(`'${key}'`)
 		expect(dutch(key)).toBe(words)
@@ -30,12 +48,22 @@ describe('case dialogs in the words of DqCaseDialogs', () => {
 	it('titles the version move as the menu does and shows the current version in a notice', () => {
 		const move = source('CaseVersionMoveDialog')
 		expect(move).toContain(":name=\"t('dossiq', 'To another version')\"")
-		expect(move).toMatch(/<NcNoteCard v-if="current.version" type="info"/)
-		expect([dutch('To another version'), dutch('Version to move to'), dutch('Move the case')]).toEqual(['Naar een andere versie', 'Versie om naar te gaan', 'Zaak verplaatsen'])
+		expect(fold(move)).toMatch(/<NcNoteCard v-if="current.version" type="info"/)
+		expect([
+			dutch('To another version'),
+			dutch('Version to move to'),
+			dutch('Move the case'),
+		]).toEqual([
+			'Naar een andere versie',
+			'Versie om naar te gaan',
+			'Zaak verplaatsen',
+		])
 	})
 
-	it('uses the board\'s words for merge and lookup', () => {
-		expect(dutch('Search the case to merge into')).toBe('Zoek de zaak om in op te gaan')
+	it("uses the board's words for merge and lookup", () => {
+		expect(dutch('Search the case to merge into')).toBe(
+			'Zoek de zaak om in op te gaan',
+		)
 		expect(dutch('Look up')).toBe('Opzoeken')
 	})
 })

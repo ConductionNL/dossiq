@@ -88,7 +88,6 @@ informatieobject with that type and the case's addressees. A decision Decidiq's
 flow step concluded about a dossiq case SHALL become the case's ZGW besluit.
 
 #### Scenario: A flow mail shows on the case
-@e2e exclude Needs a live OpenRegister flow sending mail; FlowEmailSentListenerTest covers the listener with the real event.
 
 - **GIVEN** a flow that mails `indiener@example.org` about case C
 - **WHEN** the mail is sent
@@ -102,7 +101,6 @@ flow step concluded about a dossiq case SHALL become the case's ZGW besluit.
 - **THEN** case C's dossier SHALL hold an informatieobject of type T for that file
 
 #### Scenario: A document for another app's object is left alone
-@e2e exclude Covered by DocumentGeneratedListenerTest.
 
 - **GIVEN** Filinq generates a document for an object that is not a dossiq case
 - **THEN** dossiq SHALL file nothing
@@ -123,9 +121,35 @@ names a case field the case does not hold. When nobody handles the request it
 SHALL refuse with a message saying Filinq is required.
 
 #### Scenario: Without Filinq the button says so
-@e2e exclude The e2e environment runs with Filinq; CaseDocumentGenerationServiceTest covers the refusal.
 
 - **GIVEN** Filinq is not installed
 - **WHEN** a user generates a document on a case
 - **THEN** the request SHALL fail with a message that generating a document needs Filinq
 - **AND** nothing SHALL be filed
+
+### Requirement: REQ-FNO-006 A decision a flow raises about a case names the body its case type declares
+
+A case type MAY declare a `governanceBody`: the decidiq governance body under
+which the decisions a flow raises about its cases are decided. Every save of a
+case SHALL carry its case type's `governanceBody` on the case, and SHALL clear
+it when the case type declares none; nobody sets it by hand. decidiq's
+`decidiq.request-decision` step, when the step itself names no body, decides
+under the body the case carries. A case type that declares none keeps decidiq's
+fail-closed refusal, which names the missing body (decision 30 Nov 2026,
+option a).
+
+#### Scenario: A flow-raised decision can be decided under the declared body
+@e2e tests/e2e/case-flow-live-journeys.spec.ts
+
+- **GIVEN** the flow's case type declares an operations-domain governance body
+- **AND** a case of that type walks the shipped `Case behandeling` flow
+- **WHEN** the flow raises a decision about the case in decidiq
+- **THEN** the decision SHALL name that governance body
+- **AND** concluding it SHALL move the run on to the next step
+
+#### Scenario: The case follows its type
+@e2e exclude CaseGovernanceBodyListenerTest covers the stamp on every save.
+
+- **GIVEN** a case carries the governance body of its case type
+- **WHEN** the case is saved under a case type that declares none
+- **THEN** the case SHALL carry no governance body

@@ -12,21 +12,26 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\PageAssets;
+use OCP\L10N\IFactory;
+use OCP\Util;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+
+require_once __DIR__ . '/../../../Support/RecordingOcUtil.php';
 
 /**
  * The funnel is an instance with the three calls, and nothing else in `lib/`
  * calls Nextcloud's page-asset API statically.
  *
  * `\OCP\Util::addScript()` reaches into the server (`OC_Util`,
- * `OC\AppScriptDependency`), which a unit test process does not load, so the
- * calls themselves are not run here; the callers guard on that already.
+ * `OC\AppScriptDependency`), which a unit test process does not load, so
+ * `addScript()` is not run here; the callers guard on that already. `addStyle()`
+ * and `addTranslations()` run against a recording `OC_Util` and a fake server.
  *
  * @covers \OCA\Dossiq\Service\Support\PageAssets
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class PageAssetsTest extends TestCase {
 
@@ -81,4 +86,66 @@ final class PageAssetsTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $offenders);
 	}//end testNothingElseCallsTheStaticApi()
+	/**
+	 * `addTranslations()` hands the app to Nextcloud, which asks the l10n
+	 * factory for its language and queues that catalogue as a script.
+	 *
+	 * @return void
+	 */
+	public function testAddTranslationsQueuesTheAppCatalogue(): void {
+		$server = \OC::$server;
+		$asked = [];
+		\OC::$server = new class ($asked) {
+			/**
+			 * @param array<int, string> $asked Services asked for, by reference.
+			 */
+			public function __construct(private array &$asked) {
+			}
+
+			/**
+			 * @param string $name Service name.
+			 *
+			 * @return object
+			 */
+			public function get(string $name): object {
+				$this->asked[] = $name;
+				return new class {
+					/**
+					 * @param string $app App id.
+					 *
+					 * @return string
+					 */
+					public function findLanguage(string $app): string {
+						return 'nl-' . $app;
+					}
+				};
+			}
+		};
+
+		$scripts = new \ReflectionProperty(Util::class, 'scripts');
+		$before = $scripts->getValue();
+		try {
+			(new PageAssets())->addTranslations(application: 'pageassetsapp');
+			$queued = $scripts->getValue();
+		} finally {
+			$scripts->setValue(null, $before);
+			\OC::$server = $server;
+		}
+
+		self::assertSame(expected: [IFactory::class], actual: $asked);
+		self::assertSame(expected: ['pageassetsapp/l10n/nl-pageassetsapp'], actual: $queued['pageassetsapp'] ?? null);
+	}//end testAddTranslationsQueuesTheAppCatalogue()
+
+	/**
+	 * `addStyle()` hands the app and the file through to Nextcloud unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAddStyleHandsTheAppAndFileThrough(): void {
+		\OC_Util::$styles = [];
+
+		(new PageAssets())->addStyle(application: 'dossiq', file: 'dossiq-main');
+
+		self::assertSame(expected: [['dossiq', 'dossiq-main', false]], actual: \OC_Util::$styles);
+	}//end testAddStyleHandsTheAppAndFileThrough()
 }//end class

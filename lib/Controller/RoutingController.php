@@ -225,7 +225,7 @@ class RoutingController extends Controller {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function decodeSteps(mixed $value): array {
 		return (new RowList())->from(value: $value);
@@ -238,7 +238,7 @@ class RoutingController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new ObjectArray())->toArray(value: $value);

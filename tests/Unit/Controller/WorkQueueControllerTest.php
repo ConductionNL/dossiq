@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/werkvoorraad-intelligent-queue/specs/werkvoorraad-intelligent-queue/spec.md
+ * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
 
 declare(strict_types=1);
@@ -278,7 +278,7 @@ class WorkQueueControllerTest extends TestCase {
 		$this->groupManager->method('isAdmin')->with('jan')->willReturn(false);
 		$this->teams->method('teamsOf')->willReturn([]);
 
-		$this->workQueueService->expects($this->never())->method('computeWorkload');
+		$this->workQueueService->expects($this->never())->method('computeTeamWorkload');
 
 		$response = $this->controller->workload();
 
@@ -296,7 +296,7 @@ class WorkQueueControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->mockUser(uid: 'jan'));
 		$this->groupManager->method('isAdmin')->with('jan')->willReturn(false);
 		$this->teams->method('teamsOf')->willThrowException(new \RuntimeException('teams offline'));
-		$this->workQueueService->expects($this->never())->method('computeWorkload');
+		$this->workQueueService->expects($this->never())->method('computeTeamWorkload');
 
 		self::assertSame(expected: 403, actual: $this->controller->workload()->getStatus());
 	}//end testWorkloadReturns403WhenTheTeamsCannotBeReadForANonCoordinator()
@@ -315,9 +315,12 @@ class WorkQueueControllerTest extends TestCase {
 		$this->groupManager->method('displayNamesInGroup')->with('team-a')->willReturn(
 			['anouk' => 'Anouk Bakker', 'pieter' => 'Pieter Jansen']
 		);
-		$this->workQueueService->method('computeWorkload')->willReturn([
-			['handler' => 'outsider', 'openCaseCount' => 12],
-			['handler' => 'pieter', 'openCaseCount' => 3],
+		$this->workQueueService->method('computeTeamWorkload')->willReturn([
+			'handlers' => [
+				['handler' => 'outsider', 'openCaseCount' => 12],
+				['handler' => 'pieter', 'openCaseCount' => 3],
+			],
+			'unassigned' => ['openCaseCount' => 0, 'overdueCount' => 0],
 		]);
 		$this->userManager->method('getDisplayName')->willReturnArgument(0);
 
@@ -338,8 +341,8 @@ class WorkQueueControllerTest extends TestCase {
 
 		$fixture = [['handler' => 'jan', 'openCaseCount' => 4], ['handler' => 'gone', 'openCaseCount' => 1]];
 		$this->workQueueService->expects($this->once())
-			->method('computeWorkload')
-			->willReturn($fixture);
+			->method('computeTeamWorkload')
+			->willReturn(['handlers' => $fixture, 'unassigned' => ['openCaseCount' => 2, 'overdueCount' => 1]]);
 		$this->userManager->method('getDisplayName')->willReturnMap([['jan', 'Jan de Vries'], ['gone', null]]);
 
 		$response = $this->controller->workload();
@@ -352,6 +355,7 @@ class WorkQueueControllerTest extends TestCase {
 			],
 			$response->getData()['handlers']
 		);
+		self::assertSame(['openCaseCount' => 2, 'overdueCount' => 1], $response->getData()['unassigned']);
 	}//end testWorkloadReturns200ForCoordinator()
 
 	/**
@@ -369,10 +373,13 @@ class WorkQueueControllerTest extends TestCase {
 		$this->groupManager->method('displayNamesInGroup')->with('team-a')->willReturn(
 			['anouk' => 'Anouk Bakker', 'pieter' => 'Pieter Jansen', 'tim' => 'Tim Mulder']
 		);
-		$this->workQueueService->method('computeWorkload')->willReturn([
-			['handler' => 'beheerder', 'openCaseCount' => 10],
-			['handler' => 'anouk', 'openCaseCount' => 9],
-			['handler' => 'pieter', 'openCaseCount' => 7],
+		$this->workQueueService->method('computeTeamWorkload')->willReturn([
+			'handlers' => [
+				['handler' => 'beheerder', 'openCaseCount' => 10],
+				['handler' => 'anouk', 'openCaseCount' => 9],
+				['handler' => 'pieter', 'openCaseCount' => 7],
+			],
+			'unassigned' => ['openCaseCount' => 0, 'overdueCount' => 0],
 		]);
 		$this->userManager->method('getDisplayName')->willReturnArgument(0);
 
@@ -389,7 +396,7 @@ class WorkQueueControllerTest extends TestCase {
 		$user = $this->mockUser('admin-alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn(true);
-		$this->workQueueService->method('computeWorkload')->willThrowException(new \RuntimeException('boom'));
+		$this->workQueueService->method('computeTeamWorkload')->willThrowException(new \RuntimeException('boom'));
 
 		$response = $this->controller->workload();
 

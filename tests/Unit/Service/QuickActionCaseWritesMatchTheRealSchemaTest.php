@@ -102,6 +102,7 @@ class QuickActionCaseWritesMatchTheRealSchemaTest extends TestCase {
 			'logger' => $this->createMock(LoggerInterface::class),
 			'dates' => $dates,
 			'timerService' => null,
+			'relations' => null,
 		];
 		if (class_exists(CaseTypeReferenceResolver::class) === true) {
 			$available['caseTypes'] = new CaseTypeReferenceResolver(store: new CaseTypeStore(settingsService: $settings));
@@ -131,7 +132,22 @@ class QuickActionCaseWritesMatchTheRealSchemaTest extends TestCase {
 		$this->assertSame([], (new RealSchemaValidator())->errors(slug: 'case', payload: $this->saved[0]));
 		$this->assertSame(self::CASE_TYPE_ID, $this->saved[0]['caseType']);
 		$this->assertSame(self::INITIAL_STATUS_ID, $this->saved[0]['status']);
+		$this->assertSame('person', $this->saved[0]['initiatorType']);
+		$this->assertSame('999993653', $this->saved[0]['initiatorSourceId']);
+		$this->assertSame('phone', $this->saved[0]['intakeChannel']);
+		$this->assertSame([], array_diff(array_keys($this->saved[0]), array_keys(self::caseProperties())), 'every key the case is written with is a case schema property');
 	}//end testANewCaseFromAContactFitsTheRealCaseSchema()
+
+	/**
+	 * The properties the shipped case schema declares.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function caseProperties(): array {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/dossiq_register.json'), true);
+
+		return ($register['components']['schemas']['case']['properties'] ?? []);
+	}//end caseProperties()
 
 	/**
 	 * A complaint fits the case schema.
@@ -148,6 +164,8 @@ class QuickActionCaseWritesMatchTheRealSchemaTest extends TestCase {
 		$this->assertNotSame([], $this->saved);
 		$this->assertSame([], (new RealSchemaValidator())->errors(slug: 'case', payload: $this->saved[0]));
 		$this->assertSame(self::CASE_TYPE_ID, $this->saved[0]['caseType']);
+		$this->assertSame('999993653', $this->saved[0]['initiatorSourceId']);
+		$this->assertSame([], array_diff(array_keys($this->saved[0]), array_keys(self::caseProperties())), 'every key the complaint is written with is a case schema property');
 	}//end testAComplaintFitsTheRealCaseSchema()
 
 	/**

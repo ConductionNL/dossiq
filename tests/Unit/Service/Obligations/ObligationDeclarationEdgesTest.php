@@ -197,4 +197,24 @@ class ObligationDeclarationEdgesTest extends TestCase {
 			$this->declaration->blocksStatus(obligation: ['state' => 'open', 'blocks' => ['', ' ']], statusId: '', isClosing: false)
 		);
 	}//end testEntriesAreTrimmedAndBlanksNeverMatch()
+
+	/**
+	 * Only `withdraw` withdraws; any other value keeps the case blocked.
+	 *
+	 * @return void
+	 */
+	public function testOnlyWithdrawReleasesTheCase(): void {
+		$kinds = $this->declaration->kindsFor(
+			caseType: ['obligationKinds' => [
+				['kind' => 'fee', 'whenUnmet' => 'withdraw'],
+				['kind' => 'advice', 'whenUnmet' => 'Withdraw'],
+				['kind' => 'permit', 'whenUnmet' => 'release'],
+			]]
+		);
+
+		self::assertSame(
+			['fee' => 'withdraw', 'advice' => 'stay', 'permit' => 'stay'],
+			array_map(static fn (array $kind): string => $kind['whenUnmet'], $kinds)
+		);
+	}//end testOnlyWithdrawReleasesTheCase()
 }//end class

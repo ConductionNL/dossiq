@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Pipelinq;
 
 use OCA\Dossiq\Kernel\Contracts\CorrespondenceLanguageConsumerInterface;
+use Override;
 
 /**
  * Which language to write to a party in, and why that one.
@@ -29,7 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\CorrespondenceLanguageConsumerInterface;
  * a different sentence from "this party asked for Dutch", and on a letter it is
  * the difference between a decision and an assumption.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
  */
 class CorrespondenceLanguageConsumer implements CorrespondenceLanguageConsumerInterface {
 
@@ -59,8 +60,9 @@ class CorrespondenceLanguageConsumer implements CorrespondenceLanguageConsumerIn
 	 *   The tag, the rule that produced it, whether the party actually stated
 	 *   one, and the sentence a surface renders.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
+	#[Override]
 	public function forParty(string $partyId): array {
 		$answer = $this->gateway->ask(
 			class: PipelinqGateway::CORRESPONDENCE_LANGUAGE,
@@ -126,7 +128,7 @@ class CorrespondenceLanguageConsumer implements CorrespondenceLanguageConsumerIn
 	 * @param bool $stated Whether the party stated a preference.
 	 *
 	 * @return string The sentence.
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-the-language-to-write-to-a-party-in-comes-from-the-resolver-with-its-reason-req-plq-06
 	 */
 	public function sentenceFor(string $language, string $rule, bool $stated): string {
 		if ($stated === true) {

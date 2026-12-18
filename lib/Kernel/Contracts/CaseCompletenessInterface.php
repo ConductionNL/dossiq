@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use OCP\IUser;
-
 /**
  * Contract of CaseCompleteness.
  *
@@ -38,14 +36,13 @@ use OCP\IUser;
 interface CaseCompletenessInterface {
 
 	/**
-	 * The completeness answer of one case for one reader, who must already be allowed to read it.
+	 * The completeness answer of one case for the signed-in reader, who must already be allowed to read it.
 	 *
 	 * @param string $caseId The case uuid.
-	 * @param IUser  $user   The reader.
 	 *
 	 * @return array<string, mixed>|null The answer (see check()), or null when the case is not found.
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
-	public function forCase(string $caseId, IUser $user): ?array;
+	public function forCase(string $caseId): ?array;
 }//end interface

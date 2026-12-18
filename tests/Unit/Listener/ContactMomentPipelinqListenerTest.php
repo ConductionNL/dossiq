@@ -29,7 +29,7 @@ use RuntimeException;
  * pipelinq's leaf is a recorder, with the signature of
  * `OCA\Pipelinq\Integration\ContactMomentLeafProvider::create()`.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
  */
 class ContactMomentPipelinqListenerTest extends TestCase {
 

@@ -62,6 +62,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  * @uses \OCA\Dossiq\Repair\InitializeSettings
  * @uses \OCA\Dossiq\Sections\SettingsSection
+ * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
+ * @uses \OCA\Dossiq\Settings\AdminSettings
+ * @uses \OCA\Dossiq\Settings\AdminSettingsReads
+ * @uses \OCA\Dossiq\Settings\AdminTabState
  */
 class BespokeServiceRegistrarTest extends TestCase {
 
@@ -196,19 +200,22 @@ class BespokeServiceRegistrarTest extends TestCase {
 	 */
 	public function testTheDashboardControllerIsBuilt(): void {
 		$asked = [];
-		$controller = $this->factories[DashboardController::class](
-			$this->recordingContainer(
-				services: [
-					'OCP\\IRequest' => $this->createMock(IRequest::class),
-					'OCP\\AppFramework\\Services\\IInitialState' => $this->createMock(IInitialState::class),
-					'OCP\\IAppConfig' => $this->createMock(IAppConfig::class),
-					'OCP\\EventDispatcher\\IEventDispatcher' => $this->createMock(IEventDispatcher::class),
-				],
-				asked: $asked
-			)
+		$container = $this->recordingContainer(
+			services: [
+				'OCP\\IRequest' => $this->createMock(IRequest::class),
+				'OCP\\AppFramework\\Services\\IInitialState' => $this->createMock(IInitialState::class),
+				'OCP\\IAppConfig' => $this->createMock(IAppConfig::class),
+				'OCP\\EventDispatcher\\IEventDispatcher' => $this->createMock(IEventDispatcher::class),
+			],
+			asked: $asked
 		);
+		$controller = $this->factories[DashboardController::class]($container);
 
 		$this->assertInstanceOf(DashboardController::class, $controller);
+		// The public entry points reach OpenRegister's public-page resolver
+		// through the container; a controller built without it 404s every
+		// /public/... page.
+		$this->assertSame($container, (new \ReflectionProperty(DashboardController::class, 'container'))->getValue($controller));
 		$this->assertSame(
 			['OCP\\IRequest', 'OCP\\AppFramework\\Services\\IInitialState', 'OCP\\IAppConfig', 'OCP\\EventDispatcher\\IEventDispatcher'],
 			$asked

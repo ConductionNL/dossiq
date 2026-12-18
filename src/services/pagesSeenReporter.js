@@ -39,7 +39,7 @@ export function pagesSeenUrl(caseId, documentRef) {
  * @param {number}   [options.delay]     How long to wait for more pages before posting, in ms.
  * @param {(review: object) => void} [options.onSaved]   Called with the saved review (with `unseen`) after each post.
  * @param {(error: Error) => void} [options.onError]   Called with the error when a post fails.
- * @return {{displayed: (page: number, count?: number) => void, flush: () => Promise<object|null>, reported: () => Array<number>}} The reporter.
+ * @return {{displayed: (page: number, count?: number) => void, flush: () => Promise<object|null>, settle: () => Promise<void>, reported: () => Array<number>}} The reporter.
  *
  * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
@@ -54,6 +54,7 @@ export function createPagesSeenReporter({
 	let pending = new Set()
 	let pageCount = null
 	let timer = null
+	const inFlight = new Set()
 
 	/**
 	 * Post what is pending, if anything.
@@ -75,6 +76,23 @@ export function createPagesSeenReporter({
 		if (pageCount !== null) {
 			body.pageCount = pageCount
 		}
+		const sending = post(pages, body)
+		inFlight.add(sending)
+		try {
+			return await sending
+		} finally {
+			inFlight.delete(sending)
+		}
+	}
+
+	/**
+	 * Post one report.
+	 *
+	 * @param {Array<number>} pages The pages it reports.
+	 * @param {object}        body  The request body.
+	 * @return {Promise<object|null>} The saved review, or null when the post failed.
+	 */
+	async function post(pages, body) {
 		try {
 			const { data } = await axios.post(
 				pagesSeenUrl(caseId, documentRef),
@@ -88,6 +106,20 @@ export function createPagesSeenReporter({
 			onError(error)
 			return null
 		}
+	}
+
+	/**
+	 * Send what is pending and wait until every report of this viewing has been answered.
+	 *
+	 * A report stores the whole review row, so another write about the same document (a
+	 * marking, an assessment) waits for this first: posted side by side, the report read
+	 * the row before the other write stored it and saved its older copy over it.
+	 *
+	 * @return {Promise<void>} Resolves once nothing is pending or on its way.
+	 */
+	async function settle() {
+		await flush()
+		await Promise.allSettled([...inFlight])
 	}
 
 	/**
@@ -120,6 +152,7 @@ export function createPagesSeenReporter({
 	return {
 		displayed,
 		flush,
+		settle,
 		reported: () => [...reported].sort((a, b) => a - b),
 	}
 }

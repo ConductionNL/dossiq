@@ -198,7 +198,7 @@ class StoppingRuleMet {
 	 *
 	 * @throws RefusedException When the entry cannot be written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function audit(string $caseId, array $context, string $userId): void {
 		$objectService = $this->settingsService->getObjectService();

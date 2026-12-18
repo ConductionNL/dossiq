@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses   \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class OpenApiDocumentTest extends TestCase {
 
@@ -75,7 +76,7 @@ class OpenApiDocumentTest extends TestCase {
 		}
 
 		$routed   = [];
-		$declared = require dirname(__DIR__, 4).'/appinfo/routes.php';
+		$declared = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require dirname(__DIR__, 4).'/appinfo/routes.php');
 		$urls     = array_map(static fn (array $route): string => self::shape(path: '/'.ltrim((string) $route['url'], '/')), $declared['routes']);
 		$this->assertSame(expected: [], actual: array_values(array_diff($protocol, $urls)), message: 'documented protocol paths without a route');
 		foreach ($declared['routes'] as $route) {
@@ -114,4 +115,16 @@ class OpenApiDocumentTest extends TestCase {
 	private static function shape(string $path): string {
 		return (string) preg_replace('#\{[^}]+\}#', '{}', $path);
 	}//end shape()
+
+	/**
+	 * A request path under the app root, even behind index.php, reads as the app-relative path.
+	 *
+	 * @return void
+	 */
+	public function testARequestPathUnderTheAppRootIsMadeAppRelative(): void {
+		$paths = new StandardProtocolPaths();
+
+		$this->assertSame(expected: '/api/zgw/zaken/v1/zaken', actual: $paths->appRelative(path: '/index.php/apps/dossiq/api/zgw/zaken/v1/zaken'));
+		$this->assertSame(expected: '/api/cases', actual: $paths->appRelative(path: 'api/cases'));
+	}//end testARequestPathUnderTheAppRootIsMadeAppRelative()
 }//end class

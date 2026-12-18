@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MappedObjectCalls {
 	/**
@@ -52,7 +52,7 @@ final class MappedObjectCalls {
 	 *
 	 * @throws \Throwable When the object cannot be found.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function find(object $objectService, string $uuid, array $mapping): mixed {
 		return $objectService->find(
@@ -73,7 +73,7 @@ final class MappedObjectCalls {
 	 *
 	 * @throws \Throwable When the object cannot be saved.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(object $objectService, array $data, array $mapping, ?string $uuid=null): mixed {
 		return $objectService->saveObject(
@@ -93,7 +93,7 @@ final class MappedObjectCalls {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function delete(object $objectService, string $uuid): void {
 		$objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
@@ -109,7 +109,7 @@ final class MappedObjectCalls {
 	 *
 	 * @throws \Throwable When OpenRegister fails the lock for any other reason.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function lock(object $objectService, string $uuid): bool {
 		try {
@@ -131,7 +131,7 @@ final class MappedObjectCalls {
 	 *
 	 * @throws \Throwable When OpenRegister fails the unlock.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unlock(object $objectService, string $uuid): void {
 		$objectService->unlockObject(new UnlockRequest(identifier: $uuid));

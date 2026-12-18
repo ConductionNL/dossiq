@@ -148,12 +148,23 @@ class CaseOpeningDefaultsListenerTest extends TestCase {
 	}//end testWhatTheWriterGaveIsKept()
 
 	/**
-	 * A type with no defaults, a case without a type and another schema write nothing.
+	 * A type with no level still opens the case closed, never as openbaar (CM-19a).
+	 *
+	 * @return void
+	 */
+	public function testATypeWithoutALevelOpensTheCaseClosed(): void {
+		self::assertSame(
+			expected: ['confidentiality' => 'zaakvertrouwelijk'],
+			actual: $this->create(payload: ['caseType' => 'bare'])->getModifiedData()
+		);
+	}//end testATypeWithoutALevelOpensTheCaseClosed()
+
+	/**
+	 * A case without a type and another schema write nothing.
 	 *
 	 * @return void
 	 */
 	public function testNothingToFillWritesNothing(): void {
-		self::assertSame(expected: [], actual: $this->create(payload: ['caseType' => 'bare'])->getModifiedData());
 		self::assertSame(expected: [], actual: $this->create(payload: ['title' => 'No type'])->getModifiedData());
 		self::assertSame(expected: [], actual: $this->create(payload: ['caseType' => 'woo'], schemaId: 'task-schema-id')->getModifiedData());
 	}//end testNothingToFillWritesNothing()

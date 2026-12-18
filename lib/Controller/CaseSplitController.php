@@ -11,7 +11,7 @@
  * parties off a case, so it needs the same authority as editing it.
  * `#[NoAdminRequired]` with no per-object guard is an IDOR, and this one would
  * let anybody move somebody else's file onto a case of their own
- * ({@see CaseAccessGuard}, ADR-005 Rule 3). The service checks the chosen ids
+ * ({@see CaseAccessQuestion}, ADR-005 Rule 3). The service checks the chosen ids
  * against the case a second time, because an id is not an authorisation.
  *
  * @category Controller
@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseSplitExecutorInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -64,7 +64,7 @@ class CaseSplitController extends Controller {
 	 * @param string           $appName     The app name.
 	 * @param IRequest         $request     The request.
 	 * @param CaseSplitExecutorInterface $splits    Carries out the plan CaseSplitPlan builds.
-	 * @param CaseAccessGuardInterface  $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface  $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession     $userSession The session.
 	 * @param LoggerInterface  $logger      The logger.
 	 *
@@ -76,7 +76,7 @@ class CaseSplitController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseSplitExecutorInterface $splits,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

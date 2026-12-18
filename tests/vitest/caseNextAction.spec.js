@@ -21,8 +21,8 @@
  *  - a controller method with no route in `appinfo/routes.php` 404s at
  *    runtime while looking like a working endpoint in the diff.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/task-management/spec.md
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/task-management/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 
 import fs from 'fs'

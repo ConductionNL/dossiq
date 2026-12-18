@@ -41,7 +41,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 
 declare(strict_types=1);
@@ -51,11 +51,12 @@ namespace OCA\Dossiq\Service\Milestone;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\MilestoneScheduleInterface;
 use OCA\Dossiq\Service\WorkingDayCalculator;
+use Override;
 
 /**
  * Projects the milestone timeline of one case.
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 class MilestoneSchedule implements MilestoneScheduleInterface {
 
@@ -90,7 +91,7 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	 *
 	 * @return array<string, DateTimeImmutable> The date each milestone is due, by identifier.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function project(array $definitions, DateTimeImmutable $caseStart, array $reached = []): array {
 		$ordered = $this->ordered(definitions: $definitions);
@@ -167,8 +168,9 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	 *
 	 * @return string[] The identifiers on the cycle, in the order they chain, or [].
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
+	#[Override]
 	public function cycle(array $definitions): array {
 		$search = new CycleSearch(byIdentifier: $this->byIdentifier(definitions: $definitions));
 		foreach (array_keys($search->byIdentifier) as $identifier) {
@@ -197,7 +199,7 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	 *
 	 * @return string The owner's user id, or '' when the definition names no role.
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function ownerOf(array $definition, array $case, array $roleHolders = []): string {
 		$role = trim((string)($definition['ownerRole'] ?? ''));

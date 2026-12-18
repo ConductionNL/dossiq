@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * the workload shows is the workload scope's answer.
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class WorkQueueController extends Controller {
 	/**
@@ -62,7 +62,7 @@ class WorkQueueController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -163,7 +163,7 @@ class WorkQueueController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function workload(): JSONResponse {
@@ -182,10 +182,11 @@ class WorkQueueController extends Controller {
 		}
 
 		try {
+			$workload = $this->workQueueService->computeTeamWorkload();
 			$handlers = $this->scope->withDisplayNames(
-				handlers: $this->scope->ofTeams(teamGroupIds: $teamGroupIds, handlers: $this->workQueueService->computeWorkload())
+				handlers: $this->scope->ofTeams(teamGroupIds: $teamGroupIds, handlers: $workload['handlers'])
 			);
-			return new JSONResponse(['handlers' => $handlers]);
+			return new JSONResponse(['handlers' => $handlers, 'unassigned' => $workload['unassigned']]);
 		} catch (\Throwable $e) {
 			$this->logger->error('WorkQueue: workload failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Failed to compute workload'], Http::STATUS_INTERNAL_SERVER_ERROR);

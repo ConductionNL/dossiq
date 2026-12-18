@@ -22,8 +22,8 @@
   Registered in src/registry.js as `CaseAiFeaturesPanel` and wired as a
   `component:` sidebar tab on CaseDetail in src/manifest.json.
 
-  @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-request-that-reads-a-document-carries-the-reference-and-a-refusal-is-shown-as-one-req-aic-03
-  @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
+  @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-request-that-reads-a-document-carries-the-reference-and-a-refusal-is-shown-as-one-req-aic-03
+  @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
 -->
 <template>
 	<div class="case-ai-features" data-testid="case-ai-features">
@@ -312,8 +312,10 @@ function emptyRuns(features) {
  * @return {string} The sentence to show.
  */
 function askFailure(error) {
-	return String(error?.response?.data?.error ?? '')
+	return (
+		String(error?.response?.data?.error ?? '')
 		|| t('dossiq', 'The assistant did not answer.')
+	)
 }
 
 /**
@@ -421,7 +423,7 @@ export default {
 		 * Read the features, the group and the documents once.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
+		 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
 		 */
 		async load() {
 			this.loading = true
@@ -472,7 +474,7 @@ export default {
 		 *
 		 * @param {object} prompt The prompt, as hermiq holds it.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
+		 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
 		 */
 		async ask(prompt) {
 			this.tracker.dismiss('question', 'superseded')
@@ -526,7 +528,7 @@ export default {
 		 * @param {object} feature The feature.
 		 * @param {string} field The field name.
 		 * @return {string} The id.
-		 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-request-that-reads-a-document-carries-the-reference-and-a-refusal-is-shown-as-one-req-aic-03
+		 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-request-that-reads-a-document-carries-the-reference-and-a-refusal-is-shown-as-one-req-aic-03
 		 */
 		fieldId(feature, field) {
 			return `case-ai-${this.objectId || 'unknown'}-${feature.slug}-${field}`
@@ -537,13 +539,18 @@ export default {
 		 *
 		 * @param {object} feature The feature.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+		 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
 		 */
 		async run(feature) {
 			const state = this.runs[feature.slug]
 			const slot = `feature:${feature.slug}`
 			this.tracker.dismiss(slot, 'superseded')
-			Object.assign(state, { busy: true, refusal: null, failed: false, output: '' })
+			Object.assign(state, {
+				busy: true,
+				refusal: null,
+				failed: false,
+				output: '',
+			})
 			try {
 				const answer = await runFeatureOnDocument(runRequest(feature, state))
 				state.output = String(answer?.output ?? '')

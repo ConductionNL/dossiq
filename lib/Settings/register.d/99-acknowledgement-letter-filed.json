@@ -10,6 +10,8 @@
         "version": "1.74.0",
         "properties": {
           "acknowledgementDuty": {
+            "title": "Acknowledgement of receipt",
+            "description": "Whether this case owes an acknowledgement of receipt, and whether it was met. A failed send is a state here rather than a line in the application log, because somebody has to perform the duty by hand once the retries run out.",
             "properties": {
               "documentId": {
                 "type": "string",

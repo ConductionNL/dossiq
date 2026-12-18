@@ -54,7 +54,9 @@ async function seedPerson(displayName: string): Promise<string> {
 		const schemas = await api.get(`${PARTIES_BASE}/schemas?_limit=1000`)
 		expect(schemas.ok(), await schemas.text()).toBeTruthy()
 		const body = await schemas.json()
-		const person = (body.results ?? body).find((schema: any) => schema.slug === 'brpPerson')
+		const person = (body.results ?? body).find(
+			(schema: any) => schema.slug === 'brpPerson',
+		)
 		expect(person, 'the brpPerson party schema is installed').toBeTruthy()
 		personSchemaId = String(person.id)
 		// The register is read off the instance, not assumed: brpPerson ships
@@ -62,15 +64,20 @@ async function seedPerson(displayName: string): Promise<string> {
 		// and there is no register called `brp`.
 		const registers = await api.get(`${PARTIES_BASE}/registers?_limit=1000`)
 		expect(registers.ok(), await registers.text()).toBeTruthy()
-		const holder = ((await registers.json()).results ?? []).find((register: any) =>
-			(register.schemas ?? []).map(String).includes(personSchemaId))
+		const holder = ((await registers.json()).results ?? []).find(
+			(register: any) =>
+				(register.schemas ?? []).map(String).includes(personSchemaId),
+		)
 		expect(holder, 'a register holds the brpPerson schema').toBeTruthy()
 		personRegister = String(holder.slug ?? holder.id)
 	}
-	const created = await api.post(`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: { displayName, name: { surname: displayName } },
-	})
+	const created = await api.post(
+		`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { displayName, name: { surname: displayName } },
+		},
+	)
 	expect(created.ok(), await created.text()).toBeTruthy()
 	const id = objectId(await created.json())
 	seededPeople.push(id)
@@ -91,9 +98,12 @@ test.afterAll(async () => {
 		data: { value: null },
 	})
 	for (const id of seededPeople) {
-		await api.delete(`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}/${id}`, {
-			headers: { requesttoken: token },
-		})
+		await api.delete(
+			`${PARTIES_BASE}/objects/${personRegister}/${personSchemaId}/${id}`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 	}
 	await cleanupRunObjects(api, token)
 	await api.dispose()
@@ -157,7 +167,9 @@ test.describe('the case files list columns', () => {
 		// The three columns sit in the Columns chooser, off by default. The
 		// choice is a stored user preference, so an earlier run may have left
 		// them on: tick only what is off, or a second run hides them again.
-		await expect(page.getByRole('row', { name: new RegExp(RUN_PREFIX) })).toBeVisible()
+		await expect(
+			page.getByRole('row', { name: new RegExp(RUN_PREFIX) }),
+		).toBeVisible()
 		await page
 			.getByTestId('cn-files-browser-columns')
 			.getByRole('button')
@@ -165,7 +177,9 @@ test.describe('the case files list columns', () => {
 			.click()
 		for (const key of ['documentType', 'direction', 'partyName']) {
 			const item = page.getByTestId(`cn-files-browser-column-${key}`)
-			if ((await item.locator('input[type="checkbox"]').isChecked()) === false) {
+			if (
+				(await item.locator('input[type="checkbox"]').isChecked()) === false
+			) {
 				await item.click()
 			}
 		}

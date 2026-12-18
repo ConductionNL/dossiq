@@ -13,11 +13,14 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const page = read('src/manifest.d/68-departments.json').pages.find((entry) => entry.id === 'Departments')
-const role = read('lib/Settings/register.d/61-mandaat-matrix.json').components.schemas.organisatieRol
+const page = read('src/manifest.d/68-departments.json').pages.find(
+	(entry) => entry.id === 'Departments',
+)
+const role = read('lib/Settings/register.d/61-mandaat-matrix.json').components
+	.schemas.organisatieRol
 
 describe('the departments tree', () => {
-	it('reads each group\'s parent from the organisation roles', () => {
+	it("reads each group's parent from the organisation roles", () => {
 		expect(page.config.folderSidebar.parentsFrom).toEqual({
 			register: 'dossiq',
 			schema: 'organisatieRol',
@@ -36,9 +39,14 @@ describe('the departments tree', () => {
 	})
 
 	it('names the team lead in the heading of a selected team, from the role', () => {
-		expect(page.config.folderSidebar.headingParts).toEqual([{ field: 'teamLead', text: 'team lead {value}', format: 'user' }])
-		expect(role.properties.teamLead).toMatchObject({ type: 'string', referenceType: 'nextcloud-user' })
-		const nl = read('l10n/nl.json').translations
+		expect(page.config.folderSidebar.headingParts).toEqual([
+			{ field: 'teamLead', text: 'team lead {value}', format: 'user' },
+		])
+		expect(role.properties.teamLead).toMatchObject({
+			type: 'string',
+			referenceType: 'nextcloud-user',
+		})
+		const nl = read('l10n/source/nl.json').translations
 		expect(nl['team lead {value}']).toBe('teamleider {value}')
 	})
 })

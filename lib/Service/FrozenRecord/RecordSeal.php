@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\FrozenRecord;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Kernel\Contracts\RecordSealInterface;
+use Override;
 
 /**
  * A SHA-256 over a canonical form of the sealed fields.
@@ -64,6 +65,7 @@ class RecordSeal implements RecordSealInterface {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function seal(FreezeDefinition $definition, array $record, ?DateTimeImmutable $moment = null): array {
 		return [
 			'algorithm' => self::ALGORITHM,
@@ -114,7 +116,7 @@ class RecordSeal implements RecordSealInterface {
 	 *
 	 * @return string The hex digest.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function hash(array $fields, array $record): string {
 		$sealed = [];

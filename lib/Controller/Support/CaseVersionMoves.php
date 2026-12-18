@@ -21,14 +21,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -37,7 +37,7 @@ use OCP\IUserSession;
  * Moves a case along its case type's versions, for a caller who may write it.
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseVersionMoves {
 
@@ -45,14 +45,14 @@ class CaseVersionMoves {
 	 * Constructor.
 	 *
 	 * @param CaseVersionMoveInterface $move        What a move would change, and the move.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession             $userSession The session.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseVersionMoveInterface $move,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -69,7 +69,7 @@ class CaseVersionMoves {
 	 * @return IUser|null The caller, or null when they may not.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function writer(string $caseId): ?IUser {
 		return (new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard))->writer(caseId: $caseId);
@@ -84,7 +84,7 @@ class CaseVersionMoves {
 	 * @return array<string, mixed> The options, with `preview` when a target is named.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function options(string $caseId, string $target): array {
 		$answer = $this->move->options(caseId: $caseId);
@@ -106,7 +106,7 @@ class CaseVersionMoves {
 	 * @return array<string, mixed> What was applied.
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function move(string $caseId, string $target, string $reason, IUser $actor): array {
 		return $this->move->move(caseId: $caseId, targetCaseTypeId: $target, reason: $reason, actorUid: $actor->getUID());

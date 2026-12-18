@@ -10,7 +10,7 @@
  * IT MOCKS AXIOS AND NOT THE SERVICE, so the requests made (and not made) are
  * what is asserted.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
  */
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -176,14 +176,21 @@ describe('caseAiFeaturesApi', () => {
 	})
 
 	it('reads a missing feature, a non-true availability and a half answer', () => {
-		expect(whereItRuns(null)).toBe('Unavailable: hermiq does not offer this feature here.')
-		expect(whereItRuns({ available: 'true', provider: 'P', residency: 'R' }))
-			.toBe('Unavailable: hermiq does not offer this feature here.')
-		expect(whereItRuns({ available: true, provider: 'P' }))
-			.toBe('hermiq did not say which provider runs this, or where.')
-		expect(whereItRuns({ available: true, provider: ' ', residency: 'R' }))
-			.toBe('hermiq did not say which provider runs this, or where.')
-		expect(whereItRuns({ available: true, provider: ' P ', residency: ' R ' })).toBe('P, runs in R')
+		expect(whereItRuns(null)).toBe(
+			'Unavailable: hermiq does not offer this feature here.',
+		)
+		expect(
+			whereItRuns({ available: 'true', provider: 'P', residency: 'R' }),
+		).toBe('Unavailable: hermiq does not offer this feature here.')
+		expect(whereItRuns({ available: true, provider: 'P' })).toBe(
+			'hermiq did not say which provider runs this, or where.',
+		)
+		expect(whereItRuns({ available: true, provider: ' ', residency: 'R' })).toBe(
+			'hermiq did not say which provider runs this, or where.',
+		)
+		expect(
+			whereItRuns({ available: true, provider: ' P ', residency: ' R ' }),
+		).toBe('P, runs in R')
 	})
 
 	it('answers null, not an empty list, when the features cannot be read', async () => {

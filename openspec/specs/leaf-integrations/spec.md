@@ -23,7 +23,6 @@ This requirement covers the Mail-sidebar **button surface only**; the automatic 
 - **AND** no other Dossiq schema SHALL be offered
 
 #### Scenario: Prefill from the email, identity left blank
-@e2e exclude the prefill is the Mail sidebar's own substitution over an envelope this repository does not own; what dossiq decides is the template, asserted in `tests/Unit/LeafIntegrationDeclarationsTest.php::testNoTemplatePrefillsAnIdentity` and read back from the store in the scenario above
 
 - **WHEN** the user clicks create-case on an email with subject "Kapotte lantaarnpaal Dorpsstraat"
 - **THEN** the create dialog SHALL open with `title` = "Kapotte lantaarnpaal Dorpsstraat", `description` = the 600-char plain-text preview, `intakeChannel` = "email", and `startDate` = the email's date
@@ -50,27 +49,21 @@ Dossiq MUST NOT add a second Talk surface to the case page. One already shipped:
 - **THEN** `case.configuration.linkedTypes` SHALL carry `talk`, and the leaves it already carried SHALL still be there
 
 #### Scenario: The case page keeps one Talk surface
-@e2e exclude structural; asserted in `tests/Unit/LeafIntegrationDeclarationsTest.php` and by the absence of a `talk` widget in `src/manifest.json`
 
 - **WHEN** a caseworker opens a case detail
 - **THEN** exactly one surface SHALL offer to start or open a conversation
 
 ### Requirement: REQ-LEAF-103 — Forms citizen intake creates cases through the intake conventions
 
-Dossiq MUST add an optional `intakeFormRef` string property to the `caseType` schema, and a Forms submission listener + `FormsIntakeService` (`lib/Service/FormsIntakeService.php`) that, for submissions of a bound form, creates a `case` of that `caseType` with the caseType's initial status, `intakeChannel: "forms"`, and `startDate` set to the submission date — so the materialised `deadline` calculation (`dateAdd(startDate, @ref.caseType.processingDeadline)`) starts the statutory clock. The case MUST be created through `FormsIntakeService`, never by a raw `ObjectService` insert from the frontend. Submissions of forms not bound by any `caseType.intakeFormRef` MUST create nothing.
-
-The service MUST re-check the form hash on every row the store hands back, rather than trusting the filter. A store that does not recognise a filter key answers the whole register, confidently and with no error, and the first row of that answer would open a case of a type nobody bound.
-
-Neither the listener nor the service MAY import or type hint a class from `OCA\Forms`. The app is optional, and a type hint on a class the instance does not have is a fatal when the container builds the listener rather than a feature that is quietly missing.
+Dossiq MUST add an optional `intakeFormRef` string property to the `caseType` schema, and a Forms submission listener + `FormsIntakeService` (`lib/Service/FormsIntakeService.php`) that, for submissions of a bound form, creates a `case` of that `caseType` with the caseType's initial status and `intakeChannel: "forms"`. The case MUST be created through `FormsIntakeService`, never by a raw `ObjectService` insert from the frontend. Submissions of forms not bound by any `caseType.intakeFormRef` MUST create nothing.
 
 #### Scenario: Bound form submission opens a case
-@e2e exclude no Forms app is installed on the e2e rig, so a submission cannot be made; covered by `tests/Unit/Service/FormsIntakeServiceTest.php::testABoundFormOpensACaseOfThatType` and `::testTheClockStartsAtTheSubmission`
 
 - **WHEN** a citizen submits the Forms form whose hash matches a caseType's `intakeFormRef`
-- **THEN** a case of that caseType SHALL exist with the caseType's initial status, `intakeChannel` = "forms", and a `startDate` of the submission date
+- **THEN** a case of that caseType SHALL exist with the caseType's initial status and `intakeChannel` = "forms"
+- **AND** the service SHALL have written no `startDate` of its own
 
 #### Scenario: Unbound form submission is inert
-@e2e exclude same rig limit; covered by `tests/Unit/Service/FormsIntakeServiceTest.php::testAnUnboundFormOpensNothing` and `::testAStoreThatIgnoresTheFilterOpensNothing`
 
 - **WHEN** a form whose hash matches no `intakeFormRef` receives a submission
 - **THEN** no case SHALL be created and no error SHALL be logged above info level
@@ -112,7 +105,6 @@ It is a section rather than a body widget with a layout entry, which the design 
 - **THEN** the Deck integration surface SHALL allow linking or creating a board for ad-hoc case coordination
 
 #### Scenario: Tasks are not mirrored
-@e2e exclude structural; asserted in `tests/Unit/LeafIntegrationDeclarationsTest.php::testNoCodePathLinksTasksToDeck`, which greps `lib/` for the shapes a real Deck call takes and asserts the searched-file count
 
 - **WHEN** a `task` record is created or completed by the workflow engine
 - **THEN** no Deck card SHALL be created or changed by Dossiq code
@@ -124,7 +116,55 @@ Every value Dossiq declares in any schema's `configuration.linkedTypes` MUST be 
 There is exactly one exception, and it MUST be declared as such rather than removed: `mail`. The leaf and its PHP provider are both called `email`. `mail` is a separate literal that OpenRegister's Mail sidebar filters on, so it is a sentinel in the same list and in a different vocabulary. Removing it on the grounds that it resolves to no leaf would silently take away both the link button and the create button.
 
 #### Scenario: Every value resolves or is named
-@e2e exclude structural; asserted in `tests/Unit/LeafIntegrationDeclarationsTest.php::testEveryLinkedTypeResolves`, which reads the ids out of the installed library rather than from a list in the test
 
 - **WHEN** every `linkedTypes` value in this repository is checked against the registry
 - **THEN** each SHALL be a registered leaf id, a cross-app registration, or the named `mail` sentinel
+
+### Requirement: A Forms intake case starts its clock by the receipt rule (REQ-LEAF-103)
+
+The service SHALL NOT write `startDate`: the receipt listener sets the receipt and start dates in the same save by the rule every case follows (the receipt day, or the later day the term starts, decision 218), and the materialised `deadline` counts from that start date.
+
+#### Scenario: The clock starts at the submission
+@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/FormsIntakeServiceTest.php::testTheClockStartsAtTheSubmission`
+
+- **GIVEN** a Forms form bound by a caseType's `intakeFormRef`
+- **WHEN** a citizen submits it
+- **THEN** the service SHALL have written no `startDate` of its own
+- **AND** the receipt and start dates SHALL be set in the same save by the receipt rule
+
+### Requirement: A Forms intake case is written through the form submit (REQ-LEAF-103)
+
+The case SHALL be written through OpenRegister's form submit with the case type's `intakeFormMapping`, and through the object service where OpenRegister has no form submit.
+
+#### Scenario: The case goes through the form submit with the case type's mapping
+
+- **GIVEN** a bound form whose caseType carries an `intakeFormMapping`
+- **WHEN** a citizen submits it
+- **THEN** the case SHALL be written through OpenRegister's form submit with that mapping
+
+#### Scenario: Without the form submit the mapped answers are saved
+
+- **GIVEN** an OpenRegister without the form submit
+- **WHEN** a citizen submits a bound form
+- **THEN** the case SHALL be saved through the object service with the mapped answers
+
+### Requirement: The Forms intake re-checks the form hash on every row (REQ-LEAF-103)
+
+The service MUST re-check the form hash on every row the store hands back, rather than trusting the filter. A store that does not recognise a filter key answers the whole register, confidently and with no error, and the first row of that answer would open a case of a type nobody bound.
+
+#### Scenario: A store that ignores the filter opens nothing
+
+- **GIVEN** a store that answers the whole register when asked for one form hash
+- **WHEN** a form bound by no caseType receives a submission
+- **THEN** no case SHALL be created
+
+### Requirement: The Forms intake loads no Forms class (REQ-LEAF-103)
+
+The listener and the service SHALL NOT import or type hint a class from `OCA\Forms`. The app is optional, and a type hint on a class the instance does not have is a fatal when the container builds the listener rather than a feature that is quietly missing.
+
+#### Scenario: The listener builds on an instance without Forms
+@e2e exclude shown by the Forms app absent scenario of REQ-LEAF-103 on the e2e rig, which has no Forms app
+
+- **GIVEN** an instance where the `forms` app is not installed
+- **WHEN** the container builds dossiq's listeners
+- **THEN** no class from `OCA\Forms` SHALL be loaded and nothing SHALL fail

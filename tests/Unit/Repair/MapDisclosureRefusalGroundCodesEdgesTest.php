@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 

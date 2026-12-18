@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Publication\WithheldEntries
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CasePublicationStateTest extends TestCase {
 

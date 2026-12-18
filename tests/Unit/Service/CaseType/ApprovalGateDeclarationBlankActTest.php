@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for ApprovalGateDeclaration on a blank act.
  *
  * @covers \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
+ * @uses \OCA\Dossiq\Service\Support\RowList
  */
 class ApprovalGateDeclarationBlankActTest extends TestCase {
 

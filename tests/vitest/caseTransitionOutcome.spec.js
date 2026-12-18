@@ -14,7 +14,7 @@
  * what it does with the answer: warn, and still close and refresh, because
  * the move itself happened.
  *
- * @spec openspec/changes/transition-reports-failed-actions/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -95,7 +95,10 @@ describe('the case-page lifecycle menu', () => {
 			label: 'Start behandeling',
 			disabled: false,
 		})
-		wrapper.vm.values = { ...wrapper.vm.values, reason: 'Alle stukken zijn binnen.' }
+		wrapper.vm.values = {
+			...wrapper.vm.values,
+			reason: 'Alle stukken zijn binnen.',
+		}
 		await wrapper.vm.confirm()
 		await flushPromises()
 		return wrapper

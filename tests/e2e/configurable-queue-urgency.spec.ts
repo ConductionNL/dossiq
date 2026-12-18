@@ -174,7 +174,10 @@ test.describe('configurable-queue-urgency', () => {
 
 	// @e2e openspec/specs/werkvoorraad-intelligent-queue/spec.md#scenario-urgency-is-the-default-sort
 	test('Urgency is the default, and it ranks by the score', async ({ page }) => {
-		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs the view to select its sort option: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
+		test.fixme(
+			!VIEW_OVERRIDES_APPLIED,
+			'needs the view to select its sort option: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2',
+		)
 		await openMyWork(page)
 		await expectSort(page, 'Urgency')
 
@@ -202,7 +205,10 @@ test.describe('configurable-queue-urgency', () => {
 	test('every seeded card carries a pill, and the normal tier is no coloured chip', async ({
 		page,
 	}) => {
-		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs the view card layout: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
+		test.fixme(
+			!VIEW_OVERRIDES_APPLIED,
+			'needs the view card layout: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2',
+		)
 		await openMyWork(page)
 
 		// The seeded type's own term decides the tier, so the pill text is read
@@ -224,7 +230,9 @@ test.describe('configurable-queue-urgency', () => {
 
 		await expect(urgencyInput(section, 'queue_critical_days')).toHaveValue('3')
 		await expect(urgencyInput(section, 'queue_warning_days')).toHaveValue('7')
-		await expect(urgencyInput(section, 'queue_priority_weight')).toHaveValue('10')
+		await expect(urgencyInput(section, 'queue_priority_weight')).toHaveValue(
+			'10',
+		)
 		await expect(urgencyInput(section, 'queue_idle_weight')).toHaveValue('0.5')
 	})
 
@@ -242,8 +250,11 @@ test.describe('configurable-queue-urgency', () => {
 		// reload reads the initial state the server renders.
 		await page.waitForTimeout(4_000)
 		const reloaded = await openUrgencySection(page)
-		await expect(urgencyInput(reloaded, 'queue_critical_days')).toHaveValue('5', {
-			timeout: 60_000,
-		})
+		await expect(urgencyInput(reloaded, 'queue_critical_days')).toHaveValue(
+			'5',
+			{
+				timeout: 60_000,
+			},
+		)
 	})
 })

@@ -23,7 +23,9 @@ const ROOT = path.resolve(__dirname, '../..')
  */
 function planItem() {
 	for (const page of manifest.pages) {
-		const found = (page.config?.headerActions || []).find((action) => action.id === 'plan-item')
+		const found = (page.config?.headerActions || []).find(
+			(action) => action.id === 'plan-item',
+		)
 		if (found) {
 			return found
 		}
@@ -35,7 +37,11 @@ describe('a planned item starts at the next working day', () => {
 	const config = planItem().props.config
 
 	it('reads the defaults endpoint as its record, without a summary row', () => {
-		expect(config.summary).toEqual({ source: { url: '/apps/dossiq/api/personal-queue/planned-items/defaults' } })
+		expect(config.summary).toEqual({
+			source: {
+				url: '/apps/dossiq/api/personal-queue/planned-items/defaults',
+			},
+		})
 	})
 
 	it('starts When from it, and the reader can still change it', () => {
@@ -46,6 +52,8 @@ describe('a planned item starts at the next working day', () => {
 
 	it('routes the defaults to their own controller', () => {
 		const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
-		expect(routes).toMatch(/'plannedItemDefaults#show',\s*'url' => '\/api\/personal-queue\/planned-items\/defaults',\s*'verb' => 'GET'/)
+		expect(routes).toMatch(
+			/'plannedItemDefaults#show',\s*'url' => '\/api\/personal-queue\/planned-items\/defaults',\s*'verb' => 'GET'/,
+		)
 	})
 })

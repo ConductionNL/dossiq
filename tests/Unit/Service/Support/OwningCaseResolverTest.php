@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Any lookup that cannot be completed resolves to no case, so the access check that asks denies.
  */
 #[CoversClass(OwningCaseResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 final class OwningCaseResolverTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;
@@ -158,4 +159,36 @@ final class OwningCaseResolverTest extends TestCase {
 		$this->assertNull($resolver->resolveVia('step-2', 'step_schema', 'task', 'task_schema'));
 		$this->assertNull($resolver->resolveVia('unknown', 'step_schema', 'task', 'task_schema'));
 	}//end testABrokenLinkResolvesToNoCase()
+
+	/**
+	 * A chain of links of any length reaches its case; a broken or missing link reaches none.
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAChainOfAnyLengthReachesItsCase(): void {
+		$config = ['register' => '5', 'a_schema' => '30', 'b_schema' => '31', 'c_schema' => '32'];
+		$resolver = $this->resolver(
+			objects: [
+				'a-1' => ['toB' => 'b-1'],
+				'b-1' => ['toC' => ['id' => 'c-1']],
+				'c-1' => ['case' => 'case-9'],
+				'a-2' => ['toB' => 'b-2'],
+				'b-2' => ['toC' => ''],
+				'a-3' => ['toB' => 'b-3'],
+				'b-3' => ['toC' => 'c-3'],
+				'c-3' => ['title' => 'names no case'],
+			],
+			config: $config
+		);
+		$hops = [['schema' => 'a_schema', 'link' => 'toB'], ['schema' => 'b_schema', 'link' => 'toC']];
+
+		$this->assertSame(expected: 'case-9', actual: $resolver->resolveAlong(objectId: 'a-1', hops: $hops, schemaKey: 'c_schema'));
+		$this->assertSame(expected: [['a-1', 5, 30], ['b-1', 5, 31], ['c-1', 5, 32]], actual: $this->finds);
+		$this->assertNull(actual: $resolver->resolveAlong(objectId: 'a-2', hops: $hops, schemaKey: 'c_schema'));
+		$this->assertNull(actual: $resolver->resolveAlong(objectId: 'missing', hops: $hops, schemaKey: 'c_schema'));
+		// The last object is found but names no case: no case, not an empty id.
+		$this->assertNull(actual: $resolver->resolveAlong(objectId: 'a-3', hops: $hops, schemaKey: 'c_schema'));
+	}//end testAChainOfAnyLengthReachesItsCase()
 }//end class

@@ -173,10 +173,16 @@ test.describe('A pause names a reason, and the reason chases', () => {
 		// A GET without the OCS header (or a request token) answers 412 from
 		// Nextcloud's CSRF check, and its body has no `terms`; say so by name
 		// rather than as "cannot read properties of undefined".
-		const response = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
-		expect(response.ok(), `terms of ${caseId} -> ${response.status()}`).toBeTruthy()
+		const response = await api.get(
+			`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
+		expect(
+			response.ok(),
+			`terms of ${caseId} -> ${response.status()}`,
+		).toBeTruthy()
 		return await response.json()
 	}
 
@@ -191,7 +197,7 @@ test.describe('A pause names a reason, and the reason chases', () => {
 		const response = await ask(api, token, cases.reason, REASON)
 		expect(
 			response.ok(),
-			'the ask must succeed on a case with a running term',
+			`the ask must succeed on a case with a running term -> ${response.status()} ${await response.text()}`,
 		).toBeTruthy()
 		expect((await response.json()).suspended).toBe(true)
 
@@ -222,7 +228,10 @@ test.describe('A pause names a reason, and the reason chases', () => {
 				data: { items: ['Bankafschrift'], complete: true },
 			},
 		)
-		expect(resumed.ok(), 'the aanvulling must be accepted').toBeTruthy()
+		expect(
+			resumed.ok(),
+			`the aanvulling must be accepted -> ${resumed.status()} ${await resumed.text()}`,
+		).toBeTruthy()
 
 		const terms = await termsOn(api, cases.resume)
 		expect(

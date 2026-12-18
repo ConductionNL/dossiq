@@ -33,7 +33,8 @@ namespace OCA\Dossiq\Service\Assessment;
 use OCA\Dossiq\Kernel\Contracts\AssessedDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
+use Override;
 
 /**
  * Lists every document under review on a case with its assessment.
@@ -61,12 +62,12 @@ class AssessedDocuments implements AssessedDocumentsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDocumentAssessmentService $assessments Knows which documents of a case are under review.
+	 * @param DocumentAssessments $assessments Knows which documents of a case are under review.
 	 * @param OutstandingDocuments         $outstanding Names the documents that still wait, and titles a document.
 	 * @param SettingsService              $settings    The register and the assessment schema.
 	 */
 	public function __construct(
-		private readonly DisclosureDocumentAssessmentService $assessments,
+		private readonly DocumentAssessments $assessments,
 		private readonly OutstandingDocuments $outstanding,
 		private readonly SettingsService $settings,
 	) {
@@ -87,6 +88,7 @@ class AssessedDocuments implements AssessedDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$waiting = array_fill_keys(array_column($this->outstanding->forCase(caseId: $caseId)['documents'], 'id'), true);
 		$readable = $this->readableAssessments(caseId: $caseId);

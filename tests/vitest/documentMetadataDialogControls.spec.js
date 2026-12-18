@@ -11,7 +11,6 @@
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
-
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -46,24 +45,45 @@ function control(name) {
 	return defineComponent({
 		name,
 		props: [
-			'modelValue', 'inputLabel', 'label', 'options', 'reduce', 'clearable',
-			'required', 'placeholder', 'multiple', 'taggable', 'pushTags', 'size',
-			'value', 'error', 'disabled', 'type',
+			'modelValue',
+			'inputLabel',
+			'label',
+			'options',
+			'reduce',
+			'clearable',
+			'required',
+			'placeholder',
+			'multiple',
+			'taggable',
+			'pushTags',
+			'size',
+			'value',
+			'error',
+			'disabled',
+			'type',
 		],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h('div', {
-				class: name,
-				onClick: () => this.$emit('click'),
-			}, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				'div',
+				{
+					class: name,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	CnIntegrationWidget: { name: 'CnIntegrationWidget', render: () => null },
+	CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcEmptyContent: control('NcEmptyContent'),
-	NcModal: control('NcModal'),
 	NcProgressBar: control('NcProgressBar'),
 	NcSelect: control('NcSelect'),
 	NcTextArea: control('NcTextArea'),
@@ -83,7 +103,6 @@ beforeEach(() => {
 	mockPost.mockResolvedValue({ data: {} })
 	mockPatch.mockResolvedValue({ data: {} })
 })
-
 
 /**
  * Mount the dialog for an upload and let its reads settle.
@@ -192,7 +211,7 @@ describe('DocumentMetadataDialog controls', () => {
 			.find((c) => c.attributes('data-testid') !== 'document-properties-save')
 
 		cancel.vm.$emit('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
 		expect(mockPost).not.toHaveBeenCalled()

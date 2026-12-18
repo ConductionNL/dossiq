@@ -23,9 +23,16 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, one, many, count, vars = {}) =>
+		(count === 1 ? one : many)
+			.replace('%n', String(count))
+			.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
-vi.mock('../../src/services/caseTermsApi.js', () => ({ requestInformation: vi.fn() }))
+vi.mock('../../src/services/caseTermsApi.js', () => ({
+	requestInformation: vi.fn(),
+}))
 
 /**
  * A stand-in for one @nextcloud/vue control.
@@ -36,10 +43,29 @@ vi.mock('../../src/services/caseTermsApi.js', () => ({ requestInformation: vi.fn
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max', 'helperText', 'heading'],
+		props: [
+			'modelValue',
+			'label',
+			'error',
+			'disabled',
+			'variant',
+			'type',
+			'size',
+			'name',
+			'options',
+			'inputLabel',
+			'max',
+			'helperText',
+			'heading',
+			'placeholder',
+		],
 		emits: ['update:modelValue', 'close', 'click'],
 		render() {
-			return h('div', { class: name, onClick: () => this.$emit('click') }, this.$slots.default?.() ?? [])
+			return h(
+				'div',
+				{ class: name, onClick: () => this.$emit('click') },
+				this.$slots.default?.() ?? [],
+			)
 		},
 	})
 }
@@ -53,7 +79,8 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextArea: control('NcTextArea'),
 }))
 
-const { default: AanvullingVragenModal } = await import('../../src/modals/AanvullingVragenModal.vue')
+const { default: AanvullingVragenModal } =
+	await import('../../src/modals/AanvullingVragenModal.vue')
 
 /**
  * Mount the form open on one case.
@@ -102,7 +129,9 @@ describe('AanvullingVragenModal uncovered branches', () => {
 	it('stops after the lifecycle read when it names no case type', async () => {
 		const wrapper = await mountForm()
 		mockGet.mockReset()
-		mockGet.mockResolvedValueOnce({ data: { caseType: '', pauseReasons: [{ key: 'x' }] } })
+		mockGet.mockResolvedValueOnce({
+			data: { caseType: '', pauseReasons: [{ key: 'x' }] },
+		})
 
 		await wrapper.vm.loadCaseTypeLimits()
 
@@ -126,13 +155,51 @@ describe('AanvullingVragenModal uncovered branches', () => {
 	it('names the first missing field, in order, and passes a complete request', async () => {
 		const wrapper = await mountForm()
 
-		expect(wrapper.vm.formRefusal({ items: [], recipient: 'a@b.nl', durationDays: 7, rationale: 'r' }).field).toBe('items')
-		expect(wrapper.vm.formRefusal({ items: ['x'], recipient: '', durationDays: 7, rationale: 'r' }))
-			.toEqual({ field: 'recipient', sentence: 'Name who the request goes to.' })
-		expect(wrapper.vm.formRefusal({ items: ['x'], recipient: 'a@b.nl', durationDays: 0, rationale: 'r' }))
-			.toEqual({ field: 'durationDays', sentence: 'Give the applicant a term of at least one day.' })
-		expect(wrapper.vm.formRefusal({ items: ['x'], recipient: 'a@b.nl', durationDays: 7, rationale: '' }))
-			.toEqual({ field: 'rationale', sentence: 'Say why the information is needed.' })
-		expect(wrapper.vm.formRefusal({ items: ['x'], recipient: 'a@b.nl', durationDays: 7, rationale: 'r' })).toBe(null)
+		expect(
+			wrapper.vm.formRefusal({
+				items: [],
+				recipient: 'a@b.nl',
+				durationDays: 7,
+				rationale: 'r',
+			}).field,
+		).toBe('items')
+		expect(
+			wrapper.vm.formRefusal({
+				items: ['x'],
+				recipient: '',
+				durationDays: 7,
+				rationale: 'r',
+			}),
+		).toEqual({ field: 'recipient', sentence: 'Name who the request goes to.' })
+		expect(
+			wrapper.vm.formRefusal({
+				items: ['x'],
+				recipient: 'a@b.nl',
+				durationDays: 0,
+				rationale: 'r',
+			}),
+		).toEqual({
+			field: 'durationDays',
+			sentence: 'Give the applicant a term of at least one day.',
+		})
+		expect(
+			wrapper.vm.formRefusal({
+				items: ['x'],
+				recipient: 'a@b.nl',
+				durationDays: 7,
+				rationale: '',
+			}),
+		).toEqual({
+			field: 'rationale',
+			sentence: 'Say why the information is needed.',
+		})
+		expect(
+			wrapper.vm.formRefusal({
+				items: ['x'],
+				recipient: 'a@b.nl',
+				durationDays: 7,
+				rationale: 'r',
+			}),
+		).toBe(null)
 	})
 })

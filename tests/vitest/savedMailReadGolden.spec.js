@@ -32,20 +32,32 @@ beforeEach(() => {
 	mockSuccess.mockReset()
 	mockError.mockReset()
 	mockEmit.mockReset()
-	vi.stubGlobal('window', { location: { pathname: '/apps/dossiq/cases/case%201' } })
+	vi.stubGlobal('window', {
+		location: { pathname: '/apps/dossiq/cases/case%201' },
+	})
 })
 
 describe('readFileAsMessage golden', () => {
 	it('takes the last object argument as the node, unwrapping an item', async () => {
 		mockPost.mockResolvedValue({ data: { outcome: 'imported', subject: 's' } })
-		await readFileAsMessage('action', { fileid: 1, basename: 'a.jpg' }, null, 3, { item: { fileId: 8, name: 'b.MSG' } })
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/case%201/files/8/read-as-message')
+		await readFileAsMessage(
+			'action',
+			{ fileid: 1, basename: 'a.jpg' },
+			null,
+			3,
+			{ item: { fileId: 8, name: 'b.MSG' } },
+		)
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case%201/files/8/read-as-message',
+		)
 	})
 
 	it('keeps an argument whose item is not an object as the node itself', async () => {
 		mockPost.mockResolvedValue({ data: { outcome: 'imported' } })
 		await readFileAsMessage({ item: 'x', fileid: 9, fileName: 'c.eml' })
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/case%201/files/9/read-as-message')
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case%201/files/9/read-as-message',
+		)
 		expect(mockSuccess).toHaveBeenCalledWith('Filed as a message: ')
 	})
 
@@ -64,7 +76,9 @@ describe('readFileAsMessage golden', () => {
 
 	it('says a non-mail file holds no message', async () => {
 		await readFileAsMessage({ fileid: 77, basename: 'foto.jpg' })
-		expect(mockError).toHaveBeenCalledWith('This is not a saved mail file, so there is no message in it to read.')
+		expect(mockError).toHaveBeenCalledWith(
+			'This is not a saved mail file, so there is no message in it to read.',
+		)
 	})
 
 	it('says a file off a case is not on a case', async () => {
@@ -74,7 +88,9 @@ describe('readFileAsMessage golden', () => {
 	})
 
 	it('files the message, names its subject and refreshes the page', async () => {
-		mockPost.mockResolvedValue({ data: { outcome: 'imported', subject: 'Bezwaar' } })
+		mockPost.mockResolvedValue({
+			data: { outcome: 'imported', subject: 'Bezwaar' },
+		})
 		await readFileAsMessage(MAIL)
 		expect(mockSuccess).toHaveBeenCalledWith('Filed as a message: Bezwaar')
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
@@ -86,13 +102,16 @@ describe('readFileAsMessage golden', () => {
 		[{ data: { outcome: 'kept' } }, 'This file could not be read as a message.'],
 		[{ data: null }, 'This file could not be read as a message.'],
 		[{}, 'This file could not be read as a message.'],
-	])('shows the reason for an answer that is not a message (%j)', async (answer, sentence) => {
-		mockPost.mockResolvedValue(answer)
-		await readFileAsMessage(MAIL)
-		expect(mockError).toHaveBeenCalledWith(sentence)
-		expect(mockSuccess).not.toHaveBeenCalled()
-		expect(mockEmit).not.toHaveBeenCalled()
-	})
+	])(
+		'shows the reason for an answer that is not a message (%j)',
+		async (answer, sentence) => {
+			mockPost.mockResolvedValue(answer)
+			await readFileAsMessage(MAIL)
+			expect(mockError).toHaveBeenCalledWith(sentence)
+			expect(mockSuccess).not.toHaveBeenCalled()
+			expect(mockEmit).not.toHaveBeenCalled()
+		},
+	)
 
 	it.each([
 		[{ response: { data: { error: 'Refused.' } } }, 'Refused.'],

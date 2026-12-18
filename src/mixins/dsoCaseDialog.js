@@ -13,7 +13,7 @@ import { caseDialogTokenAware } from './caseDialog.js'
  * @param {string} noteField The data field holding the note.
  * @param {function(string, string, string): Promise<unknown>} sendToDso Posts `(caseId, authority, note)` to the DSO route.
  * @return {object} The mixin.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function dsoCaseDialog(noteField, sendToDso) {
 	return {
@@ -30,12 +30,14 @@ export function dsoCaseDialog(noteField, sendToDso) {
 		},
 
 		computed: {
-			/** @spec openspec/changes/vth-cases-run-end-to-end */
+			/** @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end */
 			canSend() {
-				return this.busy === false
+				return (
+					this.busy === false
 					&& this.targetCaseId !== ''
 					&& this.authority.trim() !== ''
 					&& this[noteField].trim() !== ''
+				)
 			},
 		},
 
@@ -44,7 +46,7 @@ export function dsoCaseDialog(noteField, sendToDso) {
 			 * Send the case through the DSO route and show that it went.
 			 *
 			 * @return {Promise<void>}
-			 * @spec openspec/changes/vth-cases-run-end-to-end
+			 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 			 */
 			async send() {
 				if (!this.canSend) {
@@ -54,7 +56,11 @@ export function dsoCaseDialog(noteField, sendToDso) {
 				this.error = ''
 				try {
 					const authority = this.authority.trim()
-					await sendToDso(this.targetCaseId, authority, this[noteField].trim())
+					await sendToDso(
+						this.targetCaseId,
+						authority,
+						this[noteField].trim(),
+					)
 					this.sent = authority
 					this.$emit('done', { authority })
 				} catch (error) {

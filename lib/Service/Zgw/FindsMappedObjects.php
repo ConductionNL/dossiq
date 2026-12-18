@@ -5,7 +5,7 @@
  *
  * The two lookups the ZRC rule helpers share: one object of a mapped schema,
  * and the uuid in a URL or bare value. The using class provides a
- * `$zgwService` property and a `UUID_PATTERN` constant.
+ * `$openRegister` property (an OpenRegisterBridge) and a `UUID_PATTERN` constant.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Zgw
@@ -45,7 +45,7 @@ trait FindsMappedObjects {
 	 * @return mixed The row, or null.
 	 */
 	private function find(string $uuid, array $config): mixed {
-		return $this->zgwService->getObjectService()->find(
+		return $this->openRegister->objectService()->find(
 			$uuid,
 			new ObjectFindOptions(register: $config['sourceRegister'], schema: $config['sourceSchema'])
 		);

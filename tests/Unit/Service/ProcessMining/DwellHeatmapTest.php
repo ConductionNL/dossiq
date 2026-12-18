@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\ProcessMining\DwellHeatmap
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 class DwellHeatmapTest extends TestCase {
 
@@ -70,6 +70,7 @@ class DwellHeatmapTest extends TestCase {
 		$grid = (new DwellHeatmap())->grid(intervals: $intervals, dwellStats: $stats);
 
 		self::assertSame(['2026-W11', '2026-W12', '2026-W13'], $grid['columns']);
+		self::assertSame(expected: ['2026 W11', 'W12', 'W13'], actual: $grid['labels']);
 		self::assertSame(
 			[
 				['statusId' => 'review', 'label' => 'Review', 'values' => [10.0, 100.0, 9.0]],
@@ -110,8 +111,28 @@ class DwellHeatmapTest extends TestCase {
 			dwellStats: [['statusId' => 'a', 'statusName' => 'A']]
 		);
 
-		self::assertSame(['columns' => [], 'rows' => []], $grid);
+		self::assertSame(['columns' => [], 'labels' => [], 'rows' => []], $grid);
 	}//end testSkipsVisitsItCannotPlace()
+
+	/**
+	 * A column names its week short, and its year only on the first column and where a new ISO year starts.
+	 *
+	 * @return void
+	 */
+	public function testLabelsNameTheYearOnlyWhereItStarts(): void {
+		$grid = (new DwellHeatmap())->grid(
+			intervals: [
+				$this->visit(status: 'a', enteredAt: '2026-12-21T10:00:00+00:00', hours: 1.0),
+				$this->visit(status: 'a', enteredAt: '2026-12-28T10:00:00+00:00', hours: 2.0),
+				$this->visit(status: 'a', enteredAt: '2027-01-04T10:00:00+00:00', hours: 3.0),
+				$this->visit(status: 'a', enteredAt: '2027-01-11T10:00:00+00:00', hours: 4.0),
+			],
+			dwellStats: [['statusId' => 'a', 'statusName' => 'A']]
+		);
+
+		self::assertSame(expected: ['2026-W52', '2026-W53', '2027-W01', '2027-W02'], actual: $grid['columns']);
+		self::assertSame(expected: ['2026 W52', 'W53', '2027 W01', 'W02'], actual: $grid['labels']);
+	}//end testLabelsNameTheYearOnlyWhereItStarts()
 
 	/**
 	 * A stat row for a status with no visit in the window gets no row.

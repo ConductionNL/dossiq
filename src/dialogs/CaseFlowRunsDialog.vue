@@ -20,11 +20,16 @@
   `open-modal` carries no object context. Hiding the entry from a handler is
   an affordance; OpenRegister's run page and reads refuse on their own.
 
-  @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+  @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 -->
 <template>
 	<CnDialog
-		:subtitle="t('dossiq', 'Each run opens in OpenRegister with its steps and its variables.')"
+		:subtitle="
+			t(
+				'dossiq',
+				'Each run opens in OpenRegister with its steps and its variables.',
+			)
+		"
 		:name="t('dossiq', 'Flow runs')"
 		size="normal"
 		data-testid="case-flow-runs-dialog"
@@ -39,7 +44,10 @@
 				{{ t('dossiq', 'No flow has run on this case.') }}
 			</p>
 
-			<ul v-else-if="runs.length > 0" class="case-flow-runs__list" data-testid="case-flow-runs-list">
+			<ul
+				v-else-if="runs.length > 0"
+				class="case-flow-runs__list"
+				data-testid="case-flow-runs-list">
 				<li v-for="run in runs" :key="run.uuid" class="case-flow-runs__row">
 					<a
 						:href="flowRunPageUrl(run)"
@@ -102,7 +110,7 @@ export default {
 		 *
 		 * @param {object} run A run row.
 		 * @return {string} The line.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+		 * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 		 */
 		metaOf(run) {
 			const started = run.created ? new Date(run.created).toLocaleString() : ''
@@ -116,7 +124,7 @@ export default {
 		 * because something on the case is not adding up.
 		 *
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+		 * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 		 */
 		async load() {
 			if (!this.targetCaseId) {
@@ -181,7 +189,7 @@ export default {
 }
 
 .case-flow-runs__error {
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 	margin: 0;
 }
 </style>

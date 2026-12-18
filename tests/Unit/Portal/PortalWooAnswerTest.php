@@ -57,6 +57,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\ItemArrivalMarker
  * @uses \OCA\Dossiq\Service\RequestWrite
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Controller\Support\PortalAnswerRead
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalWooAnswerTest extends TestCase {
 

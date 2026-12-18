@@ -275,12 +275,20 @@ class ApplicantMessage {
 	/**
 	 * The first address on the case, or ''.
 	 *
+	 * The applicant's address first: a request filed on the case (`verzoekerEmail`) or an e-mail-shaped
+	 * `initiatorSourceId`, the fields today's case schema declares; the contact lists after that. Read
+	 * from the contact lists alone, no case filed through the intake had an address (live 7 Dec 2026).
+	 *
 	 * @param array<string, mixed> $case The stored case.
 	 *
 	 * @return string The address.
 	 */
 	private function recipientOn(array $case): string {
-		$addresses = $this->contacts->collectAddresses(caseData: $case);
+		$addresses = $this->contacts->applicantAddresses(caseData: $case);
+		if ($addresses === []) {
+			$addresses = $this->contacts->collectAddresses(caseData: $case);
+		}
+
 		if ($addresses === []) {
 			// A resident who reads in the portal is reachable there without
 			// an e-mail address (REQ-WRN-002); the sender puts it in the inbox.

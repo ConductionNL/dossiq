@@ -38,10 +38,11 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
-use OCA\Dossiq\Service\Support\ReferencedUuid;
+use OCA\Dossiq\Service\Support\AfterCommit;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Binds a TermijnInstance to a freshly-created dossiq case.
@@ -78,9 +79,10 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *        without it starts the term at creation exactly as before.
 	 * @param ReceiptMoment $receipt Tells a receipt from a draft save: a draft binds no
 	 *        term, and sending it does (decision 180).
+	 * @param AfterCommit $afterCommit Runs the binding once the case's own write has committed.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		TermServiceInterface $termService,
@@ -91,6 +93,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 		private readonly ?TermResolutionInterface $resolution = null,
 		?IntakeTermStartInterface $intake = null,
 		private readonly ReceiptMoment $receipt = new ReceiptMoment(),
+		private readonly AfterCommit $afterCommit = new AfterCommit(),
 	) {
 		$this->terms = new NewCaseTermBinding(
 			termService: $termService,
@@ -99,19 +102,6 @@ class DeadlineCaseCreatedListener implements IEventListener {
 			intake: $intake,
 		);
 	}//end __construct()
-
-	/**
-	 * The uuid behind a reference, bare or extended.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string The uuid, empty when there is none.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function referenced(mixed $value): string {
-		return (new ReferencedUuid())->inReference(value: $value);
-	}//end referenced()
 
 	/**
 	 * Handle a case-created event.
@@ -123,8 +113,8 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-statutory-term-counts-from-receipt-req-ote-02
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		$payload = $this->createdCase(event: $event);
@@ -137,12 +127,44 @@ class DeadlineCaseCreatedListener implements IEventListener {
 			return;
 		}
 
-		$this->terms->bind(
-			identity: $identity,
-			payload: $payload,
-			resolved: $this->resolvedTerms(caseType: $identity->caseType, context: $this->termContext(payload: $payload))
+		// After the case's transaction commits: binding writes the term instance
+		// and its start event, and holding the case's transaction open for that
+		// kept every other case create waiting on its identifier sequence.
+		$this->afterCommit->run(
+			function () use ($identity, $payload): void {
+				$this->bindAfterCommit(identity: $identity, payload: $payload);
+			}
 		);
 	}//end handle()
+
+	/**
+	 * Bind the new case's terms, once its own write has committed.
+	 *
+	 * The binding answers its own failures; anything else is logged rather
+	 * than thrown, because the case is already stored and the caller must not
+	 * be told it was not.
+	 *
+	 * @param NewCaseIdentity      $identity The case and its case type.
+	 * @param array<string, mixed> $payload  The case as stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function bindAfterCommit(NewCaseIdentity $identity, array $payload): void {
+		try {
+			$this->terms->bind(
+				identity: $identity,
+				payload: $payload,
+				resolved: $this->resolvedTerms(caseType: $identity->caseType, context: $this->termContext(payload: $payload))
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq termijn: the terms of a new case could not be bound',
+				['case' => $identity->caseId, 'caseType' => $identity->caseType, 'exception' => $e]
+			);
+		}
+	}//end bindAfterCommit()
 
 
 
@@ -161,7 +183,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 * @return array{statutory: array<string, mixed>|null, planned: array<string, mixed>|null}
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resolvedTerms(string $caseType, array $context): array {
 		return [
@@ -229,7 +251,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *
 	 * @param array<string, mixed> $payload The case payload.
 	 *
-	 * @return array<string, mixed> The organisation, service and priority.
+	 * @return array<string, mixed> The organisation, service, priority and the case's own fields.
 	 */
 	private function termContext(array $payload): array {
 		// Which term this case actually gets. One case type can carry several:
@@ -238,12 +260,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 		// for five municipalities with five agreed norms. The resolution is
 		// made here, where the case's own values are in hand, and is recorded
 		// on the instance so a disputed date can be explained a year later.
-		return [
-			'organisation' => $this->referenced(value: ($payload['competentAuthority'] ?? null)),
-			'service' => $this->referenced(value: ($payload['procedureType'] ?? null)),
-			'priority' => $this->referenced(value: ($payload['priority'] ?? null)),
-			'caseTypeId' => $this->referenced(value: ($payload['caseType'] ?? null)),
-		];
+		return $this->terms->contextFor(payload: $payload);
 	}//end termContext()
 
 

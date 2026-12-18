@@ -41,6 +41,7 @@ use RuntimeException;
 #[UsesClass(StarterStore::class)]
 #[UsesClass(LanguageMapText::class)]
 #[UsesClass(TranslatedText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class ContentTemplateServiceEdgesTest extends TestCase {
 
 	/**

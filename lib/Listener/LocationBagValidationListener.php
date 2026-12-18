@@ -16,7 +16,7 @@
  * `ObjectUpdatingEvent` (`StoppableEventInterface`) — the same generic
  * object-save event pipeline every dossiq schema save goes through (no
  * dedicated `LocationService` write path exists at HEAD — see
- * `openspec/changes/bag-location-save-validation/design.md` §2). Unlike the
+ * `openspec/changes/archive/2026-07-14-bag-location-save-validation/design.md` §2). Unlike the
  * post-persist `ObjectCreatedEvent`/`ObjectUpdatedEvent` pair
  * `ChecklistRunImmutabilityListener` uses, stopping propagation here
  * prevents the invalid row from ever reaching the database.
@@ -54,6 +54,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reject `location` saves whose `source = bag` claim is malformed, unknown to
@@ -127,6 +128,7 @@ class LocationBagValidationListener implements IEventListener, LocationBagValida
 	 *
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-a-bag-location-is-checked-through-integriq-where-the-check-is-switched-on
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->inspect(...));
 	}//end handle()

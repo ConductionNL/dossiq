@@ -28,11 +28,18 @@ async function answer(verb, url, body) {
 	return next
 }
 vi.mock('@nextcloud/axios', () => ({
-	default: { put: (url, body) => answer('put', url, body), post: (url, body) => answer('post', url, body) },
+	default: {
+		put: (url, body) => answer('put', url, body),
+		post: (url, body) => answer('post', url, body),
+	},
 }))
-vi.mock('@nextcloud/router', async (importOriginal) => ({ ...(await importOriginal()), generateUrl: (url) => '/index.php' + url }))
+vi.mock('@nextcloud/router', async (importOriginal) => ({
+	...(await importOriginal()),
+	generateUrl: (url) => '/index.php' + url,
+}))
 
-const { default: TriageRuleDialog } = await import('../../src/dialogs/TriageRuleDialog.vue')
+const { default: TriageRuleDialog } =
+	await import('../../src/dialogs/TriageRuleDialog.vue')
 
 /**
  * Save through the dialog's own method, on a stand-in for the dialog.
@@ -69,7 +76,12 @@ describe('saving a triage rule', () => {
 			created: await save({}, { data: { id: 'r1' } }),
 			updated: await save({ rule: { id: 'r/2' } }, { data: { id: 'r/2' } }),
 			ruleWithoutId: await save({ rule: {} }, { data: { id: 'r3' } }),
-			refused: await save({}, Object.assign(new Error('422'), { response: { data: { message: 'Name taken' } } })),
+			refused: await save(
+				{},
+				Object.assign(new Error('422'), {
+					response: { data: { message: 'Name taken' } },
+				}),
+			),
 			failed: await save({ rule: { id: 'r4' } }, new Error('offline')),
 		}).toMatchSnapshot()
 	})

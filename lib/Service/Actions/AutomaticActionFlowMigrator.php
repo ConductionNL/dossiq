@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Turns stored automaticAction objects into runnable OpenRegister flows.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterface {
 	use ProjectsOntoFlows;
@@ -75,7 +75,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * @param LoggerInterface $logger Logger.
 	 * @param ActionFlowSteps $flowSteps What each action becomes as flow steps, or why it cannot.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -94,9 +94,9 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 *
 	 * @return array<string, mixed> The summary: total, created, updated, skipped, failed, rows.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -170,7 +170,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 *
 	 * @return array<string, mixed> The summary.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function startSummary(int $total): array {
 		$summary = (new FlowMigrationSummary())->empty(note: '');
@@ -187,7 +187,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * @param ActionMigrationRun $run The pass this action is part of.
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function migrateOne(array $action, ActionMigrationRun $run): array {
 		$marker = $this->marker(action: $action);
@@ -266,35 +266,20 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	}//end flowDocument()
 
 	/**
-	 * Write (or rewrite) the flow, converting a throw into a failed row.
+	 * The log line for an automaticAction whose flow could not be written.
 	 *
-	 * One unusable action must never abort the rest of the migration. Kept over
-	 * the ProjectsOntoFlows copy because the log line names automatic actions.
+	 * Overrides the ProjectsOntoFlows default so the log names automatic
+	 * actions; the write itself, including the draft for a published flow,
+	 * is the trait's.
 	 *
-	 * @param object $flowService OpenRegister's FlowService.
-	 * @param array<string, mixed> $document The flow document.
-	 * @param string $marker The provenance marker.
-	 * @param string|null $uuid The existing flow uuid, or null to create.
+	 * @return string The log message.
 	 *
-	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
-	private function writeFlow(object $flowService, array $document, string $marker, ?string $uuid): array {
-		try {
-			$flow = $flowService->save($document, $uuid);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: could not migrate an automaticAction to a flow',
-				['app' => AppIdentity::APP_ID, 'marker' => $marker, 'exception' => $e->getMessage()]
-			);
-			return ['outcome' => 'failed', 'marker' => $marker, 'detail' => $e->getMessage()];
-		}
+	protected function flowWriteFailureMessage(): string {
+		return 'Dossiq: could not migrate an automaticAction to a flow';
 
-		return [
-			'outcome' => $this->outcomeFor(uuid: $uuid),
-			'marker' => $marker,
-			'detail' => 'flow ' . (string)$flow->getUuid(),
-		];
-	}//end writeFlow()
+	}//end flowWriteFailureMessage()
 
 
 

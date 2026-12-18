@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 
 import { sharedSettingsRead } from '@conduction/nextcloud-vue'
@@ -26,17 +26,27 @@ describe('settings store shared read', () => {
 
 	it('joins the read already in flight instead of sending its own', async () => {
 		let answer
-		axios.get.mockImplementationOnce(() => new Promise((resolve) => {
-			answer = resolve
-		}))
-		const sections = sharedSettingsRead('/index.php/apps/dossiq/api/settings', () => axios.get('/index.php/apps/dossiq/api/settings'))
+		axios.get.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					answer = resolve
+				}),
+		)
+		const sections = sharedSettingsRead(
+			'/index.php/apps/dossiq/api/settings',
+			() => axios.get('/index.php/apps/dossiq/api/settings'),
+		)
 		const store = useSettingsStore()
 		const own = store.fetchSettings()
 		await Promise.resolve()
 		answer({ data: { config: { register: 'dossiq' }, isAdmin: true } })
 		await Promise.all([sections, own])
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect([store.config, store.isAdmin, store.initialized]).toEqual([{ register: 'dossiq' }, true, true])
+		expect([store.config, store.isAdmin, store.initialized]).toEqual([
+			{ register: 'dossiq' },
+			true,
+			true,
+		])
 	})
 
 	it('sends a new read once the earlier one answered', async () => {

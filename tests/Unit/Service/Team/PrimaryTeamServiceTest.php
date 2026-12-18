@@ -33,6 +33,8 @@ use Psr\Log\NullLogger;
  * The Zuiddrecht tree: the municipality, a domain under it, a team under that.
  *
  * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
+ * @uses \OCA\Dossiq\Service\Team\RoleTree
+ * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
 class PrimaryTeamServiceTest extends TestCase {
 
@@ -166,7 +168,7 @@ class PrimaryTeamServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public function testATeamMayIncludeItsSubTeamsInItsQueue(): void {
 		$roles = [
@@ -206,4 +208,45 @@ class PrimaryTeamServiceTest extends TestCase {
 			actual: PrimaryTeamService::queueGroupIdsOfTeams(teams: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-reg']))
 		);
 	}//end testATeamMayIncludeItsSubTeamsInItsQueue()
+
+	/**
+	 * A flagged team role without an id has no sub-teams to name, so its queue holds its own group alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	public function testAFlaggedTeamWithoutAnIdHoldsItsOwnGroupAlone(): void {
+		$roles = [
+			['roleName' => 'Team zonder id', 'ncGroupId' => 'g-noid', 'queueIncludesSubTeams' => true],
+			['id' => 'child', 'roleName' => 'Onderteam', 'ncGroupId' => 'g-child', 'parentRoleId' => ''],
+		];
+
+		$this->assertSame(
+			expected: [['groupId' => 'g-noid', 'name' => 'Team zonder id']],
+			actual: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-noid'])
+		);
+	}//end testAFlaggedTeamWithoutAnIdHoldsItsOwnGroupAlone()
+
+	/**
+	 * Two teams of the same name at the same depth tie: both are teams, in the order the roles are listed.
+	 *
+	 * @return void
+	 */
+	public function testTwoTeamsThatTieKeepTheirListedOrder(): void {
+		$roles = [
+			['id' => 'gemeente', 'roleName' => 'Gemeente Zuiddrecht', 'ncGroupId' => 'zuiddrecht-medewerkers'],
+			['id' => 'loket-noord', 'roleName' => 'Loket', 'ncGroupId' => 'loket-noord', 'parentRoleId' => 'gemeente'],
+			['id' => 'loket-zuid', 'roleName' => 'Loket', 'ncGroupId' => 'loket-zuid', 'parentRoleId' => 'gemeente'],
+		];
+
+		$this->assertSame(
+			expected: ['loket-noord', 'loket-zuid'],
+			actual: array_column(PrimaryTeamService::teams(roles: $roles, userGroupIds: ['loket-noord', 'loket-zuid']), 'groupId')
+		);
+		$this->assertSame(
+			expected: ['loket-zuid', 'loket-noord'],
+			actual: array_column(PrimaryTeamService::teams(roles: array_reverse($roles), userGroupIds: ['loket-noord', 'loket-zuid']), 'groupId')
+		);
+	}//end testTwoTeamsThatTieKeepTheirListedOrder()
 }//end class

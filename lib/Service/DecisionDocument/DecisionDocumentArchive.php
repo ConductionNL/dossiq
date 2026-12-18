@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Exception\RefusedException;
 use RuntimeException;
 
 /**
@@ -41,14 +41,14 @@ use RuntimeException;
  * which delegates `archive()` and `exportAuditPacket()` here.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DecisionDocumentArchive {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService      $stateMachine    The state-machine guard.
+	 * @param DecisionDocumentSteps    $steps           The declared lifecycle's guard, the core's answer to the move and the log (T08).
 	 * @param DecisionDocumentRepository    $repository      Beschikking persistence.
 	 * @param ArchivalAdapterInterface $archivalAdapter The OpenRegister archival adapter.
 	 * @param AuditPacketBuilder       $auditPacket     Verifiable audit-pakket assembly.
@@ -56,7 +56,7 @@ class DecisionDocumentArchive {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionDocumentSteps $steps,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly ArchivalAdapterInterface $archivalAdapter,
 		private readonly AuditPacketBuilder $auditPacket,
@@ -75,7 +75,7 @@ class DecisionDocumentArchive {
 	 * @throws RuntimeException On a missing beschikking or when ZIP support is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T10
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function auditPacket(string $decisionId): string {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
@@ -91,28 +91,27 @@ class DecisionDocumentArchive {
 	 * @return array<string, mixed> The updated beschikking.
 	 *
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
+	 * @throws RefusedException When the decision-document core refuses the move; nothing is ingested then.
 	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function archive(string $decisionId): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->validateTransition($current, 'archived') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
-
+		$stored = $this->steps->prepareArchive(decisionId: $decisionId, decision: $decision);
 		$metadata = $this->tmloMetadata(decision: $decision);
 
 		$fileId = (string)(($decision['compositeContent']['fileId'] ?? ''));
 		$result = $this->archivalAdapter->ingest($decisionId, $fileId, $metadata);
 
 		$decision['archive'] = $this->archiveRecord(result: $result, metadata: $metadata);
-		$decision['currentStatus'] = 'archived';
+		$decision['currentStatus'] = $stored;
 
 		$saved = $this->repository->save(decision: $decision);
-		$this->stateMachine->logTransition($decisionId, $current, 'archived', ['actor' => 'systeem', 'actorType' => 'systeem', 'trigger' => 'automatic']);
+		$this->steps->logArchived(decisionId: $decisionId, from: $current, stored: $stored);
 
 		return $saved;
 	}//end archive()
@@ -125,7 +124,7 @@ class DecisionDocumentArchive {
 	 * @return array<string, string> The TMLO metadata.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function tmloMetadata(array $decision): array {
 		return [
@@ -148,7 +147,7 @@ class DecisionDocumentArchive {
 	 * @return array<string, mixed> The archive record.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function archiveRecord(array $result, array $metadata): array {
 		return [

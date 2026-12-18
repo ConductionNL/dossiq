@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Scoring;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 final class ScoringValue {
 	/**
@@ -41,7 +41,7 @@ final class ScoringValue {
 	 *
 	 * @return float|null The lowest price, or null when none names one.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function lowestPriceOf(array $submissions): ?float {
 		$lowest = null;
@@ -63,7 +63,7 @@ final class ScoringValue {
 	 *
 	 * @return mixed The value, or null.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function caseValue(array $case, string $field): mixed {
 		if (isset($case[$field]) === true) {
@@ -86,7 +86,7 @@ final class ScoringValue {
 	 *
 	 * @return string The reference, else the supplier, else the id.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function labelOf(array $submission): string {
 		foreach (['submissionRef', 'supplier'] as $field) {
@@ -106,7 +106,7 @@ final class ScoringValue {
 	 *
 	 * @return float|null The number, or null.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function numberOf(mixed $value): ?float {
 		if (is_int($value) === true || is_float($value) === true) {
@@ -127,7 +127,7 @@ final class ScoringValue {
 	 *
 	 * @return string The id, or ''.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function idOf(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));

@@ -220,9 +220,25 @@ The case creation form MUST allow optional location selection.
 The location dialog SHALL list every active map layer the organisation configured, check the default ones, and draw the checked ones over the base map, as WMS or WFS by the layer's type in any letter case. The map policy SHALL allow the PDOK service host as an image source.
 
 #### Scenario: the example municipality's layers
-@e2e exclude data and policy pinned by ZuiddrechtMapLayersTest and MapCspRegistrarTest; the dialog is covered by tests/vitest/caseLocationDialog.spec.js
 
 - **GIVEN** the Zuiddrecht example set is installed
 - **WHEN** a handler opens Add location on a case
 - **THEN** the dialog SHALL list "Luchtfoto (PDOK)" and "Omgevingsplan (WMS)", both checked
 - **AND** the browser SHALL be allowed to load their tiles from service.pdok.nl
+
+### Requirement: The location search runs through integriq when it is installed (REQ-LOC-INTEGRIQ-01)
+
+The case location dialog SHALL search addresses through the PDOK proxy of the first installed app among integriq and openconnector, and SHALL check a saved address against the BAG through integriq. Browsers SHALL NOT call PDOK directly. Without either app the dialog SHALL offer the typed-address fields. The saved `case-location` row SHALL have the same fields whichever app answered.
+
+#### Scenario: integriq is installed
+
+- **GIVEN** integriq is installed
+- **WHEN** a handler types "Prinsengracht 12" in the location dialog
+- **THEN** the suggestions SHALL come from `/apps/integriq/api/pdok`
+- **AND** the saved row SHALL carry `formattedAddress`, `addressDesignationId`, `latitude` and `longitude`
+
+#### Scenario: no proxy answers
+
+- **GIVEN** neither integriq nor openconnector answers the address search
+- **WHEN** a handler opens the location dialog
+- **THEN** the dialog SHALL say address search is not available and offer the fields to type the address in

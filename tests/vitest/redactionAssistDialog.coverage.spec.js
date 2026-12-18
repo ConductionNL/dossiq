@@ -21,20 +21,32 @@ vi.mock('@nextcloud/vue', () => ({
 		name: 'NcDialog',
 		props: ['name', 'canClose'],
 		emits: ['closing'],
-		template: '<div><button data-testid="x" @click="$emit(\'closing\')" /><slot /><div class="actions"><slot name="actions" /></div></div>',
+		template:
+			'<div><button data-testid="x" @click="$emit(\'closing\')" /><slot /><div class="actions"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled', 'type'],
 		emits: ['click'],
-		template: '<button :class="type" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :class="type" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div :class="\'note-\' + type"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div :class="\'note-\' + type"><slot /></div>',
+	},
+}))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	CnDialog: { ...(await import('@nextcloud/vue')).NcDialog, name: 'CnDialog' },
 }))
 
-const { default: RedactionAssistDialog } = await import('../../src/dialogs/RedactionAssistDialog.vue')
+const { default: RedactionAssistDialog } =
+	await import('../../src/dialogs/RedactionAssistDialog.vue')
 
-const BASE = '/index.php/apps/dossiq/api/cases/c1/woo/documents/d1/redaction-proposal'
+const BASE =
+	'/index.php/apps/dossiq/api/cases/c1/woo/documents/d1/redaction-proposal'
 const TEXT = 'BSN 123456782 belongs to Jan Jansen.'
 
 /**
@@ -44,7 +56,9 @@ const TEXT = 'BSN 123456782 belongs to Jan Jansen.'
  * @return {Promise<object>} The wrapper.
  */
 async function mountIt(props = {}) {
-	const w = mount(RedactionAssistDialog, { props: { caseId: 'c1', documentRef: 'd1', ...props } })
+	const w = mount(RedactionAssistDialog, {
+		props: { caseId: 'c1', documentRef: 'd1', ...props },
+	})
 	await flushPromises()
 	return w
 }
@@ -81,12 +95,18 @@ beforeEach(() => {
 describe('RedactionAssistDialog template', () => {
 	it('detects what was typed, showing Scanning… while it waits', async () => {
 		const w = await mountIt()
-		expect(button(w, 'Detect redaction candidates').attributes('disabled')).toBeDefined()
+		expect(
+			button(w, 'Detect redaction candidates').attributes('disabled'),
+		).toBeDefined()
 
 		await w.find('textarea').setValue(TEXT)
 		expect(w.text()).toContain(`${TEXT.length} / 12000 characters`)
 		let answer
-		axios.post.mockReturnValueOnce(new Promise((resolve) => { answer = resolve }))
+		axios.post.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		await button(w, 'Detect redaction candidates').trigger('click')
 
 		expect(axios.post).toHaveBeenCalledWith(BASE, { text: TEXT })
@@ -116,13 +136,19 @@ describe('RedactionAssistDialog template', () => {
 		const boxes = w.findAll('input[type="checkbox"]')
 		expect(boxes[0].attributes('disabled')).toBeDefined()
 		expect(boxes[1].attributes('disabled')).toBeUndefined()
-		expect(boxes[1].attributes('aria-label')).toBe('Select redaction candidate name')
+		expect(boxes[1].attributes('aria-label')).toBe(
+			'Select redaction candidate name',
+		)
 
 		await boxes[1].setValue(false)
 		expect(w.vm.selections).toEqual({ 0: true, 1: false })
 
 		let answer
-		axios.post.mockReturnValueOnce(new Promise((resolve) => { answer = resolve }))
+		axios.post.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		await button(w, 'Approve selected').trigger('click')
 		expect(button(w, 'Applying…').attributes('disabled')).toBeDefined()
 		expect(button(w, 'Reject').attributes('disabled')).toBeDefined()
@@ -139,10 +165,17 @@ describe('RedactionAssistDialog template', () => {
 
 	it('says AI assist is unavailable and rejects from the Reject button', async () => {
 		const w = await mountIt({ initialText: TEXT })
-		axios.post.mockResolvedValueOnce({ data: { source: 'rules_only', spans: [{ start: 4, end: 13, category: 'bsn', source: 'rule' }] } })
+		axios.post.mockResolvedValueOnce({
+			data: {
+				source: 'rules_only',
+				spans: [{ start: 4, end: 13, category: 'bsn', source: 'rule' }],
+			},
+		})
 		await button(w, 'Detect redaction candidates').trigger('click')
 		await flushPromises()
-		expect(w.find('.note-info').text()).toBe('AI assist is currently unavailable. Showing rule-based matches only.')
+		expect(w.find('.note-info').text()).toBe(
+			'AI assist is currently unavailable. Showing rule-based matches only.',
+		)
 
 		axios.post.mockResolvedValueOnce({ data: { rejected: true } })
 		await button(w, 'Reject').trigger('click')
@@ -156,24 +189,36 @@ describe('RedactionAssistDialog template', () => {
 
 	it('names the AI failure when it fell back to the rules', async () => {
 		const w = await mountIt()
-		await detectWith(w, { source: 'rules_only_fallback', llmError: 'timeout', spans: [] })
-		expect(w.find('.note-warning').text()).toBe('AI-assisted detection failed (timeout). Falling back to rule-based matches only.')
+		await detectWith(w, {
+			source: 'rules_only_fallback',
+			llmError: 'timeout',
+			spans: [],
+		})
+		expect(w.find('.note-warning').text()).toBe(
+			'AI-assisted detection failed (timeout). Falling back to rule-based matches only.',
+		)
 
 		const blank = await mountIt()
 		await detectWith(blank, { source: 'rules_only_fallback', spans: [] })
-		expect(blank.find('.note-warning').text()).toBe('AI-assisted detection failed (). Falling back to rule-based matches only.')
+		expect(blank.find('.note-warning').text()).toBe(
+			'AI-assisted detection failed (). Falling back to rule-based matches only.',
+		)
 	})
 
 	it('shows a failed detection in an error card and keeps the text', async () => {
 		const w = await mountIt()
 		await w.find('textarea').setValue(TEXT)
-		axios.post.mockRejectedValueOnce({ response: { data: { error: 'Model offline' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { error: 'Model offline' } },
+		})
 		await button(w, 'Detect redaction candidates').trigger('click')
 		await flushPromises()
 
 		expect(w.find('.note-error').text()).toBe('Model offline')
 		expect(w.find('textarea').element.value).toBe(TEXT)
-		expect(button(w, 'Detect redaction candidates').attributes('disabled')).toBeUndefined()
+		expect(
+			button(w, 'Detect redaction candidates').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('closes from the dialog itself', async () => {

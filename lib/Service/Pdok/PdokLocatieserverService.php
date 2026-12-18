@@ -352,7 +352,7 @@ class PdokLocatieserverService {
 
 		$this->cache->set($read->cacheKey, $decoded, $read->ttl);
 
-		$elapsedMs = (int)((microtime(as_float: true) - $read->started) * 1000);
+		$elapsedMs = (int)((microtime(as_float: true) - $read->started) * 1000.0);
 		$this->logger->info(
 			'Dossiq PDOK Locatieserver call',
 			[

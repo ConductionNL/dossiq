@@ -33,6 +33,13 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **WHEN** `GET /api/dossiq/dashboard/termijn-kpi` is called
 - **THEN** the response SHALL return totalZaken, withinTermijnPercent, avgDurationDays, overrunCount, dwangsomTotal, and lastUpdated
 - **AND** the aggregate SHALL be cached and refreshed at least hourly
+- **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
+
+#### Scenario: Quarterly report for one department
+
+- **GIVEN** the case type Omgevingsvergunning names `Vergunningen` as its responsible unit, and Woo-verzoek names none
+- **WHEN** the kwartaalrapport is asked for department `Vergunningen`
+- **THEN** it counts only the terms of Omgevingsvergunning cases: a term's department is the responsible unit of its case's case type
 
 ### Requirement: Progress and days left are computed at read time (REQ-TERM-068)
 
@@ -138,7 +145,6 @@ The deadline dashboard MUST list every notice of default, newest receipt first, 
 The term dashboard SHALL draw "Verloopt het eerst" between the notices of default and the quarterly report: the running terms that end first, each with its case, its end date, the share of the term that has passed and the days left. Progress and days left SHALL be computed at read time, as REQ-TERM-068 requires. The card SHALL NOT be drawn while its source does not answer.
 
 #### Scenario: A controller reads the terms that end first
-@e2e exclude needs the SIG endpoint GET /api/deadlines/ending-first; the configuration is covered by tests/vitest/termijnEndingFirst.spec.js
 - **GIVEN** running terms on several cases
 - **WHEN** a controller opens the term dashboard
 - **THEN** the card lists the soonest ending terms with progress and days left

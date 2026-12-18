@@ -141,7 +141,7 @@ class CaseAssistantService implements CaseAssistantServiceInterface {
 
 		$result = $this->askHermiq(sessionId: $sessionId, turn: $turn, summary: $summary);
 
-		$responseTimeMs = (int)((microtime(true) - $startTime) * 1000);
+		$responseTimeMs = (int)((microtime(true) - $startTime) * 1000.0);
 
 		if ($result['sessionId'] !== '') {
 			$this->config->setUserValue($userId, AppIdentity::APP_ID, $sessionKey, $result['sessionId']);

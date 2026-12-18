@@ -5,11 +5,11 @@
  *
  * A gezinsplan points at its case (`caseId`), a goal at its plan or at a case
  * directly (`case`), an intervention at its plan. Every write on any of them
- * asks {@see CaseAccessGuard::hasCaseMutationAccess()} for that case before
+ * asks {@see CaseAccessQuestion::allowsHandle()} for that case before
  * the store is written. A write naming an existing goal or intervention by id
  * also needs the right to change that record's case, so an id taken from
  * another family's plan is not rewritten through a plan the caller may change.
- * A read of a plan asks {@see CaseAccessGuard::hasCaseReadAccess()} for its
+ * A read of a plan asks {@see CaseAccessQuestion::allowsRead()} for its
  * case the same way, before the goals and interventions are read. A plan
  * without a case has nothing to check and is neither read nor written.
  *
@@ -36,9 +36,10 @@ namespace OCA\Dossiq\Service\SociaalDomein;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\FamilyPlanAccessInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\IUserSession;
+use Override;
 
 /**
  * The access check every family plan read and write runs first.
@@ -51,14 +52,14 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 * Constructor.
 	 *
 	 * @param SociaalDomeinStore $store           The one reader of these schemas.
-	 * @param CaseAccessGuard    $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface    $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession       $userSession     The session.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SociaalDomeinStore $store,
-		private readonly CaseAccessGuard $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -70,6 +71,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-write-on-a-family-plan-needs-the-right-to-change-its-case
 	 */
+	#[Override]
 	public function currentUid(): string {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -93,6 +95,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-write-on-a-family-plan-needs-the-right-to-change-its-case
 	 */
+	#[Override]
 	public function planWrite(string $planId, string $recordSchema = '', string $recordId = ''): int {
 		$plan = $this->store->read(schema: CasePlanReview::SCHEMA, id: $planId);
 		if ($plan === null) {
@@ -139,6 +142,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-an-intervention-serves-a-goal-of-its-own-plan
 	 */
+	#[Override]
 	public function goalOnPlan(string $planId, string $goalId): int {
 		if ($goalId === '') {
 			return Http::STATUS_OK;
@@ -164,6 +168,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-write-on-a-family-plan-needs-the-right-to-change-its-case
 	 */
+	#[Override]
 	public function goalWrite(string $goalId): int {
 		$goal = $this->store->read(schema: CasePlanGoals::SCHEMA, id: $goalId);
 		if ($goal === null) {
@@ -186,6 +191,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-family-plan-is-read-only-by-whoever-may-read-its-case
 	 */
+	#[Override]
 	public function planRead(string $planId): int {
 		$plan = $this->store->read(schema: CasePlanReview::SCHEMA, id: $planId);
 		if ($plan === null) {
@@ -204,6 +210,7 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 *
 	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-family-plan-is-read-only-by-whoever-may-read-its-case
 	 */
+	#[Override]
 	public function caseRead(string $caseId): int {
 		return $this->caseCheck(write: false, caseId: trim($caseId));
 	}//end caseRead()
@@ -248,8 +255,8 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 		}
 
 		$allowed = match ($write) {
-			true => $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user),
-			false => $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user),
+			true => $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user),
+			false => $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user),
 		};
 
 		if ($allowed === false) {

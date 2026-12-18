@@ -20,7 +20,7 @@
  * dropped on every write and read back as zero.
  *
  * MUTATION-CHECKED 2026-09-18, five of them, each reddening the named test:
- *   - dropping the `hasCaseMutationAccess` branch reddens
+ *   - dropping the `allowsHandle` branch reddens
  *     testSomebodyElsesInspectionIsRefused;
  *   - not calling `queueTranscriptionIfSpoken()` reddens
  *     testAVoiceMemoIsQueuedForTranscription;
@@ -44,7 +44,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\FieldEvidenceController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\EvidenceMetadataService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TranscriptionService;
@@ -71,10 +71,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\EvidenceMetadataService
  * @uses \OCA\Dossiq\Service\TranscriptionService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\SettingsService
  *
- * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
  */
 class FieldEvidenceIsReachableTest extends TestCase {
 
@@ -110,7 +110,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAPhotoLandsOnTheInspection(): void {
 		$response = $this->controller(
@@ -140,7 +140,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAPhotoOverTheTargetIsRefused(): void {
 		$response = $this->controller(
@@ -161,7 +161,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#Task-9
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#Task-9
 	 */
 	public function testAVoiceMemoIsQueuedForTranscription(): void {
 		$response = $this->controller(
@@ -206,7 +206,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#Task-9
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#Task-9
 	 */
 	public function testTheSchemaDeclaresEveryStatusTheServiceWrites(): void {
 		$declared = json_decode(
@@ -253,7 +253,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-7
 	 */
 	public function testACaptureWithNoPositionCarriesNone(): void {
 		$this->store->seed(
@@ -276,7 +276,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testSomebodyElsesInspectionIsRefused(): void {
 		$response = $this->controller(
@@ -295,7 +295,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAnUnknownInspectionIsRefusedTheSameWay(): void {
 		$response = $this->controller(params: ['type' => 'photo'])->capture(inspectionRef: 'nope');
@@ -308,7 +308,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAnUnauthenticatedCallerIsToldToSignIn(): void {
 		$response = $this->controller(params: ['type' => 'photo'], signedIn: false)
@@ -341,7 +341,7 @@ class FieldEvidenceIsReachableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#task-8
 	 */
 	public function testAnUnconfiguredInstanceSaysSo(): void {
 		$response = $this->controller(params: ['type' => 'photo'], configured: false)
@@ -385,8 +385,8 @@ class FieldEvidenceIsReachableTest extends TestCase {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayWrite);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayWrite);
 
 		$settings = $this->settings(configured: $configured);
 

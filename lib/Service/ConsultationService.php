@@ -47,7 +47,7 @@ use RuntimeException;
  * cycle detection per Awb 3:5-3:9.
  *
  * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ConsultationService implements ConsultationServiceInterface {
 
@@ -115,6 +115,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function createConsultation(array $data): array {
 		$data = array_diff_key($data, CallerIdentity::KEYS);
@@ -146,6 +147,23 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$consultationId = $this->idOf(consultation: $consultation, data: $data);
 
+		// 🔑 THE ADVICE REQUEST IS THE FIRST OBLIGATION, NOT A SPECIAL CASE.
+		// Everything this service knew about blocking a case lived in
+		// `getBlockingConsultations()`: the right behaviour written inside the
+		// one thing that happened to need it. Placing an obligation here is
+		// what makes the second kind, a fee, an inspection, an external
+		// approval, a line of configuration rather than a class. Only a
+		// MANDATORY consultation places one, because only a mandatory one ever
+		// blocked.
+		//
+		// It is placed BEFORE the decidesk raise. The consultation row is
+		// already saved, so a raise that fails leaves an open mandatory advice
+		// request on the case; without its obligation nothing withheld the step
+		// to the decision, and the job's retry skips a subject already present,
+		// so the case stayed unheld for good (live, 7 Dec, no decidesk). Failing
+		// closed means the case waits, never that it moves on.
+		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
+
 		// REQ-PDRD-001 / REQ-PDRD-002: a consultatie is an advice request that
 		// is *decided* in decidesk. Raise a decidesk `advice` Decision and
 		// persist its ref. Fail CLOSED — never author the consultation advice
@@ -155,15 +173,8 @@ class ConsultationService implements ConsultationServiceInterface {
 			consultation: ['id' => (string)$consultationId, 'data' => $data],
 		);
 
-		// 🔑 THE ADVICE REQUEST IS THE FIRST OBLIGATION, NOT A SPECIAL CASE.
-		// Everything this service knew about blocking a case lived in
-		// `getBlockingConsultations()`: the right behaviour written inside the
-		// one thing that happened to need it. Placing an obligation here is
-		// what makes the second kind, a fee, an inspection, an external
-		// approval, a line of configuration rather than a class. Only a
-		// MANDATORY consultation places one, because only a mandatory one ever
-		// blocked.
-		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
+		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
 
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
 	}//end createConsultation()
@@ -197,11 +208,15 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return mixed The consultation id
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	private function idOf(mixed $consultation, array $data): mixed {
 		$consultationId = ($data['id'] ?? '');
 		if (is_object($consultation) === true) {
 			$consultationId = $consultation->getUuid();
+		} else if (is_array($consultation) === true && (string)($consultation['id'] ?? '') !== '') {
+			// A save that answers the stored array carries the id it was stored under.
+			$consultationId = $consultation['id'];
 		}
 
 		return $consultationId;
@@ -241,9 +256,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> List of consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getConsultationsForCase(string $caseId): array {
-		return $this->records->repository->getConsultationsForCase(caseId: $caseId);
+		// Advice-onto-task 4.3: the task store answers when the setting names it; the rows when it does not or cannot.
+		return $this->records->repository->consultationsOnCase(caseId: $caseId);
 	}//end getConsultationsForCase()
 
 	/**
@@ -270,6 +287,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid status, invalid transition, or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function updateStatus(string $consultationId, string $newStatus): array {
 		$this->assertValidTransition(consultationId: $consultationId, newStatus: $newStatus);
@@ -281,7 +299,9 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$updateData = $this->statusChanges(newStatus: $newStatus);
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task while both stores are written.
+		$this->records->taskStore?->consultationFollower()->follow(rowId: (string)$consultationId, update: $updateData);
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
@@ -348,6 +368,8 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid response type or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
@@ -359,7 +381,31 @@ class ConsultationService implements ConsultationServiceInterface {
 
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// The lifecycle takes an answer from in_handling only: a request still
+		// open or received first walks the declared steps, one write each, so
+		// OpenRegister's lifecycle check passes and the trail shows them.
+		$stored = $this->getConsultation(consultationId: $consultationId);
+		foreach ($this->rules->stepsBeforeAnswer(current: (string)($stored['status'] ?? '')) as $step) {
+			$this->patchObjectAsArrayUnscoped(
+				objectService: $objectService,
+				target: [$register, $schema],
+				id: (string)$consultationId,
+				changes: ['status' => $step]
+			);
+		}
+
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
+		// The answer is what the obligation waits on, as for a status move: an
+		// answered mandatory advice that left its obligation open withheld the
+		// step to the decision for ever (case-type-advice-types 4.1, live).
+		$this->settleAdviceObligation(consultationId: (string)$consultationId, newStatus: (string)$updateData['status']);
+		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written;
+		// 4.5: an answer collected from the case link is completed by dossiq.
+		$this->records->taskStore?->consultationFollower()->follow(
+			rowId: (string)$consultationId,
+			update: $updateData,
+			response: $response
+		);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' advice submitted: ' . $advies,
@@ -438,9 +484,11 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return array<int, array<string, mixed>> Blocking consultations
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
 	 */
 	public function getBlockingConsultations(string $caseId): array {
-		$all = $this->getConsultationsForCase(caseId: $caseId);
+		// The blocking guard keeps reading the rows: the obligations it settles are kept on them (advice-onto-task 4.3).
+		$all = $this->records->repository->getConsultationsForCase(caseId: $caseId);
 		$blocking = [];
 
 		foreach ($all as $consultation) {
@@ -530,11 +578,19 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md
+	 * @spec openspec/specs/consultation-management/spec.md
 	 */
 	private function placeAdviceObligation(string $consultationId, array $data): void {
 		$obligation = $this->rules->mirroringObligation(consultationId: $consultationId, data: $data);
 		if ($obligation === null) {
 			return;
+		}
+
+		// What it withholds is the case type's to declare, as for an intake
+		// obligation; without a declaration it blocks the closing statuses.
+		$blocks = $this->records->repository->declaredObligationBlocks(caseId: $obligation['case'], kind: $obligation['kind']);
+		if ($blocks !== []) {
+			$obligation['blocks'] = $blocks;
 		}
 
 		$this->records->obligations->place(obligation: $obligation);
@@ -586,7 +642,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => false,
 		];
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 
 		$this->logger->info(
 			'Extension requested for consultation ' . $consultationId,
@@ -627,7 +683,7 @@ class ConsultationService implements ConsultationServiceInterface {
 			'extensionApproved' => true,
 		];
 
-		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		$this->patchObjectAsArrayUnscoped(objectService: $objectService, target: [$register, $schema], id: (string)$consultationId, changes: $updateData);
 
 		$this->logger->info(
 			'Extension approved for consultation ' . $consultationId . ', new deadline: ' . $newDeadline,

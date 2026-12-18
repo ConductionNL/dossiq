@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Dossiq\Controller\CaseActsController;
 use OCA\Dossiq\Controller\CaseArchiveController;
 use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Lifecycle\CaseActs;
 use OCA\Dossiq\Service\Lifecycle\CaseActsMenu;
 use OCA\Dossiq\Service\Lifecycle\CaseActsOverview;
@@ -124,9 +124,9 @@ class CaseActsControllerContractTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The store the facade reads the case from.
@@ -239,9 +239,9 @@ class CaseActsControllerContractTest extends TestCase {
 		$this->processStatus = $this->createMock(originalClassName: ProcessOwnedStatusRule::class);
 		$this->processStatus->method('allowsHandSet')->willReturn(true);
 
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
@@ -274,7 +274,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheActsReadListsRefusedActsWithTheirReason(): void {
 		$this->holds->method('isHeld')->willReturn(false);
@@ -305,9 +305,9 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @return CaseActsController
 	 */
 	private function controllerFor(bool $reads, bool $acts): CaseActsController {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($reads);
-		$guard->method('hasCaseMutationAccess')->willReturn($acts);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($reads);
+		$guard->method('allowsHandle')->willReturn($acts);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('thomas');
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -331,7 +331,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	public function testAReaderWhoIsNotTheHandlerSeesEveryActRefused(): void {
 		$this->holds->method('isHeld')->willReturn(false);
@@ -357,7 +357,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-handling-team-opens-its-unclaimed-cases/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-handling-team-member-opens-a-case-of-its-case-type-before-it-is-claimed-req-acc-11
 	 */
 	public function testANonReaderGetsNoActs(): void {
 		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
@@ -374,7 +374,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheDraftActAnswersTheDraftState(): void {
 		$this->drafts->expects($this->once())
@@ -393,7 +393,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleaseHoldReachesTheService(): void {
 		$this->holds->expects($this->once())
@@ -412,7 +412,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testIncompletenessPassesTheNamedFields(): void {
 		$this->incompleteness->expects($this->once())
@@ -436,7 +436,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusalCarriesItsStatusAndItsRule(): void {
 		$this->endings->method('archive')->willThrowException(
@@ -467,11 +467,11 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedCallerNeverReachesTheAct(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn(false);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn(false);
 
 		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
 		$this->endings->expects($this->never())->method('finish');
@@ -507,7 +507,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionAnswers401(): void {
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -543,7 +543,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnexpectedFailureNeverLeaksItsMessage(): void {
 		$this->drafts->method('promote')->willThrowException(
@@ -561,7 +561,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAReaderReadsTheArchiveChecklist(): void {
 		$response = $this->controllerFor(reads: true, acts: false)->archiveReadiness(caseId: 'case-1');
@@ -575,7 +575,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testANonReaderGetsNoArchiveChecklist(): void {
 		$this->store = $this->createMock(originalClassName: CaseStatusStore::class);
@@ -592,7 +592,7 @@ class CaseActsControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionGetsNoArchiveChecklist(): void {
 		$session = $this->createMock(originalClassName: IUserSession::class);

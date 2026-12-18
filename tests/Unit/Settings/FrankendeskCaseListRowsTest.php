@@ -82,7 +82,7 @@ class FrankendeskCaseListRowsTest extends TestCase {
 			}
 
 			foreach ($document['statusTypes'] as $status) {
-				$statuses[$byId[$status['caseType']]][$status['name']] = $status['isFinal'];
+				$statuses[$byId[$status['caseType']]][$status['name']['nl']] = $status['isFinal'];
 			}
 		}
 
@@ -114,6 +114,48 @@ class FrankendeskCaseListRowsTest extends TestCase {
 			$this->assertTrue(condition: $type['stepProgress'], message: $type['identifier']);
 		}
 	}//end testEveryCaseTypeStartsAtItsFirstStatusAndEndsClosed()
+
+	/**
+	 * The office works in English: every case type and status of both packages reads in Dutch and
+	 * English, and no case of the set carries a Dutch case type name in its title.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseTypesStatusesAndCasesReadInEnglish(): void {
+		$dutch = [];
+		foreach (['organisatie-onboarding', 'werkplek-beheer'] as $package) {
+			$document = $this->json(path: "packages/$package/case-type.json");
+			$types    = [$document['caseType']];
+			if (array_is_list($document['caseType']) === true) {
+				$types = $document['caseType'];
+			}
+
+			foreach ($types as $type) {
+				foreach (['title', 'description'] as $field) {
+					$this->assertSame(expected: ['nl', 'en'], actual: array_keys($type[$field]), message: $type['identifier'].' '.$field);
+				}
+
+				$dutch[] = $type['title']['nl'];
+			}
+
+			foreach ($document['statusTypes'] as $status) {
+				foreach (['name', 'description'] as $field) {
+					$this->assertSame(expected: ['nl', 'en'], actual: array_keys($status[$field]), message: $status['id'].' '.$field);
+					$this->assertNotSame(expected: '', actual: trim($status[$field]['en']), message: $status['id'].' '.$field);
+				}
+			}
+		}
+
+		foreach ($this->json(path: 'example-sets/frankendesk.json')['objects'] as $object) {
+			if ($object['schema'] !== 'case') {
+				continue;
+			}
+
+			foreach ($dutch as $name) {
+				$this->assertStringNotContainsStringIgnoringCase(needle: $name, haystack: $object['data']['title'], message: $object['key']);
+			}
+		}
+	}//end testTheCaseTypesStatusesAndCasesReadInEnglish()
 
 	public function testEveryCaseLooksUpAStatusItsCaseTypeHas(): void {
 		$types = $this->caseTypes();
@@ -178,4 +220,70 @@ class FrankendeskCaseListRowsTest extends TestCase {
 		$this->assertSame(expected: '{{object:fd-werkplek-mobilidade.id}}', actual: $requests[0]['data']['case']);
 		$this->assertSame(expected: 'open', actual: $requests[0]['data']['state']);
 	}//end testTheWaitingCaseHasAnOpenRequest()
+
+	/**
+	 * Every handler of a case in the set is in dossiq-medewerkers, the group the
+	 * dossiq register admits; without it the handler reads the case but not its
+	 * case type or status (seen live: ids in the list's Type and Status columns).
+	 *
+	 * @return void
+	 */
+	public function testEveryHandlerMayReadTheCaseTypes(): void {
+		$members = [];
+		foreach ($this->json(path: 'example-sets/frankendesk.json')['groups'] ?? [] as $group) {
+			$members[$group['group']] = $group['members'];
+		}
+
+		foreach ($this->cases() as $number => $case) {
+			$assignee = (string) ($case['data']['assignee'] ?? '');
+			if (preg_match(pattern: '/^\{\{cast:([a-z]+)\./', subject: $assignee, matches: $match) === 1) {
+				$assignee = $match[1];
+			}
+
+			if ($assignee === '') {
+				continue;
+			}
+
+			$this->assertContains(needle: $assignee, haystack: ($members['dossiq-medewerkers'] ?? []), message: "$number: handler $assignee");
+		}
+	}//end testEveryHandlerMayReadTheCaseTypes()
+
+	/**
+	 * Ines's My views pins the two default views board Sidebar draws there, in the board's order.
+	 *
+	 * @return void
+	 */
+	public function testInesPinsTheBoardsTwoViews(): void {
+		$set   = $this->json(path: 'example-sets/frankendesk.json');
+		$menu  = null;
+		$slugs = [];
+		foreach ($set['userPreferences'] ?? [] as $preference) {
+			if ($preference['key'] === 'pref_cn_saved_view_menu') {
+				$this->assertSame(expected: '{{cast:ines.uid}}', actual: $preference['user']);
+				$menu = json_decode($preference['value'], true);
+			}
+		}
+
+		$overlay = [];
+		foreach ($set['appConfig'] as $config) {
+			if ($config['key'] === 'menu_overlay') {
+				$overlay = json_decode($config['value'], true);
+			}
+		}
+
+		foreach ($overlay['pages'][0]['configAppend']['defaultSavedViews'] ?? [] as $view) {
+			$slugs[] = 'default:'.$view['slug'];
+		}
+
+		$this->assertSame(
+			expected: [
+				['id' => 'default:onboardings-this-month', 'page' => 'Cases', 'name' => 'Onboardings deze maand'],
+				['id' => 'default:awaiting-organisation', 'page' => 'Cases', 'name' => 'Wacht op de organisatie'],
+			],
+			actual: $menu
+		);
+		foreach ($menu as $entry) {
+			$this->assertContains(needle: $entry['id'], haystack: $slugs);
+		}
+	}//end testInesPinsTheBoardsTwoViews()
 }//end class

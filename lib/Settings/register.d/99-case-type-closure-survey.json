@@ -1,0 +1,169 @@
+{
+  "_note": "survey-object hand-over (OpenRegister survey-object task 7.2, or-04 5 Dec 2026; gap register row 6.16). A case type MAY ask a satisfaction survey when its case closes: `closureSurvey` names the survey (its uuid in OpenRegister's `surveys` register) and `closureSurveyDelay` how long after closing it goes out. dossiq declares nothing else. The survey, the invitation, its signed token, the fatigue rule and the answers are OpenRegister's, and the send is OpenRegister's rules-engine step `openregister.survey-invite`. The case carries both values, materialised from its type the way `statutoryTerm` is, because a flow step's templates read the case and not its type. The one shipped flow below serves every case type. It runs when a case's status changes, reads the case again (the trigger's item can still hold the status from before the save, as the calibration flow notes), and goes on only when the case now sits at a final status, its type names a survey, and the case has a portal resident. That resident is `portalSubject`, the pseudonymous portal identity, and they answer through the invitation's link without an account (decision D5, portaliq's part). A case with no portal resident gets no invitation from this flow. Surveying a party by mail goes through pipelinq's satisfaction loop, which dossiq already hands every closing case. caseType moves to 1.70.0 and case to 1.85.0 so an existing instance re-imports. Existing cases take the values on their next save or after occ openregister:rematerialise-calculations.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.70.0",
+        "properties": {
+          "closureSurvey": {
+            "type": "string",
+            "title": "Survey on closing",
+            "description": "The survey a resident is invited to when a case of this type closes: the survey's id in OpenRegister's Surveys register. Empty: no survey."
+          },
+          "closureSurveyDelay": {
+            "type": "string",
+            "title": "Survey after",
+            "description": "How long after closing the survey goes out, written like \"3 days\". Empty: at once.",
+            "default": "3 days"
+          }
+        }
+      },
+      "case": {
+        "version": "1.85.0",
+        "properties": {
+          "closureSurvey": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "Survey on closing",
+            "description": "The case type's closing survey. Copied from caseType.closureSurvey by x-openregister-calculations.closureSurvey."
+          },
+          "closureSurveyDelay": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "Survey after",
+            "description": "The case type's wait before the closing survey. Copied from caseType.closureSurveyDelay by x-openregister-calculations.closureSurveyDelay."
+          }
+        },
+        "configuration": {
+          "x-openregister-calculations": {
+            "closureSurvey": {
+              "type": "string",
+              "materialise": true,
+              "description": "The case type's closing survey, copied onto the case so the closing-survey flow can read it. Materialised for the reason statutoryTerm is: cross-object @ref lookups resolve in OpenRegister's save-time listener and nowhere else.",
+              "expression": {
+                "prop": "@ref.caseType.closureSurvey"
+              }
+            },
+            "closureSurveyDelay": {
+              "type": "string",
+              "materialise": true,
+              "description": "The case type's wait before the closing survey, copied onto the case for the same flow.",
+              "expression": {
+                "prop": "@ref.caseType.closureSurveyDelay"
+              }
+            }
+          },
+          "x-openregister-flows": [
+            {
+              "name": "Tevredenheidsonderzoek na afsluiting",
+              "app": "dossiq",
+              "description": "When a case closes and its case type names a survey, the resident who owns the case in the portal is invited to it, after the wait the case type declares. OpenRegister holds the survey, the invitation and the fatigue rule; a resident asked too often is recorded as blocked.",
+              "trigger": "object.updated",
+              "triggerRegister": "dossiq",
+              "executionMode": "async",
+              "limits": {
+                "maxTransitions": 20
+              },
+              "nodes": [
+                {
+                  "id": "start",
+                  "type": "openregister.trigger-object",
+                  "config": {
+                    "event": "object.updated",
+                    "register": "dossiq",
+                    "schema": "case",
+                    "changedFields": [
+                      "status"
+                    ]
+                  }
+                },
+                {
+                  "id": "case-closed",
+                  "type": "openregister.object-read",
+                  "_note": "Reads the case again and answers it only when it now sits at a final status. isFinalStatus is materialised in the same save that moved the status.",
+                  "config": {
+                    "register": "dossiq",
+                    "schema": "case",
+                    "filters": {
+                      "id": "{{id}}",
+                      "isFinalStatus": true
+                    },
+                    "fanOut": true,
+                    "limit": 1
+                  }
+                },
+                {
+                  "id": "survey-declared",
+                  "type": "openregister.filter",
+                  "config": {
+                    "condition": {
+                      "and": [
+                        {
+                          "!!": [
+                            {
+                              "var": "json.closureSurvey"
+                            }
+                          ]
+                        },
+                        {
+                          "!!": [
+                            {
+                              "var": "json.portalSubject"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "invite",
+                  "type": "openregister.survey-invite",
+                  "config": {
+                    "register": "surveys",
+                    "survey": "{{closureSurvey}}",
+                    "respondent": "{{portalSubject}}",
+                    "delay": "{{closureSurveyDelay}}"
+                  }
+                },
+                {
+                  "id": "end",
+                  "type": "openregister.end",
+                  "config": {}
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e-start",
+                  "from": "start",
+                  "to": "case-closed"
+                },
+                {
+                  "id": "e-closed",
+                  "from": "case-closed",
+                  "to": "survey-declared"
+                },
+                {
+                  "id": "e-declared",
+                  "from": "survey-declared",
+                  "to": "invite"
+                },
+                {
+                  "id": "e-end",
+                  "from": "invite",
+                  "to": "end"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

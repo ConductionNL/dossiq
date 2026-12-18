@@ -1,0 +1,17 @@
+{
+  "_note": "case-platform-sharing (or-08 HANDOFF 5 Dec 2026, openregister platform-share-provider 3.1): OpenRegister routes a share made through Nextcloud's own sharing surface on an object's folder through its PlatformShareGate, which refuses it unless the schema declares configuration.platformSharing: true (default out). The case is the record a handler shares with a colleague, so it opts in; every other dossiq schema stays out and is reached through its case. Dossiq builds no sharing surface of its own. case moves to 1.80.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.80.0",
+        "configuration": {
+          "platformSharing": true
+        }
+      }
+    }
+  }
+}

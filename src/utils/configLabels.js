@@ -40,13 +40,17 @@ function labelOf(text, config) {
 function walk(node, config) {
 	if (Array.isArray(node)) {
 		node.forEach((item, index) => {
-			node[index] = typeof item === 'string' ? labelOf(item, config) : walk(item, config)
+			node[index] =
+				typeof item === 'string' ? labelOf(item, config) : walk(item, config)
 		})
 		return node
 	}
 	if (node && typeof node === 'object') {
 		for (const [key, value] of Object.entries(node)) {
-			node[key] = typeof value === 'string' ? labelOf(value, config) : walk(value, config)
+			node[key] =
+				typeof value === 'string'
+					? labelOf(value, config)
+					: walk(value, config)
 		}
 	}
 	return node

@@ -134,6 +134,24 @@ class StufProviderWriteListenerTest extends TestCase {
 	}//end testAWriteOnAnotherAppsSourceIsLeftUnanswered()
 
 	/**
+	 * A mutation without a source names no endpoint: the register is not asked
+	 * and the message is left unanswered.
+	 *
+	 * @return void
+	 */
+	public function testAMutationWithoutASourceIsLeftUnansweredWithoutAskingTheRegister(): void {
+		$register = $this->createMock(StufRegisterAccess::class);
+		$register->expects($this->never())->method('endpointOfSource');
+		$writer = $this->createMock(ConnectedSystemCaseWriter::class);
+		$writer->expects($this->never())->method('carryOut');
+
+		$event = new StufCaseMutationEvent(sourceId: '', referentienummer: 'REQ-5', mutatiesoort: 'T', fields: [], operation: ['action' => 'create']);
+		(new StufProviderWriteListener($register, $writer))->handle($event);
+
+		$this->assertFalse($event->isAnswered());
+	}//end testAMutationWithoutASourceIsLeftUnansweredWithoutAskingTheRegister()
+
+	/**
 	 * A query is not this listener's: it is left alone.
 	 *
 	 * @return void

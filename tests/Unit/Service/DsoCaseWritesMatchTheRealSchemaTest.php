@@ -37,7 +37,6 @@ use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
 use OCA\Dossiq\Service\DsoCaseService;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -209,7 +208,6 @@ class DsoCaseWritesMatchTheRealSchemaTest extends TestCase {
 			'notifier' => new DsoStatusChangeNotifier(eventDispatcher: $this->createMock(IEventDispatcher::class)),
 			'logger' => $this->createMock(LoggerInterface::class),
 			'objectService' => $this->objectService,
-			'workingDays' => new WorkingDayCalculator(),
 		];
 		if (class_exists(DsoIntakeCasePayload::class) === true) {
 			$available['journal'] = new CaseJournal(userSession: $userSession);

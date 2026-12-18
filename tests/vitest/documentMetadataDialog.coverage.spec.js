@@ -48,16 +48,33 @@ function control(name) {
 	return defineComponent({
 		name,
 		props: [
-			'modelValue', 'inputLabel', 'label', 'options', 'reduce', 'clearable',
-			'required', 'placeholder', 'multiple', 'taggable', 'pushTags', 'size',
-			'value', 'error', 'disabled', 'type',
+			'modelValue',
+			'inputLabel',
+			'label',
+			'options',
+			'reduce',
+			'clearable',
+			'required',
+			'placeholder',
+			'multiple',
+			'taggable',
+			'pushTags',
+			'size',
+			'value',
+			'error',
+			'disabled',
+			'type',
 		],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h('div', {
-				class: name,
-				onClick: () => this.$emit('click'),
-			}, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				'div',
+				{
+					class: name,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	})
 }
@@ -88,7 +105,9 @@ beforeEach(() => {
 
 describe('DocumentMetadataDialog uncovered branches', () => {
 	it('spells the hash with its algorithm, and says so when there is none', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
 
 		wrapper.vm.record = { integrity: { value: 'abc123', algorithm: 'sha512' } }
@@ -102,23 +121,36 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 	})
 
 	it('defaults the classification from the type only while none is chosen', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
-		wrapper.vm.types = [{ id: 'iot-1', description: 'Advies', vertrouwelijkheidaanduiding: 'geheim' }]
+		wrapper.vm.types = [
+			{
+				id: 'iot-1',
+				description: 'Advies',
+				vertrouwelijkheidaanduiding: 'geheim',
+			},
+		]
 
 		wrapper.vm.selectedType = 'iot-1'
 		await flushPromises()
 		expect(wrapper.vm.selectedClassification).toBe('geheim')
 
 		// A second type does not overwrite a classification already set.
-		wrapper.vm.types = [...wrapper.vm.types, { id: 'iot-2', vertrouwelijkheidaanduiding: 'intern' }]
+		wrapper.vm.types = [
+			...wrapper.vm.types,
+			{ id: 'iot-2', vertrouwelijkheidaanduiding: 'intern' },
+		]
 		wrapper.vm.selectedType = 'iot-2'
 		await flushPromises()
 		expect(wrapper.vm.selectedClassification).toBe('geheim')
 	})
 
 	it('pre-fills the title from a single filename, but not from several', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
 
 		await wrapper.setProps({ files: [{ name: 'brief.pdf' }] })
@@ -131,28 +163,41 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 
 	it('fetches no types when the catalog read fails', async () => {
 		mockGet.mockRejectedValueOnce(new Error('no catalog'))
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
 		expect(wrapper.vm.types).toEqual([])
 	})
 
 	it('loads no record without a resolvable case id', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: '@objectId', fileId: 5 } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: '@objectId', fileId: 5 },
+		})
 		await flushPromises()
 		// The dossier endpoint is never asked when the case id is unresolved.
-		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/dossier'))).toBe(false)
+		expect(
+			mockGet.mock.calls.some(([u]) => String(u).includes('/dossier')),
+		).toBe(false)
 		expect(wrapper.vm.record).toBe(null)
 	})
 
 	it('marks the record missing and seeds the title from the filename when the file has no record yet', async () => {
 		mockGet.mockImplementation((url) => {
 			if (String(url).includes('/dossier')) {
-				return Promise.resolve({ data: { informatieobjecten: [{ fileId: 99 }] } })
+				return Promise.resolve({
+					data: { informatieobjecten: [{ fileId: 99 }] },
+				})
 			}
 			return Promise.resolve({ data: { results: [] } })
 		})
 		const wrapper = mount(DocumentMetadataDialog, {
-			props: { files: [], caseId: 'case-1', fileId: 5, fileName: 'besluit.pdf' },
+			props: {
+				files: [],
+				caseId: 'case-1',
+				fileId: 5,
+				fileName: 'besluit.pdf',
+			},
 		})
 		await flushPromises()
 
@@ -176,7 +221,9 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 	})
 
 	it('refuses to save without a record, or with a record that has no id', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
 
 		wrapper.vm.record = null
@@ -199,7 +246,10 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 			return Promise.resolve({ data: {} })
 		})
 		const wrapper = mount(DocumentMetadataDialog, {
-			props: { files: [{ name: 'good.pdf' }, { name: 'bad.pdf' }], caseId: 'case-1' },
+			props: {
+				files: [{ name: 'good.pdf' }, { name: 'bad.pdf' }],
+				caseId: 'case-1',
+			},
 		})
 		wrapper.vm.selectedType = 'iot-1'
 		wrapper.vm.selectedClassification = 'intern'
@@ -228,7 +278,9 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 		expect(mockShowSuccess).not.toHaveBeenCalled()
 	})
 	it('reads no scan verdict for a file that has no id', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
 		mockGet.mockClear()
 
@@ -236,12 +288,16 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 		await wrapper.vm.loadScanVerdict()
 
 		expect(wrapper.vm.scanVerdict).toBe(null)
-		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/scan'))).toBe(false)
+		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/scan'))).toBe(
+			false,
+		)
 	})
 
 	// @spec openspec/specs/document-zaakdossier/spec.md
 	it('takes the scan verdict from the dossier row and does not ask the file endpoint', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1', fileId: 167 } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1', fileId: 167 },
+		})
 		await flushPromises()
 		mockGet.mockClear()
 
@@ -250,12 +306,16 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 		await wrapper.vm.loadScanVerdict()
 
 		expect(wrapper.vm.scanVerdict).toEqual(verdict)
-		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/scan'))).toBe(false)
+		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/scan'))).toBe(
+			false,
+		)
 	})
 
 	// @spec openspec/specs/document-zaakdossier/spec.md
 	it('asks the file endpoint when the file has no dossier row', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1', fileId: 167 } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1', fileId: 167 },
+		})
 		await flushPromises()
 		mockGet.mockClear()
 		mockGet.mockResolvedValueOnce({ data: { state: 'clean' } })
@@ -263,12 +323,16 @@ describe('DocumentMetadataDialog uncovered branches', () => {
 		wrapper.vm.record = null
 		await wrapper.vm.loadScanVerdict()
 
-		expect(mockGet.mock.calls.some(([u]) => String(u).includes('/files/167/scan'))).toBe(true)
+		expect(
+			mockGet.mock.calls.some(([u]) => String(u).includes('/files/167/scan')),
+		).toBe(true)
 		expect(wrapper.vm.scanVerdict).toEqual({ state: 'clean' })
 	})
 
 	it('reports a failed PATCH as not saved', async () => {
-		const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1' } })
+		const wrapper = mount(DocumentMetadataDialog, {
+			props: { files: [], caseId: 'case-1' },
+		})
 		await flushPromises()
 
 		wrapper.vm.record = { id: 'r-1' }

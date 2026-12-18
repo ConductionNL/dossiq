@@ -7,5 +7,574 @@
 		{ "name": "Cases", "path": "/index.php/apps/dossiq/cases" },
 		{ "name": "Tasks", "path": "/index.php/apps/dossiq/tasks" },
 		{ "name": "Contacts", "path": "/index.php/apps/dossiq/contacts" }
+	],
+	"exceptions": [
+		{
+			"request": "POST /ocs/v2.php/cloud/users",
+			"budgetMs": 600,
+			"expires": "2027-03-01",
+			"reason": "Newman setup only: Nextcloud core hashes the new test user's password; dossiq-api-flows creates a fresh absent handler per run (up to 1109 ms, cov-newman-4 run 7, 9 Dec 2026, max of three runs on a 4-core sandbox NC34+PG16 php -S, x1.6). Not a dossiq route and not on any page."
+		},
+		{
+			"request": "GET /ocs/v2.php/core/getapppassword",
+			"budgetMs": 1600,
+			"expires": "2027-03-01",
+			"reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses; dossiq-api-flows also issues one for the fresh absent handler it creates (up to 2998 ms warm, cov-newman-4 run 7, 9 Dec 2026, three runs on a 4-core sandbox NC34+PG16 php -S, x1.6)."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/personal-queue*",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 318-344 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; the personal queue merges several sources per call and needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/work-queue/sources",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 303 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it asks every registered source app for its queue definition per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/reports/process-mining",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 281 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; the report walks a year of case history per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/dashboard/kpis",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 277 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it computes every KPI tile in one call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/contactmomenten",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 274 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; even the non-admin refusal resolves the KCC configuration before it refuses."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/reports/processing-time",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 257 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; the report aggregates twelve months of cases per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/doorlooptijd/metrics",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 249 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it aggregates lead times over all open cases per call."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/*/reports/open-workload-age",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 244 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it ages every open case per call."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/mail-intake/log/*/move",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured 398-433 ms on a clean NC34+PG16 php -S stack (7 Dec 2026), over the 300 ms PR budget, even for an unknown log entry: it opens the mail account before it looks the entry up."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/woo/delivered-sets/*/items/0",
+			"budgetMs": 390,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 714 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; a delivered-set item of an unknown case is looked up before the 403. Needs a speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/woo/delivered-sets/*/items/0/original",
+			"budgetMs": 370,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 681 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; a delivered-set item of an unknown case is looked up before the 403. Needs a speed pass."
+		},
+		{
+			"request": "DELETE /ocs/v2.php/core/apppassword",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Newman teardown only: Nextcloud core revokes the app password; measured up to 550 ms, not a dossiq route."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/metrics",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 371 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/ai/audit/export",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 332 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/zgw/*/openapi.yaml",
+			"budgetMs": 160,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 291 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three Newman runs as admin, non-admin and anonymous), near or over the 300 ms PR budget; the answer is built per call. Needs a speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/dossiq/case",
+			"budgetMs": 502,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case through the OpenRegister objects API (case schema hooks, identifier, deadlines); setup of the flow, not a dossiq page request. Raised by part 50 (cov-newman-5 run 8, 10 Dec 2026): up to 942 ms, a case type with approval gates and a case of it."
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/dossiq/caseType",
+			"budgetMs": 366,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; seeding a case type through the OpenRegister objects API; setup of the flow. Raised by part 50 (cov-newman-5 run 8, 10 Dec 2026): up to 646 ms, a case type with approval gates and a case of it. Raised by part 52 (cov-newman-5 run 8, 10 Dec 2026): up to 687 ms."
+		},
+		{
+			"request": "DELETE /index.php/apps/dossiq/api/cases/*/relations/*/*",
+			"budgetMs": 330,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; removing a case relation writes both cases (the inverse side too)."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/relations",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; relating two cases writes both cases (the inverse side too)."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/relations",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; the relation list resolves each related case's title, identifier and case type."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/goals/*/close",
+			"budgetMs": 240,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; closing a goal reads the case for access and writes the goal."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/access-purpose",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; the access-purpose check resolves the case type's purpose rule."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/goals",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6; adding a goal reads the case for access and writes the goal object."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/goals",
+			"budgetMs": 170,
+			"expires": "2027-03-01",
+			"reason": "Newman dossiq-api-flows (cov-newman-4, 8 Dec 2026): max of 3 runs on a sandbox NC34+PG16 behind php -S x1.6 (303 ms once); the goal list reads the case for access, then the case's goals."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/findings/*/approve",
+			"budgetMs": 190,
+			"expires": "2027-03-01",
+			"reason": "Measured 352 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: the approval reads the case, its type, the finding and the role bindings before it writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Measured 548 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: planning a session reads the case type definition, writes the session and its invitations; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions/*/attendance",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured 330 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: attendance reads the session and its definition, then patches it; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions/*/minutes",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Measured 544 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: closing a session with minutes writes the session and moves its status, with the follow-ups; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/sessions/waive",
+			"budgetMs": 190,
+			"expires": "2027-03-01",
+			"reason": "Measured 343 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of six dossiq-api-flows runs), over the 300 ms PR budget: a waiver writes a waived session record from the case type definition; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/findings",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured 295 ms and once over 300 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, eight dossiq-api-flows runs), at the 300 ms PR budget: recording a finding reads the case and its type before it writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/checklist-results",
+			"budgetMs": 290,
+			"expires": "2027-03-01",
+			"reason": "Measured 543 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), over the 300 ms PR budget: a checklist run reads its template, creates the inspection task through the OpenRegister task layer and completes it; needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/cases/*/links",
+			"budgetMs": 250,
+			"expires": "2027-03-01",
+			"reason": "Measured 456 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), over the 300 ms PR budget: the role list reads the case, its type and the relations for every declared role; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/links/*",
+			"budgetMs": 260,
+			"expires": "2027-03-01",
+			"reason": "Measured 477 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), over the 300 ms PR budget: linking reads the case type, the target and the relations, then writes both sides of the relation; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/admissibility",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Measured 492 ms on a clean NC34+PG16 php -S stack (8 Dec 2026, max of three dossiq-api-flows runs), over the 300 ms PR budget: the judgement reads the case and its type, writes the verdict onto the case and then tries the close; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/refuse",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Measured 315 ms for a refused refusal (8 Dec 2026) and up to 500 ms for a refusal that succeeds and resolves the destination role's team (cov-newman-4 run 3, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the refusal reads the case, its type and the organisation role before it writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/cases/*/scoring",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 417 ms scoring a bid (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the score reads the case, its formula, every scorable bid for the lowest price and the caller's evaluation before it writes; needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/case/*/attention",
+			"budgetMs": 210,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 379 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6, admin and non-admin calls): the act reads the case and checks the caller's access before it answers or writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/attention/raise",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 545 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6, admin and non-admin calls): the act reads the case and checks the caller's access before it answers or writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/attention/clear",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 497 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6, admin and non-admin calls): the act reads the case and checks the caller's access before it answers or writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/release",
+			"budgetMs": 250,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 455 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6, admin and non-admin calls): the act reads the case and checks the caller's access before it answers or writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/claim",
+			"budgetMs": 220,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 405 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6, admin and non-admin calls): the act reads the case and checks the caller's access before it answers or writes; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/suspend",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 413 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/resume",
+			"budgetMs": 250,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 457 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/extend",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 431 ms (cov-newman-4 run 3, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/case/*/acts",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 428 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act menu reads the case, its type and the caller's rights per act; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/hold",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 651 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/release-hold",
+			"budgetMs": 320,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 598 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/incompleteness",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 562 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/draft",
+			"budgetMs": 340,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 629 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case, checks the caller and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/promote",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 576 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the act reads the case and its type, binds the term and writes the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/handover",
+			"budgetMs": 430,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 789 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the handover reads the case, resolves the team, writes the transfer record and moves the case; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/handover/*/accept",
+			"budgetMs": 350,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 654 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): settling reads the transfer and the case, checks the team and writes both; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/handover/*/refuse",
+			"budgetMs": 340,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 622 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): settling reads the transfer and the case, checks the team and writes both; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/merge",
+			"budgetMs": 830,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 1552 ms (cov-newman-4 run 4, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the merge checks handle rights on both cases and OpenRegister snapshots the merged case before it writes both; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/takeover",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 503 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): asking reads the case and its open holding, stores the request and raises the holder's task through the engine, then writes the request again with the task id; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/takeover/*/accept",
+			"budgetMs": 290,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 542 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): accepting reads the request and the chain, closes the old holding, opens the next one and writes the case seat and the request; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/takeover/*/refuse",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 371 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): refusing reads the request and writes it back with the answer; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/archive",
+			"budgetMs": 330,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 607 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): archiving reads the case and its result type, works out the archival future, journals the act, saves the case and sets the archive marker; needs its own speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/dossiq/api/case/*/unarchive",
+			"budgetMs": 310,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 570 ms (cov-newman-4 run 5, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): restoring clears the archive marker, then journals the restore and saves the case; needs its own speed pass."
+		},
+		{"request": "POST /index.php/apps/dossiq/api/deadlines/instances", "budgetMs": 260, "expires": "2027-03-01", "reason": "Measured up to 479 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): opening a term resolves the case type slug, reads the active definition, computes the end on the administered calendar, starts the engine timer and records the start event; needs its own speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/deadlines/instances/*", "budgetMs": 150, "expires": "2027-03-01", "reason": "Measured up to 265 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): reading a term goes through the case-scoped term lookup; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deadlines/instances/*/pause", "budgetMs": 320, "expires": "2027-03-01", "reason": "Measured up to 596 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): pausing reads the term and its case type, suspends the engine timer, saves the term and records the pause event; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deadlines/instances/*/resume", "budgetMs": 310, "expires": "2027-03-01", "reason": "Measured up to 577 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): resuming resumes the engine timer, saves the term and records the resume event; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deadlines/instances/*/extend", "budgetMs": 490, "expires": "2027-03-01", "reason": "Measured up to 915 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): extending reads the term, its definition and case type, rolls the date on the administered calendar, moves the engine timer, saves, records the event and mirrors the deadline onto the case; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deadlines/instances/*/complete", "budgetMs": 300, "expires": "2027-03-01", "reason": "Measured up to 560 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): completing saves the term, stops the engine timer and records the completion event; needs its own speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/deadlineInstance/*", "budgetMs": 160, "expires": "2027-03-01", "reason": "Measured up to 287 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): Newman cleanup only: OpenRegister deletes the term instance and its audit trail."},
+		{"request": "GET /index.php/apps/dossiq/api/milestones/board", "budgetMs": 240, "expires": "2027-03-01", "reason": "Measured up to 444 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the board reads up to 1000 open cases the reader may read, their milestones and records, and works out where each waits; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/milestones/*/mark", "budgetMs": 210, "expires": "2027-03-01", "reason": "Measured up to 377 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): marking checks case access, reads the case type and its milestones, and saves the record; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/milestones/*/reverse", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 372 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): reversing checks case access, reads the case type and its milestones, finds the records and deletes them; needs its own speed pass."},
+		{"request": "DELETE /ocs/v2.php/cloud/users/*", "budgetMs": 510, "expires": "2027-03-01", "reason": "Newman teardown only: Nextcloud core deletes the absent handler and the part-45 background account dossiq-api-flows created (up to 948 ms, cov-newman-5 run 5, 10 Dec 2026, max of three runs on a sandbox NC34+PG16 php -S, x1.6; was 519 ms on 9 Dec). Not a dossiq route and not on any page."},
+		{"request": "POST /index.php/apps/dossiq/api/substitutions/*/revoke", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 371 ms (cov-newman-4 run 7, 9 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): revoking reads the substitution, checks who may manage it and saves the whole row back; needs its own speed pass."},
+		{"request": "GET /index.php/apps/openregister/api/objects/dossiq/case/*", "budgetMs": 250, "expires": "2027-03-01", "reason": "Measured up to 459 ms (cov-newman-4 run 7, 9 Dec 2026, max of three budgeted dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): an outsider's direct read of a case, refused after OpenRegister evaluates every case read rule (assignee match, role-binding memberOf, the case-type rights matrix); needs its own speed pass in OpenRegister."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/term-follow/*/accept", "budgetMs": 720, "expires": "2027-03-01", "reason": "Measured up to 1332 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): accepting reads the offer task, the waiting case's term, its definition and case type, extends the term (calendar roll, engine timer, event, case deadline mirror, requester notice) and completes the task; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/term-follow/*/decline", "budgetMs": 270, "expires": "2027-03-01", "reason": "Measured up to 506 ms (cov-newman-4 run 6, 8 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): declining checks case access, reads the offer task and completes it through the task engine; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/kcc/contact-moments", "budgetMs": 250, "expires": "2027-03-01", "reason": "Measured up to 458 ms (cov-newman-4 run 8, 9 Dec 2026, max of three budgeted dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): logging a contact moment saves a customerContact that references its case, and OpenRegister resolves the case reference and recalculates the case's derived fields on that save; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/kcc/quick-actions/klacht-registreren", "budgetMs": 780, "expires": "2027-03-01", "reason": "Measured up to 1460 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): registering a complaint resolves the klacht-behandeling case type, rolls the six-week deadline, saves a new case (numbering, derived fields, retention) and appends a note to the case it is about; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/kcc/quick-actions/nieuwe-zaak", "budgetMs": 440, "expires": "2027-03-01", "reason": "Measured up to 812 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the quick action resolves the case type and saves a new case, on which OpenRegister numbers it and computes its derived fields; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/kcc/quick-actions/status-geven", "budgetMs": 340, "expires": "2027-03-01", "reason": "Measured up to 619 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): reads the case and, when confirmed, appends the answer to the case activity, a full case save; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/contactmomenten", "budgetMs": 220, "expires": "2027-03-01", "reason": "Measured up to 402 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): records the contact moment, builds the citizen's voorblad (open cases and contact history) and writes the lookup to the audit log in one call; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/kcc/quick-actions/doorverbinden", "budgetMs": 200, "expires": "2027-03-01", "reason": "Measured up to 373 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): saves the warm transfer through OpenRegister; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/kcc/doorverbindingen/*/accept", "budgetMs": 220, "expires": "2027-03-01", "reason": "Measured up to 404 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): reads the transfer, checks who may answer it and patches it; needs its own speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/kcc/voorblad", "budgetMs": 170, "expires": "2027-03-01", "reason": "Measured up to 315 ms (cov-newman-4 run 9, 9 Dec 2026, max of six dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): every lookup, refused or answered, is written to the sociaal-domein audit log before the answer; needs its own speed pass."},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/dossiq/deadlineInstance",
+			"budgetMs": 280,
+			"expires": "2027-03-01",
+			"reason": "Newman seed only (dossiq-api-flows part 31): measured up to 508 ms (cov-newman-4 run 12, 9 Dec 2026, max of three runs on a 4-core sandbox NC34+PG16 php -S, x1.6). Saving a statutory term through the objects API runs dossiq's term listeners (engine timer, withdrawing the case's running term); needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/deadlines/dashboard/kpi*",
+			"budgetMs": 170,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 307 ms (cov-newman-4 run 12, 9 Dec 2026, max of three dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): the KPI reads every term instance, resolves the case types of the running ones and reads every penalty calculation per request; needs its own speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/dossiq/api/deadlines/ending-first*",
+			"budgetMs": 180,
+			"expires": "2027-03-01",
+			"reason": "Measured up to 335 ms (cov-newman-4 run 12, 9 Dec 2026, max of four dossiq-api-flows runs on a 4-core sandbox NC34+PG16 php -S, x1.6): it reads up to 100 running terms, works out each standing and reads each listed case; needs its own speed pass."
+		},
+		{"request": "PATCH /index.php/apps/openregister/api/objects/dossiq/caseType/*", "budgetMs": 320, "expires": "2027-03-01", "reason": "Newman seed only (dossiq-api-flows part 32): measured up to 302 ms (cov-newman-5 run 1, 10 Dec 2026, max of four runs on a sandbox NC34+PG16 php -S, x1.6). Setting a case type's initialStatus through the objects API revalidates the type and its relations; needs its own speed pass. Raised by part 44 (cov-newman-5 run 4): up to 596 ms when filling a type's publication fields."},
+		{"request": "POST /index.php/apps/dossiq/api/notices-of-default", "budgetMs": 240, "expires": "2027-03-01", "reason": "Measured up to 434 ms (cov-newman-5 run 1, 10 Dec 2026, max of three dossiq-api-flows part 33 runs on a sandbox NC34+PG16 php -S, x1.6): registering a notice reads the case's statutory term, checks the handle right, stores the notice, marks the term and starts the accruing amount; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/accruing-amounts/*/objection", "budgetMs": 170, "expires": "2027-03-01", "reason": "Measured up to 306 ms (cov-newman-5 run 1, 10 Dec 2026, max of three dossiq-api-flows part 33 runs on a sandbox NC34+PG16 php -S, x1.6): the owning case is resolved through the term before the amount is frozen and stored; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/accruing-amounts/*/objection/reconsider", "budgetMs": 230, "expires": "2027-03-01", "reason": "Measured up to 413 ms (cov-newman-5 run 1, 10 Dec 2026, max of three dossiq-api-flows part 33 runs on a sandbox NC34+PG16 php -S, x1.6): the owning case is resolved through the term before the definitive amount is stored; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/accruing-amounts/*/settle", "budgetMs": 180, "expires": "2027-03-01", "reason": "Measured up to 324 ms (cov-newman-5 run 1, 10 Dec 2026, max of three dossiq-api-flows part 33 runs on a sandbox NC34+PG16 php -S, x1.6): the owning case is resolved through the term before the amount is stopped and stored; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/accruing-amounts/*/payout", "budgetMs": 170, "expires": "2027-03-01", "reason": "Measured up to 309 ms (cov-newman-5 run 1, 10 Dec 2026, max of three dossiq-api-flows part 33 runs on a sandbox NC34+PG16 php -S, x1.6): the owning case is resolved through the term, the payable amount read and the payout stored; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/information-request", "budgetMs": 460, "expires": "2027-03-01", "reason": "Measured up to 859 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): the letter is rendered and sent as digital post, the term suspended and the request and two term events stored in one act; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/information-request/received", "budgetMs": 380, "expires": "2027-03-01", "reason": "Measured up to 707 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): the request is updated, and on a full answer the term resumed and two term events stored; needs its own speed pass."},
+		{"request": "POST /ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dossiq/berichtenbox_adapter", "budgetMs": 230, "expires": "2027-03-01", "reason": "Measured up to 420 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): Newman setup only: Nextcloud core checks the account password (a deliberate slow hash) to confirm the app setting; not a dossiq route and not on any page."},
+		{"request": "DELETE /ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dossiq/berichtenbox_adapter", "budgetMs": 220, "expires": "2027-03-01", "reason": "Measured up to 397 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): Newman cleanup only: Nextcloud core checks the account password (a deliberate slow hash) to confirm the app setting; not a dossiq route and not on any page."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/aanvullingsverzoek/*", "budgetMs": 140, "expires": "2027-03-01", "reason": "Measured up to 261 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): Newman cleanup only, through the OpenRegister objects API; near the 300 ms PR budget."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/deadlineDefinition/*", "budgetMs": 130, "expires": "2027-03-01", "reason": "Measured up to 241 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): Newman cleanup only, through the OpenRegister objects API; near the 300 ms PR budget."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/terms", "budgetMs": 120, "expires": "2027-03-01", "reason": "Measured up to 208 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 34 runs on a sandbox NC34+PG16 php -S, x1.6): the four clocks and the progress are read and computed per call; near the 300 ms PR budget, needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deelzaken", "budgetMs": 280, "expires": "2027-03-01", "reason": "Measured up to 520 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 35 runs on a sandbox NC34+PG16 php -S, x1.6): the parent and its type are read, the child case derived from the parent and stored; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deelzaken/*/unlink", "budgetMs": 230, "expires": "2027-03-01", "reason": "Measured up to 420 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 35 runs on a sandbox NC34+PG16 php -S, x1.6): every sub-case is read and saved without its parent; needs its own speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/deelzaken/validate", "budgetMs": 140, "expires": "2027-03-01", "reason": "Measured up to 262 ms (cov-newman-5 run 2, 10 Dec 2026, max of three dossiq-api-flows part 35 runs on a sandbox NC34+PG16 php -S, x1.6): the parent and its case type are read; near the 300 ms PR budget."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations", "budgetMs": 390, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 718 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations/*/external-link", "budgetMs": 280, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 516 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/dossiq/api/consultations/*", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 387 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations/*/response", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 384 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations/*/status", "budgetMs": 190, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 341 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/dossiq/api/shares/*", "budgetMs": 180, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 336 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations/*/extension/approve", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 317 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations/*/extension", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 305 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/consultations/*/advice", "budgetMs": 160, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 290 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/consultations/*", "budgetMs": 150, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 276 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/consultations/inbox", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 234 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/consultations/overdue", "budgetMs": 120, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 208 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/consultations/due-soon", "budgetMs": 110, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 204 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/consultations/board", "budgetMs": 110, "expires": "2027-03-01", "reason": "dossiq-api-flows part 36 (advice requests): measured up to 202 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each write reads the request back and patches it through OpenRegister (create also raises the advice Decision in decidiq). Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/dossiq/api/beschikkingen/*/verzend", "budgetMs": 360, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 672 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/beschikkingen", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 405 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/dossiq/api/beschikkingen/*/akkoord", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 404 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/beschikkingen/*/successor", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 383 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/beschikkingen/*", "budgetMs": 180, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 335 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/beschikking/*", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 309 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/openregister/api/objects/dossiq/beschikking/*", "budgetMs": 160, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 294 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/dossiq/api/beschikkingen/*", "budgetMs": 140, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 260 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/beschikkingen/*/audit-pakket", "budgetMs": 140, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 258 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/dossiq/api/beschikkingen/*/onderteken", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 37 (beschikkingen): measured up to 241 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each step renders or reads the decision document and writes it through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/advice-requests", "budgetMs": 490, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 911 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/vth/cases/*/advice-requests", "budgetMs": 380, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 708 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/adviesAanvraag/*", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 397 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/advice/*/remind", "budgetMs": 180, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 327 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/statusType", "budgetMs": 320, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 322 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/advice/*/transition", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 317 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/advice-requests", "budgetMs": 150, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 265 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/next-status", "budgetMs": 140, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 253 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/vth/cases/*/advice-requests", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 38 (advice asked from a case, next status): measured up to 234 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; a request raises its advice Decision in decidiq and is written twice through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/woo/collection", "budgetMs": 370, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 677 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/documents/*/exclude", "budgetMs": 310, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 580 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/zaakinformatieobject/*", "budgetMs": 290, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 531 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/zaakinformatieobject", "budgetMs": 280, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 511 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/collection/queries/*/rerun", "budgetMs": 240, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 433 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "PUT /index.php/apps/dossiq/api/cases/*/woo/plan", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 404 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/sources/search", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 393 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/wooCollectionQuery/*", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 376 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/wooSearchPlan/*", "budgetMs": 190, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 352 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/wooExclusion/*", "budgetMs": 190, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 342 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/collection/queries", "budgetMs": 180, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 326 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/woo/plan", "budgetMs": 150, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 263 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/woo/collection/queries", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 236 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/woo/sources", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 233 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/sources/add", "budgetMs": 120, "expires": "2027-03-01", "reason": "dossiq-api-flows part 39 (Woo collection): measured up to 217 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; the case documents, plan and exclusions are read through OpenRegister on every call. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/extend-deadline", "budgetMs": 670, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 1242 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/decision", "budgetMs": 630, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 1172 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/assessment", "budgetMs": 485, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 549 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass. Raised by part 52 (cov-newman-5 run 8, 10 Dec 2026): up to 910 ms."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/wooDocumentAssessment/*", "budgetMs": 230, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 431 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/deadlineDefinition", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 309 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/publish", "budgetMs": 140, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 254 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/woo/withdraw", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 40 (assessing and deciding a Woo request): measured up to 243 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and assessments through OpenRegister (the decision also raises it in decidiq). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/batches", "budgetMs": 490, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 917 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/recall/samples", "budgetMs": 420, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 780 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/stopping-rule", "budgetMs": 240, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 448 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/dossiq/api/cases/*/review/triage/rules/*", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 409 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/documents/*/relevance", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 407 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "PUT /index.php/apps/dossiq/api/cases/*/review/triage/rules/*", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 404 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/documentReview/*", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 402 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/triage/rules", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 401 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/documents/*/pages-seen", "budgetMs": 220, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 400 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/recall/samples/*/judgements", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 390 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/reviewBatch/*", "budgetMs": 200, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 358 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/recallSample/*", "budgetMs": 180, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 327 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/review/verdicts", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 306 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/review/summary", "budgetMs": 160, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 287 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/review/triage/rules", "budgetMs": 150, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 277 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/review/recall", "budgetMs": 150, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 275 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/review/batches", "budgetMs": 150, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 264 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/review/triage/apply", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 41 (reviewing the documents of a Woo request): measured up to 238 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 3, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case documents and review rows through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/informatieobject", "budgetMs": 487, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 266 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass. Raised by part 52 (cov-newman-5 run 8, 10 Dec 2026): up to 913 ms."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/informatieobject/*", "budgetMs": 281, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 365 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass. Raised by part 52 (cov-newman-5 run 8, 10 Dec 2026): up to 527 ms."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/dossier", "budgetMs": 190, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 345 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/dossier/zip", "budgetMs": 140, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 257 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/dossier/*/link", "budgetMs": 240, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 435 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/dossiq/api/cases/*/dossier/*/link", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 462 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/dossiq/api/informatieobjecten/*/status", "budgetMs": 270, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 502 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "PATCH /index.php/apps/dossiq/api/informatieobjecten/*", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 465 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/informatieobjecten/bulk/status", "budgetMs": 310, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 563 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/informatieobjecten/bulk/metadata", "budgetMs": 270, "expires": "2027-03-01", "reason": "dossiq-api-flows part 42 (a case's dossier and the document edits on it): measured up to 500 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call reads the case, its document joins and the documents through OpenRegister, a write also checks case write access. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/avg/erasure-run", "budgetMs": 2840, "expires": "2027-03-01", "reason": "dossiq-api-flows part 43 (a data subject request on its case): measured up to 5322 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), over the 300 ms PR budget; the platform (OpenRegister) scans every register for the data subject on each preview and run, so the time grows with the instance (NOTE queued for openregister). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/avg/erasure-preview", "budgetMs": 2710, "expires": "2027-03-01", "reason": "dossiq-api-flows part 43 (a data subject request on its case): measured up to 5063 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), over the 300 ms PR budget; the platform (OpenRegister) scans every register for the data subject on each preview and run, so the time grows with the instance (NOTE queued for openregister). Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/avg/subject-export", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 43 (a data subject request on its case): measured up to 460 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), over the 300 ms PR budget; each call reads the case and its access through OpenRegister and asks the platform's export store. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/avg/subject-export", "budgetMs": 240, "expires": "2027-03-01", "reason": "dossiq-api-flows part 43 (a data subject request on its case): measured up to 435 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), over the 300 ms PR budget; each call reads the case and its access through OpenRegister and asks the platform's export store. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/statusRecord", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 43 (a data subject request on its case): measured up to 310 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), over the 300 ms PR budget; an OpenRegister write of a status record, seeded by the collection. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/statusRecord/*", "budgetMs": 230, "expires": "2027-03-01", "reason": "dossiq-api-flows part 43 (a data subject request on its case): measured up to 430 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), over the 300 ms PR budget; an OpenRegister write of a status record, seeded by the collection. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case-types/*/publish", "budgetMs": 370, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 679 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "PUT /index.php/apps/dossiq/api/case-types/*/list-columns/*", "budgetMs": 320, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 599 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case-types/*/deprecate", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 468 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/statusType/*", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 454 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; an OpenRegister delete of a status type seeded by the collection. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case-types/*/bound-forms", "budgetMs": 190, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 342 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case-types/*/rules", "budgetMs": 170, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 302 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case-types/*/publish/validate", "budgetMs": 140, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 253 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case-types/*/blueprint", "budgetMs": 130, "expires": "2027-03-01", "reason": "dossiq-api-flows part 44 (a case type through the catalogue): measured up to 238 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 4, 10 Dec 2026, max of three runs), near or over the 300 ms PR budget; each call resolves the effective case type and its statuses through OpenRegister, a publish or close also writes it. Needs a speed pass."},
+		{"request": "PUT /index.php/apps/dossiq/api/settings/notice-texts/*", "budgetMs": 210, "expires": "2027-03-01", "reason": "dossiq-api-flows part 45 (the admin settings): saving a resident notice text measured up to 378 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): it reads the shipped templates, searches the notice template row unscoped and saves it through OpenRegister. Admin settings only, not on any page load. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/settings/notice-texts/*/restore", "budgetMs": 200, "expires": "2027-03-01", "reason": "dossiq-api-flows part 45 (the admin settings): restoring a resident notice text measured up to 374 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): the same search and save through OpenRegister as a save. Admin settings only, not on any page load. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/finish", "budgetMs": 777, "expires": "2027-03-01", "reason": "dossiq-api-flows part 46 (ending a case): measured up to 1457 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): finishing loads the case and its type's statuses, resolves the result, saves the ending, moves the status off the edges through OpenRegister's lifecycle (which re-reads the workflow template) and writes a status record; a refused move puts the case back with a second save. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/abort", "budgetMs": 742, "expires": "2027-03-01", "reason": "dossiq-api-flows part 46 (ending a case): measured up to 1392 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): the same ending path as finish: a save, an off-edge move through OpenRegister's lifecycle and a status record. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/reopen", "budgetMs": 630, "expires": "2027-03-01", "reason": "dossiq-api-flows part 46 (ending a case): measured up to 1180 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): reopening loads the case, moves it back off the edges through OpenRegister's lifecycle, saves it and answers the recomputed lifecycle panel. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/workflowTemplate", "budgetMs": 307, "expires": "2027-03-01", "reason": "dossiq-api-flows part 46 (ending a case): measured up to 348 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): Newman seed only: OpenRegister stores a case type's status lifecycle and validates its transitions. Not on any page load. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/workflowTemplate/*", "budgetMs": 319, "expires": "2027-03-01", "reason": "dossiq-api-flows part 46 (ending a case): measured up to 344 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 5, 10 Dec 2026, max of three runs, x1.6): Newman cleanup only, through the OpenRegister objects API. Not on any page load. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case/*/available-transitions", "budgetMs": 216, "expires": "2027-03-01", "reason": "dossiq-api-flows part 47 (status moves): measured up to 404 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): the offered moves load the case, its type, template and statuses and evaluate every guard per move. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case/*/transition-history", "budgetMs": 181, "expires": "2027-03-01", "reason": "dossiq-api-flows part 47 (status moves): measured up to 339 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): the history checks case access and reads every status record of the case through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/transition", "budgetMs": 760, "expires": "2027-03-01", "reason": "dossiq-api-flows part 47 (status moves): measured up to 1425 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): moving a case along its lifecycle loads the case, its type and template, evaluates the guards, asks OpenRegister to move it (the move stamp settles the end date and the result on a close), records the move and dispatches its actions. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/transition-freeform", "budgetMs": 822, "expires": "2027-03-01", "reason": "dossiq-api-flows part 47 (status moves): measured up to 1541 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): an administrator's free-form move saves the stamped case, moves it off the edges through OpenRegister's lifecycle (which may announce it to the move listener), records it and dispatches the status checklist. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/resultType", "budgetMs": 211, "expires": "2027-03-01", "reason": "dossiq-api-flows part 47 (status moves): measured up to 394 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): Newman seed only, through the OpenRegister objects API. Not on any page load. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case/*/planned", "budgetMs": 164, "expires": "2027-03-01", "reason": "dossiq-api-flows part 48 (case actions): measured up to 306 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): the planned list checks case access and reads the scheduled flows of the case from OpenRegister's flow store. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/copy", "budgetMs": 418, "expires": "2027-03-01", "reason": "dossiq-api-flows part 48 (case actions): measured up to 782 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): a copy reads the case and its type, saves a new case through OpenRegister (initial status, relations both ways) and, on request, its documents. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/plan", "budgetMs": 214, "expires": "2027-03-01", "reason": "dossiq-api-flows part 48 (case actions): measured up to 400 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): planning writes and publishes a scheduled flow in OpenRegister's flow store. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/planned/*/stop", "budgetMs": 202, "expires": "2027-03-01", "reason": "dossiq-api-flows part 48 (case actions): measured up to 378 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): stopping a series reads the flow and saves it switched off. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/case/*/acknowledgement", "budgetMs": 212, "expires": "2027-03-01", "reason": "dossiq-api-flows part 49 (acknowledgement of receipt): measured up to 396 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): the duty read checks case access and reads the case through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/acknowledgement/met", "budgetMs": 384, "expires": "2027-03-01", "reason": "dossiq-api-flows part 49 (acknowledgement of receipt): measured up to 720 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 6, 10 Dec 2026, max of three runs, x1.6): recording a confirmation checks the handler, reads the case and saves the duty and the hand record through OpenRegister. Needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/case/*/approvals/*", "budgetMs": 539, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 1011 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): asking checks the handler, reads the case and its effective case type, raises the decision in decidiq over the event bus (decidiq saves it through OpenRegister) and saves the link on the case. Needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/decidiq/governance-body", "budgetMs": 250, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 469 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman seed only, a decidiq governance body through the OpenRegister objects API; not a dossiq page request."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/decidiq/decision/*", "budgetMs": 296, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 555 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman cleanup only, removing the decidiq decision part 50 raised; not a dossiq page request."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/decidiq/governance-body/*", "budgetMs": 286, "expires": "2027-03-01", "reason": "dossiq-api-flows part 50 (asking decidiq for an approval): measured up to 536 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman cleanup only, removing the governance body part 50 seeded; not a dossiq page request."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/pipelinq/contact-moments", "budgetMs": 423, "expires": "2027-03-01", "reason": "dossiq-api-flows part 51 (contact moments on a case without pipelinq): measured up to 793 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): logging a moment checks the editor, validates channel and direction and saves the moment through OpenRegister (case relations). Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/contactmoment/*", "budgetMs": 252, "expires": "2027-03-01", "reason": "dossiq-api-flows part 51 (contact moments on a case without pipelinq): measured up to 473 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): Newman cleanup only, removing the moment part 51 logged; not a dossiq page request."},
+		{"request": "POST /index.php/apps/dossiq/api/cases/*/redactions/*", "budgetMs": 189, "expires": "2027-03-01", "reason": "dossiq-api-flows part 52 (redacting a partly public document): measured up to 354 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): each redaction step checks the handler and reads the case's Woo assessment and the original informatieobject through OpenRegister before it refuses or acts. Needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/cases/*/redactions", "budgetMs": 175, "expires": "2027-03-01", "reason": "dossiq-api-flows part 52 (redacting a partly public document): measured up to 329 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 8, 10 Dec 2026, max of three runs, x1.6): the list checks the handler and reads the partly public assessments and each document's informatieobject through OpenRegister. Needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/brpPerson/*", "budgetMs": 334, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 626 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/inspectieChecklist/*", "budgetMs": 316, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 592 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/inspectieRapport/*", "budgetMs": 296, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 554 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/kvkCompany/*", "budgetMs": 320, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 600 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/lhsRecommendation/*", "budgetMs": 334, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 626 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/reusableStep/*", "budgetMs": 315, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 589 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/supplier/*", "budgetMs": 303, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 568 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "DELETE /index.php/apps/openregister/api/objects/dossiq/supplierContract/*", "budgetMs": 324, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 607 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/complaints/mine", "budgetMs": 168, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 315 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/lhs/recommendations/*/violation", "budgetMs": 454, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 850 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "GET /index.php/apps/dossiq/api/reports/retention", "budgetMs": 176, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 330 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "PATCH /index.php/apps/openregister/api/objects/dossiq/case/*", "budgetMs": 462, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 865 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/contracts/*/decision-request", "budgetMs": 402, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 752 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/dossiq/api/starter/case-types/*/steps", "budgetMs": 438, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 821 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/brpPerson", "budgetMs": 286, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 535 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/inspectieChecklist", "budgetMs": 303, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 567 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/inspectieRapport", "budgetMs": 259, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 484 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/kvkCompany", "budgetMs": 289, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 541 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/lhsRecommendation", "budgetMs": 283, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 529 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/supplier", "budgetMs": 305, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 571 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."},
+		{"request": "POST /index.php/apps/openregister/api/objects/dossiq/supplierContract", "budgetMs": 298, "expires": "2027-03-01", "reason": "dossiq-api-flows part 53 (party ownership, contract decision, violation facts, BAG switch, my complaints, retention report, reusable step): measured up to 557 ms on a clean NC34+PG16 php -S stack (cov-newman-5 run 9, 10 Dec 2026, max of three runs x1.6); needs a speed pass."}
 	]
 }

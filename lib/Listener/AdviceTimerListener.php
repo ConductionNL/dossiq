@@ -43,6 +43,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Syncs the advice timer on every save that moved its status or deadline.
@@ -86,6 +87,7 @@ class AdviceTimerListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$schema = (string) $this->settingsService->getConfigValue(self::SCHEMA_CONFIG_KEY);

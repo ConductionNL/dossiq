@@ -50,6 +50,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
  *
  * @spec openspec/specs/case-access-control/spec.md
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
+ * @uses \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
 class CaseTeamAccessProjectorTest extends TestCase {
 
@@ -230,8 +233,11 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$block = $this->projector(rows: [])->shippedBlock();
 
 		$assignee = ['group' => 'authenticated', 'match' => ['assignee' => '$userId']];
+		// The person a role row on the case binds reads it (case-role-binding-grants-read).
+		$memberOf = ['schema' => 'role', 'register' => 'dossiq', 'property' => 'case', 'match' => 'holderUid'];
+		$roleHolder = ['group' => 'authenticated', 'match' => ['_uuid' => ['$memberOf' => $memberOf]]];
 		$this->assertArrayHasKey('roles', $block);
-		$this->assertSame([$assignee, 'dossiq-background-service'], $block['read']);
+		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder], actual: $block['read']);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
 		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], actual: $block['create']);
 		$this->assertSame(['admin'], $block['delete']);
@@ -308,7 +314,9 @@ class CaseTeamAccessProjectorTest extends TestCase {
 			['id' => 'ct-wmo', 'handlingTeamOnly' => true, 'handling' => ['defaultGroup' => 'wijkteam-noord']],
 			['id' => 'ct-permit', 'handling' => ['defaultGroup' => 'vergunningen']],
 		];
+		$this->assertFalse($this->projector(rows: $rows)->hasTeamOnlyScale());
 		$this->assertTrue($this->projector(rows: $rows)->reapply());
+		$this->assertTrue($this->projector(rows: $rows)->hasTeamOnlyScale());
 
 		$scale = $this->schema->configuration['x-openregister-classification'];
 		$this->assertSame(['ct-permit', 'shared-case-types', 'ct-wmo'], $scale['levels']);
@@ -320,6 +328,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$rows[0]['handlingTeamOnly'] = false;
 		$this->projector(rows: $rows)->reapply();
 		$this->assertSame(['objectNameField' => 'title'], $this->schema->configuration);
+		$this->assertFalse($this->projector(rows: $rows)->hasTeamOnlyScale());
 	}//end testATeamOnlyCaseTypeBindsItsCasesThroughTheClassificationScale()
 
 	/**
@@ -782,7 +791,33 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	public function testWithoutOpenRegisterNothingIsWritten(): void {
 		$this->assertFalse($this->projector(rows: [], hasMapper: false)->reapply());
 		$this->assertSame(0, $this->mapper->writes);
+		$this->assertFalse($this->projector(rows: [], hasMapper: false)->hasTeamOnlyScale());
 	}//end testWithoutOpenRegisterNothingIsWritten()
+
+	/**
+	 * A case schema that cannot be looked up reads as carrying the scale, so a save still projects.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCaseSchemaReadsAsScaled(): void {
+		$slugs = $this->createMock(SchemaSlugResolver::class);
+		$slugs->method('resolve')->willThrowException(new \RuntimeException('database gone'));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturn($this->mapper);
+
+		$projector = new CaseTeamAccessProjector(
+			store: $this->createMock(CaseTypeStore::class),
+			handling: new CaseTypeHandling(),
+			rules: new CaseTeamAccessRules(),
+			slugs: $slugs,
+			fragments: new RegisterFragmentMerger(),
+			container: $container,
+			logger: $this->warningLog(),
+		);
+
+		$this->assertTrue($projector->hasTeamOnlyScale());
+	}//end testAnUnreadableCaseSchemaReadsAsScaled()
 	/**
 	 * A runtime group rights store keeping every declaration, or throwing on one.
 	 *
@@ -876,4 +911,23 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		);
 		$this->assertNotEmpty(actual: $declareWarnings);
 	}//end testAThrowingRuntimeStoreKeepsTheSchemaWrite()
+
+	/**
+	 * A runtime store without `declare()` is passed over: the schema is written, nothing is warned.
+	 *
+	 * @return void
+	 */
+	public function testARuntimeStoreThatCannotDeclareIsPassedOver(): void {
+		$this->runtime = new \stdClass();
+
+		$this->assertTrue(condition: $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]])->reapply());
+		$this->assertSame(expected: 1, actual: $this->mapper->writes);
+		$this->assertSame(
+			expected: [],
+			actual: array_values(array_filter(
+				array: $this->warnings,
+				callback: static fn (string $w): bool => str_contains(haystack: $w, needle: 'could not declare')
+			))
+		);
+	}//end testARuntimeStoreThatCannotDeclareIsPassedOver()
 }//end class

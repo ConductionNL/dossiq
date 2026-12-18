@@ -24,11 +24,11 @@
  * receives the literal string `{"lt":"@today"}` and matches nothing, with no
  * error anywhere. The shape assertion is the only place that shows.
  *
- * @spec openspec/changes/one-case-list/specs/my-work/spec.md
- * @spec openspec/changes/one-case-list/specs/task-management/spec.md
- * @spec openspec/changes/one-case-list/specs/case-management/spec.md
- * @spec openspec/changes/one-case-list/specs/signalering-widgets/spec.md
- * @spec openspec/changes/one-case-list/specs/case-bulk-status-transition/spec.md
+ * @spec openspec/specs/my-work/spec.md
+ * @spec openspec/specs/task-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/specs/signalering-widgets/spec.md
+ * @spec openspec/specs/case-bulk-status-transition/spec.md
  */
 
 import { TODAY_DELTA_RE } from '@conduction/nextcloud-vue/src/utils/sentinelTokens.js'
@@ -39,7 +39,6 @@ import { pageWidgets } from './helpers/pageViews.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const MANIFEST_PATH = path.join(ROOT, 'src', 'manifest.json')
-
 
 const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
 const iconsSource = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
@@ -84,7 +83,14 @@ const chip = (id, label) => chips(id).find((entry) => entry.label === label)
  * tests stayed green, which is the failure `a-test-that-feeds-two-different-
  * literals` names.
  */
-const LENSES = ['All', 'My cases', 'Unclaimed', 'Closed', 'Overdue', 'Deadline this week']
+const LENSES = [
+	'All',
+	'My cases',
+	'Unclaimed',
+	'Closed',
+	'Overdue',
+	'Deadline this week',
+]
 
 /**
  * The lens the Cases list gained with `lifecycle-acts-on-the-case`.
@@ -292,7 +298,9 @@ describe('Cases index lenses', () => {
 
 	it('gives Unclaimed the same filter as the team queue view', () => {
 		expect(chip('Cases', 'Unclaimed').filter).toEqual(
-			page('Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides.lockedFilters,
+			page('Cases').config.defaultSavedViews.find(
+				(view) => view.slug === 'team-queue',
+			).overrides.lockedFilters,
 		)
 	})
 
@@ -342,7 +350,12 @@ describe('Cases index lenses', () => {
 				JSON.stringify(entry.config?.filter ?? {}).includes('_drafts'),
 			)
 		expect(asking).toEqual([])
-		expect('_drafts' in page('Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides.lockedFilters).toBe(false)
+		expect(
+			'_drafts'
+				in page('Cases').config.defaultSavedViews.find(
+					(view) => view.slug === 'team-queue',
+				).overrides.lockedFilters,
+		).toBe(false)
 	})
 
 	it('is not the default lens, so the archive is never the first paint', () => {
@@ -380,7 +393,9 @@ describe('Cases index lenses', () => {
 		// does not need one twice over: the platform excludes archived objects
 		// from every list, and a case can only be archived after it has ended,
 		// which `isFinalStatus: false` already keeps out.
-		const queue = page('Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides.lockedFilters
+		const queue = page('Cases').config.defaultSavedViews.find(
+			(view) => view.slug === 'team-queue',
+		).overrides.lockedFilters
 		expect('_archived' in queue).toBe(false)
 		expect(queue.isFinalStatus).toBe(false)
 	})
@@ -480,9 +495,14 @@ describe('Tasks index lenses', () => {
 	it('asks the engine for the two due windows rather than deriving them', () => {
 		// `overdue` is the engine's own derived filter, so dossiq stops
 		// comparing a date string against a `dueDate` column that no longer
-		// exists. The week window is a real pair of instants.
+		// exists. The week window is a real pair of instants. The engine's
+		// `overdue` compares the deadline with now and nothing else, so the
+		// lens asks for open tasks too: a task completed after its deadline
+		// is not overdue (the Cases Overdue lens leaves closed cases out the
+		// same way; seen listed on the Zuiddrecht set, 5 Dec 2026).
 		expect(chip('Tasks', 'Overdue').filter).toEqual({
 			scope: 'all',
+			isTerminal: false,
 			overdue: true,
 		})
 		expect(chip('Tasks', 'Deadline this week').filter).toEqual({
@@ -683,7 +703,11 @@ describe('the Deadline column', () => {
 			if (Array.isArray(node)) {
 				node.forEach(walk)
 			} else if (node && typeof node === 'object') {
-				if (node.key === 'deadline' && typeof node.widget === 'string' && node.widgetProps?.due) {
+				if (
+					node.key === 'deadline'
+					&& typeof node.widget === 'string'
+					&& node.widgetProps?.due
+				) {
 					deadlineColumns.push(node)
 				}
 				Object.values(node).forEach(walk)
@@ -693,12 +717,16 @@ describe('the Deadline column', () => {
 		expect(deadlineColumns.length).toBeGreaterThan(1)
 		for (const column of deadlineColumns) {
 			expect(column.widget).toBe('date')
-			expect(column.widgetProps.due.upcomingLabel.other).toBe('{count} days left')
+			expect(column.widgetProps.due.upcomingLabel.other).toBe(
+				'{count} days left',
+			)
 		}
 	})
 
 	it('names no app cell widget, so the library draws it', () => {
-		expect(fs.existsSync(path.join(ROOT, 'src', 'services', 'cellWidgets.js'))).toBe(false)
+		expect(
+			fs.existsSync(path.join(ROOT, 'src', 'services', 'cellWidgets.js')),
+		).toBe(false)
 	})
 
 	it('sorts on the stored deadline, not on the rendered text', () => {
@@ -733,9 +761,19 @@ describe('bulk actions on the Cases index', () => {
 	})
 
 	it('keeps the band to the five buttons DqCases draws and puts the anonymised export under More', () => {
-		const inline = actions().filter((action) => action.menu !== true).map((action) => action.id)
-		expect(inline).toEqual(['reassign', 'transition', 'suspend', 'resume', 'extend-term'])
-		expect(actions().find((action) => action.id === 'export-anonymised').menu).toBe(true)
+		const inline = actions()
+			.filter((action) => action.menu !== true)
+			.map((action) => action.id)
+		expect(inline).toEqual([
+			'reassign',
+			'transition',
+			'suspend',
+			'resume',
+			'extend-term',
+		])
+		expect(
+			actions().find((action) => action.id === 'export-anonymised').menu,
+		).toBe(true)
 	})
 
 	it('names a handler that caseBulkActions.js exports AND the registry registers', () => {

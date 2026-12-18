@@ -40,6 +40,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseRequesterProjectionListenerTest extends TestCase {
 

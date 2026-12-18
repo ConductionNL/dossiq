@@ -50,6 +50,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Live Kadaster Haal Centraal BRK Bevragen API v2 adapter (test / live tiers).
@@ -127,6 +128,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[Override]
 	public function lookupByKadastraleAanduiding(
 		string $municipalityCode,
 		string $section,
@@ -288,6 +290,7 @@ class BrkApiAdapter implements BrkAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[Override]
 	public function lookupObject(string $id, array $context = []): BrkLookupResult {
 		if ($id === '') {
 			return new BrkLookupResult(lookupStatus: 'INVALID_INPUT', parcel: [], dormant: false, extras: ['reason' => 'invalid-id']);
@@ -361,17 +364,6 @@ class BrkApiAdapter implements BrkAdapterInterface {
 			extras: ['tier' => $this->mode->resolve(integration: 'brk', allowed: [IntegrationMode::TEST, IntegrationMode::LIVE])]
 		);
 	}//end foundObject()
-
-	/**
-	 * A configured live adapter is not dormant.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	public function isDormant(): bool {
-		return false;
-	}//end isDormant()
 
 	/**
 	 * Build a LOOKUP_ERROR result for a non-2xx, non-404 HTTP status.

@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Settings\SchemaKeyReconciler
  * @uses \OCA\Dossiq\Service\Settings\SchemaSlugResolver
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConsultationRepositoryTest extends TestCase {
 
@@ -86,6 +87,14 @@ class ConsultationRepositoryTest extends TestCase {
 		$this->assertSame(['id' => 'a'], $repository->getConsultation('a'));
 		$this->assertSame(['id' => 'b'], $repository->getConsultation('b'));
 		$this->assertNull($repository->getConsultation('gone'));
+	}
+
+	public function testOneConsultationIsReadPastTheCallersReadRules(): void {
+		// Every caller is behind ConsultationAccessGuard; the assignee is often outside the row's organisation.
+		$objects = new FakeConsultationStore(byId: ['a' => ['id' => 'a', 'assignee' => 'u2']]);
+
+		$this->assertSame(['id' => 'a', 'assignee' => 'u2'], $this->repository($objects)->getConsultation('a'));
+		$this->assertSame([['_rbac' => false, '_multitenancy' => false]], $objects->findScopes);
 	}
 
 	public function testWithoutOpenRegisterOrConfigurationReadsAreEmpty(): void {
@@ -156,13 +165,20 @@ class ConsultationRepositoryTest extends TestCase {
 
 	public function testTheNextNumberFollowsThisYearsHighest(): void {
 		$prefix  = 'ADV-'.date('Y').'-';
-		$objects = new FakeConsultationStore([['consultationNumber' => $prefix.'0041']]);
+		$objects = new FakeConsultationStore(
+			[
+				['consultationNumber' => $prefix.'0007'],
+				['consultationNumber' => $prefix.'0041'],
+				['consultationNumber' => 'ADV-1999-0900'],
+				['consultationNumber' => $prefix.'x12'],
+				[],
+			]
+		);
 
 		$this->assertSame($prefix.'0042', $this->repository($objects)->nextConsultationNumber($objects, '5', '7'));
-		$this->assertSame(
-			['consultationNumber' => $prefix.'%', '_order' => ['consultationNumber' => 'DESC'], '_limit' => 1, '@self' => ['register' => 5, 'schema' => 7]],
-			$objects->calls[0][1]
-		);
+		// No literal `ADV-2026-%` filter (OpenRegister matches it as text), read past RBAC within the organisation.
+		$this->assertSame(['_limit' => 10000, '@self' => ['register' => 5, 'schema' => 7]], $objects->calls[0][1]);
+		$this->assertSame(['_rbac' => false], $objects->scopes[0]);
 		$this->assertSame($prefix.'0001', $this->repository($objects)->nextConsultationNumber(new FakeConsultationStore(), '5', '7'));
 	}
 }

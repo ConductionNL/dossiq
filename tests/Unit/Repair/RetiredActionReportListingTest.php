@@ -32,6 +32,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Repair\RetiredActionReport
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class RetiredActionReportListingTest extends TestCase {
 	public function testEveryActionOfARetiredTypeIsNamedWithItsReason(): void {

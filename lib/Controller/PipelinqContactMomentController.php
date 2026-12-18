@@ -14,7 +14,7 @@
  * correspondence language and the programme. Why a dossiq endpoint stands in
  * front of pipelinq's own routes is written there.
  *
- * Every route checks the caller against the case first (CaseAccessGuard, fail
+ * Every route checks the caller against the case first (CaseAccessQuestion, fail
  * closed). Filing onto another case needs mutation access on BOTH cases:
  * putting a call on a case is a change to that case.
  *
@@ -32,7 +32,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCP\AppFramework\Controller;
@@ -55,7 +55,7 @@ use RuntimeException;
 /**
  * Read and act on a case's contact moments through pipelinq.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 class PipelinqContactMomentController extends Controller {
 
@@ -67,7 +67,7 @@ class PipelinqContactMomentController extends Controller {
 	 * @param IRequest             $request     The HTTP request.
 	 * @param ContactMomentBridgeInterface  $moments     Contact moments by membership, and the two filing acts.
 	 * @param ContactMomentServiceInterface $log         Writes the dossiq contact moment and appends it to pipelinq.
-	 * @param CaseAccessGuardInterface      $access      Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface      $access      Per-case authorization (fails closed).
 	 * @param IUserSession         $userSession The current session.
 	 * @param IL10N                $l10n        The translations.
 	 */
@@ -75,7 +75,7 @@ class PipelinqContactMomentController extends Controller {
 		IRequest $request,
 		private readonly ContactMomentBridgeInterface $moments,
 		private readonly ContactMomentServiceInterface $log,
-		private readonly CaseAccessGuardInterface $access,
+		private readonly CaseAccessQuestionInterface $access,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -89,7 +89,7 @@ class PipelinqContactMomentController extends Controller {
 	 *
 	 * @return JSONResponse `{available, moments, indicators}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	#[NoAdminRequired]
 	public function contactMoments(string $caseId): JSONResponse {
@@ -98,7 +98,7 @@ class PipelinqContactMomentController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -118,7 +118,7 @@ class PipelinqContactMomentController extends Controller {
 	 *
 	 * @return JSONResponse `{contactmoment, pipelinqRefusal, pipelinqIndicators}`.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	 */
 	#[NoAdminRequired]
 	public function logContactMoment(string $caseId): JSONResponse {
@@ -181,7 +181,7 @@ class PipelinqContactMomentController extends Controller {
 	 *
 	 * @return JSONResponse `{filed: true}`, or the refusal with pipelinq's reason.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	#[NoAdminRequired]
 	public function fileContactMoment(string $caseId, string $momentId, string $targetCaseId = ''): JSONResponse {
@@ -199,8 +199,8 @@ class PipelinqContactMomentController extends Controller {
 		}
 
 		if (
-			$this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === false
-			|| $this->access->hasCaseMutationAccess(caseId: $targetCaseId, user: $user) === false
+			$this->access->allowsHandle(caseId: $caseId, user: $user) === false
+			|| $this->access->allowsHandle(caseId: $targetCaseId, user: $user) === false
 		) {
 			return $this->forbidden();
 		}
@@ -216,7 +216,7 @@ class PipelinqContactMomentController extends Controller {
 	 *
 	 * @return JSONResponse `{filed: true}`, or the refusal with pipelinq's reason.
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
 	 */
 	#[NoAdminRequired]
 	public function unfileContactMoment(string $caseId, string $momentId): JSONResponse {
@@ -225,7 +225,7 @@ class PipelinqContactMomentController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 

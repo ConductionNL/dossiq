@@ -30,6 +30,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
+use OCA\Dossiq\Service\Mandate\MandateUseRecorder;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -46,12 +48,14 @@ class CaseMoveLedger {
 	 * @param CaseResultWriter $resultWriter Closing-result reader and writer.
 	 * @param SideEffectDispatcher $dispatcher Side-effect dispatcher.
 	 * @param LoggerInterface $logger The logger.
+	 * @param MandateUseRecorder|null $mandateUses Records the mandate uses of a committed move in decidiq.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
 		private readonly CaseResultWriter $resultWriter,
 		private readonly SideEffectDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
+		private readonly ?MandateUseRecorder $mandateUses = null,
 	) {
 	}//end __construct()
 
@@ -140,6 +144,43 @@ class CaseMoveLedger {
 
 		return $this->closed(case: $case, move: ['caseId' => $caseId, 'resultTypeId' => $resultTypeId]);
 	}//end close()
+
+	/**
+	 * Settle the ending fields of a status set by hand: closed into a final status, cleared out of one.
+	 *
+	 * A free-form move bypasses the move stamp the guarded path runs, so before
+	 * this a case an administrator dropped into a final status kept no end date
+	 * (reports and the act menu still read it as open), and a case moved out of
+	 * a final status kept its end date and archival claim while open again. Into
+	 * a final status it closes as a guarded move does, result rule included; out
+	 * of one it withdraws the end date, the ending act and the archival claim, as
+	 * a reopen does (zrc-008).
+	 *
+	 * @param array<string, mixed> $case         The case payload about to be saved.
+	 * @param string               $caseId       The case uuid.
+	 * @param string               $toStatus     The status being entered.
+	 * @param string|null          $resultTypeId The chosen result type, or null.
+	 *
+	 * @return array<string, mixed> The payload with its ending settled.
+	 *
+	 * @throws RefusedException When a closing move carries no result type the case type asks for.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function settleEnding(array $case, string $caseId, string $toStatus, ?string $resultTypeId): array {
+		if ($this->resultWriter->isFinalStatus(statusTypeId: $toStatus) === true) {
+			return $this->closed(case: $case, move: ['caseId' => $caseId, 'resultTypeId' => $resultTypeId]);
+		}
+
+		if (trim((string)($case['endDate'] ?? '')) === '') {
+			return $case;
+		}
+
+		return array_merge(
+			$case,
+			['endDate' => '', CaseEndingActs::ENDING_FIELD => null, 'archiveNomination' => null, 'archiveActionDate' => null]
+		);
+	}//end settleEnding()
 
 	/**
 	 * The case payload with the end date settled and, when a result resolves, the result and its archival future.
@@ -248,9 +289,13 @@ class CaseMoveLedger {
 	 * @return array<string, mixed> The status record.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function record(string $caseId, array $move): array {
+		// The move is committed: the mandate uses its guards confirmed are uses now (mandate-matrix-asks-decidiq 1.2).
+		$this->mandateUses?->recordConfirmed(caseId: $caseId, evaluatedGuards: (array)($move['evaluatedGuards'] ?? []));
+
 		return $this->store->writeStatusRecord(
 			move: [
 				'caseId' => $caseId,

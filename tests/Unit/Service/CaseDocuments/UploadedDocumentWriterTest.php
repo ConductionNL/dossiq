@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
@@ -37,7 +36,7 @@ use RuntimeException;
  * An upload written onto its case, through UploadedDocumentWriter.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class UploadedDocumentWriterTest extends TestCase {
 
@@ -86,10 +85,7 @@ class UploadedDocumentWriterTest extends TestCase {
 			normaliser: new InformatieobjectMetadataNormaliser(),
 			correspondents: $correspondents,
 			recordStore: $files,
-			records: new DossierRecords(
-				settingsService: $settings,
-				accessGuard: $this->createMock(originalClassName: InformatieobjectAccessGuard::class)
-			)
+			records: new DossierRecords(settingsService: $settings)
 		);
 	}//end writer()
 

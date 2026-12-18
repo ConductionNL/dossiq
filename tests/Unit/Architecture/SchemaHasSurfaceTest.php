@@ -34,7 +34,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -119,7 +119,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testEveryDeclaredSchemaHasASurface(): void {
 		$unexcused = array_values(
@@ -145,7 +145,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheAllowlistHoldsNoSchemaThatNowHasASurface(): void {
 		$orphans = $this->scanner()->orphanSlugs();
@@ -168,7 +168,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testEveryEntryCarriesAReasonAndAnOwner(): void {
 		foreach (($this->allowlist()['entries'] ?? []) as $entry) {
@@ -197,7 +197,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheCeilingOnlyGoesDown(): void {
 		$this->assertLessThanOrEqual(
@@ -212,7 +212,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAnOrphanInAFixtureRegisterIsFound(): void {
 		$orphans = $this->fixtureScanner()->orphanSlugs();
@@ -229,7 +229,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAShownSchemaAndItsChildBothPass(): void {
 		$orphans = $this->fixtureScanner()->orphanSlugs();
@@ -243,7 +243,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testACodeReferenceCountsAndProseDoesNot(): void {
 		$orphans = $this->fixtureScanner()->orphanSlugs();
@@ -273,7 +273,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testASchemaFetchedByUrlIsReachedAndItsPrefixIsNot(): void {
 		$orphans = $this->fixtureScanner()->orphanSlugs();
@@ -292,7 +292,7 @@ class SchemaHasSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAChildOfAnOrphanIsStillAnOrphan(): void {
 		$orphans = $this->fixtureScanner()->orphanSlugs();

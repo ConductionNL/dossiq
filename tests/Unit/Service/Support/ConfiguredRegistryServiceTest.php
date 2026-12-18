@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Unit tests for ConfiguredRegistryService.
  *
  * @covers \OCA\Dossiq\Service\Support\ConfiguredRegistryService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConfiguredRegistryServiceTest extends TestCase {
 

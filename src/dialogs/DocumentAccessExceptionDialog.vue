@@ -10,17 +10,23 @@
 	save it (whoever may change every case of the document) and restricts the
 	file in OpenRegister in the same act.
 
-	Spec: openspec/changes/document-access-exception/specs/document-access-exception/spec.md
+	Spec: openspec/specs/document-access-exception/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Who may see this: {name}', { name: fileName })"
 		data-testid="document-access-exception-dialog"
 		:noClose="busy"
 		@closing="onClose">
 		<div class="document-access-exception-dialog">
 			<p class="document-access-exception-dialog__intro">
-				{{ t('dossiq', 'Only the people and groups you name see this document, besides the case\'s handler and administrators.') }}
+				{{
+					t(
+						'dossiq',
+						"Only the people and groups you name see this document, besides the case's handler and administrators.",
+					)
+				}}
 			</p>
 
 			<NcSelect
@@ -65,16 +71,17 @@
 				{{ t('dossiq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fileNodeDialog } from '../mixins/fileNodeDialog.js'
 
@@ -98,14 +105,16 @@ function arrayOrEmpty(value) {
  */
 function shareeEntries(result) {
 	return [
-		...(result.exact?.users || []), ...(result.users || []),
-		...(result.exact?.groups || []), ...(result.groups || []),
+		...(result.exact?.users || []),
+		...(result.users || []),
+		...(result.exact?.groups || []),
+		...(result.groups || []),
 	]
 }
 
 export default {
 	name: 'DocumentAccessExceptionDialog',
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect, NcTextField },
 
 	mixins: [caseDialogResolved, fileNodeDialog],
 
@@ -133,7 +142,10 @@ export default {
 		 */
 		options() {
 			const picked = new Set(this.principals.map((option) => option.id))
-			return [...this.principals, ...this.found.filter((option) => !picked.has(option.id))]
+			return [
+				...this.principals,
+				...this.found.filter((option) => !picked.has(option.id)),
+			]
 		},
 
 		/**
@@ -142,8 +154,13 @@ export default {
 		 * @return {boolean} True when Save may be pressed.
 		 */
 		canSave() {
-			return !this.busy && !this.loading && this.documentId !== ''
-				&& this.principals.length > 0 && this.reason.trim() !== ''
+			return (
+				!this.busy
+				&& !this.loading
+				&& this.documentId !== ''
+				&& this.principals.length > 0
+				&& this.reason.trim() !== ''
+			)
 		},
 	},
 
@@ -156,14 +173,17 @@ export default {
 		 * Find the document behind the file, and the exception it carries now.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+		 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 		 */
 		async load() {
 			this.loading = true
 			try {
 				const row = await this.fetchDocumentRow()
 				if (!row) {
-					this.error = t('dossiq', 'This file has no document record yet, so who sees it cannot be changed.')
+					this.error = t(
+						'dossiq',
+						'This file has no document record yet, so who sees it cannot be changed.',
+					)
 					return
 				}
 				this.applyDocumentRow(row)
@@ -180,12 +200,14 @@ export default {
 		 * @return {Promise<object|undefined>} The row, or undefined when the file has none.
 		 */
 		async fetchDocumentRow() {
-			const { data } = await axios.get(generateUrl(
-				'/apps/dossiq/api/cases/{caseId}/dossier',
-				{ caseId: this.resolvedCaseId },
-			))
-			return arrayOrEmpty(data?.informatieobjecten)
-				.find((candidate) => Number(candidate.fileId) === Number(this.fileId))
+			const { data } = await axios.get(
+				generateUrl('/apps/dossiq/api/cases/{caseId}/dossier', {
+					caseId: this.resolvedCaseId,
+				}),
+			)
+			return arrayOrEmpty(data?.informatieobjecten).find(
+				(candidate) => Number(candidate.fileId) === Number(this.fileId),
+			)
 		},
 
 		/**
@@ -214,8 +236,16 @@ export default {
 			const groups = arrayOrEmpty(exception?.groups)
 			const names = arrayOrEmpty(row.accessExceptionNames)
 			return [
-				...users.map((uid, index) => this.option(SHARE_TYPE_USER, uid, names[index] || uid)),
-				...groups.map((gid, index) => this.option(SHARE_TYPE_GROUP, gid, names[users.length + index] || gid)),
+				...users.map((uid, index) =>
+					this.option(SHARE_TYPE_USER, uid, names[index] || uid),
+				),
+				...groups.map((gid, index) =>
+					this.option(
+						SHARE_TYPE_GROUP,
+						gid,
+						names[users.length + index] || gid,
+					),
+				),
 			]
 		},
 
@@ -261,36 +291,69 @@ export default {
 		 * @return {Promise<Array<{id: string, label: string, type: string, value: string}>>} The options.
 		 */
 		async searchSharees(search) {
-			const { data } = await axios.get(generateOcsUrl('apps/files_sharing/api/v1/sharees'), {
-				params: { search, itemType: 'file', perPage: 20, shareType: [SHARE_TYPE_USER, SHARE_TYPE_GROUP], format: 'json' },
-			})
+			const { data } = await axios.get(
+				generateOcsUrl('apps/files_sharing/api/v1/sharees'),
+				{
+					params: {
+						search,
+						itemType: 'file',
+						perPage: 20,
+						shareType: [SHARE_TYPE_USER, SHARE_TYPE_GROUP],
+						format: 'json',
+					},
+				},
+			)
 			return shareeEntries(data?.ocs?.data || {})
-				.filter((entry) => entry?.value && [SHARE_TYPE_USER, SHARE_TYPE_GROUP].includes(entry.value.shareType))
-				.map((entry) => this.option(entry.value.shareType, String(entry.value.shareWith), String(entry.label || entry.value.shareWith)))
+				.filter(
+					(entry) =>
+						entry?.value
+						&& [SHARE_TYPE_USER, SHARE_TYPE_GROUP].includes(
+							entry.value.shareType,
+						),
+				)
+				.map((entry) =>
+					this.option(
+						entry.value.shareType,
+						String(entry.value.shareWith),
+						String(entry.label || entry.value.shareWith),
+					),
+				)
 		},
 
 		/**
 		 * Save the exception.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+		 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 		 */
 		async onSave() {
-			await this.send('put', {
-				users: this.principals.filter((option) => option.type === 'user').map((option) => option.value),
-				groups: this.principals.filter((option) => option.type === 'group').map((option) => option.value),
-				reason: this.reason.trim(),
-			}, t('dossiq', 'Who can see this document was changed'))
+			await this.send(
+				'put',
+				{
+					users: this.principals
+						.filter((option) => option.type === 'user')
+						.map((option) => option.value),
+					groups: this.principals
+						.filter((option) => option.type === 'group')
+						.map((option) => option.value),
+					reason: this.reason.trim(),
+				},
+				t('dossiq', 'Who can see this document was changed'),
+			)
 		},
 
 		/**
 		 * Remove the exception.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+		 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 		 */
 		async onRemove() {
-			await this.send('delete', { reason: this.reason.trim() }, t('dossiq', 'Everyone on the case sees this document again'))
+			await this.send(
+				'delete',
+				{ reason: this.reason.trim() },
+				t('dossiq', 'Everyone on the case sees this document again'),
+			)
 		},
 
 		/**
@@ -305,7 +368,10 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const url = generateUrl('/apps/dossiq/api/informatieobjecten/{id}/access-exception', { id: this.documentId })
+				const url = generateUrl(
+					'/apps/dossiq/api/informatieobjecten/{id}/access-exception',
+					{ id: this.documentId },
+				)
 				if (method === 'delete') {
 					await axios.delete(url, { data: body })
 				} else {
@@ -315,7 +381,9 @@ export default {
 				emit('cn:page:refresh')
 				this.$emit('close')
 			} catch (e) {
-				this.error = e?.response?.data?.error || t('dossiq', 'Who can see this document could not be changed.')
+				this.error =
+					e?.response?.data?.error
+					|| t('dossiq', 'Who can see this document could not be changed.')
 			} finally {
 				this.busy = false
 			}

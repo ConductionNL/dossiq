@@ -31,6 +31,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\MandaatEscalatieService
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MandaatEscalatieServiceTest extends TestCase {
 
@@ -83,20 +84,41 @@ class MandaatEscalatieServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Seed an open escalation of alice's towards carol under m-high, as CaseMandates::escalate() leaves it.
+	 *
+	 * @param string $caseId Case id.
+	 * @param string $reason Escalation reason.
+	 *
+	 * @return array<string, mixed> The stored row, with its id.
+	 */
+	private function openEscalation(string $caseId, string $reason): array {
+		return $this->objects->seed('mandaatEscalatie',
+			[
+				'caseId' => $caseId,
+				'decisionType' => 'wmo-toekenning',
+				'initiatorId' => 'alice',
+				'escalationReason' => $reason,
+				'targetMandateId' => 'm-high',
+				'targetUserId' => 'carol',
+				'status' => 'open',
+			]
+		);
+	}//end openEscalation()
+
+	/**
 	 * @return void
 	 */
-	public function testCreateEscalatieResolvesNextHigherHolder(): void {
-		$row = $this->service->createEscalatie('Z/2026/E1', 'wmo-toekenning', 'alice', 'ceiling_exceeded');
-		self::assertSame('open', $row['status']);
-		self::assertSame('carol', $row['targetUserId']);
-		self::assertSame('m-high', $row['targetMandateId']);
-	}//end testCreateEscalatieResolvesNextHigherHolder()
+	public function testResolveEscalatiePathFindsNextHigherHolder(): void {
+		$path = $this->service->resolveEscalatiePath('wmo-toekenning', 'ceiling_exceeded');
+		self::assertSame('carol', $path['userId']);
+		self::assertSame('m-high', $path['mandaatId']);
+	}//end testResolveEscalatiePathFindsNextHigherHolder()
 
 	/**
 	 * @return void
 	 */
 	public function testApproveByCorrectMandateHolder(): void {
-		$created = $this->service->createEscalatie('Z/2026/E2', 'wmo-toekenning', 'alice', 'non_competent');
+		$created = $this->openEscalation('Z/2026/E2', 'non_competent');
 		$approved = $this->service->approveEscalatie((string)$created['id'], 'carol');
 		self::assertSame('approved', $approved['status']);
 	}//end testApproveByCorrectMandateHolder()
@@ -105,7 +127,7 @@ class MandaatEscalatieServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApproveByWrongUserRejects(): void {
-		$created = $this->service->createEscalatie('Z/2026/E3', 'wmo-toekenning', 'alice', 'non_competent');
+		$created = $this->openEscalation('Z/2026/E3', 'non_competent');
 		$this->expectException(RuntimeException::class);
 		$this->service->approveEscalatie((string)$created['id'], 'bob');
 	}//end testApproveByWrongUserRejects()
@@ -114,7 +136,7 @@ class MandaatEscalatieServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectEscalatieRecordsReason(): void {
-		$created = $this->service->createEscalatie('Z/2026/E4', 'wmo-toekenning', 'alice', 'non_competent');
+		$created = $this->openEscalation('Z/2026/E4', 'non_competent');
 		$rejected = $this->service->rejectEscalatie((string)$created['id'], 'Onvoldoende onderbouwing');
 		self::assertSame('rejected', $rejected['status']);
 		self::assertSame('Onvoldoende onderbouwing', $rejected['rejectedReason']);
@@ -124,8 +146,8 @@ class MandaatEscalatieServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAutoRerouteOnPersonnelChange(): void {
-		$this->service->createEscalatie('Z/2026/E5', 'wmo-toekenning', 'alice', 'non_competent');
-		$this->service->createEscalatie('Z/2026/E6', 'wmo-toekenning', 'alice', 'ceiling_exceeded');
+		$this->openEscalation('Z/2026/E5', 'non_competent');
+		$this->openEscalation('Z/2026/E6', 'ceiling_exceeded');
 
 		$count = $this->service->autoRerouteOnPersonnelChange('carol', 'dave');
 		self::assertSame(2, $count);

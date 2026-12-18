@@ -96,7 +96,7 @@ class TranslatedTextSurvivesFormattingTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryTextFormats(): void {
-		$raw = file_get_contents(dirname(__DIR__, 3) . '/l10n/nl.json');
+		$raw = file_get_contents(dirname(__DIR__, 3) . '/l10n/source/nl.json');
 		self::assertIsString(actual: $raw);
 		$dutch = json_decode($raw, true, 512, JSON_THROW_ON_ERROR)['translations'];
 

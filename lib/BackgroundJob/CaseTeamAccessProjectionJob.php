@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Override;
 /**
  * Re-projects the handling team rules every quarter of an hour.
  *
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/tasks.md
  */
 class CaseTeamAccessProjectionJob extends TimedJob {
 	/**
@@ -70,7 +70,7 @@ class CaseTeamAccessProjectionJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-access-card-lists-team-and-group-grants/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/tasks.md
 	 */
 	#[Override]
 	protected function run($argument): void {

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class QualificationRenewalSourceTest extends TestCase {
 	use PersonalSourcesL10n;
@@ -30,7 +31,7 @@ class QualificationRenewalSourceTest extends TestCase {
 	 * The source over a store answering contracts and qualifications.
 	 *
 	 * @param array<int, array<string, mixed>> $contracts      The supplierContract rows.
-	 * @param array<int, array<string, mixed>> $qualifications The supplierQualification rows, by supplier.
+	 * @param array<int, array<string, mixed>> $qualifications The procurementSupplierQualification rows, by supplier.
 	 * @param object|null                      $store          Set to the store, for its recorded searches.
 	 */
 	private function source(array $contracts, array $qualifications, ?object &$store = null): QualificationRenewalSource {
@@ -90,4 +91,15 @@ class QualificationRenewalSourceTest extends TestCase {
 	public function testItCoversTheOfficersReminder(): void {
 		$this->assertSame(['notification:qualificationExpiringOfficers'], $this->source([], [])->mechanisms());
 	}//end testItCoversTheOfficersReminder()
+	/**
+	 * The queue names the source and says when a row leaves it, translated.
+	 *
+	 * @return void
+	 */
+	public function testItNamesItselfAndWhenARowLeaves(): void {
+		$source = $this->source([], []);
+
+		$this->assertSame('Supplier qualifications to renew', $source->label());
+		$this->assertSame('A qualification leaves when it is renewed, or when you no longer manage a contract with the supplier.', $source->closesWhen());
+	}//end testItNamesItselfAndWhenARowLeaves()
 }//end class

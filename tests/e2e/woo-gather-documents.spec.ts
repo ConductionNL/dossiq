@@ -20,7 +20,7 @@ import {
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, journeyBudget, PAGE_LOAD } from './helpers/nav.ts'
 
-/** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
+/** The Woo request case type the app seeds (RequestCaseIntake::CASE_TYPE_ID). */
 const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
 
 /** The account the suite runs as. */
@@ -80,7 +80,9 @@ test.describe('Gather documents on a Woo case', () => {
 					systems: ['files'],
 					// The plan's period prefills the search, so it must hold the files just uploaded.
 					periodFrom: '2020-01-01',
-					periodTo: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+					periodTo: new Date(Date.now() + 86_400_000)
+						.toISOString()
+						.slice(0, 10),
 					terms: TERM,
 				},
 			},
@@ -114,13 +116,21 @@ test.describe('Gather documents on a Woo case', () => {
 		await dialog.getByTestId('gather-search').click()
 
 		const files = dialog.getByTestId('gather-results-files')
-		await expect(files.getByText(`${TERM}-notulen.txt`, { exact: true })).toBeVisible(PAGE_LOAD)
-		await expect(files.getByText(`${TERM}-memo.txt`, { exact: true })).toBeVisible()
+		await expect(
+			files.getByText(`${TERM}-notulen.txt`, { exact: true }),
+		).toBeVisible(PAGE_LOAD)
+		await expect(
+			files.getByText(`${TERM}-memo.txt`, { exact: true }),
+		).toBeVisible()
 		// Each row is picked by its file id: a click on the name text can land on
 		// the label of the row beside it and leave a row unpicked.
 		for (const fileId of fileIds) {
 			// The library puts the test id on the checkbox input itself.
-			const box = files.locator(`input[data-testid="gather-pick-files-${fileId}"], [data-testid="gather-pick-files-${fileId}"] input`).first()
+			const box = files
+				.locator(
+					`input[data-testid="gather-pick-files-${fileId}"], [data-testid="gather-pick-files-${fileId}"] input`,
+				)
+				.first()
 			await box.check({ force: true })
 			await expect(box).toBeChecked()
 		}

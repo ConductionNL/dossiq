@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseSeatsController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\People\CaseSeats;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\SettingsService;
@@ -50,8 +50,8 @@ class CaseSeatsControllerTest extends TestCase {
 	/** @var CoordinatorRequirement&MockObject */
 	private CoordinatorRequirement $requirement;
 
-	/** @var CaseAccessGuard&MockObject */
-	private CaseAccessGuard $guard;
+	/** @var CaseAccessQuestion&MockObject */
+	private CaseAccessQuestion $guard;
 
 	/** @var SettingsService&MockObject */
 	private SettingsService $settings;
@@ -70,7 +70,7 @@ class CaseSeatsControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->seats = $this->createMock(CaseSeats::class);
 		$this->requirement = $this->createMock(CoordinatorRequirement::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->settings = $this->createMock(SettingsService::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -125,7 +125,7 @@ class CaseSeatsControllerTest extends TestCase {
 
 	private function readable(bool $readable): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$this->guard->method('hasCaseReadAccess')->with('case-1', $this->user)->willReturn($readable);
+		$this->guard->method('allowsRead')->with('case-1', $this->user)->willReturn($readable);
 	}
 
 	public function testShowRefusesAnonymousCaller(): void {
@@ -203,7 +203,7 @@ class CaseSeatsControllerTest extends TestCase {
 
 	public function testNameCoordinatorRefusesAReaderWhoCannotChangeTheCase(): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$this->guard->method('hasCaseMutationAccess')->with('case-1', $this->user)->willReturn(false);
+		$this->guard->method('allowsHandle')->with('case-1', $this->user)->willReturn(false);
 		$this->seats->expects($this->never())->method('nameCoordinator');
 		$this->seats->expects($this->never())->method('clearCoordinator');
 
@@ -212,8 +212,8 @@ class CaseSeatsControllerTest extends TestCase {
 
 	public function testNameCoordinatorFillsTheSeatWithTrimmedValuesAndReturnsTheSeats(): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([['participant', '', ' p-7 '], ['name', '', ' Jan ']]);
 		$this->caseStore(['id' => 'case-1']);
 		$this->seats->expects($this->once())->method('nameCoordinator')->with('case-1', 'p-7', 'Jan')->willReturn('role-1');
@@ -228,8 +228,8 @@ class CaseSeatsControllerTest extends TestCase {
 
 	public function testAnEmptyParticipantClearsTheSeat(): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([['participant', '', '  '], ['name', '', '']]);
 		$this->caseStore(['id' => 'case-1']);
 		$this->seats->expects($this->once())->method('clearCoordinator')->with('case-1')->willReturn('');
@@ -241,7 +241,7 @@ class CaseSeatsControllerTest extends TestCase {
 
 	public function testAFailingSeatChangeIsLoggedAndExplained(): void {
 		$this->session->method('getUser')->willReturn($this->user);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([['participant', '', 'p-7'], ['name', '', '']]);
 		$this->seats->method('nameCoordinator')->willThrowException(new RuntimeException('no role type'));
 		$this->seats->expects($this->never())->method('seatsOf');

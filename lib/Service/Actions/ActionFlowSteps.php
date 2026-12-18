@@ -21,8 +21,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,8 +40,8 @@ use Throwable;
 /**
  * The flow steps of one automatic action, or the reason it has none.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ActionFlowSteps {
 
@@ -62,7 +62,7 @@ class ActionFlowSteps {
 	 * @param RetiredNodeMap        $map        What each retired action type became.
 	 * @param RetiredNodeTranslator $translator Turns an action's config into its replacement's.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -82,7 +82,7 @@ class ActionFlowSteps {
 	 *
 	 * @return array{outcome: string, marker: string, detail: string}|null The skip row, or null to go on.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolveSteps(ProjectedAction $projected): ?array {
 		$type = $projected->type();
@@ -105,7 +105,7 @@ class ActionFlowSteps {
 	 *
 	 * @return array{outcome: string, marker: string, detail: string}|null The skip row, or null when every node exists.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function missingNodeRefusal(ProjectedAction $projected): ?array {
 		$missing = $this->firstMissingNode(steps: $projected->steps);
@@ -126,7 +126,7 @@ class ActionFlowSteps {
 	 *
 	 * @return string|null The missing node id, or null when every node exists.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function firstMissingNode(array $steps): ?string {
 		foreach ($steps as $step) {
@@ -146,7 +146,7 @@ class ActionFlowSteps {
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function skippedRow(string $marker, string $detail): array {
 		return [
@@ -168,7 +168,7 @@ class ActionFlowSteps {
 	 *
 	 * @return bool True when a node answers to it.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function nodeExists(string $nodeType): bool {
 		try {
@@ -195,7 +195,7 @@ class ActionFlowSteps {
 	 *
 	 * @throws UnmappableStep When the action has no faithful equivalent.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function steps(string $type, array $config): array {
 		$nodeType = self::NODE_PREFIX . $type;
@@ -218,7 +218,7 @@ class ActionFlowSteps {
 	 *
 	 * @return array<string, mixed> The handler config.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function config(array $action): array {
 		$raw = ($action['config'] ?? '');

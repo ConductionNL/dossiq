@@ -52,7 +52,12 @@ import {
 	RUN_PREFIX,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
-import { dismissSupportDialog, openHeaderActionsMenu, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	openHeaderActionsMenu,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 
 /** OpenRegister's API. */
 const OR = '/index.php/apps/openregister/api'
@@ -104,9 +109,15 @@ const tenantRows: Array<{ schema: string; id: string }> = []
  *
  * @return Its id.
  */
-async function createRow(schema: string, data: Record<string, unknown>): Promise<string> {
+async function createRow(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await admin.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.status(), `creating a ${schema} row: ${await res.text()}`).toBeLessThan(300)
+	expect(
+		res.status(),
+		`creating a ${schema} row: ${await res.text()}`,
+	).toBeLessThan(300)
 	const id = objectId(await res.json())
 	tenantRows.push({ schema, id })
 
@@ -120,8 +131,13 @@ async function createRow(schema: string, data: Record<string, unknown>): Promise
  * @param currentUsage The cases already counted this month.
  */
 async function setCaseQuota(limit: number, currentUsage: number): Promise<void> {
-	const res = await admin.patch(`${OBJECTS}/tenantQuota/${quotaRow}`, { data: { limit, currentUsage } })
-	expect(res.ok(), `setting the case quota: ${res.status()} ${await res.text()}`).toBeTruthy()
+	const res = await admin.patch(`${OBJECTS}/tenantQuota/${quotaRow}`, {
+		data: { limit, currentUsage },
+	})
+	expect(
+		res.ok(),
+		`setting the case quota: ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -131,7 +147,9 @@ async function setCaseQuota(limit: number, currentUsage: number): Promise<void> 
  *
  * @return The status and the body as text.
  */
-async function createCaseAsHandler(title: string): Promise<{ status: number; body: string }> {
+async function createCaseAsHandler(
+	title: string,
+): Promise<{ status: number; body: string }> {
 	const token = await getRequestToken(handler)
 	const res = await handler.post(`${OBJECTS}/case`, {
 		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
@@ -159,7 +177,9 @@ async function createCaseAsHandler(title: string): Promise<{ status: number; bod
  */
 function nextReset(): string {
 	const now = new Date()
-	return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString()
+	return new Date(
+		Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+	).toISOString()
 }
 
 /**
@@ -169,7 +189,9 @@ function nextReset(): string {
  */
 function lastMonth(): string {
 	const now = new Date()
-	return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15, 10)).toISOString()
+	return new Date(
+		Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15, 10),
+	).toISOString()
 }
 
 test.describe('A tenant quota is enforced and its billing is run', () => {
@@ -179,14 +201,27 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		admin = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(admin, '', HANDLER, PASSWORD)
-		await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: CREATORS } })
-		await admin.post(`/ocs/v2.php/cloud/users/${HANDLER}/groups?format=json`, { form: { groupid: CREATORS } })
+		await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: CREATORS },
+		})
+		await admin.post(`/ocs/v2.php/cloud/users/${HANDLER}/groups?format=json`, {
+			form: { groupid: CREATORS },
+		})
 
-		const apps = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		shillinq = (((await apps.json())?.ocs?.data?.apps ?? []) as string[]).includes('shillinq')
+		const apps = await admin.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		shillinq = (
+			((await apps.json())?.ocs?.data?.apps ?? []) as string[]
+		).includes('shillinq')
 
-		const created = await admin.post(`${OR}/organisations`, { data: { name: `${RUN} Waterland` } })
-		expect(created.status(), `creating the organisation: ${await created.text()}`).toBeLessThan(300)
+		const created = await admin.post(`${OR}/organisations`, {
+			data: { name: `${RUN} Waterland` },
+		})
+		expect(
+			created.status(),
+			`creating the organisation: ${await created.text()}`,
+		).toBeLessThan(300)
 		const body: any = await created.json()
 		organisation = String(body?.organisation?.uuid ?? body?.uuid ?? '')
 		expect(organisation, 'the organisation comes back with a uuid').not.toBe('')
@@ -202,12 +237,28 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 			storageState: storageStatePath(HANDLER),
 		})
 		const joinToken = await getRequestToken(handler)
-		const joined = await handler.post(`${OR}/organisations/${organisation}/join`, { headers: { requesttoken: joinToken } })
-		expect(joined.ok(), `the handler joins the organisation: ${await joined.text()}`).toBeTruthy()
-		const active = await handler.post(`${OR}/organisations/${organisation}/set-active`, { headers: { requesttoken: joinToken } })
-		expect(active.ok(), `the handler sets it active: ${await active.text()}`).toBeTruthy()
+		const joined = await handler.post(
+			`${OR}/organisations/${organisation}/join`,
+			{ headers: { requesttoken: joinToken } },
+		)
+		expect(
+			joined.ok(),
+			`the handler joins the organisation: ${await joined.text()}`,
+		).toBeTruthy()
+		const active = await handler.post(
+			`${OR}/organisations/${organisation}/set-active`,
+			{ headers: { requesttoken: joinToken } },
+		)
+		expect(
+			active.ok(),
+			`the handler sets it active: ${await active.text()}`,
+		).toBeTruthy()
 
-		await createRow('tenantUser', { tenantRef: organisation, userRef: HANDLER, role: 'case_handler' })
+		await createRow('tenantUser', {
+			tenantRef: organisation,
+			userRef: HANDLER,
+			role: 'case_handler',
+		})
 		quotaRow = await createRow('tenantQuota', {
 			tenantRef: organisation,
 			quotaType: 'cases_per_month',
@@ -230,64 +281,102 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 		}
 		for (const row of tenantRows.reverse()) {
 			if (row.id !== '') {
-				await admin.delete(`${OBJECTS}/${row.schema}/${row.id}`).catch(() => undefined)
+				await admin
+					.delete(`${OBJECTS}/${row.schema}/${row.id}`)
+					.catch(() => undefined)
 			}
 		}
 		if (organisation !== '') {
 			const token = await getRequestToken(handler).catch(() => '')
-			await handler.post(`${OR}/organisations/${organisation}/leave`, { headers: { requesttoken: token } }).catch(() => undefined)
+			await handler
+				.post(`${OR}/organisations/${organisation}/leave`, {
+					headers: { requesttoken: token },
+				})
+				.catch(() => undefined)
 		}
 		await Promise.all([handler?.dispose(), adminSession?.dispose()])
 		await admin?.dispose()
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-the-quota-card-shows-this-months-cases-on-its-own-row
-	test('the quota card shows this month\'s cases on their own row', async ({ page }) => {
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-the-quota-card-shows-this-months-cases-on-its-own-row
+	test("the quota card shows this month's cases on their own row", async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
-		await page.goto(`/apps/${REGISTER}/settings/organisations/${organisation}`, PAGE_LOAD)
+		await page.goto(
+			`/apps/${REGISTER}/settings/organisations/${organisation}`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
 		const row = page.getByTestId('cn-fact-cases-this-month')
-		await expect(row, 'the quota card has a Cases this month row').toBeVisible({ timeout: 30_000 })
+		await expect(row, 'the quota card has a Cases this month row').toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(row).toContainText(/(Cases this month|Zaken deze maand)/)
 		const meter = page.getByTestId('cn-fact-cases-this-month-bar')
 		await expect(meter).toHaveAttribute('aria-valuenow', '40')
 		await expect(meter).toHaveAttribute('aria-valuemax', '100')
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-the-501st-case-is-refused
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-the-501st-case-is-refused
 	test('the 501st case of the month is refused, naming the limit', async () => {
 		await setCaseQuota(500, 499)
 
 		const fiveHundredth = await createCaseAsHandler(`${RUN_PREFIX} quota 500`)
-		expect(fiveHundredth.status, `the 500th case is still within the limit: ${fiveHundredth.body}`).toBeLessThan(300)
+		expect(
+			fiveHundredth.status,
+			`the 500th case is still within the limit: ${fiveHundredth.body}`,
+		).toBeLessThan(300)
 
 		const refused = await createCaseAsHandler(`${RUN_PREFIX} quota 501`)
-		expect(refused.status, `the 501st case is refused before the save: ${refused.body}`).toBe(422)
+		expect(
+			refused.status,
+			`the 501st case is refused before the save: ${refused.body}`,
+		).toBe(422)
 		expect(refused.body, 'the refusal names the limit').toMatch(FIVE_HUNDRED)
 
 		const quota = await admin.get(`${OBJECTS}/tenantQuota/${quotaRow}`)
-		expect(Number((await quota.json())?.currentUsage), 'the refused case is not counted').toBe(500)
+		expect(
+			Number((await quota.json())?.currentUsage),
+			'the refused case is not counted',
+		).toBe(500)
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
-	test('the tenant page offers Invoice last month under More', async ({ page }) => {
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
+	test('the tenant page offers Invoice last month under More', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
-		await page.goto(`/apps/${REGISTER}/settings/organisations/${organisation}`, PAGE_LOAD)
+		await page.goto(
+			`/apps/${REGISTER}/settings/organisations/${organisation}`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 		await openHeaderActionsMenu(page)
-		await expect(page.getByTestId('cn-action-tenant-billing-run')).toContainText(/(Invoice last month|Vorige maand factureren)/)
+		await expect(page.getByTestId('cn-action-tenant-billing-run')).toContainText(
+			/(Invoice last month|Vorige maand factureren)/,
+		)
 	})
 
-	// @e2e openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
-	test('running last month\'s billing twice hands one invoice to the finance app', async () => {
-		test.skip(!shillinq, 'Shillinq is not enabled on this instance; there is no finance app to hand an invoice to.')
+	// @e2e openspec/specs/tenant-quotas/spec.md#scenario-running-billing-twice-makes-one-invoice
+	test("running last month's billing twice hands one invoice to the finance app", async () => {
+		test.skip(
+			!shillinq,
+			'Shillinq is not enabled on this instance; there is no finance app to hand an invoice to.',
+		)
 
 		// Shillinq bills the tenant as the customer whose external reference is
 		// the tenant id; without one the run answers 409 and names the reference.
-		const administrations = await admin.get(`${SHILLINQ}/Administration?_limit=1`)
-		const administrationId = objectId(((await administrations.json())?.results ?? [])[0] ?? {})
-		expect(administrationId, 'shillinq ships a default administration').not.toBe('')
+		const administrations = await admin.get(
+			`${SHILLINQ}/Administration?_limit=1`,
+		)
+		const administrationId = objectId(
+			((await administrations.json())?.results ?? [])[0] ?? {},
+		)
+		expect(administrationId, 'shillinq ships a default administration').not.toBe(
+			'',
+		)
 		const customer = await admin.post(`${SHILLINQ}/CustomerMaster`, {
 			data: {
 				administrationId,
@@ -298,7 +387,10 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 				externalReference: organisation,
 			},
 		})
-		expect(customer.status(), `creating the shillinq customer: ${await customer.text()}`).toBeLessThan(300)
+		expect(
+			customer.status(),
+			`creating the shillinq customer: ${await customer.text()}`,
+		).toBeLessThan(300)
 		shillinqRows.push(`CustomerMaster/${objectId(await customer.json())}`)
 
 		for (const unitPrice of [12.5, 7.5]) {
@@ -313,23 +405,40 @@ test.describe('A tenant quota is enforced and its billing is run', () => {
 		}
 		const run = `/index.php/apps/${REGISTER}/api/saas/tenants/${organisation}/billing/previous/run`
 
-		const first = await adminSession.post(run, { headers: { requesttoken: adminToken } })
+		const first = await adminSession.post(run, {
+			headers: { requesttoken: adminToken },
+		})
 		const firstBody: any = await first.json().catch(() => ({}))
-		expect(first.status(), `the first run invoices last month: ${JSON.stringify(firstBody)}`).toBe(200)
+		expect(
+			first.status(),
+			`the first run invoices last month: ${JSON.stringify(firstBody)}`,
+		).toBe(200)
 		expect(firstBody.invoice?.exported).toBe(true)
 		expect(firstBody.invoice?.eventCount).toBe(2)
 		const invoiceRef = String(firstBody.invoice?.invoiceRef ?? '')
-		expect(invoiceRef, 'the finance app answered an invoice reference').not.toBe('')
+		expect(invoiceRef, 'the finance app answered an invoice reference').not.toBe(
+			'',
+		)
 
-		const second = await adminSession.post(run, { headers: { requesttoken: adminToken } })
+		const second = await adminSession.post(run, {
+			headers: { requesttoken: adminToken },
+		})
 		const secondBody: any = await second.json().catch(() => ({}))
-		expect(second.status(), `the second run makes no second invoice: ${JSON.stringify(secondBody)}`).toBe(409)
+		expect(
+			second.status(),
+			`the second run makes no second invoice: ${JSON.stringify(secondBody)}`,
+		).toBe(409)
 		expect(secondBody.invoice?.exported).toBe(false)
 		expect(String(secondBody.error ?? '')).toContain('no unbilled events')
 
-		for (const row of tenantRows.filter((entry) => entry.schema === 'tenantBillingEvent')) {
+		for (const row of tenantRows.filter(
+			(entry) => entry.schema === 'tenantBillingEvent',
+		)) {
 			const event = await admin.get(`${OBJECTS}/tenantBillingEvent/${row.id}`)
-			expect((await event.json())?.invoiceRef, 'each event carries the one invoice').toBe(invoiceRef)
+			expect(
+				(await event.json())?.invoiceRef,
+				'each event carries the one invoice',
+			).toBe(invoiceRef)
 		}
 	})
 })

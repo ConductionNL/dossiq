@@ -38,8 +38,9 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTakeoverRequestInterface;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -63,9 +64,10 @@ class CaseTakeoverController extends Controller {
 	 * @param string              $appName     The app name.
 	 * @param IRequest            $request     The request.
 	 * @param CaseTakeoverRequestInterface $takeovers   The pull and its answers.
-	 * @param CaseAccessGuardInterface     $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface     $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession        $userSession The session.
 	 * @param LoggerInterface     $logger      The logger.
+	 * @param CustodyNames        $names       Display names of the units and people a request names.
 	 *
 	 * @return void
 	 *
@@ -75,9 +77,10 @@ class CaseTakeoverController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseTakeoverRequestInterface $takeovers,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly CustodyNames $names,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -190,7 +193,7 @@ class CaseTakeoverController extends Controller {
 			return $this->caller()->notYours();
 		}
 
-		$requests = $this->takeovers->onCase(caseId: $caseId);
+		$requests = $this->names->withNames(rows: $this->takeovers->onCase(caseId: $caseId));
 
 		return new JSONResponse(['caseId' => $caseId, 'requests' => $requests, 'total' => count($requests)]);
 	}//end onCase()
