@@ -36,7 +36,7 @@ describe('the Geavanceerd tab path note', () => {
 			expect(
 				JSON.parse(fs.readFileSync(file, 'utf8')).translations[SOURCE],
 			).toBe(
-				'geldt voor de hele organisatie; instellingen die u eenmalig of met een specialist zet',
+				'geldt voor de hele organisatie; instellingen die je eenmalig of met een specialist zet',
 			)
 		}
 	})

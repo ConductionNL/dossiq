@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Dso
+ * @package  OCA\Dossiq\Service\Intake
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,10 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Dso;
+namespace OCA\Dossiq\Service\Intake;
 
 /**
- * Reads the facts of a DSO intake record into one flat shape.
+ * Reads the facts of a permit intake record into one flat shape.
  *
  * The record is either integriq's mapped `dso_verzoek` (activities under
  * `mappedActivities` or `rawRequest.activiteiten`, `submissionDate`) or a
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Dso;
  *
  * @spec openspec/specs/dso-omgevingsloket/spec.md
  */
-final class DsoRequestSummary {
+final class IntakeRequestSummary {
 
 	/**
 	 * The summary of a record.

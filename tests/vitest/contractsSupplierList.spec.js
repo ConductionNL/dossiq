@@ -125,7 +125,7 @@ describe('DqContracts supplier list', () => {
 		)
 		expect(card.content).toMatchObject({
 			register: 'dossiq',
-			schema: 'supplierQualification',
+			schema: 'procurementSupplierQualification',
 			filter: { supplier: '@objectId' },
 		})
 		expect(nl[card.title]).toBe('Kwalificatie')
@@ -151,7 +151,7 @@ describe('DqContracts supplier list', () => {
 			'register.d',
 			'99-supplier-qualification.json',
 		).components
-		const qualification = fragment.schemas.supplierQualification
+		const qualification = fragment.schemas.procurementSupplierQualification
 		expect(qualification.properties.validityStanding.enum).toEqual([
 			'valid',
 			'expiring',
@@ -175,7 +175,7 @@ describe('DqContracts supplier list', () => {
 			'Settings',
 			'example-sets',
 			'zuiddrecht.json',
-		).objects.filter((o) => o.schema === 'supplierQualification')
+		).objects.filter((o) => o.schema === 'procurementSupplierQualification')
 		expect(
 			objects.map((o) => [o.data.questionnaire, o.data.validUntil]),
 		).toEqual([
@@ -190,8 +190,8 @@ describe('DqContracts supplier list', () => {
 			'Settings',
 			'register.d',
 			'99-supplier-qualification.json',
-		).components.schemas.supplierQualification
-		expect(qualification.version).toBe('1.1.0')
+		).components.schemas.procurementSupplierQualification
+		expect(qualification.version).toBe('2.0.0')
 		expect(qualification.properties.supplier.$ref).toBe('supplier')
 		const rules = qualification['x-openregister-notifications']
 		for (const rule of Object.values(rules)) {

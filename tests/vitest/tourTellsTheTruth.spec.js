@@ -14,7 +14,10 @@
  *   itself says "open cases in your teams".
  *
  * The step list itself is board DqTour's: six steps, the last five
- * tasks that each open a menu item.
+ * tasks that each open a menu item, plus one optional Flows stop before the
+ * last step (hydra gate 70: the walkthrough points at the flows page). Flows
+ * sits under Advanced and may be hidden from a person, so that one stop can
+ * be skipped with Next.
  *
  * @spec openspec/specs/getting-started-tour/spec.md
  * @spec openspec/specs/woo-refusal-grounds/spec.md
@@ -90,7 +93,7 @@ describe('the tour follows board DqTour', () => {
 		(t) => t.id === 'dossiq:getting-started',
 	)
 
-	it("has six steps: welcome, then the five menu items in the board's order", () => {
+	it("has the board's six steps, with the optional Flows stop before the last", () => {
 		expect(
 			tour.steps.map((step) => step.target.ref ?? step.target.kind),
 		).toEqual([
@@ -99,12 +102,21 @@ describe('the tour follows board DqTour', () => {
 			'Cases',
 			'Tasks',
 			'CaseTypes',
+			'Flows',
 			'Dashboard',
 		])
 	})
 
-	it('makes steps 2 to 6 tasks that move on only when the person opens the page', () => {
-		for (const step of tour.steps.slice(1)) {
+	it('lets the person skip only the optional Flows stop', () => {
+		const flows = tour.steps.find((step) => step.id === 'see-flows')
+
+		expect(flows.optional).toBe(true)
+		expect(flows.allowManualNext).toBe(true)
+		expect(flows.advanceOn.type).toBe('route-match')
+	})
+
+	it('makes every required step after the welcome a task that moves on only when the person opens the page', () => {
+		for (const step of tour.steps.slice(1).filter((s) => !s.optional)) {
 			expect(step.target.kind, step.id).toBe('nav-item')
 			expect(step.task, step.id).toBeTruthy()
 			expect(['route-match', 'click-target'], step.id).toContain(

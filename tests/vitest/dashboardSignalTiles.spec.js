@@ -169,8 +169,8 @@ describe('the dashboard signal tiles (DqDashboard)', () => {
 				'Zaken en taken, eerst wat het eerst moet',
 			],
 			'teams-queue-signal': [
-				'Wachtrij van uw teams',
-				'Opgepakt door niemand, in de teams waar u in zit',
+				'Wachtrij van je teams',
+				'Opgepakt door niemand, in de teams waar je in zit',
 			],
 			'deadline-signals': [
 				'Termijnsignalen',

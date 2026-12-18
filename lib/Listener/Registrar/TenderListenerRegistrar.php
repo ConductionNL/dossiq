@@ -49,9 +49,9 @@ final class TenderListenerRegistrar {
 	 * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: SubmissionClosingDateMarker::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LateSubmissionAdmissionGuard::class);
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: PublishedTenderFactsRecorder::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: PublishedTenderFactsRecorder::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: SubmissionClosingDateMarker::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectUpdatingEvent::class, listener: LateSubmissionAdmissionGuard::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: PublishedTenderFactsRecorder::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectUpdatingEvent::class, listener: PublishedTenderFactsRecorder::class);
 	}//end register()
 }//end class

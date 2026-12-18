@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitionsInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
+use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -72,10 +73,12 @@ class TaskCompletionAction {
 	 *
 	 * @param ContainerInterface $container Resolves OpenRegister's services, which may be absent.
 	 * @param LoggerInterface    $logger    The logger.
+	 * @param IAppManager|null   $appManager Tells whether OpenRegister is installed before it is asked.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?IAppManager $appManager = null,
 	) {
 	}//end __construct()
 
@@ -193,6 +196,11 @@ class TaskCompletionAction {
 	 * @return ObjectActionTarget|null The target.
 	 */
 	private function targetFor(string $caseId): ?ObjectActionTarget {
+		// Without OpenRegister there is no case to act on.
+		if ($this->appManager?->isInstalled('openregister') === false) {
+			return null;
+		}
+
 		$object = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->find(
 			id: $caseId,
 			options: new ObjectFindOptions()

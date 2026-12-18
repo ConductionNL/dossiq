@@ -54,10 +54,12 @@
         },
         "properties": {
           "supplierRef": {
+            "description": "The supplier this contract is with.",
             "title": "Supplier",
             "x-label-field": "legalName"
           },
           "caseRef": {
+            "description": "The procurement case this contract came from.",
             "title": "Procurement case"
           },
           "accountManager": {
@@ -66,6 +68,7 @@
             "description": "The colleague who manages this contract and is told when it nears its end"
           },
           "renewalOption": {
+            "description": "Whether the contract renews automatically, on request, or not at all.",
             "title": "Renewal option",
             "x-enum-labels": {
               "auto": "Renews automatically",
@@ -93,6 +96,7 @@
         },
         "properties": {
           "legalName": {
+            "description": "The supplier's registered legal name.",
             "title": "Legal name"
           },
           "status": {
@@ -117,10 +121,12 @@
         "title": "Portal account",
         "properties": {
           "supplierRef": {
+            "description": "The supplier this person signs in for.",
             "title": "Supplier",
             "x-label-field": "legalName"
           },
           "userRef": {
+            "description": "The person's eHerkenning identifier, used to recognise them at sign-in.",
             "title": "eHerkenning identifier"
           },
           "role": {
@@ -140,18 +146,23 @@
             }
           },
           "eherkenningLevel": {
+            "description": "The eHerkenning assurance level the person signs in with.",
             "title": "eHerkenning level"
           },
           "activationToken": {
+            "description": "The one-time token that activates the account; empty once used.",
             "title": "Activation token"
           },
           "addedBy": {
+            "description": "Who added this person to the supplier.",
             "title": "Added by"
           },
           "addedAt": {
+            "description": "When this person was added to the supplier.",
             "title": "Added on"
           },
           "lastLoginAt": {
+            "description": "When this person last signed in.",
             "title": "Last login"
           }
         }

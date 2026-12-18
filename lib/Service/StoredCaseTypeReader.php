@@ -96,12 +96,11 @@ class StoredCaseTypeReader {
 		$caseType = $this->asSystemWithoutUser(
 			objectService: $objectService,
 			userSession: $this->userSession,
-			operation: fn (): ?array => $this->findStoredObjectAsArray(
+			operation: fn (): ?array => $this->findStoredObjectAsArrayUnscoped(
 				objectService: $objectService,
 				register: $register,
 				schema: $schema,
 				id: $caseTypeId,
-				scoped: false,
 			),
 		);
 
@@ -116,6 +115,8 @@ class StoredCaseTypeReader {
 	 * @param string $caseTypeId The caseType uuid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function forget(string $caseTypeId): void {
 		unset($this->read[$caseTypeId]);

@@ -28,10 +28,10 @@
 			<table v-else class="dq-workflows-band__table">
 				<thead>
 					<tr>
-						<th>{{ t('dossiq', 'Workflow') }}</th>
-						<th>{{ t('dossiq', 'Version') }}</th>
-						<th>{{ t('dossiq', 'Standing') }}</th>
-						<th>
+						<th scope="col">{{ t('dossiq', 'Workflow') }}</th>
+						<th scope="col">{{ t('dossiq', 'Version') }}</th>
+						<th scope="col">{{ t('dossiq', 'Standing') }}</th>
+						<th scope="col">
 							<span class="hidden-visually">{{
 								t('dossiq', 'Actions')
 							}}</span>
@@ -291,6 +291,7 @@ export default {
 		 *
 		 * @param {string} id The flow id.
 		 * @return {void}
+		 * @spec openspec/specs/vth-admin-settings/spec.md
 		 */
 		download(id) {
 			const flow = this.flows.find((object) => String(object?.id) === id)

@@ -70,7 +70,8 @@ class SaasServiceRegistrar {
 		// Creating a case or adding a tenant user consumes the tenant's quota:
 		// refused before the save past a blocking limit, counted after it.
 		foreach ([ObjectCreatingEvent::class, ObjectCreatedEvent::class] as $quotaEvent) {
-			$context->registerEventListener(
+			(new PreSaveBlock())->register(
+				context: $context,
 				event: $quotaEvent,
 				listener: QuotaConsumptionListener::class
 			);

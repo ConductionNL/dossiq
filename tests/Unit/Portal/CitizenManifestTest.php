@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\Dossiq\Portal\PageStartAction
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class CitizenManifestTest extends TestCase {
 

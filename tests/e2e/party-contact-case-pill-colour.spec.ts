@@ -8,6 +8,7 @@
  */
 
 import type { APIRequestContext } from '@playwright/test'
+import type { StateMachine } from './helpers/fixtures.ts'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -21,7 +22,6 @@ import {
 	seedCase,
 	seedStateMachine,
 } from './helpers/fixtures.ts'
-import type { StateMachine } from './helpers/fixtures.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
 
 let api: APIRequestContext
@@ -48,8 +48,12 @@ test.describe('case pills on a contact page', () => {
 		await context.close()
 		token = await getRequestToken(api)
 		sm = await seedStateMachine(api, token)
-		await patchObject(api, token, 'statusType', sm.statusDone, { colour: 'green' })
-		await patchObject(api, token, 'statusType', sm.statusInProgress, { colour: 'teal' })
+		await patchObject(api, token, 'statusType', sm.statusDone, {
+			colour: 'green',
+		})
+		await patchObject(api, token, 'statusType', sm.statusInProgress, {
+			colour: 'teal',
+		})
 		const resultType = objectId(
 			await createObject(api, token, 'resultType', {
 				name: `${RUN_PREFIX} Verleend`,
@@ -89,8 +93,16 @@ test.describe('case pills on a contact page', () => {
 				description: `Seeded by party-contact-case-pill-colour.spec.ts (${RUN_PREFIX}).`,
 			}),
 		)
-		const company = { caseType: sm.caseTypeId, initiatorType: 'company', requester: orgId }
-		await seedCase(api, token, { ...company, title: ORG_OPEN, status: sm.statusInProgress })
+		const company = {
+			caseType: sm.caseTypeId,
+			initiatorType: 'company',
+			requester: orgId,
+		}
+		await seedCase(api, token, {
+			...company,
+			title: ORG_OPEN,
+			status: sm.statusInProgress,
+		})
 		await seedCase(api, token, {
 			...company,
 			title: ORG_DONE,
@@ -121,13 +133,17 @@ test.describe('case pills on a contact page', () => {
 	})
 
 	// @e2e party-pages::dqorganisation-case-status-pill-colours
-	test('an organisation page colours its case pills by status type', async ({ page }) => {
+	test('an organisation page colours its case pills by status type', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/organisations/${orgId}`)
 		await dismissSupportDialog(page)
 		const rows = page.getByTestId('cn-record-list-item')
 		const pill = (title: string) =>
 			rows.filter({ hasText: title }).locator('.cn-status-badge').first()
-		await expect(pill(ORG_DONE)).toHaveClass(/cn-status-badge--success/, { timeout: 30_000 })
+		await expect(pill(ORG_DONE)).toHaveClass(/cn-status-badge--success/, {
+			timeout: 30_000,
+		})
 		await expect(pill(ORG_OPEN)).toHaveClass(/cn-status-badge--teal/)
 	})
 })

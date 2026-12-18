@@ -110,6 +110,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  * @uses \OCA\Dossiq\Service\ExtensionLimits
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;

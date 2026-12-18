@@ -40,6 +40,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class AdminSettingsReadsTest extends TestCase {
 

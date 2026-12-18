@@ -57,11 +57,16 @@ test.describe('Translation counts on the Overview', () => {
 		})
 		caseTypeId = objectId(row)
 		// The labels the engine holds as translatable, as the card counts them.
-		const res = await api.get(`/apps/openregister/api/objects/dossiq/caseType/${caseTypeId}?_translations=all&_translationMeta=true`)
+		const res = await api.get(
+			`/apps/openregister/api/objects/dossiq/caseType/${caseTypeId}?_translations=all&_translationMeta=true`,
+		)
 		expect(res.ok()).toBeTruthy()
 		const body = await res.json()
 		labelCount = Object.keys(body?._meta?.languageMeta ?? {}).length
-		expect(labelCount, 'the engine names the translatable labels').toBeGreaterThan(2)
+		expect(
+			labelCount,
+			'the engine names the translatable labels',
+		).toBeGreaterThan(2)
 	})
 
 	test.afterAll(async () => {
@@ -71,15 +76,23 @@ test.describe('Translation counts on the Overview', () => {
 	})
 
 	// @e2e case-types::overview-counts-the-english-labels-still-missing
-	test('Dutch holds two labels and English one: each row counts its labels and names what is missing', async ({ page }) => {
+	test('Dutch holds two labels and English one: each row counts its labels and names what is missing', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const card = page.getByRole('region', { name: /^(Translations|Vertalingen)$/ })
+		const card = page.getByRole('region', {
+			name: /^(Translations|Vertalingen)$/,
+		})
 		await expect(card).toBeVisible({ timeout: 30_000 })
-		const dutch = card.getByRole('listitem').filter({ hasText: /^\s*(Dutch|Nederlands)(?![a-z])/ })
-		const english = card.getByRole('listitem').filter({ hasText: /^\s*(English|Engels)(?![a-z])/ })
+		const dutch = card
+			.getByRole('listitem')
+			.filter({ hasText: /^\s*(Dutch|Nederlands)(?![a-z])/ })
+		const english = card
+			.getByRole('listitem')
+			.filter({ hasText: /^\s*(English|Engels)(?![a-z])/ })
 		await expect(dutch).toBeVisible({ timeout: 30_000 })
 		await expect(english).toBeVisible()
 

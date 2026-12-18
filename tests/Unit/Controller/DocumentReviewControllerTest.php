@@ -73,6 +73,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Review\RelevanceReading
  */
 class DocumentReviewControllerTest extends TestCase {
 

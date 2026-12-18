@@ -29,6 +29,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Support;
 
 use OCA\Dossiq\Service\Support\SerialisedResult;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -37,6 +39,27 @@ use OCP\EventDispatcher\Event;
  * @spec openspec/specs/bezwaar-hearing/spec.md
  */
 final class EventObjectPayload {
+
+	/**
+	 * Whether the event is an object creation (true), an object update (false) or neither (null).
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool|null
+	 *
+	 * @spec openspec/specs/archief-edepot-handover/spec.md
+	 */
+	public function createdOrUpdated(Event $event): ?bool {
+		if ($event instanceof ObjectCreatedEvent) {
+			return true;
+		}
+
+		if ($event instanceof ObjectUpdatedEvent) {
+			return false;
+		}
+
+		return null;
+	}//end createdOrUpdated()
 
 	/**
 	 * The event's object as an array, or null when it carries none that reads as one.

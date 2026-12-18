@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class ServiceRegistrarTest extends TestCase {
 

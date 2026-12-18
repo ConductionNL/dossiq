@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * The listener on OpenRegister's pre-persist events, on the neutral fixture record kind.
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
  * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class FrozenRecordListenerTest extends TestCase {
 
@@ -190,7 +192,8 @@ class FrozenRecordListenerTest extends TestCase {
 
 		(new ImmutabilityListenerRegistrar())->register(context: $context);
 
-		self::assertContains(ObjectUpdatingEvent::class . ' => ' . FrozenRecordListener::class, $wired);
+		// The update side is subscribed at boot in the pre-save block.
+		self::assertTrue(PreSaveBlock::holds(event: ObjectUpdatingEvent::class, listener: FrozenRecordListener::class));
 		self::assertContains(ObjectDeletingEvent::class . ' => ' . FrozenRecordListener::class, $wired);
 	}//end testRegistrarWiresTheListener()
 }//end class

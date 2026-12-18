@@ -30,13 +30,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\TenantMembershipChangedListener;
-use OCA\Dossiq\Listener\EmailTemplateVersionListener;
-use OCA\Dossiq\Listener\MapLayerHostListener;
 use OCA\Dossiq\Listener\PublicRestrictionRegistrationListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -69,9 +64,9 @@ class ObjectListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		(new CacheInvalidationListenerRegistrar())->register(context: $context);
 		(new DeleteGuardListenerRegistrar())->register(context: $context);
-		$this->registerEmailTemplateVersionListener(context: $context);
+		(new TemplateAndLayerListenerRegistrar())->registerEmailTemplateVersion(context: $context);
 		(new TenderListenerRegistrar())->register(context: $context);
-		$this->registerMapLayerHostListener(context: $context);
+		(new TemplateAndLayerListenerRegistrar())->registerMapLayerHost(context: $context);
 		// A decision on a case type that declares a public-law restriction is handed to integriq.
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: PublicRestrictionRegistrationListener::class);
 		(new SubsystemListenerRegistrars())->register(context: $context);
@@ -81,39 +76,4 @@ class ObjectListenerRegistrar {
 		}
 	}//end register()
 
-	/**
-	 * Register the email template version listener on create and update.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	private function registerEmailTemplateVersionListener(IRegistrationContext $context): void {
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $templateEvent) {
-			$context->registerEventListener(
-				event: $templateEvent,
-				listener: EmailTemplateVersionListener::class
-			);
-		}
-	}//end registerEmailTemplateVersionListener()
-
-	/**
-	 * Register the map layer host listener on create and update.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/gis-integration/spec.md
-	 */
-	private function registerMapLayerHostListener(IRegistrationContext $context): void {
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $layerEvent) {
-			$context->registerEventListener(
-				event: $layerEvent,
-				listener: MapLayerHostListener::class
-			);
-		}
-	}//end registerMapLayerHostListener()
 }//end class

@@ -23,50 +23,73 @@
               ],
               "properties": {
                 "id": {
+                  "title": "Button id",
+                  "description": "The id that header actions and primary action use to place this button.",
                   "type": "string",
                   "maxLength": 100
                 },
                 "label": {
+                  "title": "Button label",
+                  "description": "The text on the button.",
                   "type": "string",
                   "maxLength": 255
                 },
                 "to": {
+                  "title": "Target status",
+                  "description": "The status type the case moves to. Give this or transition.",
                   "type": "string",
                   "maxLength": 255
                 },
                 "transition": {
+                  "title": "Action key",
+                  "description": "The lifecycle action the button runs. Give this or the target status.",
                   "type": "string",
                   "maxLength": 255
                 },
                 "reason": {
+                  "title": "Reason asked",
+                  "description": "Asks for a reason before the move, and says where it is stored. Leave empty to move without asking.",
                   "type": "object",
                   "properties": {
                     "field": {
+                      "title": "Reason field",
+                      "description": "The case field the reason is written to.",
                       "type": "string",
                       "maxLength": 100
                     },
                     "label": {
+                      "title": "Reason label",
+                      "description": "The label above the reason input.",
                       "type": "string",
                       "maxLength": 255
                     },
                     "required": {
+                      "title": "Reason required",
+                      "description": "When on, the move waits until a reason is given.",
                       "type": "boolean"
                     },
                     "placeholder": {
+                      "title": "Reason placeholder",
+                      "description": "Example text shown in the empty reason input.",
                       "type": "string",
                       "maxLength": 255
                     }
                   }
                 },
                 "icon": {
+                  "title": "Icon",
+                  "description": "The icon on the button, by its icon name.",
                   "type": "string",
                   "maxLength": 100
                 },
                 "successMessage": {
+                  "title": "Message after the move",
+                  "description": "The message shown once the move succeeded.",
                   "type": "string",
                   "maxLength": 255
                 },
                 "variant": {
+                  "title": "Button style",
                   "type": "string",
                   "enum": [
                     "primary",

@@ -112,7 +112,7 @@ describe('the household card (DqSocialDomain)', () => {
 			'Zaak',
 			'Zaaktype',
 			'Status',
-			'Zichtbaar voor u',
+			'Zichtbaar voor jou',
 		])
 		expect(card.content.columns[0].value).toEqual([
 			'{identifier} {title}',

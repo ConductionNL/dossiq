@@ -89,7 +89,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/dossiq/main/img/screenshot-admin.png</screenshot>
 
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4"/>
         <!--
         min-version is 32, NOT 28.
 
@@ -109,7 +109,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
            longer pins nextcloud-test-refs: the shared quality.yml derives the
            matrix from THIS element, so min..max-version is exactly what CI
            runs; the stable31 leg was REMOVED, not merely dropped for coverage.
-        2. This app declares <php min-version="8.3"/> directly above. Nextcloud
+        2. This app declares <php min-version="8.4"/> directly above. Nextcloud
            28 does not support PHP 8.3, so the pair (NC 28, PHP 8.3) that the
            two lines together advertise is not a configuration that exists.
 

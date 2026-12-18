@@ -55,6 +55,7 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class ZrcNestedControllerTest extends TestCase {
 

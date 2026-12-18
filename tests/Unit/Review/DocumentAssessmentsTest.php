@@ -98,6 +98,7 @@ interface RedactionProposalObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\DossierCompiler
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Review\RelevanceReading
  */
 class DocumentAssessmentsTest extends TestCase {
 

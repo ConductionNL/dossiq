@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Zaak bewerken as board DqCaseDialogs draws it: the line under the title
- * ("De velden van de zaak. Status en termijn wijzigt u via Volgende stap."),
+ * ("De velden van de zaak. Status en termijn wijzig je via Volgende stap."),
  * Behandelaar right after Zaaktype, and the requester asked as Verzoeker.
  *
  * @spec openspec/specs/case-dialogs/spec.md
@@ -44,7 +44,7 @@ describe('Zaak bewerken against DqCaseDialogs', () => {
 
 	it('says what the form does not change, in the board words', () => {
 		expect(dutch(config.editSubtitle)).toBe(
-			'De velden van de zaak. Status en termijn wijzigt u via Volgende stap.',
+			'De velden van de zaak. Status en termijn wijzig je via Volgende stap.',
 		)
 	})
 

@@ -22,6 +22,7 @@
         "version": "1.13.0",
         "properties": {
           "propertySource": {
+            "title": "Value source",
             "description": "The register this field's values come from, such as bag. The case form offers a type-ahead over that register through integriq and stores the identifier picked. Without integriq the field is a plain input. dossiq ships no resolver of its own."
           }
         }

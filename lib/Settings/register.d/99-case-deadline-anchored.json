@@ -21,21 +21,25 @@
                 "description": "Move each term end off a Saturday, a Sunday or a recognised holiday on the organisation's calendar. Off: the dates stay in calendar days."
               },
               "opensAt": {
+                "title": "Window opens",
+                "description": "Optional start of a window, as an anchor, an offset and a label. The start never moves to a working day.",
                 "type": "object",
                 "properties": {
-                  "anchor": {"type": "string"},
-                  "offset": {"type": "string"},
-                  "label": {"type": "string"}
+                  "anchor": { "title": "Anchor", "description": "The case field or case property holding the date the window counts from.","type": "string"},
+                  "offset": { "title": "Offset", "description": "An ISO 8601 duration added to the anchor, with a leading minus to count back (P8D, -P7D).","type": "string"},
+                  "label": { "title": "Label", "description": "The name of the window start as handlers read it.","type": "string"}
                 }
               },
               "terms": {
+                "title": "Terms",
+                "description": "The terms the deadline is counted from. The deadline is the earliest term whose anchor holds a date.",
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
-                    "anchor": {"type": "string"},
-                    "offset": {"type": "string"},
-                    "label": {"type": "string"}
+                    "anchor": { "title": "Anchor", "description": "The case field or case property holding the date this term counts from.","type": "string"},
+                    "offset": { "title": "Offset", "description": "An ISO 8601 duration added to the anchor, with a leading minus to count back (P8D, P12M, -P7D).","type": "string"},
+                    "label": { "title": "Label", "description": "The name of this term as handlers read it.","type": "string"}
                   }
                 }
               }

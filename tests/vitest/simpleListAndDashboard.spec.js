@@ -794,7 +794,7 @@ describe('the landing page', () => {
 		expect(preset.period).toBe('month')
 		const nl = readJson('l10n', 'source', 'nl.json').translations
 		expect(nl[dashboard.config.description]).toBe(
-			'Hoe het team ervoor staat · {dateRange}, alle teams waar u in zit',
+			'Hoe het team ervoor staat · {dateRange}, alle teams waar je in zit',
 		)
 	})
 

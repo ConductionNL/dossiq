@@ -112,6 +112,7 @@ interface ChannelIntakeObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Intake\RoutedFilesFiling
  * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
 class IntakeMessageRoutedListenerTest extends TestCase {
 

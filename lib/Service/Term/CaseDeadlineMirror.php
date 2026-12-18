@@ -39,8 +39,6 @@ namespace OCA\Dossiq\Service\Term;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermKind;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -51,8 +49,6 @@ use Override;
  * @spec openspec/specs/termijn-binding/spec.md
  */
 class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
-
-	use SearchesObjects;
 
 	/**
 	 * The deadline an instance being saved decides, per case uuid, while its case is written.
@@ -111,6 +107,20 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	private bool $lastFollowSettled = false;
 
 	/**
+	 * Reads which term decides a case's deadline, and whether the case already carries it.
+	 *
+	 * @var StatutoryTermReading
+	 */
+	private readonly StatutoryTermReading $terms;
+
+	/**
+	 * Reads the case and writes its mirrored deadline.
+	 *
+	 * @var MirroredCaseDeadline
+	 */
+	private readonly MirroredCaseDeadline $cases;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService   $settingsService Register and schema ids, and the object service.
@@ -118,10 +128,12 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @param LoggerInterface   $logger          Where a write that could not be made is noted.
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		SettingsService $settingsService,
 		private readonly TermInstanceStore $store,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->terms = new StatutoryTermReading();
+		$this->cases = new MirroredCaseDeadline(settingsService: $settingsService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -140,24 +152,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
 	public static function decidingInstance(array $instances): ?array {
-		$newest = null;
-		foreach ($instances as $instance) {
-			if (self::kindIsStatutory(instance: $instance) === false) {
-				continue;
-			}
-
-			if (self::endOf(instance: $instance) === '') {
-				continue;
-			}
-
-			if ((string)($instance['status'] ?? '') !== 'completed') {
-				return $instance;
-			}
-
-			$newest = ($newest ?? $instance);
-		}
-
-		return $newest;
+		return (new StatutoryTermReading())->decidingInstance(instances: $instances);
 	}//end decidingInstance()
 
 	/**
@@ -171,23 +166,8 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	#[Override]
 	public function isStatutory(array $instance): bool {
-		return self::kindIsStatutory(instance: $instance);
+		return $this->terms->isStatutory(instance: $instance);
 	}//end isStatutory()
-
-	/**
-	 * The rule {@see TermKind::ofInstance()} applies, read off its constants: an
-	 * instance is statutory unless it names another known kind, so one written
-	 * before kinds existed is statutory too.
-	 *
-	 * @param array<string, mixed> $instance The instance.
-	 *
-	 * @return bool True for a statutory term.
-	 */
-	private static function kindIsStatutory(array $instance): bool {
-		$kind = (string)($instance['kind'] ?? '');
-
-		return $kind === TermKind::STATUTORY || in_array($kind, TermKind::ALL, true) === false;
-	}//end kindIsStatutory()
 
 	/**
 	 * Remember a case as it was just created, so the first follow of it need not read it back.
@@ -248,7 +228,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		}
 
 		$caseId = trim((string)($instance['case'] ?? ''));
-		$mark = self::settledMark(instance: $instance);
+		$mark = $this->terms->settledMark(instance: $instance);
 		if ($caseId !== '' && $mark !== null && ($this->settled[$caseId] ?? null) === $mark) {
 			// Followed for this very instance, and the case was not saved since.
 			return false;
@@ -261,31 +241,6 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 		return $written;
 	}//end followInstance()
-
-	/**
-	 * What identifies an instance as saved, for the settled memo: its uuid and every field that decides.
-	 *
-	 * @param array<string, mixed> $instance The instance as stored.
-	 *
-	 * @return string|null The mark, or null when the instance carries no uuid.
-	 */
-	private static function settledMark(array $instance): ?string {
-		$uuid = trim((string)($instance['id'] ?? ($instance['uuid'] ?? '')));
-		if ($uuid === '') {
-			return null;
-		}
-
-		return implode(
-			"\n",
-			[
-				$uuid,
-				(string)($instance['kind'] ?? ''),
-				(string)($instance['status'] ?? ''),
-				(string)($instance['startDate'] ?? ''),
-				self::endOf(instance: $instance),
-			]
-		);
-	}//end settledMark()
 
 	/**
 	 * Bring the case in line with an instance that is being saved, before it is stored.
@@ -314,8 +269,8 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		$this->touch(caseId: $caseId);
 
 		try {
-			$deciding = self::decidingInstance(instances: $this->withIncoming(caseId: $caseId, instance: $instance, uuid: $uuid));
-			$deadline = self::endOf(instance: ($deciding ?? []));
+			$deciding = $this->terms->decidingInstance(instances: $this->withIncoming(caseId: $caseId, instance: $instance, uuid: $uuid));
+			$deadline = $this->terms->endOf(instance: ($deciding ?? []));
 			$case = $this->storedCase(caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -326,7 +281,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 			return false;
 		}
 
-		if ($deadline === '' || $case === null || $this->agrees(case: $case, deadline: $deadline) === true) {
+		if ($deadline === '' || $case === null || $this->terms->agrees(case: $case, deadline: $deadline) === true) {
 			return false;
 		}
 
@@ -352,17 +307,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @throws RefusedException When the store could not be asked.
 	 */
 	private function withIncoming(string $caseId, array $instance, string $uuid): array {
-		$instances = [$instance];
-		foreach ($this->store->allForCase(caseId: $caseId) as $stored) {
-			$storedUuid = (string)($stored['id'] ?? ($stored['uuid'] ?? ''));
-			if ($uuid === '' || $storedUuid !== $uuid) {
-				$instances[] = $stored;
-			}
-		}
-
-		usort($instances, static fn (array $a, array $b): int => strcmp((string)($b['startDate'] ?? ''), (string)($a['startDate'] ?? '')));
-
-		return $instances;
+		return $this->terms->withIncoming(instance: $instance, uuid: $uuid, stored: $this->store->allForCase(caseId: $caseId));
 	}//end withIncoming()
 
 	/**
@@ -374,9 +319,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
 	public static function endOf(array $instance): string {
-		$end = trim((string)($instance['endDateCurrent'] ?? ($instance['endDateCalculated'] ?? '')));
-
-		return substr($end, 0, 10);
+		return (new StatutoryTermReading())->endOf(instance: $instance);
 	}//end endOf()
 
 	/**
@@ -424,12 +367,12 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		// An unreadable store REFUSES (TermInstanceStore::allForCase()); it is
 		// not read as "no statutory term". The caller decides what a refusal
 		// means for the save it is in.
-		$deciding = self::decidingInstance(instances: $this->store->allForCase(caseId: $caseId));
+		$deciding = $this->terms->decidingInstance(instances: $this->store->allForCase(caseId: $caseId));
 		if ($deciding === null) {
 			return null;
 		}
 
-		return self::endOf(instance: $deciding);
+		return $this->terms->endOf(instance: $deciding);
 	}//end decidedDeadline()
 
 	/**
@@ -450,7 +393,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		$created = $this->takeCreated(caseId: $caseId);
 		try {
 			$deadline = $this->decidedDeadline(caseId: $caseId);
-			if ($created !== null && $deadline !== null && $this->agrees(case: $created, deadline: $deadline) === true) {
+			if ($created !== null && $deadline !== null && $this->terms->agrees(case: $created, deadline: $deadline) === true) {
 				// The case was stored agreeing with its term a moment ago, and nothing saved it since.
 				$this->lastFollowSettled = true;
 				return false;
@@ -472,7 +415,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 			return false;
 		}
 
-		if ($this->agrees(case: $case, deadline: $deadline) === true) {
+		if ($this->terms->agrees(case: $case, deadline: $deadline) === true) {
 			$this->lastFollowSettled = true;
 			return false;
 		}
@@ -502,21 +445,6 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	}//end takeCreated()
 
 	/**
-	 * Whether a stored case already carries this deadline, as `deadline` and as its mirror.
-	 *
-	 * @param array<string, mixed> $case     The stored case.
-	 * @param string               $deadline The `Y-m-d` deadline.
-	 *
-	 * @return bool True when nothing needs writing.
-	 */
-	private function agrees(array $case, string $deadline): bool {
-		$stored = substr(trim((string)($case['deadline'] ?? '')), 0, 10);
-		$mirrored = substr(trim((string)($case[self::FIELD] ?? '')), 0, 10);
-
-		return $stored === $deadline && $mirrored === $deadline;
-	}//end agrees()
-
-	/**
 	 * The stored case, or null when it is not there. A failed read throws.
 	 *
 	 * @param string $caseId The case uuid.
@@ -524,17 +452,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @return array<string, mixed>|null The case.
 	 */
 	private function storedCase(string $caseId): ?array {
-		[$objectService, $register, $schema] = $this->caseStore();
-		if ($objectService === null) {
-			return null;
-		}
-
-		return $this->findObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			id: $caseId
-		);
+		return $this->cases->stored(caseId: $caseId);
 	}//end storedCase()
 
 	/**
@@ -547,48 +465,6 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	private function write(string $caseId, string $deadline): bool {
 		$this->touch(caseId: $caseId);
-		[$objectService, $register, $schema] = $this->caseStore();
-		if ($objectService === null) {
-			return false;
-		}
-
-		try {
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: [self::FIELD => $deadline]
-			);
-		} catch (Throwable $e) {
-			// The term itself is saved, and it is the source. A case whose copy
-			// lags is repaired on its next save by the listener and by the
-			// repair step, so this is a warning rather than a failure of the
-			// act a handler just took.
-			$this->logger->warning(
-				'Dossiq termijn: the case deadline could not follow its statutory term',
-				['case' => $caseId, 'deadline' => $deadline, 'error' => $e->getMessage()]
-			);
-
-			return false;
-		}
-
-		return true;
+		return $this->cases->writeDeadline(caseId: $caseId, deadline: $deadline);
 	}//end write()
-
-	/**
-	 * The object service, register and case schema, or a null service when unconfigured.
-	 *
-	 * @return array{0: object|null, 1: string, 2: string} The three.
-	 */
-	private function caseStore(): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('case_schema');
-		if ($register === '' || $schema === '') {
-			$objectService = null;
-		}
-
-		return [$objectService, $register, $schema];
-	}//end caseStore()
 }//end class

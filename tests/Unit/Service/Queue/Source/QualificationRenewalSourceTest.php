@@ -31,7 +31,7 @@ class QualificationRenewalSourceTest extends TestCase {
 	 * The source over a store answering contracts and qualifications.
 	 *
 	 * @param array<int, array<string, mixed>> $contracts      The supplierContract rows.
-	 * @param array<int, array<string, mixed>> $qualifications The supplierQualification rows, by supplier.
+	 * @param array<int, array<string, mixed>> $qualifications The procurementSupplierQualification rows, by supplier.
 	 * @param object|null                      $store          Set to the store, for its recorded searches.
 	 */
 	private function source(array $contracts, array $qualifications, ?object &$store = null): QualificationRenewalSource {

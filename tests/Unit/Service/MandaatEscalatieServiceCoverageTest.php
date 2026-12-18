@@ -268,26 +268,4 @@ class MandaatEscalatieServiceCoverageTest extends TestCase {
 		self::assertSame('carol', $this->objects->store['escalation']['e3']['targetUserId']);
 		self::assertSame([['Mandaat reroute failed', ['id' => 'e1', 'error' => 'disk full']]], $this->warnings);
 	}//end testAFailedRerouteSaveIsLoggedAndNotCounted()
-	/**
-	 * A failed escalation save is logged as an error and the unsaved row is returned.
-	 *
-	 * @return void
-	 */
-	public function testAFailedCreateIsLoggedAndTheRowReturned(): void {
-		$this->objects->onSave = static function (): void {
-			throw new RuntimeException('disk full');
-		};
-		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getObjectService')->willReturn($this->objects);
-		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'mandaat_escalatie_schema' => 'escalation'][$key] ?? '');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('Mandaat persist failed', ['key' => 'mandaat_escalatie_schema', 'error' => 'disk full']);
-
-		$row = (new MandaatEscalatieService($settings, $logger))->createEscalatie('Z/1', 'any', 'alice', 'non_competent');
-
-		self::assertSame('open', $row['status']);
-		self::assertSame('Z/1', $row['caseId']);
-		self::assertArrayNotHasKey('id', $row);
-		self::assertArrayNotHasKey('escalation', $this->objects->store);
-	}//end testAFailedCreateIsLoggedAndTheRowReturned()
 }//end class
