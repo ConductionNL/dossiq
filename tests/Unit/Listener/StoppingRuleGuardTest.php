@@ -46,6 +46,7 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\StoppingRules
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class StoppingRuleGuardTest extends TestCase {
 

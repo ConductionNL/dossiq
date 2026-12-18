@@ -44,6 +44,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 	use RecordsRegistrations;

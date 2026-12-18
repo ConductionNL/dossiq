@@ -5,6 +5,8 @@
       "caseType": {
         "properties": {
           "intakeRequirements": {
+            "title": "Intake requirements",
+            "description": "Which fields must be answered before a case of this type can exist, and which before it is complete.",
             "properties": {
               "completenessItems": {
                 "type": "array",
@@ -13,8 +15,8 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "key": { "type": "string", "title": "Key" },
-                    "label": { "type": "string", "title": "Label" },
+                    "key": { "description": "A unique key for this item within the case type.", "type": "string", "title": "Key" },
+                    "label": { "description": "What the handler reads for this item in the completeness check.", "type": "string", "title": "Label" },
                     "documentType": { "type": "string", "title": "Document type", "description": "The informatieobjecttype of a case document that answers this item." },
                     "documentTitleContains": { "type": "string", "title": "Word in the document title", "description": "A case document whose title or file name holds this word answers this item." },
                     "field": { "type": "string", "title": "Case field", "description": "A case field (dot path) whose value answers this item." },

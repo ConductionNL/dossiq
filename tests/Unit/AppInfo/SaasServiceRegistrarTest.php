@@ -26,6 +26,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class SaasServiceRegistrarTest extends TestCase {
 	use RecordsRegistrations;

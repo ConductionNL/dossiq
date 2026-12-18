@@ -33,6 +33,8 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class CaseDeadlineMirrorTest extends TestCase {
 

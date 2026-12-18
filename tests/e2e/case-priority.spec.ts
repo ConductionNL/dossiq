@@ -469,7 +469,7 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		// Sort ascending on the Priority column.
 		await header.click()
 		await expect(cells.first()).toBeVisible({ timeout: 30_000 })
-		await page.waitForLoadState('networkidle').catch(() => {})
+		await page.waitForLoadState('domcontentloaded')
 
 		const order = ['low', 'normal', 'high', 'urgent']
 		const labels: Record<string, string> = {

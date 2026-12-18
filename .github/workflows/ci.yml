@@ -36,8 +36,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@574c3d046ba25d970efded073865c6c51cd53515
     with:
       app-name: dossiq
-      php-version: '8.3'
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: '8.4'
+      php-test-versions: '["8.4"]'
       enable-psalm: true
       enable-phpstan: true
       enable-phpmetrics: false

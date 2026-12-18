@@ -52,6 +52,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses   \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class IntakeFormBindingRegistrationTest extends TestCase {
 

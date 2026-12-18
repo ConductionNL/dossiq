@@ -126,7 +126,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$lib = SiblingOpenRegister::path(relative: 'lib');
-		$dbal = SiblingOpenRegister::path(relative: 'vendor/doctrine/dbal/src');
+		$dbal = SiblingOpenRegister::dbalSource();
 
 		spl_autoload_register(
 			static function (string $class) use ($lib, $dbal): void {

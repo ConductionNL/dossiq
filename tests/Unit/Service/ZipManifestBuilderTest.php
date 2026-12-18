@@ -115,7 +115,7 @@ class ZipManifestBuilderTest extends TestCase {
 		];
 
 		$csv = $this->builder->buildManifest($docs);
-		$rows = array_filter(array_map('str_getcsv', explode("\n", trim($csv))));
+		$rows = array_filter(array_map(static fn (string $l): array => str_getcsv($l, ',', '"', ''), explode("\n", trim($csv))));
 
 		$this->assertSame(ZipManifestBuilder::MANIFEST_COLUMNS, $rows[0]);
 		$this->assertSame('a.pdf', $rows[1][0]);

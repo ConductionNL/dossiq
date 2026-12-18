@@ -115,6 +115,8 @@ class StoredCaseTypeReader {
 	 * @param string $caseTypeId The caseType uuid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function forget(string $caseTypeId): void {
 		unset($this->read[$caseTypeId]);

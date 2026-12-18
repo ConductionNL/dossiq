@@ -106,6 +106,8 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class ApplicationTest extends TestCase {
 

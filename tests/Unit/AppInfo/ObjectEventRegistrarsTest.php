@@ -48,6 +48,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @covers \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class ObjectEventRegistrarsTest extends TestCase {
 	use RecordsRegistrations;

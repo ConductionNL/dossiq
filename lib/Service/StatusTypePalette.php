@@ -51,6 +51,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Bevestigd' => 'blue',
 		'Geselecteerd' => 'blue',
 		'Melding ontvangen' => 'blue',
+		'Nieuw' => 'blue',
 		'Ontvangen' => 'blue',
 		'Ontvangst' => 'blue',
 		'Opstellen' => 'blue',
@@ -160,6 +161,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Geleverd' => 'green',
 		'In werking getreden' => 'green',
 		'Ingeschreven' => 'green',
+		'Opgelost' => 'green',
 		'Overeenstemming bereikt' => 'green',
 		'Publicatie' => 'green',
 		'Publiceren' => 'green',
@@ -178,13 +180,16 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Beëindigd' => 'grey',
 		'Gearchiveerd' => 'grey',
 		'Geen overeenstemming' => 'grey',
+		'Gesloten' => 'grey',
 		'Ingetrokken' => 'grey',
 		'Ontbonden' => 'grey',
 		'Overgedragen' => 'grey',
 		'Uitgeschreven' => 'grey',
 		'Eerste Kamer' => 'orange-light',
+		'In review' => 'orange-light',
 		'Ter ondertekening' => 'orange-light',
 		'Tweede Kamer' => 'orange-light',
+		'Opgepakt' => 'blue-light',
 	];
 
 	/**
