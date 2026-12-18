@@ -103,21 +103,9 @@ class GuardedCaseActions {
 			return $outcome;
 		}
 
-		$outcome['results'] = $this->readableBy(reader: $reader, cases: $outcome['results']);
+		$outcome['results'] = $this->rowsWithReadableCase(reader: $reader, rows: $outcome['results'], key: 'id');
 		return $outcome;
 	}//end dashboard()
-
-	/**
-	 * The cases the reader may read; with no one to ask, none.
-	 *
-	 * @param IUser                $reader The signed-in caller.
-	 * @param array<int, mixed>    $cases  The cases the dashboard query found.
-	 *
-	 * @return list<mixed>
-	 */
-	private function readableBy(IUser $reader, array $cases): array {
-		return $this->rowsWithReadableCase(reader: $reader, rows: $cases, key: 'id');
-	}//end readableBy()
 
 	/**
 	 * The case the user may change, or null when it does not exist.
