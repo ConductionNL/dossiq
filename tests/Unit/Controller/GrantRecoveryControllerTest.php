@@ -21,6 +21,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\GrantRecoveryController;
+use OCA\Dossiq\Controller\Support\AdminOrRecoveryHandler;
+use OCA\Dossiq\Controller\Support\RecoveryCaseHandler;
+use OCA\Dossiq\Controller\Support\RecoveryImposeGuard;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -37,6 +40,9 @@ use PHPUnit\Framework\TestCase;
  * POST /api/subsidies/terugvorderingen/{recoveryId}/opleggen.
  *
  * @covers \OCA\Dossiq\Controller\GrantRecoveryController
+ * @covers \OCA\Dossiq\Controller\Support\RecoveryImposeGuard
+ * @covers \OCA\Dossiq\Controller\Support\AdminOrRecoveryHandler
+ * @covers \OCA\Dossiq\Controller\Support\RecoveryCaseHandler
  *
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
@@ -103,10 +109,13 @@ class GrantRecoveryControllerTest extends TestCase {
 		return new GrantRecoveryController(
 			request: $this->createMock(originalClassName: IRequest::class),
 			recoveryService: $this->recoveries,
-			userSession: $this->session,
-			groupManager: $groups,
-			caseAccess: $access,
-			owningCase: $resolver,
+			imposeGuard: new RecoveryImposeGuard(
+				userSession: $this->session,
+				mayImpose: new AdminOrRecoveryHandler(
+					handler: new RecoveryCaseHandler(caseAccess: $access, owningCase: $resolver),
+					groupManager: $groups,
+				),
+			),
 		);
 	}//end controller()
 
