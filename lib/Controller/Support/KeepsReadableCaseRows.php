@@ -6,7 +6,8 @@
  * Narrows a listing to the rows whose case the caller may read. The using
  * class provides a nullable `$caseAccess`
  * ({@see \OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface}); without
- * one, nothing is readable.
+ * one, nothing is readable. It also declares `READABLE_CASE_KEY`, the row field
+ * that holds the case uuid.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support
@@ -36,18 +37,17 @@ use OCP\IUser;
  */
 trait KeepsReadableCaseRows {
 	/**
-	 * The rows whose case, under `$key`, the reader may read.
+	 * The rows whose case the reader may read.
 	 *
 	 * @param IUser                    $reader The signed-in caller.
 	 * @param array<int|string, mixed> $rows   The rows a query listed.
-	 * @param string                   $key    The row field that holds the case uuid.
 	 *
 	 * @return list<mixed>
 	 */
-	private function rowsWithReadableCase(IUser $reader, array $rows, string $key): array {
+	private function rowsWithReadableCase(IUser $reader, array $rows): array {
 		$readable = [];
 		foreach ($rows as $row) {
-			if ($this->mayReadCaseOf(reader: $reader, row: $row, key: $key) === true) {
+			if ($this->mayReadCaseOf(reader: $reader, row: $row) === true) {
 				$readable[] = $row;
 			}
 		}
@@ -58,16 +58,15 @@ trait KeepsReadableCaseRows {
 	/**
 	 * Whether the reader may read the case a row names; a row without a case is not readable.
 	 *
-	 * @param IUser  $reader The signed-in caller.
-	 * @param mixed  $row    One listed row.
-	 * @param string $key    The row field that holds the case uuid.
+	 * @param IUser $reader The signed-in caller.
+	 * @param mixed $row    One listed row.
 	 *
 	 * @return bool
 	 */
-	private function mayReadCaseOf(IUser $reader, mixed $row, string $key): bool {
+	private function mayReadCaseOf(IUser $reader, mixed $row): bool {
 		$caseId = null;
 		if (is_array($row) === true) {
-			$caseId = ($row[$key] ?? null);
+			$caseId = ($row[self::READABLE_CASE_KEY] ?? null);
 		}
 
 		if (is_string($caseId) === false || $caseId === '') {

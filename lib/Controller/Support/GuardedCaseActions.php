@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
@@ -47,8 +46,6 @@ use OCP\IUser;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class GuardedCaseActions {
-	use KeepsReadableCaseRows;
-
 
 	/**
 	 * Reads optional fields of the request body.
@@ -65,7 +62,6 @@ class GuardedCaseActions {
 	 * @param BeschikkingGenerationServiceInterface $decisionService    The beschikking generation service.
 	 * @param DsoDoorsturenNotifierInterface        $doorsturenNotifier The doorsturen event dispatcher.
 	 * @param CaseTimelineInterface|null            $timeline           The case history a forward is recorded on.
-	 * @param CaseAccessQuestionInterface|null      $caseAccess         Asks whether a reader may read a case.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -75,36 +71,28 @@ class GuardedCaseActions {
 		private readonly BeschikkingGenerationServiceInterface $decisionService,
 		private readonly DsoDoorsturenNotifierInterface $doorsturenNotifier,
 		private readonly ?CaseTimelineInterface $timeline = null,
-		private readonly ?CaseAccessQuestionInterface $caseAccess = null,
 	) {
 		$this->fields = new RequestBodyFields();
 	}//end __construct()
 
 	/**
-	 * The dashboard's DSO cases, narrowed by the filters, and by what the reader may read.
+	 * The dashboard's DSO cases, narrowed by the filters.
 	 *
 	 * @param array<string, mixed> $params  The query: the DSO statuses, the paging and the plain filters.
 	 * @param array<string, string> $filters The activiteitgroep, regelkwalificatie and location filters.
-	 * @param IUser|null           $reader  Who reads: only the cases they may read are kept. Null keeps all (system callers).
 	 *
 	 * @return array{error: string|null, results: array<int, mixed>} What OpenRegister answered.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function dashboard(array $params, array $filters, ?IUser $reader = null): array {
-		$outcome = $this->repository->fetchDashboard(
+	public function dashboard(array $params, array $filters): array {
+		return $this->repository->fetchDashboard(
 			params: $params,
 			activiteitgroep: (string)($filters['activiteitgroep'] ?? ''),
 			regelkwalificatie: (string)($filters['regelkwalificatie'] ?? ''),
 			location: (string)($filters['location'] ?? '')
 		);
-		if ($reader === null || $outcome['error'] !== null) {
-			return $outcome;
-		}
-
-		$outcome['results'] = $this->rowsWithReadableCase(reader: $reader, rows: $outcome['results'], key: 'id');
-		return $outcome;
 	}//end dashboard()
 
 	/**

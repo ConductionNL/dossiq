@@ -61,6 +61,13 @@ class SubsidieController extends Controller {
 	use RequiresSignedInUid;
 
 	/**
+	 * The row field that holds the case uuid in an aanvraag listing.
+	 *
+	 * @var string
+	 */
+	private const READABLE_CASE_KEY = 'case';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -431,7 +438,7 @@ class SubsidieController extends Controller {
 			return [];
 		}
 
-		return $this->rowsWithReadableCase(reader: $user, rows: $rows, key: 'case');
+		return $this->rowsWithReadableCase(reader: $user, rows: $rows);
 	}//end readableAanvragen()
 
 	/**

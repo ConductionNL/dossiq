@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DsoController;
+use OCA\Dossiq\Controller\Support\DsoCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
 use OCA\Dossiq\Service\BeschikkingGenerationService;
@@ -343,6 +344,8 @@ class DsoControllerRequestStub implements IRequest {
  * Unit tests for DsoController.
  *
  * @covers \OCA\Dossiq\Controller\DsoController
+ * @uses \OCA\Dossiq\Controller\Support\DsoCaller
+ * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  *
  * @uses \OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier
  * @uses \OCA\Dossiq\Service\Dso\DsoObjectRepository
@@ -448,7 +451,7 @@ class DsoControllerTest extends TestCase {
 				doorsturenNotifier: new DsoDoorsturenNotifier(eventDispatcher: $this->eventDispatcher),
 			),
 			samenwerking: new CooperationRequestActions(repository: $repository, samenwerkService: $this->samenwerkService),
-			userSession: $this->userSession,
+			caller: new DsoCaller(userSession: $this->userSession),
 			logger: $this->logger,
 		);
 	}//end setUp()
@@ -528,7 +531,7 @@ class DsoControllerTest extends TestCase {
 				doorsturenNotifier: new DsoDoorsturenNotifier(eventDispatcher: $this->eventDispatcher),
 			),
 			samenwerking: new CooperationRequestActions(repository: $repository, samenwerkService: $this->samenwerkService),
-			userSession: $this->userSession,
+			caller: new DsoCaller(userSession: $this->userSession),
 			logger: $this->logger,
 		);
 
@@ -569,7 +572,7 @@ class DsoControllerTest extends TestCase {
 				doorsturenNotifier: new DsoDoorsturenNotifier(eventDispatcher: $this->eventDispatcher),
 			),
 			samenwerking: new CooperationRequestActions(repository: $repository, samenwerkService: $this->samenwerkService),
-			userSession: $this->userSession,
+			caller: new DsoCaller(userSession: $this->userSession),
 			logger: $this->logger,
 		);
 

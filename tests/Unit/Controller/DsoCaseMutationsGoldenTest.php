@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DsoController;
+use OCA\Dossiq\Controller\Support\DsoCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
 use OCA\Dossiq\Service\BeschikkingGenerationService;
@@ -52,6 +53,8 @@ interface DsoGoldenJsonRequest extends IRequest {
  * Every DSO case mutation matches its recording.
  *
  * @covers \OCA\Dossiq\Controller\DsoController
+ * @uses \OCA\Dossiq\Controller\Support\DsoCaller
+ * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  *
@@ -203,7 +206,7 @@ class DsoCaseMutationsGoldenTest extends TestCase {
 			$request,
 			new GuardedCaseActions(repository: $repository, dsoCaseService: $cases, decisionService: $decisions, doorsturenNotifier: $notifier),
 			new CooperationRequestActions(repository: $repository, samenwerkService: $samenwerk),
-			$session,
+			new DsoCaller(userSession: $session),
 			$logger
 		);
 	}//end controller()

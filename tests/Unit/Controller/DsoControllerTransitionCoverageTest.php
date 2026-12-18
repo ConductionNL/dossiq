@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
+use OCA\Dossiq\Controller\Support\DsoCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -52,6 +53,8 @@ interface DsoTransitionBodyRequest extends IRequest {
  * A valid status moves a case the user may change, and a case they may not reach is not found.
  *
  * @covers \OCA\Dossiq\Controller\DsoController
+ * @uses   \OCA\Dossiq\Controller\Support\DsoCaller
+ * @uses   \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  * @uses   \OCA\Dossiq\Controller\Support\RequestBodyFields
  * @uses   \OCA\Dossiq\Controller\Support\JsonRequestBody
  */
@@ -83,7 +86,7 @@ class DsoControllerTransitionCoverageTest extends TestCase {
 			request: $request,
 			cases: $this->cases,
 			samenwerking: $this->createMock(originalClassName: CooperationRequestActions::class),
-			userSession: $session,
+			caller: new DsoCaller(userSession: $session),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end controller()

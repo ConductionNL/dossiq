@@ -26,7 +26,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DsoController;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
+use OCA\Dossiq\Controller\Support\DsoCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -38,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * The dashboard passes a named procedure type and municipality on, and leaves unnamed ones out.
  *
  * @covers \OCA\Dossiq\Controller\DsoController
+ * @uses   \OCA\Dossiq\Controller\Support\DsoCaller
+ * @uses   \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  * @uses   \OCA\Dossiq\Controller\Support\RequestBodyFields
  */
 class DsoControllerCoverageTest extends TestCase {
@@ -65,12 +69,15 @@ class DsoControllerCoverageTest extends TestCase {
 				}
 			);
 
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->method('allowsRead')->willReturn(true);
+
 		$controller = new DsoController(
 			appName: 'dossiq',
 			request: $request,
 			cases: $cases,
 			samenwerking: $this->createMock(originalClassName: CooperationRequestActions::class),
-			userSession: $session,
+			caller: new DsoCaller(userSession: $session, caseAccess: $access),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 

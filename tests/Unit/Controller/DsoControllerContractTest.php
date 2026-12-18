@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Controller\DsoController;
+use OCA\Dossiq\Controller\Support\DsoCaller;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
 use OCA\Dossiq\Service\BeschikkingGenerationService;
@@ -330,6 +331,8 @@ class DsoContractRequestStub implements IRequest {
  * Wire-contract tests for DsoController's dashboard/doorsturen/respond endpoints.
  *
  * @covers \OCA\Dossiq\Controller\DsoController
+ * @uses \OCA\Dossiq\Controller\Support\DsoCaller
+ * @uses \OCA\Dossiq\Controller\Support\KeepsReadableCaseRows
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
@@ -449,7 +452,6 @@ class DsoControllerContractTest extends TestCase {
 				decisionService: $this->decisionService,
 				doorsturenNotifier: $this->doorsturenNotifier,
 				timeline: $this->timeline,
-				caseAccess: $this->caseAccess,
 			),
 			samenwerking: new CooperationRequestActions(
 				repository: $this->repository,
@@ -457,7 +459,7 @@ class DsoControllerContractTest extends TestCase {
 				organisation: $this->organisation,
 				timeline: $this->timeline,
 			),
-			userSession: $this->userSession,
+			caller: new DsoCaller(userSession: $this->userSession, caseAccess: $this->caseAccess),
 			logger: $this->logger,
 		);
 	}//end controllerWith()
