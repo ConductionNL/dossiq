@@ -62,10 +62,10 @@ class CaseTypeRightsControllerTest extends TestCase {
 		$rights = $this->createMock(CaseTypeRightsByRole::class);
 		$rights->expects($this->never())->method('rowsFor');
 
-		$anonymous = (new CaseTypeRightsController('dossiq', $this->createMock(IRequest::class), $rights, $this->readable(hasCaller: false)))->index('ct-1');
+		$anonymous = (new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable(hasCaller: false)))->index('ct-1');
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
 
-		$hidden = (new CaseTypeRightsController('dossiq', $this->createMock(IRequest::class), $rights, $this->readable(readable: false)))->index('ct-1');
+		$hidden = (new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable(readable: false)))->index('ct-1');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $hidden->getStatus());
 	}//end testRefusesACallerWhoMayNotReadTheCaseType()
 
@@ -78,7 +78,7 @@ class CaseTypeRightsControllerTest extends TestCase {
 		$rights = $this->createMock(CaseTypeRightsByRole::class);
 		$rights->expects($this->once())->method('rowsFor')->with('ct-1')->willReturn([['role' => 'behandelaar', 'rights' => ['read']]]);
 
-		$response = (new CaseTypeRightsController('dossiq', $this->createMock(IRequest::class), $rights, $this->readable()))->index('ct-1');
+		$response = (new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable()))->index('ct-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['rows' => [['role' => 'behandelaar', 'rights' => ['read']]]], $response->getData());
@@ -92,7 +92,7 @@ class CaseTypeRightsControllerTest extends TestCase {
 	public function testAnUnknownCaseTypeIs404ButNoRowsIsEmpty(): void {
 		$rights = $this->createMock(CaseTypeRightsByRole::class);
 		$rights->method('rowsFor')->willReturnCallback(static fn (string $id): ?array => ($id === 'empty' ? [] : null));
-		$controller = new CaseTypeRightsController('dossiq', $this->createMock(IRequest::class), $rights, $this->readable());
+		$controller = new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable());
 
 		$missing = $controller->index('nope');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());

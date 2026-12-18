@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\RefusesUnreadableCaseTypes;
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRightsByRoleInterface;
 use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Controller;
@@ -49,7 +50,6 @@ class CaseTypeRightsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $appName The app name.
 	 * @param IRequest             $request The request.
 	 * @param CaseTypeRightsByRoleInterface $rights  Reads the rights matrix per role.
 	 * @param ReadableObjectsInterface      $readable Tells whether the caller may read a case type.
@@ -57,12 +57,11 @@ class CaseTypeRightsController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly CaseTypeRightsByRoleInterface $rights,
 		private readonly ReadableObjectsInterface $readable,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
