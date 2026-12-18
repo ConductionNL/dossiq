@@ -110,20 +110,27 @@ class SubsidieController extends Controller {
 			return $this->unauthorized();
 		}
 
-		$filters = [
-			'status' => $this->request->getParam('status', ''),
-			'subsidyScheme' => $this->request->getParam('regeling', ''),
-			'handler' => $this->request->getParam('handler', ''),
-		];
-
 		try {
-			$results = $this->subsidyService->listAanvragen($filters);
+			$results = $this->subsidyService->listAanvragen($this->aanvraagFilters());
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(['results' => $this->rowsWithReadableCase(reader: $user, rows: $results)]);
 	}//end index()
+
+	/**
+	 * The listing filters of the request: status, regeling and handler.
+	 *
+	 * @return array{status: mixed, subsidyScheme: mixed, handler: mixed}
+	 */
+	private function aanvraagFilters(): array {
+		return [
+			'status' => $this->request->getParam('status', ''),
+			'subsidyScheme' => $this->request->getParam('regeling', ''),
+			'handler' => $this->request->getParam('handler', ''),
+		];
+	}//end aanvraagFilters()
 
 	/**
 	 * Create a subsidieaanvraag.
