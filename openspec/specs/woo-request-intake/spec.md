@@ -15,6 +15,7 @@ value outside its list, or an address that is not an e-mail address, MUST be ref
 REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 
 #### Scenario: A request with document kinds
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheRequestKeepsTheDocumentKindsAndTheRequester (phpunit)
 - **GIVEN** a portal request with `documentSoorten` `["besluiten", "correspondentie"]`
 - **WHEN** `start()` runs
 - **THEN** `case.wooRequest.documentSoorten` MUST hold both values
@@ -201,6 +202,7 @@ A case written by the system for a resident SHALL take every empty opening field
 - **AND** an acknowledgement of receipt is queued for it
 
 #### Scenario: The filed case carries its case type's opening fields
+@e2e exclude covered by tests/Unit/Disclosure/PortalFiledCaseOpensLikeAStaffCaseTest.php::testTheFiledCaseTakesItsOpeningFieldsFromItsCaseType (phpunit)
 
 - **GIVEN** a case type with handling group `behandelaars` and confidentiality `intern`
 - **WHEN** a resident files a case of that type through the portal
@@ -278,6 +280,7 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 `unavailable` and SHALL write nothing.
 
 #### Scenario: The term counts from the moment the requester sent it
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testTheTermCountsFromWhenTheRequesterSentIt (phpunit)
 - **GIVEN** a portal form sent on 2026-11-27 and delivered by portaliq's job on 2026-11-30
 - **WHEN** the delivery calls `receiveWooRequest()` with `receivedAt` 2026-11-27T23:50:00+01:00
 - **THEN** the case `startDate` SHALL be 2026-11-27 and `dueAt` SHALL be 2026-12-28
@@ -299,6 +302,7 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 - **AND** the case SHALL carry an internal timeline entry naming the refusal
 
 #### Scenario: No term engine, no case
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testNoTermEngineWritesNoCase (phpunit)
 - **GIVEN** OpenRegister's term engine classes do not resolve
 - **WHEN** `receive()` is called with a valid request
 - **THEN** it SHALL answer `unavailable` and no case SHALL exist afterwards
@@ -340,6 +344,7 @@ SHALL show no figure for null.
 - **THEN** the Woo case type SHALL report `met` 1, `missed` 1, `running` 1, `suspended` 1 and `metShare` 50.0
 
 #### Scenario: A share of nothing is not full compliance
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAShareOfNothingIsNotFullCompliance (phpunit)
 - **GIVEN** two running Woo terms and none decided in the quarter
 - **WHEN** the quarterly report is read
 - **THEN** `metShare` for the Woo case type SHALL be null, not 100

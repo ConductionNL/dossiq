@@ -51,6 +51,7 @@ Mail store for that message. All distinct candidates found in the scanned text S
 - **AND** the body SHALL NOT need to be read for this message
 
 #### Scenario: Case number only in the body still links
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testACaseNumberOnlyInTheBodyStillLinks (phpunit)
 
 - **GIVEN** an email with subject `Re: onze afspraak` and a body containing `dit betreft zaak 2026-0042`
 - **WHEN** the matching job processes the message
@@ -68,6 +69,7 @@ existing links for the case (`getLinkedEmails`) and SHALL NOT create a duplicate
 new links.
 
 #### Scenario: Already-linked email is not linked twice
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnAlreadyLinkedMailIsNotLinkedTwice (phpunit)
 
 - **GIVEN** case `2026-0042` already holds a leaf link for message M
 - **WHEN** the matching job processes message M again
@@ -82,6 +84,7 @@ email to each of those cases. A failure to link one case SHALL be logged and SHA
 linking the others.
 
 #### Scenario: Email naming two cases is attached to both
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAMailNamingTwoCasesIsLinkedToBoth (phpunit)
 
 - **GIVEN** an email whose subject reads `Samenhang 2026-0042 en 2026-0043` and both cases exist
 - **WHEN** the matching job processes the message
@@ -97,12 +100,14 @@ kind. The system SHALL NOT auto-create a case from an email (there is deliberate
 the miss anywhere except the run's scanned counter.
 
 #### Scenario: Email without a case number is left alone
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAMailWithoutACaseNumberIsLeftAlone (phpunit)
 
 - **GIVEN** an email whose subject and body contain no resolvable case number
 - **WHEN** the matching job processes the message
 - **THEN** no link SHALL be created and no case SHALL be created
 
 #### Scenario: A candidate that resolves to no case is skipped
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testACandidateThatResolvesToNoCaseIsSkipped (phpunit)
 
 - **GIVEN** an email containing `2099-9999` and no such case exists
 - **WHEN** the matching job processes the message
@@ -120,6 +125,7 @@ independent. Disabling either level SHALL stop all scanning for the affected sco
 run.
 
 #### Scenario: Instance toggle off stops everything
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testTheInstanceToggleOffStopsEverything (phpunit)
 
 - **GIVEN** `email_case_matching_enabled` is `no`
 - **WHEN** the matching job runs
@@ -165,6 +171,7 @@ scanned, linked, last error) SHALL be recorded per user for the settings surface
 - **THEN** the email SHALL be linked to case `2026-0042` and the user's cursor SHALL have advanced past the message
 
 #### Scenario: One poisoned message does not stop the batch
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testOnePoisonedMessageDoesNotStopTheBatch (phpunit)
 
 - **GIVEN** a batch where one message's processing throws
 - **WHEN** the run completes
