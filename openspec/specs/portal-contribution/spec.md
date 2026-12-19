@@ -1042,6 +1042,7 @@ channel unchanged and record the preference on the timeline. It MUST NOT
 fail portaliq's request.
 
 #### Scenario: A resident asks for letters by post
+@e2e exclude covered by tests/Unit/Listener/PortalContactDetailsChangedListenerTest.php::testAResidentAsksForLettersByPost (phpunit)
 - **GIVEN** a resident with one running and one ended dossiq case
 - **WHEN** they choose "By post" as their contact channel in the portal
 - **THEN** the running case MUST carry `communicationChannel: post` and a timeline entry saying so

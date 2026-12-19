@@ -91,6 +91,7 @@ ignored.
 - @e2e exclude a notification is server-side; covered by TermHandlerNoticeTest and DeadlineMonitoringSeedDataServiceTest, live pass owed (decision 139)
 
 #### Scenario: An extension re-opens the rungs that lie ahead again
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionForgetsTheRungsThatLieAheadAgain (phpunit)
 
 - **GIVEN** an instance that recorded rungs 14, 7 and 2 and is extended to nine days from today
 - **WHEN** the extension is stored

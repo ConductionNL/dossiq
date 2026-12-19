@@ -560,6 +560,7 @@ extension of six weeks.
 - **THEN** `isTimely` SHALL be true
 
 #### Scenario: A late objection is registered and marked
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testALateObjectionIsRegisteredAndMarked (phpunit)
 - **GIVEN** a Woo decision made known on 2026-11-02
 - **WHEN** an objection received on 2026-12-21 is registered
 - **THEN** a Bezwaar case SHALL exist and `isTimely` SHALL be false

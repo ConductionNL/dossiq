@@ -436,6 +436,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL carry an empty date
 
 #### Scenario: Changing an anchor moves the deadline
+@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php::testAChangedAnchorMovesTheDeadline (phpunit)
 
 - **GIVEN** a case due 2026-12-31 on the end of its financial year
 - **WHEN** a handler fills in `vaststellingsdatum` 2026-10-31 and saves
