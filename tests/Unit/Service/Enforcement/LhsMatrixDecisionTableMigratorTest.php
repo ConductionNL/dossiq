@@ -197,6 +197,11 @@ class LhsMatrixDecisionTableMigratorTest extends TestCase {
 		$this->assertSame('gering:goedwillend:burger', $table['rules'][0]['id']);
 		$this->assertSame(['gering', 'goedwillend', 'burger'], $table['rules'][0]['inputEntries']);
 		$this->assertSame(['warning'], $table['rules'][0]['outputEntries']);
+		foreach ($table['rules'] as $rule) {
+			$this->assertSame(implode(':', $rule['inputEntries']), $rule['id']);
+		}
+
+		$this->assertCount(4, array_unique(array_column($table['rules'], 'id')));
 
 	}//end testEachCellBecomesARule()
 
@@ -423,16 +428,22 @@ class LhsMatrixDecisionTableMigratorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJsonStringFormIsAccepted(): void {
+		$this->matrices = [$this->matrix()];
+		$this->migrator()->migrate($this->user(), false);
+		$fromArrays = $this->written[0];
+
 		$matrix = $this->matrix();
 		foreach (['severityAxis', 'behaviourAxis', 'actorTypeAxis', 'cells'] as $key) {
 			$matrix[$key] = json_encode($matrix[$key]);
 		}
 
+		$this->written  = [];
 		$this->matrices = [$matrix];
 
 		$this->migrator()->migrate($this->user(), false);
 
 		$this->assertCount(4, $this->written[0]['rules']);
+		$this->assertSame($fromArrays, $this->written[0]);
 
 	}//end testTheJsonStringFormIsAccepted()
 
