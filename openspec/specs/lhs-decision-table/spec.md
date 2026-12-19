@@ -124,12 +124,14 @@ toggled enabled flag are an administrator's business.
 @e2e exclude A property of the occ migration, which has no browser surface at all. Covered by LhsMatrixDecisionTableMigratorTest over a schema-aware fake register: a fake answering both schemas alike could not express "a table already exists" and the guard would never fire.
 
 #### Scenario: A re-run does not duplicate
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testARerunUpdatesTheExistingTable (phpunit)
 
 - **GIVEN** a matrix already projected once
 - **WHEN** the migration runs again
 - **THEN** exactly one table MUST exist, and the write MUST target it
 
 #### Scenario: An edited table is refused
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testAnEditedTableIsRefusedRatherThanOverwritten (phpunit)
 
 - **GIVEN** a projected table whose rules have been changed
 - **WHEN** the migration runs again
