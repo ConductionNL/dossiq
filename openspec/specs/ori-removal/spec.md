@@ -58,6 +58,7 @@ indistinguishable from a pass.
 - THEN no OpenRegister register with slug `ori` exists and no ORI schemas were created
 
 #### Scenario: No dangling ORI code references
+@e2e exclude covered by tests/Unit/Architecture/NoDanglingOriReferenceTest.php::testOnlyTheRetireStepNamesTheOriRegister (phpunit)
 
 - GIVEN the change is fully applied
 - WHEN the repo-wide grep gate from design.md runs over `lib/`, `src/` and `appinfo/` (file count > 0)
