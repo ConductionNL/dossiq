@@ -1931,6 +1931,7 @@ the method the author should call instead.
 - **THEN** it SHALL fail
 
 #### Scenario: the normaliser itself is allowed
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testTheNormaliserItselfIsAllowed (phpunit)
 
 - **GIVEN** `lib/Service/CaseDateNormaliser.php` parsing and formatting dates
 - **WHEN** the structural test runs
@@ -2225,6 +2226,7 @@ and dossiq SHALL NOT apply one rule to both.
 - **THEN** both dates SHALL be shown, labelled and different
 
 #### Scenario: one rule does not set both dates
+@e2e exclude covered by tests/Unit/Service/RetentionClocksTest.php::testOneRuleDoesNotSetBothDates (phpunit)
 
 - **GIVEN** a case type's retention configuration
 - **WHEN** the lawful-purpose date is set
@@ -2387,6 +2389,7 @@ The assessment SHALL be available to every domain, not to VTH alone.
 - **THEN** the level, the ground, the assessor and the dates SHALL be readable
 
 #### Scenario: A stale assessment says so
+@e2e exclude covered by tests/Unit/Service/CaseRiskAssessmentTest.php::testAStaleAssessmentSaysSo (phpunit)
 
 - **GIVEN** an assessment whose review date has passed
 - **WHEN** it is read
@@ -2578,6 +2581,7 @@ channel.
 - **AND** they SHALL be taken to the existing one
 
 #### Scenario: unresolvable responders refuse the declaration
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testUnresolvableRespondersRefuseTheDeclaration (phpunit)
 
 - **GIVEN** a case type naming a responder group that does not resolve
 - **WHEN** a coordinator declares the case major
@@ -2618,6 +2622,7 @@ unowned.
 - **THEN** both moves SHALL be on the one trail
 
 #### Scenario: an unresolvable team refuses the handover
+@e2e exclude covered by tests/Unit/Service/InternalCaseHandoverTest.php::testAnUnresolvableTeamRefusesTheHandover (phpunit)
 
 - **GIVEN** a handover naming a team that does not exist
 - **WHEN** it is performed
@@ -3466,6 +3471,7 @@ When dossiq reads a case type or writes a timeline entry with nobody signed in (
 - **THEN** no "User 'Anonymous' does not have permission" line SHALL be logged by dossiq
 
 #### Scenario: A handler is never elevated
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testASignedInHandlerIsNeverElevated (phpunit)
 - **GIVEN** a signed-in handler
 - **WHEN** the same read runs in their request
 - **THEN** it SHALL run with the handler's own rights
@@ -3662,6 +3668,7 @@ reader's language. A task is cancelled through the task engine only, behind the 
 - **AND** the task stays open
 
 #### Scenario: Cancel without write access
+@e2e exclude covered by tests/Unit/Controller/CaseTaskCancelControllerTest.php::testCancelWithoutWriteAccessIsRefusedBeforeTheEngine (phpunit)
 
 - **WHEN** a signed-in user without write access on the task's case cancels it
 - **THEN** the answer is 403 and the engine is not asked
