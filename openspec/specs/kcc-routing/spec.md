@@ -208,6 +208,7 @@ related-cases link and the limitation SHALL be recorded on the form.
 - **AND** each SHALL be in its declared department
 
 #### Scenario: the cases know about each other
+@e2e exclude covered by tests/Unit/Service/IntakeFanOutTest.php::testTheCasesKnowAboutEachOther (phpunit)
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts
 
 - **GIVEN** two cases created from one submission
