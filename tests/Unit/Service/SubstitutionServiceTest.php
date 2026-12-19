@@ -257,6 +257,7 @@ class SubstitutionServiceTest extends TestCase {
 	 */
 	public function testSelfSubstitutionRejected(): void {
 		$os = $this->objectServiceMock();
+		$os->expects($this->never())->method('saveObject');
 		$service = $this->makeService($os);
 
 		$this->expectException(InvalidArgumentException::class);

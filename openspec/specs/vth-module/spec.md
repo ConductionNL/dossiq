@@ -474,6 +474,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 The system SHALL offer a Supervision plan page that shows a year's plan as board DqSupervisionPlan draws it: the planned, completed and cancelled inspections in total and per category, the completion share, the capacity against the demand, a quarterly overview and the planned inspections on a map. Completed and cancelled SHALL be counted from the inspection records, not stored on the plan.
 
 #### Scenario: The plan shows its progress per category
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testThePlanShowsItsProgressPerCategory (phpunit)
 
 - **GIVEN** the 2026 plan with 40 hospitality, 60 construction and 50 environment inspections planned
 - **AND** 15 hospitality, 22 construction and 18 environment inspections completed

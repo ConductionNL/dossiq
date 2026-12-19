@@ -45,6 +45,7 @@ The default SHALL be recorded in one place. A system SHALL NOT carry a second ma
 Publishing a definition SHALL take the default when, and only when, no default is recorded yet, the recorded default no longer exists, or the recorded default is on the same route as the definition being published. Publishing a definition on a different route SHALL leave the default where it is.
 
 #### Scenario: The first published route becomes the default
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testTheFirstPublishedRouteBecomesTheDefault (phpunit)
 - **GIVEN** a case type with no default route recorded
 - **WHEN** a definition is published for it
 - **THEN** that definition becomes the case type's default route
