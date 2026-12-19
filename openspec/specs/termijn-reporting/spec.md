@@ -95,6 +95,7 @@ NOT be computed from closed cases.
 - **GIVEN** a case that has just changed status
 - **WHEN** the workload age is read again
 - **THEN** the case SHALL be counted under its new status
+- @e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testTheReportIsReadLive (phpunit)
 
 ### Requirement: The annual audit lists the forfeited payments by case
 

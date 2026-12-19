@@ -86,6 +86,7 @@ under `unreadable` in the report rather than left out.
 - **GIVEN** an `.eml` from `a.jansen@gemeente.nl` to `b@aannemer.nl` and cc `c@gemeente.nl`
 - **WHEN** it is added to a Woo case
 - **THEN** its provenance SHALL hold those three addresses and the message id
+- @e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testAnEmlKeepsItsSenderAndRecipients (phpunit)
 
 ### Requirement: The collection reported by sender, recipient and domain (REQ-WRR-004)
 
