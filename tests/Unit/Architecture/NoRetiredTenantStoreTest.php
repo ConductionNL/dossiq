@@ -162,4 +162,79 @@ class NoRetiredTenantStoreTest extends TestCase {
 			}
 		}
 	}//end testNoManifestPageOrMenuNamesTheTenantsRoute()
+
+	/**
+	 * No token decides or checks the tenant, and the portal still reads its secret (REQ-TAO-001).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
+	 */
+	public function testNoTokenClassIsNamedAndThePortalSecretStays(): void {
+		$registrars = (string) file_get_contents(self::ROOT.'/appinfo/info.xml').(string) file_get_contents(self::ROOT.'/appinfo/routes.php');
+		foreach (['TenantJwtService', 'TenantClaimValidationMiddleware', 'TenantClaimMismatchException'] as $class) {
+			$this->assertSame([], $this->filesNaming(class: $class), $class.' is named under lib/');
+			$this->assertStringNotContainsString($class, $registrars, $class.' is registered');
+		}
+
+		$this->assertStringContainsString("'jwt_signing_secret'", (string) file_get_contents(self::ROOT.'/lib/Portal/PortalAssertionVerifier.php'));
+	}//end testNoTokenClassIsNamedAndThePortalSecretStays()
+
+	/**
+	 * No route names the tenant controller, and the controller is gone (REQ-TAO-005).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
+	 */
+	public function testNoRouteNamesTheTenantController(): void {
+		$this->assertFileDoesNotExist(self::ROOT.'/lib/Controller/TenantController.php');
+		$this->assertSame(0, preg_match("/'tenant#/", (string) file_get_contents(self::ROOT.'/appinfo/routes.php')));
+	}//end testNoRouteNamesTheTenantController()
+
+	/**
+	 * No file under src/ calls dossiq's old tenant API (REQ-TAO-005).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
+	 */
+	public function testNoFrontendCallsTheOldTenantApi(): void {
+		$hits = [];
+		$scanned = 0;
+		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::ROOT.'/src'));
+		foreach ($iterator as $file) {
+			if ($file->isFile() === false || in_array($file->getExtension(), ['js', 'ts', 'vue', 'json'], true) === false) {
+				continue;
+			}
+
+			$scanned++;
+			if (str_contains((string) file_get_contents($file->getPathname()), '/apps/dossiq/api/tenants') === true) {
+				$hits[] = $file->getPathname();
+			}
+		}
+
+		$this->assertGreaterThan(100, $scanned, 'the sweep found almost nothing under src/');
+		$this->assertSame([], $hits);
+	}//end testNoFrontendCallsTheOldTenantApi()
+
+	/**
+	 * The tenant schema stays as the read-only audit anchor and no property points at it (REQ-TOO-002).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
+	 */
+	public function testTheDescriptorsKeepTheAnchorAndNothingElsePointsAtIt(): void {
+		foreach (['lib/Settings/dossiq_register.json', 'lib/Settings/dossiq_mock_register.json'] as $file) {
+			$source = (string) file_get_contents(self::ROOT.'/'.$file);
+			$this->assertSame(0, preg_match('/"\$ref"\s*:\s*"(?:#\/components\/schemas\/)?tenant"/', $source), $file.' has a property referencing tenant');
+
+			$schemas = json_decode($source, true)['components']['schemas'];
+			$this->assertArrayHasKey('tenant', $schemas, $file.' no longer declares the tenant anchor');
+		}
+
+		$tenant = json_decode((string) file_get_contents(self::ROOT.'/lib/Settings/dossiq_register.json'), true)['components']['schemas']['tenant'];
+		$this->assertStringContainsString('read-only anchor of the tenant audit trail', $tenant['description']);
+	}//end testTheDescriptorsKeepTheAnchorAndNothingElsePointsAtIt()
 }//end class

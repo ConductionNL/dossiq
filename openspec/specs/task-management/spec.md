@@ -1190,6 +1190,7 @@ available effects.
 - **AND** the refusal SHALL name the handler, in the pattern the board `DqCaseTasks` draws for a refused cancel: "Annuleren geweigerd voor Documenten beoordelen: de engine staat annuleren niet toe zolang de stap Beoordeling loopt."
 
 #### Scenario: an unknown handler refuses publication
+@e2e exclude covered by tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnknownEffectRefusesPublication (phpunit)
 
 - **GIVEN** a case type declaring an effect the registry does not have
 - **WHEN** it is published
