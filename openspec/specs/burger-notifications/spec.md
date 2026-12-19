@@ -124,6 +124,7 @@ message SHALL say a message is waiting and SHALL carry no case content.
 - **THEN** it SHALL be delivered in the portal
 
 #### Scenario: content stays on the platform
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testContentOnThePlatformCarriesNoCaseContent (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case type declaring that content stays on the platform
@@ -437,6 +438,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 (Awb 3:41), so a case-mail opt-out SHALL NOT stop it and it SHALL carry no unsubscribe link.
 
 #### Scenario: A beschikking reaches a requester who opted out of case mail
+@e2e exclude covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php::testABeschikkingIsStatutoryAndReachesAnOptedOutRequester (phpunit)
 - **GIVEN** a requester who opted out of case mail and has only an e-mail address
 - **WHEN** a handler sends a signed beschikking
 - **THEN** integriq SHALL be asked under the `statutory` purpose and the mail SHALL go out

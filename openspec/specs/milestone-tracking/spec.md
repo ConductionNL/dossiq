@@ -380,6 +380,7 @@ move every item downstream of it.
 - **AND** every item downstream of it SHALL move with it
 
 #### Scenario: An item with no predecessor is unchanged
+@e2e exclude covered by tests/Unit/Service/Milestone/MilestoneScheduleTest.php::testAnItemWithNoPredecessorIsCumulativeFromTheStart (phpunit)
 
 - **GIVEN** a milestone declaring no `dependsOn`
 - **WHEN** the timeline is computed

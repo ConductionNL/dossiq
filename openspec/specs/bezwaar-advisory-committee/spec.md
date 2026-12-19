@@ -125,6 +125,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** the request's trail holds an `independence-check-unverifiable` entry with no conflicting member
 
 #### Scenario: an independent panel starts deliberating
+@e2e exclude covered by tests/Unit/Service/Objection/AdvisoryCommitteeDeliberationStartTest.php::testAnIndependentPanelPasses (phpunit)
 - **GIVEN** an advice request in `assigned` with a panel that took no part in the contested decision
 - **WHEN** a handler moves the request to `in-deliberation`
 - **THEN** the write is saved
@@ -268,6 +269,7 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 - **AND** the request stays in `in-deliberation`
 
 #### Scenario: the committee issues its advice
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACommitteeMemberIssuesTheAdvice (phpunit)
 - **GIVEN** an advice request in `in-deliberation` with the required advice fields
 - **WHEN** `transitionAdviceStatus()` moves it to `advice-issued`
 - **THEN** the write is saved
