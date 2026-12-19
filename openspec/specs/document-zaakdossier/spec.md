@@ -686,6 +686,7 @@ a column.
 - **THEN** the row SHALL show Incoming in the Direction column
 
 #### Scenario: Direction defaults to internal
+@e2e exclude covered by tests/Unit/Settings/DocumentsOfTheCaseSchemaTest.php::testDirectionIsAnEnumDefaultingToInternal (phpunit)
 
 - **GIVEN** an informatieobject saved without a direction
 - **WHEN** you read it back

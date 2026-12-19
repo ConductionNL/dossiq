@@ -138,6 +138,7 @@ The deadline dashboard MUST list every notice of default, newest receipt first, 
 - THEN its row reads "Te vroeg: termijn loopt nog", "Geen" and "Niet van toepassing"
 
 #### Scenario: outside the audience
+@e2e exclude covered by tests/Unit/Controller/DeadlineNoticesControllerTest.php::testNoticesRefusesACallerOutsideTheAudience (phpunit)
 - GIVEN a caller outside the reporting audience
 - THEN the endpoint answers 403 and reads nothing
 

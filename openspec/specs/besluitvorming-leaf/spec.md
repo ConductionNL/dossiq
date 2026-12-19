@@ -256,6 +256,7 @@ declared moments. An admissible verdict SHALL move the case on.
 - **AND** the judge SHALL be recorded
 
 #### Scenario: the applicant is told
+@e2e exclude covered by tests/Unit/Service/AdmissibilityJudgementTest.php::testTheApplicantIsToldThroughTheDeclaredMoment (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case closed as inadmissible

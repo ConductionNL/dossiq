@@ -39,6 +39,7 @@ new exception, and the reason.
 - THEN the answer is 400 and nothing is stored
 
 #### Scenario: removing the exception records it
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testRemovingFreesTheFileAndRecordsIt (phpunit)
 - WHEN Pieter removes the exception
 - THEN the document carries none and the history holds an entry: action remove, the old exception, new empty
 
@@ -96,6 +97,7 @@ change one of the cases the document is on (DocumentCaseWriteGuard). The caller 
 document.
 
 #### Scenario: a reader who may not change the case
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testACallerWhoMayNotChangeTheCaseIsRefusedBeforeAnythingIsRead (phpunit)
 - WHEN Anna sets an exception
 - THEN the answer is 403 naming the case, and nothing is read or written
 

@@ -127,6 +127,7 @@ adapter. A simulated delivery that reads as a real one is how a citizen stops
 being notified without anyone noticing.
 
 #### Scenario: No integriq, no send
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched (phpunit)
 
 - **GIVEN** `berichtenbox_adapter` selects the integriq adapter
 - **AND** integriq is not installed
