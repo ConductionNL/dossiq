@@ -271,4 +271,59 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 		);
 		self::assertSame([], self::matching($migrations, "/createTable\\(\\s*'[^']*_perm/"));
 	}//end testNoPermissionStoreOfItsOwn()
+
+	/**
+	 * The manifest and its fragments, as path => source.
+	 *
+	 * @return array<string, string> Path => source.
+	 */
+	private function manifests(): array {
+		$files = ['src/manifest.json' => (string) file_get_contents(self::ROOT.'/src/manifest.json')];
+		foreach ((glob(self::ROOT.'/src/manifest.d/*.json') ?: []) as $path) {
+			$files['src/manifest.d/'.basename($path)] = (string) file_get_contents($path);
+		}
+
+		return $files;
+	}//end manifests()
+
+	/**
+	 * No manifest asks the humaniq register directly: hours come through the leaf.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-hours-via-humaniq-leaf/spec.md
+	 */
+	public function testNoManifestQueriesTheHumaniqRegister(): void {
+		self::assertSame([], self::matching($this->manifests(), '/"register"\\s*:\\s*"humaniq"/'));
+	}//end testNoManifestQueriesTheHumaniqRegister()
+
+	/**
+	 * No integration widget declares requiredApp: the registry decides availability.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-hours-via-humaniq-leaf/spec.md
+	 */
+	public function testNoIntegrationWidgetDeclaresRequiredApp(): void {
+		$widgets = [];
+		$walk = static function (mixed $node) use (&$walk, &$widgets): void {
+			if (is_array($node) === false) {
+				return;
+			}
+
+			if (($node['type'] ?? null) === 'integration') {
+				$widgets[] = $node;
+			}
+
+			foreach ($node as $child) {
+				$walk($child);
+			}
+		};
+		foreach ($this->manifests() as $source) {
+			$walk(json_decode($source, true));
+		}
+
+		self::assertNotSame([], $widgets, 'No integration widget found: the sweep is reading the wrong manifest.');
+		self::assertSame([], array_values(array_filter($widgets, static fn (array $widget): bool => array_key_exists('requiredApp', $widget))));
+	}//end testNoIntegrationWidgetDeclaresRequiredApp()
 }//end class
