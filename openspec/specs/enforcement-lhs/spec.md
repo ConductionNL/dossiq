@@ -226,6 +226,7 @@ On an enforcement advice, the card "The violation" SHALL say whether the violati
 - **THEN** "The violation" SHALL read "Legalised: Yes, the permit was granted"
 
 #### Scenario: A reader of another case learns nothing
+@e2e exclude covered by tests/Unit/Controller/ViolationFactsControllerTest.php::testACaseTheCallerMayNotReadAnswersNotFound (phpunit)
 
 - **GIVEN** a user who may not read the enforcement case
 - **WHEN** they ask `GET /api/lhs/recommendations/{id}/violation`
