@@ -136,6 +136,7 @@ role `in-progress`, and a card keyed on the role stood for both. The buttons kee
 Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
 
 #### Scenario: The hearing's card reads as the board
+@e2e exclude covered by tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php::testTheHearingReadsAsTheBoard (phpunit)
 - **GIVEN** a complaint in Hoorgesprek whose acknowledgement of receipt went out
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
@@ -185,15 +186,18 @@ only the source's description, link it on both cases as `vervolg`, and leave the
 - **AND** the complaint's Gerelateerd card lists it, and the complaint is still in Hoorgesprek
 
 #### Scenario: Only a handler who may change the case escalates it
+@e2e exclude covered by tests/Unit/Controller/CaseRelationStartTest.php::testOnlyACallerWhoMayChangeTheCaseEscalatesIt (phpunit)
 - **GIVEN** a user who may read the complaint but not change it
 - **WHEN** they post an escalation
 - **THEN** the answer is 403 and no case is written
 
 #### Scenario: An unknown case type is refused
+@e2e exclude covered by tests/Unit/Controller/CaseRelationStartTest.php::testAnUnknownCaseTypeIsNotFound (phpunit)
 - **WHEN** the escalation names a case type that does not resolve
 - **THEN** the answer is 404 with code `case_type_not_found` and no case is written
 
 #### Scenario: A refused link leaves the new case standing
+@e2e exclude covered by tests/Unit/Service/RelatedCaseStarterTest.php::testARefusedLinkLeavesTheCaseStanding (phpunit)
 - **WHEN** the new case is written but the link is refused
 - **THEN** the answer carries the new case with `linked: false`
 

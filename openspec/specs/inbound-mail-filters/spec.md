@@ -185,6 +185,7 @@ threading result is `fail`.
 - **AND** the message SHALL be linked to that case
 
 #### Scenario: a first message makes no threading claim
+@e2e exclude covered by tests/Unit/Service/Email/ThreadingCheckTest.php::testAFirstMessageMakesNoThreadingClaim (phpunit)
 
 - **GIVEN** a message with no threading header
 - **WHEN** intake runs
@@ -331,6 +332,7 @@ Mail account (decision 147, change
 - **THEN** the message SHALL be in it
 
 #### Scenario: the stored SMTP credential is deleted on upgrade
+@e2e exclude covered by tests/Unit/Service/Email/OutboundThroughMailAccountTest.php::testTheStoredSmtpCredentialIsDeletedOnUpgrade (phpunit)
 
 - **GIVEN** an instance carrying a stored outbound mail credential
 - **WHEN** the upgrade runs
