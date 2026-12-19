@@ -106,6 +106,7 @@ a reason-bearing allowlist naming, per remaining engine, the phase and task that
 allowlist SHALL shrink to empty as phases 2 to 4 land.
 
 #### Scenario: The daily scan is gone
+@e2e exclude covered by tests/Unit/Architecture/TimedJobDeadlineThresholdTest.php::testDailyDeadlineScanJobIsRetired (phpunit)
 
 - **GIVEN** the dossiq source tree
 - **WHEN** the structural test runs

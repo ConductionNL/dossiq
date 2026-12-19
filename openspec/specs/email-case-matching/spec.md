@@ -149,6 +149,7 @@ register id 0 — the exact failure pipelinq's `EmailMatchService::registerSlug(
 prevent; this guard SHALL mirror it).
 
 #### Scenario: Unconfigured register refuses, not misroutes
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnUnconfiguredRegisterRefusesBeforeAnyOpenRegisterCall (phpunit)
 
 - **GIVEN** app-config `register` is `''`
 - **WHEN** the matching job runs for an enabled user

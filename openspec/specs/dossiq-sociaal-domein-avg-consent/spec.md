@@ -216,6 +216,7 @@ organisation as well.
 - **AND** the refusal SHALL name the period that ended
 
 #### Scenario: A move between teams of one organisation is not blocked
+@e2e exclude covered by tests/Unit/Service/CaseTransferConsentGateTest.php::testAMoveInsideOneOrganisationIsNotBlocked (phpunit)
 
 - **GIVEN** a case type that does not require consent inside the organisation
 - **WHEN** the case moves from one team to another in the same organisation

@@ -149,6 +149,7 @@ created.
 - **THEN** it SHALL NOT be found
 
 #### Scenario: an unresolvable scheme fails closed
+@e2e exclude covered by tests/Unit/Service/CaseClassificationTest.php::testAnUnresolvableSchemeRefusesAndNamesTheScheme (phpunit)
 
 - **GIVEN** a case type naming a classification scheme that does not resolve
 - **WHEN** a case is created

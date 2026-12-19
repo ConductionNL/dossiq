@@ -329,6 +329,7 @@ Every letter to a requester rendered from a term template (the receipt, the info
 - **AND** the body SHALL NOT contain the UUID
 
 #### Scenario: A case that cannot be read keeps the reference it was given
+@e2e exclude covered by tests/Unit/Service/TermNotificationServiceTest.php::testAnUnreadableCaseKeepsTheReference (phpunit)
 - **GIVEN** a caller that passes a case UUID and a case that cannot be read
 - **WHEN** a letter is rendered
 - **THEN** the letter SHALL name the reference it was given rather than fail
@@ -541,6 +542,7 @@ through the existing `recordFailedSend()` path with the reason, and the handler 
 term was not suspended.
 
 #### Scenario: An unsent information request does not stop the clock
+@e2e exclude covered by tests/Unit/Service/RequestInformationSuspendsTest.php::testAnUnsentRequestDoesNotSuspendTheTerm (phpunit)
 - **GIVEN** a running Woo term and a requester with no reachable channel
 - **WHEN** the handler asks the requester for more information
 - **THEN** the term instance SHALL keep status running and its end date SHALL not move
