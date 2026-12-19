@@ -2469,6 +2469,7 @@ only one. dossiq SHALL ship no calling, no recorder and no signalling of
 its own.
 
 #### Scenario: a conversation starts from an ordinary case
+@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testAConversationStartsFromAnOrdinaryCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a vergunning case
@@ -2565,6 +2566,7 @@ be resolved SHALL refuse the declaration rather than open an empty
 channel.
 
 #### Scenario: a calamiteit is stood up in one act
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testACalamiteitIsStoodUpInOneAct (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a case type naming four responders
@@ -2573,6 +2575,7 @@ channel.
 - **AND** the four SHALL be notified and recorded
 
 #### Scenario: one channel, not two
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testOneChannelNotTwo (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a case already declared major
@@ -2589,6 +2592,7 @@ channel.
 - **AND** the refusal SHALL name the group
 
 #### Scenario: the channel closes with the case and its content stays
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testTheChannelClosesWithTheCaseAndItsContentStays (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a major case with an open channel

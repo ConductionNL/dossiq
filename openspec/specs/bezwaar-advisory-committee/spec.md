@@ -230,6 +230,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the panel check does not run and the request is saved
 
 #### Scenario: a panel change during deliberation runs the check again
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testAPanelChangeDuringDeliberationRunsTheCheckAgain (phpunit)
 - **GIVEN** an advice request in `in-deliberation` with an independent panel
 - **WHEN** a client replaces the panel with one that holds the author of the contested decision
 - **THEN** OpenRegister refuses the write with the conflict reason

@@ -101,6 +101,7 @@ citizen to see.
 - **THEN** that field SHALL NOT appear in it
 
 #### Scenario: a case with no statutory term still confirms receipt
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseWithNoTermStillConfirmsReceipt (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case type with no beslistermijn
@@ -363,6 +364,7 @@ when the two differ. All three SHALL be written at creation and SHALL NOT
 be recomputed on read.
 
 #### Scenario: a Sunday filing starts on Monday
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testASundayFilingStartsOnMonday (phpunit)
 @e2e tests/e2e/intake-says-when-the-term-starts.spec.ts
 
 - **GIVEN** a working calendar whose week runs Monday to Friday

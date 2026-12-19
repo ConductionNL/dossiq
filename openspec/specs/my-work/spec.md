@@ -265,6 +265,7 @@ notification preferences.
 - **THEN** they SHALL receive one message naming those four
 
 #### Scenario: an empty queue sends nothing
+@e2e exclude covered by tests/Unit/BackgroundJob/DailyDigestJobTest.php::testAnEmptyQueueSendsNothing (phpunit)
 @e2e tests/e2e/one-personal-queue.spec.ts
 
 - **GIVEN** a handler with an empty queue

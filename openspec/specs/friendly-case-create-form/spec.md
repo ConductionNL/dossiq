@@ -231,6 +231,7 @@ A case created without a planned end date SHALL store as `plannedEndDate` the da
 - **THEN** the case SHALL store `plannedEndDate` 2027-01-05
 
 #### Scenario: A typed planned end is kept
+@e2e exclude covered by tests/Unit/Listener/CasePlannedEndListenerTest.php::testATypedPlannedEndIsKept (phpunit)
 
 - **GIVEN** a handler types 20 December 2026 as Planned end date
 - **WHEN** they file the case

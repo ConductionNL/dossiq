@@ -44,6 +44,7 @@ refused like anyone else. Each read SHALL write an audit entry with the reader, 
 scope on every case it counts; a case that is gone has no entry and its assessments count in no row. A CSV of the same rows SHALL be offered on the screen.
 
 #### Scenario: Assessments per reviewer per day
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureThroughputReportTest.php::testAssessmentsAreCountedPerReviewerPerDay (phpunit)
 @e2e tests/e2e/woo-review-reports.spec.ts
 
 - **GIVEN** the report switched on, reader group "woo-leiding", and on 2026-11-10 reviewer A assessed 3 documents openbaar and 1 niet_openbaar, and reviewer B assessed 2 deels_openbaar
