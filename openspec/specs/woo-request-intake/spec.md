@@ -327,6 +327,7 @@ published as `binnenTermijnPct`) as met / (met + missed) with one decimal, or nu
 SHALL show no figure for null.
 
 #### Scenario: One extension, a second refused
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheSecondExtensionIsRefused (phpunit)
 - **GIVEN** a Woo case received 2026-10-05 with `deadline` 2026-11-02
 - **WHEN** the handler extends with the reason "Zienswijzen van derden" and then tries again
 - **THEN** the first extension SHALL move the deadline to 2026-11-16
