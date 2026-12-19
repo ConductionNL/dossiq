@@ -386,6 +386,7 @@ The declaration SHALL:
 - **AND** the source SHALL carry `migratedTo` with that case uuid
 
 #### Scenario: An extended, suspended request keeps both
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAnExtendedSuspendedRequestKeepsBoth + tests/Unit/Service/DeadlineExtensionLimitTest.php::testALaterExtensionOfASuspendedExtendedTermIsAConflict + tests/Unit/Controller/AssessedCaseControllerTest.php::testASecondWooExtensionAnswers409 (phpunit)
 - **GIVEN** a source request with `extensionCount` 1, `extensionReason` "Zienswijzen", status `awaiting_clarification` and `dueAt` 2026-11-23
 - **WHEN** the import runs
 - **THEN** the case term SHALL show one extension with that reason, status suspended, and `deadline` 2026-11-23

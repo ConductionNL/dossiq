@@ -1338,6 +1338,7 @@ chain. Actions SHALL be scheduled one at a time, not created in advance.
 - **AND** it SHALL carry the owner its type resolves
 
 #### Scenario: A chain ends where the type says so
+@e2e exclude covered by tests/Unit/Service/PlannedAction/PlannedActionServiceTest.php::testEndingTheChainStillRecordsTheCompletion + ::testACaseWithNothingPlannedAnswersNull (phpunit)
 
 - **GIVEN** an action type declaring no successor
 - **WHEN** the action is completed
