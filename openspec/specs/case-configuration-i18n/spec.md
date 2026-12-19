@@ -59,6 +59,7 @@ has wrapped every row written since 2026-09-18 into `{"nl": …}`, and unmarking
 it without a repair step would render those stored rows as an object.
 
 #### Scenario: The case schema declares no translatable property
+@e2e exclude covered by tests/Unit/Settings/TranslatableLabelsTest.php::testTheCaseItselfIsNotTranslatable (phpunit)
 
 - **WHEN** the register fragments are checked
 - **THEN** no property of `case` SHALL declare `translatable: true`

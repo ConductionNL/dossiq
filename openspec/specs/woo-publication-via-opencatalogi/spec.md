@@ -317,6 +317,7 @@ unchanged.
 - **AND** it MUST NOT perform any HTTP request
 
 #### Scenario: An OpenRegister failure is reported as the existing domain error
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testAnObjectWriteFailureSurfacesAsTheDomainError (phpunit)
 
 - **GIVEN** the OpenRegister object service throws on `saveObject()`
 - **WHEN** `createPublication()` is called
