@@ -248,6 +248,7 @@ MUST pass its arguments by name.
 - **AND** it MUST NOT perform any HTTP request
 
 #### Scenario: The OpenRegister objects-API URL is gone from the client
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testTheOpenCatalogiClientCarriesNoObjectsApiUrl (phpunit)
 
 - **GIVEN** the shipped `lib/Service/Publication/OpenCatalogiApiClient.php`
 - **WHEN** its source is read
