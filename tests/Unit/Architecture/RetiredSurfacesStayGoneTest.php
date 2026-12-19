@@ -29,28 +29,28 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 *
 	 * @var string
 	 */
-	private const ROOT = __DIR__.'/../../..';
+	private const ROOT = __DIR__ . '/../../..';
 
 	/**
 	 * Every file under a directory with one of the extensions, as path => source.
 	 *
-	 * @param string             $directory  The directory, relative to the root.
+	 * @param string $directory The directory, relative to the root.
 	 * @param array<int, string> $extensions The extensions.
 	 *
 	 * @return array<string, string> Relative path => source.
 	 */
 	private function sources(string $directory, array $extensions): array {
 		$files = [];
-		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::ROOT.'/'.$directory));
+		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::ROOT . '/' . $directory));
 		foreach ($iterator as $file) {
 			if ($file->isFile() === false || in_array($file->getExtension(), $extensions, true) === false) {
 				continue;
 			}
 
-			$files[$directory.substr($file->getPathname(), strlen(self::ROOT.'/'.$directory))] = (string) file_get_contents($file->getPathname());
+			$files[$directory . substr($file->getPathname(), strlen(self::ROOT . '/' . $directory))] = (string)file_get_contents($file->getPathname());
 		}
 
-		self::assertGreaterThan(100, count($files), 'The sweep found almost nothing under '.$directory.'.');
+		self::assertGreaterThan(100, count($files), 'The sweep found almost nothing under ' . $directory . '.');
 		return $files;
 	}//end sources()
 
@@ -58,7 +58,7 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 * The files whose source matches a pattern.
 	 *
 	 * @param array<string, string> $sources Path => source.
-	 * @param string                $pattern The pattern.
+	 * @param string $pattern The pattern.
 	 *
 	 * @return array<int, string> The matching paths.
 	 */
@@ -72,7 +72,7 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 * @return string The source of appinfo/routes.php.
 	 */
 	private function routes(): string {
-		return (string) file_get_contents(self::ROOT.'/appinfo/routes.php');
+		return (string)file_get_contents(self::ROOT . '/appinfo/routes.php');
 	}//end routes()
 
 	/**
@@ -94,7 +94,7 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 * @spec openspec/specs/case-appointment-via-calendar-leaf/spec.md
 	 */
 	public function testTheLocalAppointmentBackendIsGone(): void {
-		self::assertFileDoesNotExist(self::ROOT.'/lib/Service/AppointmentBackend/LocalBackend.php');
+		self::assertFileDoesNotExist(self::ROOT . '/lib/Service/AppointmentBackend/LocalBackend.php');
 		self::assertSame([], self::matching($this->sources('lib', ['php']), '/new\s+LocalBackend\b|LocalBackend::class/'));
 	}//end testTheLocalAppointmentBackendIsGone()
 
@@ -118,7 +118,7 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 */
 	public function testMarkerClusterHasNoConsumerAndIsNoDirectDependency(): void {
 		self::assertSame([], self::matching($this->sources('src', ['js', 'ts', 'vue']), '/leaflet\.markercluster|MarkerCluster|markerClusterGroup/'));
-		self::assertStringNotContainsString('leaflet.markercluster', (string) file_get_contents(self::ROOT.'/package.json'));
+		self::assertStringNotContainsString('leaflet.markercluster', (string)file_get_contents(self::ROOT . '/package.json'));
 	}//end testMarkerClusterHasNoConsumerAndIsNoDirectDependency()
 
 	/**
@@ -143,11 +143,11 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	public function testTheRetiredStufUrlsAreNotRoutedAndTheAdminRoutesRemain(): void {
 		$routes = $this->routes();
 		foreach (['cases', 'persons', 'zaken', 'personen', 'inbound', 'inkomend'] as $path) {
-			self::assertSame(0, preg_match("#'/api/stuf/".$path."(/|')#", $routes), '/api/stuf/'.$path.' is routed');
+			self::assertSame(0, preg_match("#'/api/stuf/" . $path . "(/|')#", $routes), '/api/stuf/' . $path . ' is routed');
 		}
 
 		foreach (['endpoints', 'messages', 'outbound'] as $path) {
-			self::assertStringContainsString("'/api/stuf/".$path, $routes, '/api/stuf/'.$path.' is no longer routed');
+			self::assertStringContainsString("'/api/stuf/" . $path, $routes, '/api/stuf/' . $path . ' is no longer routed');
 		}
 	}//end testTheRetiredStufUrlsAreNotRoutedAndTheAdminRoutesRemain()
 
@@ -159,7 +159,7 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 * @spec openspec/specs/pdok-consumer/spec.md
 	 */
 	public function testNoDirectPdokCallInTheFrontend(): void {
-		self::assertFileDoesNotExist(self::ROOT.'/src/services/pdokService.js');
+		self::assertFileDoesNotExist(self::ROOT . '/src/services/pdokService.js');
 		self::assertSame([], self::matching($this->sources('src', ['js', 'ts', 'vue']), '/api\.pdok\.nl/'));
 	}//end testNoDirectPdokCallInTheFrontend()
 
@@ -171,8 +171,8 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testTheOpenCatalogiClientCarriesNoObjectsApiUrl(): void {
-		$source = (string) file_get_contents(self::ROOT.'/lib/Service/Publication/OpenCatalogiApiClient.php');
-		$code = (string) preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
+		$source = (string)file_get_contents(self::ROOT . '/lib/Service/Publication/OpenCatalogiApiClient.php');
+		$code = (string)preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
 
 		self::assertNotSame('', $code);
 		self::assertStringNotContainsString('/apps/openregister/api/objects/', $code);
@@ -278,9 +278,9 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 	 * @return array<string, string> Path => source.
 	 */
 	private function manifests(): array {
-		$files = ['src/manifest.json' => (string) file_get_contents(self::ROOT.'/src/manifest.json')];
-		foreach ((glob(self::ROOT.'/src/manifest.d/*.json') ?: []) as $path) {
-			$files['src/manifest.d/'.basename($path)] = (string) file_get_contents($path);
+		$files = ['src/manifest.json' => (string)file_get_contents(self::ROOT . '/src/manifest.json')];
+		foreach ((glob(self::ROOT . '/src/manifest.d/*.json') ?: []) as $path) {
+			$files['src/manifest.d/' . basename($path)] = (string)file_get_contents($path);
 		}
 
 		return $files;
