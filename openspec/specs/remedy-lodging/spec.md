@@ -60,6 +60,7 @@ case type it opens are configuration on the case type.
 - **THEN** it SHALL answer 409 and no case SHALL be opened
 
 #### Scenario: A failed objection record leaves no empty case
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAFailedObjectionRecordLeavesNoCase (phpunit)
 - **GIVEN** a lodging whose objection record cannot be saved
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer the error and the opened case SHALL be deleted again

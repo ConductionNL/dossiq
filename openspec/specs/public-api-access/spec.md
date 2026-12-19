@@ -83,6 +83,7 @@ Dossiq SHALL name, in the administration overview, every OpenRegister API consum
 - **THEN** the check "Dossiq API consumers" SHALL pass
 
 #### Scenario: A consumer without a usable user is named
+@e2e exclude covered by tests/Unit/SetupCheck/ApiConsumerUserCheckTest.php::testEachConsumerWithoutAUsableUserIsNamed (phpunit)
 
 - **GIVEN** a consumer "Zonder" with no user and a consumer "Uit" whose user is disabled
 - **WHEN** the administrator opens the administration overview
