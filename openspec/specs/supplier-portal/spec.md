@@ -51,6 +51,7 @@ through the dossiq register on app install or upgrade, including the relations b
   date field
 
 #### Scenario: SupplierMessage is declared write-once
+@e2e exclude covered by tests/Unit/Settings/SupplierPortalRegisterSchemasTest.php::testSupplierMessageIsWriteOnce (phpunit)
 
 - GIVEN the `SupplierMessage` schema is registered
 - WHEN its schema definition is inspected
