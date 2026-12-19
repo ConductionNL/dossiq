@@ -80,6 +80,7 @@ class DatasetLoadTest extends TestCase {
 		$outcome = $this->loader()->load(actionId: 'load-demo-data', posted: 'other');
 
 		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $outcome->getStatus());
+		self::assertFalse(condition: $outcome->getData()['success']);
 		self::assertSame(expected: 'No dataset is called "other".', actual: $outcome->getData()['message']);
 		self::assertSame(expected: [], actual: $this->written);
 	}//end testAnUnknownDatasetIsRefusedAndNothingIsRecorded()

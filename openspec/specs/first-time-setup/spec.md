@@ -184,6 +184,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND the server records the dataset as the pick only after the load succeeds
 
 #### Scenario: An unknown dataset is refused
+@e2e exclude covered by tests/Unit/Controller/Support/DatasetLoadTest.php::testAnUnknownDatasetIsRefusedAndNothingIsRecorded (phpunit)
 
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-demo-data`
