@@ -128,6 +128,7 @@ installed or not enabled, and MUST surface an actionable admin hint instead.
   existing decision data
 
 #### Scenario: OpenRegister unavailable
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testCheckAvailabilityReportsOpenRegisterUnavailable (phpunit)
 - **GIVEN** `SettingsService::getObjectService()` returns null (OpenRegister
   unavailable)
 - **WHEN** `OutcomePublisher::checkAvailability()` is called

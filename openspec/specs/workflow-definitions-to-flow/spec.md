@@ -90,6 +90,7 @@ renamed the first.
 - **AND** the run reports the flow as updated, naming the draft, not as failed
 
 #### Scenario: A dry run writes nothing
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testADryRunWritesNothing (phpunit)
 
 - **WHEN** the migration runs with `--dry-run`
 - **THEN** no flow is written and the report still names what would happen

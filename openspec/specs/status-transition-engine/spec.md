@@ -606,6 +606,7 @@ its date and the person, and the case type SHALL be able to name who may be
 asked instead.
 
 #### Scenario: The author of a decision may not approve it
+@e2e exclude covered by tests/Unit/Service/Obligations/FourEyesTransitionTest.php::testTheAuthorOfADecisionMayNotApproveIt (phpunit)
 @e2e tests/e2e/what-a-transition-declares.spec.ts
 
 - **GIVEN** a case whose draft decision was written by a handler

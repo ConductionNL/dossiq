@@ -233,6 +233,7 @@ refused with a 4xx carrying `{message, error}`, the rule named in `error`.
 SHALL NOT be read only by the ZGW mapping.
 
 #### Scenario: an extension beyond the declared period is refused
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionBeyondTheDeclaredPeriodIsRefused (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a case type declaring an extension period of 42 days
@@ -241,6 +242,7 @@ SHALL NOT be read only by the ZGW mapping.
 - **AND** the response SHALL name the rule and the declared period
 
 #### Scenario: an extension within the period is allowed
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionWithinThePeriodIsAllowed (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a case type declaring an extension period of 42 days

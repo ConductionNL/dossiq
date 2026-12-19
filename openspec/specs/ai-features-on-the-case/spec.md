@@ -107,6 +107,7 @@ near-duplicates listed beside it. dossiq SHALL NOT score similarity itself.
 What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
 
 #### Scenario: Two hundred reports read as one item with a count
+@e2e exclude covered by tests/Unit/Service/Queue/ReportGroupFoldTest.php::testTwoHundredReportsReadAsOneItemWithACount (phpunit)
 @e2e tests/e2e/ai-features-on-the-case.spec.ts
 
 - **GIVEN** two hundred reports hermiq answers as one group

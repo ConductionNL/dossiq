@@ -183,6 +183,7 @@ answer what was looked up about a person.
 - **AND** the field `authorisationGround` SHALL be populated rather than declared and empty
 
 #### Scenario: A person can be told what was looked up about them
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testAPersonCanBeToldWhatWasLookedUpAboutThem (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a person looked up twice in a year
@@ -198,6 +199,7 @@ be able to declare that consent is required for moves inside the
 organisation as well.
 
 #### Scenario: A Wmo case cannot leave without consent
+@e2e exclude covered by tests/Unit/Service/CaseTransferConsentGateTest.php::testAWmoCaseCannotLeaveWithoutConsent (phpunit)
 @e2e tests/e2e/custody-and-handover-of-a-case.spec.ts
 
 - **GIVEN** a Wmo case with no recorded consent

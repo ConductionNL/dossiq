@@ -220,6 +220,7 @@ as the user who made the move. An answer stored as JSON list or map text SHALL b
 - **AND** the status move and the other actions SHALL stand
 
 #### Scenario: Without OpenRegister
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testWithoutOpenRegisterItFailsByName (phpunit)
 
 - **WHEN** OpenRegister's node catalogue is not available
 - **THEN** the action SHALL fail with `write_object_needs_openregister`

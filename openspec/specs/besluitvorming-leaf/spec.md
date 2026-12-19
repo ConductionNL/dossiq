@@ -199,6 +199,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **AND** the refusal SHALL name the approval
 
 #### Scenario: the case says who it is waiting for
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testTheCaseNamesWhoItIsWaitingOn (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** an outstanding approval with two named approvers
