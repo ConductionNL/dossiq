@@ -725,6 +725,7 @@ SHALL queue the acknowledgement once (decisions 180 and 227).
 
 #### Scenario: a draft is acknowledged when it is sent, not when it is saved
 
+@e2e exclude covered by tests/Unit/Listener/AcknowledgementOnCreateListenerTest.php::testADraftIsAcknowledgedWhenItIsSentNotWhenItIsSaved (phpunit)
 - **GIVEN** a draft case
 - **WHEN** it is saved, or a queued acknowledgement reaches it
 - **THEN** nothing SHALL be sent and nothing SHALL be recorded on the case

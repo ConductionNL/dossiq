@@ -119,6 +119,7 @@ On install/upgrade the system MUST idempotently seed the default quick-actions a
 The system MUST age out stale `specialistBeschikbaarheid` records so routing never sends a call to a silent specialist.
 
 #### Scenario: Stale records are aged out
+@e2e exclude covered by tests/Unit/BackgroundJob/SpecialistBeschikbaarheidRefreshJobWorkTest.php::testOnlyStaleRecordsAreAgedOut (phpunit)
 - **GIVEN** a specialistBeschikbaarheid record older than the staleness window
 - **WHEN** `SpecialistBeschikbaarheidRefreshJob` runs
 - **THEN** the stale record is marked so routing skips it (the authoritative push from pipelinq is cross-app)
