@@ -39,6 +39,7 @@ A notice whose accruing amount is definitive SHALL offer "Uitbetaling voorbereid
 Only the first valid notice of default on a decision term SHALL start the penalty calculation; the term records that notice as its basis (`relevantIngbrekes`). A later valid notice on the same term SHALL still be stored, for the record, but SHALL NOT start a second calculation.
 
 #### Scenario: A second notice on the same term starts no second calculation
+@e2e exclude covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testSecondNoticeDoesNotSpawnSecondBerekening (phpunit)
 
 - **GIVEN** a term whose first valid notice already started a penalty calculation
 - **WHEN** a second valid notice is registered on that term
