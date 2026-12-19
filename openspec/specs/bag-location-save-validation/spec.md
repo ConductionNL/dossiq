@@ -131,6 +131,7 @@ not know the address, and `code: bag-check-unavailable` when the check could not
 schema the register declares (`case-location`) SHALL back `location_schema`, so the check runs.
 
 #### Scenario: Unknown address
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOnAndNotFoundIsRefused (phpunit)
 
 - **GIVEN** the BAG check is on
 - **WHEN** a location is saved with a nummeraanduiding the BAG does not know

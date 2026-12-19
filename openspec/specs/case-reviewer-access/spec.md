@@ -292,6 +292,7 @@ grants are revoked and the new assignee's granted. A case without declared recor
 hands as before.
 
 #### Scenario: A handler cannot hand the case on alone
+@e2e exclude covered by tests/Unit/Listener/CaseReassignGuardListenerTest.php::testANonCoordinatorIsRefused (phpunit)
 - **GIVEN** a case with private records and assignee `j.devries`, who is no supervisor
 - **WHEN** `j.devries` sets the assignee to `a.smit`
 - **THEN** the update SHALL be refused with `reassign-needs-supervisor` and the case and the grants SHALL be unchanged

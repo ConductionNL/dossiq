@@ -114,6 +114,7 @@ sealing those and its number, writing the signature and the moment of sending on
 correction in the kind's series, and refusing with the rule `decision-document-frozen`.
 
 #### Scenario: The signed decision does not change
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testSignedDocumentIsFrozen (phpunit)
 
 - **GIVEN** a signed decision of the fixture kind
 - **WHEN** a write changes its decision text

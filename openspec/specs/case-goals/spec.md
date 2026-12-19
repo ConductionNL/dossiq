@@ -16,6 +16,7 @@ without a title or without `metWhen`. A goal SHALL be closed only as met, not me
 - **THEN** the goal is stored with `case` 710d44a4 and state `open`
 
 #### Scenario: a goal with no owner
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CasePlanGoalTest.php::testAGoalNeedsAnOwnerAndATitle (phpunit)
 - **WHEN** a goal is saved with neither `case` nor `plan`
 - **THEN** it is refused with rule `goal-needs-an-owner`
 

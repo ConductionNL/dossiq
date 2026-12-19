@@ -165,5 +165,6 @@ A Woo publication MUST be refused while one of its disclosable documents carries
 documents, and nothing is sent.
 
 #### Scenario: publishing with a restricted document
+@e2e exclude covered by tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php::testAPublicationWithADocumentUnderAnAccessExceptionIsRefused (phpunit)
 - WHEN the case is published and a disclosable document carries an exception
 - THEN the publication is refused with `documents_restricted` and nothing is attached
