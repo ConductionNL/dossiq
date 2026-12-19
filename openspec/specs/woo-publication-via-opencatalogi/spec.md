@@ -280,6 +280,7 @@ spurious read entry into the audit trail, and MUST leave `_rbac` and
 - **AND** it MUST still carry the original `title`, `summary`, `publicationDate`, `tooiCategorieUri` and `status`
 
 #### Scenario: A key present in both the stored object and the payload takes the payload's value
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationLetsThePayloadWinOnAConflictingKey (phpunit)
 
 - **GIVEN** a stored publication with `status: "published"`
 - **WHEN** `updatePublication()` is called with `{ status: "withdrawn" }`

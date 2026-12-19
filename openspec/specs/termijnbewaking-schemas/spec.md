@@ -307,6 +307,7 @@ case's term SHALL be recorded on the case.
 - **THEN** each SHALL receive its own municipality's term
 
 #### Scenario: The fallback is the case type
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testAnOrganisationThatDeclaresNothingFallsBackToTheCaseType (phpunit)
 
 - **GIVEN** an organisation that declares no term for a case type
 - **WHEN** a case is created there
@@ -345,6 +346,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the end date SHALL move by the same amount on resuming
 
 #### Scenario: A quarter of the term means two different dates
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testAQuarterOfTwoTermsIsTwoDifferentOffsets (phpunit)
 
 - **GIVEN** a threshold declared at 25 per cent of the term
 - **WHEN** it is armed on a six-week term and on a twenty-six-week term

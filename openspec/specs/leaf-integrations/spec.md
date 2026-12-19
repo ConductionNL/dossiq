@@ -137,6 +137,7 @@ The service SHALL NOT write `startDate`: the receipt listener sets the receipt a
 The case SHALL be written through OpenRegister's form submit with the case type's `intakeFormMapping`, and through the object service where OpenRegister has no form submit.
 
 #### Scenario: The case goes through the form submit with the case type's mapping
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testTheCaseGoesThroughTheFormSubmitWithTheCaseTypesMapping (phpunit)
 
 - **GIVEN** a bound form whose caseType carries an `intakeFormMapping`
 - **WHEN** a citizen submits it

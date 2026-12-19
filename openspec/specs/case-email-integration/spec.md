@@ -503,6 +503,7 @@ connection, and a mail the case already had SHALL NOT be filed again.
 - **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
 
 #### Scenario: Somebody else's mail files nothing
+@e2e exclude covered by tests/Unit/Service/Email/ConnectedMailFilingTest.php::testAMailThePersonMayNotReadFilesNothing (phpunit)
 
 - **GIVEN** a reference naming a mail account or message that is not the signed-in person's
 - **WHEN** it is connected to a case

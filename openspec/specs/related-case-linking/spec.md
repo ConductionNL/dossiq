@@ -93,6 +93,7 @@ The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs,
 - **THEN** the request MUST be rejected with an error referencing the existing hierarchy link
 
 #### Scenario: Linking requires read access to both cases
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testAccessDeniedWhenTargetUnreadable (phpunit)
 
 - **GIVEN** a user who can read case A but not case B under OR RBAC
 - **WHEN** they attempt to link A to B
