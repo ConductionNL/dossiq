@@ -36,6 +36,7 @@ ITIL `urgency` field of a case.
 - THEN its deadline tier MUST be `overdue`
 
 #### Scenario: Critical tier boundary
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testCriticalTierAtThreeBusinessDaysBoundary (phpunit)
 - GIVEN no threshold is configured anywhere
 - AND an item whose deadline is exactly 3 working days away
 - WHEN it is scored
