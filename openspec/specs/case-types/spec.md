@@ -1470,6 +1470,7 @@ a case type without a handling group SHALL be left as they are. Only
 `assignedGroup` SHALL be written, and a second run SHALL write nothing.
 
 #### Scenario: A case filed while its case type had no handling block
+@e2e exclude covered by tests/Unit/Repair/AssignOpenCasesTheirCaseTypeTeamTest.php::testOnlyOpenCasesWithoutATeamGetTheHandlingTeam (phpunit)
 
 - **GIVEN** an open case of the Woo case type with no `assignedGroup`
 - **AND** the case type now has `handling.defaultGroup: behandelaars`

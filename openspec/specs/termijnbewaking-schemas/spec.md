@@ -361,6 +361,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the threshold date SHALL be recomputed from the new term
 
 #### Scenario: A ladder may mix days and shares
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testALadderMixesDaysAndShares (phpunit)
 
 - **GIVEN** a ladder with a threshold at 50 per cent and one at two days before the end
 - **WHEN** the timer is armed
