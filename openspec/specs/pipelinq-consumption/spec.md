@@ -46,6 +46,7 @@ instance that has no pipelinq at all.
 - **AND** it SHALL NOT report an empty list of indicators as though pipelinq had answered one
 
 #### Scenario: A pipelinq that cannot answer is refused before it is called
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqGatewayTest.php::testAPartialServiceIsRefused (phpunit)
 
 - **GIVEN** a pipelinq whose service lacks a method this seam calls
 - **WHEN** the gateway is asked for it
@@ -53,6 +54,7 @@ instance that has no pipelinq at all.
 - **AND** it SHALL NOT return an object that would fatal on the first call
 
 #### Scenario: Only the gateway names pipelinq
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqGatewayTest.php::testOnlyTheGatewayNamesPipelinq (phpunit)
 
 - **WHEN** dossiq's `lib/` is inspected for the string `OCA\Pipelinq`
 - **THEN** it SHALL appear only in the gateway and in the constants it resolves
@@ -183,6 +185,7 @@ lookup aimed at a name nothing answers to no-ops silently rather than failing.
 - **AND** it SHALL name the indicator and its label
 
 #### Scenario: Either source refusing is enough
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testEitherSourceRefusing (phpunit)
 
 - **GIVEN** OpenRegister's guard refusing and pipelinq answering nothing
 - **WHEN** dossiq asks
@@ -206,6 +209,7 @@ instead, rather than as though the party had chosen it.
 - **AND** it SHALL name the language that would be used and why
 
 #### Scenario: Nobody reads the property directly
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testNoCallerReadsThePropertyDirectly (phpunit)
 
 - **WHEN** dossiq's `lib/` is inspected for `correspondenceLanguage`
 - **THEN** it SHALL appear only in the consumer that calls the resolver
@@ -221,6 +225,7 @@ The hand-off SHALL NOT block the case's own save. A case closing is the
 handler's work; the survey is pipelinq's.
 
 #### Scenario: Closing a case hands off, and nothing more
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testAClosingCaseHandsOff and ::testDossiqHoldsNoSurveyEngine (phpunit)
 
 - **GIVEN** a case reaching a terminal status
 - **WHEN** it is saved
@@ -266,6 +271,7 @@ moment direction vocabulary of pipelinq's, no survey and no programme in its own
 register.
 
 #### Scenario: The leaves are declared and the data is not
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqLeafDeclarationTest.php::testTheCaseDeclaresBothLeaves and ::testNoPipelinqOwnedSchemaIsDeclared (phpunit)
 
 - **WHEN** dossiq's register is inspected
 - **THEN** `case.configuration.linkedTypes` SHALL contain the two pipelinq leaf ids
