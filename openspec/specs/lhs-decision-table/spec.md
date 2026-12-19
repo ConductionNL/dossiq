@@ -36,6 +36,7 @@ refusal, where the hand-indexed dictionary silently keeps whichever cell was
 read last.
 
 #### Scenario: The projection declares UNIQUE
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testTheTableDeclaresUnique (phpunit)
 
 - **GIVEN** any projected matrix
 - **THEN** its `hitPolicy` MUST be `UNIQUE`
