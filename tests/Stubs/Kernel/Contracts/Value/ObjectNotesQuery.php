@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 /**
  * One read of the notes on an object.
  *
- * @spec openspec/specs/file-actions/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class ObjectNotesQuery {
 	/**
@@ -40,7 +40,7 @@ final class ObjectNotesQuery {
 	 * @param ListQuery   $page       The limit and offset of the page.
 	 * @param string|null $visibility Only notes with this visibility; null for every note.
 	 *
-	 * @spec openspec/specs/file-actions/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		public readonly string $objectUuid,

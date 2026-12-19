@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/rbac-scopes/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * Built by PermissionHandler::provenanceFor() (ADR-011 Rule 2).
  *
- * @spec openspec/specs/rbac-scopes/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class ProvenanceRequest {
 
