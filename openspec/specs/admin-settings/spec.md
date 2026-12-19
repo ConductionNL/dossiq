@@ -144,13 +144,13 @@ The admin MUST be able to create new case types that start in draft status, foll
 - AND the admin MUST be redirected to (or remain on) the detail view to add statuses and other type definitions
 
 #### Scenario: Validation on required fields
+@e2e tests/e2e/case-type-required-fields.spec.ts
 
-
-- GIVEN the admin tries to save a case type without filling in the title
-- WHEN they click Save
-- THEN the system MUST display a validation error indicating "Title is required"
-- AND the case type MUST NOT be created
-- AND all other required fields (purpose, trigger, subject, processingDeadline, origin, confidentiality, responsibleUnit) MUST also show validation errors if empty
+- GIVEN the admin opens the New case type form and has filled in nothing
+- THEN the footer MUST name every required field still empty: "Fill in: Title, Processing deadline, Purpose, Responsible unit"
+- AND "Create as draft" MUST stay off
+- AND each field the admin fills in MUST leave the footer list, and "Create as draft" MUST be offered only when the list is empty
+- AND the case type MUST NOT be created while any of them is missing
 
 #### Scenario: Duplicate case type title warning
 
