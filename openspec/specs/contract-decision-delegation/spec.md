@@ -157,6 +157,7 @@ regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be 
 - **AND** the `Besluit` SHALL preserve the prior Besluiten-API schema shape
 
 #### Scenario: Event from another source app is ignored
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testIgnoresOtherSourceApp (phpunit)
 
 - **GIVEN** a `DecisionConcludedEvent` with `getSourceApp()` not equal to `dossiq`
 - **WHEN** the listener receives the event

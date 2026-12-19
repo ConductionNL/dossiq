@@ -278,6 +278,7 @@ fail the install.
 - **AND** the Woo decision he assembles SHALL count them
 
 #### Scenario: A set without a dossiq fragment
+@e2e exclude covered by tests/Unit/Listener/ExampleSetInstalledListenerTest.php::testASetWithoutADossiqFragmentDoesNothing (phpunit)
 
 - **WHEN** a set that brought no dossiq fragment is installed
 - **THEN** dossiq SHALL reconcile nothing for it

@@ -168,6 +168,7 @@ SHALL list both stores, decidiq first, and SHALL list a besluit migrated with
 - **THEN** it is returned from the local schema
 
 #### Scenario: A migrated besluit is listed once
+@e2e exclude covered by tests/Unit/Service/Zgw/DecidiqBesluitRecordsTest.php::testAMigratedBesluitIsLeftOutOfTheLocalHalf (phpunit)
 
 - **GIVEN** a besluit in the local schema and its migrated copy in decidiq carrying `externalReference` `dossiq:<that uuid>`
 - **WHEN** a ZGW client lists besluiten

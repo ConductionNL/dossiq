@@ -447,6 +447,7 @@ path".
 - **THEN** the publication MUST be created and no collection MUST be written
 
 #### Scenario: A dossier that is not the requester's gets nothing
+@e2e exclude covered by tests/Unit/Service/Publication/SourceCollectionReturnTest.php::testADossierOfSomebodyElseGetsNothing (phpunit)
 - **GIVEN** a case whose `wooRequest.collectionId` names a collection owned by somebody else
 - **WHEN** its decision is published
 - **THEN** that collection MUST NOT change

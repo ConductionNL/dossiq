@@ -27,6 +27,7 @@ When no number can be reserved, the system SHALL refuse with HTTP 503 and the ru
 - **AND** on 1 January the next of either SHALL be numbered `B-<new year>-000001`
 
 #### Scenario: Two series keep two counters
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testEachSeriesHasItsOwnCounter (phpunit)
 
 - **GIVEN** an organisation that has issued `B-2026-000003` in one series
 - **WHEN** it issues the first document of another series

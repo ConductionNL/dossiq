@@ -153,6 +153,7 @@ record SHALL say so.
 - **AND** the window SHALL still be armed
 
 #### Scenario: A pool with nobody else keeps the case
+@e2e exclude covered by tests/Unit/Service/Routing/TakeBackTest.php::testAPoolOfOneKeepsTheCaseAndSaysSo (phpunit)
 
 - **GIVEN** a case routed to the only member of its pool
 - **WHEN** the window passes without acceptance

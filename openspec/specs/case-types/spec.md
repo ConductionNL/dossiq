@@ -2314,6 +2314,7 @@ type that only an on-request package ships. Example data of such a case type
 SHALL ship with its package.
 
 #### Scenario: The set installs without the on-request packages
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSetNeedsNoOnRequestPackageTest.php::testNoLookupNeedsAnOnRequestPackage (phpunit)
 - GIVEN an instance without bezwaar-beroep, jeugdwet and aanbesteding
 - WHEN the Zuiddrecht set is checked
 - THEN no lookup of dossiq's fragment refers to a key only those packages ship
