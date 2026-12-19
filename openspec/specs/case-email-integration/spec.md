@@ -29,6 +29,7 @@ Email correspondence on a `case` MUST be displayed and linked through the OpenRe
 - **THEN** the leaf's email sidebar tab MUST list emails linked to that case (subject, sender, date) without any dossiq-authored email display component
 
 #### Scenario: Reviewer confirms no parallel email storage or UI
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelEmailStorageOrUi (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** scanned for `emailMessage`/`emailThread` schemas, `lib/Db/*email*`, `lib/Mapper/*Email*`, or `EmailComposer`/`EmailThread`/`EmailTab`/`UnlinkedQueue` Vue files

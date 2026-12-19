@@ -177,4 +177,98 @@ class RetiredSurfacesStayGoneTest extends TestCase {
 		self::assertNotSame('', $code);
 		self::assertStringNotContainsString('/apps/openregister/api/objects/', $code);
 	}//end testTheOpenCatalogiClientCarriesNoObjectsApiUrl()
+
+	/**
+	 * Every schema the shipped register files declare, by name.
+	 *
+	 * @return array<int, string> The schema names.
+	 */
+	private function declaredSchemas(): array {
+		$names = [];
+		foreach ($this->sources('lib/Settings', ['json']) as $source) {
+			$decoded = json_decode($source, true);
+			if (is_array($decoded) === true && is_array($decoded['components']['schemas'] ?? null) === true) {
+				$names = array_merge($names, array_map('strval', array_keys($decoded['components']['schemas'])));
+			}
+		}
+
+		self::assertNotSame([], $names, 'No register file declared a schema: the sweep is reading the wrong tree.');
+		return array_values(array_unique($names));
+	}//end declaredSchemas()
+
+	/**
+	 * The procurement records keep no table of their own: no mapper class stores them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-procurement-tender-management/spec.md
+	 * @spec openspec/specs/dossiq-procurement-contract-lifecycle/spec.md
+	 * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md
+	 * @spec openspec/specs/dossiq-procurement-supplier-management/spec.md
+	 */
+	public function testNoMapperStoresProcurementRecords(): void {
+		$lib = $this->sources('lib', ['php']);
+		$mappers = self::matching($lib, '/\bextends\s+(QBMapper|Mapper)\b/');
+		$procurement = self::matching(
+			array_intersect_key($lib, array_flip($mappers)),
+			"/'(?:oc_)?(tender_|aanbesteding_|aankondiging_|contract_|overeenkomst_|mantel_|publication_|notice_|bekendmaking_|supplier_|vendor_|crediteur_)/i"
+		);
+
+		self::assertSame([], $procurement);
+		self::assertSame([], array_values(array_filter(array_keys($lib), static fn (string $path): bool => str_starts_with($path, 'lib/Db/'))));
+	}//end testNoMapperStoresProcurementRecords()
+
+	/**
+	 * dossiq renders no PDF itself: no PDF engine is used in lib/.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-procurement-evaluation-award/spec.md
+	 */
+	public function testNoPdfEngineInLib(): void {
+		self::assertSame([], self::matching($this->sources('lib', ['php']), '/\b(TCPDF|Mpdf|Dompdf|wkhtmltopdf)\b/'));
+	}//end testNoPdfEngineInLib()
+
+	/**
+	 * Awards are decisions: no Award register is declared.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-procurement-evaluation-award/spec.md
+	 */
+	public function testNoAwardSchemaIsDeclared(): void {
+		self::assertSame([], preg_grep('/^(award|gunning|gunningsbesluit)$/i', $this->declaredSchemas()));
+	}//end testNoAwardSchemaIsDeclared()
+
+	/**
+	 * Mail is the email leaf's and Nextcloud Mail's: no email schema, table or bespoke UI.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function testNoParallelEmailStorageOrUi(): void {
+		self::assertSame([], array_values(array_intersect(['emailMessage', 'emailThread'], $this->declaredSchemas())));
+
+		$paths = array_merge(array_keys($this->sources('lib', ['php'])), array_keys($this->sources('src', ['js', 'ts', 'vue'])));
+		self::assertSame([], array_values(preg_grep('#^lib/Db/.*email|^lib/Mapper/.*Email|/(EmailComposer|EmailThread|EmailTab|UnlinkedQueue)\.vue$#i', $paths)));
+	}//end testNoParallelEmailStorageOrUi()
+
+	/**
+	 * Step routing rides OpenRegister's RBAC: no permission store of dossiq's own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md
+	 */
+	public function testNoPermissionStoreOfItsOwn(): void {
+		self::assertSame([], array_values(preg_grep('/Permission|AccessRule/i', $this->declaredSchemas())));
+
+		$migrations = array_filter(
+			$this->sources('lib', ['php']),
+			static fn (string $path): bool => str_starts_with($path, 'lib/Migration/'),
+			ARRAY_FILTER_USE_KEY
+		);
+		self::assertSame([], self::matching($migrations, "/createTable\\(\\s*'[^']*_perm/"));
+	}//end testNoPermissionStoreOfItsOwn()
 }//end class
