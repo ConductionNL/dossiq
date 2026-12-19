@@ -142,6 +142,7 @@ how many other cases carry it.
 - **AND** each entry SHALL name the other two
 
 #### Scenario: a related case that cannot be read is named, not skipped in silence
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testAnUnreadableRelatedCaseIsLoggedByName (phpunit)
 
 - **GIVEN** a related case the writer cannot read
 - **WHEN** the contact moment is recorded

@@ -251,6 +251,7 @@ SHALL NOT be read only by the ZGW mapping.
 - **THEN** the term SHALL move by 30 working days
 
 #### Scenario: a suspension beyond the declared length is refused
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseLimitTest.php::testASuspensionBeyondTheDeclaredMaximumIsRefused (phpunit)
 
 - **GIVEN** a case type declaring a maximum suspension of 28 days
 - **WHEN** a handler suspends for 60 days

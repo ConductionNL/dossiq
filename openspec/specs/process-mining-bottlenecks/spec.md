@@ -47,6 +47,7 @@ the computation time (open case, current status).
 - **THEN** the `intake` interval MUST be `0.0` hours, not omitted
 
 #### Scenario: A case with no statusRecord history contributes nothing
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testCaseWithNoRecordsIsSkipped (phpunit)
 - **GIVEN** a case with zero `statusRecord` rows
 - **WHEN** `computeDwellIntervals()` is called
 - **THEN** the case MUST contribute no dwell intervals

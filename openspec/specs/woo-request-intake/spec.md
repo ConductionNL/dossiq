@@ -116,6 +116,7 @@ back to that dossier" (the link it comes back by).
 The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day first (`dd-mm-jjjj`, also with `/` or `.` and without leading zeros) and SHALL keep it as `jjjj-mm-dd`. It SHALL read the requester kind from its stored value or from the Dutch word the form shows for it (Inwoner, Journalist, Organisatie), in any case.
 
 #### Scenario: A resident writes the period day first
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testADayWrittenDayFirstIsKeptAsADate (phpunit)
 - GIVEN Sanne asks for documents from 01-01-2026 to 13/10/2026
 - WHEN the portal forwards her request
 - THEN the case is opened and keeps the period as 2026-01-01 to 2026-10-13
@@ -130,6 +131,7 @@ The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day f
 When the portal route refuses a Woo request because of one answer, it SHALL answer 400 with `errors` holding that field's name and one sentence, and SHALL word that sentence in Dutch unless the forward asks for English. Nothing SHALL be written.
 
 #### Scenario: A day that does not exist
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testAnImpossibleDayIsRefusedOnItsFieldInDutch (phpunit)
 - GIVEN Sanne writes 31-02-2026 as the start of the period
 - WHEN the portal forwards her request
 - THEN the route answers 400 with `errors.periodeVan` "Schrijf de datum als dag-maand-jaar, bijvoorbeeld 1-3-2026." and opens no case
