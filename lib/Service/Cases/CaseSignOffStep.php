@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\Cases;
  *
  * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
-class CaseApprovalStep {
+class CaseSignOffStep {
 
 	/**
 	 * The user at a step: who acted on a decided step, else the assigned person; '' for a role.

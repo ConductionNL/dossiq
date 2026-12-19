@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseTypeRightsController;
 use OCA\Dossiq\Service\CaseType\CaseTypeRightsByRole;
 use OCP\AppFramework\Http;
+use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +39,37 @@ use PHPUnit\Framework\TestCase;
 class CaseTypeRightsControllerTest extends TestCase {
 
 	/**
+	 * A readable-objects double that lets the caller read every case type.
+	 *
+	 * @param bool $hasCaller Whether somebody is signed in.
+	 * @param bool $readable  Whether the case type is readable by them.
+	 *
+	 * @return ReadableObjectsInterface
+	 */
+	private function readable(bool $hasCaller = true, bool $readable = true): ReadableObjectsInterface {
+		$mock = $this->createMock(ReadableObjectsInterface::class);
+		$mock->method('hasCaller')->willReturn($hasCaller);
+		$mock->method('findsAsCaller')->willReturn($readable);
+		return $mock;
+	}//end readable()
+
+	/**
+	 * A caller who is not signed in, or may not read the case type, gets no rows.
+	 *
+	 * @return void
+	 */
+	public function testRefusesACallerWhoMayNotReadTheCaseType(): void {
+		$rights = $this->createMock(CaseTypeRightsByRole::class);
+		$rights->expects($this->never())->method('rowsFor');
+
+		$anonymous = (new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable(hasCaller: false)))->index('ct-1');
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+
+		$hidden = (new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable(readable: false)))->index('ct-1');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $hidden->getStatus());
+	}//end testRefusesACallerWhoMayNotReadTheCaseType()
+
+	/**
 	 * The rows of a known case type are wrapped in a rows member.
 	 *
 	 * @return void
@@ -46,7 +78,7 @@ class CaseTypeRightsControllerTest extends TestCase {
 		$rights = $this->createMock(CaseTypeRightsByRole::class);
 		$rights->expects($this->once())->method('rowsFor')->with('ct-1')->willReturn([['role' => 'behandelaar', 'rights' => ['read']]]);
 
-		$response = (new CaseTypeRightsController('dossiq', $this->createMock(IRequest::class), $rights))->index('ct-1');
+		$response = (new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable()))->index('ct-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['rows' => [['role' => 'behandelaar', 'rights' => ['read']]]], $response->getData());
@@ -60,7 +92,7 @@ class CaseTypeRightsControllerTest extends TestCase {
 	public function testAnUnknownCaseTypeIs404ButNoRowsIsEmpty(): void {
 		$rights = $this->createMock(CaseTypeRightsByRole::class);
 		$rights->method('rowsFor')->willReturnCallback(static fn (string $id): ?array => ($id === 'empty' ? [] : null));
-		$controller = new CaseTypeRightsController('dossiq', $this->createMock(IRequest::class), $rights);
+		$controller = new CaseTypeRightsController($this->createMock(IRequest::class), $rights, $this->readable());
 
 		$missing = $controller->index('nope');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());

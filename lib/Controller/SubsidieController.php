@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\KeepsReadableCaseRows;
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
@@ -56,7 +57,15 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
  */
 class SubsidieController extends Controller {
+	use KeepsReadableCaseRows;
 	use RequiresSignedInUid;
+
+	/**
+	 * The row field that holds the case uuid in an aanvraag listing.
+	 *
+	 * @var string
+	 */
+	private const READABLE_CASE_KEY = 'case';
 
 	/**
 	 * Constructor.
@@ -84,33 +93,44 @@ class SubsidieController extends Controller {
 	}//end __construct()
 
 	/**
-	 * List subsidieaanvragen with optional filters.
+	 * List subsidieaanvragen with optional filters, those of cases the caller may read.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt Takes no object id: rowsWithReadableCase() leaves out every aanvraag whose case the
+	 *   caller may not read (CaseAccessGuard::allowsRead()), and any aanvraag without a case.
+	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function index(): JSONResponse {
-		if ($this->requireUser() === null) {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
 			return $this->unauthorized();
 		}
 
-		$filters = [
-			'status' => $this->request->getParam('status', ''),
-			'subsidyScheme' => $this->request->getParam('regeling', ''),
-			'handler' => $this->request->getParam('handler', ''),
-		];
-
 		try {
-			$results = $this->subsidyService->listAanvragen($filters);
+			$results = $this->subsidyService->listAanvragen($this->aanvraagFilters());
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(['results' => $results]);
+		return new JSONResponse(['results' => $this->rowsWithReadableCase(reader: $user, rows: $results)]);
 	}//end index()
+
+	/**
+	 * The listing filters of the request: status, regeling and handler.
+	 *
+	 * @return array{status: mixed, subsidyScheme: mixed, handler: mixed}
+	 */
+	private function aanvraagFilters(): array {
+		return [
+			'status' => $this->request->getParam('status', ''),
+			'subsidyScheme' => $this->request->getParam('regeling', ''),
+			'handler' => $this->request->getParam('handler', ''),
+		];
+	}//end aanvraagFilters()
 
 	/**
 	 * Create a subsidieaanvraag.
@@ -264,12 +284,9 @@ class SubsidieController extends Controller {
 	/**
 	 * Schedule an interim report on a grant execution, in status "expected".
 	 *
-	 * The auth posture mirrors createBeschikking() deliberately: the two are the
-	 * same shape — an authenticated caseworker drafting a new lifecycle record
-	 * on an existing parent, with the parent id coming from the route and the
-	 * properties from the body. The service is IDOR-safe (register/schema are
-	 * resolved server-side), so a stricter guard here would be inconsistent with
-	 * every other create on this controller rather than safer.
+	 * Only a caller who handles the case of the execution may schedule a report
+	 * on it, as for approving one; the parent id comes from the route and the
+	 * properties from the body.
 	 *
 	 * `status` and `amendementTeller` are set by the service, not the body.
 	 *
@@ -282,15 +299,17 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function createTussenrapportage(string $uitvoeringId): JSONResponse {
-		if ($this->requireUser() === null) {
+		$userId = $this->requireUser();
+		if ($userId === null) {
 			return $this->unauthorized();
 		}
 
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfExecution(id: $uitvoeringId)) === false) {
+			return $this->forbidden();
+		}
+
 		try {
-			$report = $this->tussenrapportage->createExpected(
-				uitvoeringId: $uitvoeringId,
-				payload: $this->bodyParams(),
-			);
+			$report = $this->tussenrapportage->createExpected(uitvoeringId: $uitvoeringId, payload: $this->bodyParams());
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -411,6 +430,21 @@ class SubsidieController extends Controller {
 			schemaKey: 'subsidie_aanvraag_schema',
 		);
 	}//end caseOfDecision()
+
+	/**
+	 * The case of a grant execution: uitvoering -> aanvraag -> case.
+	 *
+	 * @param string $id The subsidieuitvoering id.
+	 *
+	 * @return string|null
+	 */
+	private function caseOfExecution(string $id): ?string {
+		return $this->owningCase?->resolveAlong(
+			objectId: $id,
+			hops: [['schema' => 'subsidie_uitvoering_schema', 'link' => 'subsidieaanvraag']],
+			schemaKey: 'subsidie_aanvraag_schema',
+		);
+	}//end caseOfExecution()
 
 	/**
 	 * The case of an interim report: report -> uitvoering -> aanvraag -> case.

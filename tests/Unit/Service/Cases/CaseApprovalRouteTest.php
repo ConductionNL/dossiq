@@ -25,7 +25,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Cases\CaseApprovalRoute
- * @uses \OCA\Dossiq\Service\Cases\CaseApprovalStep
+ * @uses \OCA\Dossiq\Service\Cases\CaseSignOffStep
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Support\FleetAppId
  */

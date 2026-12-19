@@ -37,7 +37,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  * @uses \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
- * @uses \OCA\Dossiq\Service\Zgw\ZgwAuditTrail
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwTrailReader
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
 class ZgwAuditTrailGoldenTest extends TestCase {
