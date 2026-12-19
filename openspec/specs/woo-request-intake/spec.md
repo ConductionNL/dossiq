@@ -381,6 +381,7 @@ The declaration SHALL:
 5. stamp `migratedTo` (the case uuid) and `migratedAt`, and answer `termTimer` as the source timer.
 
 #### Scenario: A running request moves with its remaining time
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** an opencatalogi `wooRequest` WOO-2026-A1B2C3, `received` on 2026-10-05, `dueAt` 2026-11-02, no extension
 - **WHEN** the import runs on 2026-10-20
 - **THEN** a Woo case SHALL exist with `startDate` 2026-10-05, `deadline` 2026-11-02 and status "Ontvangst"
@@ -400,6 +401,7 @@ The declaration SHALL:
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0
 
 #### Scenario: A half-finished request is completed, not duplicated
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAHalfFinishedRequestIsCompletedNotDuplicated (phpunit)
 - **GIVEN** a source request whose case was written but whose timer failed to arm in the last run
 - **WHEN** the import runs again with the engine available
 - **THEN** the existing case SHALL get its timer, the source SHALL be stamped, and only one case SHALL refer to that source

@@ -138,6 +138,7 @@ Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMa
 Where OpenRegister has no validator the case type SHALL be saved and the missing check SHALL be logged.
 
 #### Scenario: Without the validator nothing is refused
+@e2e exclude covered by tests/Unit/Service/Intake/IntakeFormBindingCheckTest.php::testWithoutOpenRegistersValidatorNothingIsRefused (phpunit)
 
 - **GIVEN** an OpenRegister without the form destination validator
 - **WHEN** a case type with `intakeFormRef` and a mapping into an unknown property is saved
