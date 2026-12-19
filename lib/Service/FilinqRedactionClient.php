@@ -241,7 +241,7 @@ class FilinqRedactionClient {
 	 *
 	 * @return object|null The options.
 	 *
-	 * @spec openspec/changes/redaction-four-eyes-setting/tasks.md#task-6
+	 * @spec exclude the four-eyes setting is specified in filinq (redaction-four-eyes-setting); dossiq only passes the Woo flag through.
 	 */
 	private function anonymizeOptions(string $userId, bool $wooCase): ?object {
 		$class = self::OPTIONS_CLASS;
