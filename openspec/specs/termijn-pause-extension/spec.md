@@ -322,6 +322,7 @@ When the case type declares pause reasons, the Opschorten form SHALL offer them 
 - **THEN** the form shows the free-text reason and the days, as before
 
 #### Scenario: An undeclared key is refused
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testSuspendPassesThePauseReasonAndRefusesAnUndeclaredOne (phpunit)
 
 - **GIVEN** a case whose case type does not declare the key "made-up"
 - **WHEN** a client posts Opschorten with `pauseReason: "made-up"`

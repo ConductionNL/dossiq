@@ -39,6 +39,7 @@ settling an amount whose definitive amount another step locked is refused (`amou
 settling one already settled with the same status answers it unchanged. A made-up amount id answers 404.
 
 #### Scenario: Reconsidering without an objection
+@e2e exclude covered by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testReconsiderWithoutAnObjectionIsRefused (phpunit)
 
 - GIVEN a penalty a decision settled at 50000, with no objection lodged
 - WHEN `POST /api/accruing-amounts/{id}/objection/reconsider` asks for 30000

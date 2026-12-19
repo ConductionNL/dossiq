@@ -78,6 +78,7 @@ refused with 409 `record-not-frozen` for a record that is not frozen, with 409
 when the entry declares no successor.
 
 #### Scenario: The chain stays linear
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordSuccessorFieldsTest.php::testAlreadyReplaced (phpunit)
 
 - **GIVEN** a frozen fixture record that already names a successor
 - **WHEN** a second successor is requested
