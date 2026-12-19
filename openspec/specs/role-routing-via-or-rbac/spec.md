@@ -59,6 +59,7 @@ least one listed group. Dossiq MUST NOT use a bespoke role-resolution scheme to
 make this group decision.
 
 #### Scenario: Unauthorized group is rejected
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testOutsiderIsRefusedAndTheCaseIsNotSaved (phpunit)
 
 - GIVEN a published transition with `authorization: ["vergunningverleners"]`
 - AND user "jan" is NOT in group `vergunningverleners`
@@ -66,6 +67,7 @@ make this group decision.
 - THEN the execution MUST be rejected (`transition_unauthorized`)
 
 #### Scenario: Authorized group passes
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testMemberMovesTheCaseAndItsActionsAreDispatched (phpunit)
 
 - GIVEN the same transition
 - AND user "piet" IS in group `vergunningverleners`
