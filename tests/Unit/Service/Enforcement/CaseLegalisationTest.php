@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Enforcement;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Service\Enforcement\CaseLegalisation;
 use OCA\Dossiq\Service\Enforcement\ViolationFacts;
+use OCA\Dossiq\Service\Inspection\InspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
@@ -227,4 +228,38 @@ class CaseLegalisationTest extends TestCase {
 
 		$this->assertSame(['legalisation' => 'none', 'legalisationCase' => null], $facts->forRecommendation(recommendationId: 'adv-2'));
 	}//end testViolationFactsJoinTheInspectionAndTheLegalisation()
+
+	/**
+	 * The inspection is the run the advice names: by task uuid or by the report it was carried from;
+	 * a report never carried is still read from its schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function testViolationFactsReadTheInspectionRun(): void {
+		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf', 'inspection' => 'rapport-9'];
+		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'enf', 'inspection' => 'insp-old'];
+		$this->objects->store['inspectieRapport']['insp-old'] = ['id' => 'insp-old', 'remarks' => 'Never carried'];
+		$run  = [
+			'id'             => 'task-1',
+			'remarks'        => 'Shed built',
+			'location'       => ['address' => 'Molenweg 4', 'source' => 'manual'],
+			'inspectionDate' => '2026-11-12',
+			'inspector'      => 'jamal',
+			'result'         => 'non_conform',
+		];
+		$runs = $this->createMock(originalClassName: InspectionRunService::class);
+		$runs->method('runOfCase')->willReturnMap([['enf', 'rapport-9', 'jamal', $run]]);
+
+		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
+
+		$answer = $facts->forRecommendation(recommendationId: 'adv-1', actor: 'jamal');
+		$this->assertSame(
+			expected: ['task-1', 'Shed built', 'Molenweg 4', '2026-11-12', 'jamal', 'non_conform'],
+			actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['inspectionDate'], $answer['inspector'], $answer['result']]
+		);
+		$this->assertSame(expected: 'Never carried', actual: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal')['remarks']);
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
+	}//end testViolationFactsReadTheInspectionRun()
 }//end class

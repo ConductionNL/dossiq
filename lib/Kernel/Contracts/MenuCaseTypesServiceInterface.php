@@ -55,7 +55,7 @@ interface MenuCaseTypesServiceInterface {
 	 *
 	 * @return array<int, array{id: string, title: string}> The chosen case types in menu order.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
+	 * @spec openspec/changes/archive/2026-11-04-case-types-in-my-menu-SUPERSEDED-BY-case-type-pins-are-views/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 */
 	public function chosen(string $userId, array $visible): array;
 
@@ -71,7 +71,7 @@ interface MenuCaseTypesServiceInterface {
 	 *
 	 * @return array<int, array{id: string, title: string, icon?: string}> The offered case types.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
+	 * @spec openspec/changes/archive/2026-11-04-case-types-in-my-menu-SUPERSEDED-BY-case-type-pins-are-views/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
 	 */
 	public function offeredCaseTypes(string $userId): array;
@@ -85,7 +85,7 @@ interface MenuCaseTypesServiceInterface {
 	 * @return array<int, array{id: string, title: string, icon?: string}> The case types; empty when
 	 *   OpenRegister is unavailable or the register or schema is unconfigured.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
+	 * @spec openspec/changes/archive/2026-11-04-case-types-in-my-menu-SUPERSEDED-BY-case-type-pins-are-views/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 */
 	public function visibleCaseTypes(): array;
 }//end interface

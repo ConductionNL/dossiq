@@ -135,7 +135,7 @@ class CaseTypeIdentifierListener implements IEventListener {
 	 *
 	 * @return string The slug, or 'case-type' when the title gives none.
 	 *
-	 * @spec openspec/specs/case-types/spec.md#REQ-CT-01
+	 * @spec openspec/specs/case-types/spec.md#req-ct-01-case-type-crud
 	 */
 	public function slugOf(string $title): string {
 		$ascii = $title;

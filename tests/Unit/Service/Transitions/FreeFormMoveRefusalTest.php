@@ -44,7 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
  *
- * @spec openspec/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md#REQ-STE-12
  */
 class FreeFormMoveRefusalTest extends TestCase {
 

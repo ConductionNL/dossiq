@@ -91,7 +91,7 @@ class ViolationFactsController extends Controller {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse($this->facts->forRecommendation(recommendationId: $id));
+		return new JSONResponse($this->facts->forRecommendation(recommendationId: $id, actor: $user->getUID()));
 	}//end show()
 
 	/**

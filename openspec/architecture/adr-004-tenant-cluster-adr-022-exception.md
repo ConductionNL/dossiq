@@ -94,28 +94,35 @@ The active tenant is OpenRegister's active organisation, read through
 keeps no session key of its own. `TenantContext` carries it for the request.
 Neither chooses a tenant; both read OpenRegister's choice.
 
-### The contracts and the listener of the services above
-
-- `lib/Kernel/Contracts/TenantServiceInterface.php` (gate 23 rules: 4)
-- `lib/Kernel/Contracts/TenantContextInterface.php` (gate 23 rules: 4)
-- `lib/Kernel/Contracts/TenantAuditLogServiceInterface.php` (gate 23 rules: 4)
-- `lib/Kernel/Contracts/TenantAuthenticationServiceInterface.php` (gate 23 rules: 4)
-- `lib/Kernel/Contracts/TenantBillingServiceInterface.php` (gate 23 rules: 4)
-- `lib/Kernel/Contracts/TenantOnboardingServiceInterface.php` (gate 23 rules: 4)
-- `lib/Kernel/Contracts/TenantQuotaServiceInterface.php` (gate 23 rules: 4)
-- `lib/Listener/TenantMembershipChangedListener.php` (gate 23 rules: 4)
-
-Each interface is the contract of a service listed above and is covered for the same reason as that service; it adds no behaviour of its own. The listener keeps the membership cache in step with the memberships OpenRegister reports.
-
 ### Membership, role and mandate lookups, kept until they move to OpenRegister (Q2)
 
 - `lib/Service/TenantAuthenticationService.php` (gate 23 rules: 4)
 - `lib/Service/Tenant/TenantMembershipCache.php` (gate 23 rules: 4)
+- `lib/Listener/TenantMembershipChangedListener.php` (gate 23 rules: 4)
 
 `listTenantsForUser()`, `isMemberOf()`, `resolveUserRole()`, `loadActiveMatrix()` and
 `validateMandateMatrix()` read the `tenantUser` and `tenantMandate` satellites that decision 2b
 keeps in dossiq. OpenRegister has no per-membership role or mandate matrix, so these stay until it
 has one. Ruben decided this on 2026-10-08 (Q2).
+
+### Parts split out of the classes above, and their contracts
+
+- `lib/Kernel/Contracts/TenantServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantAuditTrailServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantOnboardingServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantBillingServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantQuotaServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantAuthenticationServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantContextInterface.php` (gate 23 rules: 4)
+
+The method decomposition of December 2026 split helpers out of the classes this
+ADR already lists and gave each service a contract under `lib/Kernel/Contracts/`.
+They are listed beside the class they came from: `TenantBillingOverview` and
+`TenantPackageStanding` carry the billing summary of `TenantBillingController`,
+and `TenantMembershipCache` with its listener keeps the `tenantUser` lookups of
+`TenantAuthenticationService` for a minute. The interfaces declare the methods of
+the classes above and hold no code. None of them is new tenant behaviour; each
+is covered for rule 4 only, as its class is.
 
 ## What this exception does not cover
 

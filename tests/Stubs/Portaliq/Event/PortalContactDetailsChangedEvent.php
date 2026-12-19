@@ -31,7 +31,7 @@ use OCP\EventDispatcher\Event;
 /**
  * A changed contact channel.
  *
- * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+ * @spec exclude A declaration-only mirror of another app's class, not behaviour of this one.
  */
 class PortalContactDetailsChangedEvent extends Event {
 	/**

@@ -6,7 +6,7 @@
  * before sending, the body portaliq's ask route receives, and the sentence
  * for each refusal it answers with.
  *
- * @spec exclude The requirement lives in ConductionNL/portaliq (partner-tasks-in-the-portal, REQ-PTP-002).
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 
 import { describe, expect, it, vi } from 'vitest'

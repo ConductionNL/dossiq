@@ -31,7 +31,7 @@ use OCP\EventDispatcher\Event;
 /**
  * A reveal that happened.
  *
- * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+ * @spec exclude A declaration-only mirror of another app's class, not behaviour of this one.
  */
 class PortalReportRevealedEvent extends Event {
 	/**

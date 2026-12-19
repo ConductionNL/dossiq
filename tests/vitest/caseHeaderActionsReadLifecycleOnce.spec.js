@@ -12,7 +12,7 @@
  * 24 Nov 2026). nextcloud-vue 2.218.4 reads a header action's remote
  * conditions once per record.
  *
- * @spec openspec/specs/case-type-header-actions/spec.md
+ * @spec exclude remote conditions read once per record are specified in nextcloud-vue (remote-conditions-read-once-per-record, action-buttons); this test pins dossiq's use of it.
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import { mount } from '@vue/test-utils'

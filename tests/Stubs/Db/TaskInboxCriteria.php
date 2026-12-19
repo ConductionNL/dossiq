@@ -202,7 +202,6 @@ final class TaskInboxCriteria {
 	 * @param TaskInboxSelection|null $selection The filters, due window, anchor and sort; the defaults when null.
 	 *
 	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
-	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		TaskInboxAudience $audience,
