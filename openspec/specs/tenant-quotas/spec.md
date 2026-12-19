@@ -50,6 +50,7 @@ The system SHALL enforce quotas atomically per request with warn/throttle/block 
 The system SHALL reset monthly quota usage on a daily background job for quotas whose reset time has passed.
 
 #### Scenario: Reset only due quotas
+@e2e exclude covered by tests/Unit/Service/TenantQuotaServiceTest.php::testResetIfDueResetsExpiredWindow (phpunit)
 
 - **GIVEN** the daily reset job runs
 - **WHEN** it processes monthly-reset quotas

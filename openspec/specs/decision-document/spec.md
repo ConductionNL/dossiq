@@ -64,6 +64,7 @@ move on as from that generic status, the lifecycle SHALL never write an alias, a
 neither one of the five statuses nor a stored name.
 
 #### Scenario: A rejection is checked against the rejection's act
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testApprovalAsksTheDecisionTypeAct (phpunit)
 
 - **GIVEN** a case type whose `decisionActs` maps `afwijzing` to its own act
 - **WHEN** a decision of type `afwijzing` is approved
@@ -95,12 +96,14 @@ decision of a kind with a series and without a number SHALL take the series' nex
 (REQ-NDS-001); a decision that already has one SHALL keep it.
 
 #### Scenario: Signing without a signature is refused
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testSigningNumbersTheDocument (phpunit)
 
 - **GIVEN** an approved decision of a signed kind that carries no signature
 - **WHEN** it is marked as signed
 - **THEN** the move SHALL be refused with HTTP 422 and the rule `decision-document-unsigned`
 
 #### Scenario: Signing numbers the decision once
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testSigningNumbersTheDocument (phpunit)
 
 - **GIVEN** an approved decision with a signature, of a kind with a series, and no number
 - **WHEN** it is marked as signed

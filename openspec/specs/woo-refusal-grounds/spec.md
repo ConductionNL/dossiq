@@ -134,6 +134,7 @@ empty list.
 - **AND** the retired ground SHALL be absent from `list()` and present in `listWithRetired()`
 
 #### Scenario: An unreadable register is not an empty list
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureRefusalGroundsTest.php::testAFailedReadThrowsAndNeverAnswersEmpty (phpunit)
 - **GIVEN** OpenRegister answers an error for the grounds search
 - **WHEN** `list()` is called
 - **THEN** it SHALL throw `DisclosureRefusalGroundsUnavailable`
