@@ -37,6 +37,7 @@ publication payload for any document assessed as `deels_openbaar`, and MUST
 NEVER include a document assessed as `niet_openbaar` at all.
 
 #### Scenario: Openbaar document is included as-is
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testOpenbaarDocumentIncludedAsIs (phpunit)
 - **GIVEN** a document assessment with `classification: 'openbaar'`
 - **WHEN** `OutcomePublisher::selectDisclosableDocuments()` is called
 - **THEN** the document MUST appear in the returned list using its normal
@@ -53,6 +54,7 @@ NEVER include a document assessed as `niet_openbaar` at all.
   returned list
 
 #### Scenario: Deels openbaar document without a finalized redaction is excluded
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testDeelsOpenbaarWithoutRedactionIsExcluded (phpunit)
 - **GIVEN** a document assessment with `classification: 'deels_openbaar'` and
   no finalized redacted-version reference (still `awaiting_manual_redaction`
   or queued at Docudesk)
@@ -60,6 +62,7 @@ NEVER include a document assessed as `niet_openbaar` at all.
 - **THEN** the document MUST NOT appear in the returned list
 
 #### Scenario: Niet openbaar document is always excluded
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testNietOpenbaarIsAlwaysExcluded (phpunit)
 - **GIVEN** a document assessment with `classification: 'niet_openbaar'`
 - **WHEN** `OutcomePublisher::selectDisclosableDocuments()` is called
 - **THEN** the document MUST NOT appear in the returned list regardless of
@@ -156,6 +159,7 @@ would null every other property of the publication while reporting success.
   `ObjectService::saveObject()` call
 
 #### Scenario: Withdraw without a prior publish is rejected
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testWithdrawWithoutPriorPublishReturnsNoPublication (phpunit)
 
 - **GIVEN** a WOO decision with no `wooPublication.publicationId`
 - **WHEN** the case worker calls `POST /api/cases/{id}/woo/withdraw`
@@ -333,6 +337,7 @@ when both are set, and MUST keep swallowing every failure and returning `null`
 so discovery never gates publication.
 
 #### Scenario: Discovery still returns the first WOO-flagged catalog
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testResolveCatalogReturnsFirstWooFlaggedCatalog (phpunit)
 
 - **GIVEN** OpenCatalogi answers with a list containing a catalog whose `hasWooSitemap` is true
 - **WHEN** `resolveCatalog()` is called
@@ -523,6 +528,7 @@ decision type row stored before the property existed SHALL get its shipped
 category on upgrade, and a row that already carries one SHALL keep it.
 
 #### Scenario: The Woo decision type names its category
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationCategoryTest.php::testTheDecisionTypeRowNamesTheCategory (phpunit)
 - **GIVEN** a decision whose `decisionType` is the shipped Woo decision type `3c0f5a00-0000-4000-a000-00000000d001`, which carries `publicationCategory`
 - **WHEN** `PublicationCategory::forDecision()` is called
 - **THEN** it returns code `infocat014`, label "Woo-verzoeken en -besluiten" and the TOOI URI `https://identifier.overheid.nl/tooi/def/thes/kern/c_3baef532`
@@ -555,6 +561,7 @@ reference or any text. `publish()` SHALL answer the outcome under `withheldRecor
 refused or the call throws. `withdraw()` SHALL call `record($publicationId, [], 'dossiq')`.
 
 #### Scenario: Two withheld documents are recorded with their grounds
+@e2e exclude covered by tests/Unit/Disclosure/WooCaseLedgerWithheldTest.php::testTheWithheldDocumentsAreRecordedWithTheirGrounds (phpunit)
 - **GIVEN** a decided Woo case with five documents, numbers 3 and 7 assessed `niet_openbaar` under 5.1.2.e
 - **WHEN** the handler publishes the decision
 - **THEN** `record()` SHALL be called once with the new publication id, source `dossiq` and exactly the entries `{position: 3, grounds: ["5.1.2.e"]}` and `{position: 7, grounds: ["5.1.2.e"]}`
@@ -583,6 +590,7 @@ SHALL be recorded, the publication SHALL stand, and `withheldRecord` SHALL answe
 - **THEN** the answer SHALL be `opencatalogi_not_installed` and no record call SHALL be made
 
 #### Scenario: An older opencatalogi, nothing recorded
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testAnOlderOpencatalogiRecordsNothing (phpunit)
 - **GIVEN** opencatalogi installed without `WithheldDocuments`
 - **WHEN** the handler publishes
 - **THEN** the publication SHALL be created and `withheldRecord` SHALL answer `not-recorded` with `opencatalogi-too-old`
