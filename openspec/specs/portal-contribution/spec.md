@@ -47,6 +47,7 @@ For `audience: 'citizen'`, `getContribution()` MUST return `mijnZaken` (`case`) 
 - AND its page starts with `createKlacht`
 
 #### Scenario: No filing case type, no requests list
+@e2e exclude covered by tests/Unit/Portal/RequestsAreFiledCasesTest.php::testWithoutAFilingCaseTypeThereIsNoRequestsList (phpunit)
 
 - GIVEN no filing case type is set
 - WHEN `getContribution()` runs for `audience: 'citizen'`

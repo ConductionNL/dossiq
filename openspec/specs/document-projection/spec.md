@@ -234,6 +234,7 @@ When a file is written directly into the own folder of an object under the regis
 - **AND** HR-2026-0412's Files tab SHALL list it as one of its own files
 
 #### Scenario: A record without a join moves nothing
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DeferredRecordHomingTest.php::testARecordWithoutAJoinMovesNothing (phpunit)
 
 - **GIVEN** a file written into the own folder of an object that has no join
 - **WHEN** the process ends

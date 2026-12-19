@@ -182,6 +182,7 @@ cannot be resolved SHALL refuse the direct write rather than allow it.
 - **THEN** the status SHALL move
 
 #### Scenario: a case type that does not declare it keeps today's behaviour
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testACaseTypeWithoutTheDeclarationAcceptsAHandSet (phpunit)
 
 - **GIVEN** a case type without the declaration
 - **WHEN** a handler sets the status

@@ -198,6 +198,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** they still match
 
 #### Scenario: a panel of blank members is no panel
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testABlankOnlyPanelDoesNotStartDeliberating (phpunit)
 - **WHEN** a client creates an advice request with `status: in-deliberation` and panel `[" "]`
 - **THEN** OpenRegister refuses the create with "Panel must be set before deliberation can start"
 - **AND** no advice request is saved

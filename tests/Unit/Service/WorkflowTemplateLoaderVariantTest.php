@@ -181,6 +181,7 @@ class WorkflowTemplateLoaderVariantTest extends TestCase {
 
 		self::assertIsArray($template);
 		self::assertSame('reg-1', $template['id']);
+		self::assertSame([['id' => 'reg-t1']], $template['transitions']);
 	}//end testAnUnpinnedCaseFollowsTheCaseTypeDefaultRoute()
 
 	/**
@@ -221,6 +222,7 @@ class WorkflowTemplateLoaderVariantTest extends TestCase {
 				$this->stringContains('no usable default route'),
 				$this->callback(
 					static fn (array $context): bool => ($context['chose'] ?? '') === 'reg-1'
+						&& ($context['caseType'] ?? '') === 'ct-handhaving'
 						&& ($context['routes'] ?? []) === ['regulier', 'spoedeisend']
 				)
 			);

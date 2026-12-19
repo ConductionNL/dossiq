@@ -227,6 +227,7 @@ entry for the rebind.
 - **THEN** `oppervlakte` SHALL be listed as dropped with the reason that its value does not fit
 
 #### Scenario: A dropped answer is moved onto another field
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testARemappedAnswerIsWrittenOntoTheChosenField (phpunit)
 
 - **GIVEN** `boomsoort` is dropped and the target has a text field `soort`
 - **WHEN** the coordinator moves `boomsoort` onto `soort`

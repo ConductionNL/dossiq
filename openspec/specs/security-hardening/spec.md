@@ -202,6 +202,7 @@ rewrites a schema's properties.
 - **THEN** the other's grants SHALL still stand
 
 #### Scenario: The register's own grant survives a withdrawal
+@e2e exclude covered by tests/Unit/Service/Access/FieldRoleLedgerTest.php::testTheBaseOutlivesAWithdrawal (phpunit)
 - **GIVEN** `riskAssessment` restricted by the register JSON and a case type withdrawing its own rule
 - **WHEN** the case type is published
 - **THEN** the register's grant SHALL still stand

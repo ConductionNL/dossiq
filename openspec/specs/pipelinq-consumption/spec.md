@@ -202,6 +202,7 @@ An unset preference SHALL be rendered as unset, naming what would be used
 instead, rather than as though the party had chosen it.
 
 #### Scenario: An unset preference is not dressed up as chosen
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testAnUnsetPreferenceIsSaid (phpunit)
 
 - **GIVEN** a party that has stated no preference
 - **WHEN** the case surface reads the language to write in
