@@ -63,6 +63,32 @@ class ConductionIssuesPackageTest extends TestCase {
 	}//end testStatusesAndTransitions()
 
 	/**
+	 * Scenario: the package declares the fields an issue-tracker sync fills (REQ-CTP-ISSUE-02).
+	 *
+	 * @return void
+	 */
+	public function testDeclaresIssueTrackerFields(): void {
+		$definitions = $this->read(relative: 'packages/conduction-issues/case-type.json')['propertyDefinitions'];
+		$byName      = array_column(array: $definitions, column_key: 'propertyType', index_key: 'name');
+
+		$expected = [
+			'repository'    => 'string',
+			'issueNummer'   => 'integer',
+			'issueUrl'      => 'string',
+			'trackerStatus' => 'enum',
+			'labels'        => 'array',
+			'toegewezen'    => 'array',
+			'mijlpaal'      => 'string',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame(expected: $type, actual: $byName[$name] ?? null, message: $name);
+		}
+
+		$ids = array_column(array: $definitions, column_key: 'id');
+		$this->assertSame(expected: count(value: $ids), actual: count(value: array_unique(array: $ids)));
+	}//end testDeclaresIssueTrackerFields()
+
+	/**
 	 * Scenario: every field the example set writes is declared by the package.
 	 *
 	 * @return void
