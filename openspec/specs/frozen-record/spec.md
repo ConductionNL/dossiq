@@ -40,6 +40,7 @@ payload that cannot be read SHALL be refused on a frozen record. A write-once fi
 its first value at any status and refuse any other value after that.
 
 #### Scenario: The frozen field does not move
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordGuardTest.php::testFrozenFieldIsRefused (phpunit)
 
 - **GIVEN** a fixture record frozen at `issued` with `amount` frozen
 - **WHEN** a write changes `amount`

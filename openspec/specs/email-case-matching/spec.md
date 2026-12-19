@@ -24,6 +24,7 @@ property of the configured register's `case` schema; a candidate that resolves t
 skipped.
 
 #### Scenario: Default pattern matches what the schema generates
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testDefaultPatternYieldsTheIdentifierTheSchemaHolds (phpunit)
 
 - **GIVEN** the default `email_case_matching_pattern`
 - **WHEN** it is applied to the texts `Betreft zaak 2026-0042`, `Re: [ZAAK-2026-000142] aanvulling`, and `ZAAK-2026-0042 stukken`
@@ -149,6 +150,7 @@ register id 0 — the exact failure pipelinq's `EmailMatchService::registerSlug(
 prevent; this guard SHALL mirror it).
 
 #### Scenario: Unconfigured register refuses, not misroutes
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnUnconfiguredRegisterRefusesBeforeAnyOpenRegisterCall (phpunit)
 
 - **GIVEN** app-config `register` is `''`
 - **WHEN** the matching job runs for an enabled user

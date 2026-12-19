@@ -1128,6 +1128,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - THEN the answer is 503 `payment_unavailable`
 
 #### Scenario: A session below substantial is refused when paying
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentTest.php::testASessionBelowSubstantialIsRefusedBeforeAnythingIsRead (phpunit)
 
 - GIVEN a portal session at trust `low`
 - WHEN it forwards `payFee`

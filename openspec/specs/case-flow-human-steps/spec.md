@@ -199,6 +199,7 @@ holds ONE signal slot, so a flow with two asks would otherwise have the second
 read the answer given to the first.
 
 #### Scenario: A signal cannot answer for an open task
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
 
 - **GIVEN** a run suspended on an ask whose task is still open
 - **WHEN** a signal carrying a decision reaches the run

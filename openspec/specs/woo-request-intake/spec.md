@@ -93,6 +93,7 @@ When `collectionId` is given, `start()` MUST read the opencatalogi
 else unless shared".
 
 #### Scenario: Someone else's dossier
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testSomeoneElsesDossierIsNotFound (phpunit)
 - **GIVEN** a dossier owned by another subject
 - **WHEN** `start()` runs with its id
 - **THEN** it MUST refuse with `not_found`, the same as for an id that does not exist
