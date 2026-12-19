@@ -1513,6 +1513,7 @@ When portaliq stores a report naming a case type that declares it takes reports,
 - @e2e exclude a refusal no screen shows; covered by PHPUnit `PortalReportCaseTest::testACaseTypeWithoutTheDeclarationIsRefused`
 
 #### Scenario: A report heard twice opens one case
+@e2e exclude covered by tests/Unit/Service/Intake/PortalReportCaseTest.php::testAReportHeardTwiceOpensOneCase (phpunit)
 - GIVEN a report whose case was already opened
 - WHEN the report is heard again
 - THEN no second case is opened

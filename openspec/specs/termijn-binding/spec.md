@@ -104,6 +104,7 @@ before the case term expires. A phase term SHALL NOT move the case term.
 
 #### Scenario: a phase never extends the case term
 
+@e2e exclude covered by tests/Unit/Service/PhaseTermTest.php::testAPhaseNeverExtendsTheCaseTerm (phpunit)
 - **GIVEN** a case whose phase term runs past the case term
 - **WHEN** the phase ends
 - **THEN** the case term end SHALL be unchanged
@@ -133,6 +134,7 @@ both.
 
 #### Scenario: work is scheduled from a planned start
 
+@e2e exclude covered by tests/Unit/Service/PlannedTermTest.php::testWorkIsScheduledFromAPlannedStart (phpunit)
 - **GIVEN** a case carrying a planned start in two weeks
 - **WHEN** the working list is read
 - **THEN** the case SHALL carry that start
