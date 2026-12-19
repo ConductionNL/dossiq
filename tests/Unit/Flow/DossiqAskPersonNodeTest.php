@@ -419,6 +419,7 @@ class DossiqAskPersonNodeTest extends TestCase {
 		);
 
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('its fallback "{{ case.caseTypeOwner }}" resolved to nobody either');
 
 		try {
 			$this->node()->execute(call: new FlowNodeCall(items: $this->items(), config: $config, context: $this->context($resume)));
