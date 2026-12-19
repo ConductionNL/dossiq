@@ -150,7 +150,7 @@ while any in-scope document has unseen required pages, naming the documents and 
 - **THEN** the write SHALL be refused, naming the unseen pages 1 to 3
 
 #### Scenario: The closing step waits for the last page
-@e2e exclude covered by tests/Unit/Service/DecisionDocument/AssessedDecisionTest.php::testTheDecisionWaitsForTheLastPage (phpunit)
+@e2e exclude covered by tests/Unit/Review/PagesSeenTest.php::testTheDecisionWaitsForTheLastPage (phpunit)
 - **GIVEN** every in-scope document with a verdict, but page 7 of one document unseen
 - **WHEN** the handler runs a closing step
 - **THEN** it SHALL answer 409 naming that document and page 7

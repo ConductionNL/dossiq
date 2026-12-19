@@ -98,7 +98,7 @@ never arrived, and it would answer 404 with nothing saying why. The source schem
 and its rows SHALL be left in place, so restoring the key reverses the move.
 
 #### Scenario: A dry run writes nothing
-@e2e exclude covered by tests/Unit/Service/Team/CaseTeamMigrationTest.php::testADryRunWritesNothing (phpunit)
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testADryRunWritesNothing (phpunit)
 
 - **GIVEN** an instance with besluiten and a local `decision_schema`
 - **WHEN** `occ dossiq:migrate-besluiten` runs without `--commit`

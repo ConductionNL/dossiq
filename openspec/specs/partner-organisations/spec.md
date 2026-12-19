@@ -63,7 +63,7 @@ still: two partners sharing a name derive one slug, and the second is then
 skipped as already migrated, silently merging two organisations into one.
 
 #### Scenario: A second run creates nothing
-@e2e exclude covered by tests/Unit/Service/People/GemachtigdeRoleTypeSeederTest.php::testASecondRunCreatesNothing (phpunit)
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testASecondRunCreatesNothing (phpunit)
 
 - **GIVEN** a partner already migrated
 - **WHEN** the migration runs again
