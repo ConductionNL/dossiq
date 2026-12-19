@@ -358,6 +358,7 @@ the deadline moves and the audit row is written.
 - **AND** `isFinalStatus` SHALL be false
 
 #### Scenario: A user without the reopen scope is refused
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testReopenIsRefusedWithoutTheReopenAuthority (phpunit)
 
 - **GIVEN** a case in a final status
 - **WHEN** a user without the reopen scope posts the reopen request

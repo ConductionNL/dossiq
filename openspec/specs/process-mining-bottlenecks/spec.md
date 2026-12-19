@@ -155,6 +155,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `401 Unauthorized`
 
 #### Scenario: A user outside the allowed groups is denied
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportReturns403WhenOutsideAllowedGroups (phpunit)
 - **GIVEN** an authenticated user who is not an NC admin and not in
   `controllers`/`beheerders`/`dossiq-coordinators`
 - **WHEN** they call `GET /api/reports/process-mining`
