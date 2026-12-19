@@ -168,6 +168,8 @@ The app SHALL ship the intervention table of the Landelijke Handhavingsstrategie
 
 #### Scenario: OpenRegister has no decision-tables register
 
+- @e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageCapabilitiesTest.php (phpunit)
+
 - **GIVEN** an OpenRegister that does not ship the `decision-tables` register
 - **WHEN** the installer installs the `lhs-intervention` package
 - **THEN** the outcome SHALL be refused, naming `openregister:decision-table`
