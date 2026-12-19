@@ -380,6 +380,7 @@ class AmountObjectionServiceTest extends TestCase {
 			self::fail('an objection against a decided amount is refused');
 		} catch (RefusedException $e) {
 			self::assertSame('amount-already-decided', $e->getRule());
+			self::assertSame(expected: RefusedException::STATUS_REFUSED, actual: $e->getStatus());
 		}
 
 		self::assertSame('completed', $this->objects->store['penaltyPaymentCalculation']['b-1']['status']);

@@ -185,12 +185,15 @@ class RemedyLodgingTest extends TestCase {
 	public function testNoRemedyCaseTypeAnswers409(): void {
 		$lodging = $this->lodging(remedyCaseType: '');
 
-		$this->expectException(RefusedException::class);
 		try {
 			$lodging->lodge('woo-1', ['receivedChannel' => 'brief', 'grounds' => 'x']);
-		} finally {
-			$this->assertSame([], $this->objects->saved);
+			$this->fail(message: 'A case type without a remedy case type must refuse the lodging.');
+		} catch (RefusedException $refusal) {
+			$this->assertSame(expected: 'remedy-no-case-type', actual: $refusal->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $refusal->getStatus());
 		}
+
+		$this->assertSame(expected: [], actual: $this->objects->saved, message: 'No case is opened.');
 	}//end testNoRemedyCaseTypeAnswers409()
 
 	/**

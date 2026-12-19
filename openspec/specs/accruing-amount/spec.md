@@ -51,6 +51,7 @@ settling one already settled with the same status answers it unchanged. A made-u
 - THEN it answers 409 `amount-already-locked` and `definitiveAmount` stays 30000
 
 #### Scenario: An objection against a decided amount
+@e2e exclude covered by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testAnObjectionAgainstAFrozenOrDecidedAmountIsRefused (phpunit)
 
 - GIVEN a penalty reconsidered after an objection (status `completed`)
 - WHEN a new objection is posted
