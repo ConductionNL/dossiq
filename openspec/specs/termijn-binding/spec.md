@@ -292,6 +292,7 @@ term.
 - **AND** a `TermijnGebeurtenis` of type `start` SHALL be recorded with the term's start as its moment and "AWB 4:13" as its basis
 
 #### Scenario: TermijnDefinitie versioning does not affect existing instances
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testExistingTermijnInstanceRetainsOriginalDefinitieAfterVersionBump (phpunit)
 
 - **GIVEN** a `TermijnDefinitie` is updated (e.g. duration 56 → 70 days)
 - **WHEN** the change takes effect
