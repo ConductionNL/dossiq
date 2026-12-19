@@ -207,6 +207,7 @@ rewrites a schema's properties.
 - **THEN** the register's grant SHALL still stand
 
 #### Scenario: A role rule applies in every state the type declares
+@e2e exclude covered by tests/Unit/Service/Status/CaseStateFieldRuleProjectorTest.php::testARoleRuleLandsInEveryState (phpunit)
 - **GIVEN** a case type with two statuses and one role rule
 - **WHEN** it is published
 - **THEN** both states SHALL carry the rule

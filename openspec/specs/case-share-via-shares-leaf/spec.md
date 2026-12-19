@@ -91,6 +91,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** the share SHALL record who revoked it and when
 
 #### Scenario: Only the colleague who minted a link can revoke it
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testRevokeByAnotherUserIsReported (phpunit)
 
 - **GIVEN** a link minted by one handler and a second handler on the same case
 - **WHEN** the second handler revokes the share

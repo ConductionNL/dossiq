@@ -116,6 +116,7 @@ scope inside the dispatcher's.
 `lib/Service/FlowRunAsScope.php` SHALL stay deleted.
 
 #### Scenario: No flow file wraps runAs manually
+@e2e exclude covered by tests/Unit/Flow/FlowStorageRunsAsTheRunsIdentityTest.php::testNoFlowFileWrapsRunAsManually + ::testTheLocalRunAsScopeStaysDeleted (phpunit)
 
 - **GIVEN** the flow-facing directories (lib/Flow, lib/Service/Transitions, lib/Service/Actions)
 - **WHEN** the structural sweep runs

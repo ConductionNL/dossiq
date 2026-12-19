@@ -52,6 +52,7 @@ the check MUST count the files searched, since "no matches" over zero files is
 indistinguishable from a pass.
 
 #### Scenario: Fresh install has no ORI register
+@e2e exclude covered by tests/Unit/Repair/RetireOriRegisterTest.php::testAnAbsentRegisterIsANoOp (phpunit)
 
 - GIVEN a clean Nextcloud with OpenRegister and the new dossiq version
 - WHEN dossiq is installed and its repair steps run

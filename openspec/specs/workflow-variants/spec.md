@@ -91,6 +91,7 @@ A case SHALL NOT carry a copy of its route alongside its pin. The pinned definit
 - **AND** only cases created afterwards run version 2
 
 #### Scenario: A new case is pinned to the definition it resolves to
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo + ::testAPinTheWriterGaveIsKept + ::testACaseOnAnotherRouteIsLeftUnpinned (phpunit)
 - **GIVEN** a case type carrying two active definitions on the `standaard` route, one of them its default route
 - **WHEN** a case naming no definition is created on it
 - **THEN** the case is stored pinned to the default route's definition and its version

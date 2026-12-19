@@ -116,6 +116,7 @@ back to that dossier" (the link it comes back by).
 The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day first (`dd-mm-jjjj`, also with `/` or `.` and without leading zeros) and SHALL keep it as `jjjj-mm-dd`. It SHALL read the requester kind from its stored value or from the Dutch word the form shows for it (Inwoner, Journalist, Organisatie), in any case.
 
 #### Scenario: A resident writes the period day first
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testADayWrittenDayFirstIsKeptAsADate (phpunit)
 - GIVEN Sanne asks for documents from 01-01-2026 to 13/10/2026
 - WHEN the portal forwards her request
 - THEN the case is opened and keeps the period as 2026-01-01 to 2026-10-13
@@ -130,6 +131,7 @@ The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day f
 When the portal route refuses a Woo request because of one answer, it SHALL answer 400 with `errors` holding that field's name and one sentence, and SHALL word that sentence in Dutch unless the forward asks for English. Nothing SHALL be written.
 
 #### Scenario: A day that does not exist
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testAnImpossibleDayIsRefusedOnItsFieldInDutch (phpunit)
 - GIVEN Sanne writes 31-02-2026 as the start of the period
 - WHEN the portal forwards her request
 - THEN the route answers 400 with `errors.periodeVan` "Schrijf de datum als dag-maand-jaar, bijvoorbeeld 1-3-2026." and opens no case
@@ -379,6 +381,7 @@ The declaration SHALL:
 5. stamp `migratedTo` (the case uuid) and `migratedAt`, and answer `termTimer` as the source timer.
 
 #### Scenario: A running request moves with its remaining time
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** an opencatalogi `wooRequest` WOO-2026-A1B2C3, `received` on 2026-10-05, `dueAt` 2026-11-02, no extension
 - **WHEN** the import runs on 2026-10-20
 - **THEN** a Woo case SHALL exist with `startDate` 2026-10-05, `deadline` 2026-11-02 and status "Ontvangst"
@@ -386,6 +389,7 @@ The declaration SHALL:
 - **AND** the source SHALL carry `migratedTo` with that case uuid
 
 #### Scenario: An extended, suspended request keeps both
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAnExtendedSuspendedRequestKeepsBoth + tests/Unit/Service/DeadlineExtensionLimitTest.php::testALaterExtensionOfASuspendedExtendedTermIsAConflict + tests/Unit/Controller/AssessedCaseControllerTest.php::testASecondWooExtensionAnswers409 (phpunit)
 - **GIVEN** a source request with `extensionCount` 1, `extensionReason` "Zienswijzen", status `awaiting_clarification` and `dueAt` 2026-11-23
 - **WHEN** the import runs
 - **THEN** the case term SHALL show one extension with that reason, status suspended, and `deadline` 2026-11-23
@@ -397,6 +401,7 @@ The declaration SHALL:
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0
 
 #### Scenario: A half-finished request is completed, not duplicated
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAHalfFinishedRequestIsCompletedNotDuplicated (phpunit)
 - **GIVEN** a source request whose case was written but whose timer failed to arm in the last run
 - **WHEN** the import runs again with the engine available
 - **THEN** the existing case SHALL get its timer, the source SHALL be stamped, and only one case SHALL refer to that source
