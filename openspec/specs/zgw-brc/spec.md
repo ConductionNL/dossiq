@@ -152,6 +152,7 @@ this requirement.
 - **GIVEN** an instance with `decision_schema` set and decidiq absent
 - **WHEN** a ZGW client POSTs a besluit
 - **THEN** the besluit is stored in the local schema
+- @e2e exclude covered by tests/Unit/Service/ZgwServiceDecisionToDecidiqTest.php::testWithoutDecidiqTheLocalSchemaIsUsed (phpunit)
 
 ### Requirement: The BRC reads both stores, decidiq first (REQ-BRC-023)
 

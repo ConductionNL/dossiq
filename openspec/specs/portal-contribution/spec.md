@@ -1483,6 +1483,7 @@ A case type SHALL declare, in `portalReportDeclaration`, the group whose members
 - GIVEN the package `melding-misstand` is installed
 - WHEN portaliq reads the case type "Melding van een vermoeden van een misstand"
 - THEN its declaration names the custodian group `vertrouwenspersonen`, the handler group `integriteit`, an acknowledgement term of 7 days and a feedback term of 91 days
+- @e2e exclude covered by tests/Unit/Settings/PortalReportPackageTest.php::testTheExampleCaseTypeDeclaresTheReport (phpunit)
 
 #### Scenario: A declaration without a custodian takes no reports
 - GIVEN a case type whose declaration names a handler group and no custodian group

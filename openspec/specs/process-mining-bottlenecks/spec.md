@@ -94,6 +94,7 @@ visited earlier in that case's own chronological history.
 - **WHEN** `computeCaseTransitions()` is called
 - **THEN** the `A→B` transition MUST NOT be flagged as rework
 - **AND** the `B→A` transition MUST be flagged as rework
+- @e2e exclude covered by tests/Unit/Service/ProcessMining/TransitionMatrixBuilderTest.php::testRevisitingAnEarlierStatusIsFlaggedAsRework (phpunit)
 
 #### Scenario: The matrix aggregates a transition-weighted overall rework percent
 - **GIVEN** case 1 with statuses `A, B` and case 2 with statuses `A, B, A`

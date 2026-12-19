@@ -600,6 +600,7 @@ either path.
 - **WHEN** the register JSON is read
 - **THEN** `caseSupplierInvoice` is declared and `supplierInvoice` is not, so the
   import cannot create a second schema behind the renamed row.
+- @e2e exclude covered by tests/Unit/Repair/RenameCollidingSchemaSlugsTest.php::testTheRegisterDeclaresTheNamespacedSlug (phpunit)
 
 ### Requirement: A supplier reads its own tenders, contracts and messages through portal collections (REQ-SUP-COL-01)
 
