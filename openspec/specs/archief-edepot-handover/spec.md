@@ -275,6 +275,7 @@ alone. The schema SHALL declare no schema-wide `category`, because the class
 differs per result type.
 
 #### Scenario: a closing case carries its result type's class
+@e2e exclude covered by tests/Unit/Settings/CaseArchivalCategoryDeclaredTest.php::testTheCaseCarriesTheResultTypesClass (phpunit)
 
 - **GIVEN** a result type whose `selectionListClass` is a selectielijst resultaat URL
 - **WHEN** a case closes with that result

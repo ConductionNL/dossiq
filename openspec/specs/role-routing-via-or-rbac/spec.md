@@ -209,6 +209,7 @@ role is bound to that group or the case has no team.
 - **THEN** the case's `assignedGroup` SHALL be `burgerzaken-intake`
 
 #### Scenario: A destination role without a group leaves the case unassigned
+@e2e exclude covered by tests/Unit/Service/Routing/RefusalOutcomeTest.php::testADestinationRoleWithoutAGroupLeavesTheCaseUnassigned (phpunit)
 - **GIVEN** the same destination, and the role carries no `ncGroupId`
 - **WHEN** a case of that type is refused
 - **THEN** the refusal SHALL be recorded

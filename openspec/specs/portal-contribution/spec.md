@@ -27,6 +27,7 @@ constructor dependencies — so it is inert when Portaliq is absent.
 - @e2e exclude {a provider-registry probe made by Portaliq in PHP; no dossiq page calls getAudiences(); asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testAdvertisesFiveAudiences; gap: test asserts FIVE audiences ['supplier','citizen','client','business','inspector'] while the THEN says exactly three (spec text predates REQ-PORTAL-009/REQ-SBA-001); the 'supplier' fallback is in testPrimaryAudienceFallbackIsSupplier}
 
 #### Scenario: Unserved audience contributes nothing
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testUnservedAudienceContributesNull (phpunit)
 
 - GIVEN a resolved subject whose `audience` is not one dossiq serves
 - WHEN `getContribution($subject)` is called
@@ -52,6 +53,7 @@ For `audience: 'citizen'`, `getContribution()` MUST return `mijnZaken` (`case`) 
 - THEN the manifest declares no `verzoeken` collection and no `verzoeken` page
 
 #### Scenario: Every citizen scopeField and projected field exists on its schema
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryMessageFieldIsProjectedAndOnItsSchema (phpunit)
 
 - GIVEN the citizen collections' schemas in `dossiq_register.json`
 - WHEN each collection's `scopeField` and each `fields` entry is checked against the schema properties
@@ -401,6 +403,7 @@ not reachable from each of its open statuses.
 - **THEN** the case MUST be in status Ingetrokken and the assignee MUST be told
 
 #### Scenario: An unreachable withdrawal status is refused
+@e2e exclude covered by tests/Unit/Listener/CaseTypePortalWithdrawalListenerTest.php::testAnUnreachableWithdrawalStatusIsRefusedNamingIt (phpunit)
 - **GIVEN** a functional administrator editing a case type whose workflow has no transition from Ontvangen to Ingetrokken
 - **WHEN** they save a withdrawal onto Ingetrokken while Ontvangen
 - **THEN** the save MUST be refused with a sentence naming Ingetrokken
@@ -711,6 +714,7 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - **THEN** S's permit is not returned
 
 #### Scenario: the permit card writes the plate and the visitor hours as the board
+@e2e exclude covered by tests/Unit/Portal/CitizenManifestPermitTest.php::testThePermitCardWritesThePlateAndTheHoursLeftAsTheBoard (phpunit)
 - **GIVEN** resident S holds a resident permit with plate `GZ482K` and a visitor permit with `bezoekersurenOver` 26
 - **WHEN** portaliq draws them on the theme page Parkeren
 - **THEN** `mijnVergunningen` declares `kenteken` with `format: nl-licence-plate` and `bezoekersurenOver` as a meta field with the template "Nog {value} bezoekersuren over", so the cards read "Kenteken GZ-482-K" and "Nog 26 bezoekersuren over" as board ThemeOverview draws them
@@ -787,6 +791,7 @@ While the term stands still, `legalDecisionDate` SHALL be empty: the date is not
 The Woo case type takes part by its configuration alone: its `extensionPeriod` is `P14D` (Woo art. 4.4 lid 2, two weeks), and its extension reason is the reason the handler gives when extending.
 
 #### Scenario: A paused term says why and gives no date
+@e2e exclude covered by tests/Unit/Service/Term/ApplicantTermNoteTest.php::testAPausedTermSaysWhyAndGivesNoDate (phpunit)
 - **GIVEN** a Woo case with an open `aanvullingsverzoek` asked on 6 October 2026
 - **WHEN** the case is saved
 - **THEN** `termNote` reads "De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zodra wij uw antwoord hebben."
@@ -837,6 +842,7 @@ An `aanvullingsverzoek` SHALL accept the kind `verduidelijking` on a case of the
 - **AND** the term of the case stands still
 
 #### Scenario: A clarification is refused on another case type
+@e2e exclude covered by tests/Unit/Listener/CaseTypePortalWithdrawalListenerTest.php::testATargetOfAnotherTypeIsRefused (phpunit)
 - **GIVEN** a case of the type Omgevingsvergunning
 - **WHEN** a request of kind `verduidelijking` is created on it
 - **THEN** it is refused and nothing is stored
@@ -1135,6 +1141,7 @@ Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `clien
 - THEN the answer is 200 with `paymentState` `paid`
 
 #### Scenario: an unreadable ledger is not "nothing owed"
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testAnUnreadableLedgerIsAnsweredAsStaleNotAsNothingOwed (phpunit)
 
 - GIVEN shillinq is not installed or its leaf fails
 - WHEN portaliq asks `feeStatus`
@@ -1213,6 +1220,7 @@ A role row's `genericRole` MUST be copied from its role type's `genericRole` in 
 - @e2e exclude covered by PHPUnit `SharedCaseCollectionTest` (the `when` condition) and `RoleGenericRoleStampListenerTest`
 
 #### Scenario: a typed generic role is replaced
+@e2e exclude covered by tests/Unit/Listener/RoleGenericRoleStampListenerTest.php::testATypedGenericRoleIsReplaced (phpunit)
 
 - GIVEN a role row saved with role type "Belanghebbende" and `genericRole` `co_initiator` in its payload
 - WHEN the row is stored
@@ -1220,6 +1228,7 @@ A role row's `genericRole` MUST be copied from its role type's `genericRole` in 
 - @e2e exclude pre-persist hook, covered by PHPUnit `RoleGenericRoleStampListenerTest`
 
 #### Scenario: an unreadable role type fails closed
+@e2e exclude covered by tests/Unit/Listener/RoleGenericRoleStampListenerTest.php::testAnUnreadableRoleTypeFailsClosed (phpunit)
 
 - GIVEN the role type of a role row cannot be read
 - WHEN the row is stored
@@ -1244,6 +1253,7 @@ When a case is received (created outside draft, or a draft sent) carrying `coApp
 - THEN no second row is written
 
 #### Scenario: a case type without a co-applicant role seats nobody
+@e2e exclude covered by tests/Unit/Service/People/CoApplicantSeatTest.php::testWithoutACoApplicantRoleTypeNobodyIsSeated (phpunit)
 
 - GIVEN no role type of generic role `co_initiator` for the case type or the instance
 - WHEN a case naming a co-applicant is received
@@ -1279,6 +1289,7 @@ save MUST go on as written.
 - @e2e exclude pre-persist hook, covered by PHPUnit `CaseTypeStatusActionKeysListenerTest` and `ZuiddrechtOmgevingsvergunningStatusActionsTest`
 
 #### Scenario: A key that names no status adds nothing
+@e2e exclude covered by tests/Unit/Listener/Support/StatusActionKeysTest.php::testWhatNamesNoStatusAddsNothing (phpunit)
 - GIVEN a case type without a status named or with role `ingetrokken`
 - WHEN it is saved with `portalStatusActions: {"ingetrokken": {...}}`
 - THEN it is stored as written
@@ -1299,6 +1310,7 @@ names the day the answer is asked by.
 A case type MAY declare `portalJointFiling` with `label` (required for the start point to be offered), `summary` and `nameLabel`. An update of a case type that declares it MUST be refused with a 422 carrying code `caseType.portalJointFilingWithoutCoApplicantRole` when no role type of generic role `co_initiator` would seat the co-applicant: neither the case type's own nor the instance-wide one, the same choice the seat makes (REQ-PORTAL-032). A new case type MUST NOT be judged on its create, because in an import its role types are stored after it; its next update is judged.
 
 #### Scenario: a joint filing without a co-applicant role type is refused
+@e2e exclude covered by tests/Unit/Listener/CaseTypePortalJointFilingListenerTest.php::testAJointFilingWithoutACoApplicantRoleTypeIsRefused (phpunit)
 
 - GIVEN case type "Omgevingsvergunning regulier" whose only role type is "Belanghebbende" (generic role `stakeholder`) and no instance-wide `co_initiator` role type
 - WHEN an editor saves it with `portalJointFiling` label "Samen een vergunning aanvragen"
@@ -1313,6 +1325,7 @@ A case type MAY declare `portalJointFiling` with `label` (required for the start
 - @e2e exclude covered by PHPUnit `CaseTypePortalJointFilingListenerTest::testTheCaseTypesOwnCoApplicantRoleTypeLetsItThrough` and `::testTheInstanceWideCoApplicantRoleTypeLetsItThrough`
 
 #### Scenario: another case type's co-applicant role type does not count
+@e2e exclude covered by tests/Unit/Listener/CaseTypePortalJointFilingListenerTest.php::testAnotherCaseTypesCoApplicantRoleTypeDoesNotCount (phpunit)
 
 - GIVEN a `co_initiator` role type that belongs to another case type
 - WHEN the regulier case type is saved with `portalJointFiling`
@@ -1331,6 +1344,7 @@ A case type MAY declare `portalJointFiling` with `label` (required for the start
 The citizen contribution MUST offer one create action per current case type that declares `portalJointFiling` with a label (not a draft, not superseded; one per identifier), and none when no case type declares it. The action MUST be built like the resident's other filings that open a case (audiences `citizen` and `client`, register `dossiq`, schema `case`, `scopeField` `portalSubject`), at `minTrust` `substantial`, with the case type stamped in `defaults` and the declared `label` and `summary`. It MUST declare portaliq's `namedResident` step (portaliq REQ-RSP-017) with `bsnField` `coApplicantBsn`, `subjectField` `coApplicantSubject` and `nameField` `coApplicantName`, list `coApplicantBsn` and `coApplicantName` as client fields with `coApplicantBsn` required, and label the name field with `nameLabel` ("Naam van de mede-aanvrager" when empty). `coApplicantSubject` MUST NOT be a client field: only portaliq's server writes it. `coApplicantBsn` is a form field only; portaliq removes it from the body before the write and the case schema has no property for it, so Dossiq never receives the number. The action id is `startJointCase` followed by the case type's identifier in camel case, or its id when it has no identifier.
 
 #### Scenario: no case type declares it
+@e2e exclude covered by tests/Unit/Portal/JointFilingActionTest.php::testNoActionIsOfferedWhenNoCaseTypeDeclaresIt (phpunit)
 
 - GIVEN no case type declares `portalJointFiling`
 - WHEN portaliq reads Dossiq's citizen contribution
@@ -1343,6 +1357,7 @@ The citizen contribution MUST offer one create action per current case type that
 - THEN it carries one create action `startJointCaseOmgevingsvergunningRegulier` at trust `substantial`, with `defaults.caseType` the current version, and `namedResident` over `coApplicantBsn`, `coApplicantSubject` and `coApplicantName`
 
 #### Scenario: the co-applicant's subject is never a client field
+@e2e exclude covered by tests/Unit/Portal/JointFilingActionTest.php::testTheCoApplicantSubjectIsNeverAClientField (phpunit)
 
 - GIVEN that action
 - WHEN its fields are read

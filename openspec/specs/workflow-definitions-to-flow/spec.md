@@ -30,6 +30,7 @@ has none.
   nodes and no way between them looks like a migration that worked
 
 #### Scenario: A wildcard source is skipped
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testAWildcardSourceIsSkipped (phpunit)
 
 - **GIVEN** a transition whose `fromStatus` is `*`
 - **WHEN** the template is projected

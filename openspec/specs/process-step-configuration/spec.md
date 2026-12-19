@@ -153,6 +153,7 @@ was missing.
 - **THEN** the advice task SHALL exist on one and not the other
 
 #### Scenario: an unresolvable form refuses publication
+@e2e exclude covered by tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnresolvableFormRefusesPublication (phpunit)
 
 - **GIVEN** a case type whose task names a form that does not exist
 - **WHEN** it is published

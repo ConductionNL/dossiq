@@ -27,6 +27,7 @@ Parkweg"). A recorded row's meta line SHALL carry the case number and the time o
 task "bij 2026-4836 · 11:15"). What cannot be read is left out of the line; the row stays.
 
 #### Scenario: A task names its case
+@e2e exclude covered by tests/Unit/Service/Queue/EndOfDayRowMetaTest.php::testATaskNamesTheCaseItIsOn (phpunit)
 
 - **GIVEN** Pieter opened the task "Advies boomdeskundige beoordelen" on case 2026-4839 "Kapvergunning essen Parkweg" today
 - **WHEN** he opens "Dag afsluiten"

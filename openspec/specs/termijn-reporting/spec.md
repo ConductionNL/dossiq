@@ -160,6 +160,7 @@ be counted under `unresolved`, and the report SHALL list those instance ids in
 `metadata.unresolvedInstances`. No term SHALL be counted under `unknown`.
 
 #### Scenario: Woo terms are reported under the Woo case type
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testWooTermsAreGroupedUnderTheWooCaseType (phpunit)
 - **GIVEN** three Woo cases and two omgevingsvergunning cases, each with a term instance in 2026 Q4
 - **WHEN** GET `/api/termijn/reports/kwartaal?period=2026-Q4` is called
 - **THEN** `perType` SHALL hold the Woo request case type with `totaal` 3 and the omgevingsvergunning type with `totaal` 2
@@ -179,6 +180,7 @@ and `suspended`, and `metShare` (met over met plus missed, as a percentage with 
 existing keys SHALL keep their meaning, because the dashboard reads them.
 
 #### Scenario: Met, missed, running and suspended for Woo
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testMetMissedRunningAndSuspendedAreCounted (phpunit)
 - **GIVEN** in 2026 Q4 four Woo terms: one completed on time, one completed two days late, one running and one suspended for clarification
 - **WHEN** the quarterly report is generated for 2026-Q4
 - **THEN** the Woo case type SHALL report `received` 4, `met` 1, `missed` 1, `running` 1, `suspended` 1 and `metShare` 50.0

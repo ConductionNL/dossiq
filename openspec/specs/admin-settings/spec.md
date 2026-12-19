@@ -1051,6 +1051,7 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **AND** the KCC row SHALL read Configured on the next page load
 
 #### Scenario: Without integriq nothing is sent and nothing breaks
+@e2e exclude covered by tests/Unit/Service/IntegrationStatusServiceTest.php::testWithoutIntegriqNothingIsSentOrLogged (phpunit)
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin's page reads the Nextcloud Mail accounts
@@ -1443,6 +1444,7 @@ Rows: `11.24` (dossiq matrix).
 The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
 
 #### Scenario: An app installed under its former id
+@e2e exclude covered by tests/Unit/Settings/DependencyAppsTest.php::testAnAppFoundUnderItsFormerIdNamesThatId (phpunit)
 
 - **GIVEN** an instance that has integriq installed as `openconnector`
 - **WHEN** an administrator opens Integrations
@@ -1534,6 +1536,7 @@ case number the administrator gives. Only an administrator SHALL read or change 
 - **THEN** the row shows the shipped wording again
 
 #### Scenario: a preview with a case
+@e2e exclude covered by tests/Unit/Service/Notification/ResidentNoticeTextsTest.php::testPreviewFillsTheCaseNumber (phpunit)
 
 - **GIVEN** the editor of a row is open
 - **WHEN** the administrator previews it with case number 2026-0110

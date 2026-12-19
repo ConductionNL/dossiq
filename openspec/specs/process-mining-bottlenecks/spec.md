@@ -159,6 +159,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
   data
 
 #### Scenario: A controllers-group member receives the report
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportAllowsControllersGroupMember (phpunit)
 - **GIVEN** an authenticated user in the `controllers` group (not an NC
   admin)
 - **WHEN** they call `GET /api/reports/process-mining`
@@ -179,6 +180,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **AND** the page MUST show that sentence and no Download action
 
 #### Scenario: An invalid from/to date is rejected
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportRejectsInvalidFromDate (phpunit)
 - **GIVEN** an authenticated coordinator
 - **WHEN** they call `GET /api/reports/process-mining?from=not-a-date`
 - **THEN** the response MUST be `400 Bad Request`

@@ -65,6 +65,7 @@ After the removal release, `lib/Service/Cmmn/` SHALL NOT exist and no file under
 - @e2e exclude structural invariant over source files; asserted by the PHPUnit structural test, no browser surface exists
 
 #### Scenario: The retired code is gone
+@e2e exclude covered by tests/Unit/Service/CmmnRetirementTest.php::testTheRetiredCodeIsGone (phpunit)
 
 - **GIVEN** the removal release
 - **WHEN** the tree is searched for the nine runtime classes, the controller, `cmmnApi.js`, the two Vue components and their registry and manifest entries

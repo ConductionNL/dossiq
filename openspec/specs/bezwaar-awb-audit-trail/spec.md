@@ -69,6 +69,7 @@ the write throws, the act SHALL NOT be reported as done.
 - **AND** the `hearingSession` it saved SHALL be deleted
 
 #### Scenario: A signed advice is recorded before the status moves
+@e2e exclude covered by tests/Unit/Service/Objection/AdvisoryCommitteeServiceTest.php::testASignedAdviceIsRecordedBeforeTheStatusMoves (phpunit)
 - **GIVEN** an advice request in deliberation with its advice content complete
 - **WHEN** the chair moves it to `advice-issued` and the status write then fails
 - **THEN** the trail SHALL hold `dossiq.bezwaar.advice-signed-by-chair` followed by `dossiq.bezwaar.advice-signed-by-chair-not-applied`

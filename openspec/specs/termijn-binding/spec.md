@@ -237,6 +237,7 @@ declares its own `plannedLeadTime` SHALL keep it.
 - **THEN** a term instance of kind `planned` SHALL be bound ending 56 calendar days after the start, rolled off a closed day
 
 #### Scenario: The case type's own planned lead time wins
+@e2e exclude covered by tests/Unit/Service/CaseTermsServicePlannedDefinitionTest.php::testTheCaseTypesOwnPlannedLeadTimeWins (phpunit)
 
 - **GIVEN** a case type declaring `plannedLeadTime` of 10 days and a `planned` definition of 56 days
 - **WHEN** a case of that type is created
@@ -292,6 +293,7 @@ term.
 - **AND** a `TermijnGebeurtenis` of type `start` SHALL be recorded with the term's start as its moment and "AWB 4:13" as its basis
 
 #### Scenario: TermijnDefinitie versioning does not affect existing instances
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testExistingTermijnInstanceRetainsOriginalDefinitieAfterVersionBump (phpunit)
 
 - **GIVEN** a `TermijnDefinitie` is updated (e.g. duration 56 → 70 days)
 - **WHEN** the change takes effect

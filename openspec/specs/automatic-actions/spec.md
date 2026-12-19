@@ -197,6 +197,7 @@ as the user who made the move. An answer stored as JSON list or map text SHALL b
 - **THEN** `{{answers.handelsnamen}}` SHALL resolve to the list `["A", "B"]`
 
 #### Scenario: A multi-value answer stored as JSON text is a list
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testAMultiValueAnswerStoredAsJsonTextIsAList (phpunit)
 
 - **GIVEN** the edit form stored the trade names as `{"name": "handelsnamen", "value": "[\"Bakkerij De Gouden Korst\",\"De Gouden Korst Banket\"]"}`
 - **WHEN** the transition's `writeObject` action runs

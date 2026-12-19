@@ -62,6 +62,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 - **AND** the link is a related case on both sides, the original case being the klacht's subject (aard `onderwerp`); a link the caller may not write is logged and the klacht still stands
 
 #### Scenario: The seeded complaint action names a shipped case type
+@e2e exclude covered by tests/Unit/Service/QuickActionComplaintFindsAShippedCaseTypeTest.php::testTheSeededComplaintActionNamesAShippedCaseType (phpunit)
 - **GIVEN** a fresh install with the default KCC seed
 - **WHEN** the quick action `kcc-qa-klacht-registreren` is read
 - **THEN** its `targetCaseType` is `klacht-behandeling`, an identifier the register ships

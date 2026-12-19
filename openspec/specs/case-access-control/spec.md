@@ -387,6 +387,7 @@ an administrator removes afterwards is not put back.
 An act on a case that writes to a register the handler holds no rights on (publishing a decision into OpenCatalogi, withdrawing it) SHALL run as the system, and only after dossiq has checked that the caller is the case's handler and that the case is at the act's step. A caller who is not the handler SHALL be refused with 403, and a case not at the step with 422, both with a sentence in the reader's language. Neither refusal SHALL reach the write, and neither SHALL answer 500.
 
 #### Scenario: The handler publishes the decision
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testTheHandlerPublishesAsTheSystem (phpunit)
 
 - **GIVEN** a Woo request whose decision is ready to publish, claimed by Thomas
 - **WHEN** Thomas presses Publiceren (Woo)
@@ -467,6 +468,7 @@ Every role dossiq provisions SHALL state which acts it allows. The admin setting
 Rows: `13.1` (dossiq matrix).
 
 #### Scenario: An auditor reads but does not change
+@e2e exclude covered by tests/Unit/Service/Access/RoleActsTest.php::testAnAuditorReadsButDoesNotChange (phpunit)
 - **GIVEN** a user whose only role is auditors
 - **WHEN** they try to move a case to another status
 - **THEN** the move is refused and the admin settings list reading the audit log as what auditors may do

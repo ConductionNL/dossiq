@@ -152,6 +152,7 @@ number. The content of the other domain's case SHALL stay unreadable.
 - **AND** it SHALL return no content of that case
 
 #### Scenario: Nothing leaks through the projection
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testNothingLeaksThroughTheProjection (phpunit)
 
 - **GIVEN** the same lookup
 - **WHEN** the returned fields are enumerated
@@ -174,6 +175,7 @@ answer what was looked up about a person.
 - **AND** the refusal SHALL say that a ground is required
 
 #### Scenario: The ground is written with the answer
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testTheGroundIsWrittenWithTheAnswer (phpunit)
 
 - **GIVEN** a lookup performed on a chosen ground
 - **WHEN** the log is read
@@ -204,6 +206,7 @@ organisation as well.
 - **AND** the refusal SHALL say that consent for this receiver is missing
 
 #### Scenario: Consent that has lapsed does not cover the hand-off
+@e2e exclude covered by tests/Unit/Service/CaseTransferConsentGateTest.php::testConsentThatHasLapsedDoesNotCover (phpunit)
 
 - **GIVEN** a consent whose period ended last month
 - **WHEN** the same hand-off is attempted
@@ -252,6 +255,7 @@ The household endpoints SHALL answer only to a reader in `dossiq-sensitive` who
 may read the case. Administering the instance SHALL NOT open a household.
 
 #### Scenario: an administrator outside the group
+@e2e exclude covered by tests/Unit/Controller/HouseholdCasesControllerTest.php::testAnAdministratorOutsideTheSensitiveGroupIsRefused (phpunit)
 - GIVEN an instance administrator who is not in `dossiq-sensitive`
 - WHEN they ask for a case's household cases or look the household up
 - THEN they are refused with 403 `household-not-allowed`

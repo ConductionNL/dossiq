@@ -94,6 +94,7 @@ citizen to see.
 - **THEN** it SHALL carry the kenmerk and the end date of the term
 
 #### Scenario: a field the citizen may not see is not quoted back
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAFieldTheCitizenMayNotSeeIsNotQuotedBack (phpunit)
 
 - **GIVEN** a case carrying a field marked not visible to the citizen
 - **WHEN** the ontvangstbevestiging is rendered
@@ -319,6 +320,7 @@ A letter to a requester (the receipt, an extension notice, a transfer notice) SH
 Every letter to a requester rendered from a term template (the receipt, the information request, the reminder on a paused term, the inadmissibility letter, the transfer notice, the default notice and the penalty payment) SHALL name the case by its case number in the title and in the body. When the reference a caller hands over is a case UUID, the number SHALL be read from that case. A reference that is already a number SHALL be used as written. The opt-out link and the delivery record SHALL keep the case UUID.
 
 #### Scenario: The information request names the case number when handed the UUID
+@e2e exclude covered by tests/Unit/Service/TermNotificationServiceTest.php::testALetterHandedTheCaseUuidNamesTheCaseNumber (phpunit)
 - **GIVEN** a case with identifier `2026-0018` and a caller that passes the case UUID as `case`
 - **WHEN** the information request is sent
 - **THEN** the title SHALL read "Wij hebben nog iets nodig voor zaak 2026-0018"
@@ -446,6 +448,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **AND** the result SHALL carry no `messageId`
 
 #### Scenario: Digital post is accepted
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderChannelsTest.php::testDigitalPostCategories (phpunit)
 - **GIVEN** a requester with a BSN and integriq answering `DigitalPostSendRequestedEvent` with a tracked message id `ip-123`
 - **WHEN** dossiq sends a stage notice
 - **THEN** the delivery result SHALL have `status` `sent`, channel `digital-post` and `messageId` `ip-123`
@@ -592,6 +595,7 @@ record SHALL be written by the same code that called the transport, from the tra
 The case schema SHALL declare every one of these keys.
 
 #### Scenario: Stage notices are each stored with their own result
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testEachStageNoticeIsStoredWithItsOwnResult (phpunit)
 - **GIVEN** a Woo case moving from "Ontvangen" to "Zoeken documenten" and then to "Beoordelen"
 - **WHEN** each status change sends its declared stage notice
 - **THEN** `outboundCommunications` SHALL hold one record per notice, each with its own `status` and `messageId`

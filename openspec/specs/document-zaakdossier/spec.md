@@ -547,6 +547,7 @@ row carrying the document, the case, the party and the role `afzender` or
 written.
 
 #### Scenario: Two recipients give two dispatch rows
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/CorrespondentWriterTest.php::testTwoAddresseesGiveTwoDispatchRows (phpunit)
 
 - **GIVEN** an outgoing document on a case with two parties addressed
 - **WHEN** the correspondents are written
@@ -662,6 +663,7 @@ the chosen keyword.
 - **AND** clearing the filter SHALL show both
 
 #### Scenario: The keyword property is English
+@e2e exclude covered by tests/Unit/Settings/DocumentsOfTheCaseSchemaTest.php::testTheKeywordPropertyIsEnglishEverywhereInTheFile (phpunit)
 
 - **GIVEN** the imported `informatieobject` schema
 - **WHEN** you read its properties

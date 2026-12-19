@@ -20,6 +20,7 @@ purpose SHALL keep the case closed. A case whose case type lists no categories S
 - **THEN** an audit trail entry `dossiq.case.access-purpose` with reader pieter, the time, purpose handling and categories health is on the case, and the case opens
 
 #### Scenario: The purpose cannot be written
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testRefusesTheOpenWhenThePurposeCannotBeWritten (phpunit)
 
 - **GIVEN** OpenRegister refuses the audit write
 - **THEN** the endpoint answers 503 and the case stays closed

@@ -16,6 +16,7 @@ and description the case type gives it, `available: false` and a reason until a 
 - **THEN** `remedies` holds `objection`, "Bezwaar registreren", not available, with the reason
 
 #### Scenario: After the decision went out
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseRemedyChoicesTest.php::testAfterTheDecisionWentOutTheRemedyIsAvailable (phpunit)
 
 - **GIVEN** the case's `decisionSentOn` is set
 - **THEN** the objection is available
