@@ -225,6 +225,7 @@ parent SHALL NOT be deletable while any sub-case still names it.
 - **AND** the queued job SHALL detach the sub-cases as the background service account
 
 #### Scenario: A parent with few sub-cases is unlinked in the request
+@e2e exclude covered by tests/Unit/Controller/SubCaseUnlinkControllerTest.php::testASmallUnlinkStaysInTheRequest (phpunit)
 
 - **GIVEN** a parent case with 3 sub-cases
 - **WHEN** the caller asks to unlink its sub-cases

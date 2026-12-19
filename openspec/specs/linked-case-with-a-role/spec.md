@@ -76,6 +76,7 @@ caller's input by name; a missing input MUST refuse the cascade before anything
 is written. The caller MUST hold mutation access to the target's case.
 
 #### Scenario: A cascade freezes the target and its dependents
+@e2e exclude covered by tests/Unit/Service/Relation/OutcomeCascadeTest.php::testTheTargetAndItsDependentsAreWritten (phpunit)
 - **GIVEN** cascade `hold` that sets target `status` to `held` and dependents' `status` to `paused`
 - **WHEN** it runs on target T with two dependents
 - **THEN** T and both dependents MUST carry the new status

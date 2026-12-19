@@ -90,6 +90,7 @@ capability SHALL NOT know what kind of document it numbers.
 - **AND** numbering the same set again SHALL print the same numbers
 
 #### Scenario: A filename sorts like the number
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testFilename (phpunit)
 
 - **GIVEN** a document numbered 1 in a series of width 2, titled `First letter`, stored as a `.docx`
 - **WHEN** its export filename is made

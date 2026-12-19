@@ -231,6 +231,7 @@ than report a sub-case that inherited nothing.
 - **THEN** the sub-case SHALL carry both values and the relation SHALL record that it inherited them
 
 #### Scenario: a value the sub-case already carries is its own
+@e2e exclude covered by tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAValueTheChildAlreadyCarriesIsNotOverwritten (phpunit)
 
 - **GIVEN** that parent
 - **WHEN** a sub-case is created with a confidentiality of its own
