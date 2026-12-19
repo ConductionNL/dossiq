@@ -890,6 +890,7 @@ unit-pinned (TaskCompletionResumeListenerTest).
 
 #### Scenario: A task without a run resumes nothing
 
+@e2e exclude covered by tests/Unit/Listener/TaskCompletionResumeListenerTest.php::testATaskWithNoRunResumesNothing (phpunit)
 - **WHEN** a task recording no run is completed
 - **THEN** the task is completed normally
 - **AND** no run is resumed and no error is raised
