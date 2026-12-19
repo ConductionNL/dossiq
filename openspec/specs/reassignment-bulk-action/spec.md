@@ -15,7 +15,6 @@ The rows SHALL share one batch identifier, so a selection remains recoverable
 as a single act.
 
 #### Scenario: The selected cases move
-@e2e exclude covered by tests/Unit/Service/Support/CaseAssigneeWriterTest.php::testTheCaseMovesAndTheMoveIsLogged (phpunit)
 
 - **GIVEN** two cases and a receiving handler
 - **WHEN** the selection is reassigned
