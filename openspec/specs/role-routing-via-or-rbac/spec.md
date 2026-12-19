@@ -73,6 +73,7 @@ make this group decision.
 - THEN the group gate MUST pass and execution proceeds to guard evaluation
 
 #### Scenario: Empty authorization is open and admins bypass
+@e2e exclude covered by tests/Unit/Service/StatusTransitionGroupAuthTest.php::testEmptyAuthorizationIsOpen (phpunit)
 
 - GIVEN a transition with an empty or absent `authorization` list
 - WHEN any authenticated user executes it

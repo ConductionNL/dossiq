@@ -54,6 +54,7 @@ case type it opens are configuration on the case type.
 - **THEN** it SHALL answer 409 and no case SHALL be opened
 
 #### Scenario: A case type without a remedy case type
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testNoRemedyCaseTypeAnswers409 (phpunit)
 - **GIVEN** a decided case whose case type names no `remedy.caseType`
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer 409 and no case SHALL be opened
