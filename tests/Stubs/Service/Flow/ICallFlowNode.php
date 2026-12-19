@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * A flow node in the parameter-object form.
  *
- * @spec openspec/specs/flow-nodes/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 interface ICallFlowNode extends IFlowNode {
 	/**
@@ -50,7 +50,7 @@ interface ICallFlowNode extends IFlowNode {
 	 *
 	 * @return array The output items.
 	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function execute(FlowNodeCall $call): array;
 }//end interface
