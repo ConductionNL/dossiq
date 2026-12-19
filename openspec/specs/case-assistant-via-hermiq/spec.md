@@ -112,6 +112,7 @@ keyboard affordance or a typed format in its contract.
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for speech recognition code
 - **THEN** none SHALL be found
+- @e2e exclude covered by tests/Unit/Architecture/DeclaredToolAssumesNoTypingTest.php::testDossiqShipsNoRecogniser (phpunit)
 
 #### Scenario: a tool that assumes typing fails the build
 

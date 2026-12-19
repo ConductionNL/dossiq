@@ -190,6 +190,7 @@ performed.
 - **WHEN** `isAuthorized()` is called
 - **THEN** the conflict check MUST be treated as indeterminate and deny, rather
   than silently skipped
+- @e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testMissingConflictServiceDeniesRatherThanSkips (phpunit)
 
 #### Scenario: BSN values are never logged or returned
 

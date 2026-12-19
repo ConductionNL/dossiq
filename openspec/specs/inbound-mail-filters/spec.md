@@ -265,6 +265,7 @@ intake log.
 - **GIVEN** a sender blocked in dossiq
 - **WHEN** they mail a colleague on the same instance
 - **THEN** that message SHALL be unaffected
+- @e2e exclude covered by tests/Unit/Service/Email/SenderBlocklistTest.php::testBlockingInDossiqDoesNotBlockTheMailbox (phpunit)
 
 ### Requirement: A junk verdict comes from a rule somebody can read (REQ-IMF-10)
 
