@@ -65,6 +65,7 @@ receipt, a status change and a term event. A kind SHALL declare a
 follow-up only when every entry of that kind needs an answer.
 
 #### Scenario: declaring twice changes nothing
+@e2e exclude covered by tests/Unit/Repair/DeclareTimelineKindsTest.php::testRunningTwiceChangesNothing (phpunit)
 
 - **GIVEN** an instance where the kinds are already declared
 - **WHEN** the repair step runs again
