@@ -119,6 +119,7 @@ reason a suspended clock is suspended for and the reminders sent under it.
 - **THEN** it SHALL say waiting on the applicant for 9 days, chased 2 times
 
 #### Scenario: A case nobody waits on carries no sentence
+@e2e exclude covered by tests/Unit/Service/Queue/AssignedCasesWaitingTest.php::testACaseNobodyWaitsOnCarriesNoSentence (phpunit)
 
 - **GIVEN** a case that is ours to move
 - **WHEN** the queue is read

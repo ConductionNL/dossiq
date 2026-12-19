@@ -85,6 +85,7 @@ and MUST flag a transition as rework when its target status was already
 visited earlier in that case's own chronological history.
 
 #### Scenario: A linear progression has no rework transitions
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTransitionsNoReworkOnLinearProgression (phpunit)
 - **GIVEN** a case whose statuses, in order, are `A`, `B`, `C`
 - **WHEN** `computeCaseTransitions()` is called
 - **THEN** neither the `A→B` nor `B→C` transition MUST be flagged as rework
@@ -97,6 +98,7 @@ visited earlier in that case's own chronological history.
 - @e2e exclude covered by tests/Unit/Service/ProcessMining/TransitionMatrixBuilderTest.php::testRevisitingAnEarlierStatusIsFlaggedAsRework (phpunit)
 
 #### Scenario: The matrix aggregates a transition-weighted overall rework percent
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTransitionMatrixAggregatesReworkPercent (phpunit)
 - **GIVEN** case 1 with statuses `A, B` and case 2 with statuses `A, B, A`
   (three transitions total, one of them rework)
 - **WHEN** `computeTransitionMatrix()` is called

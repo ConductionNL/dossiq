@@ -76,6 +76,7 @@ An administrator SHALL issue a consumer, its shared secret, API key or certifica
 Dossiq SHALL name, in the administration overview, every OpenRegister API consumer that has no Nextcloud user, an unknown user or a disabled user. A ZGW call runs as its consumer's user (REQ-PAA-01); a consumer without one reads OpenRegister as nobody, and reads nothing once OpenRegister requires a signed-in caller for a schema without its own rule (openregister change `rbac-default-authenticated`). The check SHALL warn, never block a call.
 
 #### Scenario: Every consumer has an enabled user
+@e2e exclude covered by tests/Unit/SetupCheck/ApiConsumerUserCheckTest.php::testEveryConsumerWithAnEnabledUserPasses (phpunit)
 
 - **GIVEN** OpenRegister holds the consumer "Zaakportaal" linked to the enabled user "portal-bot"
 - **WHEN** the administrator opens the administration overview
