@@ -98,6 +98,7 @@ Once a person recorded `unmigrated = 0` (7 Dec 2026, the demo host), `TenantMigr
 `TenantMigrationService`.
 
 #### Scenario: Nothing under lib names the migration
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoClassUnderLibNamesTenantMigrationService (phpunit)
 - **GIVEN** development after task 6.4
 - **WHEN** the files under `lib/` and `appinfo/info.xml` are read
 - **THEN** no file SHALL name `TenantMigrationService`
