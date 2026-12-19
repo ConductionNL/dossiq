@@ -119,6 +119,7 @@ naming the field.
 - **THEN** it SHALL be created
 
 #### Scenario: required before complete is not required before creation
+@e2e exclude covered by tests/Unit/Service/IntakeRequirementsTest.php::testAFieldRequiredBeforeCompletionDoesNotRefuseTheCreation (phpunit)
 
 - **GIVEN** a case type requiring the applicant's address before completion
 - **WHEN** a handler creates a case without it
