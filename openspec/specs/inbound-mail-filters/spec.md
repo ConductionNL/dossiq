@@ -144,6 +144,7 @@ absent. DKIM SHALL come from Nextcloud Mail's DKIM service. dossiq SHALL
 NOT report `unavailable` as `pass`.
 
 #### Scenario: an unsigned message is not reported as authenticated
+@e2e exclude covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php::testAnUnsignedMessageIsNotReportedAsAuthenticated (phpunit)
 
 - **GIVEN** a message with no authentication-results header
 - **WHEN** intake runs
@@ -151,6 +152,7 @@ NOT report `unavailable` as `pass`.
 - **AND** neither SHALL be `pass`
 
 #### Scenario: a signed message passes
+@e2e exclude covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php::testASignedMessagePasses (phpunit)
 
 - **GIVEN** a message whose headers carry SPF pass, DKIM pass and DMARC pass
 - **WHEN** intake runs
@@ -381,6 +383,7 @@ selected account holds.
 - **THEN** the instance default account SHALL be used
 
 #### Scenario: an unresolvable account refuses publication
+@e2e exclude covered by tests/Unit/Service/Email/SenderIdentityPerCaseTypeTest.php::testAnUnresolvableAccountRefusesPublication (phpunit)
 
 - **GIVEN** a case type declaring an account that does not resolve
 - **WHEN** it is published
