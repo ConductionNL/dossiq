@@ -6,7 +6,7 @@
  * that page has no way back to case types, object types, organisations or
  * departments. The "Settings" crumb stays as text, as the boards draw it.
  *
- * @spec openspec/specs/page-header/spec.md#requirement-a-list-dashboard-or-settings-page-can-show-a-breadcrumb-and-a-meta-note
+ * @spec exclude the page header and its breadcrumb are specified in nextcloud-vue (page-header); this test pins dossiq's use of it.
  */
 
 import fs from 'fs'

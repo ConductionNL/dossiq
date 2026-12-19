@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\EventDispatcher\Event;
 /**
  * One email a flow sent, with who, what and on whose behalf.
  *
- * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 class FlowEmailSentEvent extends Event {
 
@@ -67,7 +67,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string|null The register id, or null.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getRegister(): ?string {
 		return $this->item->register;
@@ -78,7 +78,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string|null The schema id, or null.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getSchema(): ?string {
 		return $this->item->schema;
@@ -89,7 +89,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string|null The uuid, or null when the item is not an object.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getObjectUuid(): ?string {
 		return $this->item->objectUuid;
@@ -100,7 +100,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string The address or uid.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getRecipient(): string {
 		return $this->message->recipient;
@@ -111,7 +111,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string `user` or `external`.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getChannelKind(): string {
 		return $this->message->channelKind;
@@ -122,7 +122,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string The subject.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getSubject(): string {
 		return $this->message->subject;
@@ -133,7 +133,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string The body.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getBody(): string {
 		return $this->message->body;
@@ -144,7 +144,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string|null The flow id, or null outside a stored run.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getFlowId(): ?string {
 		return $this->origin->flowId;
@@ -155,7 +155,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string|null The run uuid, or null outside a stored run.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getRunId(): ?string {
 		return $this->origin->runId;
@@ -166,7 +166,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getStepName(): string {
 		return $this->origin->stepName;
@@ -177,7 +177,7 @@ class FlowEmailSentEvent extends Event {
 	 *
 	 * @return string The acting user's uid.
 	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getActingUser(): string {
 		return $this->origin->actingUser;

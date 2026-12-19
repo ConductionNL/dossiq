@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 /**
  * One request to restrict a file, before its principals and reason are checked.
  *
- * @spec openspec/specs/file-actions/spec.md#requirement-a-file-in-an-objects-folder-can-carry-a-read-restriction-req-pfrr-001
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class FileRestrictionRequest {
 	/**
@@ -39,7 +39,7 @@ final class FileRestrictionRequest {
 	 * @param array<int, mixed> $groups Group ids that keep access, unchecked.
 	 * @param string            $reason Why the file is restricted, untrimmed.
 	 *
-	 * @spec openspec/specs/file-actions/spec.md#requirement-a-file-in-an-objects-folder-can-carry-a-read-restriction-req-pfrr-001
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		public readonly int $fileId,

@@ -74,6 +74,8 @@ dossiq is the decision 2b satellites, for the go-live check.
 - `lib/Service/TenantQuotaService.php`
 - `lib/Service/TenantBillingService.php`
 - `lib/Controller/TenantBillingController.php` (gate 23 rules: 4)
+- `lib/Service/Tenant/TenantBillingOverview.php` (gate 23 rules: 4)
+- `lib/Service/Tenant/TenantPackageStanding.php` (gate 23 rules: 4)
 
 Branding, domain, locale and feature flags have no column on the organisation.
 Billing is shillinq's domain, not OpenRegister's. `TenantBillingController`
@@ -95,11 +97,32 @@ Neither chooses a tenant; both read OpenRegister's choice.
 ### Membership, role and mandate lookups, kept until they move to OpenRegister (Q2)
 
 - `lib/Service/TenantAuthenticationService.php` (gate 23 rules: 4)
+- `lib/Service/Tenant/TenantMembershipCache.php` (gate 23 rules: 4)
+- `lib/Listener/TenantMembershipChangedListener.php` (gate 23 rules: 4)
 
 `listTenantsForUser()`, `isMemberOf()`, `resolveUserRole()`, `loadActiveMatrix()` and
 `validateMandateMatrix()` read the `tenantUser` and `tenantMandate` satellites that decision 2b
 keeps in dossiq. OpenRegister has no per-membership role or mandate matrix, so these stay until it
 has one. Ruben decided this on 2026-10-08 (Q2).
+
+### Parts split out of the classes above, and their contracts
+
+- `lib/Kernel/Contracts/TenantServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantAuditTrailServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantOnboardingServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantBillingServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantQuotaServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantAuthenticationServiceInterface.php` (gate 23 rules: 4)
+- `lib/Kernel/Contracts/TenantContextInterface.php` (gate 23 rules: 4)
+
+The method decomposition of December 2026 split helpers out of the classes this
+ADR already lists and gave each service a contract under `lib/Kernel/Contracts/`.
+They are listed beside the class they came from: `TenantBillingOverview` and
+`TenantPackageStanding` carry the billing summary of `TenantBillingController`,
+and `TenantMembershipCache` with its listener keeps the `tenantUser` lookups of
+`TenantAuthenticationService` for a minute. The interfaces declare the methods of
+the classes above and hold no code. None of them is new tenant behaviour; each
+is covered for rule 4 only, as its class is.
 
 ## What this exception does not cover
 

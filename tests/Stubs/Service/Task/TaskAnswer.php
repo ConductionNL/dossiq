@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Task;
  * The performer's answer: the outcome, the free-text result, the comment
  * (mandatory on a rejecting outcome) and any submitted payload.
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class TaskAnswer {
 
