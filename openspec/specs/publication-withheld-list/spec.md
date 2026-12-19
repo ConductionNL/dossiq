@@ -22,6 +22,7 @@ Each entry SHALL be exactly `{position, grounds}`. `position` is the document's 
 - **THEN** there SHALL be two entries, `{position: 3, grounds: [...]}` and `{position: 7, grounds: [...]}`, with no other key
 
 #### Scenario: A failure is reported, the publication stands
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testAThrowingRecordLeavesThePublication (phpunit)
 - **GIVEN** the record door throws
 - **WHEN** the decision is published
 - **THEN** the publication SHALL exist, the answer SHALL carry `withheldRecord` `{status: 'not-recorded', reason: 'record-failed'}`, and the case SHALL show one sentence saying the withheld documents were not recorded

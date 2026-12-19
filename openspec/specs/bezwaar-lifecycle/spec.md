@@ -197,6 +197,7 @@ The system SHALL store bezwaarschrift (objection letter) details as an OpenRegis
 | `attachments` | array of references | No | Supporting documents uploaded by bezwaarmaker |
 
 #### Scenario: Create objection linked to contested decision
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAnObjectionOpensItsOwnCase (phpunit)
 
 - **WHEN** an intake worker creates a bezwaar case
 - **THEN** an objection object SHALL be created linking the case to the original besluit
