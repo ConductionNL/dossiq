@@ -31,6 +31,8 @@ The system SHALL export pending billing events to Shillinq daily, grouping by te
 
 #### Scenario: Export sets invoiceRef on success
 
+- @e2e exclude covered by tests/Unit/Service/TenantBillingServiceStoreTest.php::testASuccessfulExportStampsTheEventsInTheStore (phpunit)
+- @e2e exclude covered by tests/Unit/Service/TenantBillingServiceTest.php::testRunningAMonthTwiceExportsOneInvoice (phpunit)
 - **GIVEN** events with invoiceRef=NULL exist
 - **WHEN** the nightly export job runs
 - **THEN** events SHALL be grouped by tenant and month and POSTed to the Shillinq invoices API
