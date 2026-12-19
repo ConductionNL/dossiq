@@ -94,6 +94,7 @@ Dossiq SHALL provide an FG/admin view scoped to its register slice (OR-PA-8): ca
 Dossiq SHALL NOT implement log storage, append-only enforcement, retention jobs, export engines, or VNG Logging Verwerkingen API endpoints; external audit tooling SHALL be pointed at OpenRegister's VNG-shaped API (OR-PA-9) with dossiq's register scope, and dossiq documentation SHALL state this.
 
 #### Scenario: No dossiq log endpoints exist
+@e2e exclude covered by tests/Unit/Architecture/RetiredMenuAndLogSurfacesTest.php::testNoRouteTouchesProcessingLogEntries (phpunit)
 
 - **WHEN** the dossiq route table is inspected
 - **THEN** no endpoint MUST exist that creates, queries, updates, or deletes processing-log entries

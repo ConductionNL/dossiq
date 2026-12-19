@@ -1183,6 +1183,7 @@ available effects.
 - **THEN** the term SHALL resume
 
 #### Scenario: an unresolvable effect refuses the completion
+@e2e exclude covered by tests/Unit/Controller/CaseTaskControllerTest.php::testAnUnresolvableEffectRefusesTheCompletion (phpunit)
 
 - **GIVEN** a task whose declared handler cannot be resolved
 - **WHEN** a handler completes it

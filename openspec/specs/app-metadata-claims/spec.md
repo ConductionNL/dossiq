@@ -22,6 +22,7 @@ app-info.xsd that predates the EUPL enum value MAY the element fall back to `agp
 by a comment stating the actual licence.
 
 #### Scenario: No AGPL claim remains in prose
+@e2e exclude covered by tests/Unit/Architecture/PublishedClaimsTest.php::testNoProseClaimsTheAppIsAgplAndTheBadgeReadsEupl (phpunit)
 
 - **WHEN** info.xml descriptions and README are inspected
 - **THEN** no free-text statement MUST claim the app is AGPL-licensed
@@ -59,6 +60,7 @@ documentation links SHALL resolve, and the platform matrix SHALL match `appinfo/
 stack sits on the OpenRegister boundary respectively.
 
 #### Scenario: Mocked pipeline is not advertised stable
+@e2e exclude covered by tests/Unit/Architecture/PublishedClaimsTest.php::testAMockedPipelineIsNotAdvertisedStable (phpunit)
 
 - **GIVEN** e-Depot submission is bound to a log adapter
 - **WHEN** the features overlay is read
