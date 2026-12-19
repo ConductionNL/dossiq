@@ -316,6 +316,7 @@ deleting a case stays with administrators.
 - **AND** the case's personal assignee SHALL be unchanged
 
 #### Scenario: The schema declares a group, not a reference
+@e2e exclude covered by tests/Unit/Architecture/CaseSchemaHoldsReferencesNotCopiesTest.php::testAssignedGroupIsANextcloudGroupInBothRegisters (phpunit)
 - **GIVEN** the shipped live and mock registers
 - **WHEN** the case schema's `assignedGroup` is read
 - **THEN** it SHALL declare `referenceType` `nextcloud-group`
