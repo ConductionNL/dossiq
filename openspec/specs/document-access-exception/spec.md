@@ -17,6 +17,7 @@ When a document is stored with an `accessException` that the last entry of its `
 - AND OpenRegister serves the file only to Pieter Jansen, team Vergunningen, the case's handler and administrators
 
 #### Scenario: An exception the writer stored is left alone
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DeclaredAccessExceptionsTest.php::testAnExceptionTheWriterStoredIsLeftAlone (phpunit)
 - GIVEN a document whose exception was set through the Who can see this card
 - WHEN the document is saved again without a change to its exception or its file
 - THEN no history entry is added and the file is not restricted again
@@ -75,6 +76,7 @@ search leave it out for everyone else.
 - THEN the document is not in the archive or its manifest
 
 #### Scenario: the resident portal never shows it
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionPathsTest.php::testTheResidentPortalNeverShowsIt (phpunit)
 - WHEN the portal asks for the case's published documents
 - THEN a document with an exception is not among them, even when final and outgoing
 

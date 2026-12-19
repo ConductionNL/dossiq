@@ -170,6 +170,7 @@ a verdict `complete` or `incomplete`. A document the reader may not read SHALL c
 case type without a list SHALL answer an empty list.
 
 #### Scenario: Two of five present
+@e2e exclude covered by tests/Unit/Service/Intake/CaseCompletenessTest.php::testTwoOfFivePresentReadsIncomplete (phpunit)
 
 - **GIVEN** the Woo request case type with five items and a case holding `verzoek-2026-0110.pdf` and the requester's
   e-mail address

@@ -47,6 +47,7 @@ organisation SHALL be let through, as on a single-tenant install.
 - **THEN** the answer SHALL be HTTP 403
 
 #### Scenario: A platform admin is not refused
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAPlatformAdminIsNotRefused (phpunit)
 - **GIVEN** a platform admin whose active organisation is suspended
 - **WHEN** the admin calls the same route
 - **THEN** the request SHALL be let through

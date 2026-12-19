@@ -254,6 +254,7 @@ uncomputable rather than as zero.
 - **AND** the refusal SHALL name the programme that already holds it
 
 #### Scenario: An uncomputable progress is said, not shown as zero
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqSurfaceReadsTest.php::testAnUncomputableProgressIsNotZero (phpunit)
 
 - **GIVEN** pipelinq answering that progress cannot be computed
 - **WHEN** the figure is rendered

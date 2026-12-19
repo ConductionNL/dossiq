@@ -248,6 +248,7 @@ the case. The record SHALL be left as it was apart from `migratedTo` and `migrat
 (`participatiewetZaak` 1.3.0), and SHALL answer the cross-domain lookup only through its case.
 
 #### Scenario: A shipped application maps onto a case
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testEveryShippedApplicationMapsOntoACase (phpunit)
 - **GIVEN** each of the three shipped applications
 - **WHEN** the import maps it
 - **THEN** its case SHALL carry the subject BSN, the klantmanager, the former case number, the sensitive answers apart and the ordinary ones in `properties`

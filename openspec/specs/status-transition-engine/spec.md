@@ -570,6 +570,7 @@ open dependency, not only the status the case type names as closed.
 - **THEN** the closing statuses SHALL be offered again
 
 #### Scenario: A second kind of dependency needs no new service
+@e2e exclude covered by tests/Unit/Service/Obligations/TransitionPreconditionTest.php::testASecondKindOfDependencyNeedsNoNewService (phpunit)
 
 - **GIVEN** a case type declaring an unpaid fee as a dependency of closing
 - **WHEN** the fee is unpaid

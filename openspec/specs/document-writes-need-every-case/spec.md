@@ -10,6 +10,7 @@ What dossiq does for document writes need every case. The requirements were firs
 A write to a document's metadata or status MUST be refused, before the document is read or anything is written, when the caller lacks the change right on any case the document belongs to; the refusal MUST name the document and that case. A document that belongs to no case keeps the read clearance as its rule.
 
 #### Scenario: a document shared with a case the caller may not change
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCaseWriteGuardTest.php::testNamesTheCaseTheCallerMayNotChange (phpunit)
 - GIVEN a document on case A (the caller may change it) and case B (they may not)
 - WHEN the caller changes its title
 - THEN the request is refused naming case B, and the document is unchanged

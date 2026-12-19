@@ -183,6 +183,7 @@ cannot be resolved SHALL refuse the direct write rather than allow it.
 - **THEN** it SHALL be accepted
 
 #### Scenario: an unresolvable process fails closed
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testAnUnresolvableProcessFailsClosed (phpunit)
 
 - **GIVEN** a case type declaring process-owned status whose process is missing
 - **WHEN** a handler writes the status directly
@@ -208,6 +209,7 @@ A case type MAY opt in to closing a case after a period of no activity. The defa
 - **THEN** the applicant SHALL be told the case will close
 
 #### Scenario: off by default
+@e2e exclude covered by tests/Unit/BackgroundJob/AutoCloseOnSilenceJobTest.php::testOffByDefault (phpunit)
 
 - **GIVEN** a case type with no declaration
 - **WHEN** a case has had no activity for a year

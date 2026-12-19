@@ -90,6 +90,7 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND the Integrations page SHALL carry a Berichtenbox card reading Simulated
 
 #### Scenario: A named class that cannot serve the seam is an error
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testAClassThatCannotServeTheSeamIsLoggedAsAnError (phpunit)
 
 - WHEN `berichtenbox_adapter` names a class that is absent or does not implement `BerichtenboxAdapterInterface`
 - THEN the seam SHALL log an ERROR naming the setting and the class

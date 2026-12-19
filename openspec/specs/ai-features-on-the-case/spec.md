@@ -130,6 +130,7 @@ What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
   should look at
 
 #### Scenario: Grouping does not reduce the confirmations owed
+@e2e exclude covered by tests/Unit/Service/Ai/ReportGroupingConsumerTest.php::testGroupingDoesNotReduceTheConfirmationsOwed (phpunit)
 
 - **GIVEN** two hundred reports collapsed into one group
 - **WHEN** the confirmations of receipt owed are counted
@@ -176,6 +177,7 @@ from the municipality's own list.
   not configured on a case type
 
 #### Scenario: Only the create tool is annotated for intake
+@e2e exclude covered by tests/Unit/Mcp/DossiqScannableServicesTest.php::testOnlyTheCreateToolCarriesTheIntakeMark (phpunit)
 
 - **WHEN** the tool catalogue is read
 - **THEN** exactly the create-only tool SHALL carry the intake annotation, and no

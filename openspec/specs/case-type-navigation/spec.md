@@ -101,6 +101,7 @@ in their order, after the views they added themselves, once per user, and the
 stored pins SHALL be kept.
 
 #### Scenario: A view taken out stays out
+@e2e exclude covered by tests/Unit/Repair/PinCaseTypesAsViewsTest.php::testAViewTakenOutAfterwardsStaysOut (phpunit)
 - GIVEN a user whose pins were carried over
 - AND who took one of those views out of the menu
 - WHEN the upgrade runs again

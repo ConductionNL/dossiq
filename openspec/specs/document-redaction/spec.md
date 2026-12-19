@@ -18,6 +18,7 @@ For a document assessed as partly public, the system SHALL detect the passages t
 - **AND** the assessment's `redaction` carries the list and no `checkedBy`
 
 #### Scenario: A public document is not redacted
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testAPublicDocumentIsNotRedacted (phpunit)
 
 - **GIVEN** a document assessed as public
 - **WHEN** a detection is asked for it

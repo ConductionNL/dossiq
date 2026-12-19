@@ -28,6 +28,7 @@ so every read asks the endpoint.
 - **AND** the Cases list reads it without `GET /api/preferences/columns.Cases`
 
 #### Scenario: Colliding keys
+@e2e exclude covered by tests/Unit/Service/Onboarding/CarriedUserPreferencesTest.php::testCollidingKeysCarryNothing (phpunit)
 
 - **GIVEN** the reader stored both `case.view` and `caseview`
 - **WHEN** a dossiq page renders

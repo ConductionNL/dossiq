@@ -74,6 +74,7 @@ and its lead read the open appeals of its sub-team Juridische zaken, and removin
 - THEN it holds 42 open cases, BR-2026-0031 and BR-2026-0034 among them
 
 #### Scenario: Every open kvk case is handled by team registratie
+@e2e exclude covered by tests/Unit/Settings/KvkTeamLeadReadsAppealsTest.php::testEveryOpenCaseIsHandledByTeamRegistratie (phpunit)
 - GIVEN the `kvk` example set and the case type packages it needs
 - WHEN the case type of every open case is looked up
 - THEN its handling teams, after the set's changes, include team registratie

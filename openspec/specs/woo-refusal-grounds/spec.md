@@ -35,6 +35,7 @@ retired ground SHALL stay readable for the assessments and decisions that cite i
 - **THEN** its `parent` SHALL be the entry with code 5.1.2, whose `parent` is the entry with code 5.1
 
 #### Scenario: A cited ground cannot be deleted
+@e2e exclude covered by tests/Unit/Listener/CitedRecordDeleteGuardTest.php::testACitedGroundCannotBeDeleted (phpunit)
 - **GIVEN** a ground cited on a stored `wooDocumentAssessment`
 - **WHEN** an administrator tries to delete it
 - **THEN** the delete SHALL be refused with the sentence that the ground can only be retired
@@ -91,6 +92,7 @@ SHALL NOT fall back to a constant.
 - **THEN** the assessment SHALL be refused, naming the unknown ground
 
 #### Scenario: A retired ground cannot be cited on a new assessment
+@e2e exclude covered by tests/Unit/Review/DisclosureAssessmentValidatorTest.php::testAGroupingOrRetiredGroundCannotBeCited (phpunit)
 - **GIVEN** a retired ground
 - **WHEN** a handler cites it on a new assessment
 - **THEN** the assessment SHALL be refused, naming the ground as retired
