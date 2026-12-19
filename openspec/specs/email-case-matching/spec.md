@@ -46,6 +46,7 @@ subject yields no resolvable case SHALL it scan the message body text available 
 Mail store for that message. All distinct candidates found in the scanned text SHALL be processed.
 
 #### Scenario: Case number in the subject links without a body read
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testASubjectMatchLinksWithoutReadingTheBody (phpunit)
 
 - **GIVEN** an enabled user and an email with subject `Aanvulling zaak 2026-0042`
 - **WHEN** the matching job processes the message

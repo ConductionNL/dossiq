@@ -227,6 +227,7 @@ while it is the fallback.
 - **AND** the row SHALL name the digital post source key that is still missing
 
 #### Scenario: Without integriq the send is refused and names the missing app
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched (phpunit)
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler sends a letter

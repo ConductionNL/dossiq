@@ -94,6 +94,7 @@ can render it from the ranked answer. Unauthenticated callers MUST receive 401.
 
 
 #### Scenario: Only the caller's open items are returned
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testComputeQueueOnlyReturnsCallersOpenItems (phpunit)
 - GIVEN user "Jan" is assignee on 2 open cases and 1 closed case, and user
   "Marie" is assignee on 1 open case
 - WHEN Jan calls `GET /api/work-queue`

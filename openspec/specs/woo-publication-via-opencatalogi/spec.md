@@ -232,6 +232,7 @@ Only methods published on `ObjectServiceInterface` may be used. Every call
 MUST pass its arguments by name.
 
 #### Scenario: Creating a publication saves an object instead of posting a URL
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testCreatePublicationSavesThroughTheObjectContract (phpunit)
 
 - **GIVEN** OpenCatalogi's publication register/schema are configured
 - **WHEN** `OpenCatalogiApiClient::createPublication()` is called with a payload
@@ -317,6 +318,7 @@ unchanged.
 - **AND** it MUST NOT perform any HTTP request
 
 #### Scenario: An OpenRegister failure is reported as the existing domain error
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testAnObjectWriteFailureSurfacesAsTheDomainError (phpunit)
 
 - **GIVEN** the OpenRegister object service throws on `saveObject()`
 - **WHEN** `createPublication()` is called
