@@ -1121,6 +1121,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - THEN the answer is 409 `nothing_to_pay` and nothing is raised
 
 #### Scenario: without the finance app nobody is sent to pay
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentTest.php::testWithoutTheFinanceAppTheFeeIsUnavailable (phpunit)
 
 - GIVEN shillinq is not installed, refuses dossiq the `payment.request` action, or returns no checkout link
 - WHEN the resident asks to pay
