@@ -179,6 +179,7 @@ case type without a list SHALL answer an empty list.
 - **AND** `present` is 2, `missing` is 3 and `verdict` is `incomplete`
 
 #### Scenario: A reader who may not read the case
+@e2e exclude covered by tests/Unit/Controller/CaseCompletenessControllerTest.php::testACallerWhoMayNotReadTheCaseIsRefusedBeforeAnyRead (phpunit)
 
 - **WHEN** a signed-in user without read access on the case asks for its completeness
 - **THEN** the answer is 403 and nothing about the case is read

@@ -506,6 +506,7 @@ carry either. A correspondent that contradicts the direction SHALL be
 dropped, and the document SHALL still be saved.
 
 #### Scenario: A sender on an outgoing document is dropped
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCorrespondentsTest.php::testASenderOnAnOutgoingDocumentIsDroppedAndTheRecipientsAreKept (phpunit)
 
 - **GIVEN** a document with `direction` outgoing
 - **WHEN** it is saved with both a sender and a recipient, each a party of the case

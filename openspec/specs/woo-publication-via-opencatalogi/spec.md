@@ -44,6 +44,7 @@ NEVER include a document assessed as `niet_openbaar` at all.
   content reference
 
 #### Scenario: Deels openbaar document with a finalized redaction is included via the redacted reference only
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testDeelsOpenbaarWithRedactionIncludesRedactedVersionOnly (phpunit)
 - **GIVEN** a document assessment with `classification: 'deels_openbaar'` that
   has both an original content reference and a finalized redacted-version
   reference

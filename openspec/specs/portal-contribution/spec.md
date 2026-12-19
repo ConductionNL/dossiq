@@ -439,6 +439,7 @@ and assertion.
 - **THEN** no field MUST carry `required`
 
 #### Scenario: Every field has a step
+@e2e exclude covered by tests/Unit/Portal/DisclosureRequestPortalFormTest.php::testEveryFieldIsAskedInExactlyOneStep (phpunit)
 - **GIVEN** the declared action
 - **WHEN** the provider test compares `fields` with the fields of all steps
 - **THEN** each field MUST appear in exactly one step

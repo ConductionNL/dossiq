@@ -611,6 +611,7 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 - **AND** SHALL still return the current `config` so the Vue app renders in read-only mode
 
 #### Scenario: load forces a fresh register re-import
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testLoadForcesTheConfigurationImport (phpunit)
 - **WHEN** an admin invokes `load()`
 - **THEN** the controller SHALL call `SettingsService::loadConfiguration(force: true)`
 - **AND** SHALL return the result envelope unchanged (no `success: true` wrapper)

@@ -209,6 +209,7 @@ a holder through dossiq today.
 - **AND** the uuid, the name and the published date SHALL still be present
 
 #### Scenario: A preview of a link on another case is refused
+@e2e exclude covered by tests/Unit/Controller/CaseSharingControllerAccessLinkTest.php::testPreviewRefusesALinkOnAnotherCase (phpunit)
 
 - **GIVEN** a handler assigned to case A and a share on case B
 - **WHEN** the handler asks for the preview of case B's share

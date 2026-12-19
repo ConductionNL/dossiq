@@ -23,6 +23,7 @@ has none.
 - **THEN** a flow exists with three `dossiq.setStatus` nodes and two edges
 
 #### Scenario: A template with no usable transitions is skipped
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testATemplateWithNoTransitionsIsSkipped (phpunit)
 
 - **GIVEN** a template whose transitions are empty
 - **WHEN** the migration runs
@@ -47,6 +48,7 @@ projection is a second thing driving the same case, so every status change would
 fire twice from the moment the migration runs — and would look like it worked.
 
 #### Scenario: A freshly projected flow is disabled
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testTheFlowArrivesDisabled (phpunit)
 
 - **WHEN** a template is projected
 - **THEN** the stored flow reports `enabled: false`

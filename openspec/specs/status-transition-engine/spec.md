@@ -653,6 +653,7 @@ transition, as it is today.
 - **AND** the statuses that declare no conditions SHALL still be offered
 
 #### Scenario: An unmet derivation says what is missing
+@e2e exclude covered by tests/Unit/Service/Status/DerivedStatusTest.php::testAnUnmetDerivationNamesTheMissingDocument (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a case with three of the four documents
