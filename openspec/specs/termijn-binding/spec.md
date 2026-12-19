@@ -190,6 +190,7 @@ whose steps have consumed it SHALL report zero days remaining rather than
 moving the end.
 
 #### Scenario: one deadline over four steps
+@e2e exclude covered by tests/Unit/Service/ChainTermSplitTest.php::testOneDeadlineOverFourSteps (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a chain of four steps carrying a term of 40 working days
@@ -197,6 +198,7 @@ moving the end.
 - **THEN** each step SHALL carry its declared share
 
 #### Scenario: a step that overran shrinks the ones after it
+@e2e exclude covered by tests/Unit/Service/ChainTermSplitTest.php::testAStepThatOverranShrinksTheOnesAfterIt (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a chain whose first step took 5 days more than its share
@@ -434,6 +436,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL carry an empty date
 
 #### Scenario: Changing an anchor moves the deadline
+@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php::testAChangedAnchorMovesTheDeadline (phpunit)
 
 - **GIVEN** a case due 2026-12-31 on the end of its financial year
 - **WHEN** a handler fills in `vaststellingsdatum` 2026-10-31 and saves
