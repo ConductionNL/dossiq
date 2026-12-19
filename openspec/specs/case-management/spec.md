@@ -2501,6 +2501,7 @@ citizen may see of it SHALL be decided by the case type's visibility
 declaration, and SHALL NOT be readable in the portal by default.
 
 #### Scenario: who was heard, and when
+@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testTheCaseRecordsWhoWasHeardAndForHowLong (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a conversation two people joined

@@ -139,6 +139,7 @@ write nothing.
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of records, no timer SHALL be armed and `unmigrated` SHALL be 0
 
 #### Scenario: A half-finished record is completed, not duplicated
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAHalfFinishedRequestIsCompletedNotDuplicated (phpunit)
 - **GIVEN** a record whose case was written but whose timer failed to arm in the last run
 - **WHEN** the import runs again with the engine available
 - **THEN** the existing case SHALL get its timer, the source SHALL be stamped, and only one case SHALL refer to that source

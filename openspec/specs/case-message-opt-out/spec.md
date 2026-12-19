@@ -37,6 +37,7 @@ Before dossiq sends a case mail to a citizen, it MUST ask integriq through `Outb
 A handler MUST be able to mark a case mail as a besluit. A besluit mail MUST be sent whatever the recipient's opt-outs say, and MUST carry no unsubscribe link and no `List-Unsubscribe` header. A handler MUST NOT be able to send any category other than `case-update` or `besluit` from the case mail dialog. An email template MAY declare `messageCategory` as `case-update`, `besluit` or `statutory`.
 
 #### Scenario: A besluit reaches a recipient who opted out
+@e2e exclude covered by tests/Unit/Service/CaseEmailServiceTest.php::testABesluitReachesAnOptedOutRecipientWithoutALink (phpunit)
 
 - **GIVEN** the recipient has an instance-wide opt-out
 - **WHEN** a handler sends a mail marked as a besluit

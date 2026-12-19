@@ -734,6 +734,7 @@ valid address SHALL refuse as a case without an address and SHALL record
 the notice as not sent.
 
 #### Scenario: an address that fails validation gets no mail
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAnAddressThatFailsValidationIsNeverMailed (phpunit)
 
 - **GIVEN** a forms case whose e-mail answer reads `jan at example`
 - **WHEN** the acknowledgement runs

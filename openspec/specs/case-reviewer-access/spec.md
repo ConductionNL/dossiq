@@ -92,6 +92,7 @@ reader is due SHALL be revoked and granted again, so widening or narrowing an en
 reaches the records that already exist. A second run SHALL grant and revoke nothing.
 
 #### Scenario: A reviewer updates the records of their own batch
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAReviewerMayUpdateTheRecordsOfTheirOwnBatch (phpunit)
 - **GIVEN** a case with assignee `j.devries`, batch 2 naming reviewer `a.smit`, and a record declared `readers: own`, `reviewerRowField: batch`, `reviewersMay: update`
 - **WHEN** the case is reconciled
 - **THEN** `a.smit` SHALL hold read and update on the record of batch 2, `j.devries` read only, and nobody delete or share

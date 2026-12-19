@@ -30,6 +30,7 @@ skipped.
 - **THEN** it SHALL yield the candidates `2026-0042`, `2026-000142`, and `2026-0042` respectively
 
 #### Scenario: Invalid configured pattern fails closed
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnInvalidConfiguredPatternRefusesTheRun (phpunit)
 
 - **GIVEN** an administrator sets `email_case_matching_pattern` to a non-compiling expression
 - **WHEN** the matching job runs
