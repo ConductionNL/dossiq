@@ -48,6 +48,7 @@ the row. Inferring it later from which app wrote it is not something the data
 supports.
 
 #### Scenario: A migrated partner is not a local tenant
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testAMigratedPartnerIsNotALocalTenant (phpunit)
 
 - **GIVEN** a migrated partner
 - **THEN** it MUST NOT be marked as a local tenant

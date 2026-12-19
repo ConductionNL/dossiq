@@ -23,6 +23,7 @@ frozen status that is not a decision status SHALL be refused when it is read. `d
 SHALL keep holding the ZGW besluittype references unchanged.
 
 #### Scenario: A remedy clause is not optional by accident
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testRemedyClauseMustBeConfigured (phpunit)
 
 - **GIVEN** a case type whose kind `notice` configures no remedy clause and does not switch it off
 - **WHEN** the kind is read

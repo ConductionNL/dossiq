@@ -191,6 +191,7 @@ started by an administrator naming the person.
 - **THEN** the draft SHALL be readable by the receiving person
 
 #### Scenario: what moved is traceable afterwards
+@e2e exclude covered by tests/Unit/Service/LeaverHandoverTest.php::testWhatMovedIsReadableOnTheCase (phpunit)
 
 - **GIVEN** a completed leaver handover
 - **WHEN** a case that moved is opened
