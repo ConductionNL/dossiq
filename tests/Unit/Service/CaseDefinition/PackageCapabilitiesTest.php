@@ -3,6 +3,9 @@
 /**
  * Tests for PackageCapabilities.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Service\CaseDefinition
  *
