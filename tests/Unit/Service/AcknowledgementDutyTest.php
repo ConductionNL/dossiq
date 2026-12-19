@@ -463,6 +463,12 @@ class AcknowledgementDutyTest extends TestCase {
 		self::assertFalse(condition: $result['sent']);
 		self::assertSame(expected: 'not-required', actual: $result['reason']);
 		self::assertArrayNotHasKey(key: 'outboundCommunications', array: $this->store->cases[$caseId]);
+
+		// The same case type still confirms a case that came in through the portal.
+		$portalCase = $this->seedCase(overrides: ['id' => 'case-portal', 'intakeChannel' => 'website']);
+		$portal = $this->service()->acknowledge(caseId: $portalCase);
+		self::assertTrue(condition: $portal['sent'], message: 'the portal is still on the case type\'s list');
+		self::assertCount(expectedCount: 1, haystack: $this->store->cases[$portalCase]['outboundCommunications']);
 	}//end testACaseTypeSwitchesTheFormsAcknowledgementOff()
 
 	/**

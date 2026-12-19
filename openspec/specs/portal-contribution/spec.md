@@ -1113,6 +1113,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - @e2e exclude {Portaliq-forwarded endpoint; no dossiq page; asserted in tests/Unit/Service/Money/PortalFeePaymentTest.php::testSomeoneElsesCaseIsNotFoundAndNothingIsRaised; gap: asserts 404 not_found and no paymentLeaf when the case finder answers null; the subject match itself is in Service/Money/PortalFeeCasesTest::testSomeoneElsesCaseNumberFindsNothing}
 
 #### Scenario: a paid case has nothing to pay
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentTest.php::testAPaidCaseHasNothingToPay (phpunit)
 
 - GIVEN the case's payment state is `paid`
 - WHEN the resident asks to pay

@@ -707,6 +707,7 @@ without `forms`; the channels it does name SHALL keep owing one.
 - **AND** a second run for the same case SHALL send nothing
 
 #### Scenario: a case type switches the forms acknowledgement off
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeSwitchesTheFormsAcknowledgementOff (phpunit)
 
 - **GIVEN** a case type whose `acknowledgement.intakeChannels` names `email`, `website` and `zgw-api`
 - **WHEN** a case of that type comes in through a Nextcloud Forms form

@@ -156,7 +156,10 @@ final class PortalFeePaymentTest extends TestCase {
 		$this->ownCase(['paymentState' => 'paid']);
 		$this->payments->expects(self::never())->method('paymentLeaf');
 
-		self::assertSame(409, $this->service()->pay(holder: self::ANNA, fee: self::FEE)['status']);
+		$answer = $this->service()->pay(holder: self::ANNA, fee: self::FEE);
+
+		self::assertSame(expected: 409, actual: $answer['status']);
+		self::assertSame(expected: ['error' => 'nothing_to_pay'], actual: $answer['body']);
 	}//end testAPaidCaseHasNothingToPay()
 
 	public function testAWaivedCaseHasNothingToPay(): void {
