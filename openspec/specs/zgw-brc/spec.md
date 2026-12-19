@@ -51,12 +51,14 @@ contains `decision`.
 - **THEN** decidiq's `decision` schema id is returned.
 
 #### Scenario: Without decidiq it resolves to empty
+@e2e exclude covered by tests/Unit/Service/BesluitResolvesToDecidiqTest.php::testWithoutDecidiqItResolvesToEmpty (phpunit)
 
 - **GIVEN** an instance with no `decision_schema` set and decidiq absent
 - **WHEN** the value is read
 - **THEN** the empty string is returned.
 
 #### Scenario: Sibling keys are unaffected
+@e2e exclude covered by tests/Unit/Service/BesluitResolvesToDecidiqTest.php::testOtherKeysAreUnaffected (phpunit)
 
 - **WHEN** `decision_type_schema`, `decision_document_schema` or
   `case_decision_schema` is read with no value set
@@ -96,6 +98,7 @@ never arrived, and it would answer 404 with nothing saying why. The source schem
 and its rows SHALL be left in place, so restoring the key reverses the move.
 
 #### Scenario: A dry run writes nothing
+@e2e exclude covered by tests/Unit/Service/Team/CaseTeamMigrationTest.php::testADryRunWritesNothing (phpunit)
 
 - **GIVEN** an instance with besluiten and a local `decision_schema`
 - **WHEN** `occ dossiq:migrate-besluiten` runs without `--commit`
