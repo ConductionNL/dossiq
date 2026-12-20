@@ -19,8 +19,18 @@ import { generateUrl } from '@nextcloud/router'
  * @return {boolean} Whether it fits.
  */
 export function fitsChannel(template, channels) {
-	const channel = template && typeof template.channel === 'string' ? template.channel : ''
+	const channel = channelOf(template)
 	return channel === '' || !Array.isArray(channels) || channels.length === 0 || channels.includes(channel)
+}
+
+/**
+ * The channel a template is written for; '' when it names none.
+ *
+ * @param {object|null} template The template.
+ * @return {string} The channel.
+ */
+function channelOf(template) {
+	return template && typeof template.channel === 'string' ? template.channel : ''
 }
 
 /**
