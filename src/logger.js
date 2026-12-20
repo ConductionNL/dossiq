@@ -28,26 +28,28 @@
 /* eslint-disable no-console */
 
 /**
- * Write one line, tagged with the app and whatever context came with it.
+ * A writer for one console level: it writes one line, tagged with the app and
+ * whatever context came with it.
  *
  * @param {'debug'|'info'|'warn'|'error'} level The console method to use.
- * @param {string} message What happened.
- * @param {object} [context] Anything worth having beside it, e.g. `{ error }`.
- * @return {void}
+ * @return {(message: string, context?: object) => void} The writer: what happened, and anything
+ *   worth having beside it, e.g. `{ error }`.
  */
-function write(level, message, context) {
-	const line = `[dossiq] ${message}`
-	if (context === undefined) {
-		console[level](line)
-		return
-	}
+function writer(level) {
+	return (message, context) => {
+		const line = `[dossiq] ${message}`
+		if (context === undefined) {
+			console[level](line)
+			return
+		}
 
-	console[level](line, context)
+		console[level](line, context)
+	}
 }
 
 export default {
-	debug: (message, context) => write('debug', message, context),
-	info: (message, context) => write('info', message, context),
-	warn: (message, context) => write('warn', message, context),
-	error: (message, context) => write('error', message, context),
+	debug: writer('debug'),
+	info: writer('info'),
+	warn: writer('warn'),
+	error: writer('error'),
 }
