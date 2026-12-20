@@ -259,12 +259,10 @@ class PlannedActionChain {
 			}
 
 			$seen[$current] = true;
-			$next = trim((string)($types[$current]['successor'] ?? ''));
-			if ($next === '' || isset($types[$next]) === false) {
+			$current        = (self::successorOf(completed: ['actionType' => $current], types: $types) ?? '');
+			if ($current === '') {
 				return [];
 			}
-
-			$current = $next;
 		}
 
 		return [];
