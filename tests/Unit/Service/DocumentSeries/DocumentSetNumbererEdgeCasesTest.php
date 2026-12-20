@@ -160,6 +160,26 @@ class DocumentSetNumbererEdgeCasesTest extends TestCase {
 	}//end testDescendingNumbersAndEmptyValuesSortLast()
 
 	/**
+	 * In ascending order an empty string still sorts last, not first as the empty text would.
+	 *
+	 * @return void
+	 */
+	public function testAscendingEmptyValuesSortLast(): void {
+		$definition = new SeriesDefinition(series: 'exhibit', order: [['field' => 'page', 'direction' => 'asc']]);
+
+		$entries = $this->numberer->number(
+			documents: [
+				['id' => 'empty', 'page' => ''],
+				['id' => 'two', 'page' => '2'],
+				['id' => 'one', 'page' => '1'],
+			],
+			definition: $definition,
+		);
+
+		self::assertSame(['one', 'two', 'empty'], $this->ids($entries));
+	}//end testAscendingEmptyValuesSortLast()
+
+	/**
 	 * Keyed input is numbered in its own order and a prefix-less series prints the bare padded number.
 	 *
 	 * @return void

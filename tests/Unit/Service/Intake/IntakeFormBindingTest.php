@@ -125,6 +125,45 @@ class IntakeFormBindingTest extends TestCase {
 	}//end testABindingWithoutAnswersKeepsWhatItDid()
 
 	/**
+	 * A declared fixed title and description are kept; the answers do not write over them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 */
+	public function testADeclaredFixedTitleAndDescriptionAreKept(): void {
+		$type = [
+			'id' => self::TYPE_ID,
+			'intakeFormRef' => 'form-abc',
+			'intakeFormMapping' => ['fixed' => ['title' => 'Melding', 'description' => 'Vaste tekst']],
+		];
+
+		$mapping = (new IntakeFormBinding())->mappingFor(caseType: $type, answers: ['Waar gaat het over?' => 'Verhuizing']);
+
+		self::assertSame('Melding', $mapping['fixed']['title']);
+		self::assertSame('Vaste tekst', $mapping['fixed']['description']);
+	}//end testADeclaredFixedTitleAndDescriptionAreKept()
+
+	/**
+	 * A form that maps some answers does not also get a description written from all of them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 */
+	public function testAMappedFormGetsNoDescriptionFromTheAnswers(): void {
+		$type = [
+			'id' => self::TYPE_ID,
+			'intakeFormRef' => 'form-abc',
+			'intakeFormMapping' => ['fields' => [['field' => 'Onderwerp', 'property' => 'title']]],
+		];
+
+		$mapping = (new IntakeFormBinding())->mappingFor(caseType: $type, answers: ['Onderwerp' => 'Verhuizing']);
+
+		self::assertArrayNotHasKey('description', $mapping['fixed']);
+	}//end testAMappedFormGetsNoDescriptionFromTheAnswers()
+
+	/**
 	 * A case type that was never saved still yields a case type value of the right shape.
 	 *
 	 * @return void

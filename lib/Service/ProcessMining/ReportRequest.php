@@ -96,13 +96,12 @@ final class ReportRequest implements ReportRequestInterface {
 	 */
 	private function refusedFilter(array $query): ?string {
 		foreach (['from', 'to'] as $name) {
-			$value = ($query[$name] ?? null);
-			if ($value !== null && (is_string($value) === false || $this->isValidDate(value: $value) === false)) {
+			if ($this->isBadDate(value: ($query[$name] ?? null)) === true) {
 				return $name.' must be a Y-m-d date';
 			}
 		}
 
-		if (($query['caseType'] ?? null) !== null && is_string($query['caseType']) === false) {
+		if ($this->isNonString(value: ($query['caseType'] ?? null)) === true) {
 			return 'caseType must be a string';
 		}
 
@@ -117,18 +116,64 @@ final class ReportRequest implements ReportRequestInterface {
 	 * @return string|null The message, or null.
 	 */
 	private function refusedDisplay(array $query): ?string {
-		$period = ($query['period'] ?? null);
-		if ($period !== null && $period !== '' && $this->periods->isPreset(preset: $period) === false) {
+		if ($this->isUnknownPeriod(period: ($query['period'] ?? null)) === true) {
 			return 'period must be one of '.implode(', ', ReportPeriod::PRESETS);
 		}
 
-		$view = ($query['view'] ?? null);
-		if ($view !== null && $view !== '' && in_array($view, ReportViews::VIEWS, true) === false) {
+		if ($this->isFilled(value: ($query['view'] ?? null)) === true && in_array($query['view'], ReportViews::VIEWS, true) === false) {
 			return 'view must be one of '.implode(', ', ReportViews::VIEWS);
 		}
 
 		return null;
 	}//end refusedDisplay()
+
+	/**
+	 * Whether a `from`/`to` value is present but not a calendar `Y-m-d` date.
+	 *
+	 * @param mixed $value The query value.
+	 *
+	 * @return bool True when the value must be refused.
+	 */
+	private function isBadDate(mixed $value): bool {
+		if ($value === null) {
+			return false;
+		}
+
+		return is_string($value) === false || $this->isValidDate(value: $value) === false;
+	}//end isBadDate()
+
+	/**
+	 * Whether a value is present but not a string.
+	 *
+	 * @param mixed $value The query value.
+	 *
+	 * @return bool True when the value must be refused.
+	 */
+	private function isNonString(mixed $value): bool {
+		return $value !== null && is_string($value) === false;
+	}//end isNonString()
+
+	/**
+	 * Whether a value is present and not the empty string.
+	 *
+	 * @param mixed $value The query value.
+	 *
+	 * @return bool True when the value was given.
+	 */
+	private function isFilled(mixed $value): bool {
+		return $value !== null && $value !== '';
+	}//end isFilled()
+
+	/**
+	 * Whether a period was given that is not one of the presets.
+	 *
+	 * @param mixed $period The `period` query value.
+	 *
+	 * @return bool True when the period must be refused.
+	 */
+	private function isUnknownPeriod(mixed $period): bool {
+		return $this->isFilled(value: $period) === true && $this->periods->isPreset(preset: $period) === false;
+	}//end isUnknownPeriod()
 
 	/**
 	 * Refuse a download format or statistic the report does not offer.
