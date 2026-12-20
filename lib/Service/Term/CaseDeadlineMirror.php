@@ -249,13 +249,14 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 		$caseId = trim((string)($instance['case'] ?? ''));
 		$mark = self::settledMark(instance: $instance);
-		if ($caseId !== '' && $mark !== null && ($this->settled[$caseId] ?? null) === $mark) {
+		$known = ($caseId !== '' && $mark !== null);
+		if ($known === true && ($this->settled[$caseId] ?? null) === $mark) {
 			// Followed for this very instance, and the case was not saved since.
 			return false;
 		}
 
 		$written = $this->follow(caseId: $caseId);
-		if ($this->lastFollowSettled === true && $caseId !== '' && $mark !== null) {
+		if ($known === true && $this->lastFollowSettled === true) {
 			$this->settled[$caseId] = $mark;
 		}
 
