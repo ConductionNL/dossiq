@@ -229,6 +229,22 @@ final class DecidiqBesluitRecordsTest extends TestCase {
 	}//end testAPageAsksDecidiqForBesluitenUnderItsOwnNames()
 
 	/**
+	 * Every decision of a page is listed, in order.
+	 *
+	 * @return void
+	 */
+	public function testAPageListsEveryDecisionItHolds(): void {
+		$records = $this->records();
+		$this->objects->rows['dec-1'] = self::DECISION;
+		$this->objects->rows['dec-2'] = array_merge(self::DECISION, ['id' => 'dec-2']);
+
+		$page = $records->page(filters: [], offset: 0, limit: 20);
+
+		self::assertCount(expectedCount: 2, haystack: $page['results']);
+		self::assertSame(expected: 'dec-2', actual: $page['results'][1]['id']);
+	}//end testAPageListsEveryDecisionItHolds()
+
+	/**
 	 * Both stores fill one window, decidiq first, and the totals add up.
 	 *
 	 * @return void
