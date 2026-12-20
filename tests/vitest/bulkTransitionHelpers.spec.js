@@ -73,6 +73,11 @@ describe('lifecycleParameters', () => {
 		})
 	})
 
+	it('sends no days and an empty deadline when the dialog left them unusable', () => {
+		expect(lifecycleParameters('suspend', { days: 'soon' }).days).toBe(0)
+		expect(lifecycleParameters('extend', {}).newEndDate).toBe('')
+	})
+
 	it('sends neither with a resume', () => {
 		expect(
 			lifecycleParameters('resume', { reason: 'Documents arrived' }),
