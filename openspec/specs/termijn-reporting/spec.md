@@ -106,6 +106,7 @@ payment status, plus the count, the total and the number disputed. A year outsid
 a caller outside the audience with 403. A payment whose case cannot be read SHALL still be listed with what is known.
 
 #### Scenario: Audit 2026
+@e2e exclude covered by tests/Unit/Service/PenaltyPaymentRowsTest.php::testNamesEachPaymentByItsCase and tests/Unit/Service/PenaltyPaymentRowsTest.php::testSummarisesTheYear (phpunit)
 
 - **GIVEN** three payments forfeited in 2026 (one disputed) and one in 2025
 - **WHEN** the audit for 2026 is read
@@ -169,6 +170,7 @@ be counted under `unresolved`, and the report SHALL list those instance ids in
 - **AND** `perType` SHALL have no key `unknown`
 
 #### Scenario: A term without a resolvable case is visible, not hidden
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testNoTermIsReportedUnderUnknown (phpunit)
 - **GIVEN** a term instance whose case was deleted and whose definition names no case type
 - **WHEN** the quarterly report is generated
 - **THEN** it SHALL be counted under `unresolved` and its id SHALL be listed in `metadata.unresolvedInstances`
