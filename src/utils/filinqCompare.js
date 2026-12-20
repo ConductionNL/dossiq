@@ -69,8 +69,8 @@ function pageOf(env) {
  * Add filinq's compare script to the page.
  *
  * @param {{win: Window, doc: Document}} page The window and document.
- * @param {Function} found Reads the compare mount once the script ran.
- * @return {Promise<Function|null>} The mount, or null when the script failed.
+ * @param {() => (object|null)} found Reads the compare mount once the script ran.
+ * @return {Promise<object|null>} The mount, or null when the script failed.
  */
 function loadCompareScript(page, found) {
 	return new Promise((resolve) => {
