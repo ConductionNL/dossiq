@@ -123,15 +123,7 @@ class DwellTimeAnalyzer {
 		}
 
 		$totals = [];
-		foreach ($casesById as $case) {
-			if (is_array($case) === false) {
-				continue;
-			}
-
-			if (($case['statusDwellTotals'] ?? []) === [] && ($case['currentStatusEnteredAt'] ?? '') === '') {
-				continue;
-			}
-
+		foreach ($this->dwellingCases(casesById: $casesById) as $case) {
 			foreach ($this->held->totalsFor(case: $case, now: $now) as $statusId => $days) {
 				$totals[$statusId] = (($totals[$statusId] ?? 0) + $days);
 			}
@@ -139,6 +131,35 @@ class DwellTimeAnalyzer {
 
 		return $totals;
 	}//end heldTotalsByStatus()
+
+	/**
+	 * The cases that carry any dwell: stored totals or a moment they entered their current status.
+	 *
+	 * @param array<array-key, mixed> $casesById The cases, keyed by id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function dwellingCases(array $casesById): array {
+		$cases = [];
+		foreach ($casesById as $case) {
+			if (is_array($case) === true && $this->hasDwelt(case: $case) === true) {
+				$cases[] = $case;
+			}
+		}
+
+		return $cases;
+	}//end dwellingCases()
+
+	/**
+	 * Whether a case carries stored dwell totals or the moment it entered its current status.
+	 *
+	 * @param array<array-key, mixed> $case The case.
+	 *
+	 * @return bool
+	 */
+	private function hasDwelt(array $case): bool {
+		return ($case['statusDwellTotals'] ?? []) !== [] || ($case['currentStatusEnteredAt'] ?? '') !== '';
+	}//end hasDwelt()
 
 	/**
 	 * Build dwell-time intervals: one entry per (case, status-visit), the

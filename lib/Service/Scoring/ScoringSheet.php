@@ -289,6 +289,20 @@ class ScoringSheet implements ScoringSheetInterface {
 			return ['refusal' => $this->l10n->t('The scoring formula "%s" is not in the register, or may no longer be chosen.', [$key])];
 		}
 
+		return ['key' => $key, 'record' => $record] + $this->splitVariables(record: $record, case: $case);
+	}//end formulaFor()
+
+	/**
+	 * The formula's variables split into the values the case already holds and the inputs a scorer gives; derived ones are neither.
+	 *
+	 * @param array<string, mixed> $record The formula record.
+	 * @param array<string, mixed> $case   The case.
+	 *
+	 * @return array{fixed: array<string, mixed>, inputs: list<string>}
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function splitVariables(array $record, array $case): array {
 		$fixed  = [];
 		$inputs = [];
 		foreach ((array)($record['variables'] ?? []) as $variable) {
@@ -306,8 +320,8 @@ class ScoringSheet implements ScoringSheetInterface {
 			$inputs[] = $name;
 		}
 
-		return ['key' => $key, 'record' => $record, 'fixed' => $fixed, 'inputs' => $inputs];
-	}//end formulaFor()
+		return ['fixed' => $fixed, 'inputs' => $inputs];
+	}//end splitVariables()
 
 	/**
 	 * The case that names the formula: the case itself, or the tender its

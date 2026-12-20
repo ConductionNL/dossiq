@@ -325,6 +325,18 @@ class CaseMergeService implements CaseMergeServiceInterface {
 			return 'same-case';
 		}
 
+		return $this->pairRefusal(mergedId: $mergedId, survivorId: $survivorId);
+	}//end mergeRefusal()
+
+	/**
+	 * Why two distinct case ids cannot be merged: one is unknown, the merged one may not merge, or the survivor is itself merged; '' when they can.
+	 *
+	 * @param string $mergedId   The case that is merged away.
+	 * @param string $survivorId The case that survives.
+	 *
+	 * @return string The refusal code, or ''.
+	 */
+	private function pairRefusal(string $mergedId, string $survivorId): string {
 		$source = $this->store->readCase(caseId: $mergedId);
 		$survivor = $this->store->readCase(caseId: $survivorId);
 		if ($source === null || $survivor === null) {
@@ -341,7 +353,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 		}
 
 		return '';
-	}//end mergeRefusal()
+	}//end pairRefusal()
 
 	/**
 	 * Whether OpenRegister's merge service is here and is the platform's object merger.
