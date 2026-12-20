@@ -84,6 +84,8 @@ describe('what a package tab reads', () => {
 		expect(packageItemUrl('connections', 'c')).toBe('/index.php/apps/dossiq/settings/integrations')
 		expect(packageItemUrl('templates', 't')).toBe('')
 		expect(packageItemUrl('checklists', 'k')).toBe('')
+		expect(packageItemUrl('constructor', 'k')).toBe('')
+		expect(packageItemUrl('toString', 'k')).toBe('')
 	})
 
 	it('names each list and each status', () => {

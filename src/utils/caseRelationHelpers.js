@@ -158,9 +158,10 @@ export function relationSections(relations) {
  *
  * @param {object|null} relation One row from `/api/cases/{id}/relations`.
  * @return {{id: string, label: string}|null} The row.
+ * @spec openspec/specs/related-case-linking/spec.md
  */
 function relationItem(relation) {
-	const caseId = String(relation?.caseId || '')
+	const caseId = textOf(relation?.caseId)
 	if (caseId === '') {
 		return null
 	}
@@ -168,14 +169,33 @@ function relationItem(relation) {
 	// A row whose far case has no readable title is left out rather than
 	// shown as its uuid: "8afb946b-…" under "Related cases" tells a handler
 	// nothing, and the server resolves the title of every case it can read.
-	const title = String(relation?.title || '').trim()
+	const title = textOf(relation?.title).trim()
 	if (title === '' || isBareUuid(title)) {
 		return null
 	}
 
-	const notes = String(relation?.notes || '').trim()
-	return {
-		id: caseId,
-		label: notes === '' ? title : `${title} (${notes})`,
-	}
+	return { id: caseId, label: withNotes(title, textOf(relation?.notes).trim()) }
+}
+
+/**
+ * A relation field as text: '' for a missing or empty one.
+ *
+ * @param {unknown} value The field.
+ * @return {string} The text.
+ * @spec openspec/specs/related-case-linking/spec.md
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
+ * A relation's title with its notes in brackets, when it has notes.
+ *
+ * @param {string} title The far case's title.
+ * @param {string} notes The relation's notes, or ''.
+ * @return {string} The label.
+ * @spec openspec/specs/related-case-linking/spec.md
+ */
+function withNotes(title, notes) {
+	return notes === '' ? title : `${title} (${notes})`
 }

@@ -42,6 +42,18 @@ export function packageListLabel(list) {
 }
 
 /**
+ * The page per list that edits one of its items, given the encoded item id.
+ *
+ * @type {Record<string, function(string): string>}
+ */
+const ITEM_PAGES = {
+	caseTypes: (item) => `/apps/dossiq/settings/case-types/${item}`,
+	flows: (item) => `/apps/dossiq/flows/${item}`,
+	feeRules: () => '/apps/shillinq/overheid/fee-schedules',
+	connections: () => '/apps/dossiq/settings/integrations',
+}
+
+/**
  * The page that edits one item of a list, or '' when the list has no page of its own.
  *
  * Case types and flows open their own editor; fee rules live in shillinq and
@@ -53,19 +65,10 @@ export function packageListLabel(list) {
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function packageItemUrl(list, id) {
-	const item = encodeURIComponent(String(id ?? ''))
-	switch (list) {
-	case 'caseTypes':
-		return generateUrl(`/apps/dossiq/settings/case-types/${item}`)
-	case 'flows':
-		return generateUrl(`/apps/dossiq/flows/${item}`)
-	case 'feeRules':
-		return generateUrl('/apps/shillinq/overheid/fee-schedules')
-	case 'connections':
-		return generateUrl('/apps/dossiq/settings/integrations')
-	default:
+	if (!Object.hasOwn(ITEM_PAGES, list)) {
 		return ''
 	}
+	return generateUrl(ITEM_PAGES[list](encodeURIComponent(String(id ?? ''))))
 }
 
 /**

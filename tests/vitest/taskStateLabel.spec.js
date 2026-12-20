@@ -13,6 +13,11 @@ import { priorityPillTone } from '../../src/utils/priorityValues.js'
 import { taskStateLabel, taskStateTone } from '../../src/utils/taskStateLabel.js'
 
 describe('taskStateLabel', () => {
+	it('shows a state named like an object property as the engine wrote it', () => {
+		expect(taskStateLabel('constructor')).toBe('constructor')
+		expect(taskStateLabel(' toString ')).toBe('toString')
+	})
+
 	it('words every state the engine persists', () => {
 		// openregister lib/Db/Task.php Task::STATES.
 		expect(
