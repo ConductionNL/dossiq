@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
-import { createApp } from 'vue'
 import PayoutPrepareDialog from '../dialogs/PayoutPrepareDialog.vue'
+import { mountDialog } from './mountedDialog.js'
 
 /**
  * The notice row a row-action dispatch carries.
@@ -47,15 +47,8 @@ export function prepareNoticePayout(...args) {
 		return
 	}
 
-	const host = document.createElement('div')
-	document.body.appendChild(host)
-
-	const app = createApp(PayoutPrepareDialog, {
+	mountDialog(PayoutPrepareDialog, (close) => ({
 		notice: row,
-		onClose: () => {
-			app.unmount()
-			host.remove()
-		},
-	})
-	app.mount(host)
+		onClose: close,
+	}))
 }
