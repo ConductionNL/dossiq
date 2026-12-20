@@ -146,27 +146,47 @@ class ProcessingTimeReportController extends Controller {
 	 * @return JSONResponse|null The refusal, or null.
 	 */
 	private function badRequest(array $query): ?JSONResponse {
-		$period    = $query['period'];
-		$caseType  = $query['caseType'];
-		$view      = $query['view'];
-		$threshold = $query['threshold'];
-		$message = null;
-		if ($this->periods->isPreset(preset: $period) === false) {
-			$message = 'period must be one of '.implode(', ', ReportPeriodInterface::PRESETS);
-		} else if ($caseType !== null && is_string($caseType) === false) {
-			$message = 'caseType must be a string';
-		} else if ($this->isKnownView(view: $view) === false) {
-			$message = 'view must be one of '.implode(', ', ProcessingTimeReportServiceInterface::VIEWS);
-		} else if (is_numeric($threshold) === false || (float)$threshold < 0 || (float)$threshold > 1) {
-			$message = 'threshold must be a number from 0 to 1';
-		}
-
+		$message = $this->queryProblem(query: $query);
 		if ($message === null) {
 			return null;
 		}
 
 		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
 	}//end badRequest()
+
+	/**
+	 * The first thing wrong with a query, or null when it reads.
+	 *
+	 * @param array{period: mixed, caseType: mixed, view: mixed, threshold: mixed} $query The query as it arrived.
+	 *
+	 * @return string|null The message of the first failed check, or null.
+	 */
+	private function queryProblem(array $query): ?string {
+		$checks = [
+			'period must be one of '.implode(', ', ReportPeriodInterface::PRESETS) => $this->periods->isPreset(preset: $query['period']),
+			'caseType must be a string' => ($query['caseType'] === null || is_string($query['caseType']) === true),
+			'view must be one of '.implode(', ', ProcessingTimeReportServiceInterface::VIEWS) => $this->isKnownView(view: $query['view']),
+			'threshold must be a number from 0 to 1' => self::isFraction(value: $query['threshold']),
+		];
+		foreach ($checks as $message => $reads) {
+			if ($reads === false) {
+				return $message;
+			}
+		}
+
+		return null;
+	}//end queryProblem()
+
+	/**
+	 * Whether a value is a number from 0 to 1.
+	 *
+	 * @param mixed $value The value as it arrived.
+	 *
+	 * @return bool True when it reads.
+	 */
+	private static function isFraction(mixed $value): bool {
+		return is_numeric($value) === true && (float)$value >= 0 && (float)$value <= 1;
+	}//end isFraction()
 
 	/**
 	 * Whether a view is absent or names a report block.

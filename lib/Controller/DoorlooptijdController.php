@@ -231,25 +231,56 @@ class DoorlooptijdController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T02
 	 */
 	private function badRequest(array $query): ?JSONResponse {
-		$caseType = $query['caseType'];
-		$period = $query['period'];
-		if ($caseType !== null && is_string($caseType) === false) {
-			return new JSONResponse(['message' => 'caseType must be a string'], Http::STATUS_BAD_REQUEST);
+		$message = $this->queryProblem(query: $query);
+		if ($message === null) {
+			return null;
 		}
 
-		if (is_string($period) === false || preg_match('/^\d+m$/', $period) !== 1) {
-			return new JSONResponse(['message' => 'period must look like 12m'], Http::STATUS_BAD_REQUEST);
-		}
+		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
+	}//end badRequest()
 
-		if (is_numeric($query['atRiskDays']) === false) {
-			return new JSONResponse(['message' => 'atRiskDays must be a number'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$within = ($query['breakdownClosedWithin'] ?? null);
-		if ($within !== null && (is_string($within) === false || preg_match('/^\d+[dm]$/', $within) !== 1)) {
-			return new JSONResponse(['message' => 'breakdownClosedWithin must look like 1m or 30d'], Http::STATUS_BAD_REQUEST);
+	/**
+	 * The first thing wrong with a query, or null when it reads.
+	 *
+	 * @param array<string, mixed> $query The query as it arrived.
+	 *
+	 * @return string|null The message of the first failed check, or null.
+	 */
+	private function queryProblem(array $query): ?string {
+		$checks = [
+			'caseType must be a string' => ($query['caseType'] === null || is_string($query['caseType']) === true),
+			'period must look like 12m' => self::isPeriod(value: $query['period']),
+			'atRiskDays must be a number' => is_numeric($query['atRiskDays']),
+			'breakdownClosedWithin must look like 1m or 30d' => self::isWindow(value: ($query['breakdownClosedWithin'] ?? null)),
+		];
+		foreach ($checks as $message => $reads) {
+			if ($reads === false) {
+				return $message;
+			}
 		}
 
 		return null;
-	}//end badRequest()
+	}//end queryProblem()
+
+	/**
+	 * Whether a value is a period of whole months, like 12m.
+	 *
+	 * @param mixed $value The value as it arrived.
+	 *
+	 * @return bool True when it reads.
+	 */
+	private static function isPeriod(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^\d+m$/', $value) === 1;
+	}//end isPeriod()
+
+	/**
+	 * Whether a value is absent or a window of days or months, like 1m or 30d.
+	 *
+	 * @param mixed $value The value as it arrived.
+	 *
+	 * @return bool True when it reads.
+	 */
+	private static function isWindow(mixed $value): bool {
+		return $value === null || (is_string($value) === true && preg_match('/^\d+[dm]$/', $value) === 1);
+	}//end isWindow()
 }//end class
