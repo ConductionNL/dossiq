@@ -63,9 +63,18 @@ export async function toggleCaseFollow({ item }) {
 		)
 		announceCasesChanged(caseId)
 	} catch (err) {
-		const refusal = String(err?.response?.data?.message ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
+		showError(refusalOf(err))
 	}
+}
+
+/**
+ * What to tell the person when a follow or unfollow failed: the server's
+ * words, else a plain retry sentence.
+ *
+ * @param {object} err The error.
+ * @return {string} The message.
+ */
+function refusalOf(err) {
+	const refusal = String(err?.response?.data?.message ?? '')
+	return refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.')
 }

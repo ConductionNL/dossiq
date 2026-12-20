@@ -225,6 +225,12 @@ describe('the badge draws what it is given', () => {
 		}
 	})
 
+	it('shows a value the schema does not declare as it was stored, even one named like an object method', () => {
+		expect(priorityLabel('critical')).toBe('critical')
+		expect(priorityLabel('constructor')).toBe('constructor')
+		expect(priorityLabel(undefined)).toBe('')
+	})
+
 	it('the labels are four distinct words', () => {
 		const labels = PRIORITY_VALUES.map(priorityLabel)
 		expect(new Set(labels).size).toBe(4)
