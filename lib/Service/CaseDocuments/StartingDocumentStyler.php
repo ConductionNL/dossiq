@@ -78,19 +78,34 @@ class StartingDocumentStyler {
 			return $content;
 		}
 
-		$path = tempnam(sys_get_temp_dir(), 'dossiq-start-');
+		$path = $this->temporaryCopy(content: $content);
 		if ($path === false) {
 			return $content;
 		}
 
 		try {
-			file_put_contents($path, $content);
 			return $this->rewrite(path: $path, plan: $plan);
 		} finally {
 			// The temporary copy always exists here: tempnam created it.
 			unlink($path);
 		}
 	}//end apply()
+
+	/**
+	 * A temporary file holding the bytes, or false when none could be made.
+	 *
+	 * @param string $content The starting file's bytes.
+	 *
+	 * @return string|false
+	 */
+	private function temporaryCopy(string $content): string|false {
+		$path = tempnam(sys_get_temp_dir(), 'dossiq-start-');
+		if ($path !== false) {
+			file_put_contents($path, $content);
+		}
+
+		return $path;
+	}//end temporaryCopy()
 
 	/**
 	 * What to replace in the file, or null when the house style changes nothing.
@@ -132,6 +147,20 @@ class StartingDocumentStyler {
 			return [];
 		}
 
+		$texts = $this->declaredTexts(style: $style);
+		$texts[$this->xml(text: $organisation)] = $this->xml(text: $name);
+
+		return $texts;
+	}//end textsOf()
+
+	/**
+	 * The declared extra text replacements.
+	 *
+	 * @param array<string, mixed> $style The declaration.
+	 *
+	 * @return array<string, string> Escaped XML text, from => to.
+	 */
+	private function declaredTexts(array $style): array {
 		$texts = [];
 		foreach ((array)($style['texts'] ?? []) as $from => $to) {
 			if (is_string($to) === true && (string)$from !== '') {
@@ -139,10 +168,8 @@ class StartingDocumentStyler {
 			}
 		}
 
-		$texts[$this->xml(text: $organisation)] = $this->xml(text: $name);
-
 		return $texts;
-	}//end textsOf()
+	}//end declaredTexts()
 
 	/**
 	 * Rewrite the file's parts in its temporary copy and return the copy's bytes.
@@ -158,21 +185,32 @@ class StartingDocumentStyler {
 			return (string)file_get_contents($path);
 		}
 
-		$logo        = $this->house['logo'];
-		$plan['box'] = null;
-		if ($plan['logoPart'] !== '') {
-			$plan['box'] = $this->logoBox(zip: $zip, part: $plan['logoPart'], logo: $logo);
-		}
-
+		$plan['box'] = $this->boxFor(zip: $zip, logoPart: $plan['logoPart']);
 		$this->rewriteParts(zip: $zip, plan: $plan);
 		if ($plan['box'] !== null) {
-			$zip->addFromString($plan['logoPart'], $logo);
+			$zip->addFromString($plan['logoPart'], $this->house['logo']);
 		}
 
 		$zip->close();
 
 		return (string)file_get_contents($path);
 	}//end rewrite()
+
+	/**
+	 * The old and new logo aspect ratios, or null when no logo is swapped.
+	 *
+	 * @param ZipArchive $zip      The file.
+	 * @param string     $logoPart The part holding the logo, '' for none.
+	 *
+	 * @return array{0: float, 1: float}|null
+	 */
+	private function boxFor(ZipArchive $zip, string $logoPart): ?array {
+		if ($logoPart === '') {
+			return null;
+		}
+
+		return $this->logoBox(zip: $zip, part: $logoPart, logo: $this->house['logo']);
+	}//end boxFor()
 
 	/**
 	 * Replace the texts, colours and logo box in every XML part, and drop the saved preview image.
