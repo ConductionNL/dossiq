@@ -353,6 +353,7 @@ it is absent, every closed case MUST count, as before. A malformed value MUST be
 - **THEN** `caseTypeBreakdown` lists both case types
 
 #### Scenario: a malformed window is refused
+@e2e exclude covered by tests/Unit/Controller/DoorlooptijdControllerContractTest.php::testMetricsRejectsAMalformedBreakdownWindow (phpunit)
 - **WHEN** a client reads the metrics with `breakdownClosedWithin=last month`
 - **THEN** the endpoint answers 400 with "breakdownClosedWithin must look like 1m or 30d"
 
