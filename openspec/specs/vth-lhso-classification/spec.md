@@ -14,6 +14,7 @@ The system SHALL provide an LHSO lookup service and endpoints that return the fu
 **Spec ref**: REQ-VTH-003-B
 
 #### Scenario: Lookup a matrix cell
+@e2e exclude covered by tests/Unit/Service/LhsLookupAnswersTheGridTest.php::testWithoutATableRowTheCellsAnswer (phpunit)
 
 - **WHEN** a lookup is requested for gedrag=C and gevolgen=3
 - **THEN** the service SHALL return the matching cell with its suggested intervention and description
