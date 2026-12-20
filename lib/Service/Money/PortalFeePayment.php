@@ -163,13 +163,10 @@ class PortalFeePayment {
 	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-1
 	 */
 	public function status(array $holder, string $reference): array {
-		if (in_array((string)($holder['trust'] ?? ''), self::TRUST, true) === false) {
-			return self::answer(status: 403, error: 'forbidden');
-		}
-
 		$reference = trim($reference);
-		if ($reference === '' || mb_strlen($reference) > self::REFERENCE_MAX) {
-			return self::answer(status: 400, error: 'invalid');
+		$refusal = self::statusRefusal(holder: $holder, reference: $reference);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -179,6 +176,38 @@ class PortalFeePayment {
 			return self::answer(status: 503, error: 'payment_unavailable');
 		}
 
+		return $this->stateAnswer(case: ($case ?? []), reference: $reference);
+	}//end status()
+
+	/**
+	 * The refusal of a state request: 403 below the required assurance, 400 for a blank or overlong reference.
+	 *
+	 * @param array{subject: string, trust: string} $holder    Who asks.
+	 * @param string                                $reference The trimmed reference.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null The refusal, or null when the request may go on.
+	 */
+	private static function statusRefusal(array $holder, string $reference): array|null {
+		if (in_array((string)($holder['trust'] ?? ''), self::TRUST, true) === false) {
+			return self::answer(status: 403, error: 'forbidden');
+		}
+
+		if ($reference === '' || mb_strlen($reference) > self::REFERENCE_MAX) {
+			return self::answer(status: 400, error: 'invalid');
+		}
+
+		return null;
+	}//end statusRefusal()
+
+	/**
+	 * The live payment state of the case, or 404 when the subject has no case with that reference.
+	 *
+	 * @param array<string, mixed> $case      The subject's case, empty when none.
+	 * @param string               $reference The trimmed reference.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function stateAnswer(array $case, string $reference): array {
 		$caseId = (string)($case['id'] ?? '');
 		if ($caseId === '') {
 			return self::answer(status: 404, error: 'not_found');
@@ -194,7 +223,7 @@ class PortalFeePayment {
 				'paymentStateCheckedAt' => $state['paymentStateCheckedAt'],
 			],
 		];
-	}//end status()
+	}//end stateAnswer()
 
 	/**
 	 * The fee as asked, or null when it cannot be raised as sent.

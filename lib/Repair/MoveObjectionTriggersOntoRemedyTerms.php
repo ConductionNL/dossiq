@@ -105,27 +105,66 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue(self::SCHEMA_KEY);
-		if ($this->settingsService->isOpenRegisterAvailable() === false || $objectService === null || $register === '' || $schema === '') {
+		$target = $this->triggerTarget();
+		if ($target === null) {
 			$output->warning('OpenRegister or the objection-period trigger schema is not available. Skipping the move onto remedy terms.');
 			return;
 		}
 
-		$counts = [ObjectionTriggerRebind::BOUND => 0, ObjectionTriggerRebind::KEPT => 0, ObjectionTriggerRebind::UNBOUND => 0];
-		$this->withSystemIdentity(
-			objectService: $objectService,
-			work: function () use ($objectService, $register, $schema, $output, &$counts): void {
-				$rebind = $this->rebinder();
-				foreach ($this->activeTriggers(objectService: $objectService, register: $register, schema: $schema) as $trigger) {
-					$outcome = $rebind->rebind(trigger: $trigger);
-					$counts[$outcome]++;
-					$this->settle(trigger: $trigger, outcome: $outcome, target: [$objectService, $register, $schema], output: $output);
-				}
-			}
-		);
+		$counts = [];
+		$work = function () use ($target, $output, &$counts): void {
+			$counts = $this->rebindAll(target: $target, output: $output);
+		};
+		$this->withSystemIdentity(objectService: $target[0], work: $work);
+		$this->report(output: $output, counts: $counts);
+	}//end run()
 
+	/**
+	 * OpenRegister's object service, the register and the trigger schema, or null when one is missing.
+	 *
+	 * @return array{0: object, 1: string, 2: string}|null Where the triggers live.
+	 */
+	private function triggerTarget(): array|null {
+		$objectService = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue(self::SCHEMA_KEY);
+		if ($this->settingsService->isOpenRegisterAvailable() === false || $objectService === null || $register === '' || $schema === '') {
+			return null;
+		}
+
+		return [$objectService, $register, $schema];
+	}//end triggerTarget()
+
+	/**
+	 * Hand every active trigger over, settle each, and count the outcomes.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $target Where the triggers live.
+	 * @param IOutput                                $output The upgrade output.
+	 *
+	 * @return array<string, int> The bound, kept and unbound counts.
+	 */
+	private function rebindAll(array $target, IOutput $output): array {
+		[$objectService, $register, $schema] = $target;
+		$counts = [ObjectionTriggerRebind::BOUND => 0, ObjectionTriggerRebind::KEPT => 0, ObjectionTriggerRebind::UNBOUND => 0];
+		$rebind = $this->rebinder();
+		foreach ($this->activeTriggers(objectService: $objectService, register: $register, schema: $schema) as $trigger) {
+			$outcome = $rebind->rebind(trigger: $trigger);
+			$counts[$outcome]++;
+			$this->settle(trigger: $trigger, outcome: $outcome, target: $target, output: $output);
+		}
+
+		return $counts;
+	}//end rebindAll()
+
+	/**
+	 * Log and print how many triggers were bound, already bound and left on their own timer.
+	 *
+	 * @param IOutput            $output The upgrade output.
+	 * @param array<string, int> $counts The counts.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, array $counts): void {
 		$this->logger->info('Dossiq: objection-period triggers moved onto remedy terms', $counts);
 		$output->info(
 			sprintf(
@@ -135,7 +174,7 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 				$counts[ObjectionTriggerRebind::UNBOUND]
 			)
 		);
-	}//end run()
+	}//end report()
 
 	/**
 	 * The per-trigger handover.
