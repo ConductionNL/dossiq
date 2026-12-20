@@ -66,49 +66,50 @@ class AdminTabState {
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	public function provide(IInitialState $initialState): void {
-		// The publication card on VTH: the template and the publication date rule.
-		$initialState->provideInitialState(
-			'publicationSettings',
-			[
-				'template' => $this->settingsService->getConfigValue('publication_template', ''),
-				'dateRule' => $this->settingsService->getConfigValue('publication_date_rule', ''),
-			]
-		);
-		$initialState->provideInitialState(
-			'consultationSettings',
-			$this->consultationSettings()
-		);
-		// The time zones the save accepts: the General tab offers exactly
-		// these, so the select and the server rule cannot drift apart (#6600).
-		$initialState->provideInitialState(
-			'allowedTimezones',
-			TenantConfigurationService::ALLOWED_TIMEZONES
-		);
-		$initialState->provideInitialState(
-			'mandaatSettings',
-			$this->mandateSettings()
-		);
-		// What the queue scores with now, already normalised, so a stored
-		// value out of bounds shows as the number the queue actually uses.
-		$initialState->provideInitialState(
-			'queueUrgencySettings',
-			$this->queueUrgency->profile()->toArray()
-		);
-		// The structure tab reads what is stored now, already normalised, so a
-		// mistyped stored value shows as the simple structure it behaves as.
-		$initialState->provideInitialState(
-			MenuStructure::KEY,
-			(new MenuStructure())->normalise(stored: $this->settingsService->getConfigValue(MenuStructure::KEY, ''))
-		);
-
-		// One tab per installed package that declares one, with the ids of
-		// what it installed, read from the shipped-set ledger. This page is
-		// admin-only, so the list never reaches anybody else.
-		$initialState->provideInitialState(
-			'packageAdminTabs',
-			$this->packageTabs->installed()
-		);
+		foreach ($this->settingsStates() + $this->structureStates() as $key => $state) {
+			$initialState->provideInitialState($key, $state);
+		}
 	}//end provide()
+
+	/**
+	 * The stored settings of the VTH, consultation, General and mandate tabs, by initial-state key.
+	 *
+	 * @return array<string, mixed> The states.
+	 */
+	private function settingsStates(): array {
+		return [
+			// The publication card on VTH: the template and the publication date rule.
+			'publicationSettings' => [
+				'template' => $this->stored(key: 'publication_template', default: ''),
+				'dateRule' => $this->stored(key: 'publication_date_rule', default: ''),
+			],
+			'consultationSettings' => $this->consultationSettings(),
+			// The time zones the save accepts: the General tab offers exactly
+			// these, so the select and the server rule cannot drift apart (#6600).
+			'allowedTimezones' => TenantConfigurationService::ALLOWED_TIMEZONES,
+			'mandaatSettings' => $this->mandateSettings(),
+		];
+	}//end settingsStates()
+
+	/**
+	 * What the queue, structure and package tabs read, by initial-state key.
+	 *
+	 * @return array<string, mixed> The states.
+	 */
+	private function structureStates(): array {
+		return [
+			// What the queue scores with now, already normalised, so a stored
+			// value out of bounds shows as the number the queue actually uses.
+			'queueUrgencySettings' => $this->queueUrgency->profile()->toArray(),
+			// The structure tab reads what is stored now, already normalised, so a
+			// mistyped stored value shows as the simple structure it behaves as.
+			MenuStructure::KEY => (new MenuStructure())->normalise(stored: $this->stored(key: MenuStructure::KEY, default: '')),
+			// One tab per installed package that declares one, with the ids of
+			// what it installed, read from the shipped-set ledger. This page is
+			// admin-only, so the list never reaches anybody else.
+			'packageAdminTabs' => $this->packageTabs->installed(),
+		];
+	}//end structureStates()
 
 	/**
 	 * Build the consultation tab's initial state.
@@ -120,22 +121,10 @@ class AdminTabState {
 	 */
 	private function consultationSettings(): array {
 		return [
-			'defaultDeadlineDays' => (int)$this->settingsService->getConfigValue(
-				'consultation_default_deadline_days',
-				'28'
-			),
-			'warningOffsetDays' => (int)$this->settingsService->getConfigValue(
-				'consultation_warning_offset_days',
-				'5'
-			),
-			'externalResponseUrl' => $this->settingsService->getConfigValue(
-				'consultation_external_response_url',
-				''
-			),
-			'bottleneckThreshold' => (float)$this->settingsService->getConfigValue(
-				'consultation_bottleneck_threshold',
-				'0.2'
-			),
+			'defaultDeadlineDays' => (int)$this->stored(key: 'consultation_default_deadline_days', default: '28'),
+			'warningOffsetDays' => (int)$this->stored(key: 'consultation_warning_offset_days', default: '5'),
+			'externalResponseUrl' => $this->stored(key: 'consultation_external_response_url', default: ''),
+			'bottleneckThreshold' => (float)$this->stored(key: 'consultation_bottleneck_threshold', default: '0.2'),
 			'writable' => true,
 		];
 	}//end consultationSettings()
@@ -147,19 +136,22 @@ class AdminTabState {
 	 */
 	private function mandateSettings(): array {
 		return [
-			'decideskConnection' => $this->settingsService->getConfigValue(
-				'mandaat_decidesk_connection',
-				'decidesk-default'
-			),
-			'defaultExtensionDays' => (int)$this->settingsService->getConfigValue(
-				'mandaat_default_extension_days',
-				'14'
-			),
-			'autoFinalizeApproved' => $this->settingsService->getConfigValue(
-				'mandaat_auto_finalize_approved',
-				''
-			) === '1',
+			'decideskConnection' => $this->stored(key: 'mandaat_decidesk_connection', default: 'decidesk-default'),
+			'defaultExtensionDays' => (int)$this->stored(key: 'mandaat_default_extension_days', default: '14'),
+			'autoFinalizeApproved' => $this->stored(key: 'mandaat_auto_finalize_approved', default: '') === '1',
 			'writable' => true,
 		];
-	}//end mandaatSettings()
+	}//end mandateSettings()
+
+	/**
+	 * One stored app config value.
+	 *
+	 * @param string $key     The config key.
+	 * @param string $default The value when the key is not set.
+	 *
+	 * @return string The stored value.
+	 */
+	private function stored(string $key, string $default): string {
+		return $this->settingsService->getConfigValue($key, $default);
+	}//end stored()
 }//end class
