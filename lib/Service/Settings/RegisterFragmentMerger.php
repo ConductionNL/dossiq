@@ -168,16 +168,8 @@ class RegisterFragmentMerger {
 	 */
 	private function deepMerge(array $base, array $override): array {
 		foreach ($override as $key => $value) {
-			if (is_array($value) === true
-				&& isset($base[$key]) === true
-				&& is_array($base[$key]) === true
-			) {
-				if ($this->isList(array: $value) === true && $this->isList(array: $base[$key]) === true) {
-					$base[$key] = array_merge($base[$key], $value);
-					continue;
-				}
-
-				$base[$key] = $this->deepMerge(base: $base[$key], override: $value);
+			if (is_array($value) === true && isset($base[$key]) === true && is_array($base[$key]) === true) {
+				$base[$key] = $this->mergeArrays(current: $base[$key], incoming: $value);
 				continue;
 			}
 
@@ -186,10 +178,26 @@ class RegisterFragmentMerger {
 			}
 
 			$base[$key] = $value;
-		}//end foreach
+		}
 
 		return $base;
 	}//end deepMerge()
+
+	/**
+	 * Merge two arrays found under the same key: lists concatenate, maps merge deeply.
+	 *
+	 * @param array<int|string,mixed> $current  The array merged so far.
+	 * @param array<int|string,mixed> $incoming The fragment's array.
+	 *
+	 * @return array<int|string,mixed> The merged array.
+	 */
+	private function mergeArrays(array $current, array $incoming): array {
+		if ($this->isList(array: $incoming) === true && $this->isList(array: $current) === true) {
+			return array_merge($current, $incoming);
+		}
+
+		return $this->deepMerge(base: $current, override: $incoming);
+	}//end mergeArrays()
 
 	/**
 	 * Whether the version already merged is higher than the incoming one, so
