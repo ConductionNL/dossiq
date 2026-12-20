@@ -146,25 +146,35 @@ class StatusFieldRuleDeclaration {
 
 		// `fields` and not `field`: the resolver accepts both spellings, and
 		// the plural is the one its own examples use.
-		$entry = ['fields' => [$field]];
+		return [$kind, (['fields' => [$field]] + $this->optionalParts(rule: $rule))];
+	}//end entryOf()
 
+	/**
+	 * The parts of a published entry that appear only when the rule declares them: groups, condition and message.
+	 *
+	 * @param array<string, mixed> $rule One declared rule.
+	 *
+	 * @return array<string, mixed> The parts, in that order.
+	 */
+	private function optionalParts(array $rule): array {
+		$parts = [];
 		$groups = $this->groupsOf(rule: $rule);
 		if ($groups !== []) {
-			$entry['groups'] = $groups;
+			$parts['groups'] = $groups;
 		}
 
 		$when = $this->conditionOf(condition: ($rule['condition'] ?? null));
 		if ($when !== null) {
-			$entry['when'] = $when;
+			$parts['when'] = $when;
 		}
 
 		$message = trim((string)($rule['message'] ?? ''));
 		if ($message !== '') {
-			$entry['message'] = $message;
+			$parts['message'] = $message;
 		}
 
-		return [$kind, $entry];
-	}//end entryOf()
+		return $parts;
+	}//end optionalParts()
 
 	/**
 	 * The groups a rule names, with the blanks dropped.
