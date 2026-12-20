@@ -59,9 +59,17 @@ export async function claimCase({ item }) {
 		// it on screen invites a second claim on a case that already moved.
 		announceCasesChanged(caseId)
 	} catch (err) {
-		const refusal = String(err?.response?.data?.error ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
+		showError(claimRefusal(err))
 	}
+}
+
+/**
+ * The sentence for a claim the server refused: its own, else a general one.
+ *
+ * @param {object} err The failed request.
+ * @return {string} The sentence.
+ */
+function claimRefusal(err) {
+	const refusal = String(err?.response?.data?.error ?? '')
+	return refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.')
 }
