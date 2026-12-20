@@ -12,6 +12,7 @@ dossiq/case`, registers `dossiq`, schemas `case`), owned by the cast's `pieter`,
 assigned to the reader with a deadline from today to seven days ahead, sorted on deadline ascending.
 
 #### Scenario: the installed set
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtOwnSavedViewTest.php::testPieterOwnsAViewOnTheCaseList (phpunit)
 - **GIVEN** the Zuiddrecht example set installed
 - **WHEN** Pieter Jansen opens the case list's side panel on Weergaven
 - **THEN** "Termijn deze week" stands under his own views with its row menu (edit, share, add to the menu, delete)

@@ -241,6 +241,7 @@ test.describe('publishing refuses an unreachable lifecycle', () => {
 		expect(reachability[0]).toContain(`${RUN_PREFIX} Start behandeling`)
 	})
 
+	// @e2e case-type-publish-validation::a-lifecycle-that-can-never-close-is-refused
 	test('a lifecycle that can never close is refused', async () => {
 		const m = await machine()
 		await setMoves(templateOf(m.created), [

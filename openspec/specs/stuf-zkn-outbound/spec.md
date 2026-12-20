@@ -256,6 +256,7 @@ endpoint without one SHALL be refused (400) with nothing sent; integriq not answ
 reported as unavailable (503), never as sent.
 
 #### Scenario: A vrij bericht is sent by integriq
+@e2e exclude covered by tests/Unit/Service/Stuf/StufIntegriqBridgeTest.php::testAVrijBerichtIsAskedOfIntegriq (phpunit)
 
 - GIVEN an endpoint with `integriqSource` src-9
 - WHEN an administrator sends vrijBericht meldBesluit
@@ -275,6 +276,7 @@ forwarders for one release; from the release after that one dossiq SHALL serve n
 SHALL hold no confirmation forwarder.
 
 #### Scenario: The old confirmation URL is not dossiq's
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testTheRetiredStufUrlsAreNotRoutedAndTheAdminRoutesRemain (phpunit)
 
 - GIVEN the release after the forwarding release is installed
 - WHEN the route table is read

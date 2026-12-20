@@ -209,6 +209,7 @@ moving the end.
 - **AND** the chain end SHALL be unchanged
 
 #### Scenario: an exhausted chain says so
+@e2e exclude covered by tests/Unit/Service/ChainTermSplitTest.php::testAnExhaustedChainReportsZero (phpunit)
 
 - **GIVEN** a chain whose steps have consumed the whole term
 - **WHEN** the next step starts
@@ -431,6 +432,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL be marked as deciding, and the second SHALL read 2026-12-31
 
 #### Scenario: A term whose anchor is empty waits
+@e2e exclude covered by tests/Unit/Service/Term/AnchoredDeadlineTest.php::testATermWithoutItsDateWaits (phpunit)
 
 - **GIVEN** the same case type and a case that carries only `einddatumBoekjaar` 2025-12-31
 - **WHEN** the case is saved
@@ -467,6 +469,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** `deadlineOpensAt` SHALL stay Saturday 2026-11-28
 
 #### Scenario: Without the flag the window stays in calendar days
+@e2e exclude covered by tests/Unit/Service/Term/AnchoredDeadlineTest.php::testTheRollIsOptInAndNeedsACalendar (phpunit)
 
 - **GIVEN** the same rule without `rollToWorkingDay`
 - **WHEN** the case is created with `startdatumOnderneming` = 2026-12-05

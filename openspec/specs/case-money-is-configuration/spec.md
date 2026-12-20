@@ -39,6 +39,7 @@ and `/api/termijn/ingebrekestellingen` SHALL keep answering for one release; the
 be read when the new key is empty.
 
 #### Scenario: An old URL still settles the amount
+@e2e exclude covered by tests/Unit/AppInfo/RenamedRouteAliasesTest.php::testBothUrlsAreRouted and tests/Unit/AppInfo/RenamedRouteAliasesTest.php::testTheAliasCallsTheSameMethod (phpunit)
 
 - GIVEN a running accruing amount `a-1`
 - WHEN a client posts to `/api/termijn/dwangsom/a-1/beschikking`

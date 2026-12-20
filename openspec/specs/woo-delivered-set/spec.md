@@ -20,6 +20,7 @@ publish SHALL answer its existing failure. The set SHALL NOT be published or add
 publication payload, and SHALL be readable only with read access to the case.
 
 #### Scenario: A publish writes a frozen set
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testAPublishWritesAFrozenSet (phpunit)
 - **GIVEN** a decided Woo case with two `openbaar` documents and one `deels_openbaar` document with a finished redaction
 - **WHEN** the handler publishes
 - **THEN** one `wooDeliveredSet` SHALL exist with status `frozen`, the publication id, and three items
@@ -27,6 +28,7 @@ publication payload, and SHALL be readable only with read access to the case.
 - **AND** `setHash` SHALL equal the hash computed by the rule above over the three items
 
 #### Scenario: The original never travels
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testThePayloadCarriesNoOriginalRef (phpunit)
 - **GIVEN** the same publish
 - **WHEN** the publication payload sent to opencatalogi is inspected
 - **THEN** it SHALL contain no `originalRef` and no reference to the original of the `deels_openbaar` document
@@ -54,6 +56,7 @@ written, or an OpenRegister without the archive handler, SHALL NOT stop the deli
 still record what went out, and re-verification catches a changed file on the case.
 
 #### Scenario: A delivered file cannot be overwritten
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testAFrozenFileRefusesAWrite (phpunit)
 - **GIVEN** a frozen set whose folder holds `002-nota.pdf`, the redaction that went out
 - **WHEN** someone writes new bytes to that file through OpenRegister's files API
 - **THEN** the write SHALL be refused with 409 naming the freeze, and the file SHALL keep the bytes that went out
@@ -65,6 +68,7 @@ still record what went out, and re-verification catches a changed file on the ca
 - **THEN** the write SHALL be refused with the delivered-on sentence and the assessment SHALL be unchanged
 
 #### Scenario: A second delivery is a new set
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheSetFrozen and tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheFirstFrozen (phpunit)
 - **GIVEN** a frozen set on a case whose publication was withdrawn
 - **WHEN** the handler publishes again
 - **THEN** a second set SHALL exist with `supersedes` naming the first, and the first SHALL still be frozen with `withdrawnAt` set

@@ -139,6 +139,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **THEN** both SHALL show the payment state as outstanding
 
 #### Scenario: dossiq holds no amount
+@e2e exclude covered by tests/Unit/Architecture/CaseSchemaHoldsReferencesNotCopiesTest.php::testTheCaseCarriesThePaymentStateAndNoAmount (phpunit)
 
 - **GIVEN** a paid case
 - **WHEN** the dossiq record is read
@@ -258,6 +259,7 @@ and SHALL NOT raise the alert before a contract lapses.
 - **THEN** all three SHALL be listed
 
 #### Scenario: dossiq copies no contract term
+@e2e exclude covered by tests/Unit/Architecture/CaseSchemaHoldsReferencesNotCopiesTest.php::testTheCaseReferencesTheContractAndCopiesNoTerm (phpunit)
 
 - **GIVEN** a case referencing a contract
 - **WHEN** the dossiq record is read

@@ -57,12 +57,14 @@ The simple LHS lookup SHALL answer the intervention of the shipped grid cell for
 
 
 #### Scenario: No table row
+@e2e exclude covered by tests/Unit/Service/LhsLookupAnswersTheGridTest.php::testWithoutATableRowTheCellsAnswer (phpunit)
 
 - GIVEN the register holds the 16 grid cells and no `dossiq.lhs-intervention` row
 - WHEN the lookup is asked for B and 2
 - THEN it answers the cell's intervention and explanation
 
 #### Scenario: The shipped table row
+@e2e exclude covered by tests/Unit/Service/LhsLookupAnswersTheGridTest.php::testEveryShippedTableRowAnswersTheGrid (phpunit)
 
 - GIVEN the `lhs-intervention` package's row is stored
 - WHEN the lookup is asked for each of the 16 positions

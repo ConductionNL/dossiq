@@ -40,6 +40,7 @@ on its stored row (found by the shipped slug) while the stored row names none. A
 kept, and nothing SHALL be created.
 
 #### Scenario: An install from before phases
+@e2e exclude covered by tests/Unit/Repair/CopyShippedStatusPhasesTest.php::testAStoredStatusWithoutAPhaseGetsTheShippedOneOnce (phpunit)
 
 - **GIVEN** Omgevingsvergunning's "In behandeling" stored without a phase, and shipped with the phase Beoordeling
 - **WHEN** the repair step runs

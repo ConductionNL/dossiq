@@ -227,6 +227,7 @@ due for review.
 - **THEN** the plan SHALL be shown as due for review
 
 #### Scenario: A review records what changed
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CasePlanReviewTest.php::testAReviewRecordsBothChangesTheReviewerAndTheDate (phpunit)
 
 - **GIVEN** a plan under review
 - **WHEN** one goal is closed and one intervention is added
@@ -307,6 +308,7 @@ intervention by id SHALL also need the right to change that record's case. A pla
 intervention is read. A plan without a case SHALL NOT be answered.
 
 #### Scenario: A caller who may not read the case reads a family plan
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanReadAccessTest.php::testPlanIsRefusedWithoutTheRightToReadTheCase + ::testPlanOfCaseIsRefusedBeforeThePlansAreRead (phpunit)
 
 - **GIVEN** a family plan of case A and a signed-in user who may not read case A
 - **WHEN** they ask `/api/family-plans/{planId}` or `/api/cases/A/family-plan`

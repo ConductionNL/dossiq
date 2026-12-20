@@ -17,6 +17,7 @@ A case type MAY declare `findingApproval.genericRole`. A finding on a case of th
 - **AND** the Oordeel card shows "Goedgekeurd door" Joris and no longer offers "Oordeel goedkeuren"
 
 #### Scenario: Someone without the role cannot approve
+@e2e exclude covered by tests/Unit/Controller/CaseFindingFollowUpControllerTest.php::testApproveRefusalsAnswerWithTheirStatus (phpunit)
 
 - **GIVEN** the same complaint
 - **WHEN** the handler, who holds no coordinator role on it, approves the verdict

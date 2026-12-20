@@ -470,6 +470,7 @@ retired on 2026-09-13.
 - **AND** reopening the dialog SHALL show both keywords
 
 #### Scenario: A document without keywords reads as an empty list
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentMetadataValuesTest.php::testAbsentOrNullKeywordsReadAsAnEmptyList (phpunit)
 
 - **GIVEN** a document record with no `keywords` property, or with `keywords` set to null
 - **WHEN** its keywords are read
@@ -485,6 +486,7 @@ A value that no party of the case answers to SHALL be dropped rather than
 stored, and a free-text name SHALL never be stored.
 
 #### Scenario: A submitted name that matches no party is dropped
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCorrespondentsTest.php::testATypedNameIsDroppedAndTheSamePartysUuidIsKept (phpunit)
 
 - **GIVEN** a case whose parties are Jan Jansen and Gemeente Utrecht
 - **WHEN** a document is saved with `sender` set to the words `Jan Jansen`

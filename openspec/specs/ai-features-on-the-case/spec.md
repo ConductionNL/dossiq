@@ -58,11 +58,13 @@ a second answer, and a functionaris gegevensbescherming given two has none.
 - **THEN** the provider and its residency SHALL be shown beside that feature
 
 #### Scenario: dossiq offers no provider choice
+@e2e exclude covered by tests/Unit/Service/Ai/CaseTypeAiFeaturesDeclarationTest.php::testTheCaseTypeCarriesNoProviderModelOrResidency (phpunit)
 
 - **WHEN** the case type declaration is inspected
 - **THEN** it SHALL carry no provider, model or residency property
 
 #### Scenario: Without hermiq, the features read unavailable rather than local
+@e2e exclude covered by tests/Unit/Service/Assistant/HermiqAiFeatureClientTest.php::testAnAbsentHermiqIsAnsweredWithoutARequestAndNeverAsLocal (phpunit)
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** the case type's AI features are read
@@ -138,6 +140,7 @@ What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
 - **THEN** two hundred SHALL be owed, one per report
 
 #### Scenario: dossiq holds no similarity scoring of its own
+@e2e exclude covered by tests/Unit/Service/Ai/ReportGroupingConsumerTest.php::testDossiqHoldsNoSimilarityScoringOfItsOwn + ::testTheDuplicateCheckIsUntouched (phpunit)
 
 - **WHEN** dossiq is inspected for text-similarity scoring beside hermiq's grouping
 - **THEN** none SHALL exist, and the duplicate check for one person filing twice
@@ -169,6 +172,7 @@ from the municipality's own list.
 - **THEN** it SHALL be refused, and no case SHALL be created
 
 #### Scenario: The request catalogue is the case types declared for intake
+@e2e exclude covered by tests/Unit/Service/Intake/RequestCatalogueTest.php::testOnlyPublishedCaseTypesDeclaredForIntakeAreOffered (phpunit)
 
 - **GIVEN** published case types, some of which place an AI feature on the
   `intake` surface

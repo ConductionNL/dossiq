@@ -44,6 +44,7 @@ A node SHALL validate its config inside `execute()` as well as in
 was imported or seeded reaches execution unvalidated.
 
 #### Scenario: An action that fails stops the step
+@e2e exclude covered by tests/Unit/Flow/DossiqTransitionNodeTest.php::testFailedActionThrowsRatherThanPassingThrough (phpunit)
 
 - **GIVEN** a flow step whose action reports failure
 - **THEN** `execute()` throws

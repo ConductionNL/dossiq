@@ -286,4 +286,20 @@ class ReportGroupingConsumerTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $hits);
 	}//end testDossiqHoldsNoSimilarityScoringOfItsOwn()
+
+	/**
+	 * The duplicate check for one person filing twice stays, and still reads
+	 * OpenRegister's detection service rather than scoring itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md
+	 */
+	public function testTheDuplicateCheckIsUntouched(): void {
+		$source = file_get_contents(dirname(__DIR__, 4).'/lib/Service/Intake/DuplicatePolicy.php');
+
+		self::assertIsString($source, 'the duplicate check at intake must stay');
+		self::assertStringContainsString('DuplicateDetectionService', $source);
+		self::assertSame(0, preg_match('/\b(similar_text|levenshtein|jaccard|cosineSimilarity)\s*\(/i', $source));
+	}//end testTheDuplicateCheckIsUntouched()
 }//end class

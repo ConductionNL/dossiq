@@ -149,6 +149,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **AND** a `custodyAuditTrail` entry with `actorType: 'remote'` SHALL be appended
 
 #### Scenario: A read-only case-share token cannot accept a transfer
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testReadOnlyCaseShareTokenCannotAcceptATransfer (phpunit)
 
 - **GIVEN** a federated case-summary share token (`permissions: 'read'`)
 - **WHEN** that token is used to call the transfer accept endpoint

@@ -21,6 +21,7 @@ SHALL NOT be a result's title or subline.
 - **THEN** the result sits under dossiq and reads "Bakkerij Het Korenveld" over 12345678
 
 #### Scenario: a person is found without their citizen service number
+@e2e exclude covered by tests/Unit/Settings/SearchResultRecordsDeclarationTest.php::testAPersonResultShowsNoCitizenServiceNumber (phpunit)
 
 - **GIVEN** a person record with a display name and a citizen service number
 - **WHEN** the person matches a search

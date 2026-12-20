@@ -31,6 +31,7 @@ The system SHALL store workflow definitions as OpenRegister objects in the `doss
 | `updatedAt` | datetime | -- | Last modification timestamp |
 
 #### Scenario: Create workflow template for a zaaktype
+@e2e exclude covered by tests/Unit/Service/Workflow/DefinitionLifecycleRowsTest.php::testADraftAndACloneStartInactive and tests/Unit/Service/Workflow/WorkflowDefinitionRepositoryReadsTest.php::testVersionsAreListedNewestFirst (phpunit)
 
 - **WHEN** an administrator creates a new workflow template for zaaktype "Omgevingsvergunning"
 - **THEN** the template SHALL be stored as an OpenRegister object with `isDraft: true` and `version: 1`
@@ -248,6 +249,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 - @e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testOneRoutePerCaseTypeBehavesAsBefore (phpunit)
 
 #### Scenario: A case type may not be left without a route
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowLifecycleGuardStatusTest.php::testTheLastPublishedDefinitionWithCasesCannotBeDeprecated and tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testACaseTypeIsNeverLeftWithoutAnyRoute (phpunit)
 - **GIVEN** a case type with open cases and exactly one published definition
 - **WHEN** that definition is deprecated
 - **THEN** the deprecation SHALL be refused and the reason SHALL be logged

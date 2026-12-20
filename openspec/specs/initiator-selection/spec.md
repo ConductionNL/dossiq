@@ -144,11 +144,13 @@ against the citizen-lookup guard before reading, SHALL record every refused and 
 under the caller's rights, and SHALL answer the person without their number.
 
 #### Scenario: A KCC employee types a BSN
+@e2e exclude covered by tests/Unit/Service/People/PersonNumberLookupTest.php::testFindsThePersonAndRecordsIt (phpunit)
 
 - **WHEN** Daan types "999990627" in the requester picker
 - **THEN** Sanne de Vries is listed and one answered lookup is recorded
 
 #### Scenario: A caller without the KCC rule
+@e2e exclude covered by tests/Unit/Controller/PersonLookupControllerCoverageTest.php::testRefusedCallerIs403 and tests/Unit/Service/People/PersonNumberLookupTest.php::testARefusedCallerReadsNothing (phpunit)
 
 - **WHEN** a Woo handler types a BSN
 - **THEN** the lookup answers 403 and records the refusal
@@ -188,6 +190,7 @@ The party picker SHALL find a person by an exact BSN for a handler allowed to lo
 Rows: `9.9` (dossiq matrix).
 
 #### Scenario: A handler finds a person
+@e2e exclude covered by tests/Unit/Service/People/PersonNumberLookupTest.php::testFindsThePersonAndRecordsIt (phpunit)
 - **GIVEN** a handler allowed to look citizens up
 - **WHEN** they type a valid nine digit BSN
 - **THEN** the person with that BSN is offered and the search is recorded
@@ -204,6 +207,7 @@ When OpenRegister's live lookup for a person (`brp`) or a company (`kvk`) is not
 - **AND** the case SHALL store `requester`, `initiatorType` `person`, `initiatorSourceId` and `initiatorDisplayName` as before
 
 #### Scenario: integriq is not installed
+@e2e exclude covered by tests/Unit/Service/People/CompanyNumberLookupTest.php::testAKnownCompanyAnswersFromTheRegister and tests/Unit/Service/People/CompanyNumberLookupTest.php::testARegistryCompanyIsTakenOverIntoTheRegister and tests/Unit/Service/People/CompanyNumberLookupTest.php::testNoRegistryConnectedIsSaid (phpunit)
 
 - **GIVEN** integriq is not installed
 - **WHEN** a handler searches a company by KvK number

@@ -87,6 +87,7 @@ slug, version and organisation at it through `supersededBy`, so the new case pic
 case, and SHALL leave versions of a case type, copies already superseded, and another organisation's copies alone.
 
 #### Scenario: Omgevingsvergunning kleine bouwactiviteit stored twice
+@e2e exclude covered by tests/Unit/Repair/SupersedeDuplicateSeededCaseTypesTest.php::testTheOlderCopyIsSupersededByTheNewer (phpunit)
 
 - **GIVEN** two copies with slug `omgevingsvergunning-kleinbouw`, version 1, stored at 14:08 and 23:34 on 10 October
 - **WHEN** the repair runs

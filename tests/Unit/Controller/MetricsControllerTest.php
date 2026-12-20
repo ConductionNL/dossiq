@@ -90,4 +90,19 @@ class MetricsControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 		$this->assertStringNotContainsString(needle: 'dossiq_info', haystack: $response->render());
 	}//end testARefusedRequestGetsNoMetrics()
+
+	/**
+	 * A scrape job carries no CSRF token, so the endpoint declares it needs none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md
+	 */
+	public function testTheEndpointNeedsNoCsrfToken(): void {
+		$attributes = (new \ReflectionMethod(objectOrMethod: MetricsController::class, method: 'index'))->getAttributes(
+			name: \OCP\AppFramework\Http\Attribute\NoCSRFRequired::class
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $attributes);
+	}//end testTheEndpointNeedsNoCsrfToken()
 }//end class

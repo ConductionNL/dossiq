@@ -120,6 +120,7 @@ is right on the first render.
 - **AND** the next time somebody opens dossiq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
+@e2e exclude covered by tests/Unit/Service/Settings/MenuStructureTest.php::testAnythingThatIsNotFullReadsAsSimple (phpunit)
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens dossiq
 - **THEN** the menu MUST be the simple one

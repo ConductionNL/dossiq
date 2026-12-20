@@ -17,6 +17,7 @@ a status move of its own; the administrator's free-form move is the one
 exception, and only while ADR-005 names it.
 
 #### Scenario: no second entry point to the transition engine
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoRetiredMachineryClassExists (phpunit)
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes
@@ -35,6 +36,7 @@ than migrated. The vergadering case machine
 this rule.
 
 #### Scenario: the vergadering machine stays retired
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoRetiredMachineryClassExists + ::testNoVergaderingJobIsRegistered (phpunit)
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes
@@ -56,6 +58,7 @@ under this rule in both register manifests; since `ComplaintService`
 retired (complaints-are-a-case-type 3.2) no app-side table exists for it.
 
 #### Scenario: the complaint declaration mirrors the service table
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testTheComplaintLifecycleNamesOnlyEnumStates (phpunit)
 
 - GIVEN the complaint schema in `dossiq_register.json` and
   `dossiq_mock_register.json`
@@ -73,6 +76,7 @@ another change's ownership). A new file declaring one fails the suite
 naming itself.
 
 #### Scenario: a new local status machine cannot ship quietly
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoFileDeclaresATableOutsideTheAllowlist (phpunit)
 
 - GIVEN a new file under `lib/` declaring a transition-table constant
 - WHEN the unit suite runs
@@ -179,6 +183,7 @@ cannot be resolved SHALL refuse the direct write rather than allow it.
 - **THEN** the status SHALL move
 
 #### Scenario: a case type that does not declare it keeps today's behaviour
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testACaseTypeWithoutTheDeclarationAcceptsAHandSet (phpunit)
 
 - **GIVEN** a case type without the declaration
 - **WHEN** a handler sets the status

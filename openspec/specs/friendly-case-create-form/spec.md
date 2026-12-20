@@ -225,6 +225,7 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 A case created without a planned end date SHALL store as `plannedEndDate` the date part of the deadline the save stores: the case type's processing term counted from the start date, or an anchored, inherited or statutory term's end where one decides the deadline. A planned end date given at create SHALL be kept. A case without a deadline SHALL keep an empty planned end date. An update SHALL NOT fill an empty planned end date (dossiq#5327).
 
 #### Scenario: A Woo request plans on its term
+@e2e exclude covered by tests/Unit/Listener/CasePlannedEndListenerTest.php::testANewCasePlansToEndOnItsDeadline and tests/Unit/Listener/CasePlannedEndListenerTest.php::testTheDeadlineTheSaveWillStoreIsUsed (phpunit)
 
 - **GIVEN** the case type Woo-verzoek with `processingDeadline: P28D`
 - **WHEN** a handler files a case on 8 December 2026 and leaves Planned end date empty

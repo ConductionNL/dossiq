@@ -49,6 +49,7 @@ parallel location store or write map-UI state to its register.
 - **AND** editing the case `location` through OR's object form SHALL update the marker the leaf renders
 
 #### Scenario: The bespoke per-case map surface is removed
+@e2e exclude covered by tests/Unit/Architecture/RemovedSurfacesStayRemovedTest.php::testTheBespokeCaseMapTabIsGone (phpunit)
 
 - **GIVEN** the dossiq codebase after this migration
 - **WHEN** `src/views/cases/components/` is inspected

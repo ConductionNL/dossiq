@@ -50,6 +50,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **THEN** the auditTrail entry SHALL additionally include deviceId, geoLocation, mfaVerified, and sessionDuration
 
 #### Scenario: Audit entries are persisted to a durable, tamper-evident sink
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testEmitWritesADurableAuditRow (phpunit)
 
 - **GIVEN** a tenant mutation is audited
 - **WHEN** the audit entry is emitted
@@ -71,6 +72,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **THEN** the system MUST emit an audit entry recording the action, the acting user (or "system"), and the affected tenant
 
 #### Scenario: A failed audit write never breaks the audited mutation
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testEmitFailsClosedWhenAuditSinkUnavailable and tests/Unit/Service/TenantAuditTrailServiceCoverageTest.php::testAThrowingWriteIsLoggedAndNotPersisted (phpunit)
 
 - **GIVEN** the OpenRegister audit sink is unavailable
 - **WHEN** a tenant mutation is audited
@@ -78,6 +80,7 @@ to a compliance control it cannot demonstrate at runtime.
 - **AND** the system MUST report the audit entry as not persisted rather than claiming success
 
 #### Scenario: The hardening checklist reflects live state and fails closed
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testHardeningChecklistShape and tests/Unit/Service/TenantAuditTrailServiceTest.php::testAuditClaimFailsClosedWhenSinkUnavailable and tests/Unit/Service/TenantAuditTrailServiceTest.php::testAuditClaimPassesWhenSinkAvailable and tests/Unit/Service/TenantAuditTrailServiceTest.php::testUnexecutedPenTestIsNotAttestedAsPassing (phpunit)
 
 - **GIVEN** the chain-member-12 hardening checklist is compiled
 - **WHEN** a control's status is reported

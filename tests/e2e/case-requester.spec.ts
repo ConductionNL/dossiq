@@ -547,6 +547,7 @@ test.describe('The requester on the case', () => {
 	//
 	// The citation also named the spec FILE and no requirement, so gate-19
 	// credited it to nothing at all. It names the scenario now.
+	// @e2e initiator-display::the-list-filters-on-the-requesters-name
 	test('the list filters on the requester name', async ({ page }) => {
 		// The list under test is exactly the scenario's two cases: same
 		// marker, different requesters. Asserting on the marker alone first is
