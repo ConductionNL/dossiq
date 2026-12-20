@@ -49,12 +49,12 @@ export async function recommend(caseId, inputs) {
  * a reason.
  *
  * @param {string} adviceId The stored advice.
- * @param {string} outcome The chosen outcome.
- * @param {string} reason Why, required when it is not the recommendation.
+ * @param {{outcome: string, reason: string}} choice The chosen outcome, and why (required when it
+ *   is not the recommendation).
  * @return {Promise<object>} The decided advice.
  * @spec openspec/specs/enforcement-lhs/spec.md
  */
-export async function decide(adviceId, outcome, reason) {
+export async function decide(adviceId, { outcome, reason }) {
 	const { data } = await axios.post(
 		generateUrl('/apps/dossiq/api/decision-advice/override'),
 		{ adviceId, outcome, reason },
