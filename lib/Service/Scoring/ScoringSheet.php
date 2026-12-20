@@ -219,10 +219,11 @@ class ScoringSheet implements ScoringSheetInterface {
 
 		$stored = $this->storeEvaluation(
 			submission: $submission,
-			caseId: $caseId,
-			scores: $scored['entered'],
-			total: $scored['total'],
-			userId: $userId
+			evaluation: [
+				'caseId' => $caseId,
+				'evaluator' => $userId,
+				'changes' => ['criterionScores' => $scored['entered'], 'weightedTotal' => $scored['total']],
+			]
 		);
 		if (isset($stored['refusal']) === true) {
 			return $stored;
@@ -379,75 +380,136 @@ class ScoringSheet implements ScoringSheetInterface {
 	 * Create or update the caller's evaluation of the submission.
 	 *
 	 * @param array<string, mixed> $submission The submission.
-	 * @param string               $caseId     The case uuid.
-	 * @param array<string, float> $scores     The values the evaluator entered.
-	 * @param float                $total      The formula's total.
-	 * @param string               $userId     The evaluator's user id.
+	 * @param array{caseId: string, evaluator: string, changes: array{criterionScores: array<string, float>, weightedTotal: float}} $evaluation The case uuid, the evaluator's user id, and the entered values with the formula's total.
 	 *
 	 * @return array<string, mixed> `{id}` or `{refusal}`.
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
-	private function storeEvaluation(array $submission, string $caseId, array $scores, float $total, string $userId): array {
+	private function storeEvaluation(array $submission, array $evaluation): array {
 		$objectService = $this->settings->getObjectService();
 		if ($objectService === null) {
 			return ['refusal' => $this->l10n->t('The register cannot be reached. Try again later.')];
 		}
 
-		$submissionId = $this->value->idOf(row: $submission);
-		$existing     = ($this->records->evaluationsBy(userId: $userId, submissions: [$submission])[$submissionId] ?? null);
-		if ($existing !== null && in_array((string)($existing['state'] ?? ''), self::OPEN_EVALUATION_STATES, true) === false) {
+		$existing = $this->existingEvaluation(submission: $submission, evaluator: $evaluation['evaluator']);
+		if ($existing === null) {
+			return ['id' => $this->createEvaluation(objectService: $objectService, row: $this->newEvaluation(submission: $submission, evaluation: $evaluation))];
+		}
+
+		if (in_array((string)($existing['state'] ?? ''), self::OPEN_EVALUATION_STATES, true) === false) {
 			return ['refusal' => $this->l10n->t('Your evaluation of this bid is no longer open, so its score cannot change.')];
 		}
 
-		if ($existing !== null) {
-			// Only the score changes: a partial write, so the evaluation's notes
-			// and attachments stay as they are.
-			$existingId = $this->value->idOf(row: $existing);
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: AppIdentity::REGISTER_SLUG,
-				schema: ScoringRecords::EVALUATION_SCHEMA,
-				id: $existingId,
-				changes: ['criterionScores' => $scores, 'weightedTotal' => $total]
-			);
+		// Only the score changes: a partial write, so the evaluation's notes
+		// and attachments stay as they are.
+		return ['id' => $this->patchEvaluation(objectService: $objectService, patch: ['id' => $this->value->idOf(row: $existing), 'changes' => $evaluation['changes']])];
+	}//end storeEvaluation()
 
-			return ['id' => $existingId];
-		}
+	/**
+	 * The caller's stored evaluation of the submission, if any.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 * @param string               $evaluator  The evaluator's user id.
+	 *
+	 * @return array<string, mixed>|null The evaluation, or null when there is none.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function existingEvaluation(array $submission, string $evaluator): ?array {
+		$submissionId = $this->value->idOf(row: $submission);
 
+		return ($this->records->evaluationsBy(userId: $evaluator, submissions: [$submission])[$submissionId] ?? null);
+	}//end existingEvaluation()
+
+	/**
+	 * The new evaluation row of the submission, in its initial state.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 * @param array{caseId: string, evaluator: string, changes: array<string, mixed>} $evaluation The case, the evaluator and the values.
+	 *
+	 * @return array<string, mixed> The row to save.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function newEvaluation(array $submission, array $evaluation): array {
+		return [
+			'bid' => $this->value->idOf(row: $submission),
+			'tender' => (string)($submission['tender'] ?? $evaluation['caseId']),
+			'evaluator' => $evaluation['evaluator'],
+			'criterionScores' => $evaluation['changes']['criterionScores'],
+			'weightedTotal' => $evaluation['changes']['weightedTotal'],
+			'state' => self::EVALUATION_INITIAL_STATE,
+		];
+	}//end newEvaluation()
+
+	/**
+	 * Save a new evaluation and hand it in, and answer its id.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $row           The evaluation row.
+	 *
+	 * @return string The evaluation's id.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function createEvaluation(object $objectService, array $row): string {
 		$saved = $objectService->saveObject(
-			object: [
-				'bid' => $submissionId,
-				'tender' => (string)($submission['tender'] ?? $caseId),
-				'evaluator' => $userId,
-				'criterionScores' => $scores,
-				'weightedTotal' => $total,
-				'state' => self::EVALUATION_INITIAL_STATE,
-			],
+			object: $row,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: ScoringRecords::EVALUATION_SCHEMA)
 			)
 		);
 
+		// The evaluation's lifecycle starts in draft (register.d/88-tender-records.json);
+		// OpenRegister refuses any other state at create. Handing in the score is its
+		// `submit` transition, so the stored evaluation reads submitted as before.
+		return $this->patchEvaluation(
+			objectService: $objectService,
+			patch: ['id' => $this->savedId(saved: $saved), 'changes' => ['state' => self::EVALUATION_SUBMITTED_STATE]]
+		);
+	}//end createEvaluation()
+
+	/**
+	 * The id of a freshly saved evaluation: its data id, else its uuid.
+	 *
+	 * @param mixed $saved What the object service saved.
+	 *
+	 * @return string The id.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function savedId(mixed $saved): string {
 		$normalised = $this->rowNormaliser->normalise(row: $saved);
 		$id         = $this->value->idOf(row: $normalised['data']);
 		if ($id === '') {
 			$id = (string)$normalised['uuid'];
 		}
 
-		// The evaluation's lifecycle starts in draft (register.d/88-tender-records.json);
-		// OpenRegister refuses any other state at create. Handing in the score is its
-		// `submit` transition, so the stored evaluation reads submitted as before.
+		return $id;
+	}//end savedId()
+
+	/**
+	 * Write only the given fields of an evaluation, and answer its id.
+	 *
+	 * @param object                                            $objectService The OpenRegister object service.
+	 * @param array{id: string, changes: array<string, mixed>} $patch         The evaluation's id and the fields to write.
+	 *
+	 * @return string The evaluation's id.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 */
+	private function patchEvaluation(object $objectService, array $patch): string {
 		$this->patchObjectAsArray(
 			objectService: $objectService,
 			register: AppIdentity::REGISTER_SLUG,
 			schema: ScoringRecords::EVALUATION_SCHEMA,
-			id: $id,
-			changes: ['state' => self::EVALUATION_SUBMITTED_STATE]
+			id: $patch['id'],
+			changes: $patch['changes']
 		);
 
-		return ['id' => $id];
-	}//end storeEvaluation()
+		return $patch['id'];
+	}//end patchEvaluation()
 
 	/**
 	 * One scorable submission by id.
