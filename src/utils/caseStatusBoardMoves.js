@@ -132,8 +132,7 @@ async function postTransition(caseId, transition) {
  * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 export async function caseStatusTargets({ card }) {
-	const caseId = card?.id ?? card?.['@self']?.id
-	const offered = await offeredTransitions(caseId)
+	const offered = await offeredTransitions(cardIdOf(card))
 	const targets = []
 	const seen = new Set()
 	for (const transition of offered) {
@@ -145,6 +144,16 @@ export async function caseStatusTargets({ card }) {
 		targets.push(targetOf(transition, key))
 	}
 	return targets
+}
+
+/**
+ * The id of the case a card shows.
+ *
+ * @param {object} card The card.
+ * @return {string|undefined} The case id.
+ */
+function cardIdOf(card) {
+	return card?.id ?? card?.['@self']?.id
 }
 
 /**
