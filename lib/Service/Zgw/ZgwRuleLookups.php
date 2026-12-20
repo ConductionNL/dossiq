@@ -305,23 +305,14 @@ class ZgwRuleLookups {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
 	 */
-	public function findBySchemaKey(string $uuid, string $schemaKey): ?array {
-		if ($this->objectService === null) {
-			return null;
-		}
-
-		$register = $this->mappingConfig['sourceRegister'] ?? '';
-		$schema = $this->schemaOf(schemaKey: $schemaKey);
-
-		if (empty($register) === true || empty($schema) === true) {
+	public function findBySchemaKey(string $uuid, string $schemaKey): array|null {
+		$options = $this->findOptions(schemaKey: $schemaKey);
+		if ($options === null) {
 			return null;
 		}
 
 		try {
-			$obj = $this->objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema)
-			);
+			$obj = $this->objectService->find(id: $uuid, options: $options);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {
@@ -334,6 +325,23 @@ class ZgwRuleLookups {
 
 		return $this->asArray(obj: $obj);
 	}//end findBySchemaKey()
+
+	/**
+	 * The register and schema to read a schema key from; null when there is no object service or either is not mapped.
+	 *
+	 * @param string $schemaKey The schema key.
+	 *
+	 * @return ObjectFindOptions|null
+	 */
+	private function findOptions(string $schemaKey): ObjectFindOptions|null {
+		$register = $this->mappingConfig['sourceRegister'] ?? '';
+		$schema = $this->schemaOf(schemaKey: $schemaKey);
+		if ($this->objectService === null || empty($register) === true || empty($schema) === true) {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end findOptions()
 
 	/**
 	 * A found object as an array.
