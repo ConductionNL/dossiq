@@ -75,11 +75,15 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 		$recorded = $this->sameException(left: end($history), right: $exception);
 		$fileNamed = $this->fileToRestrict(fileId: (int)($record['fileId'] ?? 0), recorded: $recorded, before: $before);
 
-		if ($recorded === true && $fileNamed === false && $this->readersInStep(record: $record) === true) {
+		if ($this->quiet(recorded: $recorded, fileNamed: $fileNamed) === true && $this->readersInStep(record: $record) === true) {
 			return false;
 		}
 
-		$this->write(record: $record, exception: $exception, fileNamed: $fileNamed);
+		if ($fileNamed === true) {
+			$this->restrict(record: $record, exception: $exception);
+		}
+
+		$this->write(record: $record, exception: $exception);
 
 		return true;
 	}//end apply()
@@ -101,44 +105,63 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	}//end declaredOn()
 
 	/**
-	 * Restrict the file when asked, append the exception to the history when it is new, and save the record.
+	 * Whether the write adds nothing to the record: the exception is recorded and no file is to be restricted.
+	 *
+	 * @param bool $recorded  Whether the history already holds the exception.
+	 * @param bool $fileNamed Whether the file is to be restricted.
+	 *
+	 * @return bool
+	 */
+	private function quiet(bool $recorded, bool $fileNamed): bool {
+		return $recorded === true && $fileNamed === false;
+	}//end quiet()
+
+	/**
+	 * Restrict the record's file to the exception's readers.
 	 *
 	 * @param array<string, mixed> $record    The document record.
 	 * @param array<string, mixed> $exception The declared exception.
-	 * @param bool                 $fileNamed Whether the file is to be restricted.
 	 *
 	 * @return void
 	 */
-	private function write(array $record, array $exception, bool $fileNamed): void {
-		$history = $this->historyOf(record: $record);
-		$last = end($history);
-		if ($fileNamed === true) {
-			$this->files->restrict(fileId: (int)($record['fileId'] ?? 0), users: $exception['users'], groups: $exception['groups'], reason: $exception['reason']);
-		}
+	private function restrict(array $record, array $exception): void {
+		$this->files->restrict(fileId: (int)($record['fileId'] ?? 0), users: $exception['users'], groups: $exception['groups'], reason: $exception['reason']);
+	}//end restrict()
 
+	/**
+	 * Append the exception to the history when it is new, and save the record.
+	 *
+	 * @param array<string, mixed> $record    The document record.
+	 * @param array<string, mixed> $exception The declared exception.
+	 *
+	 * @return void
+	 */
+	private function write(array $record, array $exception): void {
+		$last = $this->historyOf(record: $record);
+		$last = end($last);
 		$entry = $this->sameException(left: $last, right: $exception) === true ? null : $this->entry(exception: $exception, last: $last);
-		$this->readers->save(record: $this->withHistory(record: $record, history: $history, entry: $entry));
+		$this->readers->save(record: $this->withEntry(record: $record, entry: $entry));
 	}//end write()
 
 	/**
 	 * The record with a new history entry appended, or unchanged when there is none.
 	 *
-	 * @param array<string, mixed>             $record  The document record.
-	 * @param array<int, array<string, mixed>> $history The history the record holds.
-	 * @param array<string, mixed>|null        $entry   The entry to append, null when the exception is already recorded.
+	 * @param array<string, mixed>      $record The document record.
+	 * @param array<string, mixed>|null $entry  The entry to append, null when the exception is already recorded.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function withHistory(array $record, array $history, array|null $entry): array {
+	private function withEntry(array $record, array|null $entry): array {
 		if ($entry === null) {
 			return $record;
 		}
 
+		$history = $this->historyOf(record: $record);
 		$history[] = $entry;
 		$record[AccessExceptionValue::HISTORY] = $history;
 
 		return $record;
-	}//end withHistory()
+	}//end withEntry()
 
 	/**
 	 * Whether this write asks for the file to be restricted: the record names a file, and either the exception is

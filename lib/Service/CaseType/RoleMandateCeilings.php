@@ -104,7 +104,8 @@ class RoleMandateCeilings {
 	 * @return string
 	 */
 	private function cellOf(string $role, ?array $known, array $acts): string {
-		$authorities = $this->authoritiesOf(role: $role, known: $known, acts: $acts);
+		$accounts = $this->accountsOf(role: $role, known: $known);
+		$authorities = $accounts === null ? null : $this->heldByAll(accounts: $accounts, acts: $acts);
 		if ($authorities === null) {
 			return $this->l10n->t('Unknown');
 		}
@@ -113,27 +114,24 @@ class RoleMandateCeilings {
 	}//end cellOf()
 
 	/**
-	 * The authorities every holder of a role has for the acts; null when any of it cannot be read.
+	 * The accounts holding a role; null when the roles or their holders cannot be read.
 	 *
 	 * @param string                                $role  The role, as the matrix names it.
 	 * @param array<int, array<string, mixed>>|null $known Every role, or null when they could not be read.
-	 * @param array<int, string>                    $acts  The case type's acts; empty counts every authority.
 	 *
-	 * @return array<int, array<string, mixed>>|null
+	 * @return array<int, string>|null
 	 */
-	private function authoritiesOf(string $role, ?array $known, array $acts): array|null {
+	private function accountsOf(string $role, ?array $known): array|null {
 		if ($known === null) {
 			return null;
 		}
 
 		try {
-			$accounts = $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
+			return $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
 		} catch (RefusedException $e) {
 			return null;
 		}
-
-		return $this->heldByAll(accounts: $accounts, acts: $acts);
-	}//end authoritiesOf()
+	}//end accountsOf()
 
 	/**
 	 * The authorities the accounts hold that touch the acts; null when one account's mandates cannot be read.
