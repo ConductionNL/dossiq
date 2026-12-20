@@ -117,6 +117,10 @@ describe('the failed automatic actions card', () => {
 	it('reads the reason of the last failed step', () => {
 		expect(failureReason({ log: [{ status: 'failed', error: 'first' }, { status: 'failed', error: 'last' }] })).toBe('last')
 		expect(failureReason({ log: [] })).toBe('')
+		// A step that did not fail is passed over, the reason is trimmed, and the run's own error comes last.
+		expect(failureReason({ log: [{ status: 'failed', error: ' bad ' }, { status: 'completed', error: 'ignored' }] })).toBe('bad')
+		expect(failureReason({ log: [{ status: 'completed', error: 'not a failure' }], error: ' run error ' })).toBe('run error')
+		expect(failureReason({ log: [{ status: 'failed', reason: 'because' }] })).toBe('because')
 	})
 
 	it('is a registry widget with its ratchet reason, translated into Dutch', () => {

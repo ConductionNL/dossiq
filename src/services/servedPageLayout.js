@@ -210,35 +210,13 @@ export function applyServedLayout(config, layout, declared) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function applyServedWidgets(config, layout, tabsWidget) {
-	const served = Array.isArray(layout?.widgets) ? layout.widgets : []
-	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
-	const host = widgets.find((widget) => widget && widget.id === tabsWidget)
-	const tabs = host?.content?.tabs
+	const served = listOrEmpty(layout?.widgets)
+	const widgets = listOrEmpty(config?.widgets)
+	const tabs = widgets.find((widget) => widget && widget.id === tabsWidget)?.content?.tabs
 	if (served.length === 0 || !Array.isArray(tabs)) {
 		return config
 	}
-	const known = pageWidgetsById(config)
-	const added = new Map()
-	served.forEach((entry, index) => {
-		if (!entry || typeof entry !== 'object' || typeof entry.tab !== 'string' || entry.tab === '') {
-			return
-		}
-		const tabId = dossiqTabId(tabs, entry.tab)
-		const tab = tabId === null ? null : tabs.find((candidate) => tabIdOf(candidate) === tabId)
-		const body = tab ? widgets.find((widget) => widget && widget.id === tab.widgetId) : null
-		if (!body || body.type !== 'sections' || !Array.isArray(body.content?.sections)) {
-			return
-		}
-		const kind = servedComponentKind(entry.component)
-		const id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : `${index}`
-		const widget = servedWidget({ id: kind || id, config: entry.config }, known, `served-widget-${kindName(id)}`)
-		if (widget === null) {
-			return
-		}
-		const list = added.get(body) || []
-		list.push({ label: widget.title || '', widget })
-		added.set(body, list)
-	})
+	const added = placeServedWidgets(served, { widgets, tabs, known: pageWidgetsById(config) })
 	if (added.size === 0) {
 		return config
 	}
@@ -248,6 +226,87 @@ export function applyServedWidgets(config, layout, tabsWidget) {
 			? { ...widget, content: { ...widget.content, sections: [...widget.content.sections, ...added.get(widget)] } }
 			: widget)),
 	}
+}
+
+/**
+ * A value when it is an array, else an empty array.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The array.
+ */
+function listOrEmpty(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The served widgets that land, grouped by the `sections` body widget that takes them.
+ *
+ * @param {Array} served The served widget entries.
+ * @param {{widgets: object[], tabs: object[], known: Map<string, object>}} page The page's widgets, tabs and known widgets.
+ * @return {Map<object, object[]>} The sections to append, by body widget.
+ */
+function placeServedWidgets(served, page) {
+	const added = new Map()
+	served.forEach((entry, index) => {
+		const body = servedBodyOf(entry, page)
+		const widget = body ? servedEntryWidget({ entry, index }, page.known) : null
+		if (widget) {
+			added.set(body, [...(added.get(body) || []), { label: widget.title || '', widget }])
+		}
+	})
+	return added
+}
+
+/**
+ * The `sections` body widget of the tab a served entry names, or null.
+ *
+ * @param {object} entry The served widget entry.
+ * @param {{widgets: object[], tabs: object[]}} page The page's widgets and tabs.
+ * @return {object|null} The body widget, null when the entry has no usable tab.
+ */
+function servedBodyOf(entry, page) {
+	if (!namesTab(entry)) {
+		return null
+	}
+	const tabId = dossiqTabId(page.tabs, entry.tab)
+	const tab = tabId === null ? null : page.tabs.find((candidate) => tabIdOf(candidate) === tabId)
+	return sectionsBodyOf(tab, page.widgets)
+}
+
+/**
+ * Whether a served entry is an object that names a tab.
+ *
+ * @param {unknown} entry The served entry.
+ * @return {boolean} True when it has a non-empty `tab` string.
+ */
+function namesTab(entry) {
+	return Boolean(entry) && typeof entry === 'object' && typeof entry.tab === 'string' && entry.tab !== ''
+}
+
+/**
+ * The `sections` widget a tab shows, or null.
+ *
+ * @param {object|null} tab The tab.
+ * @param {object[]} widgets The page's widgets.
+ * @return {object|null} The body, null when the tab has none or it is not `sections`.
+ */
+function sectionsBodyOf(tab, widgets) {
+	const body = tab ? widgets.find((widget) => widget && widget.id === tab.widgetId) : null
+	return body && body.type === 'sections' && Array.isArray(body.content?.sections) ? body : null
+}
+
+/**
+ * The widget a served entry places, or null when it resolves to nothing dossiq renders.
+ *
+ * @param {{entry: object, index: number}} at The served entry and its position.
+ * @param {Map<string, object>} known The page's widgets by id.
+ * @return {object|null} The widget definition.
+ */
+function servedEntryWidget(at, known) {
+	const { entry, index } = at
+	const id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : `${index}`
+	const kind = servedComponentKind(entry.component)
+	return servedWidget({ id: kind || id, config: entry.config }, known, `served-widget-${kindName(id)}`)
 }
 
 /**
