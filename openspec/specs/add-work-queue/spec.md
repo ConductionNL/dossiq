@@ -90,6 +90,7 @@ entry.
 - **AND** it SHALL name the mechanism
 
 #### Scenario: a source that cannot be read says so
+@e2e exclude covered by tests/Unit/Service/Queue/QueueSourceContractTest.php::testAnUnreadableSourceIsNamedAndTheRestStillAnswer and tests/Unit/Service/Queue/QueueSourceContractTest.php::testAnUnreadableSourceIsNotAnEmptyQueue (phpunit)
 
 - **GIVEN** a declared source whose read fails
 - **WHEN** a person opens their queue
