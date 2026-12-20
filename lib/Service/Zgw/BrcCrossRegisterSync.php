@@ -161,29 +161,38 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	private function saveCaseDecision(ZaakBesluitWrite $write): void {
-		$zaakUuid = $write->zaakUuid;
-		$decisionUrl = $write->decisionUrl;
 		try {
-			$zbData = [
-				'case' => $zaakUuid,
-				'decision' => $decisionUrl,
-			];
-
 			$write->objectService->saveObject(
-				object: $zbData,
+				object: ['case' => $write->zaakUuid, 'decision' => $write->decisionUrl],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $write->register, schema: $write->zbSchema))
 			);
 
-			$this->logger->info(
-				'brc-006: Created zaakbesluit for zaak=' . $zaakUuid . ' besluit=' . $decisionUrl
-			);
+			$this->logger->info('brc-006: Created zaakbesluit for zaak=' . $write->zaakUuid . ' besluit=' . $write->decisionUrl);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'brc-006: the besluit was stored, but its zaakbesluit was not: ' . $e->getMessage(),
-				['rule' => 'brc-006', 'resource' => 'zaakbesluiten', 'case' => $zaakUuid, 'decision' => $decisionUrl, 'exception' => $e]
-			);
+			$this->logZaakbesluitFailure(error: $e, write: $write);
 		}
 	}//end saveCaseDecision()
+
+	/**
+	 * Log that the besluit was stored but its zaakbesluit was not.
+	 *
+	 * @param \Throwable      $error The failure.
+	 * @param ZaakBesluitWrite $write The zaakbesluit that was to be saved.
+	 *
+	 * @return void
+	 */
+	private function logZaakbesluitFailure(\Throwable $error, ZaakBesluitWrite $write): void {
+		$this->logger->error(
+			'brc-006: the besluit was stored, but its zaakbesluit was not: ' . $error->getMessage(),
+			[
+				'rule' => 'brc-006',
+				'resource' => 'zaakbesluiten',
+				'case' => $write->zaakUuid,
+				'decision' => $write->decisionUrl,
+				'exception' => $error,
+			]
+		);
+	}//end logZaakbesluitFailure()
 
 	/**
 	 * Create an ObjectInformatieObject in the DRC register (brc-005a).
@@ -207,27 +216,47 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 			return;
 		}
 
+		$oioData = ['document' => $ioUrl, 'object' => $decisionUrl, 'objectType' => 'decision'];
 		try {
-			$oioData = [
-				'document' => $ioUrl,
-				'object' => $decisionUrl,
-				'objectType' => 'decision',
-			];
-
-			$objectService->saveObject(
-				object: $oioData,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: $oioMappingConfig['sourceRegister'],
-						schema: $oioMappingConfig['sourceSchema']
-					))
-			);
+			$objectService->saveObject(object: $oioData, options: $this->oioOptions(mapping: $oioMappingConfig));
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'brc-005a: the besluitinformatieobject was stored, but its objectinformatieobject in the DRC was not: ' . $e->getMessage(),
-				['rule' => 'brc-005a', 'resource' => 'objectinformatieobjecten', 'decision' => $decisionUrl, 'document' => $ioUrl, 'exception' => $e]
-			);
+			$this->logOioFailure(error: $e, oio: $oioData);
 		}
 	}//end createOioInDrc()
+
+	/**
+	 * Where an objectinformatieobject is saved: the DRC mapping's register and schema.
+	 *
+	 * @param array<string, mixed> $mapping The loaded mapping config.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function oioOptions(array $mapping): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $mapping['sourceRegister'], schema: $mapping['sourceSchema'])
+		);
+	}//end oioOptions()
+
+	/**
+	 * Log that the besluitinformatieobject was stored but its objectinformatieobject was not.
+	 *
+	 * @param \Throwable          $error The failure.
+	 * @param array<string, string> $oio   The objectinformatieobject that was to be saved.
+	 *
+	 * @return void
+	 */
+	private function logOioFailure(\Throwable $error, array $oio): void {
+		$this->logger->error(
+			'brc-005a: the besluitinformatieobject was stored, but its objectinformatieobject in the DRC was not: ' . $error->getMessage(),
+			[
+				'rule' => 'brc-005a',
+				'resource' => 'objectinformatieobjecten',
+				'decision' => $oio['object'],
+				'document' => $oio['document'],
+				'exception' => $error,
+			]
+		);
+	}//end logOioFailure()
 
 	/**
 	 * Delete ObjectInformatieObjecten from DRC for a given besluit (brc-005b/009).
@@ -357,16 +386,27 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 		$result = $objectService->searchObjectsPaginated(query: $query);
 
 		foreach (($result['results'] ?? []) as $oio) {
-			$oioData = $this->objectToArray(row: $oio);
-
-			$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
-			if ($oioUuid !== '') {
-				$objectService->deleteObject(
-					new ObjectDeletion(uuid: $oioUuid),
-					_rbac: false,
-					_multitenancy: false
-				);
-			}
+			$this->deleteOio(objectService: $objectService, oio: $oio);
 		}
 	}//end deleteOiosMatching()
+
+	/**
+	 * Delete one OIO outside the caller's own access, when it has an id.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param mixed  $oio           One search result.
+	 *
+	 * @return void
+	 */
+	private function deleteOio($objectService, $oio): void {
+		$oioData = $this->objectToArray(row: $oio);
+		$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
+		if ($oioUuid !== '') {
+			$objectService->deleteObject(
+				new ObjectDeletion(uuid: $oioUuid),
+				_rbac: false,
+				_multitenancy: false
+			);
+		}
+	}//end deleteOio()
 }//end class

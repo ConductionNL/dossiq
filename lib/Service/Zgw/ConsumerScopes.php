@@ -147,14 +147,7 @@ class ConsumerScopes {
 			return null;
 		}
 
-		$token = str_replace('Bearer ', '', $request->getHeader('Authorization'));
-		$parts = explode('.', $token);
-		if (count($parts) !== 3) {
-			return null;
-		}
-
-		$payload = json_decode(base64_decode($parts[1]), true);
-		$clientId = $payload['client_id'] ?? ($payload['iss'] ?? null);
+		$clientId = $this->clientIdOf(request: $request);
 		if ($clientId === null) {
 			return null;
 		}
@@ -164,11 +157,39 @@ class ConsumerScopes {
 			return null;
 		}
 
-		$consumer = $consumers[0];
+		return $this->configOf(consumer: $consumers[0]);
+	}//end authConfig()
+
+	/**
+	 * The authorisation configuration one consumer declares.
+	 *
+	 * @param object $consumer The consumer.
+	 *
+	 * @return array The configuration, empty when the consumer declares none.
+	 */
+	private function configOf(object $consumer): array {
 		if (method_exists($consumer, 'getAuthorizationConfiguration') === false) {
 			return [];
 		}
 
 		return $consumer->getAuthorizationConfiguration() ?? [];
-	}//end authConfig()
+	}//end configOf()
+
+	/**
+	 * The client the request's bearer token names, from its (unverified) payload.
+	 *
+	 * @param IRequest $request The request.
+	 *
+	 * @return mixed The `client_id` (else `iss`) claim, or null when the token is malformed or names none.
+	 */
+	private function clientIdOf(IRequest $request): mixed {
+		$parts = explode('.', str_replace('Bearer ', '', $request->getHeader('Authorization')));
+		if (count($parts) !== 3) {
+			return null;
+		}
+
+		$payload = json_decode(base64_decode($parts[1]), true);
+
+		return ($payload['client_id'] ?? ($payload['iss'] ?? null));
+	}//end clientIdOf()
 }//end class

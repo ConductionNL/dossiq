@@ -58,6 +58,16 @@ class CasePlanInterventions implements CasePlanInterventionsInterface {
 	public const STATES = ['planned', 'running', 'complete', 'stopped'];
 
 	/**
+	 * What an intervention must name, in the order it is checked: the rule and the sentence of the refusal.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const NAMED = [
+		'plan' => ['intervention-needs-a-plan', 'Say which family plan this intervention belongs to.'],
+		'title' => ['intervention-needs-a-title', 'Say what this intervention is.'],
+	];
+
+	/**
 	 * The states in which a passed target date still means something.
 	 *
 	 * A stopped intervention is not overdue either: somebody decided it stops,
@@ -155,22 +165,7 @@ class CasePlanInterventions implements CasePlanInterventionsInterface {
 	 */
 	#[Override]
 	public function save(array $intervention): array {
-		if (trim((string)($intervention['plan'] ?? '')) === '') {
-			throw new RefusedException(
-				rule: 'intervention-needs-a-plan',
-				sentence: 'Say which family plan this intervention belongs to.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
-
-		if (trim((string)($intervention['title'] ?? '')) === '') {
-			throw new RefusedException(
-				rule: 'intervention-needs-a-title',
-				sentence: 'Say what this intervention is.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
-
+		$this->assertNamed(intervention: $intervention);
 		$this->provider->assertReference(value: (string)($intervention['provider'] ?? ''));
 
 		$state = trim((string)($intervention['state'] ?? ''));
@@ -183,4 +178,21 @@ class CasePlanInterventions implements CasePlanInterventionsInterface {
 
 		return $this->store->write(schema: self::SCHEMA, object: $intervention);
 	}//end save()
+
+	/**
+	 * Refuse an intervention that names no family plan or no title.
+	 *
+	 * @param array<string, mixed> $intervention The intervention.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the plan or the title is missing.
+	 */
+	private function assertNamed(array $intervention): void {
+		foreach (self::NAMED as $field => [$rule, $sentence]) {
+			if (trim((string)($intervention[$field] ?? '')) === '') {
+				throw new RefusedException(rule: $rule, sentence: $sentence, status: RefusedException::STATUS_UNPROCESSABLE);
+			}
+		}
+	}//end assertNamed()
 }//end class
