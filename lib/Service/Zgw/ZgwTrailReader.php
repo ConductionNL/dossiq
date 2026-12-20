@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-class ZgwAuditTrail {
+class ZgwTrailReader {
 
 	/**
 	 * OpenRegister audit trail actions by the ZGW actie they map to.

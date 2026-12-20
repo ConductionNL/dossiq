@@ -48,6 +48,202 @@
         "case-tasks-card",
         "case-timeline-panel"
       ]
+    },
+    {
+      "id": "703bd5fe-11be-5800-8bdd-ae1b72671b49",
+      "identifier": "conduction-epic",
+      "title": {
+        "nl": "Epic",
+        "en": "Epic"
+      },
+      "shortName": "Epic",
+      "category": "Werk van Conduction",
+      "colour": "purple",
+      "icon": "FolderOutline",
+      "description": {
+        "nl": "Een groter stuk werk waar issues onder vallen.",
+        "en": "A larger piece of work that issues belong to."
+      },
+      "purpose": "Het grotere doel is bereikt of bewust gestopt.",
+      "trigger": "Een plan of wens die uit meerdere issues bestaat.",
+      "subject": "Een epic",
+      "processingDeadline": "P180D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-melder",
+          "name": "Wacht op de melder",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "intern",
+      "initialStatus": "aff92646-7c12-5d98-8e05-52b8f5a860d4",
+      "workflowDefinition": "900e8558-a0e8-5340-b005-ee7fdb7255d0",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "identifier": "conduction-beheermelding",
+      "title": {
+        "nl": "Beheermelding",
+        "en": "Service request"
+      },
+      "shortName": "Beheermelding",
+      "category": "Werk van Conduction",
+      "colour": "orange",
+      "icon": "AlertOctagonOutline",
+      "description": {
+        "nl": "Een verstoring, vraag of update van een klant in beheer.",
+        "en": "A disruption, question or update from a client under a support contract."
+      },
+      "purpose": "De klant is geholpen en heeft dat bevestigd.",
+      "trigger": "Een melding van een klant in beheer.",
+      "subject": "Een beheermelding",
+      "processingDeadline": "P14D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-melder",
+          "name": "Wacht op de melder",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "intern",
+      "initialStatus": "0afe1633-a030-5a0e-bd4e-ba9853ab035f",
+      "workflowDefinition": "0003017c-2ac8-598f-8947-358ffb4ca6da",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+      "identifier": "conduction-partnerbesluit",
+      "title": {
+        "nl": "Partnerbesluit",
+        "en": "Partner decision"
+      },
+      "shortName": "Partnerbesluit",
+      "category": "Werk van Conduction",
+      "colour": "teal",
+      "icon": "Gavel",
+      "description": {
+        "nl": "Een voorstel dat de partners goedkeuren of afwijzen.",
+        "en": "A proposal the partners approve or reject."
+      },
+      "purpose": "Er is een vastgelegd besluit.",
+      "trigger": "Een voorstel voor het partneroverleg.",
+      "subject": "Een besluit",
+      "processingDeadline": "P28D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-melder",
+          "name": "Wacht op de melder",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "intern",
+      "initialStatus": "22afb08a-1531-572f-b333-c3a3eec3c4d3",
+      "workflowDefinition": "7b80a838-7380-5dba-9630-62f481ab062a",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+      "identifier": "conduction-iso-registratie",
+      "title": {
+        "nl": "ISO-registratie",
+        "en": "ISO record"
+      },
+      "shortName": "ISO-registratie",
+      "category": "Werk van Conduction",
+      "colour": "red",
+      "icon": "ShieldLockOutline",
+      "description": {
+        "nl": "Een afwijking, kwaliteitsoverleg of risico voor ISO 27001 en 9001.",
+        "en": "A nonconformity, quality meeting or risk for ISO 27001 and 9001."
+      },
+      "purpose": "De registratie is afgehandeld en het bewijs is bewaard.",
+      "trigger": "Een afwijking, overleg of risico.",
+      "subject": "Een ISO-registratie",
+      "processingDeadline": "P90D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-melder",
+          "name": "Wacht op de melder",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "intern",
+      "initialStatus": "9cc13cfa-2d6b-5b8d-b861-b824716b43d3",
+      "workflowDefinition": "a08de0b8-7f63-5c58-bb4d-643c8bd72f5f",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
     }
   ],
   "propertyDefinitions": [
@@ -186,6 +382,335 @@
       "description": "De mijlpaal van het gekoppelde issue",
       "propertyType": "string",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "6882db50-06ed-59a3-822b-85995a2eb61c",
+      "name": "publishTarget",
+      "definition": "Publicatiedoel",
+      "description": "Waar het issue heen gaat: eigenaar/repo, private:<repo> voor een interne repository, of archive (nooit publiceren)",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "a511570e-b3cd-50ee-8579-244601e4d860",
+      "name": "publicatieStatus",
+      "definition": "Publicatiestatus",
+      "description": "Of de zaak klaar is om als issue te publiceren, eerst een review nodig heeft of al gepubliceerd is",
+      "propertyType": "enum",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "enumValues": [
+        "nog-niet",
+        "klaar",
+        "review-nodig",
+        "gepubliceerd"
+      ]
+    },
+    {
+      "id": "b779ff2a-e33a-5813-bdc5-ab06e790bca8",
+      "name": "publicatieVoorstel",
+      "definition": "Publicatievoorstel",
+      "description": "De titel en tekst met [REDACTED:<soort>] op de plekken die de uitgaande controle tegenhield, ter review",
+      "propertyType": "json",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "hideOnCreate": true
+    },
+    {
+      "id": "4e6a6e7a-2b93-5dc2-a449-c6073384b71d",
+      "name": "publicatieGoedgekeurd",
+      "definition": "Voorstel goedgekeurd",
+      "description": "Een reviewer keurde het publicatievoorstel goed; alleen dan wordt het gepubliceerd",
+      "propertyType": "boolean",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "95bf992e-89f7-55ce-9c06-484124f645b0",
+      "name": "acceptatiecriteria",
+      "definition": "Acceptatiecriteria",
+      "description": "Wanneer het af is, in Markdown",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "54bf9dcc-794e-50ce-8271-1a17ddc4f11a",
+      "name": "schatting",
+      "definition": "Schatting",
+      "description": "Storypoints of een andere schatting van de omvang",
+      "propertyType": "number",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "91bc9d35-6e52-577e-a618-6c4fdbf31e08",
+      "name": "tshirt",
+      "definition": "T-shirtmaat",
+      "description": "Grove schatting van de omvang",
+      "propertyType": "enum",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "enumValues": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
+    },
+    {
+      "id": "928b8c2a-f28e-59d6-8623-9fa0f66406c4",
+      "name": "prioriteit",
+      "definition": "Prioriteit",
+      "description": "Hoe snel dit moet",
+      "propertyType": "enum",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49",
+      "enumValues": [
+        "laag",
+        "normaal",
+        "hoog",
+        "kritiek"
+      ]
+    },
+    {
+      "id": "d6a2aedb-36c4-5c64-b3d5-149bf71831d8",
+      "name": "klant",
+      "definition": "Klant",
+      "description": "De organisatie die de melding doet of voor wie het is",
+      "propertyType": "string",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "56a7c0f1-92e7-5204-ae7c-67bf45f84897",
+      "name": "melder",
+      "definition": "Melder",
+      "description": "Wie de melding deed",
+      "propertyType": "string",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "749f2f3f-f267-51b4-859f-5e8b7a753cd4",
+      "name": "behandelaar",
+      "definition": "Behandelaar",
+      "description": "Wie eraan werkt (Nextcloud-gebruiker)",
+      "propertyType": "string",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "8a738287-3bc7-588a-9588-0df027a75550",
+      "name": "externeSleutel",
+      "definition": "Externe sleutel",
+      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "propertyType": "string",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "f544e171-a157-5559-978c-09b2d6d7ecc5",
+      "name": "component",
+      "definition": "Component",
+      "description": "De app of het onderdeel waar het over gaat",
+      "propertyType": "string",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "560f6906-8e0b-5957-ab58-e62c8eb090ec",
+      "name": "type",
+      "definition": "Type",
+      "description": "Wat voor melding het is",
+      "propertyType": "enum",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "enumValues": [
+        "verstoring",
+        "implementatievraag",
+        "klantvraag",
+        "update",
+        "implementatie-woo",
+        "externe-pr"
+      ]
+    },
+    {
+      "id": "4db4cf53-9781-5520-9e6e-2f129bbec7f4",
+      "name": "prioriteit",
+      "definition": "Prioriteit",
+      "description": "Hoe snel dit moet",
+      "propertyType": "enum",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "enumValues": [
+        "laag",
+        "normaal",
+        "hoog",
+        "kritiek"
+      ]
+    },
+    {
+      "id": "cdb0814e-3c8a-5853-814e-ecf55df53d47",
+      "name": "klant",
+      "definition": "Klant",
+      "description": "De organisatie die de melding doet of voor wie het is",
+      "propertyType": "string",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "df3c638e-f2c7-565d-80a2-6bd731570150",
+      "name": "melder",
+      "definition": "Melder",
+      "description": "Wie de melding deed",
+      "propertyType": "string",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "fd1d66bf-df5d-56d5-adf9-2782732f633e",
+      "name": "behandelaar",
+      "definition": "Behandelaar",
+      "description": "Wie eraan werkt (Nextcloud-gebruiker)",
+      "propertyType": "string",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "5659342f-f9bd-5eca-a532-3bf01e6dcfc5",
+      "name": "externeSleutel",
+      "definition": "Externe sleutel",
+      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "propertyType": "string",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "3df132f3-235f-5dae-b911-b527fa692aeb",
+      "name": "component",
+      "definition": "Component",
+      "description": "De app of het onderdeel waar het over gaat",
+      "propertyType": "string",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "c93c628f-e223-52cf-a965-778e4fc3e3c5",
+      "name": "eersteReactie",
+      "definition": "Eerste reactie",
+      "description": "Wanneer de klant voor het eerst antwoord kreeg",
+      "propertyType": "date",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "1a38c312-f474-59b4-adf3-740d150cd438",
+      "name": "vergaderdatum",
+      "definition": "Vergaderdatum",
+      "description": "Het overleg waarin besloten is",
+      "propertyType": "date",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "a3b31bc1-dab4-5ef4-8c17-70aa36f41592",
+      "name": "melder",
+      "definition": "Indiener",
+      "description": "Wie het voorstel indiende",
+      "propertyType": "string",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "2e597702-5fcd-5f2d-9b0d-61889ffee67e",
+      "name": "externeSleutel",
+      "definition": "Externe sleutel",
+      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "propertyType": "string",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "1f198d4f-7edf-53ec-a4ef-9123d7aca5db",
+      "name": "type",
+      "definition": "Type",
+      "description": "afwijking, kwaliteitsoverleg of risico",
+      "propertyType": "enum",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+      "enumValues": [
+        "afwijking",
+        "kwaliteitsoverleg",
+        "risico"
+      ]
+    },
+    {
+      "id": "78a58733-099a-52a6-8d75-2a2bf196a947",
+      "name": "melder",
+      "definition": "Melder",
+      "description": "Wie het registreerde",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "1719eb0b-a4c9-5a52-a350-26526329d8c8",
+      "name": "behandelaar",
+      "definition": "Behandelaar",
+      "description": "Wie het afhandelt (Nextcloud-gebruiker)",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "68b8d326-d4f2-5b52-9d00-07aeb5d41c1d",
+      "name": "asset",
+      "definition": "Asset",
+      "description": "Het bedrijfsmiddel waar het risico over gaat",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "940eed23-7fb0-5af0-aa93-dfc2140fb361",
+      "name": "dreiging",
+      "definition": "Dreiging",
+      "description": "Wat er mis kan gaan",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "501b832a-8662-54b2-85dc-00bb0c1e474d",
+      "name": "kwetsbaarheid",
+      "definition": "Kwetsbaarheid",
+      "description": "Waardoor het mis kan gaan",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "434056bb-b53b-506d-a302-0fd1c6baaf58",
+      "name": "kans",
+      "definition": "Kans",
+      "description": "Hoe waarschijnlijk het is",
+      "propertyType": "enum",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+      "enumValues": [
+        "laag",
+        "middel",
+        "hoog"
+      ]
+    },
+    {
+      "id": "80238b2e-d575-5343-ac67-a9497f93d4bc",
+      "name": "impact",
+      "definition": "Impact",
+      "description": "Hoe erg het is als het gebeurt",
+      "propertyType": "enum",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+      "enumValues": [
+        "laag",
+        "middel",
+        "hoog"
+      ]
+    },
+    {
+      "id": "e7de1510-ad6a-5927-8551-a8f0a58b8346",
+      "name": "risicoscore",
+      "definition": "Risicoscore",
+      "description": "Kans maal impact",
+      "propertyType": "number",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "4a1b827c-7097-5987-8933-4bf25e533cc4",
+      "name": "maatregel",
+      "definition": "Maatregel",
+      "description": "Wat het risico verkleint",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "9b31b03d-63eb-5b10-9c72-5d10b1d1c07c",
+      "name": "externeSleutel",
+      "definition": "Externe sleutel",
+      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "propertyType": "string",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
     }
   ],
   "statusTypes": [
@@ -207,6 +732,23 @@
       "role": "intake"
     },
     {
+      "id": "bb687cb3-0ee6-53c9-b1da-059b5ae0bd7b",
+      "phase": "Nieuw",
+      "name": {
+        "nl": "Refinement",
+        "en": "Refinement"
+      },
+      "description": {
+        "nl": "De melding wordt uitgewerkt tot hij klaar is om op te pakken.",
+        "en": "The issue is being refined until it is ready to pick up."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
       "id": "26c25b51-b738-591b-8f6f-c8d1a765fdd1",
       "phase": "Behandeling",
       "name": {
@@ -217,7 +759,7 @@
         "nl": "Iemand heeft de melding opgepakt.",
         "en": "Someone has picked the issue up."
       },
-      "order": 2,
+      "order": 3,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "blue-light",
@@ -234,7 +776,7 @@
         "nl": "Er wordt aan gewerkt.",
         "en": "Work is under way."
       },
-      "order": 3,
+      "order": 4,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "purple",
@@ -251,7 +793,24 @@
         "nl": "De oplossing wacht op review.",
         "en": "The fix waits for review."
       },
-      "order": 4,
+      "order": 5,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "a4676851-996e-5aee-8c8b-a05e9edbcacb",
+      "phase": "Controle",
+      "name": {
+        "nl": "Te deployen",
+        "en": "To deploy"
+      },
+      "description": {
+        "nl": "De oplossing is goedgekeurd en wacht op uitrol.",
+        "en": "The fix is approved and waits to be deployed."
+      },
+      "order": 6,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "orange-light",
@@ -268,7 +827,7 @@
         "nl": "De oplossing is gecontroleerd en live.",
         "en": "The fix is checked and live."
       },
-      "order": 5,
+      "order": 7,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "green",
@@ -285,9 +844,315 @@
         "nl": "De melding is afgehandeld.",
         "en": "The issue is finished."
       },
-      "order": 6,
+      "order": 8,
       "isFinal": true,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "grey",
+      "role": "closed"
+    },
+    {
+      "id": "aff92646-7c12-5d98-8e05-52b8f5a860d4",
+      "phase": "Nieuw",
+      "name": {
+        "nl": "Nieuw",
+        "en": "New"
+      },
+      "description": {
+        "nl": "De epic is aangemaakt.",
+        "en": "The epic has been created."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "a6e80ca4-9726-5fe8-9e93-e44580110d27",
+      "phase": "Behandeling",
+      "name": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "description": {
+        "nl": "Er wordt aan de issues van de epic gewerkt.",
+        "en": "Work on the epic's issues is under way."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "d2319bab-7e7d-564e-90d5-96ff5d17dd73",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Gesloten",
+        "en": "Closed"
+      },
+      "description": {
+        "nl": "De epic is af of gestopt.",
+        "en": "The epic is finished or stopped."
+      },
+      "order": 3,
+      "isFinal": true,
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49",
+      "colour": "grey",
+      "role": "closed"
+    },
+    {
+      "id": "0afe1633-a030-5a0e-bd4e-ba9853ab035f",
+      "phase": "Nieuw",
+      "name": {
+        "nl": "Nieuw",
+        "en": "New"
+      },
+      "description": {
+        "nl": "De melding is binnen en wacht op iemand.",
+        "en": "The request has come in and waits for someone."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "4214312d-fffa-5f4d-af79-2a7eb93f54a9",
+      "phase": "Behandeling",
+      "name": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "description": {
+        "nl": "Er wordt aan gewerkt.",
+        "en": "Work is under way."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "50e4a53d-f5bb-5441-9484-e6c4279d07f2",
+      "phase": "Controle",
+      "name": {
+        "nl": "In review",
+        "en": "In review"
+      },
+      "description": {
+        "nl": "De oplossing wacht op review.",
+        "en": "The fix waits for review."
+      },
+      "order": 3,
+      "isFinal": false,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "b82fac91-4136-5ee9-bdd7-6812d3c1f40d",
+      "phase": "Controle",
+      "name": {
+        "nl": "Te deployen",
+        "en": "To deploy"
+      },
+      "description": {
+        "nl": "De oplossing is goedgekeurd en wacht op uitrol.",
+        "en": "The fix is approved and waits to be deployed."
+      },
+      "order": 4,
+      "isFinal": false,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "8b568ee4-6064-5edb-8ca8-423cb3ce9894",
+      "phase": "Controle",
+      "name": {
+        "nl": "Wacht op klant",
+        "en": "Waiting for client"
+      },
+      "description": {
+        "nl": "De klant test of keurt de oplossing.",
+        "en": "The client tests or approves the fix."
+      },
+      "order": 5,
+      "isFinal": false,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "orange",
+      "role": "pending-info"
+    },
+    {
+      "id": "de9329c6-39b6-5d53-9f2e-8caec1c73f00",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Opgelost",
+        "en": "Resolved"
+      },
+      "description": {
+        "nl": "De klant heeft de oplossing bevestigd.",
+        "en": "The client has confirmed the fix."
+      },
+      "order": 6,
+      "isFinal": false,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "green",
+      "role": "review"
+    },
+    {
+      "id": "b32d90e1-966b-5b13-99aa-4fa9e560dfdd",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Gesloten",
+        "en": "Closed"
+      },
+      "description": {
+        "nl": "De melding is afgehandeld.",
+        "en": "The request is finished."
+      },
+      "order": 7,
+      "isFinal": true,
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b",
+      "colour": "grey",
+      "role": "closed"
+    },
+    {
+      "id": "22afb08a-1531-572f-b333-c3a3eec3c4d3",
+      "phase": "Voorbereiding",
+      "name": {
+        "nl": "Concept",
+        "en": "Draft"
+      },
+      "description": {
+        "nl": "Het voorstel wordt opgesteld.",
+        "en": "The proposal is being drafted."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "ec194150-2258-5496-9cae-7d989b04691a",
+      "phase": "Besluitvorming",
+      "name": {
+        "nl": "Besluit",
+        "en": "Decision"
+      },
+      "description": {
+        "nl": "Het voorstel ligt voor bij de partners.",
+        "en": "The proposal is with the partners."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+      "colour": "teal",
+      "role": "in-progress"
+    },
+    {
+      "id": "abdad8bb-1c25-5593-aee5-fb92cbfe4069",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Goedgekeurd",
+        "en": "Approved"
+      },
+      "description": {
+        "nl": "De partners hebben het voorstel goedgekeurd.",
+        "en": "The partners approved the proposal."
+      },
+      "order": 3,
+      "isFinal": false,
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+      "colour": "green",
+      "role": "review"
+    },
+    {
+      "id": "cc969235-d6f6-50cf-9797-236430cd5ebc",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Afgewezen",
+        "en": "Rejected"
+      },
+      "description": {
+        "nl": "De partners hebben het voorstel afgewezen.",
+        "en": "The partners rejected the proposal."
+      },
+      "order": 4,
+      "isFinal": false,
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+      "colour": "red",
+      "role": "review"
+    },
+    {
+      "id": "082a9b80-7ced-56f7-bdaf-9bafe5660667",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Gesloten",
+        "en": "Closed"
+      },
+      "description": {
+        "nl": "Het besluit is vastgelegd.",
+        "en": "The decision is recorded."
+      },
+      "order": 5,
+      "isFinal": true,
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+      "colour": "grey",
+      "role": "closed"
+    },
+    {
+      "id": "9cc13cfa-2d6b-5b8d-b861-b824716b43d3",
+      "phase": "Nieuw",
+      "name": {
+        "nl": "Nieuw",
+        "en": "New"
+      },
+      "description": {
+        "nl": "De registratie is vastgelegd.",
+        "en": "The record has been made."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "43312d56-9f00-56e2-ba6c-ed183ea86a7f",
+      "phase": "Behandeling",
+      "name": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "description": {
+        "nl": "Er wordt een maatregel uitgewerkt.",
+        "en": "A measure is being worked out."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "143ae370-6601-59b5-9e75-9b572174875a",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Gesloten",
+        "en": "Closed"
+      },
+      "description": {
+        "nl": "De registratie is afgehandeld.",
+        "en": "The record is finished."
+      },
+      "order": 3,
+      "isFinal": true,
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
       "colour": "grey",
       "role": "closed"
     }
@@ -306,6 +1171,62 @@
       "description": "Wie de melding oplost",
       "genericRole": "handler",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "e5d29ffd-924e-536e-8594-49270fa065c7",
+      "name": "Melder",
+      "description": "Wie de melding deed",
+      "genericRole": "initiator",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "cd775802-d3fb-59de-8771-dfb31c3f2186",
+      "name": "Behandelaar",
+      "description": "Wie het afhandelt",
+      "genericRole": "handler",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "6da98c82-00a3-5b56-8378-cdefe965cc65",
+      "name": "Melder",
+      "description": "Wie de melding deed",
+      "genericRole": "initiator",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "cf89f0cd-2258-5cc1-8ee0-2a817f15c5ef",
+      "name": "Behandelaar",
+      "description": "Wie het afhandelt",
+      "genericRole": "handler",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "1036e44d-443c-572a-8679-d23b6c905b76",
+      "name": "Melder",
+      "description": "Wie de melding deed",
+      "genericRole": "initiator",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "1318daec-d94d-5c77-83ec-1ebcb6df97cb",
+      "name": "Behandelaar",
+      "description": "Wie het afhandelt",
+      "genericRole": "handler",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "aea37678-4530-5a17-9a82-c8789bfc9616",
+      "name": "Melder",
+      "description": "Wie de melding deed",
+      "genericRole": "initiator",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "61a96157-438f-54e1-9042-9c1b7ba984c7",
+      "name": "Behandelaar",
+      "description": "Wie het afhandelt",
+      "genericRole": "handler",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
     }
   ],
   "resultTypes": [
@@ -324,6 +1245,70 @@
       "archivalPeriod": "P5Y",
       "archivalAction": "vernietigen",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "d7d80b3a-d851-59e0-a899-ffec9af01171",
+      "name": "Opgelost",
+      "description": "De epic is af.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "6ae1f731-d1d1-51ad-af27-ca4b5b5da7dd",
+      "name": "Geen actie nodig",
+      "description": "De epic is gestopt of vervallen.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49"
+    },
+    {
+      "id": "1d56e5a3-f080-5c1b-aa9e-6a0a346b9bc6",
+      "name": "Opgelost",
+      "description": "De melding is opgelost.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "5dc48830-0f64-5774-a965-75a652a24e56",
+      "name": "Geen actie nodig",
+      "description": "Geen aanpassing nodig of dubbel.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "a09be2c7-b170-52c7-8f59-596ae03daf9b"
+    },
+    {
+      "id": "6e534aae-0f1c-5ee7-a725-0c6b838ec6ee",
+      "name": "Goedgekeurd",
+      "description": "Het voorstel is aangenomen.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "2fe3fbbf-04ae-5708-a788-ad9e81d8fac5",
+      "name": "Afgewezen",
+      "description": "Het voorstel is afgewezen of ingetrokken.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c"
+    },
+    {
+      "id": "abe61a07-a212-549f-8815-593741239311",
+      "name": "Afgehandeld",
+      "description": "De registratie is afgehandeld.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
+    },
+    {
+      "id": "5e16875c-f94e-5ab4-97ea-1eba90a0cafd",
+      "name": "Geaccepteerd risico",
+      "description": "Het risico is bewust geaccepteerd.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5"
     }
   ]
 }

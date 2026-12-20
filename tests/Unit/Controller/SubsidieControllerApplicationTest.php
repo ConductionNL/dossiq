@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieController;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
@@ -82,6 +83,11 @@ class SubsidieControllerApplicationTest extends TestCase {
 	 * @return SubsidieController
 	 */
 	private function controller(): SubsidieController {
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->method('allowsRead')->willReturnCallback(
+			static fn (string $caseId): bool => ($caseId === 'case-1')
+		);
+
 		return new SubsidieController(
 			request: $this->request,
 			subsidyService: $this->subsidies,
@@ -89,6 +95,7 @@ class SubsidieControllerApplicationTest extends TestCase {
 			tussenrapportage: $this->createMock(TussenrapportageServiceInterface::class),
 			determinationService: $this->createMock(VaststellingServiceInterface::class),
 			userSession: $this->session,
+			caseAccess: $access,
 		);
 	}//end controller()
 
@@ -134,12 +141,13 @@ class SubsidieControllerApplicationTest extends TestCase {
 		]);
 		$this->subsidies->expects($this->once())->method('listAanvragen')
 			->with(['status' => 'ingediend', 'subsidyScheme' => 'reg-1', 'handler' => ''])
-			->willReturn([['id' => 'a-1']]);
+			->willReturn([['id' => 'a-1', 'case' => 'case-1'], ['id' => 'a-2', 'case' => 'case-2'], ['id' => 'a-3']]);
 
 		$response = $this->controller()->index();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['results' => [['id' => 'a-1']]], $response->getData());
+		// a-2 is a case the caller may not read, a-3 has no case: both are left out.
+		$this->assertSame(['results' => [['id' => 'a-1', 'case' => 'case-1']]], $response->getData());
 	}//end testIndexFiltersByTheQuery()
 
 	/**

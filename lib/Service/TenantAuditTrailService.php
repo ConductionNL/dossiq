@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Service\Support\ObjectAuditEvents;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\App\IAppManager;
@@ -54,7 +54,7 @@ use Override;
  *
  * @spec openspec/specs/tenant-compliance/spec.md
  */
-class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
+class TenantAuditTrailService implements TenantAuditLogServiceInterface {
 	/**
 	 * OpenRegister register + schema holding tenant objects. An audit row is
 	 * anchored to the tenant ObjectEntity it concerns.
