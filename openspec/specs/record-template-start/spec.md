@@ -20,6 +20,7 @@ Without a signed-in caller the reader SHALL answer no template and SHALL NOT ask
 other failure SHALL be raised, never answered as no template.
 
 #### Scenario: A handler reads a template they may use
+@e2e exclude covered by tests/Unit/Service/RecordTemplate/RecordTemplateReaderTest.php::testATemplateIsReadAsTheSignedInCaller (phpunit)
 - **GIVEN** a public record template "Ruimtelijke verzoeken" for schema 42
 - **WHEN** a signed-in handler's code reads it for schema 42
 - **THEN** the answer SHALL hold its uuid, its name and its values
@@ -38,6 +39,7 @@ other failure SHALL be raised, never answered as no template.
 - **THEN** the answer SHALL be no template
 
 #### Scenario: A failing store is not an absent template
+@e2e exclude covered by tests/Unit/Service/RecordTemplate/RecordTemplateReaderTest.php::testAFailingStoreIsNotReadAsAbsent (phpunit)
 - **GIVEN** OpenRegister fails with a status other than 404
 - **WHEN** a template is read
 - **THEN** the failure SHALL reach the caller

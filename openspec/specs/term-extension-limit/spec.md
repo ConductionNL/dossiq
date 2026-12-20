@@ -32,6 +32,7 @@ Nothing in this capability names a procedure. The limit is configuration on the 
 - **AND** POST `/api/case/{caseId}/extend` SHALL answer 409 `extension_limit_reached`
 
 #### Scenario: No limit stated
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testASecondExtensionIsNotRefusedWhenNoLimitIsStated (phpunit)
 - **GIVEN** a case type with `extensionAllowed` true and no `maxExtensions`
 - **WHEN** a case of it is extended a second time
 - **THEN** the lifecycle service SHALL NOT refuse it for a limit
