@@ -239,7 +239,7 @@ class DocumentClearanceProjector {
 		$configuration = (new ShippedAnnotationBaseline())->withAnnotation(configuration: $live, annotation: self::ANNOTATION, block: $desired);
 		$changed       = ($configuration !== $live);
 		if ($changed === true) {
-			(new SystemOperation())->run(
+			(new SystemOperation(container: $this->container))->run(
 				static function () use ($schema, $schemaMapper, $configuration): void {
 					$schema->setConfiguration($configuration);
 					$schemaMapper->update($schema);
