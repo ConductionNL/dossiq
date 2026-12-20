@@ -70,21 +70,8 @@ export function caseTypeChangeDialog(action) {
 			 * @spec openspec/specs/zaaktype-versioning/spec.md
 			 */
 			async confirm() {
-				if (!this.canConfirm) {
-					return
-				}
-				this.busy = true
-				this.error = ''
-				try {
-					await axios.post(this.endpoint(), this.confirmPayload())
-					// Tell the whole page: the header, the stages widget and the
-					// attributes panel all read the case type.
-					emit(PAGE_REFRESH, {})
-					this.$emit('close')
-				} catch (e) {
-					this.error = this.refusalOf(e)
-				} finally {
-					this.busy = false
+				if (this.canConfirm) {
+					await postChange(this)
 				}
 			},
 
@@ -101,5 +88,30 @@ export function caseTypeChangeDialog(action) {
 				)
 			},
 		},
+	}
+}
+
+/**
+ * Post a case type change dialog's change, keeping its busy and error state,
+ * and close it once the server took it.
+ *
+ * @param {object} vm The dialog.
+ * @return {Promise<void>}
+ *
+ * @spec openspec/specs/zaaktype-versioning/spec.md
+ */
+async function postChange(vm) {
+	vm.busy = true
+	vm.error = ''
+	try {
+		await axios.post(vm.endpoint(), vm.confirmPayload())
+		// Tell the whole page: the header, the stages widget and the
+		// attributes panel all read the case type.
+		emit(PAGE_REFRESH, {})
+		vm.$emit('close')
+	} catch (e) {
+		vm.error = vm.refusalOf(e)
+	} finally {
+		vm.busy = false
 	}
 }
