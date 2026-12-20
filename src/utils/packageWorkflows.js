@@ -54,25 +54,57 @@ export function flowAct(flow) {
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function workflowRows(listed, objects) {
-	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [String(object?.id ?? object?.['@self']?.id ?? ''), object]))
+	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [objectIdOf(object), object]))
 	return (Array.isArray(listed) ? listed : [])
-		.map((item) => {
-			const id = String(item?.id ?? '')
-			const flow = byId.get(id)
-			if (!flow) {
-				return null
-			}
-			const active = flowIsActive(flow)
-			return {
-				id,
-				title: flow.title || item.title || id,
-				version: Number.isFinite(Number(flow.version)) ? `v${Number(flow.version)}` : '',
-				active,
-				state: active ? t('dossiq', 'Active') : t('dossiq', 'Not active'),
-				act: flowAct(flow),
-			}
-		})
+		.map((item) => workflowRow(item, byId))
 		.filter(Boolean)
+}
+
+/**
+ * The id of a read workflowTemplate object, in either of its shapes.
+ *
+ * @param {object} object The object.
+ * @return {string} Its id, '' when it carries none.
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
+ */
+function objectIdOf(object) {
+	return String(object?.id ?? object?.['@self']?.id ?? '')
+}
+
+/**
+ * One listed flow's row, or null when its object was not read.
+ *
+ * @param {{id: string, title?: string}} item The flow as the package listed it.
+ * @param {Map<string, object>} byId The read objects by id.
+ * @return {object|null} The row.
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
+ */
+function workflowRow(item, byId) {
+	const id = String(item?.id ?? '')
+	const flow = byId.get(id)
+	if (!flow) {
+		return null
+	}
+	const active = flowIsActive(flow)
+	return {
+		id,
+		title: flow.title || item.title || id,
+		version: versionLabel(flow.version),
+		active,
+		state: active ? t('dossiq', 'Active') : t('dossiq', 'Not active'),
+		act: flowAct(flow),
+	}
+}
+
+/**
+ * A flow's version as `v<n>`, or '' when it has no numeric one.
+ *
+ * @param {string|number|null|undefined} version The stored version.
+ * @return {string} The label.
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
+ */
+function versionLabel(version) {
+	return Number.isFinite(Number(version)) ? `v${Number(version)}` : ''
 }
 
 /**
