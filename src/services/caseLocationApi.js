@@ -37,10 +37,7 @@ export function designationOf(result) {
  */
 export function parcelOf(result) {
 	const raw = linkedParcelText(result)
-	if (raw === null) {
-		return null
-	}
-	const match = raw.match(/^([A-Z0-9]+)-([A-Z]+)-(\d+)$/i)
+	const match = raw === null ? null : raw.match(/^([A-Z0-9]+)-([A-Z]+)-(\d+)$/i)
 	if (match === null) {
 		return null
 	}

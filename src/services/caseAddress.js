@@ -30,20 +30,30 @@ export function caseAddress(caseId) {
 		return ''
 	}
 	if (!started.has(caseId)) {
-		started.add(caseId)
-		axios
-			.get(
-				generateUrl('/apps/openregister/api/objects/dossiq/case-location'),
-				{ params: { case: caseId, _limit: 1 } },
-			)
-			.then(({ data }) => {
-				addresses[caseId] = firstAddressOf(data)
-			})
-			.catch(() => {
-				started.delete(caseId)
-			})
+		requestAddress(caseId)
 	}
 	return addresses[caseId] || ''
+}
+
+/**
+ * Read a case's first location once; a failed read may be asked again.
+ *
+ * @param {string} caseId The case's id.
+ * @return {void}
+ * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status
+ */
+function requestAddress(caseId) {
+	started.add(caseId)
+	axios
+		.get(generateUrl('/apps/openregister/api/objects/dossiq/case-location'), {
+			params: { case: caseId, _limit: 1 },
+		})
+		.then(({ data }) => {
+			addresses[caseId] = firstAddressOf(data)
+		})
+		.catch(() => {
+			started.delete(caseId)
+		})
 }
 
 /**
