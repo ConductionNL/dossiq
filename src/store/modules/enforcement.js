@@ -6,6 +6,7 @@
  */
 import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
+import { fetchListed, saveListedChange } from './listedObjects.js'
 import { useObjectStore } from './object.js'
 
 /**
@@ -183,15 +184,9 @@ export const useEnforcementStore = defineStore('enforcement', {
 			this.loading = true
 			this.error = null
 			try {
-				const objectStore = useObjectStore()
-				const response = await objectStore.fetchCollection(
-					'handhavingsactie',
-					{
-						case: caseId,
-						limit: 100,
-					},
-				)
-				this.actions = response?.results || response || []
+				this.actions = await fetchListed('handhavingsactie', {
+					case: caseId,
+				})
 				return this.actions
 			} catch (error) {
 				this.error = error.message
@@ -301,22 +296,11 @@ export const useEnforcementStore = defineStore('enforcement', {
 		async updateStatus(actionId, newStatus) {
 			this.loading = true
 			try {
-				const action = this.actions.find((a) => a.id === actionId)
-				if (!action) {
-					return null
-				}
-
-				const objectStore = useObjectStore()
-				const updated = await objectStore.saveObject('handhavingsactie', {
-					...action,
-					status: newStatus,
+				return await saveListedChange(this.actions, {
+					schema: 'handhavingsactie',
+					id: actionId,
+					changes: () => ({ status: newStatus }),
 				})
-
-				const index = this.actions.findIndex((a) => a.id === actionId)
-				if (index >= 0) {
-					this.actions.splice(index, 1, updated)
-				}
-				return updated
 			} catch (error) {
 				this.error = error.message
 				return null

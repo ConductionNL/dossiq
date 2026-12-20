@@ -8,6 +8,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
+import { fetchListed } from './listedObjects.js'
 import { useObjectStore } from './object.js'
 
 /**
@@ -79,6 +80,18 @@ function refusalOf(error) {
 	return error?.response?.data?.message || error.message
 }
 
+/**
+ * The id of the first file an upload answered, in any of the answer's shapes.
+ *
+ * @param {object|Array} result The upload answer: `{ results: [...] }`, a list, or one file.
+ * @return {string|null} The file id, or null when the answer names none.
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-inspection-checklists/tasks.md
+ */
+function firstUploadedId(result) {
+	const uploaded = result?.results?.[0] || result?.[0] || result
+	return uploaded?.id || null
+}
+
 export const useInspectionStore = defineStore('inspection', {
 	state: () => ({
 		/** @type {Array} Checklists for the current case type */
@@ -147,15 +160,10 @@ export const useInspectionStore = defineStore('inspection', {
 			this.loading = true
 			this.error = null
 			try {
-				const objectStore = useObjectStore()
-				const response = await objectStore.fetchCollection(
+				const templates = await fetchListed(
 					'inspectionChecklistTemplate',
-					{
-						caseType: caseTypeId,
-						limit: 100,
-					},
+					{ caseType: caseTypeId },
 				)
-				const templates = response?.results || response || []
 				this.checklists = templates.map(flattenTemplate)
 				return this.checklists
 			} catch (error) {
@@ -238,16 +246,14 @@ export const useInspectionStore = defineStore('inspection', {
 		 */
 		async uploadPhoto(caseId, file) {
 			try {
-				const objectStore = useObjectStore()
 				const formData = new FormData()
 				formData.append('file', file)
-				const result = await objectStore.uploadFiles(
+				const result = await useObjectStore().uploadFiles(
 					'case',
 					caseId,
 					formData,
 				)
-				const uploaded = result?.results?.[0] || result?.[0] || result
-				return uploaded?.id || null
+				return firstUploadedId(result)
 			} catch (error) {
 				console.error('Error uploading inspection photo:', error)
 				return null
