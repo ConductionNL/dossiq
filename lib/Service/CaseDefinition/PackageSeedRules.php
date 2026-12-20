@@ -144,7 +144,7 @@ final class PackageSeedRules {
 		$errors = [];
 
 		foreach ($seed['rows'] as $index => $row) {
-			$errors = array_merge($errors, $this->rowMatchErrors(row: $row, index: (int) $index, properties: $properties, path: $path));
+			$errors = array_merge($errors, $this->rowMatchErrors(row: $row, label: "{$path} row {$index}", properties: $properties));
 		}
 
 		return $errors;
@@ -154,13 +154,12 @@ final class PackageSeedRules {
 	 * The properties of one seed row that cannot recognise an existing row.
 	 *
 	 * @param mixed             $row        The seed row.
-	 * @param int               $index      The row position, for the message.
+	 * @param string            $label      The seed file and row position, for the message.
 	 * @param array<int,string> $properties The match properties.
-	 * @param string            $path       The seed file, for the message.
 	 *
 	 * @return array<int, string> The errors.
 	 */
-	private function rowMatchErrors(mixed $row, int $index, array $properties, string $path): array {
+	private function rowMatchErrors(mixed $row, string $label, array $properties): array {
 		$errors = [];
 		foreach ($properties as $property) {
 			$value = null;
@@ -169,7 +168,7 @@ final class PackageSeedRules {
 			}
 
 			if ($this->isMatchable(value: $value) === false) {
-				$errors[] = "{$path} row {$index}: has no '{$property}', a property this file recognises an existing row by.";
+				$errors[] = "{$label}: has no '{$property}', a property this file recognises an existing row by.";
 			}
 		}
 
