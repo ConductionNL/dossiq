@@ -202,6 +202,10 @@ describe('interpolateTemplate', () => {
 			.toBe('Case Permit by Ann moved via Approve; {{case.missing}} {{other.x}}')
 		expect(store.interpolateTemplate('{{transition.label}}', {}, null)).toBe('{{transition.label}}')
 	})
+
+	it('reads only the case and transition roots, whatever the transition holds', () => {
+		expect(store.interpolateTemplate('{{other.label}}', { label: 'C' }, { label: 'Approve' })).toBe('{{other.label}}')
+	})
 })
 
 describe('export and import', () => {
@@ -303,6 +307,7 @@ describe('editing the current template', () => {
 		store.removeTransition(tr.id)
 		expect(store.parsedTransitions).toEqual([])
 		expect(store.addTransition('a', 'b').label).toBe('')
+		expect(store.addTransition('a', 'b').allowedRoles).toEqual([])
 	})
 
 	it('moves a node and removes a status with its steps, transitions and position', () => {

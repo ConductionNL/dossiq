@@ -173,6 +173,54 @@ function templateAsText(templateData) {
 }
 
 /**
+ * The value a `{{case.x.y}}` or `{{transition.x}}` placeholder points at.
+ *
+ * @param {Array<string>} parts The dotted path split into its parts
+ * @param {object} caseData The case object
+ * @param {object|null} transition The transition context
+ * @return {string|number|object|null|undefined} The value, or null when the root is neither
+ */
+function placeholderValue(parts, caseData, transition) {
+	const root = placeholderRoot(parts[0], caseData, transition)
+	return parts.slice(1).reduce((value, key) => value?.[key], root)
+}
+
+/**
+ * The object a placeholder path starts from.
+ *
+ * @param {string} name `case` or `transition`
+ * @param {object} caseData The case object
+ * @param {object|null} transition The transition context
+ * @return {object|null} The root, or null for another name or no transition
+ */
+function placeholderRoot(name, caseData, transition) {
+	if (name === 'case') {
+		return caseData
+	}
+	return name === 'transition' && transition ? transition : null
+}
+
+/**
+ * A new transition with fresh id and defaults for what data leaves out.
+ *
+ * @param {string} fromStatus UUID of the source status
+ * @param {string} toStatus UUID of the target status
+ * @param {object} data Optional transition properties
+ * @return {object} The transition
+ */
+function newTransitionOf(fromStatus, toStatus, data) {
+	return {
+		id: generateUUID(),
+		fromStatus,
+		toStatus,
+		label: data.label || '',
+		guards: data.guards || [],
+		automaticActions: data.automaticActions || [],
+		allowedRoles: data.allowedRoles || [],
+	}
+}
+
+/**
  * The id of each type by its name.
  *
  * @param {Array<object>} types Types with a `name` and an `id`
@@ -1125,20 +1173,7 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		interpolateTemplate(template, caseData, transition) {
 			return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (match, path) => {
-				const parts = path.split('.')
-				let value = null
-				if (parts[0] === 'case') {
-					value = caseData
-					for (let i = 1; i < parts.length; i++) {
-						value = value?.[parts[i]]
-					}
-				} else if (parts[0] === 'transition' && transition) {
-					value = transition
-					for (let i = 1; i < parts.length; i++) {
-						value = value?.[parts[i]]
-					}
-				}
-				return value ?? match
+				return placeholderValue(path.split('.'), caseData, transition) ?? match
 			})
 		},
 
@@ -1412,15 +1447,7 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		addTransition(fromStatus, toStatus, data = {}) {
 			const transitions = [...this.parsedTransitions]
-			const newTransition = {
-				id: generateUUID(),
-				fromStatus,
-				toStatus,
-				label: data.label || '',
-				guards: data.guards || [],
-				automaticActions: data.automaticActions || [],
-				allowedRoles: data.allowedRoles || [],
-			}
+			const newTransition = newTransitionOf(fromStatus, toStatus, data)
 			transitions.push(newTransition)
 			if (this.currentTemplate) {
 				this.currentTemplate.transitions = JSON.stringify(transitions)
