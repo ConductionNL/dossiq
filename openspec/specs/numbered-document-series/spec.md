@@ -85,6 +85,7 @@ value outside what the schema allows SHALL be refused, never replaced by a defau
 capability SHALL NOT know what kind of document it numbers.
 
 #### Scenario: The same set prints the same numbers
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testNumberingTheSameSetAgainPrintsTheSameNumbers (phpunit)
 @e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testNumbersInConfiguredOrder (phpunit)
 
 - **GIVEN** a case type whose series `exhibit` orders by `filedOn` ascending, then `title`, with prefix `X` and width 3
