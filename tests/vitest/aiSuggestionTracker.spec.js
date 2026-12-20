@@ -9,7 +9,10 @@ import axios from '@nextcloud/axios'
  * @spec openspec/specs/ai-oversight-dispatch/spec.md
  */
 import { describe, expect, it, vi } from 'vitest'
-import { createSuggestionTracker, postDecision } from '../../src/services/aiSuggestionTracker.js'
+import {
+	createSuggestionTracker,
+	postDecision,
+} from '../../src/services/aiSuggestionTracker.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'token' }))
@@ -150,7 +153,10 @@ describe('postDecision', () => {
 	it('posts through axios while the page stays', async () => {
 		await postDecision({ userAction: 'accepted' })
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/dossiq/api/ai/record-action', { userAction: 'accepted' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/dossiq/api/ai/record-action',
+			{ userAction: 'accepted' },
+		)
 	})
 
 	it('sends a keepalive fetch with the request token when the page is left', async () => {
@@ -176,6 +182,10 @@ describe('the reported body', () => {
 
 		await tracker.decide('question', 'accepted')
 
-		expect(reports[0].body).toMatchObject({ prompt: '', model: '', documentId: '' })
+		expect(reports[0].body).toMatchObject({
+			prompt: '',
+			model: '',
+			documentId: '',
+		})
 	})
 })

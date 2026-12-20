@@ -183,10 +183,12 @@ function refusal(error) {
  * @return {string} The text.
  */
 function leafRefusal(error) {
-	return error?.response?.data?.error
+	return (
+		error?.response?.data?.error
 		|| error?.response?.data?.message
 		|| error?.message
 		|| String(error)
+	)
 }
 
 /**
@@ -253,7 +255,10 @@ function verbUrl(id, action) {
  */
 function flowTaskUrl(...segments) {
 	return generateUrl(
-		[FLOW_TASKS_URL, ...segments.map((segment) => encodeURIComponent(segment))].join('/'),
+		[
+			FLOW_TASKS_URL,
+			...segments.map((segment) => encodeURIComponent(segment)),
+		].join('/'),
 	)
 }
 
@@ -439,9 +444,7 @@ async function readOneTask(store, id) {
 	store.loading = true
 	store.error = null
 	try {
-		const response = await axios.get(
-			flowTaskUrl(id),
-		)
+		const response = await axios.get(flowTaskUrl(id))
 		return keepReadTask(store, response.data)
 	} catch (error) {
 		return clearReadTask(store, error)
@@ -591,10 +594,9 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 		async create(task = {}) {
 			const payload = enginePayload(task)
 
-			return keepAnsweredTask(this, () => axios.post(
-				generateUrl(FLOW_TASKS_URL),
-				payload,
-			))
+			return keepAnsweredTask(this, () =>
+				axios.post(generateUrl(FLOW_TASKS_URL), payload),
+			)
 		},
 
 		/**
@@ -621,7 +623,9 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 			// The engine's refusal message is the useful part: it names the
 			// verb and the reason. keepAnsweredTask keeps it rather than a
 			// generic failure.
-			return keepAnsweredTask(this, () => axios.post(verbUrl(id, action), body))
+			return keepAnsweredTask(this, () =>
+				axios.post(verbUrl(id, action), body),
+			)
 		},
 
 		/**
@@ -648,11 +652,11 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 				return null
 			}
 
-			return keepAnsweredTask(this, () => axios.patch(
-				flowTaskUrl(id, 'checklist', item),
-				null,
-				{ params: { checked: checked === true ? 'true' : 'false' } },
-			))
+			return keepAnsweredTask(this, () =>
+				axios.patch(flowTaskUrl(id, 'checklist', item), null, {
+					params: { checked: checked === true ? 'true' : 'false' },
+				}),
+			)
 		},
 
 		/**

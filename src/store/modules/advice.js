@@ -180,12 +180,13 @@ export const useAdviceStore = defineStore('advice', {
 		async fetchRequests(caseId) {
 			const found = await guarded(this, {
 				work: async () => {
-						this.requests = await fetchListed('adviesAanvraag', {
-							case: caseId,
-						})
-						return this.requests
+					this.requests = await fetchListed('adviesAanvraag', {
+						case: caseId,
+					})
+					return this.requests
 				},
-				failed: (error) => console.error('Error fetching advice requests:', error),
+				failed: (error) =>
+					console.error('Error fetching advice requests:', error),
 			})
 			return found ?? []
 		},

@@ -98,11 +98,7 @@ async function saveNewAction(store, actionData) {
  * @param {object} actionData The action data, completed in place.
  */
 function fillIntervention(store, actionData) {
-	if (
-		!actionData.intervention
-		&& actionData.severity
-		&& actionData.behaviour
-	) {
+	if (!actionData.intervention && actionData.severity && actionData.behaviour) {
 		actionData.intervention = store.lookupLhs(
 			actionData.severity,
 			actionData.behaviour,
@@ -184,12 +180,13 @@ export const useEnforcementStore = defineStore('enforcement', {
 		async fetchActions(caseId) {
 			const found = await guarded(this, {
 				work: async () => {
-						this.actions = await fetchListed('handhavingsactie', {
-							case: caseId,
-						})
-						return this.actions
+					this.actions = await fetchListed('handhavingsactie', {
+						case: caseId,
+					})
+					return this.actions
 				},
-				failed: (error) => console.error('Error fetching enforcement actions:', error),
+				failed: (error) =>
+					console.error('Error fetching enforcement actions:', error),
 			})
 			return found ?? []
 		},

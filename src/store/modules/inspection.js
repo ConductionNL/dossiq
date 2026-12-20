@@ -60,7 +60,9 @@ function runBody(reportData) {
  */
 async function recordRun(store, reportData) {
 	const response = await axios.post(
-		generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', { id: reportData.case }),
+		generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', {
+			id: reportData.case,
+		}),
 		runBody(reportData),
 	)
 	const saved = response.data
@@ -160,14 +162,15 @@ export const useInspectionStore = defineStore('inspection', {
 		async fetchChecklists(caseTypeId) {
 			const found = await guarded(this, {
 				work: async () => {
-						const templates = await fetchListed(
-							'inspectionChecklistTemplate',
-							{ caseType: caseTypeId },
-						)
-						this.checklists = templates.map(flattenTemplate)
-						return this.checklists
+					const templates = await fetchListed(
+						'inspectionChecklistTemplate',
+						{ caseType: caseTypeId },
+					)
+					this.checklists = templates.map(flattenTemplate)
+					return this.checklists
 				},
-				failed: (error) => console.error('Error fetching checklists:', error),
+				failed: (error) =>
+					console.error('Error fetching checklists:', error),
 			})
 			return found ?? []
 		},
@@ -186,14 +189,14 @@ export const useInspectionStore = defineStore('inspection', {
 		async fetchReports(caseId) {
 			const found = await guarded(this, {
 				work: async () => {
-						const response = await axios.get(
-							generateUrl(
-								'/apps/dossiq/api/cases/{id}/checklist-results',
-								{ id: caseId },
-							),
-						)
-						this.reports = Array.isArray(response?.data) ? response.data : []
-						return this.reports
+					const response = await axios.get(
+						generateUrl(
+							'/apps/dossiq/api/cases/{id}/checklist-results',
+							{ id: caseId },
+						),
+					)
+					this.reports = Array.isArray(response?.data) ? response.data : []
+					return this.reports
 				},
 				failed: (error) => console.error('Error fetching reports:', error),
 			})

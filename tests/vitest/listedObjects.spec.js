@@ -12,9 +12,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const objectStore = { fetchCollection: vi.fn(), saveObject: vi.fn() }
 
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => objectStore,
+}))
 
-const { fetchListed, saveListedChange } = await import('../../src/store/modules/listedObjects.js')
+const { fetchListed, saveListedChange } =
+	await import('../../src/store/modules/listedObjects.js')
 
 beforeEach(() => {
 	vi.clearAllMocks()
@@ -28,7 +31,11 @@ describe('saveListedChange', () => {
 			return { id: 'a', status: 'done' }
 		})
 
-		const saved = await saveListedChange(list, { schema: 's', id: 'a', changes: () => ({ status: 'done' }) })
+		const saved = await saveListedChange(list, {
+			schema: 's',
+			id: 'a',
+			changes: () => ({ status: 'done' }),
+		})
 
 		expect(saved).toEqual({ id: 'a', status: 'done' })
 		expect(list).toEqual([{ id: 'b' }])
@@ -36,11 +43,20 @@ describe('saveListedChange', () => {
 
 	it('saves the current object with the changes on top', async () => {
 		const list = [{ id: 'a', status: 'open', note: 'n' }]
-		objectStore.saveObject.mockImplementation(async (schema, object) => ({ ...object, saved: schema }))
+		objectStore.saveObject.mockImplementation(async (schema, object) => ({
+			...object,
+			saved: schema,
+		}))
 
-		await saveListedChange(list, { schema: 's', id: 'a', changes: (current) => ({ status: `${current.status}-closed` }) })
+		await saveListedChange(list, {
+			schema: 's',
+			id: 'a',
+			changes: (current) => ({ status: `${current.status}-closed` }),
+		})
 
-		expect(list).toEqual([{ id: 'a', status: 'open-closed', note: 'n', saved: 's' }])
+		expect(list).toEqual([
+			{ id: 'a', status: 'open-closed', note: 'n', saved: 's' },
+		])
 	})
 })
 
@@ -49,6 +65,9 @@ describe('fetchListed', () => {
 		objectStore.fetchCollection.mockResolvedValue(null)
 
 		expect(await fetchListed('s', { case: 'c1' })).toEqual([])
-		expect(objectStore.fetchCollection).toHaveBeenCalledWith('s', { case: 'c1', limit: 100 })
+		expect(objectStore.fetchCollection).toHaveBeenCalledWith('s', {
+			case: 'c1',
+			limit: 100,
+		})
 	})
 })

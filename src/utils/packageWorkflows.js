@@ -40,7 +40,9 @@ export function flowAct(flow) {
 	if (flowIsActive(flow)) {
 		return 'deactivate'
 	}
-	const draft = flow?.lifecycleStatus ? flow.lifecycleStatus === 'draft' : flow?.isDraft === true
+	const draft = flow?.lifecycleStatus
+		? flow.lifecycleStatus === 'draft'
+		: flow?.isDraft === true
 	return draft ? 'activate' : ''
 }
 
@@ -54,7 +56,12 @@ export function flowAct(flow) {
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function workflowRows(listed, objects) {
-	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [objectIdOf(object), object]))
+	const byId = new Map(
+		(Array.isArray(objects) ? objects : []).map((object) => [
+			objectIdOf(object),
+			object,
+		]),
+	)
 	return (Array.isArray(listed) ? listed : [])
 		.map((item) => workflowRow(item, byId))
 		.filter(Boolean)
@@ -117,9 +124,23 @@ function versionLabel(version) {
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function previewChecklist(listed, objects) {
-	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [String(object?.id ?? ''), object]))
-	const found = (Array.isArray(listed) ? listed : []).map((item) => byId.get(String(item?.id ?? ''))).filter(Boolean)
-	return found.find((checklist) => checklist.active === true || checklist.status === 'active') || found[0] || null
+	const byId = new Map(
+		(Array.isArray(objects) ? objects : []).map((object) => [
+			String(object?.id ?? ''),
+			object,
+		]),
+	)
+	const found = (Array.isArray(listed) ? listed : [])
+		.map((item) => byId.get(String(item?.id ?? '')))
+		.filter(Boolean)
+	return (
+		found.find(
+			(checklist) =>
+				checklist.active === true || checklist.status === 'active',
+		)
+		|| found[0]
+		|| null
+	)
 }
 
 /**
@@ -141,8 +162,12 @@ export function previewQuestions(checklist) {
 		photo: t('dossiq', 'photo'),
 		meting: t('dossiq', 'measurement'),
 	}
-	const sections = Array.isArray(checklist?.sections) ? [...checklist.sections].sort(byOrder) : []
-	const items = sections.flatMap((section) => (Array.isArray(section?.items) ? [...section.items].sort(byOrder) : []))
+	const sections = Array.isArray(checklist?.sections)
+		? [...checklist.sections].sort(byOrder)
+		: []
+	const items = sections.flatMap((section) =>
+		Array.isArray(section?.items) ? [...section.items].sort(byOrder) : [],
+	)
 	return items.map((item, index) => ({
 		number: index + 1,
 		label: String(item?.label ?? ''),
