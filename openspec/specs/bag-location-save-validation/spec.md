@@ -105,6 +105,7 @@ failure SHALL be logged and SHALL NOT abort the upgrade. The step SHALL be regis
 post-migration in `appinfo/info.xml`, with the app version moved so the upgrade runs it.
 
 #### Scenario: An instance that ran the check keeps it
+@e2e exclude covered by tests/Unit/Repair/CarryBagCheckSettingTest.php::testAnInstanceThatCheckedBeforeKeepsChecking (phpunit)
 
 - **GIVEN** `integration.bag.mode` is `live` (or `test`), or `integration.bag.source` is `pdok`
 - **AND** `integration.bag.check` does not exist
