@@ -56,6 +56,66 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  */
 class CrossAppListenerRegistrar {
 	/**
+	 * What a resident did on their own case in the portal, and the other
+	 * OpenRegister and portal seams beside it: [event, listener] pairs, in
+	 * registration order. Every name is a string or a dossiq constant, never an
+	 * other app's ::class (see BY NAME in the class docblock).
+	 */
+	private const PORTAL_LISTENERS = [
+		// Issue dossiq#3142. Portaliq raises one typed fact per act a resident takes
+		// on their own case (`portal.write.client`) and a separate one when
+		// they withdraw it (`portal.withdraw.client`). portaliq is the source
+		// and does nothing further by design; the case app tells the handler.
+		// FQN string, the same as the integriq seams (registerDeliveryListeners), for the same
+		// reason: portaliq is optional (ADR-046) and a cross-app event class
+		// name is a runtime lookup this app can only follow. No `class_exists`
+		// guard: see BY NAME in the class docblock.
+		[\OCA\Dossiq\Listener\PortalClientWriteListener::EVENT, \OCA\Dossiq\Listener\PortalClientWriteListener::class],
+
+		// The contact channel a resident picks in the portal reaches their
+		// running cases (portal-contact-channel-follows-the-resident). FQN
+		// strings, no `class_exists` guard, the same as the two above; the
+		// listener is named as a string too, so the registrar's coupling stays
+		// under phpmd's ceiling (PortalContactDetailsChangedListener::EVENT).
+		['OCA\\Portaliq\\Event\\PortalContactDetailsChangedEvent', 'OCA\\Dossiq\\Listener\\PortalContactDetailsChangedListener'],
+
+		[\OCA\Dossiq\Listener\PortalClientWithdrawalListener::EVENT, \OCA\Dossiq\Listener\PortalClientWithdrawalListener::class],
+
+		// A custodian's reveal of a report's reporter goes on the case for the custodians alone
+		// (a-report-without-an-account-is-a-case-type T04). FQN strings, as above.
+		['OCA\\Portaliq\\Event\\PortalReportRevealedEvent', 'OCA\\Dossiq\\Listener\\PortalReportRevealedListener'],
+
+		// A case that just closed is handed to pipelinq's satisfaction loop
+		// (REQ-PLQ-07), after the save so it can never block the close. Here
+		// beside the other cross-app seams; FQN strings for the reason above.
+		['OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', 'OCA\\Dossiq\\Listener\\CaseCompletedSatisfactionListener'],
+
+		// A case save that reached a message moment (a status change, a decision,
+		// the close) queues the case type's templates on it
+		// (message-template-sent-on-its-moment). After the save; FQN strings as above.
+		['OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', 'OCA\\Dossiq\\Listener\\MessageTemplateMomentListener'],
+
+		// A case that names a BRP person or KvK company as requester asks
+		// OpenRegister to keep that row current from the source (contacts-domain
+		// 4.3, Tier B B22, openregister registry-subscriptions). After the save;
+		// FQN strings for the reason above.
+		['OCA\\OpenRegister\\Event\\ObjectCreatedEvent', 'OCA\\Dossiq\\Listener\\RequesterRegistrySubscriptionListener'],
+		['OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', 'OCA\\Dossiq\\Listener\\RequesterRegistrySubscriptionListener'],
+
+		// A report filed without an account on a portal opens a case of the
+		// case type that declares it (a-report-without-an-account-is-a-case-type
+		// T03). Portaliq stores the report as an object and raises nothing of
+		// its own, so the created object is the seam. FQN strings as above.
+		['OCA\\OpenRegister\\Event\\ObjectCreatedEvent', 'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'],
+
+		// An example set's rows raise no object events (OpenRegister writes them
+		// as a system operation), so dossiq catches up once the install is
+		// announced: the private records' grants and the tenants' audit anchors
+		// (REQ-CRA-013). An OpenRegister without the event never fires it.
+		['OCA\\OpenRegister\\Event\\ExampleSetInstalledEvent', 'OCA\\Dossiq\\Listener\\ExampleSetInstalledListener'],
+	];
+
+	/**
 	 * Register the cross-app event listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -297,86 +357,8 @@ class CrossAppListenerRegistrar {
 	 * @return void
 	 */
 	private function registerPortalListeners(IRegistrationContext $context): void {
-		// Issue dossiq#3142. Portaliq raises one typed fact per act a resident takes
-		// on their own case (`portal.write.client`) and a separate one when
-		// they withdraw it (`portal.withdraw.client`). portaliq is the source
-		// and does nothing further by design; the case app tells the handler.
-		// FQN string, the same as the integriq seams above and for the same
-		// reason: portaliq is optional (ADR-046) and a cross-app event class
-		// name is a runtime lookup this app can only follow. No `class_exists`
-		// guard: see BY NAME in the class docblock.
-		$context->registerEventListener(
-			\OCA\Dossiq\Listener\PortalClientWriteListener::EVENT,
-			\OCA\Dossiq\Listener\PortalClientWriteListener::class
-		);
-
-		// The contact channel a resident picks in the portal reaches their
-		// running cases (portal-contact-channel-follows-the-resident). FQN
-		// strings, no `class_exists` guard, the same as the two above; the
-		// listener is named as a string too, so the registrar's coupling stays
-		// under phpmd's ceiling (PortalContactDetailsChangedListener::EVENT).
-		$context->registerEventListener(
-			'OCA\\Portaliq\\Event\\PortalContactDetailsChangedEvent',
-			'OCA\\Dossiq\\Listener\\PortalContactDetailsChangedListener'
-		);
-
-		$context->registerEventListener(
-			\OCA\Dossiq\Listener\PortalClientWithdrawalListener::EVENT,
-			\OCA\Dossiq\Listener\PortalClientWithdrawalListener::class
-		);
-
-		// A custodian's reveal of a report's reporter goes on the case for the custodians alone
-		// (a-report-without-an-account-is-a-case-type T04). FQN strings, as above.
-		$context->registerEventListener(
-			'OCA\\Portaliq\\Event\\PortalReportRevealedEvent',
-			'OCA\\Dossiq\\Listener\\PortalReportRevealedListener'
-		);
-
-		// A case that just closed is handed to pipelinq's satisfaction loop
-		// (REQ-PLQ-07), after the save so it can never block the close. Here
-		// beside the other cross-app seams; FQN strings for the reason above.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
-			'OCA\\Dossiq\\Listener\\CaseCompletedSatisfactionListener'
-		);
-
-		// A case save that reached a message moment (a status change, a decision,
-		// the close) queues the case type's templates on it
-		// (message-template-sent-on-its-moment). After the save; FQN strings as above.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
-			'OCA\\Dossiq\\Listener\\MessageTemplateMomentListener'
-		);
-
-		// A case that names a BRP person or KvK company as requester asks
-		// OpenRegister to keep that row current from the source (contacts-domain
-		// 4.3, Tier B B22, openregister registry-subscriptions). After the save;
-		// FQN strings for the reason above.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
-			'OCA\\Dossiq\\Listener\\RequesterRegistrySubscriptionListener'
-		);
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
-			'OCA\\Dossiq\\Listener\\RequesterRegistrySubscriptionListener'
-		);
-
-		// A report filed without an account on a portal opens a case of the
-		// case type that declares it (a-report-without-an-account-is-a-case-type
-		// T03). Portaliq stores the report as an object and raises nothing of
-		// its own, so the created object is the seam. FQN strings as above.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
-			'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'
-		);
-
-		// An example set's rows raise no object events (OpenRegister writes them
-		// as a system operation), so dossiq catches up once the install is
-		// announced: the private records' grants and the tenants' audit anchors
-		// (REQ-CRA-013). An OpenRegister without the event never fires it.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ExampleSetInstalledEvent',
-			'OCA\\Dossiq\\Listener\\ExampleSetInstalledListener'
-		);
+		foreach (self::PORTAL_LISTENERS as [$event, $listener]) {
+			$context->registerEventListener($event, $listener);
+		}
 	}//end registerPortalListeners()
 }//end class
