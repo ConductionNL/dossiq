@@ -173,6 +173,88 @@ function templateAsText(templateData) {
 }
 
 /**
+ * The id of each type by its name.
+ *
+ * @param {Array<object>} types Types with a `name` and an `id`
+ * @return {object} The id per name
+ */
+function idsByName(types) {
+	const map = {}
+	types.forEach((type) => {
+		map[type.name] = type.id
+	})
+	return map
+}
+
+/**
+ * The names an import lists under a manifest key that the target lacks.
+ *
+ * @param {Array<string>|undefined} names The names the import lists
+ * @param {object} idByName The target's id per name
+ * @return {Array<string>} The missing names
+ */
+function lacking(names, idByName) {
+	return (names || []).filter((name) => !idByName[name])
+}
+
+/**
+ * The types an import names that the target case type lacks (the export
+ * writes the document types too, dossiq#5835; a step that asks for one the
+ * target lacks is as broken as a missing status).
+ *
+ * @param {object} importData The imported JSON data
+ * @param {Array<object>} statusTypes Status types of the target
+ * @param {Array<object>} roleTypes Role types of the target
+ * @param {Array<object>|undefined} docTypes Document types of the target
+ * @return {object|null} {statusTypes, roleTypes, documentTypes} names, or null when none are missing
+ */
+function missingTypesOf(importData, statusTypes, roleTypes, docTypes) {
+	const manifest = importData.manifest
+	const missing = {
+		statusTypes: lacking(manifest?.statusTypes, idsByName(statusTypes)),
+		roleTypes: lacking(manifest?.roleTypes, idsByName(roleTypes)),
+		documentTypes: lacking(manifest?.documentTypes, idsByName(docTypes || [])),
+	}
+	const any = missing.statusTypes.length + missing.roleTypes.length + missing.documentTypes.length
+	return any > 0 ? missing : null
+}
+
+/**
+ * The imported steps with fresh ids and the names mapped back to UUIDs.
+ *
+ * @param {Array<object>|undefined} steps The imported steps
+ * @param {object} statusNameMap Status id per name
+ * @param {object} roleNameMap Role id per name
+ * @return {Array<object>} The steps to store
+ */
+function importedSteps(steps, statusNameMap, roleNameMap) {
+	return (steps || []).map((s) => ({
+		...s,
+		id: generateUUID(),
+		status: statusNameMap[s.status] || s.status,
+		assigneeRole: s.assigneeRole ? roleNameMap[s.assigneeRole] || s.assigneeRole : null,
+	}))
+}
+
+/**
+ * The imported transitions with fresh ids and the names mapped back to UUIDs.
+ *
+ * @param {Array<object>|undefined} transitions The imported transitions
+ * @param {object} statusNameMap Status id per name
+ * @param {object} roleNameMap Role id per name
+ * @return {Array<object>} The transitions to store
+ */
+function importedTransitions(transitions, statusNameMap, roleNameMap) {
+	return (transitions || []).map((t) => ({
+		...t,
+		id: generateUUID(),
+		fromStatus: statusNameMap[t.fromStatus] || t.fromStatus,
+		toStatus: statusNameMap[t.toStatus] || t.toStatus,
+		allowedRoles: (t.allowedRoles || []).map((r) => roleNameMap[r] || r),
+	}))
+}
+
+/**
  * The version number after the highest of these versions.
  *
  * @param {Array<object>} versions The versions
@@ -1174,72 +1256,22 @@ export const useWorkflowStore = defineStore('workflow', {
 			roleTypes,
 			docTypes,
 		) {
-			// Build reverse maps (name -> UUID)
-			const statusNameMap = {}
-			statusTypes.forEach((s) => {
-				statusNameMap[s.name] = s.id
-			})
-			const roleNameMap = {}
-			roleTypes.forEach((r) => {
-				roleNameMap[r.name] = r.id
-			})
-
-			// Check for missing types
-			const missingStatuses = (importData.manifest?.statusTypes || []).filter(
-				(name) => !statusNameMap[name],
-			)
-			const missingRoles = (importData.manifest?.roleTypes || []).filter(
-				(name) => !roleNameMap[name],
-			)
-			// The export writes the document types too (dossiq#5835); a step
-			// that asks for one the target lacks is as broken as a missing status.
-			const docNames = new Set((docTypes || []).map((d) => d.name))
-			const missingDocs = (importData.manifest?.documentTypes || []).filter(
-				(name) => !docNames.has(name),
-			)
-
-			if (missingStatuses.length > 0 || missingRoles.length > 0 || missingDocs.length > 0) {
-				return {
-					success: false,
-					missingTypes: {
-						statusTypes: missingStatuses,
-						roleTypes: missingRoles,
-						documentTypes: missingDocs,
-					},
-					template: null,
-				}
+			const missingTypes = missingTypesOf(importData, statusTypes, roleTypes, docTypes)
+			if (missingTypes !== null) {
+				return { success: false, missingTypes, template: null }
 			}
 
-			// Map names back to UUIDs
-			const steps = (importData.steps || []).map((s) => ({
-				...s,
-				id: generateUUID(),
-				status: statusNameMap[s.status] || s.status,
-				assigneeRole: s.assigneeRole
-					? roleNameMap[s.assigneeRole] || s.assigneeRole
-					: null,
-			}))
-
-			const transitions = (importData.transitions || []).map((t) => ({
-				...t,
-				id: generateUUID(),
-				fromStatus: statusNameMap[t.fromStatus] || t.fromStatus,
-				toStatus: statusNameMap[t.toStatus] || t.toStatus,
-				allowedRoles: (t.allowedRoles || []).map((r) => roleNameMap[r] || r),
-			}))
-
-			// Determine next version number
-			const maxVersion = this.versions.reduce(
-				(max, v) => Math.max(max, v.version || 0),
-				0,
-			)
+			const statusNameMap = idsByName(statusTypes)
+			const roleNameMap = idsByName(roleTypes)
+			const steps = importedSteps(importData.steps, statusNameMap, roleNameMap)
+			const transitions = importedTransitions(importData.transitions, statusNameMap, roleNameMap)
 
 			const objectStore = useObjectStore()
 			const template = await objectStore.saveObject('workflowTemplate', {
 				title: importData.title || t('dossiq', 'Imported workflow'),
 				description: importData.description || '',
 				caseType: caseTypeId,
-				version: maxVersion + 1,
+				version: nextVersion(this.versions),
 				isActive: false,
 				isDraft: true,
 				steps: JSON.stringify(steps),
@@ -1265,21 +1297,20 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		async createMissingTypes(caseTypeId, missingTypes, statusCount = 0) {
 			const objectStore = useObjectStore()
-			let created = 0
-			const statuses = missingTypes?.statusTypes || []
-			for (let i = 0; i < statuses.length; i++) {
-				await objectStore.saveObject('statusType', { name: statuses[i], caseType: caseTypeId, order: statusCount + i + 1 })
-				created++
+			const statuses = (missingTypes?.statusTypes || []).map((name, i) => ({
+				type: 'statusType',
+				data: { name, caseType: caseTypeId, order: statusCount + i + 1 },
+			}))
+			const named = (type, names) => (names || []).map((name) => ({ type, data: { name, caseType: caseTypeId } }))
+			const wanted = [
+				...statuses,
+				...named('roleType', missingTypes?.roleTypes),
+				...named('documentType', missingTypes?.documentTypes),
+			]
+			for (const { type, data } of wanted) {
+				await objectStore.saveObject(type, data)
 			}
-			for (const name of missingTypes?.roleTypes || []) {
-				await objectStore.saveObject('roleType', { name, caseType: caseTypeId })
-				created++
-			}
-			for (const name of missingTypes?.documentTypes || []) {
-				await objectStore.saveObject('documentType', { name, caseType: caseTypeId })
-				created++
-			}
-			return created
+			return wanted.length
 		},
 
 		// --- Step/Transition Helpers ---
