@@ -105,29 +105,6 @@ class CaseTypeListColumns {
 			return null;
 		}
 
-		$caseType = self::withColumn(caseType: $caseType, name: $name, shown: $shown);
-		if ($this->save(caseType: $caseType, caseTypeId: $caseTypeId) === false) {
-			return null;
-		}
-
-		$saved = $this->store->readCaseType(caseTypeId: $caseTypeId);
-		if ($saved === []) {
-			return $caseType;
-		}
-
-		return $saved;
-	}//end setShown()
-
-	/**
-	 * The case type with one field shown or hidden in its list columns.
-	 *
-	 * @param array<string, mixed> $caseType The case type.
-	 * @param string               $name     The field's name.
-	 * @param boolean              $shown    Whether the list shows it.
-	 *
-	 * @return array<string, mixed> The changed case type.
-	 */
-	private static function withColumn(array $caseType, string $name, bool $shown): array {
 		$index = [];
 		if (is_array($caseType['x-index'] ?? null) === true) {
 			$index = $caseType['x-index'];
@@ -141,23 +118,11 @@ class CaseTypeListColumns {
 		$index['columns'] = self::withField(columns: $now, name: $name, shown: $shown);
 		$caseType['x-index'] = $index;
 
-		return $caseType;
-	}//end withColumn()
-
-	/**
-	 * Save the case type; false when the register is not configured or the save fails.
-	 *
-	 * @param array<string, mixed> $caseType   The case type.
-	 * @param string               $caseTypeId The case type's id, for the log.
-	 *
-	 * @return boolean Whether it was saved.
-	 */
-	private function save(array $caseType, string $caseTypeId): bool {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_type_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			return false;
+			return null;
 		}
 
 		try {
@@ -170,11 +135,16 @@ class CaseTypeListColumns {
 				'Case type list columns: save failed',
 				['exception' => $e->getMessage(), 'caseType' => $caseTypeId]
 			);
-			return false;
+			return null;
 		}
 
-		return true;
-	}//end save()
+		$saved = $this->store->readCaseType(caseTypeId: $caseTypeId);
+		if ($saved === []) {
+			return $caseType;
+		}
+
+		return $saved;
+	}//end setShown()
 
 	/**
 	 * The key of one column entry: a bare name or a `{key}` object.
