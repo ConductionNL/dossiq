@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseMeeting\CaseMeetingPanel
+ * @uses   \OCA\Dossiq\Service\CaseMeeting\ConsentRecipients
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  *

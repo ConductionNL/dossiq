@@ -290,16 +290,19 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 	 * @return string The period in words, or the empty string.
 	 */
 	private function periodInWords(string $period, array $words): string {
-		$single = self::singleUnit(period: $period);
+		try {
+			$single = self::singleUnit(interval: new DateInterval(trim($period)));
+		} catch (Throwable) {
+			return '';
+		}
+
 		if ($single === null) {
 			return '';
 		}
 
 		[$unit, $count] = $single;
-		$name = $words['units'][$unit][1];
-		if ($count === 1) {
-			$name = $words['units'][$unit][0];
-		}
+		// Index 0 is the singular, 1 the plural.
+		$name = $words['units'][$unit][(int)($count !== 1)];
 
 		return ($words['numbers'][$count] ?? (string)$count) . ' ' . $name;
 	}//end periodInWords()
@@ -307,17 +310,11 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 	/**
 	 * The one unit and count an ISO period stands for, whole weeks as `w`.
 	 *
-	 * @param string $period The period, for example `P14D`.
+	 * @param DateInterval $interval The period, for example `P14D`.
 	 *
 	 * @return array{0: string, 1: int}|null The unit (`y`, `m`, `w` or `d`) and count; null when the period is not a single unit.
 	 */
-	private static function singleUnit(string $period): ?array {
-		try {
-			$interval = new DateInterval(trim($period));
-		} catch (Throwable) {
-			return null;
-		}
-
+	private static function singleUnit(DateInterval $interval): ?array {
 		$parts = array_filter(['y' => $interval->y, 'm' => $interval->m, 'd' => $interval->d]);
 		if (count($parts) !== 1 || ($interval->h + $interval->i + $interval->s) !== 0) {
 			return null;

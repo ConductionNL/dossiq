@@ -447,7 +447,27 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	#[Override]
 	public function follow(string $caseId): bool {
 		$this->lastFollowSettled = false;
-		$look = $this->lookFor(caseId: $caseId);
+		try {
+			$look = $this->lookFor(caseId: $caseId);
+		} catch (Throwable $e) {
+			// The term itself is saved, and it is the source. A case whose copy
+			// lags is put right by its next save and by the repair step.
+			$this->noteUnreadable(caseId: $caseId, error: $e);
+			return false;
+		}
+
+		return $this->settle(caseId: $caseId, look: $look);
+	}//end follow()
+
+	/**
+	 * Write the case when what follow() read disagrees with its term.
+	 *
+	 * @param string                                                             $caseId The case uuid.
+	 * @param array{known: bool, deadline?: string, case?: array<string, mixed>}|null $look   What lookFor() read.
+	 *
+	 * @return bool True when the case was written.
+	 */
+	private function settle(string $caseId, array|null $look): bool {
 		if ($look === null) {
 			return false;
 		}
@@ -460,33 +480,26 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		$this->lastFollowSettled = $this->write(caseId: $caseId, deadline: $look['deadline']);
 
 		return $this->lastFollowSettled;
-	}//end follow()
+	}//end settle()
 
 	/**
 	 * What follow() needs to know of a case: whether it was just created agreeing with its term, else its deadline and the stored case.
 	 *
 	 * @param string $caseId The case uuid.
 	 *
-	 * @return array{known: bool, deadline?: string, case?: array<string, mixed>}|null Null when it could not be read or there is nothing to follow.
+	 * @return array{known: bool, deadline?: string, case?: array<string, mixed>}|null Null when there is nothing to follow.
+	 *
+	 * @throws Throwable When the case or its terms cannot be read.
 	 */
-	private function lookFor(string $caseId): ?array {
-		$created = $this->takeCreated(caseId: $caseId);
-		try {
-			$deadline = $this->decidedDeadline(caseId: $caseId);
-			if (self::createdAgrees(created: $created, deadline: $deadline) === true) {
-				// The case was stored agreeing with its term a moment ago, and nothing saved it since.
-				return ['known' => true];
-			}
-
-			$case = $this->storedCase(caseId: $caseId);
-		} catch (Throwable $e) {
-			// The term itself is saved, and it is the source. A case whose copy
-			// lags is put right by its next save and by the repair step.
-			$this->noteUnreadable(caseId: $caseId, error: $e);
-			return null;
+	private function lookFor(string $caseId): array|null {
+		$created  = $this->takeCreated(caseId: $caseId);
+		$deadline = $this->decidedDeadline(caseId: $caseId);
+		if (self::createdAgrees(created: $created, deadline: $deadline) === true) {
+			// The case was stored agreeing with its term a moment ago, and nothing saved it since.
+			return ['known' => true];
 		}
 
-		return self::lookOf(deadline: $deadline, case: $case);
+		return self::lookOf(deadline: $deadline, case: $this->storedCase(caseId: $caseId));
 	}//end lookFor()
 
 	/**

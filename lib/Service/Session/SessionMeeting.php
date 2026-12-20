@@ -89,15 +89,10 @@ class SessionMeeting {
 			return '';
 		}
 
-		$event = $this->requestMeeting(
+		return $this->requestMeeting(
 			session: $session,
 			subject: ['register' => $location[0], 'schema' => $location[1], 'id' => $sessionId]
 		);
-		if ($event === null) {
-			return '';
-		}
-
-		return $this->meetingIdOf(event: $event, sessionId: $sessionId);
 	}//end open()
 
 	/**
@@ -106,9 +101,9 @@ class SessionMeeting {
 	 * @param array<string, mixed>                              $session The stored session.
 	 * @param array{register: string, schema: string, id: string} $subject Where the session is stored.
 	 *
-	 * @return object|null The dispatched event, or null when it could not be requested.
+	 * @return string The meeting id, or '' when it could not be requested or none was held.
 	 */
-	private function requestMeeting(array $session, array $subject): ?object {
+	private function requestMeeting(array $session, array $subject): string {
 		$eventClass = $this->eventClass;
 		try {
 			// Decision-app contract (decidiq REQ-MRE-001): subject, meeting, actorId.
@@ -119,10 +114,10 @@ class SessionMeeting {
 				'Dossiq sessions: the meeting could not be requested; the session stays planned without one',
 				['session' => $subject['id'], 'error' => $e->getMessage()]
 			);
-			return null;
+			return '';
 		}
 
-		return $event;
+		return $this->meetingIdOf(event: $event, sessionId: $subject['id']);
 	}//end requestMeeting()
 
 	/**
