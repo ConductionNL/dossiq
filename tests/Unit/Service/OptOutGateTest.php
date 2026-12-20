@@ -125,6 +125,21 @@ class OptOutGateTest extends TestCase {
 		$this->assertTrue($optOuts->log[0]['overridden']);
 	}//end testABesluitReachesAnInstanceWideOptOutWithoutALink()
 
+	public function testABesluitNeverCarriesALinkEvenWhenIntegriqSendsOne(): void {
+		$this->dispatcher->addListener(
+			OutboundSendDecisionRequestedEvent::class,
+			static function (OutboundSendDecisionRequestedEvent $event): void {
+				$event->setDecision('burger@example.nl', ['send' => true, 'code' => 'allowed', 'reason' => '', 'unsubscribe' => ['url' => 'https://nc.example/unsubscribe']]);
+				$event->setHandled(true);
+			}
+		);
+
+		$decision = $this->gate()->ask(recipient: 'burger@example.nl', category: 'besluit', caseRef: 'case-1');
+
+		$this->assertTrue($decision['send']);
+		$this->assertNull($decision['unsubscribe']);
+	}//end testABesluitNeverCarriesALinkEvenWhenIntegriqSendsOne()
+
 	public function testAnAbsentClassRefusesACaseUpdateAndLogsTheCaseAndCategory(): void {
 		$decision = $this->gate(eventRelative: 'Event\\NoSuchDecisionEvent')
 			->ask(recipient: 'burger@example.nl', category: 'case-update', caseRef: 'case-1');

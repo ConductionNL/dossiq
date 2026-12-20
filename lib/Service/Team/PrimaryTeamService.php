@@ -262,22 +262,9 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 * @spec openspec/specs/my-team/spec.md#requirement-the-current-users-primary-team-is-read-from-the-organisation-roles
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public static function primaryTeam(array $roles, array $userGroupIds): ?array {
-		$tree = new RoleTree();
-		$byId = $tree->rolesById(roles: $roles);
-
+	public static function primaryTeam(array $roles, array $userGroupIds): array|null {
 		$best = null;
-		foreach ($roles as $role) {
-			$group = trim((string)($role['ncGroupId'] ?? ''));
-			if ($group === '' || in_array($group, $userGroupIds, true) === false) {
-				continue;
-			}
-
-			$candidate = [
-				'groupId' => $group,
-				'name' => trim((string)($role['roleName'] ?? '')),
-				'depth'   => $tree->depth(role: $role, byId: $byId),
-			];
+		foreach (self::candidates(roles: $roles, userGroupIds: $userGroupIds) as $candidate) {
 			if ($best === null || self::isBefore(candidate: $candidate, best: $best) === true) {
 				$best = $candidate;
 			}
@@ -289,6 +276,48 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 
 		return ['groupId' => $best['groupId'], 'name' => $best['name']];
 	}//end primaryTeam()
+
+	/**
+	 * The roles bound to a group the user is in, each with its depth in the role tree.
+	 *
+	 * @param array<int, array<string, mixed>> $roles        The organisatieRol rows.
+	 * @param array<int, string>               $userGroupIds The user's Nextcloud group ids.
+	 *
+	 * @return array<int, array{groupId: string, name: string, depth: int}>
+	 */
+	private static function candidates(array $roles, array $userGroupIds): array {
+		$tree = new RoleTree();
+		$byId = $tree->rolesById(roles: $roles);
+		$candidates = [];
+		foreach ($roles as $role) {
+			$group = self::boundGroup(role: $role, userGroupIds: $userGroupIds);
+			if ($group === '') {
+				continue;
+			}
+
+			$name = trim((string)($role['roleName'] ?? ''));
+			$candidates[] = ['groupId' => $group, 'name' => $name, 'depth' => $tree->depth(role: $role, byId: $byId)];
+		}
+
+		return $candidates;
+	}//end candidates()
+
+	/**
+	 * The role's Nextcloud group when the user is in it; empty otherwise.
+	 *
+	 * @param array<string, mixed> $role         The organisatieRol row.
+	 * @param array<int, string>   $userGroupIds The user's Nextcloud group ids.
+	 *
+	 * @return string
+	 */
+	private static function boundGroup(array $role, array $userGroupIds): string {
+		$group = trim((string)($role['ncGroupId'] ?? ''));
+		if (in_array($group, $userGroupIds, true) === false) {
+			return '';
+		}
+
+		return $group;
+	}//end boundGroup()
 
 	/**
 	 * Whether a candidate team wins over the best so far: deeper, then by name.

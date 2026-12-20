@@ -1267,10 +1267,10 @@
     },
     {
       "file": "lib/Service/Term/TermDefinitions.php",
-      "method": "allActiveFor",
+      "method": "storedRows",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`allActiveFor()` answers `return []` when the read fails; the catch logs at warning (\"TermDefinitions.allActiveFor lookup failed\"), so a failed read and a case type with no definition are the same answer. It was `TermService::definitionsFor()` until the definitions got their own class, and `getTermijnDefinitie#1` before that. The entry moved with the catch each time rather than being added, so the ceiling does not rise for a catch that already existed."
+      "reason": "`storedRows()` (reached from `allActiveFor()`) answers `return []` when the read fails; the catch logs at warning (\"TermDefinitions.allActiveFor lookup failed\"), so a failed read and a case type with no definition are the same answer. It was `TermService::definitionsFor()` until the definitions got their own class, and `getTermijnDefinitie#1` before that. The entry moved with the catch each time rather than being added, so the ceiling does not rise for a catch that already existed."
     },
     {
       "file": "lib/Service/Term/TermInstanceStore.php",
@@ -1708,10 +1708,10 @@
     },
     {
       "file": "lib/Service/People/RegistryPropertySource.php",
-      "method": "record",
+      "method": "asked",
       "occurrence": 1,
       "class": "degradation",
-      "reason": "`record()` answers null when integriq's property-source resolver throws (unknown provider, unreachable registry, integriq misconfigured); the catch logs at warning naming the provider. dossiq does not depend on integriq, so null means 'integriq cannot answer' and the caller keeps its own notice that no registry is connected."
+      "reason": "`asked()` (reached through `record()`) answers null when integriq's property-source resolver throws (unknown provider, unreachable registry, integriq misconfigured); the catch logs at warning naming the provider. dossiq does not depend on integriq, so null means 'integriq cannot answer' and the caller keeps its own notice that no registry is connected."
     },
     {
       "file": "lib/Service/Mandate/MandateCopyToDecidiq.php",

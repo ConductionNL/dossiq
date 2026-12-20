@@ -185,6 +185,47 @@ class AdviceRequestBoardTest extends TestCase {
 	}//end testTheInboxListsTheTeamsRequestsOpeningTheirCase()
 
 	/**
+	 * A limit above 500 is cut to 500 and a page below the first is the first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function testThePageSizeAndNumberAreClamped(): void {
+		$rows = [];
+		for ($index = 1; $index <= 501; $index++) {
+			$rows[] = ['id' => 'r' . $index, 'parentCase' => 'case-' . $index, 'deadline' => '2026-12-20', 'status' => 'open', 'consultationNumber' => '', 'subject' => '', 'applicant' => '', 'adviceAuthority' => 'Brandweer'];
+		}
+
+		$page = AdviceRequestBoard::inboxPage(rows: $rows, teams: [], query: ['limit' => 100000, 'page' => 0]);
+
+		self::assertSame(expected: 501, actual: $page['total']);
+		self::assertSame(expected: 2, actual: $page['pages']);
+		self::assertSame(expected: 1, actual: $page['page']);
+		self::assertCount(expectedCount: 500, haystack: $page['results']);
+	}//end testThePageSizeAndNumberAreClamped()
+
+	/**
+	 * A request closed after today is not answered yet, and one without a deadline is on time whenever it closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	public function testAFutureClosingIsNotCountedAndNoDeadlineIsOnTime(): void {
+		$report = ['bodies' => [['adviceAuthority' => 'Brandweer', 'total' => 2, 'late' => 0, 'lateShare' => 0.0, 'flagged' => false]]];
+		$recent = [
+			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-11-20', 'closedAt' => '2026-12-20', 'latestResponseDate' => '2026-12-21'],
+			['adviceAuthority' => 'Brandweer', 'createdAt' => '2026-11-20', 'closedAt' => '2026-12-05', 'latestResponseDate' => ''],
+		];
+
+		$rows = AdviceRequestBoard::bodyFigures(report: $report, recent: $recent, today: '2026-12-08');
+
+		self::assertSame(expected: 1, actual: $rows[0]['answered']);
+		self::assertSame(expected: 100, actual: $rows[0]['onTimePercent']);
+	}//end testAFutureClosingIsNotCountedAndNoDeadlineIsOnTime()
+
+	/**
 	 * An inbox row names its case number, read from the case it opens; a case it cannot read leaves it empty.
 	 *
 	 * @return void

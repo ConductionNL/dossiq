@@ -77,7 +77,7 @@ class StoredCaseTypeReader {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
-	public function read(string $caseTypeId): ?array {
+	public function read(string $caseTypeId): array|null {
 		if ($caseTypeId === '') {
 			return null;
 		}
@@ -86,6 +86,22 @@ class StoredCaseTypeReader {
 			return $this->read[$caseTypeId];
 		}
 
+		$source = $this->source();
+		if ($source === null) {
+			return null;
+		}
+
+		$this->read[$caseTypeId] = $this->fetched(source: $source, caseTypeId: $caseTypeId);
+
+		return $this->read[$caseTypeId];
+	}//end read()
+
+	/**
+	 * The object service, register and case type schema; null when OpenRegister or a setting is missing.
+	 *
+	 * @return array{0: object, 1: string, 2: string}|null
+	 */
+	private function source(): array|null {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		$schema = $this->settingsService->getConfigValue('case_type_schema');
@@ -93,7 +109,21 @@ class StoredCaseTypeReader {
 			return null;
 		}
 
-		$caseType = $this->asSystemWithoutUser(
+		return [$objectService, $register, $schema];
+	}//end source()
+
+	/**
+	 * One case type as stored, read as the system.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $source     The object service, register and schema.
+	 * @param string                                 $caseTypeId The caseType uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function fetched(array $source, string $caseTypeId): array|null {
+		[$objectService, $register, $schema] = $source;
+
+		return $this->asSystemWithoutUser(
 			objectService: $objectService,
 			userSession: $this->userSession,
 			operation: fn (): ?array => $this->findStoredObjectAsArray(
@@ -104,11 +134,7 @@ class StoredCaseTypeReader {
 				scoped: false,
 			),
 		);
-
-		$this->read[$caseTypeId] = $caseType;
-
-		return $caseType;
-	}//end read()
+	}//end fetched()
 
 	/**
 	 * Drop what was read for one case type, so the next read asks OpenRegister again.

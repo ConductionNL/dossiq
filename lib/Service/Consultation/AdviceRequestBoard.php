@@ -52,13 +52,6 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	private const NEAREST = 3;
 
 	/**
-	 * The inbox fields a reader may sort on besides the deadline.
-	 *
-	 * @var string[]
-	 */
-	private const SORTABLE = ['consultationNumber', 'subject', 'applicant', 'adviceAuthority', 'status', 'priority'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ConsultationRepository       $repository The stored advice requests.
@@ -172,50 +165,11 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
 	 */
 	public static function inboxPage(array $rows, array $teams, array $query): array {
-		$search = mb_strtolower(trim((string)($query['search'] ?? '')));
-		$status = trim((string)($query['status'] ?? ''));
-		$rows   = array_values(
-			array_filter(
-				$rows,
-				static function (array $row) use ($search, $status): bool {
-					if ($status !== '' && $row['status'] !== $status) {
-						return false;
-					}
+		$inbox = new AdviceInboxRows();
+		$rows = $inbox->sortedRows(rows: $inbox->filteredRows(rows: $rows, query: $query), query: $query);
 
-					$text = mb_strtolower(implode(' ', [$row['consultationNumber'], $row['subject'], $row['applicant'], $row['adviceAuthority']]));
-					return $search === '' || str_contains($text, $search) === true;
-				}
-			)
-		);
-
-		$field = (string)($query['orderField'] ?? '');
-		if ($field === 'latestResponseDate') {
-			$field = 'deadline';
-		}
-
-		if ($field !== '' && $field !== 'deadline' && in_array($field, self::SORTABLE, true) === true) {
-			usort($rows, static fn (array $first, array $second): int => strcmp((string)$first[$field], (string)$second[$field]));
-		}
-
-		if (strtolower((string)($query['orderDirection'] ?? 'asc')) === 'desc') {
-			$rows = array_reverse($rows);
-		}
-
-		$limit = max(1, min(500, (int)($query['limit'] ?? 20)));
-		$total = count($rows);
-		$pages = max(1, (int)ceil($total / $limit));
-		$page  = max(1, min($pages, (int)($query['page'] ?? 1)));
-		$slice = array_slice($rows, ($page - 1) * $limit, $limit);
-
-		return [
-			'results' => array_map(
-				static fn (array $row): array => (['id' => $row['parentCase'], 'consultationId' => $row['id'], 'latestResponseDate' => $row['deadline']] + $row),
-				$slice
-			),
-			'total'   => $total,
-			'page'    => $page,
-			'pages'   => $pages,
-			'teams'   => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
+		return $inbox->pageOf(rows: $rows, query: $query) + [
+			'teams' => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
 		];
 	}//end inboxPage()
 
@@ -299,38 +253,12 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public static function bodyFigures(array $report, array $recent, string $today): array {
-		$answered = [];
-		foreach ($recent as $request) {
-			$body    = trim((string)($request['adviceAuthority'] ?? ''));
-			$created = substr((string)($request['createdAt'] ?? ''), 0, 10);
-			$closed  = substr((string)($request['closedAt'] ?? ''), 0, 10);
-			if ($body === '' || $created === '' || $closed === '' || $closed > $today) {
-				continue;
-			}
-
-			$deadline = (string)($request['latestResponseDate'] ?? '');
-			$answered[$body] ??= ['days' => 0, 'count' => 0, 'onTime' => 0];
-			$answered[$body]['days'] += (new DayCount())->between(from: new DateTimeImmutable($created), to: new DateTimeImmutable($closed));
-			$answered[$body]['count']++;
-			if ($deadline === '' || $closed <= $deadline) {
-				$answered[$body]['onTime']++;
-			}
-		}
-
-		$rows = [];
-		foreach ($report['bodies'] as $row) {
-			$tally = ($answered[$row['adviceAuthority']] ?? null);
-			$row['answered']         = ($tally['count'] ?? 0);
-			$row['averageDays']      = null;
-			$row['onTimePercent']    = null;
-			$row['lateSharePercent'] = (int)round(100 * $row['lateShare']);
-			if ($tally !== null) {
-				$row['averageDays']   = round($tally['days'] / $tally['count'], 1);
-				$row['onTimePercent'] = (int)round(100 * $tally['onTime'] / $tally['count']);
-			}
-
-			$rows[] = $row;
-		}
+		$tallies  = new AdviceBodyTallies();
+		$answered = $tallies->tallies(recent: $recent, today: $today);
+		$rows     = array_map(
+			static fn (array $row): array => $tallies->withTally(row: $row, tally: ($answered[$row['adviceAuthority']] ?? null)),
+			$report['bodies']
+		);
 
 		usort(
 			$rows,
