@@ -105,6 +105,7 @@ and its rows SHALL be left in place, so restoring the key reverses the move.
 - **THEN** it reports the count, writes no Decision and keeps the key.
 
 #### Scenario: A commit moves the besluiten and detaches
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testACommitWritesAndDetaches (phpunit)
 
 - **WHEN** the same command runs with `--commit`
 - **THEN** each besluit is written to decidiq's schema with its provenance stamp

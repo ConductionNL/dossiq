@@ -39,6 +39,7 @@ writer SHALL be a no-op that logs once. A case SHALL stay workable on an
 instance that has no pipelinq at all.
 
 #### Scenario: An absent pipelinq is said, not rendered as empty
+@e2e exclude covered by tests/Unit/Service/Pipelinq/ContactMomentBridgeTest.php::testAnAbsentPipelinqIsNotAnEmptyCase (phpunit)
 
 - **GIVEN** an instance without pipelinq
 - **WHEN** a case's party panel is read

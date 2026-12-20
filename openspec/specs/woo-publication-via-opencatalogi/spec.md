@@ -25,6 +25,7 @@ informatiecategorie and including only disclosable documents.
   `https://identifier.overheid.nl/tooi/def/thes/kern/c_3baef532`
 
 #### Scenario: Unmapped decision type falls back to the Woo category
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationCategoryTest.php::testTheShippedWooDecisionTypeCarriesItsCategory (phpunit)
 - **GIVEN** a decision whose `decisionType` has no explicit entry in the
   category mapping table
 - **WHEN** `PublicationCategory::forDecision()` is called
@@ -120,6 +121,7 @@ The system MUST NOT hard-fail the WOO case flow when OpenCatalogi is not
 installed or not enabled, and MUST surface an actionable admin hint instead.
 
 #### Scenario: OpenCatalogi not installed
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testCheckAvailabilityReportsOpenCatalogiNotInstalled (phpunit)
 - **GIVEN** the `opencatalogi` app is not installed or not enabled for the
   current user on this Nextcloud instance
 - **WHEN** the case worker calls `POST /api/cases/{id}/woo/publish`
@@ -508,6 +510,7 @@ Publishing a Woo decision MUST attach the file of every document assessed `openb
 When no document can be disclosed, publishing SHALL still publish the decision itself, as an opencatalogi publication without attachments, if the case records that nothing is disclosable. That record is either a recorded "nothing found" with its note, or every document under review assessed and every assessment `niet_openbaar`. In every other case an empty disclosable set SHALL still refuse with `no_publishable_documents`.
 
 #### Scenario: Everything withheld
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testEverythingWithheldPublishesTheDecisionAlone (phpunit)
 
 - **GIVEN** a Woo request whose two documents are both assessed `niet_openbaar`
 - **WHEN** the coordinator publishes
