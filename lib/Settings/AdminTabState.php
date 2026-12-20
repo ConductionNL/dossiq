@@ -66,6 +66,19 @@ class AdminTabState {
 	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	public function provide(IInitialState $initialState): void {
+		$this->provideStored(initialState: $initialState);
+		$this->provideChoices(initialState: $initialState);
+		$this->provideNormalised(initialState: $initialState);
+	}//end provide()
+
+	/**
+	 * Provide the settings the tabs read as they are stored.
+	 *
+	 * @param IInitialState $initialState The page's initial state.
+	 *
+	 * @return void
+	 */
+	private function provideStored(IInitialState $initialState): void {
 		// The publication card on VTH: the template and the publication date rule.
 		$initialState->provideInitialState(
 			'publicationSettings',
@@ -78,6 +91,16 @@ class AdminTabState {
 			'consultationSettings',
 			$this->consultationSettings()
 		);
+	}//end provideStored()
+
+	/**
+	 * Provide the choices the tabs offer: the time zones and the mandate settings.
+	 *
+	 * @param IInitialState $initialState The page's initial state.
+	 *
+	 * @return void
+	 */
+	private function provideChoices(IInitialState $initialState): void {
 		// The time zones the save accepts: the General tab offers exactly
 		// these, so the select and the server rule cannot drift apart (#6600).
 		$initialState->provideInitialState(
@@ -88,6 +111,16 @@ class AdminTabState {
 			'mandaatSettings',
 			$this->mandateSettings()
 		);
+	}//end provideChoices()
+
+	/**
+	 * Provide the settings the tabs read after they are normalised.
+	 *
+	 * @param IInitialState $initialState The page's initial state.
+	 *
+	 * @return void
+	 */
+	private function provideNormalised(IInitialState $initialState): void {
 		// What the queue scores with now, already normalised, so a stored
 		// value out of bounds shows as the number the queue actually uses.
 		$initialState->provideInitialState(
@@ -108,7 +141,7 @@ class AdminTabState {
 			'packageAdminTabs',
 			$this->packageTabs->installed()
 		);
-	}//end provide()
+	}//end provideNormalised()
 
 	/**
 	 * Build the consultation tab's initial state.
