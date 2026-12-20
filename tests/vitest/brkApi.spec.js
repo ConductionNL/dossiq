@@ -44,7 +44,7 @@ describe('brkApi shim — endpoint routing', () => {
 		}
 		axios.get.mockResolvedValue(ok(envelope))
 
-		const result = await lookupParcel('VBSTD', 'A', '1234')
+		const result = await lookupParcel({ kadastraleGemeenteCode: 'VBSTD', sectie: 'A', perceelnummer: '1234' })
 
 		expect(axios.get).toHaveBeenCalledWith(`${BASE}/parcel`, {
 			params: {
@@ -66,7 +66,7 @@ describe('brkApi shim — endpoint routing', () => {
 			}),
 		)
 
-		await lookupParcel('VBSTD', 'A', '1234', {
+		await lookupParcel({ kadastraleGemeenteCode: 'VBSTD', sectie: 'A', perceelnummer: '1234' }, {
 			appartementsrechtVolgnummer: 'A1',
 		})
 
@@ -90,7 +90,7 @@ describe('brkApi shim — endpoint routing', () => {
 			}),
 		)
 
-		await lookupParcel('VBSTD', 'A', '1234')
+		await lookupParcel({ kadastraleGemeenteCode: 'VBSTD', sectie: 'A', perceelnummer: '1234' })
 
 		const [, config] = axios.get.mock.calls[0]
 		expect(config.params).not.toHaveProperty('appartementsrechtVolgnummer')
@@ -126,7 +126,7 @@ describe('brkApi shim — dormant / degraded passthrough', () => {
 		}
 		axios.get.mockResolvedValue(ok(envelope))
 
-		const result = await lookupParcel('VBSTD', 'A', '1234')
+		const result = await lookupParcel({ kadastraleGemeenteCode: 'VBSTD', sectie: 'A', perceelnummer: '1234' })
 		expect(result).toEqual(envelope)
 	})
 })

@@ -49,7 +49,7 @@ describe('wozApi shim — endpoint routing', () => {
 		}
 		axios.get.mockResolvedValue(ok(envelope))
 
-		const result = await lookupWozValue('1234AB', '10')
+		const result = await lookupWozValue({ postcode: '1234AB', huisnummer: '10' })
 
 		expect(axios.get).toHaveBeenCalledWith(`${BASE}/value`, {
 			params: { postcode: '1234AB', huisnummer: '10' },
@@ -69,7 +69,7 @@ describe('wozApi shim — endpoint routing', () => {
 			}),
 		)
 
-		await lookupWozValue('1234AB', '10', {
+		await lookupWozValue({ postcode: '1234AB', huisnummer: '10' }, {
 			huisletter: 'A',
 			huisnummertoevoeging: 'II',
 		})
@@ -94,7 +94,7 @@ describe('wozApi shim — endpoint routing', () => {
 			}),
 		)
 
-		await lookupWozValue('1234AB', '10')
+		await lookupWozValue({ postcode: '1234AB', huisnummer: '10' })
 
 		const [, config] = axios.get.mock.calls[0]
 		expect(config.params).not.toHaveProperty('huisletter')
@@ -148,7 +148,7 @@ describe('wozApi shim — dormant / degraded passthrough', () => {
 		}
 		axios.get.mockResolvedValue(ok(envelope))
 
-		const result = await lookupWozValue('1234AB', '10')
+		const result = await lookupWozValue({ postcode: '1234AB', huisnummer: '10' })
 		expect(result).toEqual(envelope)
 	})
 })
