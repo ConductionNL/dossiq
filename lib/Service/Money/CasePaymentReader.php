@@ -251,6 +251,24 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 			return false;
 		}
 
+		$leaf = $this->resolved(class: $class);
+		if ($leaf !== false && method_exists($leaf, 'list') === true) {
+			return $leaf;
+		}
+
+		return false;
+	}//end leafOf()
+
+	/**
+	 * The object the container resolves a class to, or false when it fails (logged) or answers no object.
+	 *
+	 * @param string $class The class.
+	 *
+	 * @return object|false
+	 *
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 */
+	private function resolved(string $class): object|false {
 		try {
 			$leaf = $this->container->get(ltrim($class, '\\'));
 		} catch (Throwable $e) {
@@ -262,10 +280,10 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 			return false;
 		}
 
-		if (is_object($leaf) === true && method_exists($leaf, 'list') === true) {
-			return $leaf;
+		if (is_object($leaf) === false) {
+			return false;
 		}
 
-		return false;
-	}//end leafOf()
+		return $leaf;
+	}//end resolved()
 }//end class

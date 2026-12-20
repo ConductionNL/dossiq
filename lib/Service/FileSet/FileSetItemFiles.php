@@ -91,16 +91,26 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 
 		$sides = [];
 		foreach (self::SIDES as $side) {
-			$file = $this->load(item: $item, side: $side);
-			$sides[$side] = [
-				'fileName' => $file['fileName'],
-				'mimeType' => $file['mimeType'],
-				'readable' => $file['bytes'] !== null,
-			];
+			$sides[$side] = $this->summary(file: $this->load(item: $item, side: $side));
 		}
 
 		return $sides;
 	}//end describe()
+
+	/**
+	 * Name, type and readability of one loaded side.
+	 *
+	 * @param array{bytes: ?string, fileName: string, mimeType: string} $file The loaded side.
+	 *
+	 * @return array{fileName: string, mimeType: string, readable: bool}
+	 */
+	private function summary(array $file): array {
+		return [
+			'fileName' => $file['fileName'],
+			'mimeType' => $file['mimeType'],
+			'readable' => $file['bytes'] !== null,
+		];
+	}//end summary()
 
 	/**
 	 * The bytes, name and type of one side of one item, or null when there is nothing to read.
@@ -138,11 +148,16 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 	 */
 	private function item(array $set, int $index): ?array {
 		$items = $set['items'] ?? [];
-		if (is_array($items) === false || $index < 0 || isset($items[$index]) === false || is_array($items[$index]) === false) {
+		if (is_array($items) === false || $index < 0) {
 			return null;
 		}
 
-		return $items[$index];
+		$item = ($items[$index] ?? null);
+		if (is_array($item) === false) {
+			return null;
+		}
+
+		return $item;
 	}//end item()
 
 	/**

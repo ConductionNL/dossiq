@@ -117,13 +117,12 @@ class DecisionTemplateEngine {
 	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 */
 	public function engineFor(string $caseId, string $templateId): string {
-		$caseId = trim($caseId);
 		$templateId = trim($templateId);
-		if ($caseId === '' || $templateId === '') {
+		if ($templateId === '') {
 			return self::DEFAULT_ENGINE;
 		}
 
-		foreach ($this->decisionKinds(caseId: $caseId) as $kind => $block) {
+		foreach ($this->decisionKinds(caseId: trim($caseId)) as $kind => $block) {
 			if (is_array($block) === true && trim((string)($block['template'] ?? '')) === $templateId) {
 				return $this->normalise(engine: $block['engine'] ?? null, kind: (string)$kind);
 			}
@@ -133,15 +132,19 @@ class DecisionTemplateEngine {
 	}//end engineFor()
 
 	/**
-	 * The decision kinds the case's type declares, or none when the case or its type cannot be read.
+	 * The decision kinds the case's type declares, or none when there is no case or its type cannot be read.
 	 *
-	 * @param string $caseId The case UUID.
+	 * @param string $caseId The case UUID, or ''.
 	 *
 	 * @return array<array-key, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 */
 	private function decisionKinds(string $caseId): array {
+		if ($caseId === '') {
+			return [];
+		}
+
 		$case = $this->store->loadCase(caseId: $caseId);
 		$caseTypeId = trim((string)(($case ?? [])['caseType'] ?? ''));
 		if ($caseTypeId === '') {
