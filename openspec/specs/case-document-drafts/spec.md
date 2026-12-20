@@ -46,6 +46,7 @@ answered the event) or `failed` (filinq's error is the reason, or nothing could 
 SHALL be filed unless filinq stored a file.
 
 #### Scenario: Filinq refuses
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testFilinqsErrorIsTheReasonAndNothingIsFiled (phpunit)
 - **GIVEN** filinq answers the event with an error
 - **WHEN** the draft is asked
 - **THEN** the answer SHALL be `failed` with filinq's error as the reason, and nothing SHALL be filed

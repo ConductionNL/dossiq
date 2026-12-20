@@ -56,6 +56,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 
 
 #### Scenario: Klacht registreren creates a klacht case with statutory deadline
+@e2e exclude covered by tests/Unit/Service/QuickActionComplaintFindsAShippedCaseTypeTest.php::testAComplaintIsFiledOnTheShippedAwbChapterNineCaseType and tests/Unit/Service/QuickActionServiceActsTest.php::testAComplaintWithoutTimerIsFortyTwoDaysOut and tests/Unit/Service/QuickActionServiceActsTest.php::testAComplaintIsLinkedToItsCase and tests/Unit/Service/QuickActionServiceActsTest.php::testAFailingLinkIsLoggedNotRaised (phpunit)
 - **GIVEN** an unsatisfied caller about an existing case
 - **WHEN** `QuickActionService::executeKlachtRegistreren()` runs
 - **THEN** a klacht case is created on the shipped case type `klacht-behandeling` (Klacht behandeling, Awb hoofdstuk 9) at its initial status, with a P42D deadline (Awb art. 9:11) and a link to the original case
@@ -79,6 +80,7 @@ Belplannen MUST route a call by zaaktype/vaardigheid to the available specialist
 The system MUST score contact text against a configurable Dutch trigger-word list and recommend escalation on negative sentiment or serious triggers.
 
 #### Scenario: Serious trigger recommends escalation
+@e2e exclude covered by tests/Unit/BackgroundJob/SentimentAnalysisJobWorkTest.php::testUnscoredContactsAreScoredAndEscalationsReachTheCases (phpunit)
 - **GIVEN** contact text containing a serious trigger (e.g. "advocaat")
 - **WHEN** `SentimentService::analyzeSentiment()` runs
 - **THEN** `escalatieAanbevolen` is true and `escalatieLevel` is raised, persisted to a `klantSentiment` object and appended as a case activity by the SentimentAnalysisJob

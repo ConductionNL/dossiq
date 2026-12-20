@@ -15,11 +15,13 @@ A form can ask the case it opens to wait on somebody outside the organisation, s
 When a case is received (created, or sent from draft) with entries in `intakeObligations` whose state is `awaiting`, dossiq SHALL place one obligation per entry on the case, with the entry's kind, the person's name, the due date and source `intake:<case>:<kind>`. The obligation SHALL block what the case type declares for that kind, and the closing statuses when the case type does not declare the kind. A second receipt of the same case MUST NOT place a second obligation. When the case is created where dossiq cannot write (a resident's submit from the portal runs in OpenRegister's anonymous app scope), the placing SHALL be queued and run off the request, with no user, so a case of the portal's organisation is read and written; the daily lapse job SHALL run the same way.
 
 #### Scenario: A request that needs a second signer
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testAReceivedCaseWaitsOnWhatTheFormAskedFor (phpunit)
 - **GIVEN** a case type whose obligation kind `cosign` is titled "the second signature"
 - **WHEN** the portal opens a case with an `intakeObligations` entry of kind `cosign` for Henk de Vries, due 22 October 2026
 - **THEN** the case carries an open obligation "the second signature" for Henk de Vries, due 22 October 2026, and the case cannot be closed while it is open
 
 #### Scenario: The same case received twice
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testAnObligationIsPlacedOnce and tests/Unit/Listener/Registrar/IntakeObligationListenerRegistrarTest.php::testBothIntakeMomentsReachTheListener (phpunit)
 - **WHEN** the created event and the activation of the same case both arrive
 - **THEN** the case carries one obligation for the entry
 
@@ -30,23 +32,28 @@ When a case is received (created, or sent from draft) with entries in `intakeObl
 `POST /api/portal/obligations/open` SHALL take the same assertion and `case`, `kind` and `code`, apply the same refusals in the same order, write nothing, and answer the entry's title, holder name and due date with the case's reference, title, description and received date, so the portal can show the holder what they sign.
 
 #### Scenario: Henk signs
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testTheHolderSigns (phpunit)
 - **WHEN** Henk signs in on the portal and signs Sanne's request
 - **THEN** the obligation is met with Henk's portal subject and level of assurance, and the case's entry reads `signed`
 
 #### Scenario: Sanne tries to sign her own request
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testTheApplicantCannotSignForThemselves (phpunit)
 - **WHEN** the assertion's subject is the case's portal subject
 - **THEN** dossiq answers 403 and nothing changes
 
 #### Scenario: Henk was named by e-mail
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testTheMailedCodeBindsTheSignerAndSigns (phpunit)
 - **GIVEN** the entry has no holder subject and the digest of the code mailed to Henk
 - **WHEN** Henk signs in on the portal and signs with that code
 - **THEN** the obligation is met, the entry reads `signed` with Henk's portal subject as its holder, and the digest is gone
 
 #### Scenario: A wrong code
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testAClaimNeedsTheRightCodeAndAnotherPerson (phpunit)
 - **WHEN** a signed-in portal subject signs an entry without a holder subject with a code that does not match its digest
 - **THEN** dossiq answers 403 and nothing changes
 
 #### Scenario: Somebody else who knows the case id
+@e2e exclude covered by tests/Unit/Service/Obligations/IntakeObligationsTest.php::testOnlyTheEntrysHolderMaySettleIt (phpunit)
 - **WHEN** a signed-in portal subject that is not the entry's holder subject signs or refuses
 - **THEN** dossiq answers 403 and nothing changes
 

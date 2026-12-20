@@ -16,12 +16,14 @@ the app setting `widget_roles` by widget id, falling back to the widget's shippe
 SHALL mean every user.
 
 #### Scenario: A widget for one team
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testAConfiguredListIsTheAudience (phpunit)
 
 - **GIVEN** `widget_roles` maps the stalled cases widget to `["vergunningen"]`
 - **WHEN** the audience of that widget is read
 - **THEN** it is `["vergunningen"]`
 
 #### Scenario: Nothing configured
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testUnsetFallsBackToTheShippedDefault and tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testAnEmptyListOrUnknownWidgetAdmitsEverybody (phpunit)
 
 - **GIVEN** an instance where `widget_roles` is unset and the widget's shipped default is empty
 - **WHEN** any user opens a dashboard
