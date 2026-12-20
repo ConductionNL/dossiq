@@ -76,6 +76,7 @@ another change's ownership). A new file declaring one fails the suite
 naming itself.
 
 #### Scenario: a new local status machine cannot ship quietly
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoFileDeclaresATableOutsideTheAllowlist (phpunit)
 
 - GIVEN a new file under `lib/` declaring a transition-table constant
 - WHEN the unit suite runs
