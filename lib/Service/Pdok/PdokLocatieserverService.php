@@ -434,12 +434,12 @@ class PdokLocatieserverService {
 	 */
 	private function statusFromException(Throwable $exception): int {
 		$status = $this->responseStatus(exception: $exception);
-		if ($this->isHttpStatus(code: $status) === true) {
+		if ($this->inHttpRange(code: $status) === true) {
 			return $status;
 		}
 
 		$code = $exception->getCode();
-		if ($this->isHttpStatus(code: $code) === true) {
+		if (is_int($code) === true && $this->inHttpRange(code: $code) === true) {
 			return $code;
 		}
 
@@ -467,18 +467,15 @@ class PdokLocatieserverService {
 	}//end responseStatus()
 
 	/**
-	 * Whether a code is an HTTP status: an integer from 100 to 599.
+	 * Whether a code is in the HTTP status range, 100 to 599.
 	 *
-	 * @param mixed $code The code.
+	 * @param int $code The code.
 	 *
 	 * @return bool True when it is.
-	 *
-	 * @psalm-assert-if-true int $code
-	 * @phpstan-assert-if-true int $code
 	 */
-	private function isHttpStatus(mixed $code): bool {
-		return is_int($code) === true && $code >= 100 && $code < 600;
-	}//end isHttpStatus()
+	private function inHttpRange(int $code): bool {
+		return $code >= 100 && $code < 600;
+	}//end inHttpRange()
 
 	/**
 	 * Dispatch through an OpenConnector source slug when configured.
