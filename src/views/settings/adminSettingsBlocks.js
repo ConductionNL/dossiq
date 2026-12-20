@@ -21,7 +21,11 @@ export const WOO_REFUSAL_GROUNDS_PATH = '/apps/dossiq/settings/woo-refusal-groun
  * @spec openspec/specs/woo-refusal-grounds/spec.md
  */
 export function wooRefusalGroundSource() {
-	return { register: 'dossiq', schema: 'wooRefusalGround', sort: { field: 'code', dir: 'asc' } }
+	return {
+		register: 'dossiq',
+		schema: 'wooRefusalGround',
+		sort: { field: 'code', dir: 'asc' },
+	}
 }
 
 /**
@@ -33,6 +37,16 @@ export function wooRefusalGroundSource() {
  * @spec openspec/specs/woo-refusal-grounds/spec.md
  */
 export function wooRefusalGroundColumns(t) {
+	return [...wooRefusalGroundColumnsPart1(t), ...wooRefusalGroundColumnsPart2(t)]
+}
+
+/**
+ * Part of what wooRefusalGroundColumns returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart1(t) {
 	return [
 		{ key: 'code', label: t('dossiq', 'Code'), cellClass: 'cn-cell--strong' },
 		{ key: 'label', label: t('dossiq', 'Label') },
@@ -41,8 +55,23 @@ export function wooRefusalGroundColumns(t) {
 			key: 'kind',
 			label: t('dossiq', 'Kind'),
 			enum: ['absolute', 'relative', 'temporary'],
-			enumLabels: { absolute: 'Absolute', relative: 'Relative', temporary: 'Temporary' },
+			enumLabels: {
+				absolute: 'Absolute',
+				relative: 'Relative',
+				temporary: 'Temporary',
+			},
 		},
+	]
+}
+
+/**
+ * Part of what wooRefusalGroundColumns returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart2(t) {
+	return [
 		{
 			key: 'status',
 			label: t('dossiq', 'Active'),
@@ -88,8 +117,18 @@ export function adviceRows(t, settings, bodies) {
 		return t('dossiq', '{name} (internal)', { name: body.name })
 	})
 	return [
-		{ label: t('dossiq', 'Standard term'), value: t('dossiq', '{term} after the request, adjustable per adviser', { term: termText(t, deadline) }) },
-		{ label: t('dossiq', 'Advisers'), value: advisers.length > 0 ? advisers.join(', ') : t('dossiq', 'None yet'), muted: advisers.length === 0 },
+		{
+			label: t('dossiq', 'Standard term'),
+			value: t('dossiq', '{term} after the request, adjustable per adviser', {
+				term: termText(t, deadline),
+			}),
+		},
+		{
+			label: t('dossiq', 'Advisers'),
+			value:
+				advisers.length > 0 ? advisers.join(', ') : t('dossiq', 'None yet'),
+			muted: advisers.length === 0,
+		},
 		{ label: t('dossiq', 'Reminder'), value: termText(t, warning) },
 	]
 }
@@ -110,8 +149,22 @@ export function publicationRows(t, settings) {
 	}
 	const notSet = t('dossiq', 'Not set')
 	return [
-		{ label: t('dossiq', 'Template'), value: settings.template || notSet, muted: !settings.template },
-		{ label: t('dossiq', 'Publication date'), value: dateRules[settings.dateRule] ?? notSet, muted: !dateRules[settings.dateRule] },
-		{ label: t('dossiq', 'Objection period'), value: t('dossiq', '6 weeks after the publication date, unless the case type sets its own term; a reminder goes out one week before') },
+		{
+			label: t('dossiq', 'Template'),
+			value: settings.template || notSet,
+			muted: !settings.template,
+		},
+		{
+			label: t('dossiq', 'Publication date'),
+			value: dateRules[settings.dateRule] ?? notSet,
+			muted: !dateRules[settings.dateRule],
+		},
+		{
+			label: t('dossiq', 'Objection period'),
+			value: t(
+				'dossiq',
+				'6 weeks after the publication date, unless the case type sets its own term; a reminder goes out one week before',
+			),
+		},
 	]
 }
