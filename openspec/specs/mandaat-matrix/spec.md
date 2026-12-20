@@ -342,6 +342,7 @@ check. No burgerservicenummer SHALL be logged, and numbers SHALL be compared as 
 - AND an escalation to a different role holder SHALL be triggered
 
 #### Scenario: Without integriq the relation step says so
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testARelationStepThatCannotRunSaysNotAvailable and tests/Unit/Service/MandaatCheckServiceTest.php::testARelationStepThatCouldNotRunTravelsWithTheVerdict (phpunit)
 
 - GIVEN an instance without integriq, or with a BRP source that does not allow relation fields
 - WHEN the user attempts a decision on a zaak with a natural-person applicant
@@ -350,6 +351,7 @@ check. No burgerservicenummer SHALL be logged, and numbers SHALL be compared as 
 - AND no request SHALL be made to the population register
 
 #### Scenario: A registry that does not answer blocks
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testARelationReadThatGetsNoAnswerBlocks and ::testARelationReadThatThrowsBlocks (phpunit)
 
 - GIVEN integriq's BRP source allows relation fields
 - AND the registry refuses, fails or answers without the person
