@@ -37,6 +37,16 @@ function messageIdOf(args) {
 		}
 	}
 
+	return idOfRow(row)
+}
+
+/**
+ * A row's id: its own, else its `@self` id; '' without one.
+ *
+ * @param {object|null} row The row.
+ * @return {string} The id.
+ */
+function idOfRow(row) {
 	return String(row?.id ?? row?.['@self']?.id ?? '')
 }
 
