@@ -89,6 +89,28 @@ class ConductionIssuesPackageTest extends TestCase {
 	}//end testDeclaresIssueTrackerFields()
 
 	/**
+	 * Scenario: the package declares the fields publishing a case as a new issue uses (REQ-CTP-ISSUE-03).
+	 *
+	 * @return void
+	 */
+	public function testDeclaresPublishFields(): void {
+		$definitions = $this->read(relative: 'packages/conduction-issues/case-type.json')['propertyDefinitions'];
+		$byName      = array_column(array: $definitions, column_key: null, index_key: 'name');
+
+		$expected = [
+			'publishTarget'         => 'string',
+			'publicatieStatus'      => 'enum',
+			'publicatieVoorstel'    => 'json',
+			'publicatieGoedgekeurd' => 'boolean',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame(expected: $type, actual: ($byName[$name]['propertyType'] ?? null), message: $name);
+		}
+
+		$this->assertSame(expected: ['nog-niet', 'klaar', 'review-nodig', 'gepubliceerd'], actual: $byName['publicatieStatus']['enumValues']);
+	}//end testDeclaresPublishFields()
+
+	/**
 	 * Scenario: every field the example set writes is declared by the package.
 	 *
 	 * @return void
