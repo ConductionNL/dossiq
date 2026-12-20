@@ -128,17 +128,7 @@ class DossiqCaseEndingNode implements ICallFlowNode {
 		$out    = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
-			if ($caseId === '') {
-				throw new UnexpectedValueException($this->l10n->t('The step needs a case.'));
-			}
-
-			try {
-				$answer = $this->run(act: $act, caseId: $caseId, inputs: $inputs);
-			} catch (RefusedException $e) {
-				throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
-			}
-
+			$answer = $this->answer(act: $act, case: $case, inputs: $inputs);
 			$item['json'] = array_merge($case, ['ending' => $answer]);
 			$out[]        = $item;
 		}
@@ -169,6 +159,26 @@ class DossiqCaseEndingNode implements ICallFlowNode {
 
 		return $this->endings->finish(caseId: $caseId, reason: $reason, resultTypeId: $resultTypeId, toStatus: $toStatus);
 	}//end run()
+
+	/**
+	 * Runs one act on one case, turning a refusal into the step's failure.
+	 *
+	 * @param string               $act    finish, abort or archive.
+	 * @param array<string, mixed> $case   The item's case.
+	 * @param array<string, mixed> $inputs The action's inputs.
+	 *
+	 * @return array<string, mixed> What was recorded.
+	 *
+	 * @throws UnexpectedValueException When the case has no id or the act is refused.
+	 */
+	private function answer(string $act, array $case, array $inputs): array {
+		$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
+		try {
+			return $this->run(act: $act, caseId: $caseId, inputs: $inputs);
+		} catch (RefusedException $e) {
+			throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
+		}
+	}//end answer()
 
 	/**
 	 * The refusal's sentence in the reader's language, or its code when it has none.

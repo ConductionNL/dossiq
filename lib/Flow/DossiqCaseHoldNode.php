@@ -125,17 +125,7 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 		$out    = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
-			if ($caseId === '') {
-				throw new UnexpectedValueException($this->l10n->t('The step needs a case.'));
-			}
-
-			try {
-				$answer = $this->run(act: $act, caseId: $caseId, inputs: $inputs, reason: $reason);
-			} catch (RefusedException $e) {
-				throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
-			}
-
+			$answer = $this->answer(act: $act, case: $case, inputs: $inputs, reason: $reason);
 			$item['json'] = array_merge($case, ['hold' => $answer]);
 			$out[]        = $item;
 		}
@@ -160,6 +150,27 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 
 		return $this->holds->hold(caseId: $caseId, reason: $reason, until: (string)($inputs['until'] ?? ''));
 	}//end run()
+
+	/**
+	 * Runs one act on one case, turning a refusal into the step's failure.
+	 *
+	 * @param string               $act    hold or release.
+	 * @param array<string, mixed> $case   The item's case.
+	 * @param array<string, mixed> $inputs The action's inputs.
+	 * @param string               $reason The reason.
+	 *
+	 * @return array<string, mixed> The hold state afterwards.
+	 *
+	 * @throws UnexpectedValueException When the case has no id or the act is refused.
+	 */
+	private function answer(string $act, array $case, array $inputs, string $reason): array {
+		$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
+		try {
+			return $this->run(act: $act, caseId: $caseId, inputs: $inputs, reason: $reason);
+		} catch (RefusedException $e) {
+			throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
+		}
+	}//end answer()
 
 	/**
 	 * The refusal's sentence in the reader's language, or its code when it has none.
