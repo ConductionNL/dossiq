@@ -44,6 +44,18 @@ describe('caseAddress', () => {
 		expect(get.mock.calls[0][1]).toEqual({ params: { case: 'c1', _limit: 1 } })
 	})
 
+	it('asks again after a failed read', async () => {
+		get.mockRejectedValueOnce(new Error('down'))
+		get.mockResolvedValue({ data: { results: [{ label: 'Kerkstraat 1' }] } })
+		const { caseAddress } = await import('../../src/services/caseAddress.js')
+		caseAddress('c4')
+		await flush()
+		caseAddress('c4')
+		await flush()
+		expect(get).toHaveBeenCalledTimes(2)
+		expect(caseAddress('c4')).toBe('Kerkstraat 1')
+	})
+
 	it('falls back to the formatted address when the location has no label', async () => {
 		get.mockResolvedValue({
 			data: { results: [{ formattedAddress: 'Lindelaan 40, Zuiddrecht' }] },
