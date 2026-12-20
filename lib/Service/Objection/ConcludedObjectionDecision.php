@@ -75,39 +75,84 @@ class ConcludedObjectionDecision {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T10
 	 */
 	public function record(array $conclusion): void {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'bezwaar_decision_schema');
-		if ($objectService === null || $schema === '' || $register === '' || $conclusion['schema'] !== $schema
-			|| $conclusion['subjectId'] === '' || $conclusion['decisionId'] === ''
-		) {
+		$target = $this->targetFor(conclusion: $conclusion);
+		if ($target === null) {
 			return;
 		}
 
 		try {
-			$decision = $this->findObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $conclusion['subjectId']
-			);
-			if ($this->awaits(decision: $decision, decisionId: $conclusion['decisionId']) === false) {
-				return;
-			}
-
-			$this->patchObjectAsArrayUnscoped(
-				objectService: $objectService,
-				target: [$register, $schema],
-				id: $conclusion['subjectId'],
-				changes: $this->patchFor(decision: (array)$decision, status: $conclusion['status'])
-			);
+			$this->conclude(target: $target, conclusion: $conclusion);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq bezwaar-decision: could not record the conclusion: ' . $e->getMessage(),
 				['decisionId' => $conclusion['subjectId'], 'status' => $conclusion['status']]
 			);
-		}//end try
+		}
 	}//end record()
+
+	/**
+	 * Where the objection decision is stored, or null when this conclusion is not one for it.
+	 *
+	 * @param array{schema: string, subjectId: string, decisionId: string, status: string} $conclusion The conclusion.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}|null
+	 */
+	private function targetFor(array $conclusion): ?array {
+		$target = $this->configured();
+		if ($target === null
+			|| $conclusion['schema'] !== $target['schema']
+			|| in_array('', [$conclusion['subjectId'], $conclusion['decisionId']], true) === true
+		) {
+			return null;
+		}
+
+		return $target;
+	}//end targetFor()
+
+	/**
+	 * The object service, register and objection decision schema, or null when one is not set up.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}|null
+	 */
+	private function configured(): ?array {
+		$target = [
+			'objectService' => $this->settingsService->getObjectService(),
+			'register' => $this->settingsService->getConfigValue(key: 'register'),
+			'schema' => $this->settingsService->getConfigValue(key: 'bezwaar_decision_schema'),
+		];
+		if ($target['objectService'] === null || in_array('', [$target['register'], $target['schema']], true) === true) {
+			return null;
+		}
+
+		return $target;
+	}//end configured()
+
+	/**
+	 * Patch the decision the conclusion is for, when it still waits on it.
+	 *
+	 * @param array{objectService: object, register: string, schema: string}               $target     Where the decision is stored.
+	 * @param array{schema: string, subjectId: string, decisionId: string, status: string} $conclusion The conclusion.
+	 *
+	 * @return void
+	 */
+	private function conclude(array $target, array $conclusion): void {
+		$decision = $this->findObjectAsArrayUnscoped(
+			objectService: $target['objectService'],
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $conclusion['subjectId']
+		);
+		if ($this->awaits(decision: $decision, decisionId: $conclusion['decisionId']) === false) {
+			return;
+		}
+
+		$this->patchObjectAsArrayUnscoped(
+			objectService: $target['objectService'],
+			target: [$target['register'], $target['schema']],
+			id: $conclusion['subjectId'],
+			changes: $this->patchFor(decision: (array)$decision, status: $conclusion['status'])
+		);
+	}//end conclude()
 
 	/**
 	 * Whether the decision was raised as this decision and still waits on it.
