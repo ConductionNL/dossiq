@@ -65,6 +65,7 @@ verdict `{authorized, mandaatId?, reden?}`, resolving the user's current role an
 applicable mandate's conditions.
 
 #### Scenario: Authorized when role holds mandate and conditions pass
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testAuthorizedWhenRoleHoldsAndUnderPlafond (phpunit)
 
 - GIVEN a zaak of zaaktype "Omgevingsvergunning" with bouwsom €75.000
 - AND a user with role "Senior Vergunningverlener" which holds mandate M.3.1.2 (plafond €100.000)
@@ -82,6 +83,7 @@ applicable mandate's conditions.
 - THEN the service SHALL return `{authorized: false, mandaatId: null, reden: "niet_bevoegd"}`
 
 #### Scenario: Denied when plafond is exceeded
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testPlafondOverschreden (phpunit)
 
 - GIVEN a user with role "Vergunningverlener" holding M.3.1.1 (plafond €50.000)
 - AND a zaak with bouwsom €250.000
@@ -209,6 +211,7 @@ The import SHALL validate that every referenced role exists and SHALL present a 
 REMOVED/UNCHANGED diff against the prior mandateringsbesluit.
 
 #### Scenario: Missing role aborts with an error
+@e2e exclude covered by tests/Unit/Service/MandaatImportServiceTest.php::testImportFailsOnUnknownRole (phpunit)
 
 - GIVEN an import where a row references role "Wethouder RO" not present in OrganisatieRol
 - WHEN the import is parsed

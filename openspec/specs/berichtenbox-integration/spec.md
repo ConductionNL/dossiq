@@ -70,6 +70,7 @@ The system SHALL validate every outbound Berichtenbox message before dispatch: B
 The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendMessage(bsn, subject, body, typeCode, ?attachment): array` returning at minimum `{messageId, status}`, so that production Berichtenbox API adapters can be swapped in without touching `BerichtenboxService`. The seam SHALL NOT ask for a read status, because the Berichtenbox has none.
 
 #### Scenario: The adapter is injected, not built inside the service
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testAnIntegratorCanSubstituteARealAdapterFromConfigAlone (phpunit)
 
 - WHEN `BerichtenboxService::sendMessage` needs to talk to Berichtenbox
 - THEN it SHALL use the `BerichtenboxAdapterInterface` its constructor was given
@@ -203,6 +204,7 @@ while it is the fallback.
 - **AND** the recorded reason SHALL be the one integriq gave
 
 #### Scenario: An unanswered result is a refusal, not a send
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testAnUnansweredSlotIsARefusal (phpunit)
 
 - **GIVEN** integriq is installed and its listener writes nothing into the result
 - **WHEN** a handler sends a letter

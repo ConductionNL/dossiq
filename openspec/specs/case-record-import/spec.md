@@ -63,6 +63,7 @@ the same run, as that case: it is stamped with that case, its references are mov
 is listed in `duplicates`, not in `migrated`.
 
 #### Scenario: A seeded record twice is one case
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testADuplicateNumberBecomesOneCaseAndIsReported (phpunit)
 - **GIVEN** two source records with the same case number
 - **WHEN** the import runs twice
 - **THEN** one case SHALL exist, the second record SHALL be in `duplicates` and stamped with that case, and the second run SHALL import nothing
@@ -146,6 +147,7 @@ write nothing.
 - **THEN** the existing case SHALL get its timer, the source SHALL be stamped, and only one case SHALL refer to that source
 
 #### Scenario: A refused or dropped stamp is a failure
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARefusedStampIsAFailureNotAMigration (phpunit)
 - **GIVEN** a source schema that refuses the stamp, or drops its keys
 - **WHEN** the import runs
 - **THEN** the record SHALL be in `failed`, not in `migrated`
@@ -173,11 +175,13 @@ the timer SHALL answer `not-armed`; a case without a statutory term `missing`.
 - **THEN** the term SHALL end 2026-11-23 with one extension, status `paused`, a new timer armed at that end and suspended, and the fresh timer cancelled
 
 #### Scenario: A suspended source without an end date keeps its extension
+@e2e exclude covered by tests/Unit/Service/Term/TermCarryOverTest.php::testASuspendedRequestWithoutAnEndKeepsItsExtension (phpunit)
 - **GIVEN** a source term with one extension, suspended, without an end date
 - **WHEN** it is carried onto a case whose fresh term ends 2026-12-08, with an extension period of 14 days
 - **THEN** the term SHALL end 2026-12-22 with one extension, status `paused`, and a new timer armed at that end and suspended
 
 #### Scenario: A carried term is not armed twice
+@e2e exclude covered by tests/Unit/Service/Term/TermCarryOverTest.php::testATermCarriedBeforeIsKept (phpunit)
 - **GIVEN** a term carried by an earlier run
 - **WHEN** it is carried again with the same source state
 - **THEN** nothing SHALL be cancelled, armed or recorded

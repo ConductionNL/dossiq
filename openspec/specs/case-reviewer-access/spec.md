@@ -69,11 +69,13 @@ SHALL ask it per record, so narrowing a rule and reconciling revokes the grants 
 - **THEN** batch 1 SHALL be read by `j.devries` and `p.bakker`, batch 2 by `j.devries` and `a.smit`, and neither reviewer SHALL hold a grant on the other's batch
 
 #### Scenario: A record for the assignee only
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testARecordSharedWithTheAssigneeOnlyReachesNoReviewer (phpunit)
 - **GIVEN** the same case and a record declared `readers: assignee`
 - **WHEN** the case is reconciled
 - **THEN** only `j.devries` SHALL hold a read grant on it, and a grant a reviewer held before SHALL be revoked
 
 #### Scenario: A record that belongs to a batch
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testARecordOfABatchIsReadByThatBatchsReviewer (phpunit)
 - **GIVEN** a record declared `readers: own`, `reviewerRowField: batch`, one row naming batch 2 and one naming no batch
 - **WHEN** the case is reconciled
 - **THEN** the first SHALL be read by `j.devries` and `a.smit`, the second by `j.devries` alone
@@ -332,6 +334,7 @@ every such case (a member of its case type's supervising group, or an administra
 dossiq SHALL not answer, so the decision stays hidden. A read that throws SHALL leave it hidden.
 
 #### Scenario: A case-type supervisor outside the schema's groups sees the hidden decision
+@e2e exclude covered by tests/Unit/Listener/CaseDecisionAccessListenerTest.php::testASupervisorOfTheCaseSeesTheHiddenDecision (phpunit)
 - **GIVEN** `hideOthers` on, a document linked to a case whose case type names supervising group `woo-coordinators`, which the document schema does not name, and a redaction decided by `j.devries`
 - **WHEN** a member of `woo-coordinators` reads the document's detections
 - **THEN** dossiq SHALL allow it and the decision, its ground and its verdict are shown

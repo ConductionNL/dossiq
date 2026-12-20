@@ -89,6 +89,7 @@ readiness item SHALL block it.
 - **AND** the organisation item SHALL read done
 
 #### Scenario: a readiness item re-reads itself
+@e2e exclude covered by tests/Unit/Controller/SetupControllerReadinessTest.php::testSatisfyingAnItemMakesItReadDoneOnTheNextRead (phpunit)
 @e2e tests/e2e/first-run-and-the-tour.spec.ts
 
 - **GIVEN** a readiness item reading not done

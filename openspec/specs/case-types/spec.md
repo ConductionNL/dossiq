@@ -2127,6 +2127,7 @@ Every title and line the Rules tab shows for the case schema's rules SHALL have 
 A package install SHALL read and write the rows it ships past the caller's access check, so a CLI run with no user refreshes a case it shipped earlier. A plain install SHALL still keep a row changed here, and only `--over-local-changes` SHALL let the package's keys replace it.
 
 #### Scenario: jeugdwet 1.12.0 over local changes from occ
+@e2e exclude covered by tests/Unit/Service/PackageRowRefreshAsSystemTest.php::testOverLocalChangesFillsTheKeysThePackageAdded (phpunit)
 
 - **GIVEN** case e0b306d2 was shipped by jeugdwet 1.0.0 without `legalBasis`
 - **WHEN** `occ dossiq:package:install jeugdwet --over-local-changes` runs
@@ -2287,6 +2288,7 @@ like every other row.
 - THEN the case is written and recorded under the package
 
 #### Scenario: Dates are relative to the install day
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an example row whose `startDate` is `{{date:-3}}`
 - WHEN the package is installed
 - THEN the case's `startDate` is the date three days before the install day
@@ -2299,6 +2301,7 @@ other instance, never asked or "None" chosen, it SHALL install the package
 without them and log one line.
 
 #### Scenario: A production install gets no example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsAreSkippedWithoutTheOptIn (phpunit)
 - GIVEN an instance whose operator chose "None" for example data
 - WHEN a package with an `examples` part is installed
 - THEN the case type is written and the example case is not

@@ -398,6 +398,7 @@ An act on a case that writes to a register the handler holds no rights on (publi
 - **AND** the case SHALL read published
 
 #### Scenario: Somebody else is refused
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testANonHandlerIsRefusedPublicationWithA403 (phpunit)
 - **GIVEN** the same case, and a team member who has not claimed it
 - **WHEN** they post the publish
 - **THEN** the answer SHALL be 403 with "Pak deze zaak eerst op: alleen de behandelaar kan dit doen."

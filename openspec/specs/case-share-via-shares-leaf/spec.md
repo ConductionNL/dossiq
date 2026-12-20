@@ -116,6 +116,7 @@ a file link SHALL receive that file and nothing else of the case. Revoking the
 share SHALL revoke every file link it minted.
 
 #### Scenario: One report leaves the dossier, the dossier does not
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testSharedDocumentsMintFileLinks (phpunit)
 
 - **GIVEN** a case carrying four documents
 - **WHEN** the handler shares one of them

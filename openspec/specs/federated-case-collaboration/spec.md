@@ -18,6 +18,7 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 - **AND** `internalRiskScore` SHALL NOT appear anywhere in the snapshot or the OR-federation-served response
 
 #### Scenario: Requesting a disallowed field fails loudly
+@e2e exclude covered by tests/Unit/Service/CaseSharingServiceFederationTest.php::testCreateFederatedShareRejectsDisallowedField (phpunit)
 
 - **GIVEN** a case and a handler with access to it
 - **WHEN** the handler requests a federated share including a field not on `FEDERATION_ALLOWED_FIELDS`
@@ -25,6 +26,7 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 - **AND** no `caseFederatedShare` object or OR `FederatedShare` SHALL be created
 
 #### Scenario: The relations mirror is never exposed on a federated payload
+@e2e exclude covered by tests/Unit/Service/CaseSharingServiceFederationTest.php::testSelfAndRelationsCanNeverCrossTheBoundary (phpunit)
 
 - **GIVEN** a case whose OR object carries `@self.relations`
 - **WHEN** a federated share is created, even if `@self` or `relations` is included in the requested field list

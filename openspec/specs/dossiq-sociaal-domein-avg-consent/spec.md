@@ -144,6 +144,7 @@ SHALL return nothing else: no content, no status, no dates and no case
 number. The content of the other domain's case SHALL stay unreadable.
 
 #### Scenario: A consulent learns that a household is known elsewhere
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testAConsulentLearnsAHouseholdIsKnownElsewhere and ::testNothingLeaksThroughTheProjection (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a person with an open Jeugdwet case and a Wmo consulent looking them up
@@ -167,6 +168,7 @@ to `sociaalDomeinAuditLog` in the same act as the answer. The log SHALL
 answer what was looked up about a person.
 
 #### Scenario: No ground, no answer
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testALookupWithNoGroundIsRefusedBeforeAnythingIsRead (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a consulent who has chosen no ground

@@ -81,6 +81,7 @@ neither one of the five statuses nor a stored name.
   not be asked
 
 #### Scenario: An unevaluable rule does not pass
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentTest.php::testUnevaluableRuleFailsClosed and ::testInvalidDocumentIsNotApproved (phpunit)
 
 - **GIVEN** a kind with a rule whose condition cannot be evaluated
 - **WHEN** a decision of that kind is approved

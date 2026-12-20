@@ -114,6 +114,7 @@ and for a recall sample no sample.
 - **THEN** the add SHALL be refused, naming the batch it is in
 
 #### Scenario: A batch by custodian
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testABatchByCustodianTakesThatCustodiansDocuments (phpunit)
 - **GIVEN** three collected documents, two whose provenance names custodian "A. de Wit" and one "B. Smit"
 - **WHEN** the handler creates a batch with filter `custodian` "A. de Wit" for reviewer A
 - **THEN** the batch SHALL hold the two documents of A. de Wit and record the filter

@@ -88,6 +88,7 @@ kvk/LpTeamLead draws them: Yusuf Demir 9, Sanne Verhoeven 7, Iris Brouwer 6, Pet
 Lotte de Graaf 3, Noor El Idrissi 2, Thomas Akkerman 2, and 4 without an assignee.
 
 #### Scenario: Ruud opens his start page team caseload
+@e2e exclude covered by tests/Unit/Settings/KvkTeamCaseloadTest.php::testTheOpenCasesAreSpreadAsOnTheBoard (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Ruud Hofstede opens the team lead's start page

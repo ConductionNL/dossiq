@@ -600,12 +600,14 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 - `load()` — admin-only. SHALL force a fresh re-import of the dossiq register from `dossiq_register.json` via `SettingsService::loadConfiguration(force: true)` and return the raw result envelope from that service.
 
 #### Scenario: index reports admin status correctly
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testAnAdminGetsTheFullSettings (phpunit)
 - **GIVEN** a logged-in user `alice` who is a member of the `admin` group
 - **WHEN** `GET /apps/dossiq/api/settings` (index) is invoked
 - **THEN** the response SHALL contain `"isAdmin": true`
 - **AND** SHALL contain `"openRegisters": true` if the `openregister` app is installed
 
 #### Scenario: index works for non-admins
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testANonAdminGetsThePublicSettingsAndTheHint (phpunit)
 - **GIVEN** a logged-in user `bob` who is NOT in the `admin` group
 - **WHEN** `index()` is invoked
 - **THEN** the response SHALL contain `"isAdmin": false`
@@ -1545,6 +1547,7 @@ case number the administrator gives. Only an administrator SHALL read or change 
 - **THEN** the subject and text show 2026-0110 where `{reference}` stands
 
 #### Scenario: a non-administrator
+@e2e exclude covered by tests/Unit/Controller/ResidentNoticeTextsControllerTest.php::testEveryActionIsAdminOnly (phpunit)
 
 - **WHEN** a user who is not an administrator asks for the texts
 - **THEN** the request is refused
