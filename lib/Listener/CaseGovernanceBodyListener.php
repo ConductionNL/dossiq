@@ -96,20 +96,51 @@ class CaseGovernanceBodyListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
+		$case = $this->caseOf(event: $event, entity: $entity);
+		if ($case === null) {
+			return;
+		}
+
+		$caseTypeId = trim((string)($case['caseType'] ?? ''));
+		$body       = $this->bodyOf(caseTypeId: $caseTypeId);
+		if ($body === null || (string)($case[self::FIELD] ?? '') === $body) {
+			return;
+		}
+
+		$event->setModifiedData(array_merge($event->getModifiedData(), [self::FIELD => $this->storedBody(body: $body)]));
+	}//end stamp()
+
+	/**
+	 * The case as it will be saved, or null when the object is no case.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event.
+	 * @param ObjectEntity                            $entity The object being written.
+	 *
+	 * @return array<string, mixed>|null The stored fields with the modified ones on top, or null.
+	 */
+	private function caseOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): ?array {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'governance body stamp');
 		$isCase  = (new SchemaMembership())->belongsTo(
 			object: ($payload ?? []),
 			expected: (string)$this->settingsService->getConfigValue('case_schema')
 		);
 		if ($payload === null || $isCase === false) {
-			return;
+			return null;
 		}
 
-		$modified   = $event->getModifiedData();
-		$case       = array_merge($payload, $modified);
-		$caseTypeId = trim((string)($case['caseType'] ?? ''));
+		return array_merge($payload, $event->getModifiedData());
+	}//end caseOf()
+
+	/**
+	 * The governance body the case type declares, trimmed; null without a case type or when it cannot be read.
+	 *
+	 * @param string $caseTypeId The case type id, or ''.
+	 *
+	 * @return string|null The body ('' for none), or null when there is nothing to stamp.
+	 */
+	private function bodyOf(string $caseTypeId): ?string {
 		if ($caseTypeId === '') {
-			return;
+			return null;
 		}
 
 		try {
@@ -120,20 +151,24 @@ class CaseGovernanceBodyListener implements IEventListener {
 				'Dossiq: the case type of a case could not be read, so its governance body was left as it was',
 				['caseType' => $caseTypeId, 'exception' => $e->getMessage()]
 			);
-			return;
+			return null;
 		}
 
-		$body = trim((string)($caseType[self::FIELD] ?? ''));
-		if ((string)($case[self::FIELD] ?? '') === $body) {
-			return;
+		return trim((string)($caseType[self::FIELD] ?? ''));
+	}//end bodyOf()
+
+	/**
+	 * The stored value of a body: an empty body is stored as null, never as '', so the field reads "none".
+	 *
+	 * @param string $body The body.
+	 *
+	 * @return string|null
+	 */
+	private function storedBody(string $body): ?string {
+		if ($body === '') {
+			return null;
 		}
 
-		// An empty body is stored as null, never as '', so the field reads "none".
-		$stamped = null;
-		if ($body !== '') {
-			$stamped = $body;
-		}
-
-		$event->setModifiedData(array_merge($modified, [self::FIELD => $stamped]));
-	}//end stamp()
+		return $body;
+	}//end storedBody()
 }//end class
