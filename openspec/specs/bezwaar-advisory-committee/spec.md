@@ -131,6 +131,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the write is saved
 
 #### Scenario: a request without a panel does not start deliberating
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testARequestWithoutAPanelDoesNotStartDeliberating (phpunit)
 - **GIVEN** an advice request in `assigned` without a panel
 - **WHEN** a handler moves the request to `in-deliberation`
 - **THEN** OpenRegister refuses the write with "Panel must be set before deliberation can start"
@@ -169,6 +170,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** no advice request is saved
 
 #### Scenario: a contested decision without a recorded author is unverifiable
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testADecisionWithoutAnAuthorRefusesThePanel (phpunit)
 - **GIVEN** a contested primair besluit with no `decidedBy`, owner, `createdBy` or `steller`
 - **WHEN** the panel check runs for an advice request on it
 - **THEN** the verdict is unverifiable, with no conflicting member

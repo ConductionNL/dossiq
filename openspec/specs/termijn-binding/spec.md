@@ -468,6 +468,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** `deadlineOpensAt` SHALL stay Saturday 2026-11-28
 
 #### Scenario: Without the flag the window stays in calendar days
+@e2e exclude covered by tests/Unit/Service/Term/AnchoredDeadlineTest.php::testTheRollIsOptInAndNeedsACalendar (phpunit)
 
 - **GIVEN** the same rule without `rollToWorkingDay`
 - **WHEN** the case is created with `startdatumOnderneming` = 2026-12-05

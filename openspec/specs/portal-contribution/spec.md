@@ -1050,6 +1050,7 @@ fail portaliq's request.
 - **AND** the ended case MUST be unchanged
 
 #### Scenario: A resident asks to be phoned
+@e2e exclude covered by tests/Unit/Listener/PortalContactDetailsChangedListenerTest.php::testAResidentAsksToBePhoned (phpunit)
 - **GIVEN** the same resident
 - **WHEN** they choose "By phone"
 - **THEN** the running case's channel MUST stay as it was and the handler MUST see "The applicant prefers to be phoned." on its timeline

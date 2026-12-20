@@ -61,6 +61,7 @@ the computation time (open case, current status).
 - **THEN** only the `review` interval MUST be returned
 
 #### Scenario: Aggregated stats report the nearest-rank median, p90, and mean
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testAggregateDwellStatsComputesMedianP90Mean (phpunit)
 - **GIVEN** dwell intervals of `[10, 20, 30, 100]` hours for status `review`
 - **WHEN** `aggregateDwellStats()` is called
 - **THEN** `medianHours` MUST be `20.0` (the 2nd of 4 values, nearest-rank)
@@ -74,6 +75,7 @@ investigating surfaces at the top regardless of whether it's high-duration/
 low-volume or low-duration/high-volume.
 
 #### Scenario: A high-median, high-volume status outranks a low-volume one
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testRankBottlenecksSortsByScoreDescending (phpunit)
 - **GIVEN** dwell stats for `bottleneck` (median `50h`, `10` visits) and
   `low-impact` (median `5h`, `1` visit)
 - **WHEN** `rankBottlenecks()` is called

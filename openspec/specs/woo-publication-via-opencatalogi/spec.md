@@ -274,6 +274,7 @@ spurious read entry into the audit trail, and MUST leave `_rbac` and
 `_multitenancy` at their contract defaults.
 
 #### Scenario: Withdrawing a publication preserves every field it did not name
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationMergesOverTheStoredObject (phpunit)
 
 - **GIVEN** a stored publication carrying `title`, `summary`, `publicationDate`, `tooiCategorieUri` and `status`
 - **WHEN** `updatePublication()` is called with the single-key payload `{ depublicatiedatum: <now> }`
@@ -313,6 +314,7 @@ Every failure of any operation on this client MUST continue to surface as
 unchanged.
 
 #### Scenario: Attaching file bytes calls the in-process file service
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testAttachFileUsesTheInProcessFileService (phpunit)
 
 - **GIVEN** a created document object with id `doc-001` and base64 file content
 - **WHEN** `attachFile()` is called
@@ -581,6 +583,7 @@ refused or the call throws. `withdraw()` SHALL call `record($publicationId, [], 
 - **THEN** no entry SHALL carry any key other than `position` and `grounds`
 
 #### Scenario: A refusal is shown, the publication stands
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testARefusedEntryIsReportedAndThePublicationStands (phpunit)
 - **GIVEN** opencatalogi refuses the entry at position 7 with `unknown-ground`
 - **WHEN** the handler publishes
 - **THEN** the publication SHALL exist, and `withheldRecord.refused` SHALL name position 7, its code and `unknown-ground`

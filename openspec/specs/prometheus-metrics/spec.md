@@ -583,6 +583,7 @@ The spec defines 10 requirements with 3-5 scenarios each, covering the full moni
 - **AND** the `Content-Type` header SHALL be `text/plain; version=0.0.4; charset=utf-8`
 
 #### Scenario: Endpoint is reachable without CSRF token
+@e2e exclude covered by tests/Unit/Controller/MetricsControllerTest.php::testTheEndpointNeedsNoCsrfToken (phpunit)
 - **GIVEN** a Prometheus scrape job with no CSRF token
 - **WHEN** it requests `/apps/dossiq/metrics`
 - **THEN** the request SHALL succeed (Nextcloud CSRF middleware is bypassed via `#[NoCSRFRequired]`)

@@ -70,6 +70,7 @@ No custom PHP Entity, Mapper, or database table MAY be created for `emailTemplat
 - **THEN** the schema MUST be created without validation errors and be accessible via the OR object API
 
 #### Scenario: No emailMessage or emailThread schema is declared
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelEmailStorageOrUi (phpunit)
 
 - **GIVEN** `dossiq_register.json` after this change
 - **WHEN** its schemas are enumerated

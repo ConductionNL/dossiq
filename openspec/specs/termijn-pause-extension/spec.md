@@ -76,6 +76,7 @@ once, naming the escalation target the case type declared.
 - **AND** the count SHALL stay as it was
 
 #### Scenario: The handler hears after the last reminder
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheHandlerHearsAfterTheLastReminder (phpunit)
 
 - **GIVEN** the same pause after two reminders without a reply
 - **WHEN** one more interval passes

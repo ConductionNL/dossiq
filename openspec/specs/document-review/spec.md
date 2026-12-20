@@ -69,6 +69,7 @@ request (`case-reviewer-access`, REQ-CRA-002).
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
 
 #### Scenario: A reviewer overturns a rule
+@e2e exclude covered by tests/Unit/Controller/DocumentReviewControllerTest.php::testMarkingRecordsTheReviewerAndAnOverturnedRule (phpunit)
 - **GIVEN** a mail marked out of scope by "Nieuwsbrieven"
 - **WHEN** a reviewer marks it in scope
 - **THEN** it SHALL be `in-scope` with `relevanceSource` `reviewer` and `overturnedRule` "Nieuwsbrieven"
