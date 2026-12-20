@@ -15,29 +15,56 @@ export async function checkOpenRegisterStatus() {
 	try {
 		const response = await fetch('/apps/dossiq/api/settings', {
 			method: 'GET',
-			headers: {
-				'Content-Type': 'application/json',
-				requesttoken: OC.requestToken,
-				'OCS-APIREQUEST': 'true',
-			},
+			headers: settingsHeaders(),
 		})
-
 		if (!response.ok) {
-			return {
-				available: false,
-				configured: false,
-				error: `HTTP ${response.status}`,
-			}
+			return unavailable(`HTTP ${response.status}`)
 		}
-
-		const data = await response.json()
-		const available = data.openRegisters === true
-		const config = data.config || {}
-		const configured = !!(config.register && config.case_schema)
-
-		return { available, configured, error: null }
+		return statusOf(await response.json())
 	} catch (err) {
-		return { available: false, configured: false, error: err.message }
+		return unavailable(err.message)
+	}
+}
+
+/**
+ * The headers of the settings read, with the current request token.
+ *
+ * @return {object} The headers.
+ * @spec openspec/specs/openregister-integration/spec.md
+ */
+function settingsHeaders() {
+	return {
+		'Content-Type': 'application/json',
+		requesttoken: OC.requestToken,
+		'OCS-APIREQUEST': 'true',
+	}
+}
+
+/**
+ * The status when the settings could not be read.
+ *
+ * @param {string} error What went wrong.
+ * @return {{ available: boolean, configured: boolean, error: string }} The status.
+ * @spec openspec/specs/openregister-integration/spec.md
+ */
+function unavailable(error) {
+	return { available: false, configured: false, error }
+}
+
+/**
+ * The status the settings answer gives: OpenRegister present, and the
+ * register and case schema configured.
+ *
+ * @param {object} data The settings answer.
+ * @return {{ available: boolean, configured: boolean, error: null }} The status.
+ * @spec openspec/specs/openregister-integration/spec.md
+ */
+function statusOf(data) {
+	const config = data.config || {}
+	return {
+		available: data.openRegisters === true,
+		configured: !!(config.register && config.case_schema),
+		error: null,
 	}
 }
 
@@ -58,16 +85,33 @@ export function getStatusMessage(status) {
 		})
 	}
 	if (!status.available) {
-		return t(
-			'dossiq',
-			'OpenRegister is not installed or enabled. Please install OpenRegister from the App Store.',
-		)
+		return notInstalledMessage()
 	}
-	if (!status.configured) {
-		return t(
-			'dossiq',
-			'OpenRegister is available but the Dossiq register is not configured. Go to Administration Settings > Dossiq to import the configuration.',
-		)
-	}
-	return ''
+	return status.configured ? '' : notConfiguredMessage()
+}
+
+/**
+ * What to say when OpenRegister is missing.
+ *
+ * @return {string} The message.
+ * @spec openspec/specs/openregister-integration/spec.md
+ */
+function notInstalledMessage() {
+	return t(
+		'dossiq',
+		'OpenRegister is not installed or enabled. Please install OpenRegister from the App Store.',
+	)
+}
+
+/**
+ * What to say when OpenRegister is there but dossiq's register is not set up.
+ *
+ * @return {string} The message.
+ * @spec openspec/specs/openregister-integration/spec.md
+ */
+function notConfiguredMessage() {
+	return t(
+		'dossiq',
+		'OpenRegister is available but the Dossiq register is not configured. Go to Administration Settings > Dossiq to import the configuration.',
+	)
 }
