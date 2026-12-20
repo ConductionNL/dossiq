@@ -176,32 +176,43 @@ function daysText(diffDays) {
 /**
  * Fetch CalDAV tasks for a specific OpenRegister object.
  *
- * @param {string|number} registerId The register ID
- * @param {string|number} schemaId The schema (schema ID)
+ * @param {{register: string|number, schema: string|number}} type The object's register and schema.
  * @param {string} objectId The object UUID
  * @return {Promise<object[]>} Array of normalized task work items
  * @spec openspec/specs/task-management/spec.md
  */
-export async function fetchTasksForObject(registerId, schemaId, objectId) {
-	const url = `/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}/tasks`
+export async function fetchTasksForObject({ register, schema }, objectId) {
+	const url = `/apps/openregister/api/objects/${register}/${schema}/${objectId}/tasks`
 
 	try {
 		const response = await fetch(url, { headers: getHeaders() })
-		if (!response.ok) {
-			if (response.status === 404) return []
-			console.warn(
-				`Failed to fetch tasks for object ${objectId}: ${response.status}`,
-			)
-			return []
-		}
-
-		const data = await response.json()
-		const tasks = data.results || data || []
-		return tasks.map(normalizeCalDavTask)
+		return await tasksOfResponse(response, objectId)
 	} catch (error) {
 		console.warn('Error fetching tasks for object:', objectId, error)
 		return []
 	}
+}
+
+/**
+ * The normalized tasks of one object's task response: none on a refusal,
+ * with a warning unless the object simply has no task list (404).
+ *
+ * @param {Response} response The fetch response.
+ * @param {string} objectId The object UUID, for the warning.
+ * @return {Promise<object[]>} The tasks.
+ */
+async function tasksOfResponse(response, objectId) {
+	if (!response.ok) {
+		if (response.status !== 404) {
+			console.warn(
+				`Failed to fetch tasks for object ${objectId}: ${response.status}`,
+			)
+		}
+		return []
+	}
+	const data = await response.json()
+	const tasks = data.results || data || []
+	return tasks.map(normalizeCalDavTask)
 }
 
 /**
@@ -226,7 +237,7 @@ export async function fetchTasksForCases(cases) {
 	const casesToFetch = cases.slice(0, 20)
 
 	const taskPromises = casesToFetch.map((c) =>
-		fetchTasksForObject(caseConfig.register, caseConfig.schema, c.id),
+		fetchTasksForObject(caseConfig, c.id),
 	)
 
 	const results = await Promise.allSettled(taskPromises)
