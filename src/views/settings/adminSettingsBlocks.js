@@ -218,7 +218,7 @@ export function publicationRows(t, settings) {
 			value: settings.template || notSet,
 			muted: !settings.template,
 		},
-		publicationDateRow(t, dateRules[settings.dateRule], notSet),
+		publicationDateRow(t, dateRules[settings.dateRule]),
 		objectionPeriodRow(t),
 	]
 }
@@ -228,13 +228,12 @@ export function publicationRows(t, settings) {
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
  * @param {string|undefined} rule The rule in words.
- * @param {string} notSet The text for no rule.
  * @return {object} The row.
  */
-function publicationDateRow(t, rule, notSet) {
+function publicationDateRow(t, rule) {
 	return {
 		label: t('dossiq', 'Publication date'),
-		value: rule ?? notSet,
+		value: rule ?? t('dossiq', 'Not set'),
 		muted: !rule,
 	}
 }
