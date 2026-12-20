@@ -36,9 +36,8 @@ export function designationOf(result) {
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
 export function parcelOf(result) {
-	const linked = result?.parcel || result?.gekoppeld_perceel
-	const raw = Array.isArray(linked) ? linked[0] : linked
-	if (typeof raw !== 'string') {
+	const raw = linkedParcelText(result)
+	if (raw === null) {
 		return null
 	}
 	const match = raw.match(/^([A-Z0-9]+)-([A-Z]+)-(\d+)$/i)
@@ -101,7 +100,11 @@ function descriptionField(description) {
  * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
  */
 export function yearBuiltOf(woz, result) {
-	for (const value of [woz?.bouwjaar, result?.bouwjaar, result?.oorspronkelijkBouwjaar]) {
+	for (const value of [
+		woz?.bouwjaar,
+		result?.bouwjaar,
+		result?.oorspronkelijkBouwjaar,
+	]) {
 		const year = Number.parseInt(value, 10)
 		if (Number.isFinite(year) && year > 0) {
 			return year
@@ -120,8 +123,12 @@ export function yearBuiltOf(woz, result) {
  */
 export async function fetchBagCheck() {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/dossiq/api/locations/bag-check'))
-		const state = ['on', 'off', 'unavailable'].includes(data?.state) ? data.state : 'off'
+		const { data } = await axios.get(
+			generateUrl('/apps/dossiq/api/locations/bag-check'),
+		)
+		const state = ['on', 'off', 'unavailable'].includes(data?.state)
+			? data.state
+			: 'off'
 		return { state, reason: String(data?.reason ?? '') }
 	} catch {
 		return { state: 'off', reason: '' }
@@ -187,6 +194,22 @@ function bagFields(result) {
  * @spec openspec/specs/case-dashboard-view/spec.md
  */
 export async function saveCaseLocation(record) {
-	const { data } = await axios.post(generateUrl('/apps/openregister/api/objects/dossiq/case-location'), record)
+	const { data } = await axios.post(
+		generateUrl('/apps/openregister/api/objects/dossiq/case-location'),
+		record,
+	)
 	return data
+}
+
+/**
+ * The parcel text a lookup result links, the first when it links several.
+ *
+ * @param {object|null} result The lookup result.
+ * @return {string|null} The parcel text, or null when it links none.
+ * @spec openspec/specs/case-location/spec.md
+ */
+function linkedParcelText(result) {
+	const linked = result?.parcel || result?.gekoppeld_perceel
+	const raw = Array.isArray(linked) ? linked[0] : linked
+	return typeof raw === 'string' ? raw : null
 }

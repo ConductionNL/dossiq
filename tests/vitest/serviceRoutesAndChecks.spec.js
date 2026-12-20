@@ -649,5 +649,9 @@ describe('notice payout', () => {
 		})
 		expect(noticeRowOf([{ id: 3 }, 7])).toEqual({ id: 3 })
 		expect(noticeRowOf([])).toBeNull()
+		expect(noticeRowOf([{ id: 4, item: 'not-a-row' }])).toEqual({
+			id: 4,
+			item: 'not-a-row',
+		})
 	})
 })
