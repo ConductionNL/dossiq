@@ -549,21 +549,33 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 			return $assignee;
 		}
 
-		// Authored to stay unclaimed. Saying so is not the same as forgetting,
-		// so the warning below would be a lie here.
-		$authored = trim((string)($actionConfig['assignee'] ?? ''));
-		if (strcasecmp($authored, AssigneeResolver::UNASSIGNED) === 0) {
-			return '';
-		}
-
-		if ($this->assignees->resolveTeam(case: $case) === '') {
-			$this->logger->warning(
-				'CreateTaskHandler: the task "{title}" names nobody and its case has no handler and no team, '
-					. 'so nobody is notified that it exists',
-				['title' => $title, 'case' => $this->assignees->caseId(case: $case)]
-			);
-		}
+		$this->warnWhenNobodyIsNotified(action: $action, title: $title);
 
 		return '';
 	}//end resolveAssignee()
+
+	/**
+	 * Warn when a task names nobody and its case has no handler and no team, unless it was authored to stay unclaimed.
+	 *
+	 * Authored to stay unclaimed is not the same as forgetting, so the warning would be a lie there.
+	 *
+	 * @param TaskAction $action The task action.
+	 * @param string     $title  The task title.
+	 *
+	 * @return void
+	 */
+	private function warnWhenNobodyIsNotified(TaskAction $action, string $title): void {
+		$authored = trim((string)($action->actionConfig['assignee'] ?? ''));
+		if (strcasecmp($authored, AssigneeResolver::UNASSIGNED) === 0) {
+			return;
+		}
+
+		if ($this->assignees->resolveTeam(case: $action->case) === '') {
+			$this->logger->warning(
+				'CreateTaskHandler: the task "{title}" names nobody and its case has no handler and no team, '
+					. 'so nobody is notified that it exists',
+				['title' => $title, 'case' => $this->assignees->caseId(case: $action->case)]
+			);
+		}
+	}//end warnWhenNobodyIsNotified()
 }//end class
