@@ -60,3 +60,14 @@ describe('the shipped notification default', () => {
 		expect(event.appDefault).toBe(false)
 	})
 })
+
+describe('the refusal envelope of an intake requirement', () => {
+	it('reads the body the request answered, else the error\'s own data, never an Error\'s message', async () => {
+		const { refusalSentence } = await import('../../src/utils/intakeRequirements.js')
+
+		expect(refusalSentence({ response: { data: { message: 'Pick a handler' } } })).toBe('Pick a handler')
+		expect(refusalSentence({ data: { message: 'Pick a team' } })).toBe('Pick a team')
+		expect(refusalSentence({ response: { data: 'oops' }, message: 'As sent' })).toBe('As sent')
+		expect(refusalSentence(new Error('Network Error'))).toBe('')
+	})
+})
