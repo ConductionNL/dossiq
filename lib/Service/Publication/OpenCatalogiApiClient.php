@@ -551,23 +551,33 @@ class OpenCatalogiApiClient {
 	 *
 	 * @return string|null The uuid, or null when the shape carries none.
 	 */
-	private function objectIdentifier(mixed $entity): ?string {
-		if (is_object($entity) === true && method_exists($entity, 'getUuid') === true) {
-			$uuid = $entity->getUuid();
-			if (is_string($uuid) === true && $uuid !== '') {
-				return $uuid;
-			}
-		}
-
-		if (is_array($entity) === true) {
-			$identifier = ($entity['id'] ?? $entity['uuid'] ?? null);
-			if (is_string($identifier) === true && $identifier !== '') {
-				return $identifier;
-			}
+	private function objectIdentifier(mixed $entity): string|null {
+		$identifier = $this->rawIdentifier(entity: $entity);
+		if (is_string($identifier) === true && $identifier !== '') {
+			return $identifier;
 		}
 
 		return null;
 	}//end objectIdentifier()
+
+	/**
+	 * What an entity gives as its identifier: an object's uuid, an array's id or uuid; null otherwise.
+	 *
+	 * @param mixed $entity The entity (object or array).
+	 *
+	 * @return mixed The identifier as found, not yet checked.
+	 */
+	private function rawIdentifier(mixed $entity): mixed {
+		if (is_object($entity) === true && method_exists($entity, 'getUuid') === true) {
+			return $entity->getUuid();
+		}
+
+		if (is_array($entity) === true) {
+			return ($entity['id'] ?? $entity['uuid'] ?? null);
+		}
+
+		return null;
+	}//end rawIdentifier()
 
 	/**
 	 * GET OpenCatalogi's catalog listing and decode it.
