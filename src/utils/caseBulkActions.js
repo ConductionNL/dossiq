@@ -251,7 +251,7 @@ export async function exportAnonymisedSelection({ selectedIds } = {}) {
  * @param {object} scope The bulk action arguments.
  * @param {Array<string>} scope.selectedIds The selected case ids.
  * @return {Promise<object|null>} integriq's outcome counts, or null when nothing was sent.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export async function publishSelectionToGitHub({ selectedIds } = {}) {
 	const { publishSelectionToGitHub: publish } = await import('./casePublish.js')

@@ -1644,7 +1644,7 @@ const registry = {
 		handler: restoreWithdrawnCaseType,
 		_note: "The Case types list's Restore row action (dossiq#5834): POST /api/starter/case-types/{id}/restore, back under New case.",
 	},
-	// @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+	// @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
 	publishSelectionToGitHub: {
 		kind: 'handler',
 		handler: publishSelectionToGitHub,
