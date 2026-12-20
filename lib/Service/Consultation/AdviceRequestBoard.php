@@ -52,13 +52,6 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	private const NEAREST = 3;
 
 	/**
-	 * The inbox fields a reader may sort on besides the deadline.
-	 *
-	 * @var string[]
-	 */
-	private const SORTABLE = ['consultationNumber', 'subject', 'applicant', 'adviceAuthority', 'status', 'priority'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ConsultationRepository       $repository The stored advice requests.
@@ -172,98 +165,13 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
 	 */
 	public static function inboxPage(array $rows, array $teams, array $query): array {
-		$rows = self::sortedRows(rows: self::filteredRows(rows: $rows, query: $query), query: $query);
+		$inbox = new AdviceInboxRows();
+		$rows = $inbox->sortedRows(rows: $inbox->filteredRows(rows: $rows, query: $query), query: $query);
 
-		return self::pageOf(rows: $rows, query: $query) + [
+		return $inbox->pageOf(rows: $rows, query: $query) + [
 			'teams' => array_values(array_map(static fn (array $team): string => $team['name'], $teams)),
 		];
 	}//end inboxPage()
-
-	/**
-	 * The rows that match the search text and the status of the query.
-	 *
-	 * @param array<int, array<string, mixed>> $rows  The team rows.
-	 * @param array<string, mixed>             $query `search` and `status`.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function filteredRows(array $rows, array $query): array {
-		$filter = [
-			'search' => mb_strtolower(trim((string)($query['search'] ?? ''))),
-			'status' => trim((string)($query['status'] ?? '')),
-		];
-
-		return array_values(array_filter($rows, static fn (array $row): bool => self::matches(row: $row, filter: $filter)));
-	}//end filteredRows()
-
-	/**
-	 * Whether a row has the filter's status and holds its search text.
-	 *
-	 * @param array<string, mixed>  $row    The inbox row.
-	 * @param array<string, string> $filter The lower-cased `search` and the `status`.
-	 *
-	 * @return bool
-	 */
-	private static function matches(array $row, array $filter): bool {
-		if ($filter['status'] !== '' && $row['status'] !== $filter['status']) {
-			return false;
-		}
-
-		$text = mb_strtolower(implode(' ', [$row['consultationNumber'], $row['subject'], $row['applicant'], $row['adviceAuthority']]));
-
-		return $filter['search'] === '' || str_contains($text, $filter['search']) === true;
-	}//end matches()
-
-	/**
-	 * The rows in the order the query asks for.
-	 *
-	 * @param array<int, array<string, mixed>> $rows  The team rows.
-	 * @param array<string, mixed>             $query `orderField` and `orderDirection`.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function sortedRows(array $rows, array $query): array {
-		$field = (string)($query['orderField'] ?? '');
-		if ($field === 'latestResponseDate') {
-			$field = 'deadline';
-		}
-
-		if ($field !== '' && $field !== 'deadline' && in_array($field, self::SORTABLE, true) === true) {
-			usort($rows, static fn (array $first, array $second): int => strcmp((string)$first[$field], (string)$second[$field]));
-		}
-
-		if (strtolower((string)($query['orderDirection'] ?? 'asc')) === 'desc') {
-			$rows = array_reverse($rows);
-		}
-
-		return $rows;
-	}//end sortedRows()
-
-	/**
-	 * One page of the rows, with the totals.
-	 *
-	 * @param array<int, array<string, mixed>> $rows  The filtered and sorted rows.
-	 * @param array<string, mixed>             $query `page` and `limit`.
-	 *
-	 * @return array<string, mixed> `{results, total, page, pages}`.
-	 */
-	private static function pageOf(array $rows, array $query): array {
-		$limit = max(1, min(500, (int)($query['limit'] ?? 20)));
-		$total = count($rows);
-		$pages = max(1, (int)ceil($total / $limit));
-		$page  = max(1, min($pages, (int)($query['page'] ?? 1)));
-		$slice = array_slice($rows, ($page - 1) * $limit, $limit);
-
-		return [
-			'results' => array_map(
-				static fn (array $row): array => (['id' => $row['parentCase'], 'consultationId' => $row['id'], 'latestResponseDate' => $row['deadline']] + $row),
-				$slice
-			),
-			'total'   => $total,
-			'page'    => $page,
-			'pages'   => $pages,
-		];
-	}//end pageOf()
 
 	/**
 	 * The open advice requests of the reader's teams: how many, how many late, and the nearest deadlines.
@@ -345,9 +253,10 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public static function bodyFigures(array $report, array $recent, string $today): array {
-		$answered = self::tallies(recent: $recent, today: $today);
+		$tallies  = new AdviceBodyTallies();
+		$answered = $tallies->tallies(recent: $recent, today: $today);
 		$rows     = array_map(
-			static fn (array $row): array => self::withTally(row: $row, tally: ($answered[$row['adviceAuthority']] ?? null)),
+			static fn (array $row): array => $tallies->withTally(row: $row, tally: ($answered[$row['adviceAuthority']] ?? null)),
 			$report['bodies']
 		);
 
@@ -358,74 +267,6 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 
 		return $rows;
 	}//end bodyFigures()
-
-	/**
-	 * Per advisory body: the days, the count and the on-time count of its requests closed by today.
-	 *
-	 * @param array<int, array<string, mixed>> $recent The requests of the window.
-	 * @param string                           $today  Today as Y-m-d.
-	 *
-	 * @return array<string, array{days: int, count: int, onTime: int}>
-	 */
-	private static function tallies(array $recent, string $today): array {
-		$answered = [];
-		foreach ($recent as $request) {
-			$closed = self::closedRequest(request: $request, today: $today);
-			if ($closed === null) {
-				continue;
-			}
-
-			$body = $closed['body'];
-			$answered[$body] ??= ['days' => 0, 'count' => 0, 'onTime' => 0];
-			$answered[$body]['days'] += (new DayCount())->between(from: new DateTimeImmutable($closed['created']), to: new DateTimeImmutable($closed['closed']));
-			$answered[$body]['count']++;
-			if ($closed['deadline'] === '' || $closed['closed'] <= $closed['deadline']) {
-				$answered[$body]['onTime']++;
-			}
-		}
-
-		return $answered;
-	}//end tallies()
-
-	/**
-	 * The body, creation day, closing day and deadline of a request closed by today; null when it is not.
-	 *
-	 * @param array<string, mixed> $request The advice request.
-	 * @param string               $today   Today as Y-m-d.
-	 *
-	 * @return array{body: string, created: string, closed: string, deadline: string}|null
-	 */
-	private static function closedRequest(array $request, string $today): array|null {
-		$body    = trim((string)($request['adviceAuthority'] ?? ''));
-		$created = substr((string)($request['createdAt'] ?? ''), 0, 10);
-		$closed  = substr((string)($request['closedAt'] ?? ''), 0, 10);
-		if ($body === '' || $created === '' || $closed === '' || $closed > $today) {
-			return null;
-		}
-
-		return ['body' => $body, 'created' => $created, 'closed' => $closed, 'deadline' => (string)($request['latestResponseDate'] ?? '')];
-	}//end closedRequest()
-
-	/**
-	 * A bottleneck row with its average response time and on-time share added.
-	 *
-	 * @param array<string, mixed>                                    $row   The bottleneck row of one body.
-	 * @param array{days: int, count: int, onTime: int}|null          $tally The body's closed requests, null when it has none.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function withTally(array $row, array|null $tally): array {
-		$row['answered']         = ($tally['count'] ?? 0);
-		$row['averageDays']      = null;
-		$row['onTimePercent']    = null;
-		$row['lateSharePercent'] = (int)round(100 * $row['lateShare']);
-		if ($tally !== null) {
-			$row['averageDays']   = round($tally['days'] / $tally['count'], 1);
-			$row['onTimePercent'] = (int)round(100 * $tally['onTime'] / $tally['count']);
-		}
-
-		return $row;
-	}//end withTally()
 
 	/**
 	 * The coordinator's signal per flagged advisory body: its overdue requests and its response time now against the window before.
