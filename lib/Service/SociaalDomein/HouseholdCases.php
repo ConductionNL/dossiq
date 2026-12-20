@@ -188,26 +188,42 @@ class HouseholdCases implements HouseholdCasesInterface {
 		}
 
 		$rows = [];
-		foreach ($bsns as $bsn) {
-			// The BSN is shown only on request in OpenRegister; finding people by it is trusted server work.
-			$people = $this->trusted->run(fn () => $this->store->rows(schema: 'brpPerson', filters: ['citizenServiceNumber' => $bsn]));
-			foreach ($people as $person) {
-				foreach ($this->casesOf(personId: (string)($person['id'] ?? '')) as $other) {
-					$otherId = (string)($other['id'] ?? '');
-					if ($otherId === (string)($case['id'] ?? '') || isset($rows[$otherId]) === true || $canRead($otherId) !== true) {
-						continue;
-					}
+		foreach ($this->householdCasesOf(bsns: $bsns) as $other) {
+			$otherId = (string)($other['id'] ?? '');
+			if ($otherId === (string)($case['id'] ?? '') || isset($rows[$otherId]) === true || $canRead($otherId) !== true) {
+				continue;
+			}
 
-					$type = $this->caseType(id: (string)($other['caseType'] ?? ''), cache: $caseTypes);
-					if (trim((string)($type['category'] ?? '')) === $category) {
-						$rows[$otherId] = $this->row(case: $other, caseType: $type);
-					}
-				}
+			$type = $this->caseType(id: (string)($other['caseType'] ?? ''), cache: $caseTypes);
+			if (trim((string)($type['category'] ?? '')) === $category) {
+				$rows[$otherId] = $this->row(case: $other, caseType: $type);
 			}
 		}
 
 		return array_values($rows);
 	}//end sameDomain()
+
+	/**
+	 * The cases of every person registered under the household's BSNs, in BSN and person order.
+	 *
+	 * @param array<int, string> $bsns The household's BSNs.
+	 *
+	 * @return array<int, array<string, mixed>> The cases; a case two people share appears twice.
+	 */
+	private function householdCasesOf(array $bsns): array {
+		$cases = [];
+		foreach ($bsns as $bsn) {
+			// The BSN is shown only on request in OpenRegister; finding people by it is trusted server work.
+			$people = $this->trusted->run(fn () => $this->store->rows(schema: 'brpPerson', filters: ['citizenServiceNumber' => $bsn]));
+			foreach ($people as $person) {
+				foreach ($this->casesOf(personId: (string)($person['id'] ?? '')) as $other) {
+					$cases[] = $other;
+				}
+			}
+		}
+
+		return $cases;
+	}//end householdCasesOf()
 
 	/**
 	 * Read the case a page shows.

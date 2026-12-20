@@ -205,11 +205,7 @@ class ReceiptMoment {
 	 */
 	public function receivedObject(Event $event, string $for): ?array {
 		$isCreate = ($event instanceof ObjectCreatedEvent);
-		if ($isCreate === false && $this->isActivation(event: $event) === false) {
-			return null;
-		}
-
-		if (method_exists($event, 'getObject') === false) {
+		if ($this->isReceipt(event: $event) === false) {
 			return null;
 		}
 
@@ -218,13 +214,40 @@ class ReceiptMoment {
 			return null;
 		}
 
+		return $this->firstPayload(object: $object, for: $for);
+	}//end receivedObject()
+
+	/**
+	 * Whether an event can be a receipt: a create or an activation that carries its object.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool True when it can.
+	 */
+	private function isReceipt(Event $event): bool {
+		if ($event instanceof ObjectCreatedEvent === false && $this->isActivation(event: $event) === false) {
+			return false;
+		}
+
+		return method_exists($event, 'getObject') === true;
+	}//end isReceipt()
+
+	/**
+	 * The serialised object, when this is the listener's first receipt of it.
+	 *
+	 * @param mixed  $object The object the event carries.
+	 * @param string $for    The listener asking, by class name.
+	 *
+	 * @return array<string, mixed>|null The serialised object, or null when it cannot be read or was received before.
+	 */
+	private function firstPayload(mixed $object, string $for): array|null {
 		$payload = $this->serialised(object: $object);
 		if ($payload === null || $this->firstReceipt(payload: $payload, for: $for) === false) {
 			return null;
 		}
 
 		return $payload;
-	}//end receivedObject()
+	}//end firstPayload()
 
 	/**
 	 * Whether this listener sees this object's receipt for the first time, and remember it.
