@@ -150,20 +150,41 @@ export function adviceRows(t, settings, bodies) {
 	const warning = Number(settings.warningOffsetDays ?? 5)
 	const advisers = bodies.map((body) => adviserLabel(t, body))
 	return [
-		{
-			label: t('dossiq', 'Standard term'),
-			value: t('dossiq', '{term} after the request, adjustable per adviser', {
-				term: termText(t, deadline),
-			}),
-		},
-		{
-			label: t('dossiq', 'Advisers'),
-			value:
-				advisers.length > 0 ? advisers.join(', ') : t('dossiq', 'None yet'),
-			muted: advisers.length === 0,
-		},
+		standardTermRow(t, deadline),
+		advisersRow(t, advisers),
 		{ label: t('dossiq', 'Reminder'), value: termText(t, warning) },
 	]
+}
+
+/**
+ * The row with the standard advice term.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {number} deadline The standard term in days.
+ * @return {object} The row.
+ */
+function standardTermRow(t, deadline) {
+	return {
+		label: t('dossiq', 'Standard term'),
+		value: t('dossiq', '{term} after the request, adjustable per adviser', {
+			term: termText(t, deadline),
+		}),
+	}
+}
+
+/**
+ * The row with the advisers, muted while there are none.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {Array<string>} advisers The adviser labels.
+ * @return {object} The row.
+ */
+function advisersRow(t, advisers) {
+	return {
+		label: t('dossiq', 'Advisers'),
+		value: advisers.length > 0 ? advisers.join(', ') : t('dossiq', 'None yet'),
+		muted: advisers.length === 0,
+	}
 }
 
 /**
@@ -197,17 +218,39 @@ export function publicationRows(t, settings) {
 			value: settings.template || notSet,
 			muted: !settings.template,
 		},
-		{
-			label: t('dossiq', 'Publication date'),
-			value: dateRules[settings.dateRule] ?? notSet,
-			muted: !dateRules[settings.dateRule],
-		},
-		{
-			label: t('dossiq', 'Objection period'),
-			value: t(
-				'dossiq',
-				'6 weeks after the publication date, unless the case type sets its own term; a reminder goes out one week before',
-			),
-		},
+		publicationDateRow(t, dateRules[settings.dateRule], notSet),
+		objectionPeriodRow(t),
 	]
+}
+
+/**
+ * The row with the publication date rule, muted while none is set.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {string|undefined} rule The rule in words.
+ * @param {string} notSet The text for no rule.
+ * @return {object} The row.
+ */
+function publicationDateRow(t, rule, notSet) {
+	return {
+		label: t('dossiq', 'Publication date'),
+		value: rule ?? notSet,
+		muted: !rule,
+	}
+}
+
+/**
+ * The row with the objection period.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The row.
+ */
+function objectionPeriodRow(t) {
+	return {
+		label: t('dossiq', 'Objection period'),
+		value: t(
+			'dossiq',
+			'6 weeks after the publication date, unless the case type sets its own term; a reminder goes out one week before',
+		),
+	}
 }
