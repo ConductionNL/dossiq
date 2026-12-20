@@ -69,7 +69,7 @@ function formTypeOf(action) {
 /**
  * A slug the action names, or '' for anything that is not a string.
  *
- * @param {*} value The value.
+ * @param {string|undefined} value The value.
  * @return {string} The slug, or ''.
  */
 function slugOf(value) {

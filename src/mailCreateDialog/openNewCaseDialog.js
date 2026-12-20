@@ -117,7 +117,7 @@ export async function fileTheMail(context, created) {
 /**
  * Whether the panel named the mail by an id.
  *
- * @param {*} messageId The mail's id as the panel passed it.
+ * @param {string|number|null|undefined} messageId The mail's id as the panel passed it.
  * @return {boolean} True for an id.
  */
 function hasMessageId(messageId) {
