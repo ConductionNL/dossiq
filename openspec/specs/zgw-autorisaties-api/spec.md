@@ -29,6 +29,7 @@ This is the authorization-management surface of the ZGW stack — it is where ap
 The AC API SHALL serve `GET /api/zgw/autorisaties/v1/applicaties` (list, paginated envelope `{count, next, previous, results}`), `POST` (create), `GET /{uuid}` (retrieve), `PUT /{uuid}` and `PATCH /{uuid}` (update), and `DELETE /{uuid}` (delete). Each applicatie is persisted as an OpenRegister `Consumer` via `ConsumerMapper`, with bidirectional translation between the ZGW `applicatie` shape (`url`, `uuid`, `clientIds`, `label`, `heeftAlleAutorisaties`, `autorisaties`) and the consumer's `name` / `description` / `authorizationConfiguration`. The list endpoint supports filtering by `clientId` or `clientIds` query parameter, searching the consumer `name` first and then `authorizationConfiguration.clientIds` for extra identifiers.
 
 #### Scenario: List applicaties returns a ZGW pagination envelope
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexListsEveryApplicatie (phpunit)
 - **GIVEN** a valid JWT and at least one stored consumer
 - **WHEN** `GET /api/zgw/autorisaties/v1/applicaties` is called
 - **THEN** the response SHALL be `{count, next: null, previous: null, results: [...]}`
@@ -103,6 +104,7 @@ Every AC endpoint SHALL call `ZgwService::validateJwtAuth()` before performing a
 - **THEN** the response SHALL be `401` with `code: "not_authenticated"`
 
 #### Scenario: ConsumerMapper unavailable degrades to 503
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexWithoutMapperIsUnavailable (phpunit)
 - **GIVEN** a valid JWT but no `ConsumerMapper` injected
 - **WHEN** any AC endpoint (other than the `show('consumer')` alias) is invoked
 - **THEN** the response SHALL be `503` with `detail: "Consumer service not available"`

@@ -36,6 +36,7 @@ the role's own group and the group of every role whose parent chain reaches it. 
 own group only. The team's name SHALL stay the role's own name.
 
 #### Scenario: a team that includes its sub-teams
+@e2e exclude covered by tests/Unit/Service/Team/PrimaryTeamServiceTest.php::testATeamMayIncludeItsSubTeamsInItsQueue and tests/Unit/Controller/MyTeamControllerTest.php::testATeamWithSubTeamsAnswersTheirGroups (phpunit)
 - GIVEN role "Team registratie" (group kvk-registratie, `queueIncludesSubTeams` true) with roles UBO-register and
   Deponeringen below it
 - WHEN a member of kvk-registratie reads `GET /api/me/team`
@@ -49,6 +50,7 @@ own group only. The team's name SHALL stay the role's own name.
 - THEN `groupIds` is kvk-ubo-register only
 
 #### Scenario: no flag
+@e2e exclude covered by tests/Unit/Service/Team/PrimaryTeamServiceTest.php::testATeamMayIncludeItsSubTeamsInItsQueue (phpunit)
 - GIVEN a role tree without `queueIncludesSubTeams`
 - WHEN any member reads `GET /api/me/team`
 - THEN the answer is the same as before this change
@@ -69,6 +71,7 @@ instance without a configured role schema SHALL resolve to nobody. The roles SHA
 a task is also created from a background job; only user ids leave the resolver.
 
 #### Scenario: Afdelingshoofd
+@e2e exclude covered by tests/Unit/Flow/OrganisationRolePrincipalResolverTest.php::testANameResolvesEverySpellingToItsGroupsMembers and tests/Unit/Flow/OrganisationRolePrincipalResolverTest.php::testTheRoleIsReResolvedAfterAMembershipChange (phpunit)
 
 - **GIVEN** the roles `Afdelingshoofd` (group `afdelingshoofden`: Wouter, Annemiek) and `afdelingshoofd` (group
   `hoofden-oud`: Annemiek, Daan)

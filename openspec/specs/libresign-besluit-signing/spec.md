@@ -28,6 +28,7 @@ not installed or does not take the request, the answer SHALL be 503 and nothing 
 - **AND** the decision SHALL keep its status and carry `signing.state = requested`
 
 #### Scenario: Filinq is absent
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testWithoutFilinqTheSignatureIsRefused + tests/Unit/Controller/BeschikkingControllerTest.php::testOndertekenAnswersAcceptedOrUnavailable (phpunit)
 
 - **GIVEN** filinq does not take the request
 - **WHEN** the signature is asked for

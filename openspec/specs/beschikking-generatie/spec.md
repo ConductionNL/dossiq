@@ -309,6 +309,7 @@ data model in design.md.
 - **THEN** the response SHALL include all signed beschikkingen with their full payloads
 
 #### Scenario: Immutability of ondertekend beschikking is enforced at schema level
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone + ::testNoContentFieldCarriesAReadOnlyFlag (phpunit)
 
 - **GIVEN** the `beschikking` schema, whose content fields must stay editable while the
   beschikking is a draft
@@ -487,6 +488,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the original SHALL remain readable in the form it was served
 
 #### Scenario: A superseded beschikking cannot be superseded twice
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a beschikking that already names a successor
 - **WHEN** a second correction of that same beschikking is attempted
@@ -494,6 +496,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the refusal SHALL name the successor to correct instead
 
 #### Scenario: A draft is changed, not succeeded
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a beschikking with status `draft`
 - **WHEN** a handler tries to issue a correction of it
@@ -516,6 +519,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the response SHALL be HTTP 503, naming the rule `document-number-unavailable`
 
 #### Scenario: Only a case handler may issue a successor
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a user without mutation access on the case of a signed beschikking
 - **WHEN** they request a correction of it

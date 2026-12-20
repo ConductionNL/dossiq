@@ -122,6 +122,7 @@ declare `inputControl: boolean` and SHALL NOT declare a `matchType`, the
 same as the booleans of the case schema itself.
 
 #### Scenario: The DSO overdue flag is filterable
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testTheDsoOverdueFlagIsFilterable (phpunit)
 
 - GIVEN the DSO fragment adds the boolean `deadlineOverdue` to the case
 - WHEN the case's search declarations are read
@@ -247,18 +248,21 @@ bare uuid SHALL be flagged `searchable: false` instead. Audit and log schemas
 SHALL be flagged `searchable: false` even when they name a case.
 
 #### Scenario: A document hit opens its case
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testADocumentHitOpensItsCase (phpunit)
 
 - **GIVEN** a `caseDocument` titled "Situatietekening Dorpsstraat 12" on case `<case uuid>`
 - **WHEN** a handler who may read the case searches "Situatietekening" in the Nextcloud search
 - **THEN** the hit SHALL carry the url `/apps/dossiq/cases/<case uuid>`
 
 #### Scenario: A contact moment hit opens its case
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testAContactMomentHitOpensItsCase (phpunit)
 
 - **GIVEN** a `contactmoment` with summary "Belt over de stukken" whose `case` is `<case uuid>`
 - **WHEN** a handler searches "stukken"
 - **THEN** the hit SHALL carry the url `/apps/dossiq/cases/<case uuid>`
 
 #### Scenario: An audit log is not a hit
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testAnAuditLogIsNotIndexed (phpunit)
 
 - **GIVEN** a `sociaalDomeinAuditLog` entry that names a case and a resident
 - **WHEN** a handler searches the resident's surname
@@ -273,12 +277,14 @@ Nextcloud search SHALL open `openregister.objects.show`. A schema with a
 detail page SHALL link to that page, not to a case.
 
 #### Scenario: A configuration object is not a hit
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testADecisionTypeIsNotIndexed (phpunit)
 
 - **GIVEN** a `decisionType` titled "Omgevingsvergunning verleend"
 - **WHEN** a handler searches "Omgevingsvergunning"
 - **THEN** the `decisionType` SHALL NOT be a hit
 
 #### Scenario: A bezwaar decision opens its own page
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testABezwaarDecisionOpensItsOwnPage (phpunit)
 
 - **GIVEN** a `bezwaarDecision` the handler may read
 - **WHEN** the handler searches its title
@@ -327,6 +333,7 @@ list, the facet, the API and the portal read one answer.
 - **AND** the second SHALL be found by its description and not by its identifier
 
 #### Scenario: Every declared property is one openregister accepts
+@e2e exclude covered by tests/Unit/Settings/ShippedDeclarationsOpenRegisterAcceptsTest.php::testEveryClosedListModifierCarriesAValueOpenRegisterAccepts (phpunit)
 
 - **GIVEN** the merged register definition
 - **WHEN** every `case` property that declares a match type or an input control is read
@@ -334,6 +341,7 @@ list, the facet, the API and the portal read one answer.
 - **AND** a schema save SHALL NOT be refused for an unknown one
 
 #### Scenario: A boolean is filterable without joining the scan
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testEveryBooleanCasePropertyDeclaresAControlAndNoMatchType (phpunit)
 
 - **GIVEN** the merged register definition
 - **WHEN** the boolean `case` properties are read

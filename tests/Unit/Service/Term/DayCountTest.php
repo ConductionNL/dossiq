@@ -61,6 +61,8 @@ class DayCountTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $count->signed(from: $today, to: $today));
 		// Days overdue is the same question asked from the deadline.
 		$this->assertSame(expected: 3, actual: $count->signed(from: new DateTimeImmutable('2026-03-07'), to: $today));
+		// The unsigned count answers 3 for the same two moments.
+		$this->assertSame(expected: 3, actual: $count->between(from: $today, to: new DateTimeImmutable('2026-03-07')));
 	}//end testSignedCarriesTheDirection()
 
 	/**

@@ -96,6 +96,7 @@ sink) for every `proposeSpans()` call, regardless of outcome, without
 recording the raw document text verbatim.
 
 #### Scenario: A redaction proposal is requested
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testEveryProposalCallRecordsAuditEntry (phpunit)
 - **GIVEN** any valid `proposeSpans()` call (success, rules-only, or
   fail-closed fallback)
 - **WHEN** it completes

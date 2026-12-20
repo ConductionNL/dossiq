@@ -19,10 +19,12 @@ Every PHP service class in lib/Service/ SHALL have a corresponding PHPUnit test 
 - **THEN** it SHALL verify wrapResults produces correct ZGW HAL format with count, next, previous, and results fields
 
 #### Scenario: ZgwDocumentService tests
+@e2e exclude covered by tests/Unit/Service/ZgwDocumentServiceTest.php::testInvalidBase64IsRefused (phpunit)
 - **WHEN** ZgwDocumentServiceTest is executed
 - **THEN** it SHALL verify storeBase64 throws InvalidArgumentException for invalid content, storeRaw stores content via IRootFolder, and fileExists returns boolean correctly
 
 #### Scenario: ZgwBusinessRulesService tests
+@e2e exclude covered by tests/Unit/Service/Zgw/ZgwRulesDispatcherGoldenTest.php::testEachRouteReachesItsRules (phpunit)
 - **WHEN** ZgwBusinessRulesServiceTest is executed
 - **THEN** it SHALL verify the dispatcher delegates to the correct per-register rules service based on zgwApi parameter
 
@@ -43,6 +45,7 @@ Every PHP service class in lib/Service/ SHALL have a corresponding PHPUnit test 
 - **THEN** it SHALL verify publish() logs warnings on delivery failure and constructs correct notification payloads
 
 #### Scenario: ZgwService tests
+@e2e exclude covered by tests/Unit/Service/ZgwResourceMapConsistencyTest.php::testEveryRoutedResourceHasADefaultMapping (phpunit)
 - **WHEN** ZgwServiceTest is executed
 - **THEN** it SHALL verify RESOURCE_MAP constant structure and that service can be constructed with mocked dependencies
 
@@ -62,6 +65,7 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 - **THEN** it SHALL verify index() returns TextPlainResponse with Prometheus content type header
 
 #### Scenario: SettingsController tests
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testAnAdminGetsTheFullSettings (phpunit)
 - **WHEN** SettingsControllerTest is executed
 - **THEN** it SHALL verify settings CRUD operations delegate to SettingsService and return JSONResponse
 
@@ -77,6 +81,7 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 A Newman/Postman collection SHALL exist at tests/newman/ that tests the main ZGW API workflow endpoints.
 
 #### Scenario: ZGW workflow collection exists
+@e2e exclude covered by tests/Unit/Architecture/TestSuiteShapeTest.php::testTheNewmanFolderHoldsACollectionAndAnEnvironment (phpunit)
 - **WHEN** the tests/newman/ directory is inspected
 - **THEN** it SHALL contain a Postman collection JSON file and an environment JSON file
 
@@ -88,6 +93,7 @@ A Newman/Postman collection SHALL exist at tests/newman/ that tests the main ZGW
 The ratio of PHP files with corresponding test files SHALL be at least 75%.
 
 #### Scenario: Coverage count
+@e2e exclude covered by tests/Unit/Architecture/TestSuiteShapeTest.php::testMostSourceClassesHaveATest (phpunit)
 - **WHEN** test files in tests/Unit/ are counted against source files in lib/
 - **THEN** at least 33 of the 42 PHP source files SHALL have a corresponding test file
 

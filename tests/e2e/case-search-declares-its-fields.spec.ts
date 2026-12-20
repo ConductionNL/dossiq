@@ -136,6 +136,7 @@ test.describe('The case declares how each of its fields is searched', () => {
 	})
 
 	// @e2e case-search-and-lists::the-identifier-answers-to-the-whole-case-number
+	// @e2e case-search-via-or-unified-search::the-identifier-answers-to-the-whole-case-number
 	test('the identifier answers to the whole case number and not to half of it', async ({
 		playwright,
 		baseURL,
@@ -168,6 +169,7 @@ test.describe('The case declares how each of its fields is searched', () => {
 		await api.dispose()
 	})
 
+	// @e2e case-search-via-or-unified-search::an-unbalanced-bracket-points-at-itself
 	test('a malformed term is refused rather than answered with nothing', async ({
 		playwright,
 		baseURL,
@@ -209,6 +211,7 @@ test.describe('The case declares how each of its fields is searched', () => {
 		await api.dispose()
 	})
 
+	// @e2e case-search-via-or-unified-search::an-unbalanced-bracket-points-at-itself
 	// @e2e case-search-and-lists::the-cases-page-says-where-a-refused-term-broke
 	test('the Cases page says where a refused term broke', async ({ page }) => {
 		await page.goto(
@@ -257,6 +260,7 @@ test.describe('The case declares how each of its fields is searched', () => {
 		await expect(page.getByTestId('cn-index-page-search-refusal')).toHaveCount(0)
 	})
 
+	// @e2e case-search-via-or-unified-search::the-closed-cases-with-nothing-recorded
 	test('the closed cases with no result are one lens away', async ({
 		playwright,
 		baseURL,

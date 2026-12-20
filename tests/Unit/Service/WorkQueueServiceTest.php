@@ -261,6 +261,10 @@ class WorkQueueServiceTest extends TestCase {
 
 		self::assertSame(3, $result['daysUntilDeadline']);
 		self::assertSame('critical', $result['deadlineTier']);
+
+		// One working day further out is no longer critical.
+		$next = $this->service->scoreItem('2026-07-17', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		self::assertSame('warning', $next['deadlineTier']);
 	}//end testCriticalTierAtThreeBusinessDaysBoundary()
 
 	/**

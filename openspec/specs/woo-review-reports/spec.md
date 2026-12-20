@@ -28,6 +28,7 @@ that report is on.
 - **THEN** the route SHALL answer 403 with the not-switched-on sentence
 
 #### Scenario: No reader group, no throughput report
+@e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testThroughputNeedsAReaderGroup (phpunit)
 @e2e tests/e2e/woo-review-reports.spec.ts
 
 - **GIVEN** an administrator with no reader group set

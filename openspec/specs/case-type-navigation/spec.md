@@ -29,6 +29,7 @@ dossiq SHALL expose `GET /api/manifest` (authenticated, `#[NoAdminRequired]`) re
 dossiq SHALL NOT present dedicated navigation groups for objections/appeals or subsidies. The `BezwaarBeroepGroup` and `SubsidiesGroup` menu groups SHALL be removed, and the standalone `BezwaarDecisions` and `BezwaarAdviceRequests` workflow pages (page objects, menu entries and routes) SHALL be removed. The `Bezwaren`, `Beroepen` and `Subsidies` index pages SHALL remain routable for deep links and end-to-end tests, but SHALL NOT appear as dedicated menu leaves.
 
 #### Scenario: No dedicated objection/appeal/subsidy menu group
+@e2e exclude covered by tests/Unit/Architecture/RetiredMenuAndLogSurfacesTest.php::testNoDedicatedObjectionAppealOrSubsidyMenuEntryExists (phpunit)
 
 - **GIVEN** the app shell has rendered its navigation
 - **WHEN** an administrator inspects the menu

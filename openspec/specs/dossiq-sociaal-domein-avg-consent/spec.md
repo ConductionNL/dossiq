@@ -284,6 +284,7 @@ SHALL refuse, not answer "nothing exists".
 `sensitiveProperties`.
 
 #### Scenario: A social-domain handler outside dossiq-sensitive reads neither
+@e2e exclude covered by tests/Unit/Settings/SensitiveCaseAnswersAccessTest.php::testASocialDomainReaderOutsideSensitiveGetsNeither (phpunit)
 - **GIVEN** a reader in dossiq-sociaal-domein and not in dossiq-sensitive
 - **WHEN** they read a case with a subject BSN and a sensitive answer
 - **THEN** neither SHALL be in what they read, and the ordinary answers SHALL be

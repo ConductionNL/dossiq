@@ -215,6 +215,7 @@ REMOVED/UNCHANGED diff against the prior mandateringsbesluit.
 - THEN the service SHALL report an error "Role 'Wethouder RO' not found in registry"
 
 #### Scenario: Diff classifies rows against the prior version
+@e2e exclude covered by tests/Unit/Service/MandaatImportServiceTest.php::testTheWholeDiffAndTheApprovalOfAReimport (phpunit)
 
 - GIVEN a prior mandateringsbesluit exists
 - WHEN a new import is parsed

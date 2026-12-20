@@ -114,6 +114,7 @@ class SearchResultRecordsDeclarationTest extends TestCase {
 		$declared = $this->schemas['brpPerson']['configuration'][self::ANNOTATION];
 		$this->assertArrayNotHasKey(key: 'sublineProperty', array: $declared);
 		$this->assertNotSame(expected: 'citizenServiceNumber', actual: $declared['titleProperty']);
+		$this->assertSame(expected: 'displayName', actual: $declared['titleProperty'], message: 'a person result is titled with the display name');
 	}//end testAPersonResultShowsNoCitizenServiceNumber()
 
 	/**

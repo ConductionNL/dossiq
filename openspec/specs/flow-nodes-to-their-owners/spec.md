@@ -101,6 +101,7 @@ flow step concluded about a dossiq case SHALL become the case's ZGW besluit.
 - **THEN** case C's dossier SHALL hold an informatieobject of type T for that file
 
 #### Scenario: A document for another app's object is left alone
+@e2e exclude covered by tests/Unit/Listener/FlowEmailSentListenerTest.php::testAMailAboutAnotherObjectIsLeftAlone (phpunit)
 
 - **GIVEN** Filinq generates a document for an object that is not a dossiq case
 - **THEN** dossiq SHALL file nothing
