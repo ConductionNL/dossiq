@@ -173,11 +173,9 @@ class RegisterFragmentMerger {
 				continue;
 			}
 
-			if ($key === 'version' && $this->keepsHigherVersion(current: $base[$key] ?? null, incoming: $value) === true) {
-				continue;
+			if ($key !== 'version' || $this->keepsHigherVersion(current: $base[$key] ?? null, incoming: $value) === false) {
+				$base[$key] = $value;
 			}
-
-			$base[$key] = $value;
 		}
 
 		return $base;
