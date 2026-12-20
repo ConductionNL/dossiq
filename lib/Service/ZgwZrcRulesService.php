@@ -67,6 +67,16 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	use ChecksIdentificatieUnique;
 
 	/**
+	 * The immutable zaak fields a PUT keeps when it omits them: ZGW name to dossiq's own name (zrc-002).
+	 *
+	 * @var array<string, string>
+	 */
+	private const IMMUTABLE_ON_PUT = [
+		'identificatie'   => 'identifier',
+		'bronorganisatie' => 'sourceOrganisation',
+	];
+
+	/**
 	 * The field rules a zaak body passes on create, update and patch.
 	 *
 	 * @var ZrcCaseFieldRules
@@ -230,27 +240,41 @@ class ZgwZrcRulesService extends ZgwRulesBase {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function rulesZakenUpdate(array $body, ?array $existingObject = null): array {
-		// Zrc-002: Preserve immutable identificatie on PUT if not provided.
-		// If the PUT body omits identificatie, carry it forward from the existing object
-		// to prevent the stored identifier from being erased.
-		if (isset($body['identificatie']) === false && $existingObject !== null) {
-			$existingId = $existingObject['identifier'] ?? ($existingObject['identificatie'] ?? '');
-			if ($existingId !== '') {
-				$body['identificatie'] = $existingId;
-			}
-		}
-
-		// Zrc-002: Preserve immutable bronorganisatie on PUT if not provided.
-		if (isset($body['bronorganisatie']) === false && $existingObject !== null) {
-			$existingOrg = $existingObject['sourceOrganisation'] ?? ($existingObject['bronorganisatie'] ?? '');
-			if ($existingOrg !== '') {
-				$body['bronorganisatie'] = $existingOrg;
-			}
-		}
+		// Zrc-002: a PUT body that omits identificatie or bronorganisatie keeps the stored value.
+		$body = $this->withImmutablesCarried(body: $body, existingObject: $existingObject);
 
 		// Zrc-009: Derive vertrouwelijkheidaanduiding from zaaktype — always override.
 		return $this->validatedWithCaseTypeDefaults(body: $body, existingObject: $existingObject);
 	}//end rulesZakenUpdate()
+
+	/**
+	 * Carry the immutable identificatie and bronorganisatie forward from the existing zaak when the body omits them (zrc-002).
+	 *
+	 * Without this a PUT that leaves them out would erase the stored identifier and organisation.
+	 *
+	 * @param array      $body           The ZGW request body
+	 * @param array|null $existingObject The existing zaak data
+	 *
+	 * @return array The body with the stored values filled in
+	 */
+	private function withImmutablesCarried(array $body, array|null $existingObject): array {
+		if ($existingObject === null) {
+			return $body;
+		}
+
+		foreach (self::IMMUTABLE_ON_PUT as $zgwName => $ownName) {
+			if (isset($body[$zgwName]) === true) {
+				continue;
+			}
+
+			$existing = $existingObject[$ownName] ?? ($existingObject[$zgwName] ?? '');
+			if ($existing !== '') {
+				$body[$zgwName] = $existing;
+			}
+		}
+
+		return $body;
+	}//end withImmutablesCarried()
 
 	/**
 	 * Rules for patching a zaak (PATCH /zaken/v1/zaken/{uuid}).
