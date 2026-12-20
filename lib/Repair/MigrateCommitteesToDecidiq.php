@@ -99,22 +99,44 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 			return;
 		}
 
+		$run = $this->migrationRun(objectService: $objectService, output: $output);
+		if ($run === null) {
+			return;
+		}
+
+		$this->report(output: $output, counts: $this->migrateAll(run: $run));
+
+	}//end run()
+
+	/**
+	 * Where the committees live, or null when the register or schema is not configured.
+	 *
+	 * @param object  $objectService OpenRegister's object service.
+	 * @param IOutput $output        The migration output.
+	 *
+	 * @return CommitteeMigrationRun|null The run, or null when the migration is skipped.
+	 */
+	private function migrationRun(object $objectService, IOutput $output): CommitteeMigrationRun|null {
 		$register = $this->settings->getConfigValue(key: 'register');
 		$schema = $this->settings->getConfigValue(key: 'bezwaaradviescommissie_schema');
 		if ($register === '' || $schema === '') {
 			$output->warning('Dossiq: the committee register/schema is not configured; committees were not migrated.');
-			return;
+			return null;
 		}
 
-		$counts = $this->migrateAll(
-			run: new CommitteeMigrationRun(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				output: $output,
-			),
-		);
+		return new CommitteeMigrationRun(objectService: $objectService, register: $register, schema: $schema, output: $output);
 
+	}//end migrationRun()
+
+	/**
+	 * Say how many committees were migrated, already mapped and failed.
+	 *
+	 * @param IOutput            $output The migration output.
+	 * @param array<string, int> $counts The migrated, skipped and failed counts.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, array $counts): void {
 		$output->info(
 			sprintf(
 				'Dossiq committees: %d migrated, %d already mapped, %d failed.',
@@ -124,7 +146,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 			)
 		);
 
-	}//end run()
+	}//end report()
 
 	/**
 	 * OpenRegister's object service when the decision app and OpenRegister are both present.
@@ -212,12 +234,8 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 */
 	private function readCommittees(CommitteeMigrationRun $run): array {
 		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $run->objectService,
-				register: $run->register,
-				schema: $run->schema,
-				filters: ['_limit' => self::BATCH_LIMIT],
-			);
+			$filters = ['_limit' => self::BATCH_LIMIT];
+			return $this->searchObjectsAsArrays(objectService: $run->objectService, register: $run->register, schema: $run->schema, filters: $filters);
 		} catch (Throwable $e) {
 			$run->output->warning('Dossiq: could not list committees: ' . $e->getMessage());
 			$this->logger->warning(
@@ -239,7 +257,7 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 	 * @return string The tally it counts in: `migrated`, `skipped` or `failed`.
 	 */
 	private function migrateOne(CommitteeMigrationRun $run, array $committee): string {
-		$id = (string)($committee['id'] ?? ($committee['@self']['id'] ?? ''));
+		$id = $this->idOf(committee: $committee);
 		if ($id === '') {
 			return 'failed';
 		}
@@ -248,29 +266,67 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 			return 'skipped';
 		}
 
+		$bodyId = $this->raisedBody(run: $run, committee: $committee);
+		if ($bodyId === null) {
+			return 'failed';
+		}
+
+		return $this->recorded(run: $run, committee: array_merge($committee, ['governanceBodyId' => $bodyId]));
+
+	}//end migrateOne()
+
+	/**
+	 * The committee's id, from the row itself or from its `@self` block.
+	 *
+	 * @param array<string, mixed> $committee The committee row.
+	 *
+	 * @return string The id, or '' when the row carries none.
+	 */
+	private function idOf(array $committee): string {
+		return (string)($committee['id'] ?? ($committee['@self']['id'] ?? ''));
+
+	}//end idOf()
+
+	/**
+	 * Raise (or find) the decision app's governance body for one committee.
+	 *
+	 * @param CommitteeMigrationRun $run       Where the migration reports.
+	 * @param array<string, mixed>  $committee The committee row.
+	 *
+	 * @return string|null The body id, or null when it could not be raised.
+	 */
+	private function raisedBody(CommitteeMigrationRun $run, array $committee): string|null {
 		try {
-			$bodyId = $this->delegation->ensureGovernanceBody(committee: $committee);
+			return $this->delegation->ensureGovernanceBody(committee: $committee);
 		} catch (Throwable $e) {
 			// One committee that cannot be raised must not abandon the rest.
 			// It is counted and named, so the summary line reports a partial
 			// run as partial rather than as a clean one.
+			$id = $this->idOf(committee: $committee);
 			$run->output->warning('Dossiq: could not migrate committee ' . $id . ': ' . $e->getMessage());
 			$this->logger->warning(
 				'MigrateCommitteesToDecidiq: committee failed',
 				['committee' => $id, 'error' => $e->getMessage()]
 			);
 
-			return 'failed';
+			return null;
 		}
 
+	}//end raisedBody()
+
+	/**
+	 * Record the body id on the local committee.
+	 *
+	 * @param CommitteeMigrationRun $run       Where the committees live and where the migration reports.
+	 * @param array<string, mixed>  $committee The committee row, its governanceBodyId already set.
+	 *
+	 * @return string `migrated`, or `failed` when the note could not be saved.
+	 */
+	private function recorded(CommitteeMigrationRun $run, array $committee): string {
+		$id = $this->idOf(committee: $committee);
+		$target = new ObjectFindTarget(register: $run->register, schema: $run->schema);
 		try {
-			$run->objectService->saveObject(
-				object: array_merge($committee, ['governanceBodyId' => $bodyId]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $run->register, schema: $run->schema),
-					uuid: $id
-				)
-			);
+			$run->objectService->saveObject(object: $committee, options: new ObjectSaveOptions(target: $target, uuid: $id));
 		} catch (Throwable $e) {
 			// The body exists; only the local note failed. Counted as failed so
 			// the summary is honest, and harmless to retry: the other side
@@ -283,6 +339,6 @@ class MigrateCommitteesToDecidiq implements IRepairStep {
 
 		return 'migrated';
 
-	}//end migrateOne()
+	}//end recorded()
 
 }//end class
