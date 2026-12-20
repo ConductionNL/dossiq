@@ -49,21 +49,10 @@ function caseIdOf(item) {
  * @spec openspec/specs/case-management/spec.md
  */
 export async function markCaseUnread({ item }) {
-	const caseId = caseIdOf(item)
-	if (caseId === '') {
-		return
-	}
-
-	try {
-		await markUnread(caseId)
-		showSuccess(t('dossiq', 'You will see this as unread again.'))
-		announceCasesChanged(caseId)
-	} catch (err) {
-		const refusal = String(err?.response?.data?.message ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
-	}
+	await markCase(item, {
+		write: markUnread,
+		done: t('dossiq', 'You will see this as unread again.'),
+	})
 }
 
 /**
@@ -81,19 +70,46 @@ export async function markCaseUnread({ item }) {
  * @spec openspec/specs/case-management/spec.md
  */
 export async function markCaseRead({ item }) {
+	await markCase(item, {
+		write: markRead,
+		done: t('dossiq', 'You have marked this case read.'),
+	})
+}
+
+/**
+ * Write one read state for the row's case, then say so or show the refusal.
+ *
+ * @param {object} item The row the action was used on.
+ * @param {{write: function(string): Promise, done: string}} act The write, and what to say once it landed.
+ * @return {Promise<void>}
+ *
+ * @spec openspec/specs/case-management/spec.md
+ */
+async function markCase(item, act) {
 	const caseId = caseIdOf(item)
 	if (caseId === '') {
 		return
 	}
 
 	try {
-		await markRead(caseId)
-		showSuccess(t('dossiq', 'You have marked this case read.'))
+		await act.write(caseId)
+		showSuccess(act.done)
 		announceCasesChanged(caseId)
 	} catch (err) {
-		const refusal = String(err?.response?.data?.message ?? '')
-		showError(
-			refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
-		)
+		showError(refusalOf(err))
 	}
+}
+
+/**
+ * What to show when a read-state write was refused: the platform's own
+ * sentence, or a plain try-again when it gave none.
+ *
+ * @param {Error} err The failure.
+ * @return {string} The sentence to show.
+ *
+ * @spec openspec/specs/case-management/spec.md
+ */
+function refusalOf(err) {
+	const refusal = String(err?.response?.data?.message ?? '')
+	return refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.')
 }
