@@ -29,11 +29,7 @@ export function catalogueUrl(script, lang) {
 	try {
 		const own = new URL(script.src)
 		const url = new URL(`../l10n/${lang.replace(/-/g, '_')}.js`, own)
-		const version = own.searchParams.get('v')
-		if (version) {
-			url.searchParams.set('v', version)
-		}
-		return url.toString()
+		return versioned(url, own.searchParams.get('v'))
 	} catch {
 		return null
 	}
@@ -53,24 +49,88 @@ export function onDemandCatalogue(appId, script) {
 	let loading = null
 	return () => {
 		if (loading === null) {
-			loading = new Promise((resolve) => {
-				const registry = typeof window !== 'undefined' ? window._oc_l10n_registry_translations : null
-				const lang = typeof document !== 'undefined' ? document.documentElement.getAttribute('lang') || '' : ''
-				const src = catalogueUrl(script, lang)
-				if ((registry && registry[appId]) || src === null) {
-					resolve()
-					return
-				}
-				const tag = document.createElement('script')
-				tag.src = src
-				if (script && script.nonce) {
-					tag.nonce = script.nonce
-				}
-				tag.onload = () => resolve()
-				tag.onerror = () => resolve()
-				document.head.appendChild(tag)
-			})
+			loading = loadCatalogue(appId, script)
 		}
 		return loading
 	}
+}
+
+/**
+ * The URL with the script's `?v=` cache key, when it has one.
+ *
+ * @param {URL} url The catalogue URL.
+ * @param {string|null} version The cache key.
+ * @return {string} The URL.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+function versioned(url, version) {
+	if (version) {
+		url.searchParams.set('v', version)
+	}
+	return url.toString()
+}
+
+/**
+ * Load the catalogue once, unless the page already holds it or names no
+ * language; settles when it is in or failed.
+ *
+ * @param {string} appId The app.
+ * @param {HTMLScriptElement|null} script The calling script.
+ * @return {Promise<void>} Settles when done.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+function loadCatalogue(appId, script) {
+	const src = catalogueUrl(script, pageLanguage())
+	if (catalogueHeld(appId) || src === null) {
+		return Promise.resolve()
+	}
+	return new Promise((resolve) => {
+		const tag = catalogueTag(src, script)
+		tag.onload = () => resolve()
+		tag.onerror = () => resolve()
+		document.head.appendChild(tag)
+	})
+}
+
+/**
+ * The page's language, '' when it names none or there is no page.
+ *
+ * @return {string} The language.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+function pageLanguage() {
+	if (typeof document === 'undefined') {
+		return ''
+	}
+	return document.documentElement.getAttribute('lang') || ''
+}
+
+/**
+ * Whether the page already holds the app's catalogue.
+ *
+ * @param {string} appId The app.
+ * @return {boolean} True when it does.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+function catalogueHeld(appId) {
+	const registry =
+		typeof window !== 'undefined' ? window._oc_l10n_registry_translations : null
+	return Boolean(registry && registry[appId])
+}
+
+/**
+ * The script tag that loads the catalogue, with the calling script's nonce.
+ *
+ * @param {string} src The catalogue URL.
+ * @param {HTMLScriptElement|null} script The calling script.
+ * @return {HTMLScriptElement} The tag.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+function catalogueTag(src, script) {
+	const tag = document.createElement('script')
+	tag.src = src
+	if (script && script.nonce) {
+		tag.nonce = script.nonce
+	}
+	return tag
 }
