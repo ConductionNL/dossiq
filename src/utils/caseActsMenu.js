@@ -359,17 +359,28 @@ function archiveStateEntries(acts) {
 			id: 'unarchive',
 			label: 'Reopen or restore from the archive',
 			explainer: 'Only for a finished or archived case.',
-			// Restoring asks the same role archiving does, so the verdict on
-			// `archive` is the verdict on this. An absent verdict disables it
-			// and says so, exactly as the ending acts do: this one writes an
-			// archival consequence too.
-			disabled: verdict ? verdict.allowed !== true : true,
-			reason: verdict
-				? String(verdict.reason ?? '')
-				: 'What you may do with this case could not be read.',
-			role: verdict ? String(verdict.role ?? '') : '',
+			...unarchiveVerdict(verdict),
 		},
 	]
+}
+
+/**
+ * Restoring asks the same role archiving does, so the verdict on `archive`
+ * is the verdict on this. An absent verdict disables it and says so, exactly
+ * as the ending acts do: this one writes an archival consequence too.
+ *
+ * @param {object|undefined} verdict The verdict on `archive`.
+ * @return {{disabled: boolean, reason: string, role: string}} The entry's state.
+ */
+function unarchiveVerdict(verdict) {
+	if (!verdict) {
+		return { disabled: true, reason: 'What you may do with this case could not be read.', role: '' }
+	}
+	return {
+		disabled: verdict.allowed !== true,
+		reason: String(verdict.reason ?? ''),
+		role: String(verdict.role ?? ''),
+	}
 }
 
 /**
@@ -456,17 +467,23 @@ export const ACT_ICONS = {
  * @spec openspec/specs/case-management/spec.md
  */
 export function iconFor(entry) {
+	return kindIcon(entry) ?? ACT_ICONS[String(entry?.id ?? '')] ?? ''
+}
+
+/**
+ * The icon an entry takes from its kind, undefined when its id decides.
+ *
+ * @param {object} entry The menu entry.
+ * @return {string|undefined} The icon name.
+ */
+function kindIcon(entry) {
 	if (entry?.kind === 'transition') {
 		return ACT_ICONS.transition
 	}
 	if (entry?.kind === 'always') {
 		return String(entry.icon ?? '')
 	}
-	if (entry?.kind === 'remedy') {
-		return ACT_ICONS.remedy
-	}
-
-	return ACT_ICONS[String(entry?.id ?? '')] ?? ''
+	return entry?.kind === 'remedy' ? ACT_ICONS.remedy : undefined
 }
 
 /**
@@ -678,32 +695,65 @@ export function namesDeclaredActions(acts) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function inputsFor(entry) {
-	const id = String(entry?.id ?? '')
-	if (String(entry?.action ?? '') !== '') {
-		// A declared action asks what its own inputs schema names, and of
-		// those this dialog knows the reason and the until fields.
-		const named = entry?.inputs?.properties ?? {}
-		return { reason: named.reason !== undefined, result: false, until: named.until !== undefined, days: false }
-	}
+	return String(entry?.action ?? '') !== '' ? declaredInputs(entry) : builtInInputs(entry)
+}
 
+/**
+ * A declared action asks what its own inputs schema names, and of those this
+ * dialog knows the reason and the until fields.
+ *
+ * @param {object} entry The menu entry.
+ * @return {{reason: boolean, result: boolean, until: boolean, days: boolean}} The inputs.
+ */
+function declaredInputs(entry) {
+	const named = entry?.inputs?.properties ?? {}
+	return { reason: named.reason !== undefined, result: false, until: named.until !== undefined, days: false }
+}
+
+/**
+ * The inputs of one of dossiq's own acts.
+ *
+ * @param {object} entry The menu entry.
+ * @return {{reason: boolean, result: boolean, until: boolean, days: boolean}} The inputs.
+ */
+function builtInInputs(entry) {
+	const id = String(entry?.id ?? '')
 	return {
 		// Promote is the one act with nothing to justify: it starts a term
 		// rather than changing one, and asking for a reason would be a field
 		// nobody can fill in honestly.
 		reason: id !== 'promote',
-		// A transition into a closing status asks for its result too, when
-		// the case type has results to pick from. Without this the close was
-		// refused with "pick a result" by a form that offered nothing to pick.
-		result:
-			id === 'finish'
-			|| id === 'abort'
-			|| (entry?.kind === 'transition'
-				&& entry?.closesCase === true
-				&& Array.isArray(entry?.resultTypes)
-				&& entry.resultTypes.length > 0),
+		result: asksResult(entry, id),
 		until: id === 'hold',
 		days: id === 'suspend',
 	}
+}
+
+/**
+ * Whether an act asks for the case's result: finishing, aborting, and a
+ * transition into a closing status when the case type has results to pick
+ * from. Without this the close was refused with "pick a result" by a form
+ * that offered nothing to pick.
+ *
+ * @param {object} entry The menu entry.
+ * @param {string} id The entry's id.
+ * @return {boolean} True when it asks.
+ */
+function asksResult(entry, id) {
+	return id === 'finish' || id === 'abort' || closesWithResults(entry)
+}
+
+/**
+ * Whether an entry is a transition that closes the case and has results.
+ *
+ * @param {object} entry The menu entry.
+ * @return {boolean} True for such a transition.
+ */
+function closesWithResults(entry) {
+	return entry?.kind === 'transition'
+		&& entry?.closesCase === true
+		&& Array.isArray(entry?.resultTypes)
+		&& entry.resultTypes.length > 0
 }
 
 /**
@@ -715,11 +765,18 @@ export function inputsFor(entry) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function endpointFor(entry) {
-	if (!entry || entry.kind === 'transition' || String(entry.action ?? '') !== '') {
-		return ''
-	}
+	return postsToOwnEndpoint(entry) ? String(entry.id ?? '') : ''
+}
 
-	return String(entry.id ?? '')
+/**
+ * Whether an entry posts to dossiq's own act endpoint: not a transition and
+ * not a declared action.
+ *
+ * @param {object|null} entry The menu entry.
+ * @return {boolean} True when it does.
+ */
+function postsToOwnEndpoint(entry) {
+	return Boolean(entry) && entry.kind !== 'transition' && String(entry.action ?? '') === ''
 }
 
 /**
