@@ -22,7 +22,7 @@
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab') {
-	if (!win?.location || !win.history?.replaceState) {
+	if (!canRewriteUrl(win)) {
 		return ''
 	}
 	const url = new URL(win.location.href)
@@ -35,6 +35,16 @@ export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab'
 	url.hash = '#' + encodeURIComponent(tab)
 	win.history.replaceState(win.history.state, '', url.toString())
 	return anchor === tab ? '' : anchor
+}
+
+/**
+ * Whether the window has an address and a history to rewrite it in.
+ *
+ * @param {Window|undefined} win The window.
+ * @return {boolean} True when it can be rewritten.
+ */
+function canRewriteUrl(win) {
+	return Boolean(win?.location && win.history?.replaceState)
 }
 
 /**

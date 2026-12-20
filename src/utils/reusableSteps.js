@@ -53,6 +53,17 @@ export async function deleteReusableStep({ item }, confirmFn = (question) => win
 	if (!confirmFn(t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, { escape: false }))) {
 		return false
 	}
+	return deleteConfirmedStep(id, name)
+}
+
+/**
+ * Delete a step the admin confirmed, and say how it went.
+ *
+ * @param {string} id The step's id.
+ * @param {string} name The step's name, for the refusal sentence.
+ * @return {Promise<boolean>} True when it was deleted.
+ */
+async function deleteConfirmedStep(id, name) {
 	try {
 		await deleteStep(id)
 		showSuccess(t('dossiq', 'Step deleted.'))

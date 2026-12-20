@@ -142,15 +142,26 @@ export async function caseStatusTargets({ card }) {
 			continue
 		}
 		seen.add(key)
-		const allowed = !transitionIsBlocked(transition)
-		targets.push({
-			key,
-			allowed,
-			reason: allowed
-				? ''
-				: transitionBlockReason(transition)
-					|| t('dossiq', 'Something is holding this case here.'),
-		})
+		targets.push(targetOf(transition, key))
 	}
 	return targets
+}
+
+/**
+ * One column a card may move to, with why it may not when it is blocked.
+ *
+ * @param {object} transition The offered transition.
+ * @param {string} key The status it goes to.
+ * @return {{key: string, allowed: boolean, reason: string}} The target.
+ */
+function targetOf(transition, key) {
+	const allowed = !transitionIsBlocked(transition)
+	return {
+		key,
+		allowed,
+		reason: allowed
+			? ''
+			: transitionBlockReason(transition)
+				|| t('dossiq', 'Something is holding this case here.'),
+	}
 }
