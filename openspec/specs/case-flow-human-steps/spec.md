@@ -158,18 +158,21 @@ The system SHALL NOT create a second task on a re-entry, and SHALL NOT restamp
 when the task was asked.
 
 #### Scenario: A heartbeat delivers a completion whose signal was refused
+@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testAHeartbeatDeliversACompletionWhoseSignalWasRefused (phpunit)
 
 - **GIVEN** a run suspended on an ask, whose task's completion signal the engine's assignee guard refused
 - **WHEN** the heartbeat wakes the run and no signal is in hand
 - **THEN** the node re-reads the task, finds it completed, and the run advances with the answer on its items
 
 #### Scenario: A heartbeat with the task still open parks again on the same task
+@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testAHeartbeatWithTheTasksStillOpenParksAgainOnTheSameTasks (phpunit)
 
 - **GIVEN** a run suspended on an ask whose task is still open
 - **WHEN** the heartbeat wakes the run
 - **THEN** the run suspends again on the same task, no second task is created, and the asked-at time is unchanged
 
 #### Scenario: Only the node whose task was answered advances
+@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testOnlyTheNodeWhoseTaskWasAnsweredAdvances (phpunit)
 
 - **GIVEN** a run parked on two asks and only the first task completed
 - **WHEN** the heartbeat wakes the run
