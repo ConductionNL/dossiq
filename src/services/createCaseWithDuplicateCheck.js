@@ -50,6 +50,21 @@ export const FIELD_REASON = 'duplicateOverrideReason'
 export const FIELD_OVER = 'duplicateOverrideOf'
 
 /**
+ * The headline of the duplicate warning, by the number of matches.
+ *
+ * @param {number} count How many open cases look alike.
+ * @return {string} The headline.
+ */
+function duplicateHeadline(count) {
+	return n(
+		'dossiq',
+		'%n open case looks like this one.',
+		'%n open cases look like this one.',
+		count,
+	)
+}
+
+/**
  * Ask the handler what to do about the matches, in the library's duplicate
  * warning, worded for a case. It is mounted from code because the create
  * flow is the library's create-override, not a page that hosts a dialog.
@@ -73,12 +88,7 @@ export function askAboutDuplicates(state) {
 		rowMeta: duplicateRowMeta(),
 		...duplicateWarningTexts(),
 		fieldLabels: duplicateFieldLabels(),
-		headline: n(
-			'dossiq',
-			'%n open case looks like this one.',
-			'%n open cases look like this one.',
-			state.matches.length,
-		),
+		headline: duplicateHeadline(state.matches.length),
 	})
 }
 
@@ -105,6 +115,18 @@ function duplicateRowMeta() {
  */
 function duplicateWarningTexts() {
 	return {
+		...duplicateWarningTextsPart1(),
+		...duplicateWarningTextsPart2(),
+	}
+}
+
+/**
+ * Part of what duplicateWarningTexts returns.
+ *
+ * @return {object} The part.
+ */
+function duplicateWarningTextsPart1() {
+	return {
 		matchedText: t('dossiq', 'Found on {fields} ({percentage}%)'),
 		eyebrow: t('dossiq', 'New case · possible duplicate'),
 		reasonHint: t(
@@ -116,6 +138,16 @@ function duplicateWarningTexts() {
 			'If the case type does not allow a second case, File it anyway is not offered: open the case it matches or ask a coordinator. Cancel takes you back to the form, with everything you filled in still there.',
 		),
 		title: t('dossiq', 'This case may already exist'),
+	}
+}
+
+/**
+ * Part of what duplicateWarningTexts returns.
+ *
+ * @return {object} The part.
+ */
+function duplicateWarningTextsPart2() {
+	return {
 		blockedText: t(
 			'dossiq',
 			'This case type does not let the same case be filed twice. Open the case it matches, or ask a coordinator.',
