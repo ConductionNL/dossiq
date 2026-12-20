@@ -137,12 +137,24 @@ class CaseRelationController extends Controller {
 			canRead: fn (string $relatedId): bool => $this->caseAccessGuard->allowsRead(caseId: $relatedId, user: $user),
 		);
 
-		if ((string)$this->request->getParam('planned', '') === '1') {
-			$rows = array_merge($rows, $this->caseRelationDetails->plannedRows(planned: $this->plannedOf(caseId: $caseId)));
+		return new JSONResponse(['results' => $this->withPlanned(rows: $rows, caseId: $caseId)]);
+	}//end list()
+
+	/**
+	 * The rows, plus the planned follow-ups when the request asks for them.
+	 *
+	 * @param array  $rows   The described relation rows.
+	 * @param string $caseId Case UUID, already guarded.
+	 *
+	 * @return array The rows to answer with.
+	 */
+	private function withPlanned(array $rows, string $caseId): array {
+		if ((string)$this->request->getParam('planned', '') !== '1') {
+			return $rows;
 		}
 
-		return new JSONResponse(['results' => $rows]);
-	}//end list()
+		return array_merge($rows, $this->caseRelationDetails->plannedRows(planned: $this->plannedOf(caseId: $caseId)));
+	}//end withPlanned()
 
 	/**
 	 * The case's planned follow-ups, or none when flows cannot be read.
