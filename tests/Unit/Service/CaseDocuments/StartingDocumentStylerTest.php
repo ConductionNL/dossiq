@@ -231,6 +231,24 @@ class StartingDocumentStylerTest extends TestCase {
 	}//end tearDown()
 
 	/**
+	 * A declared text replacement whose value is no string is skipped, the organisation's name still changes.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredTextThatIsNoStringIsSkipped(): void {
+		$style = self::declared();
+		$style['texts'] = ['Zuiddrecht' => 42];
+		$parts = self::parts((new StartingDocumentStyler(house: ['name' => 'Gemeente Baarn', 'primary' => '', 'logo' => '']))->apply(
+			content: (string)file_get_contents(self::SHIPPED),
+			style: $style
+		));
+		$all = implode("\n", $parts);
+
+		self::assertStringContainsString('Gemeente Baarn', $all);
+		self::assertStringNotContainsString('42 ', $all);
+	}//end testADeclaredTextThatIsNoStringIsSkipped()
+
+	/**
 	 * Without a temp file to restyle in, the shipped file is handed back as it is.
 	 *
 	 * @return void
