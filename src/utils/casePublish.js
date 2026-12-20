@@ -86,6 +86,38 @@ export function tallyOutcomes(outcomes) {
 }
 
 /**
+ * One phrase per count, each a literal n() call so the l10n scan finds it.
+ */
+const PHRASES = {
+	published: (count) =>
+		n('dossiq', '{count} case published', '{count} cases published', count, {
+			count,
+		}),
+	planned: (count) =>
+		n(
+			'dossiq',
+			'{count} case planned (dry run)',
+			'{count} cases planned (dry run)',
+			count,
+			{ count },
+		),
+	review: (count) =>
+		n(
+			'dossiq',
+			'{count} case needs review',
+			'{count} cases need review',
+			count,
+			{
+				count,
+			},
+		),
+	skipped: (count) =>
+		n('dossiq', '{count} case skipped', '{count} cases skipped', count, {
+			count,
+		}),
+}
+
+/**
  * The counts as phrases: always the published count, the others only when
  * there are any. A dry run in integriq answers every ready case as planned.
  *
@@ -94,68 +126,44 @@ export function tallyOutcomes(outcomes) {
  * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export function tallyPhrases(tally) {
-	const { published, planned = 0, review, skipped } = tally
-	const optional = [
-		planned > 0
-			&& n(
-				'dossiq',
-				'{count} case planned (dry run)',
-				'{count} cases planned (dry run)',
-				planned,
-				{ count: planned },
-			),
-		review > 0
-			&& n(
-				'dossiq',
-				'{count} case needs review',
-				'{count} cases need review',
-				review,
-				{ count: review },
-			),
-		skipped > 0
-			&& n(
-				'dossiq',
-				'{count} case skipped',
-				'{count} cases skipped',
-				skipped,
-				{ count: skipped },
-			),
-	]
-	return [
-		n('dossiq', '{count} case published', '{count} cases published', published, {
-			count: published,
-		}),
-		...optional.filter(Boolean),
-	]
+	return Object.keys(PHRASES)
+		.filter((kind) => kind === 'published' || (tally[kind] ?? 0) > 0)
+		.map((kind) => PHRASES[kind](tally[kind] ?? 0))
+}
+
+/**
+ * The notice when integriq answered nothing at all.
+ *
+ * @return {object} The notice.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+export function noticeOfNothing() {
+	return dialogNotice(
+		'warning',
+		t('dossiq', 'Nothing was published'),
+		t(
+			'dossiq',
+			'integriq has no GitHub connection, or found none of the selected cases.',
+		),
+	)
 }
 
 /**
  * The notice for a finished run, in the nextcloud-vue A1 shape.
  *
  * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
- * @param {number} sent How many cases were sent.
- * @param {number} answered How many outcomes came back.
+ * @param {{sent: number, answered: number}} counts How many cases were sent, and how many outcomes came back.
  * @return {object} The notice.
  * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
  */
-export function noticeOfTally(tally, sent, answered) {
+export function noticeOfTally(tally, { sent, answered }) {
 	if (answered === 0) {
-		return dialogNotice(
-			'warning',
-			t('dossiq', 'Nothing was published'),
-			t(
-				'dossiq',
-				'integriq has no GitHub connection, or found none of the selected cases.',
-			),
-		)
+		return noticeOfNothing()
 	}
 
-	const variant =
-		tally.review > 0 || tally.skipped > 0 || answered < sent
-			? 'warning'
-			: 'success'
+	const complete = tally.review === 0 && tally.skipped === 0 && answered >= sent
 	return dialogNotice(
-		variant,
+		complete ? 'success' : 'warning',
 		t('dossiq', 'Publish to GitHub'),
 		tallyPhrases(tally).join(', '),
 	)
@@ -205,6 +213,45 @@ export async function postBatches(ids) {
 }
 
 /**
+ * The selected ids as non-empty strings.
+ *
+ * @param {Array<string>|undefined} selectedIds The selection.
+ * @return {Array<string>} The ids.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+export function selectedCaseIds(selectedIds) {
+	return (Array.isArray(selectedIds) ? selectedIds : [])
+		.map(String)
+		.filter((id) => id !== '')
+}
+
+/**
+ * Show what a run did, and make the list re-read when cases moved.
+ *
+ * @param {{outcomes: Array<object>, failure: object|null}} run What came back, and the refusal if any.
+ * @param {number} sent How many cases were sent.
+ * @return {{published: number, review: number, skipped: number, planned: number}} The counts.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+export function reportRun({ outcomes, failure }, sent) {
+	const tally = tallyOutcomes(outcomes)
+	if (failure !== null && outcomes.length === 0) {
+		emit('cn:page:notice', { notice: noticeOfError(failure) })
+		return tally
+	}
+
+	emit('cn:page:notice', {
+		notice: noticeOfTally(tally, { sent, answered: outcomes.length }),
+	})
+	if (tally.published > 0 || tally.review > 0) {
+		// The published and the held cases changed their publish fields; the
+		// list re-reads so a second click does not resend what just moved.
+		announceCasesChanged()
+	}
+	return tally
+}
+
+/**
  * Bulk-action handler: publish the selected cases as new GitHub issues.
  *
  * Sends the selection to integriq in batches of {@link PUBLISH_BATCH}. A
@@ -216,28 +263,10 @@ export async function postBatches(ids) {
  * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export async function publishSelectionToGitHub({ selectedIds } = {}) {
-	const ids = (Array.isArray(selectedIds) ? selectedIds : [])
-		.map(String)
-		.filter((id) => id !== '')
+	const ids = selectedCaseIds(selectedIds)
 	if (ids.length === 0) {
 		return null
 	}
 
-	const { outcomes, failure } = await postBatches(ids)
-
-	const tally = tallyOutcomes(outcomes)
-	if (failure !== null && outcomes.length === 0) {
-		emit('cn:page:notice', { notice: noticeOfError(failure) })
-		return tally
-	}
-
-	emit('cn:page:notice', {
-		notice: noticeOfTally(tally, ids.length, outcomes.length),
-	})
-	if (tally.published > 0 || tally.review > 0) {
-		// The published and the held cases changed their publish fields; the
-		// list re-reads so a second click does not resend what just moved.
-		announceCasesChanged()
-	}
-	return tally
+	return reportRun(await postBatches(ids), ids.length)
 }

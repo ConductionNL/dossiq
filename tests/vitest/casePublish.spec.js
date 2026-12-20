@@ -74,8 +74,7 @@ describe('noticeOfTally', () => {
 	it('is a success when every case was published', () => {
 		const notice = publish.noticeOfTally(
 			{ published: 2, review: 0, skipped: 0 },
-			2,
-			2,
+			{ sent: 2, answered: 2 },
 		)
 		expect(notice.variant).toBe('success')
 		expect(notice.text).toBe('2 cases published')
@@ -84,8 +83,7 @@ describe('noticeOfTally', () => {
 	it('warns and names review and skipped cases', () => {
 		const notice = publish.noticeOfTally(
 			{ published: 1, review: 1, skipped: 2 },
-			4,
-			4,
+			{ sent: 4, answered: 4 },
 		)
 		expect(notice.variant).toBe('warning')
 		expect(notice.text).toBe(
@@ -96,23 +94,26 @@ describe('noticeOfTally', () => {
 	it('names the cases a dry run planned', () => {
 		const notice = publish.noticeOfTally(
 			{ published: 0, review: 0, skipped: 0, planned: 2 },
-			2,
-			2,
+			{ sent: 2, answered: 2 },
 		)
 		expect(notice.text).toBe('0 cases published, 2 cases planned (dry run)')
 	})
 
 	it('warns when fewer outcomes came back than cases were sent', () => {
 		expect(
-			publish.noticeOfTally({ published: 1, review: 0, skipped: 0 }, 3, 1)
-				.variant,
+			publish.noticeOfTally(
+				{ published: 1, review: 0, skipped: 0 },
+				{ sent: 3, answered: 1 },
+			).variant,
 		).toBe('warning')
 	})
 
 	it('says nothing was published when integriq answered no outcomes', () => {
 		expect(
-			publish.noticeOfTally({ published: 0, review: 0, skipped: 0 }, 3, 0)
-				.title,
+			publish.noticeOfTally(
+				{ published: 0, review: 0, skipped: 0 },
+				{ sent: 3, answered: 0 },
+			).title,
 		).toBe('Nothing was published')
 	})
 })
