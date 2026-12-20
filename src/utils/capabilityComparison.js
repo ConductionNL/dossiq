@@ -261,8 +261,9 @@ function longUtcDateOrRaw(iso, locale) {
  * @spec openspec/specs/features-roadmap/spec.md#requirement-the-comparison-must-state-its-own-limits
  */
 export function behindEveryRival(data) {
-	const self = (data?.systems ?? []).find((system) => system.isSelf)
-	const rivals = (data?.systems ?? []).filter((system) => !system.isSelf)
+	const systems = data?.systems ?? []
+	const self = systems.find((system) => system.isSelf)
+	const rivals = systems.filter((system) => !system.isSelf)
 	if (!self || rivals.length === 0) {
 		return []
 	}

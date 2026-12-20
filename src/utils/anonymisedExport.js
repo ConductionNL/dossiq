@@ -52,14 +52,7 @@ export function anonymisedCsv(cases) {
 	if (rows.length === 0) {
 		return ''
 	}
-	const columns = []
-	for (const row of rows) {
-		for (const key of Object.keys(row)) {
-			if (!columns.includes(key)) {
-				columns.push(key)
-			}
-		}
-	}
+	const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))]
 	const lines = [columns.map(csvCell).join(',')]
 	for (const row of rows) {
 		lines.push(columns.map((key) => csvCell(row[key])).join(','))
