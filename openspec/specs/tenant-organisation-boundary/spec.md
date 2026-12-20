@@ -118,6 +118,7 @@ SHALL stay declared as the read-only audit anchor. No other property SHALL carry
 - **AND** the `tenant` schema SHALL be declared and described as the read-only audit anchor
 
 #### Scenario: A migrated tenant's audit history keeps resolving
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAMandateDecisionForAMigratedTenantStillAnchorsToItsTenantObject (phpunit)
 - **GIVEN** a migrated tenant whose tenant object is stored and whose Organisation carries the same uuid
 - **WHEN** `MandateValidationMiddleware` records a mandate decision for it after the admin store is gone
 - **THEN** `TenantAuditTrailService` SHALL write the row against that tenant object and answer `persisted: true`
@@ -140,6 +141,7 @@ SHALL stay declared as the read-only audit anchor. No other property SHALL carry
 tenant. It SHALL NOT fall back to the local `tenant` schema.
 
 #### Scenario: No Organisation means no tenant
+@e2e exclude covered by tests/Unit/Service/TenantOrganisationResolverTest.php::testATenantIdWithNoOrganisationResolvesToNothing (phpunit)
 - **GIVEN** a tenant id with no Organisation in OpenRegister
 - **WHEN** `TenantContextMiddleware` resolves it
 - **THEN** the resolver SHALL answer `null` and the request context SHALL stay unbound
@@ -188,6 +190,7 @@ entries against that anchor, and SHALL write no row and answer `persisted: false
 - **AND** the onboarding steps SHALL be written after it
 
 #### Scenario: A new tenant's audit entry lands on its anchor
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAMandateDecisionForANewTenantAnchorsOnItsOnboardingAnchor (phpunit)
 - **GIVEN** that Organisation with its anchor, and a member making a write the mandate matrix checks
 - **WHEN** `MandateValidationMiddleware` records the decision
 - **THEN** `TenantAuditTrailService` SHALL write the row against the anchor and answer `persisted: true`

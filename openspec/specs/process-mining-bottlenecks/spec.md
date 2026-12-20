@@ -170,6 +170,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `200 OK` with the report JSON body
 
 #### Scenario: A coordinator receives the report
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportAllowsACoordinator (phpunit)
 - **GIVEN** an authenticated user in the `dossiq-coordinators` group (not an
   NC admin, not in `controllers`)
 - **WHEN** they call `GET /api/reports/process-mining` or

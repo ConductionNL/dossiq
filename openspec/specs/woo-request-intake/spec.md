@@ -81,6 +81,7 @@ from pipelinq alike".
 - **THEN** the case MUST be the same kind of case, for the same resident, with the dossier's items as case objects
 
 #### Scenario: A request without a dossier
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testARequestWithoutADossier (phpunit)
 - **GIVEN** no `collectionId`
 - **WHEN** `start()` runs
 - **THEN** the case MUST be opened without case objects
