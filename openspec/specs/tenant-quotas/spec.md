@@ -40,6 +40,7 @@ The system SHALL enforce quotas atomically per request with warn/throttle/block 
 - **AND** the tenant admin SHALL receive an upgrade-prompt email
 
 #### Scenario: Soft-limit warning at 80%
+@e2e exclude covered by tests/Unit/Listener/QuotaConsumptionListenerTest.php::testCrossingTheSoftLimitNotifiesTheAdministratorsOnce (phpunit)
 
 - **GIVEN** softLimitWarningPercent=80 on a 100-case quota
 - **WHEN** the tenant reaches 80 cases

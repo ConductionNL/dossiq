@@ -991,6 +991,7 @@ The resident's case page SHALL mount portaliq's case screen with `display: outco
 The `caseSteps` and `caseDocuments` provider methods SHALL read the case and its documents as the system and without RBAC or multitenancy, so the answer does not depend on who is signed in. Portaliq proves the case is the reader's, or one they hold a mandate for, before it asks.
 
 #### Scenario: A mandated reader sees where the case stands
+@e2e exclude covered by tests/Unit/Portal/PortalCaseStepsTest.php::testAMandatedReaderGetsTheStepsOfTheCase (phpunit)
 - **GIVEN** Linda, signed in as herself, holds a mandate from Henk
 - **WHEN** she opens Henk's case on the portal
 - **THEN** "Waar staat uw aanvraag?" lists the case type's public steps, with the current one marked

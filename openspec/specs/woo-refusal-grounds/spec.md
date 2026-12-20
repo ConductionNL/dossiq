@@ -55,6 +55,7 @@ retire.
 - **THEN** it SHALL appear under 5.1.2.e in the tree
 
 #### Scenario: A handler cannot change the list
+@e2e exclude covered by tests/Unit/Settings/DisclosureRefusalGroundsSeedTest.php::testAHandlerCannotWriteAGround (phpunit)
 - **GIVEN** a case handler who is not an administrator
 - **WHEN** they try to edit a ground through the OpenRegister API
 - **THEN** OpenRegister SHALL refuse the write with 403
