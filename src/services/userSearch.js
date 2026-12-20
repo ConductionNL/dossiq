@@ -23,23 +23,44 @@ const SHARE_TYPE_USER = 0
  * @spec openspec/specs/advice-management/spec.md
  */
 export async function searchUsers(term) {
+	return searchSharees(term, SHARE_TYPE_USER, 'users')
+}
+
+/**
+ * The sharees of one type whose name or id matches what was typed.
+ *
+ * @param {string} term What was typed.
+ * @param {number} shareType The sharee type asked for.
+ * @param {string} key The key the answer lists them under (`users` or `groups`).
+ * @return {Promise<Array<{id: string, label: string}>>} The sharees; none for a short term or a failed search.
+ */
+async function searchSharees(term, shareType, key) {
 	const search = String(term ?? '').trim()
 	if (search.length < 2) {
 		return []
 	}
 	try {
 		const { data } = await axios.get(generateOcsUrl('apps/files_sharing/api/v1/sharees'), {
-			params: { search, itemType: 'file', perPage: 20, shareType: [SHARE_TYPE_USER], format: 'json' },
+			params: { search, itemType: 'file', perPage: 20, shareType: [shareType], format: 'json' },
 		})
-		const result = data?.ocs?.data ?? {}
-		const users = [...(result.exact?.users ?? []), ...(result.users ?? [])]
-
-		return users
-			.filter((entry) => entry?.value?.shareType === SHARE_TYPE_USER && entry.value.shareWith)
-			.map((entry) => ({ id: String(entry.value.shareWith), label: String(entry.label || entry.value.shareWith) }))
+		return shareesOf(data?.ocs?.data ?? {}, shareType, key)
 	} catch {
 		return []
 	}
+}
+
+/**
+ * The sharees of one type in a sharee answer, exact matches first.
+ *
+ * @param {object} result The answer's `ocs.data`.
+ * @param {number} shareType The sharee type asked for.
+ * @param {string} key The key the answer lists them under.
+ * @return {Array<{id: string, label: string}>} The sharees with a type and an id.
+ */
+function shareesOf(result, shareType, key) {
+	return [...(result.exact?.[key] ?? []), ...(result[key] ?? [])]
+		.filter((entry) => entry?.value?.shareType === shareType && entry.value.shareWith)
+		.map((entry) => ({ id: String(entry.value.shareWith), label: String(entry.label || entry.value.shareWith) }))
 }
 
 const SHARE_TYPE_GROUP = 1
@@ -57,21 +78,5 @@ const SHARE_TYPE_GROUP = 1
  * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
  */
 export async function searchGroups(term) {
-	const search = String(term ?? '').trim()
-	if (search.length < 2) {
-		return []
-	}
-	try {
-		const { data } = await axios.get(generateOcsUrl('apps/files_sharing/api/v1/sharees'), {
-			params: { search, itemType: 'file', perPage: 20, shareType: [SHARE_TYPE_GROUP], format: 'json' },
-		})
-		const result = data?.ocs?.data ?? {}
-		const groups = [...(result.exact?.groups ?? []), ...(result.groups ?? [])]
-
-		return groups
-			.filter((entry) => entry?.value?.shareType === SHARE_TYPE_GROUP && entry.value.shareWith)
-			.map((entry) => ({ id: String(entry.value.shareWith), label: String(entry.label || entry.value.shareWith) }))
-	} catch {
-		return []
-	}
+	return searchSharees(term, SHARE_TYPE_GROUP, 'groups')
 }

@@ -54,17 +54,25 @@ export async function checkForDuplicates(candidate) {
 			),
 			candidate,
 		)
-		const data = response?.data || {}
-		const matches = Array.isArray(data.matches) ? data.matches : []
-
-		return {
-			matches,
-			total: Number.isFinite(data.total) ? data.total : matches.length,
-			threshold: Number.isFinite(data.threshold) ? data.threshold : 0,
-			checked: true,
-		}
+		return checkedAnswer(response?.data || {})
 	} catch {
 		return empty
+	}
+}
+
+/**
+ * The checked answer for what the platform returned.
+ *
+ * @param {object} data The platform's answer body.
+ * @return {{matches: Array<object>, total: number, threshold: number, checked: boolean}} The answer.
+ */
+function checkedAnswer(data) {
+	const matches = Array.isArray(data.matches) ? data.matches : []
+	return {
+		matches,
+		total: Number.isFinite(data.total) ? data.total : matches.length,
+		threshold: Number.isFinite(data.threshold) ? data.threshold : 0,
+		checked: true,
 	}
 }
 
