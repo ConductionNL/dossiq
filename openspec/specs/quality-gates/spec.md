@@ -91,6 +91,7 @@ parent with a surface, and no reason-bearing allowlist entry naming the
 change that surfaces it or the app that reads it.
 
 #### Scenario: A new schema without a surface fails
+@e2e exclude covered by tests/Unit/Architecture/SchemaHasSurfaceTest.php::testAnOrphanInAFixtureRegisterIsFound (phpunit)
 
 - **GIVEN** a register fragment declaring schema `orphan`
 - **WHEN** the test runs

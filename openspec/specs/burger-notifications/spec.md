@@ -311,6 +311,7 @@ Every date dossiq prints in a letter to an applicant (receipt, extension, notice
 A letter to a requester (the receipt, an extension notice, a transfer notice) SHALL name the case by the case number its caller passes as the kenmerk, in the title and in the body. It SHALL fall back to the term instance's case link only when the caller passes no kenmerk. It SHALL NOT show a case UUID when the case carries a number.
 
 #### Scenario: The receipt names the case number when the term links the case by UUID
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testTheReceiptNamesTheCaseNumberNotTheTermsCaseLink (phpunit)
 - **GIVEN** a case with identifier `2026-0117` and a bound term whose `case` is the case UUID
 - **WHEN** the acknowledgement of receipt is sent
 - **THEN** the title SHALL read "Ontvangstbevestiging zaak 2026-0117"
@@ -348,11 +349,13 @@ A case type's `acknowledgement` declaration MAY set `emailCopy: true`. When it d
 - **AND** the case records two outbound messages, one per channel
 
 #### Scenario: A case type without the declaration sends one message
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeDeclaresAnEmailCopy (phpunit)
 - **GIVEN** a case type that does not declare `emailCopy`
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** no e-mail is sent
 
 #### Scenario: A copy without an address does not undo the receipt
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACopyThatIsNotSentLeavesTheDutyMet + tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAnEmailCopyWithoutAnAddressIsRecordedAsNotSent (phpunit)
 - **GIVEN** a case type that declares `emailCopy` and a case without an e-mail address
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** the duty is met and the copy is recorded as not sent
@@ -447,6 +450,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 
 
 #### Scenario: No transport answers, so nothing reads as sent
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testOnlyABsnWithoutIntegriqIsNotSentWithIntegriqMissing (phpunit)
 - **GIVEN** a Woo case whose requester has only a BSN, and an instance without integriq
 - **WHEN** dossiq sends the acknowledgement of receipt
 - **THEN** the delivery result SHALL have `status` `not-sent` and reason code `integriq-missing`
@@ -459,6 +463,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **THEN** the delivery result SHALL have `status` `sent`, channel `digital-post` and `messageId` `ip-123`
 
 #### Scenario: A beschikking no transport took stays not sent
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testABeschikkingNoTransportTookIsNotMarkedSent + ::testASentBeschikkingCarriesTheTransportsMessageId (phpunit)
 - **GIVEN** a signed beschikking whose requester has no portal subject, no BSN and no e-mail address
 - **WHEN** a handler sends it
 - **THEN** the beschikking SHALL stay `signed`, with no objection term started
@@ -466,6 +471,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **AND** a beschikking a transport took SHALL store that transport's channel and message id under `dispatch`
 
 #### Scenario: The old router cannot fake a send
+@e2e exclude covered by tests/Unit/Architecture/OldNoticeRouterIsGoneTest.php::testTheOldRouterNoLongerExists (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `BerichtenboxRoutingService` is asked to route a notice
 - **THEN** it SHALL NOT return a `messageId` or a `sentOn`, or it SHALL no longer exist
@@ -489,12 +495,14 @@ that went into the portal inbox SHALL NOT also be sent as digital post by dossiq
 forwards inbox messages to the message box through `PortalMessageBoxRecipient` (no double send).
 
 #### Scenario: A portal requester gets the notice in the portal inbox
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAPortalRequesterGetsAPortalMessageAndNoDigitalPost (phpunit)
 - **GIVEN** a Woo case started from the portal, with `portalSubject` set, and portaliq installed
 - **WHEN** dossiq sends the acknowledgement
 - **THEN** a `portaalBericht` addressed to that `portalSubject` SHALL exist with the acknowledgement text
 - **AND** the delivery result SHALL be `sent` with channel `portal-inbox` and that `portaalBericht` uuid
 
 #### Scenario: E-mail when digital post refuses
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAnIntegriqRefusalFallsThroughToEmailAndIsListedAsTried (phpunit)
 - **GIVEN** a requester with a BSN and an e-mail address, and integriq refusing with `digital-post-source-unset`
 - **WHEN** dossiq sends the information request
 - **THEN** the notice SHALL go out by e-mail and the result SHALL be `sent` with channel `email`
@@ -516,6 +524,7 @@ holding the reason sentence. A public timeline entry saying the acknowledgement 
 timeline entry SHALL say it was not sent and why.
 
 #### Scenario: The duty is not recorded as met when nothing went out
+@e2e exclude covered by tests/Unit/BackgroundJob/AcknowledgementDispatchJobSystemScopeTest.php::testThreeUnsentAttemptsLeaveTheDutyUnmet + tests/Unit/Service/AcknowledgementDutyTest.php::testNoPublicSentLineWhenNothingWentOut (phpunit)
 - **GIVEN** a new Woo case whose requester has no reachable channel
 - **WHEN** `AcknowledgementDispatchJob` runs all three attempts
 - **THEN** `acknowledgementDuty.status` SHALL be `unmet` and `lastError` SHALL name the missing channel
@@ -523,12 +532,14 @@ timeline entry SHALL say it was not sent and why.
 - **AND** an internal timeline entry SHALL say it was not sent, with the reason
 
 #### Scenario: The duty is met when the acknowledgement went out
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic (phpunit)
 - **GIVEN** a new Woo case from the portal and portaliq installed
 - **WHEN** `AcknowledgementDispatchJob` runs
 - **THEN** `acknowledgementDuty.status` SHALL be `met` with the channel `portal-inbox`
 - **AND** the public timeline SHALL carry `Ontvangstbevestiging verzonden` with the same `sentAt` as the delivery result
 
 #### Scenario: A handler records another way
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAHandlerCanRecordThatItWasMetAnotherWay (phpunit)
 - **GIVEN** a case whose duty reads `unmet`
 - **WHEN** the handler records that receipt was confirmed by phone, with that sentence
 - **THEN** the duty SHALL be `met` with `metHow` holding that sentence, as today
@@ -571,6 +582,7 @@ once per extension.
 - **AND** the case SHALL store the extension notice with status `sent`
 
 #### Scenario: The extension notice could not go out
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testAnUnsentExtensionNoticeIsReportedButTheExtensionStands (phpunit)
 - **GIVEN** a Woo case with no reachable channel
 - **WHEN** the handler extends the term with a reason
 - **THEN** the term SHALL be extended

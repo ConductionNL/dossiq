@@ -31,6 +31,7 @@ The set SHALL hold seventeen intake log entries with outcome `inbox`, each from 
 open case of the set by its number; the other eleven SHALL name no case number.
 
 #### Scenario: Postvak
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtDashboardDataTest.php::testTheInboxHoldsSeventeenUnroutedMessages (phpunit)
 
 - **GIVEN** the set installed today
 - **THEN** the inbox lists seventeen messages, six under "Looks like a case" and eleven under "No case"

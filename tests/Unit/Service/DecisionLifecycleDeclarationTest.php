@@ -138,6 +138,23 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 	}//end testEveryFrozenFieldIsAPropertyOfTheSchema()
 
+	/**
+	 * The freeze is a per-state guard, never a readOnly property flag: a flag
+	 * would freeze the content from creation and make a draft unwritable.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testNoContentFieldCarriesAReadOnlyFlag(): void {
+		$properties = $this->schema()['properties'];
+		$states = $this->schema()['x-openregister-lifecycle']['states'];
+		$this->assertArrayNotHasKey('draft', $states, 'a draft is not frozen');
+		foreach (DecisionMovesInterface::CONTENT_FIELDS as $field) {
+			$this->assertNotTrue($properties[$field]['readOnly'] ?? false, $field);
+		}
+	}//end testNoContentFieldCarriesAReadOnlyFlag()
+
 	public function testTheWriteOnceFieldsAreImmutable(): void {
 		$properties = $this->schema()['properties'];
 		foreach (DecisionMovesInterface::WRITE_ONCE_FIELDS as $field) {

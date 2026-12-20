@@ -12,12 +12,14 @@ a note is added on it, when a `caseDocument`, `customerContact` or `contactmomen
 completed, and when a case is created without one. A case save that leaves the status unchanged SHALL NOT set it.
 
 #### Scenario: A nightly re-save
+@e2e exclude covered by tests/Unit/Listener/CaseLastActivityListenerTest.php::testASaveThatKeepsTheStatusIsNotWork (phpunit)
 
 - **GIVEN** a case last worked on 12 days ago
 - **WHEN** the nightly rematerialisation re-saves it with its status unchanged
 - **THEN** its `lastActivityAt` stays 12 days ago
 
 #### Scenario: A note
+@e2e exclude covered by tests/Unit/Listener/CaseLastActivityListenerTest.php::testANewNoteStampsTheObjectItIsOn (phpunit)
 
 - **WHEN** a handler adds a note on the case
 - **THEN** its `lastActivityAt` is now

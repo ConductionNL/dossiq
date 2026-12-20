@@ -12,6 +12,7 @@ Checks a user's tenant role against the tenant's mandaat-matrix for each mandate
 The system SHALL check a user's tenant role against the tenant's mandaat-matrix for each mandate-requiring action, allowing or denying with an audit-logged result, and SHALL fail closed when the matrix cannot be resolved.
 
 #### Scenario: Authorised action proceeds
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareEdgeTest.php::testAnAllowedDecisionWritesItsAuditRow (phpunit)
 
 - **GIVEN** User-A has eHerkenning role "case_handler" on tenant A
 - **WHEN** they attempt to update a case (PATCH /api/cases/{id})
@@ -20,6 +21,7 @@ The system SHALL check a user's tenant role against the tenant's mandaat-matrix 
 - **AND** the decision SHALL be recorded in the audit trail
 
 #### Scenario: Unauthorised action blocked
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareEdgeTest.php::testADeniedDecisionIsAuditedThenRefusedWithItsReason (phpunit)
 
 - **GIVEN** User-A has role "Behandelaar" without status-transition rights
 - **WHEN** they attempt to transition a case from "In behandeling" → "Beschikking opgesteld"
@@ -28,6 +30,7 @@ The system SHALL check a user's tenant role against the tenant's mandaat-matrix 
 - **AND** the denial SHALL be recorded in the audit trail
 
 #### Scenario: Fail closed on unresolved matrix
+@e2e exclude covered by tests/Unit/Service/TenantAuthenticationServiceTest.php::testValidateMandateMatrixFailsClosedWhenOrUnavailable (phpunit)
 
 - **GIVEN** a tenant has no mandaat-matrix configured or the mandate service errors
 - **WHEN** a mandate-requiring action is attempted

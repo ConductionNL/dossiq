@@ -145,6 +145,7 @@ test.afterAll(async () => {
 
 test.describe('what a case must answer before it exists', () => {
 	// @e2e openspec/specs/semantic-case-intake/spec.md#a-case-cannot-be-created-without-its-channel
+	// @e2e semantic-case-intake::a-case-cannot-be-created-without-its-channel
 	test('a case cannot be created without its channel', async () => {
 		const response = await api.post(CASE_URL, {
 			headers: { requesttoken: token },
@@ -160,6 +161,7 @@ test.describe('what a case must answer before it exists', () => {
 	})
 
 	// @e2e openspec/specs/semantic-case-intake/spec.md#the-confidentiality-is-asked-for-at-creation
+	// @e2e semantic-case-intake::the-confidentiality-is-asked-for-at-creation
 	test('the confidentiality is asked for at creation', async ({ page }) => {
 		trackDossiqErrors(page)
 		const response = await api.get(requirementsUrl(declaringCaseTypeId), {
@@ -201,6 +203,7 @@ test.describe('what a case must answer before it exists', () => {
 
 test.describe('the classification that is an access rule', () => {
 	// @e2e openspec/specs/semantic-case-intake/spec.md#an-unclassified-case-is-not-created
+	// @e2e semantic-case-intake::an-unclassified-case-is-not-created
 	test('an unclassified case is not created', async () => {
 		const response = await api.post(CASE_URL, {
 			headers: { requesttoken: token },
@@ -215,6 +218,7 @@ test.describe('the classification that is an access rule', () => {
 	})
 
 	// @e2e openspec/specs/semantic-case-intake/spec.md#the-four-facets-are-recorded-when-declared
+	// @e2e semantic-case-intake::the-four-facets-are-recorded-when-declared
 	test('the four facets are recorded when declared', async () => {
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} classified`,
@@ -249,6 +253,7 @@ test.describe('the classification that is an access rule', () => {
 
 test.describe('who may be assigned at creation', () => {
 	// @e2e openspec/specs/kcc-routing/spec.md#the-picker-offers-only-the-declared-groups
+	// @e2e kcc-routing::the-picker-offers-only-the-declared-groups
 	test('the picker offers only the declared groups', async () => {
 		const response = await api.get(requirementsUrl(narrowedCaseTypeId), {
 			headers: { requesttoken: token },
@@ -263,6 +268,7 @@ test.describe('who may be assigned at creation', () => {
 	})
 
 	// @e2e openspec/specs/kcc-routing/spec.md#the-api-refuses-a-group-the-picker-never-offered
+	// @e2e kcc-routing::the-api-refuses-a-group-the-picker-never-offered
 	test('the API refuses a group the picker never offered', async () => {
 		const response = await api.post(CASE_URL, {
 			headers: { requesttoken: token },
@@ -313,6 +319,7 @@ test.describe('a refused case goes somewhere, per Awb 2:3', () => {
 	})
 
 	// @e2e openspec/specs/kcc-routing/spec.md#a-refused-case-is-not-a-lost-case
+	// @e2e kcc-routing::a-refused-case-is-not-a-lost-case
 	test('a refused case is not a lost case', async ({ page }) => {
 		trackDossiqErrors(page)
 		const seeded = await seedCase(api, token, {

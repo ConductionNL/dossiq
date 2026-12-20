@@ -10,6 +10,7 @@ What dossiq does for generate fills per template. The requirements were first wr
 The template library SHALL list each template's `fills`, an empty list when it names none.
 
 #### Scenario: the adjournment letter
+@e2e exclude covered by tests/Unit/Service/TemplateLibraryFillsTest.php::testTheAdjournmentLetterListsWhatItFillsIn (phpunit)
 - THEN Verdagingsbrief lists the decision deadline and the adjournment
 
 ### Requirement: The generate dialog shows what the chosen template fills in
@@ -25,6 +26,7 @@ The generate dialog SHALL list, under the addressee and the case, each fill of t
 The template list SHALL answer each template's `notes` (strings, empty when the template has none).
 
 #### Scenario: Woo decision
+@e2e exclude covered by tests/Unit/Service/TemplateLibraryFillsTest.php::testTheWooDecisionTemplatesCarryTheirNotes (phpunit)
 
 - **WHEN** the generate dialog lists the templates
 - **THEN** the Woo decision templates carry their note about the objection period

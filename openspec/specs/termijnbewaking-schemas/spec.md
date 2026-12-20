@@ -193,6 +193,7 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testATermEndingOnKoningsdagRunsToTheNextOrdinaryDay (phpunit)
 
 - **GIVEN** a bekendmaking six weeks before 27 April
 - **WHEN** `ObjectionTermDates::computeTermijn()` runs with the roll on
@@ -307,6 +308,7 @@ case's term SHALL be recorded on the case.
 - **THEN** each SHALL receive its own municipality's term
 
 #### Scenario: The fallback is the case type
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testAnOrganisationThatDeclaresNothingFallsBackToTheCaseType (phpunit)
 
 - **GIVEN** an organisation that declares no term for a case type
 - **WHEN** a case is created there
@@ -345,6 +347,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the end date SHALL move by the same amount on resuming
 
 #### Scenario: A quarter of the term means two different dates
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testAQuarterOfTwoTermsIsTwoDifferentOffsets (phpunit)
 
 - **GIVEN** a threshold declared at 25 per cent of the term
 - **WHEN** it is armed on a six-week term and on a twenty-six-week term
@@ -359,6 +362,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the threshold date SHALL be recomputed from the new term
 
 #### Scenario: A ladder may mix days and shares
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testALadderMixesDaysAndShares (phpunit)
 
 - **GIVEN** a ladder with a threshold at 50 per cent and one at two days before the end
 - **WHEN** the timer is armed

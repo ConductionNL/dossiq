@@ -42,6 +42,7 @@ The system SHALL integrate Decidesk for contract e-signature and complete the co
 The system SHALL validate mandatory prerequisites before activating a tenant.
 
 #### Scenario: Go-live blocked on missing prerequisites
+@e2e exclude covered by tests/Unit/Service/TenantOnboardingServiceTest.php::testValidateGoLiveNamesWhatIsMissing (phpunit)
 
 - **GIVEN** a tenant lacks a tenant_admin user
 - **WHEN** go-live is requested

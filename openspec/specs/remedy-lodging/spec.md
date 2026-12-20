@@ -11,6 +11,7 @@ The case lifecycle menu offers the legal remedies the case type declares, and lo
 and description the case type gives it, `available: false` and a reason until a decision of the case was made known.
 
 #### Scenario: Before the decision
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseRemedyChoicesTest.php::testTheObjectionWaitsForADecisionMadeKnown (phpunit)
 
 - **GIVEN** a Woo request without a decision made known
 - **THEN** `remedies` holds `objection`, "Bezwaar registreren", not available, with the reason
@@ -49,6 +50,7 @@ case type it opens are configuration on the case type.
 - **AND** an objection record SHALL link that case and the decision
 
 #### Scenario: No decision, nothing to lodge against
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testNoDecisionAnswers409AndCreatesNothing (phpunit)
 - **GIVEN** a case without a decision
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer 409 and no case SHALL be opened
@@ -77,16 +79,19 @@ art. 6:11). A decision without any of the three dates, or a case type without a 
 as timely.
 
 #### Scenario: A timely remedy
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATimelyObjection (phpunit)
 - **GIVEN** a decision made known on 2026-11-02 and a term of 42 days
 - **WHEN** a remedy received on 2026-12-14 is lodged
 - **THEN** `isTimely` SHALL be true
 
 #### Scenario: A late remedy is registered and marked
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testALateObjectionIsRegisteredAndMarked (phpunit)
 - **GIVEN** a decision made known on 2026-11-02 and a term of 42 days
 - **WHEN** a remedy received on 2026-12-15 is lodged
 - **THEN** the case SHALL be opened and `isTimely` SHALL be false
 
 #### Scenario: A term that ends in a weekend
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATermEndingInAWeekendRunsToTheNextWorkingDay (phpunit)
 - **GIVEN** a decision made known on 2026-11-07 and a term of 42 days, which ends on Saturday 2026-12-19
 - **WHEN** a remedy received on Monday 2026-12-21 is lodged
 - **THEN** `isTimely` SHALL be true

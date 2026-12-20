@@ -104,6 +104,7 @@ test.describe('case type field vocabulary', () => {
 	}
 
 	// @e2e openspec/specs/property-definition-management/spec.md#an-administrator-declares-a-set-valued-answer
+	// @e2e property-definition-management::an-administrator-declares-a-set-valued-answer
 	test('an administrator declares a set-valued answer', async ({
 		page,
 		request,
@@ -123,6 +124,7 @@ test.describe('case type field vocabulary', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#a-document-is-the-value-of-a-field
+	// @e2e property-definition-management::a-document-is-the-value-of-a-field
 	test('a document is the value of a field', async ({ page, request }) => {
 		const name = `${RUN_PREFIX} Situatietekening`
 		await addField(page, name, async (dialog) => {
@@ -133,6 +135,7 @@ test.describe('case type field vocabulary', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#a-multi-line-text-field-is-declared
+	// @e2e property-definition-management::a-multi-line-text-field-is-declared
 	test('a multi-line text field is declared', async ({ page, request }) => {
 		const name = `${RUN_PREFIX} Toelichting`
 		await addField(page, name, async (dialog) => {

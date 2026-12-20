@@ -35,6 +35,7 @@ The system SHALL seed the complete 16-cell LHSO matrix (Gedrag A–D × Gevolgen
 - **THEN** all 16 LHSO matrix cells SHALL be queryable, each with a suggested intervention (e.g. Advies, Bestuurlijke waarschuwing, Aanzegging, Dwangsom)
 
 #### Scenario: LHSO seed is idempotent
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testARerunUpdatesTheExistingTable (phpunit)
 
 - **WHEN** the LHSO repair step runs a second time
 - **THEN** no duplicate matrix cells SHALL be created

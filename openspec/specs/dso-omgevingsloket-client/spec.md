@@ -20,5 +20,6 @@ Dossiq SHALL NOT expose an endpoint that receives a DSO Omgevingsloket verzoek. 
 @e2e exclude backend route table; covered by DsoIntakeHasOnePathTest, no browser surface
 
 #### Scenario: No dossiq route takes a STAM payload
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoRouteTakesAStamPayload (phpunit)
 - WHEN the route table of dossiq is read
 - THEN no route SHALL name the DSO intake controller or a `/dso/intake` path

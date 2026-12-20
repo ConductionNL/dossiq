@@ -95,6 +95,7 @@ fail an upgrade.
 - **AND** running the upgrade again does not duplicate them
 
 #### Scenario: A failed replay does not fail the upgrade
+@e2e exclude covered by tests/Unit/Repair/MigrateAiOversightToHermiqTest.php::testThrowingDelegationIsContained and tests/Unit/Repair/MigrateAiOversightToHermiqTest.php::testDeclinedEntriesAreCountedAsSkipped (phpunit)
 
 - **GIVEN** hermiq is absent or its register is unreachable
 - **WHEN** the repair step runs

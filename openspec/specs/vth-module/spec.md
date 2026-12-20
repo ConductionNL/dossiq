@@ -474,6 +474,7 @@ The system MUST map DSO verzoek data fields to Dossiq case properties.
 The system SHALL offer a Supervision plan page that shows a year's plan as board DqSupervisionPlan draws it: the planned, completed and cancelled inspections in total and per category, the completion share, the capacity against the demand, a quarterly overview and the planned inspections on a map. Completed and cancelled SHALL be counted from the inspection records, not stored on the plan.
 
 #### Scenario: The plan shows its progress per category
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testThePlanShowsItsProgressPerCategory (phpunit)
 
 - **GIVEN** the 2026 plan with 40 hospitality, 60 construction and 50 environment inspections planned
 - **AND** 15 hospitality, 22 construction and 18 environment inspections completed
@@ -482,6 +483,7 @@ The system SHALL offer a Supervision plan page that shows a year's plan as board
 - **AND** a bar per category reading "15 of 40", "22 of 60" and "18 of 50"
 
 #### Scenario: A completed inspection counts at once
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionPlanProgressTest.php::testACompletedInspectionCountsAtOnce (phpunit)
 
 - **GIVEN** the 2026 plan and a construction inspection that is still planned
 - **WHEN** the inspector completes that inspection
@@ -492,6 +494,7 @@ The system SHALL offer a Supervision plan page that shows a year's plan as board
 "Suggest a schedule" SHALL propose inspection dates from the frequency per risk profile and the available capacity, and SHALL show the proposal for approval before any inspection is planned.
 
 #### Scenario: The proposal waits for approval
+@e2e exclude covered by tests/Unit/Service/Inspection/SupervisionScheduleProposalTest.php::testTheProposalShowsDatesPerCategoryAndWritesNothing (phpunit)
 
 - **GIVEN** the 2026 plan with capacity 1,600 hours
 - **WHEN** the supervisor chooses Suggest a schedule

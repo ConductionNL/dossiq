@@ -89,6 +89,7 @@ accepting data.
 - **AND** the result MUST name it as refused
 
 #### Scenario: A mixed item installs the half it may
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testAMixedItemInstallsOnlyTheConfigurationHalf (phpunit)
 
 - **GIVEN** a marketplace item carrying a `caseType` and a `task`
 - **WHEN** it is installed

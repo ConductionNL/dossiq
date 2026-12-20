@@ -39,6 +39,7 @@ The system SHALL expose authorization-checked REST endpoints for termijn, ingebr
 - **AND** input SHALL be validated and errors returned with appropriate HTTP status (400/401/403/404/409)
 
 #### Scenario: Unauthorized case access is rejected
+@e2e exclude covered by tests/Unit/Controller/AccruingAmountControllerAuthzTest.php::testUnrelatedCallerIsRefusedAndTheServicesAreNeverReached (phpunit)
 
 - **GIVEN** a handler without access to a given case
 - **WHEN** they call a case-scoped dwangsom or termijn endpoint for that case

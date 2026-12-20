@@ -25,6 +25,7 @@ A daily-accruing amount (the Awb 4:17 penalty) is a stored OpenRegister calculat
 `AccruingAmountSettler::settle()` SHALL write `stoppedOn` (keeping an earlier one) and the new status, and SHALL lock the amount OpenRegister materialised on that save into the definitive field.
 
 #### Scenario: A decision stops the penalty
+@e2e exclude covered by tests/Unit/Service/Money/AccruingAmountSettlerTest.php::testADecisionStopsThePenaltyAndLocksItsAmount (phpunit)
 
 - GIVEN a running penalty that accrued 11500
 - WHEN the decision is filed on 2026-04-03
@@ -46,6 +47,7 @@ settling one already settled with the same status answers it unchanged. A made-u
 - THEN it answers 409 `no-objection-lodged` and the penalty still reads `gestopt-wegens-decision` and 50000
 
 #### Scenario: Settling a reconsidered amount
+@e2e exclude covered by tests/Unit/Service/Money/AccruingAmountSettlerTest.php::testSettlingAReconsideredPenaltyKeepsItsDecidedAmount (phpunit)
 
 - GIVEN a penalty reconsidered after an objection to 30000 (status `completed`)
 - WHEN `POST /api/accruing-amounts/{id}/settle` is called

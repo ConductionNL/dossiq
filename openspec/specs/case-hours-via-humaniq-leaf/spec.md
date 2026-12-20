@@ -38,6 +38,7 @@ the same case, beside the total those hours land in.
   renders (ADR-113)
 
 #### Scenario: No cross-app register query survives
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoManifestQueriesTheHumaniqRegister (phpunit)
 
 - **WHEN** `src/manifest.json` is searched for `"register": "humaniq"`
 - **THEN** there SHALL be no match at all, in a widget or anywhere else
@@ -76,6 +77,7 @@ The placement MUST NOT declare `requiredApp`. A leaf whose app is absent is neve
 registered, so there is nothing to gate.
 
 #### Scenario: No requiredApp anywhere on an integration widget
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoIntegrationWidgetDeclaresRequiredApp (phpunit)
 
 - **WHEN** every `"type": "integration"` widget in `src/manifest.json` is read
 - **THEN** none SHALL declare `requiredApp`

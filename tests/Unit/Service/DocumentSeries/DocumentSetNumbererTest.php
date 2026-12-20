@@ -95,6 +95,26 @@ class DocumentSetNumbererTest extends TestCase {
 	}//end testNumbersInConfiguredOrder()
 
 	/**
+	 * Numbering the same set again, in any input order, prints the same numbers.
+	 *
+	 * @return void
+	 */
+	public function testNumberingTheSameSetAgainPrintsTheSameNumbers(): void {
+		$definition = SeriesDefinition::fromCaseType(caseType: self::FIXTURE_CASE_TYPE, series: 'exhibit');
+		$documents  = [
+			['id' => 'c', 'filedOn' => '2026-03-01', 'title' => 'Gamma'],
+			['id' => 'a', 'filedOn' => '2026-01-01', 'title' => 'Alpha'],
+			['id' => 'b', 'filedOn' => '2026-01-01', 'title' => 'Beta'],
+		];
+
+		$first  = $this->numberer->number(documents: $documents, definition: $definition);
+		$second = $this->numberer->number(documents: array_reverse($documents), definition: $definition);
+
+		self::assertSame(['X-001', 'X-002', 'X-003'], array_column($first, 'number'));
+		self::assertSame($first, $second);
+	}//end testNumberingTheSameSetAgainPrintsTheSameNumbers()
+
+	/**
 	 * Equal documents keep their input order, and a missing value sorts last.
 	 *
 	 * @return void

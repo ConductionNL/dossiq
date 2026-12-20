@@ -13,6 +13,7 @@ chips it combines. The Queue page SHALL declare "Late" and "This week", each the
 deadline window of the matching chip. Every name SHALL have a Dutch translation.
 
 #### Scenario: a default is two chips combined
+@e2e exclude covered by tests/Unit/Settings/CombinedDefaultViewTest.php::testMineOverdueIsTheMineAndOverdueChipsMerged (phpunit)
 
 - **GIVEN** the Cases manifest
 - **WHEN** the `mine-overdue` default is read

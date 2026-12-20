@@ -307,6 +307,36 @@ class DataSubjectRequestCaseTest extends TestCase {
 	}//end testAnExpiredExportIsNotOffered()
 
 	/**
+	 * An expired export can be asked for again: the platform makes a new one
+	 * and the case points at it, so the download is offered once more.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-processing-surface/spec.md
+	 */
+	public function testAnExpiredExportCanBeAskedForAgain(): void {
+		$this->cases->method('loadCase')->willReturn(
+			[
+				'id' => 'c1',
+				'dataSubjectRequestType' => 'inzage',
+				'dataSubject' => 'bsn-1',
+				'subjectExportId' => 'e1',
+				'subjectExportExpiresAt' => '2026-09-08T10:00:00+00:00',
+			]
+		);
+		$this->platform->expects(self::once())->method('requestExport')
+			->with('bsn-1', null, 'c1')
+			->willReturn(['uuid' => 'e2', 'downloadable' => true, 'expiresAt' => '2026-09-22T10:00:00+00:00']);
+
+		$export = $this->requests->requestExport(caseId: 'c1');
+
+		self::assertSame('e2', $export['uuid']);
+		self::assertSame('e2', $this->saved['subjectExportId']);
+		self::assertSame('2026-09-22T10:00:00+00:00', $this->saved['subjectExportExpiresAt']);
+		self::assertTrue($this->saved['subjectExportReady']);
+	}//end testAnExpiredExportCanBeAskedForAgain()
+
+	/**
 	 * An export still being assembled is neither downloadable nor expired,
 	 * because telling a handler it expired sends them to ask for a second one.
 	 *

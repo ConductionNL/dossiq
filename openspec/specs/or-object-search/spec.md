@@ -20,12 +20,14 @@ otherwise.
 
 
 #### Scenario: OpenRegister takes a target value
+@e2e exclude covered by tests/Unit/Service/Support/SlugSearchTargetTest.php::testATargetTakingServiceGetsOneTargetValue (phpunit)
 
 - GIVEN an OpenRegister whose `searchObjectsBySlug()` takes a `RegisterSchemaSlugs` value first
 - WHEN dossiq searches register `dossiq`, schema `case`
 - THEN it passes one `RegisterSchemaSlugs('dossiq', 'case')` followed by the filters
 
 #### Scenario: OpenRegister takes two slugs
+@e2e exclude covered by tests/Unit/Service/Support/SlugSearchTargetTest.php::testASlugTakingServiceGetsTheTwoSlugs (phpunit)
 
 - GIVEN an OpenRegister whose `searchObjectsBySlug()` takes two strings first
 - WHEN dossiq searches register `dossiq`, schema `case`
@@ -42,6 +44,7 @@ search failed (dossiq#1361). Only a schema slug takes the slug search.
 
 
 #### Scenario: A register slug with a configured schema id
+@e2e exclude covered by tests/Unit/Service/Support/SearchesObjectsUnscopedTest.php::testARegisterSlugWithASchemaIdTakesTheIdSearch (phpunit)
 
 - GIVEN the case schema configured as id `50` and the register named by its slug `dossiq`
 - WHEN dossiq searches that pair
@@ -49,6 +52,7 @@ search failed (dossiq#1361). Only a schema slug takes the slug search.
 - AND it does not call `searchObjectsBySlug()`
 
 #### Scenario: A schema slug keeps the slug search
+@e2e exclude covered by tests/Unit/Service/Support/SearchesObjectsUnscopedTest.php::testARegisterSlugWithASchemaIdTakesTheIdSearch (phpunit)
 
 - GIVEN the register id `28` and the schema slug `case`
 - WHEN dossiq searches that pair

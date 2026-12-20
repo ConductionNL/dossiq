@@ -105,6 +105,7 @@ and its rows SHALL be left in place, so restoring the key reverses the move.
 - **THEN** it reports the count, writes no Decision and keeps the key.
 
 #### Scenario: A commit moves the besluiten and detaches
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testACommitWritesAndDetaches (phpunit)
 
 - **WHEN** the same command runs with `--commit`
 - **THEN** each besluit is written to decidiq's schema with its provenance stamp
@@ -123,6 +124,7 @@ and its rows SHALL be left in place, so restoring the key reverses the move.
 - **THEN** it is reported as failed and `decision_schema` is kept.
 
 #### Scenario: Without decidiq there is nothing to migrate onto
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testWithoutDecidiqItIsBlocked (phpunit)
 
 - **GIVEN** decidiq is not installed
 - **WHEN** the command runs
@@ -162,12 +164,14 @@ SHALL list both stores, decidiq first, and SHALL list a besluit migrated with
 `externalReference` `dossiq:<uuid>` once.
 
 #### Scenario: An old besluit stays reachable
+@e2e exclude covered by tests/Unit/Service/ZgwServiceBesluitBothStoresTest.php::testShowFallsBackToTheLocalSchema (phpunit)
 
 - **GIVEN** a besluit stored only in the local schema
 - **WHEN** a ZGW client GETs it by UUID
 - **THEN** it is returned from the local schema
 
 #### Scenario: A migrated besluit is listed once
+@e2e exclude covered by tests/Unit/Service/Zgw/DecidiqBesluitRecordsTest.php::testAMigratedBesluitIsLeftOutOfTheLocalHalf (phpunit)
 
 - **GIVEN** a besluit in the local schema and its migrated copy in decidiq carrying `externalReference` `dossiq:<that uuid>`
 - **WHEN** a ZGW client lists besluiten

@@ -41,6 +41,7 @@ Inbound phone calls MUST trigger immediate agent display of caller identity, ope
 Keyword and context matching MUST determine the destination domain and team without agent intervention.
 
 #### Scenario: Keyword-based routing on subject
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testKeywordRouting (phpunit)
 - **GIVEN** ContactMoment is created with `subject = "Kapotte lantaarnpaal Hoofdstraat 24"`
 - **WHEN** RoutingEngine evaluates rules (priority order)
 - **AND** rule "Openbare Werken → OBR" has `matchConditions` = [{type: keyword, value: "lantaarnpaal"}]
