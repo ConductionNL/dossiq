@@ -63,9 +63,11 @@ describe('the steps of a record', () => {
 
 	it('dates the task at the end of the term, and makes none when the action asks for none', () => {
 		const now = Date.UTC(2026, 10, 6)
-		expect(followUpTask({ title: 'Assess', dueInDaysField: 'days' }, { days: 14 }, 'c-1', now))
+		expect(followUpTask({ title: 'Assess', dueInDaysField: 'days' }, { values: { days: 14 }, caseId: 'c-1', now }))
 			.toEqual({ case: 'c-1', title: 'Assess', dueDate: '2026-11-20T23:59:59+00:00' })
-		expect(followUpTask(null, {}, 'c-1', now)).toBeNull()
+		expect(followUpTask(null, { values: {}, caseId: 'c-1', now })).toBeNull()
+		expect(followUpTask({ title: 'Assess', dueInDaysField: 'days' }, { values: { days: 0 }, caseId: 'c-1', now }))
+			.toEqual({ case: 'c-1', title: 'Assess' })
 	})
 })
 

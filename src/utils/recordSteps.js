@@ -93,22 +93,31 @@ export function recordFromValues(values, steps, caseId) {
 
 /**
  * @param {object|null} task The action's task: `{ title, dueInDaysField? }`.
- * @param {object} values The wizard's values.
- * @param {string} caseId The case.
- * @param {number} now The current time in ms.
+ * @param {{values: object, caseId: string, now?: number}} context The wizard's values, the case,
+ *   and the current time in ms (now by default).
  * @return {object|null} The engine task, or null when the action asks for none.
  *
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
-export function followUpTask(task, values, caseId, now = Date.now()) {
+export function followUpTask(task, context) {
 	if (!task) {
 		return null
 	}
-	const days = Number(values[task.dueInDaysField])
-	const due = days > 0 ? new Date(now + days * DAY_MS).toISOString().slice(0, 10) : ''
+	const due = dueDay(Number(context.values[task.dueInDaysField]), context.now ?? Date.now())
 	return {
-		case: caseId,
+		case: context.caseId,
 		title: task.title,
 		...(due ? { dueDate: `${due}T23:59:59+00:00` } : {}),
 	}
+}
+
+/**
+ * The day a term of some days from now ends, as YYYY-MM-DD.
+ *
+ * @param {number} days The term in days.
+ * @param {number} now The current time in ms.
+ * @return {string} The day, '' when there is no positive term.
+ */
+function dueDay(days, now) {
+	return days > 0 ? new Date(now + days * DAY_MS).toISOString().slice(0, 10) : ''
 }

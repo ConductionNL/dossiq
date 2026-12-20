@@ -218,7 +218,7 @@ export default {
 				this.$refs.wizard.setError(error?.response?.data?.message || t('dossiq', 'This could not be saved.'))
 				return
 			}
-			const task = followUpTask(this.task, this.values, this.targetCaseId)
+			const task = followUpTask(this.task, { values: this.values, caseId: this.targetCaseId })
 			const created = task === null || await this.tasks.create({ ...task, title: t('dossiq', task.title) })
 			emit(PAGE_REFRESH)
 			this.$refs.wizard.setResult(created
