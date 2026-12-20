@@ -207,27 +207,47 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 			return;
 		}
 
+		$oioData = ['document' => $ioUrl, 'object' => $decisionUrl, 'objectType' => 'decision'];
 		try {
-			$oioData = [
-				'document' => $ioUrl,
-				'object' => $decisionUrl,
-				'objectType' => 'decision',
-			];
-
-			$objectService->saveObject(
-				object: $oioData,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: $oioMappingConfig['sourceRegister'],
-						schema: $oioMappingConfig['sourceSchema']
-					))
-			);
+			$objectService->saveObject(object: $oioData, options: $this->oioOptions(mapping: $oioMappingConfig));
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'brc-005a: the besluitinformatieobject was stored, but its objectinformatieobject in the DRC was not: ' . $e->getMessage(),
-				['rule' => 'brc-005a', 'resource' => 'objectinformatieobjecten', 'decision' => $decisionUrl, 'document' => $ioUrl, 'exception' => $e]
-			);
+			$this->logOioFailure(error: $e, oio: $oioData);
 		}
 	}//end createOioInDrc()
+
+	/**
+	 * Where an objectinformatieobject is saved: the DRC mapping's register and schema.
+	 *
+	 * @param array<string, mixed> $mapping The loaded mapping config.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function oioOptions(array $mapping): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $mapping['sourceRegister'], schema: $mapping['sourceSchema'])
+		);
+	}//end oioOptions()
+
+	/**
+	 * Log that the besluitinformatieobject was stored but its objectinformatieobject was not.
+	 *
+	 * @param \Throwable          $error The failure.
+	 * @param array<string, string> $oio   The objectinformatieobject that was to be saved.
+	 *
+	 * @return void
+	 */
+	private function logOioFailure(\Throwable $error, array $oio): void {
+		$this->logger->error(
+			'brc-005a: the besluitinformatieobject was stored, but its objectinformatieobject in the DRC was not: ' . $error->getMessage(),
+			[
+				'rule' => 'brc-005a',
+				'resource' => 'objectinformatieobjecten',
+				'decision' => $oio['object'],
+				'document' => $oio['document'],
+				'exception' => $error,
+			]
+		);
+	}//end logOioFailure()
 
 	/**
 	 * Delete ObjectInformatieObjecten from DRC for a given besluit (brc-005b/009).
