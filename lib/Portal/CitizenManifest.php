@@ -366,42 +366,6 @@ class CitizenManifest implements CitizenManifestInterface {
 	}//end permitPlateAction()
 
 	/**
-	 * The fields of an aanvullingsverzoek a resident sees (site-resident-portal-design D1); everything else stays at the desk.
-	 */
-	private const QUESTION_FIELDS = [
-		'case',
-		// The case's name for the task's case line, copied onto the
-		// row because the portal cannot follow `case` to it.
-		'caseTitle',
-		// The case's number, for the theme page's task line.
-		'caseIdentifier',
-		'summary',
-		'missingItems',
-		'hersteltermijn',
-		'state',
-		'requestedAt',
-		// Aanvulling or verduidelijking: the task type a case type's
-		// `portalStatusActions` names as the `target` of a `task`
-		// button (portal-case-page-status-button).
-		'kind',
-		// What the answering button says (Betalen, Ondertekenen);
-		// empty keeps the task card's own label.
-		'actionLabel',
-		// What a payment request asks, in euros, for the theme
-		// page's task line ("€ 38,50").
-		'amountDue',
-	];
-
-	/**
-	 * The columns of the resident's open requests.
-	 */
-	private const QUESTION_COLUMNS = [
-		['field' => 'summary', 'label' => 'Wat wij nodig hebben', 'render' => 'text'],
-		['field' => 'hersteltermijn', 'label' => 'Graag voor', 'render' => 'date'],
-		['field' => 'requestedAt', 'label' => 'Gevraagd op', 'render' => 'date'],
-	];
-
-	/**
 	 * What the organisation still needs from the resident
 	 * (site-resident-portal-design D1).
 	 *
