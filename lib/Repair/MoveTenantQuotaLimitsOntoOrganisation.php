@@ -184,46 +184,72 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 */
 	private function carry(object $objectService): array {
 		$tally = ['storage' => 0, 'users' => 0, 'failed' => 0];
-		foreach (['storage_gb', 'active_users'] as $type) {
-			$rows = $objectService->findAll(
-				[
-					'filters' => [
-						'register' => Application::REGISTER_SLUG,
-						'schema' => 'tenantQuota',
-						'quotaType' => $type,
-					],
-					'limit' => 1000,
-					'offset' => 0,
-				]
-			);
-			foreach ((array)$rows as $entity) {
-				$row = $this->quotas->quotaRowAsArray(row: $entity);
-				$new = null;
-				if ($row !== null) {
-					$new = $this->rewritten(row: $row);
+		foreach (['storage_gb' => 'storage', 'active_users' => 'users'] as $type => $key) {
+			foreach ($this->rowsOf(objectService: $objectService, type: $type) as $entity) {
+				$outcome = $this->carryOne(objectService: $objectService, entity: $entity);
+				if ($outcome === 'saved') {
+					$tally[$key]++;
 				}
 
-				// The tier templates belong to no tenant and have no organisation
-				// to hand a limit to; tiers are initialised from TIER_DEFAULTS.
-				if ($row === null || $new === null || $this->isTierTemplate(row: $row) === true) {
-					continue;
+				if ($outcome === 'failed') {
+					$tally['failed']++;
 				}
-
-				$key = 'storage';
-				if ($type === 'active_users') {
-					$key = 'users';
-				}
-
-				if ($this->save(objectService: $objectService, old: $row, new: $new) === false) {
-					$key = 'failed';
-				}
-
-				$tally[$key]++;
-			}//end foreach
-		}//end foreach
+			}
+		}
 
 		return $tally;
 	}//end carry()
+
+	/**
+	 * The stored quota rows of one type.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $type          The quota type.
+	 *
+	 * @return array<int, object|array<string, mixed>> The rows, as OpenRegister returns them.
+	 */
+	private function rowsOf(object $objectService, string $type): array {
+		return (array)$objectService->findAll(
+			[
+				'filters' => [
+					'register' => Application::REGISTER_SLUG,
+					'schema' => 'tenantQuota',
+					'quotaType' => $type,
+				],
+				'limit' => 1000,
+				'offset' => 0,
+			]
+		);
+	}//end rowsOf()
+
+	/**
+	 * Rewrite one row when it needs it.
+	 *
+	 * The tier templates belong to no tenant and have no organisation to hand
+	 * a limit to; tiers are initialised from TIER_DEFAULTS, so they are skipped.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param mixed  $entity        The stored row.
+	 *
+	 * @return string|null 'saved', 'failed', or null when the row needs nothing.
+	 */
+	private function carryOne(object $objectService, $entity): string|null {
+		$row = $this->quotas->quotaRowAsArray(row: $entity);
+		if ($row === null) {
+			return null;
+		}
+
+		$new = $this->rewritten(row: $row);
+		if ($new === null || $this->isTierTemplate(row: $row) === true) {
+			return null;
+		}
+
+		if ($this->save(objectService: $objectService, old: $row, new: $new) === false) {
+			return 'failed';
+		}
+
+		return 'saved';
+	}//end carryOne()
 
 	/**
 	 * Whether a row is one of the shipped tier quota templates.
