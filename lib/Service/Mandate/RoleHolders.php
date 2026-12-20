@@ -71,38 +71,90 @@ class RoleHolders {
 	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(array $roleKeys, ?DateTimeImmutable $day=null): array {
+		$source = $this->assignmentSource();
+		if ($source === null) {
+			return [];
+		}
+
+		$source['date'] = ($day ?? new DateTimeImmutable())->format('Y-m-d');
+
+		$accounts = [];
+		foreach (array_unique(array_filter($roleKeys, static fn (string $key): bool => $key !== '')) as $key) {
+			array_push($accounts, ...$this->holdersFor(source: $source, key: $key));
+		}
+
+		return array_values(array_unique($accounts));
+	}//end holdersOf()
+
+	/**
+	 * Where the role assignments live.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}|null Null when not configured.
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function assignmentSource(): ?array {
 		$objectService = $this->settings->getObjectService();
 		$register      = (string)$this->settings->getConfigValue(key: 'register');
 		$schema        = (string)$this->settings->getConfigValue(key: 'medewerker_rol_toewijzing_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			return [];
+			return null;
 		}
 
-		$date     = ($day ?? new DateTimeImmutable())->format('Y-m-d');
+		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
+	}//end assignmentSource()
+
+	/**
+	 * The accounts an assignment of the role key names on the source's day.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, date: string} $source Where the assignments live.
+	 * @param string                                                                        $key    The role's id or name.
+	 *
+	 * @return array<int, string> The accounts, in assignment order.
+	 *
+	 * @throws RefusedException When the assignments could not be read (503): not knowing is not "nobody".
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function holdersFor(array $source, string $key): array {
 		$accounts = [];
-		foreach (array_unique(array_filter($roleKeys, static fn (string $key): bool => $key !== '')) as $key) {
-			try {
-				$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['roleId' => $key]);
-			} catch (Throwable $e) {
-				$this->logger->warning('Dossiq could not read the role assignments: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $key]);
-				throw new RefusedException(
-					rule: 'role-assignments-unreadable',
-					sentence: 'The role assignments could not be read right now.',
-					status: RefusedException::STATUS_INDETERMINATE,
-					previous: $e,
-				);
-			}
-
-			foreach ($rows as $row) {
-				$account = (string)($row['userId'] ?? '');
-				if ($account !== '' && (string)($row['roleId'] ?? '') === $key && $this->validOn(row: $row, date: $date) === true) {
-					$accounts[$account] = true;
-				}
+		foreach ($this->assignmentsOf(source: $source, key: $key) as $row) {
+			$account = (string)($row['userId'] ?? '');
+			if ($account !== '' && (string)($row['roleId'] ?? '') === $key && $this->validOn(row: $row, date: $source['date']) === true) {
+				$accounts[] = $account;
 			}
 		}
 
-		return array_map(strval(...), array_keys($accounts));
-	}//end holdersOf()
+		return $accounts;
+	}//end holdersFor()
+
+	/**
+	 * The assignments the store returns for the role key.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, date: string} $source Where the assignments live.
+	 * @param string                                                                        $key    The role's id or name.
+	 *
+	 * @return array<int, array<string, mixed>> The assignments as the store returned them.
+	 *
+	 * @throws RefusedException When the assignments could not be read (503): not knowing is not "nobody".
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function assignmentsOf(array $source, string $key): array {
+		$where = $source;
+		unset($where['date']);
+		try {
+			return $this->searchObjectsAsArrays(...$where, filters: ['roleId' => $key]);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq could not read the role assignments: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $key]);
+			throw new RefusedException(
+				rule: 'role-assignments-unreadable',
+				sentence: 'The role assignments could not be read right now.',
+				status: RefusedException::STATUS_INDETERMINATE,
+				previous: $e,
+			);
+		}
+	}//end assignmentsOf()
 
 	/**
 	 * Whether an assignment's window holds the day.
