@@ -318,12 +318,18 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$transport = $this->service(answer: static fn (): \Throwable => new RuntimeException('timed out', 28));
 		$transport->free('c');
 		$this->assertCount(2, $this->cached['failures']);
+	}//end testAnExceptionCodeIsTheStatusWhenThereIsNoResponse()
 
-		// So is a code just above it: 600 is no HTTP status.
+	/**
+	 * A code of 600 is past the HTTP range: a transport error, which counts towards the outage budget.
+	 *
+	 * @return void
+	 */
+	public function testACodeOfSixHundredIsATransportError(): void {
 		$aboveRange = $this->service(answer: static fn (): \Throwable => new RuntimeException('odd code', 600));
 		$aboveRange->free('d');
-		$this->assertCount(3, $this->cached['failures']);
-	}//end testAnExceptionCodeIsTheStatusWhenThereIsNoResponse()
+		$this->assertCount(1, $this->cached['failures']);
+	}//end testACodeOfSixHundredIsATransportError()
 
 	/**
 	 * A gateway that throws is a failed read counted as an outage, with no direct fallback.
