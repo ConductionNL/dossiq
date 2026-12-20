@@ -91,28 +91,69 @@ class AnchoredDeadline {
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function compute(array $rule, array $case): array {
-		$basis = [];
-		$opensAt = '';
-		if (is_array($rule['opensAt'] ?? null) === true) {
-			$row = $this->row(edge: 'opens', declared: $rule['opensAt'], case: $case);
-			$opensAt = $row['date'];
-			$basis[] = $row;
+		$opens = $this->opensRows(rule: $rule, case: $case);
+		$basis = self::markDeciding(basis: array_merge($opens, $this->termRows(rule: $rule, case: $case)));
+
+		return [
+			'deadline' => self::decidingDate(basis: $basis),
+			'opensAt' => ($opens[0]['date'] ?? ''),
+			'basis' => $basis,
+		];
+	}//end compute()
+
+	/**
+	 * The window-start row, when the rule declares one.
+	 *
+	 * @param array<string, mixed> $rule The case type's `deadlineRule`.
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return array<int, array<string, mixed>> The `opens` row, or none.
+	 */
+	private function opensRows(array $rule, array $case): array {
+		if (is_array($rule['opensAt'] ?? null) === false) {
+			return [];
 		}
 
-		$deadline = '';
-		$deciding = null;
+		return [$this->row(edge: 'opens', declared: $rule['opensAt'], case: $case)];
+	}//end opensRows()
+
+	/**
+	 * One row per declared term, rolled to a working day when the rule asks for it.
+	 *
+	 * @param array<string, mixed> $rule The case type's `deadlineRule`.
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return array<int, array<string, mixed>> The term rows, in declared order.
+	 */
+	private function termRows(array $rule, array $case): array {
 		$rolls = $this->rolls(rule: $rule);
+		$rows  = [];
 		foreach ($this->termsOf(rule: $rule) as $declared) {
 			$row = $this->row(edge: 'term', declared: $declared, case: $case);
 			if ($rolls === true) {
 				$row = $this->rolledRow(row: $row);
 			}
 
-			$basis[] = $row;
-			// Y-m-d compares correctly as a string; the first of equal dates decides.
-			if ($row['date'] !== '' && ($deadline === '' || strcmp($row['date'], $deadline) < 0)) {
+			$rows[] = $row;
+		}
+
+		return $rows;
+	}//end termRows()
+
+	/**
+	 * The basis with the earliest dated term marked as deciding; the first of equal dates decides.
+	 *
+	 * @param array<int, array<string, mixed>> $basis The opens row and the term rows.
+	 *
+	 * @return array<int, array<string, mixed>> The same rows, one of them deciding when any term has a date.
+	 */
+	private static function markDeciding(array $basis): array {
+		$deciding = null;
+		$deadline = '';
+		foreach ($basis as $index => $row) {
+			if ($row['edge'] === 'term' && self::isEarlier(date: $row['date'], deadline: $deadline) === true) {
+				$deciding = $index;
 				$deadline = $row['date'];
-				$deciding = (count($basis) - 1);
 			}
 		}
 
@@ -120,8 +161,39 @@ class AnchoredDeadline {
 			$basis[$deciding]['decides'] = true;
 		}
 
-		return ['deadline' => $deadline, 'opensAt' => $opensAt, 'basis' => $basis];
-	}//end compute()
+		return $basis;
+	}//end markDeciding()
+
+	/**
+	 * Whether a term date comes before the deadline found so far.
+	 *
+	 * Y-m-d compares correctly as a string.
+	 *
+	 * @param string $date     The term's date, or ''.
+	 * @param string $deadline The earliest date so far, or '' when there is none yet.
+	 *
+	 * @return bool True when the date is set and earlier.
+	 */
+	private static function isEarlier(string $date, string $deadline): bool {
+		return $date !== '' && ($deadline === '' || strcmp($date, $deadline) < 0);
+	}//end isEarlier()
+
+	/**
+	 * The date of the deciding row, or '' while no term has a date.
+	 *
+	 * @param array<int, array<string, mixed>> $basis The marked basis.
+	 *
+	 * @return string The deadline.
+	 */
+	private static function decidingDate(array $basis): string {
+		foreach ($basis as $row) {
+			if ($row['decides'] === true) {
+				return (string)$row['date'];
+			}
+		}
+
+		return '';
+	}//end decidingDate()
 
 	/**
 	 * Whether a rule asks for the Algemene termijnenwet roll of its term ends.

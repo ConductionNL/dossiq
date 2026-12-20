@@ -153,6 +153,18 @@ class SupervisionPlanReader {
 			return ['status' => self::BROKEN];
 		}
 
+		return $this->foundIn(plans: $plans, year: $year);
+	}//end idForYear()
+
+	/**
+	 * The first plan of that year that has an id, among the plans the search answered.
+	 *
+	 * @param array<int, array<string, mixed>> $plans The plans found.
+	 * @param int                              $year  The plan year.
+	 *
+	 * @return array{status: int, id?: string} FOUND with the id, or NOT_FOUND.
+	 */
+	private function foundIn(array $plans, int $year): array {
 		foreach ($plans as $plan) {
 			$id = $this->progress->idOf(record: $plan);
 			if ($id !== '' && (int)($plan['year'] ?? 0) === $year) {
@@ -161,7 +173,7 @@ class SupervisionPlanReader {
 		}
 
 		return ['status' => self::NOT_FOUND];
-	}//end idForYear()
+	}//end foundIn()
 
 	/**
 	 * The case-location records of each case, read in the reader's own scope.

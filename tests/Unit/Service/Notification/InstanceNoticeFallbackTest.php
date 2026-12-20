@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Notification\ApplicantMessage;
 use OCA\Dossiq\Service\Notification\InstanceNoticeFallback;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -43,6 +44,13 @@ class InstanceNoticeFallbackTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $sends = [];
+
+	/**
+	 * The logger the fallback is built with; a NullLogger when unset.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
 
 	/**
 	 * A fallback over a case type with these notification moments.
@@ -82,7 +90,7 @@ class InstanceNoticeFallbackTest extends TestCase {
 		$statuses = $this->createMock(originalClassName: CaseStatusStore::class);
 		$statuses->method('lookupStatusName')->with('st-2')->willReturn(value: 'In behandeling');
 
-		return new InstanceNoticeFallback(caseTypes: $caseTypes, messages: $messages, statuses: $statuses, logger: new NullLogger());
+		return new InstanceNoticeFallback(caseTypes: $caseTypes, messages: $messages, statuses: $statuses, logger: ($this->logger ?? new NullLogger()));
 	}//end fallback()
 
 	/**
@@ -235,4 +243,23 @@ class InstanceNoticeFallbackTest extends TestCase {
 		);
 		$this->assertCount(expectedCount: 1, haystack: $this->sends);
 	}//end testANoticeThatDidNotGoOutIsNotCounted()
+
+	/**
+	 * A send that did not go out says why in the log, with the moment and the reason.
+	 *
+	 * @return void
+	 */
+	public function testANoticeThatDidNotGoOutIsLogged(): void {
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger->expects($this->once())->method('info')->with(
+			'Dossiq message moment: the instance text was not sent',
+			['moment' => 'status-changed', 'reason' => 'no-address']
+		);
+
+		$this->sendsFor(
+			fallback: $this->fallback(declared: [['moment' => 'status-changed']], sent: false),
+			moment: 'status-changed',
+			occurrence: 'st-2'
+		);
+	}//end testANoticeThatDidNotGoOutIsLogged()
 }//end class

@@ -117,33 +117,82 @@ class SilenceCloseService implements SilenceCloseServiceInterface {
 	 */
 	#[Override]
 	public function decide(array $case, DateTimeImmutable $today): array {
-		$caseTypeId = (string)($case['caseType'] ?? '');
-		$period = $this->steps->rules->silenceDays(caseTypeId: $caseTypeId);
-		$none = ['action' => 'none', 'silentDays' => 0, 'period' => $period, 'closesOn' => ''];
-
-		if ($period <= 0) {
-			return $none;
-		}
-
-		$last = $this->lastActivity(case: $case);
+		$period = $this->steps->rules->silenceDays(caseTypeId: self::caseTypeIdOf(case: $case));
+		$last   = $this->silenceStart(case: $case, period: $period);
 		if ($last === null) {
-			return $none;
+			return ['action' => 'none', 'silentDays' => 0, 'period' => $period, 'closesOn' => ''];
 		}
 
-		$silent = $this->days->between(from: $last, to: $today);
-		$closesOn = $last->modify('+'.$period.' days')->format('Y-m-d');
-		$warnAt = ($period - $this->steps->rules->warningDays(caseTypeId: $caseTypeId));
+		$clock = ['silent' => $this->days->between(from: $last, to: $today), 'period' => $period];
 
-		if ($silent >= $period) {
-			return ['action' => 'close', 'silentDays' => $silent, 'period' => $period, 'closesOn' => $closesOn];
-		}
-
-		if ($silent >= $warnAt && $this->alreadyWarned(case: $case) === false) {
-			return ['action' => 'warn', 'silentDays' => $silent, 'period' => $period, 'closesOn' => $closesOn];
-		}
-
-		return ['action' => 'none', 'silentDays' => $silent, 'period' => $period, 'closesOn' => $closesOn];
+		return [
+			'action' => $this->actionFor(case: $case, clock: $clock),
+			'silentDays' => $clock['silent'],
+			'period' => $period,
+			'closesOn' => $last->modify('+'.$period.' days')->format('Y-m-d'),
+		];
 	}//end decide()
+
+	/**
+	 * The case type id a case names.
+	 *
+	 * @param array<string, mixed> $case The loaded case.
+	 *
+	 * @return string The id, or ''.
+	 */
+	private static function caseTypeIdOf(array $case): string {
+		return (string)($case['caseType'] ?? '');
+	}//end caseTypeIdOf()
+
+	/**
+	 * The last activity the silence counts from, or null when the case type has no silence period or there is none.
+	 *
+	 * @param array<string, mixed> $case   The loaded case.
+	 * @param int                  $period The case type's silence period in days.
+	 *
+	 * @return DateTimeImmutable|null The start of the silence.
+	 */
+	private function silenceStart(array $case, int $period): ?DateTimeImmutable {
+		if ($period <= 0) {
+			return null;
+		}
+
+		return $this->lastActivity(case: $case);
+	}//end silenceStart()
+
+	/**
+	 * Close once the period has passed, warn once inside the warning window, otherwise nothing.
+	 *
+	 * @param array<string, mixed>              $case  The loaded case.
+	 * @param array{silent: int, period: int} $clock Silent days and the period.
+	 *
+	 * @return string `close`, `warn` or `none`.
+	 */
+	private function actionFor(array $case, array $clock): string {
+		if ($clock['silent'] >= $clock['period']) {
+			return 'close';
+		}
+
+		if ($this->shouldWarn(case: $case, clock: $clock) === true) {
+			return 'warn';
+		}
+
+		return 'none';
+	}//end actionFor()
+
+	/**
+	 * Whether the silence reached the warning window and the applicant was not warned yet.
+	 *
+	 * @param array<string, mixed>              $case  The loaded case.
+	 * @param array{silent: int, period: int} $clock Silent days and the period.
+	 *
+	 * @return bool
+	 */
+	private function shouldWarn(array $case, array $clock): bool {
+		$warnAt = ($clock['period'] - $this->steps->rules->warningDays(caseTypeId: self::caseTypeIdOf(case: $case)));
+
+		return $clock['silent'] >= $warnAt && $this->alreadyWarned(case: $case) === false;
+	}//end shouldWarn()
 
 	/**
 	 * Tell the applicant the case is about to close.
