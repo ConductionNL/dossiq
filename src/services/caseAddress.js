@@ -31,14 +31,29 @@ export function caseAddress(caseId) {
 	}
 	if (!started.has(caseId)) {
 		started.add(caseId)
-		axios.get(generateUrl('/apps/openregister/api/objects/dossiq/case-location'), { params: { case: caseId, _limit: 1 } })
+		axios
+			.get(
+				generateUrl('/apps/openregister/api/objects/dossiq/case-location'),
+				{ params: { case: caseId, _limit: 1 } },
+			)
 			.then(({ data }) => {
-				const first = (data && Array.isArray(data.results) ? data.results : [])[0]
-				addresses[caseId] = first ? String(first.label || first.formattedAddress || '') : ''
+				addresses[caseId] = firstAddressOf(data)
 			})
 			.catch(() => {
 				started.delete(caseId)
 			})
 	}
 	return addresses[caseId] || ''
+}
+
+/**
+ * The address text of the first case-location row an answer holds.
+ *
+ * @param {object|null} data The collection answer.
+ * @return {string} The label or formatted address, '' when there is none.
+ * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status
+ */
+function firstAddressOf(data) {
+	const first = (data && Array.isArray(data.results) ? data.results : [])[0]
+	return first ? String(first.label || first.formattedAddress || '') : ''
 }
