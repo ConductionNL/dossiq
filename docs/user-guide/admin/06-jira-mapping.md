@@ -59,7 +59,7 @@ A Jira transition carries conditions, validators and post-functions. Most of the
 | Update field post-function that sets or clears the resolution | The case result, set when the case closes and removed when it reopens |
 | Create permission validator | Who may create cases of the type (its roles) |
 | Assign to current user | Not available as an automatic action yet |
-| Global transition (from any status) | `fromStatus: '*'` in the case type package; the flow view does not draw such a transition yet |
+| Global transition (from any status) | One explicit move per source status in the case type package. A wildcard source is refused when a case type is published, so every move the flow allows is drawn and checked |
 
 When a Jira project uses **two workflows for two issue types** (one for epics, one for tasks), that is a sign the issue types belong in two case types: a dossiq case type has one flow.
 
