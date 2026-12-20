@@ -274,6 +274,7 @@ spurious read entry into the audit trail, and MUST leave `_rbac` and
 `_multitenancy` at their contract defaults.
 
 #### Scenario: Withdrawing a publication preserves every field it did not name
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationMergesOverTheStoredObject (phpunit)
 
 - **GIVEN** a stored publication carrying `title`, `summary`, `publicationDate`, `tooiCategorieUri` and `status`
 - **WHEN** `updatePublication()` is called with the single-key payload `{ depublicatiedatum: <now> }`
