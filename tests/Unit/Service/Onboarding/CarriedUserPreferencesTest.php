@@ -118,6 +118,18 @@ final class CarriedUserPreferencesTest extends TestCase {
 	}//end testTooLargeCarriesNothing()
 
 	/**
+	 * Values of exactly the limit together are carried; a stored key with no usable lookup key carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheLimitItselfIsCarriedAndAKeyWithoutLookupKeyIsNot(): void {
+		$atLimit = $this->listener(stored: ['pref_a' => str_repeat(string: 'x', times: 32768), 'pref_b' => str_repeat(string: 'y', times: 32768)])->carried();
+		$this->assertSame(expected: ['a', 'b'], actual: array_keys((array)$atLimit['values']));
+
+		$this->assertNull(actual: $this->listener(stored: ['pref_view' => 'list', 'pref_.!' => 'grid'])->carried());
+	}//end testTheLimitItselfIsCarriedAndAKeyWithoutLookupKeyIsNot()
+
+	/**
 	 * Without a user nothing is carried.
 	 *
 	 * @return void
