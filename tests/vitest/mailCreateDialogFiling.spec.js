@@ -143,6 +143,13 @@ describe('after the dialog creates a case', () => {
 		expect(mockShowWarning).toHaveBeenCalledWith('The case was created, but the mail and its attachments could not be saved on it')
 	})
 
+	it('files nothing for a mail without an id', async () => {
+		await fileTheMail({ ...context, mail: { accountId: 1, messageId: '' } }, { id: 'abc' })
+
+		expect(mockAxiosGet).not.toHaveBeenCalled()
+		expect(mockAxiosPost).not.toHaveBeenCalled()
+	})
+
 	it('files nothing without a mail', async () => {
 		await fileTheMail({ register: { id: 3 }, schema: { id: 9 } }, { id: 'abc' })
 
