@@ -48,9 +48,33 @@ export function wooRefusalGroundColumns(t) {
  */
 function wooRefusalGroundColumnsPart1(t) {
 	return [
+		...wooRefusalGroundColumnsPart1Part1(t),
+		...wooRefusalGroundColumnsPart1Part2(t),
+	]
+}
+
+/**
+ * Part of what wooRefusalGroundColumnsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart1Part1(t) {
+	return [
 		{ key: 'code', label: t('dossiq', 'Code'), cellClass: 'cn-cell--strong' },
 		{ key: 'label', label: t('dossiq', 'Label') },
 		{ key: 'article', label: t('dossiq', 'Article') },
+	]
+}
+
+/**
+ * Part of what wooRefusalGroundColumnsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The part.
+ */
+function wooRefusalGroundColumnsPart1Part2(t) {
+	return [
 		{
 			key: 'kind',
 			label: t('dossiq', 'Kind'),
@@ -97,6 +121,22 @@ function termText(t, days) {
 }
 
 /**
+ * How one advisory body is listed: internal, external, or external by email.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {{type: string, email?: string, name: string}} body The advisory body.
+ * @return {string} The label.
+ */
+function adviserLabel(t, body) {
+	if (body.type !== 'external') {
+		return t('dossiq', '{name} (internal)', { name: body.name })
+	}
+	return body.email
+		? t('dossiq', '{name} (external, by email)', { name: body.name })
+		: t('dossiq', '{name} (external)', { name: body.name })
+}
+
+/**
  * The advice card's rows: the standard term, who is asked and when a reminder goes out.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
@@ -108,14 +148,7 @@ function termText(t, days) {
 export function adviceRows(t, settings, bodies) {
 	const deadline = Number(settings.defaultDeadlineDays ?? 28)
 	const warning = Number(settings.warningOffsetDays ?? 5)
-	const advisers = bodies.map((body) => {
-		if (body.type === 'external') {
-			return body.email
-				? t('dossiq', '{name} (external, by email)', { name: body.name })
-				: t('dossiq', '{name} (external)', { name: body.name })
-		}
-		return t('dossiq', '{name} (internal)', { name: body.name })
-	})
+	const advisers = bodies.map((body) => adviserLabel(t, body))
 	return [
 		{
 			label: t('dossiq', 'Standard term'),
@@ -134,6 +167,19 @@ export function adviceRows(t, settings, bodies) {
 }
 
 /**
+ * The publication date rules, by key, in words.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Record<string, string>} The rule texts.
+ */
+function publicationDateRules(t) {
+	return {
+		'first-wednesday': t('dossiq', 'First Wednesday after the decision'),
+		'decision-date': t('dossiq', 'The day of the decision'),
+	}
+}
+
+/**
  * The publication card's rows: the template, the publication date and the
  * objection period that runs from it.
  *
@@ -143,10 +189,7 @@ export function adviceRows(t, settings, bodies) {
  * @spec openspec/specs/vth-admin-settings/spec.md
  */
 export function publicationRows(t, settings) {
-	const dateRules = {
-		'first-wednesday': t('dossiq', 'First Wednesday after the decision'),
-		'decision-date': t('dossiq', 'The day of the decision'),
-	}
+	const dateRules = publicationDateRules(t)
 	const notSet = t('dossiq', 'Not set')
 	return [
 		{

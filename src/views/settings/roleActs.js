@@ -32,6 +32,21 @@ export function roleActLabels(t) {
  */
 function roleActLabelsPart1(t) {
 	return {
+		...roleActLabelsPart1Part1(t),
+		...roleActLabelsPart1Part2(t),
+		...roleActLabelsPart1Part3(t),
+		...roleActLabelsPart1Part4(t),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart1Part1(t) {
+	return {
 		'handle-assigned-cases': t(
 			'dossiq',
 			'Handle the cases and steps assigned to them',
@@ -40,6 +55,17 @@ function roleActLabelsPart1(t) {
 			'dossiq',
 			"Give the advisory committee's advice on an objection",
 		),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart1Part2(t) {
+	return {
 		'make-any-transition': t(
 			'dossiq',
 			'Make any status transition, whichever group it is authorised for',
@@ -49,6 +75,17 @@ function roleActLabelsPart1(t) {
 			'dossiq',
 			'Read and write indications and case meetings',
 		),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart1Part3(t) {
+	return {
 		'read-processing-register': t(
 			'dossiq',
 			'Read the processing register as the data protection officer',
@@ -57,6 +94,17 @@ function roleActLabelsPart1(t) {
 		'read-process-analytics': t('dossiq', 'Read process analytics'),
 		'look-up-citizens': t('dossiq', 'Look up citizens in the base registry'),
 		'read-reports': t('dossiq', 'Read the management reports'),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart1 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart1Part4(t) {
+	return {
 		'receive-employee-complaint-alerts': t(
 			'dossiq',
 			'Receive the alerts about complaints against employees',
@@ -72,6 +120,21 @@ function roleActLabelsPart1(t) {
  */
 function roleActLabelsPart2(t) {
 	return {
+		...roleActLabelsPart2Part1(t),
+		...roleActLabelsPart2Part2(t),
+		...roleActLabelsPart2Part3(t),
+		...roleActLabelsPart2Part4(t),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart2 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart2Part1(t) {
+	return {
 		'receive-coordinator-notices': t(
 			'dossiq',
 			'Receive the case notices addressed to coordinators',
@@ -80,6 +143,17 @@ function roleActLabelsPart2(t) {
 			'dossiq',
 			'Read and edit the fields a case type gives coordinators',
 		),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart2 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart2Part2(t) {
+	return {
 		'move-case-to-other-case-type': t(
 			'dossiq',
 			'Move a case to another case type version',
@@ -90,6 +164,17 @@ function roleActLabelsPart2(t) {
 			'Read and edit the fields a case type gives quality staff',
 		),
 		'read-risk-assessments': t('dossiq', 'Read risk assessments'),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart2 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart2Part3(t) {
+	return {
 		'read-sensitive-fields': t(
 			'dossiq',
 			'Read a BSN and the special-category fields',
@@ -99,6 +184,17 @@ function roleActLabelsPart2(t) {
 			'Read and write the records of the dossiq register',
 		),
 		'review-documents': t('dossiq', 'Be asked to review a document'),
+	}
+}
+
+/**
+ * Part of what roleActLabelsPart2 returns.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The part.
+ */
+function roleActLabelsPart2Part4(t) {
+	return {
 		'handle-reintegration-cases': t(
 			'dossiq',
 			"Handle the re-integration case type's cases",
