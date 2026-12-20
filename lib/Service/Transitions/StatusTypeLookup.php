@@ -428,22 +428,37 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		}
 
 		try {
-			$found = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render));
+			$found = self::asArray(found: $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render)));
 		} catch (Throwable $e) {
 			return [];
 		}
 
-		if (is_object($found) === true && method_exists($found, 'jsonSerialize') === true) {
-			$found = $found->jsonSerialize();
-		}
-
-		if (is_array($found) === false) {
+		if ($found === null) {
 			return [];
 		}
 
 		$this->kept[$key] = $found;
 		return $found;
 	}//end read()
+
+	/**
+	 * A found object as an array, or null when it is none.
+	 *
+	 * @param mixed $found What the object service returned.
+	 *
+	 * @return array<string, mixed>|null The array form.
+	 */
+	private static function asArray(mixed $found): ?array {
+		if (is_object($found) === true && method_exists($found, 'jsonSerialize') === true) {
+			$found = $found->jsonSerialize();
+		}
+
+		if (is_array($found) === false) {
+			return null;
+		}
+
+		return $found;
+	}//end asArray()
 
 	/**
 	 * Forget the status types read earlier in this request.
