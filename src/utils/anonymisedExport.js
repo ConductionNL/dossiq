@@ -92,9 +92,16 @@ export async function exportCasesAnonymised(selectedIds) {
 		return false
 	}
 	const cases = await readAnonymisedCases(caseIds)
-	if (cases === null) {
-		return false
-	}
+	return cases === null ? false : saveAnonymisedCsv(cases)
+}
+
+/**
+ * Hand the cases to the browser as a dated CSV file, and say how many.
+ *
+ * @param {Array<object>} cases The anonymised cases.
+ * @return {boolean} True when a file was saved, false when no case could be written.
+ */
+function saveAnonymisedCsv(cases) {
 	const csv = anonymisedCsv(cases)
 	if (csv === '') {
 		showError(t('dossiq', 'None of the selected cases could be exported'))
