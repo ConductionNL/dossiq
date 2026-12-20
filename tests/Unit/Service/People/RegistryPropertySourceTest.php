@@ -132,9 +132,11 @@ class RegistryPropertySourceTest extends TestCase {
 		$resolver->method('resolve')->willReturnOnConsecutiveCalls(
 			$this->resolved(value: ['kvkNummer' => '68750110'], unreachable: true),
 			$this->resolved(value: null),
+			$this->resolved(value: []),
 		);
 		$source = $this->source(resolver: $resolver);
 
+		self::assertNull($source->record(provider: 'kvk', identifier: '68750110'));
 		self::assertNull($source->record(provider: 'kvk', identifier: '68750110'));
 		self::assertNull($source->record(provider: 'kvk', identifier: '68750110'));
 	}//end testAnUnreachableRegistryOrAnEmptyValueIsNoRecord()
