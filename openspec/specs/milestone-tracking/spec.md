@@ -333,6 +333,7 @@ Milestone instances (reached milestones on a case) MUST be stored as structured 
 - **AND** the schema MUST be registered as `milestone_record_schema` in `SettingsService::SLUG_TO_CONFIG_KEY`
 
 #### Scenario: Milestone records are created on milestone reach
+@e2e exclude covered by tests/Unit/Service/MilestoneServiceProgressTest.php::testMarkWritesAStampedRecord (phpunit)
 - **GIVEN** milestone `documenten_compleet` is reached on case `zaak-1`
 - **WHEN** the milestone is marked as reached
 - **THEN** a new milestone record object MUST be created in the case's register via OpenRegister ObjectService
