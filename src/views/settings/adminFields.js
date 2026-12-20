@@ -12,6 +12,13 @@ import { loadState } from '@nextcloud/initial-state'
 import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
 
 /**
+ * The condition that the chosen model is a cloud one.
+ *
+ * @type {object}
+ */
+const AI_MODEL_IS_CLOUD = { key: 'ai_model_type', equals: 'cloud' }
+
+/**
  * Huisstijl: the organisation's name and logo are Nextcloud theming's, the
  * theme is thematiq's brand for dossiq, and only the name staff know the app by
  * is dossiq's own setting. Both theming writes are admin only on the server.
@@ -29,7 +36,7 @@ import { QUEUE_URGENCY_FIELDS } from '../../utils/queueUrgencySettings.js'
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function houseStyleFields(t, roots = globalThis.OC?.appswebroots) {
-	const thematiq = roots === undefined || roots === null || Object.hasOwn(roots, 'thematiq')
+	const thematiq = thematiqInstalled(roots)
 	return [
 		organisationNameField(t),
 		{
@@ -38,13 +45,34 @@ export function houseStyleFields(t, roots = globalThis.OC?.appswebroots) {
 			key: 'municipality_city',
 			label: t('dossiq', 'Municipality city'),
 		},
-		{
-			key: 'staff_app_name',
-			label: t('dossiq', 'Name of the app for employees'),
-			placeholder: 'Dossiq',
-		},
+		staffAppNameField(t),
 		...(thematiq ? [themeField(t), logoField(t)] : []),
 	]
+}
+
+/**
+ * The name staff know the app by.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function staffAppNameField(t) {
+	return {
+		key: 'staff_app_name',
+		label: t('dossiq', 'Name of the app for employees'),
+		placeholder: 'Dossiq',
+	}
+}
+
+/**
+ * Whether thematiq is installed; true where the web roots are not known at all.
+ *
+ * @param {object|undefined|null} roots The app web roots.
+ * @return {boolean} Whether to offer thematiq's fields.
+ */
+function thematiqInstalled(roots) {
+	if (roots === undefined || roots === null) return true
+	return Object.hasOwn(roots, 'thematiq')
 }
 
 /**
@@ -140,15 +168,93 @@ export function textsAndAccessFields(t) {
  */
 export function notificationTextFields(t) {
 	const kinds = [
+		...caseNotificationKinds(t),
+		...deadlineNotificationKinds(t),
+		...applicantAndSystemNotificationKinds(t),
+	]
+	return [
+		notificationTextsNote(t),
+		...kinds.map(([subject, label]) => ({
+			key: `notification_text_${subject}`,
+			label,
+			type: 'textarea',
+		})),
+	]
+}
+
+/**
+ * The note under the card title that explains the texts.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function notificationTextsNote(t) {
+	return {
+		key: 'notificationTextsNote',
+		// No label: the card is already called Notification texts (#6599).
+		type: 'note',
+		text: t(
+			'dossiq',
+			"The text under the title of each notification. Empty keeps the standard text. {name} is filled with the notification's own value of that name.",
+		),
+	}
+}
+
+/**
+ * The notification kinds about a case's handling, with their labels.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<[string, string]>} The subject and label of each kind.
+ */
+function caseNotificationKinds(t) {
+	return [...caseNotificationKindsPart1(t), ...caseNotificationKindsPart2(t)]
+}
+
+/**
+ * Part of the fields of caseNotificationKinds.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function caseNotificationKindsPart1(t) {
+	return [
 		['note_mention', t('dossiq', 'You were mentioned in a note')],
 		['case_status_changed', t('dossiq', 'A case you handle changed status')],
-		['case_role_notified', t('dossiq', 'A case you handle needs your attention')],
+		[
+			'case_role_notified',
+			t('dossiq', 'A case you handle needs your attention'),
+		],
 		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
-		['advice_bottleneck', t('dossiq', 'Advice is piling up at an advisory body')],
+		[
+			'advice_bottleneck',
+			t('dossiq', 'Advice is piling up at an advisory body'),
+		],
+	]
+}
+
+/**
+ * Part of the fields of caseNotificationKinds.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function caseNotificationKindsPart2(t) {
+	return [
 		['cases_reassigned', t('dossiq', 'Cases were transferred to you')],
 		['advice_requested', t('dossiq', 'Advice requested')],
 		['advies_ontvangen', t('dossiq', 'Advice received')],
 		['advies_herinnering', t('dossiq', 'Advice reminder')],
+	]
+}
+
+/**
+ * The notification kinds about deadlines and terms, with their labels.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<[string, string]>} The subject and label of each kind.
+ */
+function deadlineNotificationKinds(t) {
+	return [
 		['woo_deadline_warning', t('dossiq', 'Woo deadline nearing')],
 		['woo_deadline_overdue', t('dossiq', 'Woo deadline passed')],
 		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
@@ -157,29 +263,27 @@ export function notificationTextFields(t) {
 		['dso_triage', t('dossiq', 'A DSO request needs a case type')],
 		['term_nearing', t('dossiq', 'Term nearing')],
 		['term_exceeded', t('dossiq', 'Term exceeded')],
+	]
+}
+
+/**
+ * The notification kinds about the applicant and the connections, with their labels.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<[string, string]>} The subject and label of each kind.
+ */
+function applicantAndSystemNotificationKinds(t) {
+	return [
 		['applicant_responded', t('dossiq', 'The applicant responded')],
 		['applicant_withdrew', t('dossiq', 'The applicant withdrew')],
 		['stuf_circuit_open', t('dossiq', 'StUF connection paused')],
 		['stuf_timeout', t('dossiq', 'StUF request timed out')],
 		['stuf_permanent_error', t('dossiq', 'StUF request refused')],
-		['background_service_account_missing', t('dossiq', 'Background account missing')],
+		[
+			'background_service_account_missing',
+			t('dossiq', 'Background account missing'),
+		],
 		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
-	]
-	return [
-		{
-			key: 'notificationTextsNote',
-			// No label: the card is already called Notification texts (#6599).
-			type: 'note',
-			text: t(
-				'dossiq',
-				'The text under the title of each notification. Empty keeps the standard text. {name} is filled with the notification\'s own value of that name.',
-			),
-		},
-		...kinds.map(([subject, label]) => ({
-			key: `notification_text_${subject}`,
-			label,
-			type: 'textarea',
-		})),
 	]
 }
 
@@ -201,17 +305,40 @@ function messageTextFields(t) {
 			key: 'portal_intro_text',
 			label: t('dossiq', 'Text above My cases in the portal'),
 		},
-		{
-			key: 'allowedWebsites',
-			label: t('dossiq', 'Allowed websites (CORS)'),
-			type: 'note',
-			text: t(
-				'dossiq',
-				'Set in the portal app (portaliq) and in Nextcloud, not here.',
-			),
-		},
+		allowedWebsitesNote(t),
 	]
 }
+
+/**
+ * The note that points to where the allowed websites are set.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function allowedWebsitesNote(t) {
+	return {
+		key: 'allowedWebsites',
+		label: t('dossiq', 'Allowed websites (CORS)'),
+		type: 'note',
+		text: t(
+			'dossiq',
+			'Set in the portal app (portaliq) and in Nextcloud, not here.',
+		),
+	}
+}
+
+/**
+ * The time zones offered when the page got none from the server.
+ *
+ * @type {ReadonlyArray<string>}
+ */
+const FALLBACK_TIMEZONES = [
+	'Europe/Amsterdam',
+	'Europe/Brussels',
+	'Europe/Berlin',
+	'Europe/Paris',
+	'UTC',
+]
 
 /**
  * The time zones the save accepts, as the server hands them to the page
@@ -227,9 +354,7 @@ export function allowedTimezones() {
 	} catch {
 		// No page to read state from (a field list built outside the browser).
 	}
-	return Array.isArray(zones) && zones.length > 0
-		? zones
-		: ['Europe/Amsterdam', 'Europe/Brussels', 'Europe/Berlin', 'Europe/Paris', 'UTC']
+	return Array.isArray(zones) && zones.length > 0 ? zones : FALLBACK_TIMEZONES
 }
 
 /**
@@ -239,24 +364,44 @@ export function allowedTimezones() {
  * @return {Array<object>} The fields.
  */
 function dateAndTimeFields(t) {
-	return [
-		{
-			key: 'timezone',
-			label: t('dossiq', 'Time zone'),
-			type: 'select',
-			options: allowedTimezones().map((value) => ({ value, label: value })),
-			default: 'Europe/Amsterdam',
-			required: true,
-		},
-		{
-			key: 'date_format',
-			label: t('dossiq', 'Date format'),
-			type: 'select',
-			options: ['DD-MM-YYYY', 'YYYY-MM-DD', 'D MMMM YYYY'].map((value) => ({ value, label: value })),
-			default: 'DD-MM-YYYY',
-			required: true,
-		},
-	]
+	return [timezoneField(t), dateFormatField(t)]
+}
+
+/**
+ * The time zone select.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function timezoneField(t) {
+	return {
+		key: 'timezone',
+		label: t('dossiq', 'Time zone'),
+		type: 'select',
+		options: allowedTimezones().map((value) => ({ value, label: value })),
+		default: 'Europe/Amsterdam',
+		required: true,
+	}
+}
+
+/**
+ * The date format select.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function dateFormatField(t) {
+	return {
+		key: 'date_format',
+		label: t('dossiq', 'Date format'),
+		type: 'select',
+		options: ['DD-MM-YYYY', 'YYYY-MM-DD', 'D MMMM YYYY'].map((value) => ({
+			value,
+			label: value,
+		})),
+		default: 'DD-MM-YYYY',
+		required: true,
+	}
 }
 
 /**
@@ -272,15 +417,28 @@ function betaFeatureFields(t) {
 			label: t('dossiq', 'Beta features'),
 			type: 'heading',
 		},
-		{
-			key: 'feature_new_case_page',
-			label: t('dossiq', 'New case page'),
-			hint: t('dossiq', 'visible to everyone at once, without waiting for the cache'),
-			type: 'switch',
-			trueValue: 'true',
-			falseValue: 'false',
-		},
+		newCasePageSwitch(t),
 	]
+}
+
+/**
+ * The switch for the new case page.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function newCasePageSwitch(t) {
+	return {
+		key: 'feature_new_case_page',
+		label: t('dossiq', 'New case page'),
+		hint: t(
+			'dossiq',
+			'visible to everyone at once, without waiting for the cache',
+		),
+		type: 'switch',
+		trueValue: 'true',
+		falseValue: 'false',
+	}
 }
 
 /**
@@ -292,22 +450,144 @@ function betaFeatureFields(t) {
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
 export function queueOrderFields(t) {
-	const field = (key, label, hint, value, max, integer) => ({
-		key,
-		label,
-		hint,
+	return [...queueDayFields(t), ...queueWeightFields(t)]
+}
+
+/**
+ * A number field of the queue order, from its spec.
+ *
+ * @param {{key: string, label: string, hint: string, value: number, max: number, integer: boolean}} spec The field.
+ * @return {object} The field.
+ */
+function queueNumberField(spec) {
+	return {
+		key: spec.key,
+		label: spec.label,
+		hint: spec.hint,
 		type: 'number',
-		integer,
+		integer: spec.integer,
 		min: 0,
-		max,
-		default: value,
-	})
+		max: spec.max,
+		default: spec.value,
+	}
+}
+
+/**
+ * The three day thresholds of the queue order.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueDayFields(t) {
 	return [
-		field('queue_critical_days', t('dossiq', 'Late within (days)'), t('dossiq', 'red'), 3, 60, true),
-		field('queue_warning_days', t('dossiq', 'Soon within (days)'), t('dossiq', 'orange'), 7, 120, true),
-		field('queue_in_sight_days', t('dossiq', 'In sight within (days)'), t('dossiq', 'grey'), 10, 180, true),
-		field('queue_idle_weight', t('dossiq', 'Weight per day waiting'), t('dossiq', 'per day without action'), 0.5, 1.5, false),
-		field('queue_resident_wait_weight', t('dossiq', 'Weight of waiting on the resident'), t('dossiq', 'from 0 to 50'), 5, 50, false),
+		...queueDayFieldsPart1(t),
+		...queueDayFieldsPart2(t),
+		...queueDayFieldsPart3(t),
+	]
+}
+
+/**
+ * Part of the fields of queueDayFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueDayFieldsPart1(t) {
+	return [
+		queueNumberField({
+			key: 'queue_critical_days',
+			label: t('dossiq', 'Late within (days)'),
+			hint: t('dossiq', 'red'),
+			value: 3,
+			max: 60,
+			integer: true,
+		}),
+	]
+}
+
+/**
+ * Part of the fields of queueDayFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueDayFieldsPart2(t) {
+	return [
+		queueNumberField({
+			key: 'queue_warning_days',
+			label: t('dossiq', 'Soon within (days)'),
+			hint: t('dossiq', 'orange'),
+			value: 7,
+			max: 120,
+			integer: true,
+		}),
+	]
+}
+
+/**
+ * Part of the fields of queueDayFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueDayFieldsPart3(t) {
+	return [
+		queueNumberField({
+			key: 'queue_in_sight_days',
+			label: t('dossiq', 'In sight within (days)'),
+			hint: t('dossiq', 'grey'),
+			value: 10,
+			max: 180,
+			integer: true,
+		}),
+	]
+}
+
+/**
+ * The two weights of the queue order.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueWeightFields(t) {
+	return [...queueWeightFieldsPart1(t), ...queueWeightFieldsPart2(t)]
+}
+
+/**
+ * Part of the fields of queueWeightFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueWeightFieldsPart1(t) {
+	return [
+		queueNumberField({
+			key: 'queue_idle_weight',
+			label: t('dossiq', 'Weight per day waiting'),
+			hint: t('dossiq', 'per day without action'),
+			value: 0.5,
+			max: 1.5,
+			integer: false,
+		}),
+	]
+}
+
+/**
+ * Part of the fields of queueWeightFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function queueWeightFieldsPart2(t) {
+	return [
+		queueNumberField({
+			key: 'queue_resident_wait_weight',
+			label: t('dossiq', 'Weight of waiting on the resident'),
+			hint: t('dossiq', 'from 0 to 50'),
+			value: 5,
+			max: 50,
+			integer: false,
+		}),
 	]
 }
 
@@ -331,29 +611,77 @@ export function kadasterFields(t) {
 			integration === 'brk'
 				? t('dossiq', 'Kadaster (BRK)')
 				: t('dossiq', 'WOZ')
-		return [
-			{
-				key: `integration.${integration}.mode`,
-				label: t('dossiq', '{name}: source', { name }),
-				type: 'select',
-				options: modes,
-				default: 'log',
-				// Off is one of the sources, so the choice is never empty: no clear button.
-				required: true,
-			},
-			{
-				key: `integration.${integration}.baseUrl`,
-				label: t('dossiq', '{name}: service address', { name }),
-				placeholder: 'https://',
-			},
-			{
-				key: `integration.${integration}.apiKey`,
-				label: t('dossiq', '{name}: API key', { name }),
-				type: 'secret',
-				hint: keyHint,
-			},
-		]
+		return kadasterIntegrationFields({ integration, name, modes, keyHint }, t)
 	})
+}
+
+/**
+ * The source, address and key of one Kadaster or WOZ binding.
+ *
+ * @param {{integration: string, name: string, modes: Array<object>, keyHint: string}} spec The binding.
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function kadasterIntegrationFields(spec, t) {
+	const { integration, name } = spec
+	return [
+		{
+			key: `integration.${integration}.mode`,
+			label: t('dossiq', '{name}: source', { name }),
+			type: 'select',
+			options: spec.modes,
+			default: 'log',
+			// Off is one of the sources, so the choice is never empty: no clear button.
+			required: true,
+		},
+		kadasterAddressAndKeyFields(spec, t),
+	].flat()
+}
+
+/**
+ * The service address and the key of one Kadaster or WOZ binding.
+ *
+ * @param {{integration: string, name: string, keyHint: string}} spec The binding.
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function kadasterAddressAndKeyFields(spec, t) {
+	const key = (part) => `integration.${spec.integration}.${part}`
+	return [
+		kadasterAddressField({ key: key('baseUrl'), name: spec.name }, t),
+		kadasterKeyField({ key: key('apiKey'), spec }, t),
+	]
+}
+
+/**
+ * The service address of one Kadaster or WOZ binding.
+ *
+ * @param {{key: string, name: string}} field The setting key and the name of the binding.
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function kadasterAddressField({ key, name }, t) {
+	return {
+		key,
+		label: t('dossiq', '{name}: service address', { name }),
+		placeholder: 'https://',
+	}
+}
+
+/**
+ * The API key of one Kadaster or WOZ binding, written and never read back.
+ *
+ * @param {{key: string, spec: {name: string, keyHint: string}}} field The setting key and the binding.
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function kadasterKeyField({ key, spec }, t) {
+	return {
+		key,
+		label: t('dossiq', '{name}: API key', { name: spec.name }),
+		type: 'secret',
+		hint: spec.keyHint,
+	}
 }
 
 /**
@@ -386,18 +714,52 @@ export function menuStructureFields(t) {
 			label: t('dossiq', 'Menu'),
 			type: 'radio',
 			default: 'simple',
-			options: [
-				{
-					value: 'simple',
-					label: t('dossiq', 'Simple'),
-					description: t('dossiq', 'Dashboard, My work, cases and relations'),
-				},
-				{
-					value: 'full',
-					label: t('dossiq', 'Full'),
-					description: t('dossiq', 'Also reports, administration and every module'),
-				},
-			],
+			options: menuStructureOptions(t),
+		},
+	]
+}
+
+/**
+ * The simple and the full menu, with what each shows.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The options.
+ */
+function menuStructureOptions(t) {
+	return [...menuStructureOptionsPart1(t), ...menuStructureOptionsPart2(t)]
+}
+
+/**
+ * Part of the fields of menuStructureOptions.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function menuStructureOptionsPart1(t) {
+	return [
+		{
+			value: 'simple',
+			label: t('dossiq', 'Simple'),
+			description: t('dossiq', 'Dashboard, My work, cases and relations'),
+		},
+	]
+}
+
+/**
+ * Part of the fields of menuStructureOptions.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function menuStructureOptionsPart2(t) {
+	return [
+		{
+			value: 'full',
+			label: t('dossiq', 'Full'),
+			description: t(
+				'dossiq',
+				'Also reports, administration and every module',
+			),
 		},
 	]
 }
@@ -412,24 +774,7 @@ export function menuStructureFields(t) {
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function queueUrgencyFields(t) {
-	const text = {
-		criticalDays: [
-			t('dossiq', 'Critical from, working days left'),
-			t('dossiq', 'From 0 to 60. Default 3.'),
-		],
-		warningDays: [
-			t('dossiq', 'Almost due from, working days left'),
-			t('dossiq', 'From 0 to 120. Default 7.'),
-		],
-		priorityWeight: [
-			t('dossiq', 'Weight of the priority'),
-			t('dossiq', 'Points per step from low to urgent, 0 to 50. Default 10.'),
-		],
-		idleWeight: [
-			t('dossiq', 'Weight of the time lying still'),
-			t('dossiq', 'Points per day without activity, 0 to 1.5. Default 0.5.'),
-		],
-	}
+	const text = queueUrgencyTexts(t)
 	return QUEUE_URGENCY_FIELDS.map((spec) => ({
 		key: spec.key,
 		label: text[spec.field][0],
@@ -440,6 +785,54 @@ export function queueUrgencyFields(t) {
 		max: spec.max,
 		default: spec.default,
 	}))
+}
+
+/**
+ * The label and hint of each queue urgency field, by its field name.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Record<string, string[]>} The label and the hint.
+ */
+function queueUrgencyTexts(t) {
+	return { ...queueUrgencyDayTexts(t), ...queueUrgencyWeightTexts(t) }
+}
+
+/**
+ * The label and hint of the two day thresholds.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Record<string, string[]>} The label and the hint.
+ */
+function queueUrgencyDayTexts(t) {
+	return {
+		criticalDays: [
+			t('dossiq', 'Critical from, working days left'),
+			t('dossiq', 'From 0 to 60. Default 3.'),
+		],
+		warningDays: [
+			t('dossiq', 'Almost due from, working days left'),
+			t('dossiq', 'From 0 to 120. Default 7.'),
+		],
+	}
+}
+
+/**
+ * The label and hint of the two weights.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Record<string, string[]>} The label and the hint.
+ */
+function queueUrgencyWeightTexts(t) {
+	return {
+		priorityWeight: [
+			t('dossiq', 'Weight of the priority'),
+			t('dossiq', 'Points per step from low to urgent, 0 to 50. Default 10.'),
+		],
+		idleWeight: [
+			t('dossiq', 'Weight of the time lying still'),
+			t('dossiq', 'Points per day without activity, 0 to 1.5. Default 0.5.'),
+		],
+	}
 }
 
 /**
@@ -471,6 +864,16 @@ export function consultationFields(t) {
  * @return {Array<object>} The fields.
  */
 function consultationTermFields(t) {
+	return [...consultationTermFieldsPart1(t), ...consultationTermFieldsPart2(t)]
+}
+
+/**
+ * Part of the fields of consultationTermFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function consultationTermFieldsPart1(t) {
 	return [
 		{
 			key: 'consultation_default_deadline_days',
@@ -480,6 +883,17 @@ function consultationTermFields(t) {
 			min: 0,
 			default: 28,
 		},
+	]
+}
+
+/**
+ * Part of the fields of consultationTermFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function consultationTermFieldsPart2(t) {
+	return [
 		{
 			key: 'consultation_warning_offset_days',
 			label: t('dossiq', 'Warn, days ahead'),
@@ -524,6 +938,20 @@ function consultationBottleneckField(t) {
  */
 export function reviewReportFields(t) {
 	return [
+		...reviewReportFieldsPart1(t),
+		...reviewReportFieldsPart2(t),
+		...reviewReportFieldsPart3(t),
+	]
+}
+
+/**
+ * Part of the fields of reviewReportFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function reviewReportFieldsPart1(t) {
+	return [
 		{
 			key: 'reviewerThroughputReaders',
 			label: t('dossiq', 'Reader group for the throughput report'),
@@ -532,6 +960,17 @@ export function reviewReportFields(t) {
 				'The id of an existing Nextcloud group. Administrators outside it cannot read the report either.',
 			),
 		},
+	]
+}
+
+/**
+ * Part of the fields of reviewReportFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function reviewReportFieldsPart2(t) {
+	return [
 		{
 			key: 'reviewerThroughputReport',
 			label: t('dossiq', 'Report throughput per reviewer per day'),
@@ -539,9 +978,23 @@ export function reviewReportFields(t) {
 			trueValue: 'true',
 			falseValue: 'false',
 		},
+	]
+}
+
+/**
+ * Part of the fields of reviewReportFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function reviewReportFieldsPart3(t) {
+	return [
 		{
 			key: 'collectionPartiesReport',
-			label: t('dossiq', 'Report collected mail by sender, recipient and domain'),
+			label: t(
+				'dossiq',
+				'Report collected mail by sender, recipient and domain',
+			),
 			type: 'switch',
 			trueValue: 'true',
 			falseValue: 'false',
@@ -560,6 +1013,20 @@ export function reviewReportFields(t) {
  */
 export function paymentCallbackFields(t) {
 	return [
+		...paymentCallbackFieldsPart1(t),
+		...paymentCallbackFieldsPart2(t),
+		...paymentCallbackFieldsPart3(t),
+	]
+}
+
+/**
+ * Part of the fields of paymentCallbackFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function paymentCallbackFieldsPart1(t) {
+	return [
 		{
 			key: 'callback-secret-missing',
 			type: 'status',
@@ -570,6 +1037,17 @@ export function paymentCallbackFields(t) {
 			),
 			visibleWhen: { key: 'payout_callback_secret', empty: true },
 		},
+	]
+}
+
+/**
+ * Part of the fields of paymentCallbackFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function paymentCallbackFieldsPart2(t) {
+	return [
 		{
 			key: 'payout_callback_secret',
 			label: t('dossiq', 'Payout callback secret'),
@@ -579,6 +1057,17 @@ export function paymentCallbackFields(t) {
 				'Shared HMAC-SHA256 signing secret. Provide this value to the ERP or Integriq integrator so it can sign X-Procest-Signature headers.',
 			),
 		},
+	]
+}
+
+/**
+ * Part of the fields of paymentCallbackFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function paymentCallbackFieldsPart3(t) {
+	return [
 		{
 			key: 'generate-callback-secret',
 			label: t('dossiq', 'Generate random secret'),
@@ -599,6 +1088,16 @@ export function paymentCallbackFields(t) {
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function storeRegistryFields(t) {
+	return [...storeRegistryFieldsPart1(t), ...storeRegistryFieldsPart2(t)]
+}
+
+/**
+ * Part of the fields of storeRegistryFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function storeRegistryFieldsPart1(t) {
 	return [
 		{
 			key: 'store-offline',
@@ -608,6 +1107,17 @@ export function storeRegistryFields(t) {
 				'A marketplace registry is another OpenRegister instance that publishes case configuration. Leave the address empty to keep dossiq offline: nothing is requested from the network until one is set.',
 			),
 		},
+	]
+}
+
+/**
+ * Part of the fields of storeRegistryFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function storeRegistryFieldsPart2(t) {
+	return [
 		{
 			key: 'registryUrl',
 			label: t('dossiq', 'Registry address'),
@@ -660,10 +1170,7 @@ export const ISO_DURATION_PATTERN =
  * @spec openspec/specs/archief-edepot-handover/spec.md
  */
 export function archivalFields(t) {
-	const hint = t(
-		'dossiq',
-		'An ISO 8601 duration, for example P7D for every seven days.',
-	)
+	const hint = reviewReminderHint(t)
 	return [
 		{
 			key: 'reviewReminderFrequency',
@@ -678,6 +1185,16 @@ export function archivalFields(t) {
 }
 
 /**
+ * The hint under the review reminder frequency.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The hint.
+ */
+function reviewReminderHint(t) {
+	return t('dossiq', 'An ISO 8601 duration, for example P7D for every seven days.')
+}
+
+/**
  * The KCC bridge behaviour: how a caller is identified, what the case summary
  * holds, how often sentiment and availability are read, when a call plan
  * overflows, and the words that flag negative sentiment. The defaults are the
@@ -688,6 +1205,16 @@ export function archivalFields(t) {
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function contactCentreFields(t) {
+	return [...contactCentreFieldsPart1(t), ...contactCentreFieldsPart2(t)]
+}
+
+/**
+ * Part of the fields of contactCentreFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreFieldsPart1(t) {
 	return [
 		{
 			key: 'kcc-scope',
@@ -700,8 +1227,17 @@ export function contactCentreFields(t) {
 		identificationMethodField(t),
 		identificationThresholdField(t),
 		...contactCentreNumberFields(t),
-		sentimentTriggerWordsField(t),
 	]
+}
+
+/**
+ * Part of the fields of contactCentreFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreFieldsPart2(t) {
+	return [sentimentTriggerWordsField(t)]
 }
 
 /**
@@ -736,16 +1272,39 @@ function identificationMethodField(t) {
 		type: 'select',
 		required: true,
 		default: 'both',
-		options: [
-			{ value: 'digid', label: 'DigiD' },
-			{ value: 'bsn_questions', label: t('dossiq', 'Identification questions') },
-			{ value: 'both', label: t('dossiq', 'Both') },
-		],
-		hint: t(
-			'dossiq',
-			'Whether burgers are identified via DigiD (portaal/chat), identificatievragen (telefoon), or both.',
-		),
+		options: identificationMethodOptions(t),
+		hint: identificationMethodFieldHint(t),
 	}
+}
+
+/**
+ * The ways a caller can be identified.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The options.
+ */
+function identificationMethodOptions(t) {
+	return [
+		{ value: 'digid', label: 'DigiD' },
+		{
+			value: 'bsn_questions',
+			label: t('dossiq', 'Identification questions'),
+		},
+		{ value: 'both', label: t('dossiq', 'Both') },
+	]
+}
+
+/**
+ * The hint text of identificationMethodField.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The text.
+ */
+function identificationMethodFieldHint(t) {
+	return t(
+		'dossiq',
+		'Whether burgers are identified via DigiD (portaal/chat), identificatievragen (telefoon), or both.',
+	)
 }
 
 /**
@@ -760,15 +1319,25 @@ function identificationThresholdField(t) {
 			{
 				key: 'identification_score_threshold',
 				label: t('dossiq', 'Identification score threshold (0.6 - 1.0)'),
-				hint: t(
-					'dossiq',
-					'Minimum identificatievragen match score to link a burger and reveal full zaaksinfo. Below the threshold, only openbare zaaksinformatie is shown.',
-				),
+				hint: identificationThresholdFieldHint(t),
 			},
 			0.8,
 		),
 		max: 1,
 	}
+}
+
+/**
+ * The hint text of identificationThresholdField.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The text.
+ */
+function identificationThresholdFieldHint(t) {
+	return t(
+		'dossiq',
+		'Minimum identificatievragen match score to link a burger and reveal full zaaksinfo. Below the threshold, only openbare zaaksinformatie is shown.',
+	)
 }
 
 /**
@@ -780,12 +1349,126 @@ function identificationThresholdField(t) {
  */
 function contactCentreNumberFields(t) {
 	return [
-		contactCentreNumber({ key: 'sentiment_polling_interval', label: t('dossiq', 'Sentiment polling interval (seconds)') }, 5),
-		contactCentreNumber({ key: 'specialist_availability_polling_interval', label: t('dossiq', 'Specialist availability polling interval (seconds)') }, 30),
-		contactCentreNumber({ key: 'max_zaken_voorblad', label: t('dossiq', 'Max open zaken in voorblad') }, 10),
-		contactCentreNumber({ key: 'max_contactmomenten_history', label: t('dossiq', 'Max contactmomenten in history') }, 5),
-		contactCentreNumber({ key: 'belplan_overflow_threshold_wachttijd', label: t('dossiq', 'Belplan overflow threshold: wachttijd (seconds)') }, 180),
-		contactCentreNumber({ key: 'belplan_overflow_threshold_wachtrij_lengte', label: t('dossiq', 'Belplan overflow threshold: wachtrij lengte') }, 5),
+		...contactCentreNumberFieldsPart1(t),
+		...contactCentreNumberFieldsPart2(t),
+		...contactCentreNumberFieldsPart3(t),
+		...contactCentreNumberFieldsPart4(t),
+		...contactCentreNumberFieldsPart5(t),
+		...contactCentreNumberFieldsPart6(t),
+	]
+}
+
+/**
+ * Part of the fields of contactCentreNumberFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreNumberFieldsPart1(t) {
+	return [
+		contactCentreNumber(
+			{
+				key: 'sentiment_polling_interval',
+				label: t('dossiq', 'Sentiment polling interval (seconds)'),
+			},
+			5,
+		),
+	]
+}
+
+/**
+ * Part of the fields of contactCentreNumberFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreNumberFieldsPart2(t) {
+	return [
+		contactCentreNumber(
+			{
+				key: 'specialist_availability_polling_interval',
+				label: t(
+					'dossiq',
+					'Specialist availability polling interval (seconds)',
+				),
+			},
+			30,
+		),
+	]
+}
+
+/**
+ * Part of the fields of contactCentreNumberFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreNumberFieldsPart3(t) {
+	return [
+		contactCentreNumber(
+			{
+				key: 'max_zaken_voorblad',
+				label: t('dossiq', 'Max open zaken in voorblad'),
+			},
+			10,
+		),
+	]
+}
+
+/**
+ * Part of the fields of contactCentreNumberFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreNumberFieldsPart4(t) {
+	return [
+		contactCentreNumber(
+			{
+				key: 'max_contactmomenten_history',
+				label: t('dossiq', 'Max contactmomenten in history'),
+			},
+			5,
+		),
+	]
+}
+
+/**
+ * Part of the fields of contactCentreNumberFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreNumberFieldsPart5(t) {
+	return [
+		contactCentreNumber(
+			{
+				key: 'belplan_overflow_threshold_wachttijd',
+				label: t(
+					'dossiq',
+					'Belplan overflow threshold: wachttijd (seconds)',
+				),
+			},
+			180,
+		),
+	]
+}
+
+/**
+ * Part of the fields of contactCentreNumberFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contactCentreNumberFieldsPart6(t) {
+	return [
+		contactCentreNumber(
+			{
+				key: 'belplan_overflow_threshold_wachtrij_lengte',
+				label: t('dossiq', 'Belplan overflow threshold: wachtrij lengte'),
+			},
+			5,
+		),
 	]
 }
 
@@ -827,34 +1510,61 @@ export const BACKGROUND_SERVICE_GROUP = 'dossiq-background-service'
  * @spec openspec/specs/admin-settings/spec.md
  */
 export function backgroundAccountFields(t) {
-	const until = t(
+	return [backgroundAccountReasonField(t), backgroundAccountUserField(t)]
+}
+
+/**
+ * The warning that says why the chosen background account cannot be used.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function backgroundAccountReasonField(t) {
+	const until = backgroundAccountUntil(t)
+	return {
+		key: 'reason',
+		type: 'status',
+		tone: 'warning',
+		visibleWhen: { key: 'usable', equals: false },
+		textMap: {
+			unknown: `${t('dossiq', 'The chosen account does not exist.')} ${until}`,
+			disabled: `${t('dossiq', 'The chosen account is disabled.')} ${until}`,
+			'not-in-group': `${t('dossiq', 'The chosen account is not in the group {group}.', { group: BACKGROUND_SERVICE_GROUP })} ${until}`,
+			'*': `${t('dossiq', 'No account is chosen.')} ${until}`,
+		},
+	}
+}
+
+/**
+ * The sentence that says what happens until an account is chosen.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The sentence.
+ */
+function backgroundAccountUntil(t) {
+	return t(
 		'dossiq',
 		'Until you choose one, reminders on suspended terms are not sent and nothing is saved.',
 	)
-	return [
-		{
-			key: 'reason',
-			type: 'status',
-			tone: 'warning',
-			visibleWhen: { key: 'usable', equals: false },
-			textMap: {
-				unknown: `${t('dossiq', 'The chosen account does not exist.')} ${until}`,
-				disabled: `${t('dossiq', 'The chosen account is disabled.')} ${until}`,
-				'not-in-group': `${t('dossiq', 'The chosen account is not in the group {group}.', { group: BACKGROUND_SERVICE_GROUP })} ${until}`,
-				'*': `${t('dossiq', 'No account is chosen.')} ${until}`,
-			},
-		},
-		{
-			key: 'userId',
-			label: t('dossiq', 'Nextcloud user name'),
-			required: true,
-			hint: t(
-				'dossiq',
-				'The account joins the group {group}. Pick an account nobody signs in with.',
-				{ group: BACKGROUND_SERVICE_GROUP },
-			),
-		},
-	]
+}
+
+/**
+ * The Nextcloud user name of the background account.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {object} The field.
+ */
+function backgroundAccountUserField(t) {
+	return {
+		key: 'userId',
+		label: t('dossiq', 'Nextcloud user name'),
+		required: true,
+		hint: t(
+			'dossiq',
+			'The account joins the group {group}. Pick an account nobody signs in with.',
+			{ group: BACKGROUND_SERVICE_GROUP },
+		),
+	}
 }
 
 /**
@@ -869,7 +1579,11 @@ export function backgroundAccountFields(t) {
 export function aiFields(t) {
 	const on = { key: 'ai_enabled', equals: true }
 	const fields = [
-		{ key: 'ai_enabled', label: t('dossiq', 'Switch on AI-assisted processing'), type: 'switch' },
+		{
+			key: 'ai_enabled',
+			label: t('dossiq', 'Switch on AI-assisted processing'),
+			type: 'switch',
+		},
 		...aiModelFields(t, on),
 		...aiFeatureFields(t, on),
 		...aiPrivacyFields(t, on),
@@ -888,7 +1602,9 @@ export function aiFields(t) {
  * @return {object} The field, wide when it is a switch or a choice.
  */
 function widenOwnRowField(field) {
-	return field.type === 'switch' || field.type === 'radio' ? { ...field, wide: true } : field
+	return field.type === 'switch' || field.type === 'radio'
+		? { ...field, wide: true }
+		: field
 }
 
 /**
@@ -900,20 +1616,61 @@ function widenOwnRowField(field) {
  * @return {Array<object>} The fields.
  */
 function aiModelFields(t, on) {
-	const cloud = { key: 'ai_model_type', equals: 'cloud' }
 	return [
 		aiModelKindField(t, on),
-		aiCloudWarningField(t, [on, cloud]),
-		{ key: 'ai_model_url', label: t('dossiq', 'Address of the model'), visibleWhen: on },
-		{ key: 'ai_model_name', label: t('dossiq', 'Model name'), placeholder: 'llama3.1', visibleWhen: on },
-		{
-			key: 'ai_api_key',
-			label: t('dossiq', 'API Key'),
-			type: 'secret',
-			setKey: 'ai_api_key_set',
-			visibleWhen: [on, cloud],
-		},
+		aiCloudWarningField(t, [on, AI_MODEL_IS_CLOUD]),
+		aiModelUrlField(t, on),
+		aiModelNameField(t, on),
+		aiApiKeyField(t, on),
 	]
+}
+
+/**
+ * The address of the model.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {object} The field.
+ */
+function aiModelUrlField(t, on) {
+	return {
+		key: 'ai_model_url',
+		label: t('dossiq', 'Address of the model'),
+		visibleWhen: on,
+	}
+}
+
+/**
+ * The name of the model.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {object} The field.
+ */
+function aiModelNameField(t, on) {
+	return {
+		key: 'ai_model_name',
+		label: t('dossiq', 'Model name'),
+		placeholder: 'llama3.1',
+		visibleWhen: on,
+	}
+}
+
+/**
+ * The API key of a cloud model, written and never read back.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {object} The field.
+ */
+function aiApiKeyField(t, on) {
+	return {
+		key: 'ai_api_key',
+		label: t('dossiq', 'API Key'),
+		type: 'secret',
+		setKey: 'ai_api_key_set',
+		visibleWhen: [on, AI_MODEL_IS_CLOUD],
+	}
 }
 
 /**
@@ -929,12 +1686,30 @@ function aiModelKindField(t, on) {
 		label: t('dossiq', 'Kind of model'),
 		type: 'radio',
 		default: 'local',
-		options: [
-			{ value: 'local', label: t('dossiq', 'Local (Ollama)'), description: t('dossiq', 'Data stays on your own servers') },
-			{ value: 'cloud', label: t('dossiq', 'Cloud'), description: t('dossiq', 'A provider outside your organisation') },
-		],
+		options: aiModelKindOptions(t),
 		visibleWhen: on,
 	}
+}
+
+/**
+ * The local and the cloud model, with where the data goes.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The options.
+ */
+function aiModelKindOptions(t) {
+	return [
+		{
+			value: 'local',
+			label: t('dossiq', 'Local (Ollama)'),
+			description: t('dossiq', 'Data stays on your own servers'),
+		},
+		{
+			value: 'cloud',
+			label: t('dossiq', 'Cloud'),
+			description: t('dossiq', 'A provider outside your organisation'),
+		},
+	]
 }
 
 /**
@@ -965,17 +1740,33 @@ function aiCloudWarningField(t, visibleWhen) {
  * @return {Array<object>} The fields.
  */
 function aiFeatureFields(t, on) {
-	const features = [
+	const features = aiFeatureList(t)
+	return [
+		{
+			key: 'heading-features',
+			label: t('dossiq', 'Features'),
+			type: 'heading',
+			advanced: true,
+			visibleWhen: on,
+		},
+		...features.map(([key, label]) => advancedSwitch({ key, label }, on)),
+	]
+}
+
+/**
+ * The AI features, each as its setting key and label.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<[string, string]>} The features.
+ */
+function aiFeatureList(t) {
+	return [
 		['ai_feature_classification', t('dossiq', 'Document classification')],
 		['ai_feature_extraction', t('dossiq', 'Data extraction')],
 		['ai_feature_qa', t('dossiq', 'Knowledge base Q&A')],
 		['ai_feature_summary', t('dossiq', 'Auto-summarization')],
 		['ai_feature_routing', t('dossiq', 'Routing suggestions')],
 		['ai_feature_decision_support', t('dossiq', 'Decision support')],
-	]
-	return [
-		{ key: 'heading-features', label: t('dossiq', 'Features'), type: 'heading', advanced: true, visibleWhen: on },
-		...features.map(([key, label]) => advancedSwitch({ key, label }, on)),
 	]
 }
 
@@ -987,7 +1778,13 @@ function aiFeatureFields(t, on) {
  * @return {object} The field.
  */
 function advancedSwitch(setting, on) {
-	return { key: setting.key, label: setting.label, type: 'switch', advanced: true, visibleWhen: on }
+	return {
+		key: setting.key,
+		label: setting.label,
+		type: 'switch',
+		advanced: true,
+		visibleWhen: on,
+	}
 }
 
 /**
@@ -1000,13 +1797,70 @@ function advancedSwitch(setting, on) {
  */
 function aiPrivacyFields(t, on) {
 	return [
-		{ key: 'heading-privacy', label: t('dossiq', 'Privacy and compliance'), type: 'heading', advanced: true, visibleWhen: on },
+		...aiPrivacyFieldsPart1(t, on),
+		...aiPrivacyFieldsPart2(t, on),
+		...aiPrivacyFieldsPart3(t, on),
+	]
+}
+
+/**
+ * Part of the fields of aiPrivacyFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {Array<object>} The fields.
+ */
+function aiPrivacyFieldsPart1(t, on) {
+	return [
+		{
+			key: 'heading-privacy',
+			label: t('dossiq', 'Privacy and compliance'),
+			type: 'heading',
+			advanced: true,
+			visibleWhen: on,
+		},
+	]
+}
+
+/**
+ * Part of the fields of aiPrivacyFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {Array<object>} The fields.
+ */
+function aiPrivacyFieldsPart2(t, on) {
+	return [
 		advancedSwitch(
-			{ key: 'ai_pii_stripping', label: t('dossiq', 'Strip PII (BSN, financial data) from AI prompts') },
+			{
+				key: 'ai_pii_stripping',
+				label: t(
+					'dossiq',
+					'Strip PII (BSN, financial data) from AI prompts',
+				),
+			},
 			on,
 		),
+	]
+}
+
+/**
+ * Part of the fields of aiPrivacyFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {Array<object>} The fields.
+ */
+function aiPrivacyFieldsPart3(t, on) {
+	return [
 		advancedSwitch(
-			{ key: 'ai_dpia_acknowledged', label: t('dossiq', 'DPIA (Data Protection Impact Assessment) has been completed') },
+			{
+				key: 'ai_dpia_acknowledged',
+				label: t(
+					'dossiq',
+					'DPIA (Data Protection Impact Assessment) has been completed',
+				),
+			},
 			on,
 		),
 		aiDpiaWarningField(t, [on, { key: 'ai_dpia_acknowledged', equals: false }]),
@@ -1042,7 +1896,38 @@ function aiDpiaWarningField(t, visibleWhen) {
  */
 function aiConnectionTestFields(t, on) {
 	return [
-		{ key: 'heading-test', label: t('dossiq', 'Connection test'), type: 'heading', visibleWhen: on },
+		...aiConnectionTestFieldsPart1(t, on),
+		...aiConnectionTestFieldsPart2(t, on),
+	]
+}
+
+/**
+ * Part of the fields of aiConnectionTestFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {Array<object>} The fields.
+ */
+function aiConnectionTestFieldsPart1(t, on) {
+	return [
+		{
+			key: 'heading-test',
+			label: t('dossiq', 'Connection test'),
+			type: 'heading',
+			visibleWhen: on,
+		},
+	]
+}
+
+/**
+ * Part of the fields of aiConnectionTestFields.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @param {object} on The condition under which AI is switched on.
+ * @return {Array<object>} The fields.
+ */
+function aiConnectionTestFieldsPart2(t, on) {
+	return [
 		{
 			key: 'test-connection',
 			label: t('dossiq', 'Test connection'),
@@ -1167,8 +2052,21 @@ function intakeAccountField(t) {
 		optionValue: 'id',
 		optionDetail: 'email',
 		placeholder: t('dossiq', 'Pick the mailbox intake reads'),
-		hint: t('dossiq', 'Nextcloud Mail keeps the account and the password. Pick the mailbox dossiq reads. Dossiq stores no password of its own.'),
+		hint: intakeAccountFieldHint(t),
 	}
+}
+
+/**
+ * The hint text of intakeAccountField.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The text.
+ */
+function intakeAccountFieldHint(t) {
+	return t(
+		'dossiq',
+		'Nextcloud Mail keeps the account and the password. Pick the mailbox dossiq reads. Dossiq stores no password of its own.',
+	)
 }
 
 /**
@@ -1185,10 +2083,23 @@ function mailAppMissingField(t) {
 		url: '/apps/dossiq/api/settings/email/mail-accounts',
 		valuePath: 'available',
 		textMap: {
-			false: t('dossiq', 'The Mail app is not installed, so intake reads nothing. Your messages stay in the mailbox and none are lost. Install Mail to start reading them.'),
+			false: mailAppMissingFieldFalse(t),
 			'*': '',
 		},
 	}
+}
+
+/**
+ * The false text of mailAppMissingField.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The text.
+ */
+function mailAppMissingFieldFalse(t) {
+	return t(
+		'dossiq',
+		'The Mail app is not installed, so intake reads nothing. Your messages stay in the mailbox and none are lost. Install Mail to start reading them.',
+	)
 }
 
 /**
@@ -1271,13 +2182,27 @@ function fallbackCaseTypeField(t) {
 		key: 'email_fallback_case_type',
 		label: t('dossiq', 'Case type for mail nobody claims'),
 		type: 'select',
-		optionsUrl: '/apps/openregister/api/objects/dossiq/caseType?_limit=100&isDraft=false',
+		optionsUrl:
+			'/apps/openregister/api/objects/dossiq/caseType?_limit=100&isDraft=false',
 		optionsPath: 'results',
 		optionLabel: 'title',
 		optionValue: 'id',
 		placeholder: t('dossiq', 'Leave it in the mailbox'),
-		hint: t('dossiq', 'A mail whose subject carries no case number, or one that no longer exists, becomes a case of this type. Leave it empty and the mail stays unread in the mailbox, which is what happens today.'),
+		hint: fallbackCaseTypeFieldHint(t),
 	}
+}
+
+/**
+ * The hint text of fallbackCaseTypeField.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The text.
+ */
+function fallbackCaseTypeFieldHint(t) {
+	return t(
+		'dossiq',
+		'A mail whose subject carries no case number, or one that no longer exists, becomes a case of this type. Leave it empty and the mail stays unread in the mailbox, which is what happens today.',
+	)
 }
 
 /**
@@ -1296,8 +2221,21 @@ function caseMatchingField(t) {
 		url: CASE_MATCHING_URL,
 		saveMethod: 'PUT',
 		wide: true,
-		hint: t('dossiq', 'Each user still switches it on for their own mailbox. Until then, nothing is linked.'),
+		hint: caseMatchingFieldHint(t),
 	}
+}
+
+/**
+ * The hint text of caseMatchingField.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The text.
+ */
+function caseMatchingFieldHint(t) {
+	return t(
+		'dossiq',
+		'Each user still switches it on for their own mailbox. Until then, nothing is linked.',
+	)
 }
 
 /**
@@ -1314,11 +2252,27 @@ function caseMatchingPatternField(t) {
 		url: CASE_MATCHING_URL,
 		saveMethod: 'PUT',
 		placeholder: DEFAULT_CASE_PATTERN,
-		hint: [
-			t('dossiq', 'Leave it empty to match numbers like 2026-0042 and [ZAAK-2026-0042]. The first group in the pattern must capture the case number.'),
-			t('dossiq', 'Only the subject and the start of each message are read. A case number further down is missed.'),
-		].join(' '),
+		hint: caseMatchingPatternHint(t),
 	}
+}
+
+/**
+ * The hint under the case number pattern.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {string} The hint.
+ */
+function caseMatchingPatternHint(t) {
+	return [
+		t(
+			'dossiq',
+			'Leave it empty to match numbers like 2026-0042 and [ZAAK-2026-0042]. The first group in the pattern must capture the case number.',
+		),
+		t(
+			'dossiq',
+			'Only the subject and the start of each message are read. A case number further down is missed.',
+		),
+	].join(' ')
 }
 
 /**
@@ -1492,18 +2446,28 @@ export function registerMappingGroups(t) {
 		{
 			name: t('dossiq', 'Configuration'),
 			registerConfigKey: 'register',
-			types: [
-				{ slug: 'case', label: t('dossiq', 'Case schema') },
-				{ slug: 'case_type', label: t('dossiq', 'Case type schema') },
-				// A case's status entries live in statusRecord; the register has no
-				// schema `status`, so `status_schema` could only stay empty (#6609).
-				{ slug: 'status_record', label: t('dossiq', 'Status schema') },
-				{ slug: 'role', label: t('dossiq', 'Role schema') },
-				{ slug: 'result', label: t('dossiq', 'Result schema') },
-				{ slug: 'decision', label: t('dossiq', 'Decision schema') },
-				{ slug: 'status_type', label: t('dossiq', 'Status type schema') },
-			],
+			types: registerMappingTypes(t),
 		},
+	]
+}
+
+/**
+ * The schemas of the configuration register.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<{slug: string, label: string}>} The schemas.
+ */
+function registerMappingTypes(t) {
+	return [
+		{ slug: 'case', label: t('dossiq', 'Case schema') },
+		{ slug: 'case_type', label: t('dossiq', 'Case type schema') },
+		// A case's status entries live in statusRecord; the register has no
+		// schema `status`, so `status_schema` could only stay empty (#6609).
+		{ slug: 'status_record', label: t('dossiq', 'Status schema') },
+		{ slug: 'role', label: t('dossiq', 'Role schema') },
+		{ slug: 'result', label: t('dossiq', 'Result schema') },
+		{ slug: 'decision', label: t('dossiq', 'Decision schema') },
+		{ slug: 'status_type', label: t('dossiq', 'Status type schema') },
 	]
 }
 
@@ -1524,11 +2488,41 @@ export const WIDGET_AUDIENCE_URL = '/apps/dossiq/api/settings/widget-audience'
  * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-004-an-administrator-sets-the-audience-per-widget
  */
 export function contributedWidgets(t) {
+	return [...contributedWidgetsPart1(t), ...contributedWidgetsPart2(t)]
+}
+
+/**
+ * Part of the fields of contributedWidgets.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contributedWidgetsPart1(t) {
 	return [
-		{ id: 'procest_cases_overview_widget', title: t('dossiq', 'Cases overview') },
+		{
+			id: 'procest_cases_overview_widget',
+			title: t('dossiq', 'Cases overview'),
+		},
 		{ id: 'dossiq_my_open_work_widget', title: t('dossiq', 'My work') },
-		{ id: 'procest_deadline_alerts_widget', title: t('dossiq', 'Deadline signals') },
-		{ id: 'procest_task_reminders_widget', title: t('dossiq', 'Task reminders') },
+		{
+			id: 'procest_deadline_alerts_widget',
+			title: t('dossiq', 'Deadline signals'),
+		},
+	]
+}
+
+/**
+ * Part of the fields of contributedWidgets.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ */
+function contributedWidgetsPart2(t) {
+	return [
+		{
+			id: 'procest_task_reminders_widget',
+			title: t('dossiq', 'Task reminders'),
+		},
 		{ id: 'procest_stalled_cases_widget', title: t('dossiq', 'Stalled cases') },
 		{ id: 'procest_start_case_widget', title: t('dossiq', 'Start case') },
 	]
@@ -1544,6 +2538,13 @@ export function contributedWidgets(t) {
  * @spec openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-004-an-administrator-sets-the-audience-per-widget
  */
 export function widgetAudienceFields(t) {
-	const hint = t('dossiq', 'Group names, separated by commas. Empty: everybody sees the widget.')
-	return contributedWidgets(t).map((widget) => ({ key: widget.id, label: widget.title, hint }))
+	const hint = t(
+		'dossiq',
+		'Group names, separated by commas. Empty: everybody sees the widget.',
+	)
+	return contributedWidgets(t).map((widget) => ({
+		key: widget.id,
+		label: widget.title,
+		hint,
+	}))
 }

@@ -28,18 +28,41 @@
  * @spec openspec/specs/friendly-case-create-form/spec.md
  */
 
-import { candidateWithoutBlanks, duplicateAffordances, openDuplicateWarning, useObjectStore } from '@conduction/nextcloud-vue'
+import {
+	candidateWithoutBlanks,
+	duplicateAffordances,
+	openDuplicateWarning,
+	useObjectStore,
+} from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { checkForDuplicates, fetchMatchedCases } from './duplicateCheckApi.js'
 import { initiatorChoice } from './initiatorSearch.js'
 import { fetchIntakeRequirements } from './intakeTriageApi.js'
-import { fetchServedRegistrationForm, withServedForm } from './servedRegistrationForm.js'
+import {
+	fetchServedRegistrationForm,
+	withServedForm,
+} from './servedRegistrationForm.js'
 
 /** The case field carrying why a case was filed over a warning. */
 export const FIELD_REASON = 'duplicateOverrideReason'
 
 /** The case field listing what it was filed over. */
 export const FIELD_OVER = 'duplicateOverrideOf'
+
+/**
+ * The headline of the duplicate warning, by the number of matches.
+ *
+ * @param {number} count How many open cases look alike.
+ * @return {string} The headline.
+ */
+function duplicateHeadline(count) {
+	return n(
+		'dossiq',
+		'%n open case looks like this one.',
+		'%n open cases look like this one.',
+		count,
+	)
+}
 
 /**
  * Ask the handler what to do about the matches, in the library's duplicate
@@ -62,27 +85,90 @@ export function askAboutDuplicates(state) {
 		policy: state.policy,
 		mayOverride: state.mayOverride,
 		recordUrl: '/apps/dossiq/cases/{uuid}',
-		rowMeta: [
-			t('dossiq', '{identifier} · {caseType.title} · {initiatorDisplayName} · received {receivedAt|date}'),
-			'{identifier} · {caseType.title}',
-			'{identifier}',
-		],
+		rowMeta: duplicateRowMeta(),
+		...duplicateWarningTexts(),
+		fieldLabels: duplicateFieldLabels(),
+		headline: duplicateHeadline(state.matches.length),
+	})
+}
+
+/**
+ * The row meta templates, richest first.
+ *
+ * @return {Array<string>} The templates.
+ */
+function duplicateRowMeta() {
+	return [
+		t(
+			'dossiq',
+			'{identifier} · {caseType.title} · {initiatorDisplayName} · received {receivedAt|date}',
+		),
+		'{identifier} · {caseType.title}',
+		'{identifier}',
+	]
+}
+
+/**
+ * The words of the duplicate warning, worded for a case.
+ *
+ * @return {object} The texts.
+ */
+function duplicateWarningTexts() {
+	return {
+		...duplicateWarningTextsPart1(),
+		...duplicateWarningTextsPart2(),
+	}
+}
+
+/**
+ * Part of what duplicateWarningTexts returns.
+ *
+ * @return {object} The part.
+ */
+function duplicateWarningTextsPart1() {
+	return {
 		matchedText: t('dossiq', 'Found on {fields} ({percentage}%)'),
 		eyebrow: t('dossiq', 'New case · possible duplicate'),
-		reasonHint: t('dossiq', 'The case type asks for a reason. The reason is written on the new case.'),
-		footnote: t('dossiq', 'If the case type does not allow a second case, File it anyway is not offered: open the case it matches or ask a coordinator. Cancel takes you back to the form, with everything you filled in still there.'),
-		fieldLabels: {
-			requester: t('dossiq', 'Requester'),
-			title: t('dossiq', 'Subject'),
-			permitApplicationRef: t('dossiq', 'Permit reference'),
-			caseType: t('dossiq', 'Case type'),
-		},
+		reasonHint: t(
+			'dossiq',
+			'The case type asks for a reason. The reason is written on the new case.',
+		),
+		footnote: t(
+			'dossiq',
+			'If the case type does not allow a second case, File it anyway is not offered: open the case it matches or ask a coordinator. Cancel takes you back to the form, with everything you filled in still there.',
+		),
 		title: t('dossiq', 'This case may already exist'),
-		headline: n('dossiq', '%n open case looks like this one.', '%n open cases look like this one.', state.matches.length),
-		blockedText: t('dossiq', 'This case type does not let the same case be filed twice. Open the case it matches, or ask a coordinator.'),
+	}
+}
+
+/**
+ * Part of what duplicateWarningTexts returns.
+ *
+ * @return {object} The part.
+ */
+function duplicateWarningTextsPart2() {
+	return {
+		blockedText: t(
+			'dossiq',
+			'This case type does not let the same case be filed twice. Open the case it matches, or ask a coordinator.',
+		),
 		reasonLabel: t('dossiq', 'Why file this case anyway'),
 		continueLabel: t('dossiq', 'File it anyway'),
-	})
+	}
+}
+
+/**
+ * The labels of the fields a match is found on.
+ *
+ * @return {Record<string, string>} The labels by field.
+ */
+function duplicateFieldLabels() {
+	return {
+		requester: t('dossiq', 'Requester'),
+		title: t('dossiq', 'Subject'),
+		permitApplicationRef: t('dossiq', 'Permit reference'),
+		caseType: t('dossiq', 'Case type'),
+	}
 }
 
 /**
@@ -125,7 +211,10 @@ async function withRequester(payload) {
 	if (!requesterChoice) {
 		return fields
 	}
-	const candidate = { ...fields, ...(await initiatorChoice(requesterChoice.source, requesterChoice.row)) }
+	const candidate = {
+		...fields,
+		...(await initiatorChoice(requesterChoice.source, requesterChoice.row)),
+	}
 	if (!candidate.requester) {
 		delete candidate.requester
 	}
@@ -179,7 +268,12 @@ async function duplicateVerdict(candidate) {
 		checkForDuplicates(candidateWithoutBlanks(candidate)),
 		duplicatePolicyFor(candidate.caseType),
 	])
-	const affordances = duplicateAffordances({ matches, checked, policy: policy.policy, mayOverride: policy.mayOverride })
+	const affordances = duplicateAffordances({
+		matches,
+		checked,
+		policy: policy.policy,
+		mayOverride: policy.mayOverride,
+	})
 
 	return { matches, policy, affordances }
 }
@@ -193,7 +287,12 @@ async function duplicateVerdict(candidate) {
  */
 async function decisionOn(verdict) {
 	const cases = await fetchMatchedCases(verdict.matches.map((match) => match.uuid))
-	const decision = await askAboutDuplicates({ matches: verdict.matches, cases, policy: verdict.policy.policy, mayOverride: verdict.policy.mayOverride })
+	const decision = await askAboutDuplicates({
+		matches: verdict.matches,
+		cases,
+		policy: verdict.policy.policy,
+		mayOverride: verdict.policy.mayOverride,
+	})
 	if (decision === null) {
 		// The library turns a throw into the dialog's error line and keeps the
 		// form open with everything still typed, which is what Cancel means
