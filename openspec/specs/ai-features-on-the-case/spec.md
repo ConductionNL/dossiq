@@ -107,6 +107,7 @@ near-duplicates listed beside it. dossiq SHALL NOT score similarity itself.
 What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
 
 #### Scenario: Two hundred reports read as one item with a count
+@e2e exclude covered by tests/Unit/Service/Queue/ReportGroupFoldTest.php::testTwoHundredReportsReadAsOneItemWithACount (phpunit)
 @e2e tests/e2e/ai-features-on-the-case.spec.ts
 
 - **GIVEN** two hundred reports hermiq answers as one group
@@ -130,6 +131,7 @@ What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
   should look at
 
 #### Scenario: Grouping does not reduce the confirmations owed
+@e2e exclude covered by tests/Unit/Service/Ai/ReportGroupingConsumerTest.php::testGroupingDoesNotReduceTheConfirmationsOwed (phpunit)
 
 - **GIVEN** two hundred reports collapsed into one group
 - **WHEN** the confirmations of receipt owed are counted
@@ -176,6 +178,7 @@ from the municipality's own list.
   not configured on a case type
 
 #### Scenario: Only the create tool is annotated for intake
+@e2e exclude covered by tests/Unit/Mcp/DossiqScannableServicesTest.php::testOnlyTheCreateToolCarriesTheIntakeMark (phpunit)
 
 - **WHEN** the tool catalogue is read
 - **THEN** exactly the create-only tool SHALL carry the intake annotation, and no

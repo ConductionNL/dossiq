@@ -135,6 +135,7 @@ declared flag has no reader and no allowlist entry, and SHALL fail when an
 allowlisted flag gains a reader without its entry being removed.
 
 #### Scenario: a flag read through its calculated mirror passes
+@e2e exclude covered by tests/Unit/Architecture/DeclaredDisplayFlagHasReaderTest.php::testTheStatusFlagIsReadThroughItsCalculatedMirror (phpunit)
 
 - **GIVEN** a flag no code names directly
 - **WHEN** a property calculated from it is filtered on
@@ -162,6 +163,7 @@ naming the rule. A case type declaring process ownership whose process
 cannot be resolved SHALL refuse the direct write rather than allow it.
 
 #### Scenario: a hand-set status is refused where the process owns it
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testAHandSetStatusIsRefusedWhereTheProcessOwnsIt (phpunit)
 @e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
 
 - **GIVEN** a case type declaring process-owned status
@@ -183,6 +185,7 @@ cannot be resolved SHALL refuse the direct write rather than allow it.
 - **THEN** it SHALL be accepted
 
 #### Scenario: an unresolvable process fails closed
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testAnUnresolvableProcessFailsClosed (phpunit)
 
 - **GIVEN** a case type declaring process-owned status whose process is missing
 - **WHEN** a handler writes the status directly
@@ -201,6 +204,7 @@ A case type MAY opt in to closing a case after a period of no activity. The defa
 - **AND** the close SHALL record that the product did it
 
 #### Scenario: the applicant is warned first
+@e2e exclude covered by tests/Unit/BackgroundJob/AutoCloseOnSilenceJobTest.php::testTheApplicantIsWarnedFirst (phpunit)
 @e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
 
 - **GIVEN** a case of an opted-in case type approaching its declared silence period
@@ -208,6 +212,7 @@ A case type MAY opt in to closing a case after a period of no activity. The defa
 - **THEN** the applicant SHALL be told the case will close
 
 #### Scenario: off by default
+@e2e exclude covered by tests/Unit/BackgroundJob/AutoCloseOnSilenceJobTest.php::testOffByDefault (phpunit)
 
 - **GIVEN** a case type with no declaration
 - **WHEN** a case has had no activity for a year

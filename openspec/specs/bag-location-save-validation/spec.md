@@ -12,6 +12,7 @@ For any `location`-schema object being created or updated with `source = bag`, `
 A payload that fails either check SHALL be rejected pre-persist (`stopPropagation()` on the OpenRegister `ObjectCreatingEvent`/`ObjectUpdatingEvent`) with a translated error message; the row SHALL NOT be written to the database. Objects on schemas other than `location`, and `location` payloads whose `source` is not `bag`, SHALL NOT be inspected by this rule.
 
 #### Scenario: Non-location schema is ignored
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testNonLocationSchemaIsIgnored (phpunit)
 
 - **GIVEN** an OpenRegister object being created on any schema other than `location`
 - **WHEN** the pre-persist event fires
@@ -19,6 +20,7 @@ A payload that fails either check SHALL be rejected pre-persist (`stopPropagatio
   contents
 
 #### Scenario: source absent or not bag is ignored
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testAbsentSourceIsIgnored (phpunit)
 
 - **GIVEN** a `location` payload with no `source` field, or `source` set to `pdok-reverse` / `gps`
   / `free`
@@ -26,6 +28,7 @@ A payload that fails either check SHALL be rejected pre-persist (`stopPropagatio
 - **THEN** `LocationBagValidationListener` MUST NOT stop propagation
 
 #### Scenario: source=bag with missing nummeraanduidingId is rejected
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testBagSourceWithMissingIdIsRejected (phpunit)
 
 - **GIVEN** a `location` payload `{source: 'bag', case: 'uuid-x'}` (no `nummeraanduidingId`)
 - **WHEN** the pre-persist event fires
@@ -33,6 +36,7 @@ A payload that fails either check SHALL be rejected pre-persist (`stopPropagatio
 - **AND** the event errors MUST include a translated message referencing the missing BAG id
 
 #### Scenario: source=bag with a malformed nummeraanduidingId is rejected
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testBagSourceWithMalformedIdIsRejected (phpunit)
 
 - **GIVEN** a `location` payload `{source: 'bag', nummeraanduidingId: '12345'}` (not 16 digits)
 - **WHEN** the pre-persist event fires
@@ -108,6 +112,7 @@ post-migration in `appinfo/info.xml`, with the app version moved so the upgrade 
 - **THEN** `integration.bag.check` SHALL be `on`
 
 #### Scenario: Every other instance stays off
+@e2e exclude covered by tests/Unit/Repair/CarryBagCheckSettingTest.php::testEveryOtherInstanceIsLeftOff (phpunit)
 
 - **GIVEN** no old BAG setting switched the client on
 - **WHEN** the app is upgraded
@@ -126,6 +131,7 @@ not know the address, and `code: bag-check-unavailable` when the check could not
 schema the register declares (`case-location`) SHALL back `location_schema`, so the check runs.
 
 #### Scenario: Unknown address
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOnAndNotFoundIsRefused (phpunit)
 
 - **GIVEN** the BAG check is on
 - **WHEN** a location is saved with a nummeraanduiding the BAG does not know

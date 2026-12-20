@@ -506,6 +506,7 @@ carry either. A correspondent that contradicts the direction SHALL be
 dropped, and the document SHALL still be saved.
 
 #### Scenario: A sender on an outgoing document is dropped
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCorrespondentsTest.php::testASenderOnAnOutgoingDocumentIsDroppedAndTheRecipientsAreKept (phpunit)
 
 - **GIVEN** a document with `direction` outgoing
 - **WHEN** it is saved with both a sender and a recipient, each a party of the case
@@ -547,6 +548,7 @@ row carrying the document, the case, the party and the role `afzender` or
 written.
 
 #### Scenario: Two recipients give two dispatch rows
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/CorrespondentWriterTest.php::testTwoAddresseesGiveTwoDispatchRows (phpunit)
 
 - **GIVEN** an outgoing document on a case with two parties addressed
 - **WHEN** the correspondents are written
@@ -662,6 +664,7 @@ the chosen keyword.
 - **AND** clearing the filter SHALL show both
 
 #### Scenario: The keyword property is English
+@e2e exclude covered by tests/Unit/Settings/DocumentsOfTheCaseSchemaTest.php::testTheKeywordPropertyIsEnglishEverywhereInTheFile (phpunit)
 
 - **GIVEN** the imported `informatieobject` schema
 - **WHEN** you read its properties
@@ -683,6 +686,7 @@ a column.
 - **THEN** the row SHALL show Incoming in the Direction column
 
 #### Scenario: Direction defaults to internal
+@e2e exclude covered by tests/Unit/Settings/DocumentsOfTheCaseSchemaTest.php::testDirectionIsAnEnumDefaultingToInternal (phpunit)
 
 - **GIVEN** an informatieobject saved without a direction
 - **WHEN** you read it back

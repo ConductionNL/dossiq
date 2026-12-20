@@ -83,6 +83,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** no dossiq-minted token SHALL be written on the share
 
 #### Scenario: Revoking the share revokes the link
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testRevokeShareRevokesTheLink (phpunit)
 
 - **GIVEN** a case share carrying an access link
 - **WHEN** the handler revokes the share
@@ -122,6 +123,7 @@ share SHALL revoke every file link it minted.
 - **AND** the other three documents SHALL have no link
 
 #### Scenario: Revoking the share takes the file links with it
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testRevokeTakesFileLinksWithIt (phpunit)
 
 - **GIVEN** a share carrying a case link and two file links
 - **WHEN** the handler revokes the share
@@ -207,6 +209,7 @@ a holder through dossiq today.
 - **AND** the uuid, the name and the published date SHALL still be present
 
 #### Scenario: A preview of a link on another case is refused
+@e2e exclude covered by tests/Unit/Controller/CaseSharingControllerAccessLinkTest.php::testPreviewRefusesALinkOnAnotherCase (phpunit)
 
 - **GIVEN** a handler assigned to case A and a share on case B
 - **WHEN** the handler asks for the preview of case B's share

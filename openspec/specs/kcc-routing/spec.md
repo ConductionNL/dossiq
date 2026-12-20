@@ -31,6 +31,7 @@ matches.
 RoutingTableEvaluatorTest and the parity matrix.
 
 #### Scenario: The lowest-priority match wins regardless of listing order
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingTableEvaluatorTest.php::testTheLowestPriorityMatchWinsHoweverTheRulesAreListed (phpunit)
 
 - **GIVEN** two matching enabled rules with priorities 9 and 1, listed in that order
 - **WHEN** routing is evaluated
@@ -38,6 +39,7 @@ RoutingTableEvaluatorTest and the parity matrix.
 
 
 #### Scenario: No matching rule answers null
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingTableEvaluatorTest.php::testNoMatchAnswersNull (phpunit)
 
 - **GIVEN** rules none of which match the contact moment
 - **WHEN** routing is evaluated
@@ -53,6 +55,7 @@ and the lower-cased day of week. The shared unary-test grammar SHALL NOT be
 extended with substring or regex operators for this consumer.
 
 #### Scenario: Customer type is derived from the reference
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingTableEvaluatorTest.php::testCustomerTypeIsDerivedFromTheReference and tests/Unit/Service/Kcc/KccRoutingParityTest.php::testTheTableCompilationAgreesWithTheLegacyEngineEverywhere (phpunit)
 
 - **GIVEN** rules routing bedrijf, burger and anoniem to different teams
 - **WHEN** contact moments with an 8-digit reference, a non-numeric reference and no reference are routed
@@ -116,6 +119,7 @@ in the picker.
 - **AND** the refusal SHALL name the case type declaration
 
 #### Scenario: a case type with no narrowing keeps every choice
+@e2e exclude covered by tests/Unit/Service/AssigneeNarrowingTest.php::testACaseTypeWithNoNarrowingKeepsEveryChoice (phpunit)
 
 - **GIVEN** a case type declaring no narrowing
 - **WHEN** a handler creates a case
@@ -147,6 +151,7 @@ and SHALL NOT be deleted or hidden.
 - **THEN** it SHALL be found
 
 #### Scenario: refusal with no declared destination is refused
+@e2e exclude covered by tests/Unit/Service/Routing/RefusalOutcomeTest.php::testRefusalWithNoDestinationIsItselfRefused (phpunit)
 
 - **GIVEN** a case type declaring no refusal destination
 - **WHEN** an intake worker refuses a case
@@ -177,6 +182,7 @@ and SHALL NOT suspend any statutory term.
 - **AND** it SHALL be unassigned
 
 #### Scenario: sleeping never stops a statutory clock
+@e2e exclude covered by tests/Unit/Service/TriageSleepTest.php::testAnAcceptedCaseCannotBeSleptAndTheRefusalNamesTheSuspension (phpunit)
 
 - **GIVEN** an accepted case with a running statutory term
 - **WHEN** a sleep is attempted on it
@@ -202,6 +208,7 @@ related-cases link and the limitation SHALL be recorded on the form.
 - **AND** each SHALL be in its declared department
 
 #### Scenario: the cases know about each other
+@e2e exclude covered by tests/Unit/Service/IntakeFanOutTest.php::testTheCasesKnowAboutEachOther (phpunit)
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts
 
 - **GIVEN** two cases created from one submission
@@ -215,6 +222,7 @@ related-cases link and the limitation SHALL be recorded on the form.
 - **THEN** its content SHALL NOT be readable
 
 #### Scenario: a destination that cannot be created stops nothing silently
+@e2e exclude covered by tests/Unit/Service/IntakeFanOutTest.php::testAFailedDestinationIsReportedAndTheOthersAreCreated (phpunit)
 
 - **GIVEN** a form declaring a destination whose case type is retired
 - **WHEN** the form is submitted

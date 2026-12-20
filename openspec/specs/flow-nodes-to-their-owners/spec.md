@@ -121,6 +121,7 @@ names a case field the case does not hold. When nobody handles the request it
 SHALL refuse with a message saying Filinq is required.
 
 #### Scenario: Without Filinq the button says so
+@e2e exclude covered by tests/Unit/Service/CaseDocumentGenerationServiceTest.php::testWithoutFilinqTheButtonSaysFilinqIsRequired (phpunit)
 
 - **GIVEN** Filinq is not installed
 - **WHEN** a user generates a document on a case

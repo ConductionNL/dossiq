@@ -63,6 +63,7 @@ saved, not silently ignored. Creating a rule SHALL reconcile the case's reviewer
 request (`case-reviewer-access`, REQ-CRA-002).
 
 #### Scenario: A rule sets aside newsletters
+@e2e exclude covered by tests/Unit/Review/TriageRulesTest.php::testARuleSetsAsideNewsletters (phpunit)
 - **GIVEN** a rule "Nieuwsbrieven" with `senderDomain` "nieuwsbrief.example.nl" and effect `out-of-scope`, and 5 unmarked mails from that domain
 - **WHEN** the handler applies the rules
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
@@ -95,6 +96,7 @@ refused with `review-batch-assignee-no-access` (422) before anything is written:
 and for a recall sample no sample.
 
 #### Scenario: A reviewer outside the staff group is refused
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testAReviewerOutsideTheStaffGroupIsRefused (phpunit)
 - **GIVEN** a Nextcloud user who is no administrator and no member of `dossiq-medewerkers`
 - **WHEN** the handler creates a batch for them
 - **THEN** the create SHALL be refused with `review-batch-assignee-no-access`, and no batch and no task SHALL exist
@@ -105,6 +107,7 @@ and for a recall sample no sample.
 - **THEN** A and B SHALL each have a task naming their batch, and the case SHALL show both batches at 0 of 25 and 0 of 15
 
 #### Scenario: A document cannot be in two open batches
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testADocumentCannotBeInTwoOpenBatches (phpunit)
 - **GIVEN** a document in batch "Mail 2025"
 - **WHEN** the handler adds it to another batch
 - **THEN** the add SHALL be refused, naming the batch it is in
@@ -141,11 +144,13 @@ its `pagesRequired` is not in `pagesSeen`. Every closing step of the case type S
 while any in-scope document has unseen required pages, naming the documents and pages.
 
 #### Scenario: A verdict set without opening is refused
+@e2e exclude covered by tests/Unit/Listener/PagesSeenGuardTest.php::testAVerdictSetWithoutOpeningIsRefused (phpunit)
 - **GIVEN** an in-scope 3-page document with no pages seen
 - **WHEN** a handler writes its verdict through the OpenRegister API
 - **THEN** the write SHALL be refused, naming the unseen pages 1 to 3
 
 #### Scenario: The closing step waits for the last page
+@e2e exclude covered by tests/Unit/Review/PagesSeenTest.php::testTheDecisionWaitsForTheLastPage (phpunit)
 - **GIVEN** every in-scope document with a verdict, but page 7 of one document unseen
 - **WHEN** the handler runs a closing step
 - **THEN** it SHALL answer 409 naming that document and page 7

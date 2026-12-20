@@ -149,6 +149,7 @@ assessment reference SHALL be fields flagged `sensitive`; the move to Besluit in
 require the support question, checked as the system.
 
 #### Scenario: Restricted data stays restricted
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testARestrictedFieldStaysRestricted (phpunit)
 - **GIVEN** the old record restricted `bsn`, `supportRequest`, `householdsComposition` and `needsAssessmentId` to dossiq-sensitive
 - **THEN** on the case they SHALL be `subjectBsn` and `sensitiveProperties`
 

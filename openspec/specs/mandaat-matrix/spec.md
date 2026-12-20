@@ -75,6 +75,7 @@ applicable mandate's conditions.
 - AND SHALL return `{authorized: true, mandaatId: <M.3.1.2 uuid>, reden: null}`
 
 #### Scenario: Denied when role does not hold the mandate
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testNotAuthorizedWhenRoleDoesNotHold (phpunit)
 
 - GIVEN a user with role "Medewerker Vergunningen" which does NOT hold mandate M.3.1.2
 - WHEN `isAuthorized(user, "vergunning_verlenen", zaakId)` is called for a decision requiring M.3.1.2

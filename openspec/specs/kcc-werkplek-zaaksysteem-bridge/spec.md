@@ -62,6 +62,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 - **AND** the link is a related case on both sides, the original case being the klacht's subject (aard `onderwerp`); a link the caller may not write is logged and the klacht still stands
 
 #### Scenario: The seeded complaint action names a shipped case type
+@e2e exclude covered by tests/Unit/Service/QuickActionComplaintFindsAShippedCaseTypeTest.php::testTheSeededComplaintActionNamesAShippedCaseType (phpunit)
 - **GIVEN** a fresh install with the default KCC seed
 - **WHEN** the quick action `kcc-qa-klacht-registreren` is read
 - **THEN** its `targetCaseType` is `klacht-behandeling`, an identifier the register ships
@@ -118,6 +119,7 @@ On install/upgrade the system MUST idempotently seed the default quick-actions a
 The system MUST age out stale `specialistBeschikbaarheid` records so routing never sends a call to a silent specialist.
 
 #### Scenario: Stale records are aged out
+@e2e exclude covered by tests/Unit/BackgroundJob/SpecialistBeschikbaarheidRefreshJobWorkTest.php::testOnlyStaleRecordsAreAgedOut (phpunit)
 - **GIVEN** a specialistBeschikbaarheid record older than the staleness window
 - **WHEN** `SpecialistBeschikbaarheidRefreshJob` runs
 - **THEN** the stale record is marked so routing skips it (the authoritative push from pipelinq is cross-app)

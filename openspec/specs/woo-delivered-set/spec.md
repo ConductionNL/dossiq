@@ -32,6 +32,7 @@ publication payload, and SHALL be readable only with read access to the case.
 - **THEN** it SHALL contain no `originalRef` and no reference to the original of the `deels_openbaar` document
 
 #### Scenario: A failed publish leaves no set
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testAFailedPublishLeavesNoSet (phpunit)
 - **GIVEN** opencatalogi answers an error when the publication is created
 - **WHEN** the handler publishes
 - **THEN** no `wooDeliveredSet` for the case SHALL remain and publish SHALL answer the error
@@ -58,6 +59,7 @@ still record what went out, and re-verification catches a changed file on the ca
 - **THEN** the write SHALL be refused with 409 naming the freeze, and the file SHALL keep the bytes that went out
 
 #### Scenario: A delivered verdict cannot be changed
+@e2e exclude covered by tests/Unit/Listener/DisclosureDeliveredSetGuardTest.php::testADeliveredVerdictCannotBeChanged (phpunit)
 - **GIVEN** a frozen set naming an assessment `openbaar`
 - **WHEN** a handler changes that assessment to `niet_openbaar` through the OpenRegister API
 - **THEN** the write SHALL be refused with the delivered-on sentence and the assessment SHALL be unchanged
@@ -76,11 +78,13 @@ SHALL recompute the SHA-256 of every delivered file and the set hash, and SHALL 
 be read SHALL be `missing`, never `match`. The route SHALL require read access to the case.
 
 #### Scenario: An untouched set verifies
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetVerifierTest.php::testAnUntouchedSetVerifies (phpunit)
 - **GIVEN** a frozen set whose files are unchanged
 - **WHEN** the verify route is called
 - **THEN** `verified` SHALL be true and every item SHALL be `match`
 
 #### Scenario: A replaced file is caught
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetVerifierTest.php::testAReplacedFileIsCaught (phpunit)
 - **GIVEN** a frozen set whose redacted file was overwritten afterwards
 - **WHEN** the verify route is called
 - **THEN** `verified` SHALL be false and that item SHALL be `changed` with both hashes

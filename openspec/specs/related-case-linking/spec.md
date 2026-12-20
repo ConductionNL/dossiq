@@ -57,6 +57,7 @@ Adding a relation SHALL make it visible from both cases; removing it from either
 - **THEN** its related-cases section MUST show the bezwaar with the inverse presentation of the same relation type
 
 #### Scenario: Removal is two-sided
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testRemovalIsTwoSided (phpunit)
 
 - **WHEN** the handler removes the relation from the besluit-zaak's side
 - **THEN** the entry MUST disappear from the `relatedCases` of both cases
@@ -73,6 +74,7 @@ The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs,
 
 
 #### Scenario: Self-relation rejected
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testSelfRelationRejected (phpunit)
 
 - **WHEN** a user attempts to relate a case to itself
 - **THEN** the request MUST be rejected with a validation error

@@ -336,6 +336,7 @@ wrong one returns false and takes the integration dark without erroring.
 **Feature tier**: MVP
 
 #### Scenario: Filinq absent, and the warning says to install it
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testWithoutFilinqTheMockRunsAndTheWarningSaysInstallIt (phpunit)
 
 - **GIVEN** an instance where filinq is not installed
 - **WHEN** the template seam resolves
@@ -359,6 +360,7 @@ wrong one returns false and takes the integration dark without erroring.
 - **AND** the warning SHALL say the mock was chosen and name the key to clear
 
 #### Scenario: The card reads what the seam bound
+@e2e exclude covered by tests/Unit/Service/IntegrationStatusServiceTest.php::testTheTemplatesCardReadsWhatTheSeamBinds (phpunit)
 
 - **GIVEN** filinq enabled and `beschikking_template_adapter` empty
 - **WHEN** an administrator opens the Integrations page

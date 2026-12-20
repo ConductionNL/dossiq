@@ -85,6 +85,7 @@ and MUST flag a transition as rework when its target status was already
 visited earlier in that case's own chronological history.
 
 #### Scenario: A linear progression has no rework transitions
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTransitionsNoReworkOnLinearProgression (phpunit)
 - **GIVEN** a case whose statuses, in order, are `A`, `B`, `C`
 - **WHEN** `computeCaseTransitions()` is called
 - **THEN** neither the `A→B` nor `B→C` transition MUST be flagged as rework
@@ -94,8 +95,10 @@ visited earlier in that case's own chronological history.
 - **WHEN** `computeCaseTransitions()` is called
 - **THEN** the `A→B` transition MUST NOT be flagged as rework
 - **AND** the `B→A` transition MUST be flagged as rework
+- @e2e exclude covered by tests/Unit/Service/ProcessMining/TransitionMatrixBuilderTest.php::testRevisitingAnEarlierStatusIsFlaggedAsRework (phpunit)
 
 #### Scenario: The matrix aggregates a transition-weighted overall rework percent
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTransitionMatrixAggregatesReworkPercent (phpunit)
 - **GIVEN** case 1 with statuses `A, B` and case 2 with statuses `A, B, A`
   (three transitions total, one of them rework)
 - **WHEN** `computeTransitionMatrix()` is called
@@ -152,6 +155,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `401 Unauthorized`
 
 #### Scenario: A user outside the allowed groups is denied
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportReturns403WhenOutsideAllowedGroups (phpunit)
 - **GIVEN** an authenticated user who is not an NC admin and not in
   `controllers`/`beheerders`/`dossiq-coordinators`
 - **WHEN** they call `GET /api/reports/process-mining`
@@ -159,6 +163,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
   data
 
 #### Scenario: A controllers-group member receives the report
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportAllowsControllersGroupMember (phpunit)
 - **GIVEN** an authenticated user in the `controllers` group (not an NC
   admin)
 - **WHEN** they call `GET /api/reports/process-mining`
@@ -179,6 +184,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **AND** the page MUST show that sentence and no Download action
 
 #### Scenario: An invalid from/to date is rejected
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportRejectsInvalidFromDate (phpunit)
 - **GIVEN** an authenticated coordinator
 - **WHEN** they call `GET /api/reports/process-mining?from=not-a-date`
 - **THEN** the response MUST be `400 Bad Request`
@@ -197,6 +203,7 @@ The process analytics page SHALL show a heatmap of statuses against weeks, shade
 Rows: `10.4` (dossiq matrix).
 
 #### Scenario: A slow week stands out
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellHeatmapTest.php::testASlowWeekStandsOut (phpunit)
 - **GIVEN** cases that waited far longer in Review in week 12 than in other weeks
 - **WHEN** you open the heatmap
 - **THEN** the Review cell for week 12 is the darkest and names its median

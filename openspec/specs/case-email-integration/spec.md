@@ -404,6 +404,7 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the handler SHALL be told there is no message in it to read
 
 #### Scenario: Without integriq the file is kept and the reason is given
+@e2e exclude covered by tests/Unit/Service/Email/SavedMailImportTest.php::testWithNoIntegriqTheFileIsKeptAndTheReasonIsRecorded (phpunit)
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler reads a `.eml` file as a message

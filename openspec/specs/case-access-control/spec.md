@@ -296,12 +296,14 @@ answers. A rights row SHALL NOT grant `delete` on a case, whatever it names:
 deleting a case stays with administrators.
 
 #### Scenario: A member of the case's group reads it, and only reads it
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testTheAssignedGroupChangesNothing (phpunit)
 - **GIVEN** a case at `vertrouwelijk` whose `assignedGroup` is a group the user is in
 - **WHEN** the user reads it
 - **THEN** the read SHALL be allowed
 - **AND** update, delete and every file verb SHALL be refused
 
 #### Scenario: The group read stops above vertrouwelijk and at the organisation
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testTheGroupReadStopsAboveVertrouwelijk (phpunit)
 - **GIVEN** a user in a case's `assignedGroup`
 - **WHEN** the case is `confidentieel`, has no level, or belongs to another organisation
 - **THEN** the user SHALL NOT read it through the group
@@ -387,6 +389,7 @@ an administrator removes afterwards is not put back.
 An act on a case that writes to a register the handler holds no rights on (publishing a decision into OpenCatalogi, withdrawing it) SHALL run as the system, and only after dossiq has checked that the caller is the case's handler and that the case is at the act's step. A caller who is not the handler SHALL be refused with 403, and a case not at the step with 422, both with a sentence in the reader's language. Neither refusal SHALL reach the write, and neither SHALL answer 500.
 
 #### Scenario: The handler publishes the decision
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testTheHandlerPublishesAsTheSystem (phpunit)
 
 - **GIVEN** a Woo request whose decision is ready to publish, claimed by Thomas
 - **WHEN** Thomas presses Publiceren (Woo)
@@ -467,6 +470,7 @@ Every role dossiq provisions SHALL state which acts it allows. The admin setting
 Rows: `13.1` (dossiq matrix).
 
 #### Scenario: An auditor reads but does not change
+@e2e exclude covered by tests/Unit/Service/Access/RoleActsTest.php::testAnAuditorReadsButDoesNotChange (phpunit)
 - **GIVEN** a user whose only role is auditors
 - **WHEN** they try to move a case to another status
 - **THEN** the move is refused and the admin settings list reading the audit log as what auditors may do

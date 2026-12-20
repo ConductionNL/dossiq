@@ -100,6 +100,7 @@ of any Nextcloud group, and MUST deny when the case or OpenRegister cannot be
 resolved.
 
 #### Scenario: Authenticated non-assignee is rejected from every WOO mutation endpoint
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint (phpunit)
 
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
@@ -109,6 +110,7 @@ resolved.
 - **THEN** each call MUST be rejected with a forbidden response
 
 #### Scenario: Statutory deadline extension is rejected for an unrelated user
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser (phpunit)
 
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
@@ -118,6 +120,7 @@ resolved.
   term is a case-worker action
 
 #### Scenario: An absent authorization group does not grant access
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testAbsentAuthorizationGroupDoesNotGrantAccess (phpunit)
 
 
 - **GIVEN** the `procest-gebruikers` group does not exist on the instance
@@ -154,6 +157,7 @@ performed.
 - **THEN** it MUST return `conflict = true` with reason `self`
 
 #### Scenario: Indeterminate identity blocks rather than passes
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testIndeterminateIdentityBlocksRatherThanPasses (phpunit)
 
 
 - **GIVEN** a case whose applicant is a natural person with a BSN
@@ -186,6 +190,7 @@ performed.
 - **WHEN** `isAuthorized()` is called
 - **THEN** the conflict check MUST be treated as indeterminate and deny, rather
   than silently skipped
+- @e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testMissingConflictServiceDeniesRatherThanSkips (phpunit)
 
 #### Scenario: BSN values are never logged or returned
 

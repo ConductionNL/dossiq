@@ -49,16 +49,19 @@ Keyword and context matching MUST determine the destination domain and team with
 - **AND** agent may accept (default action) or manually override
 
 #### Scenario: Regex routing on complex patterns
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testRegexRouting (phpunit)
 - **GIVEN** a rule has `matchConditions` = [{type: regex, value: "WMO.*verzoek"}]
 - **WHEN** ContactMoment subject = "WMO verzoek hulp huishouden"
 - **THEN** regex matches and routing suggests Sociaal Domein team
 
 #### Scenario: Time-of-day routing for specific team availability
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testTimeOfDayRouting (phpunit)
 - **GIVEN** a rule has `matchConditions` = [{type: channel, value: "phone"}, {type: time_of_day, value: "after_17:00"}]
 - **WHEN** ContactMoment arrives at 17:15 on phone
 - **THEN** rule matches and routes to out-of-hours escalation team
 
 #### Scenario: Customer-type routing on business vs. citizen
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testCustomerTypeRouting (phpunit)
 - **GIVEN** a rule discriminates on `customer_type` = "bedrijf"
 - **WHEN** ContactMoment.customerRef is a KvK number (business)
 - **THEN** routing directs to Business Services team (if rule enabled)

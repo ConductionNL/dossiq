@@ -85,6 +85,7 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 - **THEN** the create SHALL be refused naming "5 users", the number the quota card shows
 
 #### Scenario: An upload past the storage limit is refused
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DossierUploadQuotaTest.php::testAnUploadPastTheStorageLimitIsRefusedAndNothingIsStored (phpunit)
 
 - **GIVEN** a tenant whose storage limit is 10 MB, enforced as `block`, with 9 MB counted
 - **WHEN** a handler uploads a 2 MB document to a case

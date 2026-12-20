@@ -380,6 +380,7 @@ move every item downstream of it.
 - **AND** every item downstream of it SHALL move with it
 
 #### Scenario: An item with no predecessor is unchanged
+@e2e exclude covered by tests/Unit/Service/Milestone/MilestoneScheduleTest.php::testAnItemWithNoPredecessorIsCumulativeFromTheStart (phpunit)
 
 - **GIVEN** a milestone declaring no `dependsOn`
 - **WHEN** the timeline is computed
@@ -407,6 +408,7 @@ guessed one.
 - **THEN** the milestone SHALL be owned by that handler
 
 #### Scenario: The owner follows a change of handler
+@e2e exclude covered by tests/Unit/Service/Milestone/MilestoneScheduleTest.php::testTheOwnerFollowsAChangeOfHandler (phpunit)
 
 - **GIVEN** the same milestone
 - **WHEN** the case's handler changes

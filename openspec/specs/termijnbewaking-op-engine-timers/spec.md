@@ -91,6 +91,7 @@ ignored.
 - @e2e exclude a notification is server-side; covered by TermHandlerNoticeTest and DeadlineMonitoringSeedDataServiceTest, live pass owed (decision 139)
 
 #### Scenario: An extension re-opens the rungs that lie ahead again
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionForgetsTheRungsThatLieAheadAgain (phpunit)
 
 - **GIVEN** an instance that recorded rungs 14, 7 and 2 and is extended to nine days from today
 - **WHEN** the extension is stored
@@ -105,6 +106,7 @@ a reason-bearing allowlist naming, per remaining engine, the phase and task that
 allowlist SHALL shrink to empty as phases 2 to 4 land.
 
 #### Scenario: The daily scan is gone
+@e2e exclude covered by tests/Unit/Architecture/TimedJobDeadlineThresholdTest.php::testDailyDeadlineScanJobIsRetired (phpunit)
 
 - **GIVEN** the dossiq source tree
 - **WHEN** the structural test runs

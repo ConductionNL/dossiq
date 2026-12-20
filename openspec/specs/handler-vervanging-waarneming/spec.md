@@ -213,6 +213,7 @@ substitution's own dates SHALL rule. humaniq being absent SHALL leave the
 typed dates in force.
 
 #### Scenario: Leave extends the period
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testLeaveOverridesTypedPeriod (phpunit)
 
 - **GIVEN** a substitution typed to end yesterday and an approved leave ending next week
 - **WHEN** the resolver runs today
