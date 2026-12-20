@@ -453,10 +453,16 @@ test.describe('docs: admin track', () => {
 		await shoot(page, 'admin', '04-connect-github-05.png')
 
 		await go(page, '/cases')
+		// Bounded waits: the row checkbox is a styled input, and an unbounded
+		// check() retries until the test times out when its label takes the
+		// click. Select the first case, then open the bulk bar's More menu.
 		const firstRow = page.locator('tbody tr input[type="checkbox"]').first()
 		if (await firstRow.isVisible().catch(() => false)) {
-			await firstRow.check().catch(() => {})
-			await clickIfVisible(page, page.getByRole('button', { name: /More/i }))
+			await firstRow.check({ force: true, timeout: 5_000 }).catch(() => {})
+			const more = page.getByRole('button', { name: /^More$/i }).first()
+			await more.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {})
+			await more.click({ timeout: 5_000 }).catch(() => {})
+			await page.waitForTimeout(500)
 		}
 		await shoot(page, 'admin', '04-connect-github-06.png')
 		await page.keyboard.press('Escape').catch(() => {})
