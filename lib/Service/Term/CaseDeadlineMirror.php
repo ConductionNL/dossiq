@@ -447,41 +447,90 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	#[Override]
 	public function follow(string $caseId): bool {
 		$this->lastFollowSettled = false;
+		$look = $this->lookFor(caseId: $caseId);
+		if ($look === null) {
+			return false;
+		}
+
+		if ($look['known'] === true || $this->agrees(case: $look['case'], deadline: $look['deadline']) === true) {
+			$this->lastFollowSettled = true;
+			return false;
+		}
+
+		$this->lastFollowSettled = $this->write(caseId: $caseId, deadline: $look['deadline']);
+
+		return $this->lastFollowSettled;
+	}//end follow()
+
+	/**
+	 * What follow() needs to know of a case: whether it was just created agreeing with its term, else its deadline and the stored case.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array{known: bool, deadline?: string, case?: array<string, mixed>}|null Null when it could not be read or there is nothing to follow.
+	 */
+	private function lookFor(string $caseId): ?array {
 		$created = $this->takeCreated(caseId: $caseId);
 		try {
 			$deadline = $this->decidedDeadline(caseId: $caseId);
-			if ($created !== null && $deadline !== null && $this->agrees(case: $created, deadline: $deadline) === true) {
+			if (self::createdAgrees(created: $created, deadline: $deadline) === true) {
 				// The case was stored agreeing with its term a moment ago, and nothing saved it since.
-				$this->lastFollowSettled = true;
-				return false;
+				return ['known' => true];
 			}
 
 			$case = $this->storedCase(caseId: $caseId);
 		} catch (Throwable $e) {
 			// The term itself is saved, and it is the source. A case whose copy
 			// lags is put right by its next save and by the repair step.
-			$this->logger->warning(
-				'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
-				['case' => $caseId, 'error' => $e->getMessage()]
-			);
-
-			return false;
+			$this->noteUnreadable(caseId: $caseId, error: $e);
+			return null;
 		}
 
+		return self::lookOf(deadline: $deadline, case: $case);
+	}//end lookFor()
+
+	/**
+	 * What follow() works from when the case was read: the deadline its term decides and the stored case.
+	 *
+	 * @param string|null               $deadline The `Y-m-d` deadline, or null when no term decides.
+	 * @param array<string, mixed>|null $case     The stored case, or null when it is not there.
+	 *
+	 * @return array{known: bool, deadline: string, case: array<string, mixed>}|null Null when there is nothing to follow.
+	 */
+	private static function lookOf(string|null $deadline, array|null $case): array|null {
 		if ($deadline === null || $deadline === '' || $case === null) {
-			return false;
+			return null;
 		}
 
-		if ($this->agrees(case: $case, deadline: $deadline) === true) {
-			$this->lastFollowSettled = true;
-			return false;
-		}
+		return ['known' => false, 'deadline' => $deadline, 'case' => $case];
+	}//end lookOf()
 
-		$written = $this->write(caseId: $caseId, deadline: $deadline);
-		$this->lastFollowSettled = $written;
+	/**
+	 * Whether the case as it was created already agrees with the deadline its term decides.
+	 *
+	 * @param array<string, string>|null $created  The created case's two fields, or null when not known.
+	 * @param string|null                $deadline The `Y-m-d` deadline, or null.
+	 *
+	 * @return bool True when nothing needs reading or writing.
+	 */
+	private function createdAgrees(?array $created, ?string $deadline): bool {
+		return $created !== null && $deadline !== null && $this->agrees(case: $created, deadline: $deadline) === true;
+	}//end createdAgrees()
 
-		return $written;
-	}//end follow()
+	/**
+	 * Note that the case or its terms could not be read to follow its statutory term.
+	 *
+	 * @param string    $caseId The case uuid.
+	 * @param Throwable $error  Why they could not be read.
+	 *
+	 * @return void
+	 */
+	private function noteUnreadable(string $caseId, Throwable $error): void {
+		$this->logger->warning(
+			'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
+			['case' => $caseId, 'error' => $error->getMessage()]
+		);
+	}//end noteUnreadable()
 
 	/**
 	 * The case as it was created in this request, once, as the two fields agrees() reads; null when not known.
