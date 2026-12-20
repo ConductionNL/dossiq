@@ -51,23 +51,11 @@ export function servedLayoutDetailPage(base) {
 			let asked = 0
 
 			watch(
-				() => [
-					props.servedLayout?.leaf,
-					props.register,
-					props.schema,
-					props.objectId,
-				],
+				() => recordKey(props),
 				async () => {
 					const ask = ++asked
 					served.value = null
-					const declared = props.servedLayout
-					if (!declared || typeof declared !== 'object') {
-						return
-					}
-					const layout = await fetchServedPageLayout(
-						servedRecord(props),
-						declared.leaf || PAGE_LAYOUT_LEAF,
-					)
+					const layout = await askLayout(props)
 					// A later record took the page while this one was asked.
 					if (ask === asked) {
 						served.value = layout
@@ -125,4 +113,34 @@ export function passedProps(props, attrs) {
 		}
 	}
 	return rest
+}
+
+/**
+ * What the page re-asks its layout on: the declared leaf and the record.
+ *
+ * @param {object} props The page's props.
+ * @return {Array} The key.
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+function recordKey(props) {
+	return [props.servedLayout?.leaf, props.register, props.schema, props.objectId]
+}
+
+/**
+ * Ask the served layout of the page's record, or nothing when the page
+ * declares no served layout.
+ *
+ * @param {object} props The page's props.
+ * @return {Promise<object|null>} The layout, or null.
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+export function askLayout(props) {
+	const declared = props.servedLayout
+	if (!declared || typeof declared !== 'object') {
+		return Promise.resolve(null)
+	}
+	return fetchServedPageLayout(
+		servedRecord(props),
+		declared.leaf || PAGE_LAYOUT_LEAF,
+	)
 }

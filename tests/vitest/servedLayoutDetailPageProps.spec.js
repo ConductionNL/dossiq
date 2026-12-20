@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
+import { fetchServedPageLayout } from '../../src/services/servedPageLayout.js'
 
 vi.mock('../../src/services/servedPageLayout.js', () => ({
 	applyServedLayout: vi.fn(),
@@ -16,7 +17,7 @@ vi.mock('../../src/services/servedPageLayout.js', () => ({
 	PAGE_LAYOUT_LEAF: 'page-layout',
 }))
 
-const { passedProps, servedRecord } =
+const { askLayout, passedProps, servedRecord } =
 	await import('../../src/components/case/ServedLayoutDetailPage.js')
 
 describe('servedRecord', () => {
@@ -42,5 +43,32 @@ describe('passedProps', () => {
 
 		expect(passed).toEqual({ title: 't', register: 'r', objectId: 7 })
 		expect(Object.keys(passed)).toEqual(['title', 'register', 'objectId'])
+	})
+})
+
+describe('askLayout', () => {
+	it('asks nothing for a declaration that is not an object', async () => {
+		await expect(askLayout({ servedLayout: 'page-layout' })).resolves.toBeNull()
+		expect(fetchServedPageLayout).not.toHaveBeenCalled()
+	})
+
+	it('asks the declared leaf, else the page-layout leaf, for the record', async () => {
+		await askLayout({
+			servedLayout: { leaf: 'detail' },
+			register: 'r',
+			schema: 's',
+			objectId: 1,
+		})
+		await askLayout({
+			servedLayout: {},
+			register: 'r',
+			schema: 's',
+			objectId: 1,
+		})
+
+		expect(fetchServedPageLayout.mock.calls).toEqual([
+			[{ register: 'r', schema: 's', objectId: '1' }, 'detail'],
+			[{ register: 'r', schema: 's', objectId: '1' }, 'page-layout'],
+		])
 	})
 })
