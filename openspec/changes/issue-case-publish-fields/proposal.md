@@ -17,8 +17,9 @@ Ruben, 20 Dec 2026: all of Jira first loads into a local instance as Issue cases
 
 - Publishing is a separate track from the case's own statuses (Nieuw … Gesloten): an issue can be in progress and already published, so it is a field, not a workflow status.
 - Ids are uuid5 values in the package namespace (`scripts/packages/seed-to-package.py`), so a reinstall stays idempotent.
-- The "Publish to GitHub" action and a filter view "klaar / review-nodig" follow in their own PR once integriq's publish endpoint exists.
+- Cases index: a bulk action "Publish to GitHub" (under More) that hands the selection to integriq's publish endpoint and shows its per-case outcome counts. dossiq decides nothing about readiness, target or content.
+- A filter view "klaar / review-nodig" follows (task 1.3): the fields live in the case's `properties` list, which a saved-view filter cannot reach yet.
 
 ## Impact
 
-Configuration only. An installed package gains the fields on reinstall (`occ dossiq:package:install conduction-issues`). Existing cases keep their values.
+The fields are configuration only; the bulk action is one handler and its l10n (en, nl). An installed package gains the fields on reinstall (`occ dossiq:package:install conduction-issues`). Existing cases keep their values.

@@ -2488,6 +2488,13 @@
 						"icon": "ShieldAccountOutline",
 						"handler": "exportAnonymisedSelection",
 						"menu": true
+					},
+					{
+						"id": "publish-github",
+						"label": "Publish to GitHub",
+						"icon": "Publish",
+						"handler": "publishSelectionToGitHub",
+						"menu": true
 					}
 				],
 				"register": "dossiq",

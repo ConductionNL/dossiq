@@ -98,6 +98,7 @@ import {
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
+	publishSelectionToGitHub,
 	reassignSelection,
 	resumeSelection,
 	suspendSelection,
@@ -1642,6 +1643,12 @@ const registry = {
 		kind: 'handler',
 		handler: restoreWithdrawnCaseType,
 		_note: "The Case types list's Restore row action (dossiq#5834): POST /api/starter/case-types/{id}/restore, back under New case.",
+	},
+	// @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+	publishSelectionToGitHub: {
+		kind: 'handler',
+		handler: publishSelectionToGitHub,
+		_note: "The Cases index's Publish to GitHub bulk action (issue-case-publish-fields 1.2): POSTs the selection to integriq's admin-only /api/issue-tracker/publish in batches of 100 and puts integriq's per-case outcome counts above the list. integriq decides per case whether it is ready, where it goes and whether the outbound content guard holds it, so a mixed selection is safe. A function because a bulk action cannot be a declarative api-call.",
 	},
 	claimCase: {
 		kind: 'handler',
