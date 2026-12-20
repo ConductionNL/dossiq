@@ -63,7 +63,10 @@ export const CASE_REGISTER = 'dossiq'
 export const CASE_SCHEMA = 'case'
 
 /** The register and schema of a case, the object most often followed. */
-export const CASE_TYPE = Object.freeze({ register: CASE_REGISTER, schema: CASE_SCHEMA })
+export const CASE_TYPE = Object.freeze({
+	register: CASE_REGISTER,
+	schema: CASE_SCHEMA,
+})
 
 /**
  * The base path of one object.

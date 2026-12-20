@@ -69,10 +69,13 @@ describe('wozApi shim — endpoint routing', () => {
 			}),
 		)
 
-		await lookupWozValue({ postcode: '1234AB', huisnummer: '10' }, {
-			huisletter: 'A',
-			huisnummertoevoeging: 'II',
-		})
+		await lookupWozValue(
+			{ postcode: '1234AB', huisnummer: '10' },
+			{
+				huisletter: 'A',
+				huisnummertoevoeging: 'II',
+			},
+		)
 
 		expect(axios.get).toHaveBeenCalledWith(`${BASE}/value`, {
 			params: {
