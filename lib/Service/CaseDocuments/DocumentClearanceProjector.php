@@ -252,12 +252,7 @@ class DocumentClearanceProjector {
 			return false;
 		}
 
-		(new SystemOperation())->run(
-			static function () use ($target, $configuration): void {
-				$target['schema']->setConfiguration($configuration);
-				$target['mapper']->update($target['schema']);
-			}
-		);
+		self::saveSchema(target: $target, configuration: $configuration);
 		$this->logger->info(
 			'Dossiq: wrote the document clearances onto the document schema',
 			['clearances' => count($block['clearances']), 'default' => $block['default']]
@@ -265,6 +260,23 @@ class DocumentClearanceProjector {
 
 		return true;
 	}//end storeOnSchema()
+
+	/**
+	 * Save the schema with this configuration, as a system operation.
+	 *
+	 * @param array{schema: object, mapper: object} $target        The document schema and OpenRegister's schema mapper.
+	 * @param array<string, mixed>                  $configuration The configuration to store.
+	 *
+	 * @return void
+	 */
+	private static function saveSchema(array $target, array $configuration): void {
+		(new SystemOperation())->run(
+			static function () use ($target, $configuration): void {
+				$target['schema']->setConfiguration($configuration);
+				$target['mapper']->update($target['schema']);
+			}
+		);
+	}//end saveSchema()
 
 	/**
 	 * The schema's configuration as it is stored, [] when it holds none.
