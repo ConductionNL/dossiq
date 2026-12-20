@@ -46,6 +46,20 @@ class SupervisionPlannedMap {
 	private const CLUSTERS = 3;
 
 	/**
+	 * Numbers the clusters and measures distances.
+	 *
+	 * @var SupervisionClusterRoutes
+	 */
+	private readonly SupervisionClusterRoutes $routes;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->routes = new SupervisionClusterRoutes();
+	}//end __construct()
+
+	/**
 	 * The map answer for one month.
 	 *
 	 * @param list<array<string, mixed>>               $inspections The plan's field inspections.
@@ -61,8 +75,31 @@ class SupervisionPlannedMap {
 	 */
 	public function place(array $inspections, array $categories, array $locations, DateTimeImmutable $month): array {
 		$monthKey = $month->format('Y-m');
-		$names    = $this->categoryNames(categories: $categories);
-		$planned  = array_values(
+		$planned  = self::plannedIn(inspections: $inspections, monthKey: $monthKey);
+		[$placed, $unplaced] = $this->split(planned: $planned, names: $this->categoryNames(categories: $categories), locations: $locations);
+		[$features, $clusters] = $this->routes->number(groups: $this->clustersOf(rows: $placed));
+
+		return [
+			'type'     => 'FeatureCollection',
+			'month'    => $monthKey,
+			'total'    => count($planned),
+			'placed'   => count($features),
+			'features' => $features,
+			'clusters' => $clusters,
+			'unplaced' => $unplaced,
+		];
+	}//end place()
+
+	/**
+	 * The open inspections planned in one month, by date and then location.
+	 *
+	 * @param list<array<string, mixed>> $inspections The plan's field inspections.
+	 * @param string                     $monthKey    The month, Y-m.
+	 *
+	 * @return list<array<string, mixed>> The planned inspections.
+	 */
+	private static function plannedIn(array $inspections, string $monthKey): array {
+		$planned = array_values(
 			array_filter(
 				$inspections,
 				static fn (array $inspection): bool => self::isOpen(inspection: $inspection) === true
@@ -75,47 +112,73 @@ class SupervisionPlannedMap {
 				<=> [(string)($b['scheduledAt'] ?? ''), (string)($b['location'] ?? '')]
 		);
 
+		return $planned;
+	}//end plannedIn()
+
+	/**
+	 * The planned inspections as rows, split into those with an address point and those without.
+	 *
+	 * @param list<array<string, mixed>>          $planned   The planned inspections, in order.
+	 * @param array<string, string>               $names     Category uuid => name.
+	 * @param array<string, array<string, mixed>> $locations Per case id: `lat`, `lng` and `address`.
+	 *
+	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The placed and the unplaced rows.
+	 */
+	private function split(array $planned, array $names, array $locations): array {
 		$placed   = [];
 		$unplaced = [];
 		foreach ($planned as $inspection) {
-			$caseId = self::caseIdOf(reference: (string)($inspection['caseRef'] ?? ''));
-			$point  = ($locations[$caseId] ?? null);
-			$row    = [
-				'caseId'      => $caseId,
-				'category'    => ($names[(string)($inspection['planCategory'] ?? '')] ?? ''),
-				'scheduledAt' => (string)($inspection['scheduledAt'] ?? ''),
-			];
+			$row   = self::baseRow(inspection: $inspection, names: $names);
+			$point = ($locations[$row['caseId']] ?? null);
 			if ($point === null) {
-				$row['label'] = trim((string)($inspection['location'] ?? ''));
-				$unplaced[]   = $row;
+				$unplaced[] = $row + ['label' => trim((string)($inspection['location'] ?? ''))];
 				continue;
 			}
 
-			$where = trim((string)($inspection['location'] ?? ''));
-			if ($where === '') {
-				$where = (string)($point['address'] ?? '');
-			}
+			$placed[] = $row + self::pointFields(inspection: $inspection, point: $point);
+		}
 
-			$row['where']     = $where;
-			$row['address']   = (string)($point['address'] ?? '');
-			$row['inspector'] = trim((string)($inspection['inspectorRef'] ?? ''));
-			$row['lat']       = (float)$point['lat'];
-			$row['lng']       = (float)$point['lng'];
-			$placed[]         = $row;
-		}//end foreach
+		return [$placed, $unplaced];
+	}//end split()
 
-		[$features, $clusters] = $this->numberByCluster(groups: $this->clustersOf(rows: $placed));
+	/**
+	 * The fields every row carries: the case, the category name and the date.
+	 *
+	 * @param array<string, mixed>  $inspection The planned inspection.
+	 * @param array<string, string> $names      Category uuid => name.
+	 *
+	 * @return array{caseId: string, category: string, scheduledAt: string} The row.
+	 */
+	private static function baseRow(array $inspection, array $names): array {
+		return [
+			'caseId'      => self::caseIdOf(reference: (string)($inspection['caseRef'] ?? '')),
+			'category'    => ($names[(string)($inspection['planCategory'] ?? '')] ?? ''),
+			'scheduledAt' => (string)($inspection['scheduledAt'] ?? ''),
+		];
+	}//end baseRow()
+
+	/**
+	 * The fields of a row placed on the map.
+	 *
+	 * @param array<string, mixed> $inspection The planned inspection.
+	 * @param array<string, mixed> $point      The case's `lat`, `lng` and `address`.
+	 *
+	 * @return array<string, mixed> `where`, `address`, `inspector`, `lat` and `lng`.
+	 */
+	private static function pointFields(array $inspection, array $point): array {
+		$where = trim((string)($inspection['location'] ?? ''));
+		if ($where === '') {
+			$where = (string)($point['address'] ?? '');
+		}
 
 		return [
-			'type'     => 'FeatureCollection',
-			'month'    => $monthKey,
-			'total'    => count($planned),
-			'placed'   => count($features),
-			'features' => $features,
-			'clusters' => $clusters,
-			'unplaced' => $unplaced,
+			'where'     => $where,
+			'address'   => (string)($point['address'] ?? ''),
+			'inspector' => trim((string)($inspection['inspectorRef'] ?? '')),
+			'lat'       => (float)$point['lat'],
+			'lng'       => (float)$point['lng'],
 		];
-	}//end place()
+	}//end pointFields()
 
 	/**
 	 * The placed inspections grouped into at most three clusters of nearby addresses, for a route per cluster.
@@ -218,7 +281,7 @@ class SupervisionPlannedMap {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function distancesTo(array $row, array $centres): array {
-		return array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres);
+		return array_map(fn (array $c): float => $this->routes->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres);
 	}//end distancesTo()
 
 	/**
@@ -248,103 +311,6 @@ class SupervisionPlannedMap {
 
 		return $centres;
 	}//end recentred()
-
-	/**
-	 * Number the placed inspections cluster by cluster, and describe each cluster.
-	 *
-	 * @param list<list<array<string, mixed>>> $groups The clusters.
-	 *
-	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The features and the clusters:
-	 *         `number`, `count`, `first`, `last`, `streets`, `categories`, `days`, `inspectors` and `km`
-	 *         (the route through its addresses in number order).
-	 */
-	private function numberByCluster(array $groups): array {
-		$features = [];
-		$clusters = [];
-		foreach ($groups as $index => $group) {
-			$first = (count($features) + 1);
-			$km    = 0.0;
-			foreach ($group as $at => $row) {
-				$number = (count($features) + 1);
-				if ($at > 0) {
-					$km += $this->kilometres(lat1: $group[($at - 1)]['lat'], lng1: $group[($at - 1)]['lng'], lat2: $row['lat'], lng2: $row['lng']);
-				}
-
-				$properties = [
-					'caseId'       => $row['caseId'],
-					'category'     => $row['category'],
-					'scheduledAt'  => $row['scheduledAt'],
-					'markerNumber' => $number,
-					'label'        => trim($number.'. '.$row['where']),
-					'address'      => $row['address'],
-					'cluster'      => ($index + 1),
-				];
-				$features[] = [
-					'type'       => 'Feature',
-					'geometry'   => ['type' => 'Point', 'coordinates' => [$row['lng'], $row['lat']]],
-					'properties' => $properties,
-				];
-			}
-
-			$clusters[] = [
-				'number'     => ($index + 1),
-				'count'      => count($group),
-				'first'      => $first,
-				'last'       => count($features),
-				'streets'    => self::distinct(values: array_map(static fn (array $row): string => self::streetOf(where: $row['where']), $group)),
-				'categories' => self::distinct(values: array_column($group, 'category')),
-				'days'       => count(self::distinct(values: array_map(static fn (array $row): string => substr($row['scheduledAt'], 0, 10), $group))),
-				'inspectors' => count(self::distinct(values: array_column($group, 'inspector'))),
-				'km'         => round($km, 1),
-			];
-		}//end foreach
-
-		return [$features, $clusters];
-	}//end numberByCluster()
-
-	/**
-	 * The street of an address in words: "Molenweg 4" is Molenweg.
-	 *
-	 * @param string $where The address.
-	 *
-	 * @return string The street, or the whole text when it names no number.
-	 */
-	private static function streetOf(string $where): string {
-		if (preg_match('/^(.*?\D)\s*\d.*$/u', trim($where), $match) === 1) {
-			return trim($match[1], " \t,");
-		}
-
-		return trim($where);
-	}//end streetOf()
-
-	/**
-	 * The non-empty values, once each, in their first order.
-	 *
-	 * @param list<string> $values The values.
-	 *
-	 * @return list<string> The distinct values.
-	 */
-	private static function distinct(array $values): array {
-		return array_values(array_unique(array_filter($values, static fn (string $value): bool => $value !== '')));
-	}//end distinct()
-
-	/**
-	 * The distance between two points over the earth's surface, in kilometres.
-	 *
-	 * @param float $lat1 First latitude.
-	 * @param float $lng1 First longitude.
-	 * @param float $lat2 Second latitude.
-	 * @param float $lng2 Second longitude.
-	 *
-	 * @return float The distance.
-	 */
-	private function kilometres(float $lat1, float $lng1, float $lat2, float $lng2): float {
-		$dLat = deg2rad($lat2 - $lat1);
-		$dLng = deg2rad($lng2 - $lng1);
-		$a    = (sin($dLat / 2.0) ** 2.0) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2.0) ** 2.0));
-
-		return 6371.0 * 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
-	}//end kilometres()
 
 	/**
 	 * The address point of a case from its case-location records.
