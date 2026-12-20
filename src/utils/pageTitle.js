@@ -71,24 +71,62 @@ function manifestPages(manifest) {
  * @spec openspec/specs/page-titles/spec.md
  */
 export function menuEntryForCaseType(menu, pageId, caseType) {
-	const entries = Array.isArray(menu) ? menu : []
-	for (const entry of entries) {
-		if (
-			entry?.route === pageId
-			&& String(entry?.query?.caseType ?? '') === caseType
-		) {
-			return entry
-		}
-		const child = menuEntryForCaseType(entry?.children, pageId, caseType)
-		if (child) {
-			return child
+	for (const entry of Array.isArray(menu) ? menu : []) {
+		const found = opensCaseType(entry, pageId, caseType)
+			? entry
+			: menuEntryForCaseType(entry?.children, pageId, caseType)
+		if (found) {
+			return found
 		}
 	}
 	return null
 }
 
+/**
+ * Whether a menu entry opens the given page narrowed to the given case type.
+ *
+ * @param {object} entry    The menu entry.
+ * @param {string} pageId   The page id.
+ * @param {string} caseType The case type id.
+ * @return {boolean} True when the entry opens that list.
+ * @spec openspec/specs/page-titles/spec.md
+ */
+function opensCaseType(entry, pageId, caseType) {
+	return (
+		entry?.route === pageId
+		&& String(entry?.query?.caseType ?? '') === caseType
+	)
+}
+
+/**
+ * A value as trimmed text, '' for anything that is not text.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textOf(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
 /** The name of a list narrowed to a case type the menu does not name. */
 export const FILTERED_CASES_TITLE = 'Cases of one case type'
+
+/**
+ * The name of a list narrowed to one case type: the label of the menu entry
+ * that opens it, else the plain "narrowed" name.
+ *
+ * @param {Array<object>} menu The current menu.
+ * @param {string} pageId     The page id.
+ * @param {string} caseType   The case type id.
+ * @return {string} The untranslated name.
+ * @spec openspec/specs/page-titles/spec.md
+ */
+function caseTypeName(menu, pageId, caseType) {
+	return (
+		textOf(menuEntryForCaseType(menu, pageId, caseType)?.label)
+		|| FILTERED_CASES_TITLE
+	)
+}
 
 /**
  * The name of the page, or of the case type a list is narrowed to.
@@ -101,18 +139,13 @@ export const FILTERED_CASES_TITLE = 'Cases of one case type'
  * @spec openspec/specs/page-titles/spec.md
  */
 function nameFor(page, route, menu, translate) {
-	const raw = typeof page?.title === 'string' ? page.title.trim() : ''
+	const raw = textOf(page?.title)
 	if (raw === '') {
 		return ''
 	}
 	const caseType = String(route?.query?.caseType ?? '').trim()
-	if (caseType !== '') {
-		const entry = menuEntryForCaseType(menu, page.id, caseType)
-		const label = typeof entry?.label === 'string' ? entry.label.trim() : ''
-		const name = label !== '' ? label : FILTERED_CASES_TITLE
-		return String(translate(name) || name).trim()
-	}
-	return String(translate(raw) || raw).trim()
+	const name = caseType === '' ? raw : caseTypeName(menu, page.id, caseType)
+	return String(translate(name) || name).trim()
 }
 
 /**
