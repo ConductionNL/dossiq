@@ -142,14 +142,18 @@ export function previewChecklist(listed, objects) {
 	const found = (Array.isArray(listed) ? listed : [])
 		.map((item) => byId.get(String(item?.id ?? '')))
 		.filter(Boolean)
-	return (
-		found.find(
-			(checklist) =>
-				checklist.active === true || checklist.status === 'active',
-		)
-		|| found[0]
-		|| null
-	)
+	return found.find(checklistIsActive) || found[0] || null
+}
+
+/**
+ * Whether a checklist is active, by its flag or its status.
+ *
+ * @param {object} checklist The checklist.
+ * @return {boolean} True when it is.
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
+ */
+function checklistIsActive(checklist) {
+	return checklist.active === true || checklist.status === 'active'
 }
 
 /**

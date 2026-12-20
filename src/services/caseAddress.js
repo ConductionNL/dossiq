@@ -65,5 +65,16 @@ function requestAddress(caseId) {
  */
 function firstAddressOf(data) {
 	const first = (data && Array.isArray(data.results) ? data.results : [])[0]
-	return first ? String(first.label || first.formattedAddress || '') : ''
+	return first ? addressText(first) : ''
+}
+
+/**
+ * A case-location row's address: its label, else its formatted address.
+ *
+ * @param {object} location The row.
+ * @return {string} The address text.
+ * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status
+ */
+function addressText(location) {
+	return String(location.label || location.formattedAddress || '')
 }
