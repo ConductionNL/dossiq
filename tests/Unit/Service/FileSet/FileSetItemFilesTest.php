@@ -61,6 +61,7 @@ class FileSetItemFilesTest extends TestCase {
 	private function files(): FileSetItemFiles {
 		$store = new InMemoryRegister();
 		$store->seed(schema: 'document', uuid: 'doc-orig', row: ['fileName' => 'besluit.docx', 'content' => base64_encode('origineel')]);
+		$store->seed(schema: 'document', uuid: 'doc-bare', row: ['content' => '!!! not base64 !!!']);
 		$store->seed(schema: 'document', uuid: 'doc-red', row: ['title' => 'besluit-gelakt.pdf', 'format' => 'application/pdf', 'content' => base64_encode('gelakt')]);
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
@@ -134,4 +135,43 @@ class FileSetItemFilesTest extends TestCase {
 		$this->assertNull($files->describe(set: ['items' => 'not a list'], index: 0));
 		$this->assertNull($files->read(set: $this->set, index: 0, side: 'bijlage'));
 	}//end testAnUnknownItemOrSideAnswersNothing()
+
+	/**
+	 * An original whose document carries no name is named after its side, not after the item's delivered file name.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedOriginalIsNamedAfterItsSide(): void {
+		$set = ['items' => [['originalRef' => 'doc-bare', 'deliveredRef' => 'doc-red', 'fileName' => 'besluit-gelakt.pdf']]];
+
+		$sides = $this->files()->describe(set: $set, index: 0);
+
+		$this->assertSame('original', $sides['original']['fileName']);
+		$this->assertSame('besluit-gelakt.pdf', $sides['delivered']['fileName']);
+	}//end testAnUnnamedOriginalIsNamedAfterItsSide()
+
+	/**
+	 * Content that is not base64 is unreadable, never an empty file.
+	 *
+	 * @return void
+	 */
+	public function testContentThatIsNotBase64IsUnreadable(): void {
+		$set = ['items' => [['originalRef' => 'doc-bare', 'deliveredRef' => 'doc-red']]];
+		$files = $this->files();
+
+		$this->assertFalse($files->describe(set: $set, index: 0)['original']['readable']);
+		$this->assertNull($files->read(set: $set, index: 0, side: 'original'));
+	}//end testContentThatIsNotBase64IsUnreadable()
+
+	/**
+	 * A negative position or an entry that is no item answers nothing, even when the list holds that key.
+	 *
+	 * @return void
+	 */
+	public function testANegativePositionOrANonItemAnswersNothing(): void {
+		$files = $this->files();
+
+		$this->assertNull($files->describe(set: ['items' => [-1 => ['originalRef' => 'doc-orig']]], index: -1));
+		$this->assertNull($files->describe(set: ['items' => ['not an item']], index: 0));
+	}//end testANegativePositionOrANonItemAnswersNothing()
 }//end class
