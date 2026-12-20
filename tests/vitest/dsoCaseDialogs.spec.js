@@ -127,6 +127,7 @@ describe.each(cases)('the $name action on a DSO case', (spec) => {
 		await wrapper.vm.send()
 
 		expect(wrapper.find(`[data-testid="${spec.prefix}-error"]`).text()).toBe('You may not change this case.')
+		expect(wrapper.vm.busy).toBe(false)
 		expect(wrapper.find(`[data-testid="${spec.prefix}-sent"]`).exists()).toBe(false)
 		expect(wrapper.emitted('done')).toBeUndefined()
 	})
