@@ -31,6 +31,14 @@ describe('deadlineRuleLines', () => {
 		expect(lines.window).toBe('dossiq|From {from} to {to}|{"from":"24 november 2026","to":"8 december 2026"}')
 		expect(lines.rows.map((r) => r.note)).toEqual(['dossiq|The term opens', 'dossiq|This sets the deadline'])
 		expect(lines.rows[1].decides).toBe(true)
+		expect(lines.rows.map((r) => r.detail)).toEqual(['24 november 2026', '8 december 2026'])
+		expect(lines.rows.map((r) => r.key)).toEqual(['opens-0', 'term-1'])
+	})
+
+	it('keys a row without an edge as a term', () => {
+		const lines = deadlineRuleLines({ deadline: '2026-12-31', basis: [{ anchor: 'x', date: '2026-12-31' }] }, t3, 'nl')
+
+		expect(lines.rows[0].key).toBe('term-0')
 	})
 
 	it('says which date a term waits for, and reads a chain as at the latest', () => {
