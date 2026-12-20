@@ -134,24 +134,38 @@ class CaseActsMenu {
 		$greys = $this->greyReasons(case: $case);
 		$acts  = [];
 		foreach (self::ROLE_GATED as $act) {
-			// A permitted act carries no reason unless the menu greys it;
-			// a refusal always explains itself.
-			$allowed = $this->gate->may(act: $act, case: $case);
-			$reason  = $greys[$act] ?? '';
-			if ($allowed === false) {
-				$reason = $this->gate->refusalSentence(act: $act, case: $case);
-			}
-
-			$acts[] = [
+			// A refusal always explains itself; a permitted act carries a
+			// reason only when the menu greys it.
+			$refusal = $this->refusalOf(act: $act, case: $case);
+			$reason  = $refusal ?? ($greys[$act] ?? '');
+			$acts[]  = [
 				'act' => $act,
-				'allowed' => ($allowed === true && $reason === ''),
-				'role' => $this->gate->roleFor(act: $act, case: $case),
+				'allowed' => ($refusal === null && $reason === ''),
+				'role' => $this->gate->roleFor($act, $case),
 				'reason' => $reason,
 			];
 		}
 
 		return $acts;
 	}//end verdicts()
+
+	/**
+	 * Why the gate refuses the caller the act on this case.
+	 *
+	 * @param string               $act  The act.
+	 * @param array<string, mixed> $case The loaded case.
+	 *
+	 * @return string|null The refusal sentence, or null when the act is permitted.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function refusalOf(string $act, array $case): ?string {
+		if ($this->gate->may($act, $case) === true) {
+			return null;
+		}
+
+		return $this->gate->refusalSentence($act, $case);
+	}//end refusalOf()
 
 	/**
 	 * Why a permitted act is still greyed on this case, per act ('' = offered).
@@ -169,7 +183,7 @@ class CaseActsMenu {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function greyReasons(array $case): array {
-		$greys = array_fill_keys(self::WORK_ACTS, (string)$this->externalHome?->whereTheWorkIs(case: $case));
+		$greys = array_fill_keys(self::WORK_ACTS, (string)$this->externalHome?->whereTheWorkIs($case));
 		$greys['archive'] = '';
 		if ($this->isEnded(case: $case) === false) {
 			$greys['archive'] = $this->sentence(text: 'Only once the case is finished.');
