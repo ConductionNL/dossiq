@@ -80,6 +80,22 @@ function editorUrlOf(data) {
 }
 
 /**
+ * Asks the server to share a case file for editing; its editor link.
+ *
+ * @param {string} caseId The case.
+ * @param {number} fileId The file.
+ * @return {Promise<string>} The link.
+ * @throws {Error} When the server refuses or answers no link.
+ * @spec openspec/specs/case-management/spec.md
+ */
+async function editorLinkFor(caseId, fileId) {
+	const { data } = await axios.post(
+		generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`),
+	)
+	return editorUrlOf(data)
+}
+
+/**
  * The sentence a refusal is shown with: the server's, else a general one.
  *
  * @param {object} error The request's error.
@@ -111,10 +127,7 @@ export async function openCaseFileInEditor(...args) {
 	}
 
 	try {
-		const { data } = await axios.post(
-			generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`),
-		)
-		window.location.assign(editorUrlOf(data))
+		window.location.assign(await editorLinkFor(caseId, fileId))
 	} catch (e) {
 		showError(refusalOf(e))
 	}
