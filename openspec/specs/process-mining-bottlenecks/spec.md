@@ -61,6 +61,7 @@ the computation time (open case, current status).
 - **THEN** only the `review` interval MUST be returned
 
 #### Scenario: Aggregated stats report the nearest-rank median, p90, and mean
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testAggregateDwellStatsComputesMedianP90Mean (phpunit)
 - **GIVEN** dwell intervals of `[10, 20, 30, 100]` hours for status `review`
 - **WHEN** `aggregateDwellStats()` is called
 - **THEN** `medianHours` MUST be `20.0` (the 2nd of 4 values, nearest-rank)

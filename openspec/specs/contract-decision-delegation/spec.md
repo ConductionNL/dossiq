@@ -150,6 +150,7 @@ signing reference → recorded audit fields) and materialise the ZGW `Besluit` o
 regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be removed.
 
 #### Scenario: Concluded decision materialises a ZGW Besluit
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testMaterialisesBesluitForDossiqSourceApp (phpunit)
 
 - **GIVEN** decidesk dispatches a `DecisionConcludedEvent` with `getSourceApp()` `dossiq`, `getStatus()` `approved`, an outcome and a decidedAt
 - **WHEN** the `DecisionConcludedListener` handles the event

@@ -29,6 +29,7 @@ This is the authorization-management surface of the ZGW stack — it is where ap
 The AC API SHALL serve `GET /api/zgw/autorisaties/v1/applicaties` (list, paginated envelope `{count, next, previous, results}`), `POST` (create), `GET /{uuid}` (retrieve), `PUT /{uuid}` and `PATCH /{uuid}` (update), and `DELETE /{uuid}` (delete). Each applicatie is persisted as an OpenRegister `Consumer` via `ConsumerMapper`, with bidirectional translation between the ZGW `applicatie` shape (`url`, `uuid`, `clientIds`, `label`, `heeftAlleAutorisaties`, `autorisaties`) and the consumer's `name` / `description` / `authorizationConfiguration`. The list endpoint supports filtering by `clientId` or `clientIds` query parameter, searching the consumer `name` first and then `authorizationConfiguration.clientIds` for extra identifiers.
 
 #### Scenario: List applicaties returns a ZGW pagination envelope
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexListsEveryApplicatie (phpunit)
 - **GIVEN** a valid JWT and at least one stored consumer
 - **WHEN** `GET /api/zgw/autorisaties/v1/applicaties` is called
 - **THEN** the response SHALL be `{count, next: null, previous: null, results: [...]}`
