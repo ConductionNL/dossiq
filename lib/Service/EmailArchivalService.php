@@ -92,9 +92,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 			throw new InvalidArgumentException('caseId is required');
 		}
 
-		$size = (int)($metadata['sizeBytes'] ?? 0);
-		$mode = $this->modeFor(size: $size);
-
+		$context        = ['caseId' => $caseId, 'mode' => $this->modeFor(size: (int)($metadata['sizeBytes'] ?? 0))];
 		$documentRecord = $this->documentRecord(caseId: $caseId, metadata: $metadata);
 
 		// The `caseDocument` join requires the document it links. The
@@ -104,34 +102,56 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 		// document is refused by the schema, so nothing is written.
 		$document = $this->message->file(caseId: $caseId, metadata: $metadata, sender: $documentRecord['sender']);
 		if ($document === '') {
-			$this->logger->warning(
-				'Dossiq: an accepted message has no source to file, so it is not archived on its case',
-				['case' => $caseId, 'mailMessageId' => $documentRecord['mailMessageId']]
-			);
-			return [
-				'archivalId' => $documentRecord['archivalId'],
-				'mode' => $mode,
-				'pdfStatus' => 'skipped',
-			];
+			return $this->unfiled(record: $documentRecord, context: $context);
 		}
 
-		$documentRecord['document'] = $document;
-		$this->persistDocument(payload: $documentRecord);
-		$this->appendLinkedAudit(
-			caseId: $caseId,
-			payload: [
-				'mailMessageId' => $documentRecord['mailMessageId'],
-				'subject' => $documentRecord['subject'],
-				'mode' => $mode,
-			]
+		$this->linkDocument(record: array_merge($documentRecord, ['document' => $document]), context: $context);
+
+		return ['archivalId' => $documentRecord['archivalId'], 'mode' => $context['mode'], 'pdfStatus' => 'pending'];
+	}//end archiveLinkedEmail()
+
+	/**
+	 * Log that a message without a source is not archived, and answer the skipped archival.
+	 *
+	 * @param array<string, mixed>              $record  The document record.
+	 * @param array{caseId: string, mode: string} $context The case and the archival mode.
+	 *
+	 * @return array{archivalId: mixed, mode: string, pdfStatus: string} The skipped archival.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T05
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function unfiled(array $record, array $context): array {
+		$this->logger->warning(
+			'Dossiq: an accepted message has no source to file, so it is not archived on its case',
+			['case' => $context['caseId'], 'mailMessageId' => $record['mailMessageId']]
 		);
 
-		return [
-			'archivalId' => $documentRecord['archivalId'],
-			'mode' => $mode,
-			'pdfStatus' => 'pending',
-		];
-	}//end archiveLinkedEmail()
+		return ['archivalId' => $record['archivalId'], 'mode' => $context['mode'], 'pdfStatus' => 'skipped'];
+	}//end unfiled()
+
+	/**
+	 * Write the case-document link and its audit entry.
+	 *
+	 * @param array<string, mixed>              $record  The document record, with the filed document.
+	 * @param array{caseId: string, mode: string} $context The case and the archival mode.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T05
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function linkDocument(array $record, array $context): void {
+		$this->persistDocument(payload: $record);
+		$this->appendLinkedAudit(
+			caseId: $context['caseId'],
+			payload: [
+				'mailMessageId' => $record['mailMessageId'],
+				'subject' => $record['subject'],
+				'mode' => $context['mode'],
+			]
+		);
+	}//end linkDocument()
 
 	/**
 	 * Whether a message of this size is archived inline or in the background.

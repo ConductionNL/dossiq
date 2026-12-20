@@ -120,6 +120,26 @@ class CaseMandates {
 	 */
 	public function escalate(string $caseId, string $decisionType, string $initiatorId, string $reason, ?int $amountCents=null): array {
 		$act     = $this->acts->actFor(decision: ['caseId' => $caseId, 'decisionType' => $decisionType]);
+		$holders = $this->holdersFor(act: $act, amountCents: $amountCents);
+		$request = ['act' => $act, 'decisionType' => $decisionType, 'initiatorId' => $initiatorId, 'reason' => $reason, 'amountCents' => $amountCents];
+		$taskId  = $this->openTask(task: $this->mandateTask(request: $request, holders: $holders), caseId: $caseId, actor: $initiatorId);
+
+		return ['taskId' => $taskId, 'act' => $act, 'candidateUsers' => $holders['users'], 'candidateGroups' => $holders['groups']];
+	}//end escalate()
+
+	/**
+	 * Who holds the act for the amount; refuse when decidiq cannot say, or nobody does.
+	 *
+	 * @param string   $act         The act.
+	 * @param int|null $amountCents The amount in euro cents, or null.
+	 *
+	 * @return array{users: array<int, string>, groups: array<int, string>} The holders.
+	 *
+	 * @throws RefusedException When the mandate register cannot be asked (503) or nobody holds the act (409).
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function holdersFor(string $act, ?int $amountCents): array {
 		$holders = $this->mandates->holdersOf(act: $act, amountCents: $amountCents);
 		if ($holders === null) {
 			throw new RefusedException(
@@ -129,6 +149,21 @@ class CaseMandates {
 			);
 		}
 
+		return $this->heldBySomeone(holders: $holders);
+	}//end holdersFor()
+
+	/**
+	 * The holders, when anybody holds the act.
+	 *
+	 * @param array{users: array<int, string>, groups: array<int, string>} $holders The holders decidiq named.
+	 *
+	 * @return array{users: array<int, string>, groups: array<int, string>} The same holders.
+	 *
+	 * @throws RefusedException When nobody holds the act (409).
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function heldBySomeone(array $holders): array {
 		if ($holders['users'] === [] && $holders['groups'] === []) {
 			throw new RefusedException(
 				rule: 'mandate-no-holder',
@@ -136,23 +171,33 @@ class CaseMandates {
 			);
 		}
 
-		$taskId = $this->openTask(
-			task: [
-				'title'           => 'Decide under mandate: ' . $decisionType,
-				'description'     => $reason,
-				'status'          => 'available',
-				'kind'            => 'mandate-decision',
-				'requester'       => $initiatorId,
-				'candidateUsers'  => $holders['users'],
-				'candidateGroups' => $holders['groups'],
-				'metadata'        => ['dossiq' => ['mandate' => ['act' => $act, 'decisionType' => $decisionType, 'amountCents' => $amountCents]]],
-			],
-			caseId: $caseId,
-			actor: $initiatorId
-		);
+		return $holders;
+	}//end heldBySomeone()
 
-		return ['taskId' => $taskId, 'act' => $act, 'candidateUsers' => $holders['users'], 'candidateGroups' => $holders['groups']];
-	}//end escalate()
+	/**
+	 * The user task the escalation opens for the holders.
+	 *
+	 * @param array<string, mixed>                                         $request The act, decision type, initiator, reason and amount.
+	 * @param array{users: array<int, string>, groups: array<int, string>} $holders The holders.
+	 *
+	 * @return array<string, mixed> The task.
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function mandateTask(array $request, array $holders): array {
+		return [
+			'title'           => 'Decide under mandate: ' . $request['decisionType'],
+			'description'     => $request['reason'],
+			'status'          => 'available',
+			'kind'            => 'mandate-decision',
+			'requester'       => $request['initiatorId'],
+			'candidateUsers'  => $holders['users'],
+			'candidateGroups' => $holders['groups'],
+			'metadata'        => [
+				'dossiq' => ['mandate' => ['act' => $request['act'], 'decisionType' => $request['decisionType'], 'amountCents' => $request['amountCents']]],
+			],
+		];
+	}//end mandateTask()
 
 	/**
 	 * Write the task through the engine; refuse when it was not written.

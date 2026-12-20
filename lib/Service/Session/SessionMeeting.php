@@ -89,30 +89,65 @@ class SessionMeeting {
 			return '';
 		}
 
+		$event = $this->requestMeeting(
+			session: $session,
+			subject: ['register' => $location[0], 'schema' => $location[1], 'id' => $sessionId]
+		);
+		if ($event === null) {
+			return '';
+		}
+
+		return $this->meetingIdOf(event: $event, sessionId: $sessionId);
+	}//end open()
+
+	/**
+	 * Dispatch the decision app's meeting command for a session.
+	 *
+	 * @param array<string, mixed>                              $session The stored session.
+	 * @param array{register: string, schema: string, id: string} $subject Where the session is stored.
+	 *
+	 * @return object|null The dispatched event, or null when it could not be requested.
+	 */
+	private function requestMeeting(array $session, array $subject): ?object {
 		$eventClass = $this->eventClass;
 		try {
 			// Decision-app contract (decidiq REQ-MRE-001): subject, meeting, actorId.
-			$event = new $eventClass(
-				[
-					'register' => $location[0],
-					'schema'   => $location[1],
-					'id'       => $sessionId,
-				],
-				[
-					'title'         => $this->text(value: ($session['title'] ?? '')),
-					'scheduledDate' => $this->text(value: ($session['scheduledDate'] ?? '')),
-				] + $this->attributesOf(session: $session),
-				''
-			);
+			$event = new $eventClass($subject, $this->meetingOf(session: $session), '');
 			$this->eventDispatcher->dispatchTyped($event);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq sessions: the meeting could not be requested; the session stays planned without one',
-				['session' => $sessionId, 'error' => $e->getMessage()]
+				['session' => $subject['id'], 'error' => $e->getMessage()]
 			);
-			return '';
+			return null;
 		}
 
+		return $event;
+	}//end requestMeeting()
+
+	/**
+	 * The meeting a session asks for: its title, date and attendance attributes.
+	 *
+	 * @param array<string, mixed> $session The stored session.
+	 *
+	 * @return array<string, mixed> The meeting fields.
+	 */
+	private function meetingOf(array $session): array {
+		return [
+			'title'         => $this->text(value: ($session['title'] ?? '')),
+			'scheduledDate' => $this->text(value: ($session['scheduledDate'] ?? '')),
+		] + $this->attributesOf(session: $session);
+	}//end meetingOf()
+
+	/**
+	 * The meeting id the decision app answered, or '' when it held no meeting.
+	 *
+	 * @param object $event     The dispatched meeting command.
+	 * @param string $sessionId The session's id, for the log.
+	 *
+	 * @return string The meeting id, or ''.
+	 */
+	private function meetingIdOf(object $event, string $sessionId): string {
 		if ((bool)$event->isHandled() === false) {
 			$this->logger->warning(
 				'Dossiq sessions: the decision app did not hold a meeting for the session',
@@ -122,7 +157,7 @@ class SessionMeeting {
 		}
 
 		return (string)$event->getMeetingId();
-	}//end open()
+	}//end meetingIdOf()
 
 	/**
 	 * The meeting fields a session carries: where and how people attend.

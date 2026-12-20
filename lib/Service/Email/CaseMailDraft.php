@@ -90,33 +90,9 @@ class CaseMailDraft {
 			return $draft;
 		}
 
-		$documents  = $this->documentsOf(caseId: (string)$draft['caseId'], fileIds: $fileIds);
-		$body       = (string)($draft['body'] ?? '');
-		$to         = trim((string)($draft['to'] ?? ''));
-		$recipients = [];
-		if ($to !== '') {
-			$recipients[] = $to;
-		}
-
-		$saved = $this->gateway->saveDraft(
-			userId: $userId,
-			message: [
-				'to' => $recipients,
-				'subject' => (string)($draft['subject'] ?? ''),
-				'html' => $body,
-				'plain' => trim(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5)),
-				'account' => '',
-				'attachments' => $documents,
-			]
-		);
-
-		if ($saved['state'] === MailDraftHandoff::STATE_UNAVAILABLE) {
-			throw new RuntimeException(message: 'Nextcloud Mail is not available to hold the draft.', code: self::MAIL_UNAVAILABLE);
-		}
-
-		if ($saved['state'] === MailDraftHandoff::STATE_NO_ACCOUNT) {
-			throw new RuntimeException('You have no mail account in Nextcloud Mail yet. Add one in Mail, then open the draft again.');
-		}
+		$documents = $this->documentsOf(caseId: (string)$draft['caseId'], fileIds: $fileIds);
+		$saved     = $this->gateway->saveDraft(userId: $userId, message: $this->mailMessage(draft: $draft, documents: $documents));
+		$this->refuseUnsaved(saved: $saved);
 
 		return $draft + [
 			'draftUrl' => $this->draftsUrl(mailboxId: $saved['draftsMailboxId']),
@@ -124,6 +100,52 @@ class CaseMailDraft {
 			'attachments' => array_column($documents, 'name'),
 		];
 	}//end open()
+
+	/**
+	 * The mail message the draft becomes: recipient, subject, HTML and plain body, attachments.
+	 *
+	 * @param array<string, mixed>             $draft     The draft answer.
+	 * @param array<int, array<string, mixed>> $documents The case documents to attach.
+	 *
+	 * @return array<string, mixed> The message for the Mail gateway.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 */
+	private function mailMessage(array $draft, array $documents): array {
+		$body       = (string)($draft['body'] ?? '');
+		$to         = trim((string)($draft['to'] ?? ''));
+		$recipients = array_values(array_filter([$to], static fn (string $address): bool => $address !== ''));
+
+		return [
+			'to' => $recipients,
+			'subject' => (string)($draft['subject'] ?? ''),
+			'html' => $body,
+			'plain' => trim(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5)),
+			'account' => '',
+			'attachments' => $documents,
+		];
+	}//end mailMessage()
+
+	/**
+	 * Refuse when Nextcloud Mail held no draft: Mail absent, or the handler has no account.
+	 *
+	 * @param array<string, mixed> $saved The gateway's answer.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When Mail is unavailable (code MAIL_UNAVAILABLE) or the handler has no Mail account.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 */
+	private function refuseUnsaved(array $saved): void {
+		if ($saved['state'] === MailDraftHandoff::STATE_UNAVAILABLE) {
+			throw new RuntimeException(message: 'Nextcloud Mail is not available to hold the draft.', code: self::MAIL_UNAVAILABLE);
+		}
+
+		if ($saved['state'] === MailDraftHandoff::STATE_NO_ACCOUNT) {
+			throw new RuntimeException('You have no mail account in Nextcloud Mail yet. Add one in Mail, then open the draft again.');
+		}
+	}//end refuseUnsaved()
 
 	/**
 	 * The picked documents, each read from the case's own folder.
