@@ -187,7 +187,7 @@ export function installPageTitles(router, manifest, options) {
 	const baseTitle = String(doc?.title || '')
 	let written = ''
 	const apply = (to) => {
-		if (!ownsTitle(to, doc, written)) {
+		if (!ownsTitle(to, written !== '' && doc.title === written)) {
 			written = ''
 			return
 		}
@@ -218,13 +218,12 @@ function isFiltered(route) {
  * Whether dossiq writes the title for this route: a filtered list, or the
  * route after one while the tab still shows the filtered name dossiq wrote.
  *
- * @param {object|null} route   The route.
- * @param {object}      doc     The document.
- * @param {string}      written The filtered title dossiq last wrote, or ''.
+ * @param {object|null} route        The route.
+ * @param {boolean}     showsOwnName The tab shows the filtered name dossiq wrote.
  * @return {boolean} True when dossiq writes.
  */
-function ownsTitle(route, doc, written) {
-	return isFiltered(route) || (written !== '' && doc.title === written)
+function ownsTitle(route, showsOwnName) {
+	return isFiltered(route) || showsOwnName
 }
 
 /**
