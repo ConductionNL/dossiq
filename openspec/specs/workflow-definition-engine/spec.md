@@ -492,6 +492,7 @@ or its count of occurrences is reached, and SHALL then switch the flow off
 with the reason recorded on the flow.
 
 #### Scenario: The third occurrence is the last
+@e2e exclude covered by tests/Unit/Service/Flow/PlannedFollowUpSweepTest.php::testTheThirdOccurrenceEndsACountOfThree (phpunit)
 
 - **GIVEN** a series with a count of 3 and two occurrences created
 - **WHEN** the third occurrence fires and the sweep runs

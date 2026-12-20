@@ -851,6 +851,7 @@ in their own language.
 - **THEN** it SHALL carry `gemachtigde` after the type's own role types
 
 #### Scenario: A role type keeps the key it claims
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleVocabularyTest.php::testAGenericRoleIsNotListedTwice (phpunit)
 
 - **GIVEN** an instance whose own role type is keyed `gemachtigde`
 - **WHEN** the vocabulary is written

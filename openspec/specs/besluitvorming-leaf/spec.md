@@ -191,6 +191,7 @@ names none SHALL be refused when asked for, with the missing body named
 (decision 30 Nov 2026).
 
 #### Scenario: the case waits for the signatures
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testAnOpenApprovalRefusesTheActAndNamesIt (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case type requiring an approval before the besluit is sent
@@ -207,6 +208,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **THEN** it SHALL name both and what is waiting on them
 
 #### Scenario: an approved case proceeds
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testAnApprovedDecisionLetsTheActThrough (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** an approval decidiq reports as granted

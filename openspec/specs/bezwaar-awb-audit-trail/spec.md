@@ -33,6 +33,7 @@ SHALL write the `auditTrail` property of either schema.
 - **AND** the session's trail SHALL hold a `dossiq.bezwaar.audio-upload-denied` row tagged `avg-art-6`
 
 #### Scenario: The actor is never taken from the caller
+@e2e exclude covered by tests/Unit/Service/Audit/RecordEntryTrailTest.php::testTheActorComesFromTheSessionNeverThePayload (phpunit)
 - **GIVEN** a payload that carries an `actor` key naming another user
 - **WHEN** an entry is recorded in a session of user `handler-1`
 - **THEN** the row's actor SHALL be `handler-1`
