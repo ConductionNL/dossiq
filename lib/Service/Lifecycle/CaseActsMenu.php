@@ -131,32 +131,20 @@ class CaseActsMenu {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	private function verdicts(array $case): array {
-		$elsewhere = (string)$this->externalHome?->whereTheWorkIs(case: $case);
-		$acts = [];
+		$greys = $this->greyReasons(case: $case);
+		$acts  = [];
 		foreach (self::ROLE_GATED as $act) {
+			// A permitted act carries no reason unless the menu greys it;
+			// a refusal always explains itself.
 			$allowed = $this->gate->may(act: $act, case: $case);
-
-			// A permitted act carries no reason, so the menu has nothing to
-			// render beside it. Only a refusal explains itself.
-			$reason = '';
+			$reason  = $greys[$act] ?? '';
 			if ($allowed === false) {
 				$reason = $this->gate->refusalSentence(act: $act, case: $case);
-			} else if ($act === 'archive' && $this->isEnded(case: $case) === false) {
-				// The act refuses an open case (CaseEndingActs::archive), so
-				// the menu greys it with that reason instead of offering it.
-				$allowed = false;
-				$reason = $this->sentence(text: 'Only once the case is finished.');
-			} else if (in_array($act, self::WORK_ACTS, true) === true && $elsewhere !== '') {
-				// The work is done in another application (REQ-HAND-04):
-				// finishing here would close a case that application never
-				// hears about, so the act is greyed with where the work is.
-				$allowed = false;
-				$reason = $elsewhere;
 			}
 
 			$acts[] = [
 				'act' => $act,
-				'allowed' => $allowed,
+				'allowed' => ($allowed === true && $reason === ''),
 				'role' => $this->gate->roleFor(act: $act, case: $case),
 				'reason' => $reason,
 			];
@@ -164,6 +152,31 @@ class CaseActsMenu {
 
 		return $acts;
 	}//end verdicts()
+
+	/**
+	 * Why a permitted act is still greyed on this case, per act ('' = offered).
+	 *
+	 * Archive refuses an open case (CaseEndingActs::archive), so the menu greys
+	 * it with that reason instead of offering it. The work acts are greyed with
+	 * where the work is when another application handles the case
+	 * (REQ-HAND-04): finishing here would close a case that application never
+	 * hears about.
+	 *
+	 * @param array<string, mixed> $case The loaded case.
+	 *
+	 * @return array<string, string> The grey reason per act.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function greyReasons(array $case): array {
+		$greys = array_fill_keys(self::WORK_ACTS, (string)$this->externalHome?->whereTheWorkIs(case: $case));
+		$greys['archive'] = '';
+		if ($this->isEnded(case: $case) === false) {
+			$greys['archive'] = $this->sentence(text: 'Only once the case is finished.');
+		}
+
+		return $greys;
+	}//end greyReasons()
 
 	/**
 	 * Whether an act has ended the case.
