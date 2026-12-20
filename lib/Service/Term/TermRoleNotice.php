@@ -172,37 +172,76 @@ class TermRoleNotice {
 	 * @return array{0: array<int, string>, 1: string} The user ids and the role's name.
 	 */
 	private function holders(string $caseId, string $genericRole): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('role_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return [[], ''];
-		}
-
-		$roles = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			filters: ['case' => $caseId, '_limit' => self::ROLE_WINDOW],
-		);
-
-		$types = [];
+		$roles = $this->roleRows(caseId: $caseId);
+		$types = $this->typesOf(roles: $roles);
 		$users = [];
 		$roleName = '';
 		foreach ($roles as $role) {
-			$typeId = (string)($role['roleType'] ?? '');
-			$types[$typeId] ??= ($this->findInConfiguredSchema(schemaKey: 'role_type_schema', id: $typeId) ?? []);
+			$type = $types[(string)($role['roleType'] ?? '')];
 			$participant = (string)($role['participant'] ?? '');
-			if ((string)($types[$typeId]['genericRole'] ?? '') === $genericRole && $participant !== '' && $this->users->userExists($participant) === true) {
-				$users[$participant] = $participant;
-				if ($roleName === '') {
-					$roleName = trim((string)($types[$typeId]['name'] ?? ''));
-				}
+			if ((string)($type['genericRole'] ?? '') !== $genericRole || $this->isUser(participant: $participant) === false) {
+				continue;
+			}
+
+			$users[$participant] = $participant;
+			if ($roleName === '') {
+				$roleName = trim((string)($type['name'] ?? ''));
 			}
 		}
 
 		return [array_values($users), $roleName];
 	}//end holders()
+
+	/**
+	 * The role rows of a case; none when OpenRegister or the role schema is not configured.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function roleRows(string $caseId): array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue('role_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
+			return [];
+		}
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['case' => $caseId, '_limit' => self::ROLE_WINDOW],
+		);
+	}//end roleRows()
+
+	/**
+	 * The role type of each role row, keyed by the type id; an unreadable type is empty.
+	 *
+	 * @param array<int, array<string, mixed>> $roles The role rows.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function typesOf(array $roles): array {
+		$types = [];
+		foreach ($roles as $role) {
+			$typeId = (string)($role['roleType'] ?? '');
+			$types[$typeId] ??= ($this->findInConfiguredSchema(schemaKey: 'role_type_schema', id: $typeId) ?? []);
+		}
+
+		return $types;
+	}//end typesOf()
+
+	/**
+	 * Whether the participant is an existing Nextcloud user.
+	 *
+	 * @param string $participant The participant's id.
+	 *
+	 * @return bool
+	 */
+	private function isUser(string $participant): bool {
+		return $participant !== '' && $this->users->userExists($participant) === true;
+	}//end isUser()
 
 	/**
 	 * Tell one user that a case they hold the role on has run out of its term.
