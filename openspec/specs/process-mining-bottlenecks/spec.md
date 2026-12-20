@@ -191,6 +191,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `400 Bad Request`
 
 #### Scenario: A service failure never leaks exception detail
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportTranslatesServiceExceptionTo500 (phpunit)
 - **GIVEN** an authenticated coordinator and a report-generation failure
 - **WHEN** `GET /api/reports/process-mining` is called
 - **THEN** the response MUST be `500` with a static message

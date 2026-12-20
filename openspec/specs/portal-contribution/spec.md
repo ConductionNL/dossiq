@@ -1360,6 +1360,7 @@ The citizen contribution MUST offer one create action per current case type that
 - THEN no action declares `namedResident` and no action id starts with `startJointCase`
 
 #### Scenario: the regulier case type offers "Samen een vergunning aanvragen"
+@e2e exclude covered by tests/Unit/Portal/JointFilingActionTest.php::testADeclaringCaseTypeOffersOneJointCreate (phpunit)
 
 - GIVEN the current regulier case type (identifier `omgevingsvergunning-regulier`) declares `portalJointFiling` label "Samen een vergunning aanvragen", and its superseded and draft versions declare it too
 - WHEN portaliq reads Dossiq's citizen contribution
