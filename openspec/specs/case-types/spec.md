@@ -1457,6 +1457,7 @@ and name every shipped object that import still could not write.
 - **AND** the register is imported again, so the case type is updated to 1.4.7 with `handling.defaultGroup: behandelaars` and the flow
 
 #### Scenario: Nothing new to install
+@e2e exclude covered by tests/Unit/Repair/InstallShippedPackagesTest.php::testCurrentPackagesImportNothing (phpunit)
 
 - **WHEN** every automatic package is already current
 - **THEN** the register is not imported again

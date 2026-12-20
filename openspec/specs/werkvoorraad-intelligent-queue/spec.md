@@ -137,6 +137,7 @@ case data; not assertable without seeded fixtures.
 - THEN the response MUST list each handler with their open-case count
 
 #### Scenario: Only the people of the reader's teams are listed
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadKeepsTheMembersOfTheReadersTeams (phpunit)
 - GIVEN a coordinator in team A, handlers Anouk (in team A) and Beheerder (not in team A), each with open cases
 - WHEN the coordinator calls `GET /api/work-queue/workload`
 - THEN the response MUST list Anouk with all her open cases

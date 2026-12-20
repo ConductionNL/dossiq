@@ -45,6 +45,7 @@ and `/persons`. Dossiq kept `/api/stuf/cases`, `/api/stuf/persons`, `/api/stuf/z
 serve none of them and SHALL hold no provider forwarder.
 
 #### Scenario: The Dutch cases URL is not dossiq's
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testTheRetiredStufUrlsAreNotRoutedAndTheAdminRoutesRemain (phpunit)
 
 - GIVEN the release after the forwarding release is installed
 - WHEN the route table is read

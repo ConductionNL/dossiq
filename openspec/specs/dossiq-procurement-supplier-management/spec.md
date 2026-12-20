@@ -56,6 +56,7 @@ suppliers to be qualifiable + auditable + excludable; the schema's
   dossiq-side controller in the call path.
 
 #### Scenario: Reviewer confirms no parallel storage
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoMapperStoresProcurementRecords (phpunit)
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `supplier_`,

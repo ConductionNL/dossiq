@@ -104,6 +104,7 @@ specific version.
 **Feature tier**: V1
 
 #### Scenario: A new version leaves the running cases alone
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testNewVersionKeepsIdentityAndChainsBack + ::testNewVersionLeavesTheRunningVersionUntouched (phpunit)
 
 - **GIVEN** a published case type Vergunning at version 2 with five running cases
 - **WHEN** the administrator chooses New version

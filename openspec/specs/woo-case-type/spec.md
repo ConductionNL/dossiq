@@ -506,6 +506,7 @@ outstanding for assessment. A document of another case MUST be linked, not
 copied. Each pick MUST succeed or be refused on its own, with the reason.
 
 #### Scenario: Two files added, one refused
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testTwoFilesAreAddedAndAFileTheCallerCannotReadIsRefused (phpunit)
 - **GIVEN** three picked results, one of them a file the handler may not read
 - **WHEN** the handler presses Add selected
 - **THEN** two documents MUST appear on the case and in the outstanding list
@@ -592,6 +593,7 @@ for each key not in any earlier run of that query and not already on the case. T
 readable by any user with read access to the case, so a colleague can re-run it.
 
 #### Scenario: A colleague re-runs the query and sees what is new
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionQueryTest.php::testARerunMarksOnlyNewRows (phpunit)
 - **GIVEN** a stored query on files for "Stationsweg" 2025 that returned 8 rows
 - **WHEN** a colleague re-runs it after two new files were saved
 - **THEN** the answer SHALL hold 10 rows, of which the 2 new ones carry `new: true`

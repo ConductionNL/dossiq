@@ -138,6 +138,7 @@ What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
 - **THEN** two hundred SHALL be owed, one per report
 
 #### Scenario: dossiq holds no similarity scoring of its own
+@e2e exclude covered by tests/Unit/Service/Ai/ReportGroupingConsumerTest.php::testDossiqHoldsNoSimilarityScoringOfItsOwn + ::testTheDuplicateCheckIsUntouched (phpunit)
 
 - **WHEN** dossiq is inspected for text-similarity scoring beside hermiq's grouping
 - **THEN** none SHALL exist, and the duplicate check for one person filing twice

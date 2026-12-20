@@ -13,6 +13,7 @@ SHALL NOT cite them. The membership, role and mandate lookups in `TenantAuthenti
 stay until they move to OpenRegister.
 
 #### Scenario: The token path is gone and the secret stays
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoTokenClassIsNamedAndThePortalSecretStays (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `lib/` and the registrars are searched
 - **THEN** none of the three classes SHALL be named
@@ -75,6 +76,7 @@ SHALL be read and changed through OpenRegister's organisation endpoints: `organi
 file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 
 #### Scenario: The tenant routes are gone
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoRouteNamesTheTenantController (phpunit)
 - **GIVEN** `appinfo/routes.php` after this change
 - **WHEN** the routes are read
 - **THEN** none SHALL name the `tenant` controller
@@ -86,6 +88,7 @@ file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 - **AND** dossiq SHALL take no part in the call
 
 #### Scenario: No frontend calls the old API
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoFrontendCallsTheOldTenantApi (phpunit)
 - **GIVEN** every file under `src/`
 - **WHEN** it is searched for `/apps/dossiq/api/tenants`
 - **THEN** nothing SHALL be found
@@ -113,6 +116,7 @@ SHALL stay declared as the read-only audit anchor. No other property SHALL carry
 `automaticAction.tenantId` and `tenantOnboardingTask.tenantRef` SHALL reference `nc-organisation`.
 
 #### Scenario: The descriptors keep the anchor and nothing else points at it
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testTheDescriptorsKeepTheAnchorAndNothingElsePointsAtIt (phpunit)
 - **GIVEN** `lib/Settings/dossiq_register.json` and `lib/Settings/dossiq_mock_register.json`
 - **WHEN** every property of every schema is read
 - **THEN** no property SHALL carry `$ref: tenant`
@@ -124,6 +128,7 @@ SHALL stay declared as the read-only audit anchor. No other property SHALL carry
 - **THEN** `TenantAuditTrailService` SHALL write the row against that tenant object and answer `persisted: true`
 
 #### Scenario: Nothing deletes or updates a tenant object
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testOnlyTheAnchorCreationWritesATenantObjectAndNothingDeletesOne (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `lib/` is searched for a write or delete on the `tenant` schema
 - **THEN** the only write found SHALL be the anchor creation in `TenantService::ensureAuditAnchor()`
@@ -153,6 +158,7 @@ dossiq SHALL NOT ship `TenantSaasService`, `TenantSaasController`, the `tenantSa
 Organisation's, governed by OpenRegister's lifecycle. Onboarding SHALL NOT write a tenant status.
 
 #### Scenario: The store has no caller and no route
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoClassUnderLibNamesTenantSaasService + ::testNoRouteNamesTheTenantSaasController (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `lib/` and `appinfo/routes.php` are searched
 - **THEN** no class SHALL name `TenantSaasService` and no route SHALL name `tenantSaas`
@@ -194,6 +200,7 @@ entries against that anchor, and SHALL write no row and answer `persisted: false
 - **THEN** `TenantAuditTrailService` SHALL write the row against the anchor and answer `persisted: true`
 
 #### Scenario: No anchor, no row
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testAnEntryForATenantWithNoAnchorIsNotPersistedAndLogged (phpunit)
 - **GIVEN** an Organisation with no tenant object
 - **WHEN** a tenant audit entry is emitted for it
 - **THEN** no audit row SHALL be written, an error SHALL be logged, and the answer SHALL carry `persisted: false`

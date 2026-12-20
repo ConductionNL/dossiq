@@ -204,8 +204,8 @@ test.describe('The case says what happens next', () => {
 		expect(String(completed.state)).toBe('completed')
 	})
 
-	// @e2e openspec/specs/task-management/spec.md#completing-one-action-plans-the-next
-	// @e2e task-management::completing-one-action-plans-the-next
+	// @e2e openspec/specs/task-management/spec.md#a-chain-ends-where-the-type-says-so
+	// @e2e task-management::a-chain-ends-where-the-type-says-so
 	test('a chain ends where the type declares no successor', async () => {
 		test.skip(schemasPresent === false, 'the plannedAction schemas are absent')
 

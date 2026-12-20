@@ -17,6 +17,7 @@ a status move of its own; the administrator's free-form move is the one
 exception, and only while ADR-005 names it.
 
 #### Scenario: no second entry point to the transition engine
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoRetiredMachineryClassExists (phpunit)
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes
@@ -35,6 +36,7 @@ than migrated. The vergadering case machine
 this rule.
 
 #### Scenario: the vergadering machine stays retired
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoRetiredMachineryClassExists + ::testNoVergaderingJobIsRegistered (phpunit)
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes

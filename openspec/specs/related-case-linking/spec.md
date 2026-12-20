@@ -225,6 +225,7 @@ creation. When the inheritance cannot be applied the answer SHALL say so rather
 than report a sub-case that inherited nothing.
 
 #### Scenario: a sub-case starts with the parent's confidentiality and handler
+@e2e exclude covered by tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testTheChildTakesTheParentsAccessValuesAndItIsRecorded (phpunit)
 
 - **GIVEN** a confidential case with a handler
 - **WHEN** a sub-case is created under it

@@ -164,6 +164,7 @@ regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be 
 - **THEN** dossiq SHALL ignore it and SHALL NOT materialise a Besluit
 
 #### Scenario: No dossiq-local poll of decidesk remains
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoLocalPollOfTheDecisionApp (phpunit)
 
 - **GIVEN** this change has shipped
 - **WHEN** the source is searched for `consumeOutcome`, `getDecisionOutcome`, `getLeaf` and `OCA\OpenRegister\Service\IntegrationService`

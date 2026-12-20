@@ -460,6 +460,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **THEN** the delivery result SHALL have `status` `sent`, channel `digital-post` and `messageId` `ip-123`
 
 #### Scenario: A beschikking no transport took stays not sent
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testABeschikkingNoTransportTookIsNotMarkedSent + ::testASentBeschikkingCarriesTheTransportsMessageId (phpunit)
 - **GIVEN** a signed beschikking whose requester has no portal subject, no BSN and no e-mail address
 - **WHEN** a handler sends it
 - **THEN** the beschikking SHALL stay `signed`, with no objection term started
@@ -490,12 +491,14 @@ that went into the portal inbox SHALL NOT also be sent as digital post by dossiq
 forwards inbox messages to the message box through `PortalMessageBoxRecipient` (no double send).
 
 #### Scenario: A portal requester gets the notice in the portal inbox
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAPortalRequesterGetsAPortalMessageAndNoDigitalPost (phpunit)
 - **GIVEN** a Woo case started from the portal, with `portalSubject` set, and portaliq installed
 - **WHEN** dossiq sends the acknowledgement
 - **THEN** a `portaalBericht` addressed to that `portalSubject` SHALL exist with the acknowledgement text
 - **AND** the delivery result SHALL be `sent` with channel `portal-inbox` and that `portaalBericht` uuid
 
 #### Scenario: E-mail when digital post refuses
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAnIntegriqRefusalFallsThroughToEmailAndIsListedAsTried (phpunit)
 - **GIVEN** a requester with a BSN and an e-mail address, and integriq refusing with `digital-post-source-unset`
 - **WHEN** dossiq sends the information request
 - **THEN** the notice SHALL go out by e-mail and the result SHALL be `sent` with channel `email`
@@ -530,6 +533,7 @@ timeline entry SHALL say it was not sent and why.
 - **AND** the public timeline SHALL carry `Ontvangstbevestiging verzonden` with the same `sentAt` as the delivery result
 
 #### Scenario: A handler records another way
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAHandlerCanRecordThatItWasMetAnotherWay (phpunit)
 - **GIVEN** a case whose duty reads `unmet`
 - **WHEN** the handler records that receipt was confirmed by phone, with that sentence
 - **THEN** the duty SHALL be `met` with `metHow` holding that sentence, as today
@@ -572,6 +576,7 @@ once per extension.
 - **AND** the case SHALL store the extension notice with status `sent`
 
 #### Scenario: The extension notice could not go out
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testAnUnsentExtensionNoticeIsReportedButTheExtensionStands (phpunit)
 - **GIVEN** a Woo case with no reachable channel
 - **WHEN** the handler extends the term with a reason
 - **THEN** the term SHALL be extended

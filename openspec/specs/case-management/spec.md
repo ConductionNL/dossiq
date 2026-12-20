@@ -1645,6 +1645,7 @@ NOT offer a delete.
 - **AND** the case SHALL be unchanged
 
 #### Scenario: An administrator tries to delete a case
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnAdministratorCannotDeleteACaseEither (phpunit)
 
 - **GIVEN** an administrator
 - **WHEN** they send a delete for any case
