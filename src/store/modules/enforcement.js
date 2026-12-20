@@ -43,17 +43,42 @@ const DEFAULT_LHS_MATRIX = {
  */
 async function fetchConfiguredMatrix() {
 	const response = await fetch('/apps/dossiq/api/settings', {
-		headers: {
-			'Content-Type': 'application/json',
-			requesttoken: OC.requestToken,
-			'OCS-APIREQUEST': 'true',
-		},
+		headers: settingsHeaders(),
 	})
 	if (!response.ok) {
 		return undefined
 	}
 	const data = await response.json()
 	return storedMatrix(data.config?.lhsMatrix)
+}
+
+/**
+ * Store the LHS matrix in the app settings.
+ *
+ * @param {object} matrix The matrix.
+ * @return {Promise<Response>} The response.
+ * @spec openspec/specs/vth-module/spec.md
+ */
+function putMatrix(matrix) {
+	return fetch('/apps/dossiq/api/settings', {
+		method: 'PUT',
+		headers: settingsHeaders(),
+		body: JSON.stringify({ lhsMatrix: JSON.stringify(matrix) }),
+	})
+}
+
+/**
+ * The headers of a settings call, with the current request token.
+ *
+ * @return {object} The headers.
+ * @spec openspec/specs/vth-module/spec.md
+ */
+function settingsHeaders() {
+	return {
+		'Content-Type': 'application/json',
+		requesttoken: OC.requestToken,
+		'OCS-APIREQUEST': 'true',
+	}
 }
 
 /**
@@ -238,15 +263,7 @@ export const useEnforcementStore = defineStore('enforcement', {
 		 */
 		async saveLhsMatrix(matrix) {
 			try {
-				const response = await fetch('/apps/dossiq/api/settings', {
-					method: 'PUT',
-					headers: {
-						'Content-Type': 'application/json',
-						requesttoken: OC.requestToken,
-						'OCS-APIREQUEST': 'true',
-					},
-					body: JSON.stringify({ lhsMatrix: JSON.stringify(matrix) }),
-				})
+				const response = await putMatrix(matrix)
 				if (response.ok) {
 					this.lhsMatrix = matrix
 					return true
