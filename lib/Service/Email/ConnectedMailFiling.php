@@ -142,6 +142,28 @@ class ConnectedMailFiling {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function storeFiles(string $caseId, array $message): int {
+		$common = $this->commonMetadata(caseId: $caseId, message: $message);
+		$stored = 0;
+		foreach ($this->filesOf(message: $message) as [$name, $content, $metadata]) {
+			if ($this->storeOne(caseId: $caseId, file: [$name, $content, array_merge($common, $metadata)]) === true) {
+				$stored++;
+			}
+		}
+
+		return $stored;
+	}//end storeFiles()
+
+	/**
+	 * The metadata every file of the message carries: incoming e-mail, its day, and the sending party when the case has one.
+	 *
+	 * @param string               $caseId  The case uuid.
+	 * @param array<string, mixed> $message The message the gateway read.
+	 *
+	 * @return array<string, mixed> The shared metadata.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function commonMetadata(string $caseId, array $message): array {
 		$common = [
 			'direction' => 'incoming',
 			'keywords' => ['email'],
@@ -152,6 +174,19 @@ class ConnectedMailFiling {
 			$common['sender'] = $sender;
 		}
 
+		return $common;
+	}//end commonMetadata()
+
+	/**
+	 * The files of the message: its source when it has one, then each attachment.
+	 *
+	 * @param array<string, mixed> $message The message the gateway read.
+	 *
+	 * @return array<int, array{0: string, 1: string, 2: array<string, mixed>}> Name, content and own metadata per file.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function filesOf(array $message): array {
 		$files = [];
 		if ($message['source'] !== '') {
 			$files[] = $this->messageFile(message: $message);
@@ -161,21 +196,33 @@ class ConnectedMailFiling {
 			$files[] = $this->attachmentFile(attachment: $attachment, index: $index, subject: $message['subject']);
 		}
 
-		$stored = 0;
-		foreach ($files as [$name, $content, $metadata]) {
-			try {
-				$this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $content, metadata: array_merge($common, $metadata));
-				$stored++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Dossiq: a file of a connected mail could not be filed on its case',
-					['case' => $caseId, 'file' => $name, 'error' => $e->getMessage()]
-				);
-			}
+		return $files;
+	}//end filesOf()
+
+	/**
+	 * File one document on the case; a failure is logged and answers false.
+	 *
+	 * @param string                                          $caseId The case uuid.
+	 * @param array{0: string, 1: string, 2: array<string, mixed>} $file   Name, content and metadata.
+	 *
+	 * @return bool Whether the file was stored.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function storeOne(string $caseId, array $file): bool {
+		[$name, $content, $metadata] = $file;
+		try {
+			$this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $content, metadata: $metadata);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: a file of a connected mail could not be filed on its case',
+				['case' => $caseId, 'file' => $name, 'error' => $e->getMessage()]
+			);
+			return false;
 		}
 
-		return $stored;
-	}//end storeFiles()
+		return true;
+	}//end storeOne()
 
 	/**
 	 * The message itself as a document: its name, bytes and metadata.
