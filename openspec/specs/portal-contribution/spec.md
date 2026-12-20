@@ -929,6 +929,7 @@ date, so `endDate` cannot be the marker.
 - **THEN** the running case MUST be under Open and the ended case under Closed
 
 #### Scenario: A withdrawn case is listed as closed
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAWithdrawnWooRequestIsListedAsClosed (phpunit)
 - **GIVEN** a resident who withdrew a Woo request in the portal, so it sits on the case type's withdrawal status without an end date
 - **WHEN** they open "My cases" in the portal
 - **THEN** the withdrawn request MUST be under Closed
@@ -1014,6 +1015,7 @@ The resident's case page SHALL mount portaliq's case screen with `display: outco
 The `caseSteps` and `caseDocuments` provider methods SHALL read the case and its documents as the system and without RBAC or multitenancy, so the answer does not depend on who is signed in. Portaliq proves the case is the reader's, or one they hold a mandate for, before it asks.
 
 #### Scenario: A mandated reader sees where the case stands
+@e2e exclude covered by tests/Unit/Portal/PortalCaseStepsTest.php::testAMandatedReaderGetsTheStepsOfTheCase (phpunit)
 - **GIVEN** Linda, signed in as herself, holds a mandate from Henk
 - **WHEN** she opens Henk's case on the portal
 - **THEN** "Waar staat uw aanvraag?" lists the case type's public steps, with the current one marked
@@ -1119,6 +1121,7 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` audiences at `substantial` trust. The action MUST take portaliq's server-built body `{reference, amount, currency, description, returnUrl}` under a verified `X-Portal-Subject` assertion, find the case by its case number, earlier reference or uuid only when its `portalSubject` is the asserted subject, raise a `leges` payment request on that case through shillinq's payment leaf as `app:dossiq`, and answer `{checkoutUrl, paymentIntentId}`. Dossiq MUST NOT compute or store the amount itself.
 
 #### Scenario: the resident's own case gets a checkout
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentTest.php::testTheResidentsOwnCaseGetsALegesRequestAndItsCheckout (phpunit)
 
 - GIVEN case 2026-0042 with `portalSubject` `subject-ref-anna` and payment state `outstanding`
 - WHEN portaliq forwards `payFee` for `subject-ref-anna` with reference `2026-0042` and amount `25.00` EUR
@@ -1178,6 +1181,7 @@ Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `clien
 - THEN the answer is 200 with `paymentState` `stale`
 
 #### Scenario: Someone elses case is not found when reading the fee status
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentTest.php::testSomeoneElsesCaseIsNotFoundAndNothingIsRaised (phpunit)
 
 - GIVEN case 2026-0042 belongs to another subject
 - WHEN `subject-ref-anna` asks `feeStatus` for reference `2026-0042`
@@ -1381,6 +1385,7 @@ The citizen contribution MUST offer one create action per current case type that
 - THEN no action declares `namedResident` and no action id starts with `startJointCase`
 
 #### Scenario: the regulier case type offers "Samen een vergunning aanvragen"
+@e2e exclude covered by tests/Unit/Portal/JointFilingActionTest.php::testADeclaringCaseTypeOffersOneJointCreate (phpunit)
 
 - GIVEN the current regulier case type (identifier `omgevingsvergunning-regulier`) declares `portalJointFiling` label "Samen een vergunning aanvragen", and its superseded and draft versions declare it too
 - WHEN portaliq reads Dossiq's citizen contribution

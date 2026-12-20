@@ -85,6 +85,7 @@ NOT be computed from closed cases.
 - **THEN** it SHALL give an age per status over the open cases
 
 #### Scenario: closed cases do not enter the number
+@e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testClosedCasesAreFilteredByTheStore (phpunit)
 
 - **GIVEN** a status holding both open and closed cases
 - **WHEN** the workload age is read

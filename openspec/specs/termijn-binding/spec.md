@@ -209,6 +209,7 @@ moving the end.
 - **AND** the chain end SHALL be unchanged
 
 #### Scenario: an exhausted chain says so
+@e2e exclude covered by tests/Unit/Service/ChainTermSplitTest.php::testAnExhaustedChainReportsZero (phpunit)
 
 - **GIVEN** a chain whose steps have consumed the whole term
 - **WHEN** the next step starts

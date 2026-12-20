@@ -80,6 +80,7 @@ The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs,
 - **THEN** the request MUST be rejected with a validation error
 
 #### Scenario: Duplicate relation rejected
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testDuplicatePairRejectedDifferentTypeAccepted (phpunit)
 
 - **GIVEN** an existing `{caseId: X, aardRelatie: vervolg}` relation on a case
 - **WHEN** the same pair is submitted again
@@ -87,6 +88,7 @@ The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs,
 - **AND** a relation to the same case X with a *different* `aardRelatie` MUST be accepted
 
 #### Scenario: Hierarchy is not mirrored as a peer relation
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testHierarchyOverlapRejected (phpunit)
 
 - **GIVEN** case A is the parent (hoofdzaak) of case B per deelzaak-support
 - **WHEN** a user attempts to peer-link A and B
@@ -204,6 +206,7 @@ declared from both cases SHALL be refused.
 - @e2e exclude {dossiq ships no add-relation surface: the Related cases tab is the library's read-only widget, so the guard has no browser path; asserted in tests/Unit/Service/CaseRelationServiceTest.php::testTheSameTypeDeclaredFromBothSidesIsRefused}
 
 #### Scenario: deleting a case clears the links declared towards it
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testCleanupForDeletedCaseRemovesCounterparts (phpunit)
 
 - **GIVEN** three cases each declaring a bijdrage towards case X
 - **WHEN** X is deleted
@@ -239,6 +242,7 @@ than report a sub-case that inherited nothing.
 - **THEN** the sub-case SHALL keep its own value and SHALL record no inheritance of it
 
 #### Scenario: an inheritance that could not be applied is reported
+@e2e exclude covered by tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAnUnreachableRelationServiceIsReported (phpunit)
 
 - **GIVEN** an instance where OpenRegister's relation service cannot be reached
 - **WHEN** a sub-case is created
@@ -292,6 +296,7 @@ either rule SHALL be refused with 409 and an error notice titled "Niet gekoppeld
 - **AND** nothing is written on ZAAK-A
 
 #### Scenario: Loop
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testASubjectChainMayNotLoop (phpunit)
 
 - **GIVEN** ZAAK-A hangs under ZAAK-C and ZAAK-C under ZAAK-B
 - **WHEN** a handler links ZAAK-B as the subject of ZAAK-A

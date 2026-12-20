@@ -647,6 +647,7 @@ SHALL be its own conversation. A message that is byte for byte the same as one a
 still handled by REQ-WRC-003 as a `duplicate`.
 
 #### Scenario: A reply chain is one conversation
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testAReplyChainFromTwoCustodiansIsOneConversation (phpunit)
 - **GIVEN** three collected mails, where the second answers the first and the third answers the second, and the third came from another custodian
 - **WHEN** the collection is read
 - **THEN** the three mails SHALL carry the same `threadId`

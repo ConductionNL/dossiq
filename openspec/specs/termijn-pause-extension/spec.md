@@ -391,6 +391,7 @@ the new end of a pause and of a resume does.
 When a handler asks the applicant for missing information on a case that has a `portalSubject`, dossiq MUST also raise an OpenRegister external task for that resident: performer type `external`, assignee `party:` followed by the case's `portalSubject`, the case as the task's subject, due at the end of the hersteltermijn day, with every missing item in its description. The request MUST remember the task in `portalTask`. When the request leaves `open` (answered, expired or withdrawn), dossiq MUST close the task and record why. A case without a `portalSubject` MUST raise no task. A task that cannot be raised or closed MUST NOT refuse the ask or the answer; it MUST be logged.
 
 #### Scenario: Asking puts a task on the resident's list
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAskingRaisesThePortalTaskAndRemembersIt (phpunit)
 
 - **GIVEN** a case with `portalSubject` `person:bsn-hash-1` and a running term
 - **WHEN** the handler asks for "Bankafschrift" and "Huurcontract" with a hersteltermijn ending 24 October 2026
@@ -398,6 +399,7 @@ When a handler asks the applicant for missing information on a case that has a `
 - **AND** the request's `portalTask` names that task
 
 #### Scenario: Answering closes the task
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAWriteThatLeavesOpenClosesThePortalTask (phpunit)
 
 - **GIVEN** an open request with a portal task
 - **WHEN** the handler records the answer
