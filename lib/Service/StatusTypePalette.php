@@ -58,7 +58,6 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Refinement' => 'blue',
 		'Opstellen' => 'blue',
 		'Received' => 'blue',
-		'Refinement' => 'blue',
 		'Verkenning' => 'blue',
 		'Voorbereiding' => 'blue',
 		'Wacht op deponering' => 'blue',
@@ -194,7 +193,6 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'In review' => 'orange-light',
 		'Te deployen' => 'orange-light',
 		'Ter ondertekening' => 'orange-light',
-		'Te deployen' => 'orange-light',
 		'Tweede Kamer' => 'orange-light',
 		'Opgepakt' => 'blue-light',
 	];
