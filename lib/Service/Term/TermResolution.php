@@ -206,12 +206,7 @@ class TermResolution implements TermResolutionInterface {
 
 		$ancestors = array_slice($this->types->chainFor(caseTypeId: $caseTypeId), 1);
 		foreach ($ancestors as $ancestor) {
-			$slug = trim((string)($ancestor['identifier'] ?? ($ancestor['slug'] ?? '')));
-			if ($slug === '') {
-				continue;
-			}
-
-			$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $slug), kind: $kind);
+			$candidates = $this->declaredBy(ancestor: $ancestor, kind: $kind);
 			if ($candidates !== []) {
 				return $candidates;
 			}
@@ -219,6 +214,25 @@ class TermResolution implements TermResolutionInterface {
 
 		return [];
 	}//end inherited()
+
+	/**
+	 * The term definitions of one kind that one ancestor declares, by its slug; none when it has no slug.
+	 *
+	 * @param array<string, mixed> $ancestor The ancestor case type.
+	 * @param string               $kind     The term kind.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 */
+	private function declaredBy(array $ancestor, string $kind): array {
+		$slug = trim((string)($ancestor['identifier'] ?? ($ancestor['slug'] ?? '')));
+		if ($slug === '') {
+			return [];
+		}
+
+		return $this->ofKind(rows: $this->terms->definitionsFor(caseType: $slug), kind: $kind);
+	}//end declaredBy()
 
 	/**
 	 * The definitions of one kind. An absent kind reads as statutory, because
