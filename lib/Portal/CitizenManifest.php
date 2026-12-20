@@ -106,6 +106,58 @@ class CitizenManifest implements CitizenManifestInterface {
 	public const PROPOSABLE_CASE_FIELDS = ['title', 'description'];
 
 	/**
+	 * How the permit collection's fields read. The plate is stored without
+	 * dashes and written with them (GZ-482-K); an empty `adres` label keeps
+	 * portaliq from writing the schema's title before the address.
+	 */
+	private const PERMIT_FIELD_CONFIGS = [
+		'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
+		'adres' => ['label' => ''],
+		'bezoekersurenOver' => ['label' => 'Bezoekersuren over', 'template' => 'Nog {value} bezoekersuren over'],
+		'validFrom' => ['label' => 'Ingegaan op'],
+		'validUntil' => ['label' => 'Geldig tot en met'],
+	];
+
+	/**
+	 * What one permit's page shows under its title (PortalPages
+	 * mijnVergunning): the facts a resident asks about.
+	 */
+	private const PERMIT_DETAIL = [
+		'layout' => 'card',
+		'fields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom', 'validUntil'],
+	];
+
+	/**
+	 * The fields of the aanvullingsverzoek collection. `caseTitle` and
+	 * `caseIdentifier` are copied onto the row because the portal cannot
+	 * follow `case`; `kind` is the task type a `task` button targets;
+	 * `actionLabel` is what the answering button says; `amountDue` is what a
+	 * payment request asks, in euros.
+	 */
+	private const QUESTION_FIELDS = [
+		'case',
+		'caseTitle',
+		'caseIdentifier',
+		'summary',
+		'missingItems',
+		'hersteltermijn',
+		'state',
+		'requestedAt',
+		'kind',
+		'actionLabel',
+		'amountDue',
+	];
+
+	/**
+	 * The columns of the aanvullingsverzoek collection.
+	 */
+	private const QUESTION_COLUMNS = [
+		['field' => 'summary', 'label' => 'Wat wij nodig hebben', 'render' => 'text'],
+		['field' => 'hersteltermijn', 'label' => 'Graag voor', 'render' => 'date'],
+		['field' => 'requestedAt', 'label' => 'Gevraagd op', 'render' => 'date'],
+	];
+
+	/**
 	 * The case field holding the day the case's decision was sent (CaseRemedy::SENT_FIELD).
 	 */
 	public const DECISION_SENT_FIELD = 'decisionSentOn';
@@ -274,25 +326,9 @@ class CitizenManifest implements CitizenManifestInterface {
 			'validFromField' => 'validFrom',
 			'validUntilField' => 'validUntil',
 			'metaFields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom'],
-			'fieldConfigs' => [
-				// The plate is stored without dashes; portaliq writes it with
-				// them (GZ-482-K), as board ThemeOverview does.
-				'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
-				// The address stands in the meta line without a label, as
-				// board ThemeOverview writes it: an empty label says so,
-				// otherwise portaliq writes the schema's title before it.
-				'adres' => ['label' => ''],
-				'bezoekersurenOver' => ['label' => 'Bezoekersuren over', 'template' => 'Nog {value} bezoekersuren over'],
-				'validFrom' => ['label' => 'Ingegaan op'],
-				'validUntil' => ['label' => 'Geldig tot en met'],
-			],
+			'fieldConfigs' => self::PERMIT_FIELD_CONFIGS,
 			'countLabel' => ['singular' => 'vergunning', 'plural' => 'vergunningen'],
-			// What one permit's page shows under its title (PortalPages
-			// mijnVergunning): the facts a resident asks about.
-			'detail' => [
-				'layout' => 'card',
-				'fields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom', 'validUntil'],
-			],
+			'detail' => self::PERMIT_DETAIL,
 			'defaultFilters' => ['status' => 'active'],
 			'rowActions' => [self::PERMIT_PLATE_ACTION],
 		];
@@ -360,29 +396,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'label' => 'Wat wij nog van u nodig hebben',
 			'listable' => true,
 			'minTrust' => 'low',
-			'fields' => [
-				'case',
-				// The case's name for the task's case line, copied onto the
-				// row because the portal cannot follow `case` to it.
-				'caseTitle',
-				// The case's number, for the theme page's task line.
-				'caseIdentifier',
-				'summary',
-				'missingItems',
-				'hersteltermijn',
-				'state',
-				'requestedAt',
-				// Aanvulling or verduidelijking: the task type a case type's
-				// `portalStatusActions` names as the `target` of a `task`
-				// button (portal-case-page-status-button).
-				'kind',
-				// What the answering button says (Betalen, Ondertekenen);
-				// empty keeps the task card's own label.
-				'actionLabel',
-				// What a payment request asks, in euros, for the theme
-				// page's task line ("€ 38,50").
-				'amountDue',
-			],
+			'fields' => self::QUESTION_FIELDS,
 			// HOW A TASK READS WHEREVER THE PORTAL LISTS IT, the theme page
 			// included: the summary as its title, its case under it. The
 			// overview block says the same; a theme collection narrowed
@@ -406,11 +420,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			// REQ-WDS-001). portaliq proves the row is the resident's before it
 			// forwards, and offers the action only on an open request.
 			'rowActions' => [self::ANSWER_ACTION],
-			'columns' => [
-				['field' => 'summary', 'label' => 'Wat wij nodig hebben', 'render' => 'text'],
-				['field' => 'hersteltermijn', 'label' => 'Graag voor', 'render' => 'date'],
-				['field' => 'requestedAt', 'label' => 'Gevraagd op', 'render' => 'date'],
-			],
+			'columns' => self::QUESTION_COLUMNS,
 		];
 	}//end questionsCollection()
 
