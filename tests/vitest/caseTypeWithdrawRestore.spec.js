@@ -30,6 +30,13 @@ vi.mock('@nextcloud/dialogs', () => ({
 	showError: (...a) => mockShowError(...a),
 }))
 
+const mockEmit = vi.fn()
+
+vi.mock('@nextcloud/event-bus', async (importOriginal) => ({
+	...(await importOriginal()),
+	emit: (...a) => mockEmit(...a),
+}))
+
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 const manifest = JSON.parse(read('src', 'manifest.json'))
@@ -107,6 +114,14 @@ describe('withdraw and restore on the Case types list', () => {
 		await expect(withdrawCaseType({ item: PUBLISHED })).resolves.toBe(true)
 		expect(post.mock.calls[0][0]).toContain('/api/starter/case-types/ct-1/retire')
 		expect(mockShowSuccess.mock.calls[0][0]).toContain('Subsidie coronasteun is withdrawn')
+		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
+	})
+
+	it('does nothing for a row without an id', async () => {
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { ok: true } })
+		await expect(withdrawCaseType({ item: { title: 'No id' } })).resolves.toBe(false)
+		expect(post).not.toHaveBeenCalled()
+		expect(mockShowSuccess).not.toHaveBeenCalled()
 	})
 
 	it('restores through the restore route', async () => {

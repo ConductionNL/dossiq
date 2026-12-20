@@ -64,7 +64,7 @@ if (dashboard && typeof dashboard.register === 'function') {
 	for (const id of DASHBOARD_WIDGET_IDS) {
 		dashboard.register(id, (el, context) => {
 			loadWidgets()
-				.then((module) => module.mountDashboardWidget(id, el, context, version))
+				.then((module) => module.mountDashboardWidget(id, { el, context, version }))
 				.catch((error) => {
 					// eslint-disable-next-line no-console
 					console.error('[dossiq] dashboard widget failed to load', id, error)

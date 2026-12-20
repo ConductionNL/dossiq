@@ -93,7 +93,7 @@ describe('aggregateByType', () => {
 
 describe('task work items', () => {
 	it('defaults the title, reference, deadline, days and priority', () => {
-		const [item] = getMyWorkItems([], [{ id: 't', status: 'open' }])
+		const [item] = getMyWorkItems({ cases: [], tasks: [{ id: 't', status: 'open' }] })
 		expect(item).toEqual({
 			type: 'task',
 			id: 't',
@@ -107,7 +107,7 @@ describe('task work items', () => {
 	})
 
 	it('names the case and reads the due date', () => {
-		const [item] = getMyWorkItems([], [{ id: 't', title: 'Bel', case: 'Z-9', dueDate: '2026-03-08', status: 'open', priority: 'high' }])
+		const [item] = getMyWorkItems({ cases: [], tasks: [{ id: 't', title: 'Bel', case: 'Z-9', dueDate: '2026-03-08', status: 'open', priority: 'high' }] })
 		expect(item).toMatchObject({ title: 'Bel', reference: 'Case: Z-9', deadline: '2026-03-08', isOverdue: true, priority: 'high' })
 	})
 })

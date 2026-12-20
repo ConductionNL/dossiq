@@ -112,12 +112,12 @@ const FEE_CALCULATIONS = new Map([
  * How the rule works the amount out, in words.
  *
  * @param {object} rule The fee schedule.
- * @param {(text: string, vars?: object) => string} t Translate in the app's domain.
- * @param {string} locale The reader's locale.
+ * @param {{t: (text: string, vars?: object) => string, locale: string}} reader
+ *   Translate in the app's domain, and the reader's locale.
  * @return {string} E.g. "2,35 % of the bouwkosten, at least € 125,00".
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-fee-table-names-each-rule-and-its-calculation
  */
-export function feeRuleCalculation(rule, t, locale) {
+export function feeRuleCalculation(rule, { t, locale }) {
 	if (!rule) {
 		return ''
 	}

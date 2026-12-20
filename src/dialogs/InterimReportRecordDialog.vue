@@ -147,12 +147,11 @@ export default {
 					body[field] = value
 				}
 			}
-			await this.send(
-				`uitvoeringen/${encodeURIComponent(this.executionId)}/tussenrapportages`,
+			await this.send(`uitvoeringen/${encodeURIComponent(this.executionId)}/tussenrapportages`, {
 				body,
-				() => this.t('dossiq', 'Interim report recorded.'),
-				this.t('dossiq', 'The interim report could not be recorded.'),
-			)
+				success: () => this.t('dossiq', 'Interim report recorded.'),
+				failure: this.t('dossiq', 'The interim report could not be recorded.'),
+			})
 		},
 	},
 }

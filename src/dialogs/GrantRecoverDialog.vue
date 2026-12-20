@@ -152,12 +152,11 @@ export default {
 			if (this.selected === null) {
 				return
 			}
-			await this.send(
-				`terugvorderingen/${encodeURIComponent(this.recoveryId)}/opleggen`,
-				{},
-				(data) => this.outcomeOf(data),
-				t('dossiq', 'The recovery could not be imposed.'),
-			)
+			await this.send(`terugvorderingen/${encodeURIComponent(this.recoveryId)}/opleggen`, {
+				body: {},
+				success: (data) => this.outcomeOf(data),
+				failure: t('dossiq', 'The recovery could not be imposed.'),
+			})
 		},
 
 		/**

@@ -46,15 +46,20 @@ export function planFigures(plan, categories) {
 }
 
 /**
+ * The translate and plural translate functions the frequency words use.
+ *
+ * @typedef {{t: (app: string, text: string, vars?: object) => string, n: (app: string, one: string, other: string, count: number, vars?: object) => string}} PlanL10n
+ */
+
+/**
  * How often one risk profile is visited, in words: "2 times a year",
  * "yearly", "every 2 years".
  *
- * @param {(app: string, text: string, vars?: object) => string} t The translate function.
- * @param {(app: string, one: string, other: string, count: number, vars?: object) => string} n The plural translate function.
+ * @param {PlanL10n} l10n The translate and plural translate functions.
  * @param {number} visitsPerYear Visits a year.
  * @return {string} The frequency in words.
  */
-export function frequencyWords(t, n, visitsPerYear) {
+export function frequencyWords({ t, n }, visitsPerYear) {
 	const visits = Number(visitsPerYear) || 0
 	if (visits <= 0) {
 		return t('dossiq', 'not visited')
@@ -72,24 +77,42 @@ export function frequencyWords(t, n, visitsPerYear) {
  * A category's frequency by risk in one line, high first:
  * "High: 10 objects, 2 times a year · Medium: 20 objects, yearly".
  *
- * @param {(app: string, text: string, vars?: object) => string} t The translate function.
- * @param {(app: string, one: string, other: string, count: number, vars?: object) => string} n The plural translate function.
+ * @param {PlanL10n} l10n The translate and plural translate functions.
  * @param {Array<object>} riskFrequency The category's rows of profile, objects and visits.
  * @return {string} The line, empty without rows.
  */
-export function riskFrequencyLine(t, n, riskFrequency) {
-	const labels = { high: t('dossiq', 'High'), medium: t('dossiq', 'Medium'), low: t('dossiq', 'Low') }
-	const order = { high: 0, medium: 1, low: 2 }
+export function riskFrequencyLine(l10n, riskFrequency) {
 	const rows = (Array.isArray(riskFrequency) ? riskFrequency : []).slice()
-		.sort((a, b) => (order[a?.profile] ?? 3) - (order[b?.profile] ?? 3))
-	return rows.map((row) => {
-		const objects = Math.max(0, Number(row?.objects) || 0)
-		return t('dossiq', '{profile}: {objects}, {frequency}', {
-			profile: labels[row?.profile] || String(row?.profile || ''),
-			objects: n('dossiq', '%n object', '%n objects', objects),
-			frequency: frequencyWords(t, n, row?.visitsPerYear),
-		})
-	}).join(' · ')
+		.sort((a, b) => riskRank(a) - riskRank(b))
+	return rows.map((row) => riskRowWords(l10n, row)).join(' · ')
+}
+
+/**
+ * Where a risk row sorts: high, medium, low, then anything else.
+ *
+ * @param {object} row One row of profile, objects and visits.
+ * @return {number} The rank.
+ */
+function riskRank(row) {
+	return { high: 0, medium: 1, low: 2 }[row?.profile] ?? 3
+}
+
+/**
+ * One risk row in words: "High: 10 objects, 2 times a year".
+ *
+ * @param {PlanL10n} l10n The translate and plural translate functions.
+ * @param {object} row One row of profile, objects and visits.
+ * @return {string} The words.
+ */
+function riskRowWords(l10n, row) {
+	const { t, n } = l10n
+	const labels = { high: t('dossiq', 'High'), medium: t('dossiq', 'Medium'), low: t('dossiq', 'Low') }
+	const objects = Math.max(0, Number(row?.objects) || 0)
+	return t('dossiq', '{profile}: {objects}, {frequency}', {
+		profile: labels[row?.profile] || String(row?.profile || ''),
+		objects: n('dossiq', '%n object', '%n objects', objects),
+		frequency: frequencyWords(l10n, row?.visitsPerYear),
+	})
 }
 
 /**

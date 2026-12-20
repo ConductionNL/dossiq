@@ -289,16 +289,40 @@ const ACT_INPUTS = [
  * @return {{inputs: Array<object>, columns: number, summary: object|null, notice: object|null, title: string, confirmIcon: object|null}} The form.
  * @spec openspec/specs/case-management/spec.md
  */
-export function actForm(entry, { caseType = '', caseId = '', requester = '', reminder = null } = {}) {
+export function actForm(entry, scope) {
 	if (!entry) {
 		return formOf({}, [])
 	}
-	const run = formRun(entry, { caseType, caseId, requester, reminder })
+	const run = formRun(entry, scopeOf(scope))
 	const inputs = ACT_INPUTS.filter((row) => row.when(run)).map((row) => row.build(run))
 
 	inputs.push(...requesterInputs(run))
 
 	return formOf(run.layout, inputs)
+}
+
+/**
+ * What an act form is opened in when the caller leaves a part out.
+ */
+const SCOPE_DEFAULTS = Object.freeze({ caseType: '', caseId: '', requester: '', reminder: null })
+
+/**
+ * The scope an act form is opened in, with a default for every part left out.
+ *
+ * Only `undefined` falls back, as a destructuring default would: a `null`
+ * reminder or an empty requester is kept.
+ *
+ * @param {object} [scope] The case type, case id, requester and reminder policy.
+ * @return {{caseType: string, caseId: string, requester: string, reminder: object|null}} The full scope.
+ */
+function scopeOf(scope) {
+	const full = { ...SCOPE_DEFAULTS }
+	for (const key of Object.keys(SCOPE_DEFAULTS)) {
+		if (scope?.[key] !== undefined) {
+			full[key] = scope[key]
+		}
+	}
+	return full
 }
 
 /**

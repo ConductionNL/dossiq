@@ -296,12 +296,13 @@ export default {
 		 */
 		watch() {
 			const root = this.$refs.scroller
-			this.seenWatch = watchPages(root, (page) => this.onSeen(page))
+			this.seenWatch = watchPages(root, { onDisplayed: (page) => this.onSeen(page) })
 			if (this.kind === 'image') {
 				// Watched once the image has loaded (onImageLoad), not before.
 				return
 			}
-			this.drawWatch = watchPages(root, (page) => this.draw(page), {
+			this.drawWatch = watchPages(root, {
+				onDisplayed: (page) => this.draw(page),
 				share: 0,
 				margin: '400px 0px',
 			})

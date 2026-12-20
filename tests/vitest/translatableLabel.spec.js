@@ -30,7 +30,9 @@ describe('translatableLabel', () => {
 
 	it('writes the reader\'s language into a map and keeps the other languages', () => {
 		expect(withLabelText({ nl: 'In behandeling nemen', en: 'Take on' }, 'Start handling')).toEqual({ nl: 'In behandeling nemen', en: 'Start handling' })
-		expect(withLabelText({ nl: 'Afwijzen' }, 'Reject', 'en')).toEqual({ nl: 'Afwijzen', en: 'Reject' })
+		expect(withLabelText({ nl: 'Afwijzen' }, 'Reject')).toEqual({ nl: 'Afwijzen', en: 'Reject' })
+		expect(withLabelText(['Afwijzen'], 'Reject')).toBe('Reject')
+		expect(withLabelText(null, 'Reject')).toBe('Reject')
 	})
 
 	it('replaces a plain string label with the new text', () => {

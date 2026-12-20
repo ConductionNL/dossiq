@@ -115,7 +115,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { caseDialog } from '../mixins/caseDialog.js'
-import { resolveCaseId } from '../utils/resolveCaseId.js'
+import { resolveCaseOrObjectId } from '../utils/resolveCaseId.js'
 
 /**
  * Ask a party of the case for a file.
@@ -167,7 +167,7 @@ export default {
 		 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 		 */
 		resolvedCaseId() {
-			return resolveCaseId(this.caseId, this.$route, ['id', 'objectId'])
+			return resolveCaseOrObjectId(this.caseId, this.$route)
 		},
 	},
 

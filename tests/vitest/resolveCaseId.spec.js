@@ -5,7 +5,10 @@
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 import { describe, expect, it } from 'vitest'
-import { resolveCaseId } from '../../src/utils/resolveCaseId.js'
+import {
+	resolveCaseId,
+	resolveCaseOrObjectId,
+} from '../../src/utils/resolveCaseId.js'
 
 const route = { params: { id: 'from-route', objectId: 'from-object' } }
 
@@ -20,8 +23,21 @@ describe('resolveCaseId', () => {
 		expect(resolveCaseId(undefined, route)).toBe('from-route')
 	})
 
-	it('tries the route params in the order given', () => {
-		expect(resolveCaseId('@objectId', { params: { objectId: 'from-object' } }, ['id', 'objectId'])).toBe('from-object')
+	it('reads only the id param, not objectId', () => {
+		expect(
+			resolveCaseId('@objectId', { params: { objectId: 'from-object' } }),
+		).toBe('')
+	})
+
+	it('on an object page tries id first, then objectId', () => {
+		expect(resolveCaseOrObjectId('@objectId', route)).toBe('from-route')
+		expect(
+			resolveCaseOrObjectId('@objectId', {
+				params: { objectId: 'from-object' },
+			}),
+		).toBe('from-object')
+		expect(resolveCaseOrObjectId('case-1', route)).toBe('case-1')
+		expect(resolveCaseOrObjectId('', { params: {} })).toBe('')
 	})
 
 	it('answers an empty string without a case anywhere', () => {

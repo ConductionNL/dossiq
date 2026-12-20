@@ -45,8 +45,8 @@ describe('dashboard widgets module', () => {
 	it('links the stylesheet once and mounts the widget', () => {
 		const a = document.createElement('div')
 		const b = document.createElement('div')
-		expect(module.mountDashboardWidget('procest_cases_overview_widget', a, {}, 'abc')).toBe(true)
-		expect(module.mountDashboardWidget('procest_start_case_widget', b, {}, 'abc')).toBe(true)
+		expect(module.mountDashboardWidget('procest_cases_overview_widget', { el: a, context: {}, version: 'abc' })).toBe(true)
+		expect(module.mountDashboardWidget('procest_start_case_widget', { el: b, context: {}, version: 'abc' })).toBe(true)
 		const links = document.querySelectorAll('link[rel="stylesheet"]')
 		expect(links).toHaveLength(1)
 		expect(links[0].getAttribute('href')).toBe('/apps/dossiq/css/nextcloud-vue.css?v=abc')
@@ -60,6 +60,6 @@ describe('dashboard widgets module', () => {
 	})
 
 	it('mounts nothing for an unknown id', () => {
-		expect(module.mountDashboardWidget('nope', document.createElement('div'))).toBe(false)
+		expect(module.mountDashboardWidget('nope', { el: document.createElement('div') })).toBe(false)
 	})
 })

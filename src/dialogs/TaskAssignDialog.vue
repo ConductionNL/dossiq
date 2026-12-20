@@ -215,7 +215,7 @@ export default {
 			}
 			this.busy = true
 			this.error = ''
-			const { url, body } = assignRequest(this.resolvedTaskId, this.kind, this.target)
+			const { url, body } = assignRequest(this.resolvedTaskId, { kind: this.kind, target: this.target })
 			try {
 				await axios.post(generateUrl(url), body)
 				this.$emit('assigned', { kind: this.kind, id: this.target })

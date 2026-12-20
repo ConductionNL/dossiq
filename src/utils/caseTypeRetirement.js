@@ -61,25 +61,34 @@ function announce(id) {
  * Run one act and say how it went.
  *
  * @param {object} item The row.
- * @param {(id: string) => Promise<object>} act The service call.
- * @param {(title: string) => string} done The success sentence.
+ * @param {{act: (id: string) => Promise<object>, done: (title: string) => string}} how
+ *   The service call and the success sentence.
  * @return {Promise<boolean>} True when the server took the act.
  */
-async function run(item, act, done) {
+async function run(item, { act, done }) {
 	const id = caseTypeId(item)
 	if (id === '') {
 		return false
 	}
-	const title = String(item?.title ?? '')
 	try {
 		await act(id)
-		showSuccess(done(title))
+		showSuccess(done(String(item?.title ?? '')))
 		announce(id)
 		return true
 	} catch (err) {
-		showError(refusalText(String(err?.response?.data?.reason ?? '')))
+		showError(refusalText(refusalReason(err)))
 		return false
 	}
+}
+
+/**
+ * The reason the server gave for refusing an act, or ''.
+ *
+ * @param {unknown} err The thrown error.
+ * @return {string} The reason.
+ */
+function refusalReason(err) {
+	return String(err?.response?.data?.reason ?? '')
 }
 
 /**
@@ -91,7 +100,7 @@ async function run(item, act, done) {
  * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
  */
 export function withdrawCaseType({ item }) {
-	return run(item, retireCaseType, (title) => t('dossiq', '{title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.', { title: title || t('dossiq', 'The case type') }, undefined, { escape: false }))
+	return run(item, { act: retireCaseType, done: (title) => t('dossiq', '{title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.', { title: title || t('dossiq', 'The case type') }, undefined, { escape: false }) })
 }
 
 /**
@@ -102,5 +111,5 @@ export function withdrawCaseType({ item }) {
  * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
  */
 export function restoreWithdrawnCaseType({ item }) {
-	return run(item, restoreCaseType, (title) => t('dossiq', '{title} is restored and appears under New case again.', { title: title || t('dossiq', 'The case type') }, undefined, { escape: false }))
+	return run(item, { act: restoreCaseType, done: (title) => t('dossiq', '{title} is restored and appears under New case again.', { title: title || t('dossiq', 'The case type') }, undefined, { escape: false }) })
 }

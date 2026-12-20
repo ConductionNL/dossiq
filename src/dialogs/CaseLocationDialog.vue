@@ -445,7 +445,7 @@ export default {
 			const parcel = parcelOf(chosen?.result)
 			const [woz, brk] = await Promise.allSettled([
 				designation ? lookupWozValueByNummeraanduiding(designation) : Promise.resolve(null),
-				parcel ? lookupParcel(parcel.kadastraleGemeenteCode, parcel.sectie, parcel.perceelnummer) : Promise.resolve(null),
+				parcel ? lookupParcel(parcel) : Promise.resolve(null),
 			])
 			this.woz = woz.status === 'fulfilled' ? (woz.value?.wozObject || null) : null
 			this.parcel = brk.status === 'fulfilled' ? (brk.value?.parcel || null) : null

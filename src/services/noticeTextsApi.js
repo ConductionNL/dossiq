@@ -66,12 +66,11 @@ export async function restoreNoticeText(key) {
  * The wording being edited, filled in for a case number.
  *
  * @param {string} key The notice.
- * @param {{subject: string, body: string}} text The wording.
- * @param {string} caseNumber The case number.
+ * @param {{subject: string, body: string, caseNumber: string}} text The wording, and the case number.
  * @return {Promise<{subject: string, body: string}>} The preview.
  * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
-export async function previewNoticeText(key, text, caseNumber) {
-	const { data } = await axios.post(url(key, 'preview'), { subject: text.subject, body: text.body, caseNumber })
+export async function previewNoticeText(key, text) {
+	const { data } = await axios.post(url(key, 'preview'), { subject: text.subject, body: text.body, caseNumber: text.caseNumber })
 	return data
 }

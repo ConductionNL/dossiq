@@ -149,14 +149,13 @@ export const grantStep = {
 		 * Post the step to its grant route.
 		 *
 		 * @param {string} path The route under /apps/dossiq/api/subsidies.
-		 * @param {object} body What the route reads.
-		 * @param {function(object): string} success The sentence for the answer.
-		 * @param {string} failure What to say when the server says nothing.
+		 * @param {{body: object, success: function(object): string, failure: string}} post What the
+		 *   route reads, the sentence for the answer, and what to say when the server says nothing.
 		 * @return {Promise<void>}
 		 *
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
-		async send(path, body, success, failure) {
+		async send(path, { body, success, failure }) {
 			this.saving = true
 			this.error = ''
 			try {
