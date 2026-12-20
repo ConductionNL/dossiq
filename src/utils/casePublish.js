@@ -32,6 +32,28 @@ import { dialogNotice } from './dialogNotice.js'
 export const PUBLISH_BATCH = 100
 
 /**
+ * Which counter each outcome integriq answers goes into; anything else is skipped.
+ */
+const OUTCOME_COUNTER = {
+	published: 'published',
+	'needs-review': 'review',
+	planned: 'planned',
+}
+
+/**
+ * The counter one outcome goes into.
+ *
+ * @param {object} outcome One outcome integriq answered.
+ * @return {string} published, review, planned or skipped.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function counterOf(outcome) {
+	const kind =
+		outcome && typeof outcome.outcome === 'string' ? outcome.outcome : ''
+	return Object.hasOwn(OUTCOME_COUNTER, kind) ? OUTCOME_COUNTER[kind] : 'skipped'
+}
+
+/**
  * Split the ids into batches integriq accepts.
  *
  * @param {Array<string>} ids The case ids.
@@ -56,21 +78,10 @@ export function batchesOf(ids, size = PUBLISH_BATCH) {
  */
 export function tallyOutcomes(outcomes) {
 	const tally = { published: 0, review: 0, skipped: 0, planned: 0 }
-	for (const outcome of Array.isArray(outcomes) ? outcomes : []) {
-		switch (outcome?.outcome) {
-			case 'published':
-				tally.published++
-				break
-			case 'needs-review':
-				tally.review++
-				break
-			case 'planned':
-				tally.planned++
-				break
-			default:
-				tally.skipped++
-		}
-	}
+	const list = Array.isArray(outcomes) ? outcomes : []
+	list.forEach((outcome) => {
+		tally[counterOf(outcome)]++
+	})
 	return tally
 }
 
