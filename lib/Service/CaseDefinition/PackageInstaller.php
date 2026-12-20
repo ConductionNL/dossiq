@@ -500,7 +500,8 @@ class PackageInstaller implements PackageInstallerInterface {
 		}
 
 		if (in_array('seed', $run->parts, true) === true) {
-			array_push($groups, ...array_map(fn (array $seed): array => $this->references->seedGroup(seed: $seed), $this->packages->rowsUnder(files: $run->files, dir: 'seed/')));
+			$seeds = $this->packages->rowsUnder(files: $run->files, dir: 'seed/');
+			array_push($groups, ...array_map(fn (array $seed): array => $this->references->seedGroup(seed: $seed), $seeds));
 		}
 
 		array_push($groups, ...$this->exampleGroups(run: $run));
