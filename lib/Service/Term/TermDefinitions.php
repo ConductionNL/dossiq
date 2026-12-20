@@ -147,10 +147,7 @@ class TermDefinitions {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function allActiveFor(string $caseType): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('termijn_definitie_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
+		if ($this->configured() === false) {
 			return [];
 		}
 
@@ -158,17 +155,7 @@ class TermDefinitions {
 			return $this->activeNewestFirst(rows: $this->rows[$caseType]);
 		}
 
-		try {
-			$rows = $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['caseType' => $caseType]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('TermDefinitions.allActiveFor lookup failed', ['caseType' => $caseType, 'error' => $e->getMessage()]);
-			return [];
-		}
+		$rows = $this->storedRows(caseType: $caseType);
 
 		// Only a web request keeps them, and only when there are any: a CLI
 		// process (cron, occ) runs for minutes and sees other processes'
@@ -180,6 +167,39 @@ class TermDefinitions {
 
 		return $this->activeNewestFirst(rows: $rows);
 	}//end allActiveFor()
+
+	/**
+	 * Whether OpenRegister and the definition schema are configured.
+	 *
+	 * @return bool
+	 */
+	private function configured(): bool {
+		$register = (string)$this->settingsService->getConfigValue('register');
+		$schema = (string)$this->settingsService->getConfigValue('termijn_definitie_schema');
+
+		return $this->settingsService->getObjectService() !== null && $register !== '' && $schema !== '';
+	}//end configured()
+
+	/**
+	 * The stored definitions of a case type; empty when the read fails.
+	 *
+	 * @param string $caseType The zaaktype slug.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function storedRows(string $caseType): array {
+		try {
+			return $this->searchObjectsAsArraysUnscoped(
+				objectService: $this->settingsService->getObjectService(),
+				register: (string)$this->settingsService->getConfigValue('register'),
+				schema: (string)$this->settingsService->getConfigValue('termijn_definitie_schema'),
+				filters: ['caseType' => $caseType]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning('TermDefinitions.allActiveFor lookup failed', ['caseType' => $caseType, 'error' => $e->getMessage()]);
+			return [];
+		}
+	}//end storedRows()
 
 	/**
 	 * Forget the definitions kept in this request when their schema was written.
