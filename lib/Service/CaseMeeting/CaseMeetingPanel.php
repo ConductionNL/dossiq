@@ -250,20 +250,32 @@ class CaseMeetingPanel {
 		}
 
 		foreach ($consents as $consent) {
-			if (is_array($consent) === false || ($consent['withdrawn'] ?? false) === true) {
-				continue;
-			}
-
-			foreach ((array)($consent['recipientParties'] ?? []) as $recipient) {
-				$named = mb_strtolower(trim((string)$recipient));
-				if ($named !== '' && (str_contains($named, $wanted) === true || str_contains($wanted, $named) === true)) {
-					return $consent;
-				}
+			if (is_array($consent) === true && ($consent['withdrawn'] ?? false) !== true && self::namesParty(consent: $consent, wanted: $wanted) === true) {
+				return $consent;
 			}
 		}
 
 		return null;
 	}//end consentFor()
+
+	/**
+	 * Whether a consent names the party among its recipients, either name holding the other.
+	 *
+	 * @param array<string, mixed> $consent The consent.
+	 * @param string               $wanted  The party, lower-cased and trimmed.
+	 *
+	 * @return bool True when a recipient matches.
+	 */
+	private static function namesParty(array $consent, string $wanted): bool {
+		foreach ((array)($consent['recipientParties'] ?? []) as $recipient) {
+			$named = mb_strtolower(trim((string)$recipient));
+			if ($named !== '' && (str_contains($named, $wanted) === true || str_contains($wanted, $named) === true)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end namesParty()
 
 	/**
 	 * Words as one list in a sentence: "a, b and c".

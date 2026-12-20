@@ -83,13 +83,7 @@ final class MessageMoments {
 		$moments = [];
 		$status = $this->idOf(value: ($after['status'] ?? null));
 		if ($before !== [] && $status !== '' && $status !== $this->idOf(value: ($before['status'] ?? null))) {
-			$entered = $after['currentStatusEnteredAt'] ?? '';
-			$occurrence = $status;
-			if (is_scalar($entered) === true && (string)$entered !== '') {
-				$occurrence .= '@' . (string)$entered;
-			}
-
-			$moments[] = ['moment' => self::STATUS_CHANGED, 'occurrence' => $occurrence];
+			$moments[] = ['moment' => self::STATUS_CHANGED, 'occurrence' => $this->statusOccurrence(after: $after, status: $status)];
 		}
 
 		foreach ($this->newDecisions(after: $after, before: $before) as $decision) {
@@ -102,6 +96,23 @@ final class MessageMoments {
 
 		return $moments;
 	}//end reached()
+
+	/**
+	 * The occurrence of a status change: the status, and when the case entered it if known.
+	 *
+	 * @param array<string, mixed> $after  The case after the save.
+	 * @param string               $status The status it moved to.
+	 *
+	 * @return string `<status>` or `<status>@<entered at>`.
+	 */
+	private function statusOccurrence(array $after, string $status): string {
+		$entered = ($after['currentStatusEnteredAt'] ?? '');
+		if (is_scalar($entered) === true && (string)$entered !== '') {
+			return $status . '@' . (string)$entered;
+		}
+
+		return $status;
+	}//end statusOccurrence()
 
 	/**
 	 * The decisions on the case after the save that were not on it before.
