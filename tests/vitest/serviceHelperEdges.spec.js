@@ -81,3 +81,16 @@ describe('the decision form check', () => {
 		expect(validateDecision({ title: 'Permit', effectiveDate: '2026-01-01', expiryDate: '2026-01-01' }).errors.expiryDate).toBe('Expiry date must be after effective date')
 	})
 })
+
+describe('the case type properties the translation editor reads', () => {
+	it('finds the caseType schema in a list, under `schemas`, or in a keyed object', async () => {
+		const { caseTypeProperties } = await import('../../src/services/caseTypeTranslationApi.js')
+		const properties = { title: { type: 'string' } }
+
+		mockGet.mockResolvedValueOnce({ data: { schemas: [{ slug: 'caseType', properties }] } })
+		expect(await caseTypeProperties()).toEqual(properties)
+
+		mockGet.mockResolvedValueOnce({ data: { 12: { slug: 'case' }, 13: { title: 'caseType', properties } } })
+		expect(await caseTypeProperties()).toEqual(properties)
+	})
+})
