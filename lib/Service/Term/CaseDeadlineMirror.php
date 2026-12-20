@@ -249,19 +249,30 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 		$caseId = trim((string)($instance['case'] ?? ''));
 		$mark = self::settledMark(instance: $instance);
-		$known = ($caseId !== '' && $mark !== null);
-		if ($known === true && ($this->settled[$caseId] ?? null) === $mark) {
+		if ($mark !== null && $caseId !== '' && ($this->settled[$caseId] ?? null) === $mark) {
 			// Followed for this very instance, and the case was not saved since.
 			return false;
 		}
 
 		$written = $this->follow(caseId: $caseId);
-		if ($known === true && $this->lastFollowSettled === true) {
-			$this->settled[$caseId] = $mark;
-		}
+		$this->rememberSettled(caseId: $caseId, mark: $mark);
 
 		return $written;
 	}//end followInstance()
+
+	/**
+	 * Remember the instance's mark as settled when the follow that just ran left the case agreeing.
+	 *
+	 * @param string      $caseId The case.
+	 * @param string|null $mark   The instance's mark.
+	 *
+	 * @return void
+	 */
+	private function rememberSettled(string $caseId, ?string $mark): void {
+		if ($this->lastFollowSettled === true && $caseId !== '' && $mark !== null) {
+			$this->settled[$caseId] = $mark;
+		}
+	}//end rememberSettled()
 
 	/**
 	 * What identifies an instance as saved, for the settled memo: its uuid and every field that decides.
