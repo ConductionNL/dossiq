@@ -646,6 +646,7 @@ test.describe('A status brings its checklist with it', () => {
 	})
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#completing-the-task-frees-the-case
+	// @e2e status-transition-engine::completing-the-task-frees-the-case
 	test('completing the task frees the case', async ({ page }) => {
 		const taskId = await seedTask(cases.freed, ITEM.onTime, guarded.intake)
 
@@ -684,6 +685,7 @@ test.describe('A status brings its checklist with it', () => {
 	})
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#an-optional-item-does-not-hold-the-case
+	// @e2e status-transition-engine::an-optional-item-does-not-hold-the-case
 	test('an optional item does not hold the case', async ({ page }) => {
 		await seedTask(cases.optional, ITEM.receipt, arrival.intake)
 
