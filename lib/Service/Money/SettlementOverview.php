@@ -275,19 +275,13 @@ class SettlementOverview implements SettlementOverviewInterface {
 		usort($reports, fn (array $left, array $right): int => strcmp((string)$right['periodEnd'], (string)$left['periodEnd']));
 		$evidence = $this->evidenceFor(objectIds: $found['supported']);
 
-		$accountability = [
+		// The amount granted, when there is one, so "no recovery yet" can say below which costs none follows (board DqGrant).
+		return [
 			'empty' => $reports === [] && $found['recoveries'] === [] && $evidence === [],
 			'interimReports' => $reports,
 			'recoveries' => $found['recoveries'],
 			'evidence' => $evidence,
-		];
-
-		// The amount granted, so "no recovery yet" can say below which costs none follows (board DqGrant).
-		if ($found['granted'] !== null) {
-			$accountability['granted'] = $found['granted'];
-		}
-
-		return $accountability;
+		] + array_filter(['granted' => $found['granted']], static fn (?float $granted): bool => $granted !== null);
 	}//end accountabilityOf()
 
 	/**
