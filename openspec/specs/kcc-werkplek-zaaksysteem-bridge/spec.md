@@ -72,6 +72,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 Belplannen MUST route a call by zaaktype/vaardigheid to the available specialist with the shortest queue, escalating to a generalist when overflow thresholds are exceeded.
 
 #### Scenario: Routes to the lowest-queue available specialist
+@e2e exclude covered by tests/Unit/Service/Kcc/BelplanRoutingServiceTest.php::testRouteCallPicksLowestQueueAvailableSpecialist and ::testRouteCallOverflowsWhenQueueExceedsThreshold (phpunit)
 - **GIVEN** a belplan with a vaardigheid match and several specialists
 - **WHEN** `BelplanRoutingService::routeCall()` runs
 - **THEN** the available specialist with the lowest wachtrij is returned; if all are busy beyond the overflow threshold, a generalist is returned with an escalatie-flag

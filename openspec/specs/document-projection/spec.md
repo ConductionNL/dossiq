@@ -98,6 +98,7 @@ An `informatieobject` created through the DRC API with `inhoud` before any `zaak
 - **THEN** the file SHALL still be in case A's folder
 
 #### Scenario: A join to a case without a folder is refused
+@e2e exclude covered by tests/Unit/Controller/ZrcWritePathTest.php::testAJoinIsRefusedForACaseWithoutAFolder (phpunit)
 
 - **GIVEN** a case object whose folder cannot be resolved
 - **WHEN** a `zaakinformatieobject` joins a document to it

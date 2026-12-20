@@ -233,6 +233,7 @@ answer OpenRegister's refusal as 409 with an error notice.
   wie hem maakte."
 
 #### Scenario: A share of another case
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testAShareOfAnotherCaseIsNotRevoked (phpunit)
 
 - **WHEN** a handler of case A names the id of a share of case B
 - **THEN** the answer is 403 and nothing is revoked

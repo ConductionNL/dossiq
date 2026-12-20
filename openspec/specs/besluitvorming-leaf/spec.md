@@ -216,6 +216,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **THEN** it SHALL be sent
 
 #### Scenario: a gate that names no governance body is refused
+@e2e exclude covered by tests/Unit/Service/ApprovalRequestTest.php::testAGateWithoutAGovernanceBodyIsRefusedNamingIt (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case type whose approval gate names no governance body

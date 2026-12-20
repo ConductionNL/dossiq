@@ -21,6 +21,7 @@ unreadable lookup schema SHALL leave the whole run unread, so no record moves wi
 whose status is not declared SHALL take `statuses["*"]` when declared, and is refused otherwise.
 
 #### Scenario: A nested, typed record lands in the case type's fields
+@e2e exclude covered by tests/Unit/Service/Import/RecordCaseMappingTest.php::testANestedTypedRecordAnswersTheCaseTypesFields (phpunit)
 - **GIVEN** a declaration with a `property` entry over a nested boolean, a `json` entry over a list of objects and `statuses["*"]`
 - **WHEN** a record without a status is mapped
 - **THEN** `case.properties` SHALL hold one entry per answered field with its definition, name and text value

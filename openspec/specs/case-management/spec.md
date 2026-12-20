@@ -2549,6 +2549,7 @@ and dossiq SHALL NOT provide one.
 - **THEN** it SHALL be a document on the case
 
 #### Scenario: a capture on a task follows the task
+@e2e exclude covered by tests/Unit/Service/CaseCaptureTest.php::testACaptureOnATaskFollowsTheTaskOntoTheCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** an open task with a capture attached

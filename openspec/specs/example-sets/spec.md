@@ -135,6 +135,7 @@ the place, or print another line instead, the location SHALL carry that line.
 - AND the last one is titled "Rooster balie zaterdag 5 december"
 
 #### Scenario: Sanne's work instruction session
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne's appointment "Werkinstructie UBO-opgave 2.3" is read

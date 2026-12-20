@@ -298,6 +298,7 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 `POST /api/bezwaar/advice-requests/{id}/transition` with body `{"status": "<target>"}` and any advice fields MUST run `transitionAdviceStatus()` and answer the updated advice request as OpenRegister serialises an object, `@self` included. Only a member of the `bezwaarcommissie` group or an administrator MAY call it. The case's handlers MUST NOT, because Awb art. 7:13 keeps the advisory committee independent of the officials who handled the case. An unauthenticated call MUST get 401, and a refused caller 403 before anything is read or written. A target the lifecycle does not allow, or missing advice fields, MUST get 400 with the reason. A request that does not exist MUST get 404.
 
 #### Scenario: the committee issues the advice through the endpoint
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACommitteeMemberIssuesTheAdvice (phpunit)
 - **GIVEN** an advice request in `in-deliberation` and a member of `bezwaarcommissie`
 - **WHEN** the member posts `{"status": "advice-issued", "conclusion": "gegrond", "recommendation": "herroepen"}`
 - **THEN** the response is 200 with the updated advice request, `@self` included
@@ -324,6 +325,7 @@ A single-object save MUST NOT move an advice request into `advice-issued` or `in
 - **AND** the request stays in `assigned`
 
 #### Scenario: a create skips deliberation
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testACreateThatSkipsDeliberationIsRefused (phpunit)
 - **WHEN** a client creates an advice request with `status: advice-issued` or `status: inadmissible`
 - **THEN** OpenRegister refuses the create
 - **AND** no advice request is saved
