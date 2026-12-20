@@ -459,6 +459,7 @@ current behaviour.
 `createConsultation` SHALL set `latestResponseDate` to today plus `consultation_default_deadline_days` (28 when unset or not a positive whole number) when the request carries no deadline. A given deadline SHALL be kept.
 
 #### Scenario: No deadline given
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationTermsTest.php::testTheDefaultTermFillsAMissingDeadline (phpunit)
 - GIVEN the default term is 21 days and today is 2026-10-24
 - WHEN an advice request is created without `latestResponseDate`
 - THEN it is stored with `latestResponseDate` 2026-11-14
@@ -476,6 +477,7 @@ current behaviour.
 When `consultation_external_response_url` is an https address, inviting an external advisory body SHALL answer `responseUrl` = that address (one slash) plus the last path segment of the access link, and a `message` naming the subject, the deadline and that address. Without the setting the access link is the address.
 
 #### Scenario: Loket address
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationTermsTest.php::testTheExternalResponseAddressUsesTheConfiguredBase (phpunit)
 - GIVEN the setting `https://loket.zuiddrecht.nl/advies` and the link `https://cloud.zuiddrecht.nl/l/abc`
 - THEN `responseUrl` is `https://loket.zuiddrecht.nl/advies/abc`
 
