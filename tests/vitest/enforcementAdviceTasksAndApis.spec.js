@@ -184,8 +184,9 @@ describe('advice store', () => {
 		expect(await store.fetchRequests('c1')).toEqual([])
 		expect(objectStore.fetchCollection).toHaveBeenCalledWith('adviesAanvraag', { case: 'c1', limit: 100 })
 		objectStore.fetchCollection.mockRejectedValueOnce(new Error('down'))
-		await store.fetchRequests('c1')
+		expect(await store.fetchRequests('c1')).toEqual([])
 		expect(store.error).toBe('down')
+		expect(store.loading).toBe(false)
 	})
 
 	it('requests advice, and gives an internal advisor a task', async () => {
