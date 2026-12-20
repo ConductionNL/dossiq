@@ -56,7 +56,7 @@ async function offeredTransitions(caseId) {
  * @return {Promise<object>} The engine's answer.
  */
 export async function moveCaseStatus({ card, value, toKey }) {
-	const caseId = card?.id ?? card?.['@self']?.id
+	const caseId = cardIdOf(card)
 	const transition = findTransitionToStatus(
 		await offeredTransitions(caseId),
 		value,
