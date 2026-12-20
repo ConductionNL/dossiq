@@ -136,19 +136,19 @@ function linkLibraryStylesheet(version) {
  * Mount one dossiq widget into the panel the Dashboard gave it.
  *
  * @param {string} id The widget id.
- * @param {HTMLElement} el The panel's content element.
- * @param {object} [context] The Dashboard's callback context (`{ widget }`).
- * @param {string} [version] The `v` cache key, for the stylesheet link.
+ * @param {{el: HTMLElement, context?: object, version?: string}} panel The panel's content
+ *   element, the Dashboard's callback context (`{ widget }`), and the `v` cache key for the
+ *   stylesheet link.
  * @return {boolean} Whether a widget with that id was mounted.
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
-export function mountDashboardWidget(id, el, context = {}, version = '') {
+export function mountDashboardWidget(id, panel) {
 	const mount = mounts.get(id)
 	if (!mount) {
 		return false
 	}
-	linkLibraryStylesheet(version)
-	mount(el, context)
+	linkLibraryStylesheet(panel.version ?? '')
+	mount(panel.el, panel.context ?? {})
 	return true
 }
 
