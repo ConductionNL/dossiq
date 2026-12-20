@@ -172,22 +172,30 @@ function duplicateTransitionIssues(graph) {
 	graph.edges.forEach((edge) => {
 		const key = `${edge.fromStatus}::${edge.toStatus}`
 		if (seenPairs.has(key)) {
-			issues.push({
-				type: 'warning',
-				code: RULES.DUPLICATE_TRANSITION,
-				message: t(
-					'dossiq',
-					'Duplicate transition from "{from}" to "{to}"',
-					{
-						from: graph.nodeName(edge.fromStatus),
-						to: graph.nodeName(edge.toStatus),
-					},
-				),
-			})
+			issues.push(duplicateIssue(graph, edge))
 		}
 		seenPairs.add(key)
 	})
 	return issues
+}
+
+/**
+ * The warning for one transition that repeats an earlier from/to pair.
+ *
+ * @param {object} graph The graph
+ * @param {object} edge The repeating transition
+ * @return {object} The issue
+ * @spec openspec/specs/visual-workflow-editor/spec.md#requirement-workflow-editor-validation
+ */
+function duplicateIssue(graph, edge) {
+	return {
+		type: 'warning',
+		code: RULES.DUPLICATE_TRANSITION,
+		message: t('dossiq', 'Duplicate transition from "{from}" to "{to}"', {
+			from: graph.nodeName(edge.fromStatus),
+			to: graph.nodeName(edge.toStatus),
+		}),
+	}
 }
 
 /**
