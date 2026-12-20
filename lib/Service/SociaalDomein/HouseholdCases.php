@@ -188,9 +188,8 @@ class HouseholdCases implements HouseholdCasesInterface {
 		}
 
 		$rows = [];
-		foreach ($this->householdCasesOf(bsns: $bsns) as $other) {
-			$otherId = (string)($other['id'] ?? '');
-			if ($otherId === (string)($case['id'] ?? '') || isset($rows[$otherId]) === true || $canRead($otherId) !== true) {
+		foreach ($this->householdCasesOf(bsns: $bsns, ownId: (string)($case['id'] ?? '')) as $otherId => $other) {
+			if ($canRead((string)$otherId) !== true) {
 				continue;
 			}
 
@@ -204,23 +203,26 @@ class HouseholdCases implements HouseholdCasesInterface {
 	}//end sameDomain()
 
 	/**
-	 * The cases of every person registered under the household's BSNs, in BSN and person order.
+	 * The other cases of every person registered under the household's BSNs, by id, first seen first.
 	 *
-	 * @param array<int, string> $bsns The household's BSNs.
+	 * @param array<int, string> $bsns  The household's BSNs.
+	 * @param string             $ownId The case the page shows, left out.
 	 *
-	 * @return array<int, array<string, mixed>> The cases; a case two people share appears twice.
+	 * @return array<string, array<string, mixed>> The cases by id; a case two people share appears once.
 	 */
-	private function householdCasesOf(array $bsns): array {
+	private function householdCasesOf(array $bsns, string $ownId): array {
 		$cases = [];
 		foreach ($bsns as $bsn) {
 			// The BSN is shown only on request in OpenRegister; finding people by it is trusted server work.
 			$people = $this->trusted->run(fn () => $this->store->rows(schema: 'brpPerson', filters: ['citizenServiceNumber' => $bsn]));
 			foreach ($people as $person) {
 				foreach ($this->casesOf(personId: (string)($person['id'] ?? '')) as $other) {
-					$cases[] = $other;
+					$cases[(string)($other['id'] ?? '')] ??= $other;
 				}
 			}
 		}
+
+		unset($cases[$ownId]);
 
 		return $cases;
 	}//end householdCasesOf()
