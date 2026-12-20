@@ -22,3 +22,20 @@ The package `conduction-issues` SHALL ship one case type `conduction-issue` with
 - **GIVEN** an issue with externeSleutel WOO-589
 - **WHEN** a user searches for WOO-589
 - **THEN** the issue SHALL be found
+
+### Requirement: Jira issue types with their own workflow get their own case type (REQ-CTP-ISSUE-04)
+
+The package `conduction-issues` SHALL also ship the case types `conduction-epic` (Epic), `conduction-beheermelding` (Beheermelding), `conduction-partnerbesluit` (Partnerbesluit) and `conduction-iso-registratie` (ISO-registratie), each with its own statuses, exactly one final status, its own flow and an `externeSleutel` field, because the Jira issue types they replace run a workflow of their own. The Issue case type SHALL declare `acceptatiecriteria`, `schatting` and `tshirt`. A Jira global transition (from any status) SHALL be written as one explicit move per source status, never as a wildcard. It SHALL contain no case-type-specific code.
+
+#### Scenario: A service request waits on the client
+
+- GIVEN the package is installed
+- WHEN a Beheermelding moves from Te deployen with "Naar klant"
+- THEN its status is Wacht op klant
+- AND "Klant akkoord" moves it to Opgelost
+
+#### Scenario: A partner decision is recorded
+
+- GIVEN a Partnerbesluit in Besluit
+- WHEN the partners reject it
+- THEN its status is Afgewezen and "Sluiten" moves it to the final status Gesloten
