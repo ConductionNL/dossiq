@@ -228,26 +228,44 @@ class CasePaymentReader implements CasePaymentReaderInterface {
 		}
 
 		foreach (self::LEAF_CLASSES as $class) {
-			if (class_exists($class) === false) {
-				continue;
-			}
-
-			try {
-				$leaf = $this->container->get(ltrim($class, '\\'));
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Dossiq: shillinq is installed but its payment leaf could not be resolved',
-					['exception' => $e, 'class' => $class],
-				);
-
-				continue;
-			}
-
-			if (is_object($leaf) === true && method_exists($leaf, 'list') === true) {
+			$leaf = $this->leafOf(class: $class);
+			if ($leaf !== false) {
 				return $leaf;
 			}
 		}
 
 		return null;
 	}//end paymentLeaf()
+
+	/**
+	 * The leaf one candidate class resolves to, or false when it is absent, fails to resolve or cannot list.
+	 *
+	 * @param string $class The candidate leaf class.
+	 *
+	 * @return object|false
+	 *
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
+	 */
+	private function leafOf(string $class): object|false {
+		if (class_exists($class) === false) {
+			return false;
+		}
+
+		try {
+			$leaf = $this->container->get(ltrim($class, '\\'));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: shillinq is installed but its payment leaf could not be resolved',
+				['exception' => $e, 'class' => $class],
+			);
+
+			return false;
+		}
+
+		if (is_object($leaf) === true && method_exists($leaf, 'list') === true) {
+			return $leaf;
+		}
+
+		return false;
+	}//end leafOf()
 }//end class

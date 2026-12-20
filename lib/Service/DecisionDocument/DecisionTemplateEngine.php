@@ -123,27 +123,38 @@ class DecisionTemplateEngine {
 			return self::DEFAULT_ENGINE;
 		}
 
-		$case = $this->store->loadCase(caseId: $caseId);
-		$caseTypeId = trim((string)(($case ?? [])['caseType'] ?? ''));
-		if ($caseTypeId === '') {
-			return self::DEFAULT_ENGINE;
-		}
-
-		$kinds = $this->caseTypes->effectiveCaseType(caseTypeId: $caseTypeId)[self::CASE_TYPE_KEY] ?? [];
-		if (is_array($kinds) === false) {
-			return self::DEFAULT_ENGINE;
-		}
-
-		foreach ($kinds as $kind => $block) {
-			if (is_array($block) === false || trim((string)($block['template'] ?? '')) !== $templateId) {
-				continue;
+		foreach ($this->decisionKinds(caseId: $caseId) as $kind => $block) {
+			if (is_array($block) === true && trim((string)($block['template'] ?? '')) === $templateId) {
+				return $this->normalise(engine: $block['engine'] ?? null, kind: (string)$kind);
 			}
-
-			return $this->normalise(engine: $block['engine'] ?? null, kind: (string)$kind);
 		}
 
 		return self::DEFAULT_ENGINE;
 	}//end engineFor()
+
+	/**
+	 * The decision kinds the case's type declares, or none when the case or its type cannot be read.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<array-key, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
+	 */
+	private function decisionKinds(string $caseId): array {
+		$case = $this->store->loadCase(caseId: $caseId);
+		$caseTypeId = trim((string)(($case ?? [])['caseType'] ?? ''));
+		if ($caseTypeId === '') {
+			return [];
+		}
+
+		$kinds = $this->caseTypes->effectiveCaseType(caseTypeId: $caseTypeId)[self::CASE_TYPE_KEY] ?? [];
+		if (is_array($kinds) === false) {
+			return [];
+		}
+
+		return $kinds;
+	}//end decisionKinds()
 
 	/**
 	 * The vendor source slug of an engine, or null for filinq's own engine.

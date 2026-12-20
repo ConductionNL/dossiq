@@ -154,31 +154,76 @@ class FileSetItemFiles implements FileSetItemFilesInterface {
 	 * @return array{bytes: ?string, fileName: string, mimeType: string}
 	 */
 	private function load(array $item, string $side): array {
-		$ref = (string)($item[$side . 'Ref'] ?? '');
-		$document = null;
-		if ($ref !== '') {
-			$document = $this->documents->load(documentId: $ref);
-		}
-
+		$document = $this->document(item: $item, side: $side);
 		$fileName = (string)($document['fileName'] ?? ($document['title'] ?? ''));
-		if ($fileName === '' && $side === 'delivered') {
-			$fileName = (string)($item['fileName'] ?? '');
-		}
-
 		if ($fileName === '') {
-			$fileName = $side;
+			$fileName = $this->fallbackName(item: $item, side: $side);
 		}
 
-		$bytes = null;
-		if (is_array($document) === true && empty($document['content']) === false) {
-			$decoded = base64_decode((string)$document['content'], true);
-			if ($decoded !== false) {
-				$bytes = $decoded;
-			}
-		}
-
-		return ['bytes' => $bytes, 'fileName' => $fileName, 'mimeType' => $this->mimeType(document: $document, fileName: $fileName)];
+		return [
+			'bytes'    => $this->bytesOf(document: $document),
+			'fileName' => $fileName,
+			'mimeType' => $this->mimeType(document: $document, fileName: $fileName),
+		];
 	}//end load()
+
+	/**
+	 * The document behind one side of an item, or null when the item names none.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 * @param string               $side `original` or `delivered`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function document(array $item, string $side): array|null {
+		$ref = (string)($item[$side . 'Ref'] ?? '');
+		if ($ref === '') {
+			return null;
+		}
+
+		return $this->documents->load(documentId: $ref);
+	}//end document()
+
+	/**
+	 * The name of a side whose document carries none: the item's own file name for the delivered side, else the side.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 * @param string               $side `original` or `delivered`.
+	 *
+	 * @return string
+	 */
+	private function fallbackName(array $item, string $side): string {
+		$name = '';
+		if ($side === 'delivered') {
+			$name = (string)($item['fileName'] ?? '');
+		}
+
+		if ($name === '') {
+			return $side;
+		}
+
+		return $name;
+	}//end fallbackName()
+
+	/**
+	 * The document's decoded bytes, or null when it has none or they are not base64.
+	 *
+	 * @param array<string, mixed>|null $document The document.
+	 *
+	 * @return string|null
+	 */
+	private function bytesOf(array|null $document): string|null {
+		if (is_array($document) === false || empty($document['content']) === true) {
+			return null;
+		}
+
+		$decoded = base64_decode((string)$document['content'], true);
+		if ($decoded === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end bytesOf()
 
 	/**
 	 * The document's own format, else a type from the file name's extension.
