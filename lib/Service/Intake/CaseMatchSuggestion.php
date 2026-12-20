@@ -129,7 +129,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @return array{case: string, identifier: string, title: string, matchedOn: string}|null The case, or null.
 	 */
-	private function suggest(string $subject, array &$found): ?array {
+	private function suggest(string $subject, array &$found): array|null {
 		if (preg_match_all(self::REFERENCE_PATTERN, $subject, $matches) < 1) {
 			return null;
 		}
@@ -154,7 +154,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	 *
 	 * @return array{case: string, identifier: string, title: string, matchedOn: string}|null The case, or null.
 	 */
-	private function lookUp(string $reference): ?array {
+	private function lookUp(string $reference): array|null {
 		$target = $this->configuredSource(schemaKey: 'case_schema');
 		if ($target === null) {
 			return null;
@@ -164,7 +164,7 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 			$match = ['field' => $field, 'reference' => $reference];
 			$case = ($this->openCasesBy(target: $target, match: $match)[0] ?? null);
 			if (is_array($case) === true) {
-				return $this->suggestion(case: $case, match: $match);
+				return $this->suggestion(hit: $case, match: $match);
 			}
 		}
 
@@ -201,16 +201,16 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 	/**
 	 * The suggestion for a matched case.
 	 *
-	 * @param array<string, mixed>                    $case  The matched case.
+	 * @param array<string, mixed>                    $hit   The matched case.
 	 * @param array{field: string, reference: string} $match The field it matched on and the quoted reference.
 	 *
 	 * @return array{case: string, identifier: string, title: string, matchedOn: string} The suggestion.
 	 */
-	private function suggestion(array $case, array $match): array {
+	private function suggestion(array $hit, array $match): array {
 		return [
-			'case' => (string)($case['id'] ?? ($case['@self']['id'] ?? '')),
-			'identifier' => (string)($case['identifier'] ?? $match['reference']),
-			'title' => (string)($case['title'] ?? ''),
+			'case' => (string)($hit['id'] ?? ($hit['@self']['id'] ?? '')),
+			'identifier' => (string)($hit['identifier'] ?? $match['reference']),
+			'title' => (string)($hit['title'] ?? ''),
 			'matchedOn' => $match['field'],
 		];
 	}//end suggestion()

@@ -260,7 +260,7 @@ class ObjectReadGrants {
 	 *
 	 * @return object|null
 	 */
-	private function find(string $schema, string $uuid): ?object {
+	private function find(string $schema, string $uuid): object|null {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '' || $uuid === '') {
@@ -275,12 +275,23 @@ class ObjectReadGrants {
 			return null;
 		}
 
+		return $this->ownedEntity(object: $object);
+	}//end find()
+
+	/**
+	 * The read answer when it is an entity that carries an owner, or null.
+	 *
+	 * @param mixed $object What the object service answered.
+	 *
+	 * @return object|null
+	 */
+	private function ownedEntity(mixed $object): object|null {
 		if (is_object($object) === false || method_exists($object, 'getOwner') === false) {
 			return null;
 		}
 
 		return $object;
-	}//end find()
+	}//end ownedEntity()
 
 	/**
 	 * One OpenRegister service by name, or null.
