@@ -59,8 +59,8 @@ class OldNoticeRouterIsGoneTest extends TestCase {
 	 * @spec openspec/specs/burger-notifications/spec.md#scenario-the-old-router-cannot-fake-a-send
 	 */
 	public function testTheOldRouterNoLongerExists(): void {
-		self::assertFalse(class_exists('OCA\\Dossiq\\Service\\BerichtenboxRoutingService'));
-		self::assertFalse(class_exists('OCA\\Dossiq\\Service\\Berichtenbox\\BerichtenboxRoutingService'));
+		self::assertFalse(condition: class_exists(class: 'OCA\\Dossiq\\Service\\BerichtenboxRoutingService'));
+		self::assertFalse(condition: class_exists(class: 'OCA\\Dossiq\\Service\\Berichtenbox\\BerichtenboxRoutingService'));
 
 		$offenders = [];
 		$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::LIB_DIR));
@@ -77,6 +77,10 @@ class OldNoticeRouterIsGoneTest extends TestCase {
 			}
 		}
 
-		self::assertSame([], $offenders, 'The old router answered a messageId and sentOn without a transport; send through RequesterNoticeSender instead.');
+		self::assertSame(
+			expected: [],
+			actual: $offenders,
+			message: 'The old router answered a messageId and sentOn without a transport; send through RequesterNoticeSender instead.'
+		);
 	}//end testTheOldRouterNoLongerExists()
 }//end class
