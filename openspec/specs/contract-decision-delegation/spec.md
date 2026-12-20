@@ -150,6 +150,7 @@ signing reference → recorded audit fields) and materialise the ZGW `Besluit` o
 regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be removed.
 
 #### Scenario: Concluded decision materialises a ZGW Besluit
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testMaterialisesBesluitForDossiqSourceApp (phpunit)
 
 - **GIVEN** decidesk dispatches a `DecisionConcludedEvent` with `getSourceApp()` `dossiq`, `getStatus()` `approved`, an outcome and a decidedAt
 - **WHEN** the `DecisionConcludedListener` handles the event
@@ -157,12 +158,14 @@ regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be 
 - **AND** the `Besluit` SHALL preserve the prior Besluiten-API schema shape
 
 #### Scenario: Event from another source app is ignored
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testIgnoresOtherSourceApp (phpunit)
 
 - **GIVEN** a `DecisionConcludedEvent` with `getSourceApp()` not equal to `dossiq`
 - **WHEN** the listener receives the event
 - **THEN** dossiq SHALL ignore it and SHALL NOT materialise a Besluit
 
 #### Scenario: No dossiq-local poll of decidesk remains
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoLocalPollOfTheDecisionApp (phpunit)
 
 - **GIVEN** this change has shipped
 - **WHEN** the source is searched for `consumeOutcome`, `getDecisionOutcome`, `getLeaf` and `OCA\OpenRegister\Service\IntegrationService`

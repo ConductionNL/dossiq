@@ -24,6 +24,7 @@ A variant SHALL NOT be a case type. Introducing a route SHALL NOT change what a 
 - **AND** it is a sibling of, not a version of, a definition on another route of the same case type
 
 #### Scenario: A definition with no route is on the default route
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testADefinitionWithNoRouteIsOnTheDefaultRouteName (phpunit)
 - **GIVEN** a workflow definition created before variants existed, carrying no `variant`
 - **WHEN** its route is resolved
 - **THEN** it is on the route `standaard`
@@ -44,17 +45,20 @@ The default SHALL be recorded in one place. A system SHALL NOT carry a second ma
 Publishing a definition SHALL take the default when, and only when, no default is recorded yet, the recorded default no longer exists, or the recorded default is on the same route as the definition being published. Publishing a definition on a different route SHALL leave the default where it is.
 
 #### Scenario: The first published route becomes the default
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testTheFirstPublishedRouteBecomesTheDefault (phpunit)
 - **GIVEN** a case type with no default route recorded
 - **WHEN** a definition is published for it
 - **THEN** that definition becomes the case type's default route
 
 #### Scenario: A new version of the default route keeps the default
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testANewVersionRetiresOnlyItsOwnRoute (phpunit)
 - **GIVEN** a case type whose default route is `regulier`, at version 1
 - **WHEN** version 2 of the `regulier` route is published
 - **THEN** the case type's default route is version 2
 - **AND** it is still the `regulier` route
 
 #### Scenario: Publishing a second route does not steal the default
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testPublishingASecondRouteRetiresNothingAndKeepsTheDefault (phpunit)
 - **GIVEN** a case type whose default route is `regulier`
 - **WHEN** a definition on the `spoedeisend` route is published for the same case type
 - **THEN** the case type's default route is still the `regulier` definition
@@ -72,6 +76,7 @@ Resolving which workflow drives a case SHALL follow the case before it follows t
 A case SHALL NOT carry a copy of its route alongside its pin. The pinned definition names the route, so there is nothing to keep in step.
 
 #### Scenario: A pinned case runs its own route
+@e2e exclude covered by tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAPinnedCaseRunsItsOwnRouteAndNotTheDefault (phpunit)
 - **GIVEN** a case type carrying a `regulier` and a `spoedeisend` route, both active
 - **AND** a case pinned to the `spoedeisend` definition
 - **WHEN** the transitions available on that case are computed
@@ -79,6 +84,7 @@ A case SHALL NOT carry a copy of its route alongside its pin. The pinned definit
 - **AND** the `regulier` definition's transitions are not offered
 
 #### Scenario: An unpinned case follows the default route
+@e2e exclude covered by tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAnUnpinnedCaseFollowsTheCaseTypeDefaultRoute (phpunit)
 - **GIVEN** a case type carrying two active routes and a default of `regulier`
 - **AND** a case naming no definition
 - **WHEN** the transitions available on that case are computed
@@ -91,6 +97,7 @@ A case SHALL NOT carry a copy of its route alongside its pin. The pinned definit
 - **AND** only cases created afterwards run version 2
 
 #### Scenario: A new case is pinned to the definition it resolves to
+@e2e exclude covered by tests/Unit/Listener/CaseFlowPinListenerTest.php::testANewCaseIsPinnedToTheDefinitionItResolvesTo + ::testAPinTheWriterGaveIsKept + ::testACaseOnAnotherRouteIsLeftUnpinned (phpunit)
 - **GIVEN** a case type carrying two active definitions on the `standaard` route, one of them its default route
 - **WHEN** a case naming no definition is created on it
 - **THEN** the case is stored pinned to the default route's definition and its version
@@ -98,6 +105,7 @@ A case SHALL NOT carry a copy of its route alongside its pin. The pinned definit
 - **AND** a case created with a pin, or on another route than the resolved definition, keeps what it was given
 
 #### Scenario: An ambiguous case type resolves the same way twice and says so
+@e2e exclude covered by tests/Unit/Service/WorkflowTemplateLoaderVariantTest.php::testAnAmbiguousCaseTypeResolvesDeterministicallyAndWarns (phpunit)
 - **GIVEN** a case type with two active definitions and no usable default
 - **WHEN** an unpinned case on it is resolved twice
 - **THEN** both resolutions return the same definition

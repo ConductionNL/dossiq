@@ -257,6 +257,7 @@ test.describe('The task as a first-class record', () => {
 		expect(advice).toHaveLength(0)
 	})
 
+	// @e2e process-step-configuration::what-may-i-do-right-now-in-two-halves
 	test('what may I do right now, in two halves', async ({
 		playwright,
 		baseURL,

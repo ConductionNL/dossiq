@@ -689,6 +689,21 @@ class CaseLifecycleServiceTest extends TestCase {
 	}//end testACaseTypeWithoutALimitAnswersNone()
 
 	/**
+	 * A case type that states no limit never refuses a second extension for one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 */
+	public function testASecondExtensionIsNotRefusedWhenNoLimitIsStated(): void {
+		$this->service->extend(caseId: 'case-1', reason: 'Eerste keer');
+		$state = $this->service->extend(caseId: 'case-1', reason: 'Tweede keer');
+
+		$this->assertSame(2, $state['extensionCount']);
+		$this->assertTrue($state['canExtend']);
+	}//end testASecondExtensionIsNotRefusedWhenNoLimitIsStated()
+
+	/**
 	 * The answer to an extension says whether the requester was told, in the
 	 * words the term engine gave.
 	 *

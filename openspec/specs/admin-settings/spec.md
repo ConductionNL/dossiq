@@ -539,6 +539,7 @@ The admin settings MUST enforce validation rules on case type configuration, wit
 - AND invalid values (negative numbers, zero, non-numeric input) MUST be rejected with a clear error message
 
 #### Scenario: Valid from must precede valid until
+@e2e exclude covered by tests/Unit/Listener/CaseTypeValidityWindowListenerTest.php::testAnEndBeforeTheStartIsRefusedWithTheSentence (phpunit)
 - GIVEN the admin sets validFrom = 2027-01-01 and validUntil = 2026-12-31
 - WHEN they try to save
 - THEN the system MUST display: "'Valid until' must be after 'Valid from'" (in Dutch: "'Geldig tot' moet na 'Geldig vanaf' liggen"), the sentence case-types CT-14f ships

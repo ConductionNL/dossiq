@@ -44,6 +44,7 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** both Jan and Marieke MUST be notified of the registration
 
 #### Scenario: Self-substitution is rejected
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testSelfSubstitutionRejected (phpunit)
 
 - **WHEN** a substitution is submitted with the same user as absentee and substitute
 - **THEN** the request MUST be rejected with a validation error and no object created

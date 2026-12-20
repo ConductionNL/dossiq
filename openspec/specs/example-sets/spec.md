@@ -94,6 +94,7 @@ Lotte de Graaf 3, Noor El Idrissi 2, Thomas Akkerman 2, and 4 without an assigne
 - THEN the team has 42 open cases and the workload per colleague reads 9, 7, 6, 5, 4, 3, 2 and 2
 
 #### Scenario: the change of officers is Sanne's and due this week
+@e2e exclude covered by tests/Unit/Settings/KvkTeamCaseloadTest.php::testTheChangeOfOfficersIsSannesAndDueThisWeek + tests/Unit/Settings/KvkTeamLeadReadsAppealsTest.php::testGroenwerkDeregistrationIsSannesThirdCase (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN the team lead reads the at-risk deadlines

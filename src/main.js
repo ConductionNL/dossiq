@@ -398,13 +398,10 @@ router.beforeEach(permissionGuard)
 // A list narrowed to one case type (a "My case types" entry, `?caseType=`) is
 // named after that case type. Those entries come with the backend delta, which
 // lands after the first route, so the title follows the resolved menu.
-const retitlePage = installPageTitles(
-	router,
-	builtManifest,
-	(label) => t('dossiq', label),
-	document,
-	() => editedManifest.value?.menu,
-)
+const retitlePage = installPageTitles(router, builtManifest, {
+	translate: (label) => t('dossiq', label),
+	currentMenu: () => editedManifest.value?.menu,
+})
 watch(() => editedManifest.value?.menu, retitlePage)
 
 // The case page subscribes to the case it is showing (gap register row 2.20).

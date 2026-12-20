@@ -150,6 +150,7 @@ id or a literal integriq class name, because an id that nothing answers to
 makes the integration a silent no-op rather than an error.
 
 #### Scenario: A renamed integriq still resolves
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testIntegriqStillResolvesUnderItsOldId (phpunit)
 
 - **GIVEN** integriq installed under either of its two ids
 - **WHEN** the adapter resolves it

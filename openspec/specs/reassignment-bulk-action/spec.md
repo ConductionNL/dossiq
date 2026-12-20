@@ -37,6 +37,7 @@ batch-level value is truthful only when they all came from the same one, so
 recording it would name the wrong person on every other row.
 
 #### Scenario: A mixed selection records mixed origins
+@e2e exclude covered by tests/Unit/Service/Support/CaseAssigneeWriterTest.php::testAMixedSelectionRecordsEachCasesOwnOrigin (phpunit)
 
 - **GIVEN** one case assigned to `jan` and one to `klaas`, both moved to `piet`
 - **THEN** the first case's audit entry MUST name `jan` and the second's `klaas`

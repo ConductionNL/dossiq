@@ -702,6 +702,10 @@ class BeschikkingServiceTest extends TestCase {
 				self::fail($rule.' must be refused.');
 			} catch (RefusedException $refusal) {
 				self::assertSame($rule, $refusal->getRule());
+				if ($rule === 'successor-of-a-draft') {
+					self::assertSame(RefusedException::STATUS_REFUSED, $refusal->getStatus(), 'a correction of a draft is a 409');
+					self::assertStringContainsString('Change the draft', $refusal->getSentence());
+				}
 			}
 		}
 

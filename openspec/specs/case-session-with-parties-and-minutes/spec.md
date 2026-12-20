@@ -81,6 +81,7 @@ OpenRegister's virtual calendar shows each session under the viewer's own
 rights. No dossiq class writes calendar events for a session.
 
 #### Scenario: The session schema is a calendar
+@e2e exclude covered by tests/Unit/Service/Session/SessionServiceTest.php::testTheSessionSchemaIsACalendar (phpunit)
 - **GIVEN** the merged dossiq register
 - **WHEN** the `hearingSession` schema is read
 - **THEN** its `calendarProvider` MUST be enabled on `scheduledDate`

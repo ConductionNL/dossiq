@@ -19,6 +19,7 @@ The system MUST NOT load the entire substitution register in one unbounded query
 substitution list.
 
 #### Scenario: Substitution index is bounded
+@e2e exclude covered by tests/Unit/Controller/SubstitutionControllerLimitTest.php::testAllSubstitutionsAppliesLimit (phpunit)
 
 - **GIVEN** the substitution schema register
 - **WHEN** `SubstitutionController::index()` asks `SubstitutionAccessGuard::listVisibleTo()` for the

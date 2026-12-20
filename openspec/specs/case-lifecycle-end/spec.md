@@ -20,6 +20,7 @@ sweep, which deletes rows whose term has run out, while a case leaves only throu
 - **THEN** OpenRegister reads the case as having reached a terminal state and nominates it
 
 #### Scenario: no case is swept away
+@e2e exclude covered by tests/Unit/Settings/CaseLifecycleFinalDeclarationTest.php::testTheCaseArmsNoRetentionSweep (phpunit)
 
 - **GIVEN** a closed case whose retention period has run out
 - **WHEN** OpenRegister's retention sweep runs

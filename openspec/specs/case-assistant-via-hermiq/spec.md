@@ -19,6 +19,7 @@ assistant's replies, delegating the conversation itself to Hermiq's
   summary to Hermiq and MUST render the returned reply in the transcript
 
 #### Scenario: Follow-up question keeps conversational continuity
+@e2e exclude covered by tests/Unit/Service/Assistant/CaseAssistantServiceTest.php::testHappyPathBuildsSummarySendsSessionAndRecordsAudit (phpunit)
 - **GIVEN** a user who already exchanged a message on this case
 - **WHEN** they send a follow-up question
 - **THEN** the system MUST reuse the stored per-(user, case) Hermiq session
@@ -45,6 +46,7 @@ user" to the SAME 404 response — never distinguishable, never falling back
 to an unauthorized or context-less Hermiq call.
 
 #### Scenario: User requests the assistant on a case they cannot read
+@e2e exclude covered by tests/Unit/Service/Assistant/CaseAssistantServiceTest.php::testUnreadableCaseReturns404WithoutCallingHermiq (phpunit)
 - **GIVEN** a case the requesting user is not authorized to read
 - **WHEN** they POST to `/api/assistant/converse` with that caseId
 - **THEN** the system MUST return 404 and MUST NOT call Hermiq
@@ -64,6 +66,7 @@ deadline, isFinalStatus) and MUST NOT include document contents, contacts,
 or initiator personal data.
 
 #### Scenario: Case has initiator PII and documents
+@e2e exclude covered by tests/Unit/Service/Assistant/CaseAssistantServiceTest.php::testHappyPathBuildsSummarySendsSessionAndRecordsAudit (phpunit)
 - **GIVEN** a case carrying `initiatorDisplayName` and linked documents
 - **WHEN** a converse request is enriched
 - **THEN** the forwarded `contextData` MUST NOT contain initiator fields or
@@ -116,6 +119,7 @@ keyboard affordance or a typed format in its contract.
 - @e2e exclude covered by tests/Unit/Architecture/DeclaredToolAssumesNoTypingTest.php::testDossiqShipsNoRecogniser (phpunit)
 
 #### Scenario: a tool that assumes typing fails the build
+@e2e exclude covered by tests/Unit/Architecture/DeclaredToolAssumesNoTypingTest.php::testAToolThatAssumesTypingIsCaught and tests/Unit/Architecture/DeclaredToolAssumesNoTypingTest.php::testNoDeclaredToolAssumesItWasTyped (phpunit)
 
 - **GIVEN** a declared tool whose contract names a keyboard affordance
 - **WHEN** the structural test runs

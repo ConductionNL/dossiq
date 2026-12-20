@@ -80,7 +80,7 @@ Work is specified before it is built, with [OpenSpec](openspec/config.yaml):
 ## Architecture decisions
 
 - `docs/adr/` holds this repo's numbered ADRs.
-- `openspec/architecture/` holds the architecture records `adr-000` to `adr-005`.
+- `openspec/architecture/` holds the architecture records `adr-000` to `adr-006`.
 - `docs/decisions/` holds ownership decisions against neighbouring apps.
 
 ## Conventions

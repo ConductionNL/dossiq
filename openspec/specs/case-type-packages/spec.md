@@ -55,6 +55,7 @@ delivery and acceptance, shows step progress, and declares its header buttons as
 - THEN the case moves to In uitvoering (phase Inrichten tenant)
 
 #### Scenario: Aborting asks for a reason
+@e2e exclude covered by tests/Unit/Settings/OrganisationOnboardingPackageTest.php::testAfbrekenAsksWhyAndEndsTheCase (phpunit)
 
 - WHEN the handler clicks "Afbreken"
 - THEN a dialog asks why the onboarding stops, and the case moves to Beëindigd

@@ -243,6 +243,7 @@ person SHALL NOT be able to dismiss an item whose work still stands.
 - **AND** they SHALL be offered to hide its group for today instead
 
 #### Scenario: covering for an absent colleague reaches the queue
+@e2e exclude covered by tests/Unit/Service/Queue/Source/CoveredWorkSourceTest.php::testCoveredCasesThenTasksBecomeRowsNamingTheAbsentee and tests/Unit/Service/Queue/QueueSourceContractTest.php::testCoveredWorkIsMarked (phpunit)
 
 - **GIVEN** a handler covering for an absent colleague
 - **WHEN** they open their queue
@@ -280,6 +281,7 @@ notification preferences.
 - **AND** it SHALL NOT be the assignment notice message
 
 #### Scenario: a person switches it off where they switch off everything else
+@e2e exclude covered by tests/Unit/Service/Queue/DigestPreferencesDueTest.php::testNeverDueWhenSwitchedOff and tests/Unit/Service/Queue/DigestPreferencesRoutingTest.php::testTheRoutedAnswerWinsOverTheLocalMirror (phpunit)
 
 - **GIVEN** a handler who disabled the digest in the notification preferences
 - **WHEN** the digest job runs

@@ -85,6 +85,7 @@ indistinguishable from an implemented control and conceals the unguarded live
 path.
 
 #### Scenario: submitAdvice and cancelAdvice no longer exist
+@e2e exclude covered by tests/Unit/Architecture/RemovedSurfacesStayRemovedTest.php::testAdviceShortcutsAreGoneAndTheLivePathIsGuarded (phpunit)
 
 
 - **GIVEN** the dossiq codebase after this change
@@ -246,6 +247,7 @@ be satisfied by refusing everyone.
 - **THEN** the system MUST return the voorblad for that citizen
 
 #### Scenario: The same exposure through the contact-history door is refused
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerAuthorizationTest.php::testContactHistoryIsRefusedWithoutKccRole (phpunit)
 
 `ContactMomentControllerAuthorizationTest::testContactHistoryIsRefusedWithoutKccRole`.
 

@@ -236,6 +236,7 @@ one. A task that ends up naming nobody SHALL be logged.
 **Feature tier**: V1
 
 #### Scenario: A checklist task reaches the case's handler
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testATemplatedAssigneeIsResolvedAgainstTheCase (phpunit)
 
 - **GIVEN** a case whose handler is alice, entering a status whose checklist has one item
 - **WHEN** the transition runs
@@ -243,6 +244,7 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** its assignee SHALL NOT be the literal `{{ case.assignee }}`
 
 #### Scenario: The team comes along without being mistaken for the handler
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testTheCasesTeamIsCarriedOntoTheTask (phpunit)
 
 - **GIVEN** a case with a team and no personal handler
 - **WHEN** a transition creates a task on it
@@ -250,6 +252,7 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** the assignee field SHALL stay empty rather than holding the team's id
 
 #### Scenario: A flow step still refuses when nobody resolves
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAFallbackThatResolvesToNothingStillRefuses (phpunit)
 
 - **GIVEN** a flow step whose assignee and fallback both name nobody
 - **WHEN** the step runs

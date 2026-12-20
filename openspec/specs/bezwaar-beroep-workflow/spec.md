@@ -38,6 +38,7 @@ via `caseType.workflowTemplate` reference.
   `suspensionAllowed: true`, and a linked `workflowTemplate`
 
 #### Scenario: Reviewer confirms no parallel workflow engine
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelObjectionWorkflowEngine (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** scanned for classes named `BezwaarService`, `BezwaarWorkflow`,

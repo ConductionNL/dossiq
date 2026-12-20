@@ -920,6 +920,7 @@ definition.
 - **THEN** the structural test SHALL pass
 
 #### Scenario: A widget inside a view is checked
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetRoleResolutionTest.php::testItReadsTheWidgetsDeclaredInsideAViewOfADashboardPage (phpunit)
 
 - GIVEN a dashboard page whose view "team" declares a widget `team-sla`
   with `roles: ["dossiq-teamleider"]`

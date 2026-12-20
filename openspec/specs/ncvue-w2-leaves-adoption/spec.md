@@ -135,6 +135,7 @@ link can use them, and the recipient reads prose.
   surfaced to the sender
 
 #### Scenario: A registered subject renders as itself
+@e2e exclude covered by tests/Unit/Notification/NotifierTest.php::testEachSubjectRendersAsItself with data set 'milestone with a name and a count' (phpunit)
 
 - **GIVEN** a notification dispatched under `milestone_bottleneck` with a `milestone`
   parameter

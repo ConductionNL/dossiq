@@ -47,6 +47,7 @@ the computation time (open case, current status).
 - **THEN** the `intake` interval MUST be `0.0` hours, not omitted
 
 #### Scenario: A case with no statusRecord history contributes nothing
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testCaseWithNoRecordsIsSkipped (phpunit)
 - **GIVEN** a case with zero `statusRecord` rows
 - **WHEN** `computeDwellIntervals()` is called
 - **THEN** the case MUST contribute no dwell intervals
@@ -60,6 +61,7 @@ the computation time (open case, current status).
 - **THEN** only the `review` interval MUST be returned
 
 #### Scenario: Aggregated stats report the nearest-rank median, p90, and mean
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testAggregateDwellStatsComputesMedianP90Mean (phpunit)
 - **GIVEN** dwell intervals of `[10, 20, 30, 100]` hours for status `review`
 - **WHEN** `aggregateDwellStats()` is called
 - **THEN** `medianHours` MUST be `20.0` (the 2nd of 4 values, nearest-rank)
@@ -73,6 +75,7 @@ investigating surfaces at the top regardless of whether it's high-duration/
 low-volume or low-duration/high-volume.
 
 #### Scenario: A high-median, high-volume status outranks a low-volume one
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testRankBottlenecksSortsByScoreDescending (phpunit)
 - **GIVEN** dwell stats for `bottleneck` (median `50h`, `10` visits) and
   `low-impact` (median `5h`, `1` visit)
 - **WHEN** `rankBottlenecks()` is called
@@ -170,6 +173,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `200 OK` with the report JSON body
 
 #### Scenario: A coordinator receives the report
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportAllowsACoordinator (phpunit)
 - **GIVEN** an authenticated user in the `dossiq-coordinators` group (not an
   NC admin, not in `controllers`)
 - **WHEN** they call `GET /api/reports/process-mining` or
@@ -190,6 +194,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `400 Bad Request`
 
 #### Scenario: A service failure never leaks exception detail
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportTranslatesServiceExceptionTo500 (phpunit)
 - **GIVEN** an authenticated coordinator and a report-generation failure
 - **WHEN** `GET /api/reports/process-mining` is called
 - **THEN** the response MUST be `500` with a static message

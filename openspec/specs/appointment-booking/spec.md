@@ -53,6 +53,7 @@ The interface SHALL be the only point of coupling between `AppointmentService` a
 The persisted appointment SHALL live in the configured `register` + `appointment_schema` (read from `SettingsService::getConfigValue`). It SHALL NOT carry a `reminderSent` flag: no reminder job exists to read it.
 
 #### Scenario: Booking generates a 32-char hex cancel token
+@e2e exclude covered by tests/Unit/Service/AppointmentServiceTest.php::testABookingIsStoredScheduled (phpunit)
 - **WHEN** `bookAppointment('uuid-case', $data)` is invoked
 - **THEN** the persisted record SHALL contain `cancelToken` matching `^[0-9a-f]{32}$`
 - **AND** SHALL contain `status: 'scheduled'`

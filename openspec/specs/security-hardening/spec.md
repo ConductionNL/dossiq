@@ -127,6 +127,7 @@ carry a `row-field-level-security` field rule readable by group
 - **THEN** OpenRegister's audit SHALL hold a field-access row for it
 
 #### Scenario: The guard no longer decides
+@e2e exclude covered by tests/Unit/Architecture/CitizenLookupGuardReadsNoDeclarationTest.php::testTheGuardReadsNoSchemaPropertyOrAuthorizationBlock (phpunit)
 
 - **GIVEN** `CitizenLookupGuard`
 - **WHEN** its source is read
@@ -173,11 +174,13 @@ No dossiq code SHALL filter these fields.
 - **AND** a member of `dossiq-quality` SHALL still be able to change it
 
 #### Scenario: A rule restricting nobody is not published
+@e2e exclude covered by tests/Unit/Service/Access/FieldRoleRuleDeclarationTest.php::testARuleRestrictingNobodyPublishesNoLifecycleEntry (phpunit)
 - **GIVEN** a rule whose `groups` list normalises to empty
 - **WHEN** the case type is published
 - **THEN** no lifecycle entry SHALL be written for it
 
 #### Scenario: A rule naming no holder is not published
+@e2e exclude covered by tests/Unit/Service/Access/FieldRoleRuleDeclarationTest.php::testARuleNamingNoHolderPublishesNoPropertyBlock (phpunit)
 - **GIVEN** a rule whose `heldBy` list normalises to empty
 - **WHEN** the case type is published
 - **THEN** no property authorization block SHALL be written for it
@@ -202,11 +205,13 @@ rewrites a schema's properties.
 - **THEN** the other's grants SHALL still stand
 
 #### Scenario: The register's own grant survives a withdrawal
+@e2e exclude covered by tests/Unit/Service/Access/FieldRoleLedgerTest.php::testTheBaseOutlivesAWithdrawal (phpunit)
 - **GIVEN** `riskAssessment` restricted by the register JSON and a case type withdrawing its own rule
 - **WHEN** the case type is published
 - **THEN** the register's grant SHALL still stand
 
 #### Scenario: A role rule applies in every state the type declares
+@e2e exclude covered by tests/Unit/Service/Status/CaseStateFieldRuleProjectorTest.php::testARoleRuleLandsInEveryState (phpunit)
 - **GIVEN** a case type with two statuses and one role rule
 - **WHEN** it is published
 - **THEN** both states SHALL carry the rule
@@ -260,6 +265,7 @@ the declaration withholds.
 - **THEN** the entries SHALL carry the four fields with the values the fixture wrote
 
 #### Scenario: The voorblad is redacted the same way
+@e2e exclude covered by tests/Unit/Service/CitizenLookupGuardTest.php::testTheVoorbladContactMomentsAreRedactedToo (phpunit)
 
 - **GIVEN** the account outside the group
 - **WHEN** they fetch the voorblad of that citizen
@@ -276,6 +282,7 @@ reach it and low enough that enumerating a citizen register is not a thing
 one account can do.
 
 #### Scenario: The limit is declared on every lookup endpoint
+@e2e exclude covered by tests/Unit/Controller/CitizenLookupRateLimitTest.php::testEveryLookupMethodIsRateLimited (phpunit)
 
 - **GIVEN** the controller methods that take a citizen identifier
 - **WHEN** their attributes are listed

@@ -98,6 +98,21 @@ final class DocumentMetadataValuesTest extends TestCase {
 	}//end testKeywordsNotAListAreNone()
 
 	/**
+	 * A record without keywords, or with keywords set to null, reads as an empty list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-024-a-document-carries-free-keywords
+	 */
+	public function testAbsentOrNullKeywordsReadAsAnEmptyList(): void {
+		$normaliser = new InformatieobjectMetadataNormaliser();
+		$record     = ['title' => 'Bouwtekening'];
+
+		self::assertSame(expected: [], actual: $normaliser->keywords(value: ($record['keywords'] ?? null)));
+		self::assertSame(expected: [], actual: $normaliser->keywords(value: null));
+	}//end testAbsentOrNullKeywordsReadAsAnEmptyList()
+
+	/**
 	 * An access exception keeps its cleaned users and groups and its bookkeeping, as strings.
 	 *
 	 * @return void

@@ -11,6 +11,7 @@ A goal SHALL belong to a case or to a family plan. Saving a goal that names neit
 without a title or without `metWhen`. A goal SHALL be closed only as met, not met or withdrawn, with an observation.
 
 #### Scenario: a goal on a Woo case
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CasePlanGoalTest.php::testAGoalCanBelongToACase (phpunit)
 - **GIVEN** case 710d44a4 (Woo-verzoek)
 - **WHEN** a handler saves the goal "De verzoeker weet waarom de verlichting uitbleef" with `metWhen` "Het besluit noemt de reden"
 - **THEN** the goal is stored with `case` 710d44a4 and state `open`
@@ -26,6 +27,7 @@ without a title or without `metWhen`. A goal SHALL be closed only as met, not me
 read the case, and `POST` SHALL save only for one who may update it. The check SHALL run before the store is touched.
 
 #### Scenario: a reader without access
+@e2e exclude covered by tests/Unit/Controller/CaseGoalControllerTest.php::testANonReaderIsRefusedBeforeTheStore (phpunit)
 - **GIVEN** a user who may not read case X
 - **WHEN** they ask `GET /api/cases/X/goals`
 - **THEN** the answer is 403 and no goal is read

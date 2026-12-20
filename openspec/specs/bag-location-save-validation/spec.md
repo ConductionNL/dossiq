@@ -61,6 +61,7 @@ is about another object, or the answer is simulated. A confirmed location SHALL 
 the location SHALL be saved with `bagCheck` set to `not-checked`.
 
 #### Scenario: The check is off
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOffSavesAndMarksNotChecked (phpunit)
 
 - **GIVEN** `integration.bag.check` is not `on`
 - **WHEN** a `source=bag` location with a well-formed id is saved
@@ -68,6 +69,7 @@ the location SHALL be saved with `bagCheck` set to `not-checked`.
 - **AND** the location SHALL carry `bagCheck: not-checked`
 
 #### Scenario: The BAG confirms the address
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOnAndFoundSavesAndMarksChecked (phpunit)
 
 - **GIVEN** `integration.bag.check` is `on` and integriq answers that the BAG holds the id
 - **WHEN** the location is saved
@@ -105,6 +107,7 @@ failure SHALL be logged and SHALL NOT abort the upgrade. The step SHALL be regis
 post-migration in `appinfo/info.xml`, with the app version moved so the upgrade runs it.
 
 #### Scenario: An instance that ran the check keeps it
+@e2e exclude covered by tests/Unit/Repair/CarryBagCheckSettingTest.php::testAnInstanceThatCheckedBeforeKeepsChecking (phpunit)
 
 - **GIVEN** `integration.bag.mode` is `live` (or `test`), or `integration.bag.source` is `pdok`
 - **AND** `integration.bag.check` does not exist
@@ -119,6 +122,7 @@ post-migration in `appinfo/info.xml`, with the app version moved so the upgrade 
 - **THEN** no app config key SHALL be written
 
 #### Scenario: An administrator's choice is kept
+@e2e exclude covered by tests/Unit/Repair/CarryBagCheckSettingTest.php::testAnExistingChoiceIsKept (phpunit)
 
 - **GIVEN** `integration.bag.mode` is `live` and `integration.bag.check` is `off`
 - **WHEN** the app is upgraded again
