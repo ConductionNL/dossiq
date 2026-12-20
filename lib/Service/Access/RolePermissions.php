@@ -140,7 +140,7 @@ class RolePermissions implements RolePermissionsInterface {
 	 * @return list<string>
 	 */
 	private function heldBy(string $uid): array {
-		if ($this->groupManager->isAdmin($uid) === true || $this->groupManager->isInGroup($uid, self::MANAGERS_GROUP) === true) {
+		if ($this->holdsAll(uid: $uid) === true) {
 			return [...array_values(self::ROLE_PERMISSIONS), self::FG_PERMISSION];
 		}
 
@@ -157,6 +157,17 @@ class RolePermissions implements RolePermissionsInterface {
 
 		return $held;
 	}//end heldBy()
+
+	/**
+	 * Whether a user holds every permission: an admin or a member of the managers group.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return bool
+	 */
+	private function holdsAll(string $uid): bool {
+		return $this->groupManager->isAdmin($uid) === true || $this->groupManager->isInGroup($uid, self::MANAGERS_GROUP) === true;
+	}//end holdsAll()
 
 	/**
 	 * The group OpenRegister treats as the data protection officers.
