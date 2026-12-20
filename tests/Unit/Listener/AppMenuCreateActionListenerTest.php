@@ -15,8 +15,6 @@ use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use OCP\INavigationManager;
 use OCP\IURLGenerator;
-use OCP\IUser;
-use OCP\IUserSession;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -31,9 +29,6 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	/** @var INavigationManager&MockObject */
 	private $navigation;
 
-	/** @var IUserSession&MockObject */
-	private $session;
-
 	/** @var IAppManager&MockObject */
 	private $apps;
 
@@ -44,7 +39,6 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 */
 	private function listener(): AppMenuCreateActionListener {
 		$this->navigation = $this->createMock(originalClassName: INavigationManager::class);
-		$this->session    = $this->createMock(originalClassName: IUserSession::class);
 		$this->apps       = $this->createMock(originalClassName: IAppManager::class);
 
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
@@ -59,7 +53,6 @@ class AppMenuCreateActionListenerTest extends TestCase {
 		return new AppMenuCreateActionListener(
 			navigationManager: $this->navigation,
 			urlGenerator: $urls,
-			userSession: $this->session,
 			appManager: $this->apps,
 			l10n: $l10n
 		);
@@ -90,7 +83,6 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 */
 	public function testASignedInUserGetsTheAction(): void {
 		$listener = $this->listener();
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->apps->method('isEnabledForUser')->with('dossiq')->willReturn(true);
 
 		$added = [];
@@ -105,21 +97,19 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	}//end testASignedInUserGetsTheAction()
 
 	/**
-	 * No user, a user without dossiq, or another event: nothing is added.
+	 * A user (or guest) without dossiq, or another event: nothing is added.
 	 *
 	 * @return void
 	 */
-	public function testNothingWithoutAUserWhoMayUseDossiq(): void {
+	public function testNothingForSomeoneWhoMayNotUseDossiq(): void {
 		$listener = $this->listener();
 		$this->navigation->expects($this->never())->method('add');
 
-		$this->session->method('getUser')->willReturnOnConsecutiveCalls(null, $this->createMock(originalClassName: IUser::class));
 		$this->apps->method('isEnabledForUser')->willReturn(false);
 
 		$listener->handle(new LoadAdditionalEntriesEvent());
-		$listener->handle(new LoadAdditionalEntriesEvent());
 		$listener->handle(new Event());
-	}//end testNothingWithoutAUserWhoMayUseDossiq()
+	}//end testNothingForSomeoneWhoMayNotUseDossiq()
 
 	/**
 	 * The registered event name is Nextcloud's load event.
