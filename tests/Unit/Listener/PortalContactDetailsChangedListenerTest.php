@@ -186,6 +186,30 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 	}//end event()
 
 	/**
+	 * An event that names no organisation reaches the resident's running cases in every organisation.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnOrganisationReachesEveryOrganisation(): void {
+		$event = new class extends Event {
+			/** @return string The subject. */
+			public function getSubjectRef(): string {
+				return 'subj-anna';
+			}
+
+			/** @return string The channel. */
+			public function getChannel(): string {
+				return 'post';
+			}
+		};
+		$this->listener->handle(event: $event);
+
+		$this->assertSame(expected: 'post', actual: $this->objects->cases['case-run']['communicationChannel']);
+		$this->assertSame(expected: 'post', actual: $this->objects->cases['case-other-org']['communicationChannel']);
+		$this->assertSame(expected: 'email', actual: $this->objects->cases['case-ended']['communicationChannel']);
+	}//end testAnEventWithoutAnOrganisationReachesEveryOrganisation()
+
+	/**
 	 * @return void
 	 */
 	public function testAResidentAsksForLettersByPost(): void {

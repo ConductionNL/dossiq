@@ -93,30 +93,55 @@ class CasePortalThemeListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
+		$payload = $this->casePayload(entity: $entity);
+		if ($payload === null) {
+			return;
+		}
+
+		$case = array_merge($payload, $event->getModifiedData());
+		if (trim((string)($case['caseType'] ?? '')) === '') {
+			return;
+		}
+
+		$this->stampTheme(event: $event, case: $case);
+	}//end stamp()
+
+	/**
+	 * The payload of a case save, or null for any other save.
+	 *
+	 * @param ObjectEntity $entity The object being written.
+	 *
+	 * @return array<string, mixed>|null The case payload.
+	 */
+	private function casePayload(ObjectEntity $entity): array|null {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'portal theme stamp');
 		$isCase  = (new SchemaMembership())->belongsTo(
 			object: ($payload ?? []),
 			expected: (string)$this->settingsService->getConfigValue('case_schema')
 		);
 		if ($payload === null || $isCase === false) {
-			return;
+			return null;
 		}
 
-		$modified = $event->getModifiedData();
-		$case = array_merge($payload, $modified);
-		$caseTypeId = trim((string)($case['caseType'] ?? ''));
-		if ($caseTypeId === '') {
-			return;
-		}
+		return $payload;
+	}//end casePayload()
 
+	/**
+	 * Write the case type's theme into the save when it differs from what the case carries.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The pre-persist event.
+	 * @param array<string, mixed>                    $case  The case as it will be saved; its caseType is set.
+	 *
+	 * @return void
+	 */
+	private function stampTheme(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $case): void {
+		$caseTypeId = trim((string)$case['caseType']);
 		try {
 			$theme = (new CaseTypeTheme())->themeOf(caseType: $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId));
 		} catch (Throwable $e) {
 			// The save goes on with the theme it carried; the next save puts it right.
-			$this->logger->warning(
-				'Dossiq: the case type of a case could not be read, so its portal theme was left as it was',
-				['caseType' => $caseTypeId, 'exception' => $e->getMessage()]
-			);
+			$message = 'Dossiq: the case type of a case could not be read, so its portal theme was left as it was';
+			$this->logger->warning($message, ['caseType' => $caseTypeId, 'exception' => $e->getMessage()]);
 			return;
 		}
 
@@ -124,6 +149,6 @@ class CasePortalThemeListener implements IEventListener {
 			return;
 		}
 
-		$event->setModifiedData(array_merge($modified, [self::FIELD => $theme]));
-	}//end stamp()
+		$event->setModifiedData(array_merge($event->getModifiedData(), [self::FIELD => $theme]));
+	}//end stampTheme()
 }//end class
