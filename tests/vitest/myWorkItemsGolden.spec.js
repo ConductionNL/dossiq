@@ -40,9 +40,9 @@ describe('My Work golden', () => {
 	})
 
 	it('lists cases and tasks by priority, then deadline', () => {
-		expect(getMyWorkItems(CASES, TASKS)).toMatchSnapshot()
-		expect(getMyWorkItems(CASES, TASKS, 20)).toMatchSnapshot()
-		expect(getMyWorkItems([], [])).toEqual([])
+		expect(getMyWorkItems({ cases: CASES, tasks: TASKS })).toMatchSnapshot()
+		expect(getMyWorkItems({ cases: CASES, tasks: TASKS }, 20)).toMatchSnapshot()
+		expect(getMyWorkItems({ cases: [], tasks: [] })).toEqual([])
 	})
 
 	it('groups cases and normalised tasks by when they are due', () => {
