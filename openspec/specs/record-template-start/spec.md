@@ -26,11 +26,13 @@ other failure SHALL be raised, never answered as no template.
 - **AND** OpenRegister SHALL have been asked as that handler
 
 #### Scenario: A template the caller may not use reads as absent
+@e2e exclude covered by tests/Unit/Service/RecordTemplate/RecordTemplateReaderTest.php::testAnAbsentOrUnusableTemplateIsNull (phpunit)
 - **GIVEN** OpenRegister answers 404 for a template
 - **WHEN** it is read
 - **THEN** the answer SHALL be no template
 
 #### Scenario: A template of another schema is not used
+@e2e exclude covered by tests/Unit/Service/RecordTemplate/RecordTemplateReaderTest.php::testATemplateOfAnotherSchemaIsNull (phpunit)
 - **GIVEN** a record template for schema 42
 - **WHEN** it is read for schema 43
 - **THEN** the answer SHALL be no template

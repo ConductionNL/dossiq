@@ -570,6 +570,7 @@ and SHALL then leave the outstanding list. The collection report SHALL answer
 SHALL list each exclusion.
 
 #### Scenario: A duplicate is listed, not silently dropped
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testADuplicateIsListedNotAdded (phpunit)
 - **GIVEN** a document already on the case
 - **WHEN** the handler adds the same bytes from another folder
 - **THEN** no second document SHALL be added
@@ -615,6 +616,7 @@ GET `/api/cases/{id}/woo/plan` SHALL answer `templateSchema`, the schema id the 
 under.
 
 #### Scenario: Start from the last request
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testANewRequestCopiesTheLastConfigurationWithoutThePeriod (phpunit)
 - **GIVEN** a closed Woo case with custodians A and B, systems files and sharepoint, and terms "Stationsweg"
 - **WHEN** a handler starts a new Woo case from it
 - **THEN** the new case's draft plan SHALL carry A, B, both systems and the terms, with no period

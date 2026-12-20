@@ -280,6 +280,7 @@ spurious read entry into the audit trail, and MUST leave `_rbac` and
 - **AND** it MUST still carry the original `title`, `summary`, `publicationDate`, `tooiCategorieUri` and `status`
 
 #### Scenario: A key present in both the stored object and the payload takes the payload's value
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationLetsThePayloadWinOnAConflictingKey (phpunit)
 
 - **GIVEN** a stored publication with `status: "published"`
 - **WHEN** `updatePublication()` is called with `{ status: "withdrawn" }`
@@ -435,6 +436,7 @@ path".
 - **AND** the resident's case MUST carry the publication link that portaliq's change rule reports
 
 #### Scenario: Republishing does not add the item twice
+@e2e exclude covered by tests/Unit/Service/Publication/SourceCollectionReturnTest.php::testRepublishingAddsNothing (phpunit)
 - **GIVEN** a decision already published and added to the dossier
 - **WHEN** it is published again
 - **THEN** the dossier MUST still hold one item for that publication
@@ -445,6 +447,7 @@ path".
 - **THEN** the publication MUST be created and no collection MUST be written
 
 #### Scenario: A dossier that is not the requester's gets nothing
+@e2e exclude covered by tests/Unit/Service/Publication/SourceCollectionReturnTest.php::testADossierOfSomebodyElseGetsNothing (phpunit)
 - **GIVEN** a case whose `wooRequest.collectionId` names a collection owned by somebody else
 - **WHEN** its decision is published
 - **THEN** that collection MUST NOT change

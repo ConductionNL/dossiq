@@ -503,6 +503,7 @@ connection, and a mail the case already had SHALL NOT be filed again.
 - **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
 
 #### Scenario: Somebody else's mail files nothing
+@e2e exclude covered by tests/Unit/Service/Email/ConnectedMailFilingTest.php::testAMailThePersonMayNotReadFilesNothing (phpunit)
 
 - **GIVEN** a reference naming a mail account or message that is not the signed-in person's
 - **WHEN** it is connected to a case
@@ -572,6 +573,7 @@ Composing a mail from a case SHALL let the handler pick documents of that case a
 Rows: `6.3` (dossiq matrix).
 
 #### Scenario: Two documents attached
+@e2e exclude covered by tests/Unit/Service/Email/CaseMailDraftTest.php::testTheDraftCarriesBothPickedDocuments (phpunit)
 - **GIVEN** a case with a decision and a map
 - **WHEN** a handler composes a mail and picks both
 - **THEN** the draft carries the decision and the map as attachments

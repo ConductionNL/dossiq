@@ -34,6 +34,7 @@ Case shares reference partners by id. Minting a new one would strand every
 existing share while reporting success.
 
 #### Scenario: The uuid carries over
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testThePartnersUuidIsPreserved (phpunit)
 
 - **GIVEN** a partner with a uuid
 - **THEN** the Organisation MUST carry the same uuid

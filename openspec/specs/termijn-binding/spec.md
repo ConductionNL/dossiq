@@ -431,6 +431,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL be marked as deciding, and the second SHALL read 2026-12-31
 
 #### Scenario: A term whose anchor is empty waits
+@e2e exclude covered by tests/Unit/Service/Term/AnchoredDeadlineTest.php::testATermWithoutItsDateWaits (phpunit)
 
 - **GIVEN** the same case type and a case that carries only `einddatumBoekjaar` 2025-12-31
 - **WHEN** the case is saved

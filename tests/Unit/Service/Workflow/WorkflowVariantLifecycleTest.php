@@ -351,6 +351,8 @@ class WorkflowVariantLifecycleTest extends TestCase {
 				variant: WorkflowDefinitionService::VARIANT_DEFAULT
 			)['id'] ?? '')
 		);
+		self::assertArrayNotHasKey('variant', $this->rows['v1'], 'resolving the route writes nothing');
+		self::assertSame([], $this->pins);
 	}//end testADefinitionWithNoRouteIsOnTheDefaultRouteName()
 
 	/**

@@ -27,6 +27,7 @@ When no number can be reserved, the system SHALL refuse with HTTP 503 and the ru
 - **AND** on 1 January the next of either SHALL be numbered `B-<new year>-000001`
 
 #### Scenario: Two series keep two counters
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testEachSeriesHasItsOwnCounter (phpunit)
 
 - **GIVEN** an organisation that has issued `B-2026-000003` in one series
 - **WHEN** it issues the first document of another series
@@ -89,6 +90,7 @@ capability SHALL NOT know what kind of document it numbers.
 - **AND** numbering the same set again SHALL print the same numbers
 
 #### Scenario: A filename sorts like the number
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testFilename (phpunit)
 
 - **GIVEN** a document numbered 1 in a series of width 2, titled `First letter`, stored as a `.docx`
 - **WHEN** its export filename is made

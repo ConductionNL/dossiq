@@ -206,6 +206,7 @@ with judgements outstanding SHALL show its progress and no estimate.
 - **THEN** `recallEstimate` SHALL be 0.8333 and `recallLowerBound` SHALL be 0.7500
 
 #### Scenario: No estimate before the sample is judged
+@e2e exclude covered by tests/Unit/Review/RecallSamplesTest.php::testNoEstimateUntilEveryDocumentIsJudged (phpunit)
 - **GIVEN** a sample of 200 with 150 judged
 - **WHEN** the case is read
 - **THEN** it SHALL show the sample as in progress, 150 of 200, and no estimate
