@@ -26,6 +26,7 @@ describe('checkQueueValue', () => {
 	// @spec openspec/specs/admin-settings/spec.md#scenario-an-out-of-bounds-weight-is-refused-in-the-form
 	it('refuses a weight out of bounds and names the bounds', () => {
 		expect(checkQueueValue(80, spec('priorityWeight')).error).toBe('Enter a number from 0 to 50.')
+		expect(checkQueueValue('-1', spec('priorityWeight'))).toEqual({ value: null, error: 'Enter a number from 0 to 50.' })
 	})
 
 	it('refuses a fraction of a day and an empty field', () => {

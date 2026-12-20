@@ -71,3 +71,13 @@ describe('the refusal envelope of an intake requirement', () => {
 		expect(refusalSentence(new Error('Network Error'))).toBe('')
 	})
 })
+
+describe('the decision form check', () => {
+	it('compares the dates only when both are filled in', async () => {
+		const { validateDecision } = await import('../../src/utils/decisionHelpers.js')
+
+		expect(validateDecision({ title: 'Permit', effectiveDate: '2026-01-01', expiryDate: null }).valid).toBe(true)
+		expect(validateDecision({ title: 'Permit', effectiveDate: null, expiryDate: '1960-01-01' }).valid).toBe(true)
+		expect(validateDecision({ title: 'Permit', effectiveDate: '2026-01-01', expiryDate: '2026-01-01' }).errors.expiryDate).toBe('Expiry date must be after effective date')
+	})
+})
