@@ -106,41 +106,65 @@ class AnonymisedCaseExport implements AnonymisedCaseExportInterface {
 	 */
 	#[Override]
 	public function export(array $caseIds, string $userId): array {
-		$ids = $this->listedIds(caseIds: $caseIds);
-		$register = new DossierRegister(settingsService: $this->settingsService);
-		[$objectService, $registerId] = $register->context();
-		$caseSchema = $register->schema(key: 'case_schema');
-		$caseTypeSchema = $register->schema(key: 'case_type_schema');
+		[$rows, $caseTypes] = $this->anonymisedRows(ids: $this->listedIds(caseIds: $caseIds));
+		$this->audit(userId: $userId, bio: ['count' => count($rows), 'caseTypes' => $caseTypes]);
+		return $rows;
+	}//end export()
 
+	/**
+	 * The listed cases anonymised, each case type's identifying fields read once.
+	 *
+	 * @param array<int, string> $ids The listed case ids.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string|int>} The rows and the case types met.
+	 */
+	private function anonymisedRows(array $ids): array {
+		$store = $this->store();
 		$fieldsByType = [];
 		$rows = [];
 		foreach ($ids as $id) {
-			$case = $this->findObjectAsArray(objectService: $objectService, register: $registerId, schema: $caseSchema, id: $id);
+			$case = $this->findObjectAsArray(objectService: $store[0], register: $store[1], schema: $store[2], id: $id);
 			if ($case === null) {
 				continue;
 			}
 
 			$typeId = trim((string)($case['caseType'] ?? ''));
-			if (array_key_exists($typeId, $fieldsByType) === false) {
-				$fieldsByType[$typeId] = $this->identifyingFieldsOf(
-					caseType: $this->caseTypeOf(store: [$objectService, $registerId, $caseTypeSchema], id: $typeId)
-				);
-			}
-
+			$fieldsByType[$typeId] ??= $this->identifyingFieldsOf(caseType: $this->caseTypeOf(store: [$store[0], $store[1], $store[3]], id: $typeId));
 			$rows[] = $this->anonymise(row: $case, identifyingFields: $fieldsByType[$typeId]);
 		}
 
+		return [$rows, array_keys($fieldsByType)];
+	}//end anonymisedRows()
+
+	/**
+	 * OpenRegister's object service, the register, the case schema and the case type schema.
+	 *
+	 * @return array{0: object, 1: string, 2: string, 3: string} Where cases and case types live.
+	 */
+	private function store(): array {
+		$register = new DossierRegister(settingsService: $this->settingsService);
+		[$objectService, $registerId] = $register->context();
+		return [$objectService, $registerId, $register->schema(key: 'case_schema'), $register->schema(key: 'case_type_schema')];
+	}//end store()
+
+	/**
+	 * Record the export in the audit trail.
+	 *
+	 * @param string                                                  $userId Who exported.
+	 * @param array{count: int, caseTypes: array<int, string|int>} $bio    How many cases, of which case types.
+	 *
+	 * @return void
+	 */
+	private function audit(string $userId, array $bio): void {
 		$this->auditTrail->emit(
 			[
 				'action' => 'case_list_exported_anonymised',
 				'actor' => $userId,
 				'resource' => 'cases',
-				'bio' => ['count' => count($rows), 'caseTypes' => array_keys($fieldsByType)],
+				'bio' => $bio,
 			]
 		);
-
-		return $rows;
-	}//end export()
+	}//end audit()
 
 	/**
 	 * One case with its identifying fields removed or generalised.
