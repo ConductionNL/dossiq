@@ -157,7 +157,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 		}
 
 		$found = $this->findCase(at: $at, action: $action);
-		if ($found === null) {
+		if ($found === false) {
 			return false;
 		}
 
@@ -183,14 +183,14 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	}//end caseSource()
 
 	/**
-	 * The case, found without RBAC; null (and a warning) when it cannot be found.
+	 * The case, found without RBAC; false (and a warning) when it cannot be found.
 	 *
 	 * @param array{objects: object, register: string, schema: string, id: string} $at     Where the case lives.
 	 * @param string                                                                $action The verb, for the warning.
 	 *
-	 * @return object|null
+	 * @return object|false
 	 */
-	private function findCase(array $at, string $action): ?object {
+	private function findCase(array $at, string $action): object|false {
 		try {
 			$found = $at['objects']->find(id: $at['id'], options: new ObjectFindOptions(register: $at['register'], schema: $at['schema']), _rbac: false);
 		} catch (Throwable $e) {
@@ -198,11 +198,11 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 				'Dossiq: the case could not be found to ask OpenRegister about it, so access is refused: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID, 'action' => $action]
 			);
-			return null;
+			return false;
 		}
 
 		if (is_object($found) === false) {
-			return null;
+			return false;
 		}
 
 		return $found;
