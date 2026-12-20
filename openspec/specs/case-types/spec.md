@@ -1457,6 +1457,7 @@ and name every shipped object that import still could not write.
 - **AND** the register is imported again, so the case type is updated to 1.4.7 with `handling.defaultGroup: behandelaars` and the flow
 
 #### Scenario: Nothing new to install
+@e2e exclude covered by tests/Unit/Repair/InstallShippedPackagesTest.php::testCurrentPackagesImportNothing (phpunit)
 
 - **WHEN** every automatic package is already current
 - **THEN** the register is not imported again
@@ -1470,6 +1471,7 @@ a case type without a handling group SHALL be left as they are. Only
 `assignedGroup` SHALL be written, and a second run SHALL write nothing.
 
 #### Scenario: A case filed while its case type had no handling block
+@e2e exclude covered by tests/Unit/Repair/AssignOpenCasesTheirCaseTypeTeamTest.php::testOnlyOpenCasesWithoutATeamGetTheHandlingTeam (phpunit)
 
 - **GIVEN** an open case of the Woo case type with no `assignedGroup`
 - **AND** the case type now has `handling.defaultGroup: behandelaars`
@@ -2314,6 +2316,7 @@ type that only an on-request package ships. Example data of such a case type
 SHALL ship with its package.
 
 #### Scenario: The set installs without the on-request packages
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSetNeedsNoOnRequestPackageTest.php::testNoLookupNeedsAnOnRequestPackage (phpunit)
 - GIVEN an instance without bezwaar-beroep, jeugdwet and aanbesteding
 - WHEN the Zuiddrecht set is checked
 - THEN no lookup of dossiq's fragment refers to a key only those packages ship

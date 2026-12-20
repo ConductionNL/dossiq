@@ -139,7 +139,10 @@ describe('pageTitleFor on a list narrowed to one case type', () => {
 })
 
 describe('installPageTitles', () => {
-	it('retitles the tab on every route change, without stacking names', async () => {
+	it('leaves a page the library names to the library', async () => {
+		// CnPageRenderer names every page itself and builds on document.title
+		// as it finds it; a name written here first became part of its base
+		// ("Cases - Cases - Dossiq - ...", page-titles e2e).
 		const doc = { title: BASE }
 		const router = createRouter({
 			history: createMemoryHistory(),
@@ -164,16 +167,88 @@ describe('installPageTitles', () => {
 				},
 			],
 		})
-		installPageTitles(router, manifest, (s) => s, doc)
+		installPageTitles(router, manifest, {
+			translate: (s) => s,
+			doc,
+			currentMenu: () => [],
+			later: (write) => write(),
+		})
 
+		await router.push('/cases')
+		expect(doc.title).toBe(BASE)
+		await router.push('/cases/abc')
+		expect(doc.title).toBe(BASE)
+		await router.push('/')
+		expect(doc.title).toBe(BASE)
+	})
+
+	it('puts the plain name back when the person leaves a filtered list', async () => {
+		const doc = { title: BASE }
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [
+				{
+					path: '/cases',
+					name: 'Cases',
+					component: {},
+					meta: { cnPageId: 'Cases' },
+				},
+				{
+					path: '/cases/:id',
+					name: 'CaseDetail',
+					component: {},
+					meta: { cnPageId: 'CaseDetail' },
+				},
+			],
+		})
+		installPageTitles(router, manifest, {
+			translate: (s) => s,
+			doc,
+			currentMenu: () => [],
+			later: (write) => write(),
+		})
+
+		await router.push(`/cases?caseType=${WOO}`)
+		expect(doc.title).toBe(
+			'Cases of one case type - Dossiq - Conduction Nextcloud',
+		)
 		await router.push('/cases')
 		expect(doc.title).toBe('Cases - Dossiq - Conduction Nextcloud')
 
+		// A page the library re-titled is not written over.
+		await router.push(`/cases?caseType=${WOO}`)
+		doc.title = 'Case - Dossiq - Conduction Nextcloud'
 		await router.push('/cases/abc')
 		expect(doc.title).toBe('Case - Dossiq - Conduction Nextcloud')
+	})
 
-		await router.push('/')
-		expect(doc.title).toBe('My work - Dossiq - Conduction Nextcloud')
+	it('writes after the render, not inside the route change', async () => {
+		const doc = { title: BASE }
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [
+				{
+					path: '/cases',
+					name: 'Cases',
+					component: {},
+					meta: { cnPageId: 'Cases' },
+				},
+			],
+		})
+		const queued = []
+		installPageTitles(router, manifest, {
+			translate: (s) => s,
+			doc,
+			currentMenu: () => [],
+			later: (write) => queued.push(write),
+		})
+
+		await router.push(`/cases?caseType=${WOO}`)
+		expect(doc.title, 'nothing is written while the page renders').toBe(BASE)
+		queued.forEach((write) => write())
+		expect(doc.title).toBe(
+			'Cases of one case type - Dossiq - Conduction Nextcloud',
+		)
 	})
 
 	it('is installed on the app router in main.js', () => {
@@ -199,13 +274,12 @@ describe('installPageTitles', () => {
 			],
 		})
 		let menu = []
-		const retitle = installPageTitles(
-			router,
-			manifest,
-			(s) => s,
+		const retitle = installPageTitles(router, manifest, {
+			translate: (s) => s,
 			doc,
-			() => menu,
-		)
+			currentMenu: () => menu,
+			later: (write) => write(),
+		})
 
 		await router.push(`/cases?caseType=${WOO}`)
 		expect(doc.title).toBe(
@@ -221,7 +295,7 @@ describe('installPageTitles', () => {
 		const source = readFileSync(resolve(here, '../../src/main.js'), 'utf8')
 		// The shown manifest: the resolved one with the saved buildiq edits over
 		// it (persistedOverrides.js), so an edited menu is titled as shown.
-		expect(source).toMatch(/\(\) => editedManifest\.value\?\.menu,\s*\)/)
+		expect(source).toMatch(/currentMenu: \(\) => editedManifest\.value\?\.menu,/)
 		expect(source).toMatch(
 			/watch\(\(\) => editedManifest\.value\?\.menu, retitlePage\)/,
 		)

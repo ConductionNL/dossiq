@@ -108,6 +108,7 @@ test.describe('a live conversation on the case', () => {
 	/**
 	 * @e2e Scenario: a conversation starts from an ordinary case
 	 */
+	// @e2e case-management::a-conversation-starts-from-an-ordinary-case
 	test('a conversation starts from an ordinary case', async ({ request }) => {
 		const seeded = await seedOrdinaryCase(
 			request,
@@ -153,6 +154,7 @@ test.describe('a live conversation on the case', () => {
 	 * ordinary case uses: a room linked to the case, or, without Talk, a 503
 	 * that says why and leaves no half-record.
 	 */
+	// @e2e case-management::the-hoorzitting-still-works-as-it-did
 	test('the hoorzitting still works as it did', async ({ request }) => {
 		const types = await listObjects(request, 'caseType', {
 			identifier: 'klacht-behandeling',

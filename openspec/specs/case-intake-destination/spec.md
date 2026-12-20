@@ -71,6 +71,7 @@ as a warning. A reference the instance configured itself SHALL still warn.
 - **AND** the case audit trail holds one create, not a create and an update
 
 #### Scenario: A draft case starts no term
+@e2e exclude covered by tests/Unit/Listener/IntakeTermStartListenerTest.php::testADraftIsNotStampedOnEitherCreateEvent + tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent (phpunit)
 - **GIVEN** a resident who saves a request form as a draft on Friday
 - **WHEN** the case is read
 - **THEN** it is in status `draft` with no `receivedAt` and no `termStartsAt`
@@ -81,6 +82,7 @@ as a warning. A reference the instance configured itself SHALL still warn.
 When dossiq sets `startDate` and the term starts on a later day than the request came in, `startDate` SHALL be the day of `termStartsAt` (decision 181). Sending a draft SHALL set `startDate` again, from the moment it was sent.
 
 #### Scenario: Sending the draft starts the term
+@e2e exclude covered by tests/Unit/Listener/IntakeTermStartListenerTest.php::testSendingADraftStartsTheTermFromTheMomentItWasSent + tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent (phpunit)
 - **GIVEN** that draft, completed and sent on Sunday 11 October 2026 at 21:40
 - **WHEN** the case leaves `draft`
 - **THEN** `receivedAt` is 2026-10-11T21:40 and `termStartsAt` is 2026-10-12
@@ -92,6 +94,7 @@ When dossiq sets `startDate` and the term starts on a later day than the request
 A case in OpenRegister status `draft` SHALL NOT get a case number, SHALL NOT be placed in a group of similar reports and SHALL NOT get a case plan. Each SHALL happen once, when the draft is sent, on the event OpenRegister sends for it (decisions 180 and 201). A case created outside `draft` SHALL get all three on its create, as before.
 
 #### Scenario: A draft has no case number until it is sent
+@e2e exclude covered by tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels (phpunit)
 
 - **GIVEN** a resident who saves a request form as a draft
 - **WHEN** the draft case is stored
@@ -104,6 +107,7 @@ A case in OpenRegister status `draft` SHALL NOT get a case number, SHALL NOT be 
 OpenRegister announces a sent draft in one of two ways, and both SHALL give the same result. A listener that sits on both events SHALL do its creation work once per case under either: the case number, the grouping, the case plan, the acknowledgement of receipt and the term binding.
 
 #### Scenario: A sent draft is announced twice and handled once
+@e2e exclude covered by tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels (phpunit)
 
 - **GIVEN** an OpenRegister with decision 227, where a draft's create reaches no created listener and sending it is a created event followed by an activated event for the same object
 - **WHEN** a resident sends a draft case
@@ -127,6 +131,7 @@ OpenRegister announces a sent draft in one of two ways, and both SHALL give the 
 Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMapping` against the case schema with OpenRegister's form destination validator, before the case type is stored. The mapping judged SHALL include what the binding itself writes: `caseType`, `intakeChannel` `forms`, the case type's first status, and a title when no answer fills it. A save with findings SHALL be refused and SHALL return the findings (decision 181).
 
 #### Scenario: An answer into a property the case does not have is refused at the save
+@e2e exclude covered by tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testANewCaseTypeWithAWrongBindingIsRefused (phpunit)
 
 - **GIVEN** a case type with `intakeFormRef` set and a mapping whose answer "Onderwerp" fills `onderwerp`
 - **WHEN** the case type is saved
@@ -138,6 +143,7 @@ Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMa
 Where OpenRegister has no validator the case type SHALL be saved and the missing check SHALL be logged.
 
 #### Scenario: Without the validator nothing is refused
+@e2e exclude covered by tests/Unit/Service/Intake/IntakeFormBindingCheckTest.php::testWithoutOpenRegistersValidatorNothingIsRefused (phpunit)
 
 - **GIVEN** an OpenRegister without the form destination validator
 - **WHEN** a case type with `intakeFormRef` and a mapping into an unknown property is saved
@@ -178,6 +184,7 @@ Publishing a case type SHALL validate every form bound to it against the case sc
 The case type's own intake form (`intakeFormRef`) is part of the case type, so a finding on it SHALL refuse the save: every `requiredBeforeCreation` property SHALL be filled by an answer or a fixed value of `intakeFormMapping` on a case type that is not a draft. A draft case type SHALL NOT be held to that list until it is published.
 
 #### Scenario: Publishing a case type whose own intake form leaves out an intake requirement is refused
+@e2e exclude covered by tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testPublishingReChecksTheFormAgainstTheIntakeRequirements (phpunit)
 
 - **GIVEN** a draft case type with `intakeFormRef` set, `requiredBeforeCreation` naming `communicationChannel`, and a mapping that does not fill it
 - **WHEN** the case type is saved as a draft

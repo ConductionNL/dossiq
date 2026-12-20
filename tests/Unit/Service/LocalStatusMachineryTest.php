@@ -79,6 +79,8 @@ class LocalStatusMachineryTest extends TestCase {
 	 */
 	private const RETIRED_CLASSES = [
 		'WorkflowEngineService',
+		'StatusTransitionService',
+		'CaseActionProvider',
 		'VergaderingCaseService',
 		'VergaderingDeadlineJob',
 	];
@@ -127,6 +129,20 @@ class LocalStatusMachineryTest extends TestCase {
 			. implode("\n - ", $offenders)
 		);
 	}//end testNoRetiredMachineryClassExists()
+
+	/**
+	 * info.xml registers no vergadering background job.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	public function testNoVergaderingJobIsRegistered(): void {
+		$info = (string) file_get_contents(dirname(__DIR__, 3).'/appinfo/info.xml');
+		$withoutComments = (string) preg_replace('/<!--.*?-->/s', '', $info);
+
+		self::assertSame(0, preg_match('/<job>[^<]*Vergadering/i', $withoutComments));
+	}//end testNoVergaderingJobIsRegistered()
 
 	/**
 	 * 🔴 NO FILE DECLARES A TRANSITION TABLE OUTSIDE THE CLOSED ALLOWLIST.

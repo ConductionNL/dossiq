@@ -1645,6 +1645,7 @@ NOT offer a delete.
 - **AND** the case SHALL be unchanged
 
 #### Scenario: An administrator tries to delete a case
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnAdministratorCannotDeleteACaseEither (phpunit)
 
 - **GIVEN** an administrator
 - **WHEN** they send a delete for any case
@@ -1961,6 +1962,7 @@ cancellation.
 - **AND** its outcome SHALL be readable
 
 #### Scenario: dossiq runs no job of its own
+@e2e exclude covered by tests/Unit/Architecture/NoBulkLoopOverCasesTest.php::testNothingUnderLibWalksAListOfCasesExceptTheDeclaredReaders (phpunit)
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a bulk iteration over cases
@@ -3786,6 +3788,7 @@ a single message. dossiq SHALL NOT store a read state of its own.
 - **THEN** it SHALL read unread in the list again
 
 #### Scenario: dossiq stores no read state
+@e2e exclude covered by tests/Unit/Architecture/NoLocalReadStateTest.php::testNothingCreatesAReadStateTable (phpunit)
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a per-user read marker

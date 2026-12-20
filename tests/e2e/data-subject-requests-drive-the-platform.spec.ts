@@ -56,6 +56,7 @@ test.describe('data subject requests drive the platform', () => {
 		await cleanupRunObjects(request, await getRequestToken(request))
 	})
 
+	// @e2e avg-processing-surface::the-preview-lands-on-the-case-with-its-grounds
 	test('the preview lands on the case with its grounds', async ({ request }) => {
 		const token = await getRequestToken(request)
 		const machine = await seedStateMachine(request, token)

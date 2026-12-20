@@ -104,6 +104,7 @@ specific version.
 **Feature tier**: V1
 
 #### Scenario: A new version leaves the running cases alone
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testNewVersionKeepsIdentityAndChainsBack + ::testNewVersionLeavesTheRunningVersionUntouched (phpunit)
 
 - **GIVEN** a published case type Vergunning at version 2 with five running cases
 - **WHEN** the administrator chooses New version
@@ -190,6 +191,7 @@ entry for the rebind.
 - **AND** the History tab SHALL show the rebind with the reason and the old type
 
 #### Scenario: The term keeps its start
+@e2e exclude covered by tests/Unit/Service/TermijnRearmTest.php::testTheSuccessorKeepsTheStartAndCarriesTheExtension (phpunit)
 
 - **GIVEN** a 56-day term started 1 June, extended once by 14 days, rebound on 20 June to an 84-day definition
 - **WHEN** the terms are re-armed
@@ -226,6 +228,7 @@ entry for the rebind.
 - **THEN** `oppervlakte` SHALL be listed as dropped with the reason that its value does not fit
 
 #### Scenario: A dropped answer is moved onto another field
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testARemappedAnswerIsWrittenOntoTheChosenField (phpunit)
 
 - **GIVEN** `boomsoort` is dropped and the target has a text field `soort`
 - **WHEN** the coordinator moves `boomsoort` onto `soort`

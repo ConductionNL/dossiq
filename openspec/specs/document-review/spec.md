@@ -69,6 +69,7 @@ request (`case-reviewer-access`, REQ-CRA-002).
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
 
 #### Scenario: A reviewer overturns a rule
+@e2e exclude covered by tests/Unit/Controller/DocumentReviewControllerTest.php::testMarkingRecordsTheReviewerAndAnOverturnedRule (phpunit)
 - **GIVEN** a mail marked out of scope by "Nieuwsbrieven"
 - **WHEN** a reviewer marks it in scope
 - **THEN** it SHALL be `in-scope` with `relevanceSource` `reviewer` and `overturnedRule` "Nieuwsbrieven"
@@ -206,6 +207,7 @@ with judgements outstanding SHALL show its progress and no estimate.
 - **THEN** `recallEstimate` SHALL be 0.8333 and `recallLowerBound` SHALL be 0.7500
 
 #### Scenario: No estimate before the sample is judged
+@e2e exclude covered by tests/Unit/Review/RecallSamplesTest.php::testNoEstimateUntilEveryDocumentIsJudged (phpunit)
 - **GIVEN** a sample of 200 with 150 judged
 - **WHEN** the case is read
 - **THEN** it SHALL show the sample as in progress, 150 of 200, and no estimate

@@ -169,6 +169,8 @@ The app SHALL ship the intervention table of the Landelijke Handhavingsstrategie
 
 #### Scenario: OpenRegister has no decision-tables register
 
+- @e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageCapabilitiesTest.php (phpunit)
+
 - **GIVEN** an OpenRegister that does not ship the `decision-tables` register
 - **WHEN** the installer installs the `lhs-intervention` package
 - **THEN** the outcome SHALL be refused, naming `openregister:decision-table`
@@ -226,6 +228,7 @@ On an enforcement advice, the card "The violation" SHALL say whether the violati
 - **THEN** "The violation" SHALL read "Legalised: Yes, the permit was granted"
 
 #### Scenario: A reader of another case learns nothing
+@e2e exclude covered by tests/Unit/Controller/ViolationFactsControllerTest.php::testACaseTheCallerMayNotReadAnswersNotFound (phpunit)
 
 - **GIVEN** a user who may not read the enforcement case
 - **WHEN** they ask `GET /api/lhs/recommendations/{id}/violation`

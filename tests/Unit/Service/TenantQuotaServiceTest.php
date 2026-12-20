@@ -160,12 +160,14 @@ class TenantQuotaServiceTest extends TestCase {
 		$row = ['quotaType' => 'cases_per_month', 'currentUsage' => 42, 'resetAt' => '2000-01-01T00:00:00+00:00'];
 		$next = $this->svc->resetIfDue($row);
 		$this->assertSame(0, $next['currentUsage']);
+		$this->assertGreaterThan(time(), strtotime($next['resetAt']), 'the window advances to the next month');
 	}
 
 	public function testResetIfDueLeavesUnexpiredWindowUntouched(): void {
 		$row = ['quotaType' => 'cases_per_month', 'currentUsage' => 42, 'resetAt' => (new \DateTimeImmutable('+10 days'))->format(DATE_ATOM)];
 		$next = $this->svc->resetIfDue($row);
 		$this->assertSame(42, $next['currentUsage']);
+		$this->assertSame($row['resetAt'], $next['resetAt'], 'a window that is not due keeps its date');
 	}
 
 	/**

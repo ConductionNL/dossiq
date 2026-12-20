@@ -24,6 +24,7 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** a `role` record that names no linked person MUST be untouched
 
 #### Scenario: REQ-POC-001c A link whose role names no role type writes nothing
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleProjectionTest.php::testARoleThatNamesNoRoleTypeWritesNothing (phpunit)
 - **GIVEN** a link whose role is not the uuid of a role type
 - **WHEN** the projection runs
 - **THEN** no `role` record MUST be created and the reason MUST be logged
@@ -136,6 +137,7 @@ the rule. A case type that does not declare it SHALL never ask for a
 coordinator.
 
 #### Scenario: the Awb answer is signed by the second seat
+@e2e exclude covered by tests/Unit/Service/CoordinatorRequiredBeforeSigningTest.php::testAnEmptySeatRefusesTheSigning (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a case type requiring a coordinator before signing, and an empty seat
@@ -152,6 +154,7 @@ coordinator.
 - **THEN** it SHALL be accepted
 
 #### Scenario: a melding asks for nobody
+@e2e exclude covered by tests/Unit/Service/CoordinatorRequiredBeforeSigningTest.php::testACaseTypeThatDeclaresNothingAsksForNobody (phpunit)
 
 - **GIVEN** a case type with no coordinator requirement
 - **WHEN** a handler closes a case of that type
@@ -176,6 +179,7 @@ started by an administrator naming the person.
 - **AND** the act SHALL be recorded with who ran it
 
 #### Scenario: it is previewed before it runs
+@e2e exclude covered by tests/Unit/Service/LeaverHandoverTest.php::testThePreviewNamesWhatWillMoveAndMovesNothing (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** an administrator starting a leaver handover

@@ -278,6 +278,34 @@ class DeadlineExtensionLimitTest extends TestCase {
 	}//end testASecondExtensionOfACaseTermIsAConflict()
 
 	/**
+	 * A suspended term that already carries its one extension (an imported Woo
+	 * request) refuses a later extension with the same 409.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md
+	 */
+	public function testALaterExtensionOfASuspendedExtendedTermIsAConflict(): void {
+		$termService = $this->createMock(originalClassName: TermService::class);
+		$termService->method('instancesForCase')->willReturn([
+			['id' => 't1', 'case' => 'c1', 'status' => 'paused', 'endDateCurrent' => '2026-11-23'],
+		]);
+		$termService->method('getTermijnInstance')->willReturn(
+			['id' => 't1', 'case' => 'c1', 'status' => 'paused', 'endDateCurrent' => '2026-11-23', 'countExtensions' => 1, 'deadlineDefinition' => '']
+		);
+		$termService->expects($this->never())->method('updateTermijnInstance');
+		$service = new DeadlineExtensionService(termService: $termService, dates: $this->caseDates(), mirror: $this->mirror());
+
+		try {
+			$service->extendStatutoryTermOfCase('c1', 'Nog meer tijd nodig', 14);
+			self::fail('A later extension of an extended, suspended term must be refused.');
+		} catch (RefusedException $e) {
+			self::assertSame('extension-ceiling-reached', $e->getRule());
+			self::assertSame(RefusedException::STATUS_REFUSED, $e->getStatus());
+		}
+	}//end testALaterExtensionOfASuspendedExtendedTermIsAConflict()
+
+	/**
 	 * A case without a running statutory term has nothing to extend.
 	 *
 	 * @return void

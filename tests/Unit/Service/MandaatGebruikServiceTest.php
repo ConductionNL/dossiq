@@ -257,6 +257,8 @@ class MandaatGebruikServiceTest extends TestCase {
 	 * The audit trail of a case is the rows filtered by case id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md#scenario-audit-trail-queryable-per-zaak
 	 */
 	public function testGetDecisionAuditTrailFiltersByCase(): void {
 		$objects = $this->objectService(rows: [['id' => 'mg-1'], ['id' => 'mg-2']]);

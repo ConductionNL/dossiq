@@ -17,6 +17,7 @@ dossiq SHALL NOT set or reset a Postgres `search_path`, and SHALL NOT ship
 `TenantSeedService` or `TenantWelcomeMailer`.
 
 #### Scenario: The pipeline is gone
+@e2e exclude covered by tests/Unit/Architecture/NoSearchPathTenancyTest.php::testNoCodeLineUnderLibSetsASearchPath (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** every code line under `lib/` is searched, whole-line comments excluded
 - **THEN** no line SHALL contain `search_path`
@@ -30,11 +31,13 @@ says multitenancy is on. When the probe answers false, fails, or OpenRegister is
 SHALL read `unverified`. No item SHALL cite a schema or a search_path.
 
 #### Scenario: Multitenancy is on
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testTheIsolationItemsCiteTheOpenRegisterRowFilter (phpunit)
 - **GIVEN** OpenRegister answers `isMultiTenancyEnabled()` with true
 - **WHEN** the checklist is built
 - **THEN** `tenant_scoped_queries` SHALL be `pass` and its evidence SHALL name the OpenRegister row filter
 
 #### Scenario: The probe cannot confirm it
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testTheIsolationItemsAreUnverifiedWhenMultitenancyIsOff (phpunit)
 - **GIVEN** OpenRegister answers false, or throws, or is not installed
 - **WHEN** the checklist is built
 - **THEN** `tenant_scoped_queries` and `no_tenant_info_leak` SHALL be `unverified`
@@ -45,6 +48,7 @@ dossiq SHALL NOT expose a route that deletes a tenant. Ending a tenancy SHALL be
 Operator documentation SHALL NOT name a signal that no code emits.
 
 #### Scenario: No delete route
+@e2e exclude covered by tests/Unit/AppInfo/TenantRoutesTest.php::testNoRouteDeletesATenant (phpunit)
 - **GIVEN** `appinfo/routes.php` after this change
 - **WHEN** the tenant routes are read
 - **THEN** none SHALL use the verb `DELETE`

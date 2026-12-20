@@ -17,6 +17,7 @@ flow without a signed-in owner, and a repair step running under `occ upgrade`
 has none.
 
 #### Scenario: A template becomes a flow of its statuses
+@e2e exclude covered by tests/Unit/Service/Workflow/WorkflowTemplateFlowMigratorTest.php::testATemplateBecomesAFlowOfItsStatuses (phpunit)
 
 - **GIVEN** a template with three distinct statuses across two transitions
 - **WHEN** the migration runs

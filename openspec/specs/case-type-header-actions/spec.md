@@ -79,6 +79,7 @@ case type on its default route. A shipped case type whose actions no edge reache
 the unit suite, because OpenRegister never offers such a move and the button never appears.
 
 #### Scenario: A registration case in Beoordeling shows its three actions
+@e2e exclude covered by tests/Unit/Settings/TransitionActionsAreFlowEdgesTest.php::testARegistrationInBeoordelingOffersItsThreeActions (phpunit)
 
 - **GIVEN** the registration case type of a sole proprietorship with its shipped flow
 - **AND** a case in the status Beoordeling, read by its handler

@@ -244,6 +244,7 @@ A rule SHALL NOT answer a finding it did not make. A duplicate search that faile
 - **AND** the document, its gebruiksrechten and its files stay
 
 #### Scenario: The duplicate search of drc-003 fails
+@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testFailedDuplicateSearchRefusesAsNotVerified (phpunit)
 - **GIVEN** an objectinformatieobject nobody stored before
 - **WHEN** the duplicate search throws
 - **THEN** the create is refused with 503 and code `check-not-completed`

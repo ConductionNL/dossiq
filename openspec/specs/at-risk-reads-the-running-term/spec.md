@@ -11,6 +11,7 @@ The processing-time at-risk rows SHALL measure an open case against the term fro
 has one, and against its case type's `targetDays` otherwise.
 
 #### Scenario: A Woo request four days from its deadline
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeRowsTest.php::testAtRiskReadsTheCasesRunningTerm (phpunit)
 
 - **GIVEN** a Woo request 24 days into a 28-day term whose type's target is 56 days, listed at threshold 0.5
 - **THEN** it is listed, 4 days left, critical

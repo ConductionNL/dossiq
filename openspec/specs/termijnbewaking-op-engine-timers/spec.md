@@ -131,6 +131,7 @@ file no longer counts SHALL fail as stale, so the list only shrinks. The capabil
 knows no procedure and no case type.
 
 #### Scenario: Days left carry a sign
+@e2e exclude covered by tests/Unit/Service/Term/DayCountTest.php::testSignedCarriesTheDirection (phpunit)
 
 - **GIVEN** today and a deadline three days in the past
 - **WHEN** the days left are asked with `signed(from: today, to: deadline)`

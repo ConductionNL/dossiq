@@ -455,6 +455,7 @@ test.describe('the case type decides whether an unpaid case proceeds', () => {
 		expect(await answer.text()).toMatch(/settled first/)
 	})
 
+	// @e2e financial-integration::a-melding-does-not-wait-for-money
 	test('a melding does not wait for money', async () => {
 		// A shipped case type with a status chain and no payment rule: the
 		// throwaway `freeCaseType` has no statuses, so it offers no move to

@@ -19,6 +19,7 @@ When no number can be reserved, the system SHALL refuse with HTTP 503 and the ru
 `document-number-unavailable`, and the issuing code SHALL NOT save the document.
 
 #### Scenario: Each organisation numbers its own year
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testEachOrganisationHasItsOwnRunningNumber (phpunit)
 
 - **GIVEN** organisation A has issued `B-2026-000041` and organisation B `B-2026-000007` in the series `beschikking`
 - **WHEN** the next document of that series is issued on a case of organisation A
@@ -27,12 +28,14 @@ When no number can be reserved, the system SHALL refuse with HTTP 503 and the ru
 - **AND** on 1 January the next of either SHALL be numbered `B-<new year>-000001`
 
 #### Scenario: Two series keep two counters
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testEachSeriesHasItsOwnCounter (phpunit)
 
 - **GIVEN** an organisation that has issued `B-2026-000003` in one series
 - **WHEN** it issues the first document of another series
 - **THEN** that document SHALL be numbered `<its prefix>-2026-000001`
 
 #### Scenario: No number, no document
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testNoCounterRefusesWithAnIndeterminateStatus (phpunit)
 
 - **GIVEN** the counter cannot be reached
 - **WHEN** a document is issued
@@ -82,6 +85,8 @@ value outside what the schema allows SHALL be refused, never replaced by a defau
 capability SHALL NOT know what kind of document it numbers.
 
 #### Scenario: The same set prints the same numbers
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testNumberingTheSameSetAgainPrintsTheSameNumbers (phpunit)
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testNumbersInConfiguredOrder (phpunit)
 
 - **GIVEN** a case type whose series `exhibit` orders by `filedOn` ascending, then `title`, with prefix `X` and width 3
 - **WHEN** three documents filed on 1 March, 1 January (`Beta`) and 1 January (`Alpha`) are numbered
@@ -89,6 +94,7 @@ capability SHALL NOT know what kind of document it numbers.
 - **AND** numbering the same set again SHALL print the same numbers
 
 #### Scenario: A filename sorts like the number
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testFilename (phpunit)
 
 - **GIVEN** a document numbered 1 in a series of width 2, titled `First letter`, stored as a `.docx`
 - **WHEN** its export filename is made
@@ -105,6 +111,7 @@ number SHALL never be printed twice in one set: when two documents carry the sam
 first in order keeps it and the other is numbered as new.
 
 #### Scenario: A cited number stays with its document
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testKeepHoldsNumbersAndAppends (phpunit)
 
 - **GIVEN** a series with gap policy `keep` and documents numbered 1 and 3, number 2 having been removed
 - **WHEN** two new documents are added and the set is numbered
@@ -112,6 +119,7 @@ first in order keeps it and the other is numbered as new.
 - **AND** the new documents SHALL be numbered 4 and 5
 
 #### Scenario: Renumbering closes the gap
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSetNumbererTest.php::testRenumberLeavesNoGap (phpunit)
 
 - **GIVEN** a series with gap policy `renumber` and documents that were numbered 1 and 3
 - **WHEN** the set is numbered

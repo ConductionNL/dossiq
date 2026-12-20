@@ -2,7 +2,9 @@
   "id": "lhs-intervention",
   "title": "Landelijke Handhavingsstrategie: interventietabel",
   "version": "1.0.0",
-  "requires": [],
+  "requires": [
+    "openregister:decision-table"
+  ],
   "parts": [
     "seed"
   ],

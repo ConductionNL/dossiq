@@ -34,6 +34,7 @@ dossiq's address field SHALL be the library's CnAddressSearch, which calls PDOK 
 - **AND** dossiq SHALL keep no coordinate helper of its own
 
 #### Scenario: No direct api.pdok.nl reference remains in the file
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoDirectPdokCallInTheFrontend (phpunit)
 
 - **GIVEN** dossiq's frontend source
 - **WHEN** it is inspected
