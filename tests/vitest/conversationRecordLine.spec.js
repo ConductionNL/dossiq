@@ -42,6 +42,13 @@ describe('the line under a held conversation', () => {
 		expect(conversationWhen({ startedAt: record.startedAt }, { now, locale: 'nl' })).toBe('4 okt, 10:30')
 	})
 
+	it('falls back to the default locale for a tag Intl refuses', () => {
+		const fallback = conversationWhen(record, { now, locale: 'not a tag!' })
+		const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(record.startedAt))
+		expect(fallback.startsWith(day.replace(/\.$/, '') + ',')).toBe(true)
+		expect(fallback).toContain('10:42')
+	})
+
 	it('adds the year outside the current one', () => {
 		expect(conversationWhen({ startedAt: '2025-03-12T09:00:00' }, { now, locale: 'nl' })).toBe('12 mrt 2025, 09:00')
 	})
