@@ -308,46 +308,87 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
 	 */
 	private function openRecord(RoleLinkScope $scope, RoleLinkRequest $request): ?array {
-		$definition = $scope->definition;
-		if ($definition->opensRecord() === false) {
+		if ($scope->definition->opensRecord() === false) {
 			return null;
 		}
 
-		$objectService = $scope->location->objectService;
-		$register      = $scope->location->register;
-		$caseId        = $request->caseId;
-		$targetId      = $request->targetId;
-
-		$schema   = $this->reads()->schemaKey(key: $definition->recordSchema);
-		$existing = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			filters: [
-				$definition->recordCaseField   => $caseId,
-				$definition->recordTargetField => $targetId,
-			]
-		);
-		if ($existing !== []) {
-			return $existing[0];
+		$schema   = $this->reads()->schemaKey(key: $scope->definition->recordSchema);
+		$existing = $this->existingRecord(scope: $scope, where: ['schema' => $schema, 'caseId' => $request->caseId, 'targetId' => $request->targetId]);
+		if ($existing !== null) {
+			return $existing;
 		}
 
-		// The caller's fields, without an id or a status: the record is new and
-		// starts in its schema's initial status.
-		$record = array_diff_key($request->payload, CallerIdentity::KEYS + ['status' => true]);
-		$record[$definition->recordCaseField]   = $caseId;
-		$record[$definition->recordTargetField] = $targetId;
+		$record = $this->newRecord(scope: $scope, request: $request);
+
+		return ($this->saveRecord(scope: $scope, write: ['schema' => $schema, 'record' => $record]) ?? $record);
+	}//end openRecord()
+
+	/**
+	 * The role's record already open between the case and the target, if any.
+	 *
+	 * @param RoleLinkScope                                         $scope The object service and register, and the role.
+	 * @param array{schema: mixed, caseId: string, targetId: string} $where The record schema, the linked case and the target.
+	 *
+	 * @return array<string, mixed>|null The record, or null when none is open.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function existingRecord(RoleLinkScope $scope, array $where): ?array {
+		$existing = $this->searchObjectsAsArrays(
+			objectService: $scope->location->objectService,
+			register: $scope->location->register,
+			schema: $where['schema'],
+			filters: [
+				$scope->definition->recordCaseField   => $where['caseId'],
+				$scope->definition->recordTargetField => $where['targetId'],
+			]
+		);
+
+		return ($existing[0] ?? null);
+	}//end existingRecord()
+
+	/**
+	 * The new record: the caller's fields without an id or a status, the case, the target and the actor.
+	 *
+	 * Without an id or a status the record is new and starts in its schema's initial status.
+	 *
+	 * @param RoleLinkScope   $scope   The object service and register, and the role.
+	 * @param RoleLinkRequest $request The linked case, the target and the caller fields.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function newRecord(RoleLinkScope $scope, RoleLinkRequest $request): array {
+		$definition = $scope->definition;
+		$record     = array_diff_key($request->payload, CallerIdentity::KEYS + ['status' => true]);
+		$record[$definition->recordCaseField]   = $request->caseId;
+		$record[$definition->recordTargetField] = $request->targetId;
 		if ($definition->recordActorField !== null) {
 			$record[$definition->recordActorField] = $this->actor();
 		}
 
-		return ($this->saveObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: $record
-		) ?? $record);
-	}//end openRecord()
+		return $record;
+	}//end newRecord()
+
+	/**
+	 * Save the new record in the role's schema.
+	 *
+	 * @param RoleLinkScope                                     $scope The object service and register, and the role.
+	 * @param array{schema: mixed, record: array<string, mixed>} $write The record schema and the record.
+	 *
+	 * @return array<string, mixed>|null The saved record, or null when the store answered none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function saveRecord(RoleLinkScope $scope, array $write): ?array {
+		return $this->saveObjectAsArray(
+			objectService: $scope->location->objectService,
+			register: $scope->location->register,
+			schema: $write['schema'],
+			object: $write['record']
+		);
+	}//end saveRecord()
 
 	/**
 	 * Whether a case already holds a link for a role.
