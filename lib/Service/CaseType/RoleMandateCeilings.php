@@ -104,32 +104,70 @@ class RoleMandateCeilings {
 	 * @return string
 	 */
 	private function cellOf(string $role, ?array $known, array $acts): string {
-		if ($known === null) {
+		$authorities = $this->authoritiesOf(role: $role, known: $known, acts: $acts);
+		if ($authorities === null) {
 			return $this->l10n->t('Unknown');
+		}
+
+		return $this->ceiling(authorities: $authorities);
+	}//end cellOf()
+
+	/**
+	 * The authorities every holder of a role has for the acts; null when any of it cannot be read.
+	 *
+	 * @param string                                $role  The role, as the matrix names it.
+	 * @param array<int, array<string, mixed>>|null $known Every role, or null when they could not be read.
+	 * @param array<int, string>                    $acts  The case type's acts; empty counts every authority.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function authoritiesOf(string $role, ?array $known, array $acts): array|null {
+		if ($known === null) {
+			return null;
 		}
 
 		try {
 			$accounts = $this->holders->holdersOf(roleKeys: $this->roles->keysOf(role: $role, roles: $known));
 		} catch (RefusedException $e) {
-			return $this->l10n->t('Unknown');
+			return null;
 		}
 
+		return $this->heldByAll(accounts: $accounts, acts: $acts);
+	}//end authoritiesOf()
+
+	/**
+	 * The authorities the accounts hold that touch the acts; null when one account's mandates cannot be read.
+	 *
+	 * @param array<int, string> $accounts The accounts holding the role.
+	 * @param array<int, string> $acts     The case type's acts.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function heldByAll(array $accounts, array $acts): array|null {
 		$authorities = [];
 		foreach ($accounts as $account) {
 			$held = $this->mandates->heldBy(actor: $account);
 			if ($held === null) {
-				return $this->l10n->t('Unknown');
+				return null;
 			}
 
-			foreach ($held as $authority) {
-				if ($acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []) {
-					$authorities[] = $authority;
-				}
-			}
+			$authorities = array_merge($authorities, $this->touching(held: $held, acts: $acts));
 		}
 
-		return $this->ceiling(authorities: $authorities);
-	}//end cellOf()
+		return $authorities;
+	}//end heldByAll()
+
+	/**
+	 * The held authorities that touch one of the acts; all of them when no acts are given.
+	 *
+	 * @param array<int, array<string, mixed>> $held The authorities one account holds.
+	 * @param array<int, string>               $acts The case type's acts.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function touching(array $held, array $acts): array {
+		return array_values(array_filter($held, static fn (array $authority): bool => $acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []));
+	}//end touching()
 
 	/**
 	 * The highest ceiling of a role's authorities, worded.
