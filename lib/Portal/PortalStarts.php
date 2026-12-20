@@ -102,42 +102,14 @@ final class PortalStarts {
 	 */
 	private function action(array $caseType, array $filing): ?array {
 		$start = (array)($caseType['portalStart'] ?? []);
-		$id = trim((string)($caseType['id'] ?? ($caseType['@self']['id'] ?? '')));
-		$identifier = trim((string)($caseType['identifier'] ?? ''));
-		$label = $this->text(value: ($start['label'] ?? null));
-		$summary = $this->text(value: ($start['summary'] ?? null));
-		if ($id === '' || $identifier === '' || $label === '' || $summary === '') {
+		$head  = $this->head(caseType: $caseType, start: $start);
+		if ($head === null) {
 			return null;
 		}
 
-		$titleLabel = $this->text(value: ($start['titleLabel'] ?? null));
-		if ($titleLabel === '') {
-			$titleLabel = self::TITLE_LABEL;
-		}
-
-		$descriptionLabel = $this->text(value: ($start['descriptionLabel'] ?? null));
-		if ($descriptionLabel === '') {
-			$descriptionLabel = self::DESCRIPTION_LABEL;
-		}
-
-		$action = [
-			'id' => self::idOf(identifier: $identifier),
-			'type' => 'create',
-			'label' => $label,
-			'summary' => $summary,
-			...$filing,
-			'fields' => ['title', 'description', 'attachments'],
-			// Stamped server-side, like every filing's.
-			'defaults' => ['caseType' => $id, 'intakeChannel' => 'website'],
-			'requiredFields' => ['title'],
-			'fieldConfigs' => [
-				'title' => ['label' => $titleLabel],
-				'description' => ['label' => $descriptionLabel, 'size' => 'large'],
-				'attachments' => ['label' => 'Stukken die u meestuurt'],
-			],
-			'successMessage' => 'Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken.',
-		];
-		$action = $this->withOwnForm(action: $action, start: $start);
+		$head['titleLabel']       = $this->labelOr(value: $this->text(value: ($start['titleLabel'] ?? null)), fallback: self::TITLE_LABEL);
+		$head['descriptionLabel'] = $this->labelOr(value: $this->text(value: ($start['descriptionLabel'] ?? null)), fallback: self::DESCRIPTION_LABEL);
+		$action = $this->withOwnForm(action: $this->baseAction(head: $head, filing: $filing), start: $start);
 		$theme  = (new CaseTypeTheme())->themeOf(caseType: $caseType);
 		if ($theme !== null) {
 			$action['theme'] = $theme;
@@ -145,6 +117,83 @@ final class PortalStarts {
 
 		return $action + $this->iconOf(start: $start);
 	}//end action()
+
+	/**
+	 * The id, identifier, label and summary of a case type's start, or null when one is empty.
+	 *
+	 * @param array<string, mixed> $caseType The case type row.
+	 * @param array<string, mixed> $start    The case type's portalStart.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function head(array $caseType, array $start): ?array {
+		$head = [
+			'id'         => trim((string)($caseType['id'] ?? ($caseType['@self']['id'] ?? ''))),
+			'identifier' => trim((string)($caseType['identifier'] ?? '')),
+			'label'      => $this->text(value: ($start['label'] ?? null)),
+			'summary'    => $this->text(value: ($start['summary'] ?? null)),
+		];
+		if (in_array('', $head, true) === true) {
+			return null;
+		}
+
+		return $head;
+	}//end head()
+
+	/**
+	 * The default create action: title, description and attachments.
+	 *
+	 * @param array<string, string> $head   The id, identifier, label, summary and the two field labels.
+	 * @param array<string, mixed>  $filing What every resident filing shares.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function baseAction(array $head, array $filing): array {
+		return [
+			'id' => self::idOf(identifier: $head['identifier']),
+			'type' => 'create',
+			'label' => $head['label'],
+			'summary' => $head['summary'],
+			...$filing,
+			'fields' => ['title', 'description', 'attachments'],
+			// Stamped server-side, like every filing's.
+			'defaults' => ['caseType' => $head['id'], 'intakeChannel' => 'website'],
+			'requiredFields' => ['title'],
+			'fieldConfigs' => $this->baseFieldConfigs(head: $head),
+			'successMessage' => 'Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken.',
+		];
+	}//end baseAction()
+
+	/**
+	 * The words of the default form's three fields.
+	 *
+	 * @param array<string, string> $head The head with the two field labels.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private function baseFieldConfigs(array $head): array {
+		return [
+			'title' => ['label' => $head['titleLabel']],
+			'description' => ['label' => $head['descriptionLabel'], 'size' => 'large'],
+			'attachments' => ['label' => 'Stukken die u meestuurt'],
+		];
+	}//end baseFieldConfigs()
+
+	/**
+	 * A label the case type names, or the fallback when it names nothing.
+	 *
+	 * @param string $value    The label the case type names, trimmed.
+	 * @param string $fallback The label when it names nothing.
+	 *
+	 * @return string
+	 */
+	private function labelOr(string $value, string $fallback): string {
+		if ($value === '') {
+			return $fallback;
+		}
+
+		return $value;
+	}//end labelOr()
 
 	/**
 	 * The action with the case type's own form, when `portalStart.form` declares
@@ -167,9 +216,25 @@ final class PortalStarts {
 			return $action;
 		}
 
-		$fields = $form['fields'];
+		$action = $this->withFormParts(action: $action, form: $form);
+		$action = $this->withFormTexts(action: $action, form: $form);
+		if (is_array($form['defaults'] ?? null) === true) {
+			$action['defaults'] = array_merge($form['defaults'], $action['defaults']);
+		}
 
-		$action['fields']         = array_values($fields);
+		return $action;
+	}//end withOwnForm()
+
+	/**
+	 * The action with the form's fields and the parts it may carry over.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 * @param array<string, mixed> $form   The case type's `portalStart.form`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withFormParts(array $action, array $form): array {
+		$action['fields']         = array_values($form['fields']);
 		$action['requiredFields'] = [];
 		$action['fieldConfigs']   = [];
 		foreach (self::FORM_KEYS as $key) {
@@ -178,6 +243,18 @@ final class PortalStarts {
 			}
 		}
 
+		return $action;
+	}//end withFormParts()
+
+	/**
+	 * The action with the form's own submit label and success message.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 * @param array<string, mixed> $form   The case type's `portalStart.form`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withFormTexts(array $action, array $form): array {
 		foreach (['submitLabel', 'successMessage'] as $key) {
 			$text = $this->text(value: ($form[$key] ?? null));
 			if ($text !== '') {
@@ -185,12 +262,8 @@ final class PortalStarts {
 			}
 		}
 
-		if (is_array($form['defaults'] ?? null) === true) {
-			$action['defaults'] = array_merge($form['defaults'], $action['defaults']);
-		}
-
 		return $action;
-	}//end withOwnForm()
+	}//end withFormTexts()
 
 	/**
 	 * Whether a value is a non-empty list of field names.
