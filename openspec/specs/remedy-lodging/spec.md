@@ -11,6 +11,7 @@ The case lifecycle menu offers the legal remedies the case type declares, and lo
 and description the case type gives it, `available: false` and a reason until a decision of the case was made known.
 
 #### Scenario: Before the decision
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseRemedyChoicesTest.php::testTheObjectionWaitsForADecisionMadeKnown (phpunit)
 
 - **GIVEN** a Woo request without a decision made known
 - **THEN** `remedies` holds `objection`, "Bezwaar registreren", not available, with the reason

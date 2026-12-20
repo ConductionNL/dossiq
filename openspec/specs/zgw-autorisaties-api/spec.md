@@ -103,6 +103,7 @@ Every AC endpoint SHALL call `ZgwService::validateJwtAuth()` before performing a
 - **THEN** the response SHALL be `401` with `code: "not_authenticated"`
 
 #### Scenario: ConsumerMapper unavailable degrades to 503
+@e2e exclude covered by tests/Unit/Controller/AcControllerCharacterisationTest.php::testIndexWithoutMapperIsUnavailable (phpunit)
 - **GIVEN** a valid JWT but no `ConsumerMapper` injected
 - **WHEN** any AC endpoint (other than the `show('consumer')` alias) is invoked
 - **THEN** the response SHALL be `503` with `detail: "Consumer service not available"`
