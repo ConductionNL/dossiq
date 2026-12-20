@@ -204,13 +204,12 @@ class ReceiptMoment {
 	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-draft-case-must-not-be-treated-as-received
 	 */
 	public function receivedObject(Event $event, string $for): ?array {
-		$isCreate = ($event instanceof ObjectCreatedEvent);
 		if ($this->isReceipt(event: $event) === false) {
 			return null;
 		}
 
-		$object = $event->getObject();
-		if ($isCreate === true && $this->isDraft(object: $object) === true) {
+		$object = $this->receivedFrom(event: $event);
+		if ($object === null) {
 			return null;
 		}
 
@@ -218,19 +217,35 @@ class ReceiptMoment {
 	}//end receivedObject()
 
 	/**
-	 * Whether an event can be a receipt: a create or an activation that carries its object.
+	 * Whether an event can be a receipt: a create or an activation.
 	 *
 	 * @param Event $event The event.
 	 *
 	 * @return bool True when it can.
 	 */
 	private function isReceipt(Event $event): bool {
-		if ($event instanceof ObjectCreatedEvent === false && $this->isActivation(event: $event) === false) {
-			return false;
+		return $event instanceof ObjectCreatedEvent || $this->isActivation(event: $event) === true;
+	}//end isReceipt()
+
+	/**
+	 * The object a receipt event carries; null when it carries none or creates a draft.
+	 *
+	 * @param Event $event A create or an activation.
+	 *
+	 * @return mixed The object, or null.
+	 */
+	private function receivedFrom(Event $event): mixed {
+		if (method_exists($event, 'getObject') === false) {
+			return null;
 		}
 
-		return method_exists($event, 'getObject') === true;
-	}//end isReceipt()
+		$object = $event->getObject();
+		if ($event instanceof ObjectCreatedEvent && $this->isDraft(object: $object) === true) {
+			return null;
+		}
+
+		return $object;
+	}//end receivedFrom()
 
 	/**
 	 * The serialised object, when this is the listener's first receipt of it.
