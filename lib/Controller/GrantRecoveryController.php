@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\RecoveryImposeGuard;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCP\AppFramework\Controller;
@@ -35,7 +36,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Imposes a recovery a grant settlement proposed.
@@ -51,18 +51,20 @@ class GrantRecoveryController extends Controller {
 	 *
 	 * @param IRequest              $request         The request.
 	 * @param TerugvorderingService $recoveryService The recovery service.
-	 * @param IUserSession          $userSession     The user session.
+	 * @param RecoveryImposeGuard   $imposeGuard     Refuses a caller who may not impose the recovery.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly TerugvorderingService $recoveryService,
-		private readonly IUserSession $userSession,
+		private readonly RecoveryImposeGuard $imposeGuard,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
 	 * Impose a recovery the settlement proposed (the manager approves the draft).
+	 *
+	 * Only an admin or a caller who handles the case of the recovery may impose it.
 	 *
 	 * @param string $recoveryId The terugvordering id.
 	 *
@@ -72,8 +74,9 @@ class GrantRecoveryController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function impose(string $recoveryId): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Authenticatie vereist'], Http::STATUS_UNAUTHORIZED);
+		$refusal = $this->imposeGuard->refusal(recoveryId: $recoveryId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {

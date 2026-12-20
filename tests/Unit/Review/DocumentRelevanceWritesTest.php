@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Review\RelevanceReading
  */
 class DocumentRelevanceWritesTest extends TestCase {
 

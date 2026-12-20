@@ -74,6 +74,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses   \OCA\Dossiq\Service\CaseFieldWriter
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class BoundFormsRegistrationTest extends TestCase {
 

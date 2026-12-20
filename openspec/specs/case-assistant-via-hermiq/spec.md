@@ -50,6 +50,7 @@ to an unauthorized or context-less Hermiq call.
 - **THEN** the system MUST return 404 and MUST NOT call Hermiq
 
 #### Scenario: OpenRegister is unavailable
+@e2e exclude covered by tests/Unit/Service/Assistant/CaseAssistantServiceTest.php::testOpenRegisterUnavailableReturns404 (phpunit)
 - **GIVEN** the OpenRegister app is unavailable
 - **WHEN** a user posts a converse request
 - **THEN** the system MUST return the same 404 — refusal, not a context-less
@@ -112,6 +113,7 @@ keyboard affordance or a typed format in its contract.
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for speech recognition code
 - **THEN** none SHALL be found
+- @e2e exclude covered by tests/Unit/Architecture/DeclaredToolAssumesNoTypingTest.php::testDossiqShipsNoRecogniser (phpunit)
 
 #### Scenario: a tool that assumes typing fails the build
 

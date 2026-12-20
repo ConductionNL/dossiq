@@ -167,7 +167,7 @@ describe('the receipt confirmation card footnote', () => {
 			'If the confirmation went outside dossiq, record it with Record confirmation of receipt, under More.',
 		)
 		expect(nl[card.content.footnote]).toBe(
-			'Ging de bevestiging buiten dossiq om, dan legt u hem vast met Ontvangst bevestigd vastleggen, onder Meer.',
+			'Ging de bevestiging buiten dossiq om, dan leg je hem vast met Ontvangst bevestigd vastleggen, onder Meer.',
 		)
 	})
 })

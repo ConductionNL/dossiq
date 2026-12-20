@@ -53,6 +53,7 @@ and `endDateCalculated` SHALL be computed in the same mode, so the two
 agree at day granularity.
 
 #### Scenario: A working-day term skips the weekend
+@e2e exclude covered by tests/Unit/Service/Term/WorkingDayRollTest.php::testAWorkingDayTermSkipsTheWeekend (phpunit)
 
 - **GIVEN** a definition of 5 `workingDays` and a case started on a Thursday
 - **WHEN** the instance is created
@@ -213,6 +214,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the same SHALL hold when an unused remainder is taken off
 
 #### Scenario: A term without the roll is unchanged
+@e2e exclude covered by tests/Unit/Service/TermijnTimerRollTest.php::testATermWithoutTheRollIsUnchanged (phpunit)
 
 - **GIVEN** a definition with `rollToWorkingDay` false
 - **WHEN** any of the three paths computes a date
@@ -242,6 +244,7 @@ change that will take the file. An entry without a named owner SHALL NOT
 be accepted.
 
 #### Scenario: A new statutory path without the calendar fails
+@e2e exclude covered by tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testANewStatutoryPathWithoutTheCalendarFails (phpunit)
 
 - **GIVEN** a service that computes a beslistermijn with `modify('+N days')`
 - **WHEN** the test runs
@@ -318,6 +321,7 @@ case's term SHALL be recorded on the case.
 - **AND** the explanation SHALL not depend on the configuration as it stands now
 
 #### Scenario: Priority resolves a shorter lead time
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testPriorityResolvesAShorterLeadTime (phpunit)
 
 - **GIVEN** a service declaring a shorter term for urgent cases
 - **WHEN** a case derives the priority urgent through REQ-PRI-02

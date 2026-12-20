@@ -34,20 +34,6 @@ use PHPUnit\Framework\TestCase;
 final class CaseChangeGateTest extends TestCase {
 
 	/**
-	 * A caller the guard refuses is stopped with the guard's exception.
-	 *
-	 * @return void
-	 */
-	public function testARefusedCallerIsStopped(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('not yours'));
-
-		$this->expectException(exception: OCSForbiddenException::class);
-
-		(new CaseChangeGate(caseAccessGuard: $guard))->requireChange(caseId: 'c-1', user: $this->createMock(originalClassName: IUser::class));
-	}//end testARefusedCallerIsStopped()
-
-	/**
 	 * For a plain controller the refusal is a 403 answer, and an allowed caller gets none.
 	 *
 	 * @return void

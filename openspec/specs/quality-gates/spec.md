@@ -135,6 +135,7 @@ a site, and when the count exceeds the recorded ceiling. Each entry SHALL
 name its class: `refusal`, `degradation` or `read-miss`.
 
 #### Scenario: A new swallowing catch fails the build
+@e2e exclude covered by tests/Unit/Architecture/ServiceCatchReturnsNullTest.php::testANewSwallowingCatchFailsTheBuild (phpunit)
 
 - **GIVEN** a service method with a new `catch (\Throwable) { return null; }`
 - **WHEN** the structural test runs

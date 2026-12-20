@@ -91,6 +91,7 @@ When the advice request moves from `assigned` to `in-deliberation`, the independ
 The panel check MUST answer unverifiable, never independent, when no object store is available. The advice transition MUST mark its save under the stored advice request's own id, read after the request is loaded, so the guard recognises the transition whatever id form the caller used.
 
 #### Scenario: no object store
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testNoObjectStoreRefusesThePanel (phpunit)
 - **GIVEN** no object store is available
 - **WHEN** the panel check runs for a panel
 - **THEN** the verdict is unverifiable, with no conflicting member
@@ -124,6 +125,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** the request's trail holds an `independence-check-unverifiable` entry with no conflicting member
 
 #### Scenario: an independent panel starts deliberating
+@e2e exclude covered by tests/Unit/Service/Objection/AdvisoryCommitteeDeliberationStartTest.php::testAnIndependentPanelPasses (phpunit)
 - **GIVEN** an advice request in `assigned` with a panel that took no part in the contested decision
 - **WHEN** a handler moves the request to `in-deliberation`
 - **THEN** the write is saved
@@ -161,6 +163,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** the `independence-check-unverifiable` entry is logged in full
 
 #### Scenario: a create in deliberation without an objection is refused
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testCreatingIntoDeliberationWithoutAnObjectionIsRefused (phpunit)
 - **WHEN** a client creates an advice request with `status: in-deliberation`, a panel and an empty `bezwaar`
 - **THEN** OpenRegister refuses the create as unverifiable
 - **AND** no advice request is saved
@@ -185,6 +188,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the blank member is not matched and the panel is independent
 
 #### Scenario: authors and members are compared trimmed
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testAuthorsAndMembersAreComparedTrimmed (phpunit)
 - **GIVEN** a contested primair besluit whose `decidedBy` is `"p.janssen "`
 - **WHEN** the panel check runs for a panel with `p.janssen`
 - **THEN** the verdict names `p.janssen` as the conflicting member
@@ -227,18 +231,21 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the panel check does not run and the request is saved
 
 #### Scenario: a panel change during deliberation runs the check again
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testAPanelChangeDuringDeliberationRunsTheCheckAgain (phpunit)
 - **GIVEN** an advice request in `in-deliberation` with an independent panel
 - **WHEN** a client replaces the panel with one that holds the author of the contested decision
 - **THEN** OpenRegister refuses the write with the conflict reason
 - **AND** the request keeps its old panel
 
 #### Scenario: an objection change during deliberation runs the check again
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testAnObjectionChangeDuringDeliberationRunsTheCheckAgain (phpunit)
 - **GIVEN** an advice request in `in-deliberation`
 - **WHEN** a client points `bezwaar` at another objection, or empties it
 - **THEN** the panel check runs on the new objection
 - **AND** a refusal, or a check that fails, stops the write
 
 #### Scenario: other edits during deliberation are not checked
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testTheBackfillAndOtherEditsDuringDeliberationAreNotChecked (phpunit)
 - **GIVEN** an advice request in `in-deliberation`
 - **WHEN** a handler edits its advice text, or the objection backfill copies `objectionProceeding` into `bezwaar`
 - **THEN** the panel check does not run and the write is saved
@@ -262,11 +269,13 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 - **AND** the request stays in `in-deliberation`
 
 #### Scenario: the committee issues its advice
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACommitteeMemberIssuesTheAdvice (phpunit)
 - **GIVEN** an advice request in `in-deliberation` with the required advice fields
 - **WHEN** `transitionAdviceStatus()` moves it to `advice-issued`
 - **THEN** the write is saved
 
 #### Scenario: an edit after the advice
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testAnEditAfterTheAdviceIsSaved (phpunit)
 - **GIVEN** an advice request in `advice-issued`
 - **WHEN** a client edits its advice text without changing the status
 - **THEN** the write is saved

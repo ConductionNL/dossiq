@@ -20,6 +20,7 @@ would leave case sharing without the permission default it reads, and would do
 so silently.
 
 #### Scenario: The case-sharing fields survive
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testTheCaseSharingFieldsSurvive (phpunit)
 
 - **GIVEN** a partner carrying a default permission level and a quality score
 - **WHEN** it is migrated
@@ -47,6 +48,7 @@ the row. Inferring it later from which app wrote it is not something the data
 supports.
 
 #### Scenario: A migrated partner is not a local tenant
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testAMigratedPartnerIsNotALocalTenant (phpunit)
 
 - **GIVEN** a migrated partner
 - **THEN** it MUST NOT be marked as a local tenant
@@ -62,17 +64,20 @@ still: two partners sharing a name derive one slug, and the second is then
 skipped as already migrated, silently merging two organisations into one.
 
 #### Scenario: A second run creates nothing
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testASecondRunCreatesNothing (phpunit)
 
 - **GIVEN** a partner already migrated
 - **WHEN** the migration runs again
 - **THEN** it MUST skip that partner and create no second Organisation
 
 #### Scenario: A partner with no slug still migrates
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testAPartnerWithNoSlugStillMigrates (phpunit)
 
 - **GIVEN** a partner row carrying no slug
 - **THEN** it MUST migrate, taking a slug derived from its id
 
 #### Scenario: A partner with no id is refused
+@e2e exclude covered by tests/Unit/Service/PartnerMigrationServiceTest.php::testARowWithNoIdIsRefused (phpunit)
 
 - **GIVEN** a partner row carrying no id
 - **THEN** the migration MUST refuse it and report it as failed, because the

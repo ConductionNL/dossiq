@@ -64,7 +64,7 @@ page because the stock index base-filter resolves only `@route.*` tokens, not
 the `@me` current-user token; the wrapper injects the resolved uid.
 
 #### Scenario: View assigned cases
-list contents are not assertable without pre-seeded per-user data.
+@e2e tests/e2e/my-work-assigned-cases.spec.ts
 
 - GIVEN user "Jan" is `assignee` on 3 cases and on 0 other cases
 - WHEN Jan navigates to "My Work"
@@ -127,6 +127,7 @@ index empty state (provided by `CnIndexPage`) rather than an error or a blank
 page.
 
 #### Scenario: No assigned cases
+@e2e tests/e2e/my-work-assigned-cases.spec.ts
 - GIVEN the current user is the assignee on no cases
 - WHEN they navigate to "My Work"
 - THEN the system MUST display the index empty state and MUST NOT error
@@ -264,6 +265,7 @@ notification preferences.
 - **THEN** they SHALL receive one message naming those four
 
 #### Scenario: an empty queue sends nothing
+@e2e exclude covered by tests/Unit/BackgroundJob/DailyDigestJobTest.php::testAnEmptyQueueSendsNothing (phpunit)
 @e2e tests/e2e/one-personal-queue.spec.ts
 
 - **GIVEN** a handler with an empty queue

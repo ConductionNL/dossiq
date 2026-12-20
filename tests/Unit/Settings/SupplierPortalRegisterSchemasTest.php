@@ -49,6 +49,10 @@ class SupplierPortalRegisterSchemasTest extends TestCase {
 	public function testSupplierMessageIsWriteOnce(): void {
 		$msg = $this->register['components']['schemas']['supplierMessage'] ?? [];
 		$this->assertTrue(($msg['x-insert-only'] ?? false), 'supplierMessage must be write-once');
+
+		foreach (['direction', 'body', 'attachmentRefs', 'sentBy', 'sentAt'] as $field) {
+			$this->assertArrayHasKey(key: $field, array: ($msg['properties'] ?? []), message: "supplierMessage declares {$field}");
+		}
 	}
 
 	/**

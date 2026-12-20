@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
 /**
  * One task, by uuid, and the identity acting on it; null when the system acts.
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class TaskActorRef {
 

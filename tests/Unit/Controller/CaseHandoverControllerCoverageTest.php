@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCA\Dossiq\Controller\CaseHandoverController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
@@ -105,7 +106,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandoverThatBreaksIsLoggedAndAnsweredAsFailed(): void {
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->body = ['team' => 'toezicht', 'reason' => 'handhaving'];
 		$this->transfers->method('handToTeam')->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects(self::once())
@@ -127,7 +128,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWithoutCaseAccessCannotAccept(): void {
-		$this->guard->method('allowsHandle')->willReturn(false);
+		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->transfers->expects(self::never())->method('acceptHandover');
 
 		$response = $this->controller()->accept(caseId: 'case-1', transferId: 't-1');
@@ -142,7 +143,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedAcceptKeepsItsRule(): void {
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->transfers->method('acceptHandover')->willThrowException(
 			new RefusedException(rule: 'already-settled', sentence: '', status: RefusedException::STATUS_REFUSED)
 		);
@@ -159,7 +160,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptThatBreaksIsAnsweredAsFailed(): void {
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->transfers->method('acceptHandover')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects(self::once())->method('error')->with('CaseHandoverController: accept failed', self::anything());
 
@@ -175,7 +176,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWithoutCaseAccessCannotRefuse(): void {
-		$this->guard->method('allowsHandle')->willReturn(false);
+		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->body = ['reason' => 'niet van ons'];
 		$this->transfers->expects(self::never())->method('refuseHandover');
 
@@ -191,7 +192,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedSendBackKeepsItsRule(): void {
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->body = ['reason' => 'niet van ons'];
 		$this->transfers->method('refuseHandover')->willThrowException(
 			new RefusedException(rule: 'already-settled', sentence: '', status: RefusedException::STATUS_REFUSED)
@@ -209,7 +210,7 @@ class CaseHandoverControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testASendBackThatBreaksIsAnsweredAsFailed(): void {
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->body = ['reason' => 'niet van ons'];
 		$this->transfers->method('refuseHandover')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects(self::once())->method('error')->with('CaseHandoverController: refuse failed', self::anything());

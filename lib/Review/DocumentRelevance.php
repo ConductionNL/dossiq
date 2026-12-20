@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Review;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface;
@@ -159,12 +158,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public static function relevanceOf(array $reviews, string $documentRef): string {
-		$relevance = (string)(($reviews[$documentRef] ?? [])['relevance'] ?? self::UNMARKED);
-		if (in_array($relevance, self::RELEVANCES, true) === false) {
-			return self::UNMARKED;
-		}
-
-		return $relevance;
+		return (new RelevanceReading())->relevanceOf(reviews: $reviews, documentRef: $documentRef);
 	}//end relevanceOf()
 
 	/**
@@ -211,35 +205,9 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 			$reviews = $this->forCase(caseId: $caseId);
 		}
 
-		return $this->outstandingIn(documentIds: $documentIds, known: ['available' => $available, 'reviews' => $reviews, 'assessed' => $assessed]);
+		$known = ['available' => $available, 'reviews' => $reviews, 'assessed' => $assessed];
+		return (new RelevanceReading())->among(documentIds: $documentIds, known: $known);
 	}//end outstanding()
-
-	/**
-	 * The documents still unmarked, or in scope without a verdict.
-	 *
-	 * @param array<int, int|string> $documentIds The case's documents.
-	 * @param array<string, mixed>   $known       Whether reviews can be read (`available`), the case's reviews
-	 *                                            (`reviews`) and the assessed documents as keys (`assessed`).
-	 *
-	 * @return list<string> The outstanding document ids.
-	 */
-	private function outstandingIn(array $documentIds, array $known): array {
-		$outstanding = [];
-		foreach ($documentIds as $docId) {
-			$docId = (string)$docId;
-			$relevance = self::IN_SCOPE;
-			if ($known['available'] === true) {
-				$relevance = self::relevanceOf(reviews: $known['reviews'], documentRef: $docId);
-			}
-
-			$needsVerdict = ($relevance === self::IN_SCOPE && isset($known['assessed'][$docId]) === false);
-			if ($relevance === self::UNMARKED || $needsVerdict === true) {
-				$outstanding[] = $docId;
-			}
-		}
-
-		return $outstanding;
-	}//end outstandingIn()
 
 	/**
 	 * A reviewer marks a document's relevance. Changing a rule's marking records the rule as overturned.
@@ -331,7 +299,7 @@ class DocumentRelevance implements DocumentRelevanceInterface {
 		$review['relevance'] = $mark['relevance'];
 		$review['relevanceSource'] = 'reviewer';
 		$review['markedBy'] = $mark['userId'];
-		$review['markedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$review['markedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 
 		return $review;
 	}//end stamped()

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Which special right a group is given, and what it is narrowed to.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class SpecialRightGrant {
 	/**
@@ -49,7 +49,7 @@ final class SpecialRightGrant {
 	 *
 	 * @return string|array{group: string, register?: string, schemas?: array<int, string>} The entry.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function entry(): string|array {
 		if ($this->register === null && $this->schemas === null) {

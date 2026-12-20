@@ -42,8 +42,6 @@ use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\Dossiq\Support\OptionalService;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -99,8 +97,8 @@ class CaseLegalHoldListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	public function handle(Event $event): void {
-		$created = ($event instanceof ObjectCreatedEvent);
-		if ($created === false && ($event instanceof ObjectUpdatedEvent) === false) {
+		$created = (new EventObjectPayload())->createdOrUpdated(event: $event);
+		if ($created === null) {
 			return;
 		}
 

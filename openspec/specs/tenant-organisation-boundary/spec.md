@@ -47,6 +47,7 @@ organisation SHALL be let through, as on a single-tenant install.
 - **THEN** the answer SHALL be HTTP 403
 
 #### Scenario: A platform admin is not refused
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAPlatformAdminIsNotRefused (phpunit)
 - **GIVEN** a platform admin whose active organisation is suspended
 - **WHEN** the admin calls the same route
 - **THEN** the request SHALL be let through
@@ -97,6 +98,7 @@ Once a person recorded `unmigrated = 0` (7 Dec 2026, the demo host), `TenantMigr
 `TenantMigrationService`.
 
 #### Scenario: Nothing under lib names the migration
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoClassUnderLibNamesTenantMigrationService (phpunit)
 - **GIVEN** development after task 6.4
 - **WHEN** the files under `lib/` and `appinfo/info.xml` are read
 - **THEN** no file SHALL name `TenantMigrationService`

@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Middleware;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
@@ -92,7 +92,7 @@ class MandateValidationMiddleware extends Middleware {
 	 * @param TenantContextInterface $context Tenant context.
 	 * @param TenantAuthenticationServiceInterface $authService Auth service.
 	 * @param TenantServiceInterface $tenantService Platform admin check.
-	 * @param TenantAuditTrailServiceInterface $auditTrail Writes each decision to the tenant's audit trail.
+	 * @param TenantAuditLogServiceInterface $auditTrail Writes each decision to the tenant's audit trail.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -100,7 +100,7 @@ class MandateValidationMiddleware extends Middleware {
 		private readonly TenantContextInterface $context,
 		private readonly TenantAuthenticationServiceInterface $authService,
 		private readonly TenantServiceInterface $tenantService,
-		private readonly TenantAuditTrailServiceInterface $auditTrail,
+		private readonly TenantAuditLogServiceInterface $auditTrail,
 	) {
 	}//end __construct()
 

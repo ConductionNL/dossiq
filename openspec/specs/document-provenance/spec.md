@@ -44,5 +44,6 @@ a filter's options.
 - **THEN** the selection SHALL be b alone
 
 #### Scenario: An unknown filter field
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/CaseDocumentProvenanceTest.php::testAFilterOnAnUnknownFieldIsRefused (phpunit)
 - **WHEN** the documents are selected with a filter on `department`
 - **THEN** the selection SHALL be refused

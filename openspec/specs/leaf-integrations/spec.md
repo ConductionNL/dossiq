@@ -143,6 +143,7 @@ The case SHALL be written through OpenRegister's form submit with the case type'
 - **THEN** the case SHALL be written through OpenRegister's form submit with that mapping
 
 #### Scenario: Without the form submit the mapped answers are saved
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testWithoutTheFormSubmitTheMappedAnswersAreSaved (phpunit)
 
 - **GIVEN** an OpenRegister without the form submit
 - **WHEN** a citizen submits a bound form
@@ -153,6 +154,7 @@ The case SHALL be written through OpenRegister's form submit with the case type'
 The service MUST re-check the form hash on every row the store hands back, rather than trusting the filter. A store that does not recognise a filter key answers the whole register, confidently and with no error, and the first row of that answer would open a case of a type nobody bound.
 
 #### Scenario: A store that ignores the filter opens nothing
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testAStoreThatIgnoresTheFilterOpensNothing (phpunit)
 
 - **GIVEN** a store that answers the whole register when asked for one form hash
 - **WHEN** a form bound by no caseType receives a submission

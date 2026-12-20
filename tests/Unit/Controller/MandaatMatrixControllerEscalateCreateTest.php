@@ -3,10 +3,9 @@
 /**
  * MandaatMatrixController::escalateCreate() unit tests.
  *
- * `MandaatEscalatieService::createEscalatie()` was fully implemented by
- * mandaat-matrix-03 and reachable from nowhere: the controller injected the
- * service and exposed only approve/reject, so an escalation could be resolved
- * but never opened. These tests pin the endpoint that closes that gap.
+ * Mandaat-matrix-03 could resolve an escalation but never open one: the
+ * controller exposed only approve/reject. These tests pin the endpoint that
+ * closes that gap (it opens escalations through CaseMandates::escalate()).
  *
  * The load-bearing assertion is `testInitiatorComesFromTheSessionNotTheBody`:
  * `initiatorId` is the identity the escalation is recorded against, and a

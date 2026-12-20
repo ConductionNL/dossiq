@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use DateTime;
  * Built from its two parts — audience and selection — and flattened onto one
  * property per filter the spec names, so every predicate reads one field.
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class TaskInboxCriteria {
 
@@ -201,8 +201,7 @@ final class TaskInboxCriteria {
 	 * @param TaskInboxAudience       $audience  The caller and the scope of the read.
 	 * @param TaskInboxSelection|null $selection The filters, due window, anchor and sort; the defaults when null.
 	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		TaskInboxAudience $audience,
@@ -251,7 +250,7 @@ final class TaskInboxCriteria {
 	 *
 	 * @return array<int, string> The names, without duplicates.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function assigneeNames(): array {
 		$names = [$this->uid, 'user:' . $this->uid];

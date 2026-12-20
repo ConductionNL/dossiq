@@ -83,6 +83,7 @@ A rename of the file SHALL update `bestandsnaam` and, when `titel` still equals 
 An `informatieobject` created through the DRC API with `inhoud` before any `zaakinformatieobject` names a case SHALL keep its file in the record's own folder. When the first `zaakinformatieobject` for it is created, the file SHALL move into that case's folder and the record SHALL keep its `fileId`. A later join to another case SHALL not move the file.
 
 #### Scenario: The first join moves the file
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testTheFirstJoinMovesAnApiFirstFileIntoTheCase (phpunit)
 
 - **GIVEN** an `informatieobject` created through the DRC API with `inhoud`, its file in the record's own folder
 - **WHEN** a `zaakinformatieobject` joins it to case A
@@ -90,6 +91,7 @@ An `informatieobject` created through the DRC API with `inhoud` before any `zaak
 - **AND** the record's own folder SHALL no longer hold it
 
 #### Scenario: A second join leaves the file where it is
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testASecondJoinLeavesTheFileWhereItIs (phpunit)
 
 - **GIVEN** that document joined to case A
 - **WHEN** a `zaakinformatieobject` joins it to case B

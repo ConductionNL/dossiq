@@ -89,7 +89,7 @@ describe('the board lines under card titles', () => {
 		[
 			() =>
 				findWidget(page(simple, 'MyWorkHome') || simple, 'archival-reviews'),
-			'Archiefbesluiten die op uw handtekening wachten',
+			'Archiefbesluiten die op je handtekening wachten',
 		],
 	])("card %# reads the board's line", (card, line) => {
 		expect(nl[card().subtitle]).toBe(line)

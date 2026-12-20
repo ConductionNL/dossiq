@@ -41,7 +41,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class CaseDeadlineFollowsTermListenerTest extends TestCase {
 

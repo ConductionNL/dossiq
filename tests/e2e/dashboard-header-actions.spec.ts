@@ -66,7 +66,7 @@ async function openDashboard(page: Page): Promise<Set<string>> {
 			.or(page.getByRole('heading', { name: 'Dashboard' }))
 			.first(),
 	).toBeVisible({ timeout: 30_000 })
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('load')
 	page.off('request', listener)
 
 	return reads

@@ -126,6 +126,66 @@
       "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
       "propertyType": "string",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "f24e79f4-1d1b-589d-a702-5dcb9fde9862",
+      "name": "repository",
+      "definition": "Repository",
+      "description": "De repository van het gekoppelde issue, eigenaar/naam",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "5d1aa06a-2140-5700-8a16-a04def31947e",
+      "name": "issueNummer",
+      "definition": "Issuenummer",
+      "description": "Het nummer van het gekoppelde issue in de repository",
+      "propertyType": "integer",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "883c7e24-48e2-539d-9152-27d54e15d567",
+      "name": "issueUrl",
+      "definition": "Issue-URL",
+      "description": "De link naar het gekoppelde issue",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "7e6ae187-97c7-5866-bc6d-35a0d3a2fd44",
+      "name": "trackerStatus",
+      "definition": "Status in de tracker",
+      "description": "De status van het gekoppelde issue: open of gesloten",
+      "propertyType": "enum",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "enumValues": [
+        "open",
+        "gesloten"
+      ]
+    },
+    {
+      "id": "5476cb3e-73df-5de1-89a9-3843b3015e0a",
+      "name": "labels",
+      "definition": "Labels",
+      "description": "De labels van het gekoppelde issue",
+      "propertyType": "array",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "c5635f68-9e56-5446-ac7e-a7b3c50ee210",
+      "name": "toegewezen",
+      "definition": "Toegewezen",
+      "description": "Wie het gekoppelde issue toegewezen heeft (Nextcloud-gebruikers of logins)",
+      "propertyType": "array",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "2e2ca972-e090-59a3-91b5-dc9ea9b0811a",
+      "name": "mijlpaal",
+      "definition": "Mijlpaal",
+      "description": "De mijlpaal van het gekoppelde issue",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
     }
   ],
   "statusTypes": [
@@ -160,7 +220,7 @@
       "order": 2,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
-      "colour": "purple",
+      "colour": "blue-light",
       "role": "in-progress"
     },
     {
@@ -177,7 +237,7 @@
       "order": 3,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
-      "colour": "orange",
+      "colour": "purple",
       "role": "in-progress"
     },
     {

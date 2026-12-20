@@ -54,6 +54,8 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class CaseInheritedDeadlineListenerTest extends TestCase {
 

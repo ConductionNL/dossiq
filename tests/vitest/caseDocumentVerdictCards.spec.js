@@ -138,7 +138,7 @@ describe('the Files card on a case type that reviews its documents', () => {
 		const [entry] = files.subtitle
 		expect(entry.when).toEqual(REVIEWED)
 		expect(nl[entry.text]).toBe(
-			'Per document beoordelen of het openbaar kan. Wat deels openbaar is, lakt u daarna.',
+			'Per document beoordelen of het openbaar kan. Wat deels openbaar is, lak je daarna.',
 		)
 	})
 })

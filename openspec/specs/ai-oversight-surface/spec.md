@@ -60,6 +60,7 @@ oversight evidence, and only those SHALL be delegated. Model-invocation entries
 SHALL remain in procest's own log.
 
 #### Scenario: A suggestion-only entry is not sent
+@e2e exclude covered by tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testSuggestionOnlyEntryIsNotDelegated (phpunit)
 
 - **GIVEN** an audit entry recording that the model ran, with no `userAction`
 - **THEN** no oversight record is dispatched

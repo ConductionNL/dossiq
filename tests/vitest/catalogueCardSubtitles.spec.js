@@ -21,7 +21,7 @@ describe('the catalogue card subtitles (DqCatalogue)', () => {
 	it.each([
 		[
 			'catalogue-object-types',
-			'Objecten die u aan zaken koppelt; eigenschappen beheert u hier',
+			'Objecten die je aan zaken koppelt; eigenschappen beheer je hier',
 		],
 	])('%s draws its line as a subtitle', (id, text) => {
 		expect(nl[widget(id).subtitle]).toBe(text)

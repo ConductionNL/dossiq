@@ -30,6 +30,7 @@ import {
  *
  * @param {object|null} row The row.
  * @return {string} The id, or the empty string.
+ * @spec openspec/specs/case-management/spec.md
  */
 export function quickStatusCaseId(row) {
 	return String(row?.id ?? row?.['@self']?.id ?? row?.uuid ?? '')
@@ -84,6 +85,7 @@ export function quickStatusChoices(offered, currentStatusId = '') {
  * @param {string} caseId The case id.
  * @param {string} currentStatusId The case's current statusType id.
  * @return {Promise<Array<object>>} The choices (see quickStatusChoices).
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function loadQuickStatusChoices(caseId, currentStatusId) {
 	const { data } = await axios.get(
@@ -102,6 +104,7 @@ export async function loadQuickStatusChoices(caseId, currentStatusId) {
  * @param {string} [resultTypeId] The result a closing move closes with.
  * @return {Promise<object>} The engine's answer.
  * @throws {Error} With the engine's refusal in words, the failure as its cause.
+ * @spec openspec/specs/case-management/spec.md
  */
 export async function postQuickStatus(caseId, choice, resultTypeId = '') {
 	try {

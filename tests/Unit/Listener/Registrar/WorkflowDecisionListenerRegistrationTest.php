@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  */
 class WorkflowDecisionListenerRegistrationTest extends TestCase {
 

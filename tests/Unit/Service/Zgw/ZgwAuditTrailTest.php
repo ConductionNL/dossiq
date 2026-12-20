@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
-use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Zgw\ZgwAuditTrail
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwTrailReader
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
  */
 class ZgwAuditTrailTest extends TestCase {
@@ -58,9 +58,9 @@ class ZgwAuditTrailTest extends TestCase {
 	 *
 	 * @param array<int, mixed>|\Throwable|null $logs The logs, a failure, or null for no OpenRegister.
 	 *
-	 * @return ZgwAuditTrail
+	 * @return ZgwTrailReader
 	 */
-	private function trail(array|\Throwable|null $logs): ZgwAuditTrail {
+	private function trail(array|\Throwable|null $logs): ZgwTrailReader {
 		$store = null;
 		if ($logs !== null) {
 			$store = new class ($logs, $this) {
@@ -96,7 +96,7 @@ class ZgwAuditTrailTest extends TestCase {
 			$this->warnings[] = $message;
 		});
 
-		return new ZgwAuditTrail(objectService: $store, logger: $logger);
+		return new ZgwTrailReader(objectService: $store, logger: $logger);
 	}//end trail()
 
 	/**

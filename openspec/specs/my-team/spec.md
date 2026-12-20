@@ -43,6 +43,7 @@ own group only. The team's name SHALL stay the role's own name.
   kvk-deponeringen
 
 #### Scenario: a member of a sub-team
+@e2e exclude covered by tests/Unit/Settings/KvkTeamQueueTest.php::testASubTeamMemberKeepsTheSubTeam (phpunit)
 - GIVEN the same roles
 - WHEN a member of kvk-ubo-register (only) reads `GET /api/me/team`
 - THEN `groupIds` is kvk-ubo-register only

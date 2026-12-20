@@ -535,6 +535,7 @@ class CaseTypeCopyServiceTest extends TestCase {
 		);
 
 		$this->assertNull($service->copy('does-not-exist'));
+		$this->assertSame(expected: [], actual: $store, message: 'A copy of nothing creates no object.');
 	}//end testCopyReturnsNullWhenSourceMissing()
 
 	/**

@@ -190,12 +190,14 @@ lets it run out (`ending`), a rejected or withdrawn one puts it back in force; t
 - **AND** the contract SHALL be `renewal-decision` with the decision's id as `decisionRef`
 
 #### Scenario: Without decidiq nothing changes
+@e2e exclude covered by tests/Unit/Service/Contract/ContractDecisionRequesterTest.php::testWithoutDecidiqNothingChanges (phpunit)
 
 - **GIVEN** decidiq is not installed
 - **WHEN** the request endpoint is called
 - **THEN** it SHALL answer 503 and the contract SHALL keep its status
 
 #### Scenario: The outcome comes back onto the contract
+@e2e exclude covered by tests/Unit/Listener/ContractDecisionOutcomeListenerTest.php::testTheOutcomeGoesBackOntoTheContract (phpunit)
 
 - **GIVEN** a contract waiting in `termination-decision` on decision D
 - **WHEN** decidiq concludes D as approved

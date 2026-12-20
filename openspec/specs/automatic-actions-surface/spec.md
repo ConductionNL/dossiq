@@ -50,6 +50,7 @@ was imported or seeded reaches execution unvalidated.
 - **AND** the run's `onError` policy decides what happens next
 
 #### Scenario: An unvalidated flow is rejected at execution
+@e2e exclude covered by tests/Unit/Flow/DossiqTransitionNodeTest.php::testUnvalidatedConfigIsRejectedAtExecution (phpunit)
 
 - **GIVEN** a seeded flow whose action step is missing a required config key
 - **WHEN** the step executes

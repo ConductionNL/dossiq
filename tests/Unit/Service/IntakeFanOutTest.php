@@ -302,6 +302,12 @@ class IntakeFanOutTest extends TestCase {
 		);
 
 		$this->assertSame(['case-1|case-2|' . IntakeFanOut::RELATION], $this->relations);
+
+		// Opened, each case names the submission it came from and its sibling.
+		foreach (['case-1' => ['Onderhoud'], 'case-2' => ['Handhaving']] as $caseId => $siblings) {
+			$this->assertSame(expected: 'sub-1', actual: $this->store->cases[$caseId]['intakeSubmission']);
+			$this->assertSame(expected: $siblings, actual: $this->store->cases[$caseId]['routingNote']['siblings']);
+		}
 	}//end testTheCasesKnowAboutEachOther()
 
 	/**

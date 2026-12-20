@@ -34,6 +34,7 @@ use Psr\Container\ContainerInterface;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\PreSaveBlock
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
 class PreSaveBlockTest extends TestCase {
 	/**

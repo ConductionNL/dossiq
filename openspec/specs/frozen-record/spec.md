@@ -40,6 +40,7 @@ payload that cannot be read SHALL be refused on a frozen record. A write-once fi
 its first value at any status and refuse any other value after that.
 
 #### Scenario: The frozen field does not move
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordGuardTest.php::testFrozenFieldIsRefused (phpunit)
 
 - **GIVEN** a fixture record frozen at `issued` with `amount` frozen
 - **WHEN** a write changes `amount`
@@ -78,6 +79,7 @@ refused with 409 `record-not-frozen` for a record that is not frozen, with 409
 when the entry declares no successor.
 
 #### Scenario: The chain stays linear
+@e2e exclude covered by tests/Unit/Service/FrozenRecord/FrozenRecordSuccessorFieldsTest.php::testAlreadyReplaced (phpunit)
 
 - **GIVEN** a frozen fixture record that already names a successor
 - **WHEN** a second successor is requested

@@ -103,6 +103,7 @@ readiness item SHALL block it.
 - **AND** only `register-check` SHALL gate it
 
 #### Scenario: an item whose read throws is not done
+@e2e exclude covered by tests/Unit/Controller/SetupControllerReadinessTest.php::testAnItemWhoseReadThrowsIsNotDoneAndNamesTheFailure (phpunit)
 
 - **GIVEN** a readiness item whose read raises
 - **WHEN** the status is read
@@ -133,6 +134,7 @@ not report, and no item SHALL be reported that no screen can satisfy.
 - **THEN** they SHALL land on the mail settings screen
 
 #### Scenario: the two lists agree
+@e2e exclude covered by tests/Unit/Controller/SetupDeclaredMatchesReportedTest.php::testTheTwoListsAgree (phpunit)
 
 - **GIVEN** the declared readiness items and the reported ones
 - **WHEN** they are compared
@@ -182,6 +184,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND the server records the dataset as the pick only after the load succeeds
 
 #### Scenario: An unknown dataset is refused
+@e2e exclude covered by tests/Unit/Controller/Support/DatasetLoadTest.php::testAnUnknownDatasetIsRefusedAndNothingIsRecorded (phpunit)
 
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-demo-data`
@@ -244,6 +247,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 `dismissed` out before that.
 
 #### Scenario: Closing the wizard records the setup version
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testClosingTheWizardRecordsOnlyTheSetupVersion (phpunit)
 
 - **GIVEN** an administrator on an instance with the demo-data step open
 - **WHEN** CnAppRoot posts `dismiss-setup` with `{ "finished": false }`
@@ -252,6 +256,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **AND** no other app-config key SHALL be written
 
 #### Scenario: A real choice survives the close
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testARealChoiceSurvivesTheClose (phpunit)
 
 - **GIVEN** an administrator who picked the dataset "demo" earlier
 - **WHEN** the wizard is closed
@@ -265,6 +270,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **AND** CnAppRoot SHALL keep the wizard closed in a browser with empty storage
 
 #### Scenario: No close, no dismissed key
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testNoCloseNoDismissedKey (phpunit)
 
 - **GIVEN** an instance where nobody closed the wizard
 - **WHEN** the status is read
@@ -306,6 +312,7 @@ The House style step SHALL require the Thematiq app. The stepper SHALL keep Huis
 The Case types step SHALL offer a "None for now" card and one card per valid on-request case definition package. A card's Load button SHALL install that package and record the choice; a refused install SHALL store nothing. A package the step does not offer SHALL be refused before the installer runs.
 
 #### Scenario: A card installs its package
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testACaseTypeCardInstallsItsPackage (phpunit)
 
 - **WHEN** the administrator presses Load on the Subsidie card
 - **THEN** the subsidie package is installed and the step is done

@@ -144,6 +144,7 @@ absent. DKIM SHALL come from Nextcloud Mail's DKIM service. dossiq SHALL
 NOT report `unavailable` as `pass`.
 
 #### Scenario: an unsigned message is not reported as authenticated
+@e2e exclude covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php::testAnUnsignedMessageIsNotReportedAsAuthenticated (phpunit)
 
 - **GIVEN** a message with no authentication-results header
 - **WHEN** intake runs
@@ -151,6 +152,7 @@ NOT report `unavailable` as `pass`.
 - **AND** neither SHALL be `pass`
 
 #### Scenario: a signed message passes
+@e2e exclude covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php::testASignedMessagePasses (phpunit)
 
 - **GIVEN** a message whose headers carry SPF pass, DKIM pass and DMARC pass
 - **WHEN** intake runs
@@ -183,6 +185,7 @@ threading result is `fail`.
 - **AND** the message SHALL be linked to that case
 
 #### Scenario: a first message makes no threading claim
+@e2e exclude covered by tests/Unit/Service/Email/ThreadingCheckTest.php::testAFirstMessageMakesNoThreadingClaim (phpunit)
 
 - **GIVEN** a message with no threading header
 - **WHEN** intake runs
@@ -262,6 +265,7 @@ intake log.
 - **GIVEN** a sender blocked in dossiq
 - **WHEN** they mail a colleague on the same instance
 - **THEN** that message SHALL be unaffected
+- @e2e exclude covered by tests/Unit/Service/Email/SenderBlocklistTest.php::testBlockingInDossiqDoesNotBlockTheMailbox (phpunit)
 
 ### Requirement: A junk verdict comes from a rule somebody can read (REQ-IMF-10)
 
@@ -329,6 +333,7 @@ Mail account (decision 147, change
 - **THEN** the message SHALL be in it
 
 #### Scenario: the stored SMTP credential is deleted on upgrade
+@e2e exclude covered by tests/Unit/Service/Email/OutboundThroughMailAccountTest.php::testTheStoredSmtpCredentialIsDeletedOnUpgrade (phpunit)
 
 - **GIVEN** an instance carrying a stored outbound mail credential
 - **WHEN** the upgrade runs
@@ -381,6 +386,7 @@ selected account holds.
 - **THEN** the instance default account SHALL be used
 
 #### Scenario: an unresolvable account refuses publication
+@e2e exclude covered by tests/Unit/Service/Email/SenderIdentityPerCaseTypeTest.php::testAnUnresolvableAccountRefusesPublication (phpunit)
 
 - **GIVEN** a case type declaring an account that does not resolve
 - **WHEN** it is published

@@ -104,6 +104,7 @@ before the case term expires. A phase term SHALL NOT move the case term.
 
 #### Scenario: a phase never extends the case term
 
+@e2e exclude covered by tests/Unit/Service/PhaseTermTest.php::testAPhaseNeverExtendsTheCaseTerm (phpunit)
 - **GIVEN** a case whose phase term runs past the case term
 - **WHEN** the phase ends
 - **THEN** the case term end SHALL be unchanged
@@ -133,6 +134,7 @@ both.
 
 #### Scenario: work is scheduled from a planned start
 
+@e2e exclude covered by tests/Unit/Service/PlannedTermTest.php::testWorkIsScheduledFromAPlannedStart (phpunit)
 - **GIVEN** a case carrying a planned start in two weeks
 - **WHEN** the working list is read
 - **THEN** the case SHALL carry that start
@@ -190,6 +192,7 @@ whose steps have consumed it SHALL report zero days remaining rather than
 moving the end.
 
 #### Scenario: one deadline over four steps
+@e2e exclude covered by tests/Unit/Service/ChainTermSplitTest.php::testOneDeadlineOverFourSteps (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a chain of four steps carrying a term of 40 working days
@@ -197,6 +200,7 @@ moving the end.
 - **THEN** each step SHALL carry its declared share
 
 #### Scenario: a step that overran shrinks the ones after it
+@e2e exclude covered by tests/Unit/Service/ChainTermSplitTest.php::testAStepThatOverranShrinksTheOnesAfterIt (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a chain whose first step took 5 days more than its share
@@ -237,6 +241,7 @@ declares its own `plannedLeadTime` SHALL keep it.
 - **THEN** a term instance of kind `planned` SHALL be bound ending 56 calendar days after the start, rolled off a closed day
 
 #### Scenario: The case type's own planned lead time wins
+@e2e exclude covered by tests/Unit/Service/CaseTermsServicePlannedDefinitionTest.php::testTheCaseTypesOwnPlannedLeadTimeWins (phpunit)
 
 - **GIVEN** a case type declaring `plannedLeadTime` of 10 days and a `planned` definition of 56 days
 - **WHEN** a case of that type is created
@@ -292,6 +297,7 @@ term.
 - **AND** a `TermijnGebeurtenis` of type `start` SHALL be recorded with the term's start as its moment and "AWB 4:13" as its basis
 
 #### Scenario: TermijnDefinitie versioning does not affect existing instances
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testExistingTermijnInstanceRetainsOriginalDefinitieAfterVersionBump (phpunit)
 
 - **GIVEN** a `TermijnDefinitie` is updated (e.g. duration 56 → 70 days)
 - **WHEN** the change takes effect
@@ -432,6 +438,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **AND** the basis row of the first term SHALL carry an empty date
 
 #### Scenario: Changing an anchor moves the deadline
+@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php::testAChangedAnchorMovesTheDeadline (phpunit)
 
 - **GIVEN** a case due 2026-12-31 on the end of its financial year
 - **WHEN** a handler fills in `vaststellingsdatum` 2026-10-31 and saves

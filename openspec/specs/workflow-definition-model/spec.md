@@ -245,6 +245,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 - **WHEN** a new version is published
 - **THEN** the previously active version SHALL be deprecated
 - **AND** the case type SHALL have exactly one active definition
+- @e2e exclude covered by tests/Unit/Service/Workflow/WorkflowVariantLifecycleTest.php::testOneRoutePerCaseTypeBehavesAsBefore (phpunit)
 
 #### Scenario: A case type may not be left without a route
 - **GIVEN** a case type with open cases and exactly one published definition

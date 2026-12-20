@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
-use OCA\Dossiq\Service\Dso\DsoRequestSummary;
+use OCA\Dossiq\Service\Intake\IntakeRequestSummary;
 use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -97,6 +97,6 @@ class DsoRequestController extends Controller {
 			return new JSONResponse(['error' => 'DSO request not found', 'reference' => $reference], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(['reference' => $reference] + (new DsoRequestSummary())->summarize(record: $record));
+		return new JSONResponse(['reference' => $reference] + (new IntakeRequestSummary())->summarize(record: $record));
 	}//end show()
 }//end class

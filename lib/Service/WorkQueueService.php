@@ -331,7 +331,7 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 *     unassigned: array{openCaseCount: int, overdueCount: int}
 	 * }
 	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 * @spec openspec/specs/dashboard/spec.md#req-dash-013-workload-distribution-v1
 	 */
 	#[Override]
 	public function computeTeamWorkload(?DateTimeImmutable $now = null): array {

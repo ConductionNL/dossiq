@@ -52,23 +52,6 @@ class CaseChangeGate {
 	}//end __construct()
 
 	/**
-	 * Throw unless the caller may change the case.
-	 *
-	 * @param string $caseId The case.
-	 * @param IUser  $user   The caller.
-	 *
-	 * @return void
-	 *
-	 * @throws OCSForbiddenException If the caller may not change the case.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
-	 */
-	public function requireChange(string $caseId, IUser $user): void {
-		$this->caseAccessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
-	}//end requireChange()
-
-	/**
 	 * The 403 answer for a caller who may not change the case, or null when they may.
 	 *
 	 * For a plain (non-OCS) controller: an OCSForbiddenException that escapes

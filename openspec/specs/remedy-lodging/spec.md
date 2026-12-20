@@ -16,6 +16,7 @@ and description the case type gives it, `available: false` and a reason until a 
 - **THEN** `remedies` holds `objection`, "Bezwaar registreren", not available, with the reason
 
 #### Scenario: After the decision went out
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseRemedyChoicesTest.php::testAfterTheDecisionWentOutTheRemedyIsAvailable (phpunit)
 
 - **GIVEN** the case's `decisionSentOn` is set
 - **THEN** the objection is available
@@ -53,11 +54,13 @@ case type it opens are configuration on the case type.
 - **THEN** it SHALL answer 409 and no case SHALL be opened
 
 #### Scenario: A case type without a remedy case type
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testNoRemedyCaseTypeAnswers409 (phpunit)
 - **GIVEN** a decided case whose case type names no `remedy.caseType`
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer 409 and no case SHALL be opened
 
 #### Scenario: A failed objection record leaves no empty case
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAFailedObjectionRecordLeavesNoCase (phpunit)
 - **GIVEN** a lodging whose objection record cannot be saved
 - **WHEN** POST `/api/cases/{id}/remedy` is called
 - **THEN** it SHALL answer the error and the opened case SHALL be deleted again

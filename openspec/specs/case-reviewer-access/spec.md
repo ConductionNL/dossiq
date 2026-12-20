@@ -63,6 +63,7 @@ side. `CaseRecordReaders` computes the readers of one record; `CaseReviewerAcces
 SHALL ask it per record, so narrowing a rule and reconciling revokes the grants that no longer hold.
 
 #### Scenario: A reviewer reads only the batch that names them
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAReviewerReadsOnlyTheRecordThatNamesThem (phpunit)
 - **GIVEN** a case with assignee `j.devries`, batch 1 naming reviewer `p.bakker`, batch 2 naming `a.smit`, and the batch record declared `readers: own`, `userField: assignee`
 - **WHEN** the case is reconciled
 - **THEN** batch 1 SHALL be read by `j.devries` and `p.bakker`, batch 2 by `j.devries` and `a.smit`, and neither reviewer SHALL hold a grant on the other's batch
@@ -91,6 +92,7 @@ reader is due SHALL be revoked and granted again, so widening or narrowing an en
 reaches the records that already exist. A second run SHALL grant and revoke nothing.
 
 #### Scenario: A reviewer updates the records of their own batch
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAReviewerMayUpdateTheRecordsOfTheirOwnBatch (phpunit)
 - **GIVEN** a case with assignee `j.devries`, batch 2 naming reviewer `a.smit`, and a record declared `readers: own`, `reviewerRowField: batch`, `reviewersMay: update`
 - **WHEN** the case is reconciled
 - **THEN** `a.smit` SHALL hold read and update on the record of batch 2, `j.devries` read only, and nobody delete or share
@@ -129,6 +131,7 @@ answered as `failed`, SHALL NOT undo the write, and SHALL leave the record witho
 - **THEN** the write SHALL address the review that exists, and no second review SHALL be made for document 9
 
 #### Scenario: The decision waits for a page on a review the caller cannot read
+@e2e exclude covered by tests/Unit/Review/PagesSeenTest.php::testTheDecisionWaitsForPagesOnReviewsTheCallerCannotRead (phpunit)
 - **GIVEN** an in-scope document with required page 7 unseen, on a review the caller holds no grant on
 - **WHEN** the caller asks whether every required page was seen
 - **THEN** the answer SHALL be the refusal `review-pages-unseen`
@@ -175,6 +178,7 @@ reviewer access. A writer of a declared record SHALL refuse a change by anyone e
 existing record without RBAC so a record the caller cannot see is never created twice.
 
 #### Scenario: A second reviewer cannot overwrite the first
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testASecondReviewerCannotOverwrite (phpunit)
 - **GIVEN** record 7 made by `j.devries`
 - **WHEN** reviewer `p.bakker` writes record 7 again
 - **THEN** the write SHALL be refused with `owned-by-another-reviewer` and record 7 SHALL be unchanged
@@ -288,6 +292,7 @@ grants are revoked and the new assignee's granted. A case without declared recor
 hands as before.
 
 #### Scenario: A handler cannot hand the case on alone
+@e2e exclude covered by tests/Unit/Listener/CaseReassignGuardListenerTest.php::testANonCoordinatorIsRefused (phpunit)
 - **GIVEN** a case with private records and assignee `j.devries`, who is no supervisor
 - **WHEN** `j.devries` sets the assignee to `a.smit`
 - **THEN** the update SHALL be refused with `reassign-needs-supervisor` and the case and the grants SHALL be unchanged
@@ -331,5 +336,6 @@ dossiq SHALL not answer, so the decision stays hidden. A read that throws SHALL 
 - **THEN** dossiq SHALL allow it and the decision, its ground and its verdict are shown
 
 #### Scenario: Anyone else, or a failed read, keeps it hidden
+@e2e exclude covered by tests/Unit/Listener/CaseDecisionAccessListenerTest.php::testAnyoneElseOrAFailedReadLeavesItHidden (phpunit)
 - **WHEN** `p.bakker`, who supervises no case of the document, reads them, or the case cannot be read
 - **THEN** dossiq SHALL not allow it and the relation shows `decision: "hidden"`

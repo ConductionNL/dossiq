@@ -17,6 +17,7 @@ When a document is stored with an `accessException` that the last entry of its `
 - AND OpenRegister serves the file only to Pieter Jansen, team Vergunningen, the case's handler and administrators
 
 #### Scenario: An exception the writer stored is left alone
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DeclaredAccessExceptionsTest.php::testAnExceptionTheWriterStoredIsLeftAlone (phpunit)
 - GIVEN a document whose exception was set through the Who can see this card
 - WHEN the document is saved again without a change to its exception or its file
 - THEN no history entry is added and the file is not restricted again
@@ -38,6 +39,7 @@ new exception, and the reason.
 - THEN the answer is 400 and nothing is stored
 
 #### Scenario: removing the exception records it
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testRemovingFreesTheFileAndRecordsIt (phpunit)
 - WHEN Pieter removes the exception
 - THEN the document carries none and the history holds an entry: action remove, the old exception, new empty
 
@@ -75,6 +77,7 @@ search leave it out for everyone else.
 - THEN the document is not in the archive or its manifest
 
 #### Scenario: the resident portal never shows it
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionPathsTest.php::testTheResidentPortalNeverShowsIt (phpunit)
 - WHEN the portal asks for the case's published documents
 - THEN a document with an exception is not among them, even when final and outgoing
 
@@ -94,6 +97,7 @@ change one of the cases the document is on (DocumentCaseWriteGuard). The caller 
 document.
 
 #### Scenario: a reader who may not change the case
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testACallerWhoMayNotChangeTheCaseIsRefusedBeforeAnythingIsRead (phpunit)
 - WHEN Anna sets an exception
 - THEN the answer is 403 naming the case, and nothing is read or written
 
@@ -161,5 +165,6 @@ A Woo publication MUST be refused while one of its disclosable documents carries
 documents, and nothing is sent.
 
 #### Scenario: publishing with a restricted document
+@e2e exclude covered by tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php::testAPublicationWithADocumentUnderAnAccessExceptionIsRefused (phpunit)
 - WHEN the case is published and a disclosable document carries an exception
 - THEN the publication is refused with `documents_restricted` and nothing is attached

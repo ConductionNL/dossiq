@@ -72,7 +72,7 @@ describe('more board lines under card titles', () => {
 		[
 			'src/manifest.d/64-catalogue.json',
 			'catalogue-object-types',
-			'Objecten die u aan zaken koppelt; eigenschappen beheert u hier',
+			'Objecten die je aan zaken koppelt; eigenschappen beheer je hier',
 		],
 	])("%s %s reads the board's line", (file, id, line) => {
 		expect(nl[widget(read(file), id).subtitle]).toBe(line)

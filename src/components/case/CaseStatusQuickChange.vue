@@ -159,10 +159,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		caseId() {
 			return quickStatusCaseId(this.row)
 		},
 
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		statusId() {
 			const value = this.value
 			if (value && typeof value === 'object') {
@@ -171,11 +177,17 @@ export default {
 			return String(value ?? '')
 		},
 
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		currentName() {
 			const name = String(this.formatted ?? '')
 			return name !== '' ? name : t('dossiq', 'Current status')
 		},
 
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		badgeProps() {
 			return this.resolve ? { resolve: this.resolve } : {}
 		},
@@ -189,12 +201,17 @@ export default {
 		 *
 		 * @param {object} choice The choice.
 		 * @return {boolean} True for a closing move with results to pick from.
+		 * @spec openspec/specs/case-management/spec.md
 		 */
 		needsResult(choice) {
 			return choice.closesCase === true && choice.resultTypes.length > 0
 		},
 
-		/** Ask the engine what is on offer, each time the menu opens. */
+		/**
+		 * Ask the engine what is on offer, each time the menu opens.
+		 *
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		async load() {
 			this.pending = null
 			this.loading = true
@@ -221,6 +238,7 @@ export default {
 		 *
 		 * @param {object} choice The choice.
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async choose(choice) {
 			if (this.needsResult(choice)) {
@@ -236,6 +254,7 @@ export default {
 		 * @param {object} choice The choice.
 		 * @param {string} resultTypeId The result, for a closing move.
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async move(choice, resultTypeId) {
 			this.moving = true

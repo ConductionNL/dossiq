@@ -136,7 +136,7 @@
 						"_note": "Board DqContracts Kwalificatie: <supplier>: the supplier page card supplier-qualifications, for the supplier the list beside it chose.",
 						"content": {
 							"register": "dossiq",
-							"schema": "supplierQualification",
+							"schema": "procurementSupplierQualification",
 							"filter": {
 								"supplier": "@objectId"
 							},
@@ -539,7 +539,7 @@
 			"type": "index",
 			"title": "Qualification questionnaires",
 			"permission": "admin",
-			"_note": "REQ-SUP-004: the questionnaires a supplier qualification answers (supplierQualification.questionnaire names one by its key). The register ships two, as board DqContracts' Kwalificatie card names them; an administrator adds an edition or retires one here. Admin-only, because the questions are the municipality's procurement policy. The procurement tab strip stays the board's three (procurementPortalAccountsTab.spec.js), so the page is opened at its address until board DqContracts draws where questionnaires are managed; it carries that strip plus itself.",
+			"_note": "REQ-SUP-004: the questionnaires a supplier qualification answers (procurementSupplierQualification.questionnaire names one by its key). The register ships two, as board DqContracts' Kwalificatie card names them; an administrator adds an edition or retires one here. Admin-only, because the questions are the municipality's procurement policy. The procurement tab strip stays the board's three (procurementPortalAccountsTab.spec.js), so the page is opened at its address until board DqContracts draws where questionnaires are managed; it carries that strip plus itself.",
 			"config": {
 				"showTitle": true,
 				"register": "dossiq",
@@ -697,10 +697,10 @@
 						"type": "record-list",
 						"title": "Qualification",
 						"icon": "ShieldCheckOutline",
-						"_note": "Board DqContracts Kwalificatie (REQ-SUP-004): the supplier's qualification records, each with what was assessed, how and until when, and its validity as a pill (supplierQualification.validityStanding, materialised).",
+						"_note": "Board DqContracts Kwalificatie (REQ-SUP-004): the supplier's qualification records, each with what was assessed, how and until when, and its validity as a pill (procurementSupplierQualification.validityStanding, materialised).",
 						"content": {
 							"register": "dossiq",
-							"schema": "supplierQualification",
+							"schema": "procurementSupplierQualification",
 							"filter": {
 								"supplier": "@objectId"
 							},

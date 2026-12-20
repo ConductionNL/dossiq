@@ -41,6 +41,7 @@ MUST be refused. Linking the same pair twice MUST NOT write a second relation.
 - **AND** a `review_schema` record MUST hold case C, target D and the session user
 
 #### Scenario: An undeclared role is refused
+@e2e exclude covered by tests/Unit/Controller/CaseLinkControllerTest.php::testAnUndeclaredRoleIsABadRequest (phpunit)
 - **WHEN** case C is linked with a role its case type does not declare
 - **THEN** the request MUST be refused with HTTP 400 naming the role
 

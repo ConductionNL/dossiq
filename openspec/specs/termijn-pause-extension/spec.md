@@ -119,6 +119,7 @@ reason a suspended clock is suspended for and the reminders sent under it.
 - **THEN** it SHALL say waiting on the applicant for 9 days, chased 2 times
 
 #### Scenario: A case nobody waits on carries no sentence
+@e2e exclude covered by tests/Unit/Service/Queue/AssignedCasesWaitingTest.php::testACaseNobodyWaitsOnCarriesNoSentence (phpunit)
 
 - **GIVEN** a case that is ours to move
 - **WHEN** the queue is read
@@ -233,6 +234,7 @@ refused with a 4xx carrying `{message, error}`, the rule named in `error`.
 SHALL NOT be read only by the ZGW mapping.
 
 #### Scenario: an extension beyond the declared period is refused
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionBeyondTheDeclaredPeriodIsRefused (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a case type declaring an extension period of 42 days
@@ -241,6 +243,7 @@ SHALL NOT be read only by the ZGW mapping.
 - **AND** the response SHALL name the rule and the declared period
 
 #### Scenario: an extension within the period is allowed
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionWithinThePeriodIsAllowed (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a case type declaring an extension period of 42 days
@@ -319,6 +322,7 @@ When the case type declares pause reasons, the Opschorten form SHALL offer them 
 - **THEN** the form shows the free-text reason and the days, as before
 
 #### Scenario: An undeclared key is refused
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testSuspendPassesThePauseReasonAndRefusesAnUndeclaredOne (phpunit)
 
 - **GIVEN** a case whose case type does not declare the key "made-up"
 - **WHEN** a client posts Opschorten with `pauseReason: "made-up"`

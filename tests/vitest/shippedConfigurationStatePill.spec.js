@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * "Wat dossiq meelevert" draws a row's state as the board's pill:
- * "Ongewijzigd" on a light success fill, "Door u gewijzigd" on a warning fill.
+ * "Ongewijzigd" on a light success fill, "Door jou gewijzigd" on a warning fill.
  *
  * @spec openspec/specs/case-type-seed-data/spec.md
  */
@@ -35,7 +35,7 @@ describe('the shipped configuration state', () => {
 
 	it('reads as the board words it', () => {
 		expect(nl['Shipped, unchanged']).toBe('Ongewijzigd')
-		expect(nl['Shipped, changed here']).toBe('Door u gewijzigd')
+		expect(nl['Shipped, changed here']).toBe('Door jou gewijzigd')
 	})
 })
 

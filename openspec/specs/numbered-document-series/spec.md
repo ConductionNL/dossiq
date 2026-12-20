@@ -47,6 +47,7 @@ cannot be read, SHALL print the issuing code's default prefix. The prefix SHALL 
 count: the series is counted, not the prefix.
 
 #### Scenario: A case type prints its own prefix
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testTheCaseTypeConfiguresThePrefix (phpunit)
 
 - **GIVEN** a case type that configures `documentSeries.beschikking.prefix` as `BES`
 - **WHEN** a beschikking is issued on a case of that type

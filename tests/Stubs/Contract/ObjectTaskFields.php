@@ -30,7 +30,7 @@ use DateTimeImmutable;
  * The record copies every field into its own readonly property, so changing
  * this field set afterwards never changes a record already built from it.
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class ObjectTaskFields {
 

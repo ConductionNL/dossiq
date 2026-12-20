@@ -112,6 +112,7 @@ specific version.
 - **AND** the five cases SHALL still resolve their type, statuses and deadline through version 2
 
 #### Scenario: Publishing a version closes the one it replaces
+@e2e exclude covered by tests/Unit/Service/CaseTypePublishServiceTest.php::testPublishingClosesThePreviousVersion (phpunit)
 
 - **GIVEN** draft version 3 linked back to published version 2
 - **WHEN** the administrator publishes version 3 with a change note
@@ -218,6 +219,7 @@ entry for the rebind.
 - **AND** `bouwjaar` SHALL be listed as required, and confirm SHALL stay disabled until it holds a valid year
 
 #### Scenario: A value that does not fit is dropped, not converted
+@e2e exclude covered by tests/Unit/Service/Cases/CaseRebindImpactTest.php::testAValueThatDoesNotFitIsDroppedNotConverted (phpunit)
 
 - **GIVEN** a case answering `oppervlakte` = "groot" as text, and a target whose `oppervlakte` is a number
 - **WHEN** the impact is computed
@@ -231,6 +233,7 @@ entry for the rebind.
 - **AND** the rebind SHALL write eik under `soort`
 
 #### Scenario: An unconfirmed drop is refused
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testAnUnconfirmedDropIsRefusedWithNothingWritten (phpunit)
 
 - **GIVEN** the impact drops `boomsoort`
 - **WHEN** the rebind is posted without confirming that drop

@@ -62,6 +62,7 @@ An installed package that declares an admin tab SHALL get a tab in dossiq's Next
 - @e2e tests/e2e/package-admin-tab.spec.ts
 
 #### Scenario: An uninstalled package has no tab
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageAdminTabsTest.php::testAnUninstalledPackageHasNoTab (phpunit)
 
 - **GIVEN** the subsidie package is not installed
 - **WHEN** an administrator opens dossiq's admin settings

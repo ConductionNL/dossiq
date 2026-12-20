@@ -196,6 +196,7 @@ The property block SHALL be re-applied after the register import, which
 rewrites a schema's properties.
 
 #### Scenario: Another case type's grants survive a publish
+@e2e exclude covered by tests/Unit/Service/Access/CaseFieldRoleProjectorTest.php::testAnotherCaseTypesGrantsSurviveAPublish (phpunit)
 - **GIVEN** two case types declaring rules on the same case schema
 - **WHEN** one of them is published
 - **THEN** the other's grants SHALL still stand

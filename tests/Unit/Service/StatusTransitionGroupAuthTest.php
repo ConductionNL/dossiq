@@ -105,10 +105,14 @@ final class StatusTransitionGroupAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyAuthorizationIsOpen(): void {
-		$service = $this->serviceWithGroups(['jan' => []]);
+		$service = $this->serviceWithGroups(['jan' => [], 'boss' => ['admin']]);
 
 		self::assertTrue($this->authorized($service, ['authorization' => []], 'jan'));
 		self::assertTrue($this->authorized($service, ['label' => 'Goedkeuren'], 'jan'));
+
+		// A non-empty gate stops a user outside it, and an admin passes it all the same.
+		self::assertFalse($this->authorized($service, ['authorization' => ['vergunningverleners']], 'jan'));
+		self::assertTrue($this->authorized($service, ['authorization' => ['vergunningverleners']], 'boss'));
 	}//end testEmptyAuthorizationIsOpen()
 
 	/**

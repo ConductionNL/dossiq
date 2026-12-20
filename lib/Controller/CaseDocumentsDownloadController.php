@@ -180,6 +180,9 @@ class CaseDocumentsDownloadController extends Controller {
 	 * URL segments of the route
 	 * `/api/objects/{register}/{schema}/{objectId}/files/{fileId}/download` and are bound
 	 * positionally by the dispatcher; they cannot be dropped without changing the route.
+	 *
+	 * @no-admin-idor-exempt InformatieobjectReader::loadReadable() reads the document as the caller (OpenRegister read RBAC and
+	 *   clearance) before any content is read, and answers 404 when the caller may not read it.
 	 */
 	public function downloadFile(string $register, string $schema, string $objectId, int $fileId): DataDownloadResponse|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -224,6 +227,9 @@ class CaseDocumentsDownloadController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
+	 *
+	 * @no-admin-idor-exempt InformatieobjectReader::loadReadable() reads the document as the caller (OpenRegister read RBAC and
+	 *   clearance) before any content is read, and answers 404 when the caller may not read it.
 	 */
 	public function downloadZgwDocumenten(string $uuid): RangeStreamResponse|JSONResponse {
 		$user = $this->userSession->getUser();
