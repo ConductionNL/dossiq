@@ -245,13 +245,27 @@ class DecidiqBesluitRecords {
 
 		$results = [];
 		if ($limit > 0) {
-			foreach (($result['results'] ?? []) as $decision) {
-				$results[] = $this->store->asBesluit(decision: self::serialised(object: $decision));
-			}
+			$results = $this->asBesluiten(decisions: ($result['results'] ?? []));
 		}
 
 		return ['results' => $results, 'total' => (int)($result['total'] ?? count($results))];
 	}//end page()
+
+	/**
+	 * The decisions as BRC besluiten.
+	 *
+	 * @param iterable<mixed> $decisions The decidiq decisions.
+	 *
+	 * @return array<int, array<string, mixed>> The besluiten.
+	 */
+	private function asBesluiten(iterable $decisions): array {
+		$besluiten = [];
+		foreach ($decisions as $decision) {
+			$besluiten[] = $this->store->asBesluit(decision: self::serialised(object: $decision));
+		}
+
+		return $besluiten;
+	}//end asBesluiten()
 
 	/**
 	 * One window over both stores: decidiq's besluiten first, then the local ones.
