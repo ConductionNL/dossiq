@@ -2,7 +2,7 @@
   "eslint.inlineDisables": 6,
   "eslint.suppressedViolations": 130,
   "phpcs.inlineIgnores": 3,
-  "phpmd.suppressWarnings": 29,
+  "phpmd.suppressWarnings": 28,
   "phpstan.ignorePatterns": 11,
   "phpstan.inlineIgnores": 2,
   "phpunit.skips": 7,
