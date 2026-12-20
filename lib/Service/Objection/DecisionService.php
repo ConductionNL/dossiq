@@ -164,6 +164,27 @@ class DecisionService implements DecisionServiceInterface {
 		$store = $this->requireDecisionStore();
 		$this->validator->assertDraftable(payload: $payload);
 
+		$record = $this->draftRecord(objectionId: $objectionId, payload: $payload);
+
+		try {
+			return $this->saveIntoStore(store: $store, record: $record);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq bezwaar-decision: failed to draft: ' . $e->getMessage()
+			);
+			throw new RuntimeException('Could not draft bezwaarDecision');
+		}
+	}//end draft()
+
+	/**
+	 * The record a draft decision is stored as: the payload, linked to its bezwaar, without the fields publish() owns.
+	 *
+	 * @param string               $objectionId UUID of the bezwaar.
+	 * @param array<string, mixed> $payload     The submitted draft.
+	 *
+	 * @return array<string, mixed> The record to store.
+	 */
+	private function draftRecord(string $objectionId, array $payload): array {
 		// 🔴 `bezwaar`, NOT `objectionProceeding`. The schema declares the link
 		// as `bezwaar` and REQUIRES it; `objectionProceeding` is the name of
 		// the SCHEMA it $refs, not of the property. Written under the wrong
@@ -186,15 +207,8 @@ class DecisionService implements DecisionServiceInterface {
 			unset($record[$owned]);
 		}
 
-		try {
-			return $this->saveIntoStore(store: $store, record: $record);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq bezwaar-decision: failed to draft: ' . $e->getMessage()
-			);
-			throw new RuntimeException('Could not draft bezwaarDecision');
-		}
-	}//end draft()
+		return $record;
+	}//end draftRecord()
 
 	/**
 	 * The case a bezwaar belongs to, for the per-case guard.
