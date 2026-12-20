@@ -66,6 +66,7 @@ Dossiq SHALL decide what a resolved consumer may reach from its ZGW applicatie (
 An administrator SHALL issue a consumer, its shared secret, API key or certificate fingerprint on OpenRegister's key screen, and the next request with a disabled or deleted consumer, or a removed key, SHALL answer 401. Dossiq's integrations tab SHALL link to that screen and SHALL NOT offer a second place to issue keys.
 
 #### Scenario: A revoked key stops working at once
+@e2e exclude covered by tests/Unit/Service/Zgw/ApiCredentialResolverTest.php::testARemovedKeyStopsResolvingOnTheNextRequest (phpunit)
 
 - **GIVEN** a consumer that called successfully with its API key
 - **WHEN** an administrator removes the key in OpenRegister
@@ -90,6 +91,7 @@ Dossiq SHALL name, in the administration overview, every OpenRegister API consum
 - **THEN** the check SHALL warn, naming "Zonder" and "Uit", and say to link an enabled user to each on the OpenRegister API keys screen
 
 #### Scenario: OpenRegister cannot be asked
+@e2e exclude covered by tests/Unit/SetupCheck/ApiConsumerUserCheckTest.php::testConsumersThatCannotBeReadWarn (phpunit)
 
 - **GIVEN** the consumers cannot be read
 - **WHEN** the check runs
