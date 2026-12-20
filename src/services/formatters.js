@@ -312,19 +312,24 @@ function canLookUp(store, type) {
  */
 function startRelatedLookup(store, type) {
 	relatedFetchStarted[type] = true
-	readSharedListRows(type, () =>
+	const read = readSharedListRows(type, () =>
 		store.fetchCollectionForOptions(type, { _limit: 500 }),
 	)
-		.then((rows) => {
-			const labels = labelsById(rows)
-			relatedLabels[type] = labels
-			if (Object.keys(labels).length === 0) {
-				relatedFetchStarted[type] = false
-			}
-		})
-		.catch(() => {
+	// Rows taken from the folder pane's read did not pass through the store:
+	// announce them, so the list's reference labels wait for them instead of
+	// reading the same case types again by id.
+	if (typeof store.trackWholeRowRead === 'function') {
+		store.trackWholeRowRead(read)
+	}
+	read.then((rows) => {
+		const labels = labelsById(rows)
+		relatedLabels[type] = labels
+		if (Object.keys(labels).length === 0) {
 			relatedFetchStarted[type] = false
-		})
+		}
+	}).catch(() => {
+		relatedFetchStarted[type] = false
+	})
 }
 
 /**

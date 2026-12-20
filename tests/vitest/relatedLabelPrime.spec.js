@@ -59,6 +59,14 @@ describe('primeRelatedLabels', () => {
 		expect(store.fetchCollectionForOptions).toHaveBeenCalledTimes(2)
 	})
 
+	it('announces its read to the store, so reference labels reuse its rows', () => {
+		store.trackWholeRowRead = vi.fn((read) => read)
+		primeRelatedLabels(['caseType'])
+		expect(store.trackWholeRowRead).toHaveBeenCalledTimes(1)
+		expect(store.trackWholeRowRead.mock.calls[0][0]).toBeInstanceOf(Promise)
+		delete store.trackWholeRowRead
+	})
+
 	it('skips a type that is not registered yet', () => {
 		store.objectTypeRegistry = { statusType: {} }
 		expect(primeRelatedLabels()).toEqual(['statusType'])
