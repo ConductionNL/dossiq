@@ -186,3 +186,44 @@ describe('the own label lookup', () => {
 		expect(objectStore.fetchCollectionForOptions).toHaveBeenCalledTimes(2)
 	})
 })
+
+describe('the sign, token and label edges of the cell formatters', () => {
+	const phrases = { negative: '{n} late', zero: 'today', positive: '{n} left' }
+
+	it('picks the phrase by the sign and shows the absolute value', () => {
+		expect(formatters.conditionalPhrase(-4, {}, {}, phrases)).toBe('4 late')
+		expect(formatters.conditionalPhrase(4, {}, {}, phrases)).toBe('4 left')
+		expect(formatters.conditionalPhrase(0, {}, {}, phrases)).toBe('today')
+	})
+
+	it('returns the value itself for a non-number, a missing phrase or no options', () => {
+		expect(formatters.conditionalPhrase('abc', {}, {}, phrases)).toBe('abc')
+		expect(formatters.conditionalPhrase(5, {}, {}, { negative: 'x' })).toBe('5')
+		expect(formatters.conditionalPhrase(5, {}, {}, undefined)).toBe('5')
+	})
+
+	it('reads a label option only when it is text', () => {
+		expect(formatters.optionLabel('a', {}, {}, { labels: { a: 'Alpha' } })).toBe('Alpha')
+		expect(formatters.optionLabel('a', {}, {}, { labels: { a: 7 } })).toBe('a')
+		expect(formatters.optionLabel('b', {}, {}, { labels: { a: 'Alpha' } })).toBe('b')
+		expect(formatters.optionLabel(null, {}, {}, undefined)).toBe('')
+	})
+
+	it('answers a token check from a list or a comma separated text', () => {
+		expect(formatters.containsLabel(['a', ' b '], {}, {}, { token: 'b', yes: 'Y', no: 'N' })).toBe('Y')
+		expect(formatters.containsLabel('a, b', {}, {}, { token: 'b' })).toBe('Yes')
+		expect(formatters.containsLabel('a,c', {}, {}, { token: 'b' })).toBe('No')
+		expect(formatters.containsLabel('undefined', {}, {}, {})).toBe('No')
+		expect(formatters.containsLabel('', {}, {}, {})).toBe('Yes')
+	})
+
+	it('treats an empty supersededBy as not replaced', () => {
+		expect(formatters.draftState(false, { supersededBy: '' })).toBe('Published')
+	})
+
+	it('prefers the title over the name of a collection row', async () => {
+		objectStore.collections.statusType = [{ id: 'x-1', title: 'Title', name: 'Name' }]
+		expect(formatters.statusTypeName('x-1')).toBe('Title')
+		delete objectStore.collections.statusType
+	})
+})
