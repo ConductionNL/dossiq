@@ -151,31 +151,60 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 			return false;
 		}
 
+		$at = $this->caseSource(caseId: $caseId);
+		if ($at === null) {
+			return false;
+		}
+
+		$found = $this->findCase(at: $at, action: $action);
+		if ($found === null) {
+			return false;
+		}
+
+		return $this->right->permits(object: $found, schema: $at['schema'], action: $action, userId: $uid);
+	}//end asks()
+
+	/**
+	 * Where the case lives, or null when the object service, register or case schema is missing.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array{objects: object, register: string, schema: string, id: string}|null
+	 */
+	private function caseSource(string $caseId): ?array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');
 		$schema = (string)$this->settingsService->getConfigValue('case_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			return false;
+			return null;
 		}
 
+		return ['objects' => $objectService, 'register' => $register, 'schema' => $schema, 'id' => $caseId];
+	}//end caseSource()
+
+	/**
+	 * The case, found without RBAC; null (and a warning) when it cannot be found.
+	 *
+	 * @param array{objects: object, register: string, schema: string, id: string} $at     Where the case lives.
+	 * @param string                                                                $action The verb, for the warning.
+	 *
+	 * @return object|null
+	 */
+	private function findCase(array $at, string $action): ?object {
 		try {
-			$case = $objectService->find(
-				id: $caseId,
-				options: new ObjectFindOptions(register: $register, schema: $schema),
-				_rbac: false,
-			);
+			$found = $at['objects']->find(id: $at['id'], options: new ObjectFindOptions(register: $at['register'], schema: $at['schema']), _rbac: false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the case could not be found to ask OpenRegister about it, so access is refused: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID, 'action' => $action]
 			);
-			return false;
+			return null;
 		}
 
-		if (is_object($case) === false) {
-			return false;
+		if (is_object($found) === false) {
+			return null;
 		}
 
-		return $this->right->permits(object: $case, schema: $schema, action: $action, userId: $uid);
-	}//end asks()
+		return $found;
+	}//end findCase()
 }//end class
