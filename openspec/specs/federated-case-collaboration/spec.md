@@ -78,6 +78,7 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 @e2e exclude Revocation-status propagation is a same-process check (one DB row read by two code paths), verified by PHPUnit; no distinct browser UI surface beyond the existing "Revoke" action already covered by the wired sharing tab.
 
 #### Scenario: A share whose case cannot be resolved is acted on by nobody
+@e2e exclude covered by tests/Unit/Controller/CaseFederationShareGateGoldenTest.php::testAShareWithoutAResolvableCaseIsNotFound (phpunit)
 
 - **GIVEN** a federated share id that is unknown, cannot be read, or names no case
 - **WHEN** a signed-in user revokes it, posts activity on it or lists its activity

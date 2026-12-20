@@ -290,6 +290,7 @@ that the caller may change the case the plan (or the goal) belongs to. A write t
 intervention by id SHALL also need the right to change that record's case. A plan without a case SHALL NOT be written.
 
 #### Scenario: A caller who may not change the case writes a family plan
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveGoalIsRefusedWithoutTheRightToChangeTheCase and ::testCloseGoalIsRefusedWithoutTheRightToChangeTheCase and ::testInterventionAndReviewAreRefusedWithoutTheRightToChangeTheCase (phpunit)
 
 - **GIVEN** a family plan of case A and a signed-in user who may not change case A
 - **WHEN** they `POST /api/family-plans/{planId}/goals`, `/interventions` or `/reviews`, or close one of its goals

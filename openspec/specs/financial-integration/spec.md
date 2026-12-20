@@ -53,6 +53,7 @@ MUST be configurable via the dossiq admin settings UI.
 - **THEN** the system SHALL respond with HTTP 401 and MUST NOT process the payload
 
 #### Scenario: Unconfigured secret fails closed (NEW)
+@e2e exclude covered by tests/Unit/Controller/PayoutCallbackControllerTest.php::testCallbackRejectsWhenSecretUnconfigured (phpunit)
 
 - **GIVEN** the `dwangsom_callback_secret` app config value has never been set (empty string)
 - **WHEN** any request — signed or unsigned — arrives at the payment-callback endpoint
@@ -162,6 +163,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **AND** it SHALL NOT read outstanding
 
 #### Scenario: a request this app cannot parse is not a waiver
+@e2e exclude covered by tests/Unit/Service/Money/CasePaymentStateTest.php::testAnUnparseableRequestDoesNotReadAsAWaiver (phpunit)
 
 
 - **GIVEN** a case whose only payment request cannot be parsed

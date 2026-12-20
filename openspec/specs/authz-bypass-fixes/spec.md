@@ -280,6 +280,7 @@ authorise the scoped listing against the caller's relationship to the case.
 Omitting the scope MUST be rejected rather than silently widened.
 
 #### Scenario: Omitting caseId no longer dumps every AI decision on the instance
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexRefusesUnscopedDump (phpunit)
 
 `AiControllerAuditIndexTest::testAuditIndexRefusesUnscopedDump`, which asserts
 `AiAuditService::listAuditEntries()` is never called.

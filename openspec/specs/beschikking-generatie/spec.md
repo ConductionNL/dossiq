@@ -640,6 +640,7 @@ The beschikking schema SHALL declare its states, its permitted transitions, the 
 - **THEN** the write SHALL be refused
 
 #### Scenario: A signed beschikking refuses delete on the register
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** it is deleted through OpenRegister's object API, soft or permanently
