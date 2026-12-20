@@ -167,43 +167,64 @@ export function pageTitleFor(
  * first route has rendered, so the returned function re-titles the current
  * route; main.js calls it when the menu changes.
  *
- * @param {object}   router    The vue-router instance.
- * @param {object}   manifest  The built manifest.
- * @param {(label: string) => string} translate Translates a manifest label.
- * @param {object}   doc       The document (injectable for tests).
- * @param {() => Array<object>} currentMenu Reads the current menu.
- * @param {(write: () => void) => void} later Runs a write after the render.
+ * @param {object}   router   The vue-router instance.
+ * @param {object}   manifest The built manifest.
+ * @param {object}   options  What the titles are made with.
+ * @param {(label: string) => string} options.translate Translates a manifest label.
+ * @param {object}   [options.doc] The document (injectable for tests).
+ * @param {() => Array<object>} [options.currentMenu] Reads the current menu.
+ * @param {(write: () => void) => void} [options.later] Runs a write after the render.
  * @return {() => void} Re-titles the current route.
  * @spec openspec/specs/page-titles/spec.md
  */
-export function installPageTitles(
-	router,
-	manifest,
-	translate,
-	doc = document,
-	currentMenu = () => manifest?.menu,
-	later = (write) => setTimeout(write, 0),
-) {
+export function installPageTitles(router, manifest, options) {
+	const {
+		translate,
+		doc = document,
+		currentMenu = () => manifest?.menu,
+		later = (write) => setTimeout(write, 0),
+	} = options
 	const baseTitle = String(doc?.title || '')
 	let written = ''
 	const apply = (to) => {
-		const filtered = String(to?.query?.caseType ?? '').trim() !== ''
-		if (!filtered && (written === '' || doc.title !== written)) {
+		if (!ownsTitle(to, doc, written)) {
 			written = ''
 			return
 		}
 		const title = pageTitleFor(manifest, to, baseTitle, translate, currentMenu())
 		doc.title = title
-		written = filtered ? title : ''
+		written = isFiltered(to) ? title : ''
 	}
 	router.afterEach((to) => later(() => apply(to)))
 	keepFilteredName(doc, () => {
-		const to = router.currentRoute?.value
 		if (written !== '' && doc.title !== written) {
-			apply(to)
+			apply(router.currentRoute?.value)
 		}
 	})
 	return () => apply(router.currentRoute?.value)
+}
+
+/**
+ * Whether a route is a list narrowed to one case type.
+ *
+ * @param {object|null} route A vue-router route.
+ * @return {boolean} True for a `?caseType=` route.
+ */
+function isFiltered(route) {
+	return String(route?.query?.caseType ?? '').trim() !== ''
+}
+
+/**
+ * Whether dossiq writes the title for this route: a filtered list, or the
+ * route after one while the tab still shows the filtered name dossiq wrote.
+ *
+ * @param {object|null} route   The route.
+ * @param {object}      doc     The document.
+ * @param {string}      written The filtered title dossiq last wrote, or ''.
+ * @return {boolean} True when dossiq writes.
+ */
+function ownsTitle(route, doc, written) {
+	return isFiltered(route) || (written !== '' && doc.title === written)
 }
 
 /**

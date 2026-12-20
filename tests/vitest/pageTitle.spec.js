@@ -167,14 +167,12 @@ describe('installPageTitles', () => {
 				},
 			],
 		})
-		installPageTitles(
-			router,
-			manifest,
-			(s) => s,
+		installPageTitles(router, manifest, {
+			translate: (s) => s,
 			doc,
-			() => [],
-			(write) => write(),
-		)
+			currentMenu: () => [],
+			later: (write) => write(),
+		})
 
 		await router.push('/cases')
 		expect(doc.title).toBe(BASE)
@@ -203,14 +201,12 @@ describe('installPageTitles', () => {
 				},
 			],
 		})
-		installPageTitles(
-			router,
-			manifest,
-			(s) => s,
+		installPageTitles(router, manifest, {
+			translate: (s) => s,
 			doc,
-			() => [],
-			(write) => write(),
-		)
+			currentMenu: () => [],
+			later: (write) => write(),
+		})
 
 		await router.push(`/cases?caseType=${WOO}`)
 		expect(doc.title).toBe(
@@ -240,14 +236,12 @@ describe('installPageTitles', () => {
 			],
 		})
 		const queued = []
-		installPageTitles(
-			router,
-			manifest,
-			(s) => s,
+		installPageTitles(router, manifest, {
+			translate: (s) => s,
 			doc,
-			() => [],
-			(write) => queued.push(write),
-		)
+			currentMenu: () => [],
+			later: (write) => queued.push(write),
+		})
 
 		await router.push(`/cases?caseType=${WOO}`)
 		expect(doc.title, 'nothing is written while the page renders').toBe(BASE)
@@ -280,14 +274,12 @@ describe('installPageTitles', () => {
 			],
 		})
 		let menu = []
-		const retitle = installPageTitles(
-			router,
-			manifest,
-			(s) => s,
+		const retitle = installPageTitles(router, manifest, {
+			translate: (s) => s,
 			doc,
-			() => menu,
-			(write) => write(),
-		)
+			currentMenu: () => menu,
+			later: (write) => write(),
+		})
 
 		await router.push(`/cases?caseType=${WOO}`)
 		expect(doc.title).toBe(
@@ -303,7 +295,7 @@ describe('installPageTitles', () => {
 		const source = readFileSync(resolve(here, '../../src/main.js'), 'utf8')
 		// The shown manifest: the resolved one with the saved buildiq edits over
 		// it (persistedOverrides.js), so an edited menu is titled as shown.
-		expect(source).toMatch(/\(\) => editedManifest\.value\?\.menu,\s*\)/)
+		expect(source).toMatch(/currentMenu: \(\) => editedManifest\.value\?\.menu,/)
 		expect(source).toMatch(
 			/watch\(\(\) => editedManifest\.value\?\.menu, retitlePage\)/,
 		)
