@@ -73,20 +73,31 @@ class CaseObjectReference implements CaseObjectReferenceInterface {
 	public function isCase(?string $register, ?string $schema): bool {
 		$register = strtolower(trim((string)$register));
 		$schema = strtolower(trim((string)$schema));
-		if ($register === '' || $schema === '') {
+		if ($this->names(candidate: $register, key: 'register', fallback: AppIdentity::APP_ID) === false) {
 			return false;
 		}
 
-		$ownRegister = strtolower($this->settingsService->getConfigValue(key: 'register'));
-		$ownSchema = strtolower($this->settingsService->getConfigValue(key: 'case_schema'));
-
-		$registerMatches = ($this->same(candidate: $register, configured: $ownRegister) === true || $register === AppIdentity::APP_ID);
-		if ($registerMatches === false) {
-			return false;
-		}
-
-		return $this->same(candidate: $schema, configured: $ownSchema) === true || $schema === self::CASE_SLUG;
+		return $this->names(candidate: $schema, key: 'case_schema', fallback: self::CASE_SLUG);
 	}//end isCase()
+
+	/**
+	 * Whether a non-empty reference names dossiq's configured value under a key, or the fixed fallback name.
+	 *
+	 * @param string $candidate The reference, lower-cased.
+	 * @param string $key       The settings key of the configured value.
+	 * @param string $fallback  The name that always matches.
+	 *
+	 * @return bool True when the reference names it.
+	 */
+	private function names(string $candidate, string $key, string $fallback): bool {
+		if ($candidate === '') {
+			return false;
+		}
+
+		$configured = strtolower($this->settingsService->getConfigValue(key: $key));
+
+		return $this->same(candidate: $candidate, configured: $configured) === true || $candidate === $fallback;
+	}//end names()
 
 	/**
 	 * Whether a reference equals a configured value, or is a path ending in it.
