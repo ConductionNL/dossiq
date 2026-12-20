@@ -23,7 +23,7 @@ describe('fee rules in the VTH settings', () => {
 	})
 
 	it('says how each kind of rule works the amount out', () => {
-		const fmt = (rule) => feeRuleCalculation(rule, t, 'nl-NL').replace(/\u00A0/g, ' ')
+		const fmt = (rule) => feeRuleCalculation(rule, { t, locale: 'nl-NL' }).replace(/\u00A0/g, ' ')
 		expect(fmt({ calculation: 'percentage', percentage: 2.35, minimumAmount: 125, baseProperty: 'bouwkosten' })).toBe('2,35 % of the bouwkosten, at least € 125,00')
 		expect(fmt({ calculation: 'per_unit', unitPrice: 82.4, unitLabel: 'boom' })).toBe('€ 82,40 per boom')
 		expect(fmt({ calculation: 'refund_percentage', percentage: 75 })).toBe('75 % refunded')

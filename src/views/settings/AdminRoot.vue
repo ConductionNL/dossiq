@@ -1137,7 +1137,7 @@ export default {
 				// A shillinq fee rule: its name, its basis and its calculation in words.
 				feeRuleName: (value, row) => feeRuleName(row),
 				feeRuleBasis: (value, row) => feeRuleBasis(row),
-				feeRuleCalculation: (value, row) => feeRuleCalculation(row, (text, vars) => this.t('dossiq', text, vars), getCanonicalLocale()),
+				feeRuleCalculation: (value, row) => feeRuleCalculation(row, { t: (text, vars) => this.t('dossiq', text, vars), locale: getCanonicalLocale() }),
 			},
 		}
 	},
