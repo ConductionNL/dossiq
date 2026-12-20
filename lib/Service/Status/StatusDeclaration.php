@@ -114,28 +114,29 @@ class StatusDeclaration {
 			return [];
 		}
 
-		$conditions = [];
-		foreach ($declared as $condition) {
-			if (is_array($condition) === false) {
-				continue;
-			}
+		return array_values(array_filter(array_map([$this, 'conditionOf'], $declared)));
+	}//end derivedWhen()
 
-			$kind = (string)($condition['kind'] ?? '');
-			if (in_array($kind, self::CONDITION_KINDS, true) === false) {
-				continue;
-			}
-
-			$conditions[] = [
-				'kind' => $kind,
-				'field' => (string)($condition['field'] ?? ''),
-				'value' => (string)($condition['value'] ?? ''),
-				'documentType' => (string)($condition['documentType'] ?? ''),
-				'label' => (string)($condition['label'] ?? ''),
-			];
+	/**
+	 * One declared condition as the engine reads it, or null when it is not a known kind.
+	 *
+	 * @param mixed $condition One entry of the declaration.
+	 *
+	 * @return array<string, string>|null The condition, or null when it is skipped.
+	 */
+	private function conditionOf($condition): ?array {
+		$kind = (string)($condition['kind'] ?? '');
+		if (in_array($kind, self::CONDITION_KINDS, true) === false) {
+			return null;
 		}
 
-		return $conditions;
-	}//end derivedWhen()
+		$fields = [];
+		foreach (['field', 'value', 'documentType', 'label'] as $key) {
+			$fields[$key] = (string)($condition[$key] ?? '');
+		}
+
+		return ['kind' => $kind] + $fields;
+	}//end conditionOf()
 
 	/**
 	 * Whether this status is derived rather than picked.
