@@ -42,16 +42,38 @@ export function formTypeSlug(store, register, schema) {
  * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
  */
 export async function prefetchFormSchema(store, action) {
-	const register = typeof action?.register === 'string' ? action.register : ''
-	const schema = typeof action?.schema === 'string' ? action.schema : ''
-	if (register === '' || schema === '' || schema.includes('/')) {
+	const type = formTypeOf(action)
+	if (!type) {
 		return null
 	}
 	try {
-		return await store.fetchSchema(formTypeSlug(store, register, schema))
+		return await store.fetchSchema(formTypeSlug(store, type.register, type.schema))
 	} catch {
 		return null
 	}
+}
+
+/**
+ * The register and schema the action's form opens on, when it names both
+ * as plain slugs.
+ *
+ * @param {object} action The open-form action (`register`, `schema`).
+ * @return {{register: string, schema: string}|null} The form type, or null.
+ */
+function formTypeOf(action) {
+	const register = slugOf(action?.register)
+	const schema = slugOf(action?.schema)
+	return register === '' || schema === '' || schema.includes('/') ? null : { register, schema }
+}
+
+/**
+ * A slug the action names, or '' for anything that is not a string.
+ *
+ * @param {*} value The value.
+ * @return {string} The slug, or ''.
+ */
+function slugOf(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
