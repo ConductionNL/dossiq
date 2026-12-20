@@ -279,15 +279,18 @@ class ScoringRecords {
 			)
 		);
 
-		$scores = [];
-		foreach (array_unique(array_map(static fn (array $role): string => (string)($role['roleType'] ?? ''), $roles)) as $roleType) {
-			foreach ($this->rows(filters: ['schema' => self::ROLE_TYPE_SCHEMA, 'id' => $roleType]) as $type) {
-				if ($this->value->idOf(row: $type) === $roleType) {
-					$scores[$roleType] = (($type['scoresSubmissions'] ?? false) === true);
-				}
-			}
-		}
+		return $this->scoringNames(roles: $roles, scores: $this->scoringRoleTypes(roles: $roles));
+	}//end scoringParticipants()
 
+	/**
+	 * The names of the roles whose type scores, once each.
+	 *
+	 * @param array<int, array<string, mixed>> $roles  The case's roles.
+	 * @param array<string, bool>              $scores Whether each role type scores.
+	 *
+	 * @return array<int, string> The participants.
+	 */
+	private function scoringNames(array $roles, array $scores): array {
 		$participants = [];
 		foreach ($roles as $role) {
 			$who = trim((string)($role['participant'] ?? ($role['name'] ?? '')));
@@ -297,7 +300,27 @@ class ScoringRecords {
 		}
 
 		return array_keys($participants);
-	}//end scoringParticipants()
+	}//end scoringNames()
+
+	/**
+	 * Whether each role type the roles use scores submissions.
+	 *
+	 * @param array<int, array<string, mixed>> $roles The case's roles.
+	 *
+	 * @return array<string, bool> Whether it scores, by role type id.
+	 */
+	private function scoringRoleTypes(array $roles): array {
+		$scores = [];
+		foreach (array_unique(array_map(static fn (array $role): string => (string)($role['roleType'] ?? ''), $roles)) as $roleType) {
+			foreach ($this->rows(filters: ['schema' => self::ROLE_TYPE_SCHEMA, 'id' => $roleType]) as $type) {
+				if ($this->value->idOf(row: $type) === $roleType) {
+					$scores[$roleType] = (($type['scoresSubmissions'] ?? false) === true);
+				}
+			}
+		}
+
+		return $scores;
+	}//end scoringRoleTypes()
 
 	/**
 	 * The names of the given suppliers.
