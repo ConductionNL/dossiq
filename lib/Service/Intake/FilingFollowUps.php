@@ -85,50 +85,111 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 */
 	#[Override]
 	public function addSenderAsParty(string $caseId, string $address, string $name): string {
-		$participant = 'mailto:' . strtolower(trim($address));
-		$roles = $this->configuredSource(schemaKey: 'role_schema');
-		$case = $this->caseOf(caseId: $caseId);
-		if ($roles === null || $case === null || $participant === 'mailto:') {
+		$target = $this->roleTarget(caseId: $caseId, address: $address);
+		if ($target === null) {
 			return 'no_role_type';
 		}
 
+		[$roles, $party] = $target;
+		if ($this->isParty(roles: $roles, party: $party) === true) {
+			return 'already';
+		}
+
+		$party['name'] = self::labelOf(name: $name, address: $address);
+
+		return $this->addParty(roles: $roles, party: $party);
+	}//end addSenderAsParty()
+
+	/**
+	 * The role source and the party to add, or null when either source is missing or the address is empty.
+	 *
+	 * @param string $caseId  The case.
+	 * @param string $address The sender's address.
+	 *
+	 * @return array{0: array{0: object, 1: string, 2: string}, 1: array{case: string, participant: string, caseType: string}}|null
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function roleTarget(string $caseId, string $address): ?array {
+		$participant = 'mailto:' . strtolower(trim($address));
+		$roles = $this->configuredSource(schemaKey: 'role_schema');
+		$caseRow = $this->caseOf(caseId: $caseId);
+		if ($roles === null || $caseRow === null || $participant === 'mailto:') {
+			return null;
+		}
+
+		$caseTypeId = (new ReferenceId())->idOf(value: ($caseRow['caseType'] ?? null));
+
+		return [$roles, ['case' => $caseId, 'participant' => $participant, 'caseType' => $caseTypeId]];
+	}//end roleTarget()
+
+	/**
+	 * Whether the participant already holds a role on the case.
+	 *
+	 * @param array{0: object, 1: string, 2: string}       $roles The role source.
+	 * @param array{case: string, participant: string, caseType: string} $party The case and the participant.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function isParty(array $roles, array $party): bool {
 		[$objectService, $register, $schema] = $roles;
 		$existing = $this->searchObjectsAsArrays(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
-			filters: ['case' => $caseId, '_limit' => 200]
+			filters: ['case' => $party['case'], '_limit' => 200]
 		);
 		foreach ($existing as $role) {
-			if (strtolower((string)($role['participant'] ?? '')) === $participant) {
-				return 'already';
+			if (strtolower((string)($role['participant'] ?? '')) === $party['participant']) {
+				return true;
 			}
 		}
 
-		$roleType = $this->senderRoleType(caseTypeId: (new ReferenceId())->idOf(value: ($case['caseType'] ?? null)));
+		return false;
+	}//end isParty()
+
+	/**
+	 * Save the party under the case type's sender role type.
+	 *
+	 * @param array{0: object, 1: string, 2: string}                                  $roles The role source.
+	 * @param array{case: string, participant: string, caseType: string, name: string} $party The party to add.
+	 *
+	 * @return string `added`, or `no_role_type` when the case type has no sender role type.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function addParty(array $roles, array $party): string {
+		$roleType = $this->senderRoleType(caseTypeId: $party['caseType']);
 		if ($roleType === '') {
 			return 'no_role_type';
 		}
 
-		$label = trim($name);
-		if ($label === '') {
-			$label = trim($address);
-		}
-
-		$this->saveObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: [
-				'name' => $label,
-				'roleType' => $roleType,
-				'case' => $caseId,
-				'participant' => $participant,
-			]
-		);
+		$row = ['name' => $party['name'], 'roleType' => $roleType, 'case' => $party['case'], 'participant' => $party['participant']];
+		$this->saveObjectAsArray(objectService: $roles[0], register: $roles[1], schema: $roles[2], object: $row);
 
 		return 'added';
-	}//end addSenderAsParty()
+	}//end addParty()
+
+	/**
+	 * The party's name: the sender's name, else their address.
+	 *
+	 * @param string $name    The sender's name, '' when the message gave none.
+	 * @param string $address The sender's address.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function labelOf(string $name, string $address): string {
+		$label = trim($name);
+		if ($label === '') {
+			return trim($address);
+		}
+
+		return $label;
+	}//end labelOf()
 
 	/**
 	 * Tell the case's handler a message was linked to it, unless the handler linked it.
@@ -205,6 +266,20 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 			schema: $schema,
 			filters: ['caseType' => $caseTypeId, '_limit' => 100]
 		);
+
+		return self::senderRoleOf(types: $types);
+	}//end senderRoleType()
+
+	/**
+	 * The first role type, in SENDER_ROLES order, whose generic role a sender takes; '' when none does.
+	 *
+	 * @param array<int, array<string, mixed>> $types The case type's role types.
+	 *
+	 * @return string The role type id.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function senderRoleOf(array $types): string {
 		foreach (self::SENDER_ROLES as $generic) {
 			foreach ($types as $type) {
 				if (($type['genericRole'] ?? '') === $generic) {
@@ -214,5 +289,5 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 		}
 
 		return '';
-	}//end senderRoleType()
+	}//end senderRoleOf()
 }//end class
