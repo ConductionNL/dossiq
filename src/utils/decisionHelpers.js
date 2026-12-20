@@ -192,10 +192,7 @@ export function validateDecision(form) {
 	}
 
 	if (expiresTooSoon(form)) {
-		errors.expiryDate = t(
-			'dossiq',
-			'Expiry date must be after effective date',
-		)
+		errors.expiryDate = t('dossiq', 'Expiry date must be after effective date')
 	}
 
 	return {
