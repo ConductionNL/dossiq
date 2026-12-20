@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Support;
 
+use OCA\OpenRegister\Db\AfterCommitQueue;
+
 /**
  * Run work once OpenRegister's write transaction has committed, in the same request.
  *
@@ -47,15 +49,14 @@ class AfterCommit {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is OpenRegister's request-wide queue; a static call is how every writer reaches it.
 	 */
 	public function run(callable $work): void {
-		if (class_exists(\OCA\OpenRegister\Db\AfterCommitQueue::class) === false) {
+		if (class_exists(AfterCommitQueue::class) === false) {
 			$work();
 			return;
 		}
 
-		\OCA\OpenRegister\Db\AfterCommitQueue::defer($work);
+		// OpenRegister made defer() an instance method (its frames stay request-wide statics); an instance call also works on the older static one.
+		(new AfterCommitQueue())->defer($work);
 	}//end run()
 }//end class
