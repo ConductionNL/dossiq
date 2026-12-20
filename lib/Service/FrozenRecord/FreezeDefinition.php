@@ -249,12 +249,27 @@ final class FreezeDefinition {
 	 * @return bool True when the field is exempt.
 	 */
 	private function isExempt(string $field): bool {
-		if ($field === '' || $field[0] === '@' || $field[0] === '_' || in_array($field, self::ENVELOPE_KEYS, true) === true) {
+		if (self::isEnvelope(field: $field) === true) {
 			return true;
 		}
 
 		return $field === $this->statusField || in_array($field, $this->writeOnceFields(), true) === true;
 	}//end isExempt()
+
+	/**
+	 * Whether a field is blank, private (`@`/`_`) or an envelope key.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return bool True when it is an envelope field.
+	 */
+	private static function isEnvelope(string $field): bool {
+		if ($field === '' || $field[0] === '@' || $field[0] === '_') {
+			return true;
+		}
+
+		return in_array($field, self::ENVELOPE_KEYS, true);
+	}//end isEnvelope()
 
 	/**
 	 * The declared frozen fields, plus the successor's numbering fields.
