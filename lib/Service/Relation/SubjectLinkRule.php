@@ -122,28 +122,39 @@ class SubjectLinkRule {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function holderOf(string $caseId): ?array {
-		$property = ($this->codec->typedProperty(natureRelationship: 'subject') ?? '');
+	private function holderOf(string $caseId): array|null {
 		foreach ($this->store->relationRows(caseUuid: $caseId, incoming: true) as $row) {
 			$rowId = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			if ($rowId === '' || $rowId === $caseId) {
-				continue;
+			$holder = null;
+			if ($rowId !== '' && $rowId !== $caseId) {
+				$holder = $this->store->fetchCase(caseUuid: $rowId);
 			}
 
-			$holder = $this->store->fetchCase(caseUuid: $rowId);
-			if ($holder === null) {
-				continue;
-			}
-
-			if ($this->codec->hasPair(relations: $this->codec->decode(case: $holder), caseId: $caseId, natureRelationship: 'subject') === true
-				|| in_array($caseId, ($this->codec->typedLinks(case: $holder)[$property] ?? []), true) === true
-			) {
+			if ($holder !== null && $this->holdsAsSubject(holder: $holder, caseId: $caseId) === true) {
 				return $holder;
 			}
-		}//end foreach
+		}
 
 		return null;
 	}//end holderOf()
+
+	/**
+	 * Whether a case holds the other as its subject, as a relation pair or as a typed link.
+	 *
+	 * @param array<string, mixed> $holder The case that may hold it.
+	 * @param string               $caseId The case that may be held.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function holdsAsSubject(array $holder, string $caseId): bool {
+		if ($this->codec->hasPair(relations: $this->codec->decode(case: $holder), caseId: $caseId, natureRelationship: 'subject') === true) {
+			return true;
+		}
+
+		$property = ($this->codec->typedProperty(natureRelationship: 'subject') ?? '');
+
+		return in_array($caseId, ($this->codec->typedLinks(case: $holder)[$property] ?? []), true) === true;
+	}//end holdsAsSubject()
 
 	/**
 	 * The refusal for one broken rule.
