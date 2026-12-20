@@ -142,6 +142,17 @@ final class RenamedLayoutIds {
 			return self::renameList(list: $value);
 		}
 
+		return $this->rewriteChildren(value: $value);
+	}//end rewriteArray()
+
+	/**
+	 * The children of an array rewritten, and each renamed key with them.
+	 *
+	 * @param array<array-key, mixed> $value The array.
+	 *
+	 * @return array<array-key, mixed> The array with renamed keys and ids.
+	 */
+	private function rewriteChildren(array $value): array {
 		$out = [];
 		foreach ($value as $childKey => $child) {
 			if (is_int($childKey) === true) {
@@ -153,7 +164,7 @@ final class RenamedLayoutIds {
 		}
 
 		return $out;
-	}//end rewriteArray()
+	}//end rewriteChildren()
 
 	/**
 	 * A list of ids with each renamed id replaced.
