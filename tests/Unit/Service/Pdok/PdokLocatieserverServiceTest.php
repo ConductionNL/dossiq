@@ -318,6 +318,11 @@ final class PdokLocatieserverServiceTest extends TestCase {
 		$transport = $this->service(answer: static fn (): \Throwable => new RuntimeException('timed out', 28));
 		$transport->free('c');
 		$this->assertCount(2, $this->cached['failures']);
+
+		// So is a code just above it: 600 is no HTTP status.
+		$aboveRange = $this->service(answer: static fn (): \Throwable => new RuntimeException('odd code', 600));
+		$aboveRange->free('d');
+		$this->assertCount(3, $this->cached['failures']);
 	}//end testAnExceptionCodeIsTheStatusWhenThereIsNoResponse()
 
 	/**
