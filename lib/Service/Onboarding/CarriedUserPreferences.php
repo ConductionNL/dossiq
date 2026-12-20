@@ -125,7 +125,7 @@ class CarriedUserPreferences {
 	 *
 	 * @return array<string, string>|null
 	 */
-	private static function byLookupKey(array $stored): ?array {
+	private static function byLookupKey(array $stored): array|null {
 		$values = [];
 		$bytes  = 0;
 		foreach ($stored as $storedKey => $value) {
