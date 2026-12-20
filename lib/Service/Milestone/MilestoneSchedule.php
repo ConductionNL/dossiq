@@ -308,14 +308,30 @@ class MilestoneSchedule implements MilestoneScheduleInterface {
 	private function latestPredecessorDate(MilestoneProjection $run, ChainStep $step): ?DateTimeImmutable {
 		$from = null;
 		foreach ($this->predecessorsOf(definition: $run->byIdentifier[$step->identifier]) as $predecessor) {
-			$predecessorDate = $this->resolve(run: $run, step: $step->toPredecessor(identifier: $predecessor));
-			if ($predecessorDate !== null && ($from === null || $predecessorDate > $from)) {
-				$from = $predecessorDate;
-			}
+			$from = $this->later(
+				from: $from,
+				candidate: $this->resolve(run: $run, step: $step->toPredecessor(identifier: $predecessor))
+			);
 		}
 
 		return $from;
 	}//end latestPredecessorDate()
+
+	/**
+	 * The later of two dates; a missing date never wins.
+	 *
+	 * @param DateTimeImmutable|null $from      The latest date so far.
+	 * @param DateTimeImmutable|null $candidate The date to compare.
+	 *
+	 * @return DateTimeImmutable|null The later date, or null when both are missing.
+	 */
+	private function later(DateTimeImmutable|null $from, DateTimeImmutable|null $candidate): DateTimeImmutable|null {
+		if ($candidate === null || ($from !== null && $from >= $candidate)) {
+			return $from;
+		}
+
+		return $candidate;
+	}//end later()
 
 	/**
 	 * Walk for a cycle from one definition.
