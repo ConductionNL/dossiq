@@ -411,6 +411,48 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	}//end source()
 
 	/**
+	 * Every portal and OpenRegister seam reaches its dossiq listener, on the
+	 * event it names and by name: the pairs the registrar registers from its
+	 * table, one per row.
+	 *
+	 * @param string $event    The event class, by name.
+	 * @param string $listener The dossiq listener, by name.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider portalSeams
+	 */
+	public function testEveryPortalSeamReachesItsListener(string $event, string $listener): void {
+		$registered = $this->registrations(registrar: new CrossAppListenerRegistrar());
+
+		$this->assertContains(
+			needle: $listener,
+			haystack: ($registered[$event] ?? []),
+			message: $listener . ' is not registered on ' . $event
+		);
+	}//end testEveryPortalSeamReachesItsListener()
+
+	/**
+	 * The portal and OpenRegister seams, as event and listener names.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function portalSeams(): array {
+		return [
+			'portal write' => ['OCA\Portaliq\Event\PortalClientWriteEvent', 'OCA\Dossiq\Listener\PortalClientWriteListener'],
+			'contact details' => ['OCA\Portaliq\Event\PortalContactDetailsChangedEvent', 'OCA\Dossiq\Listener\PortalContactDetailsChangedListener'],
+			'withdrawal' => ['OCA\Portaliq\Event\PortalClientWithdrawalEvent', 'OCA\Dossiq\Listener\PortalClientWithdrawalListener'],
+			'reporter revealed' => ['OCA\Portaliq\Event\PortalReportRevealedEvent', 'OCA\Dossiq\Listener\PortalReportRevealedListener'],
+			'satisfaction' => ['OCA\OpenRegister\Event\ObjectUpdatedEvent', 'OCA\Dossiq\Listener\CaseCompletedSatisfactionListener'],
+			'message moment' => ['OCA\OpenRegister\Event\ObjectUpdatedEvent', 'OCA\Dossiq\Listener\MessageTemplateMomentListener'],
+			'requester created' => ['OCA\OpenRegister\Event\ObjectCreatedEvent', 'OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener'],
+			'requester updated' => ['OCA\OpenRegister\Event\ObjectUpdatedEvent', 'OCA\Dossiq\Listener\RequesterRegistrySubscriptionListener'],
+			'report received' => ['OCA\OpenRegister\Event\ObjectCreatedEvent', 'OCA\Dossiq\Listener\PortalReportReceivedListener'],
+			'example set' => ['OCA\OpenRegister\Event\ExampleSetInstalledEvent', 'OCA\Dossiq\Listener\ExampleSetInstalledListener'],
+		];
+	}//end portalSeams()
+
+	/**
 	 * Run a registrar over a recording context.
 	 *
 	 * @param object $registrar The registrar to run.
