@@ -52,12 +52,22 @@ function caseTypeOf(row) {
 export function attributesByName(rows) {
 	const byName = new Map()
 	for (const row of Array.isArray(rows) ? rows : []) {
-		const name = String(row?.name ?? '').trim()
+		const name = trimmedNameOf(row)
 		if (name !== '') {
 			byName.set(name, [...(byName.get(name) ?? []), row])
 		}
 	}
 	return byName
+}
+
+/**
+ * A row's name without surrounding spaces, '' when it has none.
+ *
+ * @param {object} row The propertyDefinition row.
+ * @return {string} The name.
+ */
+function trimmedNameOf(row) {
+	return String(row?.name ?? '').trim()
 }
 
 /**
