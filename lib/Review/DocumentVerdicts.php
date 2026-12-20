@@ -141,7 +141,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 * The grounds cited on documents under review, from what the caller may read.
 	 *
 	 * @param string                                                                                    $caseId The case uuid.
-	 * @param array{documents: array<int, string>, verdictField: string, groundsField: string, partial: string} $scope  The documents and the assessment fields.
+	 * @param array<string, mixed> $scope  The documents and the assessment fields, as reviewScope() answers them.
 	 *
 	 * @return array<string, list<array{documentRef: string, partial: bool}>> The citing documents per ground code.
 	 */

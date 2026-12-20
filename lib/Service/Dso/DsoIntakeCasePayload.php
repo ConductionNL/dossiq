@@ -117,7 +117,7 @@ class DsoIntakeCasePayload {
 	 * The case payload before its journal: title, case type, dates and status.
 	 *
 	 * @param array<string, mixed>                                            $permitApplication The record
-	 * @param array{id: string, caseType: array<string, mixed>, triage: bool} $context           The record's UUID, its case type and whether it waits for triage
+	 * @param array<string, mixed> $context           The record's UUID (id), its case type row (caseType) and whether it waits for triage (triage)
 	 *
 	 * @return array<string, mixed> The case
 	 */
