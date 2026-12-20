@@ -8,7 +8,7 @@ description: "What happens to everything in Jira that is not an issue: dashboard
 
 Issues are only half of a Jira site. The other half is the way people look at them: dashboards, saved filters, boards, plans, automation rules and permissions. This page says where each of those goes when you move to Nextcloud, what you port as configuration, and what you deliberately leave behind.
 
-How issues themselves map (issue types, workflows, fields, tags, sub-tasks, links, attachments, history) is on the page *Jira to dossiq: what maps to what*. How to connect the sync is on [Connecting to Jira](./05-connect-jira.md).
+How issues themselves map (issue types, workflows, fields, tags, sub-tasks, links, attachments, history) is on the page *Jira to dossiq: what maps to what*. How to connect the sync is on *Connecting to Jira*.
 
 ## The rule of thumb
 
@@ -95,7 +95,7 @@ Look at every installed app and every webhook under *System → WebHooks* in Jir
 - **Webhooks to other tools** stop with Jira. If a tool still needs the events, connect it to Nextcloud through integriq instead.
 - **Webhooks that are disabled** can simply be dropped.
 - **Apps that only change the Jira screen** (toolkits, home pages) have nothing to carry.
-- **Apps that hold data** (time tracking, assets, forms) need their own migration. Tempo is covered on [Connecting to Jira](./05-connect-jira.md).
+- **Apps that hold data** (time tracking, assets, forms) need their own migration. Tempo is covered on *Connecting to Jira*.
 
 ## The order that works
 
