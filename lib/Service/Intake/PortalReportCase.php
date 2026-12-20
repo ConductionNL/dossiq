@@ -97,37 +97,107 @@ class PortalReportCase {
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function open(array $report): string {
-		$reportId   = trim((string)($report['id'] ?? ''));
-		$caseTypeId = trim((string)($report['caseType'] ?? ''));
-		$objects    = $this->settingsService->getObjectService();
-		$register   = $this->settingsService->getConfigValue('register');
-		if ($reportId === '' || $caseTypeId === '' || $objects === null || $register === '') {
+		$at = $this->contextFor(report: $report);
+		if ($at === null) {
 			return '';
 		}
 
-		$caseType = $this->cases->currentCaseType(objectService: $objects, register: $register, caseTypeId: $caseTypeId);
-		if ($caseType === null || $this->declares(caseType: $caseType) === false) {
-			$this->logger->warning(
-				'PortalReportCase: the report names a case type that takes no reports, so no case was opened',
-				['report' => $reportId, 'caseType' => $caseTypeId]
-			);
-			return '';
-		}
-
-		$existing = $this->existingCase(objectService: $objects, register: $register, reportId: $reportId);
+		$existing = $this->existingCase(objectService: $at['objects'], register: $at['register'], reportId: $at['reportId']);
 		if ($existing !== '') {
 			return $existing;
 		}
 
+		return $this->writeCase(at: $at, report: $report);
+	}//end open()
+
+	/**
+	 * Where and for which case type a report's case is opened, or null when it cannot or may not be.
+	 *
+	 * @param array<string, mixed> $report The report.
+	 *
+	 * @return array{reportId: string, caseTypeId: string, objects: object, register: string, caseType: array<string, mixed>}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	private function contextFor(array $report): ?array {
+		$at = $this->fieldsOf(report: $report);
+		if ($at === null) {
+			return null;
+		}
+
+		$caseType = $this->acceptedCaseType(at: $at);
+		if ($caseType === null) {
+			return null;
+		}
+
+		$at['caseType'] = $caseType;
+
+		return $at;
+	}//end contextFor()
+
+	/**
+	 * The report's id and case type with the object service and register, or null when any is missing.
+	 *
+	 * @param array<string, mixed> $report The report.
+	 *
+	 * @return array{reportId: string, caseTypeId: string, objects: object, register: string}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	private function fieldsOf(array $report): ?array {
+		$reportId   = trim((string)($report['id'] ?? ''));
+		$caseTypeId = trim((string)($report['caseType'] ?? ''));
+		$objects    = $this->settingsService->getObjectService();
+		$register   = $this->settingsService->getConfigValue('register');
+		if ($objects === null || in_array('', [$reportId, $caseTypeId, $register], true) === true) {
+			return null;
+		}
+
+		return ['reportId' => $reportId, 'caseTypeId' => $caseTypeId, 'objects' => $objects, 'register' => $register];
+	}//end fieldsOf()
+
+	/**
+	 * The report's current case type when it declares that it takes reports; null (and a warning) otherwise.
+	 *
+	 * @param array{reportId: string, caseTypeId: string, objects: object, register: string} $at Where the case goes.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	private function acceptedCaseType(array $at): ?array {
+		$caseType = $this->cases->currentCaseType(objectService: $at['objects'], register: $at['register'], caseTypeId: $at['caseTypeId']);
+		if ($caseType === null || $this->declares(caseType: $caseType) === false) {
+			$this->logger->warning(
+				'PortalReportCase: the report names a case type that takes no reports, so no case was opened',
+				['report' => $at['reportId'], 'caseType' => $at['caseTypeId']]
+			);
+			return null;
+		}
+
+		return $caseType;
+	}//end acceptedCaseType()
+
+	/**
+	 * Write the report's case.
+	 *
+	 * @param array{objects: object, register: string, caseType: array<string, mixed>} $at     Where the case goes.
+	 * @param array<string, mixed>                                                      $report The report.
+	 *
+	 * @return string The case uuid; '' when the write returned none.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	private function writeCase(array $at, array $report): string {
 		$written = $this->cases->write(
-			objectService: $objects,
-			register: $register,
-			case: $this->caseFor(report: $report, caseType: $caseType),
-			caseType: $caseType
+			objectService: $at['objects'],
+			register: $at['register'],
+			case: $this->caseFor(report: $report, caseType: $at['caseType']),
+			caseType: $at['caseType']
 		);
 
 		return (string)($written['id'] ?? '');
-	}//end open()
+	}//end writeCase()
 
 	/**
 	 * Whether a case type declares that it takes reports filed without an account.
