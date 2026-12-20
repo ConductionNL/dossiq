@@ -425,7 +425,6 @@ desk over an outage, and the statutory term keeps running either way.
 - **AND** a fourth case SHALL then be accepted
 
 #### Scenario: a transition authored before the capacity is still bound
-@e2e exclude covered by tests/Unit/Service/Transitions/CapacityGuardWiringTest.php::testBothAssemblersAppendTheGuard and tests/Unit/Service/Transitions/CapacityGuardTest.php::testTheCasePastTheLimitIsRefused (phpunit)
 @e2e tests/e2e/status-capacity-limit.spec.ts
 
 - **GIVEN** a transition into the status defined before `capacity` was set on it
@@ -618,7 +617,6 @@ asked instead.
 - **AND** the refusal SHALL name the act and its date
 
 #### Scenario: A colleague may approve it
-@e2e exclude covered by tests/Unit/Service/Obligations/FourEyesTransitionTest.php::testAColleagueMayApproveIt (phpunit)
 @e2e tests/e2e/what-a-transition-declares.spec.ts
 
 - **GIVEN** the same case
@@ -672,7 +670,6 @@ party SHALL be distinct values. Queue and team counts SHALL be built on that
 declaration. The existing `role` values SHALL keep working unchanged.
 
 #### Scenario: Two waiting statuses are told apart
-@e2e exclude covered by tests/Unit/Service/Status/StatusWaitingOnTest.php::testWaitingOnTheApplicantIsNotWaitingOnAThirdParty (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a status Waiting for the applicant and a status Waiting for advice
@@ -680,7 +677,6 @@ declaration. The existing `role` values SHALL keep working unchanged.
 - **THEN** the first SHALL declare the applicant and the second a third party
 
 #### Scenario: A team sees what is theirs to move
-@e2e exclude covered by tests/Unit/Service/Status/WorkQueueWaitingCountTest.php::testTheQueueIsCountedByWhoIsWaitedOn (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a queue of forty cases, twelve waiting on the applicant and six on a third party
@@ -703,7 +699,6 @@ own notification and its own filter, and SHALL NOT change the case's
 statutory term or its state.
 
 #### Scenario: Nine weeks in a status inside a healthy term
-@e2e exclude covered by tests/Unit/Service/Status/StatusDwellBreachTest.php::testTheDwellBreachesWhileTheTermIsHealthy (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a case with eight weeks left on its term, in a status whose maximum is four weeks
