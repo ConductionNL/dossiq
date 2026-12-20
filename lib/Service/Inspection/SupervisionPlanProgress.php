@@ -51,6 +51,20 @@ final class SupervisionPlanProgress {
 	public const QUARTER = 'quarter';
 
 	/**
+	 * Sums the category rows into the board's figures.
+	 *
+	 * @var SupervisionPlanFigures
+	 */
+	private readonly SupervisionPlanFigures $figures;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->figures = new SupervisionPlanFigures();
+	}//end __construct()
+
+	/**
 	 * The figures of one plan.
 	 *
 	 * @param array<string, mixed>             $plan        The supervisionPlan record.
@@ -74,74 +88,90 @@ final class SupervisionPlanProgress {
 
 		$quarters = $this->quarters(inspections: $this->planned(byCategory: $byCategory, rows: $rows));
 		$quarter  = self::currentQuarter(quarters: $quarters, year: $year, today: $today);
-		$capacity = (float)($plan['capacityHours'] ?? 0);
-		$demand   = (float)array_sum(array_column($rows, 'demandHours'));
-		$target   = (int)array_sum(array_column($rows, 'planned'));
-		$yearDone = (int)array_sum(array_column($rows, 'completed'));
+		[$period, $shown] = $this->shown(categories: $categories, inspections: $inspections, period: $period, quarter: $quarter['quarter']);
 
-		$narrowed = (new SupervisionPlanQuarter())->narrow(
-			categories: $categories,
-			inspections: $inspections,
-			period: $period,
-			quarter: (int)$quarter['quarter']
-		);
-		$period   = $narrowed['period'];
-		$shown    = $this->rowsOf(categories: $narrowed['categories'], byCategory: $this->groupByCategory(inspections: $narrowed['inspections']));
-
-		$scheduled = array_sum(array_column($shown, 'planned'));
-		$completed = array_sum(array_column($shown, 'completed'));
-		$cancelled = array_sum(array_column($shown, 'cancelled'));
-
-		return [
-			'year'          => $year,
-			'period'        => $period,
-			'scheduled'     => $scheduled,
-			'breakdown'     => self::breakdown(rows: $shown),
-			'completed'     => $completed,
-			'cancelled'     => $cancelled,
-			'remaining'     => max(0, (int)$scheduled - (int)$completed - (int)$cancelled),
-			'completion'    => self::percent(part: $completed, whole: $scheduled),
-			'capacityHours' => $capacity,
-			'demandHours'   => $demand,
-			'shortHours'    => max(0.0, $demand - $capacity),
-			'categories'    => $shown,
-			'quarters'      => $quarters,
-			'quarter'       => $quarter,
-			'forecast'      => (new SupervisionPlanForecast())->project(
-				target: $target,
-				completed: $yearDone,
-				year: (int)($plan['year'] ?? 0),
-				today: $today
-			),
-			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
-			'riskProfiles'  => (new SupervisionNextVisits())->addTo(
-				rows: $this->riskProfiles(categories: $categories),
-				today: ($today ?? new DateTimeImmutable())
-			),
-			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
-				categories: $categories,
-				capacity: $capacity,
-				demand: $demand,
-				year: (int)($plan['year'] ?? 0)
-			),
-		];
+		return ['year' => $year, 'period' => $period]
+			+ $this->figures->periodTotals(shown: $shown)
+			+ $this->figures->hours(plan: $plan, rows: $rows)
+			+ ['categories' => $shown, 'quarters' => $quarters, 'quarter' => $quarter]
+			+ $this->outlook(plan: $plan, categories: $categories, rows: $rows, today: $today);
 	}//end measure()
 
 	/**
-	 * The plan per category in one line, as the board's Scheduled card reads it ("40 hospitality · 60 construction").
+	 * The period shown and its category rows.
 	 *
-	 * @param list<array<string, mixed>> $rows The category rows.
+	 * @param list<array<string, mixed>> $categories  The plan's categories.
+	 * @param list<array<string, mixed>> $inspections The plan's field inspections.
+	 * @param string                     $period      The period asked for.
+	 * @param int                        $quarter     The current quarter, 1 to 4.
 	 *
-	 * @return string The line, '' without categories.
+	 * @return array{0: string, 1: list<array<string, mixed>>} The period and its rows.
 	 */
-	private static function breakdown(array $rows): string {
-		$parts = [];
-		foreach ($rows as $row) {
-			$parts[] = $row['planned'].' '.mb_strtolower((string)$row['name']);
-		}
+	private function shown(array $categories, array $inspections, string $period, int $quarter): array {
+		$scope = (new SupervisionPlanQuarter())->narrow(categories: $categories, inspections: $inspections, period: $period, quarter: $quarter);
 
-		return implode(' · ', $parts);
-	}//end breakdown()
+		return [$scope['period'], $this->rowsOf(categories: $scope['categories'], byCategory: $this->groupByCategory(inspections: $scope['inspections']))];
+	}//end shown()
+
+	/**
+	 * The year's forecast, risk, next visits and capacity suggestion.
+	 *
+	 * @param array<string, mixed>       $plan       The plan.
+	 * @param list<array<string, mixed>> $categories The plan's categories.
+	 * @param list<array<string, mixed>> $rows       The year's category rows.
+	 * @param DateTimeImmutable|null     $today      Today, or null for now.
+	 *
+	 * @return array<string, mixed> `forecast`, `risk`, `riskProfiles` and `capacitySuggestion`.
+	 */
+	private function outlook(array $plan, array $categories, array $rows, DateTimeImmutable|null $today): array {
+		$year  = (int)($plan['year'] ?? 0);
+		$hours = $this->figures->hours(plan: $plan, rows: $rows);
+
+		return [
+			'forecast'           => self::forecast(rows: $rows, year: $year, today: $today),
+			'risk'               => $this->riskRows(categories: $this->ordered(categories: $categories)),
+			'riskProfiles'       => $this->nextVisits(categories: $categories, today: $today),
+			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
+				categories: $categories,
+				capacity: $hours['capacityHours'],
+				demand: $hours['demandHours'],
+				year: $year
+			),
+		];
+	}//end outlook()
+
+	/**
+	 * Where the year ends at the current pace.
+	 *
+	 * @param list<array<string, mixed>> $rows  The year's category rows.
+	 * @param int                        $year  The plan's year.
+	 * @param DateTimeImmutable|null     $today Today, or null for now.
+	 *
+	 * @return list<array<string, mixed>> The forecast row, or none.
+	 */
+	private static function forecast(array $rows, int $year, DateTimeImmutable|null $today): array {
+		return (new SupervisionPlanForecast())->project(
+			target: (int)array_sum(array_column($rows, 'planned')),
+			completed: (int)array_sum(array_column($rows, 'completed')),
+			year: $year,
+			today: $today
+		);
+	}//end forecast()
+
+	/**
+	 * The categories' risk profiles with their next visits.
+	 *
+	 * @param list<array<string, mixed>> $categories The plan's categories.
+	 * @param DateTimeImmutable|null     $today      Today, or null for now.
+	 *
+	 * @return list<array<string, mixed>> The profiles.
+	 */
+	private function nextVisits(array $categories, DateTimeImmutable|null $today): array {
+		return (new SupervisionNextVisits())->addTo(
+			rows: $this->riskProfiles(categories: $categories),
+			today: ($today ?? new DateTimeImmutable())
+		);
+	}//end nextVisits()
 
 	/**
 	 * The frequency per risk profile: one row per category and profile, with the visits it demands.
@@ -342,7 +372,7 @@ final class SupervisionPlanProgress {
 			'completed'   => $completed,
 			'cancelled'   => $cancelled,
 			'remaining'   => max(0, $planned - $completed - $cancelled),
-			'completion'  => self::percent(part: $completed, whole: $planned),
+			'completion'  => $this->figures->percent(part: $completed, whole: $planned),
 			'inspectors'  => self::inspectorsOf(inspections: $inspections),
 			'label'       => $completed.' of '.$planned,
 			'demand'      => $demand,
@@ -477,19 +507,4 @@ final class SupervisionPlanProgress {
 		return intdiv($month - 1, 3) + 1;
 	}//end quarterOf()
 
-	/**
-	 * A whole percentage, 0 when there is nothing to divide by.
-	 *
-	 * @param int $part  The part.
-	 * @param int $whole The whole.
-	 *
-	 * @return int The percentage.
-	 */
-	private static function percent(int $part, int $whole): int {
-		if ($whole <= 0) {
-			return 0;
-		}
-
-		return (int)round(100 * $part / $whole);
-	}//end percent()
 }//end class

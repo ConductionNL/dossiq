@@ -121,6 +121,11 @@ class CaseTypeExtensionStampListenerTest extends TestCase {
 			$this->assertSame(expected: ['extensionAllowed' => false, 'extensionPeriod' => null], actual: $moved->getModifiedData());
 		}
 
+		// Only the allowance differs: the rule is written all the same.
+		$allowance = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-closed', 'extensionAllowed' => true, 'extensionPeriod' => null]));
+		$this->listener()->handle($allowance);
+		$this->assertSame(expected: ['extensionAllowed' => false, 'extensionPeriod' => null], actual: $allowance->getModifiedData());
+
 		$same = new ObjectUpdatingEvent($this->entity(payload: ['caseType' => 'ct-extend', 'extensionAllowed' => true, 'extensionPeriod' => 'P42D']));
 		$this->listener()->handle($same);
 		$this->assertSame(expected: [], actual: $same->getModifiedData());

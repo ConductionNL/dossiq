@@ -236,38 +236,14 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
 	 */
 	private function completeOwnTask(object $portal, object $subject, array $task, array $payload): array {
-		$snapshot = $task['templateSnapshot'] ?? [];
-		if (is_array($snapshot) === false) {
-			$snapshot = [];
-		}
-
-		// A portal party has no files in this instance, so a file id it names
-		// is not evidence of anything: photos are dropped, and an item whose
-		// gate needs one is refused below with the gate's own message.
-		$answers = array_map(
-			static function (array $answer): array {
-				unset($answer['photos']);
-				return $answer;
-			},
-			$this->answers->fromPayload(payload: $payload)
-		);
+		$snapshot = self::snapshotOf(task: $task);
+		$answers = $this->portalAnswers(payload: $payload);
 		$violations = $this->answers->violations(snapshot: $snapshot, answers: $answers);
 		if ($violations !== []) {
 			return ['status' => 422, 'body' => ['error' => 'invalid', 'message' => implode(' ', $violations)]];
 		}
 
-		// OpenRegister stores the answers as the task's responses unchanged; its
-		// docblock names a map, the run's responses are the list the internal
-		// submit writes too (InspectionRunService), so both read back alike.
-		$completionClass = self::COMPLETION;
-		$completion = new $completionClass(
-			// @phpstan-ignore argument.type (a list of answers, stored as given)
-			answers: $answers,
-			comment: $this->stringOrNull(value: ($payload['remarks'] ?? null)),
-			files: [],
-			outcome: $this->answers->outcome(snapshot: $snapshot, answers: $answers)
-		);
-
+		$completion = $this->completion(answers: $answers, snapshot: $snapshot, payload: $payload);
 		try {
 			$completed = $portal->complete(subject: $subject, uuid: (string)$task['uuid'], completion: $completion, viaApp: self::APP);
 		} catch (Throwable $e) {
@@ -276,6 +252,67 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 
 		return ['status' => 200, 'body' => $this->runs->asRun(task: $completed->jsonSerialize())];
 	}//end completeOwnTask()
+
+	/**
+	 * The frozen template a task carries, or an empty one.
+	 *
+	 * @param array<string, mixed> $task The serialised task.
+	 *
+	 * @return array<string, mixed> The snapshot.
+	 */
+	private static function snapshotOf(array $task): array {
+		$snapshot = $task['templateSnapshot'] ?? [];
+		if (is_array($snapshot) === false) {
+			return [];
+		}
+
+		return $snapshot;
+	}//end snapshotOf()
+
+	/**
+	 * The answers in a portal payload, without photos.
+	 *
+	 * A portal party has no files in this instance, so a file id it names
+	 * is not evidence of anything: photos are dropped, and an item whose
+	 * gate needs one is refused with the gate's own message.
+	 *
+	 * @param array<string, mixed> $payload The answers and remarks.
+	 *
+	 * @return array<int, array<string, mixed>> The answers.
+	 */
+	private function portalAnswers(array $payload): array {
+		return array_map(
+			static function (array $answer): array {
+				unset($answer['photos']);
+				return $answer;
+			},
+			$this->answers->fromPayload(payload: $payload)
+		);
+	}//end portalAnswers()
+
+	/**
+	 * OpenRegister's completion for checked answers.
+	 *
+	 * OpenRegister stores the answers as the task's responses unchanged; its
+	 * docblock names a map, the run's responses are the list the internal
+	 * submit writes too (InspectionRunService), so both read back alike.
+	 *
+	 * @param array<int, array<string, mixed>> $answers  The checked answers.
+	 * @param array<string, mixed>             $snapshot The frozen template.
+	 * @param array<string, mixed>             $payload  The answers and remarks.
+	 *
+	 * @return object The completion.
+	 */
+	private function completion(array $answers, array $snapshot, array $payload): object {
+		$completionClass = self::COMPLETION;
+		return new $completionClass(
+			// @phpstan-ignore argument.type (a list of answers, stored as given)
+			answers: $answers,
+			comment: $this->stringOrNull(value: ($payload['remarks'] ?? null)),
+			files: [],
+			outcome: $this->answers->outcome(snapshot: $snapshot, answers: $answers)
+		);
+	}//end completion()
 
 	/**
 	 * The answer to a completion OpenRegister refused: a terminal task is a 409, anything else a logged 503.
@@ -322,11 +359,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 			throw new RefusedException(rule: 'inspection-task-not-found', sentence: self::NOT_FOUND, status: 404, previous: $e);
 		}
 
-		if (is_array($task) === false
-			|| (string)($task['kind'] ?? '') !== InspectionRunServiceInterface::KIND
-			|| (string)($task['performerType'] ?? '') !== self::PERFORMER
-			|| hash_equals($party, (string)($task['assignee'] ?? '')) === false
-		) {
+		if (is_array($task) === false || self::isPartyInspection(task: $task, party: $party) === false) {
 			throw new RefusedException(rule: 'inspection-task-not-found', sentence: self::NOT_FOUND, status: 404);
 		}
 
@@ -334,6 +367,20 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 
 		return $task;
 	}//end ownTask()
+
+	/**
+	 * Whether a task is an external inspection task stored for this party.
+	 *
+	 * @param array<string, mixed> $task  The serialised task.
+	 * @param string               $party The subject's party reference.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isPartyInspection(array $task, string $party): bool {
+		return (string)($task['kind'] ?? '') === InspectionRunServiceInterface::KIND
+			&& (string)($task['performerType'] ?? '') === self::PERFORMER
+			&& hash_equals($party, (string)($task['assignee'] ?? '')) === true;
+	}//end isPartyInspection()
 
 	/**
 	 * OpenRegister's portal task seam, or null when OpenRegister or its portal classes are absent.
@@ -392,26 +439,58 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 			'performerType' => self::PERFORMER,
 			'assignee' => $party,
 			'state' => 'active',
-			'templateId' => (string)($template['@self']['id'] ?? $template['id'] ?? ''),
-			'templateVersion' => (int)($template['version'] ?? 1),
-			'templateSnapshot' => $template,
+		] + self::templateFields(template: $template) + [
 			'metadata' => $this->metadata(party: $party, payload: $payload, template: $template),
 		];
 
+		return $data + $this->dueAtField(payload: $payload) + $this->caseSchemaFields();
+	}//end taskData()
+
+	/**
+	 * The template a task is frozen on.
+	 *
+	 * @param array<string, mixed> $template The frozen template.
+	 *
+	 * @return array<string, mixed> `templateId`, `templateVersion` and `templateSnapshot`.
+	 */
+	private static function templateFields(array $template): array {
+		return [
+			'templateId' => (string)($template['@self']['id'] ?? $template['id'] ?? ''),
+			'templateVersion' => (int)($template['version'] ?? 1),
+			'templateSnapshot' => $template,
+		];
+	}//end templateFields()
+
+	/**
+	 * The due date of a task, when the request names one.
+	 *
+	 * @param array<string, mixed> $payload The request body.
+	 *
+	 * @return array<string, string> `dueAt`, or nothing.
+	 */
+	private function dueAtField(array $payload): array {
 		$dueAt = $this->stringOrNull(value: ($payload['dueAt'] ?? null));
-		if ($dueAt !== null) {
-			$data['dueAt'] = $dueAt;
+		if ($dueAt === null) {
+			return [];
 		}
 
+		return ['dueAt' => $dueAt];
+	}//end dueAtField()
+
+	/**
+	 * The register and case schema a task is filed under, when both are configured.
+	 *
+	 * @return array<string, int> `registerId` and `schemaId`, or nothing.
+	 */
+	private function caseSchemaFields(): array {
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
-		if ($register !== '' && $schema !== '') {
-			$data['registerId'] = (int)$register;
-			$data['schemaId'] = (int)$schema;
+		if ($register === '' || $schema === '') {
+			return [];
 		}
 
-		return $data;
-	}//end taskData()
+		return ['registerId' => (int)$register, 'schemaId' => (int)$schema];
+	}//end caseSchemaFields()
 
 	/**
 	 * What the task records at create: the action that completes it, the

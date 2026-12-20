@@ -99,46 +99,107 @@ class CaseTypeExtensionStampListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
+		$case = $this->caseOf(event: $event, entity: $entity);
+		if ($case === null) {
+			return;
+		}
+
+		$stamp = $this->stampFor(case: $case);
+		if ($stamp === null || self::carries(case: $case, stamp: $stamp) === true) {
+			return;
+		}
+
+		$event->setModifiedData(array_merge($event->getModifiedData(), $stamp));
+	}//end stamp()
+
+	/**
+	 * The case as it will be saved, or null when the object is not a case.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event.
+	 * @param ObjectEntity                            $entity The object being written.
+	 *
+	 * @return array<string, mixed>|null The stored case with the save's changes on top.
+	 */
+	private function caseOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): array|null {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'extension stamp');
 		$isCase  = (new SchemaMembership())->belongsTo(
 			object: ($payload ?? []),
 			expected: (string)$this->settingsService->getConfigValue('case_schema')
 		);
 		if ($payload === null || $isCase === false) {
-			return;
+			return null;
 		}
 
-		$modified   = $event->getModifiedData();
-		$case       = array_merge($payload, $modified);
+		return array_merge($payload, $event->getModifiedData());
+	}//end caseOf()
+
+	/**
+	 * The extension rule of the case's type, or null when the case names no type or it cannot be read.
+	 *
+	 * @param array<string, mixed> $case The case as it will be saved.
+	 *
+	 * @return array<string, mixed>|null The rule, as the case's fields.
+	 */
+	private function stampFor(array $case): array|null {
 		$caseTypeId = trim((string)($case['caseType'] ?? ''));
 		if ($caseTypeId === '') {
-			return;
+			return null;
 		}
 
+		$caseType = $this->caseType(caseTypeId: $caseTypeId);
+		if ($caseType === null) {
+			return null;
+		}
+
+		return self::ruleOf(caseType: $caseType);
+	}//end stampFor()
+
+	/**
+	 * The effective case type, or null when it cannot be read.
+	 *
+	 * @param string $caseTypeId The case type.
+	 *
+	 * @return array<string, mixed>|null The case type.
+	 */
+	private function caseType(string $caseTypeId): array|null {
 		try {
-			$caseType = $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
+			return $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
 			// The save goes on with the rule it carried; the next save puts it right.
 			$this->logger->warning(
 				'Dossiq: the case type of a case could not be read, so its extension rule was left as it was',
 				['caseType' => $caseTypeId, 'exception' => $e->getMessage()]
 			);
-			return;
+			return null;
+		}
+	}//end caseType()
+
+	/**
+	 * A case type's extension rule, as the case's fields: the period only when extension is allowed.
+	 *
+	 * @param array<string, mixed> $caseType The effective case type.
+	 *
+	 * @return array<string, mixed> The rule.
+	 */
+	private static function ruleOf(array $caseType): array {
+		$allowed = (($caseType[self::ALLOWED] ?? false) === true);
+		$period  = trim((string)($caseType[self::PERIOD] ?? ''));
+		if ($allowed === false || $period === '') {
+			$period = null;
 		}
 
-		$stamp = [
-			self::ALLOWED => (($caseType[self::ALLOWED] ?? false) === true),
-			self::PERIOD  => null,
-		];
-		$period = trim((string)($caseType[self::PERIOD] ?? ''));
-		if ($stamp[self::ALLOWED] === true && $period !== '') {
-			$stamp[self::PERIOD] = $period;
-		}
+		return [self::ALLOWED => $allowed, self::PERIOD => $period];
+	}//end ruleOf()
 
-		if (($case[self::ALLOWED] ?? null) === $stamp[self::ALLOWED] && ($case[self::PERIOD] ?? null) === $stamp[self::PERIOD]) {
-			return;
-		}
-
-		$event->setModifiedData(array_merge($modified, $stamp));
-	}//end stamp()
+	/**
+	 * Whether the case already carries the rule.
+	 *
+	 * @param array<string, mixed> $case  The case as it will be saved.
+	 * @param array<string, mixed> $stamp The rule.
+	 *
+	 * @return bool True when nothing needs to be written.
+	 */
+	private static function carries(array $case, array $stamp): bool {
+		return ($case[self::ALLOWED] ?? null) === $stamp[self::ALLOWED] && ($case[self::PERIOD] ?? null) === $stamp[self::PERIOD];
+	}//end carries()
 }//end class
