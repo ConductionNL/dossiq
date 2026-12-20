@@ -25,6 +25,7 @@ Before dossiq sends a case mail to a citizen, it MUST ask integriq through `Outb
 - **THEN** the mail is sent with an unsubscribe link for `Z-2026-002`
 
 #### Scenario: integriq is not installed
+@e2e exclude covered by tests/Unit/Controller/EmailControllerTest.php::testWithoutIntegriqACaseUpdateIsA409AuthorityUnavailable and tests/Unit/Service/OptOutGateTest.php::testAnAbsentClassRefusesACaseUpdateAndLogsTheCaseAndCategory (phpunit)
 
 - **GIVEN** an instance without integriq
 - **WHEN** a handler sends a `case-update` mail
@@ -65,6 +66,7 @@ A `case-update` mail MUST carry integriq's unsubscribe link in its body. It MUST
 dossiq MUST pass a category on `DigitalPostSendRequestedEvent`: `case-update` by default, or `besluit` or `statutory` when the handler marks it. dossiq MUST NOT ask integriq a second time for digital post. It MUST show integriq's refusal, including `opted-out`, to the handler.
 
 #### Scenario: A Berichtenbox case update to an opted-out citizen is refused
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testAnOptedOutRefusalKeepsItsCode and tests/Unit/Service/BerichtenboxServiceRefusalTest.php::testARefusalCodeReachesTheCaller (phpunit)
 
 - **GIVEN** the citizen stopped updates on case `Z-2026-001`
 - **WHEN** a handler sends a Berichtenbox message about `Z-2026-001` with category `case-update`
