@@ -219,25 +219,16 @@ final class UploadedDocumentWriter {
 	 */
 	private function savedRecordId(InformatieobjectStore $store, array $record): string {
 		[$record, $infoId] = $record;
-		$objectService = $store->objectService;
-		$register = $store->register;
-		$infoSchema = $store->infoSchema;
+		$target = new ObjectFindTarget(register: $store->register, schema: $store->infoSchema);
 		if ($infoId !== '') {
-			$objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $infoSchema), uuid: $infoId)
-			);
+			$store->objectService->saveObject(object: $record, options: new ObjectSaveOptions(target: $target, uuid: $infoId));
+
+			return $infoId;
 		}
 
-		if ($infoId === '') {
-			$saved = $objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $infoSchema))
-			);
-			$infoId = $this->records->savedUuid(saved: $saved);
-		}
+		$saved = $store->objectService->saveObject(object: $record, options: new ObjectSaveOptions(target: $target));
 
-		return $infoId;
+		return $this->records->savedUuid(saved: $saved);
 	}//end savedRecordId()
 
 	/**
