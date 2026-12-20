@@ -8,7 +8,7 @@ description: "What happens to everything in Jira that is not an issue: dashboard
 
 Issues are only half of a Jira site. The other half is the way people look at them: dashboards, saved filters, boards, plans, automation rules and permissions. This page says where each of those goes when you move to Nextcloud, what you port as configuration, and what you deliberately leave behind.
 
-How issues themselves map (issue types, workflows, fields, tags, sub-tasks, links, attachments, history) is on the page *Jira to dossiq: what maps to what*. How to connect the sync is on *Connecting to Jira*.
+How issues themselves map (issue types, workflows, fields, tags, sub-tasks, links, attachments, history) is on the page [Jira to dossiq: what maps to what](./06-jira-mapping.md). How to connect the sync is on *Connecting to Jira*.
 
 ## The rule of thumb
 
