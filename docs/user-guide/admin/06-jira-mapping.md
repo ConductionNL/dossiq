@@ -106,7 +106,7 @@ Jira apps can store hidden key/value data on issues and projects (entity propert
 
 ## What is deliberately not carried
 
-- **Boards, filters and dashboards.** Dossiq has its own lists, saved views and dashboards; rebuild the ones people still use.
+- **Boards, filters and dashboards.** Dossiq has its own lists, saved views and dashboards; rebuild the ones people still use. How each one ports is on [Jira to dossiq: dashboards, filters, boards, automation and permissions](./07-jira-beyond-issues.md).
 - **Board order (rank) and issue colours.** Display settings of a Jira board.
 - **The development panel.** Repository and pull request links live on the case itself.
 - **Votes**, when nobody used them.
@@ -115,3 +115,4 @@ Jira apps can store hidden key/value data on issues and projects (entity propert
 
 - [Configure case types and workflows](./01-configure-case-types.md)
 - [Automatic actions](./02-automatic-actions.md)
+- [Jira to dossiq: dashboards, filters, boards, automation and permissions](./07-jira-beyond-issues.md)
