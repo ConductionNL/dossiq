@@ -149,11 +149,20 @@ export function pageTitleFor(
 }
 
 /**
- * Keep the tab title in step with the route.
+ * Name a list narrowed to one case type in the tab title.
  *
- * The server's title is read ONCE, before the first route renders, so a later
- * page does not stack its name onto the previous page's ("Case - Cases - …").
+ * The library's CnPageRenderer names every page itself ("Cases - Dossiq - …",
+ * nextcloud-vue utils/documentTitle.js). It reads the title it builds on from
+ * `document.title` when it is created, so a page name written here before
+ * that moment became part of its base and the tab read "Cases - Cases - …".
+ * This therefore leaves the page title to the library and writes only what
+ * the library cannot know: the name of a `?caseType=` list. It writes after
+ * the render that follows a route change, so the library has its base and
+ * has written its own title first. When the person leaves such a list for a
+ * page the library names the same as before (the plain case list), the
+ * filtered name written here is put back to the plain one.
  *
+ * The server's title is read ONCE, at install, before the first route renders.
  * The "My case types" menu entries arrive with the backend delta, after the
  * first route has rendered, so the returned function re-titles the current
  * route; main.js calls it when the menu changes.
@@ -163,8 +172,8 @@ export function pageTitleFor(
  * @param {(label: string) => string} translate Translates a manifest label.
  * @param {object}   doc       The document (injectable for tests).
  * @param {() => Array<object>} currentMenu Reads the current menu.
+ * @param {(write: () => void) => void} later Runs a write after the render.
  * @return {() => void} Re-titles the current route.
- * @spec openspec/specs/page-titles/spec.md
  * @spec openspec/specs/page-titles/spec.md
  */
 export function installPageTitles(
@@ -173,11 +182,50 @@ export function installPageTitles(
 	translate,
 	doc = document,
 	currentMenu = () => manifest?.menu,
+	later = (write) => setTimeout(write, 0),
 ) {
 	const baseTitle = String(doc?.title || '')
+	let written = ''
 	const apply = (to) => {
-		doc.title = pageTitleFor(manifest, to, baseTitle, translate, currentMenu())
+		const filtered = String(to?.query?.caseType ?? '').trim() !== ''
+		if (!filtered && (written === '' || doc.title !== written)) {
+			written = ''
+			return
+		}
+		const title = pageTitleFor(manifest, to, baseTitle, translate, currentMenu())
+		doc.title = title
+		written = filtered ? title : ''
 	}
-	router.afterEach(apply)
+	router.afterEach((to) => later(() => apply(to)))
+	keepFilteredName(doc, () => {
+		const to = router.currentRoute?.value
+		if (written !== '' && doc.title !== written) {
+			apply(to)
+		}
+	})
 	return () => apply(router.currentRoute?.value)
+}
+
+/**
+ * Call back when something else writes the tab title.
+ *
+ * The library writes its own page title again whenever its title parts are
+ * recomputed (the manifest delta merging, the page resolving late), which can
+ * land after the write for a filtered list. Observing the `<title>` element
+ * puts the filtered name back. Without a DOM (tests) nothing is observed.
+ *
+ * @param {object}     doc      The document.
+ * @param {() => void} onChange Called after each change of the title.
+ * @return {void}
+ */
+function keepFilteredName(doc, onChange) {
+	const node = doc?.querySelector?.('title')
+	if (!node || typeof MutationObserver === 'undefined') {
+		return
+	}
+	new MutationObserver(onChange).observe(node, {
+		childList: true,
+		characterData: true,
+		subtree: true,
+	})
 }
