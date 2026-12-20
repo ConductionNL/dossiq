@@ -142,24 +142,14 @@ class DwellTimeAnalyzer {
 	private function dwellingCases(array $casesById): array {
 		$cases = [];
 		foreach ($casesById as $case) {
-			if (is_array($case) === true && $this->hasDwelt(case: $case) === true) {
+			$dwelt = is_array($case) === true && (($case['statusDwellTotals'] ?? []) !== [] || ($case['currentStatusEnteredAt'] ?? '') !== '');
+			if ($dwelt === true) {
 				$cases[] = $case;
 			}
 		}
 
 		return $cases;
 	}//end dwellingCases()
-
-	/**
-	 * Whether a case carries stored dwell totals or the moment it entered its current status.
-	 *
-	 * @param array<array-key, mixed> $case The case.
-	 *
-	 * @return bool
-	 */
-	private function hasDwelt(array $case): bool {
-		return ($case['statusDwellTotals'] ?? []) !== [] || ($case['currentStatusEnteredAt'] ?? '') !== '';
-	}//end hasDwelt()
 
 	/**
 	 * Build dwell-time intervals: one entry per (case, status-visit), the

@@ -305,12 +305,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	private function splitVariables(array $record, array $case): array {
 		$fixed  = [];
 		$inputs = [];
-		foreach ((array)($record['variables'] ?? []) as $variable) {
-			$name = (string)$variable;
-			if ($name === '' || in_array($name, self::DERIVED, true) === true) {
-				continue;
-			}
-
+		foreach ($this->scoredNames(record: $record) as $name) {
 			$value = $this->value->numberOf(value: $this->value->caseValue(case: $case, field: $name));
 			if ($value !== null) {
 				$fixed[$name] = $value;
@@ -322,6 +317,25 @@ class ScoringSheet implements ScoringSheetInterface {
 
 		return ['fixed' => $fixed, 'inputs' => $inputs];
 	}//end splitVariables()
+
+	/**
+	 * The formula's variable names that are scored: not empty and not derived from the scores themselves.
+	 *
+	 * @param array<string, mixed> $record The formula record.
+	 *
+	 * @return list<string>
+	 */
+	private function scoredNames(array $record): array {
+		$names = [];
+		foreach ((array)($record['variables'] ?? []) as $variable) {
+			$name = (string)$variable;
+			if ($name !== '' && in_array($name, self::DERIVED, true) === false) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end scoredNames()
 
 	/**
 	 * The case that names the formula: the case itself, or the tender its

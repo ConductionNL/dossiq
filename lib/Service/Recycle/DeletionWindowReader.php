@@ -119,10 +119,7 @@ class DeletionWindowReader {
 		}
 
 		try {
-			$stated = $service->windowFor(object: $entity, schema: null);
-			if ($stated !== null && method_exists($stated, 'toArray') === true) {
-				return $stated->toArray();
-			}
+			return $this->asArray(stated: $service->windowFor(object: $entity, schema: null));
 		} catch (Throwable $e) {
 			// Logged, not answered: the caller falls back to the marker.
 			$this->logger->info(
@@ -133,6 +130,21 @@ class DeletionWindowReader {
 
 		return null;
 	}//end statedWindow()
+
+	/**
+	 * The stated window as an array, or null when the service stated none.
+	 *
+	 * @param mixed $stated The service's answer.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function asArray(mixed $stated): array|null {
+		if (is_object($stated) === true && method_exists($stated, 'toArray') === true) {
+			return $stated->toArray();
+		}
+
+		return null;
+	}//end asArray()
 
 	/**
 	 * The window read straight off the deletion marker.

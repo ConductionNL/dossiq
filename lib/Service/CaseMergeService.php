@@ -343,6 +343,18 @@ class CaseMergeService implements CaseMergeServiceInterface {
 			return 'unknown-case';
 		}
 
+		return $this->readPairRefusal(source: $source, survivor: $survivor);
+	}//end pairRefusal()
+
+	/**
+	 * Why two read cases cannot be merged: the merged one may not merge, or the survivor is itself merged; '' when they can.
+	 *
+	 * @param array<string, mixed> $source   The case that is merged away.
+	 * @param array<string, mixed> $survivor The case that survives.
+	 *
+	 * @return string The refusal code, or ''.
+	 */
+	private function readPairRefusal(array $source, array $survivor): string {
 		$refusal = $this->refusalFor(case: $source);
 		if ($refusal !== '') {
 			return $refusal;
@@ -353,7 +365,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 		}
 
 		return '';
-	}//end pairRefusal()
+	}//end readPairRefusal()
 
 	/**
 	 * Whether OpenRegister's merge service is here and is the platform's object merger.
