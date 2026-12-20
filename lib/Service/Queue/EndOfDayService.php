@@ -294,30 +294,52 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			// already searched with the reader's rights, and the read state
 			// is the reader's own row by the case's uuid: rendering the whole
 			// case only to learn that uuid cost ~3 ms per row.
-			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
-
-			return $states?->findOne(userId: $userId, objectUuid: $subjectId);
+			return $this->settings->getOpenRegisterClass(class: self::READ_STATES)?->findOne(userId: $userId, objectUuid: $subjectId);
 		}
 
 		if ($item['subjectType'] === 'task') {
-			$task = $this->tasks->find(taskId: (string)$item['subjectId']);
-			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
-			if ($task === null || $states === null) {
-				return null;
-			}
-
-			return $states->findOne(userId: $userId, objectUuid: (string)$task['id']);
+			return $this->taskReadState(taskId: $subjectId, userId: $userId);
 		}
 
+		return $this->renderedReadState(subjectId: $subjectId, userId: $userId);
+	}//end readStateOf()
+
+	/**
+	 * The reader's read state of a task, by the task's own id.
+	 *
+	 * @param string $taskId The task.
+	 * @param string $userId The reader.
+	 *
+	 * @return object|null The read state.
+	 */
+	private function taskReadState(string $taskId, string $userId): ?object {
+		$task = $this->tasks->find(taskId: $taskId);
+		$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
+		if ($task === null || $states === null) {
+			return null;
+		}
+
+		return $states->findOne(userId: $userId, objectUuid: (string)$task['id']);
+	}//end taskReadState()
+
+	/**
+	 * The reader's read state of an object that has to be read first.
+	 *
+	 * @param string $subjectId The object.
+	 * @param string $userId    The reader.
+	 *
+	 * @return object|null The read state.
+	 */
+	private function renderedReadState(string $subjectId, string $userId): ?object {
 		$objectService = $this->settings->getObjectService();
 		$readState = $this->settings->getOpenRegisterClass(class: self::READ_STATE);
 		if ($objectService === null || $readState === null) {
 			return null;
 		}
 
-		$object = $objectService->find((string)$item['subjectId'], new ObjectFindOptions(register: $this->register(), schema: $this->caseSchema()));
+		$object = $objectService->find($subjectId, new ObjectFindOptions(register: $this->register(), schema: $this->caseSchema()));
 		return $readState->readStateFor(object: $object, userId: $userId);
-	}//end readStateOf()
+	}//end renderedReadState()
 
 	/**
 	 * The reader's latest note of today on this item, as the fields the
