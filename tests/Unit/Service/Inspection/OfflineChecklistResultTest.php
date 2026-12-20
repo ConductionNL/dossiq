@@ -85,4 +85,16 @@ final class OfflineChecklistResultTest extends TestCase {
 		$this->assertSame(expected: 'fi-2', actual: $result['inspection']);
 		$this->assertSame(expected: '2026-10-01T09:00:00Z', actual: $result['completedAt']);
 	}//end testAnInspectionAndCompletionAlreadyGivenAreKept()
+
+	/**
+	 * Without any answer time no completion time is invented, and a non-array item is dropped.
+	 *
+	 * @return void
+	 */
+	public function testNoAnswerTimeLeavesCompletionUnset(): void {
+		$result = (new OfflineChecklistResult())->normalised(object: ['items' => ['junk', ['questionId' => 'q1', 'value' => 'ok']]]);
+
+		$this->assertCount(1, $result['items']);
+		$this->assertArrayNotHasKey(key: 'completedAt', array: $result);
+	}//end testNoAnswerTimeLeavesCompletionUnset()
 }//end class
