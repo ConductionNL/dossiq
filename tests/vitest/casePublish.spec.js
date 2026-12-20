@@ -6,7 +6,7 @@
  * Publish to GitHub, the Cases index's bulk action: batching, the outcome
  * counts, the notice per refusal, and that a refusal stops the run.
  *
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
