@@ -290,8 +290,8 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 		$byId = $tree->rolesById(roles: $roles);
 		$candidates = [];
 		foreach ($roles as $role) {
-			$group = trim((string)($role['ncGroupId'] ?? ''));
-			if ($group === '' || in_array($group, $userGroupIds, true) === false) {
+			$group = self::boundGroup(role: $role, userGroupIds: $userGroupIds);
+			if ($group === '') {
 				continue;
 			}
 
@@ -304,6 +304,23 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 
 		return $candidates;
 	}//end candidates()
+
+	/**
+	 * The role's Nextcloud group when the user is in it; empty otherwise.
+	 *
+	 * @param array<string, mixed> $role         The organisatieRol row.
+	 * @param array<int, string>   $userGroupIds The user's Nextcloud group ids.
+	 *
+	 * @return string
+	 */
+	private static function boundGroup(array $role, array $userGroupIds): string {
+		$group = trim((string)($role['ncGroupId'] ?? ''));
+		if (in_array($group, $userGroupIds, true) === false) {
+			return '';
+		}
+
+		return $group;
+	}//end boundGroup()
 
 	/**
 	 * Whether a candidate team wins over the best so far: deeper, then by name.
