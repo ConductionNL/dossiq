@@ -30,6 +30,16 @@ describe('the covered-for line', () => {
 		expect(coveredForLabel({ name: 'Anouk Bakker', until: '' }, 'nl')).toBe('For Anouk Bakker')
 	})
 
+	it('trims the name and reads only the day part of the date', () => {
+		expect(coveredForLabel({ name: '  Anouk Bakker  ', until: '2026-10-10T23:30:00Z' }, 'nl')).toBe('For Anouk Bakker, until 10 okt')
+	})
+
+	it('leaves the day out of a date that is not one, or not text', () => {
+		expect(coveredForLabel({ name: 'Anouk', until: 'soon' }, 'nl')).toBe('For Anouk')
+		expect(coveredForLabel({ name: 'Anouk', until: 20261010 }, 'nl')).toBe('For Anouk')
+		expect(coveredForLabel({ name: 'Anouk', until: '2026-13-45' }, 'nl')).toBe('For Anouk')
+	})
+
 	it('says nothing for the reader\'s own case', () => {
 		expect(coveredForLabel(null, 'nl')).toBe('')
 		expect(coveredForLabel({ absentee: 'anouk' }, 'nl')).toBe('')

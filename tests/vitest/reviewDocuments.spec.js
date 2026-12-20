@@ -94,6 +94,21 @@ describe('the review documents a reviewer opens', () => {
 		expect(titles.d119).toBe('T d119')
 	})
 
+	it('keeps only rows with both an id and a title, reading the id from @self too', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				results: [
+					{ id: 'a', title: '' },
+					{ title: 'No id' },
+					{ '@self': { id: 'b' }, title: 'Via self' },
+					{ id: 'c', title: 'Plain' },
+					null,
+				],
+			},
+		})
+		expect(await documentTitles(['a', 'b', 'c'])).toEqual({ b: 'Via self', c: 'Plain' })
+	})
+
 	it('finds what a rule still holds, not what a reviewer took over', async () => {
 		answer()
 		expect(await ruleDocuments('case-x', 'Nieuwsbrieven')).toEqual({ refs: ['d7', 'd8'], total: 2 })
