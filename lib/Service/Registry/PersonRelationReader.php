@@ -153,22 +153,50 @@ class PersonRelationReader {
 
 		$relations = [];
 		foreach ($rows as $row) {
-			$relation = null;
-			$number = null;
-			if (is_array($row) === true) {
-				$relation = ($row['relation'] ?? null);
-				$number = ($row['burgerservicenummer'] ?? null);
-			}
-
-			if (is_string($relation) === false || is_string($number) === false || $relation === '' || $number === '') {
+			$pair = self::relationOf(row: $row);
+			if ($pair === null) {
 				return null;
 			}
 
-			$relations[] = ['relation' => $relation, 'burgerservicenummer' => $number];
+			$relations[] = $pair;
 		}
 
 		return $relations;
 	}//end relationsIn()
+
+	/**
+	 * One relation row, or null when it is not a complete pair of non-empty strings.
+	 *
+	 * @param mixed $row One row of the answer.
+	 *
+	 * @return array{relation:string,burgerservicenummer:string}|null The pair.
+	 */
+	private static function relationOf(mixed $row): ?array {
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		$relation = ($row['relation'] ?? null);
+		$number = ($row['burgerservicenummer'] ?? null);
+		if (self::isFilled(value: $relation) === false || self::isFilled(value: $number) === false) {
+			return null;
+		}
+
+		return ['relation' => $relation, 'burgerservicenummer' => $number];
+	}//end relationOf()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when it is a string with content.
+	 *
+	 * @psalm-assert-if-true non-empty-string $value
+	 */
+	private static function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * The answer for a question that was not answered.
