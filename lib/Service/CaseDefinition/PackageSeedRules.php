@@ -145,12 +145,7 @@ final class PackageSeedRules {
 
 		foreach ($seed['rows'] as $index => $row) {
 			foreach ($properties as $property) {
-				$value = null;
-				if (is_array($row) === true) {
-					$value = ($row[$property] ?? null);
-				}
-
-				if ($this->isMatchable(value: $value) === false) {
+				if ($this->rowHasMatch(row: $row, property: $property) === false) {
 					$errors[] = "{$path} row {$index}: has no '{$property}', a property this file recognises an existing row by.";
 				}
 			}
@@ -158,4 +153,20 @@ final class PackageSeedRules {
 
 		return $errors;
 	}//end matchErrors()
+
+	/**
+	 * Whether a seed row carries a usable value for a match property.
+	 *
+	 * @param mixed  $row      The seed row.
+	 * @param string $property The match property.
+	 *
+	 * @return bool True when the row can be recognised by it.
+	 */
+	private function rowHasMatch(mixed $row, string $property): bool {
+		if (is_array($row) === false) {
+			return $this->isMatchable(value: null);
+		}
+
+		return $this->isMatchable(value: ($row[$property] ?? null));
+	}//end rowHasMatch()
 }//end class

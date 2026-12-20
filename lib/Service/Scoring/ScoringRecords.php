@@ -228,10 +228,7 @@ class ScoringRecords {
 		$tenders = [$caseId => true];
 		foreach ($submissions as $submission) {
 			$bids[$this->value->idOf(row: $submission)] = true;
-			$tender = trim((string)($submission['tender'] ?? ''));
-			if ($tender !== '') {
-				$tenders[$tender] = true;
-			}
+			$tenders = $this->withTender(tenders: $tenders, submission: $submission);
 		}
 
 		$found = [];
@@ -246,6 +243,23 @@ class ScoringRecords {
 
 		return array_values($found);
 	}//end evaluationsOf()
+
+	/**
+	 * The tender set with the submission's own tender added when it names one.
+	 *
+	 * @param array<string, bool>  $tenders    The tender uuids so far.
+	 * @param array<string, mixed> $submission The submission.
+	 *
+	 * @return array<string, bool> The tender set.
+	 */
+	private function withTender(array $tenders, array $submission): array {
+		$tender = trim((string)($submission['tender'] ?? ''));
+		if ($tender !== '') {
+			$tenders[$tender] = true;
+		}
+
+		return $tenders;
+	}//end withTender()
 
 	/**
 	 * The people who hold a role on the case whose role type scores submissions
