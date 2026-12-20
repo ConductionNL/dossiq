@@ -94,3 +94,23 @@ describe('the case type properties the translation editor reads', () => {
 		expect(await caseTypeProperties()).toEqual(properties)
 	})
 })
+
+describe('the copy widgets draw as written', () => {
+	it('translates banner copy and action labels, in page and view widgets, and leaves non-strings alone', async () => {
+		const { translateBannerCopy } = await import('../../src/utils/translateLensLabels.js')
+		const manifest = {
+			pages: [{
+				config: {
+					widgets: [{ type: 'banner', content: { title: 'First today', kicker: 7, actions: [{ label: 'Open the board' }, null] } }],
+					views: { simple: { widgets: [{ type: 'banner', content: { reason: 'Waiting' } }] } },
+				},
+			}],
+		}
+
+		translateBannerCopy(manifest, (text) => `nl:${text}`)
+
+		const [banner] = manifest.pages[0].config.widgets
+		expect(banner.content).toEqual({ title: 'nl:First today', kicker: 7, actions: [{ label: 'nl:Open the board' }, null] })
+		expect(manifest.pages[0].config.views.simple.widgets[0].content.reason).toBe('nl:Waiting')
+	})
+})
