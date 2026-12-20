@@ -139,6 +139,18 @@ class CaseAssignmentController extends Controller {
 			return $refusal;
 		}
 
+		return $this->claimed(caseId: $caseId, user: $user);
+	}//end claim()
+
+	/**
+	 * Claim the case for the user and answer, marking the route deprecated.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param IUser  $user   The signed-in user.
+	 *
+	 * @return JSONResponse The claim's answer.
+	 */
+	private function claimed(string $caseId, IUser $user): JSONResponse {
 		return $this->deprecated(
 			response: $this->answer(
 				caseId: $caseId,
@@ -146,7 +158,7 @@ class CaseAssignmentController extends Controller {
 			),
 			action: 'claim',
 		);
-	}//end claim()
+	}//end claimed()
 
 	/**
 	 * Give this case back to the queue.
