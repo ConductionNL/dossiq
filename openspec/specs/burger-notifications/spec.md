@@ -348,11 +348,13 @@ A case type's `acknowledgement` declaration MAY set `emailCopy: true`. When it d
 - **AND** the case records two outbound messages, one per channel
 
 #### Scenario: A case type without the declaration sends one message
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeDeclaresAnEmailCopy (phpunit)
 - **GIVEN** a case type that does not declare `emailCopy`
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** no e-mail is sent
 
 #### Scenario: A copy without an address does not undo the receipt
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACopyThatIsNotSentLeavesTheDutyMet + tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAnEmailCopyWithoutAnAddressIsRecordedAsNotSent (phpunit)
 - **GIVEN** a case type that declares `emailCopy` and a case without an e-mail address
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** the duty is met and the copy is recorded as not sent
@@ -447,6 +449,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 
 
 #### Scenario: No transport answers, so nothing reads as sent
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testOnlyABsnWithoutIntegriqIsNotSentWithIntegriqMissing (phpunit)
 - **GIVEN** a Woo case whose requester has only a BSN, and an instance without integriq
 - **WHEN** dossiq sends the acknowledgement of receipt
 - **THEN** the delivery result SHALL have `status` `not-sent` and reason code `integriq-missing`
@@ -466,6 +469,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **AND** a beschikking a transport took SHALL store that transport's channel and message id under `dispatch`
 
 #### Scenario: The old router cannot fake a send
+@e2e exclude covered by tests/Unit/Architecture/OldNoticeRouterIsGoneTest.php::testTheOldRouterNoLongerExists (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `BerichtenboxRoutingService` is asked to route a notice
 - **THEN** it SHALL NOT return a `messageId` or a `sentOn`, or it SHALL no longer exist
@@ -516,6 +520,7 @@ holding the reason sentence. A public timeline entry saying the acknowledgement 
 timeline entry SHALL say it was not sent and why.
 
 #### Scenario: The duty is not recorded as met when nothing went out
+@e2e exclude covered by tests/Unit/BackgroundJob/AcknowledgementDispatchJobSystemScopeTest.php::testThreeUnsentAttemptsLeaveTheDutyUnmet + tests/Unit/Service/AcknowledgementDutyTest.php::testNoPublicSentLineWhenNothingWentOut (phpunit)
 - **GIVEN** a new Woo case whose requester has no reachable channel
 - **WHEN** `AcknowledgementDispatchJob` runs all three attempts
 - **THEN** `acknowledgementDuty.status` SHALL be `unmet` and `lastError` SHALL name the missing channel
@@ -523,6 +528,7 @@ timeline entry SHALL say it was not sent and why.
 - **AND** an internal timeline entry SHALL say it was not sent, with the reason
 
 #### Scenario: The duty is met when the acknowledgement went out
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic (phpunit)
 - **GIVEN** a new Woo case from the portal and portaliq installed
 - **WHEN** `AcknowledgementDispatchJob` runs
 - **THEN** `acknowledgementDuty.status` SHALL be `met` with the channel `portal-inbox`
