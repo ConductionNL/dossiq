@@ -22,11 +22,21 @@
  * @spec openspec/specs/dashboard/spec.md
  */
 export function toNumber(raw) {
-	if (raw === null || raw === undefined || raw === '' || typeof raw === 'boolean') {
+	if (isBlank(raw) || typeof raw === 'boolean') {
 		return null
 	}
 	const value = Number(raw)
 	return Number.isFinite(value) ? value : null
+}
+
+/**
+ * Whether a raw value says nothing: null, undefined or an empty string.
+ *
+ * @param {unknown} raw The raw value.
+ * @return {boolean}
+ */
+function isBlank(raw) {
+	return raw === null || raw === undefined || raw === ''
 }
 
 /**
