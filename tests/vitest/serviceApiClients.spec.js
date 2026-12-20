@@ -88,6 +88,7 @@ describe('doorlooptijdApi', () => {
 		http.get.mockResolvedValueOnce({ data: { median: 3 } })
 		await expect(doorlooptijd.fetchMetrics()).resolves.toEqual({ median: 3 })
 		expect(http.get).toHaveBeenCalledWith('/index.php/apps/dossiq/api/doorlooptijd/metrics', { params: { period: '12m', atRiskDays: 5 } })
+		expect(Object.keys(http.get.mock.calls.at(-1)[1].params)).toEqual(['period', 'atRiskDays'])
 	})
 
 	it('passes a case type and overrides', async () => {

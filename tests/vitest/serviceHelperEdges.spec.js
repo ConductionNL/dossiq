@@ -1,0 +1,62 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The small readers the service modules share: the portal windows' status
+ * ids, the case summary read, and the shipped notification default.
+ */
+
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const mockGet = vi.fn()
+vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => mockGet(...args), patch: vi.fn() } }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
+
+const { portalStateFrom } = await import('../../src/services/caseTypePortalSettings.js')
+const { fetchCaseSummary } = await import('../../src/services/caseSummary.js')
+const { eventsFrom, SOURCE_GROUP } = await import('../../src/services/notificationPreferenceProps.js')
+
+beforeEach(() => {
+	mockGet.mockReset()
+})
+
+describe('the portal windows\' open statuses', () => {
+	it('trims ids, reads them from objects and keeps each once', () => {
+		const state = portalStateFrom({
+			portalAmendmentWindow: { openStatuses: [' st-1 ', { id: 'st-2' }, 'st-1', { id: ' ' }, ''] },
+		})
+
+		expect(state.amendment.openStatuses).toEqual(['st-1', 'st-2'])
+	})
+})
+
+/**
+ * @spec openspec/specs/case-management/spec.md
+ */
+describe('the case summary read', () => {
+	it('answers the case it read, null for a failed read or an empty answer', async () => {
+		mockGet.mockResolvedValueOnce({ data: { id: 'c-1', title: 'Street light' } })
+		expect(await fetchCaseSummary('c-1')).toEqual({ id: 'c-1', title: 'Street light' })
+		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case/c-1')
+
+		mockGet.mockResolvedValueOnce({ data: '' })
+		expect(await fetchCaseSummary('c-1')).toBeNull()
+
+		mockGet.mockRejectedValueOnce(new Error('offline'))
+		expect(await fetchCaseSummary('c-1')).toBeNull()
+	})
+
+	it('reads nothing for no id or an unresolved template reference', async () => {
+		expect(await fetchCaseSummary('')).toBeNull()
+		expect(await fetchCaseSummary('@self.case')).toBeNull()
+		expect(mockGet).not.toHaveBeenCalled()
+	})
+})
+
+describe('the shipped notification default', () => {
+	it('is unknown (false) when a group layer decided the effective value', () => {
+		const [event] = eventsFrom({ entries: [{ schema: 'case', event: 'created', source: SOURCE_GROUP, enabled: true }] })
+
+		expect(event.appDefault).toBe(false)
+	})
+})
