@@ -77,6 +77,8 @@ class MapLayerHostsTest extends TestCase {
 	public function testOnlyAPlainHttpsHostGivesAnOrigin(): void {
 		$this->assertNull(MapLayerHosts::originOf('http://gis.example.nl/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://user:pw@gis.example.nl/wms'));
+		$this->assertNull(MapLayerHosts::originOf('https://user@gis.example.nl/wms'));
+		$this->assertNull(MapLayerHosts::originOf('https://:pw@gis.example.nl/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://*.example.nl/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://localhost/wms'));
 		$this->assertNull(MapLayerHosts::originOf('https://gis.example.nl;script-src/x'));
