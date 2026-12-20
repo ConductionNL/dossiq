@@ -136,12 +136,7 @@ class ConcludedObjectionDecision {
 	 * @return void
 	 */
 	private function conclude(array $target, array $conclusion): void {
-		$decision = $this->findObjectAsArrayUnscoped(
-			objectService: $target['objectService'],
-			register: $target['register'],
-			schema: $target['schema'],
-			id: $conclusion['subjectId']
-		);
+		$decision = $this->stored(target: $target, decisionId: $conclusion['subjectId']);
 		if ($this->awaits(decision: $decision, decisionId: $conclusion['decisionId']) === false) {
 			return;
 		}
@@ -153,6 +148,23 @@ class ConcludedObjectionDecision {
 			changes: $this->patchFor(decision: (array)$decision, status: $conclusion['status'])
 		);
 	}//end conclude()
+
+	/**
+	 * The stored decision on the objection, or null when there is none.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $target     Where the decision is stored.
+	 * @param string                                                          $decisionId The decision on the objection.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function stored(array $target, string $decisionId): ?array {
+		return $this->findObjectAsArrayUnscoped(
+			objectService: $target['objectService'],
+			register: $target['register'],
+			schema: $target['schema'],
+			id: $decisionId
+		);
+	}//end stored()
 
 	/**
 	 * Whether the decision was raised as this decision and still waits on it.
