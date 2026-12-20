@@ -146,14 +146,7 @@ class ZtcPublishController extends ZgwController {
 	 * @throws \Throwable When the type cannot be read or saved.
 	 */
 	private function published(string $resource, string $uuid, array $mappingConfig): array|JSONResponse {
-		$existing = $this->openRegister->objectService()->find(
-			$uuid,
-			new ObjectFindOptions(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			)
-		);
-		$storedData = $this->objectToArray(row: $existing);
+		$storedData = $this->storedType(uuid: $uuid, mappingConfig: $mappingConfig);
 
 		$refusal = $this->zgwService->resources()->rules()->guardPublishEndpoint(
 			resource: $resource,
@@ -162,16 +155,63 @@ class ZtcPublishController extends ZgwController {
 			mappingConfig: $mappingConfig
 		);
 		if ($refusal !== null) {
-			return new JSONResponse(
-				data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
-				statusCode: $refusal['status']
-			);
+			return $this->refusalResponse(refusal: $refusal);
 		}
 
-		$existingData = $this->publishedCopy(existingData: $storedData);
+		$object = $this->savePublished(uuid: $uuid, mappingConfig: $mappingConfig, storedData: $storedData);
+		return $this->mapPublished(resource: $resource, mappingConfig: $mappingConfig, objectData: $this->objectToArray(row: $object));
+	}//end published()
 
-		$object = $this->openRegister->objectService()->saveObject(
-			object: $existingData,
+	/**
+	 * The validation-error response for a publish-guard refusal.
+	 *
+	 * @param array $refusal The guard's rule result.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function refusalResponse(array $refusal): JSONResponse {
+		return new JSONResponse(
+			data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
+			statusCode: $refusal['status']
+		);
+	}//end refusalResponse()
+
+	/**
+	 * The type as stored.
+	 *
+	 * @param string $uuid          The resource UUID.
+	 * @param array  $mappingConfig The resource mapping configuration.
+	 *
+	 * @return array The stored type.
+	 *
+	 * @throws \Throwable When the type cannot be read.
+	 */
+	private function storedType(string $uuid, array $mappingConfig): array {
+		$existing = $this->openRegister->objectService()->find(
+			$uuid,
+			new ObjectFindOptions(
+				register: $mappingConfig['sourceRegister'],
+				schema: $mappingConfig['sourceSchema']
+			)
+		);
+
+		return $this->objectToArray(row: $existing);
+	}//end storedType()
+
+	/**
+	 * Save the stored type as published.
+	 *
+	 * @param string $uuid          The resource UUID.
+	 * @param array  $mappingConfig The resource mapping configuration.
+	 * @param array  $storedData    The stored type.
+	 *
+	 * @return mixed The saved object.
+	 *
+	 * @throws \Throwable When the type cannot be saved.
+	 */
+	private function savePublished(string $uuid, array $mappingConfig, array $storedData): mixed {
+		return $this->openRegister->objectService()->saveObject(
+			object: $this->publishedCopy(existingData: $storedData),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
 						register: $mappingConfig['sourceRegister'],
@@ -180,8 +220,7 @@ class ZtcPublishController extends ZgwController {
 				uuid: $uuid
 			)
 		);
-		return $this->mapPublished(resource: $resource, mappingConfig: $mappingConfig, objectData: $this->objectToArray(row: $object));
-	}//end published()
+	}//end savePublished()
 
 	/**
 	 * Apply the outbound mapping to the published type.

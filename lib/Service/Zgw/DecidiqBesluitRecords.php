@@ -328,19 +328,11 @@ class DecidiqBesluitRecords {
 		$sources = [];
 		$offset  = 0;
 		do {
-			$result = $this->search(
-				params: [
-					'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
-					'externalReference' => ['like' => self::MIGRATED_PREFIX],
-					'_limit' => self::SOURCE_PAGE,
-					'_offset' => $offset,
-				]
-			);
-			$rows = ($result['results'] ?? []);
+			$rows = $this->migratedPage(offset: $offset);
 			foreach ($rows as $decision) {
-				$reference = (string)(self::serialised(object: $decision)['externalReference'] ?? '');
-				if (str_starts_with(haystack: $reference, needle: self::MIGRATED_PREFIX) === true) {
-					$sources[] = substr(string: $reference, offset: strlen(self::MIGRATED_PREFIX));
+				$source = $this->sourceOf(decision: $decision);
+				if ($source !== null) {
+					$sources[] = $source;
 				}
 			}
 
@@ -350,6 +342,42 @@ class DecidiqBesluitRecords {
 
 		return array_values(array_unique($sources));
 	}//end migratedSources()
+
+	/**
+	 * One page of the decisions stamped as migrated from the local store.
+	 *
+	 * @param int $offset The first row.
+	 *
+	 * @return array The decisions.
+	 */
+	private function migratedPage(int $offset): array {
+		$result = $this->search(
+			params: [
+				'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
+				'externalReference' => ['like' => self::MIGRATED_PREFIX],
+				'_limit' => self::SOURCE_PAGE,
+				'_offset' => $offset,
+			]
+		);
+
+		return ($result['results'] ?? []);
+	}//end migratedPage()
+
+	/**
+	 * The local UUID a migrated decision was stamped with, or null.
+	 *
+	 * @param mixed $decision The decidiq decision.
+	 *
+	 * @return string|null The local UUID.
+	 */
+	private function sourceOf(mixed $decision): ?string {
+		$reference = (string)(self::serialised(object: $decision)['externalReference'] ?? '');
+		if (str_starts_with(haystack: $reference, needle: self::MIGRATED_PREFIX) === true) {
+			return substr(string: $reference, offset: strlen(self::MIGRATED_PREFIX));
+		}
+
+		return null;
+	}//end sourceOf()
 
 	/**
 	 * The decision decidiq holds under this UUID, when it is a ZGW besluit.
