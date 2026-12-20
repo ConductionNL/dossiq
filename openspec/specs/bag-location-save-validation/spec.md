@@ -119,6 +119,7 @@ post-migration in `appinfo/info.xml`, with the app version moved so the upgrade 
 - **THEN** no app config key SHALL be written
 
 #### Scenario: An administrator's choice is kept
+@e2e exclude covered by tests/Unit/Repair/CarryBagCheckSettingTest.php::testAnExistingChoiceIsKept (phpunit)
 
 - **GIVEN** `integration.bag.mode` is `live` and `integration.bag.check` is `off`
 - **WHEN** the app is upgraded again
