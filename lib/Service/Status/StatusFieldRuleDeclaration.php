@@ -157,23 +157,13 @@ class StatusFieldRuleDeclaration {
 	 * @return array<string, mixed> The parts, in that order.
 	 */
 	private function optionalParts(array $rule): array {
-		$parts = [];
-		$groups = $this->groupsOf(rule: $rule);
-		if ($groups !== []) {
-			$parts['groups'] = $groups;
-		}
+		$parts = [
+			'groups'  => $this->groupsOf(rule: $rule),
+			'when'    => $this->conditionOf(condition: ($rule['condition'] ?? null)),
+			'message' => trim((string)($rule['message'] ?? '')),
+		];
 
-		$when = $this->conditionOf(condition: ($rule['condition'] ?? null));
-		if ($when !== null) {
-			$parts['when'] = $when;
-		}
-
-		$message = trim((string)($rule['message'] ?? ''));
-		if ($message !== '') {
-			$parts['message'] = $message;
-		}
-
-		return $parts;
+		return array_filter($parts, static fn (mixed $part): bool => $part !== [] && $part !== null && $part !== '');
 	}//end optionalParts()
 
 	/**
