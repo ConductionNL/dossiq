@@ -100,14 +100,8 @@ class CaseDeclaredFields {
 	 * @return array<int, string>|null The names.
 	 */
 	private function declaredNames(string $caseType): ?array {
-		$names = [];
 		try {
-			foreach ($this->caseTypes->propertyDefinitionsFor(caseTypeId: $caseType) as $row) {
-				$name = trim((string)($row['name'] ?? ''));
-				if ($name !== '') {
-					$names[] = $name;
-				}
-			}
+			$rows = $this->caseTypes->propertyDefinitionsFor(caseTypeId: $caseType);
 		} catch (Throwable $e) {
 			$this->logger?->warning(
 				'Case declared fields: the case type\'s field definitions could not be read, the unknown-field check is skipped',
@@ -116,7 +110,9 @@ class CaseDeclaredFields {
 			return null;
 		}
 
-		return $names;
+		$names = array_map(static fn (mixed $row): string => trim((string)($row['name'] ?? '')), $rows);
+
+		return array_values(array_filter($names, static fn (string $name): bool => $name !== ''));
 	}//end declaredNames()
 
 	/**

@@ -172,16 +172,26 @@ final class ConnectedMessageReader {
 			return null;
 		}
 
-		$name = '';
-		if (method_exists($attachment, 'getName') === true) {
-			$name = (string)$attachment->getName();
-		}
-
-		$type = '';
-		if (method_exists($attachment, 'getType') === true) {
-			$type = (string)$attachment->getType();
-		}
-
-		return ['name' => $name, 'mimeType' => $type, 'content' => $content];
+		return [
+			'name'     => self::textOf(attachment: $attachment, method: 'getName'),
+			'mimeType' => self::textOf(attachment: $attachment, method: 'getType'),
+			'content'  => $content,
+		];
 	}//end fileOf()
+
+	/**
+	 * What an attachment's getter returns as text, or '' when it has no such getter.
+	 *
+	 * @param object $attachment The attachment.
+	 * @param string $method     The getter's name.
+	 *
+	 * @return string The text.
+	 */
+	private static function textOf(object $attachment, string $method): string {
+		if (method_exists($attachment, $method) === false) {
+			return '';
+		}
+
+		return (string)$attachment->$method();
+	}//end textOf()
 }//end class
