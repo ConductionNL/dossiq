@@ -492,15 +492,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	private function groups(PackageInstallRun $run): array {
 		$groups = [];
 		if (in_array('case-type', $run->parts, true) === true) {
-			$caseType = (array)json_decode($run->files['case-type.json'], true);
-			foreach (self::CASE_TYPE_SCHEMAS as $collection => $schemaKey) {
-				$rows = ($caseType[$collection] ?? []);
-				if (is_array($rows) === true && $rows !== [] && array_is_list($rows) === false) {
-					$rows = [$rows];
-				}
-
-				$groups[] = ['schemaKey' => $schemaKey, 'rows' => array_values((array)$rows)];
-			}
+			$groups = $this->caseTypeGroups(run: $run);
 		}
 
 		if (in_array('flows', $run->parts, true) === true) {
@@ -508,15 +500,36 @@ class PackageInstaller implements PackageInstallerInterface {
 		}
 
 		if (in_array('seed', $run->parts, true) === true) {
-			foreach ($this->packages->rowsUnder(files: $run->files, dir: 'seed/') as $seed) {
-				$groups[] = $this->references->seedGroup(seed: $seed);
-			}
+			$seeds = $this->packages->rowsUnder(files: $run->files, dir: 'seed/');
+			array_push($groups, ...array_map(fn (array $seed): array => $this->references->seedGroup(seed: $seed), $seeds));
 		}
 
 		array_push($groups, ...$this->exampleGroups(run: $run));
 
 		return array_values(array_filter($groups, static fn (array $group): bool => $group['rows'] !== []));
 	}//end groups()
+
+	/**
+	 * The case type package's rows grouped by the schema they are written to.
+	 *
+	 * @param PackageInstallRun $run The run.
+	 *
+	 * @return array<int, array{schemaKey: string, rows: array<int, mixed>}> The groups, one per case type schema.
+	 */
+	private function caseTypeGroups(PackageInstallRun $run): array {
+		$groups = [];
+		$caseType = (array)json_decode($run->files['case-type.json'], true);
+		foreach (self::CASE_TYPE_SCHEMAS as $collection => $schemaKey) {
+			$rows = ($caseType[$collection] ?? []);
+			if (is_array($rows) === true && $rows !== [] && array_is_list($rows) === false) {
+				$rows = [$rows];
+			}
+
+			$groups[] = ['schemaKey' => $schemaKey, 'rows' => array_values((array)$rows)];
+		}
+
+		return $groups;
+	}//end caseTypeGroups()
 
 	/**
 	 * The groups of the example rows, their date tokens filled relative to

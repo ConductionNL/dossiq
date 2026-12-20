@@ -230,11 +230,7 @@ final class FreezeDefinition {
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
 	public function isFrozenField(string $field): bool {
-		if ($field === '' || $field[0] === '@' || $field[0] === '_' || in_array($field, self::ENVELOPE_KEYS, true) === true) {
-			return false;
-		}
-
-		if ($field === $this->statusField || in_array($field, $this->writeOnceFields(), true) === true) {
+		if ($this->isExempt(field: $field) === true) {
 			return false;
 		}
 
@@ -242,14 +238,53 @@ final class FreezeDefinition {
 			return in_array($field, $this->mutableFields, true) === false;
 		}
 
+		return in_array($field, $this->declaredFrozen(), true);
+	}//end isFrozenField()
+
+	/**
+	 * Whether a field never freezes: an envelope or private key, the status field or a write-once field.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return bool True when the field is exempt.
+	 */
+	private function isExempt(string $field): bool {
+		if (self::isEnvelope(field: $field) === true) {
+			return true;
+		}
+
+		return $field === $this->statusField || in_array($field, $this->writeOnceFields(), true) === true;
+	}//end isExempt()
+
+	/**
+	 * Whether a field is blank, private (`@`/`_`) or an envelope key.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return bool True when it is an envelope field.
+	 */
+	private static function isEnvelope(string $field): bool {
+		if ($field === '' || $field[0] === '@' || $field[0] === '_') {
+			return true;
+		}
+
+		return in_array($field, self::ENVELOPE_KEYS, true);
+	}//end isEnvelope()
+
+	/**
+	 * The declared frozen fields, plus the successor's numbering fields.
+	 *
+	 * @return array<int, string> The field names.
+	 */
+	private function declaredFrozen(): array {
 		$frozen = $this->fields;
 		if ($this->successor !== null) {
 			$frozen[] = $this->successor['numberField'];
 			$frozen[] = $this->successor['supersedesField'];
 		}
 
-		return in_array($field, $frozen, true);
-	}//end isFrozenField()
+		return $frozen;
+	}//end declaredFrozen()
 
 	/**
 	 * The successor numbering, defaults filled in, or null when none is declared.

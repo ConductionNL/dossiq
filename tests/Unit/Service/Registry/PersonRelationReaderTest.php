@@ -227,6 +227,9 @@ class PersonRelationReaderTest extends TestCase {
 			'available without a relation list' => [['available' => true, 'reason' => '']],
 			'a relation row that is not a row' => [['available' => true, 'reason' => '', 'relations' => ['999993653']]],
 			'a relation row without a number' => [['available' => true, 'reason' => '', 'relations' => [['relation' => 'partner']]]],
+			'a relation row with an empty relation' => [['available' => true, 'reason' => '', 'relations' => [['relation' => '', 'burgerservicenummer' => '999993653']]]],
+			'a relation row with an empty number' => [['available' => true, 'reason' => '', 'relations' => [['relation' => 'partner', 'burgerservicenummer' => '']]]],
+			'a relation row with a relation that is no text' => [['available' => true, 'reason' => '', 'relations' => [['relation' => 7, 'burgerservicenummer' => '999993653']]]],
 		];
 	}//end unusable()
 

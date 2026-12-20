@@ -643,16 +643,14 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 			return [];
 		}
 
-		$out = [];
-		foreach ($rows as $row) {
-			$start = substr((string)($row['startDate'] ?? ''), 0, 10);
-			if ($start === '' || ($start >= $from && $start <= $until) === false) {
-				continue;
-			}
-
-			$out[] = $row;
-		}
-
-		return $out;
+		return array_values(
+			array_filter(
+				$rows,
+				static function (array $row) use ($from, $until): bool {
+					$start = substr((string)($row['startDate'] ?? ''), 0, 10);
+					return $start !== '' && $start >= $from && $start <= $until;
+				}
+			)
+		);
 	}//end listInstances()
 }//end class

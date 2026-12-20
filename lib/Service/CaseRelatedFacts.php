@@ -191,18 +191,7 @@ class CaseRelatedFacts {
 	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public static function valueOf(array $case, string $name): string {
-		$stored = $case['properties'] ?? [];
-		$value = null;
-		if (is_array($stored) === true && array_is_list($stored) === true) {
-			foreach ($stored as $entry) {
-				if (is_array($entry) === true && ($entry['name'] ?? null) === $name) {
-					$value = ($entry['value'] ?? null);
-					break;
-				}
-			}
-		} else if (is_array($stored) === true) {
-			$value = ($stored[$name] ?? null);
-		}
+		$value = self::storedValue(stored: ($case['properties'] ?? []), name: $name);
 
 		$value = ($value ?? ($case[$name] ?? null));
 
@@ -212,6 +201,44 @@ class CaseRelatedFacts {
 
 		return trim((string)$value);
 	}//end valueOf()
+
+	/**
+	 * The value stored under a name, in either the list-of-entries or the keyed shape.
+	 *
+	 * @param mixed  $stored The stored properties.
+	 * @param string $name   The property's name.
+	 *
+	 * @return mixed The value, or null when none is stored.
+	 */
+	private static function storedValue(mixed $stored, string $name): mixed {
+		if (is_array($stored) === false) {
+			return null;
+		}
+
+		if (array_is_list($stored) === false) {
+			return ($stored[$name] ?? null);
+		}
+
+		return self::listedValue(entries: $stored, name: $name);
+	}//end storedValue()
+
+	/**
+	 * The value of the entry with the given name in a list of `{name, value}` entries.
+	 *
+	 * @param array<int, mixed> $entries The entries.
+	 * @param string            $name    The property's name.
+	 *
+	 * @return mixed The value, or null when no entry has that name.
+	 */
+	private static function listedValue(array $entries, string $name): mixed {
+		foreach ($entries as $entry) {
+			if (is_array($entry) === true && ($entry['name'] ?? null) === $name) {
+				return ($entry['value'] ?? null);
+			}
+		}
+
+		return null;
+	}//end listedValue()
 
 	/**
 	 * The text form for a count: `one` for 1 when declared, else `other`.

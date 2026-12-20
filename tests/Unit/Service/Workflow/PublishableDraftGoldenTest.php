@@ -131,4 +131,15 @@ class PublishableDraftGoldenTest extends TestCase {
 		$this->assertFalse($guard->isPublishableDraft(self::DRAFT, [], 'wd-1'));
 		$this->assertSame([], $guard->lastStepConfigErrors());
 	}//end testTheStepErrorsAreForgottenOnTheNextCheck()
+
+	/**
+	 * A transition from or to a status of another case type is refused.
+	 *
+	 * @return void
+	 */
+	public function testAStatusOfAnotherCaseTypeIsRefusedOnEitherEnd(): void {
+		$this->assertFalse($this->guard()->isPublishableDraft(self::DRAFT, [['fromStatus' => 'zz', 'toStatus' => 's2']], 'wd-6'));
+		$this->assertFalse($this->guard()->isPublishableDraft(self::DRAFT, [['fromStatus' => 's1', 'toStatus' => 'zz']], 'wd-7'));
+		$this->assertTrue($this->guard()->isPublishableDraft(self::DRAFT, [['fromStatus' => 's1', 'toStatus' => 's2']], 'wd-8'));
+	}//end testAStatusOfAnotherCaseTypeIsRefusedOnEitherEnd()
 }//end class

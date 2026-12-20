@@ -87,18 +87,28 @@ class MenuOverlay {
 		}
 
 		$overlay = [];
-		foreach (self::KEYS as $key => $type) {
-			if (isset($decoded[$key]) === false || is_array($decoded[$key]) === false) {
-				continue;
+		foreach (array_keys(self::KEYS) as $key) {
+			if ($this->isKnownPart(key: $key, part: ($decoded[$key] ?? null)) === true) {
+				$overlay[$key] = $decoded[$key];
 			}
-
-			if (array_is_list($decoded[$key]) !== ($type === 'list') && $decoded[$key] !== []) {
-				continue;
-			}
-
-			$overlay[$key] = $decoded[$key];
 		}
 
 		return $overlay;
 	}//end decode()
+
+	/**
+	 * Whether a decoded part is an array of the shape its key stands for (an empty array fits either).
+	 *
+	 * @param string $key  The overlay key.
+	 * @param mixed  $part The decoded value under it.
+	 *
+	 * @return bool True when the part is kept.
+	 */
+	private function isKnownPart(string $key, mixed $part): bool {
+		if (is_array($part) === false) {
+			return false;
+		}
+
+		return $part === [] || array_is_list($part) === (self::KEYS[$key] === 'list');
+	}//end isKnownPart()
 }//end class

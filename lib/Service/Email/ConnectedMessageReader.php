@@ -146,28 +146,52 @@ final class ConnectedMessageReader {
 
 		$files = [];
 		foreach ($found as $attachment) {
-			if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
-				continue;
+			$file = self::fileOf(attachment: $attachment);
+			if ($file !== null) {
+				$files[] = $file;
 			}
-
-			$content = (string)$attachment->getContent();
-			if ($content === '') {
-				continue;
-			}
-
-			$name = '';
-			if (method_exists($attachment, 'getName') === true) {
-				$name = (string)$attachment->getName();
-			}
-
-			$type = '';
-			if (method_exists($attachment, 'getType') === true) {
-				$type = (string)$attachment->getType();
-			}
-
-			$files[] = ['name' => $name, 'mimeType' => $type, 'content' => $content];
-		}//end foreach
+		}
 
 		return $files;
 	}//end attachmentFiles()
+
+	/**
+	 * One attachment as a file with its name, type and content, or null without content.
+	 *
+	 * @param mixed $attachment What the mail app returned for one attachment.
+	 *
+	 * @return array{name: string, mimeType: string, content: string}|null The file.
+	 */
+	private static function fileOf(mixed $attachment): ?array {
+		if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
+			return null;
+		}
+
+		$content = (string)$attachment->getContent();
+		if ($content === '') {
+			return null;
+		}
+
+		return [
+			'name'     => self::textOf(attachment: $attachment, method: 'getName'),
+			'mimeType' => self::textOf(attachment: $attachment, method: 'getType'),
+			'content'  => $content,
+		];
+	}//end fileOf()
+
+	/**
+	 * What an attachment's getter returns as text, or '' when it has no such getter.
+	 *
+	 * @param object $attachment The attachment.
+	 * @param string $method     The getter's name.
+	 *
+	 * @return string The text.
+	 */
+	private static function textOf(object $attachment, string $method): string {
+		if (method_exists($attachment, $method) === false) {
+			return '';
+		}
+
+		return (string)$attachment->$method();
+	}//end textOf()
 }//end class

@@ -123,4 +123,13 @@ final class MenuOverlayTest extends TestCase {
 		$this->assertSame(1, preg_match("/export const OVERLAY_SETTING = '([^']+)'/", $source, $matches));
 		$this->assertSame(MenuOverlay::KEY, $matches[1]);
 	}//end testBothHalvesSpellTheKeyTheSameWay()
+
+	/**
+	 * An empty object or list is kept for either kind of key.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPartIsKeptForBothKinds(): void {
+		$this->assertSame(['menu' => [], 'nav' => []], (new MenuOverlay())->decode('{"menu":{},"nav":[],"junk":{}}'));
+	}//end testAnEmptyPartIsKeptForBothKinds()
 }//end class

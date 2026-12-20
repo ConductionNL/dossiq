@@ -95,6 +95,22 @@ class DeadlineReportingServiceTest extends TestCase {
 	}
 
 	/**
+	 * Both ends of the window are inclusive, and a term without a start day is in no window.
+	 *
+	 * @return void
+	 */
+	public function testAWindowIncludesItsFirstAndLastDayAndSkipsATermWithoutAStart(): void {
+		$this->objects->seed('case', ['id' => 'case-nostart', 'caseType' => 'ct-omv']);
+		$this->objects->seed('deadlineInstance', ['id' => 'ti-nostart', 'case' => 'case-nostart', 'startDate' => '', 'status' => 'lopend']);
+
+		$inner = $this->service->perTypeBetween(window: ['from' => '2026-05-02', 'until' => '2026-05-04']);
+		self::assertSame(3, $inner['omgevingsvergunning-regulier']['total'], 'The 2nd, 3rd and 4th of May: both bounds count.');
+
+		$open = $this->service->perTypeBetween(window: ['from' => '', 'until' => '2026-05-04']);
+		self::assertSame(4, $open['omgevingsvergunning-regulier']['total'], 'The 1st to the 4th; the term without a start is left out.');
+	}//end testAWindowIncludesItsFirstAndLastDayAndSkipsATermWithoutAStart()
+
+	/**
 	 * @return void
 	 */
 	public function testQuarterlyReportAggregatesPerType(): void {

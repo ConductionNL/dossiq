@@ -50,30 +50,17 @@ final class OfflineChecklistResult {
 	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	public function normalised(array $object): array {
-		$items = [];
-		$answered = '';
 		$rows = [];
 		if (is_array($object['items'] ?? null) === true) {
-			$rows = $object['items'];
+			$rows = array_values(array_filter($object['items'], 'is_array'));
 		}
 
-		foreach ($rows as $raw) {
-			if (is_array($raw) === false) {
-				continue;
-			}
-
-			$items[] = $this->offlineItem(raw: $raw);
-			$at = (string)($raw['answeredAt'] ?? '');
-			if ($at > $answered) {
-				$answered = $at;
-			}
-		}//end foreach
-
-		$object['items'] = $items;
+		$object['items'] = array_map(fn (array $raw): array => $this->offlineItem(raw: $raw), $rows);
 		if (trim((string)($object['inspectionRef'] ?? '')) !== '' && trim((string)($object['inspection'] ?? '')) === '') {
 			$object['inspection'] = (string)$object['inspectionRef'];
 		}
 
+		$answered = (string)max(['', ...array_map(static fn (array $raw): string => (string)($raw['answeredAt'] ?? ''), $rows)]);
 		if ($answered !== '' && trim((string)($object['completedAt'] ?? '')) === '') {
 			$object['completedAt'] = $answered;
 		}
