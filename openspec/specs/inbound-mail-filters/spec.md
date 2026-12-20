@@ -201,6 +201,7 @@ and SHALL NOT be deleted. A refusal SHALL be recorded and SHALL tell the
 sender.
 
 #### Scenario: a bezwaar from an unauthenticated sender waits for a human
+@e2e exclude covered by tests/Unit/Service/Email/InboundMailIntakeTest.php::testTheDefaultPolicyHoldsTheMessageForAPerson and tests/Unit/Service/Email/IntakePolicyCaseTypeTest.php::testAnUnknownOrAbsentDeclarationQuarantines (phpunit)
 
 - **GIVEN** a bezwaar case type with the default policy
 - **AND** a message whose DMARC result is `fail`
@@ -254,6 +255,7 @@ anyone else on the instance. Every block decision SHALL be recorded in the
 intake log.
 
 #### Scenario: a blocked sender opens no case
+@e2e exclude covered by tests/Unit/Service/Email/FilterPipelineTest.php::testABlockedSenderOpensNoCase and tests/Unit/Service/Email/InboundMailIntakeTest.php::testARejectedMessageIsRecordedAsRefused (phpunit)
 
 - **GIVEN** a blocked sender address
 - **WHEN** a message arrives from it
