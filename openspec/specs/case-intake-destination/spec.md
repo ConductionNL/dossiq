@@ -127,6 +127,7 @@ OpenRegister announces a sent draft in one of two ways, and both SHALL give the 
 Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMapping` against the case schema with OpenRegister's form destination validator, before the case type is stored. The mapping judged SHALL include what the binding itself writes: `caseType`, `intakeChannel` `forms`, the case type's first status, and a title when no answer fills it. A save with findings SHALL be refused and SHALL return the findings (decision 181).
 
 #### Scenario: An answer into a property the case does not have is refused at the save
+@e2e exclude covered by tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testANewCaseTypeWithAWrongBindingIsRefused (phpunit)
 
 - **GIVEN** a case type with `intakeFormRef` set and a mapping whose answer "Onderwerp" fills `onderwerp`
 - **WHEN** the case type is saved
@@ -179,6 +180,7 @@ Publishing a case type SHALL validate every form bound to it against the case sc
 The case type's own intake form (`intakeFormRef`) is part of the case type, so a finding on it SHALL refuse the save: every `requiredBeforeCreation` property SHALL be filled by an answer or a fixed value of `intakeFormMapping` on a case type that is not a draft. A draft case type SHALL NOT be held to that list until it is published.
 
 #### Scenario: Publishing a case type whose own intake form leaves out an intake requirement is refused
+@e2e exclude covered by tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testPublishingReChecksTheFormAgainstTheIntakeRequirements (phpunit)
 
 - **GIVEN** a draft case type with `intakeFormRef` set, `requiredBeforeCreation` naming `communicationChannel`, and a mapping that does not fill it
 - **WHEN** the case type is saved as a draft
