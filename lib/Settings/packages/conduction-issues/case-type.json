@@ -246,6 +246,23 @@
       "role": "intake"
     },
     {
+      "id": "bb687cb3-0ee6-53c9-b1da-059b5ae0bd7b",
+      "phase": "Nieuw",
+      "name": {
+        "nl": "Refinement",
+        "en": "Refinement"
+      },
+      "description": {
+        "nl": "De melding wordt uitgewerkt tot hij klaar is om op te pakken.",
+        "en": "The issue is being refined until it is ready to pick up."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
       "id": "26c25b51-b738-591b-8f6f-c8d1a765fdd1",
       "phase": "Behandeling",
       "name": {
@@ -256,7 +273,7 @@
         "nl": "Iemand heeft de melding opgepakt.",
         "en": "Someone has picked the issue up."
       },
-      "order": 2,
+      "order": 3,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "blue-light",
@@ -273,7 +290,7 @@
         "nl": "Er wordt aan gewerkt.",
         "en": "Work is under way."
       },
-      "order": 3,
+      "order": 4,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "purple",
@@ -290,7 +307,24 @@
         "nl": "De oplossing wacht op review.",
         "en": "The fix waits for review."
       },
-      "order": 4,
+      "order": 5,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "a4676851-996e-5aee-8c8b-a05e9edbcacb",
+      "phase": "Controle",
+      "name": {
+        "nl": "Te deployen",
+        "en": "To deploy"
+      },
+      "description": {
+        "nl": "De oplossing is goedgekeurd en wacht op uitrol.",
+        "en": "The fix is approved and waits to be deployed."
+      },
+      "order": 6,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "orange-light",
@@ -307,7 +341,7 @@
         "nl": "De oplossing is gecontroleerd en live.",
         "en": "The fix is checked and live."
       },
-      "order": 5,
+      "order": 7,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "green",
@@ -324,7 +358,7 @@
         "nl": "De melding is afgehandeld.",
         "en": "The issue is finished."
       },
-      "order": 6,
+      "order": 8,
       "isFinal": true,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
       "colour": "grey",

@@ -42,14 +42,14 @@ class ConductionIssuesPackageTest extends TestCase {
 	}//end read()
 
 	/**
-	 * Scenario: the six statuses, one final, and every transition joins two of them.
+	 * Scenario: the eight statuses, one final, and every transition joins two of them.
 	 *
 	 * @return void
 	 */
 	public function testStatusesAndTransitions(): void {
 		$doc   = $this->read(relative: 'packages/conduction-issues/case-type.json');
 		$names = array_map(callback: static fn (array $s): string => $s['name']['nl'], array: $doc['statusTypes']);
-		$this->assertSame(expected: ['Nieuw', 'Opgepakt', 'In behandeling', 'In review', 'Opgelost', 'Gesloten'], actual: $names);
+		$this->assertSame(expected: ['Nieuw', 'Refinement', 'Opgepakt', 'In behandeling', 'In review', 'Te deployen', 'Opgelost', 'Gesloten'], actual: $names);
 
 		$final = array_filter(array: $doc['statusTypes'], callback: static fn (array $s): bool => $s['isFinal']);
 		$this->assertCount(expectedCount: 1, haystack: $final);
