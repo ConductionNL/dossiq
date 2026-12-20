@@ -85,28 +85,70 @@ class MyComplaints implements MyComplaintsInterface {
 	 */
 	#[Override]
 	public function forReader(string $userId, DateTimeImmutable $today): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$caseSchema = (string)$this->settingsService->getConfigValue('case_schema');
-		$caseTypeSchema = (string)$this->settingsService->getConfigValue('case_type_schema');
-		if ($objectService === null || $register === '' || $caseSchema === '' || $caseTypeSchema === '') {
+		$source = $this->source();
+		if ($source === null || $this->hasComplaintType(source: $source) === false) {
 			return ['available' => false];
 		}
 
-		$caseTypes = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $caseTypeSchema,
-			filters: ['identifier' => ComplaintCaseRows::CASE_TYPE, '_limit' => 1]
+		$built = $this->rows->build(
+			cases: $this->openCases(source: $source, userId: $userId),
+			today: $today,
+			workingDays: $this->workingDaysBetween(...)
 		);
-		if ($caseTypes === []) {
-			return ['available' => false];
+
+		$built['items'] = array_map(fn (array $item): array => $item + ['deadlineNote' => $this->deadlineNote(item: $item)], $built['items']);
+
+		return ['available' => true] + $built;
+	}//end forReader()
+
+	/**
+	 * Where the cases and case types live, or null when the app is not set up for them.
+	 *
+	 * @return array{objectService: object, register: string, case: string, caseType: string}|null
+	 */
+	private function source(): ?array {
+		$source = [
+			'objectService' => $this->settingsService->getObjectService(),
+			'register' => (string)$this->settingsService->getConfigValue('register'),
+			'case' => (string)$this->settingsService->getConfigValue('case_schema'),
+			'caseType' => (string)$this->settingsService->getConfigValue('case_type_schema'),
+		];
+		if ($source['objectService'] === null || in_array('', [$source['register'], $source['case'], $source['caseType']], true) === true) {
+			return null;
 		}
 
-		$cases = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $caseSchema,
+		return $source;
+	}//end source()
+
+	/**
+	 * Whether this instance has the complaint case type.
+	 *
+	 * @param array{objectService: object, register: string, case: string, caseType: string} $source Where the case types live.
+	 *
+	 * @return bool
+	 */
+	private function hasComplaintType(array $source): bool {
+		return $this->searchObjectsAsArrays(
+			objectService: $source['objectService'],
+			register: $source['register'],
+			schema: $source['caseType'],
+			filters: ['identifier' => ComplaintCaseRows::CASE_TYPE, '_limit' => 1]
+		) !== [];
+	}//end hasComplaintType()
+
+	/**
+	 * The reader's open, non-draft complaint cases.
+	 *
+	 * @param array{objectService: object, register: string, case: string, caseType: string} $source Where the cases live.
+	 * @param string                                                                          $userId The reader.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function openCases(array $source, string $userId): array {
+		return $this->searchObjectsAsArrays(
+			objectService: $source['objectService'],
+			register: $source['register'],
+			schema: $source['case'],
 			filters: [
 				'caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE,
 				'assignee' => $userId,
@@ -115,21 +157,19 @@ class MyComplaints implements MyComplaintsInterface {
 				'_limit' => self::LIMIT,
 			]
 		);
+	}//end openCases()
 
-		$built = $this->rows->build(
-			cases: $cases,
-			today: $today,
-			workingDays: fn (DateTimeImmutable $from, DateTimeImmutable $to): ?int => $this->calendar->daysBetween(
-				from: $from,
-				to: $to,
-				mode: WorkingDayRoll::MODE_WORKING_DAYS
-			)
-		);
-
-		$built['items'] = array_map(fn (array $item): array => $item + ['deadlineNote' => $this->deadlineNote(item: $item)], $built['items']);
-
-		return ['available' => true] + $built;
-	}//end forReader()
+	/**
+	 * The working days between two days, on the organisation's calendar.
+	 *
+	 * @param DateTimeImmutable $from The first day.
+	 * @param DateTimeImmutable $to   The last day.
+	 *
+	 * @return int|null
+	 */
+	private function workingDaysBetween(DateTimeImmutable $from, DateTimeImmutable $to): ?int {
+		return $this->calendar->daysBetween(from: $from, to: $to, mode: WorkingDayRoll::MODE_WORKING_DAYS);
+	}//end workingDaysBetween()
 
 	/**
 	 * The words under a row: how many working days are left, or how late it is.
