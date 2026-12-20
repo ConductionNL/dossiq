@@ -15,7 +15,6 @@ The package `conduction-issues` SHALL declare on case type `conduction-issue` th
 The Cases index SHALL offer a bulk action "Publish to GitHub" (under More) that sends the selected case ids to integriq's admin-only `POST /apps/integriq/api/issue-tracker/publish` in batches of at most 100, and SHALL show integriq's per-case outcome counts (published, needs review, skipped) above the list. dossiq SHALL decide nothing about a case's readiness, target or content: integriq answers that per case, so a selection that mixes ready and unready cases is safe. A refused call SHALL stop the run and say why (not an administrator, no integriq, request budget paused, unreachable); batches sent before the refusal stay counted.
 
 #### Scenario: A mixed selection is published
-@e2e exclude needs integriq's publish endpoint (ConductionNL/integriq#4934) on the instance; covered by vitest casePublish.spec.js and bulkActionsMandateAndCopy.spec.js until the Playwright test of task 1.3 lands
 - **GIVEN** three selected Issue cases, one ready with a target, one whose text the outbound content guard holds, one not ready
 - **WHEN** an administrator chooses More, Publish to GitHub
 - **THEN** integriq SHALL be called once with the three ids
