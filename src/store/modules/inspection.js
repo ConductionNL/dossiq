@@ -10,6 +10,7 @@ import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
 import { fetchListed } from './listedObjects.js'
 import { useObjectStore } from './object.js'
+import { guarded } from './storeRequest.js'
 
 /**
  * A template with its section items as one flat, ordered `items` list.
@@ -157,22 +158,18 @@ export const useInspectionStore = defineStore('inspection', {
 		 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 		 */
 		async fetchChecklists(caseTypeId) {
-			this.loading = true
-			this.error = null
-			try {
-				const templates = await fetchListed(
-					'inspectionChecklistTemplate',
-					{ caseType: caseTypeId },
-				)
-				this.checklists = templates.map(flattenTemplate)
-				return this.checklists
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching checklists:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+			const found = await guarded(this, {
+				work: async () => {
+						const templates = await fetchListed(
+							'inspectionChecklistTemplate',
+							{ caseType: caseTypeId },
+						)
+						this.checklists = templates.map(flattenTemplate)
+						return this.checklists
+				},
+				failed: (error) => console.error('Error fetching checklists:', error),
+			})
+			return found ?? []
 		},
 
 		/**
@@ -187,24 +184,20 @@ export const useInspectionStore = defineStore('inspection', {
 		 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-panel-on-case-dashboard
 		 */
 		async fetchReports(caseId) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(
-					generateUrl(
-						'/apps/dossiq/api/cases/{id}/checklist-results',
-						{ id: caseId },
-					),
-				)
-				this.reports = Array.isArray(response?.data) ? response.data : []
-				return this.reports
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching reports:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+			const found = await guarded(this, {
+				work: async () => {
+						const response = await axios.get(
+							generateUrl(
+								'/apps/dossiq/api/cases/{id}/checklist-results',
+								{ id: caseId },
+							),
+						)
+						this.reports = Array.isArray(response?.data) ? response.data : []
+						return this.reports
+				},
+				failed: (error) => console.error('Error fetching reports:', error),
+			})
+			return found ?? []
 		},
 
 		/**

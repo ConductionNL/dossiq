@@ -8,6 +8,7 @@ import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
 import { fetchListed, saveListedChange } from './listedObjects.js'
 import { useObjectStore } from './object.js'
+import { guarded } from './storeRequest.js'
 
 /**
  * Default LHS matrix (Landelijke Handhavingsstrategie).
@@ -181,20 +182,16 @@ export const useEnforcementStore = defineStore('enforcement', {
 		 * @spec openspec/specs/vth-module/spec.md
 		 */
 		async fetchActions(caseId) {
-			this.loading = true
-			this.error = null
-			try {
-				this.actions = await fetchListed('handhavingsactie', {
-					case: caseId,
-				})
-				return this.actions
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching enforcement actions:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+			const found = await guarded(this, {
+				work: async () => {
+						this.actions = await fetchListed('handhavingsactie', {
+							case: caseId,
+						})
+						return this.actions
+				},
+				failed: (error) => console.error('Error fetching enforcement actions:', error),
+			})
+			return found ?? []
 		},
 
 		/**

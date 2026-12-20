@@ -8,6 +8,7 @@ import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
 import { fetchListed, saveListedChange } from './listedObjects.js'
 import { useObjectStore } from './object.js'
+import { guarded } from './storeRequest.js'
 
 /**
  * Save a new advice request, keep it in the store and, for an internal
@@ -177,20 +178,16 @@ export const useAdviceStore = defineStore('advice', {
 		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-advice-management/tasks.md
 		 */
 		async fetchRequests(caseId) {
-			this.loading = true
-			this.error = null
-			try {
-				this.requests = await fetchListed('adviesAanvraag', {
-					case: caseId,
-				})
-				return this.requests
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching advice requests:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+			const found = await guarded(this, {
+				work: async () => {
+						this.requests = await fetchListed('adviesAanvraag', {
+							case: caseId,
+						})
+						return this.requests
+				},
+				failed: (error) => console.error('Error fetching advice requests:', error),
+			})
+			return found ?? []
 		},
 
 		/**
