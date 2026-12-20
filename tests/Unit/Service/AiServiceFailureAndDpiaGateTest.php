@@ -331,4 +331,37 @@ class AiServiceFailureAndDpiaGateTest extends TestCase {
 		$this->assertStringNotContainsString('DPIA', $result['message']);
 		$this->assertStringContainsString('not enabled', $result['message']);
 	}//end testAFeatureSwitchedOffSaysSoRatherThanBlamingTheDpia()
+
+	/**
+	 * With AI switched off globally, every feature reads off, whatever its own flag says.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-assistance/spec.md#scenario-global-off-short-circuits-everything
+	 */
+	public function testGlobalOffTurnsEveryFeatureOff(): void {
+		$service = $this->service(failing: false, overrides: ['ai_enabled' => '']);
+
+		$this->assertFalse($service->isEnabled());
+		foreach (['classification', 'extraction', 'qa', 'summary', 'routing', 'decision_support'] as $feature) {
+			$this->assertFalse($service->isFeatureEnabled($feature), $feature);
+		}
+	}//end testGlobalOffTurnsEveryFeatureOff()
+
+	/**
+	 * With AI on, a feature whose own flag is not '1' reads off, and the others stay on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-assistance/spec.md#scenario-per-feature-toggle
+	 */
+	public function testAFeatureFlagNotSetToOneReadsOff(): void {
+		foreach (['', '0', 'true'] as $stored) {
+			$service = $this->service(failing: false, overrides: ['ai_feature_summary' => $stored]);
+
+			$this->assertTrue($service->isEnabled());
+			$this->assertFalse($service->isFeatureEnabled('summary'), var_export($stored, true));
+			$this->assertTrue($service->isFeatureEnabled('routing'));
+		}
+	}//end testAFeatureFlagNotSetToOneReadsOff()
 }//end class

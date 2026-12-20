@@ -294,6 +294,26 @@ class RemedyLodgingTest extends TestCase {
 	}//end testALateObjectionIsRegisteredAndMarked()
 
 	/**
+	 * An objection received inside the six weeks is registered as timely.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md#scenario-a-timely-objection
+	 */
+	public function testATimelyObjectionIsRegisteredAsTimely(): void {
+		$lodging = $this->lodging();
+		$this->links->expects($this->once())->method('link')
+			->with('bezwaar-1', 'contests', 'decision-1', $this->callback(callback: static fn (array $p): bool => $p['isTimely'] === true))
+			->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
+
+		$answer = $lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'balie', 'grounds' => 'x']);
+
+		$this->assertTrue($answer['isTimely']);
+		$this->assertSame('bezwaar-1', $answer['caseId']);
+		$this->assertTrue($lodging->isTimely(['publicationDate' => '2026-11-02'], 42, new DateTimeImmutable('2026-12-01')));
+	}//end testATimelyObjectionIsRegisteredAsTimely()
+
+	/**
 	 * An objection the objection schema would refuse opens no case.
 	 *
 	 * @return void

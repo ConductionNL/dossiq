@@ -70,6 +70,7 @@ No custom PHP Entity, Mapper, or database table MAY be created for `emailTemplat
 - **THEN** the schema MUST be created without validation errors and be accessible via the OR object API
 
 #### Scenario: No emailMessage or emailThread schema is declared
+@e2e exclude covered by tests/Unit/Settings/EmailTemplateFragmentTest.php::testNoParallelEmailSchemaInvented (phpunit)
 @e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelEmailStorageOrUi (phpunit)
 
 - **GIVEN** `dossiq_register.json` after this change
@@ -529,6 +530,7 @@ row the archive keeps SHALL link that document. A message without a source SHALL
 task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-case.
 
 #### Scenario: a reply naming its case lands in the dossier
+@e2e exclude covered by tests/Unit/Service/Email/InboundMessageDocumentTest.php::testAReplyNamingItsCaseIsFiledUnderItsSubject + tests/Unit/Service/Email/EmailArchivalServiceTest.php::testALinkedMessageIsRecordedAndAudited (phpunit)
 
 - **GIVEN** a case `2026-000142` and a message in the intake mailbox with subject `Re: [ZAAK-2026-000142] Aanvulling`
 - **WHEN** `InboundEmailJob` runs and accepts the message for that case
@@ -536,6 +538,7 @@ task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-cas
 - **AND** the archive's `caseDocument` row for the message SHALL name that document
 
 #### Scenario: a message without its source writes nothing the schema refuses
+@e2e exclude covered by tests/Unit/Service/Email/EmailArchivalServiceTest.php::testAMessageWithoutASourceIsSkipped (phpunit)
 
 - **GIVEN** the Mail app returns no source for an accepted message
 - **WHEN** the archive files it
