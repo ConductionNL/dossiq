@@ -127,17 +127,44 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 			return;
 		}
 
+		$tally = $this->carried(objectService: $objectService, output: $output);
+		if ($tally === null) {
+			return;
+		}
+
+		$this->finish(tally: $tally, output: $output);
+	}//end run()
+
+	/**
+	 * Carry every row as the system, or null when the rows could not be read.
+	 *
+	 * @param object  $objectService OpenRegister's ObjectService.
+	 * @param IOutput $output        The upgrade output.
+	 *
+	 * @return array<string, mixed>|null What was done.
+	 */
+	private function carried(object $objectService, IOutput $output): array|null {
 		try {
-			$tally = (array)$this->runAsSystemIfAvailable(
+			return (array)$this->runAsSystemIfAvailable(
 				objectService: $objectService,
 				operation: fn (): array => $this->carry(objectService: $objectService)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: tenant quota rows could not be read', ['error' => $e->getMessage()]);
 			$output->info('Tenant quotas: the rows could not be read, skipped.');
-			return;
+			return null;
 		}
+	}//end carried()
 
+	/**
+	 * Say what was done, and mark the step done when nothing failed.
+	 *
+	 * @param array<string, mixed> $tally  What was done.
+	 * @param IOutput              $output The upgrade output.
+	 *
+	 * @return void
+	 */
+	private function finish(array $tally, IOutput $output): void {
 		$output->info(
 			'Tenant quotas: ' . (int)($tally['storage'] ?? 0) . ' storage row(s) now in MB, '
 			. (int)($tally['users'] ?? 0) . ' user limit(s) moved onto the organisation, '
@@ -147,7 +174,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 		if ((int)($tally['failed'] ?? 0) === 0) {
 			$this->appConfig->setValueString(Application::APP_ID, self::CONFIG_KEY, self::DONE);
 		}
-	}//end run()
+	}//end finish()
 
 	/**
 	 * The row as it should be stored now, or null when it needs no change.
