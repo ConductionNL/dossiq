@@ -71,18 +71,39 @@ export function withConfiguredLenses(manifest, config) {
 	const values = config && typeof config === 'object' ? config : {}
 	for (const page of manifest?.pages ?? []) {
 		dropUnsetDefaultFilters(page?.config, values)
-		const lenses = page?.config?.quickFilters
-		if (!Array.isArray(lenses)) {
-			continue
-		}
-		const kept = lenses.filter((lens) => !lens || typeof lens !== 'object' || requiredKeys(lens).every((key) => holds(values, key)))
-		if (kept.length === lenses.length) {
-			continue
-		}
-		if (kept.length > 0 && !kept.some((lens) => lens && lens.default === true)) {
-			kept[0] = { ...kept[0], default: true }
-		}
-		page.config.quickFilters = kept
+		dropUnsetLenses(page, values)
 	}
 	return manifest
+}
+
+/**
+ * Leave out each quick filter whose setting is empty and keep a default among the rest.
+ *
+ * @param {object} page A manifest page; its config is changed in place.
+ * @param {object} values The app config.
+ * @return {void}
+ */
+function dropUnsetLenses(page, values) {
+	const lenses = page?.config?.quickFilters
+	if (!Array.isArray(lenses)) {
+		return
+	}
+	const kept = lenses.filter((lens) => !lens || typeof lens !== 'object' || requiredKeys(lens).every((key) => holds(values, key)))
+	if (kept.length === lenses.length) {
+		return
+	}
+	page.config.quickFilters = withDefaultLens(kept)
+}
+
+/**
+ * The lenses with the first one made the default when none of them is.
+ *
+ * @param {object[]} kept The lenses left.
+ * @return {object[]} The lenses.
+ */
+function withDefaultLens(kept) {
+	if (kept.length > 0 && !kept.some((lens) => lens && lens.default === true)) {
+		kept[0] = { ...kept[0], default: true }
+	}
+	return kept
 }

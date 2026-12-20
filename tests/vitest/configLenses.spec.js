@@ -41,6 +41,17 @@ describe('withConfiguredLenses', () => {
 		expect(out.pages[0].config.quickFilters).toEqual([{ label: 'All', filter: {}, default: true }])
 	})
 
+	it('leaves an existing default alone when another lens is dropped, and invents none when all go', () => {
+		const kept = [{ label: 'Mine', filter: {}, default: true }, { label: 'In @config.city', filter: { city: '@config.city' } }]
+		const one = withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: kept } }] }, {})
+		expect(one.pages[0].config.quickFilters).toEqual([{ label: 'Mine', filter: {}, default: true }])
+		const second = [{ label: 'A', filter: {} }, { label: 'B', filter: {}, default: true }, { label: 'C', filter: { city: '@config.city' } }]
+		expect(withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: second } }] }, {}).pages[0].config.quickFilters)
+			.toEqual([{ label: 'A', filter: {} }, { label: 'B', filter: {}, default: true }])
+		const all = [{ label: 'A', filter: { city: '@config.city' } }]
+		expect(withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: all } }] }, {}).pages[0].config.quickFilters).toEqual([])
+	})
+
 	it('keeps a lens whose token is optional', () => {
 		const lenses = [{ label: 'All', filter: { city: '@config.city?' } }]
 		const out = withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: lenses } }] }, {})
