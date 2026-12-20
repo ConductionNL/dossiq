@@ -6,7 +6,9 @@
  */
 import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
+import { fetchListed, saveListedChange } from './listedObjects.js'
 import { useObjectStore } from './object.js'
+import { guarded } from './storeRequest.js'
 
 /**
  * Default LHS matrix (Landelijke Handhavingsstrategie).
@@ -41,17 +43,42 @@ const DEFAULT_LHS_MATRIX = {
  */
 async function fetchConfiguredMatrix() {
 	const response = await fetch('/apps/dossiq/api/settings', {
-		headers: {
-			'Content-Type': 'application/json',
-			requesttoken: OC.requestToken,
-			'OCS-APIREQUEST': 'true',
-		},
+		headers: settingsHeaders(),
 	})
 	if (!response.ok) {
 		return undefined
 	}
 	const data = await response.json()
 	return storedMatrix(data.config?.lhsMatrix)
+}
+
+/**
+ * Store the LHS matrix in the app settings.
+ *
+ * @param {object} matrix The matrix.
+ * @return {Promise<Response>} The response.
+ * @spec openspec/specs/vth-module/spec.md
+ */
+function putMatrix(matrix) {
+	return fetch('/apps/dossiq/api/settings', {
+		method: 'PUT',
+		headers: settingsHeaders(),
+		body: JSON.stringify({ lhsMatrix: JSON.stringify(matrix) }),
+	})
+}
+
+/**
+ * The headers of a settings call, with the current request token.
+ *
+ * @return {object} The headers.
+ * @spec openspec/specs/vth-module/spec.md
+ */
+function settingsHeaders() {
+	return {
+		'Content-Type': 'application/json',
+		requesttoken: OC.requestToken,
+		'OCS-APIREQUEST': 'true',
+	}
 }
 
 /**
@@ -96,11 +123,7 @@ async function saveNewAction(store, actionData) {
  * @param {object} actionData The action data, completed in place.
  */
 function fillIntervention(store, actionData) {
-	if (
-		!actionData.intervention
-		&& actionData.severity
-		&& actionData.behaviour
-	) {
+	if (!actionData.intervention && actionData.severity && actionData.behaviour) {
 		actionData.intervention = store.lookupLhs(
 			actionData.severity,
 			actionData.behaviour,
@@ -180,26 +203,17 @@ export const useEnforcementStore = defineStore('enforcement', {
 		 * @spec openspec/specs/vth-module/spec.md
 		 */
 		async fetchActions(caseId) {
-			this.loading = true
-			this.error = null
-			try {
-				const objectStore = useObjectStore()
-				const response = await objectStore.fetchCollection(
-					'handhavingsactie',
-					{
+			const found = await guarded(this, {
+				work: async () => {
+					this.actions = await fetchListed('handhavingsactie', {
 						case: caseId,
-						limit: 100,
-					},
-				)
-				this.actions = response?.results || response || []
-				return this.actions
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching enforcement actions:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+					})
+					return this.actions
+				},
+				failed: (error) =>
+					console.error('Error fetching enforcement actions:', error),
+			})
+			return found ?? []
 		},
 
 		/**
@@ -249,15 +263,7 @@ export const useEnforcementStore = defineStore('enforcement', {
 		 */
 		async saveLhsMatrix(matrix) {
 			try {
-				const response = await fetch('/apps/dossiq/api/settings', {
-					method: 'PUT',
-					headers: {
-						'Content-Type': 'application/json',
-						requesttoken: OC.requestToken,
-						'OCS-APIREQUEST': 'true',
-					},
-					body: JSON.stringify({ lhsMatrix: JSON.stringify(matrix) }),
-				})
+				const response = await putMatrix(matrix)
 				if (response.ok) {
 					this.lhsMatrix = matrix
 					return true
@@ -301,22 +307,11 @@ export const useEnforcementStore = defineStore('enforcement', {
 		async updateStatus(actionId, newStatus) {
 			this.loading = true
 			try {
-				const action = this.actions.find((a) => a.id === actionId)
-				if (!action) {
-					return null
-				}
-
-				const objectStore = useObjectStore()
-				const updated = await objectStore.saveObject('handhavingsactie', {
-					...action,
-					status: newStatus,
+				return await saveListedChange(this.actions, {
+					schema: 'handhavingsactie',
+					id: actionId,
+					changes: () => ({ status: newStatus }),
 				})
-
-				const index = this.actions.findIndex((a) => a.id === actionId)
-				if (index >= 0) {
-					this.actions.splice(index, 1, updated)
-				}
-				return updated
 			} catch (error) {
 				this.error = error.message
 				return null

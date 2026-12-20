@@ -62,19 +62,52 @@ export class AiFeatureRefusal extends Error {
  * @throws {AiFeatureRefusal} When the reference is missing, or hermiq refuses.
  * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
  */
-export async function runFeatureOnDocument({ feature, documentReference, instruction }) {
-	const reference = String(documentReference ?? '').trim()
-	if (/^\d+$/.test(reference) === false) {
-		throw new AiFeatureRefusal(feature, t('dossiq', 'No document was chosen.'), MISSING_REFERENCE)
-	}
-
-	const url = generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', { slug: feature })
+export async function runFeatureOnDocument(request) {
+	const { feature, instruction } = request
+	const reference = chosenReference(feature, request.documentReference)
 	try {
-		const response = await axios.post(url, { documentReference: reference, instruction })
+		const response = await axios.post(runOnDocumentUrl(feature), {
+			documentReference: reference,
+			instruction,
+		})
 		return response.data
 	} catch (error) {
 		throw refusalOr(feature, error)
 	}
+}
+
+/**
+ * hermiq's run-on-document endpoint for one feature.
+ *
+ * @param {string} feature The feature slug.
+ * @return {string} The URL.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
+ */
+function runOnDocumentUrl(feature) {
+	return generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', {
+		slug: feature,
+	})
+}
+
+/**
+ * The chosen document's file id, or the refusal when none was chosen.
+ *
+ * @param {string} feature The feature slug.
+ * @param {string|number|null|undefined} documentReference The reference as given.
+ * @return {string} The file id.
+ * @throws {AiFeatureRefusal} When the reference is not a file id.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
+ */
+function chosenReference(feature, documentReference) {
+	const reference = String(documentReference ?? '').trim()
+	if (/^\d+$/.test(reference) === false) {
+		throw new AiFeatureRefusal(
+			feature,
+			t('dossiq', 'No document was chosen.'),
+			MISSING_REFERENCE,
+		)
+	}
+	return reference
 }
 
 /**
@@ -88,9 +121,32 @@ function refusalOr(feature, error) {
 	const status = error?.response?.status
 	const data = error?.response?.data ?? {}
 	if ([400, 403, 404, 422].includes(status) === true) {
-		return new AiFeatureRefusal(feature, String(data.error ?? ''), data.gate ?? null)
+		return new AiFeatureRefusal(
+			feature,
+			String(data.error ?? ''),
+			data.gate ?? null,
+		)
 	}
 	return error
+}
+
+/**
+ * The sentence for a refusal by a gate that names no reason of its own, by gate.
+ *
+ * @type {Object<string, function(string): string>}
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+ */
+const GATE_SENTENCES = {
+	[MISSING_REFERENCE]: (feature) =>
+		t('dossiq', '{feature} reads a document, and no document was chosen.', {
+			feature,
+		}),
+	redaction: (feature) =>
+		t(
+			'dossiq',
+			'{feature} will not read a document that has not been redacted.',
+			{ feature },
+		),
 }
 
 /**
@@ -102,20 +158,8 @@ function refusalOr(feature, error) {
  * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
  */
 export function refusalSentence(refusal, featureLabel) {
-	if (refusal.gate === MISSING_REFERENCE) {
-		return t(
-			'dossiq',
-			'{feature} reads a document, and no document was chosen.',
-			{ feature: featureLabel },
-		)
-	}
-
-	if (refusal.gate === 'redaction') {
-		return t(
-			'dossiq',
-			'{feature} will not read a document that has not been redacted.',
-			{ feature: featureLabel },
-		)
+	if (Object.hasOwn(GATE_SENTENCES, refusal.gate)) {
+		return GATE_SENTENCES[refusal.gate](featureLabel)
 	}
 
 	return t('dossiq', '{feature} did not run: {reason}', {

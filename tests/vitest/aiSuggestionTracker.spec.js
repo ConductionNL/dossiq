@@ -1,3 +1,4 @@
+import axios from '@nextcloud/axios'
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -8,7 +9,10 @@
  * @spec openspec/specs/ai-oversight-dispatch/spec.md
  */
 import { describe, expect, it, vi } from 'vitest'
-import { createSuggestionTracker } from '../../src/services/aiSuggestionTracker.js'
+import {
+	createSuggestionTracker,
+	postDecision,
+} from '../../src/services/aiSuggestionTracker.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'token' }))
@@ -142,5 +146,46 @@ describe('createSuggestionTracker', () => {
 		tracker.show('question', ANSWER)
 
 		await expect(tracker.decide('question', 'accepted')).resolves.toBeUndefined()
+	})
+})
+
+describe('postDecision', () => {
+	it('posts through axios while the page stays', async () => {
+		await postDecision({ userAction: 'accepted' })
+
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/dossiq/api/ai/record-action',
+			{ userAction: 'accepted' },
+		)
+	})
+
+	it('sends a keepalive fetch with the request token when the page is left', async () => {
+		const sent = vi.fn().mockResolvedValue({ ok: true })
+		vi.stubGlobal('fetch', sent)
+
+		await postDecision({ userAction: 'ignored' }, { leaving: true })
+
+		expect(sent).toHaveBeenCalledWith('/apps/dossiq/api/ai/record-action', {
+			method: 'POST',
+			keepalive: true,
+			headers: { 'Content-Type': 'application/json', requesttoken: 'token' },
+			body: JSON.stringify({ userAction: 'ignored' }),
+		})
+		vi.unstubAllGlobals()
+	})
+})
+
+describe('the reported body', () => {
+	it('sends empty strings for a suggestion shown without prompt, model or document', async () => {
+		const { tracker, reports } = setup()
+		tracker.show('question', { type: 'qa', text: 'Ja.' })
+
+		await tracker.decide('question', 'accepted')
+
+		expect(reports[0].body).toMatchObject({
+			prompt: '',
+			model: '',
+			documentId: '',
+		})
 	})
 })

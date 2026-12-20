@@ -335,8 +335,7 @@ function entryConstraints(entry) {
 function holderEntry(holders, principal) {
 	return holders.find(
 		(candidate) =>
-			candidate === principal
-			|| namesPrincipal(candidate, principal),
+			candidate === principal || namesPrincipal(candidate, principal),
 	)
 }
 
@@ -349,13 +348,15 @@ function holderEntry(holders, principal) {
  * @return {boolean} True when it names them.
  */
 function namesPrincipal(candidate, principal) {
-	return isObject(candidate)
+	return (
+		isObject(candidate)
 		&& [
 			candidate.principal,
 			candidate.group,
 			candidate.role,
 			candidate.user,
 		].includes(principal)
+	)
 }
 
 /**
@@ -545,9 +546,10 @@ function unansweredAsOf(history) {
  */
 export function grantRows(answers) {
 	const objectPermissions = answers.objectPermissions ?? null
-	const rows = objectPermissions !== null
-		? objectPermissionRows(objectPermissions)
-		: writtenRuleRows(answers)
+	const rows =
+		objectPermissions !== null
+			? objectPermissionRows(objectPermissions)
+			: writtenRuleRows(answers)
 
 	// The caller's own row is last and separate: it is the only entry that is
 	// an ANSWER rather than a rule, and OpenRegister wrote both the verdict and
@@ -645,12 +647,14 @@ function grantSource(grant) {
 function roleRows(roleGrants) {
 	const rows = []
 	for (const role of roleGrants?.roles || []) {
-		rows.push(...(role?.actions || []).map((right) => ({
-			holder: role.role || '',
-			right,
-			source: 'role',
-			detail: '',
-		})))
+		rows.push(
+			...(role?.actions || []).map((right) => ({
+				holder: role.role || '',
+				right,
+				source: 'role',
+				detail: '',
+			})),
+		)
 	}
 	return rows
 }
@@ -662,12 +666,23 @@ function roleRows(roleGrants) {
  * @return {Array<object>} Rows of `{holder, right, source, detail}`.
  */
 function denyRuleRows(denyRules) {
+	const source = denyRules?.enforcing ? 'deny' : 'staged-deny'
 	return (denyRules?.rules || []).map((rule) => ({
 		holder: rule.principal || '',
 		right: rule.action || '',
-		source: denyRules.enforcing ? 'deny' : 'staged-deny',
-		detail: rule.level ? `${rule.level}: ${rule.subject || ''}` : '',
+		source,
+		detail: denyRuleDetail(rule),
 	}))
+}
+
+/**
+ * The level and subject a deny rule names, '' when it names no level.
+ *
+ * @param {object} rule The deny rule.
+ * @return {string} The detail.
+ */
+function denyRuleDetail(rule) {
+	return rule.level ? `${rule.level}: ${rule.subject || ''}` : ''
 }
 
 /**
@@ -677,8 +692,9 @@ function denyRuleRows(denyRules) {
  * @return {Array<object>} Rows of `{holder, right, source, granted, detail, stagedDeny}`.
  */
 function callerRows(callerScope) {
-	return Object.entries(callerScope?.provenance || {})
-		.map((entry) => callerRow(entry, callerScope.user || ''))
+	return Object.entries(callerScope?.provenance || {}).map((entry) =>
+		callerRow(entry, callerScope.user || ''),
+	)
 }
 
 /**
@@ -743,19 +759,28 @@ export const CASE_TYPE_SCHEMA = 'caseType'
  * @spec openspec/specs/security-hardening/spec.md
  */
 export async function fetchFieldRoleRules(caseId) {
-	if (!caseId) {
-		return { decided: null, declared: null }
-	}
-
-	const caseObject = await read(
-		`apps/openregister/api/objects/${CASE_REGISTER}/${CASE_SCHEMA}/${caseId}`,
-	)
+	const caseObject = caseId ? await read(caseObjectPath(caseId)) : null
 	if (caseObject === null) {
 		return { decided: null, declared: null }
 	}
 
-	const decided = caseObject['@self']?.fieldRules ?? null
-	return { decided, declared: await fetchDeclaredFieldRoleRules(referenceId(caseObject.caseType)) }
+	return {
+		decided: caseObject['@self']?.fieldRules ?? null,
+		declared: await fetchDeclaredFieldRoleRules(
+			referenceId(caseObject.caseType),
+		),
+	}
+}
+
+/**
+ * The OpenRegister path of one case object.
+ *
+ * @param {string} caseId The case uuid.
+ * @return {string} The path.
+ * @spec openspec/specs/security-hardening/spec.md
+ */
+function caseObjectPath(caseId) {
+	return `apps/openregister/api/objects/${CASE_REGISTER}/${CASE_SCHEMA}/${caseId}`
 }
 
 /**

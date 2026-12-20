@@ -8,7 +8,9 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { useEngineTaskStore } from './engineTask.js'
+import { fetchListed } from './listedObjects.js'
 import { useObjectStore } from './object.js'
+import { guarded } from './storeRequest.js'
 
 /**
  * A template with its section items as one flat, ordered `items` list.
@@ -58,7 +60,9 @@ function runBody(reportData) {
  */
 async function recordRun(store, reportData) {
 	const response = await axios.post(
-		generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', { id: reportData.case }),
+		generateUrl('/apps/dossiq/api/cases/{id}/checklist-results', {
+			id: reportData.case,
+		}),
 		runBody(reportData),
 	)
 	const saved = response.data
@@ -77,6 +81,18 @@ async function recordRun(store, reportData) {
  */
 function refusalOf(error) {
 	return error?.response?.data?.message || error.message
+}
+
+/**
+ * The id of the first file an upload answered, in any of the answer's shapes.
+ *
+ * @param {object|Array} result The upload answer: `{ results: [...] }`, a list, or one file.
+ * @return {string|null} The file id, or null when the answer names none.
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-inspection-checklists/tasks.md
+ */
+function firstUploadedId(result) {
+	const uploaded = result?.results?.[0] || result?.[0] || result
+	return uploaded?.id || null
 }
 
 export const useInspectionStore = defineStore('inspection', {
@@ -144,27 +160,19 @@ export const useInspectionStore = defineStore('inspection', {
 		 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-checklist-schema
 		 */
 		async fetchChecklists(caseTypeId) {
-			this.loading = true
-			this.error = null
-			try {
-				const objectStore = useObjectStore()
-				const response = await objectStore.fetchCollection(
-					'inspectionChecklistTemplate',
-					{
-						caseType: caseTypeId,
-						limit: 100,
-					},
-				)
-				const templates = response?.results || response || []
-				this.checklists = templates.map(flattenTemplate)
-				return this.checklists
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching checklists:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+			const found = await guarded(this, {
+				work: async () => {
+					const templates = await fetchListed(
+						'inspectionChecklistTemplate',
+						{ caseType: caseTypeId },
+					)
+					this.checklists = templates.map(flattenTemplate)
+					return this.checklists
+				},
+				failed: (error) =>
+					console.error('Error fetching checklists:', error),
+			})
+			return found ?? []
 		},
 
 		/**
@@ -179,24 +187,20 @@ export const useInspectionStore = defineStore('inspection', {
 		 * @spec openspec/changes/inspection-checklists-onto-task/specs/inspection-checklists/spec.md#requirement-inspection-panel-on-case-dashboard
 		 */
 		async fetchReports(caseId) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(
-					generateUrl(
-						'/apps/dossiq/api/cases/{id}/checklist-results',
-						{ id: caseId },
-					),
-				)
-				this.reports = Array.isArray(response?.data) ? response.data : []
-				return this.reports
-			} catch (error) {
-				this.error = error.message
-				console.error('Error fetching reports:', error)
-				return []
-			} finally {
-				this.loading = false
-			}
+			const found = await guarded(this, {
+				work: async () => {
+					const response = await axios.get(
+						generateUrl(
+							'/apps/dossiq/api/cases/{id}/checklist-results',
+							{ id: caseId },
+						),
+					)
+					this.reports = Array.isArray(response?.data) ? response.data : []
+					return this.reports
+				},
+				failed: (error) => console.error('Error fetching reports:', error),
+			})
+			return found ?? []
 		},
 
 		/**
@@ -238,16 +242,14 @@ export const useInspectionStore = defineStore('inspection', {
 		 */
 		async uploadPhoto(caseId, file) {
 			try {
-				const objectStore = useObjectStore()
 				const formData = new FormData()
 				formData.append('file', file)
-				const result = await objectStore.uploadFiles(
+				const result = await useObjectStore().uploadFiles(
 					'case',
 					caseId,
 					formData,
 				)
-				const uploaded = result?.results?.[0] || result?.[0] || result
-				return uploaded?.id || null
+				return firstUploadedId(result)
 			} catch (error) {
 				console.error('Error uploading inspection photo:', error)
 				return null

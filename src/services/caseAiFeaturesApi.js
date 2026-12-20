@@ -180,19 +180,48 @@ export async function fetchCaseDocuments(caseId) {
 				`/apps/openregister/api/objects/dossiq/case/${encodeURIComponent(caseId)}/files`,
 			),
 		)
-		const rows = Array.isArray(data?.results)
-			? data.results
-			: Array.isArray(data)
-				? data
-				: []
-		return rows
-			.filter((row) => row && row.id !== undefined && row.id !== null)
-			.map((row) => ({
-				id: String(row.id),
-				title: String(row.title ?? row.name ?? row.id),
-			}))
+		return fileRows(data).filter(hasId).map(documentChoice)
 	} catch {
 		return null
+	}
+}
+
+/**
+ * The rows of a files answer, enveloped in `results` or bare.
+ *
+ * @param {object|Array|null} data The answer.
+ * @return {Array<object>} The rows.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-reference-travels-with-the-request
+ */
+function fileRows(data) {
+	if (Array.isArray(data?.results)) {
+		return data.results
+	}
+	return Array.isArray(data) ? data : []
+}
+
+/**
+ * Whether a file row carries an id.
+ *
+ * @param {object|null} row The row.
+ * @return {boolean} True when it does.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-reference-travels-with-the-request
+ */
+function hasId(row) {
+	return Boolean(row) && row.id !== undefined && row.id !== null
+}
+
+/**
+ * A file row as a document a feature can be run on: its id, and its title, else its name, else its id.
+ *
+ * @param {object} row The row.
+ * @return {{id: string, title: string}} The document.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-reference-travels-with-the-request
+ */
+function documentChoice(row) {
+	return {
+		id: String(row.id),
+		title: String(row.title ?? row.name ?? row.id),
 	}
 }
 
@@ -231,7 +260,7 @@ export function whereItRuns(feature) {
  */
 export function groupView(answer) {
 	if (answer === null || answer === undefined) {
-		return { ...noGroupView(), state: 'unavailable', reason: t('dossiq', 'The report group could not be read.') }
+		return unreadGroupView()
 	}
 	if (answer.declared !== true) {
 		return noGroupView()
@@ -243,13 +272,32 @@ export function groupView(answer) {
 }
 
 /**
+ * The view when the report group could not be read.
+ *
+ * @return {{state: string, count: number, nearDuplicates: Array<object>, reason: string, gate: (string|null)}} The view.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
+ */
+function unreadGroupView() {
+	return {
+		...noGroupView(),
+		state: 'unavailable',
+		reason: t('dossiq', 'The report group could not be read.'),
+	}
+}
+
+/**
  * The view of a group: its count with the near-duplicates beside it.
  *
  * @param {object} group The group hermiq answered.
  * @return {{state: string, count: number, nearDuplicates: Array<object>, reason: string, gate: (string|null)}} The view.
  */
 function groupedView(group) {
-	return { ...noGroupView(), state: 'grouped', count: Number(group.count ?? 0), nearDuplicates: nearDuplicatesOf(group) }
+	return {
+		...noGroupView(),
+		state: 'grouped',
+		count: Number(group.count ?? 0),
+		nearDuplicates: nearDuplicatesOf(group),
+	}
 }
 
 /**
@@ -259,7 +307,11 @@ function groupedView(group) {
  * @return {boolean} True when the group is available and is an object.
  */
 function hasGroup(answer) {
-	return answer.available === true && answer.group !== null && typeof answer.group === 'object'
+	return (
+		answer.available === true
+		&& answer.group !== null
+		&& typeof answer.group === 'object'
+	)
 }
 
 /**

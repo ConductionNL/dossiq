@@ -176,14 +176,21 @@ describe('caseAiFeaturesApi', () => {
 	})
 
 	it('reads a missing feature, a non-true availability and a half answer', () => {
-		expect(whereItRuns(null)).toBe('Unavailable: hermiq does not offer this feature here.')
-		expect(whereItRuns({ available: 'true', provider: 'P', residency: 'R' }))
-			.toBe('Unavailable: hermiq does not offer this feature here.')
-		expect(whereItRuns({ available: true, provider: 'P' }))
-			.toBe('hermiq did not say which provider runs this, or where.')
-		expect(whereItRuns({ available: true, provider: ' ', residency: 'R' }))
-			.toBe('hermiq did not say which provider runs this, or where.')
-		expect(whereItRuns({ available: true, provider: ' P ', residency: ' R ' })).toBe('P, runs in R')
+		expect(whereItRuns(null)).toBe(
+			'Unavailable: hermiq does not offer this feature here.',
+		)
+		expect(
+			whereItRuns({ available: 'true', provider: 'P', residency: 'R' }),
+		).toBe('Unavailable: hermiq does not offer this feature here.')
+		expect(whereItRuns({ available: true, provider: 'P' })).toBe(
+			'hermiq did not say which provider runs this, or where.',
+		)
+		expect(whereItRuns({ available: true, provider: ' ', residency: 'R' })).toBe(
+			'hermiq did not say which provider runs this, or where.',
+		)
+		expect(
+			whereItRuns({ available: true, provider: ' P ', residency: ' R ' }),
+		).toBe('P, runs in R')
 	})
 
 	it('answers null, not an empty list, when the features cannot be read', async () => {
@@ -221,6 +228,21 @@ describe('caseAiFeaturesApi', () => {
 
 		axios.get.mockRejectedValueOnce(new Error('500'))
 		await expect(fetchCaseDocuments('c-1')).resolves.toBeNull()
+	})
+
+	it('reads a bare files list, titles a file by its name, else its id, and skips one without an id', async () => {
+		axios.get.mockResolvedValueOnce({
+			data: [
+				{ id: 7, name: 'advies.pdf' },
+				{ id: 8 },
+				{ id: null, title: 'x' },
+				null,
+			],
+		})
+		await expect(fetchCaseDocuments('c-1')).resolves.toEqual([
+			{ id: '7', title: 'advies.pdf' },
+			{ id: '8', title: '8' },
+		])
 	})
 
 	it('says a feature hermiq does not offer is unavailable, never local', () => {

@@ -30,15 +30,51 @@ export function caseAddress(caseId) {
 		return ''
 	}
 	if (!started.has(caseId)) {
-		started.add(caseId)
-		axios.get(generateUrl('/apps/openregister/api/objects/dossiq/case-location'), { params: { case: caseId, _limit: 1 } })
-			.then(({ data }) => {
-				const first = (data && Array.isArray(data.results) ? data.results : [])[0]
-				addresses[caseId] = first ? String(first.label || first.formattedAddress || '') : ''
-			})
-			.catch(() => {
-				started.delete(caseId)
-			})
+		requestAddress(caseId)
 	}
 	return addresses[caseId] || ''
+}
+
+/**
+ * Read a case's first location once; a failed read may be asked again.
+ *
+ * @param {string} caseId The case's id.
+ * @return {void}
+ * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status
+ */
+function requestAddress(caseId) {
+	started.add(caseId)
+	axios
+		.get(generateUrl('/apps/openregister/api/objects/dossiq/case-location'), {
+			params: { case: caseId, _limit: 1 },
+		})
+		.then(({ data }) => {
+			addresses[caseId] = firstAddressOf(data)
+		})
+		.catch(() => {
+			started.delete(caseId)
+		})
+}
+
+/**
+ * The address text of the first case-location row an answer holds.
+ *
+ * @param {object|null} data The collection answer.
+ * @return {string} The label or formatted address, '' when there is none.
+ * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status
+ */
+function firstAddressOf(data) {
+	const first = (data && Array.isArray(data.results) ? data.results : [])[0]
+	return first ? addressText(first) : ''
+}
+
+/**
+ * A case-location row's address: its label, else its formatted address.
+ *
+ * @param {object} location The row.
+ * @return {string} The address text.
+ * @spec openspec/specs/zakenkaart-map-list/spec.md#requirement-a-map-list-row-reads-address-case-number-and-names-its-type-and-status
+ */
+function addressText(location) {
+	return String(location.label || location.formattedAddress || '')
 }

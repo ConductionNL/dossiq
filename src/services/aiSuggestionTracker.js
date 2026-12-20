@@ -34,19 +34,54 @@ export const SUGGESTION_LIFETIME_MS = 30 * 60 * 1000
 export async function postDecision(body, { leaving = false } = {}) {
 	const url = generateUrl('/apps/dossiq/api/ai/record-action')
 	if (leaving === true) {
-		await fetch(url, {
-			method: 'POST',
-			keepalive: true,
-			headers: {
-				'Content-Type': 'application/json',
-				requesttoken: getRequestToken() ?? '',
-			},
-			body: JSON.stringify(body),
-		})
+		await postWhileLeaving(url, body)
 		return
 	}
 
 	await axios.post(url, body)
+}
+
+/**
+ * Post a decision with a keepalive fetch, which outlives the page it was sent from.
+ *
+ * @param {string} url The record-action endpoint.
+ * @param {object} body The decision.
+ * @return {Promise<void>}
+ *
+ * @spec openspec/specs/ai-assistance/spec.md
+ */
+async function postWhileLeaving(url, body) {
+	await fetch(url, {
+		method: 'POST',
+		keepalive: true,
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: getRequestToken() ?? '',
+		},
+		body: JSON.stringify(body),
+	})
+}
+
+/**
+ * The record-action body for one shown suggestion and what became of it.
+ *
+ * @param {{caseId: string, shown: object}} source The case, and the suggestion as it was shown.
+ * @param {object} decision What the person did with it.
+ * @return {object} The body.
+ *
+ * @spec openspec/specs/ai-assistance/spec.md
+ */
+function decisionBody({ caseId, shown }, decision) {
+	return {
+		caseId,
+		type: shown.type,
+		suggestion: shown.text,
+		prompt: shown.prompt ?? '',
+		model: shown.model ?? '',
+		documentId: shown.documentId ?? '',
+		suggestionId: shown.id,
+		...decision,
+	}
 }
 
 /**
@@ -78,12 +113,13 @@ export function createSuggestionTracker({
 	 * Send the report for one slot's suggestion and forget it.
 	 *
 	 * @param {string} slot The slot key.
-	 * @param {object} decision `{userAction, unusedBecause?, actualValue?, reason?}`.
-	 * @param {object} options Passed to report.
+	 * @param {object} outcome What became of it, and how to report it.
+	 * @param {object} outcome.decision `{userAction, unusedBecause?, actualValue?, reason?}`.
+	 * @param {object} outcome.options Passed to report.
 	 * @return {Promise<void>}
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
 	 */
-	function settle(slot, decision, options = {}) {
+	function settle(slot, { decision, options = {} }) {
 		const shown = pending.get(slot)
 		if (shown === undefined) {
 			return Promise.resolve()
@@ -91,16 +127,7 @@ export function createSuggestionTracker({
 
 		pending.delete(slot)
 		clearTimer(shown.timer)
-		const body = {
-			caseId,
-			type: shown.type,
-			suggestion: shown.text,
-			prompt: shown.prompt ?? '',
-			model: shown.model ?? '',
-			documentId: shown.documentId ?? '',
-			suggestionId: shown.id,
-			...decision,
-		}
+		const body = decisionBody({ caseId, shown }, decision)
 
 		return Promise.resolve(report(body, options)).catch(() => {
 			// The person's work must not fail because the oversight trail
@@ -118,11 +145,15 @@ export function createSuggestionTracker({
 		 * @spec openspec/specs/ai-oversight-dispatch/spec.md
 		 */
 		show(slot, suggestion) {
-			settle(slot, { userAction: 'ignored', unusedBecause: 'superseded' })
+			settle(slot, {
+				decision: { userAction: 'ignored', unusedBecause: 'superseded' },
+			})
 			counter += 1
 			const id = `${Date.now().toString(36)}-${counter}`
 			const timer = setTimer(() => {
-				settle(slot, { userAction: 'ignored', unusedBecause: 'expired' })
+				settle(slot, {
+					decision: { userAction: 'ignored', unusedBecause: 'expired' },
+				})
 			}, lifetimeMs)
 			pending.set(slot, { ...suggestion, id, timer })
 			return id
@@ -138,7 +169,7 @@ export function createSuggestionTracker({
 		 * @spec openspec/specs/ai-oversight-dispatch/spec.md
 		 */
 		decide(slot, userAction, extra = {}) {
-			return settle(slot, { userAction, ...extra })
+			return settle(slot, { decision: { userAction, ...extra } })
 		},
 
 		/**
@@ -150,7 +181,9 @@ export function createSuggestionTracker({
 		 * @spec openspec/specs/ai-oversight-dispatch/spec.md
 		 */
 		dismiss(slot, because) {
-			return settle(slot, { userAction: 'ignored', unusedBecause: because })
+			return settle(slot, {
+				decision: { userAction: 'ignored', unusedBecause: because },
+			})
 		},
 
 		/**
@@ -164,11 +197,10 @@ export function createSuggestionTracker({
 			const slots = [...pending.keys()]
 			return Promise.all(
 				slots.map((slot) =>
-					settle(
-						slot,
-						{ userAction: 'ignored', unusedBecause: 'closed' },
+					settle(slot, {
+						decision: { userAction: 'ignored', unusedBecause: 'closed' },
 						options,
-					),
+					}),
 				),
 			).then(() => undefined)
 		},

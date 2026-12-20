@@ -172,22 +172,41 @@ export function refusalSentence(refusal, indicators) {
 		return ''
 	}
 
-	const named = (Array.isArray(indicators) ? indicators : [])
-		.map((indicator) => String(indicator?.label || indicator?.code || ''))
-		.filter(Boolean)
-
+	const named = indicatorNames(indicators)
 	if (named.length === 0) {
 		return t('dossiq', '{reason} The contact moment is kept in dossiq.', {
 			reason: refusal,
 		})
 	}
 
+	return indicatorRefusal(refusal, named)
+}
+
+/**
+ * The refusal sentence that names the indicators.
+ *
+ * @param {string} refusal The reason pipelinq gave.
+ * @param {Array<string>} named The indicator names.
+ * @return {string} The sentence.
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ */
+function indicatorRefusal(refusal, named) {
 	return t(
 		'dossiq',
 		'Indicator {indicators}: {reason} The contact moment is kept in dossiq.',
-		{
-			indicators: named.join(', '),
-			reason: refusal,
-		},
+		{ indicators: named.join(', '), reason: refusal },
 	)
+}
+
+/**
+ * The names of the indicators pipelinq named: each one's label, else its code.
+ *
+ * @param {Array<object>|undefined} indicators The indicators.
+ * @return {Array<string>} The names, blanks left out.
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ */
+function indicatorNames(indicators) {
+	return (Array.isArray(indicators) ? indicators : [])
+		.map((indicator) => String(indicator?.label || indicator?.code || ''))
+		.filter(Boolean)
 }
