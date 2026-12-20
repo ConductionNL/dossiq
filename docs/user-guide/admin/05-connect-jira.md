@@ -56,9 +56,7 @@ For every Jira field, status, link and attachment, [Jira to dossiq: what maps to
 
    Use exactly these names: the sources look the credentials up by them. Allow only `integriq` to use them, and make them organisation credentials, so the background job can use them when nobody is signed in. Through the API, that is `POST /apps/openregister/api/credentials` with the name, the provider, `scope: "organisation"`, the secret and `allowedApps: ["integriq"]`. Integriq's page on the Jira and Tempo sync has the full request.
 
-   ![A credential stored in keepiq](/screenshots/tutorials/admin/05-connect-jira-01.png)
-
-4. **Enable the sources.** Integriq ships two sources, switched off: **Jira Cloud** and **Tempo Cloud**. Open **Integriq → Sources → Jira Cloud**. Set the location to your Jira address (`https://<site>.atlassian.net`) and the username to the e-mail address of the Jira account, then enable it. Open **Tempo Cloud** and enable it: its location is already filled in. Test both. The Jira test passes only when Jira answers with an account. An expired Jira token does not answer with an error: Jira then reports no account and finds nothing, so "credential not accepted" here means you need a new token.
+4. **Enable the sources.** Integriq ships two sources, switched off: **Jira Cloud** and **Tempo Cloud**. Open **Integriq → Sources → Jira Cloud** and click **Edit source**. Set the location to your Jira address (`https://<site>.atlassian.net`) and the username to the e-mail address of the Jira account, then enable it. Open **Tempo Cloud** and enable it: its location is already filled in. Test both with **Actions → Test connection**. The Jira test passes only when Jira answers with an account. An expired Jira token does not answer with an error: Jira then reports no account and finds nothing, so "credential not accepted" here means you need a new token.
 
    ![The Jira Cloud source in integriq](/screenshots/tutorials/admin/05-connect-jira-02.png)
 

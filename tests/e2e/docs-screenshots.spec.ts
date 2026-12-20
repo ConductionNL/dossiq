@@ -473,22 +473,40 @@ test.describe('docs: admin track', () => {
 	// is released these shots fall back to integriq's settings page. Never
 	// type a real token here: the credential form is only opened.
 	test('A5 connect-jira', async ({ page }) => {
-		await openAdminSettings(page, 'integriq')
-		await scrollToText(page, /Credential/i)
-		await shoot(page, 'admin', '05-connect-jira-01.png')
+		// No 05-connect-jira-01 shot: the broker credential is stored in
+		// keepiq, which this capture stack does not install; integriq's own
+		// settings page shows no credential.
 		// integriq#4937 ships the Jira and Tempo sources disabled, in
-		// Integriq -> Sources. Open each one; nothing is filled in or saved.
+		// Integriq -> Sources. Their ids differ per instance, so look each
+		// one up by name and open its detail page; nothing is filled in or
+		// saved.
 		for (const [name, file] of [
-			[/Jira Cloud/i, '05-connect-jira-02.png'],
-			[/Tempo Cloud/i, '05-connect-jira-03.png'],
+			['Jira Cloud', '05-connect-jira-02.png'],
+			['Tempo Cloud', '05-connect-jira-03.png'],
 		] as const) {
-			await go(page, '/apps/integriq/sources')
-			await clickIfVisible(page, page.getByText(name))
+			const found = await page.request
+				.get('/index.php/apps/openregister/api/objects/integriq/source', {
+					params: { _search: name, _limit: 5 },
+					headers: { 'OCS-APIRequest': 'true' },
+				})
+				.then((response) => response.json())
+				.catch(() => ({ results: [] }))
+			const source = (found.results ?? []).find(
+				(row: { name?: string }) => row.name === name,
+			)
+			const id = source?.id ?? source?.['@self']?.id ?? ''
+			await go(page, `/apps/integriq/sources/${id}`)
+			// The first visit opens integriq's welcome tour; close it.
+			await clickIfVisible(
+				page,
+				page.getByRole('button', { name: /^(Close|Skip)/i }),
+			)
 			await page
-				.locator('.icon-loading, .loading, [class*="skeleton"]')
+				.getByText(name)
 				.first()
-				.waitFor({ state: 'hidden', timeout: 8_000 })
+				.waitFor({ state: 'visible', timeout: 15_000 })
 				.catch(() => {})
+			await page.waitForTimeout(800)
 			await shoot(page, 'admin', file)
 		}
 	})
