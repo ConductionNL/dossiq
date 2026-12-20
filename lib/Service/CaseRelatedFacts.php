@@ -219,14 +219,26 @@ class CaseRelatedFacts {
 			return ($stored[$name] ?? null);
 		}
 
-		foreach ($stored as $entry) {
+		return self::listedValue(entries: $stored, name: $name);
+	}//end storedValue()
+
+	/**
+	 * The value of the entry with the given name in a list of `{name, value}` entries.
+	 *
+	 * @param array<int, mixed> $entries The entries.
+	 * @param string            $name    The property's name.
+	 *
+	 * @return mixed The value, or null when no entry has that name.
+	 */
+	private static function listedValue(array $entries, string $name): mixed {
+		foreach ($entries as $entry) {
 			if (is_array($entry) === true && ($entry['name'] ?? null) === $name) {
 				return ($entry['value'] ?? null);
 			}
 		}
 
 		return null;
-	}//end storedValue()
+	}//end listedValue()
 
 	/**
 	 * The text form for a count: `one` for 1 when declared, else `other`.
