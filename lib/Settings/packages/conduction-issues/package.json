@@ -9,5 +9,5 @@
     "flows"
   ],
   "install": "on-request",
-  "description": "Case type Issue with statuses Nieuw, Opgepakt, In behandeling, In review, Opgelost and Gesloten, the Jira-like transitions as flow configuration, and fields type, prioriteit, component, klant, melder, behandelaar, sprint and externeSleutel (a former Jira key such as WOO-589), plus the fields an issue-tracker sync fills: repository, issueNummer, issueUrl, trackerStatus, labels, toegewezen and mijlpaal. Configuration only. Installed on request: occ dossiq:package:install conduction-issues. The conduction example set builds on it."
+  "description": "Case type Issue with statuses Nieuw, Opgepakt, In behandeling, In review, Opgelost and Gesloten, the Jira-like transitions as flow configuration, and fields type, prioriteit, component, klant, melder, behandelaar, sprint and externeSleutel (a former Jira key such as WOO-589), plus the fields an issue-tracker sync fills: repository, issueNummer, issueUrl, trackerStatus, labels, toegewezen and mijlpaal, and the fields publishing a case as a new issue uses: publishTarget, publicatieStatus, publicatieVoorstel and publicatieGoedgekeurd. Configuration only. Installed on request: occ dossiq:package:install conduction-issues. The conduction example set builds on it."
 }

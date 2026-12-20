@@ -186,6 +186,45 @@
       "description": "De mijlpaal van het gekoppelde issue",
       "propertyType": "string",
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "6882db50-06ed-59a3-822b-85995a2eb61c",
+      "name": "publishTarget",
+      "definition": "Publicatiedoel",
+      "description": "Waar het issue heen gaat: eigenaar/repo, private:<repo> voor een interne repository, of archive (nooit publiceren)",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "a511570e-b3cd-50ee-8579-244601e4d860",
+      "name": "publicatieStatus",
+      "definition": "Publicatiestatus",
+      "description": "Of de zaak klaar is om als issue te publiceren, eerst een review nodig heeft of al gepubliceerd is",
+      "propertyType": "enum",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "enumValues": [
+        "nog-niet",
+        "klaar",
+        "review-nodig",
+        "gepubliceerd"
+      ]
+    },
+    {
+      "id": "b779ff2a-e33a-5813-bdc5-ab06e790bca8",
+      "name": "publicatieVoorstel",
+      "definition": "Publicatievoorstel",
+      "description": "De titel en tekst met [REDACTED:<soort>] op de plekken die de uitgaande controle tegenhield, ter review",
+      "propertyType": "json",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "hideOnCreate": true
+    },
+    {
+      "id": "4e6a6e7a-2b93-5dc2-a449-c6073384b71d",
+      "name": "publicatieGoedgekeurd",
+      "definition": "Voorstel goedgekeurd",
+      "description": "Een reviewer keurde het publicatievoorstel goed; alleen dan wordt het gepubliceerd",
+      "propertyType": "boolean",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
     }
   ],
   "statusTypes": [
