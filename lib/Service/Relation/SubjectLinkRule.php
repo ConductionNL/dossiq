@@ -124,12 +124,7 @@ class SubjectLinkRule {
 	 */
 	private function holderOf(string $caseId): array|null {
 		foreach ($this->store->relationRows(caseUuid: $caseId, incoming: true) as $row) {
-			$rowId = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			$holder = null;
-			if ($rowId !== '' && $rowId !== $caseId) {
-				$holder = $this->store->fetchCase(caseUuid: $rowId);
-			}
-
+			$holder = $this->otherCase(row: $row, caseId: $caseId);
 			if ($holder !== null && $this->holdsAsSubject(holder: $holder, caseId: $caseId) === true) {
 				return $holder;
 			}
@@ -137,6 +132,23 @@ class SubjectLinkRule {
 
 		return null;
 	}//end holderOf()
+
+	/**
+	 * The case a relation row comes from, unless it is the case itself; null when it cannot be read.
+	 *
+	 * @param array<string, mixed> $row    The incoming relation row.
+	 * @param string               $caseId The case the rows point at.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function otherCase(array $row, string $caseId): array|null {
+		$rowId = (string)($row['id'] ?? ($row['uuid'] ?? ''));
+		if ($rowId === '' || $rowId === $caseId) {
+			return null;
+		}
+
+		return $this->store->fetchCase(caseUuid: $rowId);
+	}//end otherCase()
 
 	/**
 	 * Whether a case holds the other as its subject, as a relation pair or as a typed link.

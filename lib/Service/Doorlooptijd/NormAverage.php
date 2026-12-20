@@ -51,7 +51,7 @@ class NormAverage {
 		$cutoff = ($today ?? new DateTimeImmutable())->modify('-12 months')->format('Y-m-d');
 		$norms = [];
 		foreach ($cases as $caseData) {
-			if ($this->closedSince(caseData: $caseData, cutoff: $cutoff) === true && isset($caseData['_normDays']) === true) {
+			if ($this->counts(caseData: $caseData, cutoff: $cutoff) === true) {
 				$norms[] = (int)$caseData['_normDays'];
 			}
 		}
@@ -64,16 +64,16 @@ class NormAverage {
 	}//end averageOf()
 
 	/**
-	 * Whether an enriched case is closed, with an end on or after the cutoff.
+	 * Whether an enriched case is closed, with an end on or after the cutoff and a norm.
 	 *
 	 * @param array<string, mixed> $caseData The enriched case.
 	 * @param string               $cutoff   The earliest end, as Y-m-d.
 	 *
 	 * @return bool True when it counts towards the average.
 	 */
-	private function closedSince(array $caseData, string $cutoff): bool {
+	private function counts(array $caseData, string $cutoff): bool {
 		$end = ($caseData['_endDate'] ?? null);
 
-		return ($caseData['_isOpen'] ?? true) !== true && $end !== null && $end >= $cutoff;
-	}//end closedSince()
+		return ($caseData['_isOpen'] ?? true) !== true && $end !== null && $end >= $cutoff && isset($caseData['_normDays']) === true;
+	}//end counts()
 }//end class
