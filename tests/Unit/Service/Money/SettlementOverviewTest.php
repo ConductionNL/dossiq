@@ -506,6 +506,31 @@ class SettlementOverviewTest extends TestCase {
 	}//end testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty()
 
 	/**
+	 * A recovery alone, or a piece of evidence alone, is something to account for.
+	 *
+	 * @return void
+	 */
+	public function testARecoveryOrEvidenceAloneIsNotEmpty(): void {
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-8', row: ['case' => 'case-8']);
+		$this->register->seed(schema: 'subsidieUitvoering', id: 'execution-8', row: ['subsidieaanvraag' => 'application-8']);
+		$this->register->seed(schema: 'terugvordering', id: 'recovery-8', row: ['subsidieuitvoering' => 'execution-8']);
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-9', row: ['case' => 'case-9']);
+		$this->register->seed(
+			schema: 'bewijsstuk',
+			id: 'evidence-9',
+			row: ['title' => 'begroting.pdf', 'evidenceType' => 'budget', 'linkedIn' => 'request', 'gekoppeldObjectRef' => 'application-9']
+		);
+
+		$recovery = $this->overview()->accountabilityForCase(caseId: 'case-8');
+		$evidence = $this->overview()->accountabilityForCase(caseId: 'case-9');
+
+		$this->assertFalse(condition: $recovery['empty']);
+		$this->assertSame(expected: [[], ['recovery-8'], []], actual: [$recovery['interimReports'], array_column($recovery['recoveries'], 'id'), $recovery['evidence']]);
+		$this->assertFalse(condition: $evidence['empty']);
+		$this->assertSame(expected: [[], [], ['evidence-9']], actual: [$evidence['interimReports'], $evidence['recoveries'], array_column($evidence['evidence'], 'id')]);
+	}//end testARecoveryOrEvidenceAloneIsNotEmpty()
+
+	/**
 	 * An application without an execution has nothing granted to account for, even with a decision on it.
 	 *
 	 * @return void
