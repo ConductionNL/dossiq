@@ -98,58 +98,28 @@ class CaseVersionDiff {
 	 */
 	private function differences(array $case, array $versions): array {
 		[$sourceId, $targetId] = $versions;
-		$sourceStatuses = $this->statusesByName(caseTypeId: $sourceId);
-		$targetStatuses = $this->statusesByName(caseTypeId: $targetId);
-
-		$statusName = $this->currentStatusName(case: $case, statuses: $sourceStatuses);
-		$mapped = ($targetStatuses[$this->key(name: $statusName)] ?? []);
+		$statuses = [$this->statusesByName(caseTypeId: $sourceId), $this->statusesByName(caseTypeId: $targetId)];
+		$statusName = $this->currentStatusName(case: $case, statuses: $statuses[0]);
+		$mapped = ($statuses[1][$this->key(name: $statusName)] ?? []);
 
 		return [
-			...$this->versionLabels(versions: $versions),
+			'from' => $this->versionLabel(caseTypeId: $sourceId),
+			'to' => $this->versionLabel(caseTypeId: $targetId),
 			'status' => $this->statusMove(statusName: $statusName, mapped: $mapped),
-			'statuses' => $this->statusChanges(source: $sourceStatuses, target: $targetStatuses),
-			'fields' => $this->fieldChanges(case: $case, versions: $versions),
+			'statuses' => $this->statusDifferences(statuses: $statuses),
+			'fields' => $this->fieldDifferences(case: $case, versions: $versions),
 			'refusals' => $this->refusalsFor(statusName: $statusName, mapped: $mapped),
 			'canMove' => ($mapped !== []),
 		];
 	}//end differences()
 
 	/**
-	 * The labels of the version the case is on and the version asked about.
+	 * Where the case's status lands in the target version.
 	 *
-	 * @param array{0: string, 1: string} $versions The version it is on, and the version asked about.
+	 * @param string                            $statusName The case's current status name.
+	 * @param array{id?: string, name?: string} $mapped     The target's status of that name, or empty.
 	 *
-	 * @return array<string, array<string, mixed>> The labels.
-	 */
-	private function versionLabels(array $versions): array {
-		return [
-			'from' => $this->versionLabel(caseTypeId: $versions[0]),
-			'to' => $this->versionLabel(caseTypeId: $versions[1]),
-		];
-	}//end versionLabels()
-
-	/**
-	 * The status names only the target has, and only the source has.
-	 *
-	 * @param array<string, array{id: string, name: string}> $source The source version's statuses.
-	 * @param array<string, array{id: string, name: string}> $target The target version's statuses.
-	 *
-	 * @return array<string, array<int, string>> The status changes.
-	 */
-	private function statusChanges(array $source, array $target): array {
-		return [
-			'added' => $this->namesOnlyIn(left: $target, right: $source),
-			'removed' => $this->namesOnlyIn(left: $source, right: $target),
-		];
-	}//end statusChanges()
-
-	/**
-	 * Where the case's current status lands in the target version.
-	 *
-	 * @param string               $statusName The name of the status the case is in.
-	 * @param array<string, mixed> $mapped     The target status it maps to, or empty.
-	 *
-	 * @return array<string, mixed> The status move.
+	 * @return array<string, mixed> The status moved from, to, and whether it maps.
 	 */
 	private function statusMove(string $statusName, array $mapped): array {
 		return [
@@ -161,14 +131,28 @@ class CaseVersionDiff {
 	}//end statusMove()
 
 	/**
-	 * The fields added and removed, and which removed ones the case has answered.
+	 * The statuses a version adds or drops compared to the other.
+	 *
+	 * @param array<int, array<string, array{id: string, name: string}>> $statuses The source's and the target's statuses.
+	 *
+	 * @return array<string, array<int, string>> The added and removed names.
+	 */
+	private function statusDifferences(array $statuses): array {
+		return [
+			'added' => $this->namesOnlyIn(left: $statuses[1], right: $statuses[0]),
+			'removed' => $this->namesOnlyIn(left: $statuses[0], right: $statuses[1]),
+		];
+	}//end statusDifferences()
+
+	/**
+	 * The properties one version adds or drops compared to another, and which the case has answered.
 	 *
 	 * @param array<string, mixed>        $case     The case as it stands.
 	 * @param array{0: string, 1: string} $versions The version it is on, and the version asked about.
 	 *
-	 * @return array<string, array<int, string>> The field changes.
+	 * @return array<string, array<int, string>> The added, removed and answered names.
 	 */
-	private function fieldChanges(array $case, array $versions): array {
+	private function fieldDifferences(array $case, array $versions): array {
 		$sourceFields = $this->fieldNames(caseTypeId: $versions[0]);
 		$targetFields = $this->fieldNames(caseTypeId: $versions[1]);
 		$removedFields = array_values(array_diff($sourceFields, $targetFields));
@@ -178,7 +162,7 @@ class CaseVersionDiff {
 			'removed' => $removedFields,
 			'answered' => $this->answeredAmong(case: $case, names: $removedFields),
 		];
-	}//end fieldChanges()
+	}//end fieldDifferences()
 
 	/**
 	 * The statuses of one version, keyed by their comparable name.

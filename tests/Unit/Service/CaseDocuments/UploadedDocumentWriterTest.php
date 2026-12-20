@@ -112,6 +112,8 @@ class UploadedDocumentWriterTest extends TestCase {
 		$this->assertSame(expected: 'vertrouwelijk', actual: $record['vertrouwelijkheidaanduiding']);
 		$this->assertSame(expected: hash(algo: 'sha256', data: 'bytes'), actual: $record['integrity']['value']);
 		$this->assertSame(expected: 5, actual: $record['bestandsomvang']);
+		$this->assertSame(expected: 'sha256', actual: $record['integrity']['algorithm']);
+		$this->assertSame(expected: 'nld', actual: $record['taal']);
 		$this->assertSame(expected: self::SENDER, actual: $written['correspondents']);
 		$this->assertSame(expected: $written['id'], actual: $written['summary']['id']);
 		$this->assertSame(expected: 'Sanne de Vries', actual: $written['summary']['sender']['name']);

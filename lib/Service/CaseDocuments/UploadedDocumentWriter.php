@@ -219,25 +219,16 @@ final class UploadedDocumentWriter {
 	 */
 	private function savedRecordId(InformatieobjectStore $store, array $record): string {
 		[$record, $infoId] = $record;
-		$objectService = $store->objectService;
-		$register = $store->register;
-		$infoSchema = $store->infoSchema;
+		$target = new ObjectFindTarget(register: $store->register, schema: $store->infoSchema);
 		if ($infoId !== '') {
-			$objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $infoSchema), uuid: $infoId)
-			);
+			$store->objectService->saveObject(object: $record, options: new ObjectSaveOptions(target: $target, uuid: $infoId));
+
+			return $infoId;
 		}
 
-		if ($infoId === '') {
-			$saved = $objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $infoSchema))
-			);
-			$infoId = $this->records->savedUuid(saved: $saved);
-		}
+		$saved = $store->objectService->saveObject(object: $record, options: new ObjectSaveOptions(target: $target));
 
-		return $infoId;
+		return $this->records->savedUuid(saved: $saved);
 	}//end savedRecordId()
 
 	/**
@@ -256,22 +247,27 @@ final class UploadedDocumentWriter {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
 	private function uploadedRecord(DocumentUpload $upload, UploadedDocumentProfile $profile): array {
-		return array_merge(
-			$this->describedBy(upload: $upload),
-			$this->registeredBy(upload: $upload),
-			$this->classifiedBy(profile: $profile),
-			['integrity' => $this->integrityOf(upload: $upload)]
-		);
+		$correspondents = $profile->correspondents;
+
+		return $this->uploadedDescription(upload: $upload) + [
+			'vertrouwelijkheidaanduiding' => $profile->classification,
+			'status' => 'draft',
+			'informatieobjecttype' => $profile->type,
+			'direction' => $profile->direction,
+			'sender' => $correspondents['sender'],
+			'recipients' => $correspondents['recipients'],
+			'integrity' => $this->uploadedIntegrity(content: $upload->content),
+		];
 	}//end uploadedRecord()
 
 	/**
-	 * The name, size, format, author and status of an uploaded document.
+	 * What the upload says about itself: its name, size and submitted metadata.
 	 *
-	 * @param DocumentUpload $upload The upload: file name, bytes and submitted metadata.
+	 * @param DocumentUpload $upload The upload.
 	 *
-	 * @return array<string, mixed> The described fields.
+	 * @return array<string, mixed> The descriptive fields of the record.
 	 */
-	private function describedBy(DocumentUpload $upload): array {
+	private function uploadedDescription(DocumentUpload $upload): array {
 		$metadata = $upload->metadata;
 
 		return [
@@ -280,58 +276,26 @@ final class UploadedDocumentWriter {
 			'bestandsomvang' => strlen($upload->content),
 			'format' => (string)($metadata['format'] ?? 'application/octet-stream'),
 			'auteur' => (string)($metadata['auteur'] ?? ''),
-			'status' => 'draft',
-		];
-	}//end describedBy()
-
-	/**
-	 * The keywords, date, source organisation, language and description an upload submitted.
-	 *
-	 * @param DocumentUpload $upload The upload: file name, bytes and submitted metadata.
-	 *
-	 * @return array<string, mixed> The registered fields.
-	 */
-	private function registeredBy(DocumentUpload $upload): array {
-		$metadata = $upload->metadata;
-
-		return [
 			'keywords' => $this->normaliser->keywords(value: ($metadata['keywords'] ?? null)),
 			'creatiedatum' => (string)($metadata['creatiedatum'] ?? date('Y-m-d')),
 			'bronorganisatie' => (string)($metadata['bronorganisatie'] ?? ''),
 			'taal' => (string)($metadata['taal'] ?? 'nld'),
 			'description' => (string)($metadata['description'] ?? $metadata['beschrijving'] ?? ''),
 		];
-	}//end registeredBy()
+	}//end uploadedDescription()
 
 	/**
-	 * The confidentiality, type, direction and correspondents already resolved for an upload.
+	 * The integrity stamp of the stored bytes.
 	 *
-	 * @param UploadedDocumentProfile $profile The resolved profile.
+	 * @param string $content The bytes.
 	 *
-	 * @return array<string, mixed> The classified fields.
+	 * @return array<string, string> The algorithm, the hash and the date.
 	 */
-	private function classifiedBy(UploadedDocumentProfile $profile): array {
-		return [
-			'vertrouwelijkheidaanduiding' => $profile->classification,
-			'informatieobjecttype' => $profile->type,
-			'direction' => $profile->direction,
-			'sender' => $profile->correspondents['sender'],
-			'recipients' => $profile->correspondents['recipients'],
-		];
-	}//end classifiedBy()
-
-	/**
-	 * The hash of the uploaded bytes, and when it was taken.
-	 *
-	 * @param DocumentUpload $upload The upload: file name, bytes and submitted metadata.
-	 *
-	 * @return array<string, string> The integrity block.
-	 */
-	private function integrityOf(DocumentUpload $upload): array {
+	private function uploadedIntegrity(string $content): array {
 		return [
 			'algorithm' => 'sha256',
-			'value' => hash('sha256', $upload->content),
+			'value' => hash('sha256', $content),
 			'date' => date('Y-m-d\TH:i:s'),
 		];
-	}//end integrityOf()
+	}//end uploadedIntegrity()
 }//end class

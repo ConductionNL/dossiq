@@ -1693,18 +1693,11 @@
       "reason": "`usesOf()` answers `return null` when decidiq's AuthorityUseLog throws; the catch logs at warning naming the question. Null is the fail-closed 'the use log could not be read', distinct from an empty list (mandate-matrix-asks-decidiq 1.1)."
     },
     {
-      "file": "lib/Service/CaseType/CaseTypeListColumns.php",
-      "method": "setShown",
-      "occurrence": 1,
-      "class": "degradation",
-      "reason": "`setShown()` answers null when OpenRegister refuses to save the case type; the catch logs at error naming the case type. The controller answers that null as 'The case type could not be read or saved', the same answer as a case type that cannot be read, and nothing is half-written: the one save is the whole act."
-    },
-    {
       "file": "lib/Service/Lifecycle/CaseDeclaredFields.php",
-      "method": "namesFor",
+      "method": "declaredNames",
       "occurrence": 1,
       "class": "degradation",
-      "reason": "`namesFor()` answers null when the case type's property definitions cannot be read; the catch logs at warning naming the case type. Null means 'cannot be told', on which the unknown-field check is skipped rather than refusing every field as unknown, so an unreadable case type never blocks a hold, draft or settle."
+      "reason": "`declaredNames()` answers null when the case type's property definitions cannot be read; the catch logs at warning naming the case type. Null means 'cannot be told', on which the unknown-field check is skipped rather than refusing every field as unknown, so an unreadable case type never blocks a hold, draft or settle."
     },
     {
       "file": "lib/Service/People/RegistryPropertySource.php",
@@ -1719,6 +1712,27 @@
       "occurrence": 1,
       "class": "degradation",
       "reason": "`localDelegations()` answers null when the local mandate matrix cannot be read (the fallback when decidiq is not installed); the catch logs at warning. LocalMandates passes the null on, and DecidiqMandates, the delegated-authority guard and the mandate endpoints refuse on it (fail closed), so an unreadable matrix is never read as 'nobody holds a mandate'."
+    },
+    {
+      "file": "lib/Service/Session/SessionMeeting.php",
+      "method": "requestMeeting",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`requestMeeting()` answers null when the decision app's meeting request cannot be dispatched (the app is absent or throws); the catch logs at warning naming the session. The session stays planned without a meeting, so a missing decision app never fails planning a session."
+    },
+    {
+      "file": "lib/Service/Term/ApplicantTermNote.php",
+      "method": "singleUnit",
+      "occurrence": 1,
+      "class": "read-miss",
+      "reason": "`singleUnit()` answers null when the text is not a valid ISO period, the way DateInterval reports a miss; the caller then writes the period in its own words instead."
+    },
+    {
+      "file": "lib/Service/Term/CaseDeadlineMirror.php",
+      "method": "lookFor",
+      "occurrence": 1,
+      "class": "degradation",
+      "reason": "`lookFor()` answers null when the term or the case copy cannot be read; the catch notes the unreadable case. The term itself is saved and is the source: a case whose copy lags is put right by its next save and by the repair step."
     }
   ]
 }
