@@ -53,25 +53,28 @@ class StartingDocumentStyler {
 	private const THUMBNAIL = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail';
 
 	/**
+	 * A styler for one house style.
+	 *
+	 * @param array{name: string, primary: string, logo: string} $house The house style (HouseStyleSource::current).
+	 */
+	public function __construct(
+		private readonly array $house
+	) {
+	}//end __construct()
+
+	/**
 	 * The file with the house style applied, or the file as it is when nothing applies.
 	 *
-	 * @param string                                          $content The starting file's bytes.
-	 * @param array<string, mixed>                            $style   The document type's startingFileStyle.
-	 * @param array{name: string, primary: string, logo: string} $house The house style (HouseStyleSource::current).
+	 * @param string               $content The starting file's bytes.
+	 * @param array<string, mixed> $style   The document type's startingFileStyle.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
 	 */
-	public function apply(string $content, array $style, array $house): string {
-		$texts = $this->textsOf(style: $style, house: $house);
-		$colours = (new HouseStyleColours())->replacements(style: $style, house: $house);
-		$logoPart = trim((string)($style['logo'] ?? ''));
-		if ($house['logo'] === '') {
-			$logoPart = '';
-		}
-
-		if ($texts === [] && $colours === [] && $logoPart === '') {
+	public function apply(string $content, array $style): string {
+		$plan = $this->planFor(style: $style);
+		if ($plan === null) {
 			return $content;
 		}
 
@@ -81,26 +84,51 @@ class StartingDocumentStyler {
 		}
 
 		try {
-			return $this->rewrite(path: $path, content: $content, texts: $texts, colours: $colours, logoPart: $logoPart, logo: $house['logo']);
+			file_put_contents($path, $content);
+			return $this->rewrite(path: $path, plan: $plan);
 		} finally {
-			// The temporary copy always exists here: tempnam created it and rewrite wrote it.
+			// The temporary copy always exists here: tempnam created it.
 			unlink($path);
 		}
 	}//end apply()
+
+	/**
+	 * What to replace in the file, or null when the house style changes nothing.
+	 *
+	 * @param array<string, mixed> $style The document type's startingFileStyle.
+	 *
+	 * @return array{texts: array<string, string>, colours: array<string, string>, logoPart: string}|null
+	 */
+	private function planFor(array $style): ?array {
+		$plan = [
+			'texts' => $this->textsOf(style: $style),
+			'colours' => (new HouseStyleColours())->replacements(style: $style, house: $this->house),
+			'logoPart' => trim((string)($style['logo'] ?? '')),
+		];
+		if ($this->house['logo'] === '') {
+			$plan['logoPart'] = '';
+		}
+
+		if ($plan === ['texts' => [], 'colours' => [], 'logoPart' => '']) {
+			return null;
+		}
+
+		return $plan;
+	}//end planFor()
 
 	/**
 	 * The text replacements: the declared extra texts first, then the organisation's name.
 	 *
 	 * Only when the house style names an organisation other than the file's.
 	 *
-	 * @param array<string, mixed>                               $style The declaration.
-	 * @param array{name: string, primary: string, logo: string} $house The house style.
+	 * @param array<string, mixed> $style The declaration.
 	 *
 	 * @return array<string, string> Escaped XML text, from => to.
 	 */
-	private function textsOf(array $style, array $house): array {
+	private function textsOf(array $style): array {
 		$organisation = trim((string)($style['organisation'] ?? ''));
-		if ($organisation === '' || $house['name'] === '' || strcasecmp($organisation, $house['name']) === 0) {
+		$name         = $this->house['name'];
+		if ($organisation === '' || $name === '' || strcasecmp($organisation, $name) === 0) {
 			return [];
 		}
 
@@ -111,57 +139,34 @@ class StartingDocumentStyler {
 			}
 		}
 
-		$texts[$this->xml(text: $organisation)] = $this->xml(text: $house['name']);
+		$texts[$this->xml(text: $organisation)] = $this->xml(text: $name);
 
 		return $texts;
 	}//end textsOf()
 
 	/**
-	 * Rewrite the file's parts in a temporary copy and return its bytes.
+	 * Rewrite the file's parts in its temporary copy and return the copy's bytes.
 	 *
-	 * @param string                $path     The temporary file.
-	 * @param string                $content  The starting file's bytes.
-	 * @param array<string, string> $texts    Text replacements.
-	 * @param array<string, string> $colours  Colour replacements.
-	 * @param string                $logoPart The part holding the logo, '' for none.
-	 * @param string                $logo     The new logo's PNG bytes.
+	 * @param string                                                                                  $path The temporary copy of the file.
+	 * @param array{texts: array<string, string>, colours: array<string, string>, logoPart: string} $plan What to replace.
 	 *
 	 * @return string
 	 */
-	private function rewrite(string $path, string $content, array $texts, array $colours, string $logoPart, string $logo): string {
-		file_put_contents($path, $content);
+	private function rewrite(string $path, array $plan): string {
 		$zip = new ZipArchive();
 		if ($zip->open($path) !== true) {
-			return $content;
+			return (string)file_get_contents($path);
 		}
 
-		$box = null;
-		if ($logoPart !== '') {
-			$box = $this->logoBox(zip: $zip, part: $logoPart, logo: $logo);
+		$logo        = $this->house['logo'];
+		$plan['box'] = null;
+		if ($plan['logoPart'] !== '') {
+			$plan['box'] = $this->logoBox(zip: $zip, part: $plan['logoPart'], logo: $logo);
 		}
 
-		$parts = [];
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name = (string)$zip->getNameIndex($index);
-			if (str_ends_with($name, '.xml') === true || str_ends_with($name, '.rels') === true) {
-				$parts[] = $name;
-			}
-		}
-
-		foreach ($parts as $name) {
-			$xml = (string)$zip->getFromName($name);
-			$new = $this->rewritePart(xml: $xml, texts: $texts, colours: $colours, box: $box);
-			if ($name === '_rels/.rels') {
-				$new = $this->withoutThumbnail(zip: $zip, rels: $new);
-			}
-
-			if ($new !== $xml) {
-				$zip->addFromString($name, $new);
-			}
-		}
-
-		if ($box !== null) {
-			$zip->addFromString($logoPart, $logo);
+		$this->rewriteParts(zip: $zip, plan: $plan);
+		if ($plan['box'] !== null) {
+			$zip->addFromString($plan['logoPart'], $logo);
 		}
 
 		$zip->close();
@@ -170,27 +175,66 @@ class StartingDocumentStyler {
 	}//end rewrite()
 
 	/**
+	 * Replace the texts, colours and logo box in every XML part, and drop the saved preview image.
+	 *
+	 * @param ZipArchive                                                                                                       $zip  The file.
+	 * @param array{texts: array<string, string>, colours: array<string, string>, box: array{0: float, 1: float}|null} $plan What to replace.
+	 *
+	 * @return void
+	 */
+	private function rewriteParts(ZipArchive $zip, array $plan): void {
+		foreach ($this->xmlParts(zip: $zip) as $name) {
+			$xml = (string)$zip->getFromName($name);
+			$new = $this->rewritePart(xml: $xml, plan: $plan);
+			if ($name === '_rels/.rels') {
+				$new = $this->withoutThumbnail(zip: $zip, rels: $new);
+			}
+
+			if ($new !== $xml) {
+				$zip->addFromString($name, $new);
+			}
+		}
+	}//end rewriteParts()
+
+	/**
+	 * The names of the file's XML and relationship parts.
+	 *
+	 * @param ZipArchive $zip The file.
+	 *
+	 * @return list<string>
+	 */
+	private function xmlParts(ZipArchive $zip): array {
+		$parts = [];
+		for ($index = 0; $index < $zip->numFiles; $index++) {
+			$name = (string)$zip->getNameIndex($index);
+			if (str_ends_with($name, '.xml') === true || str_ends_with($name, '.rels') === true) {
+				$parts[] = $name;
+			}
+		}
+
+		return $parts;
+	}//end xmlParts()
+
+	/**
 	 * One XML part with the texts, colours and logo box replaced.
 	 *
-	 * @param string                                     $xml     The part.
-	 * @param array<string, string>                      $texts   Text replacements.
-	 * @param array<string, string>                      $colours Colour replacements.
-	 * @param array{0: float, 1: float}|null   $box     The old logo's aspect ratio and the new one's, or null.
+	 * @param string                                                                                                       $xml  The part.
+	 * @param array{texts: array<string, string>, colours: array<string, string>, box: array{0: float, 1: float}|null} $plan What to replace.
 	 *
 	 * @return string
 	 */
-	private function rewritePart(string $xml, array $texts, array $colours, ?array $box): string {
-		if ($texts !== []) {
-			$xml = str_replace(array_keys($texts), array_values($texts), $xml);
+	private function rewritePart(string $xml, array $plan): string {
+		if ($plan['texts'] !== []) {
+			$xml = str_replace(array_keys($plan['texts']), array_values($plan['texts']), $xml);
 		}
 
-		foreach ($colours as $from => $to) {
+		foreach ($plan['colours'] as $from => $to) {
 			// Only whole attribute values: "3669A5", never part of a longer value.
 			$xml = (string)preg_replace('/"' . $from . '"/i', '"' . $to . '"', $xml);
 		}
 
-		if ($box !== null) {
-			$xml = $this->refit(xml: $xml, oldRatio: $box[0], newRatio: $box[1]);
+		if ($plan['box'] !== null) {
+			$xml = $this->refit(xml: $xml, oldRatio: $plan['box'][0], newRatio: $plan['box'][1]);
 		}
 
 		return $xml;
