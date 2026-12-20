@@ -314,6 +314,7 @@ Every failure of any operation on this client MUST continue to surface as
 unchanged.
 
 #### Scenario: Attaching file bytes calls the in-process file service
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testAttachFileUsesTheInProcessFileService (phpunit)
 
 - **GIVEN** a created document object with id `doc-001` and base64 file content
 - **WHEN** `attachFile()` is called
