@@ -68,7 +68,7 @@ async function setSetting(app: string, key: string, value: string): Promise<void
 }
 
 /**
- * Open the Dashboard and collect every request it makes until it is idle.
+ * Open the Dashboard and collect every request it makes once its panels show.
  *
  * @param page The page.
  * @return The requests.
@@ -76,8 +76,18 @@ async function setSetting(app: string, key: string, value: string): Promise<void
 async function loadDashboard(page: Page): Promise<Request[]> {
 	const requests: Request[] = []
 	page.on('request', (request) => requests.push(request))
-	await page.goto('/apps/dashboard/', PAGE_LOAD)
-	await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {})
+	await page.goto('/apps/dashboard/', {
+		...PAGE_LOAD,
+		waitUntil: 'domcontentloaded',
+	})
+	// The Dashboard draws its panels once the layout is read; a widget's code
+	// would be asked for as it mounts. A page never goes network-idle on
+	// Nextcloud (ADR-074), so the absence check waits a fixed moment after the
+	// panels appear instead.
+	await expect(page.locator('#app-dashboard .panel').first()).toBeVisible({
+		timeout: 30_000,
+	})
+	await page.waitForTimeout(3_000)
 	return requests
 }
 
