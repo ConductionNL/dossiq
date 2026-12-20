@@ -62,17 +62,11 @@ export class AiFeatureRefusal extends Error {
  * @throws {AiFeatureRefusal} When the reference is missing, or hermiq refuses.
  * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
  */
-export async function runFeatureOnDocument({
-	feature,
-	documentReference,
-	instruction,
-}) {
-	const reference = chosenReference(feature, documentReference)
-	const url = generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', {
-		slug: feature,
-	})
+export async function runFeatureOnDocument(request) {
+	const { feature, instruction } = request
+	const reference = chosenReference(feature, request.documentReference)
 	try {
-		const response = await axios.post(url, {
+		const response = await axios.post(runOnDocumentUrl(feature), {
 			documentReference: reference,
 			instruction,
 		})
@@ -80,6 +74,19 @@ export async function runFeatureOnDocument({
 	} catch (error) {
 		throw refusalOr(feature, error)
 	}
+}
+
+/**
+ * hermiq's run-on-document endpoint for one feature.
+ *
+ * @param {string} feature The feature slug.
+ * @return {string} The URL.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
+ */
+function runOnDocumentUrl(feature) {
+	return generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', {
+		slug: feature,
+	})
 }
 
 /**
