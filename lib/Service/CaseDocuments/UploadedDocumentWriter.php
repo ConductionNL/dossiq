@@ -256,34 +256,55 @@ final class UploadedDocumentWriter {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
 	private function uploadedRecord(DocumentUpload $upload, UploadedDocumentProfile $profile): array {
-		$fileName = $upload->fileName;
-		$content = $upload->content;
-		$metadata = $upload->metadata;
 		$correspondents = $profile->correspondents;
-		$now = date('Y-m-d\TH:i:s');
 
-		return [
-			'title' => (string)($metadata['title'] ?? $fileName),
-			'fileName' => $fileName,
-			'bestandsomvang' => strlen($content),
-			'format' => (string)($metadata['format'] ?? 'application/octet-stream'),
+		return $this->uploadedDescription(upload: $upload) + [
 			'vertrouwelijkheidaanduiding' => $profile->classification,
-			'auteur' => (string)($metadata['auteur'] ?? ''),
 			'status' => 'draft',
 			'informatieobjecttype' => $profile->type,
 			'direction' => $profile->direction,
 			'sender' => $correspondents['sender'],
 			'recipients' => $correspondents['recipients'],
+			'integrity' => $this->uploadedIntegrity(content: $upload->content),
+		];
+	}//end uploadedRecord()
+
+	/**
+	 * What the upload says about itself: its name, size and submitted metadata.
+	 *
+	 * @param DocumentUpload $upload The upload.
+	 *
+	 * @return array<string, mixed> The descriptive fields of the record.
+	 */
+	private function uploadedDescription(DocumentUpload $upload): array {
+		$metadata = $upload->metadata;
+
+		return [
+			'title' => (string)($metadata['title'] ?? $upload->fileName),
+			'fileName' => $upload->fileName,
+			'bestandsomvang' => strlen($upload->content),
+			'format' => (string)($metadata['format'] ?? 'application/octet-stream'),
+			'auteur' => (string)($metadata['auteur'] ?? ''),
 			'keywords' => $this->normaliser->keywords(value: ($metadata['keywords'] ?? null)),
 			'creatiedatum' => (string)($metadata['creatiedatum'] ?? date('Y-m-d')),
 			'bronorganisatie' => (string)($metadata['bronorganisatie'] ?? ''),
 			'taal' => (string)($metadata['taal'] ?? 'nld'),
 			'description' => (string)($metadata['description'] ?? $metadata['beschrijving'] ?? ''),
-			'integrity' => [
-				'algorithm' => 'sha256',
-				'value' => hash('sha256', $content),
-				'date' => $now,
-			],
 		];
-	}//end uploadedRecord()
+	}//end uploadedDescription()
+
+	/**
+	 * The integrity stamp of the stored bytes.
+	 *
+	 * @param string $content The bytes.
+	 *
+	 * @return array<string, string> The algorithm, the hash and the date.
+	 */
+	private function uploadedIntegrity(string $content): array {
+		return [
+			'algorithm' => 'sha256',
+			'value' => hash('sha256', $content),
+			'date' => date('Y-m-d\TH:i:s'),
+		];
+	}//end uploadedIntegrity()
 }//end class
