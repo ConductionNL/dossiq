@@ -46,11 +46,12 @@ final class ValidityDateFilterTest extends TestCase {
 			['id' => 'ends', 'startValidity' => '2025-01-01', 'endValidity' => '2026-01-01'],
 			['id' => 'open', 'startValidity' => '', 'endValidity' => null],
 			['id' => 'bare'],
+			['id' => 'blank end', 'startValidity' => '2025-01-01', 'endValidity' => ''],
 		];
 
 		$kept = (new ValidityDateFilter())->keep(results: $types, date: '2026-01-01');
 
-		$this->assertSame(['starts', 'ends', 'open', 'bare'], array_column($kept, 'id'));
-		$this->assertSame([0, 1, 2, 3], array_keys($kept), 're-indexed');
+		$this->assertSame(['starts', 'ends', 'open', 'bare', 'blank end'], array_column($kept, 'id'));
+		$this->assertSame([0, 1, 2, 3, 4], array_keys($kept), 're-indexed');
 	}//end testATypeIsValidFromItsStartThroughItsEnd()
 }//end class
