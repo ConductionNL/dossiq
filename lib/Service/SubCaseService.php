@@ -482,10 +482,8 @@ class SubCaseService implements SubCaseServiceInterface {
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 */
 	private function unlinkPage(array $page, SubCaseUnlinkTarget $target, array &$seen): array {
-		$unlinked = 0;
-		$failed = 0;
+		$counts          = ['unlinked' => 0, 'failed' => 0];
 		$sawSomethingNew = false;
-
 		foreach ($page as $subCase) {
 			$id = (string)($subCase['id'] ?? '');
 			if ($id === '' || isset($seen[$id]) === true) {
@@ -494,28 +492,35 @@ class SubCaseService implements SubCaseServiceInterface {
 
 			$seen[$id] = true;
 			$sawSomethingNew = true;
+			$counts[$this->unlinkOne(subCase: $subCase, target: $target)]++;
+		}
 
-			try {
-				$payload = $subCase;
-				$payload['parentCase'] = null;
-				$target->objectService->saveObject(
-					object: $payload,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target->register, schema: $target->schema))
-				);
-				$unlinked++;
-			} catch (\Throwable $e) {
-				$failed++;
-				$this->logger->warning(
-					'Failed to unlink sub-case',
-					['parent' => $target->parentCaseUuid, 'sub' => $id, 'error' => $e->getMessage()]
-				);
-			}
-		}//end foreach
-
-		return [
-			'unlinked' => $unlinked,
-			'failed' => $failed,
-			'sawSomethingNew' => $sawSomethingNew,
-		];
+		return $counts + ['sawSomethingNew' => $sawSomethingNew];
 	}//end unlinkPage()
+
+	/**
+	 * Clear one sub-case's parent; a failed save is logged and counted, not thrown.
+	 *
+	 * @param array<string, mixed> $subCase The sub-case row.
+	 * @param SubCaseUnlinkTarget  $target  The parent, for logging, and where its sub-cases are stored.
+	 *
+	 * @return string 'unlinked' or 'failed'.
+	 *
+	 * @spec openspec/specs/deelzaak-support/spec.md
+	 */
+	private function unlinkOne(array $subCase, SubCaseUnlinkTarget $target): string {
+		$payload = array_merge($subCase, ['parentCase' => null]);
+		try {
+			$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $target->register, schema: $target->schema));
+			$target->objectService->saveObject(object: $payload, options: $options);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Failed to unlink sub-case',
+				['parent' => $target->parentCaseUuid, 'sub' => (string)($subCase['id'] ?? ''), 'error' => $e->getMessage()]
+			);
+			return 'failed';
+		}
+
+		return 'unlinked';
+	}//end unlinkOne()
 }//end class
