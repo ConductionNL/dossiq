@@ -38,6 +38,7 @@ import { caseAnswerText } from './caseAnswer.js'
 import { coveredForLabel } from './coveredFor.js'
 import { routingNoteLabel } from './routingNote.js'
 import { scanVerdictLabel } from './scanVerdict.js'
+import { readSharedListRows } from './sharedListRows.js'
 
 // Batch-fetch guard for sub-case counts: collect the UUIDs requested during a
 // render frame and flush them in a single round-trip on the next microtask,
@@ -311,7 +312,9 @@ function canLookUp(store, type) {
  */
 function startRelatedLookup(store, type) {
 	relatedFetchStarted[type] = true
-	Promise.resolve(store.fetchCollectionForOptions(type, { _limit: 500 }))
+	readSharedListRows(type, () =>
+		store.fetchCollectionForOptions(type, { _limit: 500 }),
+	)
 		.then((rows) => {
 			const labels = labelsById(rows)
 			relatedLabels[type] = labels
