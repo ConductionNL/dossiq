@@ -192,27 +192,38 @@ final class MandateDelegationProjection {
 	 *
 	 * @return array{validFrom: string, validTo: string|null}|null
 	 */
-	private function window(array $rows): ?array {
-		$from = '';
-		$to   = null;
+	private function window(array $rows): array|null {
+		$starts = [];
+		$ends   = [];
 		foreach ($rows as $row) {
-			$start = $this->day(value: ($row['validFrom'] ?? $row['effectiveFrom'] ?? null));
-			$end   = $this->day(value: ($row['validUntil'] ?? $row['expiryDate'] ?? null));
-			if ($start !== '' && $start > $from) {
-				$from = $start;
-			}
-
-			if ($end !== '' && ($to === null || $end < $to)) {
-				$to = $end;
-			}
+			$starts[] = $this->day(value: ($row['validFrom'] ?? $row['effectiveFrom'] ?? null));
+			$ends[]   = $this->day(value: ($row['validUntil'] ?? $row['expiryDate'] ?? null));
 		}
 
+		$from = (string)max(['', ...$starts]);
+		$to   = $this->earliest(days: $ends);
 		if ($from === '' || ($to !== null && $to < $from)) {
 			return null;
 		}
 
 		return ['validFrom' => $from, 'validTo' => $to];
 	}//end window()
+
+	/**
+	 * The earliest of some days, ignoring empty ones; null when none is set (open-ended).
+	 *
+	 * @param array<int, string> $days The days, as Y-m-d or ''.
+	 *
+	 * @return string|null The earliest day, or null.
+	 */
+	private function earliest(array $days): string|null {
+		$set = array_filter($days, static fn (string $day): bool => $day !== '');
+		if ($set === []) {
+			return null;
+		}
+
+		return (string)min($set);
+	}//end earliest()
 
 	/**
 	 * The date part (Y-m-d) of a stored date or date-time, or '' when empty.

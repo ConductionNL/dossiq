@@ -180,7 +180,7 @@ class StartingDocuments {
 			return $content;
 		}
 
-		return (new StartingDocumentStyler())->apply(content: $content, style: $style, house: $house);
+		return (new StartingDocumentStyler(house: $house))->apply(content: $content, style: $style);
 	}//end styled()
 
 	/**

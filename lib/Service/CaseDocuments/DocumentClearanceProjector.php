@@ -231,29 +231,68 @@ class DocumentClearanceProjector {
 		}
 
 		$desired = $this->block(shipped: $shipped, tenant: $this->tenant());
-		$live    = $schema->getConfiguration();
-		if (is_array($live) === false) {
-			$live = [];
-		}
-
-		$configuration = (new ShippedAnnotationBaseline())->withAnnotation(configuration: $live, annotation: self::ANNOTATION, block: $desired);
-		$changed       = ($configuration !== $live);
-		if ($changed === true) {
-			(new SystemOperation())->run(
-				static function () use ($schema, $schemaMapper, $configuration): void {
-					$schema->setConfiguration($configuration);
-					$schemaMapper->update($schema);
-				}
-			);
-			$this->logger->info(
-				'Dossiq: wrote the document clearances onto the document schema',
-				['clearances' => count($desired['clearances']), 'default' => $desired['default']]
-			);
-		}
-
+		$changed = $this->storeOnSchema(target: ['schema' => $schema, 'mapper' => $schemaMapper], block: $desired);
 		$this->alignBaseline(block: $desired);
+
 		return $changed;
 	}//end writeToSchema()
+
+	/**
+	 * Put the block in the schema's configuration and save the schema, when that changes it.
+	 *
+	 * @param array{schema: object, mapper: object} $target The document schema and OpenRegister's schema mapper.
+	 * @param array<string, mixed>                  $block  The clearance block.
+	 *
+	 * @return bool True when the schema was written.
+	 */
+	private function storeOnSchema(array $target, array $block): bool {
+		$live          = self::liveConfiguration(schema: $target['schema']);
+		$configuration = (new ShippedAnnotationBaseline())->withAnnotation(configuration: $live, annotation: self::ANNOTATION, block: $block);
+		if ($configuration === $live) {
+			return false;
+		}
+
+		self::saveSchema(target: $target, configuration: $configuration);
+		$this->logger->info(
+			'Dossiq: wrote the document clearances onto the document schema',
+			['clearances' => count($block['clearances']), 'default' => $block['default']]
+		);
+
+		return true;
+	}//end storeOnSchema()
+
+	/**
+	 * Save the schema with this configuration, as a system operation.
+	 *
+	 * @param array{schema: object, mapper: object} $target        The document schema and OpenRegister's schema mapper.
+	 * @param array<string, mixed>                  $configuration The configuration to store.
+	 *
+	 * @return void
+	 */
+	private static function saveSchema(array $target, array $configuration): void {
+		(new SystemOperation())->run(
+			static function () use ($target, $configuration): void {
+				$target['schema']->setConfiguration($configuration);
+				$target['mapper']->update($target['schema']);
+			}
+		);
+	}//end saveSchema()
+
+	/**
+	 * The schema's configuration as it is stored, [] when it holds none.
+	 *
+	 * @param object $schema The document schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function liveConfiguration(object $schema): array {
+		$live = $schema->getConfiguration();
+		if (is_array($live) === false) {
+			return [];
+		}
+
+		return $live;
+	}//end liveConfiguration()
 
 	/**
 	 * Record the block in the document schema's shipped baseline; a failure is logged.

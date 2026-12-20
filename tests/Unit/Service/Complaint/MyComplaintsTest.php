@@ -151,6 +151,7 @@ class MyComplaintsTest extends TestCase {
 		$this->assertSame(expected: 'klacht-behandeling', actual: $caseQuery['caseTypeIdentifier']);
 		$this->assertSame(expected: 'j.jansen', actual: $caseQuery['assignee']);
 		$this->assertFalse(condition: $caseQuery['isFinalStatus']);
+		$this->assertFalse(condition: $caseQuery['isDraft']);
 		$this->assertSame(expected: 2, actual: $caseQuery['@self']['schema']);
 	}//end testTheServiceReadsTheReadersOpenComplaints()
 
@@ -203,6 +204,40 @@ class MyComplaintsTest extends TestCase {
 	}//end testAvailabilityFollowsTheComplaintCaseType()
 
 	/**
+	 * Without the object service, or with any of the three settings empty, the tile is not available.
+	 *
+	 * @return void
+	 */
+	public function testEachMissingSettingMakesTheTileUnavailable(): void {
+		$configured = ['register' => '1', 'case_schema' => '2', 'case_type_schema' => '3'];
+		$store = new class() {
+			/**
+			 * Answers one case type for every query.
+			 *
+			 * @param array<string, mixed> $query The query.
+			 *
+			 * @return list<array<string, mixed>> The rows.
+			 */
+			public function searchObjects(array $query): array {
+				return [['id' => 'ct-1', 'identifier' => 'klacht-behandeling']];
+			}
+		};
+		$variants = [[null, $configured]];
+		foreach (array_keys($configured) as $key) {
+			$variants[] = [$store, array_merge($configured, [$key => ''])];
+		}
+
+		foreach ($variants as [$objectService, $config]) {
+			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings->method('getObjectService')->willReturn($objectService);
+			$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => $config[$key]);
+			$service = new MyComplaints(settingsService: $settings, l10n: $this->l10n(), calendar: $this->calendar());
+
+			$this->assertSame(expected: ['available' => false], actual: $service->forReader(userId: 'u', today: new DateTimeImmutable('2026-12-08')));
+		}
+	}//end testEachMissingSettingMakesTheTileUnavailable()
+
+	/**
 	 * A complaint case.
 	 *
 	 * @param string $id       The id.
@@ -247,7 +282,7 @@ class MyComplaintsTest extends TestCase {
 		$counter = $this->mondayToFriday();
 		$calendar = $this->createMock(originalClassName: WorkingDayRoll::class);
 		$calendar->method('daysBetween')->willReturnCallback(
-			static fn (DateTimeImmutable $from, DateTimeImmutable $to, string $mode): ?int => $counter($from, $to)
+			static fn (DateTimeImmutable $from, DateTimeImmutable $to, string $mode): ?int => [null, $counter($from, $to)][(int)($mode === WorkingDayRoll::MODE_WORKING_DAYS)]
 		);
 
 		return $calendar;

@@ -433,23 +433,49 @@ class PdokLocatieserverService {
 	 * @return int The HTTP status code, or 0 when there was none.
 	 */
 	private function statusFromException(Throwable $exception): int {
-		if (method_exists($exception, 'getResponse') === true) {
-			$response = $exception->getResponse();
-			if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
-				$status = (int)$response->getStatusCode();
-				if ($status >= 100 && $status < 600) {
-					return $status;
-				}
-			}
+		$status = $this->responseStatus(exception: $exception);
+		if ($this->inHttpRange(code: $status) === true) {
+			return $status;
 		}
 
 		$code = $exception->getCode();
-		if (is_int($code) === true && $code >= 100 && $code < 600) {
+		if (is_int($code) === true && $this->inHttpRange(code: $code) === true) {
 			return $code;
 		}
 
 		return 0;
 	}//end statusFromException()
+
+	/**
+	 * The status code of the response an exception carries, or 0 when it carries none.
+	 *
+	 * @param Throwable $exception The exception.
+	 *
+	 * @return int The status code, or 0.
+	 */
+	private function responseStatus(Throwable $exception): int {
+		if (method_exists($exception, 'getResponse') === false) {
+			return 0;
+		}
+
+		$response = $exception->getResponse();
+		if (is_object($response) === true && method_exists($response, 'getStatusCode') === true) {
+			return (int)$response->getStatusCode();
+		}
+
+		return 0;
+	}//end responseStatus()
+
+	/**
+	 * Whether a code is in the HTTP status range, 100 to 599.
+	 *
+	 * @param int $code The code.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function inHttpRange(int $code): bool {
+		return $code >= 100 && $code < 600;
+	}//end inHttpRange()
 
 	/**
 	 * Dispatch through an OpenConnector source slug when configured.

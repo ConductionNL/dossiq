@@ -91,66 +91,125 @@ class SigningConclusionRecorder {
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	public function record(SigningConclusion $conclusion): bool {
-		$decisionId        = $conclusion->decisionId;
-		$requestId         = $conclusion->requestId;
-		$status            = $conclusion->status;
-		$signedDocumentRef = $conclusion->signedDocumentRef;
-		$signedAt          = $conclusion->signedAt;
-
-		$decision = $this->repository->find(decisionId: $decisionId);
-		$signing = (array)($decision['signing'] ?? []);
-		if ($decision === null
-			|| (string)($signing['state'] ?? '') !== BeschikkingService::SIGNING_REQUESTED
-			|| (string)($signing['requestId'] ?? '') !== $requestId
-		) {
+		$decision = $this->repository->find(decisionId: $conclusion->decisionId);
+		if ($this->awaits(decision: $decision, requestId: $conclusion->requestId) === false) {
 			return false;
 		}
 
+		$signing = (array)$decision['signing'];
 		$signing['concludedAt'] = (new DateTimeImmutable())->format('c');
-		$signing['outcome'] = $status;
-		$current = (string)($decision['currentStatus'] ?? '');
-		$signatory = (string)($signing['signatory'] ?? '');
-		$fileId = (string)($decision['compositeContent']['fileId'] ?? '');
+		$signing['outcome']     = $conclusion->status;
 		$signed = $decision;
-		$signed['signature'] = self::signatureOf(signing: $signing, requestId: $requestId, signedAt: $signedAt);
-		$stored = null;
-		if ($status === 'signed') {
-			$stored = $this->steps->signedStatus(decisionId: $decisionId, decision: $signed, signatory: $signatory);
-		}
-
+		$signed['signature'] = self::signatureOf(signing: $signing, requestId: $conclusion->requestId, signedAt: $conclusion->signedAt);
+		$stored = $this->signedStatus(conclusion: $conclusion, signed: $signed);
 		if ($stored === null) {
-			$signing['state'] = self::SIGNING_NOT_CONCLUDED;
-			$decision['signing'] = $signing;
-			$this->repository->save(decision: $decision);
-
+			$this->storeUnsigned(decision: $decision, signing: $signing);
 			return true;
 		}
 
-		$signing['state'] = self::SIGNING_CONCLUDED;
-		$decision = $signed;
-		$decision['signing'] = $signing;
-		$decision['compositeContent']['fileId'] = (string)($signedDocumentRef ?? $fileId);
-		$decision['currentStatus'] = $stored;
-
-		$this->repository->save(decision: $decision);
-		$this->inheritAccessException(originalId: $fileId, signedDocumentRef: $signedDocumentRef, signatory: $signatory);
-		$this->steps->logMove(
-			decisionId: $decisionId,
-			from: $current,
-			stored: $stored,
-			metadata: [
-				'actor' => $signatory,
-				'actorType' => 'employee',
-				'trigger' => 'signing-concluded',
-				'evidenceMaterial' => [
-					'kind' => 'signing-request',
-					'signingRequestId' => $requestId,
-				],
-			],
-		);
+		$signed['signing'] = array_replace($signing, ['state' => self::SIGNING_CONCLUDED]);
+		$this->storeSigned(conclusion: $conclusion, move: ['decision' => $signed, 'stored' => $stored]);
 
 		return true;
 	}//end record()
+
+	/**
+	 * Whether the decision waits on this signing request.
+	 *
+	 * @param array<string, mixed>|null $decision  The decision, or null when it was not found.
+	 * @param string                    $requestId Filinq's request id.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array{signing: array<string, mixed>} $decision
+	 */
+	private function awaits(?array $decision, string $requestId): bool {
+		if ($decision === null || is_array($decision['signing'] ?? null) === false) {
+			return false;
+		}
+
+		return (string)($decision['signing']['state'] ?? '') === BeschikkingService::SIGNING_REQUESTED
+			&& (string)($decision['signing']['requestId'] ?? '') === $requestId;
+	}//end awaits()
+
+	/**
+	 * The status the core stores a signed decision under, or null when it was not signed or the core refuses.
+	 *
+	 * @param SigningConclusion    $conclusion How the request ended.
+	 * @param array<string, mixed> $signed     The decision with its signature.
+	 *
+	 * @return string|null
+	 */
+	private function signedStatus(SigningConclusion $conclusion, array $signed): ?string {
+		if ($conclusion->status !== 'signed') {
+			return null;
+		}
+
+		return $this->steps->signedStatus(
+			decisionId: $conclusion->decisionId,
+			decision: $signed,
+			signatory: (string)($signed['signing']['signatory'] ?? '')
+		);
+	}//end signedStatus()
+
+	/**
+	 * Mark the request not concluded and leave the decision's status as it was.
+	 *
+	 * @param array<string, mixed> $decision The decision.
+	 * @param array<string, mixed> $signing  The request, concluded.
+	 *
+	 * @return void
+	 */
+	private function storeUnsigned(array $decision, array $signing): void {
+		$signing['state']    = self::SIGNING_NOT_CONCLUDED;
+		$decision['signing'] = $signing;
+		$this->repository->save(decision: $decision);
+	}//end storeUnsigned()
+
+	/**
+	 * Store the signed decision on the signed version, carry the access exception, and log the move.
+	 *
+	 * @param SigningConclusion                                    $conclusion How the request ended.
+	 * @param array{decision: array<string, mixed>, stored: string} $move       The signed decision, and the status to store.
+	 *
+	 * @return void
+	 */
+	private function storeSigned(SigningConclusion $conclusion, array $move): void {
+		$decision = $move['decision'];
+		$fileId   = (string)($decision['compositeContent']['fileId'] ?? '');
+		$decision['compositeContent']['fileId'] = (string)($conclusion->signedDocumentRef ?? $fileId);
+		$decision['currentStatus'] = $move['stored'];
+
+		$this->repository->save(decision: $decision);
+		$this->inheritAccessException(
+			originalId: $fileId,
+			signedDocumentRef: $conclusion->signedDocumentRef,
+			signatory: (string)($decision['signing']['signatory'] ?? '')
+		);
+		$this->logSigned(conclusion: $conclusion, move: $move);
+	}//end storeSigned()
+
+	/**
+	 * Log the move to signed in the state-machine log.
+	 *
+	 * @param SigningConclusion                                    $conclusion How the request ended.
+	 * @param array{decision: array<string, mixed>, stored: string} $move       The signed decision before the move, and the status stored.
+	 *
+	 * @return void
+	 */
+	private function logSigned(SigningConclusion $conclusion, array $move): void {
+		$this->steps->logMove(
+			decisionId: $conclusion->decisionId,
+			from: (string)($move['decision']['currentStatus'] ?? ''),
+			stored: $move['stored'],
+			metadata: [
+				'actor' => (string)($move['decision']['signing']['signatory'] ?? ''),
+				'actorType' => 'employee',
+				'trigger' => 'signing-concluded',
+				'evidenceMaterial' => ['kind' => 'signing-request', 'signingRequestId' => $conclusion->requestId],
+			],
+		);
+	}//end logSigned()
 
 	/**
 	 * The signature a concluded request puts on the decision.

@@ -279,6 +279,18 @@ class DocumentClearanceProjectorTest extends TestCase {
 	}//end testAGroupTakenOffTheMapLosesItsClearance()
 
 	/**
+	 * A schema without any configuration yet gets the block as its first key.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutConfigurationGetsTheBlock(): void {
+		$schema = $this->schema(configuration: null);
+
+		$this->assertTrue(condition: $this->projector(doubles: ['schema' => $schema, 'mapper' => $this->mapper()])->reapply());
+		$this->assertSame(expected: [DocumentClearanceProjector::ANNOTATION], actual: array_keys((array)$schema->configuration));
+	}//end testASchemaWithoutConfigurationGetsTheBlock()
+
+	/**
 	 * Without OpenRegister, or without the schema, nothing is written.
 	 *
 	 * @return void

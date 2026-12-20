@@ -97,45 +97,101 @@ class RetiredAskSteps {
 	 * @spec openspec/changes/ask-person-onto-the-user-task-node/specs/case-flow-human-steps/spec.md
 	 */
 	public function userTask(array $config): array {
+		self::refuseUnmappable(config: $config);
+
+		$step = array_merge(
+			self::titled(config: $config),
+			$this->performers(config: $config),
+			$this->dueOf(config: $config),
+			['outcomeKey' => self::outcomeKeyOf(config: $config), 'failOnWithdraw' => true],
+			self::carried(config: $config)
+		);
+
+		return ['type' => self::USER_TASK, 'config' => $step];
+	}//end userTask()
+
+	/**
+	 * Refuse a configuration the user-task step cannot carry faithfully.
+	 *
+	 * @param array<string, mixed> $config The askPerson configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnmappableStep When it carries keys the step does not read, or asks nothing.
+	 */
+	private static function refuseUnmappable(array $config): void {
 		$unknown = array_diff(array_keys($config), self::KNOWN, self::FORM_KEYS);
 		if ($unknown !== []) {
 			throw new UnmappableStep(message: 'it carries keys the user-task step does not read: ' . implode(', ', $unknown));
 		}
 
-		$title = trim((string)($config['question'] ?? ''));
-		if ($title === '') {
+		if (trim((string)($config['question'] ?? '')) === '') {
 			throw new UnmappableStep(message: 'it asks nothing (no question)');
 		}
+	}//end refuseUnmappable()
 
-		$step = ['title' => $title];
+	/**
+	 * The step's title, the question, and its description, the details when there are any.
+	 *
+	 * @param array<string, mixed> $config The askPerson configuration.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function titled(array $config): array {
+		$step    = ['title' => trim((string)($config['question'] ?? ''))];
 		$details = trim((string)($config['details'] ?? ''));
 		if ($details !== '') {
 			$step['description'] = $details;
 		}
 
-		$step = array_merge($step, $this->performers(config: $config));
+		return $step;
+	}//end titled()
 
+	/**
+	 * The step's due moment, when the configuration gives one.
+	 *
+	 * @param array<string, mixed> $config The askPerson configuration.
+	 *
+	 * @return array<string, string>
+	 */
+	private function dueOf(array $config): array {
 		$due = $this->dueAt(value: ($config['dueInDays'] ?? null));
-		if ($due !== null) {
-			$step['dueAt'] = $due;
+		if ($due === null) {
+			return [];
 		}
 
+		return ['dueAt' => $due];
+	}//end dueOf()
+
+	/**
+	 * The key the answer is signalled under: the configured signal key, or `answer`.
+	 *
+	 * @param array<string, mixed> $config The askPerson configuration.
+	 *
+	 * @return string
+	 */
+	private static function outcomeKeyOf(array $config): string {
 		$signalKey = trim((string)($config['signalKey'] ?? ''));
-		$step['outcomeKey'] = 'answer';
-		if ($signalKey !== '') {
-			$step['outcomeKey'] = $signalKey;
+		if ($signalKey === '') {
+			return 'answer';
 		}
 
-		$step['failOnWithdraw'] = true;
+		return $signalKey;
+	}//end outcomeKeyOf()
 
-		foreach (array_merge(['heartbeatMinutes'], self::FORM_KEYS) as $key) {
-			if (array_key_exists($key, $config) === true) {
-				$step[$key] = $config[$key];
-			}
-		}
+	/**
+	 * The heartbeat and form keys the configuration sets, carried as they are.
+	 *
+	 * @param array<string, mixed> $config The askPerson configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function carried(array $config): array {
+		$order = array_flip(array_merge(['heartbeatMinutes'], self::FORM_KEYS));
 
-		return ['type' => self::USER_TASK, 'config' => $step];
-	}//end userTask()
+		// In the order of the keys, not of the configuration.
+		return array_intersect_key(array_replace($order, $config), $config, $order);
+	}//end carried()
 
 	/**
 	 * The assignee and the routing fallback, as typed references.
