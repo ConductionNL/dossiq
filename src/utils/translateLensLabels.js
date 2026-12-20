@@ -157,12 +157,12 @@ function translateWidgetCopy(widget, translate) {
 	}
 	// Stat captions ("+{newToday} today") and table link texts are drawn as
 	// written as well; placeholders stay in the text, the widget fills them.
-	translateKeys(content, WIDGET_TEXT_KEYS, translate)
+	translateKeys({ target: content, keys: WIDGET_TEXT_KEYS }, translate)
 	translateTabsAndSections(content, translate)
 	// CnCountdownWidget draws its `label` as written, so the case page's
 	// Termijn tile read "Deadline" on a Dutch page (finding N-3).
 	if (widget.type === 'countdown') {
-		translateKeys(content, ['label'], translate)
+		translateKeys({ target: content, keys: ['label'] }, translate)
 	}
 	if (widget.type === 'banner') {
 		translateBannerParts(content, translate)
@@ -177,21 +177,20 @@ function translateWidgetCopy(widget, translate) {
  * @return {void}
  */
 function translateBannerParts(content, translate) {
-	translateKeys(content, BANNER_TEXT_KEYS, translate)
+	translateKeys({ target: content, keys: BANNER_TEXT_KEYS }, translate)
 	for (const action of content.actions ?? []) {
-		translateKeys(action ?? {}, ['label'], translate)
+		translateKeys({ target: action ?? {}, keys: ['label'] }, translate)
 	}
 }
 
 /**
  * Translate the string values under some keys of an object, in place.
  *
- * @param {object} target The object.
- * @param {Array<string>} keys The keys.
+ * @param {{target: object, keys: Array<string>}} where The object and the keys.
  * @param {(text: string) => string} translate The host translate.
  * @return {void}
  */
-function translateKeys(target, keys, translate) {
+function translateKeys({ target, keys }, translate) {
 	for (const key of keys) {
 		if (typeof target[key] === 'string') {
 			target[key] = translate(target[key])

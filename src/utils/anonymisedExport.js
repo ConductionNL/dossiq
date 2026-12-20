@@ -36,7 +36,7 @@ export function csvCell(value) {
 		return ''
 	}
 	const text = typeof value === 'object' ? JSON.stringify(value) : String(value)
-	return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+	return /[\u0022,\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
 /**
