@@ -160,16 +160,28 @@ class CaseMatchSuggestion implements CaseMatchSuggestionInterface {
 			return null;
 		}
 
+		return $this->firstMatch(target: $target, reference: $reference);
+	}//end lookUp()
+
+	/**
+	 * The open case whose case number, else whose outside reference, is the reference.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $target    The object service, register and case schema.
+	 * @param string                                 $reference The quoted reference.
+	 *
+	 * @return array{case: string, identifier: string, title: string, matchedOn: string}|null The case, or null.
+	 */
+	private function firstMatch(array $target, string $reference): array|null {
 		foreach (['identifier', 'externalIdentifier'] as $field) {
 			$match = ['field' => $field, 'reference' => $reference];
-			$case = ($this->openCasesBy(target: $target, match: $match)[0] ?? null);
-			if (is_array($case) === true) {
-				return $this->suggestion(hit: $case, match: $match);
+			$hit = ($this->openCasesBy(target: $target, match: $match)[0] ?? null);
+			if (is_array($hit) === true) {
+				return $this->suggestion(hit: $hit, match: $match);
 			}
 		}
 
 		return null;
-	}//end lookUp()
+	}//end firstMatch()
 
 	/**
 	 * The open cases whose field holds the reference, at most one; none when the read fails.
