@@ -70,14 +70,41 @@ export function askAboutDuplicates(state) {
 		policy: state.policy,
 		mayOverride: state.mayOverride,
 		recordUrl: '/apps/dossiq/cases/{uuid}',
-		rowMeta: [
-			t(
-				'dossiq',
-				'{identifier} · {caseType.title} · {initiatorDisplayName} · received {receivedAt|date}',
-			),
-			'{identifier} · {caseType.title}',
-			'{identifier}',
-		],
+		rowMeta: duplicateRowMeta(),
+		...duplicateWarningTexts(),
+		fieldLabels: duplicateFieldLabels(),
+		headline: n(
+			'dossiq',
+			'%n open case looks like this one.',
+			'%n open cases look like this one.',
+			state.matches.length,
+		),
+	})
+}
+
+/**
+ * The row meta templates, richest first.
+ *
+ * @return {Array<string>} The templates.
+ */
+function duplicateRowMeta() {
+	return [
+		t(
+			'dossiq',
+			'{identifier} · {caseType.title} · {initiatorDisplayName} · received {receivedAt|date}',
+		),
+		'{identifier} · {caseType.title}',
+		'{identifier}',
+	]
+}
+
+/**
+ * The words of the duplicate warning, worded for a case.
+ *
+ * @return {object} The texts.
+ */
+function duplicateWarningTexts() {
+	return {
 		matchedText: t('dossiq', 'Found on {fields} ({percentage}%)'),
 		eyebrow: t('dossiq', 'New case · possible duplicate'),
 		reasonHint: t(
@@ -88,26 +115,28 @@ export function askAboutDuplicates(state) {
 			'dossiq',
 			'If the case type does not allow a second case, File it anyway is not offered: open the case it matches or ask a coordinator. Cancel takes you back to the form, with everything you filled in still there.',
 		),
-		fieldLabels: {
-			requester: t('dossiq', 'Requester'),
-			title: t('dossiq', 'Subject'),
-			permitApplicationRef: t('dossiq', 'Permit reference'),
-			caseType: t('dossiq', 'Case type'),
-		},
 		title: t('dossiq', 'This case may already exist'),
-		headline: n(
-			'dossiq',
-			'%n open case looks like this one.',
-			'%n open cases look like this one.',
-			state.matches.length,
-		),
 		blockedText: t(
 			'dossiq',
 			'This case type does not let the same case be filed twice. Open the case it matches, or ask a coordinator.',
 		),
 		reasonLabel: t('dossiq', 'Why file this case anyway'),
 		continueLabel: t('dossiq', 'File it anyway'),
-	})
+	}
+}
+
+/**
+ * The labels of the fields a match is found on.
+ *
+ * @return {Record<string, string>} The labels by field.
+ */
+function duplicateFieldLabels() {
+	return {
+		requester: t('dossiq', 'Requester'),
+		title: t('dossiq', 'Subject'),
+		permitApplicationRef: t('dossiq', 'Permit reference'),
+		caseType: t('dossiq', 'Case type'),
+	}
 }
 
 /**
