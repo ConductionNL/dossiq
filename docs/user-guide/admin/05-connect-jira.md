@@ -39,6 +39,8 @@ By the end, integriq reads Jira and Tempo with tokens nobody can see, a dry run 
 
 Hours keep where they came from: the Tempo account, the customer and the WBSO attribute.
 
+For every Jira field, status, link and attachment, [Jira to dossiq: what maps to what](06-jira-mapping.md) says where it lands and what you configure for it.
+
 ## Steps
 
 1. **Create the Jira API token.** Sign in as the Jira administrator and open [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens). Click **Create API token**, name it `integriq`, and copy it once. Keep the e-mail address of this account at hand: Jira wants both.
@@ -85,11 +87,13 @@ Nothing is imported twice. Every object gets an id made from its Jira key, so a 
 - **Attachments go to Nextcloud Files.** They are stored with the case, never on GitHub or any other public place.
 - **Personal and client data.** Jira often holds client names, and sometimes a BSN, an IBAN or a password pasted in a comment. CRM projects pass a scrub that removes secrets, key material and personal numbers before anything is written. A case only goes public through the content guard: see step 6 in [Connecting to GitHub](04-connect-github.md#steps).
 - **Archived projects** are part of the backfill. The sync reads them as they are, without unarchiving them.
-- **What is not carried over.** Jira boards, sprints, filters, dashboards and automation rules stay behind. Rebuild what you need as saved views and flows in Nextcloud.
+- **What is not carried over.** Jira boards, sprints, filters, dashboards and automation rules stay behind. Rebuild what you need as saved views and flows in Nextcloud. [Jira to dossiq: dashboards, filters, boards, automation and permissions](07-jira-beyond-issues.md) goes through each of them.
 - **Deleted in Jira.** An issue deleted in Jira is never deleted in dossiq. The case gets the status *removed in Jira*, so you can see it went.
 - **Switching off and rolling back.** Disabling the sources stops all traffic and keeps every object. Enable them again, and the sync picks up from where it stopped. Jira itself was never changed, so you can always go back to it.
 
 ## Next steps
 
+- See where each kind of Jira data lands: [Jira to dossiq: what maps to what](06-jira-mapping.md).
+- Plan what replaces boards, filters and automation: [Jira to dossiq: dashboards, filters, boards, automation and permissions](07-jira-beyond-issues.md).
 - Connect GitHub as well: [Connecting to GitHub](04-connect-github.md).
 - Set up your case types for the issues you bring in: [Configure case types](01-configure-case-types.md).
