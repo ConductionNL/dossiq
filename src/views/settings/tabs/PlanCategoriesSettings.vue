@@ -195,7 +195,7 @@ export default {
 					name: category.name,
 					planned: category.planned ?? 0,
 					hoursPerInspection: category.hoursPerInspection ?? '',
-					frequency: riskFrequencyLine(t, n, category.riskFrequency),
+					frequency: riskFrequencyLine({ t, n }, category.riskFrequency),
 					category,
 				}))
 		},
