@@ -159,7 +159,7 @@ export default {
 				generateUrl(`/apps/openregister/api/objects/dossiq/${this.prefillFrom.schema}`),
 				{ params: { case: this.targetCaseId, _limit: 1, '_order[@self.created]': 'DESC' } },
 			)
-			this.values = { ...this.values, ...prefillValues(data?.results?.[0], this.prefillFrom.map, this.steps) }
+			this.values = { ...this.values, ...prefillValues(data?.results?.[0], { map: this.prefillFrom.map, steps: this.steps }) }
 		} catch {
 			// Without the record the fields open empty, and the handler fills them in.
 		}
@@ -212,7 +212,7 @@ export default {
 			try {
 				await axios.post(
 					generateUrl(`/apps/openregister/api/objects/dossiq/${this.schema}`),
-					recordFromValues(this.values, this.steps, this.targetCaseId),
+					recordFromValues(this.values, { steps: this.steps, caseId: this.targetCaseId }),
 				)
 			} catch (error) {
 				this.$refs.wizard.setError(error?.response?.data?.message || t('dossiq', 'This could not be saved.'))

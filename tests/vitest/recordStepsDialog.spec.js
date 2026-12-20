@@ -47,9 +47,9 @@ describe('the steps of a record', () => {
 	})
 
 	it('starts from the source record, without a value the select does not offer', () => {
-		expect(prefillValues({ final: 'y' }, { final: 'type' }, STEPS)).toEqual({ type: 'y' })
-		expect(prefillValues({ final: 'z' }, { final: 'type' }, STEPS)).toEqual({})
-		expect(prefillValues(undefined, { final: 'type' }, STEPS)).toEqual({})
+		expect(prefillValues({ final: 'y' }, { map: { final: 'type' }, steps: STEPS })).toEqual({ type: 'y' })
+		expect(prefillValues({ final: 'z' }, { map: { final: 'type' }, steps: STEPS })).toEqual({})
+		expect(prefillValues(undefined, { map: { final: 'type' }, steps: STEPS })).toEqual({})
 	})
 
 	it('takes the defaults from the fields', () => {
@@ -57,7 +57,7 @@ describe('the steps of a record', () => {
 	})
 
 	it('writes the case and the fields that apply, not a transient one or a stale one', () => {
-		expect(recordFromValues({ type: 'x', amount: '500', date: '2026-12-01', days: 14 }, STEPS, 'c-1'))
+		expect(recordFromValues({ type: 'x', amount: '500', date: '2026-12-01', days: 14 }, { steps: STEPS, caseId: 'c-1' }))
 			.toEqual({ case: 'c-1', type: 'x', amount: 500 })
 	})
 

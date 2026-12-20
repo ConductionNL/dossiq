@@ -54,13 +54,13 @@ export function defaultValues(steps) {
 
 /**
  * @param {object|undefined} source The record to start from.
- * @param {Record<string, string>} map The wizard's field for each of its fields.
- * @param {Array<object>} steps The steps.
+ * @param {{map: Record<string, string>, steps: Array<object>}} wizard The wizard's field for each
+ *   of the source's fields, and the steps.
  * @return {object} The values, without one a select does not offer.
  *
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
-export function prefillValues(source, map, steps) {
+export function prefillValues(source, { map, steps }) {
 	const fields = new Map(steps.flatMap((step) => step.fields ?? []).map((field) => [field.key, field]))
 	const values = {}
 	Object.entries(map ?? {}).forEach(([from, key]) => {
@@ -75,13 +75,12 @@ export function prefillValues(source, map, steps) {
 
 /**
  * @param {object} values The wizard's values.
- * @param {Array<object>} steps The steps.
- * @param {string} caseId The case.
+ * @param {{steps: Array<object>, caseId: string}} target The steps, and the case.
  * @return {object} The record: the case and every applying field that is not `transient`.
  *
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
-export function recordFromValues(values, steps, caseId) {
+export function recordFromValues(values, { steps, caseId }) {
 	const record = { case: caseId }
 	steps.flatMap((step) => stepFields(step, values)).forEach((field) => {
 		if (!field.transient && !isEmpty(values[field.key])) {
