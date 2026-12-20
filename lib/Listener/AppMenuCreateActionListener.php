@@ -122,22 +122,34 @@ class AppMenuCreateActionListener implements IEventListener {
 		$labels = [
 			'new-case' => $this->l10n->t('New case'),
 		];
-		$icon   = $this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app.svg');
 
 		$entries = [];
 		foreach (self::ACTIONS as $action) {
-			$page      = rtrim($this->urlGenerator->linkToRoute(AppIdentity::APP_ID.'.dashboard.page'), '/').'/'.$action['page'];
-			$entries[] = [
-				'id'    => AppIdentity::APP_ID.'-'.$action['id'],
-				'app'   => AppIdentity::APP_ID,
-				'type'  => 'action',
-				'order' => $action['order'],
-				'href'  => $page.'?action=create',
-				'name'  => $labels[$action['id']],
-				'icon'  => $icon,
-			];
+			$entries[] = $this->entry(action: $action, name: $labels[$action['id']]);
 		}
 
 		return $entries;
 	}//end entries()
+
+	/**
+	 * One app-menu action: its id, link to the page that opens the create dialog, and the app icon.
+	 *
+	 * @param array{id: string, page: string, order: int} $action The action.
+	 * @param string                                       $name   Its translated label.
+	 *
+	 * @return array{id: string, app: string, type: string, order: int, href: string, name: string, icon: string}
+	 *
+	 * @spec openspec/specs/friendly-case-create-form/spec.md
+	 */
+	private function entry(array $action, string $name): array {
+		return [
+			'id'    => AppIdentity::APP_ID.'-'.$action['id'],
+			'app'   => AppIdentity::APP_ID,
+			'type'  => 'action',
+			'order' => $action['order'],
+			'href'  => rtrim($this->urlGenerator->linkToRoute(AppIdentity::APP_ID.'.dashboard.page'), '/').'/'.$action['page'].'?action=create',
+			'name'  => $name,
+			'icon'  => $this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app.svg'),
+		];
+	}//end entry()
 }//end class
