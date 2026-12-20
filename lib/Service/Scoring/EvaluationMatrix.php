@@ -105,34 +105,42 @@ class EvaluationMatrix {
 		$case        = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
 		$criteria    = $this->criteria(caseId: $caseId);
 		$all         = $this->records->submissionsOf(caseId: $caseId);
-		$submissions = array_values(
-			array_filter(
-				$all,
-				static fn (array $row): bool => in_array((string)($row['state'] ?? ''), ScoringRecords::SCORABLE_STATES, true)
-			)
-		);
-		$inTender    = array_values(array_filter($all, static fn (array $row): bool => (string)($row['state'] ?? '') !== 'withdrawn'));
-		$late        = count(array_filter($inTender, static fn (array $row): bool => (string)($row['timeliness'] ?? '') === 'late'));
-		$unassessed  = count(array_filter($inTender, static fn (array $row): bool => (string)($row['state'] ?? '') === 'received'));
-		$closesAt    = trim((string)$this->value->caseValue(case: $case, field: self::CLOSING_FIELD));
-		if ($closesAt === '') {
-			$closesAt = null;
-		}
-		$counted     = array_values(
-			array_filter(
-				$this->records->evaluationsOf(caseId: $caseId, submissions: $submissions),
-				static fn (array $evaluation): bool => in_array((string)($evaluation['state'] ?? ''), self::COUNTED_STATES, true)
-			)
-		);
-		$names       = $this->records->supplierNames(
-			ids: array_map(static fn (array $submission): string => (string)($submission['supplier'] ?? ''), $submissions)
-		);
+		$submissions = self::inStates(rows: $all, states: ScoringRecords::SCORABLE_STATES);
+		$counted     = self::inStates(rows: $this->records->evaluationsOf(caseId: $caseId, submissions: $submissions), states: self::COUNTED_STATES);
 
-		$rows = [];
-		foreach ($submissions as $submission) {
-			$rows[] = $this->row(submission: $submission, criteria: $criteria, evaluations: $counted, names: $names);
-		}
+		return [
+			'formula' => $this->formula(case: $case),
+			'criteria' => $criteria,
+			...$this->evaluatorCounts(caseId: $caseId, counted: $counted),
+			...self::tally(submissions: $all),
+			...$this->closing(case: $case),
+			'rows' => $this->ranked(rows: $this->rowsOf(submissions: $submissions, scored: ['criteria' => $criteria, 'evaluations' => $counted])),
+		];
+	}//end forCase()
 
+	/**
+	 * The rows whose `state` is one of these.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows.
+	 * @param list<string>                     $states The states to keep.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function inStates(array $rows, array $states): array {
+		return array_values(
+			array_filter($rows, static fn (array $row): bool => in_array((string)($row['state'] ?? ''), $states, true))
+		);
+	}//end inStates()
+
+	/**
+	 * Who handed in scores, how many are expected, and how many of those have not scored yet.
+	 *
+	 * @param string                           $caseId  The tender case uuid.
+	 * @param array<int, array<string, mixed>> $counted The counted evaluations.
+	 *
+	 * @return array{evaluators: int, expectedEvaluators: int|null, awaitingEvaluators: int|null}
+	 */
+	private function evaluatorCounts(string $caseId, array $counted): array {
 		$evaluators = count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted)));
 		$expected   = $this->expectedEvaluators(caseId: $caseId);
 		$awaiting   = null;
@@ -140,20 +148,63 @@ class EvaluationMatrix {
 			$awaiting = max(0, ($expected - $evaluators));
 		}
 
+		return ['evaluators' => $evaluators, 'expectedEvaluators' => $expected, 'awaitingEvaluators' => $awaiting];
+	}//end evaluatorCounts()
+
+	/**
+	 * The bids in on time, in late and still unassessed, withdrawn ones left out.
+	 *
+	 * @param array<int, array<string, mixed>> $submissions Every bid of the tender.
+	 *
+	 * @return array{received: int, late: int, unassessed: int}
+	 */
+	private static function tally(array $submissions): array {
+		$inTender = array_filter($submissions, static fn (array $row): bool => (string)($row['state'] ?? '') !== 'withdrawn');
+		$late     = count(array_filter($inTender, static fn (array $row): bool => (string)($row['timeliness'] ?? '') === 'late'));
+
 		return [
-			'formula' => $this->formula(case: $case),
-			'criteria' => $criteria,
-			'evaluators' => $evaluators,
-			'expectedEvaluators' => $expected,
-			'awaitingEvaluators' => $awaiting,
 			'received' => (count($inTender) - $late),
 			'late' => $late,
-			'unassessed' => $unassessed,
-			'closesAt' => $closesAt,
-			'closesOn' => $this->closingDay(text: (string)$closesAt),
-			'rows' => $this->ranked(rows: $rows),
+			'unassessed' => count(self::inStates(rows: $inTender, states: ['received'])),
 		];
-	}//end forCase()
+	}//end tally()
+
+	/**
+	 * The closing day as the tender holds it, and as Y-m-d; null for either it does not have.
+	 *
+	 * @param array<string, mixed> $case The tender case.
+	 *
+	 * @return array{closesAt: string|null, closesOn: string|null}
+	 */
+	private function closing(array $case): array {
+		$closesAt = trim((string)$this->value->caseValue(case: $case, field: self::CLOSING_FIELD));
+		if ($closesAt === '') {
+			return ['closesAt' => null, 'closesOn' => $this->closingDay(text: '')];
+		}
+
+		return ['closesAt' => $closesAt, 'closesOn' => $this->closingDay(text: $closesAt)];
+	}//end closing()
+
+	/**
+	 * One row per scorable bid.
+	 *
+	 * @param list<array<string, mixed>>                                                         $submissions The scorable bids.
+	 * @param array{criteria: list<array<string, mixed>>, evaluations: list<array<string, mixed>>} $scored      Columns, evaluations.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function rowsOf(array $submissions, array $scored): array {
+		$names = $this->records->supplierNames(
+			ids: array_map(static fn (array $submission): string => (string)($submission['supplier'] ?? ''), $submissions)
+		);
+
+		$rows = [];
+		foreach ($submissions as $submission) {
+			$rows[] = $this->row(submission: $submission, criteria: $scored['criteria'], evaluations: $scored['evaluations'], names: $names);
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * The closing day as Y-m-d, from a date ("2026-10-13", "2026-10-13T12:00")
