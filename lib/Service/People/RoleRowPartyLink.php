@@ -92,39 +92,56 @@ class RoleRowPartyLink {
 		}
 
 		try {
-			$case = $this->caseRow(caseId: $request['case']);
-			if ($case === null) {
-				return false;
-			}
-
-			$self = (array)($case['@self'] ?? []);
-			$schemaId = $this->schemaIdOf(self: $self);
-			if ($this->isLinked(service: $service, request: $request, schemaId: $schemaId) === true) {
-				return false;
-			}
-
-			$payload = ['partyUuid' => $request['party'], 'role' => $request['role']];
-			if ($request['note'] !== '') {
-				$payload['note'] = $request['note'];
-			}
-
-			call_user_func(
-				[$service, 'addParty'],
-				$request['case'],
-				(int)($self['register'] ?? 0),
-				$schemaId,
-				$payload
-			);
+			return $this->linkOn(service: $service, request: $request);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq people: the party a role row names could not be linked on its case: ' . $e->getMessage(),
 				['case' => $request['case'], 'party' => $request['party'], 'role' => $request['role']]
 			);
 			return false;
-		}//end try
+		}
+	}//end link()
+
+	/**
+	 * Link the party on its case, when the case is there and does not link it yet.
+	 *
+	 * @param object                                                         $service OpenRegister's party role service.
+	 * @param array{case: string, party: string, role: string, note: string} $request The link asked for.
+	 *
+	 * @return bool True when a link was made.
+	 */
+	private function linkOn(object $service, array $request): bool {
+		$case = $this->caseRow(caseId: $request['case']);
+		if ($case === null) {
+			return false;
+		}
+
+		$self     = (array)($case['@self'] ?? []);
+		$schemaId = $this->schemaIdOf(self: $self);
+		if ($this->isLinked(service: $service, request: $request, schemaId: $schemaId) === true) {
+			return false;
+		}
+
+		call_user_func([$service, 'addParty'], $request['case'], (int)($self['register'] ?? 0), $schemaId, self::payloadOf(request: $request));
 
 		return true;
-	}//end link()
+	}//end linkOn()
+
+	/**
+	 * The party, its role and, when given, the note, as the party role service takes them.
+	 *
+	 * @param array{case: string, party: string, role: string, note: string} $request The link asked for.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function payloadOf(array $request): array {
+		$payload = ['partyUuid' => $request['party'], 'role' => $request['role']];
+		if ($request['note'] !== '') {
+			$payload['note'] = $request['note'];
+		}
+
+		return $payload;
+	}//end payloadOf()
 
 	/**
 	 * The case, party, role and note a row asks a link for, or null when it asks none.
