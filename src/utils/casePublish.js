@@ -86,6 +86,66 @@ export function tallyOutcomes(outcomes) {
 }
 
 /**
+ * The phrase for the published count.
+ *
+ * @param {number} count The count.
+ * @return {string} The phrase.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function publishedPhrase(count) {
+	return n('dossiq', '{count} case published', '{count} cases published', count, {
+		count,
+	})
+}
+
+/**
+ * The phrase for the count a dry run planned.
+ *
+ * @param {number} count The count.
+ * @return {string} The phrase.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function plannedPhrase(count) {
+	return n(
+		'dossiq',
+		'{count} case planned (dry run)',
+		'{count} cases planned (dry run)',
+		count,
+		{ count },
+	)
+}
+
+/**
+ * The phrase for the count held for review.
+ *
+ * @param {number} count The count.
+ * @return {string} The phrase.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function reviewPhrase(count) {
+	return n(
+		'dossiq',
+		'{count} case needs review',
+		'{count} cases need review',
+		count,
+		{ count },
+	)
+}
+
+/**
+ * The phrase for the skipped count.
+ *
+ * @param {number} count The count.
+ * @return {string} The phrase.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function skippedPhrase(count) {
+	return n('dossiq', '{count} case skipped', '{count} cases skipped', count, {
+		count,
+	})
+}
+
+/**
  * The counts as phrases: always the published count, the others only when
  * there are any. A dry run in integriq answers every ready case as planned.
  *
@@ -96,64 +156,45 @@ export function tallyOutcomes(outcomes) {
 export function tallyPhrases(tally) {
 	const { published, planned = 0, review, skipped } = tally
 	const optional = [
-		planned > 0
-			&& n(
-				'dossiq',
-				'{count} case planned (dry run)',
-				'{count} cases planned (dry run)',
-				planned,
-				{ count: planned },
-			),
-		review > 0
-			&& n(
-				'dossiq',
-				'{count} case needs review',
-				'{count} cases need review',
-				review,
-				{ count: review },
-			),
-		skipped > 0
-			&& n(
-				'dossiq',
-				'{count} case skipped',
-				'{count} cases skipped',
-				skipped,
-				{ count: skipped },
-			),
+		planned > 0 && plannedPhrase(planned),
+		review > 0 && reviewPhrase(review),
+		skipped > 0 && skippedPhrase(skipped),
 	]
-	return [
-		n('dossiq', '{count} case published', '{count} cases published', published, {
-			count: published,
-		}),
-		...optional.filter(Boolean),
-	]
+	return [publishedPhrase(published), ...optional.filter(Boolean)]
+}
+
+/**
+ * The notice when integriq answered no outcomes at all.
+ *
+ * @return {object} The notice.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function noticeOfNothing() {
+	return dialogNotice(
+		'warning',
+		t('dossiq', 'Nothing was published'),
+		t(
+			'dossiq',
+			'integriq has no GitHub connection, or found none of the selected cases.',
+		),
+	)
 }
 
 /**
  * The notice for a finished run, in the nextcloud-vue A1 shape.
  *
  * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
- * @param {number} sent How many cases were sent.
- * @param {number} answered How many outcomes came back.
+ * @param {{sent: number, answered: number}} run How many cases were sent and how many outcomes came back.
  * @return {object} The notice.
  * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
  */
-export function noticeOfTally(tally, sent, answered) {
-	if (answered === 0) {
-		return dialogNotice(
-			'warning',
-			t('dossiq', 'Nothing was published'),
-			t(
-				'dossiq',
-				'integriq has no GitHub connection, or found none of the selected cases.',
-			),
-		)
+export function noticeOfTally(tally, run) {
+	if (run.answered === 0) {
+		return noticeOfNothing()
 	}
 
-	const variant =
-		tally.review > 0 || tally.skipped > 0 || answered < sent
-			? 'warning'
-			: 'success'
+	const clean = tally.review === 0 && tally.skipped === 0
+	const variant = clean && run.answered >= run.sent ? 'success' : 'warning'
 	return dialogNotice(
 		variant,
 		t('dossiq', 'Publish to GitHub'),
@@ -216,28 +257,48 @@ export async function postBatches(ids) {
  * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export async function publishSelectionToGitHub({ selectedIds } = {}) {
-	const ids = (Array.isArray(selectedIds) ? selectedIds : [])
-		.map(String)
-		.filter((id) => id !== '')
+	const ids = idsOf(selectedIds)
 	if (ids.length === 0) {
 		return null
 	}
 
 	const { outcomes, failure } = await postBatches(ids)
-
 	const tally = tallyOutcomes(outcomes)
 	if (failure !== null && outcomes.length === 0) {
 		emit('cn:page:notice', { notice: noticeOfError(failure) })
 		return tally
 	}
 
-	emit('cn:page:notice', {
-		notice: noticeOfTally(tally, ids.length, outcomes.length),
-	})
+	announceRun(tally, { sent: ids.length, answered: outcomes.length })
+	return tally
+}
+
+/**
+ * The selected ids as non-empty strings.
+ *
+ * @param {Array<string>|undefined} selectedIds The selection.
+ * @return {Array<string>} The ids.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function idsOf(selectedIds) {
+	return (Array.isArray(selectedIds) ? selectedIds : [])
+		.map(String)
+		.filter((id) => id !== '')
+}
+
+/**
+ * Show the run's notice, and let the list re-read when cases moved.
+ *
+ * @param {{published: number, review: number, skipped: number, planned: number}} tally The counts.
+ * @param {{sent: number, answered: number}} run How many cases were sent and answered.
+ * @return {void}
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+function announceRun(tally, run) {
+	emit('cn:page:notice', { notice: noticeOfTally(tally, run) })
 	if (tally.published > 0 || tally.review > 0) {
 		// The published and the held cases changed their publish fields; the
 		// list re-reads so a second click does not resend what just moved.
 		announceCasesChanged()
 	}
-	return tally
 }
