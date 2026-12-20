@@ -201,6 +201,59 @@ class DossiqMcpDialectTest extends TestCase {
 	}//end testTheCheckerCatchesWhatItIsFor()
 
 	/**
+	 * The declared search filters are exactly the ones REQ-MCP-103 lists, and none identifies a citizen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-integration/spec.md#scenario-no-identifying-property-is-a-filter
+	 * @spec openspec/specs/mcp-integration/spec.md#scenario-bsn-is-never-a-lookup-key
+	 */
+	public function testTheDeclaredSearchFiltersAreExactlyTheSpecifiedSet(): void {
+		$expected = [
+			'case' => ['status', 'caseType', 'assignee', 'priority', 'identifier', 'isFinalStatus'],
+			'caseType' => ['identifier', 'catalogus', 'isDraft'],
+			'statusType' => ['caseType', 'isFinal'],
+			'statusRecord' => ['case', 'statusType'],
+			'decision' => ['case', 'decisionType', 'decisionDate'],
+			'resultType' => ['caseType', 'archivalAction'],
+			'document' => ['documentType', 'status', 'confidentiality'],
+			'caseDocument' => ['case', 'document'],
+			'objectionProceeding' => ['case', 'status', 'objection'],
+			'deadlineInstance' => ['case', 'status', 'deadlineDefinition'],
+		];
+
+		$declared = [];
+		foreach (array_keys(self::CURATED) as $name) {
+			$filters = ($this->schemas[$name]['configuration']['x-openregister-mcp']['tools']['search']['filters'] ?? null);
+			if ($filters !== null) {
+				$declared[$name] = $filters;
+			}
+
+			$this->assertSame(
+				expected: [],
+				actual: array_intersect((array)$filters, self::IDENTIFYING),
+				message: $name . ' filters on an identifying property.'
+			);
+		}
+
+		$this->assertSame(expected: $expected, actual: $declared);
+		$this->assertNotContains(needle: 'initiatorSourceId', haystack: $declared['case']);
+	}//end testTheDeclaredSearchFiltersAreExactlyTheSpecifiedSet()
+
+	/**
+	 * A complaint can only be fetched by an id the agent holds, never swept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-integration/spec.md#scenario-complaint-cannot-be-swept
+	 */
+	public function testAComplaintDeclaresGetAndNoSearch(): void {
+		$tools = $this->schemas['complaint']['configuration']['x-openregister-mcp']['tools'];
+		$this->assertSame(expected: ['get'], actual: array_keys($tools));
+		$this->assertArrayNotHasKey(key: 'filters', array: $tools['get']);
+	}//end testAComplaintDeclaresGetAndNoSearch()
+
+	/**
 	 * No hand-written tool provider exists, so nothing shadows a derived tool.
 	 *
 	 * @return void

@@ -425,6 +425,41 @@ class AcknowledgementDutyTest extends TestCase {
 	}//end testACopyThatIsNotSentLeavesTheDutyMet()
 
 	/**
+	 * REQ-WRN-003: a portal acknowledgement that went out meets the duty on the
+	 * portal inbox, and the public "verzonden" line carries the transport's sentAt.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#scenario-the-duty-is-met-when-the-acknowledgement-went-out
+	 */
+	public function testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic(): void {
+		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester->method('momentFor')->willReturn('acknowledgement');
+		$requester->method('send')->willReturn(
+			['status' => 'sent', 'channel' => 'portal-inbox', 'messageId' => 'pb-1', 'sentAt' => '2026-10-16T10:00:00+02:00', 'record' => []]
+		);
+		$entries = [];
+		$this->timeline->method('record')->willReturnCallback(
+			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = CaseTimeline::INTERNAL) use (&$entries): string {
+				$entries[] = ['message' => $message, 'fields' => $fields, 'visibility' => $visibility];
+				return 'entry-' . count($entries);
+			}
+		);
+
+		$caseId = $this->seedCase(overrides: ['portalSubject' => 'ps-1']);
+		$this->service(requester: $requester)->acknowledge(caseId: $caseId);
+
+		$duty = $this->store->cases[$caseId]['acknowledgementDuty'];
+		self::assertSame(expected: AcknowledgementService::STATUS_MET, actual: $duty['status']);
+		self::assertSame(expected: 'portal-inbox', actual: $duty['channel']);
+
+		$public = array_values(array_filter($entries, static fn (array $entry): bool => $entry['visibility'] === CaseTimeline::PUBLIC_ENTRY));
+		self::assertCount(expectedCount: 1, haystack: $public);
+		self::assertSame(expected: 'Ontvangstbevestiging verzonden', actual: $public[0]['message']);
+		self::assertSame(expected: '2026-10-16T10:00:00+02:00', actual: $public[0]['fields']['sentAt']);
+	}//end testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic()
+
+	/**
 	 * A case typed at the balie is not mailed.
 	 *
 	 * @return void

@@ -1183,6 +1183,7 @@ available effects.
 - **THEN** the term SHALL resume
 
 #### Scenario: an unresolvable effect refuses the completion
+@e2e exclude covered by tests/Unit/Controller/CaseTaskControllerTest.php::testAnUnresolvableEffectRefusesTheCompletion (phpunit)
 
 - **GIVEN** a task whose declared handler cannot be resolved
 - **WHEN** a handler completes it
@@ -1190,6 +1191,7 @@ available effects.
 - **AND** the refusal SHALL name the handler, in the pattern the board `DqCaseTasks` draws for a refused cancel: "Annuleren geweigerd voor Documenten beoordelen: de engine staat annuleren niet toe zolang de stap Beoordeling loopt."
 
 #### Scenario: an unknown handler refuses publication
+@e2e exclude covered by tests/Unit/Service/Task/PerTaskConfigurationTest.php::testAnUnknownEffectRefusesPublication (phpunit)
 
 - **GIVEN** a case type declaring an effect the registry does not have
 - **WHEN** it is published
@@ -1338,6 +1340,7 @@ chain. Actions SHALL be scheduled one at a time, not created in advance.
 - **AND** it SHALL carry the owner its type resolves
 
 #### Scenario: A chain ends where the type says so
+@e2e exclude covered by tests/Unit/Service/PlannedAction/PlannedActionServiceTest.php::testEndingTheChainStillRecordsTheCompletion + ::testACaseWithNothingPlannedAnswersNull (phpunit)
 
 - **GIVEN** an action type declaring no successor
 - **WHEN** the action is completed

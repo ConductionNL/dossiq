@@ -749,7 +749,7 @@ describe('bulk actions on the Cases index', () => {
 	 */
 	const actions = () => page('Cases').config.bulkActions
 
-	it('offers reassign, the four lifecycle gestures and the anonymised export', () => {
+	it('offers reassign, the four lifecycle gestures, the anonymised export and Publish to GitHub', () => {
 		expect(actions().map((action) => action.id)).toEqual([
 			'reassign',
 			'transition',
@@ -757,6 +757,7 @@ describe('bulk actions on the Cases index', () => {
 			'resume',
 			'extend-term',
 			'export-anonymised',
+			'publish-github',
 		])
 	})
 
@@ -774,6 +775,9 @@ describe('bulk actions on the Cases index', () => {
 		expect(
 			actions().find((action) => action.id === 'export-anonymised').menu,
 		).toBe(true)
+		expect(actions().find((action) => action.id === 'publish-github').menu).toBe(
+			true,
+		)
 	})
 
 	it('names a handler that caseBulkActions.js exports AND the registry registers', () => {

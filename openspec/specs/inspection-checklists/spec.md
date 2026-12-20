@@ -204,6 +204,7 @@ the same names.
 `OCA\Dossiq\Service\ChecklistService` (top-level, separate from `lib/Service/Inspection/ChecklistService.php` which handles template lifecycle) SHALL provide `completeItem()`, `getProgress()` (returns `{completed, total, percent}`), `validateCompletion()` (enforces mandatory items + photo-required rules), and `getConformitySummary()` (returns `{conforming, nonConforming, na, pending}` counts). All four methods SHALL be pure with respect to the checklist payload — no I/O — so they are reusable for both server-side validation and dry-run preview.
 
 #### Scenario: Pure progress calculation
+@e2e exclude covered by tests/Unit/Service/ChecklistServiceTest.php::testProgressOnAnUntouchedRun and tests/Unit/Service/ChecklistServiceTest.php::testProgressCountsAnsweredItems (phpunit)
 - **WHEN** `ChecklistService::getProgress($checklist)` is called
 - **THEN** the result SHALL be derivable from the checklist payload alone (no database lookups) so the same calculation can run in unit tests
 

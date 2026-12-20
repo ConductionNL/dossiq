@@ -53,6 +53,7 @@ per Aw 2012 art. 2.108 + 2.130.
   `gunningsbericht`), all referencing the same tender UUID.
 
 #### Scenario: Reviewer confirms no parallel storage
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoMapperStoresProcurementRecords (phpunit)
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `publication_`,

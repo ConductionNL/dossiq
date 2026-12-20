@@ -116,6 +116,7 @@ language.
 A refusal's `message` SHALL be its sentence translated through the reader's translator. A sentence the catalogue does not hold SHALL go out as written, and SHALL never be empty because translation failed. The `error` and `code` keys SHALL keep their slugs.
 
 #### Scenario: Closing without a result answers in Dutch
+@e2e exclude covered by tests/Unit/Controller/RefusalCarriesAStatusTest.php::testARefusalAnswersInTheReadersLanguage (phpunit)
 
 - **GIVEN** a handler whose language is Dutch
 - **WHEN** they close a case whose case type has result types without picking one

@@ -288,6 +288,16 @@ class CaseRoleProjectionTest extends TestCase {
 	 */
 	public function testARoleThatNamesNoRoleTypeWritesNothing(): void {
 		$this->seed();
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			$this->stringContains(string: 'names no role type'),
+			$this->callback(callback: static fn (array $context): bool => ($context['role'] ?? null) === 'made-up')
+		);
+		$this->projection = new CaseRoleProjection(
+			settingsService: $this->settings,
+			people: new PersonLinkReader(settingsService: $this->settings),
+			logger: $logger,
+		);
 
 		$this->assertSame(
 			expected: '',

@@ -23,6 +23,7 @@ prevents incomplete case types from reaching production.
 - AND the case type page MUST show the refusal in the reader's language, as the board `DqCaseTypeStatuses` draws it: "Publiceren geweigerd, versie 5 blijft concept. Minstens één status is nodig voor het publiceren."
 
 #### Scenario: Publish blocked — no final status type
+@e2e exclude covered by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidatePublishFailsWithNoFinalStatus (phpunit)
 - GIVEN a draft case type with 2 linked status types, neither has `isFinal = true`
 - WHEN the API attempts to publish
 - THEN the server MUST return HTTP 422 with:
@@ -30,12 +31,14 @@ prevents incomplete case types from reaching production.
 - AND the case type page MUST show the refusal in the reader's language, starting "Publiceren geweigerd", each missing condition on its own line
 
 #### Scenario: Publish blocked — validFrom not set
+@e2e exclude covered by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidatePublishFailsWithMissingValidFrom (phpunit)
 - GIVEN a draft case type with valid status types but `validFrom` is null/empty
 - WHEN the API attempts to publish
 - THEN the server MUST return HTTP 422 with:
   `{ "errors": ["'Valid from' date must be set before publishing"] }`
 
 #### Scenario: Publish succeeds with all prerequisites met
+@e2e exclude covered by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidatePublishSucceedsWithAllPrerequisites (phpunit)
 - GIVEN a draft case type with 3 status types (one `isFinal = true`),
   `validFrom = "2026-01-01"`, and all required fields filled
 - WHEN the API sets `isDraft = false`
@@ -43,6 +46,7 @@ prevents incomplete case types from reaching production.
 - AND `isDraft` MUST be `false` in the response
 
 #### Scenario: Multiple validation errors returned together
+@e2e exclude covered by tests/Unit/Service/ZgwBusinessRulesServicePublishEndpointTest.php::testAnIncompleteDraftZaaktypeIsRefused (phpunit)
 - GIVEN a draft case type with no status types and no `validFrom`
 - WHEN the API attempts to publish
 - THEN the server MUST return HTTP 422 with BOTH errors in the `errors` array
@@ -53,6 +57,7 @@ The system MUST prevent deletion of a case type that has active (non-final) case
 This protects live cases from losing their type reference.
 
 #### Scenario: Deletion blocked — active cases exist
+@e2e exclude covered by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidateDeletionBlockedWhenActiveCasesExist (phpunit)
 - GIVEN a case type "Omgevingsvergunning" with 7 active cases (non-final status)
 - WHEN the admin attempts to delete the case type (via UI or API)
 - THEN the server MUST return HTTP 409 with:
@@ -60,6 +65,7 @@ This protects live cases from losing their type reference.
 - AND the case type MUST remain in OpenRegister
 
 #### Scenario: Deletion warned — only closed cases exist
+@e2e exclude covered by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidateDeletionRequiresConfirmationWhenOnlyClosedCases (phpunit)
 - GIVEN a case type "Testtype" with 0 active cases and 3 closed cases
 - WHEN the admin attempts to delete
 - THEN the system MUST require a confirmation (`requiresConfirmation: true`)
@@ -201,12 +207,14 @@ empty field MUST be its own finding, and a translatable field counts as filled
 when any language holds text. A draft MAY be saved with these fields empty.
 
 #### Scenario: a draft without a responsible unit
+@e2e exclude covered by tests/Unit/Service/CaseTypePublishServiceTest.php::testAnEmptyRequiredFieldStopsThePublish (phpunit)
 - GIVEN a draft case type with every other required field filled
 - WHEN an administrator publishes it
 - THEN publication is refused with the finding "Give the case type a responsible unit."
 - AND nothing is written
 
 #### Scenario: a purpose in English only
+@e2e exclude covered by tests/Unit/Service/CaseTypePublishServiceTest.php::testATranslatableFieldIsReadAcrossLanguages (phpunit)
 - GIVEN a draft whose purpose holds text in English and none in Dutch
 - WHEN an administrator publishes it
 - THEN the purpose produces no finding

@@ -119,6 +119,7 @@ search.
 regardless of the array's input order.
 
 #### Scenario: Valuation history is sorted before selection
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozResponseMapperTest.php::testFullRecordSelectsMostRecentValuation (phpunit)
 
 - **GIVEN** a raw WOZ object fragment with two `vastgesteldeWaarden[]` entries, dated 2024-01-01
   and 2025-01-01, in that (ascending) order

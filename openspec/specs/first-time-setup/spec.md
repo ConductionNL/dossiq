@@ -165,6 +165,7 @@ items and SHALL NOT be silently skipped.
 - **AND** the finished steps SHALL NOT be offered again
 
 #### Scenario: a step that lost its surface is reported
+@e2e exclude covered by tests/Unit/Service/WalkthroughCompletionTest.php::testAStepThatLostItsSurfaceIsCaughtAndNamed (phpunit)
 
 - **GIVEN** a tour step naming a page that no longer exists
 - **WHEN** the first run status is read
@@ -211,6 +212,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 `GET /api/setup/status` MUST report a `done` state for every step id in `manifest.setup.steps`.
 
 #### Scenario: The status ids match the manifest
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testEveryActionableManifestStepIsReported and tests/Unit/Controller/SetupControllerStatusTest.php::testTheRetiredSeedStepIsNotReported (phpunit)
 
 - GIVEN the Dossiq manifest
 - WHEN an administrator reads `/api/setup/status`
@@ -342,6 +344,7 @@ The example data the setup wizard loads SHALL include curated, fictional work fo
 Within one request, the installed version of a shipped package SHALL be read from the ledger at most once, however many callers ask for it, and a ledger write in that request SHALL make the next ask read it again.
 
 #### Scenario: The setup status asks twice
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testTheInstalledVersionIsReadOnceAndAWriteReadsAgain and tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testOneLedgerReadAnswersEverySet (phpunit)
 - **GIVEN** an instance with 13 shipped packages
 - **WHEN** `GET /api/setup/status` builds the case-type options and decides the case-types step
 - **THEN** the ledger SHALL be read once per package, not twice
@@ -358,11 +361,13 @@ Within one request, the installed version of a shipped package SHALL be read fro
 The installed version of every shipped set, once read completely from the ledger, SHALL be answered from a cache on the next requests of the same reader for at most 5 minutes, and every ledger write dossiq makes SHALL make the next request read the ledger again, on every server of the instance.
 
 #### Scenario: The next page load
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testAKeptReadAnswersTheNextRequest (phpunit)
 - **GIVEN** a request read the installed version of every set from the ledger
 - **WHEN** the same user's next page load asks `GET /api/setup/status`
 - **THEN** the installed versions SHALL be answered without reading the ledger
 
 #### Scenario: An install in between
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testAWriteIsSeenByTheNextRequest (phpunit)
 - **GIVEN** the installed versions are kept
 - **WHEN** a package install writes the ledger
 - **THEN** the next request SHALL read the ledger again and return the new version

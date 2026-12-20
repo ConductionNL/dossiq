@@ -36,6 +36,7 @@ ITIL `urgency` field of a case.
 - THEN its deadline tier MUST be `overdue`
 
 #### Scenario: Critical tier boundary
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testCriticalTierAtThreeBusinessDaysBoundary (phpunit)
 - GIVEN no threshold is configured anywhere
 - AND an item whose deadline is exactly 3 working days away
 - WHEN it is scored
@@ -136,6 +137,7 @@ case data; not assertable without seeded fixtures.
 - THEN the response MUST list each handler with their open-case count
 
 #### Scenario: Only the people of the reader's teams are listed
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadKeepsTheMembersOfTheReadersTeams (phpunit)
 - GIVEN a coordinator in team A, handlers Anouk (in team A) and Beheerder (not in team A), each with open cases
 - WHEN the coordinator calls `GET /api/work-queue/workload`
 - THEN the response MUST list Anouk with all her open cases

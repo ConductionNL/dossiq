@@ -464,6 +464,7 @@ object and answers `refused` with the first failed guard's message, so the
 capacity guard fires per case and the cases that fit move.
 
 #### Scenario: ten cases into three free places
+@e2e exclude covered by tests/Unit/Service/Transitions/CapacityGuardWiringTest.php::testTheBulkActionAppliesPerCase, tests/Unit/Service/Transitions/CapacityGuardTest.php::testTheCasePastTheLimitIsRefused and tests/Unit/Service/Transitions/CapacityGuardTest.php::testTheRefusalNamesTheNumbers (phpunit)
 
 - **GIVEN** a status with `capacity: 12` holding nine cases, and ten cases selected
 - **WHEN** the handler runs the bulk transition
@@ -826,12 +827,14 @@ and `deadline` is readOnly. An unexpected failure SHALL answer with the code
 `change_failed`, which the page translates.
 
 #### Scenario: Pausing a case with a statutory term succeeds
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testPauseOnATermSavesTheCaseTheMirrorWrote (phpunit)
 
 - **GIVEN** a case with a statutory term instance
 - **WHEN** a handler pauses it and the mirror moves the case's deadline
 - **THEN** the gesture SHALL succeed and the case SHALL keep the term's new end
 
 #### Scenario: Extending a case with a statutory term succeeds
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testExtendOnATermSavesTheCaseTheMirrorWrote (phpunit)
 
 - **GIVEN** a case with a statutory term instance
 - **WHEN** a handler extends it

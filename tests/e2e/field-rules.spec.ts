@@ -300,6 +300,7 @@ test.describe('field rules per role', () => {
 		expect(Object.keys(asHandler)).not.toContain(HIDDEN_FIELD)
 	})
 
+	// @e2e security-hardening::a-handler-is-refused-the-change-the-rule-freezes
 	test('the handler is refused the change the rule freezes', async () => {
 		const api = handlerApi as APIRequestContext
 		const token = await getRequestToken(api)

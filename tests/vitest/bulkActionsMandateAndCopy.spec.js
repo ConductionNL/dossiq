@@ -194,6 +194,19 @@ describe('bulk actions on the case list', () => {
 		bulk.raiseJobNotice({})
 		expect(emitted).toEqual([])
 	})
+
+	it('hands Publish to GitHub to integriq through casePublish.js', async () => {
+		const post = vi
+			.spyOn(axios, 'post')
+			.mockResolvedValue({ data: { outcomes: [{ outcome: 'published' }] } })
+		const tally = await bulk.publishSelectionToGitHub({ selectedIds: ['c1'] })
+		expect(post.mock.calls[0][0]).toContain(
+			'/apps/integriq/api/issue-tracker/publish',
+		)
+		expect(post.mock.calls[0][1]).toEqual({ caseIds: ['c1'] })
+		expect(tally.published).toBe(1)
+		post.mockRestore()
+	})
 })
 
 describe('MandaatEditor', () => {

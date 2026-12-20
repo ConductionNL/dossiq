@@ -49,6 +49,7 @@ automatically.
   `/user-guide/` equivalents via `@docusaurus/plugin-client-redirects`
 
 #### Scenario: Legacy root MDs are in Technical/
+@e2e exclude covered by tests/Unit/Architecture/PublishedClaimsTest.php::testTheArchitectureReferenceLivesUnderTechnicalOnly (phpunit)
 
 - **GIVEN** the Dossiq repository
 - **WHEN** a developer searches for the architecture reference document
@@ -120,6 +121,7 @@ the following topics in order:
   page
 
 #### Scenario: Installation guide covers all required sections
+@e2e exclude covered by tests/Unit/Architecture/PublishedClaimsTest.php::testTheInstallationGuideCoversTheRequiredSections (phpunit)
 
 - **GIVEN** the file `docs/installation.md`
 - **WHEN** its content is inspected

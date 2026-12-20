@@ -1,0 +1,12 @@
+{
+  "id": "a08de0b8-7f63-5c58-bb4d-643c8bd72f5f",
+  "title": "ISO-registratie",
+  "description": "ISO-registratie van begin tot gesloten, in de stappen van Jira.",
+  "version": 1,
+  "isActive": true,
+  "isDraft": false,
+  "steps": "[{\"id\":\"a8ec5742-509a-5b58-b328-cbdf902a24fb\",\"title\":\"Registratie beoordelen\",\"order\":1,\"isRequired\":true,\"description\":\"Check type en ernst.\",\"status\":\"9cc13cfa-2d6b-5b8d-b861-b824716b43d3\"},{\"id\":\"56798e67-d4d3-53fe-84ba-83370cba912e\",\"title\":\"Maatregel uitvoeren\",\"order\":1,\"isRequired\":true,\"description\":\"Voer de maatregel uit en leg het bewijs vast.\",\"status\":\"43312d56-9f00-56e2-ba6c-ed183ea86a7f\"}]",
+  "transitions": "[{\"id\":\"f3a670f6-1372-5a75-ae61-89668af31f2a\",\"label\":{\"nl\":\"Starten\",\"en\":\"Start\"},\"guards\":[],\"fromStatus\":\"9cc13cfa-2d6b-5b8d-b861-b824716b43d3\",\"toStatus\":\"43312d56-9f00-56e2-ba6c-ed183ea86a7f\",\"automaticActions\":[]},{\"id\":\"b751be83-a988-52a2-b624-bc323f3ff35c\",\"label\":{\"nl\":\"Terug naar nieuw\",\"en\":\"Back to new\"},\"guards\":[],\"fromStatus\":\"43312d56-9f00-56e2-ba6c-ed183ea86a7f\",\"toStatus\":\"9cc13cfa-2d6b-5b8d-b861-b824716b43d3\",\"automaticActions\":[]},{\"id\":\"5ff108e7-2231-520b-a251-17dbb199c09f\",\"label\":{\"nl\":\"Sluiten\",\"en\":\"Close\"},\"guards\":[],\"fromStatus\":\"43312d56-9f00-56e2-ba6c-ed183ea86a7f\",\"toStatus\":\"143ae370-6601-59b5-9e75-9b572174875a\",\"automaticActions\":[]},{\"id\":\"121b199e-506b-54c9-9d2c-6c40d90c6c30\",\"label\":{\"nl\":\"Sluiten\",\"en\":\"Close\"},\"guards\":[],\"fromStatus\":\"9cc13cfa-2d6b-5b8d-b861-b824716b43d3\",\"toStatus\":\"143ae370-6601-59b5-9e75-9b572174875a\",\"automaticActions\":[]}]",
+  "caseType": "0c56a54e-9bdf-55d2-b1fd-c9aa09ec4bb5",
+  "lifecycleStatus": "published"
+}

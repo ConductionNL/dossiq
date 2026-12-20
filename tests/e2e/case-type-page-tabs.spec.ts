@@ -134,6 +134,7 @@ test.describe('Case type page tabs', () => {
 	})
 
 	// @e2e case-types::ct-15b-the-statuses-tab-lists-the-case-types-statuses
+	// @e2e case-types::the-statuses-tab-lists-the-case-types-statuses
 	test("the Statuses tab lists the case type's statuses and carries their number", async ({
 		page,
 	}) => {

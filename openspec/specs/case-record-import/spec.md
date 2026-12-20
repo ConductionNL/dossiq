@@ -37,6 +37,7 @@ A declaration with `carriesTerm: false` SHALL NOT carry a term: the case is writ
 stamped, and the record counts as moved whatever the term engine would answer.
 
 #### Scenario: A record moves onto a case type with no term
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testACaseTypeWithoutATermImportsWithoutOne (phpunit)
 - **GIVEN** a declaration with `carriesTerm: false`
 - **WHEN** a running record is imported
 - **THEN** it SHALL be in `migrated` and the term engine SHALL NOT be asked

@@ -412,6 +412,7 @@ The system SHALL offer `POST /apps/dossiq/api/conflict-records/{id}/resolve` wit
 - @e2e exclude covered by tests/Unit/Service/Sync/ConflictResolutionServiceTest.php::testTheOfficeChangedTheTextAgain (phpunit)
 
 #### Scenario: Someone without access to the case
+@e2e exclude covered by tests/Unit/Service/Sync/ConflictResolutionServiceTest.php::testNoUpdateRightIsForbidden and tests/Unit/Controller/ConflictRecordControllerTest.php::testARefusalKeepsItsStatus (phpunit)
 
 
 - **GIVEN** a user who can read the conflict record but may not update the target object

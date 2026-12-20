@@ -11,6 +11,7 @@ The process-mining days-per-phase matrix SHALL be computed from dwell visits tha
 close), not from the visit an open case is still in.
 
 #### Scenario: An open case in its second status
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testDaysPerPhaseCountsOnlyCompletedVisits (phpunit)
 
 - **GIVEN** an open case that was in Ontvangst for two days and is now in Beoordeling
 - **THEN** the matrix has an Ontvangst column for it and no Beoordeling column

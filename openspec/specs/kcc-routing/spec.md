@@ -251,6 +251,7 @@ naming the submission, the sibling cases and each failed destination with its re
 fail the handover or the fan-out. Picking the case up SHALL clear the note.
 
 #### Scenario: A refused handover
+@e2e exclude covered by tests/Unit/Service/InternalCaseHandoverTest.php::testTheWrongTeamSendsItBack (phpunit)
 
 - **GIVEN** a case handed to team Toezicht
 - **WHEN** Toezicht refuses it, with a reason
@@ -258,6 +259,7 @@ fail the handover or the fan-out. Picking the case up SHALL clear the note.
 - **AND** its note names Toezicht and the reason
 
 #### Scenario: A fan-out that missed a destination
+@e2e exclude covered by tests/Unit/Service/IntakeFanOutTest.php::testAFailedDestinationIsReportedAndTheOthersAreCreated (phpunit)
 
 - **GIVEN** a form with two destinations, one of them failing
 - **WHEN** the submission is filed

@@ -16,6 +16,7 @@ voorstel→besluit → `report-adoption`. dossiq SHALL NOT advance a dossiq-loca
 state machine to *make* the decision after this change.
 
 #### Scenario: Beslissing-op-bezwaar backend raises a decidesk Decision
+@e2e exclude covered by tests/Unit/Service/Objection/DecisionServiceGoldenTest.php::testGoldenDecisionService and tests/Unit/Service/RemainingDecisionDelegationTest.php::testBezwaarSiblingRaisesBezwaarDecision (phpunit)
 
 - **GIVEN** a bezwaar case and the `decidesk` integration leaf available
 - **WHEN** `Bezwaar/DecisionService::draft()`/`publish()` is invoked with a valid Awb payload
@@ -54,6 +55,7 @@ auto-advise, or fall back to a dossiq-local decision/advice authoring path. (Mir
 `unsafe-auth-resolver` rule — an unavailable decision service is not "decision skipped".)
 
 #### Scenario: decidesk leaf unavailable blocks a beslissing-op-bezwaar
+@e2e exclude covered by tests/Unit/Service/Objection/DecisionServiceGoldenTest.php::testGoldenDecisionService and tests/Unit/Service/RemainingDecisionDelegationTest.php::testRaiseDecisionFailsClosedWhenEventUnhandled (phpunit)
 
 - **GIVEN** the `decidesk` integration leaf is not registered or returns an error
 - **WHEN** dossiq attempts to raise a `bezwaar-decision` Decision
@@ -61,6 +63,7 @@ auto-advise, or fall back to a dossiq-local decision/advice authoring path. (Mir
 - **AND** no `bezwaarDecision` SHALL be authored or published locally as a fallback
 
 #### Scenario: decidesk leaf unavailable blocks an advice outcome
+@e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testCreateFailsClosedWhenDecideskIsUnavailable and tests/Unit/Service/Advice/AdviceTransitionGuardsTest.php::testAFailingDecisionServiceFailsClosed (phpunit)
 
 - **GIVEN** the `decidesk` integration leaf is unavailable
 - **WHEN** dossiq attempts to raise an `advice` Decision for a BAC/advies/consultatie request
@@ -103,6 +106,7 @@ IDOR fail-closed authorisation (only the assigned adviseur/admin may submit), an
 rechtsmiddelenclausule completeness check. decidesk decides; dossiq validates the legal shape.
 
 #### Scenario: An Awb-invalid bezwaar payload is rejected before any Decision is raised
+@e2e exclude covered by tests/Unit/Service/Objection/DecisionValidatorTest.php::testDraftGuards and tests/Unit/Service/Objection/DecisionValidatorTest.php::testPublicationGuards and tests/Unit/Service/Objection/DecisionServiceGoldenTest.php::testGoldenDecisionService (phpunit)
 
 - **GIVEN** a beslissing-op-bezwaar payload missing the art. 7:12 reasoning/legalBasis or with an invalid 7:11 disposition
 - **WHEN** `Bezwaar/DecisionService` processes it
@@ -116,6 +120,7 @@ rechtsmiddelenclausule completeness check. decidesk decides; dossiq validates th
 - **THEN** dossiq SHALL reject the request (IDOR fail-closed, unchanged by this delegation)
 
 #### Scenario: BAC panel-independence still guards deliberation
+@e2e exclude covered by tests/Unit/Service/Objection/AdvisoryCommitteeServiceTest.php::testAFailedIndependenceCheckIsRecordedAndRefused (phpunit)
 
 - **GIVEN** a BAC advice request transitioning `assigned → in-deliberation` with a panel that fails independence
 - **WHEN** `Bezwaar/AdvisoryCommitteeService::transitionAdviceStatus` runs
@@ -161,6 +166,7 @@ data SHALL be dropped by the migration.
 - **THEN** the case SHALL be linked to a decidesk `Decision` of the appropriate `decisionType` so its outcome can complete in decidesk
 
 #### Scenario: Already-decided case keeps its historical record
+@e2e exclude covered by tests/Unit/Repair/LinkInFlightRemainingDecisionsLinkingTest.php::testLinkedDecidedAndClosedRecordsAreLeftAlone (phpunit)
 
 - **GIVEN** a closed case that already has a recorded ZGW `Besluit` or advice record
 - **WHEN** the repair step runs (including a re-run)

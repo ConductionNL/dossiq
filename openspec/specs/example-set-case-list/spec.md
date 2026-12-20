@@ -94,6 +94,7 @@ to the Cases page, and SHALL pin both in Inês Carvalho's menu (her `cn_saved_vi
 - THEN My views lists Onboardings deze maand and Wacht op de organisatie
 
 #### Scenario: Inês opens Dossiq after the set is installed
+@e2e exclude covered by tests/Unit/Settings/FrankendeskCaseListRowsTest.php::testInesPinsTheBoardsTwoViews (phpunit)
 - GIVEN the frankendesk example set is installed with Inês Carvalho adopted
 - WHEN she opens Dossiq in Dutch
 - THEN My views lists Onboardings deze maand and Wacht op de organisatie, in that order

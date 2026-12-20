@@ -30,12 +30,14 @@ hermiq the report SHALL be a no-op and SHALL NOT fail the person's action.
 - **THEN** dossiq reports it `ignored` with `superseded`, `closed` or `expired`
 
 #### Scenario: A redaction proposal is reviewed
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testReviewReportsTheDecisionToOversight and tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testNewProposalReportsThePendingOneSuperseded (phpunit)
 
 - **WHEN** a reviewer approves a proposal as proposed, approves edited spans, or rejects it
 - **THEN** dossiq reports `accepted`, `modified` or `rejected`
 - **AND** a pending proposal replaced by a new one is reported `ignored`, `superseded`
 
 #### Scenario: A report on a case the caller may not read
+@e2e exclude covered by tests/Unit/Controller/AiControllerContractTest.php::testRecordActionOnACaseTheCallerMayNotReadIsForbidden (phpunit)
 
 - **WHEN** a caller reports an action on a case they may not read
 - **THEN** dossiq answers 403 and records nothing

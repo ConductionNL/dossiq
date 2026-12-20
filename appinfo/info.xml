@@ -397,7 +397,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs</step>
             <step>OCA\Dossiq\Repair\LoadDefaultZgwMappings</step>
             <!--
-                REPLACES RegisterOriRegister. dossiq no longer declares an ORI
+                REPLACES the old ORI register repair step. dossiq no longer declares an ORI
                 register (ADR-019/ADR-022: raadsinformatie is decidiq's domain,
                 and `ori` was a parallel Dutch-named duplicate of its Popolo
                 model). Dropping the declaration stops it being re-created; it

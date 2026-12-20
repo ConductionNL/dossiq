@@ -106,6 +106,32 @@ class InboundMessageDocumentTest extends TestCase {
 	}//end testTheSourceIsFiledAsAnIncomingEmail()
 
 	/**
+	 * A reply that names its case in the subject is filed under that subject, the case tag kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md#scenario-a-reply-naming-its-case-lands-in-the-dossier
+	 */
+	public function testAReplyNamingItsCaseIsFiledUnderItsSubject(): void {
+		$this->document()->file(
+			caseId: 'case-142',
+			metadata: [
+				'source' => "Subject: Re: [ZAAK-2026-000142] Aanvulling\r\n\r\nHierbij.",
+				'subject' => 'Re: [ZAAK-2026-000142] Aanvulling',
+				'from' => 'jan@example.org',
+				'sentAt' => 'Tue, 01 Dec 2026 10:15:00 +0100',
+			],
+			sender: '',
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $this->uploads);
+		self::assertSame(expected: 'case-142', actual: $this->uploads[0]['caseId']);
+		self::assertSame(expected: 'Re [ZAAK-2026-000142] Aanvulling.eml', actual: $this->uploads[0]['fileName']);
+		self::assertSame(expected: 'incoming', actual: $this->uploads[0]['metadata']['direction']);
+		self::assertSame(expected: 'type-email', actual: $this->uploads[0]['metadata']['informatieobjecttype']);
+	}//end testAReplyNamingItsCaseIsFiledUnderItsSubject()
+
+	/**
 	 * A message without its source, or without a case, files nothing.
 	 *
 	 * @return void

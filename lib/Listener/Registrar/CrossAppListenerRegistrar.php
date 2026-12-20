@@ -71,6 +71,8 @@ class CrossAppListenerRegistrar {
 		$this->registerIntakeListeners(context: $context);
 		$this->registerPortalListeners(context: $context);
 		$this->registerConnectionListeners(context: $context);
+		// New case as a Nextcloud 35 app-menu action, read by the app menu and a theme's New button. By name.
+		$context->registerEventListener('OCP\Navigation\Events\LoadAdditionalEntriesEvent', 'OCA\Dossiq\Listener\AppMenuCreateActionListener');
 	}//end register()
 
 	/**

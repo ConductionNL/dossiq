@@ -20,6 +20,7 @@ A write to a document's metadata or status MUST be refused, before the document 
 A bulk status or metadata write MUST be refused as a whole when the caller may not write one of the documents, naming that document, and nothing in the batch is written.
 
 #### Scenario: one locked document in a batch
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCaseWriteGuardTest.php::testNamesTheFirstRefusedDocumentOfABatch and tests/Unit/Service/CaseDocuments/DocumentWriteGateTest.php::testABulkTransitionChecksTheCaseFirstWithoutReadingClearance (phpunit)
 - GIVEN three ticked documents, one on a case the caller may not change
 - WHEN they mark the three as final
 - THEN nothing is marked and the answer names the locked document

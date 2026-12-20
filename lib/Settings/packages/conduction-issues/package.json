@@ -1,13 +1,13 @@
 {
   "id": "conduction-issues",
   "title": "Issues van Conduction",
-  "summary": "One case type, Issue, for the work Conduction used to track in Jira: bugs, change requests, questions and tasks.",
-  "version": "1.0.0",
+  "summary": "Case types for the work Conduction used to track in Jira: Issue (bugs, change requests, questions and tasks), Epic, Beheermelding, Partnerbesluit and ISO-registratie.",
+  "version": "1.2.0",
   "requires": [],
   "parts": [
     "case-type",
     "flows"
   ],
   "install": "on-request",
-  "description": "Case type Issue with statuses Nieuw, Opgepakt, In behandeling, In review, Opgelost and Gesloten, the Jira-like transitions as flow configuration, and fields type, prioriteit, component, klant, melder, behandelaar, sprint and externeSleutel (a former Jira key such as WOO-589), plus the fields an issue-tracker sync fills: repository, issueNummer, issueUrl, trackerStatus, labels, toegewezen and mijlpaal. Configuration only. Installed on request: occ dossiq:package:install conduction-issues. The conduction example set builds on it."
+  "description": "Case type Issue with statuses Nieuw, Refinement, Opgepakt, In behandeling, In review, Te deployen, Opgelost and Gesloten, the Jira-like transitions as flow configuration, and fields type, prioriteit, component, klant, melder, behandelaar, sprint and externeSleutel (a former Jira key such as WOO-589), plus the fields an issue-tracker sync fills: repository, issueNummer, issueUrl, trackerStatus, labels, toegewezen and mijlpaal, and the fields publishing a case as a new issue uses: publishTarget, publicatieStatus, publicatieVoorstel and publicatieGoedgekeurd. Also case types Epic (Nieuw, In behandeling, Gesloten; parent of issues through parentCase), Beheermelding (service desk: Nieuw, In behandeling, In review, Te deployen, Wacht op klant, Opgelost, Gesloten; type verstoring, implementatievraag, klantvraag, update, implementatie-woo or externe-pr), Partnerbesluit (Concept, Besluit, Goedgekeurd, Afgewezen, Gesloten; vergaderdatum) and ISO-registratie (afwijking, kwaliteitsoverleg or risico, with the risk fields), each with its own flow. Issue also has acceptatiecriteria, schatting and tshirt, the fields the Jira Scrum workflow required. Configuration only. Installed on request: occ dossiq:package:install conduction-issues. The conduction example set builds on it."
 }

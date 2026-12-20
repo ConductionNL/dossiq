@@ -52,12 +52,14 @@ the check MUST count the files searched, since "no matches" over zero files is
 indistinguishable from a pass.
 
 #### Scenario: Fresh install has no ORI register
+@e2e exclude covered by tests/Unit/Repair/RetireOriRegisterTest.php::testAnAbsentRegisterIsANoOp (phpunit)
 
 - GIVEN a clean Nextcloud with OpenRegister and the new dossiq version
 - WHEN dossiq is installed and its repair steps run
 - THEN no OpenRegister register with slug `ori` exists and no ORI schemas were created
 
 #### Scenario: No dangling ORI code references
+@e2e exclude covered by tests/Unit/Architecture/NoDanglingOriReferenceTest.php::testOnlyTheRetireStepNamesTheOriRegister (phpunit)
 
 - GIVEN the change is fully applied
 - WHEN the repo-wide grep gate from design.md runs over `lib/`, `src/` and `appinfo/` (file count > 0)

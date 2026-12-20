@@ -121,4 +121,17 @@ test.describe('The support note follows the administrator switch', () => {
 		const uid = `${RUN_PREFIX.toLowerCase()}-note-off`.replace(/[^a-z0-9-]/g, '')
 		expect(await noteOnSecondLoad(browser, String(baseURL), uid)).toBe(false)
 	})
+
+	// @e2e first-load-onboarding::unset-nothing-changes
+	test('unset, a new user sees the note on the second load as before', async ({
+		browser,
+		baseURL,
+	}) => {
+		await occRun(['config:app:delete', 'dossiq', 'show_support_note'])
+		const uid = `${RUN_PREFIX.toLowerCase()}-note-unset`.replace(
+			/[^a-z0-9-]/g,
+			'',
+		)
+		expect(await noteOnSecondLoad(browser, String(baseURL), uid)).toBe(true)
+	})
 })

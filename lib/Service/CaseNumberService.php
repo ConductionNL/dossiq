@@ -80,10 +80,12 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Register/schema configuration and the ObjectService.
 	 * @param LoggerInterface $logger          Logger.
+	 * @param SystemOperation $systemOperation Runs the counter write as OpenRegister's system operation.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly SystemOperation $systemOperation = new SystemOperation(),
 	) {
 	}//end __construct()
 
@@ -258,7 +260,7 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	private function storeNumbered(array $scope, array $case): void {
 		// `identifier` is readOnly on the case schema, so OpenRegister refuses this write from the
 		// user who made the case (a case made from a mail in the Mail panel stayed without a number).
-		(new SystemOperation())->run(
+		$this->systemOperation->run(
 			fn () => $this->saveObjectAsArray(
 				objectService: $scope[0],
 				register: $scope[1],
@@ -290,7 +292,7 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 */
 	private function identifiersInUse(array $scope): array {
 		$rows = [];
-		(new SystemOperation())->run(
+		$this->systemOperation->run(
 			function () use ($scope, &$rows): void {
 				$rows = $this->searchObjectsAsArrays(
 					objectService: $scope[0],

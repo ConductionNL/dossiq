@@ -107,6 +107,7 @@ store access permissions for OR-owned objects. Access configuration lives in the
 `roleType.ncGroupId` bridge and the transition `authorization` lists.
 
 #### Scenario: No permission store added
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoPermissionStoreOfItsOwn (phpunit)
 
 - GIVEN the dossiq app after this change
 - WHEN its schemas and tables are inspected

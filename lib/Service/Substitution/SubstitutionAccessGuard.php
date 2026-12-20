@@ -52,9 +52,9 @@ class SubstitutionAccessGuard {
 
 	/**
 	 * Maximum number of substitution rows fetched per call, matching the
-	 * pagination pattern used elsewhere in this app. (This used to cite
-	 * RaadsinformatieFeedController::FEED_LIMIT as the example; that controller
-	 * went with the ORI removal.)
+	 * pagination pattern used elsewhere in this app. (This used to cite the
+	 * public council-information feed controller's limit as the example; that
+	 * controller went with the ORI removal.)
 	 *
 	 * @var int
 	 */
