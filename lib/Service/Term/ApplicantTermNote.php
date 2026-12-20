@@ -319,16 +319,26 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 		}
 
 		$parts = array_filter(['y' => $interval->y, 'm' => $interval->m, 'd' => $interval->d]);
-		if (count($parts) !== 1 || $interval->h !== 0 || $interval->i !== 0 || $interval->s !== 0) {
+		if (count($parts) !== 1 || ($interval->h + $interval->i + $interval->s) !== 0) {
 			return null;
 		}
 
-		$unit = (string)array_key_first($parts);
-		$count = (int)$parts[$unit];
+		return self::inWeeks(unit: (string)array_key_first($parts), count: (int)reset($parts));
+	}//end singleUnit()
+
+	/**
+	 * Whole weeks count as weeks: 14 days is 2 `w`.
+	 *
+	 * @param string $unit  The unit, `y`, `m` or `d`.
+	 * @param int    $count The count.
+	 *
+	 * @return array{0: string, 1: int} The unit and count.
+	 */
+	private static function inWeeks(string $unit, int $count): array {
 		if ($unit === 'd' && ($count % 7) === 0) {
 			return ['w', intdiv($count, 7)];
 		}
 
 		return [$unit, $count];
-	}//end singleUnit()
+	}//end inWeeks()
 }//end class
