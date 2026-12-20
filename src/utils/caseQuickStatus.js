@@ -55,27 +55,60 @@ export function quickStatusChoices(offered, currentStatusId = '') {
 	const seen = new Set()
 	for (const transition of Array.isArray(offered) ? offered : []) {
 		const statusId = String(transition?.toStatus ?? '')
-		if (statusId === '' || statusId === current || seen.has(statusId)) {
+		if (isSkippedStatus(statusId, current, seen)) {
 			continue
 		}
 		seen.add(statusId)
-		const allowed = !transitionIsBlocked(transition)
-		choices.push({
-			transitionId: String(transition.id ?? ''),
-			statusId,
-			name: String(transition.toStatusName || transition.label || ''),
-			allowed,
-			reason: allowed
-				? ''
-				: transitionBlockReason(transition)
-					|| t('dossiq', 'Something is holding this case here.'),
-			closesCase: transition.closesCase === true,
-			resultTypes: Array.isArray(transition.resultTypes)
-				? transition.resultTypes
-				: [],
-		})
+		choices.push(quickStatusChoice(transition, statusId))
 	}
 	return choices
+}
+
+/**
+ * Whether a destination is left off the list: empty, the current status, or already offered.
+ *
+ * @param {string} statusId The destination status id.
+ * @param {string} current The current status id.
+ * @param {Set<string>} seen The destinations already on the list.
+ * @return {boolean} True when the destination is skipped.
+ */
+function isSkippedStatus(statusId, current, seen) {
+	return statusId === '' || statusId === current || seen.has(statusId)
+}
+
+/**
+ * The reason a blocked transition is shown with.
+ *
+ * @param {object} transition The transition.
+ * @return {string} The guard's sentence, or the fallback.
+ */
+function blockedReason(transition) {
+	return (
+		transitionBlockReason(transition)
+		|| t('dossiq', 'Something is holding this case here.')
+	)
+}
+
+/**
+ * One choice for a transition that ends on `statusId`.
+ *
+ * @param {object} transition The transition.
+ * @param {string} statusId The destination status id.
+ * @return {object} The choice (see quickStatusChoices).
+ */
+function quickStatusChoice(transition, statusId) {
+	const allowed = !transitionIsBlocked(transition)
+	return {
+		transitionId: String(transition.id ?? ''),
+		statusId,
+		name: String(transition.toStatusName || transition.label || ''),
+		allowed,
+		reason: allowed ? '' : blockedReason(transition),
+		closesCase: transition.closesCase === true,
+		resultTypes: Array.isArray(transition.resultTypes)
+			? transition.resultTypes
+			: [],
+	}
 }
 
 /**
