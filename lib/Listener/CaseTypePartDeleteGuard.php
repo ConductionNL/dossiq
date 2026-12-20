@@ -224,35 +224,69 @@ class CaseTypePartDeleteGuard implements IEventListener {
 	 * @return int The count, or -1.
 	 */
 	private function countUsers(string $part, string $uuid): int {
+		$rows = $this->userRows(part: $part, uuid: $uuid);
+		if ($rows === null) {
+			return -1;
+		}
+
 		$field = self::PARTS[$part]['field'];
+		$using = array_filter($rows, static fn (array $row): bool => self::pointsAt(value: (string)($row[$field] ?? ''), uuid: $uuid));
+		return min(self::COUNT_CAP, count($using));
+	}//end countUsers()
+
+	/**
+	 * The objects whose field names the part, capped, or null when they could not be read.
+	 *
+	 * @param string $part The part key.
+	 * @param string $uuid The part's id.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows.
+	 */
+	private function userRows(string $part, string $uuid): array|null {
+		$target = $this->userTarget(part: $part);
+		if ($uuid === '' || $target === null) {
+			return null;
+		}
+
+		[$objectService, $register, $userSchema] = $target;
+		$filters = [self::PARTS[$part]['field'] => $uuid, '_limit' => self::COUNT_CAP];
+		try {
+			return $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $userSchema, filters: $filters);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: could not read what uses a case type part', ['part' => $part, 'id' => $uuid, 'error' => $e->getMessage()]);
+			return null;
+		}
+	}//end userRows()
+
+	/**
+	 * OpenRegister's object service, the register and the schema of the objects that use the part, or null.
+	 *
+	 * @param string $part The part key.
+	 *
+	 * @return array{0: object, 1: string, 2: string}|null Where the users live.
+	 */
+	private function userTarget(string $part): array|null {
 		$userSchema = $this->settingsService->getConfigValue(self::PARTS[$part]['user']);
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue('register');
-		if ($uuid === '' || $userSchema === '' || $register === '' || $objectService === null) {
-			return -1;
+		if ($userSchema === '' || $register === '' || $objectService === null) {
+			return null;
 		}
 
-		try {
-			$rows = $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $userSchema,
-				filters: [$field => $uuid, '_limit' => self::COUNT_CAP],
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq: could not read what uses a case type part', ['part' => $part, 'id' => $uuid, 'error' => $e->getMessage()]);
-			return -1;
-		}
+		return [$objectService, $register, $userSchema];
+	}//end userTarget()
 
-		$using = array_filter(
-			$rows,
-			static function (array $row) use ($field, $uuid): bool {
-				$value = (string)($row[$field] ?? '');
-				return $value === $uuid || str_ends_with($value, '/'.$uuid) === true;
-			}
-		);
-		return min(self::COUNT_CAP, count($using));
-	}//end countUsers()
+	/**
+	 * Whether a reference names the part: its bare id or a URL ending in it.
+	 *
+	 * @param string $value The reference.
+	 * @param string $uuid  The part's id.
+	 *
+	 * @return bool
+	 */
+	private static function pointsAt(string $value, string $uuid): bool {
+		return $value === $uuid || str_ends_with($value, '/'.$uuid) === true;
+	}//end pointsAt()
 
 	/**
 	 * Which part a delete or move is of, or null for any other event or schema.

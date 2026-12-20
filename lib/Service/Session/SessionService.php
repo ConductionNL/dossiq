@@ -512,35 +512,44 @@ class SessionService implements SessionServiceInterface {
 		$session->objectService = $this->reads()->objectService();
 		$session->register      = $this->settingsService->getConfigValue(key: 'register');
 		$session->id            = $sessionId;
-		$current = $this->findObjectAsArray(
-			objectService: $session->objectService,
-			register: $session->register,
-			schema: $this->reads()->schemaKey(key: 'hearing_session_schema'),
-			id: $sessionId
-		);
+		$schema  = $this->reads()->schemaKey(key: 'hearing_session_schema');
+		$current = $this->findObjectAsArray(objectService: $session->objectService, register: $session->register, schema: $schema, id: $sessionId);
 		if ($current === null) {
 			throw new RuntimeException('Session not found');
 		}
 
-		$session->current = $current;
+		$session->current    = $current;
+		$session->definition = $this->definitionOf(session: $session);
+		return $session;
+	}//end loadSession()
+
+	/**
+	 * The definition the session runs under: its `sessionKey`, else the case type's only session.
+	 *
+	 * @param StoredSession $session The stored session.
+	 *
+	 * @return SessionDefinition The definition.
+	 *
+	 * @throws InvalidArgumentException When the session's definition cannot be told.
+	 * @throws RuntimeException When the session's case cannot be read.
+	 */
+	private function definitionOf(StoredSession $session): SessionDefinition {
 		$definitions = $this->definitionsFor(
 			location: [$session->objectService, $session->register],
-			caseId: $this->reads()->uuidOf(value: ($current['case'] ?? ''))
+			caseId: $this->reads()->uuidOf(value: ($session->current['case'] ?? ''))
 		);
 
-		$key = ($current['sessionKey'] ?? '');
+		$key = ($session->current['sessionKey'] ?? '');
 		if (is_string($key) === true && $key !== '') {
-			$session->definition = $this->declared(definitions: $definitions, sessionKey: $key);
-			return $session;
+			return $this->declared(definitions: $definitions, sessionKey: $key);
 		}
 
 		if (count($definitions) !== 1) {
 			throw new InvalidArgumentException('This session names no session of its case type, and the case type does not declare exactly one.');
 		}
 
-		$session->definition = reset($definitions);
-		return $session;
-	}//end loadSession()
+		return reset($definitions);
+	}//end definitionOf()
 
 	/**
 	 * The definition of a declared session.

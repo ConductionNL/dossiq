@@ -155,32 +155,29 @@ class RequesterProjection implements RequesterProjectionInterface {
 	 * @return array{initiatorType: string, initiatorSourceId: string, initiatorDisplayName: string}
 	 */
 	private function shape(string $type, array $row): array {
-		if ($type === 'organisation') {
-			// No registry number to show: it projects as a company without a source id.
-			return [
-				'initiatorType' => 'company',
-				'initiatorSourceId' => '',
-				'initiatorDisplayName' => (string)($row['name'] ?? ''),
-			];
-		}
-
-		if ($type === 'company') {
-			return [
+		// An organisation has no registry number to show: it projects as a company without a source id.
+		return match ($type) {
+			'organisation' => ['initiatorType' => 'company', 'initiatorSourceId' => '', 'initiatorDisplayName' => (string)($row['name'] ?? '')],
+			'company' => [
 				'initiatorType' => 'company',
 				'initiatorSourceId' => (string)($row['kvkNumber'] ?? ''),
 				'initiatorDisplayName' => (string)($row['tradeName'] ?? ''),
-			];
-		}
+			],
+			default => $this->personShape(row: $row),
+		};
+	}//end shape()
 
-		$name = '';
-		if (is_array($row['name'] ?? null) === true) {
-			$parts = [$row['name']['givenNames'] ?? '', $row['name']['namePrefix'] ?? '', $row['name']['surname'] ?? ''];
-			$name = implode(' ', array_filter(array_map(static fn (mixed $part): string => trim((string)$part), $parts)));
-		}
-
+	/**
+	 * The projection of a person row: the display name, else the parts of the name.
+	 *
+	 * @param array<string, mixed> $row The person row.
+	 *
+	 * @return array{initiatorType: string, initiatorSourceId: string, initiatorDisplayName: string}
+	 */
+	private function personShape(array $row): array {
 		$display = trim((string)($row['displayName'] ?? ''));
 		if ($display === '') {
-			$display = $name;
+			$display = $this->nameOf(row: $row);
 		}
 
 		return [
@@ -188,5 +185,21 @@ class RequesterProjection implements RequesterProjectionInterface {
 			'initiatorSourceId' => (string)($row['citizenServiceNumber'] ?? ''),
 			'initiatorDisplayName' => $display,
 		];
-	}//end shape()
+	}//end personShape()
+
+	/**
+	 * A person's name from its given names, prefix and surname.
+	 *
+	 * @param array<string, mixed> $row The person row.
+	 *
+	 * @return string The name, '' when the row has no structured name.
+	 */
+	private function nameOf(array $row): string {
+		if (is_array($row['name'] ?? null) === false) {
+			return '';
+		}
+
+		$parts = [$row['name']['givenNames'] ?? '', $row['name']['namePrefix'] ?? '', $row['name']['surname'] ?? ''];
+		return implode(' ', array_filter(array_map(static fn (mixed $part): string => trim((string)$part), $parts)));
+	}//end nameOf()
 }//end class

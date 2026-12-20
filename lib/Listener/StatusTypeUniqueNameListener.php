@@ -115,12 +115,7 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function inspect(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'status name check');
-		$expected = (string)$this->settingsService->getConfigValue('status_type_schema');
-		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
-			return;
-		}
-
+		$payload = $this->statusPayload(entity: $entity);
 		$caseType = $this->store->referenceId(value: ($payload['caseType'] ?? null));
 		$name = ($payload['name'] ?? null);
 		if ($caseType === '' || $this->key(value: $name) === '') {
@@ -128,27 +123,67 @@ class StatusTypeUniqueNameListener implements IEventListener {
 		}
 
 		$self = (string)($entity->getUuid() ?? '');
-		$siblings = $this->siblings(caseTypeId: $caseType);
-		if ($this->keepsName(siblings: $siblings, self: $self, name: $name) === true) {
-			return;
-		}
-
-		foreach ($siblings as $row) {
-			if ($this->store->rowId(row: $row) === $self) {
-				continue;
-			}
-
-			$clash = $this->clash(name: $name, other: ($row['name'] ?? null));
-			if ($clash !== '') {
-				$this->refuse(event: $event, name: $clash);
-				$this->logger->info(
-					'Dossiq: refused a status save whose name the case type already has',
-					['caseType' => $caseType, 'status' => $self]
-				);
-				return;
-			}
+		$clash = $this->clashWith(siblings: $this->siblings(caseTypeId: $caseType), status: ['id' => $self, 'name' => $name]);
+		if ($clash !== '') {
+			$this->refuse(event: $event, name: $clash);
+			$this->logger->info('Dossiq: refused a status save whose name the case type already has', ['caseType' => $caseType, 'status' => $self]);
 		}
 	}//end inspect()
+
+	/**
+	 * The payload of a status-type save, or an empty one for any other save.
+	 *
+	 * @param ObjectEntity $entity The entity being written.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function statusPayload(ObjectEntity $entity): array {
+		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'status name check');
+		$expected = (string)$this->settingsService->getConfigValue('status_type_schema');
+		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
+			return [];
+		}
+
+		return $payload;
+	}//end statusPayload()
+
+	/**
+	 * The name the status would share with another status of its case type.
+	 *
+	 * A status that keeps its own stored name in every language never clashes.
+	 *
+	 * @param array<int, array<string, mixed>> $siblings The case type's stored statuses.
+	 * @param array{id: string, name: mixed}   $status   The status's id and incoming name.
+	 *
+	 * @return string The clashing name, or '' when none clashes.
+	 */
+	private function clashWith(array $siblings, array $status): string {
+		if ($this->keepsName(siblings: $siblings, self: $status['id'], name: $status['name']) === true) {
+			return '';
+		}
+
+		$others = array_filter($siblings, fn (array $row): bool => $this->store->rowId(row: $row) !== $status['id']);
+		return $this->firstClash(others: $others, name: $status['name']);
+	}//end clashWith()
+
+	/**
+	 * The first name another status of the case type already has, in any language.
+	 *
+	 * @param array<int, array<string, mixed>> $others The case type's other stored statuses.
+	 * @param mixed                            $name   The incoming name: a string or a language map.
+	 *
+	 * @return string The clashing name, or '' when none clashes.
+	 */
+	private function firstClash(array $others, $name): string {
+		foreach ($others as $row) {
+			$clash = $this->clash(name: $name, other: ($row['name'] ?? null));
+			if ($clash !== '') {
+				return $clash;
+			}
+		}
+
+		return '';
+	}//end firstClash()
 
 	/**
 	 * Whether the status's own stored row in this case type has the same name

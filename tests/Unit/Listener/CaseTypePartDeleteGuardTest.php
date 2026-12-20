@@ -42,6 +42,11 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 	private bool $reachable = true;
 
 	/**
+	 * @var array<int, string> Config keys the guard finds unset.
+	 */
+	private array $unset = [];
+
+	/**
 	 * @return void
 	 */
 	protected function setUp(): void {
@@ -84,6 +89,10 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 			'result_type_schema' => 'resultType',
 			'role_type_schema'   => 'roleType',
 		];
+		foreach ($this->unset as $key) {
+			unset($config[$key]);
+		}
+
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
@@ -256,6 +265,35 @@ class CaseTypePartDeleteGuardTest extends TestCase {
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$this->assertSame(expected: 'result-type-unchecked', actual: $event->getErrors()['error']);
 	}//end testAnUncheckableDeleteIsRefused()
+
+	/**
+	 * A part without an id cannot be checked, so its delete is refused rather than let through.
+	 *
+	 * @return void
+	 */
+	public function testAPartWithoutAnIdIsRefusedAsUnchecked(): void {
+		$event = $this->deleteOf(schema: 'statusType', uuid: '', name: 'Nieuw');
+
+		$this->guard()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'status-type-unchecked', actual: $event->getErrors()['error']);
+	}//end testAPartWithoutAnIdIsRefusedAsUnchecked()
+
+	/**
+	 * Without the schema of the objects that use a part, its delete is refused rather than let through.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheUsersSchemaTheDeleteIsRefusedAsUnchecked(): void {
+		$this->unset = ['case_schema'];
+		$event = $this->deleteOf(schema: 'statusType', uuid: 'st-9', name: 'Nieuw');
+
+		$this->guard()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'status-type-unchecked', actual: $event->getErrors()['error']);
+	}//end testWithoutTheUsersSchemaTheDeleteIsRefusedAsUnchecked()
 
 	/**
 	 * When the search for users fails, the delete is refused as unchecked.

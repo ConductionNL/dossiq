@@ -52,6 +52,43 @@ class CaseTermListenerRegistrar {
 	public const TERM_FOLLOW_PRIORITY = -1000;
 
 	/**
+	 * A listener that hears both the create and the update of an object.
+	 *
+	 * @var array<int, class-string>
+	 */
+	private const array CREATE_AND_UPDATE = [ObjectCreatingEvent::class, ObjectUpdatingEvent::class];
+
+	/**
+	 * Each listener, the events it hears and its priority, in registration order.
+	 *
+	 * - CaseAnchoredDeadlineListener, create and update: a case type's
+	 *   deadlineRule counts from dates on the case, so a new case gets its
+	 *   window and a changed date moves it.
+	 * - CaseDeadlineFollowsTermListener, update only: no term exists before the
+	 *   case does; the bind that follows the create writes the date back
+	 *   through the mirror.
+	 * - TermSaveMovesCaseDeadlineListener, create and update of a TERM inside a
+	 *   system operation (an example set install): OpenRegister withholds the
+	 *   after-save events there, so the term moves its case's deadline before
+	 *   it is stored. Last, so it sees what the other listeners changed.
+	 * - CasePlannedEndListener, create only: a new case without a planned end
+	 *   date plans to end on its deadline (dossiq#5327); on an update an empty
+	 *   one is a choice.
+	 * - ApplicantTermNoteListener, create and update: a case created with its
+	 *   dates (an example set, an import) is never updated, so a create alone
+	 *   must carry them too.
+	 *
+	 * @var array<int, array{0: class-string, 1: array<int, class-string>, 2: int}>
+	 */
+	private const array REGISTRATIONS = [
+		[CaseAnchoredDeadlineListener::class, self::CREATE_AND_UPDATE, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
+		[CaseDeadlineFollowsTermListener::class, [ObjectUpdatingEvent::class], CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY],
+		[TermSaveMovesCaseDeadlineListener::class, self::CREATE_AND_UPDATE, self::TERM_FOLLOW_PRIORITY],
+		[CasePlannedEndListener::class, [ObjectCreatingEvent::class], CaseTypeListenerRegistrar::PLANNED_END_PRIORITY],
+		[ApplicantTermNoteListener::class, self::CREATE_AND_UPDATE, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
+	];
+
+	/**
 	 * Register the term deadline and the applicant's term note listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -64,52 +101,10 @@ class CaseTermListenerRegistrar {
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-012-a-new-case-plans-to-end-on-its-deadline
 	 */
 	public function register(IRegistrationContext $context): void {
-		// CREATE AND UPDATE: a case type's deadlineRule counts from dates on
-		// the case, so a new case gets its window and a changed date moves it.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
-				event: $event,
-				listener: CaseAnchoredDeadlineListener::class,
-				priority: CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY
-			);
-		}
-
-		// UPDATE ONLY. No term exists before the case does; the bind that
-		// follows the create writes the date back through the mirror.
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: CaseDeadlineFollowsTermListener::class,
-			priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
-		);
-
-		// Create and update of a TERM inside a system operation (an example set
-		// install): OpenRegister withholds the after-save events there, so the
-		// term moves its case's deadline before it is stored. Last, so it sees
-		// what the other listeners changed in the save.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
-				event: $event,
-				listener: TermSaveMovesCaseDeadlineListener::class,
-				priority: self::TERM_FOLLOW_PRIORITY
-			);
-		}
-
-		// CREATE ONLY: a new case without a planned end date plans to end on
-		// its deadline (dossiq#5327); on an update an empty one is a choice.
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: CasePlannedEndListener::class,
-			priority: CaseTypeListenerRegistrar::PLANNED_END_PRIORITY
-		);
-
-		// Create and update: a case created with its dates (an example set,
-		// an import) is never updated, so a create alone must carry them too.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
-				event: $event,
-				listener: ApplicantTermNoteListener::class,
-				priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
-			);
+		foreach (self::REGISTRATIONS as [$listener, $events, $priority]) {
+			foreach ($events as $event) {
+				$context->registerEventListener(event: $event, listener: $listener, priority: $priority);
+			}
 		}
 	}//end register()
 }//end class

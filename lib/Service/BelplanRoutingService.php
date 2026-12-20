@@ -213,28 +213,50 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 * @return array<int, array<string, mixed>> The availability records.
 	 */
 	private function availability(string $vaardigheid, bool $pastReadRules): array {
+		$target = $this->availabilityTarget();
+		if ($target === null) {
+			return [];
+		}
+
+		return $this->withExpertise(results: $this->availabilityRows(target: $target, pastReadRules: $pastReadRules), vaardigheid: $vaardigheid);
+	}//end availability()
+
+	/**
+	 * Where the availability records live, or null when OpenRegister, the register or the schema is missing.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}|null The target.
+	 */
+	private function availabilityTarget(): array|null {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
-			return [];
+			return null;
 		}
 
 		$register = $this->settingsService->getConfigValue('register');
 		$schema = $this->settingsService->getConfigValue('specialist_beschikbaarheid_schema');
 		if ($register === '' || $schema === '') {
-			return [];
+			return null;
 		}
 
+		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
+	}//end availabilityTarget()
+
+	/**
+	 * Read the availability records, with or past the caller's RBAC; a failed read is logged and reads as none.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $target        Where the records live.
+	 * @param bool                                                           $pastReadRules Whether to read past the caller's RBAC.
+	 *
+	 * @return array<int, mixed> The search results.
+	 */
+	private function availabilityRows(array $target, bool $pastReadRules): array {
+		[$objects, $register, $schema, $filters] = [$target['objectService'], $target['register'], $target['schema'], ['_limit' => 200]];
 		try {
 			if ($pastReadRules === true) {
-				$results = $this->searchObjectsAsArraysPastReadRules(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					filters: ['_limit' => 200]
-				);
-			} else {
-				$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
+				return $this->searchObjectsAsArraysPastReadRules(objectService: $objects, register: $register, schema: $schema, filters: $filters);
 			}
+
+			return $this->searchObjectsAsArrays(objectService: $objects, register: $register, schema: $schema, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to fetch specialist beschikbaarheid: ' . $e->getMessage(),
@@ -242,9 +264,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 			);
 			return [];
 		}
-
-		return $this->withExpertise(results: $results, vaardigheid: $vaardigheid);
-	}//end availability()
+	}//end availabilityRows()
 
 	/**
 	 * The availability records, kept only when they list the vaardigheid (all of them for an empty one).
