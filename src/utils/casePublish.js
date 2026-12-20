@@ -77,7 +77,7 @@ export function tallyOutcomes(outcomes) {
 /**
  * The notice for a finished run, in the nextcloud-vue A1 shape.
  *
- * @param {{published: number, review: number, skipped: number}} tally The counts.
+ * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
  * @param {number} sent How many cases were sent.
  * @param {number} answered How many outcomes came back.
  * @return {object} The notice.
@@ -104,6 +104,18 @@ export function noticeOfTally(tally, sent, answered) {
 			{ count: tally.published },
 		),
 	]
+	if (tally.planned > 0) {
+		// A dry run in integriq: nothing was sent, every ready case is planned.
+		parts.push(
+			n(
+				'dossiq',
+				'{count} case planned (dry run)',
+				'{count} cases planned (dry run)',
+				tally.planned,
+				{ count: tally.planned },
+			),
+		)
+	}
 	if (tally.review > 0) {
 		parts.push(
 			n(

@@ -90,6 +90,7 @@ OC.L10N.register(
         "_{applied} of {total} case changed_::_{applied} of {total} cases changed_": ["{applied} of {total} case changed","{applied} of {total} cases changed"],
         "_{count} case moved without all of its automatic actions. Its status record shows which._::_{count} cases moved without all of their automatic actions. Their status records show which._": ["{count} case moved without all of its automatic actions. Its status record shows which.","{count} cases moved without all of their automatic actions. Their status records show which."],
         "_{count} case needs review_::_{count} cases need review_": ["{count} case needs review","{count} cases need review"],
+        "_{count} case planned (dry run)_::_{count} cases planned (dry run)_": ["{count} case planned (dry run)","{count} cases planned (dry run)"],
         "_{count} case published_::_{count} cases published_": ["{count} case published","{count} cases published"],
         "_{count} case selected · see first what changes_::_{count} cases selected · see first what changes_": ["{count} case selected · see first what changes","{count} cases selected · see first what changes"],
         "_{count} case skipped_::_{count} cases skipped_": ["{count} case skipped","{count} cases skipped"],

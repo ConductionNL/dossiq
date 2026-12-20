@@ -93,6 +93,15 @@ describe('noticeOfTally', () => {
 		)
 	})
 
+	it('names the cases a dry run planned', () => {
+		const notice = publish.noticeOfTally(
+			{ published: 0, review: 0, skipped: 0, planned: 2 },
+			2,
+			2,
+		)
+		expect(notice.text).toBe('0 cases published, 2 cases planned (dry run)')
+	})
+
 	it('warns when fewer outcomes came back than cases were sent', () => {
 		expect(
 			publish.noticeOfTally({ published: 1, review: 0, skipped: 0 }, 3, 1)

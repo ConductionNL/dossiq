@@ -522,6 +522,10 @@
             "{count} case needs review",
             "{count} cases need review"
         ],
+        "_{count} case planned (dry run)_::_{count} cases planned (dry run)_": [
+            "{count} case planned (dry run)",
+            "{count} cases planned (dry run)"
+        ],
         "_{count} case published_::_{count} cases published_": [
             "{count} case published",
             "{count} cases published"
@@ -15175,6 +15179,7 @@
         "{count} case": "{count} case",
         "{count} case moved without all of its automatic actions. Its status record shows which.": "{count} case moved without all of its automatic actions. Its status record shows which.",
         "{count} case needs review": "{count} case needs review",
+        "{count} case planned (dry run)": "{count} case planned (dry run)",
         "{count} case published": "{count} case published",
         "{count} case selected": "{count} case selected",
         "{count} case selected · see first what changes": "{count} case selected · see first what changes",
@@ -15184,6 +15189,7 @@
         "{count} cases in selection": "{count} cases in selection",
         "{count} cases moved without all of their automatic actions. Their status records show which.": "{count} cases moved without all of their automatic actions. Their status records show which.",
         "{count} cases need review": "{count} cases need review",
+        "{count} cases planned (dry run)": "{count} cases planned (dry run)",
         "{count} cases published": "{count} cases published",
         "{count} cases selected": "{count} cases selected",
         "{count} cases selected · see first what changes": "{count} cases selected · see first what changes",
