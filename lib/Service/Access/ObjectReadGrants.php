@@ -210,13 +210,12 @@ class ObjectReadGrants {
 		$kept = [];
 		$revoked = 0;
 		foreach ($sharing->listGrants($object) as $grant) {
-			if ((string)($grant['type'] ?? '') !== 'user' || ($grant['inherited'] ?? false) === true) {
+			if ($this->isOwnUserGrant(grant: $grant) === false) {
 				continue;
 			}
 
 			$user = (string)($grant['sharedWith'] ?? '');
-			$bits = ((int)($grant['permissions'] ?? self::READ) & (self::READ | self::UPDATE));
-			if (($wanted[$user] ?? 0) === $bits && in_array($user, $kept, true) === false) {
+			if (($wanted[$user] ?? 0) === $this->grantBits(grant: $grant) && in_array($user, $kept, true) === false) {
 				$kept[] = $user;
 				continue;
 			}
@@ -227,6 +226,28 @@ class ObjectReadGrants {
 
 		return ['kept' => $kept, 'revoked' => $revoked];
 	}//end revokeOthers()
+
+	/**
+	 * Whether a grant is one this record holds for a user itself, not one it inherits.
+	 *
+	 * @param array<string, mixed> $grant One grant as the sharing service lists it.
+	 *
+	 * @return bool True for an own user grant.
+	 */
+	private function isOwnUserGrant(array $grant): bool {
+		return (string)($grant['type'] ?? '') === 'user' && ($grant['inherited'] ?? false) !== true;
+	}//end isOwnUserGrant()
+
+	/**
+	 * The read and update bits a grant carries; a grant without bits reads.
+	 *
+	 * @param array<string, mixed> $grant One grant as the sharing service lists it.
+	 *
+	 * @return int The permission bits, masked to read and update.
+	 */
+	private function grantBits(array $grant): int {
+		return ((int)($grant['permissions'] ?? self::READ) & (self::READ | self::UPDATE));
+	}//end grantBits()
 
 	/**
 	 * Set the owning group when the record does not already name it.
