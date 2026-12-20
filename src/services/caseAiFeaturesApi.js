@@ -260,11 +260,7 @@ export function whereItRuns(feature) {
  */
 export function groupView(answer) {
 	if (answer === null || answer === undefined) {
-		return {
-			...noGroupView(),
-			state: 'unavailable',
-			reason: t('dossiq', 'The report group could not be read.'),
-		}
+		return unreadGroupView()
 	}
 	if (answer.declared !== true) {
 		return noGroupView()
@@ -273,6 +269,20 @@ export function groupView(answer) {
 		return unavailableGroupView(answer)
 	}
 	return groupedView(answer.group)
+}
+
+/**
+ * The view when the report group could not be read.
+ *
+ * @return {{state: string, count: number, nearDuplicates: Array<object>, reason: string, gate: (string|null)}} The view.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
+ */
+function unreadGroupView() {
+	return {
+		...noGroupView(),
+		state: 'unavailable',
+		reason: t('dossiq', 'The report group could not be read.'),
+	}
 }
 
 /**
