@@ -16,7 +16,7 @@
  * selection that mixes ready and unready cases is safe: the unready ones come
  * back as skipped, with a reason.
  *
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -45,7 +45,7 @@ const OUTCOME_COUNTER = {
  *
  * @param {object} outcome One outcome integriq answered.
  * @return {string} published, review, planned or skipped.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function counterOf(outcome) {
 	const kind =
@@ -59,7 +59,7 @@ function counterOf(outcome) {
  * @param {Array<string>} ids The case ids.
  * @param {number} size The batch size.
  * @return {Array<Array<string>>} The batches, in order.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export function batchesOf(ids, size = PUBLISH_BATCH) {
 	const batches = []
@@ -74,7 +74,7 @@ export function batchesOf(ids, size = PUBLISH_BATCH) {
  *
  * @param {Array<object>} outcomes The outcomes integriq answered.
  * @return {{published: number, review: number, skipped: number, planned: number}} The counts.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export function tallyOutcomes(outcomes) {
 	const tally = { published: 0, review: 0, skipped: 0, planned: 0 }
@@ -90,7 +90,7 @@ export function tallyOutcomes(outcomes) {
  *
  * @param {number} count The count.
  * @return {string} The phrase.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function publishedPhrase(count) {
 	return n('dossiq', '{count} case published', '{count} cases published', count, {
@@ -103,7 +103,7 @@ function publishedPhrase(count) {
  *
  * @param {number} count The count.
  * @return {string} The phrase.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function plannedPhrase(count) {
 	return n(
@@ -120,7 +120,7 @@ function plannedPhrase(count) {
  *
  * @param {number} count The count.
  * @return {string} The phrase.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function reviewPhrase(count) {
 	return n(
@@ -137,7 +137,7 @@ function reviewPhrase(count) {
  *
  * @param {number} count The count.
  * @return {string} The phrase.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function skippedPhrase(count) {
 	return n('dossiq', '{count} case skipped', '{count} cases skipped', count, {
@@ -151,7 +151,7 @@ function skippedPhrase(count) {
  *
  * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
  * @return {Array<string>} The phrases, in order.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export function tallyPhrases(tally) {
 	const { published, planned = 0, review, skipped } = tally
@@ -167,7 +167,7 @@ export function tallyPhrases(tally) {
  * The notice when integriq answered no outcomes at all.
  *
  * @return {object} The notice.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function noticeOfNothing() {
 	return dialogNotice(
@@ -186,7 +186,7 @@ function noticeOfNothing() {
  * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
  * @param {{sent: number, answered: number}} run How many cases were sent and how many outcomes came back.
  * @return {object} The notice.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export function noticeOfTally(tally, run) {
 	if (run.answered === 0) {
@@ -207,7 +207,7 @@ export function noticeOfTally(tally, run) {
  *
  * @param {object} error The axios error.
  * @return {object} The notice.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export function noticeOfError(error) {
 	const status = error?.response?.status
@@ -228,7 +228,7 @@ export function noticeOfError(error) {
  *
  * @param {Array<string>} ids The case ids.
  * @return {Promise<{outcomes: Array<object>, failure: object|null}>} What came back, and the refusal if any.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export async function postBatches(ids) {
 	const url = generateUrl('/apps/integriq/api/issue-tracker/publish')
@@ -254,7 +254,7 @@ export async function postBatches(ids) {
  *
  * @param {{actionId: string, selectedIds: Array<string>, count: number}} scope The selection.
  * @return {Promise<{published: number, review: number, skipped: number, planned: number}|null>} The counts, or null when nothing was sent.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 export async function publishSelectionToGitHub({ selectedIds } = {}) {
 	const ids = idsOf(selectedIds)
@@ -278,7 +278,7 @@ export async function publishSelectionToGitHub({ selectedIds } = {}) {
  *
  * @param {Array<string>|undefined} selectedIds The selection.
  * @return {Array<string>} The ids.
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function idsOf(selectedIds) {
 	return (Array.isArray(selectedIds) ? selectedIds : [])
@@ -292,7 +292,7 @@ function idsOf(selectedIds) {
  * @param {{published: number, review: number, skipped: number, planned: number}} tally The counts.
  * @param {{sent: number, answered: number}} run How many cases were sent and answered.
  * @return {void}
- * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ * @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
  */
 function announceRun(tally, run) {
 	emit('cn:page:notice', { notice: noticeOfTally(tally, run) })

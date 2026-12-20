@@ -1,0 +1,12 @@
+{
+  "id": "7b80a838-7380-5dba-9630-62f481ab062a",
+  "title": "Partnerbesluit",
+  "description": "Partnerbesluit van begin tot gesloten, in de stappen van Jira.",
+  "version": 1,
+  "isActive": true,
+  "isDraft": false,
+  "steps": "[{\"id\":\"6bba96e0-d3d4-505e-86d9-9802459b8883\",\"title\":\"Voorstel opstellen\",\"order\":1,\"isRequired\":true,\"description\":\"Schrijf het voorstel uit.\",\"status\":\"22afb08a-1531-572f-b333-c3a3eec3c4d3\"},{\"id\":\"bcfbf8cf-29db-5ca9-9d04-446b8cf060cf\",\"title\":\"Besluiten\",\"order\":1,\"isRequired\":true,\"description\":\"Leg het voor in het partneroverleg.\",\"status\":\"ec194150-2258-5496-9cae-7d989b04691a\"}]",
+  "transitions": "[{\"id\":\"2f373eaf-809d-5334-ae06-f7388345c1fb\",\"label\":{\"nl\":\"Voorleggen\",\"en\":\"Submit\"},\"guards\":[],\"fromStatus\":\"22afb08a-1531-572f-b333-c3a3eec3c4d3\",\"toStatus\":\"ec194150-2258-5496-9cae-7d989b04691a\",\"automaticActions\":[]},{\"id\":\"46ab3a44-e9db-585b-ba13-7a81cedda3b0\",\"label\":{\"nl\":\"Terug naar concept\",\"en\":\"Back to draft\"},\"guards\":[],\"fromStatus\":\"ec194150-2258-5496-9cae-7d989b04691a\",\"toStatus\":\"22afb08a-1531-572f-b333-c3a3eec3c4d3\",\"automaticActions\":[]},{\"id\":\"19575ad3-5c9c-55ed-83e6-59b0d85930a2\",\"label\":{\"nl\":\"Goedkeuren\",\"en\":\"Approve\"},\"guards\":[],\"fromStatus\":\"ec194150-2258-5496-9cae-7d989b04691a\",\"toStatus\":\"abdad8bb-1c25-5593-aee5-fb92cbfe4069\",\"automaticActions\":[]},{\"id\":\"56711ab0-a375-5681-b764-4a75d1e9c394\",\"label\":{\"nl\":\"Afwijzen\",\"en\":\"Reject\"},\"guards\":[],\"fromStatus\":\"ec194150-2258-5496-9cae-7d989b04691a\",\"toStatus\":\"cc969235-d6f6-50cf-9797-236430cd5ebc\",\"automaticActions\":[]},{\"id\":\"e9a352c3-3652-55ee-a7a8-a708c47943d7\",\"label\":{\"nl\":\"Sluiten\",\"en\":\"Close\"},\"guards\":[],\"fromStatus\":\"abdad8bb-1c25-5593-aee5-fb92cbfe4069\",\"toStatus\":\"082a9b80-7ced-56f7-bdaf-9bafe5660667\",\"automaticActions\":[]},{\"id\":\"0aa6ec7c-92c0-54db-9b22-939f7bc7e063\",\"label\":{\"nl\":\"Sluiten\",\"en\":\"Close\"},\"guards\":[],\"fromStatus\":\"cc969235-d6f6-50cf-9797-236430cd5ebc\",\"toStatus\":\"082a9b80-7ced-56f7-bdaf-9bafe5660667\",\"automaticActions\":[]},{\"id\":\"93d8987e-b0af-534d-a644-d8eba91b7b53\",\"label\":{\"nl\":\"Intrekken\",\"en\":\"Withdraw\"},\"guards\":[],\"fromStatus\":\"22afb08a-1531-572f-b333-c3a3eec3c4d3\",\"toStatus\":\"082a9b80-7ced-56f7-bdaf-9bafe5660667\",\"automaticActions\":[]}]",
+  "caseType": "176d44f4-b235-5397-bdd2-c01a19e12a7c",
+  "lifecycleStatus": "published"
+}
