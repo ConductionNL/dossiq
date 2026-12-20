@@ -33,7 +33,6 @@ namespace OCA\Dossiq\Service\Support;
 
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
-use ReflectionClass;
 
 /**
  * Runs one write as a system operation, or plainly without OpenRegister's context.
@@ -159,15 +158,8 @@ final class SystemOperation {
 	 * @return bool True when the pre-contract static method can be called.
 	 */
 	private function hasLegacy(string $method): bool {
-		if (class_exists(self::CONTEXT) === false) {
-			return false;
-		}
-
-		$reflection = new ReflectionClass(objectOrClass: self::CONTEXT);
-		if ($reflection->hasMethod(name: $method) === false) {
-			return false;
-		}
-
-		return $reflection->getMethod(name: $method)->isStatic() === true;
+		// Since PHP 8 an instance method is not callable as a static pair, so an
+		// OpenRegister with the contract answers false here.
+		return class_exists(self::CONTEXT) === true && is_callable([self::CONTEXT, $method]) === true;
 	}//end hasLegacy()
 }//end class
