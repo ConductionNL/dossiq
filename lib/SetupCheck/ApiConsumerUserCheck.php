@@ -95,13 +95,7 @@ class ApiConsumerUserCheck implements ISetupCheck {
 			return $outcome->warning($this->l10n->t('The OpenRegister API consumers could not be read.'));
 		}
 
-		$without = [];
-		foreach ($consumers as $consumer) {
-			if ($this->hasUsableUser(userId: $consumer->getUserId()) === false) {
-				$without[] = (string)($consumer->getName() ?? $consumer->getId());
-			}
-		}
-
+		$without = $this->namesWithoutUser(consumers: $consumers);
 		if ($without === []) {
 			return $outcome->success($this->l10n->t('Every OpenRegister API consumer runs as a Nextcloud user.'));
 		}
@@ -113,6 +107,24 @@ class ApiConsumerUserCheck implements ISetupCheck {
 			$this->l10n->t('These API consumers have no usable Nextcloud user: %s.', [implode(', ', $without)]).' '.$advice
 		);
 	}//end run()
+
+	/**
+	 * The names of the consumers that cannot run as a Nextcloud user.
+	 *
+	 * @param array $consumers The OpenRegister API consumers.
+	 *
+	 * @return string[] The consumer names, in order.
+	 */
+	private function namesWithoutUser(array $consumers): array {
+		$without = [];
+		foreach ($consumers as $consumer) {
+			if ($this->hasUsableUser(userId: $consumer->getUserId()) === false) {
+				$without[] = (string)($consumer->getName() ?? $consumer->getId());
+			}
+		}
+
+		return $without;
+	}//end namesWithoutUser()
 
 	/**
 	 * Whether the user id names an existing, enabled user.
