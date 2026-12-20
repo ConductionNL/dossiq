@@ -146,28 +146,42 @@ final class ConnectedMessageReader {
 
 		$files = [];
 		foreach ($found as $attachment) {
-			if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
-				continue;
+			$file = self::fileOf(attachment: $attachment);
+			if ($file !== null) {
+				$files[] = $file;
 			}
-
-			$content = (string)$attachment->getContent();
-			if ($content === '') {
-				continue;
-			}
-
-			$name = '';
-			if (method_exists($attachment, 'getName') === true) {
-				$name = (string)$attachment->getName();
-			}
-
-			$type = '';
-			if (method_exists($attachment, 'getType') === true) {
-				$type = (string)$attachment->getType();
-			}
-
-			$files[] = ['name' => $name, 'mimeType' => $type, 'content' => $content];
-		}//end foreach
+		}
 
 		return $files;
 	}//end attachmentFiles()
+
+	/**
+	 * One attachment as a file with its name, type and content, or null without content.
+	 *
+	 * @param mixed $attachment What the mail app returned for one attachment.
+	 *
+	 * @return array{name: string, mimeType: string, content: string}|null The file.
+	 */
+	private static function fileOf(mixed $attachment): ?array {
+		if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
+			return null;
+		}
+
+		$content = (string)$attachment->getContent();
+		if ($content === '') {
+			return null;
+		}
+
+		$name = '';
+		if (method_exists($attachment, 'getName') === true) {
+			$name = (string)$attachment->getName();
+		}
+
+		$type = '';
+		if (method_exists($attachment, 'getType') === true) {
+			$type = (string)$attachment->getType();
+		}
+
+		return ['name' => $name, 'mimeType' => $type, 'content' => $content];
+	}//end fileOf()
 }//end class

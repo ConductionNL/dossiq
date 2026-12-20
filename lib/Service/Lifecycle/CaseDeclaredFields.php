@@ -79,27 +79,45 @@ class CaseDeclaredFields {
 			return null;
 		}
 
-		$names    = $schema;
 		$caseType = $case['caseType'] ?? '';
-		if (is_string($caseType) === true && $caseType !== '') {
-			try {
-				foreach ($this->caseTypes->propertyDefinitionsFor(caseTypeId: $caseType) as $row) {
-					$name = trim((string)($row['name'] ?? ''));
-					if ($name !== '') {
-						$names[] = $name;
-					}
-				}
-			} catch (Throwable $e) {
-				$this->logger?->warning(
-					'Case declared fields: the case type\'s field definitions could not be read, the unknown-field check is skipped',
-					['caseType' => $caseType, 'exception' => $e->getMessage()]
-				);
-				return null;
-			}
+		if (is_string($caseType) === false || $caseType === '') {
+			return array_values(array_unique($schema));
 		}
 
-		return array_values(array_unique($names));
+		$declared = $this->declaredNames(caseType: $caseType);
+		if ($declared === null) {
+			return null;
+		}
+
+		return array_values(array_unique([...$schema, ...$declared]));
 	}//end namesFor()
+
+	/**
+	 * The names of the fields a case type declares, or null when they cannot be read.
+	 *
+	 * @param string $caseType The case type's id.
+	 *
+	 * @return array<int, string>|null The names.
+	 */
+	private function declaredNames(string $caseType): ?array {
+		$names = [];
+		try {
+			foreach ($this->caseTypes->propertyDefinitionsFor(caseTypeId: $caseType) as $row) {
+				$name = trim((string)($row['name'] ?? ''));
+				if ($name !== '') {
+					$names[] = $name;
+				}
+			}
+		} catch (Throwable $e) {
+			$this->logger?->warning(
+				'Case declared fields: the case type\'s field definitions could not be read, the unknown-field check is skipped',
+				['caseType' => $caseType, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		return $names;
+	}//end declaredNames()
 
 	/**
 	 * The case schema's property names from the shipped register.
