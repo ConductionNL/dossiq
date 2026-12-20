@@ -1,5 +1,5 @@
 {
-  "ceiling": 236,
+  "ceiling": 235,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
@@ -60,7 +60,8 @@
     "2026-10-10, openspec/changes/archive/2026-12-04-ai-features-on-the-case-consume-hermiq (REQ-AIC-04): ONE site arrived with ReportGroupingConsumer::readCase, the caller's read of the case whose report group is asked for or placed. It is a read miss: a case the caller cannot read answers null exactly like one that does not exist, the catch logs at info naming the case, and the controller turns null into 404 so the endpoint cannot be used to probe for a case. The ceiling went 259 to 260 for that one site and nothing else.",
     "2026-10-10, openspec/changes/archive/2026-12-10-migrate-committees-to-decidiq (task 3): ONE site arrived with GovernanceBodyReader::ask, the read of a committee back from decidiq over its event seam. It is a degradation: when decidiq's listener throws, the catch logs at warning naming the committee and the reader keeps the local row, because a live committee must not read as gone. The ceiling went up by one for that site and nothing else.",
     "2026-10-10, openspec/changes/archive/2026-10-30-bezwaar-beroep-package: SeedDataService was deleted with the bezwaar seed, which became the bezwaar-beroep package. Its createObject site left with it. The ceiling went down by one for that site and nothing else.",
-    "2026-10-11, openspec/changes/archive/2026-10-30-besluitvorming-package: TemplateBundleSeeder was deleted with the besluitvorming bundles, which became the on-request besluitvorming package (decision 190). Its createObject site left with it. The ceiling went down by one for that site and nothing else."
+    "2026-10-11, openspec/changes/archive/2026-10-30-besluitvorming-package: TemplateBundleSeeder was deleted with the besluitvorming bundles, which became the on-request besluitvorming package (decision 190). Its createObject site left with it. The ceiling went down by one for that site and nothing else.",
+    "2026-12-20, app-dossiq (feature/refactoring): the unit splits of dossiq#10129/#10131 moved three catches into helpers that answered null where the original answered '' or false (SessionMeeting::requestMeeting, ApplicantTermNote::singleUnit, CaseDeadlineMirror::lookFor), which took the live count to 238 against 236. Each catch went back to its caller's own answer ('' or false), so the three entries are gone; with CaseTypeListColumns::setShown no longer swallowing, the ceiling went 236 to 235."
   ],
   "classes": {
     "refusal": "A rule said no. Throw a typed exception and let the controller translate it (ADR-105). Never allowlisted: converting it is the fix.",
@@ -1712,27 +1713,6 @@
       "occurrence": 1,
       "class": "degradation",
       "reason": "`localDelegations()` answers null when the local mandate matrix cannot be read (the fallback when decidiq is not installed); the catch logs at warning. LocalMandates passes the null on, and DecidiqMandates, the delegated-authority guard and the mandate endpoints refuse on it (fail closed), so an unreadable matrix is never read as 'nobody holds a mandate'."
-    },
-    {
-      "file": "lib/Service/Session/SessionMeeting.php",
-      "method": "requestMeeting",
-      "occurrence": 1,
-      "class": "degradation",
-      "reason": "`requestMeeting()` answers null when the decision app's meeting request cannot be dispatched (the app is absent or throws); the catch logs at warning naming the session. The session stays planned without a meeting, so a missing decision app never fails planning a session."
-    },
-    {
-      "file": "lib/Service/Term/ApplicantTermNote.php",
-      "method": "singleUnit",
-      "occurrence": 1,
-      "class": "read-miss",
-      "reason": "`singleUnit()` answers null when the text is not a valid ISO period, the way DateInterval reports a miss; the caller then writes the period in its own words instead."
-    },
-    {
-      "file": "lib/Service/Term/CaseDeadlineMirror.php",
-      "method": "lookFor",
-      "occurrence": 1,
-      "class": "degradation",
-      "reason": "`lookFor()` answers null when the term or the case copy cannot be read; the catch notes the unreadable case. The term itself is saved and is the source: a case whose copy lags is put right by its next save and by the repair step."
     }
   ]
 }
