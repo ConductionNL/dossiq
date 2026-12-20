@@ -256,34 +256,82 @@ final class UploadedDocumentWriter {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
 	private function uploadedRecord(DocumentUpload $upload, UploadedDocumentProfile $profile): array {
-		$fileName = $upload->fileName;
-		$content = $upload->content;
+		return array_merge(
+			$this->describedBy(upload: $upload),
+			$this->registeredBy(upload: $upload),
+			$this->classifiedBy(profile: $profile),
+			['integrity' => $this->integrityOf(upload: $upload)]
+		);
+	}//end uploadedRecord()
+
+	/**
+	 * The name, size, format, author and status of an uploaded document.
+	 *
+	 * @param DocumentUpload $upload The upload: file name, bytes and submitted metadata.
+	 *
+	 * @return array<string, mixed> The described fields.
+	 */
+	private function describedBy(DocumentUpload $upload): array {
 		$metadata = $upload->metadata;
-		$correspondents = $profile->correspondents;
-		$now = date('Y-m-d\TH:i:s');
 
 		return [
-			'title' => (string)($metadata['title'] ?? $fileName),
-			'fileName' => $fileName,
-			'bestandsomvang' => strlen($content),
+			'title' => (string)($metadata['title'] ?? $upload->fileName),
+			'fileName' => $upload->fileName,
+			'bestandsomvang' => strlen($upload->content),
 			'format' => (string)($metadata['format'] ?? 'application/octet-stream'),
-			'vertrouwelijkheidaanduiding' => $profile->classification,
 			'auteur' => (string)($metadata['auteur'] ?? ''),
 			'status' => 'draft',
-			'informatieobjecttype' => $profile->type,
-			'direction' => $profile->direction,
-			'sender' => $correspondents['sender'],
-			'recipients' => $correspondents['recipients'],
+		];
+	}//end describedBy()
+
+	/**
+	 * The keywords, date, source organisation, language and description an upload submitted.
+	 *
+	 * @param DocumentUpload $upload The upload: file name, bytes and submitted metadata.
+	 *
+	 * @return array<string, mixed> The registered fields.
+	 */
+	private function registeredBy(DocumentUpload $upload): array {
+		$metadata = $upload->metadata;
+
+		return [
 			'keywords' => $this->normaliser->keywords(value: ($metadata['keywords'] ?? null)),
 			'creatiedatum' => (string)($metadata['creatiedatum'] ?? date('Y-m-d')),
 			'bronorganisatie' => (string)($metadata['bronorganisatie'] ?? ''),
 			'taal' => (string)($metadata['taal'] ?? 'nld'),
 			'description' => (string)($metadata['description'] ?? $metadata['beschrijving'] ?? ''),
-			'integrity' => [
-				'algorithm' => 'sha256',
-				'value' => hash('sha256', $content),
-				'date' => $now,
-			],
 		];
-	}//end uploadedRecord()
+	}//end registeredBy()
+
+	/**
+	 * The confidentiality, type, direction and correspondents already resolved for an upload.
+	 *
+	 * @param UploadedDocumentProfile $profile The resolved profile.
+	 *
+	 * @return array<string, mixed> The classified fields.
+	 */
+	private function classifiedBy(UploadedDocumentProfile $profile): array {
+		return [
+			'vertrouwelijkheidaanduiding' => $profile->classification,
+			'informatieobjecttype' => $profile->type,
+			'direction' => $profile->direction,
+			'sender' => $profile->correspondents['sender'],
+			'recipients' => $profile->correspondents['recipients'],
+		];
+	}//end classifiedBy()
+
+	/**
+	 * The hash of the uploaded bytes, and when it was taken.
+	 *
+	 * @param DocumentUpload $upload The upload: file name, bytes and submitted metadata.
+	 *
+	 * @return array<string, string> The integrity block.
+	 */
+	private function integrityOf(DocumentUpload $upload): array {
+		return [
+			'algorithm' => 'sha256',
+			'value' => hash('sha256', $upload->content),
+			'date' => date('Y-m-d\TH:i:s'),
+		];
+	}//end integrityOf()
 }//end class
