@@ -58,6 +58,7 @@ under this rule in both register manifests; since `ComplaintService`
 retired (complaints-are-a-case-type 3.2) no app-side table exists for it.
 
 #### Scenario: the complaint declaration mirrors the service table
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testTheComplaintLifecycleNamesOnlyEnumStates (phpunit)
 
 - GIVEN the complaint schema in `dossiq_register.json` and
   `dossiq_mock_register.json`

@@ -228,6 +228,7 @@ calculated field reads aggregations declared at the supplier-level:
   rate (without a separate "rebuild scorecards" job).
 
 #### Scenario: Reviewer scans for the aggregation anti-pattern
+@e2e exclude covered by tests/Unit/Architecture/RemovedSurfacesStayRemovedTest.php::testNoSupplierAggregationServiceIsDeclared (phpunit)
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `class *SupplierPerformanceService*` or
