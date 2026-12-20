@@ -71,31 +71,17 @@ class RoleHolders {
 	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(array $roleKeys, ?DateTimeImmutable $day=null): array {
-		$objectService = $this->settings->getObjectService();
-		$register      = (string)$this->settings->getConfigValue(key: 'register');
-		$schema        = (string)$this->settings->getConfigValue(key: 'medewerker_rol_toewijzing_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
+		$source = $this->assignmentSource();
+		if ($source === null) {
 			return [];
 		}
 
 		$date     = ($day ?? new DateTimeImmutable())->format('Y-m-d');
 		$accounts = [];
 		foreach (array_unique(array_filter($roleKeys, static fn (string $key): bool => $key !== '')) as $key) {
-			try {
-				$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['roleId' => $key]);
-			} catch (Throwable $e) {
-				$this->logger->warning('Dossiq could not read the role assignments: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $key]);
-				throw new RefusedException(
-					rule: 'role-assignments-unreadable',
-					sentence: 'The role assignments could not be read right now.',
-					status: RefusedException::STATUS_INDETERMINATE,
-					previous: $e,
-				);
-			}
-
-			foreach ($rows as $row) {
+			foreach ($this->assignmentsOf(source: $source, key: $key) as $row) {
 				$account = (string)($row['userId'] ?? '');
-				if ($account !== '' && (string)($row['roleId'] ?? '') === $key && $this->validOn(row: $row, date: $date) === true) {
+				if ($account !== '' && $this->validOn(row: $row, date: $date) === true) {
 					$accounts[$account] = true;
 				}
 			}
@@ -103,6 +89,52 @@ class RoleHolders {
 
 		return array_map(strval(...), array_keys($accounts));
 	}//end holdersOf()
+
+	/**
+	 * Where the role assignments live: the object service, register and schema.
+	 *
+	 * @return array{objectService: object, register: string, schema: string}|null Null when not configured.
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function assignmentSource(): ?array {
+		$objectService = $this->settings->getObjectService();
+		$register      = (string)$this->settings->getConfigValue(key: 'register');
+		$schema        = (string)$this->settings->getConfigValue(key: 'medewerker_rol_toewijzing_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
+			return null;
+		}
+
+		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
+	}//end assignmentSource()
+
+	/**
+	 * The assignments that name the role key.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $source Where the assignments live.
+	 * @param string                                                          $key    The role's id or name.
+	 *
+	 * @return array<int, array<string, mixed>> The assignments of that role.
+	 *
+	 * @throws RefusedException When the assignments could not be read (503): not knowing is not "nobody".
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function assignmentsOf(array $source, string $key): array {
+		try {
+			$rows = $this->searchObjectsAsArrays(objectService: $source['objectService'], register: $source['register'], schema: $source['schema'], filters: ['roleId' => $key]);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq could not read the role assignments: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $key]);
+			throw new RefusedException(
+				rule: 'role-assignments-unreadable',
+				sentence: 'The role assignments could not be read right now.',
+				status: RefusedException::STATUS_INDETERMINATE,
+				previous: $e,
+			);
+		}
+
+		return array_filter($rows, static fn (array $row): bool => (string)($row['roleId'] ?? '') === $key);
+	}//end assignmentsOf()
 
 	/**
 	 * Whether an assignment's window holds the day.
