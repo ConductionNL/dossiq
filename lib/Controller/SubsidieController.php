@@ -319,31 +319,32 @@ class SubsidieController extends Controller {
 			return $this->forbidden();
 		}
 
-		$opinion = $this->request->getParam('beoordelingsoordeel', null);
-		$amount = $this->request->getParam('approvedAmount', null);
-
-		$opinionArg = null;
-		if ($opinion !== null) {
-			$opinionArg = (string)$opinion;
-		}
-
-		$amountArg = null;
-		if ($amount !== null) {
-			$amountArg = (float)$amount;
-		}
-
+		[$opinion, $amount] = $this->approvalParams();
 		try {
-			$report = $this->tussenrapportage->approveReport(
-				reportId: $reportId,
-				beoordelingsoordeel: $opinionArg,
-				approvedAmount: $amountArg,
-			);
+			return new JSONResponse($this->tussenrapportage->approveReport(reportId: $reportId, beoordelingsoordeel: $opinion, approvedAmount: $amount));
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
-
-		return new JSONResponse($report);
 	}//end approveTussenrapportage()
+
+	/**
+	 * The opinion and the approved amount the request gives, each null when absent.
+	 *
+	 * @return array{0: string|null, 1: float|null} The opinion and the amount.
+	 */
+	private function approvalParams(): array {
+		$opinion = $this->request->getParam('beoordelingsoordeel', null);
+		$amount = $this->request->getParam('approvedAmount', null);
+		if ($opinion !== null) {
+			$opinion = (string)$opinion;
+		}
+
+		if ($amount !== null) {
+			$amount = (float)$amount;
+		}
+
+		return [$opinion, $amount];
+	}//end approvalParams()
 
 	/**
 	 * Finalise a settlement (auto-triggers terugvordering when overpaid).

@@ -204,23 +204,8 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function markResolved(ConflictResolutionRequest $request, array $data): ConflictResolutionOutcome {
-		$id = $request->id;
-		$resolution = $request->resolution;
-		$userId = $request->userId;
-		$resolvedAt = $this->time->now()->format(DATE_ATOM);
-		try {
-			$this->patchObjectAsArray(
-				objectService: $request->objectService,
-				register: $request->register,
-				schema: self::CONFLICT_SCHEMA,
-				id: $id,
-				changes: ['resolution' => $resolution, 'resolvedBy' => $userId, 'resolvedAt' => $resolvedAt]
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: the conflict record could not be marked resolved',
-				['exception' => $e->getMessage(), 'id' => $id]
-			);
+		$resolved = ['resolution' => $request->resolution, 'resolvedBy' => $request->userId, 'resolvedAt' => $this->time->now()->format(DATE_ATOM)];
+		if ($this->recordResolved(request: $request, resolved: $resolved) === false) {
 			return new ConflictResolutionOutcome(
 				status: Http::STATUS_INTERNAL_SERVER_ERROR,
 				body: ['message' => 'Het conflict kon niet als opgelost worden opgeslagen.']
@@ -229,11 +214,32 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 
 		$this->markQueueRowSynced(request: $request, data: $data);
 
-		return new ConflictResolutionOutcome(
-			status: Http::STATUS_OK,
-			body: ['id' => $id, 'resolution' => $resolution, 'resolvedBy' => $userId, 'resolvedAt' => $resolvedAt]
-		);
+		return new ConflictResolutionOutcome(status: Http::STATUS_OK, body: ['id' => $request->id, ...$resolved]);
 	}//end markResolved()
+
+	/**
+	 * Write the resolution onto the conflict record; a failed write is logged.
+	 *
+	 * @param ConflictResolutionRequest                                    $request  The conflict record and the user's choice.
+	 * @param array{resolution: string, resolvedBy: string, resolvedAt: string} $resolved The resolution, who chose it and when.
+	 *
+	 * @return bool True when the record was written.
+	 */
+	private function recordResolved(ConflictResolutionRequest $request, array $resolved): bool {
+		try {
+			$this->patchObjectAsArray(
+				objectService: $request->objectService,
+				register: $request->register,
+				schema: self::CONFLICT_SCHEMA,
+				id: $request->id,
+				changes: $resolved
+			);
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->error('Dossiq: the conflict record could not be marked resolved', ['exception' => $e->getMessage(), 'id' => $request->id]);
+			return false;
+		}
+	}//end recordResolved()
 
 	/**
 	 * Write the device's values onto the target, after every check.
