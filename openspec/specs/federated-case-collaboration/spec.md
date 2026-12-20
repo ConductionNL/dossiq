@@ -18,6 +18,7 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 - **AND** `internalRiskScore` SHALL NOT appear anywhere in the snapshot or the OR-federation-served response
 
 #### Scenario: Requesting a disallowed field fails loudly
+@e2e exclude covered by tests/Unit/Service/CaseSharingServiceFederationTest.php::testCreateFederatedShareRejectsDisallowedField (phpunit)
 
 - **GIVEN** a case and a handler with access to it
 - **WHEN** the handler requests a federated share including a field not on `FEDERATION_ALLOWED_FIELDS`
@@ -25,6 +26,7 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 - **AND** no `caseFederatedShare` object or OR `FederatedShare` SHALL be created
 
 #### Scenario: The relations mirror is never exposed on a federated payload
+@e2e exclude covered by tests/Unit/Service/CaseSharingServiceFederationTest.php::testSelfAndRelationsCanNeverCrossTheBoundary (phpunit)
 
 - **GIVEN** a case whose OR object carries `@self.relations`
 - **WHEN** a federated share is created, even if `@self` or `relations` is included in the requested field list
@@ -76,6 +78,7 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 @e2e exclude Revocation-status propagation is a same-process check (one DB row read by two code paths), verified by PHPUnit; no distinct browser UI surface beyond the existing "Revoke" action already covered by the wired sharing tab.
 
 #### Scenario: A share whose case cannot be resolved is acted on by nobody
+@e2e exclude covered by tests/Unit/Controller/CaseFederationShareGateGoldenTest.php::testAShareWithoutAResolvableCaseIsNotFound (phpunit)
 
 - **GIVEN** a federated share id that is unknown, cannot be read, or names no case
 - **WHEN** a signed-in user revokes it, posts activity on it or lists its activity
@@ -194,6 +197,7 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 
 
 #### Scenario: A federation audit row is anchored on the case and lands
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testAFederationRowAnchorsOnTheCase and ::testACaseAnchoredRowWithoutACaseIsNotClaimed (phpunit)
 
 - **GIVEN** a federation action on a case, whose `tenantId` names the other organisation's cloud id (or nothing, for a local activity post)
 - **WHEN** its audit entry is emitted

@@ -220,6 +220,7 @@ and what changed. A plan whose review date has passed SHALL be visible as
 due for review.
 
 #### Scenario: A stale plan says it is stale
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CasePlanReviewTest.php::testAPlanPastItsReviewDateIsDue (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a plan whose review date passed last month
@@ -289,6 +290,7 @@ that the caller may change the case the plan (or the goal) belongs to. A write t
 intervention by id SHALL also need the right to change that record's case. A plan without a case SHALL NOT be written.
 
 #### Scenario: A caller who may not change the case writes a family plan
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveGoalIsRefusedWithoutTheRightToChangeTheCase and ::testCloseGoalIsRefusedWithoutTheRightToChangeTheCase and ::testInterventionAndReviewAreRefusedWithoutTheRightToChangeTheCase (phpunit)
 
 - **GIVEN** a family plan of case A and a signed-in user who may not change case A
 - **WHEN** they `POST /api/family-plans/{planId}/goals`, `/interventions` or `/reviews`, or close one of its goals

@@ -56,6 +56,7 @@ own group only. The team's name SHALL stay the role's own name.
 - THEN the answer is the same as before this change
 
 #### Scenario: the kvk team queue
+@e2e exclude covered by tests/Unit/Settings/KvkTeamQueueTest.php::testTeamRegistratieQueueHoldsAllFortyTwoOpenCases (phpunit)
 - GIVEN the `kvk` example set is installed
 - WHEN sanne.verhoeven opens the Werkvoorraad
 - THEN her team is "Team registratie" and its queue covers the groups of all 42 open cases

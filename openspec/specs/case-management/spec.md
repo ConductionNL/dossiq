@@ -1919,6 +1919,7 @@ in `lib/` normalises one. The failure SHALL name `CaseDateNormaliser` and
 the method the author should call instead.
 
 #### Scenario: a new private normaliser fails the build
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testNoPrivateMethodParsesADate (phpunit)
 
 - **GIVEN** a new private method in a service that parses a date string
 - **WHEN** the structural test runs
@@ -1926,6 +1927,7 @@ the method the author should call instead.
 - **AND** the message SHALL name the file, the method and `CaseDateNormaliser`
 
 #### Scenario: a hard-coded zone fails the build
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testNoClassNamesATimeZoneLiteral (phpunit)
 
 - **GIVEN** a new `new DateTimeZone('Europe/Amsterdam')` anywhere in `lib/`
 - **WHEN** the structural test runs
@@ -2278,6 +2280,7 @@ not allow SHALL be refused, and the refusal SHALL name the rule that refused
 it.
 
 #### Scenario: A case type that forbids dividing documents
+@e2e exclude covered by tests/Unit/Service/Cases/CaseSplitExecutorTest.php::testTheCaseTypesRefusalIsThePolicysOwnSentence (phpunit)
 @e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
 
 - **GIVEN** a case type declaring that documents may not be divided
@@ -2547,6 +2550,7 @@ and dossiq SHALL NOT provide one.
 - **THEN** it SHALL be a document on the case
 
 #### Scenario: a capture on a task follows the task
+@e2e exclude covered by tests/Unit/Service/CaseCaptureTest.php::testACaptureOnATaskFollowsTheTaskOntoTheCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** an open task with a capture attached
@@ -2668,6 +2672,7 @@ internal move within the same bestuursorgaan, no message SHALL be sent to
 the applicant.
 
 #### Scenario: the sender is told, per Awb 2:3
+@e2e exclude covered by tests/Unit/Service/DoorzendingNotificationTest.php::testADoorzendingTellsTheApplicant and ::testTheWordingNamesTheDestinationInBothLanguages (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a case handed on as a doorzending
@@ -2708,6 +2713,7 @@ NOT offer to perform work on an externally homed case.
 - **AND** it SHALL offer the link
 
 #### Scenario: dossiq does not pretend to hold the work
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseActsMenuTest.php::testACaseHandledElsewhereGreysTheActsThatDoItsWork (phpunit)
 
 - **GIVEN** an externally homed case
 - **WHEN** a handler opens the lifecycle menu
@@ -3668,6 +3674,7 @@ reader's language. A task is cancelled through the task engine only, behind the 
 - **THEN** the answer carries a success notice titled "Taak Documenten beoordelen afgerond."
 
 #### Scenario: Cancel refused by the engine
+@e2e exclude covered by tests/Unit/Controller/CaseTaskCancelControllerTest.php::testARefusedCancelAnswersWithTheEnginesReason (phpunit)
 
 - **WHEN** a handler cancels a task the engine will not cancel
 - **THEN** the answer is 409 with an error notice titled "Annuleren geweigerd voor <task>:" and the engine's reason as

@@ -218,6 +218,7 @@ account, and the endpoint SHALL answer 202 with `queued: true` and the number wa
 parent SHALL NOT be deletable while any sub-case still names it.
 
 #### Scenario: A parent with many sub-cases is unlinked by a job
+@e2e exclude covered by tests/Unit/Controller/SubCaseUnlinkControllerTest.php::testALargeUnlinkIsQueued and tests/Unit/BackgroundJob/SubCaseUnlinkJobTest.php::testTheRunDetachesTheSubCasesAsTheServiceAccount (phpunit)
 
 - **GIVEN** a parent case with 30 sub-cases and a caller who may handle it
 - **WHEN** the caller asks to unlink its sub-cases

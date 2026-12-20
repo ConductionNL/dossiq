@@ -342,6 +342,7 @@ is set, `caseTypeBreakdown` MUST count only closed cases whose end date is on or
 it is absent, every closed case MUST count, as before. A malformed value MUST be refused with HTTP 400.
 
 #### Scenario: a long case closed long ago no longer sets the average
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/CaseTypeBreakdownTest.php::testBreakdownCountsOnlyCasesClosedOnOrAfterTheDate (phpunit)
 - **GIVEN** a case type with one case closed 516 days ago after 182 days
 - **AND** another case type with two cases closed last week
 - **WHEN** a widget reads the metrics with `breakdownClosedWithin=1m`

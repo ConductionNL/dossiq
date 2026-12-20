@@ -2127,6 +2127,7 @@ Every title and line the Rules tab shows for the case schema's rules SHALL have 
 A package install SHALL read and write the rows it ships past the caller's access check, so a CLI run with no user refreshes a case it shipped earlier. A plain install SHALL still keep a row changed here, and only `--over-local-changes` SHALL let the package's keys replace it.
 
 #### Scenario: jeugdwet 1.12.0 over local changes from occ
+@e2e exclude covered by tests/Unit/Service/PackageRowRefreshAsSystemTest.php::testOverLocalChangesFillsTheKeysThePackageAdded (phpunit)
 
 - **GIVEN** case e0b306d2 was shipped by jeugdwet 1.0.0 without `legalBasis`
 - **WHEN** `occ dossiq:package:install jeugdwet --over-local-changes` runs
@@ -2152,6 +2153,7 @@ The jeugdwet package SHALL give its case type the colour teal.
 `occ dossiq:package:install` SHALL print how many rows already present were refreshed and which were kept.
 
 #### Scenario: jeugdwet over local changes
+@e2e exclude covered by tests/Unit/Command/InstallPackageCommandTest.php::testTheOutputNamesTheRefreshedAndKeptRows (phpunit)
 
 - **THEN** the output reads "2 row(s) refreshed, 1 kept as this instance holds them: c-1"
 
@@ -2160,6 +2162,7 @@ The jeugdwet package SHALL give its case type the colour teal.
 A status type SHALL be able to say it is off the main path (`offPath`), and the case's stages strip SHALL leave such a status out unless the case is in it.
 
 #### Scenario: Melding Jeugdwet
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testTheJeugdwetSideStatusesAreOffThePath (phpunit)
 
 - **THEN** the strip draws Melding ontvangen to Afgehandeld, without Verlenging aangevraagd and Ingetrokken
 
@@ -2287,6 +2290,7 @@ like every other row.
 - THEN the case is written and recorded under the package
 
 #### Scenario: Dates are relative to the install day
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an example row whose `startDate` is `{{date:-3}}`
 - WHEN the package is installed
 - THEN the case's `startDate` is the date three days before the install day
@@ -2299,6 +2303,7 @@ other instance, never asked or "None" chosen, it SHALL install the package
 without them and log one line.
 
 #### Scenario: A production install gets no example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsAreSkippedWithoutTheOptIn (phpunit)
 - GIVEN an instance whose operator chose "None" for example data
 - WHEN a package with an `examples` part is installed
 - THEN the case type is written and the example case is not
@@ -2741,6 +2746,7 @@ version for saved, the status for status entered, the creation for created), and
 change nothing. A rule that adds a task SHALL add it once per case.
 
 #### Scenario: Saved twice
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testAOnceKeyedTaskIsNotAddedTwice (phpunit)
 
 - **GIVEN** the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
 - **WHEN** a case with bouwkosten 150000 is saved, and saved again with another change

@@ -116,6 +116,7 @@ a file link SHALL receive that file and nothing else of the case. Revoking the
 share SHALL revoke every file link it minted.
 
 #### Scenario: One report leaves the dossier, the dossier does not
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testSharedDocumentsMintFileLinks (phpunit)
 
 - **GIVEN** a case carrying four documents
 - **WHEN** the handler shares one of them
@@ -225,6 +226,7 @@ otherwise. A share is revocable by the colleague who created it while it is acti
 answer OpenRegister's refusal as 409 with an error notice.
 
 #### Scenario: Revoke refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testARefusedRevokeAnswersWithANotice (phpunit)
 
 - **GIVEN** a share created by Pieter
 - **WHEN** Anouk revokes it
@@ -232,6 +234,7 @@ answer OpenRegister's refusal as 409 with an error notice.
   wie hem maakte."
 
 #### Scenario: A share of another case
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testAShareOfAnotherCaseIsNotRevoked (phpunit)
 
 - **WHEN** a handler of case A names the id of a share of case B
 - **THEN** the answer is 403 and nothing is revoked

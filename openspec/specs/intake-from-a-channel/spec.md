@@ -82,6 +82,7 @@ names the handle; joining that handle to the person behind it is
 - **AND** no person record SHALL have been created
 
 #### Scenario: A rule that mapped the initiator itself wins
+@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testAMappedInitiatorWins (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a routing rule that maps the initiator's reference itself

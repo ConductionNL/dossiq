@@ -88,6 +88,7 @@ kvk/LpTeamLead draws them: Yusuf Demir 9, Sanne Verhoeven 7, Iris Brouwer 6, Pet
 Lotte de Graaf 3, Noor El Idrissi 2, Thomas Akkerman 2, and 4 without an assignee.
 
 #### Scenario: Ruud opens his start page team caseload
+@e2e exclude covered by tests/Unit/Settings/KvkTeamCaseloadTest.php::testTheOpenCasesAreSpreadAsOnTheBoard (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Ruud Hofstede opens the team lead's start page
@@ -134,6 +135,7 @@ the place, or print another line instead, the location SHALL carry that line.
 - AND the last one is titled "Rooster balie zaterdag 5 december"
 
 #### Scenario: Sanne's work instruction session
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne's appointment "Werkinstructie UBO-opgave 2.3" is read

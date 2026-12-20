@@ -64,6 +64,7 @@ unless the case type says so.
 - **THEN** an ontvangstbevestiging SHALL be sent to the sender
 
 #### Scenario: a case typed at the balie owes nothing
+@e2e exclude covered by tests/Unit/Service/CaseTypeAcknowledgementTest.php::testANonElectronicIntakeOwesNothing and tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypedAtTheBalieIsNotMailed (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case type whose declaration names electronic channels only
@@ -87,6 +88,7 @@ it declares one. It SHALL quote back only what the case type allows the
 citizen to see.
 
 #### Scenario: the citizen learns their kenmerk and their deadline
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testTheMessageCarriesTheKenmerkAndTheDeadline (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case with a bound statutory term
@@ -133,6 +135,7 @@ message SHALL say a message is waiting and SHALL carry no case content.
 - **AND** it SHALL carry no case content
 
 #### Scenario: no recorded choice falls back to the case type's default
+@e2e exclude covered by tests/Unit/Service/CaseTypeAcknowledgementTest.php::testTheCitizensRecordedChannelWins (phpunit)
 
 - **GIVEN** a citizen with no recorded channel choice
 - **WHEN** the acknowledgement is sent
@@ -271,6 +274,7 @@ materialised calculation can fill `startDate` first.
 - **THEN** its `startDate` SHALL stay 2026-10-04
 
 #### Scenario: a receipt known only to the day is not called outside working hours
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testADayOnlyReceiptOnAWorkingDayIsInside (phpunit)
 
 - **GIVEN** a receipt answered as Tuesday 2026-10-06, without a time
 - **WHEN** the working calendar starts the term that same Tuesday
@@ -379,6 +383,7 @@ be recomputed on read.
 - **AND** `receivedOutsideWorkingHours` SHALL be true
 
 #### Scenario: a filing inside the working window starts at once
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testAFilingInsideTheWorkingWeekStartsAtOnce (phpunit)
 @e2e tests/e2e/intake-says-when-the-term-starts.spec.ts
 
 - **GIVEN** the same calendar
@@ -387,6 +392,7 @@ be recomputed on read.
 - **AND** `receivedOutsideWorkingHours` SHALL be false
 
 #### Scenario: the stamp does not move afterwards
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testAStampedCaseIsNotStampedAgain (phpunit)
 
 - **GIVEN** a case filed on a day the calendar later declares a holiday
 - **WHEN** the case is read again
@@ -560,6 +566,7 @@ term was not suspended.
 - **AND** the response to the handler SHALL say the request was not sent and the term was not suspended
 
 #### Scenario: A sent information request stops the clock
+@e2e exclude covered by tests/Unit/Service/RequestInformationSuspendsTest.php::testTheLetterAndThePauseHappenTogether (phpunit)
 - **GIVEN** a running Woo term and a requester reachable by e-mail
 - **WHEN** the handler asks the requester for more information
 - **THEN** the request SHALL go out by e-mail and the term SHALL be suspended from that day
@@ -576,6 +583,7 @@ Every extension of a statutory term SHALL send the same notice, whichever route 
 once per extension.
 
 #### Scenario: The requester is told about the extension
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testExtendingTellsTheRequesterWithTheReason (phpunit)
 - **GIVEN** a Woo case from the portal with a running term
 - **WHEN** the handler extends the term with the reason "Veel documenten van derden, zienswijzen nodig"
 - **THEN** a `portaalBericht` to the requester SHALL carry that reason and the new end date
@@ -597,6 +605,7 @@ once per extension.
 - **AND** a planned or internal term extended the same way SHALL tell nobody
 
 #### Scenario: The requester is told once
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testTheWooRouteDoesNotTellTheRequesterTwice (phpunit)
 
 - **GIVEN** a Woo case from the portal with a running term
 - **WHEN** the handler extends the term
@@ -683,12 +692,14 @@ declare the moment SHALL send nothing. The instance text SHALL go out once per c
 recorded on the case's public timeline.
 
 #### Scenario: the case type's template wins
+@e2e exclude covered by tests/Unit/BackgroundJob/MessageMomentJobTest.php::testATemplateOnTheMomentWinsOverTheInstanceText (phpunit)
 
 - **GIVEN** a case type with an active e-mail template on status-changed that also declares status-changed
 - **WHEN** a case of that type moves to another status
 - **THEN** the template is sent and the instance text is not
 
 #### Scenario: a declared moment without a template
+@e2e exclude covered by tests/Unit/BackgroundJob/MessageMomentJobTest.php::testNoTemplateOnTheMomentAsksForTheInstanceText (phpunit)
 
 - **GIVEN** a case type without a template on status-changed that declares status-changed, switched on
 - **WHEN** a case of that type moves to another status

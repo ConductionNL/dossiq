@@ -221,6 +221,7 @@ typed dates in force.
 - **THEN** the substitution SHALL be active
 
 #### Scenario: No humaniq, no change
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testWithoutHumaniqTypedDatesRule (phpunit)
 
 - **GIVEN** humaniq is not installed
 - **WHEN** the resolver runs

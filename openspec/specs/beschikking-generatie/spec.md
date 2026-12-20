@@ -464,6 +464,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 **Feature tier**: V1
 
 #### Scenario: A correction is issued as a successor
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testTheNumberedSuccessorFitsTheRealSchema and ::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a beschikking with status `sent` and reference `B-2026-000123`
 - **WHEN** a handler issues a correction
@@ -474,6 +475,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the original SHALL still read `sent`, with its content unchanged
 
 #### Scenario: The original points forward to its successor
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a beschikking that has been replaced by a correction
 - **WHEN** the original is read
@@ -481,6 +483,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** that pointer SHALL be the only field the freeze allows a successor to write on it
 
 #### Scenario: A withdrawal is a successor too
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a signed beschikking a handler must withdraw
 - **WHEN** an intrekkingsbeschikking is issued
@@ -512,6 +515,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** on 1 January the next beschikking of either SHALL be numbered `B-<new year>-000001`
 
 #### Scenario: No number, no beschikking
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testCreateWithoutANumberIs503 (phpunit)
 
 - **GIVEN** the counter cannot be reached
 - **WHEN** a beschikking is composed
@@ -636,6 +640,7 @@ The beschikking schema SHALL declare its states, its permitted transitions, the 
 - **THEN** the write SHALL be refused
 
 #### Scenario: A signed beschikking refuses delete on the register
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** it is deleted through OpenRegister's object API, soft or permanently

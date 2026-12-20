@@ -76,12 +76,14 @@ the location SHALL be saved with `bagCheck` set to `not-checked`.
 - **THEN** the save SHALL go through and the location SHALL carry `bagCheck: checked`
 
 #### Scenario: The BAG does not hold the address
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOnAndNotFoundIsRefused (phpunit)
 
 - **GIVEN** `integration.bag.check` is `on` and integriq answers that the BAG holds no such id
 - **WHEN** the location is saved
 - **THEN** the save SHALL be refused with a message saying the id was not found in the BAG
 
 #### Scenario: No clear answer is a refusal, not a pass
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOnWithoutAnAnswerIsRefusedNotPassed and ::testCheckOnWithASimulatedAnswerIsRefused (phpunit)
 
 - **GIVEN** `integration.bag.check` is `on`
 - **AND** integriq is not installed, PDOK does not answer, the answer is about another object, or the answer is simulated

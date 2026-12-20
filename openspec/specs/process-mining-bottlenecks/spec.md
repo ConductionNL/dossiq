@@ -181,6 +181,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `200 OK`
 
 #### Scenario: A refused reader is told who the page is for
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testARefusalSaysWhoTheReportIsFor (phpunit)
 - **GIVEN** an authenticated user outside the four roles
 - **WHEN** they open the Procesanalyse page
 - **THEN** the reports MUST answer `403` with `Process analysis covers every

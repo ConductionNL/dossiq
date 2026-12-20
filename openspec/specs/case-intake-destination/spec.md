@@ -64,6 +64,7 @@ as a warning. A reference the instance configured itself SHALL still warn.
 `receivedAt`, `termStartsAt` and `receivedOutsideWorkingHours` SHALL be set before the case is saved, so the create result holds them. A case in OpenRegister status `draft` SHALL carry none of them; they SHALL be set on the save that moves the case out of `draft` (decision 180).
 
 #### Scenario: A Sunday request returns its term in the submit response
+@e2e exclude covered by tests/Unit/Listener/IntakeTermStartListenerTest.php::testASundaySubmitCarriesItsTermAndStartsOnTheDayTheTermStarts (phpunit)
 
 - **GIVEN** a request form into case type `omgevingsvergunning` with a processing term of 8 weeks
 - **WHEN** a resident submits it on Sunday 11 October 2026 at 21:40

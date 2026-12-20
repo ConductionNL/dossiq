@@ -114,6 +114,7 @@ is right on the first render.
 - **AND** the case types the user chose MUST stand under My case types
 
 #### Scenario: An administrator brings the full menu back
+@e2e exclude covered by tests/Unit/Service/Settings/MenuStructureTest.php::testTheWordFullBringsTheFullStructureBack and ::testAStoredFullReachesThePage and ::testTheSettingsEndpointAcceptsTheKey (phpunit)
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`

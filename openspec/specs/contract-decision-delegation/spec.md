@@ -186,6 +186,7 @@ lets it run out (`ending`), a rejected or withdrawn one puts it back in force; t
 `decisionOutcome`.
 
 #### Scenario: A renewal request puts the contract under Decision needed
+@e2e exclude covered by tests/Unit/Service/Contract/ContractDecisionRequesterTest.php::testARenewalIsRaisedAndTheContractWaitsOnIt (phpunit)
 
 - **GIVEN** an active contract and decidiq installed
 - **WHEN** a contract manager chooses "Request renewal" on its row

@@ -135,6 +135,7 @@ on the others. The timeline SHALL say, on an entry that has siblings,
 how many other cases carry it.
 
 #### Scenario: a call about three cases lands on three timelines
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testRelatedCasesAreWrittenInOneAct (phpunit)
 
 - **GIVEN** a contact moment logged on a case naming two related cases
 - **WHEN** it is recorded

@@ -40,6 +40,7 @@ returning `INVALID_INPUT` on a malformed value.
 - **AND** no HTTP request MUST be made
 
 #### Scenario: Valid kadastrale aanduiding resolves a parcel
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testKadastraleAanduidingSearchBuildsRequestWithHeadersAndQuery (phpunit)
 
 - **GIVEN** a live adapter bound to a fixture/test endpoint
 - **WHEN** `lookupByKadastraleAanduiding('VBSTD', 'A', '1234')` is called and the endpoint returns

@@ -179,6 +179,7 @@ repoint its existing OpenRegister reader at pipelinq, because a duck-typed
 lookup aimed at a name nothing answers to no-ops silently rather than failing.
 
 #### Scenario: A send to a deceased party is refused with the indicator named
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testEitherSourceRefusing (phpunit)
 
 - **GIVEN** a party carrying a pipelinq indicator that blocks outbound contact
 - **WHEN** dossiq asks whether it may send to that party

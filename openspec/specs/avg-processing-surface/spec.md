@@ -87,6 +87,7 @@ file is ready and unexpired.
 - **AND** the reason SHALL name the withheld objects
 
 #### Scenario: A complete erasure lets the case close
+@e2e exclude covered by tests/Unit/Service/Transitions/ErasureCompletePreconditionTest.php::testACompleteRunLetsTheCaseClose (phpunit)
 
 - **GIVEN** a run the platform reported complete
 - **WHEN** the same move is offered
