@@ -105,7 +105,11 @@ class RoleMandateCeilings {
 	 */
 	private function cellOf(string $role, ?array $known, array $acts): string {
 		$accounts = $this->accountsOf(role: $role, known: $known);
-		$authorities = $accounts === null ? null : $this->heldByAll(accounts: $accounts, acts: $acts);
+		if ($accounts === null) {
+			return $this->l10n->t('Unknown');
+		}
+
+		$authorities = $this->heldByAll(accounts: $accounts, acts: $acts);
 		if ($authorities === null) {
 			return $this->l10n->t('Unknown');
 		}
@@ -164,7 +168,12 @@ class RoleMandateCeilings {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function touching(array $held, array $acts): array {
-		return array_values(array_filter($held, static fn (array $authority): bool => $acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []));
+		return array_values(
+			array_filter(
+				$held,
+				static fn (array $authority): bool => $acts === [] || array_intersect($acts, (array)($authority['acts'] ?? [])) !== []
+			)
+		);
 	}//end touching()
 
 	/**

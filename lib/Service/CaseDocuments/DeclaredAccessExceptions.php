@@ -138,7 +138,12 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 * @return void
 	 */
 	private function restrict(array $record, array $exception): void {
-		$this->files->restrict(fileId: (int)($record['fileId'] ?? 0), users: $exception['users'], groups: $exception['groups'], reason: $exception['reason']);
+		$this->files->restrict(
+			fileId: (int)($record['fileId'] ?? 0),
+			users: $exception['users'],
+			groups: $exception['groups'],
+			reason: $exception['reason']
+		);
 	}//end restrict()
 
 	/**
@@ -152,7 +157,11 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	private function write(array $record, array $exception): void {
 		$last = $this->historyOf(record: $record);
 		$last = end($last);
-		$entry = $this->sameException(left: $last, right: $exception) === true ? null : $this->entry(exception: $exception, last: $last);
+		$entry = null;
+		if ($this->sameException(left: $last, right: $exception) === false) {
+			$entry = $this->entry(exception: $exception, last: $last);
+		}
+
 		$this->readers->save(record: $this->withEntry(record: $record, entry: $entry));
 	}//end write()
 
