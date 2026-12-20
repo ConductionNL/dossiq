@@ -476,13 +476,20 @@ test.describe('docs: admin track', () => {
 		await openAdminSettings(page, 'integriq')
 		await scrollToText(page, /Credential/i)
 		await shoot(page, 'admin', '05-connect-jira-01.png')
-		await clickIfVisible(
-			page,
-			page.getByRole('tab', { name: /Sources|Connections/i }),
-		)
-		await scrollToText(page, /Jira Cloud/i)
-		await shoot(page, 'admin', '05-connect-jira-02.png')
-		await scrollToText(page, /Dry run/i)
-		await shoot(page, 'admin', '05-connect-jira-03.png')
+		// integriq#4937 ships the Jira and Tempo sources disabled, in
+		// Integriq -> Sources. Open each one; nothing is filled in or saved.
+		for (const [name, file] of [
+			[/Jira Cloud/i, '05-connect-jira-02.png'],
+			[/Tempo Cloud/i, '05-connect-jira-03.png'],
+		] as const) {
+			await go(page, '/apps/integriq/sources')
+			await clickIfVisible(page, page.getByText(name))
+			await page
+				.locator('.icon-loading, .loading, [class*="skeleton"]')
+				.first()
+				.waitFor({ state: 'hidden', timeout: 8_000 })
+				.catch(() => {})
+			await shoot(page, 'admin', file)
+		}
 	})
 })
