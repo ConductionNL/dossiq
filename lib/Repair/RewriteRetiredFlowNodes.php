@@ -336,39 +336,67 @@ class RewriteRetiredFlowNodes implements IRepairStep {
 	 * @return void
 	 */
 	private function report(array $change, IOutput $output): void {
-		$label = $change['flow'];
-		$context = ['app' => AppIdentity::APP_ID, 'flow' => $label, 'step' => $change['step'], 'type' => $change['type']];
-
-		if ($change['outcome'] === 'unmappable') {
-			$message = 'Dossiq: flow ' . $label . ', step "' . $change['step'] . '" could not be carried over: '
-				. $change['type'] . ' is retired (' . $change['reason'] . '). Rebuild it in the flow editor; until then the run stops at it.';
-			if (in_array($change['type'], RetiredNodeMap::STILL_RUNS, true) === true) {
-				$message = 'Dossiq: flow ' . $label . ', step "' . $change['step'] . '" could not be carried over: '
-					. $change['type'] . ' is deprecated (' . $change['reason'] . '). It keeps running for one release; rebuild it in the flow editor before then.';
-			}
-
-			$output->warning($message);
-			$this->logger->warning($message, $context);
-			return;
-		}
-
+		$context = ['app' => AppIdentity::APP_ID, 'flow' => $change['flow'], 'step' => $change['step'], 'type' => $change['type']];
 		if ($change['outcome'] === 'replaced') {
-			$message = 'Dossiq: flow ' . $label . ', step "' . $change['step'] . '": ' . $change['type']
-				. ' is now ' . (string)$change['replacement'] . ' (' . $change['reason'] . ').';
+			$message = self::replacedMessage(change: $change);
 			$output->info($message);
 			$this->logger->info($message, $context);
 			return;
 		}
 
-		$message = 'Dossiq: flow ' . $label . ', step "' . $change['step'] . '" removed: ' . $change['type']
+		$message = self::warningMessage(change: $change);
+		$output->warning($message);
+		$this->logger->warning($message, $context);
+	}//end report()
+
+	/**
+	 * The line for a step that was replaced.
+	 *
+	 * @param array<string, mixed> $change The change row, with the flow as `flow`.
+	 *
+	 * @return string The line.
+	 */
+	private static function replacedMessage(array $change): string {
+		return 'Dossiq: flow ' . $change['flow'] . ', step "' . $change['step'] . '": ' . $change['type']
+			. ' is now ' . (string)$change['replacement'] . ' (' . $change['reason'] . ').';
+	}//end replacedMessage()
+
+	/**
+	 * The warning for a step that could not be carried over or was removed.
+	 *
+	 * @param array<string, mixed> $change The change row, with the flow as `flow`.
+	 *
+	 * @return string The warning.
+	 */
+	private static function warningMessage(array $change): string {
+		if ($change['outcome'] === 'unmappable') {
+			return self::unmappableMessage(change: $change);
+		}
+
+		$message = 'Dossiq: flow ' . $change['flow'] . ', step "' . $change['step'] . '" removed: ' . $change['type']
 			. ' is retired and has no replacement (' . $change['reason'] . ').';
 		if ($change['orphaned'] === true) {
 			$message .= ' The step had no next step, so the steps before it now end there; check the flow.';
 		}
 
-		$output->warning($message);
-		$this->logger->warning($message, $context);
-	}//end report()
+		return $message;
+	}//end warningMessage()
+
+	/**
+	 * The warning for a step that could not be carried over: retired, or deprecated and still running.
+	 *
+	 * @param array<string, mixed> $change The change row, with the flow as `flow`.
+	 *
+	 * @return string The warning.
+	 */
+	private static function unmappableMessage(array $change): string {
+		$head = 'Dossiq: flow ' . $change['flow'] . ', step "' . $change['step'] . '" could not be carried over: ' . $change['type'];
+		if (in_array($change['type'], RetiredNodeMap::STILL_RUNS, true) === true) {
+			return $head . ' is deprecated (' . $change['reason'] . '). It keeps running for one release; rebuild it in the flow editor before then.';
+		}
+
+		return $head . ' is retired (' . $change['reason'] . '). Rebuild it in the flow editor; until then the run stops at it.';
+	}//end unmappableMessage()
 
 	/**
 	 * Log every stored `automaticAction` of a retired type, and change none of them.
