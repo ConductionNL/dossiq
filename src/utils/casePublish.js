@@ -86,6 +86,50 @@ export function tallyOutcomes(outcomes) {
 }
 
 /**
+ * The counts as phrases: always the published count, the others only when
+ * there are any. A dry run in integriq answers every ready case as planned.
+ *
+ * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
+ * @return {Array<string>} The phrases, in order.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+export function tallyPhrases(tally) {
+	const { published, planned = 0, review, skipped } = tally
+	const optional = [
+		planned > 0
+			&& n(
+				'dossiq',
+				'{count} case planned (dry run)',
+				'{count} cases planned (dry run)',
+				planned,
+				{ count: planned },
+			),
+		review > 0
+			&& n(
+				'dossiq',
+				'{count} case needs review',
+				'{count} cases need review',
+				review,
+				{ count: review },
+			),
+		skipped > 0
+			&& n(
+				'dossiq',
+				'{count} case skipped',
+				'{count} cases skipped',
+				skipped,
+				{ count: skipped },
+			),
+	]
+	return [
+		n('dossiq', '{count} case published', '{count} cases published', published, {
+			count: published,
+		}),
+		...optional.filter(Boolean),
+	]
+}
+
+/**
  * The notice for a finished run, in the nextcloud-vue A1 shape.
  *
  * @param {{published: number, review: number, skipped: number, planned?: number}} tally The counts.
@@ -106,55 +150,15 @@ export function noticeOfTally(tally, sent, answered) {
 		)
 	}
 
-	const parts = [
-		n(
-			'dossiq',
-			'{count} case published',
-			'{count} cases published',
-			tally.published,
-			{ count: tally.published },
-		),
-	]
-	if (tally.planned > 0) {
-		// A dry run in integriq: nothing was sent, every ready case is planned.
-		parts.push(
-			n(
-				'dossiq',
-				'{count} case planned (dry run)',
-				'{count} cases planned (dry run)',
-				tally.planned,
-				{ count: tally.planned },
-			),
-		)
-	}
-	if (tally.review > 0) {
-		parts.push(
-			n(
-				'dossiq',
-				'{count} case needs review',
-				'{count} cases need review',
-				tally.review,
-				{ count: tally.review },
-			),
-		)
-	}
-	if (tally.skipped > 0) {
-		parts.push(
-			n(
-				'dossiq',
-				'{count} case skipped',
-				'{count} cases skipped',
-				tally.skipped,
-				{ count: tally.skipped },
-			),
-		)
-	}
-
 	const variant =
 		tally.review > 0 || tally.skipped > 0 || answered < sent
 			? 'warning'
 			: 'success'
-	return dialogNotice(variant, t('dossiq', 'Publish to GitHub'), parts.join(', '))
+	return dialogNotice(
+		variant,
+		t('dossiq', 'Publish to GitHub'),
+		tallyPhrases(tally).join(', '),
+	)
 }
 
 /**
@@ -178,6 +182,29 @@ export function noticeOfError(error) {
 }
 
 /**
+ * Send the ids to integriq batch by batch, stopping at the first refusal so a
+ * paused request budget is not hammered by the remaining batches.
+ *
+ * @param {Array<string>} ids The case ids.
+ * @return {Promise<{outcomes: Array<object>, failure: object|null}>} What came back, and the refusal if any.
+ * @spec openspec/changes/issue-case-publish-fields/specs/case-type-packages/spec.md
+ */
+export async function postBatches(ids) {
+	const url = generateUrl('/apps/integriq/api/issue-tracker/publish')
+	const outcomes = []
+	for (const batch of batchesOf(ids)) {
+		try {
+			const response = await axios.post(url, { caseIds: batch })
+			const answered = response?.data?.outcomes
+			outcomes.push(...(Array.isArray(answered) ? answered : []))
+		} catch (error) {
+			return { outcomes, failure: error }
+		}
+	}
+	return { outcomes, failure: null }
+}
+
+/**
  * Bulk-action handler: publish the selected cases as new GitHub issues.
  *
  * Sends the selection to integriq in batches of {@link PUBLISH_BATCH}. A
@@ -196,22 +223,7 @@ export async function publishSelectionToGitHub({ selectedIds } = {}) {
 		return null
 	}
 
-	const url = generateUrl('/apps/integriq/api/issue-tracker/publish')
-	const outcomes = []
-	let failure = null
-	for (const batch of batchesOf(ids)) {
-		try {
-			const response = await axios.post(url, { caseIds: batch })
-			outcomes.push(
-				...(Array.isArray(response?.data?.outcomes)
-					? response.data.outcomes
-					: []),
-			)
-		} catch (error) {
-			failure = error
-			break
-		}
-	}
+	const { outcomes, failure } = await postBatches(ids)
 
 	const tally = tallyOutcomes(outcomes)
 	if (failure !== null && outcomes.length === 0) {
