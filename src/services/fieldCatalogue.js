@@ -52,13 +52,22 @@ function caseTypeOf(row) {
 export function attributesByName(rows) {
 	const byName = new Map()
 	for (const row of Array.isArray(rows) ? rows : []) {
-		const name = String(row?.name ?? '').trim()
-		if (name === '') {
-			continue
+		const name = trimmedNameOf(row)
+		if (name !== '') {
+			byName.set(name, [...(byName.get(name) ?? []), row])
 		}
-		byName.set(name, [...(byName.get(name) || []), row])
 	}
 	return byName
+}
+
+/**
+ * A row's name without surrounding spaces, '' when it has none.
+ *
+ * @param {object} row The propertyDefinition row.
+ * @return {string} The name.
+ */
+function trimmedNameOf(row) {
+	return String(row?.name ?? '').trim()
 }
 
 /**
@@ -88,17 +97,28 @@ export function folderOf(row) {
 export function catalogueEntry(rows) {
 	const row = rows.find((entry) => caseTypeOf(entry) === '') || rows[0]
 	const category = folderOf(row)
-	const title = fieldTitle(row)
 	return {
 		id: idOf(row),
 		name: String(row.name),
-		label: title !== String(row.name ?? '') ? title : String(row.definition || row.name),
+		label: catalogueLabel(row),
 		type: String(row.propertyType ?? ''),
 		typeLabel: fieldKind(row),
 		folderId: category === '' ? undefined : category,
 		usageCount: new Set(rows.map(caseTypeOf).filter((id) => id !== '')).size,
 		row,
 	}
+}
+
+/**
+ * The label a field shows in the catalogue: its title, else its definition,
+ * else its name.
+ *
+ * @param {object} row The field's propertyDefinition row.
+ * @return {string} The label.
+ */
+function catalogueLabel(row) {
+	const title = fieldTitle(row)
+	return title !== String(row.name ?? '') ? title : String(row.definition || row.name)
 }
 
 /**

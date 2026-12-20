@@ -31,6 +31,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
 vi.mock('../../src/registry.js', () => ({ default: {} }))
+const mockFileMailOnCase = vi.fn(() => Promise.resolve())
+vi.mock('../../src/mailCreateDialog/fileMailOnCase.js', () => ({
+	caseTarget: (context, created) => (created?.id ? { id: created.id } : null),
+	fileMailOnCase: (...args) => mockFileMailOnCase(...args),
+}))
 let releaseAnswers
 const mockMailAnswersFor = vi.fn(() => new Promise((resolve) => {
 	releaseAnswers = resolve
@@ -74,6 +79,7 @@ describe('the form schema read before the dialog opens', () => {
 		expect(await prefetchFormSchema(mockStore, { schema: 'case' })).toBeNull()
 		expect(await prefetchFormSchema(mockStore, { register: 'dossiq', schema: '#/components/schemas/case' })).toBeNull()
 		expect(await prefetchFormSchema(mockStore, null)).toBeNull()
+		expect(await prefetchFormSchema(mockStore, { register: 7, schema: 'case' })).toBeNull()
 		expect(mockStore.fetchSchema).not.toHaveBeenCalled()
 	})
 })
@@ -127,6 +133,25 @@ describe('opening New case from a mail', () => {
 		await flushPromises()
 		expect(mockOpenActionForm).toHaveBeenCalledTimes(1)
 		expect(mockOpenActionForm.mock.calls[0][0].preloadedDefinitions).toBeUndefined()
+	})
+
+	it('files the mail on the case the dialog created, and nothing when it closes without one', async () => {
+		mockStore.fetchSchema.mockResolvedValue({ slug: 'case' })
+		mockFileMailOnCase.mockClear()
+		const { openNewCaseDialog } = await import('../../src/mailCreateDialog/openNewCaseDialog.js')
+		const opened = openNewCaseDialog({ initialData: {}, mail: { values: {}, messageId: 42 } })
+		await flushPromises()
+		releaseAnswers({ answers: {}, definitions: null })
+		await expect(opened).resolves.toEqual({ id: 'case-1' })
+		expect(mockFileMailOnCase).toHaveBeenCalledWith({ id: 'case-1' }, 42)
+
+		mockFileMailOnCase.mockClear()
+		mockOpenActionForm.mockResolvedValueOnce(null)
+		const closed = openNewCaseDialog({ initialData: {}, mail: { values: {}, messageId: 42 } })
+		await flushPromises()
+		releaseAnswers({ answers: {}, definitions: null })
+		await expect(closed).resolves.toBeNull()
+		expect(mockFileMailOnCase).not.toHaveBeenCalled()
 	})
 
 	it('resolves with null when the dialog closes without a case', async () => {

@@ -46,20 +46,29 @@ export function transitionParameters(transitionId, comment) {
  */
 export function lifecycleParameters(gesture, fields) {
 	const given = fields || {}
-	const parameters = {
+	return {
 		gesture: gesture || '',
 		reason: (given.reason || '').trim(),
+		...gestureParameters(gesture, given),
 	}
+}
 
+/**
+ * The parameter only one gesture takes: the days a suspension lasts, or the
+ * new end date of an extension.
+ *
+ * @param {string} gesture The gesture.
+ * @param {object} given The dialog's fields.
+ * @return {object} The extra parameters, none for any other gesture.
+ */
+function gestureParameters(gesture, given) {
 	if (gesture === 'suspend') {
-		parameters.days = Number(given.days) || 0
+		return { days: Number(given.days) || 0 }
 	}
-
 	if (gesture === 'extend') {
-		parameters.newEndDate = given.newEndDate || ''
+		return { newEndDate: given.newEndDate || '' }
 	}
-
-	return parameters
+	return {}
 }
 
 /**

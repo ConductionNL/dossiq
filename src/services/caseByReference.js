@@ -26,6 +26,17 @@ export async function caseIdByReference(reference, sourceSchema = '') {
 	if (byCase || !sourceSchema) {
 		return byCase
 	}
+	return caseIdByMovedRecord(reference, sourceSchema)
+}
+
+/**
+ * The case a moved record names in its `migratedTo`.
+ *
+ * @param {string} reference The moved record's id.
+ * @param {string} sourceSchema The schema the record is kept in.
+ * @return {Promise<string>} The case id, or '' when the lookup failed.
+ */
+async function caseIdByMovedRecord(reference, sourceSchema) {
 	try {
 		const { data } = await axios.get(
 			generateUrl(`/apps/openregister/api/objects/dossiq/${encodeURIComponent(sourceSchema)}/${encodeURIComponent(reference)}`),

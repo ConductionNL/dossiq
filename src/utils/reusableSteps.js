@@ -45,7 +45,7 @@ export function deleteRefusalText(answer, name) {
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  */
 export async function deleteReusableStep({ item }, confirmFn = (question) => window.confirm(question)) {
-	const id = String(item?.id ?? item?.['@self']?.id ?? '')
+	const id = stepIdOf(item)
 	if (id === '') {
 		return false
 	}
@@ -53,6 +53,27 @@ export async function deleteReusableStep({ item }, confirmFn = (question) => win
 	if (!confirmFn(t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, { escape: false }))) {
 		return false
 	}
+	return deleteConfirmedStep(id, name)
+}
+
+/**
+ * The id of a step row: its own, else its `@self` id; '' without one.
+ *
+ * @param {object} item The row.
+ * @return {string} The id.
+ */
+function stepIdOf(item) {
+	return String(item?.id ?? item?.['@self']?.id ?? '')
+}
+
+/**
+ * Delete a step the admin confirmed, and say how it went.
+ *
+ * @param {string} id The step's id.
+ * @param {string} name The step's name, for the refusal sentence.
+ * @return {Promise<boolean>} True when it was deleted.
+ */
+async function deleteConfirmedStep(id, name) {
 	try {
 		await deleteStep(id)
 		showSuccess(t('dossiq', 'Step deleted.'))

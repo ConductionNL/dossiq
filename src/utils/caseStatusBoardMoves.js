@@ -56,7 +56,7 @@ async function offeredTransitions(caseId) {
  * @return {Promise<object>} The engine's answer.
  */
 export async function moveCaseStatus({ card, value, toKey }) {
-	const caseId = card?.id ?? card?.['@self']?.id
+	const caseId = cardIdOf(card)
 	const transition = findTransitionToStatus(
 		await offeredTransitions(caseId),
 		value,
@@ -132,8 +132,7 @@ async function postTransition(caseId, transition) {
  * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 export async function caseStatusTargets({ card }) {
-	const caseId = card?.id ?? card?.['@self']?.id
-	const offered = await offeredTransitions(caseId)
+	const offered = await offeredTransitions(cardIdOf(card))
 	const targets = []
 	const seen = new Set()
 	for (const transition of offered) {
@@ -142,15 +141,36 @@ export async function caseStatusTargets({ card }) {
 			continue
 		}
 		seen.add(key)
-		const allowed = !transitionIsBlocked(transition)
-		targets.push({
-			key,
-			allowed,
-			reason: allowed
-				? ''
-				: transitionBlockReason(transition)
-					|| t('dossiq', 'Something is holding this case here.'),
-		})
+		targets.push(targetOf(transition, key))
 	}
 	return targets
+}
+
+/**
+ * The id of the case a card shows.
+ *
+ * @param {object} card The card.
+ * @return {string|undefined} The case id.
+ */
+function cardIdOf(card) {
+	return card?.id ?? card?.['@self']?.id
+}
+
+/**
+ * One column a card may move to, with why it may not when it is blocked.
+ *
+ * @param {object} transition The offered transition.
+ * @param {string} key The status it goes to.
+ * @return {{key: string, allowed: boolean, reason: string}} The target.
+ */
+function targetOf(transition, key) {
+	const allowed = !transitionIsBlocked(transition)
+	return {
+		key,
+		allowed,
+		reason: allowed
+			? ''
+			: transitionBlockReason(transition)
+				|| t('dossiq', 'Something is holding this case here.'),
+	}
 }

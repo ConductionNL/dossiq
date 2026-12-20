@@ -25,9 +25,9 @@ export function collectUnresolved(text, knownNames) {
 	const re = new RegExp(PLACEHOLDER_RE.source, 'g')
 	let m
 	while ((m = re.exec(String(text || ''))) !== null) {
-		if (!known.has(m[1]) && !found.includes(m[1])) {
+		if (!known.has(m[1])) {
 			found.push(m[1])
 		}
 	}
-	return found
+	return [...new Set(found)]
 }

@@ -37,7 +37,7 @@ const {
 	fetchPermissionCatalogue,
 	fetchRoleGrants,
 } = await import('../../src/services/caseAccessApi.js')
-const { evaluateRule, fetchRuleVocabulary, fetchSchemaProperties } = await import('../../src/services/schemaRules.js')
+const { evaluateRule, fetchRuleVocabulary, fetchSchemaProperties, fetchSchemaRules } = await import('../../src/services/schemaRules.js')
 const { actionSentence, caseTypeRuleRow, fetchBlueprintCatalogue, newRuleId } = await import('../../src/services/caseTypeRules.js')
 const { default: formatters } = await import('../../src/services/formatters.js')
 const { approvalMarkerLabel } = await import('../../src/services/approvalMarker.js')
@@ -107,6 +107,16 @@ describe('caseAccessApi reads', () => {
 })
 
 describe('schemaRules reads and trials', () => {
+	it('narrows the rule inventory to a scope, and asks without parameters when there is none', async () => {
+		mockGet.mockResolvedValue({ data: { rules: [{ id: 'r1' }] } })
+
+		expect(await fetchSchemaRules('case', { caseType: 'woo' })).toEqual([{ id: 'r1' }])
+		expect(mockGet).toHaveBeenLastCalledWith('/apps/openregister/api/schemas/case/rules', { params: { 'scope[caseType]': 'woo' } })
+
+		await fetchSchemaRules('case')
+		expect(mockGet).toHaveBeenLastCalledWith('/apps/openregister/api/schemas/case/rules', undefined)
+	})
+
 	it('answers the empty sets for a vocabulary of the wrong shape', async () => {
 		mockGet.mockResolvedValueOnce({ data: { kinds: [{ kind: 'x' }] } })
 

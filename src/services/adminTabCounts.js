@@ -40,14 +40,21 @@ async function countOf(source) {
 		})
 		// Read the body either way: an unread error body keeps the request open.
 		const data = await response.json().catch(() => null)
-		if (!response.ok) {
-			return null
-		}
-		const total = Number(data?.total)
-		return Number.isInteger(total) && total >= 0 ? total : null
+		return response.ok ? totalOf(data) : null
 	} catch {
 		return null
 	}
+}
+
+/**
+ * The list total a response body carries.
+ *
+ * @param {object|null} data The response body.
+ * @return {number|null} The total, or null when it is not a count.
+ */
+function totalOf(data) {
+	const total = Number(data?.total)
+	return Number.isInteger(total) && total >= 0 ? total : null
 }
 
 /**
