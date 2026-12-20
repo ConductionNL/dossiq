@@ -148,15 +148,9 @@ class DocumentSigningRequester {
 	 * @return object The event, as filinq left it.
 	 */
 	private function dispatched(array $request): object {
-		$eventClass      = self::REQUESTED_EVENT;
-		$provenanceClass = self::PROVENANCE;
-		$event           = new $eventClass(
-			provenance: new $provenanceClass(
-				sourceApp: Application::APP_ID,
-				subjectId: $request['subjectId'],
-				externalReference: $request['subjectId'],
-				correlationId: bin2hex(random_bytes(16)),
-			),
+		$eventClass = self::REQUESTED_EVENT;
+		$event      = new $eventClass(
+			provenance: self::provenanceOf(subjectId: $request['subjectId']),
 			subjectLabel: $request['subjectLabel'],
 			documentReference: $request['fileId'],
 			signers: array_map(static fn (string $userId): array => ['userId' => $userId], $request['signerUserIds']),
@@ -166,6 +160,24 @@ class DocumentSigningRequester {
 
 		return $event;
 	}//end dispatched()
+
+	/**
+	 * Where the request comes from: this app, for this subject, under a fresh correlation id.
+	 *
+	 * @param string $subjectId The subject, also the external reference.
+	 *
+	 * @return object
+	 */
+	private static function provenanceOf(string $subjectId): object {
+		$provenanceClass = self::PROVENANCE;
+
+		return new $provenanceClass(
+			sourceApp: Application::APP_ID,
+			subjectId: $subjectId,
+			externalReference: $subjectId,
+			correlationId: bin2hex(random_bytes(16)),
+		);
+	}//end provenanceOf()
 
 	/**
 	 * Filinq's answer, read from the dispatched event.
