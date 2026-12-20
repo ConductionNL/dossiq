@@ -291,7 +291,8 @@ class PackageAdminTabsTest extends TestCase {
 		$this->package('vth', ['adminTab' => ['title' => 'VTH', 'lists' => ['feeRules']]]);
 		$ledger = ['vth' => [['set' => 'vth', 'setVersion' => '1.0.0', 'targetSchema' => 'FeeSchedule', 'targetObject' => 'fee-1']]];
 
-		$tabs = $this->tabs($this->store(ledger: $ledger))->installed();
+		// A read without a schema would land on whatever answers for no config key: it must not be made.
+		$tabs = $this->tabs($this->store(ledger: $ledger, objects: ['' => ['fee-1' => ['title' => 'Not this app\'s']]]))->installed();
 
 		$this->assertSame(['feeRules' => [['id' => 'fee-1', 'title' => '', 'status' => '']]], $tabs[0]['lists']);
 	}//end testAnItemThisAppDoesNotStoreKeepsItsIdWithoutATitle()
