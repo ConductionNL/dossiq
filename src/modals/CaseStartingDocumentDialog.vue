@@ -72,7 +72,7 @@ import {
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import { caseDialog } from '../mixins/caseDialog.js'
-import { resolveCaseId } from '../utils/resolveCaseId.js'
+import { resolveCaseOrObjectId } from '../utils/resolveCaseId.js'
 
 /**
  * Make a new document on the case from a document type's starting file.
@@ -117,7 +117,7 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		resolvedCaseId() {
-			return resolveCaseId(this.caseId, this.$route, ['id', 'objectId'])
+			return resolveCaseOrObjectId(this.caseId, this.$route)
 		},
 	},
 
