@@ -92,6 +92,7 @@ When dossiq sets `startDate` and the term starts on a later day than the request
 A case in OpenRegister status `draft` SHALL NOT get a case number, SHALL NOT be placed in a group of similar reports and SHALL NOT get a case plan. Each SHALL happen once, when the draft is sent, on the event OpenRegister sends for it (decisions 180 and 201). A case created outside `draft` SHALL get all three on its create, as before.
 
 #### Scenario: A draft has no case number until it is sent
+@e2e exclude covered by tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels (phpunit)
 
 - **GIVEN** a resident who saves a request form as a draft
 - **WHEN** the draft case is stored
@@ -104,6 +105,7 @@ A case in OpenRegister status `draft` SHALL NOT get a case number, SHALL NOT be 
 OpenRegister announces a sent draft in one of two ways, and both SHALL give the same result. A listener that sits on both events SHALL do its creation work once per case under either: the case number, the grouping, the case plan, the acknowledgement of receipt and the term binding.
 
 #### Scenario: A sent draft is announced twice and handled once
+@e2e exclude covered by tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels (phpunit)
 
 - **GIVEN** an OpenRegister with decision 227, where a draft's create reaches no created listener and sending it is a created event followed by an activated event for the same object
 - **WHEN** a resident sends a draft case
