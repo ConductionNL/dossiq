@@ -1,0 +1,12 @@
+{
+  "id": "900e8558-a0e8-5340-b005-ee7fdb7255d0",
+  "title": "Epic",
+  "description": "Epic van begin tot gesloten, in de stappen van Jira.",
+  "version": 1,
+  "isActive": true,
+  "isDraft": false,
+  "steps": "[{\"id\":\"000fb2d6-6fec-5a5d-bc9a-37142d3c84be\",\"title\":\"Epic uitwerken\",\"order\":1,\"isRequired\":true,\"description\":\"Beschrijf het doel en de issues eronder.\",\"status\":\"aff92646-7c12-5d98-8e05-52b8f5a860d4\"},{\"id\":\"0b4d91c6-584e-507c-9078-5053f41d744a\",\"title\":\"Issues afronden\",\"order\":1,\"isRequired\":true,\"description\":\"Werk de issues van de epic af.\",\"status\":\"a6e80ca4-9726-5fe8-9e93-e44580110d27\"}]",
+  "transitions": "[{\"id\":\"df52e5e6-fc85-53d7-9c0c-0f9cd34e2994\",\"label\":{\"nl\":\"Starten\",\"en\":\"Start\"},\"guards\":[],\"fromStatus\":\"aff92646-7c12-5d98-8e05-52b8f5a860d4\",\"toStatus\":\"a6e80ca4-9726-5fe8-9e93-e44580110d27\",\"automaticActions\":[]},{\"id\":\"e19c6274-8537-5cfc-a5c7-1a2da7e67d22\",\"label\":{\"nl\":\"Terug naar nieuw\",\"en\":\"Back to new\"},\"guards\":[],\"fromStatus\":\"a6e80ca4-9726-5fe8-9e93-e44580110d27\",\"toStatus\":\"aff92646-7c12-5d98-8e05-52b8f5a860d4\",\"automaticActions\":[]},{\"id\":\"78e8a57c-94a8-5a74-b642-17bed5fc6a7d\",\"label\":{\"nl\":\"Sluiten\",\"en\":\"Close\"},\"guards\":[],\"fromStatus\":\"a6e80ca4-9726-5fe8-9e93-e44580110d27\",\"toStatus\":\"d2319bab-7e7d-564e-90d5-96ff5d17dd73\",\"automaticActions\":[]},{\"id\":\"e45242fd-138f-547d-8c22-68711e6de722\",\"label\":{\"nl\":\"Sluiten\",\"en\":\"Close\"},\"guards\":[],\"fromStatus\":\"aff92646-7c12-5d98-8e05-52b8f5a860d4\",\"toStatus\":\"d2319bab-7e7d-564e-90d5-96ff5d17dd73\",\"automaticActions\":[]}]",
+  "caseType": "703bd5fe-11be-5800-8bdd-ae1b72671b49",
+  "lifecycleStatus": "published"
+}
