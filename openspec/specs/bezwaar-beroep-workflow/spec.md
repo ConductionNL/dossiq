@@ -555,6 +555,7 @@ Bezwaar case type: six weeks (Awb art. 7:10 lid 1), rolled to the next working d
 extension of six weeks.
 
 #### Scenario: A timely objection
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATimelyObjectionIsRegisteredAsTimely (phpunit)
 - **GIVEN** a Woo decision made known on 2026-11-02
 - **WHEN** an objection received on 2026-12-01 is registered
 - **THEN** `isTimely` SHALL be true
