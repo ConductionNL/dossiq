@@ -50,21 +50,32 @@ class AdviceBodyTallies {
 		$answered = [];
 		foreach ($recent as $request) {
 			$closed = $this->closedRequest(request: $request, today: $today);
-			if ($closed === null) {
-				continue;
-			}
-
-			$body = $closed['body'];
-			$answered[$body] ??= ['days' => 0, 'count' => 0, 'onTime' => 0];
-			$answered[$body]['days'] += (new DayCount())->between(from: new DateTimeImmutable($closed['created']), to: new DateTimeImmutable($closed['closed']));
-			$answered[$body]['count']++;
-			if ($closed['deadline'] === '' || $closed['closed'] <= $closed['deadline']) {
-				$answered[$body]['onTime']++;
+			if ($closed !== null) {
+				$answered[$closed['body']] = $this->added(tally: ($answered[$closed['body']] ?? null), closed: $closed);
 			}
 		}
 
 		return $answered;
 	}//end tallies()
+
+	/**
+	 * A body's tally with one more closed request counted in.
+	 *
+	 * @param array{days: int, count: int, onTime: int}|null                               $tally  The tally so far, null for the first.
+	 * @param array{body: string, created: string, closed: string, deadline: string} $closed The closed request.
+	 *
+	 * @return array{days: int, count: int, onTime: int}
+	 */
+	private function added(array|null $tally, array $closed): array {
+		$tally ??= ['days' => 0, 'count' => 0, 'onTime' => 0];
+		$tally['days'] += (new DayCount())->between(from: new DateTimeImmutable($closed['created']), to: new DateTimeImmutable($closed['closed']));
+		$tally['count']++;
+		if ($closed['deadline'] === '' || $closed['closed'] <= $closed['deadline']) {
+			$tally['onTime']++;
+		}
+
+		return $tally;
+	}//end added()
 
 	/**
 	 * The body, creation day, closing day and deadline of a request closed by today; null when it is not.

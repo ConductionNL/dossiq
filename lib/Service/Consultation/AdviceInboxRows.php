@@ -88,12 +88,8 @@ class AdviceInboxRows {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
 	 */
 	public function sortedRows(array $rows, array $query): array {
-		$field = (string)($query['orderField'] ?? '');
-		if ($field === 'latestResponseDate') {
-			$field = 'deadline';
-		}
-
-		if ($field !== '' && $field !== 'deadline' && in_array($field, self::SORTABLE, true) === true) {
+		$field = $this->sortField(query: $query);
+		if ($field !== '') {
 			usort($rows, static fn (array $first, array $second): int => strcmp((string)$first[$field], (string)$second[$field]));
 		}
 
@@ -103,6 +99,22 @@ class AdviceInboxRows {
 
 		return $rows;
 	}//end sortedRows()
+
+	/**
+	 * The row field the query sorts on; empty for the deadline order or a field a reader may not sort on.
+	 *
+	 * @param array<string, mixed> $query `orderField`.
+	 *
+	 * @return string
+	 */
+	private function sortField(array $query): string {
+		$field = (string)($query['orderField'] ?? '');
+		if (in_array($field, self::SORTABLE, true) === true) {
+			return $field;
+		}
+
+		return '';
+	}//end sortField()
 
 	/**
 	 * One page of the rows, with the totals.
@@ -122,13 +134,24 @@ class AdviceInboxRows {
 		$slice = array_slice($rows, ($page - 1) * $limit, $limit);
 
 		return [
-			'results' => array_map(
-				static fn (array $row): array => (['id' => $row['parentCase'], 'consultationId' => $row['id'], 'latestResponseDate' => $row['deadline']] + $row),
-				$slice
-			),
+			'results' => $this->resultsOf(slice: $slice),
 			'total'   => $total,
 			'page'    => $page,
 			'pages'   => $pages,
 		];
 	}//end pageOf()
+
+	/**
+	 * The page's rows with the case and consultation ids and the latest response date put on them.
+	 *
+	 * @param array<int, array<string, mixed>> $slice The rows of one page.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function resultsOf(array $slice): array {
+		return array_map(
+			static fn (array $row): array => (['id' => $row['parentCase'], 'consultationId' => $row['id'], 'latestResponseDate' => $row['deadline']] + $row),
+			$slice
+		);
+	}//end resultsOf()
 }//end class
