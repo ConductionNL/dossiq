@@ -67,6 +67,8 @@ class CaseObjectTypesController extends Controller {
 	 *
 	 * @return JSONResponse `{results: array, total: int}`, or 503 with `error`.
 	 *
+	 * @no-admin-idor-exempt Configuration catalogue of linkable object types: no case or personal data, open to every signed-in user by design.
+	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	#[NoAdminRequired]

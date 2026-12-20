@@ -29,6 +29,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieController;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Service\Grant\TussenrapportageService;
@@ -76,6 +78,20 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 	private SubsidieController $controller;
 
 	/**
+	 * Whether the caller may handle the case of the execution.
+	 *
+	 * @var boolean
+	 */
+	private bool $mayHandle = true;
+
+	/**
+	 * The case the execution belongs to, null when none can be found.
+	 *
+	 * @var string|null
+	 */
+	private ?string $owningCaseId = 'case-1';
+
+	/**
 	 * Set up fixtures.
 	 *
 	 * @return void
@@ -85,6 +101,15 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 		$this->tussenrapportage = $this->createMock(TussenrapportageService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
+		$access = $this->createMock(CaseAccessQuestionInterface::class);
+		$access->method('allowsUserToHandle')->willReturnCallback(
+			fn (string $caseId, string $userId): bool => $this->mayHandle
+		);
+		$resolver = $this->createMock(OwningCaseResolverInterface::class);
+		$resolver->method('resolveAlong')->willReturnCallback(
+			fn (): ?string => $this->owningCaseId
+		);
+
 		$this->controller = new SubsidieController(
 			request: $this->request,
 			subsidyService: $this->createMock(originalClassName: GrantService::class),
@@ -92,6 +117,8 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->createMock(VaststellingService::class),
 			userSession: $this->userSession,
+			caseAccess: $access,
+			owningCase: $resolver,
 		);
 	}//end setUp()
 
@@ -131,6 +158,25 @@ final class SubsidieControllerCreateTussenrapportageTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authenticatie vereist'], $response->getData());
 	}//end testAnonymousCallerIsRejectedAndServiceNeverRuns()
+
+	/**
+	 * A caller who does not handle the case, or an execution with no case, gets a 403.
+	 *
+	 * @return void
+	 */
+	public function testCallerWhoDoesNotHandleTheCaseIsForbidden(): void {
+		$this->authenticate();
+		$this->tussenrapportage->expects($this->never())->method('createExpected');
+
+		$this->mayHandle = false;
+		$refused = $this->controller->createTussenrapportage(uitvoeringId: 'U/2026/1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
+
+		$this->mayHandle = true;
+		$this->owningCaseId = null;
+		$orphan = $this->controller->createTussenrapportage(uitvoeringId: 'U/2026/1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $orphan->getStatus());
+	}//end testCallerWhoDoesNotHandleTheCaseIsForbidden()
 
 	/**
 	 * The report is created and returned with 201.

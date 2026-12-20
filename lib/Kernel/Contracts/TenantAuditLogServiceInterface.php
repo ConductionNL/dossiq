@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface TenantAuditTrailServiceInterface {
+interface TenantAuditLogServiceInterface {
 
 	/**
 	 * Emit an audit-trail entry: write one hash-chained OpenRegister audit row

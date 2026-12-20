@@ -26,6 +26,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -127,7 +128,9 @@ final class CaseRebindControllerTest extends TestCase {
 		}
 
 		$this->session->method('getUser')->willReturn($user);
-		$this->access->method('allowsHandle')->willReturn($mayWrite);
+		if ($mayWrite === false) {
+			$this->access->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
+		}
 	}//end signIn()
 
 	/**

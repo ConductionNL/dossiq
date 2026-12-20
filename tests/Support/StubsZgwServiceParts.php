@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Support;
 
-use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
@@ -116,14 +116,14 @@ trait StubsZgwServiceParts {
 	}//end fieldMappingMock()
 
 	/**
-	 * The ZgwAuditTrail mock the given ZgwService mock answers from auditTrail().
+	 * The ZgwTrailReader mock the given ZgwService mock answers from auditTrail().
 	 *
 	 * @param MockObject $zgw The ZgwService (or interface) mock
 	 *
-	 * @return ZgwAuditTrail&MockObject
+	 * @return ZgwTrailReader&MockObject
 	 */
-	protected function auditOf(MockObject $zgw): ZgwAuditTrail&MockObject {
-		return $this->zgwPart(zgw: $zgw, accessor: 'auditTrail', class: ZgwAuditTrail::class);
+	protected function auditOf(MockObject $zgw): ZgwTrailReader&MockObject {
+		return $this->zgwPart(zgw: $zgw, accessor: 'auditTrail', class: ZgwTrailReader::class);
 	}//end auditOf()
 
 	/**
