@@ -67,15 +67,7 @@ export async function runFeatureOnDocument({
 	documentReference,
 	instruction,
 }) {
-	const reference = String(documentReference ?? '').trim()
-	if (/^\d+$/.test(reference) === false) {
-		throw new AiFeatureRefusal(
-			feature,
-			t('dossiq', 'No document was chosen.'),
-			MISSING_REFERENCE,
-		)
-	}
-
+	const reference = chosenReference(feature, documentReference)
 	const url = generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', {
 		slug: feature,
 	})
@@ -88,6 +80,27 @@ export async function runFeatureOnDocument({
 	} catch (error) {
 		throw refusalOr(feature, error)
 	}
+}
+
+/**
+ * The chosen document's file id, or the refusal when none was chosen.
+ *
+ * @param {string} feature The feature slug.
+ * @param {string|number|null|undefined} documentReference The reference as given.
+ * @return {string} The file id.
+ * @throws {AiFeatureRefusal} When the reference is not a file id.
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
+ */
+function chosenReference(feature, documentReference) {
+	const reference = String(documentReference ?? '').trim()
+	if (/^\d+$/.test(reference) === false) {
+		throw new AiFeatureRefusal(
+			feature,
+			t('dossiq', 'No document was chosen.'),
+			MISSING_REFERENCE,
+		)
+	}
+	return reference
 }
 
 /**
