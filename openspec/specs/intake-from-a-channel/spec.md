@@ -31,7 +31,6 @@ absence SHALL change nothing else in the app.
 **Feature tier**: MVP
 
 #### Scenario: A form submission becomes a case with its clock running
-@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testARoutedMessageOpensACaseAndAnswersTheSlot and tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testTheStatusComesFromTheCaseType and tests/Unit/Service/Intake/ChannelIntakeChannelValueTest.php::testEveryChannelIdLandsInTheEnum (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** an integriq routing rule that opens a `melding openbare ruimte` for the form submission channel
@@ -83,7 +82,6 @@ names the handle; joining that handle to the person behind it is
 - **AND** no person record SHALL have been created
 
 #### Scenario: A rule that mapped the initiator itself wins
-@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testAMappedInitiatorWins (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a routing rule that maps the initiator's reference itself
@@ -113,7 +111,6 @@ losing one.
 - **AND** the message SHALL be in integriq's review inbox with the reason dossiq gave
 
 #### Scenario: A listener that throws loses nothing
-@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testARefusalIsRecordedOnTheIntakeLogWithItsReason and tests/Unit/Service/Intake/ChannelIntakeRefusalTest.php::testAnUnknownCaseTypeIsRefusedNamingTheRule (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a message whose case type no longer exists
@@ -170,7 +167,6 @@ it cannot recognise again.
 **Feature tier**: MVP
 
 #### Scenario: The same message delivered twice
-@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testASecondDeliveryOpensNoSecondCase and tests/Unit/Service/Intake/ChannelIntakeRefusalTest.php::testASecondDeliveryAnswersTheFirstCase (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a channel message that already opened a case
@@ -204,7 +200,6 @@ message addressed to another app is not taken from it.
 **Feature tier**: MVP
 
 #### Scenario: A mapped assignee is dropped
-@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testAMessageCannotNameTheAssigneeTheStatusOrTheGrants (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a routing rule mapping `assignee`, `status` and `grants` onto the case
@@ -213,7 +208,6 @@ message addressed to another app is not taken from it.
 - **AND** its status SHALL be the one its case type declares
 
 #### Scenario: Another app's message is left alone
-@e2e exclude covered by tests/Unit/Listener/IntakeMessageRoutedListenerTest.php::testAMessageForAnotherAppIsNotAnswered (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a routed message whose rule names a target that is not dossiq's case
