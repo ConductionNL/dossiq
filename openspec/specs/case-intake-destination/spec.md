@@ -71,6 +71,7 @@ as a warning. A reference the instance configured itself SHALL still warn.
 - **AND** the case audit trail holds one create, not a create and an update
 
 #### Scenario: A draft case starts no term
+@e2e exclude covered by tests/Unit/Listener/IntakeTermStartListenerTest.php::testADraftIsNotStampedOnEitherCreateEvent + tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent (phpunit)
 - **GIVEN** a resident who saves a request form as a draft on Friday
 - **WHEN** the case is read
 - **THEN** it is in status `draft` with no `receivedAt` and no `termStartsAt`
@@ -81,6 +82,7 @@ as a warning. A reference the instance configured itself SHALL still warn.
 When dossiq sets `startDate` and the term starts on a later day than the request came in, `startDate` SHALL be the day of `termStartsAt` (decision 181). Sending a draft SHALL set `startDate` again, from the moment it was sent.
 
 #### Scenario: Sending the draft starts the term
+@e2e exclude covered by tests/Unit/Listener/IntakeTermStartListenerTest.php::testSendingADraftStartsTheTermFromTheMomentItWasSent + tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent (phpunit)
 - **GIVEN** that draft, completed and sent on Sunday 11 October 2026 at 21:40
 - **WHEN** the case leaves `draft`
 - **THEN** `receivedAt` is 2026-10-11T21:40 and `termStartsAt` is 2026-10-12
