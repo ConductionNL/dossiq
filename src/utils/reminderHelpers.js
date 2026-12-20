@@ -63,15 +63,23 @@ export function defaultReminderDate(now = new Date()) {
  * @spec openspec/specs/task-management/spec.md
  */
 export function isReminderComplete(form, earliest) {
-	const assignee = String(form?.assignee ?? '').trim()
-	const date = String(form?.date ?? '').trim()
-	const title = String(form?.title ?? '').trim()
-
-	if (assignee === '' || date === '' || title === '') {
+	const date = trimmedField(form, 'date')
+	if (trimmedField(form, 'assignee') === '' || date === '' || trimmedField(form, 'title') === '') {
 		return false
 	}
 
 	return date >= String(earliest ?? '')
+}
+
+/**
+ * One field of the reminder form, trimmed; '' when it is not filled in.
+ *
+ * @param {object} form The reminder form.
+ * @param {string} key The field.
+ * @return {string} The value.
+ */
+function trimmedField(form, key) {
+	return String(form?.[key] ?? '').trim()
 }
 
 /**
