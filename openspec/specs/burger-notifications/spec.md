@@ -274,6 +274,7 @@ materialised calculation can fill `startDate` first.
 - **THEN** its `startDate` SHALL stay 2026-10-04
 
 #### Scenario: a receipt known only to the day is not called outside working hours
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testADayOnlyReceiptOnAWorkingDayIsInside (phpunit)
 
 - **GIVEN** a receipt answered as Tuesday 2026-10-06, without a time
 - **WHEN** the working calendar starts the term that same Tuesday
@@ -691,12 +692,14 @@ declare the moment SHALL send nothing. The instance text SHALL go out once per c
 recorded on the case's public timeline.
 
 #### Scenario: the case type's template wins
+@e2e exclude covered by tests/Unit/BackgroundJob/MessageMomentJobTest.php::testATemplateOnTheMomentWinsOverTheInstanceText (phpunit)
 
 - **GIVEN** a case type with an active e-mail template on status-changed that also declares status-changed
 - **WHEN** a case of that type moves to another status
 - **THEN** the template is sent and the instance text is not
 
 #### Scenario: a declared moment without a template
+@e2e exclude covered by tests/Unit/BackgroundJob/MessageMomentJobTest.php::testNoTemplateOnTheMomentAsksForTheInstanceText (phpunit)
 
 - **GIVEN** a case type without a template on status-changed that declares status-changed, switched on
 - **WHEN** a case of that type moves to another status

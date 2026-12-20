@@ -503,6 +503,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 `GET /api/consultations/bottlenecks` aggregates across every case and SHALL answer only administrators, members of `dossiq-coordinators` and the background service account; any other signed-in user SHALL get 403 before the report is computed, an anonymous caller 401.
 
 #### Scenario: A plain user
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationListAccessTest.php::testTheBottleneckReportIsForCoordinators (phpunit)
 - GIVEN a signed-in user outside those groups
 - THEN the report answers 403
 

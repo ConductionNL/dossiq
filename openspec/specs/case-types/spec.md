@@ -2153,6 +2153,7 @@ The jeugdwet package SHALL give its case type the colour teal.
 `occ dossiq:package:install` SHALL print how many rows already present were refreshed and which were kept.
 
 #### Scenario: jeugdwet over local changes
+@e2e exclude covered by tests/Unit/Command/InstallPackageCommandTest.php::testTheOutputNamesTheRefreshedAndKeptRows (phpunit)
 
 - **THEN** the output reads "2 row(s) refreshed, 1 kept as this instance holds them: c-1"
 
@@ -2161,6 +2162,7 @@ The jeugdwet package SHALL give its case type the colour teal.
 A status type SHALL be able to say it is off the main path (`offPath`), and the case's stages strip SHALL leave such a status out unless the case is in it.
 
 #### Scenario: Melding Jeugdwet
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testTheJeugdwetSideStatusesAreOffThePath (phpunit)
 
 - **THEN** the strip draws Melding ontvangen to Afgehandeld, without Verlenging aangevraagd and Ingetrokken
 
@@ -2744,6 +2746,7 @@ version for saved, the status for status entered, the creation for created), and
 change nothing. A rule that adds a task SHALL add it once per case.
 
 #### Scenario: Saved twice
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testAOnceKeyedTaskIsNotAddedTwice (phpunit)
 
 - **GIVEN** the rule "when saved, if bouwkosten is greater than 100000, add task Toets door constructeur"
 - **WHEN** a case with bouwkosten 150000 is saved, and saved again with another change

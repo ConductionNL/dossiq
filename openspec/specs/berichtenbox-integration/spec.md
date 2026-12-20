@@ -281,6 +281,7 @@ A Berichtenbox send SHALL answer HTTP 400 with `code: provider-not-configured` w
 simulate a send.
 
 #### Scenario: No source
+@e2e exclude covered by tests/Unit/Controller/BerichtenboxControllerContractTest.php::testSendWithoutAProviderAnswersProviderNotConfigured (phpunit)
 
 - **GIVEN** no integriq digital post source is set
 - **WHEN** a handler sends a message

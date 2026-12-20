@@ -226,6 +226,7 @@ otherwise. A share is revocable by the colleague who created it while it is acti
 answer OpenRegister's refusal as 409 with an error notice.
 
 #### Scenario: Revoke refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testARefusedRevokeAnswersWithANotice (phpunit)
 
 - **GIVEN** a share created by Pieter
 - **WHEN** Anouk revokes it

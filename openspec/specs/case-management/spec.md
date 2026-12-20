@@ -2280,6 +2280,7 @@ not allow SHALL be refused, and the refusal SHALL name the rule that refused
 it.
 
 #### Scenario: A case type that forbids dividing documents
+@e2e exclude covered by tests/Unit/Service/Cases/CaseSplitExecutorTest.php::testTheCaseTypesRefusalIsThePolicysOwnSentence (phpunit)
 @e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
 
 - **GIVEN** a case type declaring that documents may not be divided
@@ -2671,6 +2672,7 @@ internal move within the same bestuursorgaan, no message SHALL be sent to
 the applicant.
 
 #### Scenario: the sender is told, per Awb 2:3
+@e2e exclude covered by tests/Unit/Service/DoorzendingNotificationTest.php::testADoorzendingTellsTheApplicant and ::testTheWordingNamesTheDestinationInBothLanguages (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a case handed on as a doorzending
@@ -2711,6 +2713,7 @@ NOT offer to perform work on an externally homed case.
 - **AND** it SHALL offer the link
 
 #### Scenario: dossiq does not pretend to hold the work
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseActsMenuTest.php::testACaseHandledElsewhereGreysTheActsThatDoItsWork (phpunit)
 
 - **GIVEN** an externally homed case
 - **WHEN** a handler opens the lifecycle menu

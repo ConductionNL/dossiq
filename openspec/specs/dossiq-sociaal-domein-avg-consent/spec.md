@@ -231,6 +231,7 @@ receiving organisation may read, and for how long. The share created by the
 hand-off SHALL carry that scope. A share SHALL NOT be created without one.
 
 #### Scenario: The partner sees only what the consent names
+@e2e exclude covered by tests/Unit/Service/PartnerShareScopeTest.php::testTheShareCarriesTheScopeTheConsentNames and ::testNoShareIsWrittenWithoutAConsent (phpunit)
 @e2e tests/e2e/custody-and-handover-of-a-case.spec.ts
 
 - **GIVEN** a consent granting the receiver the care plan and not the medical history
