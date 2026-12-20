@@ -197,6 +197,7 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 
 
 #### Scenario: A federation audit row is anchored on the case and lands
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testAFederationRowAnchorsOnTheCase and ::testACaseAnchoredRowWithoutACaseIsNotClaimed (phpunit)
 
 - **GIVEN** a federation action on a case, whose `tenantId` names the other organisation's cloud id (or nothing, for a local activity post)
 - **WHEN** its audit entry is emitted

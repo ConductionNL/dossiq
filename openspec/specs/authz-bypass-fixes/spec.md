@@ -291,6 +291,7 @@ Omitting the scope MUST be rejected rather than silently widened.
 - **AND** MUST NOT query the audit store
 
 #### Scenario: A user who does not work on the case cannot read its AI decisions
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexRejectsUserWithoutCaseAccess (phpunit)
 
 `AiControllerAuditIndexTest::testAuditIndexRejectsUserWithoutCaseAccess`.
 
