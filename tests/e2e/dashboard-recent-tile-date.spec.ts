@@ -14,7 +14,7 @@
  *   tile shortens it with an ellipsis), and the case number must sit under
  *   the title.
  *
- * @spec openspec/specs/dashboard/spec.md#req-dash-030-the-recently-opened-tile-shows-when-whatever-its-width
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-recently-opened-tile-shows-when-whatever-its-width-req-dash-030
  */
 
 import type { APIRequestContext } from '@playwright/test'
