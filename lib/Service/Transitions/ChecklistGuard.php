@@ -221,34 +221,34 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 	 * @return array{0: array<int, string>, 1: array<int, string>} [ticked, unticked]
 	 */
 	private function labelStates(array $tasks): array {
-		$ticked = [];
-		$unticked = [];
-		foreach ($tasks as $task) {
-			if (is_array($task) === false) {
-				continue;
-			}
+		$states = [[], []];
+		foreach ($this->labelledItems(tasks: $tasks) as [$label, $checked]) {
+			$states[(int)($checked === false)][] = $label;
+		}
 
-			foreach ($this->resolveItems(task: $task) as $item) {
-				$label = '';
-				if (is_array($item) === true) {
-					$label = $this->itemLabel(item: $item);
-				}
-
-				if ($label === '') {
-					continue;
-				}
-
-				if ((bool)($item['checked'] ?? false) === true) {
-					$ticked[] = $label;
-					continue;
-				}
-
-				$unticked[] = $label;
-			}
-		}//end foreach
-
-		return [$ticked, $unticked];
+		return $states;
 	}//end labelStates()
+
+	/**
+	 * Every labelled checklist item of the tasks, with whether it is ticked.
+	 *
+	 * @param array<int, mixed> $tasks The case's tasks.
+	 *
+	 * @return array<int, array{0: string, 1: bool}> The label and whether it is ticked, in order.
+	 */
+	private function labelledItems(array $tasks): array {
+		$labelled = [];
+		foreach (array_filter($tasks, 'is_array') as $task) {
+			foreach (array_filter($this->resolveItems(task: $task), 'is_array') as $item) {
+				$label = $this->itemLabel(item: $item);
+				if ($label !== '') {
+					$labelled[] = [$label, ((bool)($item['checked'] ?? false) === true)];
+				}
+			}
+		}
+
+		return $labelled;
+	}//end labelledItems()
 
 	/**
 	 * Read the checklist items off a task object, tolerating both shapes.
