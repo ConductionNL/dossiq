@@ -71,8 +71,7 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 			return false;
 		}
 
-		$history = $this->historyOf(record: $record);
-		$recorded = $this->sameException(left: end($history), right: $exception);
+		$recorded = $this->recordedIn(record: $record, exception: $exception);
 		$fileNamed = $this->fileToRestrict(fileId: (int)($record['fileId'] ?? 0), recorded: $recorded, before: $before);
 
 		if ($this->quiet(recorded: $recorded, fileNamed: $fileNamed) === true && $this->readersInStep(record: $record) === true) {
@@ -87,6 +86,20 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 
 		return true;
 	}//end apply()
+
+	/**
+	 * Whether the record's history already ends in the exception.
+	 *
+	 * @param array<string, mixed> $record    The document record.
+	 * @param array<string, mixed> $exception The declared exception.
+	 *
+	 * @return bool
+	 */
+	private function recordedIn(array $record, array $exception): bool {
+		$history = $this->historyOf(record: $record);
+
+		return $this->sameException(left: end($history), right: $exception);
+	}//end recordedIn()
 
 	/**
 	 * The exception a saved record declares; null when it declares none or has no id yet.
