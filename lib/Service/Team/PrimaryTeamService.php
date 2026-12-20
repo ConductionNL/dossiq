@@ -295,11 +295,8 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 				continue;
 			}
 
-			$candidates[] = [
-				'groupId' => $group,
-				'name' => trim((string)($role['roleName'] ?? '')),
-				'depth' => $tree->depth(role: $role, byId: $byId),
-			];
+			$name = trim((string)($role['roleName'] ?? ''));
+			$candidates[] = ['groupId' => $group, 'name' => $name, 'depth' => $tree->depth(role: $role, byId: $byId)];
 		}
 
 		return $candidates;
