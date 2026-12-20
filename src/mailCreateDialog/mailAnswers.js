@@ -33,12 +33,22 @@ export async function readMailQuestions(caseType, values) {
 		const response = await axios.get(generateUrl('/apps/openregister/api/objects/dossiq/propertyDefinition'), {
 			params: { caseType, _limit: 100 },
 		})
-		const records = response.data?.results
-		const definitions = Array.isArray(records) ? records : null
-		return { answers: values ? questionAnswersFromMail(definitions || [], values) : {}, definitions }
+		return answersOf(response.data?.results, values)
 	} catch {
 		return { answers: {}, definitions: null }
 	}
+}
+
+/**
+ * The answers the read question records give, and the records themselves.
+ *
+ * @param {Array<object>|undefined} records The question records read.
+ * @param {object|undefined} values The mail's placeholder values.
+ * @return {{answers: object, definitions: Array<object>|null}} The answers and the records.
+ */
+function answersOf(records, values) {
+	const definitions = Array.isArray(records) ? records : null
+	return { answers: values ? questionAnswersFromMail(definitions || [], values) : {}, definitions }
 }
 
 /**
