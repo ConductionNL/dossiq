@@ -582,6 +582,7 @@ refused or the call throws. `withdraw()` SHALL call `record($publicationId, [], 
 - **THEN** no entry SHALL carry any key other than `position` and `grounds`
 
 #### Scenario: A refusal is shown, the publication stands
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testARefusedEntryIsReportedAndThePublicationStands (phpunit)
 - **GIVEN** opencatalogi refuses the entry at position 7 with `unknown-ground`
 - **WHEN** the handler publishes
 - **THEN** the publication SHALL exist, and `withheldRecord.refused` SHALL name position 7, its code and `unknown-ground`

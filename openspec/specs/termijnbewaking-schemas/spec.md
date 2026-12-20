@@ -193,6 +193,7 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testATermEndingOnKoningsdagRunsToTheNextOrdinaryDay (phpunit)
 
 - **GIVEN** a bekendmaking six weeks before 27 April
 - **WHEN** `ObjectionTermDates::computeTermijn()` runs with the roll on
