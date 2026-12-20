@@ -61,6 +61,7 @@ A user in `dossiq-sociaal-domein` SHALL be able to read, create and update indic
 `dossiq-privacy` and `dossiq-sociaal-domein` SHALL be created by the repair step that creates dossiq's other groups, so the authorization names groups the server has.
 
 #### Scenario: Install
+@e2e exclude covered by tests/Unit/Repair/ProvisionAssignedGroupsTest.php::testCreatesEveryMissingAssignedGroupAndSeedsIt and tests/Unit/Service/Access/RolePermissionsTest.php::testTheRoleGroupsAreProvisioned (phpunit)
 
 - **WHEN** dossiq's repair steps run on an instance without the groups
 - **THEN** both groups exist, seeded with the administrators
@@ -75,6 +76,7 @@ assessed. The register SHALL offer to report a breach and to export the listed b
 in-app page offered to holders of the privacy permission; the admin settings SHALL only link to it.
 
 #### Scenario: a privacy officer records a breach
+@e2e exclude covered by tests/Unit/Settings/DataBreachRegisterTest.php::testTheNumberIsIssuedFromItsOwnCounter and tests/Unit/Settings/DataBreachRegisterTest.php::testTheCountAndTheStatus (phpunit)
 
 - **GIVEN** a user with the privacy permission on the data breach register
 - **WHEN** they report a breach with its date, what happened and 12 people affected

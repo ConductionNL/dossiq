@@ -40,6 +40,7 @@ and a deadline.
 - **AND** every case shows its status and its deadline
 
 #### Scenario: The declared deadline agrees with the case type
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtTeamLeadOwnCasesTest.php::testFourOpenCasesOfTheTeamLead (phpunit)
 
 - **GIVEN** a team lead case of the environmental permit case type (term 56 days)
 - **WHEN** the set is checked

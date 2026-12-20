@@ -11,10 +11,12 @@ Ensures the Dossiq backend is covered by automated tests: every PHP service and 
 Every PHP service class in lib/Service/ SHALL have a corresponding PHPUnit test file in tests/Unit/Service/ with at least 3 test methods covering constructor instantiation, main public methods, and error handling.
 
 #### Scenario: ZgwMappingService tests
+@e2e exclude covered by tests/Unit/Service/ZgwMappingServiceTest.php::testGetMappingReturnsNullWhenEmpty and tests/Unit/Service/ZgwMappingServiceTest.php::testGetMappingReturnsDecodedConfig and tests/Unit/Service/ZgwMappingServiceTest.php::testSaveMappingPersistsJson (phpunit)
 - **WHEN** ZgwMappingServiceTest is executed
 - **THEN** it SHALL verify getMapping returns null for missing keys, returns decoded array for valid JSON, and saveMapping persists JSON via IAppConfig
 
 #### Scenario: ZgwPaginationHelper tests
+@e2e exclude covered by tests/Unit/Service/ZgwPaginationHelperTest.php::testSinglePageHasNoNextOrPrevious and tests/Unit/Service/ZgwPaginationHelperTest.php::testFirstPageHasNextButNoPrevious and tests/Unit/Service/ZgwPaginationHelperTest.php::testMiddlePageHasBothNextAndPrevious (phpunit)
 - **WHEN** ZgwPaginationHelperTest is executed
 - **THEN** it SHALL verify wrapResults produces correct ZGW HAL format with count, next, previous, and results fields
 
@@ -29,14 +31,17 @@ Every PHP service class in lib/Service/ SHALL have a corresponding PHPUnit test 
 - **THEN** it SHALL verify the dispatcher delegates to the correct per-register rules service based on zgwApi parameter
 
 #### Scenario: ZgwBrcRulesService tests
+@e2e exclude covered by tests/Unit/Service/ZgwBrcRulesServiceTest.php::testBesluittypeListingTheZaaktypePasses and tests/Unit/Service/ZgwBrcRulesServiceTest.php::testUnrelatedZaaktypeAndBesluittypeAreRefused (phpunit)
 - **WHEN** ZgwBrcRulesServiceTest is executed
 - **THEN** it SHALL verify BRC business rule validation methods return valid/invalid results with appropriate status codes
 
 #### Scenario: ZgwDrcRulesService tests
+@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testCreateDefaultsWithoutContext and tests/Unit/Service/ZgwDrcRulesServiceTest.php::testDraftInformatieobjecttypeIsRefused and tests/Unit/Service/ZgwDrcRulesServiceTest.php::testLockRules (phpunit)
 - **WHEN** ZgwDrcRulesServiceTest is executed
 - **THEN** it SHALL verify DRC business rule validation for document creation and lock validation
 
 #### Scenario: ZgwZtcRulesService tests
+@e2e exclude covered by tests/Unit/Service/ZgwZtcConceptRulesTest.php::testAPublishedTypeRefusesChanges and tests/Unit/Service/ZgwZtcConceptRulesTest.php::testAConceptTypeAcceptsChanges and tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidatePublishFailsWithNoFinalStatus (phpunit)
 - **WHEN** ZgwZtcRulesServiceTest is executed
 - **THEN** it SHALL verify ZTC business rule validation for catalogi resources including concept protection
 
@@ -53,6 +58,7 @@ Every PHP service class in lib/Service/ SHALL have a corresponding PHPUnit test 
 Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit test file in tests/Unit/Controller/ with at least 3 test methods covering constructor, success paths, and error responses.
 
 #### Scenario: DashboardController tests
+@e2e exclude covered by tests/Unit/Controller/DashboardControllerContractTest.php::testPageRendersTheDossiqIndexTemplateAsAUser (phpunit)
 - **WHEN** DashboardControllerTest is executed
 - **THEN** it SHALL verify page() returns a TemplateResponse with the correct template name
 
@@ -70,6 +76,7 @@ Every PHP controller class in lib/Controller/ SHALL have a corresponding PHPUnit
 - **THEN** it SHALL verify settings CRUD operations delegate to SettingsService and return JSONResponse
 
 #### Scenario: ZgwMappingController tests
+@e2e exclude covered by tests/Unit/Controller/ZgwMappingControllerTest.php::testIndexListsTheMappings and tests/Unit/Controller/ZgwMappingControllerTest.php::testShowAnswersTheMappingOrSaysNoneIsConfigured and tests/Unit/Controller/ZgwMappingControllerTest.php::testUpdateSavesTheParametersWithoutTheRouteKeys (phpunit)
 - **WHEN** ZgwMappingControllerTest is executed
 - **THEN** it SHALL verify index() returns mapping list, show() returns single mapping, and update() persists changes
 

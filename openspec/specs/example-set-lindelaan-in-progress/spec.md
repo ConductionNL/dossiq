@@ -50,6 +50,7 @@ the case (`result`, `decisions`), and the case type's retention facts (`archiveN
 with the decision's tally, and it SHALL carry every case field the archive dialog's facts name. It SHALL NOT be archived.
 
 #### Scenario: The installed set has a closed Woo case ready to archive
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooReadyToArchiveTest.php::testTheCaseIsClosedWithItsRetentionFacts and tests/Unit/Settings/ZuiddrechtWooReadyToArchiveTest.php::testTheResultAndDecisionAreRecordedOnTheCase and tests/Unit/Settings/ZuiddrechtWooReadyToArchiveTest.php::testSevenFinalDocumentsAndTheDecisionsTally (phpunit)
 
 - **GIVEN** the Zuiddrecht example set installed
 - **WHEN** a handler opens "Zaak archiveren" on that case

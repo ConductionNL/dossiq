@@ -60,6 +60,7 @@ The fallback SHALL NOT be treated as a migration-window convenience. decidiq is 
 The `active` flag SHALL be read from whichever source served the committee. `AdvisoryCommitteeService` refuses new bezwaren on an archived committee, so a read that loses `active` starts routing objections to disbanded committees — and, defaulting to available, does so without erroring.
 
 #### Scenario: decidiq absent
+@e2e exclude covered by tests/Unit/Service/Governance/GovernanceBodyReaderTest.php::testEveryOtherAnswerFallsBackToTheLocalRow and tests/Unit/Service/Governance/GovernanceBodyReaderTest.php::testWithoutDecidiqTheLocalRowDecides (phpunit)
 
 - GIVEN an instance without decidiq
 - WHEN a committee is read
@@ -67,6 +68,7 @@ The `active` flag SHALL be read from whichever source served the committee. `Adv
 - AND no error is raised
 
 #### Scenario: The archive gate still holds after migration
+@e2e exclude covered by tests/Unit/Service/Governance/GovernanceBodyReaderTest.php::testACommitteeArchivedInDecidiqRefusesANewReferral (phpunit)
 
 - GIVEN a migrated committee with `active: false`
 - WHEN a new bezwaar is assigned to it

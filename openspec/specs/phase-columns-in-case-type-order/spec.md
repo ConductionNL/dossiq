@@ -12,6 +12,7 @@ another when more case types that have both pass it first. Columns no case type 
 their first-seen order.
 
 #### Scenario: DqProcessAnalysis
+@e2e exclude covered by tests/Unit/Service/ProcessMining/PhaseSummaryTest.php::testColumnsFollowTheCaseTypesFlowOrder (phpunit)
 
 - **GIVEN** Woo-verzoek passing Ontvangst, Beoordeling, Besluit, Verzending and Omgevingsvergunning passing Ontvangst,
   Beoordeling, Advies, Besluit

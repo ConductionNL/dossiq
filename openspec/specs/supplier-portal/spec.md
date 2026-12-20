@@ -591,6 +591,7 @@ concerned, so an instance holding the old slug reaches the import through
 either path.
 
 #### Scenario: The slug is renamed in place
+@e2e exclude covered by tests/Unit/Repair/RenameCollidingSchemaSlugsTest.php::testRenamesTheSlugInPlace (phpunit)
 
 - **GIVEN** an install carrying a dossiq-owned `supplierInvoice` schema
 - **WHEN** the repair step runs

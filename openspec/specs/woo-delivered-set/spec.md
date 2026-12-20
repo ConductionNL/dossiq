@@ -56,6 +56,7 @@ written, or an OpenRegister without the archive handler, SHALL NOT stop the deli
 still record what went out, and re-verification catches a changed file on the case.
 
 #### Scenario: A delivered file cannot be overwritten
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testAFrozenFileRefusesAWrite (phpunit)
 - **GIVEN** a frozen set whose folder holds `002-nota.pdf`, the redaction that went out
 - **WHEN** someone writes new bytes to that file through OpenRegister's files API
 - **THEN** the write SHALL be refused with 409 naming the freeze, and the file SHALL keep the bytes that went out
@@ -67,7 +68,7 @@ still record what went out, and re-verification catches a changed file on the ca
 - **THEN** the write SHALL be refused with the delivered-on sentence and the assessment SHALL be unchanged
 
 #### Scenario: A second delivery is a new set
-@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheSetFrozen (phpunit)
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheSetFrozen and tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheFirstFrozen (phpunit)
 - **GIVEN** a frozen set on a case whose publication was withdrawn
 - **WHEN** the handler publishes again
 - **THEN** a second set SHALL exist with `supersedes` naming the first, and the first SHALL still be frozen with `withdrawnAt` set

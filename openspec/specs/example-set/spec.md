@@ -103,6 +103,7 @@ waiting status, and SHALL give each of their paused statutory terms `pauseWaitin
 - THEN the row of HR-2026-0410 offers "Rappel sturen"
 
 #### Scenario: Only the waiting cases wait on the applicant
+@e2e exclude covered by tests/Unit/Settings/KvkWaitingTermsPausedTest.php::testEachWaitingCaseWaitsOnTheApplicant (phpunit)
 - GIVEN the `kvk` example set
 - WHEN the cases with a filled `pauseWaitingOn` are listed
 - THEN they are exactly HR-2026-0405, HR-2026-0410, HR-2026-0393, HR-2026-0392 and HR-2026-0391

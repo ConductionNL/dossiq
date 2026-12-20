@@ -11,6 +11,7 @@ set's matches as position-addressable spans (`{start, end, category, text}`)
 rather than only scrubbing them in place.
 
 #### Scenario: Text containing a BSN-shaped number is scanned
+@e2e exclude covered by tests/Unit/Service/AiServicePiiDetectionTest.php::testDetectsBsn (phpunit)
 - **GIVEN** text containing a 9-digit number
 - **WHEN** `AiService::detectDeterministicPiiSpans()` is called
 - **THEN** the system MUST return a span with `category: 'bsn'` and correct
@@ -43,6 +44,7 @@ from a redaction-proposal request — it MUST degrade to a rules-only
 proposal with a clear signal (`llmAvailable`, `llmError`).
 
 #### Scenario: Hermiq is unavailable
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testFeatureGateAbsentReturnsRulesOnly and tests/Unit/Service/Redaction/RulesFloorProposalTest.php::testWithoutTheAssistantTheRulesAreTheProposal (phpunit)
 - **GIVEN** Hermiq is not installed/enabled on this instance
 - **WHEN** a redaction proposal is requested for an assessed document
 - **THEN** the system MUST return a proposal containing only the
@@ -50,6 +52,7 @@ proposal with a clear signal (`llmAvailable`, `llmError`).
   `llmAvailable: false`
 
 #### Scenario: Hermiq's detection call fails
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testHermiqFailureFallsBackToRulesOnly and tests/Unit/Service/Redaction/RulesFloorProposalTest.php::testAFailingAssistantFallsBackToTheRules (phpunit)
 - **GIVEN** Hermiq is available but the detect-pii call raises a coded
   failure (any HTTP status)
 - **WHEN** a redaction proposal is requested
@@ -79,12 +82,14 @@ The system MUST NOT treat a redaction proposal's spans as approved without an ex
 - **AND** no redacted copy MUST be written
 
 #### Scenario: A reviewer rejects a proposal
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testRejectRecordsNoApprovedSpans (phpunit)
 
 - **GIVEN** a `pending_review` redaction proposal
 - **WHEN** an authorized reviewer calls the review endpoint with `decision: 'reject'`
 - **THEN** the system MUST mark the proposal `rejected` with no approved spans
 
 #### Scenario: A decision is attempted on a document with no pending proposal
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testReviewProposalThrowsWhenNoPendingProposal and tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testAReviewedProposalIsNotReviewedAgain (phpunit)
 
 - **GIVEN** a document with no `pending_review` redaction proposal (never requested, or already reviewed)
 - **WHEN** a review decision is submitted
@@ -111,6 +116,7 @@ per-case mutation authorization check every other WOO assessment-mutating
 endpoint uses.
 
 #### Scenario: A non-admin, non-group user requests a redaction proposal
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerTest.php::testProposeRedactionEnforcesCaseMutationAuthorization (phpunit)
 - **GIVEN** a user who is not an admin and not a member of
   `procest-gebruikers`
 - **WHEN** they call the redaction-proposal endpoint for a case
@@ -122,6 +128,7 @@ The system MUST reject a redaction-proposal request for a document that has
 not yet received a disclosure-classification assessment.
 
 #### Scenario: A proposal is requested before the document is assessed
+@e2e exclude covered by tests/Unit/Service/Redaction/AnonymisationAssistTest.php::testUnassessedDocumentIsRejected (phpunit)
 - **GIVEN** a document with no wooAssessment record for the given case
 - **WHEN** a redaction proposal is requested
 - **THEN** the system MUST reject the request and MUST NOT create a
