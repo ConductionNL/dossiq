@@ -50,6 +50,16 @@ class CaseObjectReference implements CaseObjectReferenceInterface {
 	private const CASE_SLUG = 'case';
 
 	/**
+	 * The name that always matches, per settings key: the app id for the register, the slug for the schema.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIXED_NAMES = [
+		'register'    => AppIdentity::APP_ID,
+		'case_schema' => self::CASE_SLUG,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService The configured register and case schema.
@@ -73,30 +83,29 @@ class CaseObjectReference implements CaseObjectReferenceInterface {
 	public function isCase(?string $register, ?string $schema): bool {
 		$register = strtolower(trim((string)$register));
 		$schema = strtolower(trim((string)$schema));
-		if ($this->names(candidate: $register, key: 'register', fallback: AppIdentity::APP_ID) === false) {
+		if ($this->names(candidate: $register, key: 'register') === false) {
 			return false;
 		}
 
-		return $this->names(candidate: $schema, key: 'case_schema', fallback: self::CASE_SLUG);
+		return $this->names(candidate: $schema, key: 'case_schema');
 	}//end isCase()
 
 	/**
 	 * Whether a non-empty reference names dossiq's configured value under a key, or the fixed fallback name.
 	 *
 	 * @param string $candidate The reference, lower-cased.
-	 * @param string $key       The settings key of the configured value.
-	 * @param string $fallback  The name that always matches.
+	 * @param string $key       The settings key of the configured value ('register' or 'case_schema').
 	 *
 	 * @return bool True when the reference names it.
 	 */
-	private function names(string $candidate, string $key, string $fallback): bool {
+	private function names(string $candidate, string $key): bool {
 		if ($candidate === '') {
 			return false;
 		}
 
 		$configured = strtolower($this->settingsService->getConfigValue(key: $key));
 
-		return $this->same(candidate: $candidate, configured: $configured) === true || $candidate === $fallback;
+		return $this->same(candidate: $candidate, configured: $configured) === true || $candidate === self::FIXED_NAMES[$key];
 	}//end names()
 
 	/**
