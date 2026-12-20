@@ -23,10 +23,20 @@ const ROLE_STATES = { hidden: 'hidden', readOnly: 'readOnly' }
  * @return {string} The id, or ''.
  */
 function idOf(value) {
-	if (value && typeof value === 'object') {
-		return String(value.id ?? value.uuid ?? '')
+	if (typeof value === 'string') {
+		return value
 	}
-	return typeof value === 'string' ? value : ''
+	return value && typeof value === 'object' ? idOfRow(value) : ''
+}
+
+/**
+ * The id of an expanded reference row: its `id`, else its `uuid`.
+ *
+ * @param {object} row The reference row.
+ * @return {string} The id, or ''.
+ */
+function idOfRow(row) {
+	return String(row.id ?? row.uuid ?? '')
 }
 
 /**
@@ -103,13 +113,23 @@ function labelsOf(properties) {
 	for (const property of properties) {
 		const name = propertyName(property)
 		if (name !== '' && !labels.has(name)) {
-			// A field's title is translatable, so the store answers a language map.
-			const title = resolveTranslatable(property.title ?? '').text
-			labels.set(name, title || name)
+			labels.set(name, labelOf(property, name))
 			order.push(name)
 		}
 	}
 	return { labels, order }
+}
+
+/**
+ * A field's label: its title, else its name. A title is translatable, so the
+ * store answers a language map.
+ *
+ * @param {object} property The property definition.
+ * @param {string} name The field name.
+ * @return {string} The label.
+ */
+function labelOf(property, name) {
+	return resolveTranslatable(property.title ?? '').text || name
 }
 
 /**

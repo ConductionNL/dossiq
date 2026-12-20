@@ -11,10 +11,17 @@
  */
 function referenceId(value) {
 	if (typeof value === 'string') return value.trim()
-	if (value && typeof value === 'object') {
-		return String(value.id || value.uuid || '').trim()
-	}
-	return ''
+	return value && typeof value === 'object' ? idOfRow(value) : ''
+}
+
+/**
+ * The id an expanded reference row carries, its `id` else its `uuid`.
+ *
+ * @param {object} row The expanded reference.
+ * @return {string} The id, or an empty string.
+ */
+function idOfRow(row) {
+	return String(row.id || row.uuid || '').trim()
 }
 
 /**
