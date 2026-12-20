@@ -21,11 +21,13 @@ REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 - **THEN** `case.wooRequest.documentSoorten` MUST hold both values
 
 #### Scenario: An unknown document kind
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testAnAnswerOutsideItsListIsRefusedAndWritesNothing (phpunit)
 - **GIVEN** a request with `documentSoorten` `["geheim"]`
 - **WHEN** `start()` runs
 - **THEN** it MUST refuse with `invalid` and write no case
 
 #### Scenario: Pipelinq without the new fields
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testAConversionWithoutTheNewAnswersCarriesNone (phpunit)
 - **GIVEN** a pipelinq conversion with only `onderwerp`
 - **WHEN** `start()` runs
 - **THEN** the case MUST be opened as today
@@ -76,6 +78,7 @@ from pipelinq alike".
 - **AND** it MUST have two case objects of type `opencatalogi.publication` pointing at those publications
 
 #### Scenario: An employee converts a question
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testAConvertedQuestionOpensTheSameKindOfCase (phpunit)
 - **GIVEN** a ticket asked from a dossier
 - **WHEN** pipelinq calls `start()` with `origin: pipelinq` and the ticket as `originReference`
 - **THEN** the case MUST be the same kind of case, for the same resident, with the dossier's items as case objects
@@ -107,6 +110,7 @@ Implements hydra `openspec/changes/woo-citizen-journey/specs/woo-citizen-journey
 back to that dossier" (the link it comes back by).
 
 #### Scenario: The dossier knows the request
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheDossierRecordsTheCaseOnce (phpunit)
 - **GIVEN** a request started from a dossier
 - **WHEN** the dossier is read
 - **THEN** its `sourceOf` MUST hold the case reference
@@ -149,6 +153,7 @@ The answer to a Woo request that was opened SHALL carry each of its dates (term 
 The Woo request intake SHALL file a new request on the version of the Woo request case type that nothing has superseded, found from the seeded first version along `supersededBy`. A link that cannot be read SHALL end the walk on the last readable version, and a loop SHALL end where it would repeat.
 
 #### Scenario: version 2 is current
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testARequestIsFiledOnTheCurrentVersionOfTheCaseType (phpunit)
 - **GIVEN** version 1 is superseded by version 2
 - **WHEN** a resident sends a request
 - **THEN** the case is filed on version 2
@@ -259,12 +264,14 @@ calling `receive()` with origin `portal-form`.
 - **AND** the case SHALL carry `wooRequest.origin` `portal-form`, `intakeChannel` `website` and `wooRequest.verzoekerEmail` `j@example.nl`
 
 #### Scenario: A request for nothing is refused and stores nothing
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testARequestForNothingIsRefusedAndWritesNothing (phpunit)
 - **GIVEN** answers with an empty `requestedInformation`
 - **WHEN** `receive()` is called
 - **THEN** it SHALL answer `outcome` `refused` with a message saying what is missing, and empty `requestId`, `reference` and `dueAt`
 - **AND** no case SHALL have been written
 
 #### Scenario: The same keys on both sides
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testEveryOutcomeCarriesAllSixKeysAsStrings (phpunit)
 - **GIVEN** opencatalogi's `receiveWooRequest()` docblock return shape `{outcome, requestId, reference, dueAt, message}`
 - **WHEN** dossiq's `receiveWooRequest()` answers any outcome
 - **THEN** every one of those five keys SHALL be present and a string
@@ -298,6 +305,7 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 - **THEN** its text SHALL name the receipt date 2026-11-27 and the due date 2026-12-28, the same `dueAt` the intake answered
 
 #### Scenario: A case without a running term is not reported as armed
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testARefusedTimerIsNotArmed (phpunit)
 - **GIVEN** a term engine that refuses to arm the timer
 - **WHEN** `receive()` writes the case
 - **THEN** it SHALL answer `not-armed` with the case uuid and identifier and an empty `dueAt`
