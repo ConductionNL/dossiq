@@ -47,7 +47,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Email;
 
-use Generator;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
@@ -140,11 +139,11 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 * Lazy on purpose: each row is checked only after the one before it went through the path, so a uid that
 	 * appears twice in one batch is logged once.
 	 *
-	 * @return Generator<int, array<string, mixed>> The rows still to take through the path.
+	 * @return iterable<int, array<string, mixed>> The rows still to take through the path.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	private function unlogged(array $rows, int $accountId, string $mailbox): Generator {
+	private function unlogged(array $rows, int $accountId, string $mailbox): iterable {
 		foreach ($rows as $row) {
 			if ($this->log->findMailEntry(accountId: $accountId, mailbox: $mailbox, uid: (int)($row['uid'] ?? 0)) === null) {
 				yield $row;
