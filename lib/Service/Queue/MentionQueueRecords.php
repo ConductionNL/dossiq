@@ -147,8 +147,26 @@ class MentionQueueRecords {
 	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function openFor(string $userId): array {
+		return array_values(
+			array_filter(
+				$this->rowsOf(userId: $userId),
+				static fn (array $row): bool => (trim((string)($row['acknowledgedAt'] ?? '')) === '')
+			)
+		);
+	}//end openFor()
+
+	/**
+	 * Every mention record of a person, acknowledged or not.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return array<int, array<string, mixed>> The records.
+	 *
+	 * @throws RuntimeException When the records cannot be read.
+	 */
+	private function rowsOf(string $userId): array {
 		try {
-			$rows = $this->searchObjectsAsArrays(
+			return $this->searchObjectsAsArrays(
 				objectService: $this->objects(),
 				register: $this->register(),
 				schema: self::SCHEMA,
@@ -159,14 +177,7 @@ class MentionQueueRecords {
 		} catch (Throwable $e) {
 			throw new RuntimeException($e->getMessage(), 0, $e);
 		}
-
-		return array_values(
-			array_filter(
-				$rows,
-				static fn (array $row): bool => (trim((string)($row['acknowledgedAt'] ?? '')) === '')
-			)
-		);
-	}//end openFor()
+	}//end rowsOf()
 
 	/**
 	 * Stamp a mention as dealt with.
