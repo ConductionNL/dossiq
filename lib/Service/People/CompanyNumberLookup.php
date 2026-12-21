@@ -92,18 +92,35 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 			return ['results' => []];
 		}
 
-		$known = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: self::SCHEMA,
-			filters: ['kvkNumber' => $kvkNumber, '_limit' => 5]
-		);
+		$known = $this->knownCompanies(objectService: $objectService, register: $register, kvkNumber: $kvkNumber);
 		if ($known !== []) {
 			return ['results' => $known];
 		}
 
 		return $this->fromRegistry(objectService: $objectService, register: $register, kvkNumber: $kvkNumber);
 	}//end find()
+
+	/**
+	 * The companies the register already holds under this KvK number.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $register      The register.
+	 * @param string $kvkNumber     The KvK number.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws Throwable When the register cannot be read.
+	 *
+ * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	private function knownCompanies(object $objectService, string $register, string $kvkNumber): array {
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: self::SCHEMA,
+			filters: ['kvkNumber' => $kvkNumber, '_limit' => 5]
+		);
+	}//end knownCompanies()
 
 	/**
 	 * Ask the connected registry, and take a company it knows over into the register.
@@ -237,14 +254,13 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public static function companyOf(array $row): array {
-		$company = [
-			'kvkNumber' => (string)$row['kvkNummer'],
-			'tradeName' => trim((string)($row['naam'] ?? '')),
-		];
-		if ($company['tradeName'] === '') {
-			$company['tradeName'] = $company['kvkNumber'];
+		$kvkNumber = (string)$row['kvkNummer'];
+		$tradeName = trim((string)($row['naam'] ?? ''));
+		if ($tradeName === '') {
+			$tradeName = $kvkNumber;
 		}
 
+		$company = ['kvkNumber' => $kvkNumber, 'tradeName' => $tradeName];
 		if (is_string($row['rechtsvorm'] ?? null) === true && $row['rechtsvorm'] !== '') {
 			$company['legalForm'] = $row['rechtsvorm'];
 		}
