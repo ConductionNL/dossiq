@@ -47,6 +47,8 @@ class DossiqEnsureCommitteeNodeTest extends TestCase {
 	 *
 	 * @var array<string, array<string, mixed>>
 	 */
+	private bool $schemaMissing = false;
+
 	private array $rows = [];
 
 	/**
@@ -147,7 +149,7 @@ class DossiqEnsureCommitteeNodeTest extends TestCase {
 
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($withStore === true ? $objectService : null);
-		$settings->method('getConfigValue')->willReturnCallback(fn (): string => $this->configValue);
+		$settings->method('getConfigValue')->willReturnCallback(fn (string $key): string => $key === 'bezwaaradviescommissie_schema' && $this->schemaMissing === true ? '' : $this->configValue);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -475,6 +477,25 @@ class DossiqEnsureCommitteeNodeTest extends TestCase {
 		$this->node($delegation)->execute(call: new FlowNodeCall(items: $this->items('cmte-1'), config: [], context: []));
 
 	}//end testAnUnconfiguredCommitteeRegisterFails()
+
+
+	/**
+	 * A register without a committee schema is just as unusable as no register.
+	 *
+	 * @return void
+	 */
+	public function testAMissingCommitteeSchemaFailsEvenWithARegister(): void {
+		$this->seed();
+		$this->schemaMissing = true;
+		$delegation = $this->createMock(CommitteeDelegationService::class);
+		$delegation->expects($this->never())->method('ensureGovernanceBody');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The committee register/schema is not configured');
+
+		$this->node($delegation)->execute(call: new FlowNodeCall(items: $this->items('cmte-1'), config: [], context: []));
+
+	}//end testAMissingCommitteeSchemaFailsEvenWithARegister()
 
 
 	/**

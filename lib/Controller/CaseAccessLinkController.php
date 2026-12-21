@@ -155,14 +155,23 @@ class CaseAccessLinkController extends Controller {
 		);
 
 		if ($preview === null) {
-			return new JSONResponse(
-				['success' => false, 'error' => 'Could not show what this link publishes'],
-				Http::STATUS_NOT_FOUND
-			);
+			return $this->noPreview();
 		}
 
 		return new JSONResponse(['success' => true, 'preview' => $preview]);
 	}//end preview()
+
+	/**
+	 * The answer for a link whose preview could not be built.
+	 *
+	 * @return JSONResponse The 404.
+	 */
+	private function noPreview(): JSONResponse {
+		return new JSONResponse(
+			['success' => false, 'error' => 'Could not show what this link publishes'],
+			Http::STATUS_NOT_FOUND
+		);
+	}//end noPreview()
 
 	/**
 	 * Revoke a case link.

@@ -159,9 +159,7 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
      * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function execute(FlowNodeCall $call): array {
-        $items = $call->items;
         $config = $call->config;
-        $context = $call->context;
         // ValidateConfig() only runs when a flow is SAVED; a flow imported or
         // seeded through another path reaches execute() unvalidated. Same shape
         // of defect hermiq's agent node documents, so the same guard.
@@ -170,32 +168,48 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
         $outKey = (string) ($config['output'] ?? 'actionResult');
         $out    = [];
 
-        foreach ($items as $item) {
-            $case   = (array) ($item['json'] ?? []);
-            $result = $this->handler()->handle(
-                actionConfig: $config,
-                case: $case,
-                transitionContext: $context
-            );
-
-            if ($result->succeeded === false) {
-                throw new UnexpectedValueException(
-                    (string) ($result->error ?? $this->l10n->t('The action did not complete.'))
-                );
-            }
-
-            // The handler's own case writes travel with the item, so the NEXT
-            // step's snapshot already carries what this step just stored.
-            // Without this, the document step wrote `besluitDocument` to
-            // storage while the outgoing item still lacked it — and one hop
-            // later a stale snapshot was all the status step had.
-            $item['json'] = array_merge($case, $result->caseChanges, [$outKey => $result->data]);
-            $out[]        = $item;
+        foreach ($call->items as $item) {
+            $out[] = $this->withResult(item: $item, call: $call, outKey: $outKey);
         }//end foreach
 
         return $out;
 
     }//end execute()
+
+    /**
+     * Run the handler on one item and return the item carrying the result.
+     *
+     * @param array        $item   The flow item (its `json` is the case).
+     * @param FlowNodeCall $call   The step config and the run context.
+     * @param string       $outKey The key the handler's data goes under.
+     *
+     * @return array The item, with the handler's case writes and data.
+     *
+     * @throws UnexpectedValueException When the handler reports a failure.
+     */
+    private function withResult(array $item, FlowNodeCall $call, string $outKey): array {
+        $case   = (array) ($item['json'] ?? []);
+        $result = $this->handler()->handle(
+            actionConfig: $call->config,
+            case: $case,
+            transitionContext: $call->context
+        );
+
+        if ($result->succeeded === false) {
+            throw new UnexpectedValueException(
+                (string) ($result->error ?? $this->l10n->t('The action did not complete.'))
+            );
+        }
+
+        // The handler's own case writes travel with the item, so the NEXT
+        // step's snapshot already carries what this step just stored.
+        // Without this, the document step wrote `besluitDocument` to
+        // storage while the outgoing item still lacked it — and one hop
+        // later a stale snapshot was all the status step had.
+        $item['json'] = array_merge($case, $result->caseChanges, [$outKey => $result->data]);
+
+        return $item;
+    }//end withResult()
 
     /**
      * Where this node may be offered.

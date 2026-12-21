@@ -219,14 +219,23 @@ class AppointmentController extends Controller {
 		} catch (\RuntimeException $e) {
 			// No JCC/Qmatic backend is configured (or it cannot be reached): the
 			// availability probe has nothing to ask, which is a 503, not a crash.
-			return new JSONResponse(
-				['success' => false, 'error' => 'No appointment backend is available'],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->noBackend();
 		}
 
 		return new JSONResponse(['success' => true, 'timeslots' => $slots]);
 	}//end timeslots()
+
+	/**
+	 * The answer when no appointment backend can be asked.
+	 *
+	 * @return JSONResponse The 503.
+	 */
+	private function noBackend(): JSONResponse {
+		return new JSONResponse(
+			['success' => false, 'error' => 'No appointment backend is available'],
+			Http::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end noBackend()
 
 	/**
 	 * The refusal for a caller who may not change this appointment, else null.
