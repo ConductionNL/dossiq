@@ -442,6 +442,7 @@ answer, the panel SHALL say so rather than show an empty table.
 - **AND** it SHALL name the occ command that rebuilds them
 
 #### Scenario: openregister does not answer
+@e2e exclude covered by tests/vitest/searchIndexFactsStatus.spec.js ('says OpenRegister does not answer when the read fails') (vitest)
 
 - **GIVEN** openregister refuses the status request
 - **WHEN** the panel loads

@@ -920,6 +920,7 @@ one does, the requester SHALL name that party rather than a second
 record. When none does, the choice SHALL be recorded as it was.
 
 #### Scenario: A contact whose address a party already holds
+@e2e exclude covered by tests/vitest/initiatorSearch.spec.js ('points a contact at the party that already holds its address') (vitest)
 
 - **GIVEN** a party holding the address `jan@example.nl`
 - **WHEN** a handler picks a Nextcloud contact with that address as the requester

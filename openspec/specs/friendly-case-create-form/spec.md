@@ -214,6 +214,7 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **THEN** nothing MUST be created or connected
 
 #### Scenario: The case section reads in the reader's language
+@e2e exclude covered by tests/vitest/mailCreateDialog.spec.js ("titles it through core's t(), so a Dutch Mail page reads Zaak") (vitest)
 - **GIVEN** a person whose Nextcloud language is Dutch, on Mail's page with dossiq installed
 - **WHEN** the person opens OpenRegister's panel on a mail
 - **THEN** the case section MUST be titled "Zaak", not the case schema's stored English title
