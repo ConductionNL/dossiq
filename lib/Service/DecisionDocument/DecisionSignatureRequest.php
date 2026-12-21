@@ -96,7 +96,27 @@ class DecisionSignatureRequest {
 	 */
 	public function request(string $decisionId, string $tspProvider, string $signatory): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
+		$this->assertRequestable(decisionId: $decisionId, decision: $decision);
 
+		$answer = $this->askForSignature(decisionId: $decisionId, decision: $decision, signatory: $signatory);
+		$decision['signing'] = $this->requestedState(answer: $answer, tspProvider: $tspProvider, signatory: $signatory);
+
+		return $this->repository->save(decision: $decision);
+	}//end request()
+
+	/**
+	 * Refuse a decision that cannot be sent for signing now.
+	 *
+	 * @param string               $decisionId The decision.
+	 * @param array<string, mixed> $decision   The stored decision.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException invalid_transition; signing_in_progress while a request is open.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 */
+	private function assertRequestable(string $decisionId, array $decision): void {
 		if ($this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: 'signed') === false) {
 			throw new RuntimeException('invalid_transition');
 		}
@@ -110,19 +130,48 @@ class DecisionSignatureRequest {
 		// leave a signed document behind a refused act, which is worse than
 		// either outcome on its own.
 		$this->coordinator->requireSeatFilled(caseId: (string)($decision['caseId'] ?? ''));
+	}//end assertRequestable()
 
-		$fileId = (string)(($decision['compositeContent']['fileId'] ?? ''));
+	/**
+	 * Ask filinq to put the decision's document up for signing.
+	 *
+	 * @param string               $decisionId The decision.
+	 * @param array<string, mixed> $decision   The stored decision.
+	 * @param string               $signatory  The user who signs.
+	 *
+	 * @return array<string, mixed> filinq's answer, always a taken request.
+	 *
+	 * @throws RuntimeException signing_unavailable when filinq is absent or did not take the request.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 */
+	private function askForSignature(string $decisionId, array $decision, string $signatory): array {
 		$answer = $this->signingRequester->request(
 			subjectId: $decisionId,
 			subjectLabel: (string)($decision['reference'] ?? $decisionId),
-			fileId: $fileId,
+			fileId: (string)(($decision['compositeContent']['fileId'] ?? '')),
 			signerUserIds: [$signatory],
 		);
 		if ($answer['requested'] === false) {
 			throw new RuntimeException('signing_unavailable');
 		}
 
-		$decision['signing'] = [
+		return $answer;
+	}//end askForSignature()
+
+	/**
+	 * The signing state a taken request leaves on the decision.
+	 *
+	 * @param array<string, mixed> $answer      filinq's answer.
+	 * @param string               $tspProvider The trust service provider.
+	 * @param string               $signatory   The user who signs.
+	 *
+	 * @return array<string, string> The signing state.
+	 *
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 */
+	private function requestedState(array $answer, string $tspProvider, string $signatory): array {
+		return [
 			'state' => self::REQUESTED,
 			'requestId' => $answer['requestId'],
 			'requestedAt' => (new DateTimeImmutable())->format('c'),
@@ -130,7 +179,5 @@ class DecisionSignatureRequest {
 			'tspProvider' => $tspProvider,
 			'signatory' => $signatory,
 		];
-
-		return $this->repository->save(decision: $decision);
-	}//end request()
+	}//end requestedState()
 }//end class
