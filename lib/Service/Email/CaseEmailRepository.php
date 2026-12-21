@@ -213,17 +213,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 		// The old spellings stay as aliases for the same reason the other
 		// renderer keeps its own: templates written against this projection are
 		// stored on instances and are not ours to rewrite.
-		$map = [
-			'zaakNummer' => $caseObj['identifier'] ?? '',
-			'titel' => $caseObj['title'] ?? '',
-			'startDate' => $caseObj['startDate'] ?? '',
-			'endDate' => $caseObj['endDate'] ?? '',
-			'deadline' => $caseObj['deadline'] ?? '',
-			'status' => $caseObj['status'] ?? '',
-			'handler' => $caseObj['assignee'] ?? '',
-			'contactNaam' => ($caseObj['contactName'] ?? ($caseObj['contact']['name'] ?? '')),
-			'contactEmail' => ($caseObj['contactEmail'] ?? ($caseObj['contact']['email'] ?? '')),
-			'contactTelefoon' => ($caseObj['contactPhone'] ?? ($caseObj['contact']['phone'] ?? '')),
+		$map = self::caseVariables(caseObj: $caseObj) + self::contactVariables(caseObj: $caseObj) + [
 			'zaaktypeNaam' => $caseObj['caseTypeTitle'] ?? '',
 			'zaaktypeOmschrijving' => $caseObj['caseTypeDescription'] ?? '',
 		];
@@ -234,6 +224,40 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 
 		return $map;
 	}//end flattenCaseVariables()
+
+	/**
+	 * The case's own fields as template variables.
+	 *
+	 * @param array<string, mixed> $caseObj The case as OpenRegister stored it.
+	 *
+	 * @return array<string, mixed> Number, title, dates, deadline, status and handler.
+	 */
+	private static function caseVariables(array $caseObj): array {
+		return [
+			'zaakNummer' => $caseObj['identifier'] ?? '',
+			'titel' => $caseObj['title'] ?? '',
+			'startDate' => $caseObj['startDate'] ?? '',
+			'endDate' => $caseObj['endDate'] ?? '',
+			'deadline' => $caseObj['deadline'] ?? '',
+			'status' => $caseObj['status'] ?? '',
+			'handler' => $caseObj['assignee'] ?? '',
+		];
+	}//end caseVariables()
+
+	/**
+	 * The case's contact as template variables: its own contact fields, else the nested contact's.
+	 *
+	 * @param array<string, mixed> $caseObj The case as OpenRegister stored it.
+	 *
+	 * @return array<string, mixed> `contactNaam`, `contactEmail` and `contactTelefoon`.
+	 */
+	private static function contactVariables(array $caseObj): array {
+		return [
+			'contactNaam' => ($caseObj['contactName'] ?? ($caseObj['contact']['name'] ?? '')),
+			'contactEmail' => ($caseObj['contactEmail'] ?? ($caseObj['contact']['email'] ?? '')),
+			'contactTelefoon' => ($caseObj['contactPhone'] ?? ($caseObj['contact']['phone'] ?? '')),
+		];
+	}//end contactVariables()
 
 	/**
 	 * Load case data for template variable resolution.
@@ -346,10 +370,6 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 			filters: ['identifier' => $identifier, '_limit' => 1],
 		);
 
-		if (count($results) > 0) {
-			return $results[0]['id'] ?? $results[0]['uuid'] ?? null;
-		}
-
-		return null;
+		return ($results[0]['id'] ?? $results[0]['uuid'] ?? null);
 	}//end findCaseIdByIdentifier()
 }//end class
