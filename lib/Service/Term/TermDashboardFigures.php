@@ -138,8 +138,9 @@ class TermDashboardFigures {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function running(array $rows, DateTimeImmutable $today): array {
+		$todayDate = $today->format('Y-m-d');
 		$running = self::runningRows(rows: $rows);
-		$ends = self::endDates(rows: $running);
+		$ends = array_filter(array_map(static fn (array $row): string => substr((string)($row['endDateCurrent'] ?? ''), 0, 10), $running));
 		$weekEnds = self::endingWithinWeek(ends: $ends, today: $today);
 		$types = $this->caseTypes->resolve(rows: $running);
 
@@ -148,32 +149,9 @@ class TermDashboardFigures {
 			'runningCaseTypeCount' => count(array_unique(array_column($types['byRow'], 'key'))),
 			'dueThisWeekCount' => count($weekEnds),
 			'dueThisWeekNote' => $this->leadCaseTypeNote(types: array_intersect_key($types['byRow'], $weekEnds)),
-			'overdueCount' => count(self::endingBefore(ends: $ends, day: $today->format('Y-m-d'))),
+			'overdueCount' => count(array_filter($ends, static fn (string $end): bool => $end < $todayDate)),
 		];
 	}//end running()
-
-	/**
-	 * The end date (Y-m-d) of each row that has one, keyed like the rows.
-	 *
-	 * @param array<int, array<string, mixed>> $rows Instance rows.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function endDates(array $rows): array {
-		return array_filter(array_map(static fn (array $row): string => substr((string)($row['endDateCurrent'] ?? ''), 0, 10), $rows));
-	}//end endDates()
-
-	/**
-	 * The end dates that fall before the given day.
-	 *
-	 * @param array<int, string> $ends End dates (Y-m-d), keyed like the rows.
-	 * @param string             $day  The day (Y-m-d).
-	 *
-	 * @return array<int, string>
-	 */
-	private static function endingBefore(array $ends, string $day): array {
-		return array_filter($ends, static fn (string $end): bool => $end < $day);
-	}//end endingBefore()
 
 	/**
 	 * The end dates from today up to and including seven days later.
@@ -340,10 +318,12 @@ class TermDashboardFigures {
 		}
 
 		try {
-			return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
 		} catch (\Throwable $e) {
-			return [];
+			$rows = [];
 		}
+
+		return $rows;
 	}//end accruingRows()
 
 	/**

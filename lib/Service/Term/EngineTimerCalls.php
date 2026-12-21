@@ -228,7 +228,12 @@ final class EngineTimerCalls {
 	 * @throws \Throwable When the engine refuses.
 	 */
 	private function requestExtension(object $engine, array $extension): void {
-		$request = new TimerExtensionRequest(uuid: $extension['timerId'], amount: $extension['days'], unit: 'calendarDays', rationale: $extension['rationale']);
+		$request = new TimerExtensionRequest(
+			uuid: $extension['timerId'],
+			amount: $extension['days'],
+			unit: 'calendarDays',
+			rationale: $extension['rationale']
+		);
 		if ($extension['supervisor'] === true) {
 			$engine->extendWithOverride($request, $this->act(actor: 'supervisor'));
 			return;

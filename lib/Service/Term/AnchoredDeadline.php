@@ -297,33 +297,20 @@ class AnchoredDeadline {
 		}
 
 		try {
-			return self::shifted(day: new DateTimeImmutable($date), offset: $offset)->format('Y-m-d');
+			$day = new DateTimeImmutable($date);
+			if ($offset === '') {
+				return $day->format('Y-m-d');
+			}
+
+			if (str_starts_with($offset, '-') === true) {
+				return $day->sub(new DateInterval(substr($offset, 1)))->format('Y-m-d');
+			}
+
+			return $day->add(new DateInterval(ltrim($offset, '+')))->format('Y-m-d');
 		} catch (Throwable) {
 			return '';
 		}
 	}//end shift()
-
-	/**
-	 * A day moved by a signed ISO 8601 duration.
-	 *
-	 * @param DateTimeImmutable $day    The day.
-	 * @param string            $offset A duration such as `P8D` or `-P7D`; '' keeps the day.
-	 *
-	 * @return DateTimeImmutable
-	 *
-	 * @throws Throwable When the duration cannot be read.
-	 */
-	private static function shifted(DateTimeImmutable $day, string $offset): DateTimeImmutable {
-		if ($offset === '') {
-			return $day;
-		}
-
-		if (str_starts_with($offset, '-') === true) {
-			return $day->sub(new DateInterval(substr($offset, 1)));
-		}
-
-		return $day->add(new DateInterval(ltrim($offset, '+')));
-	}//end shifted()
 
 	/**
 	 * The `Y-m-d` date a stored value holds, or ''.
@@ -367,29 +354,17 @@ class AnchoredDeadline {
 			return $case[$field];
 		}
 
-		$entries = self::propertyEntries(case: $case);
+		$entries = ($case['properties'] ?? null);
+		if (is_string($entries) === true) {
+			$entries = json_decode($entries, true);
+		}
+
 		if (is_array($entries) === false) {
 			return null;
 		}
 
 		return $this->answerIn(entries: $entries, field: $field);
 	}//end valueOf()
-
-	/**
-	 * The case's answered properties, decoded when stored as JSON.
-	 *
-	 * @param array<string, mixed> $case The case.
-	 *
-	 * @return mixed The entries; anything but an array means none.
-	 */
-	private static function propertyEntries(array $case): mixed {
-		$entries = ($case['properties'] ?? null);
-		if (is_string($entries) === true) {
-			return json_decode($entries, true);
-		}
-
-		return $entries;
-	}//end propertyEntries()
 
 	/**
 	 * The answer of that name in a list of `{name, value}` rows or a name => value map.
