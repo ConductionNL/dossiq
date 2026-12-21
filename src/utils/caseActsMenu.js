@@ -669,20 +669,35 @@ function withActionVerdict(entry, action, objectActions) {
 		? objectActions.find((row) => String(row?.key ?? '') === action)
 		: undefined
 	const verdict = offeredVerdict(offered, Array.isArray(objectActions))
-	const sameLabel = entry.label === entry.id
 
 	return {
 		...entry,
 		action,
-		label: sameLabel && offered?.label ? String(offered.label) : entry.label,
-		explainer:
-			entry.explainer === '' && offered?.description
-				? String(offered.description)
-				: entry.explainer,
+		...offeredTexts(entry, offered),
 		inputs: offered?.inputs ?? null,
 		disabled: entry.disabled || verdict.disabled,
 		reason: entry.disabled ? entry.reason : verdict.reason,
 	}
+}
+
+/**
+ * The label and explainer of an entry, where the entry has none of its own and OpenRegister offers one.
+ *
+ * @param {object} entry The entry as the case type declares it.
+ * @param {object|undefined} offered The action's row in OpenRegister's list.
+ * @return {{label: string, explainer: string}} The texts to show.
+ */
+function offeredTexts(entry, offered) {
+	const label =
+		entry.label === entry.id && offered?.label
+			? String(offered.label)
+			: entry.label
+	const explainer =
+		entry.explainer === '' && offered?.description
+			? String(offered.description)
+			: entry.explainer
+
+	return { label, explainer }
 }
 
 /**
