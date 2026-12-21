@@ -119,6 +119,7 @@ nobody is waiting on SHALL show nothing. The case terms panel SHALL show the
 reason a suspended clock is suspended for and the reminders sent under it.
 
 #### Scenario: The queue reads the waiting sentence
+@e2e exclude covered by tests/Unit/Service/Queue/AssignedCasesWaitingTest.php::testACaseWaitingOnTheApplicantReadsItsFacts (phpunit)
 
 - **GIVEN** a case waiting on the applicant for 9 days, chased twice
 - **WHEN** the queue is read
@@ -148,6 +149,7 @@ stand in for the record.
 - **AND** the term SHALL be suspended through the engine timer, not by a second clock
 
 #### Scenario: The request names who asked
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAskingWritesTheRequestNamingBothItems (phpunit)
 
 - **GIVEN** a request written by a named handler
 - **WHEN** the record is read a year later
@@ -414,6 +416,7 @@ When a handler asks the applicant for missing information on a case that has a `
 - **THEN** the task is terminated with the reason that the request is answered, and leaves the resident's list
 
 #### Scenario: A failed task never refuses the ask
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testARefusedPortalTaskNeverRefusesTheAsk (phpunit)
 
 - **GIVEN** OpenRegister refuses to create the task
 - **WHEN** the handler asks
@@ -424,6 +427,7 @@ When a handler asks the applicant for missing information on a case that has a `
 Any question dossiq puts to a resident on a case with a `portalSubject` MAY be raised as an OpenRegister external task through one generic capability: assignee `party:` followed by the portal subject, the case as subject, the caller's title, the asked items in the description, due at the end of the caller's due day. The capability MUST close the task as moot, with the caller's reason and source, when the caller says the question is settled, and MUST NOT throw: a task that cannot be raised or closed is logged. It MUST NOT carry procedure knowledge; the caller supplies the title, items, due date and source (decision 182). REQ-AVR-06 is its configuration for the aanvullingsverzoek.
 
 #### Scenario: Any caller's question becomes the resident's task
+@e2e exclude covered by tests/Unit/Portal/ResidentQuestionTaskTest.php::testTheTaskIsTheResidentsOnTheCaseDueOnTheHersteltermijn (phpunit)
 
 - **GIVEN** a caller with a question titled "Vul uw aanvraag aan", two items and a due date, on a case with a portal subject
 - **WHEN** it raises the question
