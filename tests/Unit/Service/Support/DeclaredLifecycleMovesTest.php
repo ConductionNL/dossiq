@@ -141,4 +141,56 @@ class DeclaredLifecycleMovesTest extends TestCase {
 		$this->assertSame(expected: ['b-7'], actual: $port->asked);
 		$this->assertSame(expected: 1, actual: \OCA\OpenRegister\Service\SystemOperationContext::$runs);
 	}//end testActionsAskThePortInsideTheSystemScope()
+
+	/**
+	 * Against an OpenRegister with the SystemOperationContextInterface contract,
+	 * where SystemOperationContext::run() is an instance method, the read goes
+	 * through the contract from the container and never calls the class statically
+	 * (that call is a fatal error since PHP 8).
+	 *
+	 * Runs in its own process because it defines stand-ins for OpenRegister's
+	 * contract and its instance-method class.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	public function testActionsGoThroughTheContractWhereRunIsAnInstanceMethod(): void {
+		$this->assertFalse(condition: interface_exists('OCA\\OpenRegister\\Kernel\\Contracts\\SystemOperationContextInterface'));
+		eval(
+			'namespace OCA\\OpenRegister\\Kernel\\Contracts;'
+			. 'interface SystemOperationContextInterface { public function run(callable $operation); public function isActive(): bool; }'
+		);
+		eval(
+			'namespace OCA\\OpenRegister\\Service;'
+			. 'final class SystemOperationContext implements \\OCA\\OpenRegister\\Kernel\\Contracts\\SystemOperationContextInterface {'
+			. 'public int $runs = 0;'
+			. 'public function run(callable $operation) { $this->runs++; return $operation(); }'
+			. 'public function isActive(): bool { return false; } }'
+		);
+
+		$port = new class {
+			/**
+			 * @param string $objectId The object.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function availableActions(string $objectId): array {
+				return [['action' => 'send', 'to' => 'sent', 'object' => $objectId]];
+			}
+		};
+		$context   = new \OCA\OpenRegister\Service\SystemOperationContext();
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match ($id) {
+				DeclaredLifecycleMoves::PORT => $port,
+				default => $context,
+			}
+		);
+
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$actions = (new \ReflectionMethod($moves, 'actions'))->invoke($moves, 'b-8');
+
+		$this->assertSame(expected: [['action' => 'send', 'to' => 'sent', 'object' => 'b-8']], actual: $actions);
+		$this->assertSame(expected: 1, actual: $context->runs);
+	}//end testActionsGoThroughTheContractWhereRunIsAnInstanceMethod()
 }//end class

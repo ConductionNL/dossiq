@@ -53,13 +53,6 @@ class DeclaredLifecycleMoves {
 	public const PORT = 'OCA\\OpenRegister\\Kernel\\Contracts\\LifecycleActionsInterface';
 
 	/**
-	 * OpenRegister's system-operation scope.
-	 *
-	 * @var string
-	 */
-	private const SYSTEM_SCOPE = 'OCA\\OpenRegister\\Service\\SystemOperationContext';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Resolves OpenRegister's port.
@@ -108,11 +101,17 @@ class DeclaredLifecycleMoves {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	protected function portAvailable(): bool {
-		return interface_exists(self::PORT) === true && class_exists(self::SYSTEM_SCOPE) === true;
+		$scope = interface_exists(SystemOperation::CONTRACT) === true || class_exists(SystemOperation::CONTEXT) === true;
+
+		return interface_exists(self::PORT) === true && $scope === true;
 	}//end portAvailable()
 
 	/**
 	 * OpenRegister's list of the object's available actions, asked in the system scope.
+	 *
+	 * The scope is entered through OpenRegister's SystemOperationContextInterface
+	 * (an instance since OpenRegister 23323cda), with the pre-contract static class
+	 * as fallback; a static call into the instance method is a fatal error.
 	 *
 	 * @param string $objectId The object's uuid.
 	 *
@@ -123,10 +122,15 @@ class DeclaredLifecycleMoves {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	protected function actions(string $objectId): array {
-		$port = $this->container->get(self::PORT);
-		$scope = self::SYSTEM_SCOPE;
+		$port    = $this->container->get(self::PORT);
+		$actions = [];
+		(new SystemOperation(container: $this->container))->run(
+			static function () use ($port, $objectId, &$actions): void {
+				$actions = $port->availableActions($objectId);
+			}
+		);
 
-		return $scope::run(static fn (): array => $port->availableActions($objectId));
+		return $actions;
 	}//end actions()
 
 	/**
