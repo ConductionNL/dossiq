@@ -281,6 +281,50 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
 	 */
 	public static function bottleneckSignals(array $bodies, array $waiting, array $requests, array $window): array {
+		$before = self::earlierAverages(requests: $requests, window: $window);
+		$signals = [];
+		foreach ($bodies as $row) {
+			if ($row['flagged'] !== true) {
+				continue;
+			}
+
+			$body    = $row['adviceAuthority'];
+			$overdue = self::overdueCount(waiting: $waiting, body: $body, today: $window['today']);
+
+			$signals[] = self::signalRow(row: $row, overdue: $overdue, previous: ($before[$body] ?? null));
+		}//end foreach
+
+		return $signals;
+	}//end bottleneckSignals()
+
+	/**
+	 * One flagged body's signal.
+	 *
+	 * @param array<string, mixed> $row      The body's figures.
+	 * @param int                  $overdue  Its overdue requests.
+	 * @param mixed                $previous Its average response days in the window before, or null.
+	 *
+	 * @return array<string, mixed> The signal row.
+	 */
+	private static function signalRow(array $row, int $overdue, mixed $previous): array {
+		return [
+			'adviceAuthority'     => $row['adviceAuthority'],
+			'overdue'             => $overdue,
+			'averageDays'         => $row['averageDays'],
+			'previousAverageDays' => ($previous ?? '–'),
+			'rising'              => ($row['averageDays'] !== null && $previous !== null && $row['averageDays'] > $previous),
+		];
+	}//end signalRow()
+
+	/**
+	 * The average response days per advisory body in the window before the current one.
+	 *
+	 * @param array<int, array<string, mixed>>    $requests The requests of the last two windows.
+	 * @param array{today: string, since: string} $window   Today and the first day of the current window, Y-m-d.
+	 *
+	 * @return array<string, mixed> The average days, keyed by advisory body.
+	 */
+	private static function earlierAverages(array $requests, array $window): array {
 		$earlier = array_values(
 			array_filter($requests, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) < $window['since'])
 		);
@@ -289,34 +333,28 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			$before[$row['adviceAuthority']] = $row['averageDays'];
 		}
 
-		$signals = [];
-		foreach ($bodies as $row) {
-			if ($row['flagged'] !== true) {
-				continue;
-			}
+		return $before;
+	}//end earlierAverages()
 
-			$body    = $row['adviceAuthority'];
-			$overdue = count(
-				array_filter(
-					$waiting,
-					static fn (array $request): bool => trim((string)($request['adviceAuthority'] ?? '')) === $body
-						&& (string)($request['latestResponseDate'] ?? '') !== ''
-						&& (string)$request['latestResponseDate'] < $window['today']
-				)
-			);
-
-			$previous  = ($before[$body] ?? null);
-			$signals[] = [
-				'adviceAuthority'     => $body,
-				'overdue'             => $overdue,
-				'averageDays'         => $row['averageDays'],
-				'previousAverageDays' => ($previous ?? '–'),
-				'rising'              => ($row['averageDays'] !== null && $previous !== null && $row['averageDays'] > $previous),
-			];
-		}//end foreach
-
-		return $signals;
-	}//end bottleneckSignals()
+	/**
+	 * How many waiting requests of an advisory body are past their latest response date.
+	 *
+	 * @param array<int, array<string, mixed>> $waiting The waiting requests.
+	 * @param string                           $body    The advisory body.
+	 * @param string                           $today   Today, Y-m-d.
+	 *
+	 * @return int The overdue count.
+	 */
+	private static function overdueCount(array $waiting, string $body, string $today): int {
+		return count(
+			array_filter(
+				$waiting,
+				static fn (array $request): bool => trim((string)($request['adviceAuthority'] ?? '')) === $body
+					&& (string)($request['latestResponseDate'] ?? '') !== ''
+					&& (string)$request['latestResponseDate'] < $today
+			)
+		);
+	}//end overdueCount()
 
 	/**
 	 * A bottleneck-shaped row per advisory body named in the requests, for averaging an earlier window.
