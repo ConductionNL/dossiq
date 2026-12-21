@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/specs/flow-engine/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IUser;
  * object). BulkActionInterface::apply() keeps its parameters; an action builds
  * the step on its first line and works on it.
  *
- * @spec openspec/specs/flow-engine/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class BulkStep {
 

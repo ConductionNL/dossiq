@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\SentryConverter
  * @uses \OCA\Dossiq\Service\CaseModelSearchHits
  * @uses \OCA\Dossiq\Service\PlanItemIndex
+ * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
 final class CasePlanModelLookupTest extends TestCase {
 

@@ -283,7 +283,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 		usort($stages, static fn ($one, $two): int => ((int)(((array)$one)['sequence'] ?? 0) <=> (int)(((array)$two)['sequence'] ?? 0)));
 		$previousAt = '';
 		$reader = $this->readerUid();
-		$shaper = new CaseApprovalStep();
+		$shaper = new CaseSignOffStep();
 		foreach ($stages as $stage) {
 			$stage = (array)$stage;
 			$sequence = (int)($stage['sequence'] ?? 0);

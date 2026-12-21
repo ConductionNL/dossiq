@@ -29,14 +29,32 @@ const simple = read('src/menu-layout.simple.json')
 const nl = read('l10n/source/nl.json').translations
 const cases = manifest.pages.find((page) => page.id === 'Cases').config
 const simpleCases = simple.pages.find((page) => page.id === 'Cases').config
-const queue = cases.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides
+const queue = cases.defaultSavedViews.find(
+	(view) => view.slug === 'team-queue',
+).overrides
 
 /** The four tied cases as :8080 answered them on 28 Oct (read only). */
 const tied = [
-	{ identifier: '2026-4866', deadline: '2026-11-03', receivedAt: '2026-10-24T08:05:00+00:00' },
-	{ identifier: '2026-4838', deadline: '2026-11-18', receivedAt: '2026-10-25T15:40:00+00:00' },
-	{ identifier: '2026-4865', deadline: '2026-11-03', receivedAt: '2026-10-23T12:40:00+00:00' },
-	{ identifier: '2026-4845', deadline: '2026-11-18', receivedAt: '2026-10-25T10:00:00+00:00' },
+	{
+		identifier: '2026-4866',
+		deadline: '2026-11-03',
+		receivedAt: '2026-10-24T08:05:00+00:00',
+	},
+	{
+		identifier: '2026-4838',
+		deadline: '2026-11-18',
+		receivedAt: '2026-10-25T15:40:00+00:00',
+	},
+	{
+		identifier: '2026-4865',
+		deadline: '2026-11-03',
+		receivedAt: '2026-10-23T12:40:00+00:00',
+	},
+	{
+		identifier: '2026-4845',
+		deadline: '2026-11-18',
+		receivedAt: '2026-10-25T10:00:00+00:00',
+	},
 ]
 
 /**
@@ -47,15 +65,19 @@ const tied = [
  * @return {string[]} The identifiers in order.
  */
 function orderBy(rows, order) {
-	const keys = order.split(',').map((part) => (part.startsWith('-') ? [part.slice(1), -1] : [part, 1]))
-	return [...rows].sort((a, b) => {
-		for (const [key, dir] of keys) {
-			if (a[key] !== b[key]) {
-				return (a[key] < b[key] ? -1 : 1) * dir
+	const keys = order
+		.split(',')
+		.map((part) => (part.startsWith('-') ? [part.slice(1), -1] : [part, 1]))
+	return [...rows]
+		.sort((a, b) => {
+			for (const [key, dir] of keys) {
+				if (a[key] !== b[key]) {
+					return (a[key] < b[key] ? -1 : 1) * dir
+				}
 			}
-		}
-		return 0
-	}).map((row) => row.identifier)
+			return 0
+		})
+		.map((row) => row.identifier)
 }
 
 const drawn = ['2026-4865', '2026-4866', '2026-4845', '2026-4838']
@@ -69,31 +91,56 @@ describe('cases with the same deadline', () => {
 
 	it('are ordered so in every deadline order the case list declares', () => {
 		expect(simpleCases.defaultOrder).toBe('deadline,receivedAt')
-		expect(cases.sortSelectOptions.find((option) => option.value === 'deadline').order).toBe('deadline,receivedAt')
-		for (const file of ['lib/Settings/register.d/81-woo-verzoek.json', 'lib/Settings/register.d/81-woo-verzoek-version-2.json']) {
+		expect(
+			cases.sortSelectOptions.find((option) => option.value === 'deadline')
+				.order,
+		).toBe('deadline,receivedAt')
+		for (const file of [
+			'lib/Settings/register.d/81-woo-verzoek.json',
+			'lib/Settings/register.d/81-woo-verzoek-version-2.json',
+		]) {
 			const text = fs.readFileSync(path.join(ROOT, file), 'utf8')
-			expect(text).toMatch(/"defaultSort": \[\s*\{\s*"key": "deadline",\s*"order": "asc"\s*\},\s*\{\s*"key": "receivedAt",\s*"order": "asc"\s*\}\s*\]/)
+			expect(text).toMatch(
+				/"defaultSort": \[\s*\{\s*"key": "deadline",\s*"order": "asc"\s*\},\s*\{\s*"key": "receivedAt",\s*"order": "asc"\s*\}\s*\]/,
+			)
 		}
 	})
 })
 
 describe('the team queue deadline', () => {
 	it('is late under five days and soon up to seven', () => {
-		const rules = [{ op: 'lt', value: 5, variant: 'error' }, { op: 'lte', value: 7, variant: 'warning' }]
-		expect(queue.columns.find((column) => column.key === 'deadline').widgetProps.variantWhen).toEqual(rules)
-		expect(queue.listConfig.trailing.find((cell) => cell.key === 'deadline').widgetProps.variantWhen).toEqual(rules)
+		const rules = [
+			{ op: 'lt', value: 5, variant: 'error' },
+			{ op: 'lte', value: 7, variant: 'warning' },
+		]
+		expect(
+			queue.columns.find((column) => column.key === 'deadline').widgetProps
+				.variantWhen,
+		).toEqual(rules)
+		expect(
+			queue.listConfig.trailing.find((cell) => cell.key === 'deadline')
+				.widgetProps.variantWhen,
+		).toEqual(rules)
 	})
 })
 
 describe('the map and the cards footer', () => {
 	it('counts cases without an address', () => {
 		const title = simpleCases.mapConfig.list.missingTitle
-		expect(title).toEqual({ singular: '{total} case without an address', plural: '{total} cases without an address' })
-		expect(nl[`_${title.singular}_::_${title.plural}_`]).toEqual(['{total} zaak zonder adres', '{total} zaken zonder adres'])
+		expect(title).toEqual({
+			singular: '{total} case without an address',
+			plural: '{total} cases without an address',
+		})
+		expect(nl[`_${title.singular}_::_${title.plural}_`]).toEqual([
+			'{total} zaak zonder adres',
+			'{total} zaken zonder adres',
+		])
 	})
 
 	it('says how the cards are sorted', () => {
 		const note = simpleCases.footerNoteByView.cards
-		expect(nl[note]).toBe('gesorteerd op termijn, oplopend · sorteren via het zijpaneel · 20 per pagina')
+		expect(nl[note]).toBe(
+			'gesorteerd op termijn, oplopend · sorteren via het zijpaneel · 20 per pagina',
+		)
 	})
 })

@@ -103,6 +103,7 @@ readiness item SHALL block it.
 - **AND** only `register-check` SHALL gate it
 
 #### Scenario: an item whose read throws is not done
+@e2e exclude covered by tests/Unit/Controller/SetupControllerReadinessTest.php::testAnItemWhoseReadThrowsIsNotDoneAndNamesTheFailure (phpunit)
 
 - **GIVEN** a readiness item whose read raises
 - **WHEN** the status is read
@@ -133,6 +134,7 @@ not report, and no item SHALL be reported that no screen can satisfy.
 - **THEN** they SHALL land on the mail settings screen
 
 #### Scenario: the two lists agree
+@e2e exclude covered by tests/Unit/Controller/SetupDeclaredMatchesReportedTest.php::testTheTwoListsAgree (phpunit)
 
 - **GIVEN** the declared readiness items and the reported ones
 - **WHEN** they are compared
@@ -163,6 +165,7 @@ items and SHALL NOT be silently skipped.
 - **AND** the finished steps SHALL NOT be offered again
 
 #### Scenario: a step that lost its surface is reported
+@e2e exclude covered by tests/Unit/Service/WalkthroughCompletionTest.php::testAStepThatLostItsSurfaceIsCaughtAndNamed (phpunit)
 
 - **GIVEN** a tour step naming a page that no longer exists
 - **WHEN** the first run status is read
@@ -182,6 +185,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND the server records the dataset as the pick only after the load succeeds
 
 #### Scenario: An unknown dataset is refused
+@e2e exclude covered by tests/Unit/Controller/Support/DatasetLoadTest.php::testAnUnknownDatasetIsRefusedAndNothingIsRecorded (phpunit)
 
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-demo-data`
@@ -208,6 +212,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 `GET /api/setup/status` MUST report a `done` state for every step id in `manifest.setup.steps`.
 
 #### Scenario: The status ids match the manifest
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testEveryActionableManifestStepIsReported and tests/Unit/Controller/SetupControllerStatusTest.php::testTheRetiredSeedStepIsNotReported (phpunit)
 
 - GIVEN the Dossiq manifest
 - WHEN an administrator reads `/api/setup/status`
@@ -244,6 +249,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 `dismissed` out before that.
 
 #### Scenario: Closing the wizard records the setup version
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testClosingTheWizardRecordsOnlyTheSetupVersion (phpunit)
 
 - **GIVEN** an administrator on an instance with the demo-data step open
 - **WHEN** CnAppRoot posts `dismiss-setup` with `{ "finished": false }`
@@ -252,6 +258,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **AND** no other app-config key SHALL be written
 
 #### Scenario: A real choice survives the close
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testARealChoiceSurvivesTheClose (phpunit)
 
 - **GIVEN** an administrator who picked the dataset "demo" earlier
 - **WHEN** the wizard is closed
@@ -265,6 +272,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **AND** CnAppRoot SHALL keep the wizard closed in a browser with empty storage
 
 #### Scenario: No close, no dismissed key
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testNoCloseNoDismissedKey (phpunit)
 
 - **GIVEN** an instance where nobody closed the wizard
 - **WHEN** the status is read
@@ -306,6 +314,7 @@ The House style step SHALL require the Thematiq app. The stepper SHALL keep Huis
 The Case types step SHALL offer a "None for now" card and one card per valid on-request case definition package. A card's Load button SHALL install that package and record the choice; a refused install SHALL store nothing. A package the step does not offer SHALL be refused before the installer runs.
 
 #### Scenario: A card installs its package
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testACaseTypeCardInstallsItsPackage (phpunit)
 
 - **WHEN** the administrator presses Load on the Subsidie card
 - **THEN** the subsidie package is installed and the step is done
@@ -335,6 +344,7 @@ The example data the setup wizard loads SHALL include curated, fictional work fo
 Within one request, the installed version of a shipped package SHALL be read from the ledger at most once, however many callers ask for it, and a ledger write in that request SHALL make the next ask read it again.
 
 #### Scenario: The setup status asks twice
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testTheInstalledVersionIsReadOnceAndAWriteReadsAgain and tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testOneLedgerReadAnswersEverySet (phpunit)
 - **GIVEN** an instance with 13 shipped packages
 - **WHEN** `GET /api/setup/status` builds the case-type options and decides the case-types step
 - **THEN** the ledger SHALL be read once per package, not twice
@@ -351,11 +361,13 @@ Within one request, the installed version of a shipped package SHALL be read fro
 The installed version of every shipped set, once read completely from the ledger, SHALL be answered from a cache on the next requests of the same reader for at most 5 minutes, and every ledger write dossiq makes SHALL make the next request read the ledger again, on every server of the instance.
 
 #### Scenario: The next page load
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testAKeptReadAnswersTheNextRequest (phpunit)
 - **GIVEN** a request read the installed version of every set from the ledger
 - **WHEN** the same user's next page load asks `GET /api/setup/status`
 - **THEN** the installed versions SHALL be answered without reading the ledger
 
 #### Scenario: An install in between
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testAWriteIsSeenByTheNextRequest (phpunit)
 - **GIVEN** the installed versions are kept
 - **WHEN** a package install writes the ledger
 - **THEN** the next request SHALL read the ledger again and return the new version

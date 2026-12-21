@@ -176,6 +176,7 @@ test.describe('Every date on a case is written through one path', () => {
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#the-same-date-through-every-write-path-stores-one-value
+	// @e2e case-management::the-same-date-through-every-write-path-stores-one-value
 	test('the same date through every write path stores one value', async ({
 		request,
 	}) => {
@@ -256,6 +257,7 @@ test.describe('Every date on a case is written through one path', () => {
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#an-unreadable-date-is-refused-not-guessed
+	// @e2e case-management::an-unreadable-date-is-refused-not-guessed
 	test('an unreadable date is refused, not guessed', async ({ request }) => {
 		const token = await getRequestToken(request)
 		const caseId = cases['a bare date']
@@ -290,6 +292,7 @@ test.describe('Every date on a case is written through one path', () => {
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#a-belgian-tenant-gets-belgian-timestamps
+	// @e2e case-management::a-belgian-tenant-gets-belgian-timestamps
 	test('a Belgian tenant gets Belgian timestamps', async ({ request }) => {
 		if (BRUSSELS_TENANT === '') {
 			// The instance states no second tenant. Assert what this instance
@@ -337,9 +340,9 @@ test.describe('Every date on a case is written through one path', () => {
 			tenantRef: BRUSSELS_TENANT,
 		})
 		expect(created.status, created.text).toBeLessThan(300)
-		expect(String(created.json?.contactmoment?.startTime ?? '').slice(-6)).toMatch(
-			/^\+0[12]:00$/,
-		)
+		expect(
+			String(created.json?.contactmoment?.startTime ?? '').slice(-6),
+		).toMatch(/^\+0[12]:00$/)
 
 		// The StUF half: a message built for this tenant carries the same
 		// offset, rather than the Europe/Amsterdam literal the five StUF sites

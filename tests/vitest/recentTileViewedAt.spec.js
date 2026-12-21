@@ -122,7 +122,10 @@ describe('the Recently opened tile', () => {
 
 		const catalogue = (locale) =>
 			JSON.parse(
-				fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${locale}.json`), 'utf8'),
+				fs.readFileSync(
+					path.join(ROOT, 'l10n', 'source', `${locale}.json`),
+					'utf8',
+				),
 			).translations
 		const nl = catalogue('nl')
 		expect(nl[texts['recent.audit-trail-disabled']]).toBe(

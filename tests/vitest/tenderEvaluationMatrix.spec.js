@@ -17,13 +17,25 @@ import TenderEvaluationMatrix from '../../src/components/case/TenderEvaluationMa
 
 const mockGet = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a) } }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (u, p) => u.replace('{caseId}', p.caseId) }))
-vi.mock('../../src/modals/SubCaseCreateModal.vue', () => ({ default: { name: 'SubCaseCreateModal', render: () => null } }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (u, p) => u.replace('{caseId}', p.caseId),
+}))
+vi.mock('../../src/modals/SubCaseCreateModal.vue', () => ({
+	default: { name: 'SubCaseCreateModal', render: () => null },
+}))
 
 const STUBS = {
 	BidScoreDialog: { template: '<div data-testid="bid-score-dialog" />' },
-	SubCaseCreateModal: { props: ['parentCase', 'defaultTitle'], template: '<div data-testid="sub-case-create" :data-parent="parentCase" :data-title="defaultTitle" />' },
-	NcButton: { emits: ['click'], template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
+	SubCaseCreateModal: {
+		props: ['parentCase', 'defaultTitle'],
+		template:
+			'<div data-testid="sub-case-create" :data-parent="parentCase" :data-title="defaultTitle" />',
+	},
+	NcButton: {
+		emits: ['click'],
+		template:
+			'<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: true,
 }
 
@@ -35,8 +47,24 @@ const MATRIX = {
 	],
 	evaluators: 2,
 	rows: [
-		{ id: 'b1', name: 'Groenwerk Zuid B.V.', price: 1712000, scores: { prijs: 8.6, planVanAanpak: 8 }, total: 8.2, rank: 1, evaluations: 2 },
-		{ id: 'b2', name: 'Terra Buitenruimte', price: null, scores: { prijs: null, planVanAanpak: null }, total: null, rank: null, evaluations: 0 },
+		{
+			id: 'b1',
+			name: 'Groenwerk Zuid B.V.',
+			price: 1712000,
+			scores: { prijs: 8.6, planVanAanpak: 8 },
+			total: 8.2,
+			rank: 1,
+			evaluations: 2,
+		},
+		{
+			id: 'b2',
+			name: 'Terra Buitenruimte',
+			price: null,
+			scores: { prijs: null, planVanAanpak: null },
+			total: null,
+			rank: null,
+			evaluations: 0,
+		},
 	],
 }
 
@@ -46,7 +74,10 @@ const MATRIX = {
  * @return {object} The wrapper.
  */
 function mountMatrix() {
-	return mount(TenderEvaluationMatrix, { props: { objectId: 'case-1' }, global: { stubs: STUBS } })
+	return mount(TenderEvaluationMatrix, {
+		props: { objectId: 'case-1' },
+		global: { stubs: STUBS },
+	})
 }
 
 describe('TenderEvaluationMatrix', () => {
@@ -59,7 +90,9 @@ describe('TenderEvaluationMatrix', () => {
 		const wrapper = mountMatrix()
 		await flushPromises()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/scoring/matrix')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-1/scoring/matrix',
+		)
 		const head = wrapper.findAll('thead th').map((th) => th.text())
 		expect(head[1]).toContain('Prijs')
 		expect(head[1]).toContain('40')
@@ -71,7 +104,12 @@ describe('TenderEvaluationMatrix', () => {
 		expect(rows[0].text()).toContain('Groenwerk Zuid B.V.')
 		expect(rows[0].text()).toContain('8.6')
 		expect(rows[0].classes()).toContain('tender-matrix__row--first')
-		expect(rows[1].findAll('td').map((td) => td.text())).toEqual(['–', '–', '–', '–'])
+		expect(rows[1].findAll('td').map((td) => td.text())).toEqual([
+			'–',
+			'–',
+			'–',
+			'–',
+		])
 		expect(wrapper.text()).toContain('Formula: Relative price')
 	})
 
@@ -79,13 +117,17 @@ describe('TenderEvaluationMatrix', () => {
 		mockGet.mockResolvedValue({ data: { ...MATRIX, expectedEvaluators: 3 } })
 		const declared = mountMatrix()
 		await flushPromises()
-		expect(declared.find('.tender-matrix__lead').text()).toBe('Average of 2 of 3 evaluators, scores 0 to 10 per criterion')
+		expect(declared.find('.tender-matrix__lead').text()).toBe(
+			'Average of 2 of 3 evaluators, scores 0 to 10 per criterion',
+		)
 
 		mockGet.mockResolvedValue({ data: MATRIX })
 		const undeclared = mountMatrix()
 		await flushPromises()
 		// The old %n line: without a catalogue jsdom leaves %n as it is, so only its shape is checked.
-		expect(undeclared.find('.tender-matrix__lead').text()).toMatch(/^Average of \S+ evaluators, scores 0 to 10 per criterion$/)
+		expect(undeclared.find('.tender-matrix__lead').text()).toMatch(
+			/^Average of \S+ evaluators, scores 0 to 10 per criterion$/,
+		)
 	})
 
 	it('opens the score dialog from Enter my scores', async () => {
@@ -104,7 +146,9 @@ describe('TenderEvaluationMatrix', () => {
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="sub-case-create"]').exists()).toBe(false)
-		await wrapper.find('[data-testid="tender-matrix-calibrate"]').trigger('click')
+		await wrapper
+			.find('[data-testid="tender-matrix-calibrate"]')
+			.trigger('click')
 		const modal = wrapper.find('[data-testid="sub-case-create"]')
 		expect(modal.attributes('data-parent')).toBe('case-1')
 		expect(modal.attributes('data-title')).toBe('Consensus meeting')

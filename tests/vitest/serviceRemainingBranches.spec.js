@@ -23,11 +23,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockGet = vi.fn()
 const mockPost = vi.fn()
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 
 const subCaseStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn() }
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => subCaseStore }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => subCaseStore,
+}))
 
 const {
 	CASE_REGISTER,
@@ -37,8 +41,14 @@ const {
 	fetchPermissionCatalogue,
 	fetchRoleGrants,
 } = await import('../../src/services/caseAccessApi.js')
-const { evaluateRule, fetchRuleVocabulary, fetchSchemaProperties, fetchSchemaRules } = await import('../../src/services/schemaRules.js')
-const { actionSentence, caseTypeRuleRow, fetchBlueprintCatalogue, newRuleId } = await import('../../src/services/caseTypeRules.js')
+const {
+	evaluateRule,
+	fetchRuleVocabulary,
+	fetchSchemaProperties,
+	fetchSchemaRules,
+} = await import('../../src/services/schemaRules.js')
+const { actionSentence, caseTypeRuleRow, fetchBlueprintCatalogue, newRuleId } =
+	await import('../../src/services/caseTypeRules.js')
 const { default: formatters } = await import('../../src/services/formatters.js')
 const { approvalMarkerLabel } = await import('../../src/services/approvalMarker.js')
 const { caseAnswerText } = await import('../../src/services/caseAnswer.js')
@@ -61,7 +71,9 @@ describe('caseAccessApi reads', () => {
 		mockGet.mockResolvedValueOnce({ status: 200, data: body })
 
 		expect(await fetchPermissionCatalogue()).toEqual(body)
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/permissions', { params: {} })
+		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/permissions', {
+			params: {},
+		})
 	})
 
 	it('reads the role grants for the case register', async () => {
@@ -76,9 +88,16 @@ describe('caseAccessApi reads', () => {
 	})
 
 	it('reads the deny rules for the case register and schema, and null when that read fails', async () => {
-		const body = { denyEnforcement: 'log', enforcing: false, ruleCount: 0, rules: [] }
+		const body = {
+			denyEnforcement: 'log',
+			enforcing: false,
+			ruleCount: 0,
+			rules: [],
+		}
 		mockGet.mockResolvedValueOnce({ status: 200, data: body })
-		mockGet.mockRejectedValueOnce(Object.assign(new Error('http'), { response: { status: 403 } }))
+		mockGet.mockRejectedValueOnce(
+			Object.assign(new Error('http'), { response: { status: 403 } }),
+		)
 
 		expect(await fetchDenyRules()).toEqual(body)
 		expect(mockGet).toHaveBeenCalledWith(
@@ -88,10 +107,15 @@ describe('caseAccessApi reads', () => {
 		expect(await fetchDenyRules()).toBeNull()
 	})
 
-	it('answers null when the scopes carry no case row, rather than another schema\'s row', async () => {
+	it("answers null when the scopes carry no case row, rather than another schema's row", async () => {
 		mockGet.mockResolvedValueOnce({
 			status: 200,
-			data: { user: 'henk', isAdmin: false, groups: [], scopes: [{ schema: 'something-else', verbs: ['read'] }] },
+			data: {
+				user: 'henk',
+				isAdmin: false,
+				groups: [],
+				scopes: [{ schema: 'something-else', verbs: ['read'] }],
+			},
 		})
 
 		expect(await fetchCallerScope()).toBeNull()
@@ -110,30 +134,48 @@ describe('schemaRules reads and trials', () => {
 	it('narrows the rule inventory to a scope, and asks without parameters when there is none', async () => {
 		mockGet.mockResolvedValue({ data: { rules: [{ id: 'r1' }] } })
 
-		expect(await fetchSchemaRules('case', { caseType: 'woo' })).toEqual([{ id: 'r1' }])
-		expect(mockGet).toHaveBeenLastCalledWith('/apps/openregister/api/schemas/case/rules', { params: { 'scope[caseType]': 'woo' } })
+		expect(await fetchSchemaRules('case', { caseType: 'woo' })).toEqual([
+			{ id: 'r1' },
+		])
+		expect(mockGet).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/schemas/case/rules',
+			{ params: { 'scope[caseType]': 'woo' } },
+		)
 
 		await fetchSchemaRules('case')
-		expect(mockGet).toHaveBeenLastCalledWith('/apps/openregister/api/schemas/case/rules', undefined)
+		expect(mockGet).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/schemas/case/rules',
+			undefined,
+		)
 	})
 
 	it('answers the empty sets for a vocabulary of the wrong shape', async () => {
 		mockGet.mockResolvedValueOnce({ data: { kinds: [{ kind: 'x' }] } })
 
-		expect(await fetchRuleVocabulary()).toEqual({ kinds: [], verdicts: [], actions: [] })
+		expect(await fetchRuleVocabulary()).toEqual({
+			kinds: [],
+			verdicts: [],
+			actions: [],
+		})
 	})
 
 	it('answers the empty sets when the vocabulary read is refused', async () => {
 		mockGet.mockRejectedValueOnce(new Error('404'))
 
-		expect(await fetchRuleVocabulary()).toEqual({ kinds: [], verdicts: [], actions: [] })
+		expect(await fetchRuleVocabulary()).toEqual({
+			kinds: [],
+			verdicts: [],
+			actions: [],
+		})
 	})
 
-	it('posts the register and object to the rule\'s own evaluate path', async () => {
+	it("posts the register and object to the rule's own evaluate path", async () => {
 		const result = { trace: { verdict: 'pass' } }
 		mockPost.mockResolvedValueOnce({ data: result })
 
-		expect(await evaluateRule('case', 'rule:1', 'dossiq', 'obj-1')).toEqual(result)
+		expect(await evaluateRule('case', 'rule:1', 'dossiq', 'obj-1')).toEqual(
+			result,
+		)
 		expect(mockPost).toHaveBeenCalledWith(
 			'/apps/openregister/api/schemas/case/rules/rule%3A1/evaluate',
 			{ register: 'dossiq', objectId: 'obj-1' },
@@ -158,23 +200,44 @@ describe('caseTypeRules', () => {
 		mockGet.mockResolvedValueOnce({ data: { propertyDefinitions: [] } })
 
 		expect(await fetchBlueprintCatalogue('ct-1')).toBeNull()
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/case-types/ct-1/blueprint')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case-types/ct-1/blueprint',
+		)
 	})
 
 	it('answers null when the blueprint read fails', async () => {
 		mockGet.mockRejectedValueOnce(new Error('500'))
 
 		expect(await fetchBlueprintCatalogue('ct 1')).toBeNull()
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/case-types/ct%201/blueprint')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case-types/ct%201/blueprint',
+		)
 	})
 
 	it('says what a required document and a set field do, by name when one is known', () => {
-		const names = { documentTypes: { 'dt-1': 'Bouwtekening' }, fields: { fee: 'Leges' } }
+		const names = {
+			documentTypes: { 'dt-1': 'Bouwtekening' },
+			fields: { fee: 'Leges' },
+		}
 
-		expect(actionSentence({ action: 'requireDocument', documentType: 'dt-1' }, names)).toBe('document Bouwtekening is required')
-		expect(actionSentence({ action: 'requireDocument', documentType: 'dt-2' }, names)).toBe('document dt-2 is required')
-		expect(actionSentence({ action: 'setField', field: 'fee', value: 120 }, names)).toBe('Leges becomes 120')
-		expect(actionSentence({ action: 'setField', field: 'note' }, names)).toBe('note becomes ')
+		expect(
+			actionSentence(
+				{ action: 'requireDocument', documentType: 'dt-1' },
+				names,
+			),
+		).toBe('document Bouwtekening is required')
+		expect(
+			actionSentence(
+				{ action: 'requireDocument', documentType: 'dt-2' },
+				names,
+			),
+		).toBe('document dt-2 is required')
+		expect(
+			actionSentence({ action: 'setField', field: 'fee', value: 120 }, names),
+		).toBe('Leges becomes 120')
+		expect(actionSentence({ action: 'setField', field: 'note' }, names)).toBe(
+			'note becomes ',
+		)
 	})
 
 	it('names an unknown action by its own kind, and nothing for no action', () => {
@@ -183,13 +246,27 @@ describe('caseTypeRules', () => {
 	})
 
 	it('opens a rule on creation with "a case is created"', () => {
-		const row = caseTypeRuleRow({ id: 'r-1', when: { event: 'created' }, actions: [{ action: 'archiveCase' }] }, [])
+		const row = caseTypeRuleRow(
+			{
+				id: 'r-1',
+				when: { event: 'created' },
+				actions: [{ action: 'archiveCase' }],
+			},
+			[],
+		)
 
-		expect(row).toEqual({ id: 'r-1', title: 'If a case is created', line: 'then archiveCase', pill: 'on' })
+		expect(row).toEqual({
+			id: 'r-1',
+			title: 'If a case is created',
+			line: 'then archiveCase',
+			pill: 'on',
+		})
 	})
 
 	it('skips ids already taken when minting a new rule id', () => {
-		expect(newRuleId([{ id: 'rule-3' }, { id: 'rule-4' }, { id: 'x' }])).toBe('rule-5')
+		expect(newRuleId([{ id: 'rule-3' }, { id: 'rule-4' }, { id: 'x' }])).toBe(
+			'rule-5',
+		)
 		expect(newRuleId([{ id: 'rule-2' }])).toBe('rule-3')
 		expect(newRuleId()).toBe('rule-1')
 	})
@@ -198,24 +275,38 @@ describe('caseTypeRules', () => {
 describe('formatters', () => {
 	it('hand each delegating column to its helper', () => {
 		const coveredFor = { name: 'Fatima' }
-		const note = { kind: 'handover-refused', team: 'Vergunningen', reason: 'vol' }
+		const note = {
+			kind: 'handover-refused',
+			team: 'Vergunningen',
+			reason: 'vol',
+		}
 		const answers = [{ name: 'parking', value: 'Ja' }]
 		const marker = { routed: true, cleared: true }
 
 		expect(formatters.coveredFor(coveredFor)).toBe(coveredForLabel(coveredFor))
 		expect(formatters.coveredFor(coveredFor)).toBe('For Fatima')
 		expect(formatters.routingNote(note)).toBe(routingNoteLabel(note))
-		expect(formatters.routingNote(note)).toBe('Assigning to team Vergunningen refused: vol')
-		expect(formatters.fieldTitle('ignored', { name: 'fee', title: 'Leges' })).toBe('Leges')
-		expect(formatters.caseAnswer(answers, {}, {}, { name: 'parking' })).toBe(caseAnswerText(answers, { name: 'parking' }))
-		expect(formatters.caseAnswer(answers, {}, {}, { name: 'parking' })).toBe('Ja')
+		expect(formatters.routingNote(note)).toBe(
+			'Assigning to team Vergunningen refused: vol',
+		)
+		expect(
+			formatters.fieldTitle('ignored', { name: 'fee', title: 'Leges' }),
+		).toBe('Leges')
+		expect(formatters.caseAnswer(answers, {}, {}, { name: 'parking' })).toBe(
+			caseAnswerText(answers, { name: 'parking' }),
+		)
+		expect(formatters.caseAnswer(answers, {}, {}, { name: 'parking' })).toBe(
+			'Ja',
+		)
 		expect(formatters.scanVerdict('infected')).toBe(scanVerdictLabel('infected'))
 		expect(formatters.approvalChain(marker)).toBe(approvalMarkerLabel(marker))
 		expect(formatters.approvalChain(marker)).toBe('Approved')
 	})
 
 	it('shows a case address once its lookup lands', async () => {
-		mockGet.mockResolvedValueOnce({ data: { results: [{ label: 'Markt 1, Utrecht' }] } })
+		mockGet.mockResolvedValueOnce({
+			data: { results: [{ label: 'Markt 1, Utrecht' }] },
+		})
 
 		expect(formatters.caseAddress('case-addr-1')).toBe('')
 		await flush()
@@ -226,11 +317,17 @@ describe('formatters', () => {
 
 	it('labels every confidentiality level, and nothing for an unknown one', () => {
 		expect(formatters.confidentialityLabel('openbaar')).toBe('Public')
-		expect(formatters.confidentialityLabel('beperkt_openbaar')).toBe('Restricted public')
+		expect(formatters.confidentialityLabel('beperkt_openbaar')).toBe(
+			'Restricted public',
+		)
 		expect(formatters.confidentialityLabel('intern')).toBe('Internal')
-		expect(formatters.confidentialityLabel('zaakvertrouwelijk')).toBe('Case confidential')
+		expect(formatters.confidentialityLabel('zaakvertrouwelijk')).toBe(
+			'Case confidential',
+		)
 		expect(formatters.confidentialityLabel('vertrouwelijk')).toBe('Confidential')
-		expect(formatters.confidentialityLabel('confidentieel')).toBe('Classified confidential')
+		expect(formatters.confidentialityLabel('confidentieel')).toBe(
+			'Classified confidential',
+		)
 		expect(formatters.confidentialityLabel('geheim')).toBe('Secret')
 		expect(formatters.confidentialityLabel('zeer_geheim')).toBe('Top secret')
 		expect(formatters.confidentialityLabel('topgeheim')).toBe('')

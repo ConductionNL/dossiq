@@ -19,8 +19,12 @@ const read = (path) => JSON.parse(readFileSync(resolve(root, path), 'utf8'))
 const declaration = read('lib/Settings/objecttypes.json')
 const base = read('lib/Settings/dossiq_register.json')
 const shippedSchemas = new Set(Object.keys(base.components.schemas))
-for (const file of readdirSync(resolve(root, 'lib/Settings/register.d')).filter((name) => name.endsWith('.json'))) {
-	Object.keys(read(`lib/Settings/register.d/${file}`).components?.schemas || {}).forEach((slug) => shippedSchemas.add(slug))
+for (const file of readdirSync(resolve(root, 'lib/Settings/register.d')).filter(
+	(name) => name.endsWith('.json'),
+)) {
+	Object.keys(
+		read(`lib/Settings/register.d/${file}`).components?.schemas || {},
+	).forEach((slug) => shippedSchemas.add(slug))
 }
 
 describe('the objecttypes dossiq declares for integriq', () => {
@@ -28,7 +32,9 @@ describe('the objecttypes dossiq declares for integriq', () => {
 		expect(Array.isArray(declaration.objecttypes)).toBe(true)
 		expect(declaration.objecttypes.length).toBeGreaterThan(0)
 		for (const entry of declaration.objecttypes) {
-			expect(entry.uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
+			expect(entry.uuid).toMatch(
+				/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+			)
 			expect(entry.name.trim()).not.toBe('')
 			expect(Array.isArray(entry.versions)).toBe(true)
 		}
@@ -37,7 +43,9 @@ describe('the objecttypes dossiq declares for integriq', () => {
 	})
 
 	it('names only a register and schemas dossiq ships', () => {
-		const registers = Object.values(base.components.registers).map((register) => register.slug)
+		const registers = Object.values(base.components.registers).map(
+			(register) => register.slug,
+		)
 		for (const entry of declaration.objecttypes) {
 			expect(registers).toContain(entry.register)
 			expect(shippedSchemas.has(entry.schema), entry.schema).toBe(true)
@@ -45,15 +53,24 @@ describe('the objecttypes dossiq declares for integriq', () => {
 	})
 
 	it('publishes the permit under its fixed uuid, and not the case-to-object link', () => {
-		const permit = declaration.objecttypes.find((entry) => entry.schema === 'permit')
+		const permit = declaration.objecttypes.find(
+			(entry) => entry.schema === 'permit',
+		)
 		expect(permit.uuid).toBe('4a574bbd-521d-5c9c-92db-d19b52f3cfff')
-		expect(declaration.objecttypes.map((entry) => entry.schema)).not.toContain('caseObject')
+		expect(declaration.objecttypes.map((entry) => entry.schema)).not.toContain(
+			'caseObject',
+		)
 	})
 
 	it('declares a classification from the Objecttypen API list and a plural name for every entry', () => {
 		// integriq serves an entry that names no classification as `open` and
 		// refuses one outside this list (objecten-api-facade REQ-OAF-006).
-		const classifications = ['open', 'intern', 'confidential', 'strictly_confidential']
+		const classifications = [
+			'open',
+			'intern',
+			'confidential',
+			'strictly_confidential',
+		]
 		for (const entry of declaration.objecttypes) {
 			expect(classifications, entry.schema).toContain(entry.dataClassification)
 			expect(entry.namePlural.trim(), entry.schema).not.toBe('')
@@ -61,7 +78,9 @@ describe('the objecttypes dossiq declares for integriq', () => {
 	})
 
 	it('does not publish the permit as open data: it carries a plate, an address and its holder', () => {
-		const permit = declaration.objecttypes.find((entry) => entry.schema === 'permit')
+		const permit = declaration.objecttypes.find(
+			(entry) => entry.schema === 'permit',
+		)
 		expect(permit.dataClassification).toBe('confidential')
 		expect(permit.namePlural).toBe('Vergunningen')
 	})

@@ -18,10 +18,19 @@
 		:open="true"
 		:name="t('dossiq', 'Deviate with a reason')"
 		data-testid="record-deviation-dialog"
-		@update:open="(v) => { if (!v) $emit('close') }">
+		@update:open="
+			(v) => {
+				if (!v) $emit('close')
+			}
+		">
 		<div class="record-deviation">
 			<p class="record-deviation__note">
-				{{ t('dossiq', 'The recommendation stays as it was calculated. You record the outcome you choose instead and why.') }}
+				{{
+					t(
+						'dossiq',
+						'The recommendation stays as it was calculated. You record the outcome you choose instead and why.',
+					)
+				}}
 			</p>
 
 			<NcSelect
@@ -40,7 +49,11 @@
 				:helperText="reasonHelp"
 				resize="vertical" />
 
-			<p v-if="error" class="record-deviation__error" role="alert" data-testid="record-deviation-error">
+			<p
+				v-if="error"
+				class="record-deviation__error"
+				role="alert"
+				data-testid="record-deviation-error">
 				{{ error }}
 			</p>
 		</div>
@@ -101,7 +114,10 @@ export default {
 	computed: {
 		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		outcomeOptions() {
-			return Object.entries(this.outcomes).map(([value, label]) => ({ value, label: t('dossiq', label) }))
+			return Object.entries(this.outcomes).map(([value, label]) => ({
+				value,
+				label: t('dossiq', label),
+			}))
 		},
 
 		/** @spec openspec/specs/enforcement-lhs/spec.md */
@@ -111,7 +127,11 @@ export default {
 
 		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		canSave() {
-			return this.busy === false && Boolean(this.outcome) && this.reason.trim().length >= MIN_REASON
+			return (
+				this.busy === false
+				&& Boolean(this.outcome)
+				&& this.reason.trim().length >= MIN_REASON
+			)
 		},
 	},
 
@@ -140,7 +160,9 @@ export default {
 				emit('cn:page:refresh')
 				this.$emit('close')
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('dossiq', 'The deviation could not be recorded.')
+				this.error =
+					error?.response?.data?.error
+					|| t('dossiq', 'The deviation could not be recorded.')
 			} finally {
 				this.busy = false
 			}

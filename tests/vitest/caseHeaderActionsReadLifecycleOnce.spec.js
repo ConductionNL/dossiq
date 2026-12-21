@@ -12,7 +12,7 @@
  * 24 Nov 2026). nextcloud-vue 2.218.4 reads a header action's remote
  * conditions once per record.
  *
- * @spec openspec/changes/remote-conditions-read-once-per-record/specs/action-buttons/spec.md#requirement-a-header-actions-remote-conditions-are-read-once-per-record
+ * @spec exclude remote conditions read once per record are specified in nextcloud-vue (remote-conditions-read-once-per-record, action-buttons); this test pins dossiq's use of it.
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import { mount } from '@vue/test-utils'
@@ -24,7 +24,9 @@ import CnActionButtons from '@conduction/nextcloud-vue/src/components/CnActionBu
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -37,7 +39,9 @@ const caseDetail = buildProfiledManifest(
 	fragments,
 	readJson('src', 'menu-layout.simple.json'),
 ).pages.find((page) => page.id === 'CaseDetail').config
-const askForInformation = caseDetail.headerActions.find((action) => action.id === 'request-information')
+const askForInformation = caseDetail.headerActions.find(
+	(action) => action.id === 'request-information',
+)
 
 /**
  * Let the async visibility pass finish.
@@ -52,13 +56,18 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
  * @param {object} [self] Overrides of its `@self`.
  * @return {object} The case.
  */
-function theCase (self = {}) {
-  return {
-	id: 'case-1',
-	title: 'Woo request',
-	isFinalStatus: false,
-	'@self': { id: 'case-1', locked: null, updated: '2026-11-25T03:00:00Z', ...self },
-}
+function theCase(self = {}) {
+	return {
+		id: 'case-1',
+		title: 'Woo request',
+		isFinalStatus: false,
+		'@self': {
+			id: 'case-1',
+			locked: null,
+			updated: '2026-11-25T03:00:00Z',
+			...self,
+		},
+	}
 }
 
 /**
@@ -66,14 +75,21 @@ function theCase (self = {}) {
  *
  * @return {number} The count.
  */
-const lifecycleReads = () => global.fetch.mock.calls.filter(([url]) => String(url).includes('/api/case/case-1/lifecycle')).length
+function lifecycleReads() {
+	return global.fetch.mock.calls.filter(([url]) =>
+		String(url).includes('/api/case/case-1/lifecycle'),
+	).length
+}
 
-describe('the case page\'s header actions ask the lifecycle endpoint once per case', () => {
+describe("the case page's header actions ask the lifecycle endpoint once per case", () => {
 	beforeEach(() => {
 		global.fetch = vi.fn(async (url) => ({
 			ok: true,
 			status: 200,
-			json: async () => (String(url).includes('/lifecycle') ? { suspended: false } : { waiting: false }),
+			json: async () =>
+				String(url).includes('/lifecycle')
+					? { suspended: false }
+					: { waiting: false },
 		}))
 	})
 
@@ -82,11 +98,18 @@ describe('the case page\'s header actions ask the lifecycle endpoint once per ca
 	})
 
 	it('still gates Ask for missing information on the lifecycle endpoint', () => {
-		expect(JSON.stringify(askForInformation.visibleWhen)).toContain('/apps/dossiq/api/case/@objectId/lifecycle')
+		expect(JSON.stringify(askForInformation.visibleWhen)).toContain(
+			'/apps/dossiq/api/case/@objectId/lifecycle',
+		)
 	})
 
 	it('reads it once while the case loads, its visibility rows arrive and Edit takes the lock', async () => {
-		const context = ref({ objectId: 'case-1', object: theCase(), register: 'dossiq', schema: 'case' })
+		const context = ref({
+			objectId: 'case-1',
+			object: theCase(),
+			register: 'dossiq',
+			schema: 'case',
+		})
 		const wrapper = mount(CnActionButtons, {
 			props: { actions: [askForInformation], display: 'menu' },
 			global: {
@@ -97,10 +120,17 @@ describe('the case page\'s header actions ask the lifecycle endpoint once per ca
 		await flush()
 		context.value = { ...context.value, context: { caseType: { id: 'type-1' } } }
 		await flush()
-		context.value = { ...context.value, object: theCase({ locked: { user: 'pieter', expiration: '2026-11-25T03:30:00Z' } }) }
+		context.value = {
+			...context.value,
+			object: theCase({
+				locked: { user: 'pieter', expiration: '2026-11-25T03:30:00Z' },
+			}),
+		}
 		await flush()
 
 		expect(lifecycleReads()).toBe(1)
-		expect(wrapper.vm.visibleActions.map((action) => action.id)).toEqual(['request-information'])
+		expect(wrapper.vm.visibleActions.map((action) => action.id)).toEqual([
+			'request-information',
+		])
 	})
 })

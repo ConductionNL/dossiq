@@ -1645,6 +1645,7 @@ NOT offer a delete.
 - **AND** the case SHALL be unchanged
 
 #### Scenario: An administrator tries to delete a case
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnAdministratorCannotDeleteACaseEither (phpunit)
 
 - **GIVEN** an administrator
 - **WHEN** they send a delete for any case
@@ -1931,6 +1932,7 @@ the method the author should call instead.
 - **THEN** it SHALL fail
 
 #### Scenario: the normaliser itself is allowed
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testTheNormaliserItselfIsAllowed (phpunit)
 
 - **GIVEN** `lib/Service/CaseDateNormaliser.php` parsing and formatting dates
 - **WHEN** the structural test runs
@@ -1960,6 +1962,7 @@ cancellation.
 - **AND** its outcome SHALL be readable
 
 #### Scenario: dossiq runs no job of its own
+@e2e exclude covered by tests/Unit/Architecture/NoBulkLoopOverCasesTest.php::testNothingUnderLibWalksAListOfCasesExceptTheDeclaredReaders (phpunit)
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a bulk iteration over cases
@@ -2225,6 +2228,7 @@ and dossiq SHALL NOT apply one rule to both.
 - **THEN** both dates SHALL be shown, labelled and different
 
 #### Scenario: one rule does not set both dates
+@e2e exclude covered by tests/Unit/Service/RetentionClocksTest.php::testOneRuleDoesNotSetBothDates (phpunit)
 
 - **GIVEN** a case type's retention configuration
 - **WHEN** the lawful-purpose date is set
@@ -2387,6 +2391,7 @@ The assessment SHALL be available to every domain, not to VTH alone.
 - **THEN** the level, the ground, the assessor and the dates SHALL be readable
 
 #### Scenario: A stale assessment says so
+@e2e exclude covered by tests/Unit/Service/CaseRiskAssessmentTest.php::testAStaleAssessmentSaysSo (phpunit)
 
 - **GIVEN** an assessment whose review date has passed
 - **WHEN** it is read
@@ -2466,6 +2471,7 @@ only one. dossiq SHALL ship no calling, no recorder and no signalling of
 its own.
 
 #### Scenario: a conversation starts from an ordinary case
+@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testAConversationStartsFromAnOrdinaryCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a vergunning case
@@ -2497,6 +2503,7 @@ citizen may see of it SHALL be decided by the case type's visibility
 declaration, and SHALL NOT be readable in the portal by default.
 
 #### Scenario: who was heard, and when
+@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testTheCaseRecordsWhoWasHeardAndForHowLong (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a conversation two people joined
@@ -2562,6 +2569,7 @@ be resolved SHALL refuse the declaration rather than open an empty
 channel.
 
 #### Scenario: a calamiteit is stood up in one act
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testACalamiteitIsStoodUpInOneAct (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a case type naming four responders
@@ -2570,6 +2578,7 @@ channel.
 - **AND** the four SHALL be notified and recorded
 
 #### Scenario: one channel, not two
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testOneChannelNotTwo (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a case already declared major
@@ -2578,6 +2587,7 @@ channel.
 - **AND** they SHALL be taken to the existing one
 
 #### Scenario: unresolvable responders refuse the declaration
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testUnresolvableRespondersRefuseTheDeclaration (phpunit)
 
 - **GIVEN** a case type naming a responder group that does not resolve
 - **WHEN** a coordinator declares the case major
@@ -2585,6 +2595,7 @@ channel.
 - **AND** the refusal SHALL name the group
 
 #### Scenario: the channel closes with the case and its content stays
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testTheChannelClosesWithTheCaseAndItsContentStays (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a major case with an open channel
@@ -2618,6 +2629,7 @@ unowned.
 - **THEN** both moves SHALL be on the one trail
 
 #### Scenario: an unresolvable team refuses the handover
+@e2e exclude covered by tests/Unit/Service/InternalCaseHandoverTest.php::testAnUnresolvableTeamRefusesTheHandover (phpunit)
 
 - **GIVEN** a handover naming a team that does not exist
 - **WHEN** it is performed
@@ -3466,6 +3478,7 @@ When dossiq reads a case type or writes a timeline entry with nobody signed in (
 - **THEN** no "User 'Anonymous' does not have permission" line SHALL be logged by dossiq
 
 #### Scenario: A handler is never elevated
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testASignedInHandlerIsNeverElevated (phpunit)
 - **GIVEN** a signed-in handler
 - **WHEN** the same read runs in their request
 - **THEN** it SHALL run with the handler's own rights
@@ -3662,6 +3675,7 @@ reader's language. A task is cancelled through the task engine only, behind the 
 - **AND** the task stays open
 
 #### Scenario: Cancel without write access
+@e2e exclude covered by tests/Unit/Controller/CaseTaskCancelControllerTest.php::testCancelWithoutWriteAccessIsRefusedBeforeTheEngine (phpunit)
 
 - **WHEN** a signed-in user without write access on the task's case cancels it
 - **THEN** the answer is 403 and the engine is not asked
@@ -3774,6 +3788,7 @@ a single message. dossiq SHALL NOT store a read state of its own.
 - **THEN** it SHALL read unread in the list again
 
 #### Scenario: dossiq stores no read state
+@e2e exclude covered by tests/Unit/Architecture/NoLocalReadStateTest.php::testNothingCreatesAReadStateTable (phpunit)
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a per-user read marker

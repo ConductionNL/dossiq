@@ -693,7 +693,10 @@ export default {
 			this.startAdding()
 			const names = this.pickNames()
 			try {
-				const { data } = await axios.post(this.endpoint('/add'), this.addBody())
+				const { data } = await axios.post(
+					this.endpoint('/add'),
+					this.addBody(),
+				)
 				this.readResults(data, names)
 			} catch (error) {
 				this.readAddFailure(error, names)
@@ -732,14 +735,12 @@ export default {
 		addBody() {
 			return {
 				terms: this.searchedTerms,
-				picks: this.picks.map(
-					({ source, custodian, key, location }) => ({
-						source,
-						custodian,
-						key,
-						location,
-					}),
-				),
+				picks: this.picks.map(({ source, custodian, key, location }) => ({
+					source,
+					custodian,
+					key,
+					location,
+				})),
 			}
 		},
 

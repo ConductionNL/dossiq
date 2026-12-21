@@ -35,6 +35,7 @@ retired ground SHALL stay readable for the assessments and decisions that cite i
 - **THEN** its `parent` SHALL be the entry with code 5.1.2, whose `parent` is the entry with code 5.1
 
 #### Scenario: A cited ground cannot be deleted
+@e2e exclude covered by tests/Unit/Listener/CitedRecordDeleteGuardTest.php::testACitedGroundCannotBeDeleted (phpunit)
 - **GIVEN** a ground cited on a stored `wooDocumentAssessment`
 - **WHEN** an administrator tries to delete it
 - **THEN** the delete SHALL be refused with the sentence that the ground can only be retired
@@ -54,6 +55,7 @@ retire.
 - **THEN** it SHALL appear under 5.1.2.e in the tree
 
 #### Scenario: A handler cannot change the list
+@e2e exclude covered by tests/Unit/Settings/DisclosureRefusalGroundsSeedTest.php::testAHandlerCannotWriteAGround (phpunit)
 - **GIVEN** a case handler who is not an administrator
 - **WHEN** they try to edit a ground through the OpenRegister API
 - **THEN** OpenRegister SHALL refuse the write with 403
@@ -91,6 +93,7 @@ SHALL NOT fall back to a constant.
 - **THEN** the assessment SHALL be refused, naming the unknown ground
 
 #### Scenario: A retired ground cannot be cited on a new assessment
+@e2e exclude covered by tests/Unit/Review/DisclosureAssessmentValidatorTest.php::testAGroupingOrRetiredGroundCannotBeCited (phpunit)
 - **GIVEN** a retired ground
 - **WHEN** a handler cites it on a new assessment
 - **THEN** the assessment SHALL be refused, naming the ground as retired
@@ -132,6 +135,7 @@ empty list.
 - **AND** the retired ground SHALL be absent from `list()` and present in `listWithRetired()`
 
 #### Scenario: An unreadable register is not an empty list
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureRefusalGroundsTest.php::testAFailedReadThrowsAndNeverAnswersEmpty (phpunit)
 - **GIVEN** OpenRegister answers an error for the grounds search
 - **WHEN** `list()` is called
 - **THEN** it SHALL throw `DisclosureRefusalGroundsUnavailable`

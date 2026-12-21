@@ -28,8 +28,16 @@ vi.mock('../../src/store/modules/object.js', () => ({
 const { default: RequesterProjection } =
 	await import('../../src/components/initiator/RequesterProjection.vue')
 
-const PERSON_ROW = { id: 'uuid-1', citizenServiceNumber: '999990627', displayName: 'Stephan Janssen' }
-const COMPANY_ROW = { id: 'uuid-1', tradeName: 'Visser Bouw B.V.', kvkNumber: '24157431' }
+const PERSON_ROW = {
+	id: 'uuid-1',
+	citizenServiceNumber: '999990627',
+	displayName: 'Stephan Janssen',
+}
+const COMPANY_ROW = {
+	id: 'uuid-1',
+	tradeName: 'Visser Bouw B.V.',
+	kvkNumber: '24157431',
+}
 
 /**
  * Mount the component over a stub store and a route.
@@ -73,7 +81,10 @@ function reads(caseObject, rows) {
 
 describe('requester projection run', () => {
 	it('reads nothing without a case on the route', async () => {
-		const { fetchObject, saveObject } = await mountProjection({ fetchObject: vi.fn(), params: {} })
+		const { fetchObject, saveObject } = await mountProjection({
+			fetchObject: vi.fn(),
+			params: {},
+		})
 		expect(fetchObject).not.toHaveBeenCalled()
 		expect(saveObject).not.toHaveBeenCalled()
 	})
@@ -93,26 +104,42 @@ describe('requester projection run', () => {
 	})
 
 	it('asks the person register first and stops at the first hit', async () => {
-		const fetchObject = reads({ id: 'case-1', requester: 'uuid-1' }, { brpPerson: PERSON_ROW, kvkCompany: COMPANY_ROW })
+		const fetchObject = reads(
+			{ id: 'case-1', requester: 'uuid-1' },
+			{ brpPerson: PERSON_ROW, kvkCompany: COMPANY_ROW },
+		)
 		const { saveObject } = await mountProjection({ fetchObject })
-		expect(fetchObject.mock.calls.map((call) => call[0])).toEqual(['case', 'brpPerson'])
+		expect(fetchObject.mock.calls.map((call) => call[0])).toEqual([
+			'case',
+			'brpPerson',
+		])
 		expect(saveObject).toHaveBeenCalledTimes(1)
 		expect(saveObject.mock.calls[0][1].initiatorType).toBe('person')
 	})
 
 	it('asks the company register when the person register does not hold it, or fails', async () => {
 		for (const person of [null, new Error('down')]) {
-			const fetchObject = reads({ id: 'case-1', requester: 'uuid-1' }, { brpPerson: person, kvkCompany: COMPANY_ROW })
+			const fetchObject = reads(
+				{ id: 'case-1', requester: 'uuid-1' },
+				{ brpPerson: person, kvkCompany: COMPANY_ROW },
+			)
 			const { saveObject } = await mountProjection({ fetchObject })
-			expect(fetchObject.mock.calls.map((call) => call[0])).toEqual(['case', 'brpPerson', 'kvkCompany'])
+			expect(fetchObject.mock.calls.map((call) => call[0])).toEqual([
+				'case',
+				'brpPerson',
+				'kvkCompany',
+			])
 			expect(fetchObject.mock.calls[2][1]).toBe('uuid-1')
-			expect(saveObject.mock.calls[0]).toEqual(['case', {
-				id: 'case-1',
-				requester: 'uuid-1',
-				initiatorType: 'company',
-				initiatorSourceId: '24157431',
-				initiatorDisplayName: 'Visser Bouw B.V.',
-			}])
+			expect(saveObject.mock.calls[0]).toEqual([
+				'case',
+				{
+					id: 'case-1',
+					requester: 'uuid-1',
+					initiatorType: 'company',
+					initiatorSourceId: '24157431',
+					initiatorDisplayName: 'Visser Bouw B.V.',
+				},
+			])
 		}
 	})
 
@@ -124,13 +151,19 @@ describe('requester projection run', () => {
 	})
 
 	it('takes the case id from @self when the case carries none at the top', async () => {
-		const fetchObject = reads({ '@self': { id: 'self-1' }, requester: 'uuid-1' }, { brpPerson: PERSON_ROW })
+		const fetchObject = reads(
+			{ '@self': { id: 'self-1' }, requester: 'uuid-1' },
+			{ brpPerson: PERSON_ROW },
+		)
 		const { saveObject } = await mountProjection({ fetchObject })
 		expect(saveObject.mock.calls[0][1].id).toBe('self-1')
 	})
 
 	it('swallows a refused write', async () => {
-		const fetchObject = reads({ id: 'case-1', requester: 'uuid-1' }, { brpPerson: PERSON_ROW })
+		const fetchObject = reads(
+			{ id: 'case-1', requester: 'uuid-1' },
+			{ brpPerson: PERSON_ROW },
+		)
 		const saveObject = vi.fn().mockRejectedValue(new Error('refused'))
 		await mountProjection({ fetchObject, saveObject })
 		expect(saveObject).toHaveBeenCalledTimes(1)
@@ -142,8 +175,16 @@ describe('requester projection run', () => {
 			{ ...PERSON_ROW, citizenServiceNumber: '*****0627' },
 		]
 		for (const row of rows) {
-			const caseObject = { id: 'case-1', requester: 'uuid-1', initiatorType: 'person', initiatorSourceId: '1', initiatorDisplayName: 'Someone else' }
-			const { saveObject } = await mountProjection({ fetchObject: reads(caseObject, { brpPerson: row }) })
+			const caseObject = {
+				id: 'case-1',
+				requester: 'uuid-1',
+				initiatorType: 'person',
+				initiatorSourceId: '1',
+				initiatorDisplayName: 'Someone else',
+			}
+			const { saveObject } = await mountProjection({
+				fetchObject: reads(caseObject, { brpPerson: row }),
+			})
 			expect(saveObject.mock.calls[0][1]).toEqual({
 				...caseObject,
 				initiatorSourceId: '',
@@ -153,9 +194,17 @@ describe('requester projection run', () => {
 	})
 
 	it('keeps the stored number and writes the name when a masked requester is the same type and name', async () => {
-		const caseObject = { id: 'case-1', requester: 'uuid-1', initiatorType: 'person', initiatorSourceId: '999990627', initiatorDisplayName: 'Stephan Janssen' }
+		const caseObject = {
+			id: 'case-1',
+			requester: 'uuid-1',
+			initiatorType: 'person',
+			initiatorSourceId: '999990627',
+			initiatorDisplayName: 'Stephan Janssen',
+		}
 		const { saveObject } = await mountProjection({
-			fetchObject: reads(caseObject, { brpPerson: { ...PERSON_ROW, citizenServiceNumber: '' } }),
+			fetchObject: reads(caseObject, {
+				brpPerson: { ...PERSON_ROW, citizenServiceNumber: '' },
+			}),
 		})
 		expect(saveObject).not.toHaveBeenCalled()
 	})

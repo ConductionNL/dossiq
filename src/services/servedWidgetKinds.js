@@ -56,7 +56,16 @@ export const CASE_PAGE_WIDGET_KINDS = Object.freeze({
 })
 
 /** The content keys a table keeps of its template: the list, not its create button. */
-const TABLE_KEYS = ['register', 'schema', 'filter', 'sort', 'limit', 'columns', 'rowRoute', 'emptyText']
+const TABLE_KEYS = [
+	'register',
+	'schema',
+	'filter',
+	'sort',
+	'limit',
+	'columns',
+	'rowRoute',
+	'emptyText',
+]
 
 /**
  * Every widget definition of the page config by id: the body's widgets and
@@ -72,7 +81,9 @@ export function pageWidgetsById(config) {
 		if (widget && typeof widget.id === 'string') {
 			found.set(widget.id, widget)
 		}
-		const sections = Array.isArray(widget?.content?.sections) ? widget.content.sections : []
+		const sections = Array.isArray(widget?.content?.sections)
+			? widget.content.sections
+			: []
 		sections.forEach((section) => {
 			const inner = section?.widget
 			if (inner && typeof inner.id === 'string' && !found.has(inner.id)) {
@@ -110,12 +121,17 @@ export function servedComponentKind(component) {
 	if (typeof component !== 'string') {
 		return null
 	}
-	const bare = component.trim().replace(/^Cn(?=[A-Z])/, '').replace(/Widget$/, '')
+	const bare = component
+		.trim()
+		.replace(/^Cn(?=[A-Z])/, '')
+		.replace(/Widget$/, '')
 	if (bare === '') {
 		return null
 	}
 	const kind = kindName(bare)
-	return kind !== 'custom' && Object.hasOwn(CASE_PAGE_WIDGET_KINDS, kind) ? kind : null
+	return kind !== 'custom' && Object.hasOwn(CASE_PAGE_WIDGET_KINDS, kind)
+		? kind
+		: null
 }
 
 /**
@@ -211,7 +227,9 @@ function builtWidget(source, key) {
 		...rest,
 	}
 	const definition = { id: key, type: kind.type, content }
-	const named = [title, config.label, template?.title].find((text) => typeof text === 'string' && text !== '')
+	const named = [title, config.label, template?.title].find(
+		(text) => typeof text === 'string' && text !== '',
+	)
 	if (typeof named === 'string' && named !== '') {
 		definition.title = named
 	}
@@ -226,12 +244,19 @@ function builtWidget(source, key) {
  * @return {object} The content.
  */
 function baseContent(kind, template) {
-	const content = template?.content && typeof template.content === 'object' ? template.content : {}
-	const clean = Object.fromEntries(Object.entries(content).filter(([key]) => !key.startsWith('_')))
+	const content =
+		template?.content && typeof template.content === 'object'
+			? template.content
+			: {}
+	const clean = Object.fromEntries(
+		Object.entries(content).filter(([key]) => !key.startsWith('_')),
+	)
 	if (kind.type !== 'object-list') {
 		return clean
 	}
-	return Object.fromEntries(Object.entries(clean).filter(([key]) => TABLE_KEYS.includes(key)))
+	return Object.fromEntries(
+		Object.entries(clean).filter(([key]) => TABLE_KEYS.includes(key)),
+	)
 }
 
 /**
@@ -244,12 +269,17 @@ function baseContent(kind, template) {
  * @return {object} The content keys to set.
  */
 function fieldBinding(type, field, config) {
-	const fields = (Array.isArray(field) ? field : [field]).filter((name) => typeof name === 'string' && name !== '')
+	const fields = (Array.isArray(field) ? field : [field]).filter(
+		(name) => typeof name === 'string' && name !== '',
+	)
 	if (fields.length === 0) {
 		return {}
 	}
 	if (type === 'stat') {
-		return { objectField: fields[0], label: typeof config.label === 'string' ? config.label : fields[0] }
+		return {
+			objectField: fields[0],
+			label: typeof config.label === 'string' ? config.label : fields[0],
+		}
 	}
 	if (type === 'image') {
 		return { urlField: fields[0] }
@@ -306,13 +336,21 @@ export function servedWidgetsTab(tab, known) {
 	if (widgets.length === 0) {
 		return null
 	}
-	const label = typeof tab.label === 'string' && tab.label.trim() !== '' ? tab.label.trim() : tab.id
+	const label =
+		typeof tab.label === 'string' && tab.label.trim() !== ''
+			? tab.label.trim()
+			: tab.id
 	return {
 		widget: {
 			id,
 			type: 'sections',
 			title: label,
-			content: { sections: widgets.map((widget) => ({ label: widget.title || '', widget })) },
+			content: {
+				sections: widgets.map((widget) => ({
+					label: widget.title || '',
+					widget,
+				})),
+			},
 		},
 		// Pinned: the case type's own tab pick (`tabsFrom`) does not know this
 		// tab, and would otherwise hide it (nextcloud-vue tabs-from-keeps-pinned-tabs).

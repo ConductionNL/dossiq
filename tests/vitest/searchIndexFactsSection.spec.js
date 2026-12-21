@@ -25,12 +25,24 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 vi.mock('@nextcloud/vue', () => {
 	const stub = (name) => ({ name, render: () => null })
-	return { NcButton: stub('NcButton'), NcLoadingIcon: stub('NcLoadingIcon'), NcNoteCard: stub('NcNoteCard') }
+	return {
+		NcButton: stub('NcButton'),
+		NcLoadingIcon: stub('NcLoadingIcon'),
+		NcNoteCard: stub('NcNoteCard'),
+	}
 })
 
-const { default: SearchIndexFacts } = await import('../../src/views/settings/components/SearchIndexFacts.vue')
+const { default: SearchIndexFacts } =
+	await import('../../src/views/settings/components/SearchIndexFacts.vue')
 
-const status = { tableCount: 2, indexCount: 2, lastRun: null, rowsInTables: 12, rowsInIndex: 7, indexed: null }
+const status = {
+	tableCount: 2,
+	indexCount: 2,
+	lastRun: null,
+	rowsInTables: 12,
+	rowsInIndex: 7,
+	indexed: null,
+}
 
 describe('SearchIndexFacts', () => {
 	beforeEach(() => {
@@ -45,24 +57,47 @@ describe('SearchIndexFacts', () => {
 		const wrapper = shallowMount(SearchIndexFacts)
 		await flushPromises()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/settings/search-index')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/openregister/api/settings/search-index',
+		)
 		const list = wrapper.findComponent({ name: 'SettingsFactsList' })
 		expect(list.props('layout')).toBe('inline')
-		expect(list.props('rows').map((r) => r.label)).toEqual(['Latest run', 'Duration', 'Indexed'])
-		expect(list.props('rows')[1]).toEqual({ label: 'Duration', value: 'no run yet', muted: true })
-		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(true)
+		expect(list.props('rows').map((r) => r.label)).toEqual([
+			'Latest run',
+			'Duration',
+			'Indexed',
+		])
+		expect(list.props('rows')[1]).toEqual({
+			label: 'Duration',
+			value: 'no run yet',
+			muted: true,
+		})
+		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('draws the row facts as boxes without a button', async () => {
 		mockGet.mockResolvedValue({ data: status })
-		const wrapper = shallowMount(SearchIndexFacts, { props: { variant: 'rows' } })
+		const wrapper = shallowMount(SearchIndexFacts, {
+			props: { variant: 'rows' },
+		})
 		await flushPromises()
 
 		const list = wrapper.findComponent({ name: 'SettingsFactsList' })
 		expect(list.props('layout')).toBe('boxes')
-		expect(list.props('rows').map((r) => r.label)).toEqual(['Rows in the tables', 'Rows in the index', 'Latest run', 'Rebuild with'])
-		expect(list.props('rows')[3].value).toBe('occ openregister:tables:search-index rebuild')
-		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(false)
+		expect(list.props('rows').map((r) => r.label)).toEqual([
+			'Rows in the tables',
+			'Rows in the index',
+			'Latest run',
+			'Rebuild with',
+		])
+		expect(list.props('rows')[3].value).toBe(
+			'occ openregister:tables:search-index rebuild',
+		)
+		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('shows the refusal instead of the rows', async () => {
@@ -72,8 +107,12 @@ describe('SearchIndexFacts', () => {
 
 		expect(wrapper.vm.error).toBe('Not an admin')
 		expect(wrapper.vm.rows).toEqual([])
-		expect(wrapper.find('[data-testid="search-index-facts-error"]').exists()).toBe(true)
-		expect(wrapper.findComponent({ name: 'SettingsFactsList' }).exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="search-index-facts-error"]').exists(),
+		).toBe(true)
+		expect(wrapper.findComponent({ name: 'SettingsFactsList' }).exists()).toBe(
+			false,
+		)
 	})
 
 	it('queues a run and confirms it', async () => {
@@ -84,8 +123,12 @@ describe('SearchIndexFacts', () => {
 
 		await wrapper.vm.queueRun()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/settings/search-index/run')
-		expect(toasts.success).toEqual(['The search index is updated in the background.'])
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/openregister/api/settings/search-index/run',
+		)
+		expect(toasts.success).toEqual([
+			'The search index is updated in the background.',
+		])
 		expect(toasts.error).toEqual([])
 		expect(wrapper.vm.queueing).toBe(false)
 	})
@@ -98,7 +141,9 @@ describe('SearchIndexFacts', () => {
 
 		await wrapper.vm.queueRun()
 
-		expect(toasts.success).toEqual(['An update of the search index is already waiting to run.'])
+		expect(toasts.success).toEqual([
+			'An update of the search index is already waiting to run.',
+		])
 		expect(toasts.error).toEqual([])
 	})
 

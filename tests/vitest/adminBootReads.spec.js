@@ -29,7 +29,8 @@ vi.mock('@nextcloud/initial-state', () => ({
 	},
 }))
 
-const { adminBootReads, SETTINGS_PATH } = await import('../../src/services/adminBootReads.js')
+const { adminBootReads, SETTINGS_PATH } =
+	await import('../../src/services/adminBootReads.js')
 const { useSettingsStore } = await import('../../src/store/modules/settings.js')
 
 beforeEach(() => {
@@ -42,7 +43,9 @@ beforeEach(() => {
 describe('adminBootReads', () => {
 	it('answers the reads the form provided, by path', () => {
 		state.settingsReads = { [SETTINGS_PATH]: { config: { register: 'dossiq' } } }
-		expect(adminBootReads()).toEqual({ '/apps/dossiq/api/settings': { config: { register: 'dossiq' } } })
+		expect(adminBootReads()).toEqual({
+			'/apps/dossiq/api/settings': { config: { register: 'dossiq' } },
+		})
 	})
 
 	it('is an empty map off the admin page, for an empty PHP array, or when the state cannot be read', () => {
@@ -59,9 +62,18 @@ describe('adminBootReads', () => {
 describe('the settings store with an answer the page already has', () => {
 	it('takes the answer without sending a GET', async () => {
 		const store = useSettingsStore()
-		await store.fetchSettings({ config: { register: 'boot' }, openRegisters: true, isAdmin: true })
+		await store.fetchSettings({
+			config: { register: 'boot' },
+			openRegisters: true,
+			isAdmin: true,
+		})
 		expect(axios.get).not.toHaveBeenCalled()
-		expect([store.config, store.openRegisters, store.isAdmin, store.initialized]).toEqual([{ register: 'boot' }, true, true, true])
+		expect([
+			store.config,
+			store.openRegisters,
+			store.isAdmin,
+			store.initialized,
+		]).toEqual([{ register: 'boot' }, true, true, true])
 	})
 
 	it('reads the settings when it has no answer', async () => {

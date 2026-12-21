@@ -65,7 +65,8 @@ describe('the state markers on the case list', () => {
 		])
 		expect(
 			cases.config.columns.find(
-				(entry) => typeof entry === 'object' && entry.widget === 'caseStateMarkers',
+				(entry) =>
+					typeof entry === 'object' && entry.widget === 'caseStateMarkers',
 			),
 		).toBeUndefined()
 	})

@@ -14,7 +14,10 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8')
+const layout = fs.readFileSync(
+	path.join(ROOT, 'src', 'menu-layout.simple.json'),
+	'utf8',
+)
 
 /**
  * Every widget with this id anywhere in the simple layout.
@@ -39,7 +42,9 @@ function find(node, id, out = []) {
 describe('the report card (DqSocialDomain De melding)', () => {
 	it('shows the handler by display name', () => {
 		const [card] = find(JSON.parse(layout), 'case-summary')
-		const handler = card.content.fields.find((field) => field.path === 'assignee')
+		const handler = card.content.fields.find(
+			(field) => field.path === 'assignee',
+		)
 		expect(handler.format).toBe('user')
 	})
 

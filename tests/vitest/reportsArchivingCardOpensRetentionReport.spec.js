@@ -20,7 +20,12 @@ const reports = manifest.pages.find((page) => page.id === 'Reports')
 const card = reports.config.cards.find((entry) => entry.id === 'Archiving')
 const fragment = read('src/manifest.d/99-retention-report.json')
 
-const menuRoutes = (entries) => entries.flatMap((entry) => [entry.route, ...menuRoutes(entry.children || [])])
+function menuRoutes(entries) {
+	return entries.flatMap((entry) => [
+		entry.route,
+		...menuRoutes(entry.children || []),
+	])
+}
 
 describe('the Archiving report card', () => {
 	it('opens the retention report page', () => {
@@ -37,7 +42,9 @@ describe('the Archiving report card', () => {
 	it('reads every figure from the retention report endpoint', () => {
 		const widgets = fragment.pages[0].config.widgets
 		for (const widget of widgets) {
-			expect(widget.content.endpointSource.url).toBe('/apps/dossiq/api/reports/retention')
+			expect(widget.content.endpointSource.url).toBe(
+				'/apps/dossiq/api/reports/retention',
+			)
 		}
 	})
 })

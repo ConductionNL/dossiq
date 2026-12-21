@@ -58,7 +58,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\ChannelIntakeInterface;
-use OCA\Dossiq\Service\CommunicationChannel;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -76,23 +75,6 @@ use Override;
 class ChannelIntake implements ChannelIntakeInterface {
 
 	use SearchesObjects;
-
-	/**
-	 * The fields a message may fill on the case it opens.
-	 *
-	 * Descriptive only. Everything that decides who may read the case, who
-	 * holds it, or where it is in its lifecycle is dossiq's to set, because
-	 * the write runs elevated and the values came in off a webhook.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ACCEPTED_FIELDS = [
-		'title',
-		'description',
-		'initiatorName',
-		'initiatorSourceId',
-		'communicationChannel',
-	];
 
 	/**
 	 * The title a message with nothing to name it gets.
@@ -149,7 +131,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 * @param array<string, mixed> $message       The message, as integriq stored it.
 	 * @param array<string, mixed> $targetPayload The rule's field mapping, already applied.
 	 * @param string               $ruleName      The rule that matched, for the log.
-	 * @param array<int, mixed>    $files         The message's attachments and media, bytes included; filed on a case it opens.
+	 * @param array<array-key, mixed> $files         The message's attachments and media, bytes included; filed on a case it opens.
 	 *
 	 * @return string The case id, or '' when no case was opened.
 	 *
@@ -425,76 +407,14 @@ class ChannelIntake implements ChannelIntakeInterface {
 			'startDate' => $this->facts->receivedDate(message: $message),
 		] + $this->facts->receivedAtField(message: $message);
 
-		$object = $this->withAcceptedFields(object: $object, payload: $payload);
-
 		// Decision 171: the channel is a slug enum, so a message's words
 		// ("E-mail", "brief") become their slug and the words are kept. A word
 		// that names no channel writes no channel, never a value the schema
 		// refuses, which would lose the whole case.
-		$object = $this->withChannelSlug(object: $object);
+		$object = (new RoutedCaseFields(facts: $this->facts))->onto(object: $object, payload: $payload, message: $message);
 
-		return $this->withInitialStatus(
-			object: $this->withCorrespondent(object: $object, message: $message),
-			caseTypeId: $caseTypeId,
-		);
+		return $this->withInitialStatus(object: $object, caseTypeId: $caseTypeId);
 	}//end caseObjectFor()
-
-	/**
-	 * The case object with the accepted payload fields copied onto it.
-	 *
-	 * @param array<string, mixed> $object  The case object.
-	 * @param array<string, mixed> $payload What the channel parsed out of the message.
-	 *
-	 * @return array<string, mixed> The case object.
-	 */
-	private function withAcceptedFields(array $object, array $payload): array {
-		foreach (self::ACCEPTED_FIELDS as $field) {
-			$value = ($payload[$field] ?? null);
-			if (is_scalar($value) === false) {
-				continue;
-			}
-
-			$text = trim((string)$value);
-			if ($text === '') {
-				continue;
-			}
-
-			$object[$field] = $text;
-		}
-
-		return $object;
-	}//end withAcceptedFields()
-
-	/**
-	 * The case object with its description and correspondent filled from the message.
-	 *
-	 * @param array<string, mixed> $object  The case object.
-	 * @param array<string, mixed> $message The message as the channel delivered it.
-	 *
-	 * @return array<string, mixed> The case object.
-	 */
-	private function withCorrespondent(array $object, array $message): array {
-		$description = trim((string)($message['text'] ?? ''));
-		if (($object['description'] ?? '') === '' && $description !== '') {
-			$object['description'] = $description;
-		}
-
-		// 🔴 THE CORRESPONDENT IS WRITTEN AS A FIELD, NOT LEFT IN THE PROSE.
-		// Awb 4:3a owes whoever wrote in a confirmation of receipt, and
-		// AcknowledgementService reads `initiatorSourceId`. A correspondent
-		// living only inside the description is an address no code can reach,
-		// which is the defect UnmatchedMailIntake wrote down for mail. NO
-		// PERSON RECORD IS CREATED: a handle that wrote in once is not a
-		// citizen record, and resolving one to a party dossiq holds is a
-		// lookup this change does not do.
-		$correspondent = $this->facts->correspondent(message: $message);
-		if (($object['initiatorSourceId'] ?? '') === '' && $correspondent !== '') {
-			$object['initiatorSourceId'] = $correspondent;
-			$object['initiatorType'] = 'contact';
-		}
-
-		return $object;
-	}//end withCorrespondent()
 
 	/**
 	 * The case object with the case type's initial status.
@@ -515,24 +435,6 @@ class ChannelIntake implements ChannelIntakeInterface {
 
 		return $object;
 	}//end withInitialStatus()
-
-	/**
-	 * The case object with its channel words turned into a slug, the words
-	 * kept beside it (decision 171). An object without a channel is unchanged.
-	 *
-	 * @param array<string, mixed> $object The case object.
-	 *
-	 * @return array<string, mixed> The case object.
-	 */
-	private function withChannelSlug(array $object): array {
-		$fields = array_filter(
-			(new CommunicationChannel())->normalise(value: ($object['communicationChannel'] ?? null)),
-			static fn ($value): bool => $value !== null
-		);
-		unset($object['communicationChannel']);
-
-		return array_merge($object, $fields);
-	}//end withChannelSlug()
 
 	/**
 	 * The case type the rule mapped, when this instance has it.

@@ -18,7 +18,8 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => ({ objectTypeRegistry: registry.value }),
 }))
 
-const { fetchTasksForCases, fetchTasksForObject, normalizeCalDavTask } = await import('../../src/services/taskApi.js')
+const { fetchTasksForCases, fetchTasksForObject, normalizeCalDavTask } =
+	await import('../../src/services/taskApi.js')
 
 describe('fetchTasksForCases golden', () => {
 	beforeEach(() => {
@@ -50,34 +51,61 @@ describe('fetchTasksForCases golden', () => {
 				throw new Error('offline')
 			}
 			if (url.endsWith('/c3/tasks')) {
-				return { ok: true, json: async () => ({ results: [{ uid: 'b' }, { uid: 'c' }] }) }
+				return {
+					ok: true,
+					json: async () => ({ results: [{ uid: 'b' }, { uid: 'c' }] }),
+				}
 			}
-			return { ok: true, json: async () => (url.endsWith('/c0/tasks') ? [{ uid: 'a' }] : { results: [] }) }
+			return {
+				ok: true,
+				json: async () =>
+					url.endsWith('/c0/tasks') ? [{ uid: 'a' }] : { results: [] },
+			}
 		})
 
 		const tasks = await fetchTasksForCases(cases)
 
 		expect(globalThis.fetch).toHaveBeenCalledTimes(20)
-		expect(globalThis.fetch.mock.calls[0][0]).toBe('/apps/openregister/api/objects/r1/s1/c0/tasks')
-		expect(globalThis.fetch.mock.calls[19][0]).toBe('/apps/openregister/api/objects/r1/s1/c19/tasks')
+		expect(globalThis.fetch.mock.calls[0][0]).toBe(
+			'/apps/openregister/api/objects/r1/s1/c0/tasks',
+		)
+		expect(globalThis.fetch.mock.calls[19][0]).toBe(
+			'/apps/openregister/api/objects/r1/s1/c19/tasks',
+		)
 		expect(tasks.map((task) => task.id)).toEqual(['a', 'b', 'c'])
 	})
 
 	it('reads no tasks from a refused answer and warns unless it is a 404', async () => {
 		const body = { results: [{ uid: 'x' }] }
-		globalThis.fetch = vi.fn(async (url) => ({ ok: false, status: url.includes('/gone/') ? 404 : 500, json: async () => body }))
+		globalThis.fetch = vi.fn(async (url) => ({
+			ok: false,
+			status: url.includes('/gone/') ? 404 : 500,
+			json: async () => body,
+		}))
 
-		expect(await fetchTasksForObject({ register: 'r1', schema: 's1' }, 'gone')).toEqual([])
+		expect(
+			await fetchTasksForObject({ register: 'r1', schema: 's1' }, 'gone'),
+		).toEqual([])
 		expect(console.warn).not.toHaveBeenCalled()
 
-		expect(await fetchTasksForObject({ register: 'r1', schema: 's1' }, 'c1')).toEqual([])
-		expect(console.warn).toHaveBeenCalledWith('Failed to fetch tasks for object c1: 500')
+		expect(
+			await fetchTasksForObject({ register: 'r1', schema: 's1' }, 'c1'),
+		).toEqual([])
+		expect(console.warn).toHaveBeenCalledWith(
+			'Failed to fetch tasks for object c1: 500',
+		)
 	})
 })
 
 describe('normalizeCalDavTask fallbacks', () => {
 	it('falls back from uid to id and keeps falsy fields as null', () => {
-		const item = normalizeCalDavTask({ uid: '', id: 'task.ics', calendarId: '', objectUuid: '', summary: '' })
+		const item = normalizeCalDavTask({
+			uid: '',
+			id: 'task.ics',
+			calendarId: '',
+			objectUuid: '',
+			summary: '',
+		})
 		expect(item.id).toBe('task.ics')
 		expect(item.calendarId).toBe(null)
 		expect(item.taskUri).toBe('task.ics')

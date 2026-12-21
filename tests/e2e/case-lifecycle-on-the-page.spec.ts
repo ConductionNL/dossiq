@@ -75,7 +75,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActOption, clickHeaderAction, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	caseActOption,
+	clickHeaderAction,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 
 /** A day in milliseconds, for the extension arithmetic. */
 const DAY = 24 * 60 * 60 * 1000
@@ -97,9 +102,11 @@ function weekdayEnd(): string {
 	const holidays = ['01-01', '04-27', '05-05', '12-25', '12-26']
 	let t = Date.now() + 30 * DAY
 	const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-	while (new Date(t).getUTCDay() !== 3
+	while (
+		new Date(t).getUTCDay() !== 3
 		|| holidays.includes(iso(t).slice(5))
-		|| holidays.includes(iso(t + 14 * DAY).slice(5))) {
+		|| holidays.includes(iso(t + 14 * DAY).slice(5))
+	) {
 		t += DAY
 	}
 	return iso(t)
@@ -373,8 +380,16 @@ test.describe('Case lifecycle on the case page', () => {
 	 * @param name   The end of the result type's name.
 	 */
 	const pickResult = async (page: any, dialog: any, name: string) => {
-		await dialog.getByTestId('cn-transition-input-resultType').locator('input, .vs__dropdown-toggle').first().click()
-		await page.locator('[role="option"]').filter({ hasText: name }).first().click()
+		await dialog
+			.getByTestId('cn-transition-input-resultType')
+			.locator('input, .vs__dropdown-toggle')
+			.first()
+			.click()
+		await page
+			.locator('[role="option"]')
+			.filter({ hasText: name })
+			.first()
+			.click()
 	}
 
 	/**
@@ -462,6 +477,7 @@ test.describe('Case lifecycle on the case page', () => {
 	})
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#a-handler-advances-a-case
+	// @e2e case-management::cm-07d-status-timeline-clickable-for-status-change
 	test('a handler advances the case by clicking the next stage', async ({
 		page,
 		request,
@@ -478,10 +494,14 @@ test.describe('Case lifecycle on the case page', () => {
 		expect(token).not.toBe('')
 		// The click posts the move; read the record once it has landed.
 		await expect
-			.poll(async () => (await showObject(request, 'case', cases.advance)).status, {
-				timeout: 20_000,
-				message: 'the record moved',
-			})
+			.poll(
+				async () =>
+					(await showObject(request, 'case', cases.advance)).status,
+				{
+					timeout: 20_000,
+					message: 'the record moved',
+				},
+			)
 			.toBe(statusProgress)
 
 		// The transition history holds the move, with the signed-in user as actor.
@@ -614,9 +634,9 @@ test.describe('Case lifecycle on the case page', () => {
 		await expect(transitionDialog(page)).toBeVisible({
 			timeout: 15_000,
 		})
-		await expect(
-			page.getByTestId('cn-transition-input-resultType'),
-		).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByTestId('cn-transition-input-resultType')).toBeVisible(
+			{ timeout: 15_000 },
+		)
 		// The input is declared `required: true`, so the dialog's own confirm
 		// stays disabled. The question is asked before the post rather than the
 		// refusal being met after it.

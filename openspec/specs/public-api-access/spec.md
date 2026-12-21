@@ -66,6 +66,7 @@ Dossiq SHALL decide what a resolved consumer may reach from its ZGW applicatie (
 An administrator SHALL issue a consumer, its shared secret, API key or certificate fingerprint on OpenRegister's key screen, and the next request with a disabled or deleted consumer, or a removed key, SHALL answer 401. Dossiq's integrations tab SHALL link to that screen and SHALL NOT offer a second place to issue keys.
 
 #### Scenario: A revoked key stops working at once
+@e2e exclude covered by tests/Unit/Service/Zgw/ApiCredentialResolverTest.php::testARemovedKeyStopsResolvingOnTheNextRequest (phpunit)
 
 - **GIVEN** a consumer that called successfully with its API key
 - **WHEN** an administrator removes the key in OpenRegister
@@ -76,18 +77,21 @@ An administrator SHALL issue a consumer, its shared secret, API key or certifica
 Dossiq SHALL name, in the administration overview, every OpenRegister API consumer that has no Nextcloud user, an unknown user or a disabled user. A ZGW call runs as its consumer's user (REQ-PAA-01); a consumer without one reads OpenRegister as nobody, and reads nothing once OpenRegister requires a signed-in caller for a schema without its own rule (openregister change `rbac-default-authenticated`). The check SHALL warn, never block a call.
 
 #### Scenario: Every consumer has an enabled user
+@e2e exclude covered by tests/Unit/SetupCheck/ApiConsumerUserCheckTest.php::testEveryConsumerWithAnEnabledUserPasses (phpunit)
 
 - **GIVEN** OpenRegister holds the consumer "Zaakportaal" linked to the enabled user "portal-bot"
 - **WHEN** the administrator opens the administration overview
 - **THEN** the check "Dossiq API consumers" SHALL pass
 
 #### Scenario: A consumer without a usable user is named
+@e2e exclude covered by tests/Unit/SetupCheck/ApiConsumerUserCheckTest.php::testEachConsumerWithoutAUsableUserIsNamed (phpunit)
 
 - **GIVEN** a consumer "Zonder" with no user and a consumer "Uit" whose user is disabled
 - **WHEN** the administrator opens the administration overview
 - **THEN** the check SHALL warn, naming "Zonder" and "Uit", and say to link an enabled user to each on the OpenRegister API keys screen
 
 #### Scenario: OpenRegister cannot be asked
+@e2e exclude covered by tests/Unit/SetupCheck/ApiConsumerUserCheckTest.php::testConsumersThatCannotBeReadWarn (phpunit)
 
 - **GIVEN** the consumers cannot be read
 - **WHEN** the check runs

@@ -37,35 +37,44 @@ import {
  * @return {string} The sentence.
  */
 function fill(template, vars) {
-	return template.replace(/\{(\w+)((?:\|[^|}]*){2,3})?\}/g, (match, key, forms) => {
-		if (!(key in vars)) {
-			return match
-		}
-		if (!forms) {
-			return String(vars[key])
-		}
-		const words = forms.slice(1).split('|')
-		const [zero, one, other] = words.length === 3 ? words : [null, ...words]
-		if (Number(vars[key]) === 0 && zero !== null) {
-			return zero
-		}
-		return Number(vars[key]) === 1 ? one : other
-	})
+	return template.replace(
+		/\{(\w+)((?:\|[^|}]*){2,3})?\}/g,
+		(match, key, forms) => {
+			if (!(key in vars)) {
+				return match
+			}
+			if (!forms) {
+				return String(vars[key])
+			}
+			const words = forms.slice(1).split('|')
+			const [zero, one, other] = words.length === 3 ? words : [null, ...words]
+			if (Number(vars[key]) === 0 && zero !== null) {
+				return zero
+			}
+			return Number(vars[key]) === 1 ? one : other
+		},
+	)
 }
 
 describe('the case wording of a selection', () => {
 	const labels = caseScopeLabels()
 
 	it('says twenty-five on this page, with the number in the sentence', () => {
-		expect(fill(labels.page, { count: 25, total: 400 })).toBe('25 cases on this page are selected.')
+		expect(fill(labels.page, { count: 25, total: 400 })).toBe(
+			'25 cases on this page are selected.',
+		)
 	})
 
 	it('says one case on this page in the singular', () => {
-		expect(fill(labels.page, { count: 1, total: 400 })).toBe('1 case on this page is selected.')
+		expect(fill(labels.page, { count: 1, total: 400 })).toBe(
+			'1 case on this page is selected.',
+		)
 	})
 
 	it('says all four hundred matching the search when the scope is widened', () => {
-		expect(fill(labels.result, { count: 25, total: 400 })).toBe('All 400 cases matching this search are selected.')
+		expect(fill(labels.result, { count: 25, total: 400 })).toBe(
+			'All 400 cases matching this search are selected.',
+		)
 	})
 
 	it('names the page count, not the total, while the scope is the page', () => {
@@ -75,8 +84,12 @@ describe('the case wording of a selection', () => {
 	})
 
 	it('offers the whole result and the way back in words', () => {
-		expect(fill(labels.widen, { total: 400 })).toBe('Select all 400 cases matching this search')
-		expect(fill(labels.narrow, { count: 25 })).toBe('Go back to the 25 on this page')
+		expect(fill(labels.widen, { total: 400 })).toBe(
+			'Select all 400 cases matching this search',
+		)
+		expect(fill(labels.narrow, { count: 25 })).toBe(
+			'Go back to the 25 on this page',
+		)
 	})
 })
 

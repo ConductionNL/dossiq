@@ -24,7 +24,11 @@
 				:aria-valuetext="words">
 				<div
 					class="kpi-target-gauge__fill"
-					:class="reading.met ? 'kpi-target-gauge__fill--met' : 'kpi-target-gauge__fill--short'"
+					:class="
+						reading.met
+							? 'kpi-target-gauge__fill--met'
+							: 'kpi-target-gauge__fill--short'
+					"
 					:style="{ width: reading.fill + '%' }" />
 				<div
 					class="kpi-target-gauge__mark"
@@ -95,7 +99,11 @@ export default {
 		axisMax() {
 			const r = this.reading
 			const max = Number(this.content.max)
-			return Math.max(Number.isFinite(max) ? max : 0, r ? r.value : 0, r ? r.target : 0)
+			return Math.max(
+				Number.isFinite(max) ? max : 0,
+				r ? r.value : 0,
+				r ? r.target : 0,
+			)
 		},
 
 		/**
@@ -121,14 +129,15 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		label() {
-			return typeof this.content.label === 'string' && this.content.label !== ''
+			return typeof this.content.label === 'string'
+				&& this.content.label !== ''
 				? t('dossiq', this.content.label)
 				: t('dossiq', 'Figure against its target')
 		},
 	},
 
 	watch: {
-		'content.endpoint': function() {
+		'content.endpoint': function () {
 			this.load()
 		},
 	},
@@ -149,7 +158,12 @@ export default {
 		async load() {
 			const endpoint = this.content.endpoint
 			const field = this.content.valueField
-			if (typeof endpoint !== 'string' || !endpoint.startsWith('/apps/') || typeof field !== 'string' || field === '') {
+			if (
+				typeof endpoint !== 'string'
+				|| !endpoint.startsWith('/apps/')
+				|| typeof field !== 'string'
+				|| field === ''
+			) {
 				this.value = null
 				return
 			}
@@ -157,7 +171,10 @@ export default {
 			this.failed = false
 			try {
 				const { data } = await axios.get(generateUrl(endpoint))
-				this.value = data && typeof data === 'object' && field in data ? data[field] : null
+				this.value =
+					data && typeof data === 'object' && field in data
+						? data[field]
+						: null
 			} catch {
 				this.failed = true
 				this.value = null

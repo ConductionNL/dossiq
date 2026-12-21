@@ -98,7 +98,9 @@ describe('the one personal settings screen', () => {
 
 	it('keeps a home for the daily digest in the dialog, declared as fields', () => {
 		expect(userSettings).toContain(':fields="workDigestFields"')
-		expect(userSettings).toContain('url="/apps/dossiq/api/personal-queue/digest"')
+		expect(userSettings).toContain(
+			'url="/apps/dossiq/api/personal-queue/digest"',
+		)
 	})
 
 	it('keeps the library sections beside its own, except the notification pane it replaces', () => {
@@ -124,7 +126,7 @@ describe('the one personal settings screen', () => {
 		expect(userSettings).not.toContain('menu-case-types')
 	})
 
-	it('opens with the library\'s Views in my menu, where the case type picker was (board DqPersonalSettings)', () => {
+	it("opens with the library's Views in my menu, where the case type picker was (board DqPersonalSettings)", () => {
 		// @spec openspec/specs/personal-settings-surface/spec.md#requirement-the-personal-settings-open-with-the-views-in-my-menu
 		expect(app).toMatch(/return \['views', 'app',/)
 	})

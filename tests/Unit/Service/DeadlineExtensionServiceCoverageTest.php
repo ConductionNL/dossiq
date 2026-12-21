@@ -46,6 +46,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class DeadlineExtensionServiceCoverageTest extends TestCase {
 

@@ -7214,7 +7214,7 @@
 		{
 			"key": "kwalificatie-conduction-kyc",
 			"register": "dossiq",
-			"schema": "supplierQualification",
+			"schema": "procurementSupplierQualification",
 			"data": {
 				"supplier": "{{object:leverancier-conduction.id}}",
 				"questionnaire": "kyc-financial-health",
@@ -7228,7 +7228,7 @@
 		{
 			"key": "kwalificatie-conduction-certificaten",
 			"register": "dossiq",
-			"schema": "supplierQualification",
+			"schema": "procurementSupplierQualification",
 			"data": {
 				"supplier": "{{object:leverancier-conduction.id}}",
 				"questionnaire": "certificates",

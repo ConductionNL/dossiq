@@ -20,32 +20,42 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const manifest = readJson('src', 'manifest.json')
-const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.filter((name) => name.endsWith('.json'))
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
 
-describe.each(['menu-layout.json', 'menu-layout.simple.json'])('the case list in %s', (layout) => {
-	const cases = buildProfiledManifest(buildManifest, manifest, fragments, readJson('src', layout))
-		.pages.find((page) => page.id === 'Cases')
+describe.each(['menu-layout.json', 'menu-layout.simple.json'])(
+	'the case list in %s',
+	(layout) => {
+		const cases = buildProfiledManifest(
+			buildManifest,
+			manifest,
+			fragments,
+			readJson('src', layout),
+		).pages.find((page) => page.id === 'Cases')
 
-	it('leaves the saved-view chips out of the toolbar and keeps saved views', () => {
-		expect(cases.config.savedViewChips).toBe(false)
-		expect(cases.config.allowSavedViews).toBe(true)
-	})
+		it('leaves the saved-view chips out of the toolbar and keeps saved views', () => {
+			expect(cases.config.savedViewChips).toBe(false)
+			expect(cases.config.allowSavedViews).toBe(true)
+		})
 
-	it('counts every saved view, so the side panel shows its number (DqManageFilters)', () => {
-		expect(cases.config.viewCounts).toBe(true)
-	})
+		it('counts every saved view, so the side panel shows its number (DqManageFilters)', () => {
+			expect(cases.config.viewCounts).toBe(true)
+		})
 
-	it('heads the list with the applied saved view\'s name (DqFilterInMenu)', () => {
-		expect(cases.config.savedViewTitle).toBe(true)
-	})
+		it("heads the list with the applied saved view's name (DqFilterInMenu)", () => {
+			expect(cases.config.savedViewTitle).toBe(true)
+		})
 
-	it('draws the board view (DqWorkBoard) from the same page', () => {
-		expect(cases.config.viewModes).toContain('board')
-	})
-})
+		it('draws the board view (DqWorkBoard) from the same page', () => {
+			expect(cases.config.viewModes).toContain('board')
+		})
+	},
+)

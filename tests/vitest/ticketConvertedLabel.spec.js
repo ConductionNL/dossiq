@@ -13,8 +13,12 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * Every ticket status pill (one with the pipelinq `resolved` label).
@@ -27,7 +31,11 @@ function ticketPills(node, out = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => ticketPills(child, out))
 	} else if (node && typeof node === 'object') {
-		if (node.field === 'status' && node.labels && node.labels.awaiting_customer) {
+		if (
+			node.field === 'status'
+			&& node.labels
+			&& node.labels.awaiting_customer
+		) {
 			out.push(node)
 		}
 		Object.values(node).forEach((child) => ticketPills(child, out))

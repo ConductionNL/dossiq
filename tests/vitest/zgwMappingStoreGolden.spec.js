@@ -61,8 +61,20 @@ describe('ZGW mapping store', () => {
 			store.$reset()
 			const asked = answering(response)
 			const answer = await store[action](...args)
-			outcomes.push({ action, answer, asked, state: { mappings: store.mappings, loading: store.loading, error: store.error } })
+			outcomes.push({
+				action,
+				answer,
+				asked,
+				state: {
+					mappings: store.mappings,
+					loading: store.loading,
+					error: store.error,
+				},
+			})
 		}
-		expect({ outcomes, logged: logged.mock.calls.map((call) => [call[0], call[1]?.message]) }).toMatchSnapshot()
+		expect({
+			outcomes,
+			logged: logged.mock.calls.map((call) => [call[0], call[1]?.message]),
+		}).toMatchSnapshot()
 	})
 })

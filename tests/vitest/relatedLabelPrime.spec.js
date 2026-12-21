@@ -12,13 +12,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const store = {
 	collections: {},
 	objectTypeRegistry: { caseType: {}, statusType: {} },
-	fetchCollectionForOptions: vi.fn(() => Promise.resolve([{ id: 's-1', name: 'Received' }])),
+	fetchCollectionForOptions: vi.fn(() =>
+		Promise.resolve([{ id: 's-1', name: 'Received' }]),
+	),
 }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 
-const { default: formatters, primeRelatedLabels, resetRelatedLabels } = await import('../../src/services/formatters.js')
-const { installRelatedLabelPrime, isLabelListRoute, primeForRoute } = await import('../../src/services/relatedLabelPrime.js')
+const {
+	default: formatters,
+	primeRelatedLabels,
+	resetRelatedLabels,
+} = await import('../../src/services/formatters.js')
+const { installRelatedLabelPrime, isLabelListRoute, primeForRoute } =
+	await import('../../src/services/relatedLabelPrime.js')
 
 describe('primeRelatedLabels', () => {
 	beforeEach(() => {
@@ -29,8 +38,12 @@ describe('primeRelatedLabels', () => {
 
 	it('starts the case type and status lookups before any cell asks', () => {
 		expect(primeRelatedLabels()).toEqual(['caseType', 'statusType'])
-		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('caseType', { _limit: 500 })
-		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('statusType', { _limit: 500 })
+		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('caseType', {
+			_limit: 500,
+		})
+		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('statusType', {
+			_limit: 500,
+		})
 	})
 
 	it('lets the cells read the primed labels without a second lookup', async () => {
@@ -44,6 +57,14 @@ describe('primeRelatedLabels', () => {
 		primeRelatedLabels()
 		expect(primeRelatedLabels()).toEqual([])
 		expect(store.fetchCollectionForOptions).toHaveBeenCalledTimes(2)
+	})
+
+	it('announces its read to the store, so reference labels reuse its rows', () => {
+		store.trackWholeRowRead = vi.fn((read) => read)
+		primeRelatedLabels(['caseType'])
+		expect(store.trackWholeRowRead).toHaveBeenCalledTimes(1)
+		expect(store.trackWholeRowRead.mock.calls[0][0]).toBeInstanceOf(Promise)
+		delete store.trackWholeRowRead
 	})
 
 	it('skips a type that is not registered yet', () => {
@@ -68,7 +89,12 @@ describe('relatedLabelPrime', () => {
 
 	it('primes on every navigation to the case list', async () => {
 		let hook = null
-		const router = { afterEach: (fn) => { hook = fn }, currentRoute: { value: { name: 'Dashboard' } } }
+		const router = {
+			afterEach: (fn) => {
+				hook = fn
+			},
+			currentRoute: { value: { name: 'Dashboard' } },
+		}
 		const prime = vi.fn(() => [])
 		await installRelatedLabelPrime(router, Promise.resolve(), prime)
 		hook({ name: 'CaseDetail' })
@@ -78,9 +104,18 @@ describe('relatedLabelPrime', () => {
 
 	it('primes a first load on the case list once the object types are registered', async () => {
 		let ready = null
-		const router = { afterEach: () => {}, currentRoute: { value: { name: 'Cases' } } }
+		const router = {
+			afterEach: () => {},
+			currentRoute: { value: { name: 'Cases' } },
+		}
 		const prime = vi.fn(() => ['caseType', 'statusType'])
-		const done = installRelatedLabelPrime(router, new Promise((resolve) => { ready = resolve }), prime)
+		const done = installRelatedLabelPrime(
+			router,
+			new Promise((resolve) => {
+				ready = resolve
+			}),
+			prime,
+		)
 		expect(prime).not.toHaveBeenCalled()
 		ready()
 		await expect(done).resolves.toEqual(['caseType', 'statusType'])

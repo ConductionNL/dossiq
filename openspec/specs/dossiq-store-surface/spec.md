@@ -74,6 +74,7 @@ accepting data.
 @e2e exclude The install allowlist is a server-side boundary. Proven by StoreControllerTest with a negative control: widening INSTALLABLE_SLUGS to include `case` and `task` makes the refusal and mixed-item tests fail, so the assertions are known to bind. A browser can see that an install reported a refusal but not which schema a write would have gone to, which is the property that matters.
 
 #### Scenario: A configuration component installs
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testAConfigurationComponentInstalls (phpunit)
 
 - **GIVEN** a marketplace item carrying one `caseType` component
 - **WHEN** it is installed
@@ -88,6 +89,7 @@ accepting data.
 - **AND** the result MUST name it as refused
 
 #### Scenario: A mixed item installs the half it may
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testAMixedItemInstallsOnlyTheConfigurationHalf (phpunit)
 
 - **GIVEN** a marketplace item carrying a `caseType` and a `task`
 - **WHEN** it is installed
@@ -103,6 +105,7 @@ administrator editing the registry URL does not silently clear the credential.
 @e2e exclude The token never reaches the browser, which is the whole requirement, so the browser is the one place it cannot be observed. Proven by StoreControllerTest over the serialised settings body (a leak under a different key would pass a per-key check) plus a positive control that a supplied token IS written.
 
 #### Scenario: A read never returns the token
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testReadingTheSettingsNeverReturnsTheToken (phpunit)
 
 - **GIVEN** a configured registry with a token
 - **WHEN** the marketplace settings are read
@@ -110,6 +113,7 @@ administrator editing the registry URL does not silently clear the credential.
 - **AND** the response MUST NOT carry the token value under any key
 
 #### Scenario: An empty token preserves the stored one
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testSavingAnEmptyTokenPreservesTheStoredOne (phpunit)
 
 - **GIVEN** a stored token
 - **WHEN** the settings are saved with an empty token field
@@ -126,6 +130,7 @@ against, which is an administrative act even though browsing is not.
 @e2e exclude Auth posture is enforced by Nextcloud middleware from the controller attributes. The anonymous-401 path is proven by StoreControllerTest; the admin guard is the `AuthorizedAdminSetting` attribute, which gate-5 and gate-7 read statically. Driving it in a browser would need a second, non-admin fixture user this suite does not provision.
 
 #### Scenario: An anonymous caller cannot search
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testAnAnonymousCallerCannotSearch (phpunit)
 
 - **GIVEN** no signed-in user
 - **WHEN** search is called

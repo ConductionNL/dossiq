@@ -26,9 +26,13 @@
 			class="review-document__rule"
 			data-testid="review-document-rule">
 			{{
-				t('dossiq', 'The rule {rule} marked this document. Your marking overrules it.', {
-					rule: ruleName,
-				})
+				t(
+					'dossiq',
+					'The rule {rule} marked this document. Your marking overrules it.',
+					{
+						rule: ruleName,
+					},
+				)
 			}}
 		</p>
 		<PagedDocumentViewer
@@ -132,7 +136,11 @@ export default {
 			try {
 				// The pages seen are recorded first: sent side by side, that report saved its older copy of the review over this marking.
 				await this.$refs?.viewer?.settle?.()
-				const review = await markRelevance(this.caseId, this.documentRef, relevance)
+				const review = await markRelevance(
+					this.caseId,
+					this.documentRef,
+					relevance,
+				)
 				this.$emit('marked', review)
 			} catch (failure) {
 				this.error =

@@ -18,13 +18,22 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		seen.dashboard = options.dashboard
 		for (const widget of widgets) {
 			seen.configs[widget.id] = widget.config
-			options.dashboard.register(widget.id, (el) => seen.mounted.push([widget.id, el]))
+			options.dashboard.register(widget.id, (el) =>
+				seen.mounted.push([widget.id, el]),
+			)
 		}
 	},
 }))
-vi.mock('@nextcloud/router', () => ({ generateFilePath: (app, type, file) => `/apps/${app}/${type}/${file}` }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one, other, count) => (count === 1 ? one : other) }))
-vi.mock('../../src/views/widgets/StartCaseWidget.vue', () => ({ default: { name: 'StartCaseWidget' } }))
+vi.mock('@nextcloud/router', () => ({
+	generateFilePath: (app, type, file) => `/apps/${app}/${type}/${file}`,
+}))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one, other, count) => (count === 1 ? one : other),
+}))
+vi.mock('../../src/views/widgets/StartCaseWidget.vue', () => ({
+	default: { name: 'StartCaseWidget' },
+}))
 vi.mock('../../src/pinia.js', () => ({ default: { name: 'pinia' } }))
 
 let module
@@ -45,12 +54,29 @@ describe('dashboard widgets module', () => {
 	it('links the stylesheet once and mounts the widget', () => {
 		const a = document.createElement('div')
 		const b = document.createElement('div')
-		expect(module.mountDashboardWidget('procest_cases_overview_widget', { el: a, context: {}, version: 'abc' })).toBe(true)
-		expect(module.mountDashboardWidget('procest_start_case_widget', { el: b, context: {}, version: 'abc' })).toBe(true)
+		expect(
+			module.mountDashboardWidget('procest_cases_overview_widget', {
+				el: a,
+				context: {},
+				version: 'abc',
+			}),
+		).toBe(true)
+		expect(
+			module.mountDashboardWidget('procest_start_case_widget', {
+				el: b,
+				context: {},
+				version: 'abc',
+			}),
+		).toBe(true)
 		const links = document.querySelectorAll('link[rel="stylesheet"]')
 		expect(links).toHaveLength(1)
-		expect(links[0].getAttribute('href')).toBe('/apps/dossiq/css/nextcloud-vue.css?v=abc')
-		expect(seen.mounted).toEqual([['procest_cases_overview_widget', a], ['procest_start_case_widget', b]])
+		expect(links[0].getAttribute('href')).toBe(
+			'/apps/dossiq/css/nextcloud-vue.css?v=abc',
+		)
+		expect(seen.mounted).toEqual([
+			['procest_cases_overview_widget', a],
+			['procest_start_case_widget', b],
+		])
 	})
 
 	it('draws deadline signals due within three days in the warning colour (DASH-V1-001b)', () => {
@@ -60,6 +86,10 @@ describe('dashboard widgets module', () => {
 	})
 
 	it('mounts nothing for an unknown id', () => {
-		expect(module.mountDashboardWidget('nope', { el: document.createElement('div') })).toBe(false)
+		expect(
+			module.mountDashboardWidget('nope', {
+				el: document.createElement('div'),
+			}),
+		).toBe(false)
 	})
 })

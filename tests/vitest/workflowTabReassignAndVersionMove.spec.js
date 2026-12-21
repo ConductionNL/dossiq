@@ -26,15 +26,21 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: stub('NcTextField'),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: stub('NcButton') }))
-vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: stub('NcNoteCard') }))
+vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({
+	default: stub('NcNoteCard'),
+}))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: stub('NcSelect') }))
-vi.mock('@nextcloud/vue/components/NcTextArea', () => ({ default: stub('NcTextArea') }))
+vi.mock('@nextcloud/vue/components/NcTextArea', () => ({
+	default: stub('NcTextArea'),
+}))
 vi.mock('../../src/views/settings/WorkflowEditor.vue', () => ({
 	default: { name: 'WorkflowEditor', render: () => null },
 }))
 
 const bus = []
-vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => bus.push([name, payload]) }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (name, payload) => bus.push([name, payload]),
+}))
 
 const workflowStore = reactive({
 	versions: [],
@@ -52,25 +58,43 @@ const workflowStore = reactive({
 	importWorkflow: vi.fn(),
 })
 const objectStore = { fetchCollection: vi.fn() }
-vi.mock('../../src/store/modules/workflow.js', () => ({ useWorkflowStore: () => workflowStore }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
-vi.mock('../../src/services/substitutionApi.js', () => ({ executeReassignment: vi.fn(), previewReassignment: vi.fn() }))
+vi.mock('../../src/store/modules/workflow.js', () => ({
+	useWorkflowStore: () => workflowStore,
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => objectStore,
+}))
+vi.mock('../../src/services/substitutionApi.js', () => ({
+	executeReassignment: vi.fn(),
+	previewReassignment: vi.fn(),
+}))
 
 const substitution = await import('../../src/services/substitutionApi.js')
-const { default: WorkflowTab } = await import('../../src/views/settings/tabs/WorkflowTab.vue')
-const { default: BulkReassignModal } = await import('../../src/modals/BulkReassignModal.vue')
-const { default: CaseVersionMoveDialog } = await import('../../src/dialogs/CaseVersionMoveDialog.vue')
+const { default: WorkflowTab } =
+	await import('../../src/views/settings/tabs/WorkflowTab.vue')
+const { default: BulkReassignModal } =
+	await import('../../src/modals/BulkReassignModal.vue')
+const { default: CaseVersionMoveDialog } =
+	await import('../../src/dialogs/CaseVersionMoveDialog.vue')
 
 beforeEach(() => {
 	vi.clearAllMocks()
 	bus.length = 0
-	Object.assign(workflowStore, { versions: [], currentTemplate: null, activeVersion: null, draftVersion: null, validationErrors: [] })
+	Object.assign(workflowStore, {
+		versions: [],
+		currentTemplate: null,
+		activeVersion: null,
+		draftVersion: null,
+		validationErrors: [],
+	})
 	for (const value of Object.values(workflowStore)) {
 		if (vi.isMockFunction(value)) {
 			value.mockReset()
 		}
 	}
-	workflowStore.exportWorkflow.mockImplementation(() => ({ _format: 'dossiq-workflow-v1' }))
+	workflowStore.exportWorkflow.mockImplementation(() => ({
+		_format: 'dossiq-workflow-v1',
+	}))
 	for (const verb of ['get', 'post']) {
 		axios[verb].mockReset()
 	}
@@ -116,7 +140,11 @@ describe('WorkflowTab', () => {
 
 	it('selects nothing without versions', async () => {
 		const w = await mountIt(WorkflowTab, { caseTypeId: 'ct' })
-		expect([w.vm.selectedVersionId, workflowStore.getTemplate.mock.calls.length, w.vm.hasDraft]).toEqual([null, 0, false])
+		expect([
+			w.vm.selectedVersionId,
+			workflowStore.getTemplate.mock.calls.length,
+			w.vm.hasDraft,
+		]).toEqual([null, 0, false])
 	})
 
 	it('describes the template it shows against the active version', async () => {
@@ -126,8 +154,14 @@ describe('WorkflowTab', () => {
 		workflowStore.activeVersion = { id: 'v2', version: 2 }
 		workflowStore.versions = [{ id: 'v3', isDraft: true }]
 		const fresh = await mountIt(WorkflowTab, { caseTypeId: 'ct' })
-		expect(fresh.vm.versionNotice).toBe('Viewing version 1. Active version is 2.')
-		expect([fresh.vm.currentIsDraft, fresh.vm.currentIsPublished, fresh.vm.hasDraft]).toEqual([false, true, true])
+		expect(fresh.vm.versionNotice).toBe(
+			'Viewing version 1. Active version is 2.',
+		)
+		expect([
+			fresh.vm.currentIsDraft,
+			fresh.vm.currentIsPublished,
+			fresh.vm.hasDraft,
+		]).toEqual([false, true, true])
 		workflowStore.currentTemplate = { id: 'v2', version: 2, isDraft: false }
 		const active = await mountIt(WorkflowTab, { caseTypeId: 'ct' })
 		expect(active.vm.versionNotice).toBeNull()
@@ -169,7 +203,9 @@ describe('WorkflowTab', () => {
 			caseTypeId: 'ct',
 			workflowStore,
 			currentTemplate: workflowStore.currentTemplate,
-			$refs: { editor: { validate: () => valid, statusNodes: [{ id: 'open' }] } },
+			$refs: {
+				editor: { validate: () => valid, statusNodes: [{ id: 'open' }] },
+			},
 		}
 		for (const [name, fn] of Object.entries(WorkflowTab.methods)) {
 			ctx[name] = fn.bind(ctx)
@@ -184,8 +220,13 @@ describe('WorkflowTab', () => {
 		ctx.dirty = true
 		workflowStore.publishVersion.mockResolvedValueOnce({ id: 'v1' })
 		await ctx.publish()
-		expect(workflowStore.saveTemplate).toHaveBeenCalledWith({ id: 'v1', isDraft: true })
-		expect(workflowStore.publishVersion).toHaveBeenCalledWith('v1', [{ id: 'open' }])
+		expect(workflowStore.saveTemplate).toHaveBeenCalledWith({
+			id: 'v1',
+			isDraft: true,
+		})
+		expect(workflowStore.publishVersion).toHaveBeenCalledWith('v1', [
+			{ id: 'open' },
+		])
 		expect(workflowStore.listVersions).toHaveBeenCalledWith('ct')
 		expect([ctx.dirty, ctx.publishing]).toEqual([false, false])
 		workflowStore.publishVersion.mockResolvedValueOnce(null)
@@ -200,7 +241,10 @@ describe('WorkflowTab', () => {
 		const ctx = tabContext(false)
 		await ctx.publish()
 		expect(workflowStore.publishVersion).not.toHaveBeenCalled()
-		expect([ctx.publishErrors, ctx.publishing]).toEqual([[{ rule: 'ORPHAN_NODE' }], false])
+		expect([ctx.publishErrors, ctx.publishing]).toEqual([
+			[{ rule: 'ORPHAN_NODE' }],
+			false,
+		])
 	})
 
 	it('drafts a new version from the published one', async () => {
@@ -219,32 +263,70 @@ describe('WorkflowTab', () => {
 		URL.createObjectURL = vi.fn(() => 'blob:x')
 		URL.revokeObjectURL = vi.fn()
 		let downloadName = ''
-		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { downloadName = this.download })
-		objectStore.fetchCollection.mockImplementation(async (type) => (type === 'statusType' ? [{ id: 's' }] : null))
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+			function () {
+				downloadName = this.download
+			},
+		)
+		objectStore.fetchCollection.mockImplementation(async (type) =>
+			type === 'statusType' ? [{ id: 's' }] : null,
+		)
 		const w = await mountIt(WorkflowTab, { caseTypeId: 'ct' })
 		await w.vm.exportWorkflow()
 		expect(workflowStore.exportWorkflow).not.toHaveBeenCalled()
 		workflowStore.currentTemplate = { title: 'Omgevings Vergunning', version: 3 }
 		const ready = await mountIt(WorkflowTab, { caseTypeId: 'ct' })
 		await ready.vm.exportWorkflow()
-		expect(objectStore.fetchCollection.mock.calls.map((c) => c[0])).toEqual(['statusType', 'roleType', 'documentType'])
-		expect(objectStore.fetchCollection.mock.calls[0][1]).toEqual({ caseType: 'ct', _limit: 100 })
-		expect(workflowStore.exportWorkflow).toHaveBeenCalledWith({ title: 'Omgevings Vergunning', version: 3 }, [{ id: 's' }], [], [])
+		expect(objectStore.fetchCollection.mock.calls.map((c) => c[0])).toEqual([
+			'statusType',
+			'roleType',
+			'documentType',
+		])
+		expect(objectStore.fetchCollection.mock.calls[0][1]).toEqual({
+			caseType: 'ct',
+			_limit: 100,
+		})
+		expect(workflowStore.exportWorkflow).toHaveBeenCalledWith(
+			{ title: 'Omgevings Vergunning', version: 3 },
+			[{ id: 's' }],
+			[],
+			[],
+		)
 		expect(downloadName).toBe('omgevings-vergunning-v3-workflow.json')
 	})
 
 	it('imports a workflow file, reporting the types it misses', async () => {
 		objectStore.fetchCollection.mockResolvedValue([])
 		const w = await mountIt(WorkflowTab, { caseTypeId: 'ct' })
-		const event = (text) => ({ target: { value: 'f.json', files: text === null ? [] : [{ text: async () => text }] } })
+		const event = (text) => ({
+			target: {
+				value: 'f.json',
+				files: text === null ? [] : [{ text: async () => text }],
+			},
+		})
 		await w.vm.handleImport(event(null))
 		expect(workflowStore.importWorkflow).not.toHaveBeenCalled()
-		workflowStore.importWorkflow.mockResolvedValueOnce({ success: false, missingTypes: { statusTypes: ['Gone'] } })
+		workflowStore.importWorkflow.mockResolvedValueOnce({
+			success: false,
+			missingTypes: { statusTypes: ['Gone'] },
+		})
 		const missing = event('{"title":"W"}')
 		await w.vm.handleImport(missing)
-		expect(workflowStore.importWorkflow).toHaveBeenCalledWith({ title: 'W' }, 'ct', [], [], [])
-		expect([w.vm.importReport, missing.target.value]).toEqual([{ statusTypes: ['Gone'] }, ''])
-		workflowStore.importWorkflow.mockResolvedValueOnce({ success: true, template: { id: 'imp' } })
+		expect(workflowStore.importWorkflow).toHaveBeenCalledWith(
+			{ title: 'W' },
+			'ct',
+			[],
+			[],
+			[],
+		)
+		expect([w.vm.importReport, missing.target.value]).toEqual([
+			{ statusTypes: ['Gone'] },
+			'',
+		])
+		workflowStore.importWorkflow.mockResolvedValueOnce({
+			success: true,
+			template: { id: 'imp' },
+		})
 		await w.vm.handleImport(event('{}'))
 		expect([w.vm.selectedVersionId, w.vm.importReport]).toEqual(['imp', null])
 		const bad = event('not json')
@@ -256,25 +338,63 @@ describe('WorkflowTab', () => {
 
 describe('BulkReassignModal', () => {
 	beforeEach(() => {
-		objectStore.fetchCollection.mockResolvedValue([{ id: 'ct1', title: 'Permit' }])
+		objectStore.fetchCollection.mockResolvedValue([
+			{ id: 'ct1', title: 'Permit' },
+		])
 	})
 
 	it('loads the case types and lays out the preview rows', async () => {
 		const w = await mountIt(BulkReassignModal)
 		expect(w.vm.caseTypeMap).toEqual({ ct1: 'Permit' })
-		expect([w.vm.previewCount, w.vm.previewRows, w.vm.canExecute]).toEqual([0, [], false])
+		expect([w.vm.previewCount, w.vm.previewRows, w.vm.canExecute]).toEqual([
+			0,
+			[],
+			false,
+		])
 		substitution.previewReassignment.mockResolvedValueOnce({
-			cases: [{ id: 'c1', title: 'Case', caseType: 'ct1', status: 'open', deadline: '2026-06-01T10:00:00Z' }, { id: 'c2' }],
-			tasks: [{ id: 't1', title: 'Task', status: 'active', dueDate: '2026-06-02' }],
+			cases: [
+				{
+					id: 'c1',
+					title: 'Case',
+					caseType: 'ct1',
+					status: 'open',
+					deadline: '2026-06-01T10:00:00Z',
+				},
+				{ id: 'c2' },
+			],
+			tasks: [
+				{ id: 't1', title: 'Task', status: 'active', dueDate: '2026-06-02' },
+			],
 		})
 		w.vm.fromUser = ' ann '
 		w.vm.selectedCaseType = { id: 'ct1' }
 		await w.vm.loadPreview()
 		expect(substitution.previewReassignment).toHaveBeenCalledWith('ann', 'ct1')
 		expect(w.vm.previewRows).toEqual([
-			{ type: 'case', id: 'c1', title: 'Case', caseTypeName: 'Permit', status: 'open', deadline: 'Jun 1' },
-			{ type: 'case', id: 'c2', title: '—', caseTypeName: '', status: '', deadline: '' },
-			{ type: 'task', id: 't1', title: 'Task', caseTypeName: '', status: 'In execution', deadline: 'Jun 2' },
+			{
+				type: 'case',
+				id: 'c1',
+				title: 'Case',
+				caseTypeName: 'Permit',
+				status: 'open',
+				deadline: 'Jun 1',
+			},
+			{
+				type: 'case',
+				id: 'c2',
+				title: '—',
+				caseTypeName: '',
+				status: '',
+				deadline: '',
+			},
+			{
+				type: 'task',
+				id: 't1',
+				title: 'Task',
+				caseTypeName: '',
+				status: 'In execution',
+				deadline: 'Jun 2',
+			},
 		])
 		expect(w.vm.canExecute).toBe(false)
 		w.vm.toUser = 'bob'
@@ -283,10 +403,18 @@ describe('BulkReassignModal', () => {
 
 	it('executes the reassignment and reports it', async () => {
 		const w = await mountIt(BulkReassignModal)
-		Object.assign(w.vm, { fromUser: 'ann', toUser: ' bob ', preview: { cases: [{}], tasks: [] } })
+		Object.assign(w.vm, {
+			fromUser: 'ann',
+			toUser: ' bob ',
+			preview: { cases: [{}], tasks: [] },
+		})
 		substitution.executeReassignment.mockResolvedValueOnce({ moved: 1 })
 		await w.vm.execute()
-		expect(substitution.executeReassignment).toHaveBeenCalledWith('ann', 'bob', undefined)
+		expect(substitution.executeReassignment).toHaveBeenCalledWith(
+			'ann',
+			'bob',
+			undefined,
+		)
 		expect([w.vm.results, w.vm.preview]).toEqual([{ moved: 1 }, null])
 		expect(w.emitted('reassigned')).toEqual([[{ moved: 1 }]])
 	})
@@ -295,17 +423,25 @@ describe('BulkReassignModal', () => {
 		objectStore.fetchCollection.mockRejectedValueOnce(new Error('x'))
 		const w = await mountIt(BulkReassignModal)
 		expect(w.vm.caseTypes).toEqual([])
-		substitution.previewReassignment.mockRejectedValueOnce({ response: { data: { error: 'Unknown user' } } })
+		substitution.previewReassignment.mockRejectedValueOnce({
+			response: { data: { error: 'Unknown user' } },
+		})
 		await w.vm.loadPreview()
 		expect(w.vm.serverError).toBe('Unknown user')
 		substitution.previewReassignment.mockRejectedValueOnce({})
 		await w.vm.loadPreview()
-		expect([w.vm.serverError, w.vm.loadingPreview]).toEqual(['Preview failed.', false])
+		expect([w.vm.serverError, w.vm.loadingPreview]).toEqual([
+			'Preview failed.',
+			false,
+		])
 		substitution.executeReassignment.mockRejectedValueOnce(new Error('Locked'))
 		await w.vm.execute()
 		substitution.executeReassignment.mockRejectedValueOnce({})
 		await w.vm.execute()
-		expect([w.vm.serverError, w.vm.executing]).toEqual(['Reassignment failed.', false])
+		expect([w.vm.serverError, w.vm.executing]).toEqual([
+			'Reassignment failed.',
+			false,
+		])
 		w.vm.onDialogClose(true)
 		w.vm.onDialogClose(false)
 		expect(w.emitted('close')).toHaveLength(1)
@@ -319,12 +455,21 @@ describe('CaseVersionMoveDialog', () => {
 	 * @param {object} over Fields to set.
 	 * @return {object} The preview.
 	 */
-	const preview = (over) => ({ fields: { added: [], answered: [], removed: [] }, statuses: { added: [], removed: [] }, refusals: [], run: {}, status: {}, ...over })
+	const preview = (over) => ({
+		fields: { added: [], answered: [], removed: [] },
+		statuses: { added: [], removed: [] },
+		refusals: [],
+		run: {},
+		status: {},
+		...over,
+	})
 
 	const endpoint = '/index.php/apps/dossiq/api/case/c%201/version-move'
 
 	it('loads the versions the case can move to', async () => {
-		axios.get.mockResolvedValueOnce({ data: { current: { version: 1 }, targets: [{ id: 'v2', version: 2 }] } })
+		axios.get.mockResolvedValueOnce({
+			data: { current: { version: 1 }, targets: [{ id: 'v2', version: 2 }] },
+		})
 		const w = await mountIt(CaseVersionMoveDialog, { caseId: 'c 1' })
 		expect(axios.get.mock.calls[0][0]).toBe(endpoint)
 		expect(w.vm.targetOptions).toEqual([{ id: 'v2', label: 'Version 2' }])
@@ -333,11 +478,25 @@ describe('CaseVersionMoveDialog', () => {
 
 	it('previews a target and moves the case only with a reason', async () => {
 		axios.get.mockResolvedValueOnce({ data: { targets: [] } })
-		const w = await mountIt(CaseVersionMoveDialog, {}, { $route: { params: { id: 'c 1' } } })
-		axios.get.mockResolvedValueOnce({ data: { preview: preview({ canMove: true, status: { mapped: true, to: 'Open' } }) } })
+		const w = await mountIt(
+			CaseVersionMoveDialog,
+			{},
+			{ $route: { params: { id: 'c 1' } } },
+		)
+		axios.get.mockResolvedValueOnce({
+			data: {
+				preview: preview({
+					canMove: true,
+					status: { mapped: true, to: 'Open' },
+				}),
+			},
+		})
 		w.vm.target = 'v2'
 		await flushPromises()
-		expect(axios.get.mock.calls[1]).toEqual([endpoint, { params: { target: 'v2' } }])
+		expect(axios.get.mock.calls[1]).toEqual([
+			endpoint,
+			{ params: { target: 'v2' } },
+		])
 		expect(w.vm.statusLine).toBe('The case stays in Open.')
 		expect(w.vm.canConfirm).toBe(false)
 		await w.vm.confirm()
@@ -346,15 +505,24 @@ describe('CaseVersionMoveDialog', () => {
 		expect(w.vm.canConfirm).toBe(true)
 		axios.post.mockResolvedValueOnce({})
 		await w.vm.confirm()
-		expect(axios.post).toHaveBeenCalledWith(endpoint, { target: 'v2', reason: 'Law changed' })
+		expect(axios.post).toHaveBeenCalledWith(endpoint, {
+			target: 'v2',
+			reason: 'Law changed',
+		})
 		expect(bus).toEqual([['cn:page:refresh', {}]])
 		expect(w.emitted('close')).toHaveLength(1)
 	})
 
 	it('says when the case has nowhere to land, and shows refusals', async () => {
-		axios.get.mockRejectedValueOnce({ response: { data: { message: 'No versions' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { data: { message: 'No versions' } },
+		})
 		const w = await mountIt(CaseVersionMoveDialog, { caseId: 'c1' })
-		expect([w.vm.error, w.vm.targets, w.vm.statusLine]).toEqual(['No versions', [], 'This case has nowhere to land.'])
+		expect([w.vm.error, w.vm.targets, w.vm.statusLine]).toEqual([
+			'No versions',
+			[],
+			'This case has nowhere to land.',
+		])
 		axios.get.mockRejectedValueOnce({})
 		w.vm.target = 'v2'
 		await flushPromises()
@@ -363,9 +531,13 @@ describe('CaseVersionMoveDialog', () => {
 		await flushPromises()
 		expect(w.vm.preview).toBeNull()
 		Object.assign(w.vm, { target: 'v3', reason: 'r' })
-		axios.get.mockResolvedValueOnce({ data: { preview: preview({ canMove: true }) } })
+		axios.get.mockResolvedValueOnce({
+			data: { preview: preview({ canMove: true }) },
+		})
 		await flushPromises()
-		axios.post.mockRejectedValueOnce({ response: { data: { message: 'Locked case' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { message: 'Locked case' } },
+		})
 		await w.vm.confirm()
 		expect([w.vm.error, w.vm.busy]).toEqual(['Locked case', false])
 		expect(w.emitted('close')).toBeUndefined()

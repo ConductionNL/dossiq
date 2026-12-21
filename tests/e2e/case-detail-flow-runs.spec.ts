@@ -88,9 +88,11 @@ async function typesShowingFlows(api: APIRequestContext): Promise<Set<string>> {
 		types
 			.filter((type) => {
 				const cards = (type as Record<string, unknown>).overviewCards
-				return !Array.isArray(cards)
+				return (
+					!Array.isArray(cards)
 					|| cards.length === 0
 					|| cards.includes('case-flow-runs')
+				)
 			})
 			.map((type) => objectId(type)),
 	)
@@ -164,7 +166,8 @@ test.describe('Case detail — flow runs widget', () => {
 		// had nothing to open there.
 		const showsFlows = await typesShowingFlows(page.request)
 		const caseType = (await adoptableCaseTypes(page.request)).find((type) =>
-			showsFlows.has(objectId(type)))
+			showsFlows.has(objectId(type)),
+		)
 		expect(
 			caseType,
 			'No published case type draws the Flows card on its case page.',
@@ -376,7 +379,9 @@ test.describe('Case detail — flow runs widget', () => {
 			// The run beforeAll started ran with `sync: true`, so it has already
 			// ended: it must be in the completed read for this case, with a
 			// terminal status, and not in the live one.
-			const read = async (surface: string): Promise<Array<Record<string, unknown>>> => {
+			const read = async (
+				surface: string,
+			): Promise<Array<Record<string, unknown>>> => {
 				const response = await page.request.get(
 					`${OR_API}/flow-runs/${surface}?subject=${encodeURIComponent(seeded.caseWithRun)}&limit=50`,
 				)
@@ -384,10 +389,17 @@ test.describe('Case detail — flow runs widget', () => {
 					response.ok(),
 					`GET /api/flow-runs/${surface}?subject= must answer: the widget reads it.`,
 				).toBeTruthy()
-				return ((await response.json())?.results ?? []) as Array<Record<string, unknown>>
+				return ((await response.json())?.results ?? []) as Array<
+					Record<string, unknown>
+				>
 			}
-			const finished = (await read('completed')).find((row) => row.uuid === seeded.run)
-			expect(finished, 'the finished run must be in the case history').toBeDefined()
+			const finished = (await read('completed')).find(
+				(row) => row.uuid === seeded.run,
+			)
+			expect(
+				finished,
+				'the finished run must be in the case history',
+			).toBeDefined()
 			expect(['completed', 'stopped', 'dead_letter', 'failed']).toContain(
 				String(finished?.status),
 			)
@@ -467,8 +479,11 @@ test.describe('Case detail — flow runs widget', () => {
 		const showsFlows = await typesShowingFlows(page.request)
 
 		const quiet = cases.find(
-			(c) => !withRuns.has(objectId(c))
-				&& showsFlows.has(String((c as Record<string, unknown>).caseType ?? '')),
+			(c) =>
+				!withRuns.has(objectId(c))
+				&& showsFlows.has(
+					String((c as Record<string, unknown>).caseType ?? ''),
+				),
 		)
 		expect(
 			quiet,

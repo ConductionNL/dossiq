@@ -24,6 +24,7 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** a `role` record that names no linked person MUST be untouched
 
 #### Scenario: REQ-POC-001c A link whose role names no role type writes nothing
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleProjectionTest.php::testARoleThatNamesNoRoleTypeWritesNothing (phpunit)
 - **GIVEN** a link whose role is not the uuid of a role type
 - **WHEN** the projection runs
 - **THEN** no `role` record MUST be created and the reason MUST be logged
@@ -113,6 +114,7 @@ coordinator.
 - **AND** the people panel SHALL show the handler under Zetels and the coordinator under Partijen, each with their role
 
 #### Scenario: a coordinator finds their cases
+@e2e exclude covered by tests/Unit/Service/CaseCoordinatorSeatTest.php::testACoordinatorFindsTheirCases (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a person who is coordinator on four cases and handler on none
@@ -143,6 +145,7 @@ coordinator.
 - **AND** the refusal SHALL name the coordinator requirement
 
 #### Scenario: with the seat filled it signs
+@e2e exclude covered by tests/Unit/Service/CoordinatorRequiredBeforeSigningTest.php::testWithTheSeatFilledItSigns (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** the same case type with a coordinator named
@@ -150,6 +153,7 @@ coordinator.
 - **THEN** it SHALL be accepted
 
 #### Scenario: a melding asks for nobody
+@e2e exclude covered by tests/Unit/Service/CoordinatorRequiredBeforeSigningTest.php::testACaseTypeThatDeclaresNothingAsksForNobody (phpunit)
 
 - **GIVEN** a case type with no coordinator requirement
 - **WHEN** a handler closes a case of that type
@@ -189,6 +193,7 @@ started by an administrator naming the person.
 - **THEN** the draft SHALL be readable by the receiving person
 
 #### Scenario: what moved is traceable afterwards
+@e2e exclude covered by tests/Unit/Service/LeaverHandoverTest.php::testWhatMovedIsReadableOnTheCase (phpunit)
 
 - **GIVEN** a completed leaver handover
 - **WHEN** a case that moved is opened

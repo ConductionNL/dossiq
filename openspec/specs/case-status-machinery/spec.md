@@ -17,6 +17,7 @@ a status move of its own; the administrator's free-form move is the one
 exception, and only while ADR-005 names it.
 
 #### Scenario: no second entry point to the transition engine
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoRetiredMachineryClassExists (phpunit)
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes
@@ -35,6 +36,7 @@ than migrated. The vergadering case machine
 this rule.
 
 #### Scenario: the vergadering machine stays retired
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoRetiredMachineryClassExists + ::testNoVergaderingJobIsRegistered (phpunit)
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes
@@ -56,6 +58,7 @@ under this rule in both register manifests; since `ComplaintService`
 retired (complaints-are-a-case-type 3.2) no app-side table exists for it.
 
 #### Scenario: the complaint declaration mirrors the service table
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testTheComplaintLifecycleNamesOnlyEnumStates (phpunit)
 
 - GIVEN the complaint schema in `dossiq_register.json` and
   `dossiq_mock_register.json`
@@ -73,6 +76,7 @@ another change's ownership). A new file declaring one fails the suite
 naming itself.
 
 #### Scenario: a new local status machine cannot ship quietly
+@e2e exclude covered by tests/Unit/Service/LocalStatusMachineryTest.php::testNoFileDeclaresATableOutsideTheAllowlist (phpunit)
 
 - GIVEN a new file under `lib/` declaring a transition-table constant
 - WHEN the unit suite runs
@@ -135,6 +139,7 @@ declared flag has no reader and no allowlist entry, and SHALL fail when an
 allowlisted flag gains a reader without its entry being removed.
 
 #### Scenario: a flag read through its calculated mirror passes
+@e2e exclude covered by tests/Unit/Architecture/DeclaredDisplayFlagHasReaderTest.php::testTheStatusFlagIsReadThroughItsCalculatedMirror (phpunit)
 
 - **GIVEN** a flag no code names directly
 - **WHEN** a property calculated from it is filtered on
@@ -162,6 +167,7 @@ naming the rule. A case type declaring process ownership whose process
 cannot be resolved SHALL refuse the direct write rather than allow it.
 
 #### Scenario: a hand-set status is refused where the process owns it
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testAHandSetStatusIsRefusedWhereTheProcessOwnsIt (phpunit)
 @e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
 
 - **GIVEN** a case type declaring process-owned status
@@ -177,12 +183,14 @@ cannot be resolved SHALL refuse the direct write rather than allow it.
 - **THEN** the status SHALL move
 
 #### Scenario: a case type that does not declare it keeps today's behaviour
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testACaseTypeWithoutTheDeclarationAcceptsAHandSet (phpunit)
 
 - **GIVEN** a case type without the declaration
 - **WHEN** a handler sets the status
 - **THEN** it SHALL be accepted
 
 #### Scenario: an unresolvable process fails closed
+@e2e exclude covered by tests/Unit/Service/ProcessOwnedStatusTest.php::testAnUnresolvableProcessFailsClosed (phpunit)
 
 - **GIVEN** a case type declaring process-owned status whose process is missing
 - **WHEN** a handler writes the status directly
@@ -201,6 +209,7 @@ A case type MAY opt in to closing a case after a period of no activity. The defa
 - **AND** the close SHALL record that the product did it
 
 #### Scenario: the applicant is warned first
+@e2e exclude covered by tests/Unit/BackgroundJob/AutoCloseOnSilenceJobTest.php::testTheApplicantIsWarnedFirst (phpunit)
 @e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
 
 - **GIVEN** a case of an opted-in case type approaching its declared silence period
@@ -208,6 +217,7 @@ A case type MAY opt in to closing a case after a period of no activity. The defa
 - **THEN** the applicant SHALL be told the case will close
 
 #### Scenario: off by default
+@e2e exclude covered by tests/Unit/BackgroundJob/AutoCloseOnSilenceJobTest.php::testOffByDefault (phpunit)
 
 - **GIVEN** a case type with no declaration
 - **WHEN** a case has had no activity for a year

@@ -23,12 +23,24 @@ describe('the lifecycle act forms', () => {
 		expect(summary).toMatchObject({
 			when: 'kase',
 			testid: 'case-act-archive',
-			card: { title: 'kase.title', meta: ['kase.identifier', 'kase.initiatorDisplayName'], badge: 'kase.resultPublicLabel' },
+			card: {
+				title: 'kase.title',
+				meta: ['kase.identifier', 'kase.initiatorDisplayName'],
+				badge: 'kase.resultPublicLabel',
+			},
 			title: 'Retention according to the case type',
 		})
 		expect(summary.facts).toEqual([
-			{ label: 'Archive designation', path: 'kase.archiveNomination', fallback: 'Not set' },
-			{ label: 'Destruction date', path: 'kase.archiveActionDate', fallback: 'Not set' },
+			{
+				label: 'Archive designation',
+				path: 'kase.archiveNomination',
+				fallback: 'Not set',
+			},
+			{
+				label: 'Destruction date',
+				path: 'kase.archiveActionDate',
+				fallback: 'Not set',
+			},
 			{ label: 'Archive status after archiving', fallback: 'Archived' },
 		])
 		expect(notice).toEqual({
@@ -41,16 +53,27 @@ describe('the lifecycle act forms', () => {
 	})
 
 	it('tells under the archive reason how the case comes back, as board DqArchive draws it', () => {
-		const reason = actForm({ kind: 'gesture', id: 'archive' }).inputs.find((input) => input.field === 'reason')
-		expect(reason.note).toBe('Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.')
+		const reason = actForm({ kind: 'gesture', id: 'archive' }).inputs.find(
+			(input) => input.field === 'reason',
+		)
+		expect(reason.note).toBe(
+			'Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.',
+		)
 
-		const abort = actForm({ kind: 'gesture', id: 'abort' }).inputs.find((input) => input.field === 'reason')
+		const abort = actForm({ kind: 'gesture', id: 'abort' }).inputs.find(
+			(input) => input.field === 'reason',
+		)
 		expect(abort.note).toBe('Goes into the history of the case.')
 	})
 
 	it('shows no summary or notice on any other act', () => {
 		for (const id of ['suspend', 'finish', 'hold', 'resume']) {
-			expect(actForm({ id })).toMatchObject({ summary: null, notice: null, title: '', confirmIcon: null })
+			expect(actForm({ id })).toMatchObject({
+				summary: null,
+				notice: null,
+				title: '',
+				confirmIcon: null,
+			})
 		}
 	})
 
@@ -60,13 +83,28 @@ describe('the lifecycle act forms', () => {
 		expect(archive.confirmIcon?.name).toBe('ArchiveOutlineIcon')
 	})
 
-	it('asks each act for what it needs, in the board\'s order', () => {
-		expect(fieldsOf({ id: 'finish' })).toEqual(['resultTemplate', 'reason', 'resultTypeId'])
-		expect(fieldsOf({ id: 'suspend' })).toEqual(['pauseReason', 'reason', 'days'])
+	it("asks each act for what it needs, in the board's order", () => {
+		expect(fieldsOf({ id: 'finish' })).toEqual([
+			'resultTemplate',
+			'reason',
+			'resultTypeId',
+		])
+		expect(fieldsOf({ id: 'suspend' })).toEqual([
+			'pauseReason',
+			'reason',
+			'days',
+		])
 		expect(fieldsOf({ id: 'hold' })).toEqual(['reason', 'until'])
 		expect(fieldsOf({ id: 'resume' })).toEqual(['reason'])
 		expect(fieldsOf({ id: 'promote' })).toEqual([])
-		expect(actForm(null)).toEqual({ inputs: [], columns: 1, summary: null, notice: null, title: '', confirmIcon: null })
+		expect(actForm(null)).toEqual({
+			inputs: [],
+			columns: 1,
+			summary: null,
+			notice: null,
+			title: '',
+			confirmIcon: null,
+		})
 	})
 
 	it('keeps the reason under its board label and note', () => {

@@ -55,6 +55,7 @@ use OCA\Dossiq\Tests\Support\ZrcControllerOver;
  * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class ZrcNestedControllerTest extends TestCase {
 
@@ -164,4 +165,82 @@ class ZrcNestedControllerTest extends TestCase {
 
 		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));
 	}//end testAZaakeigenschapRunsTheZakenPath()
+	/**
+	 * A nested controller over the given request and ZgwService mock.
+	 */
+	private function nestedOver(IRequest $request, ZgwService $zgw): ZrcNestedController {
+		return new ZrcNestedController(
+			request: $request,
+			zgwService: $zgw,
+			zaken: ZrcControllerOver::build(
+				request: $request,
+				zgwService: $zgw,
+				l10n: $this->createMock(originalClassName: IL10N::class),
+				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
+				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
+				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($zgw),
+			),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
+		);
+	}//end nestedOver()
+
+	/**
+	 * A ZgwService mock that lets the caller in and shows zaakeigenschap `ze-1` of the given zaak.
+	 */
+	private function zgwShowing(IRequest $request, string $caseUuid): ZgwService {
+		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->resourcesOf($zgw)->method('show')->with($request, 'zaken', 'zaakeigenschappen', 'ze-1')->willReturn(
+			new JSONResponse(data: ['url' => 'https://x/zaken/v1/zaakeigenschappen/ze-1', 'zaak' => 'https://x/apps/dossiq/api/zgw/zaken/v1/zaken/' . $caseUuid])
+		);
+		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(data: ['detail' => 'Niet gevonden.'], statusCode: 404));
+
+		return $zgw;
+	}//end zgwShowing()
+
+	/**
+	 * A zaakeigenschap is shown under its own zaak, and answers 404 under another one.
+	 */
+	public function testAZaakeigenschapIsShownOnlyUnderItsOwnZaak(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$nested = $this->nestedOver(request: $request, zgw: $this->zgwShowing(request: $request, caseUuid: 'zaak-1'));
+
+		$this->assertSame(expected: 200, actual: $nested->zaakeigenschappenShow(zaakUuid: 'zaak-1', uuid: 'ze-1')->getStatus());
+		$this->assertSame(expected: 404, actual: $nested->zaakeigenschappenShow(zaakUuid: 'zaak-2', uuid: 'ze-1')->getStatus());
+	}//end testAZaakeigenschapIsShownOnlyUnderItsOwnZaak()
+
+	/**
+	 * Writing a zaakeigenschap through another zaak's URL answers 404 and reaches no write path.
+	 */
+	public function testAZaakeigenschapOfAnotherZaakIsNotWritten(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$zgw = $this->zgwShowing(request: $request, caseUuid: 'zaak-1');
+		$this->resourcesOf($zgw)->expects($this->never())->method('update');
+		$this->resourcesOf($zgw)->expects($this->never())->method('destroy');
+		$nested = $this->nestedOver(request: $request, zgw: $zgw);
+
+		$this->assertSame(expected: 404, actual: $nested->zaakeigenschappenUpdate(zaakUuid: 'zaak-2', uuid: 'ze-1')->getStatus());
+		$this->assertSame(expected: 404, actual: $nested->zaakeigenschappenPatch(zaakUuid: 'zaak-2', uuid: 'ze-1')->getStatus());
+		$this->assertSame(expected: 404, actual: $nested->zaakeigenschappenDestroy(zaakUuid: 'zaak-2', uuid: 'ze-1')->getStatus());
+	}//end testAZaakeigenschapOfAnotherZaakIsNotWritten()
+
+	/**
+	 * A create whose body names another zaak than the URL answers 400 and creates nothing.
+	 */
+	public function testACreateForAnotherZaakIsRefused(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => $key === 'zaak' ? 'https://x/apps/dossiq/api/zgw/zaken/v1/zaken/zaak-2' : null);
+		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $rule): array => ['detail' => $rule['detail']]);
+		$this->resourcesOf($zgw)->expects($this->never())->method('create');
+
+		$response = $this->nestedOver(request: $request, zgw: $zgw)->zaakeigenschappenCreate(zaakUuid: 'zaak-1');
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+	}//end testACreateForAnotherZaakIsRefused()
 }//end class

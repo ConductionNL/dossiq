@@ -41,7 +41,13 @@ import { useAppStatus } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'
-import { kindName, pageWidgetsById, servedComponentKind, servedWidget, servedWidgetsTab } from './servedWidgetKinds.js'
+import {
+	kindName,
+	pageWidgetsById,
+	servedComponentKind,
+	servedWidget,
+	servedWidgetsTab,
+} from './servedWidgetKinds.js'
 
 /** The leaf id, equal on both halves so the leaf gate can pair them. */
 export const PAGE_LAYOUT_LEAF = 'buildiq-page-layout'
@@ -80,16 +86,24 @@ export async function fetchServedPageLayout(target, leaf = PAGE_LAYOUT_LEAF) {
 	const register = target?.register
 	const schema = target?.schema
 	const objectId = target?.objectId
-	if (![register, schema, objectId, leaf].every((value) => typeof value === 'string' && value !== '')) {
+	if (
+		![register, schema, objectId, leaf].every(
+			(value) => typeof value === 'string' && value !== '',
+		)
+	) {
 		return null
 	}
 	if (!isPageLayoutServed()) {
 		return null
 	}
 	try {
-		const path = [register, schema, objectId].map((part) => encodeURIComponent(part)).join('/')
+		const path = [register, schema, objectId]
+			.map((part) => encodeURIComponent(part))
+			.join('/')
 		const { data } = await axios.get(
-			generateUrl(`/apps/openregister/api/objects/${path}/integrations/${encodeURIComponent(leaf)}`),
+			generateUrl(
+				`/apps/openregister/api/objects/${path}/integrations/${encodeURIComponent(leaf)}`,
+			),
 		)
 		const first = Array.isArray(data?.items) ? data.items[0] : null
 		return first && typeof first === 'object' ? first : null
@@ -110,7 +124,11 @@ export async function fetchServedPageLayout(target, leaf = PAGE_LAYOUT_LEAF) {
  */
 export function taskPanelOf(layout) {
 	const panel = layout?.taskList?.panel
-	if (!panel || typeof panel !== 'object' || !TASK_PANEL_PLACEMENTS.includes(panel.placement)) {
+	if (
+		!panel
+		|| typeof panel !== 'object'
+		|| !TASK_PANEL_PLACEMENTS.includes(panel.placement)
+	) {
 		return null
 	}
 	const tabs = Array.isArray(panel.tabs)
@@ -146,7 +164,9 @@ export function applyTaskPanel(config, panel, target) {
 	if (panel.placement === 'none') {
 		return withParts(config, moved)
 	}
-	const named = panel.tabs.map((id) => dossiqTabId(found.tabs, id)).filter((id) => id !== null)
+	const named = panel.tabs
+		.map((id) => dossiqTabId(found.tabs, id))
+		.filter((id) => id !== null)
 	if (panel.placement === 'tab') {
 		return withParts(config, asOwnTab(moved, found, target, named))
 	}
@@ -176,7 +196,12 @@ export function applyTaskPanel(config, panel, target) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function applyServedLayout(config, layout, declared) {
-	if (!layout || typeof layout !== 'object' || !config || typeof config !== 'object') {
+	if (
+		!layout
+		|| typeof layout !== 'object'
+		|| !config
+		|| typeof config !== 'object'
+	) {
 		return config
 	}
 	const tabsWidget = declared?.tabsWidget || declared?.taskList?.tabsWidget || ''
@@ -212,19 +237,35 @@ export function applyServedLayout(config, layout, declared) {
 export function applyServedWidgets(config, layout, tabsWidget) {
 	const served = listOrEmpty(layout?.widgets)
 	const widgets = listOrEmpty(config?.widgets)
-	const tabs = widgets.find((widget) => widget && widget.id === tabsWidget)?.content?.tabs
+	const tabs = widgets.find((widget) => widget && widget.id === tabsWidget)
+		?.content?.tabs
 	if (served.length === 0 || !Array.isArray(tabs)) {
 		return config
 	}
-	const added = placeServedWidgets(served, { widgets, tabs, known: pageWidgetsById(config) })
+	const added = placeServedWidgets(served, {
+		widgets,
+		tabs,
+		known: pageWidgetsById(config),
+	})
 	if (added.size === 0) {
 		return config
 	}
 	return {
 		...config,
-		widgets: widgets.map((widget) => (added.has(widget)
-			? { ...widget, content: { ...widget.content, sections: [...widget.content.sections, ...added.get(widget)] } }
-			: widget)),
+		widgets: widgets.map((widget) =>
+			added.has(widget)
+				? {
+						...widget,
+						content: {
+							...widget.content,
+							sections: [
+								...widget.content.sections,
+								...added.get(widget),
+							],
+						},
+					}
+				: widget,
+		),
 	}
 }
 
@@ -251,7 +292,10 @@ function placeServedWidgets(served, page) {
 		const body = servedBodyOf(entry, page)
 		const widget = body ? servedEntryWidget({ entry, index }, page.known) : null
 		if (widget) {
-			added.set(body, [...(added.get(body) || []), { label: widget.title || '', widget }])
+			added.set(body, [
+				...(added.get(body) || []),
+				{ label: widget.title || '', widget },
+			])
 		}
 	})
 	return added
@@ -269,7 +313,10 @@ function servedBodyOf(entry, page) {
 		return null
 	}
 	const tabId = dossiqTabId(page.tabs, entry.tab)
-	const tab = tabId === null ? null : page.tabs.find((candidate) => tabIdOf(candidate) === tabId)
+	const tab =
+		tabId === null
+			? null
+			: page.tabs.find((candidate) => tabIdOf(candidate) === tabId)
 	return sectionsBodyOf(tab, page.widgets)
 }
 
@@ -280,7 +327,12 @@ function servedBodyOf(entry, page) {
  * @return {boolean} True when it has a non-empty `tab` string.
  */
 function namesTab(entry) {
-	return Boolean(entry) && typeof entry === 'object' && typeof entry.tab === 'string' && entry.tab !== ''
+	return (
+		Boolean(entry)
+		&& typeof entry === 'object'
+		&& typeof entry.tab === 'string'
+		&& entry.tab !== ''
+	)
 }
 
 /**
@@ -291,8 +343,12 @@ function namesTab(entry) {
  * @return {object|null} The body, null when the tab has none or it is not `sections`.
  */
 function sectionsBodyOf(tab, widgets) {
-	const body = tab ? widgets.find((widget) => widget && widget.id === tab.widgetId) : null
-	return body && body.type === 'sections' && Array.isArray(body.content?.sections) ? body : null
+	const body = tab
+		? widgets.find((widget) => widget && widget.id === tab.widgetId)
+		: null
+	return body && body.type === 'sections' && Array.isArray(body.content?.sections)
+		? body
+		: null
 }
 
 /**
@@ -304,9 +360,14 @@ function sectionsBodyOf(tab, widgets) {
  */
 function servedEntryWidget(at, known) {
 	const { entry, index } = at
-	const id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : `${index}`
+	const id =
+		typeof entry.id === 'string' && entry.id !== '' ? entry.id : `${index}`
 	const kind = servedComponentKind(entry.component)
-	return servedWidget({ id: kind || id, config: entry.config }, known, `served-widget-${kindName(id)}`)
+	return servedWidget(
+		{ id: kind || id, config: entry.config },
+		known,
+		`served-widget-${kindName(id)}`,
+	)
 }
 
 /**
@@ -342,7 +403,10 @@ export function applyServedTabs(config, layout, tabsWidget) {
 			return
 		}
 		const known = dossiqTabId(tabs, id)
-		const tab = known === null ? null : tabs.find((candidate) => tabIdOf(candidate) === known)
+		const tab =
+			known === null
+				? null
+				: tabs.find((candidate) => tabIdOf(candidate) === known)
 		if (!tab) {
 			// A widget tab the administrator drew that the page does not have.
 			const own = servedWidgetsTab(entry, pageWidgets)
@@ -361,7 +425,9 @@ export function applyServedTabs(config, layout, tabsWidget) {
 	if (placed.length === 0) {
 		return config
 	}
-	const named = placed.map(({ tab, label }) => (label !== '' && label !== tab.label ? { ...tab, label } : tab))
+	const named = placed.map(({ tab, label }) =>
+		label !== '' && label !== tab.label ? { ...tab, label } : tab,
+	)
 	const rest = tabs.filter((tab) => !placed.some((item) => item.tab === tab))
 	return withParts(config, {
 		widgets: [...widgets, ...added.map((item) => item.widget)],
@@ -392,7 +458,12 @@ export function applyServedHeader(config, layout) {
 	const keys = []
 	served.forEach((entry) => {
 		const key = keyOf(entry)
-		if (typeof key === 'string' && key !== '' && key !== config?.subtitleField && !keys.includes(key)) {
+		if (
+			typeof key === 'string'
+			&& key !== ''
+			&& key !== config?.subtitleField
+			&& !keys.includes(key)
+		) {
 			keys.push(key)
 		}
 	})
@@ -413,16 +484,27 @@ export function applyServedHeader(config, layout) {
  */
 function locateTaskList(config, target) {
 	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
-	const tabsWidget = widgets.find((widget) => widget && widget.id === target.tabsWidget)
+	const tabsWidget = widgets.find(
+		(widget) => widget && widget.id === target.tabsWidget,
+	)
 	const host = widgets.find((widget) => widget && widget.id === target.host)
-	const sections = Array.isArray(host?.content?.sections) ? host.content.sections : []
-	const taskSection = sections.find((section) => section?.widget?.id === target.widget)
+	const sections = Array.isArray(host?.content?.sections)
+		? host.content.sections
+		: []
+	const taskSection = sections.find(
+		(section) => section?.widget?.id === target.widget,
+	)
 	const tabs = tabsWidget?.content?.tabs
 	if (!taskSection || !Array.isArray(tabs)) {
 		return null
 	}
 	const hostTabIndex = tabs.findIndex((tab) => tab && tab.widgetId === target.host)
-	const label = target.label || taskSection.label || tabs[hostTabIndex]?.label || taskSection.widget.title || ''
+	const label =
+		target.label
+		|| taskSection.label
+		|| tabs[hostTabIndex]?.label
+		|| taskSection.widget.title
+		|| ''
 	return { tabsWidget, host, taskSection, tabs, hostTabIndex, label }
 }
 
@@ -442,11 +524,16 @@ function withoutTaskList(config, found, target) {
 	const nextHost = { ...host, content: { ...host.content, sections: rest } }
 	const isHostTab = (tab) => Boolean(tab) && tab.widgetId === target.host
 	const title = typeof host.title === 'string' ? host.title : ''
-	const nextTabs = rest.length === 0
-		? tabs.filter((tab) => !isHostTab(tab))
-		: tabs.map((tab) => (isHostTab(tab) && title !== '' ? { ...tab, label: title } : tab))
+	const nextTabs =
+		rest.length === 0
+			? tabs.filter((tab) => !isHostTab(tab))
+			: tabs.map((tab) =>
+					isHostTab(tab) && title !== '' ? { ...tab, label: title } : tab,
+				)
 	return {
-		widgets: config.widgets.map((widget) => (widget === host ? nextHost : widget)),
+		widgets: config.widgets.map((widget) =>
+			widget === host ? nextHost : widget,
+		),
 		tabsWidget,
 		tabs: nextTabs,
 	}
@@ -464,7 +551,14 @@ function withoutTaskList(config, found, target) {
  */
 function asOwnTab(moved, found, target, named) {
 	const tabs = moved.tabs
-	const last = named.reduce((max, id) => Math.max(max, tabs.findIndex((tab) => tabIdOf(tab) === id)), -1)
+	const last = named.reduce(
+		(max, id) =>
+			Math.max(
+				max,
+				tabs.findIndex((tab) => tabIdOf(tab) === id),
+			),
+		-1,
+	)
 	const where = found.hostTabIndex >= 0 ? found.hostTabIndex : tabs.length
 	const at = last >= 0 ? last + 1 : Math.min(where, tabs.length)
 	const entry = { id: target.widget, widgetId: target.widget, label: found.label }
@@ -489,7 +583,9 @@ function asSideCard(config, moved, found, panel) {
 	const widget = found.taskSection.widget
 	const card = { ...widget, title: widget.title || found.label }
 	if (panel.named.length > 0) {
-		card.tabs = panel.named.filter((id) => moved.tabs.some((tab) => tabIdOf(tab) === id))
+		card.tabs = panel.named.filter((id) =>
+			moved.tabs.some((tab) => tabIdOf(tab) === id),
+		)
 	}
 	if (panel.collapsed) {
 		card.collapsible = true
@@ -510,9 +606,11 @@ function withParts(config, parts) {
 	const { widgets, tabsWidget, tabs, sideColumn } = parts
 	const next = {
 		...config,
-		widgets: widgets.map((widget) => (widget === tabsWidget
-			? { ...tabsWidget, content: { ...tabsWidget.content, tabs } }
-			: widget)),
+		widgets: widgets.map((widget) =>
+			widget === tabsWidget
+				? { ...tabsWidget, content: { ...tabsWidget.content, tabs } }
+				: widget,
+		),
 	}
 	if (sideColumn !== undefined) {
 		next.sideColumn = sideColumn
@@ -540,13 +638,23 @@ function tabIdOf(tab) {
  */
 function dossiqTabId(tabs, id) {
 	const wanted = id.toLowerCase()
-	const tab = tabs.find((entry) => entry && [entry.id, entry.widgetId, entry.label]
-		.some((value) => typeof value === 'string' && value.toLowerCase() === wanted))
+	const tab = tabs.find(
+		(entry) =>
+			entry
+			&& [entry.id, entry.widgetId, entry.label].some(
+				(value) =>
+					typeof value === 'string' && value.toLowerCase() === wanted,
+			),
+	)
 	return tab ? tabIdOf(tab) : null
 }
 
 /** How an upload field is drawn (buildiq REQ-OBPL-009). */
-export const UPLOAD_FIELD_VISIBILITIES = Object.freeze(['editable', 'readOnly', 'hidden'])
+export const UPLOAD_FIELD_VISIBILITIES = Object.freeze([
+	'editable',
+	'readOnly',
+	'hidden',
+])
 
 /**
  * The upload fields of a served layout, by field name.
@@ -584,7 +692,8 @@ export function uploadFieldsOf(layout) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function uploadFieldName(entry) {
-	const name = entry && typeof entry === 'object' ? (entry.field ?? entry.key) : null
+	const name =
+		entry && typeof entry === 'object' ? (entry.field ?? entry.key) : null
 	return typeof name === 'string' && name !== '' ? name : null
 }
 
@@ -597,8 +706,11 @@ function uploadFieldName(entry) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function uploadFieldOf(entry) {
-	const hasDefault = entry.default !== undefined && entry.default !== null && entry.default !== ''
-	const declared = UPLOAD_FIELD_VISIBILITIES.includes(entry.visibility) ? entry.visibility : 'editable'
+	const hasDefault =
+		entry.default !== undefined && entry.default !== null && entry.default !== ''
+	const declared = UPLOAD_FIELD_VISIBILITIES.includes(entry.visibility)
+		? entry.visibility
+		: 'editable'
 	return {
 		label: typeof entry.label === 'string' ? entry.label.trim() : '',
 		order: Number.isFinite(entry.order) ? entry.order : null,
@@ -617,6 +729,9 @@ function uploadFieldOf(entry) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function fetchCaseUploadFields(caseId, leaf = PAGE_LAYOUT_LEAF) {
-	const layout = await fetchServedPageLayout({ register: CASE_REGISTER, schema: CASE_SCHEMA, objectId: caseId }, leaf)
+	const layout = await fetchServedPageLayout(
+		{ register: CASE_REGISTER, schema: CASE_SCHEMA, objectId: caseId },
+		leaf,
+	)
 	return uploadFieldsOf(layout)
 }

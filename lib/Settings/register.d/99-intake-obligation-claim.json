@@ -10,6 +10,8 @@
         "version": "1.75.0",
         "properties": {
           "intakeObligations": {
+            "title": "Waiting on at intake",
+            "description": "What the form that opened this case asked to wait on, such as a second signer. The submit writes each entry with state awaiting; dossiq places an obligation for it and keeps the state in step: signed when the holder settles it from the portal, refused when they decline, expired when the due date passes. The portal reads this to tell the applicant what the case waits on.",
             "items": {
               "properties": {
                 "claimDigest": {

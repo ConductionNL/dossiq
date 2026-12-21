@@ -38,6 +38,8 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class CaseDeadlineMirrorCoverageTest extends TestCase {
 

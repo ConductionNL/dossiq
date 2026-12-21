@@ -12,7 +12,6 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\BulkActionRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar;
-use OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar;
@@ -37,7 +36,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
@@ -52,9 +50,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
@@ -70,6 +70,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
  * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class ListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
@@ -79,7 +82,6 @@ class ListenerRegistrarTest extends TestCase {
 			new ObjectListenerRegistrar(),
 			new ImmutabilityListenerRegistrar(),
 			new CaseTypeListenerRegistrar(),
-			new CasePriorityListenerRegistrar(),
 			new DerivedStatusListenerRegistrar(),
 			new UnnarrowedListenerRegistrar(),
 			new WorkflowListenerRegistrar(),

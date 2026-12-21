@@ -130,6 +130,12 @@ export function changeRow(id, object, current) {
 		title: object?.title || id,
 		identifier: object?.identifier || '',
 		status: current?.statusName || '—',
-		deadline: deadline && !isNaN(deadline) ? deadline.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—',
+		deadline:
+			deadline && !isNaN(deadline)
+				? deadline.toLocaleDateString(undefined, {
+						day: 'numeric',
+						month: 'short',
+					})
+				: '—',
 	}
 }

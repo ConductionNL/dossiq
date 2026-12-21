@@ -38,10 +38,12 @@ import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/na
 const REPORTS_URL = `/apps/${REGISTER}/reports`
 
 /** The card's title, in either locale. */
-const CARD_TITLE = /(Costs per task field are in Shillinq|Kosten per taakveld staat in Shillinq)/
+const CARD_TITLE =
+	/(Costs per task field are in Shillinq|Kosten per taakveld staat in Shillinq)/
 
 /** The card's sentence while Shillinq is missing, in either locale. */
-const MISSING = /(This report is in Shillinq\. Shillinq is not installed\.|Dit rapport staat in Shillinq\. Shillinq is niet geïnstalleerd\.)/
+const MISSING =
+	/(This report is in Shillinq\. Shillinq is not installed\.|Dit rapport staat in Shillinq\. Shillinq is niet geïnstalleerd\.)/
 
 /** An amount of money, the way the page would format one in either locale. */
 const MONEY = /(€\s?\d|\d\s?€|\bEUR\s?\d|\d\s?EUR\b)/
@@ -78,7 +80,10 @@ async function appEnabled(api: APIRequestContext, appId: string): Promise<boolea
 async function openReports(page: Page): Promise<Locator> {
 	await page.goto(REPORTS_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-report-card').first(), 'the Reports page draws its cards').toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByTestId('cn-report-card').first(),
+		'the Reports page draws its cards',
+	).toBeVisible({ timeout: 30_000 })
 	const card = page.getByTestId('cn-report-card').filter({ hasText: CARD_TITLE })
 	await expect(card, 'the Reports page has the Shillinq card').toHaveCount(1)
 
@@ -96,7 +101,10 @@ test.describe('Costs per taakveld are in Shillinq', () => {
 
 	// @e2e openspec/specs/iv3-taakveld-2023-refinement/spec.md#scenario-the-card-opens-shillinq
 	test('the card opens Shillinq', async ({ page }) => {
-		test.skip(!shillinq, 'Shillinq is not enabled on this instance; the card has no link to follow.')
+		test.skip(
+			!shillinq,
+			'Shillinq is not enabled on this instance; the card has no link to follow.',
+		)
 		trackDossiqErrors(page)
 		const card = await openReports(page)
 
@@ -106,28 +114,48 @@ test.describe('Costs per taakveld are in Shillinq', () => {
 			page.waitForURL(/\/apps\/shillinq\//, { timeout: 45_000 }),
 			link.click(),
 		])
-		await expect(page, 'the reader lands in Shillinq, not on a dossiq page').not.toHaveURL(new RegExp(`/apps/${REGISTER}/`))
+		await expect(
+			page,
+			'the reader lands in Shillinq, not on a dossiq page',
+		).not.toHaveURL(new RegExp(`/apps/${REGISTER}/`))
 	})
 
 	// @e2e openspec/specs/iv3-taakveld-2023-refinement/spec.md#scenario-without-shillinq-the-card-explains-itself
-	test('without Shillinq the card says so, with no link and no figure', async ({ page }) => {
-		test.skip(shillinq, 'Shillinq is enabled on this instance; this scenario is the instance without it.')
+	test('without Shillinq the card says so, with no link and no figure', async ({
+		page,
+	}) => {
+		test.skip(
+			shillinq,
+			'Shillinq is enabled on this instance; this scenario is the instance without it.',
+		)
 		trackDossiqErrors(page)
 		const card = await openReports(page)
 
 		await expect(card.getByTestId('cn-report-unavailable')).toHaveText(MISSING)
-		await expect(card.locator('a'), 'the card links nowhere while Shillinq is missing').toHaveCount(0)
-		expect((await card.textContent()) ?? '', 'the card shows no figure').not.toMatch(MONEY)
+		await expect(
+			card.locator('a'),
+			'the card links nowhere while Shillinq is missing',
+		).toHaveCount(0)
+		expect(
+			(await card.textContent()) ?? '',
+			'the card shows no figure',
+		).not.toMatch(MONEY)
 	})
 
 	// @e2e openspec/specs/iv3-taakveld-2023-refinement/spec.md#scenario-without-shillinq-the-card-explains-itself
-	test('the Reports page shows no money figure per taakveld or case type', async ({ page }) => {
+	test('the Reports page shows no money figure per taakveld or case type', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		// A cost figure would have to be read from somewhere: dossiq's retired
 		// Iv3 route or a sum over a cost field. Neither may be asked for.
 		const costReads: string[] = []
 		page.on('request', (request) => {
-			if (/\/api\/reports\/iv3|taakveld|iv3TaskField.*(sum|cost)/i.test(request.url())) {
+			if (
+				/\/api\/reports\/iv3|taakveld|iv3TaskField.*(sum|cost)/i.test(
+					request.url(),
+				)
+			) {
 				costReads.push(request.url())
 			}
 		})
@@ -135,13 +163,22 @@ test.describe('Costs per taakveld are in Shillinq', () => {
 		await openReports(page)
 		const reports = page.locator('#content, main').first()
 		const text = (await reports.textContent()) ?? ''
-		expect(text, 'no amount of money anywhere on the Reports page').not.toMatch(MONEY)
+		expect(text, 'no amount of money anywhere on the Reports page').not.toMatch(
+			MONEY,
+		)
 		expect(costReads, 'the page asks for no cost per taakveld').toEqual([])
 
-		const retired = await page.request.get(`/index.php/apps/${REGISTER}/api/reports/iv3/taakvelden`)
+		const retired = await page.request.get(
+			`/index.php/apps/${REGISTER}/api/reports/iv3/taakvelden`,
+		)
 		// The SPA catch-all answers any unrouted GET with the page shell, so
 		// "retired" means no JSON answer, not necessarily a 404.
-		const answeredData = retired.ok() && (retired.headers()['content-type'] ?? '').includes('json')
-		expect(answeredData, 'dossiq serves no taakveld list or Iv3 report of its own').toBe(false)
+		const answeredData =
+			retired.ok()
+			&& (retired.headers()['content-type'] ?? '').includes('json')
+		expect(
+			answeredData,
+			'dossiq serves no taakveld list or Iv3 report of its own',
+		).toBe(false)
 	})
 })

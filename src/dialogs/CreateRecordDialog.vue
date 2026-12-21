@@ -97,14 +97,18 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const url = generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(this.register)}/${encodeURIComponent(this.schema)}`)
+				const url = generateUrl(
+					`/apps/openregister/api/objects/${encodeURIComponent(this.register)}/${encodeURIComponent(this.schema)}`,
+				)
 				const { data } = await axios.post(url, { ...this.values })
 				showSuccess(t('dossiq', this.successText))
 				emit(PAGE_REFRESH_CHANNEL, {})
 				this.$emit('done', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = e?.response?.data?.message || t('dossiq', 'The record could not be created.')
+				this.error =
+					e?.response?.data?.message
+					|| t('dossiq', 'The record could not be created.')
 			} finally {
 				this.saving = false
 			}

@@ -29,7 +29,7 @@ const KEY = 'status-changed'
 let api: APIRequestContext
 let token = ''
 /** The shipped status-change wording, read before anything changes it. */
-let shipped: { subject: string, body: string } = { subject: '', body: '' }
+let shipped: { subject: string; body: string } = { subject: '', body: '' }
 
 /**
  * The stored status-change notice as the admin API answers it.
@@ -37,7 +37,9 @@ let shipped: { subject: string, body: string } = { subject: '', body: '' }
  * @return The notice.
  */
 async function storedNotice(): Promise<any> {
-	const res = await api.get(TEXTS, { headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' } })
+	const res = await api.get(TEXTS, {
+		headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' },
+	})
 	expect(res.ok(), `GET notice texts -> ${res.status()}`).toBeTruthy()
 	const notices = (await res.json()).notices as any[]
 
@@ -50,7 +52,9 @@ async function storedNotice(): Promise<any> {
  * @return Resolves once restored.
  */
 async function restoreShipped(): Promise<void> {
-	const res = await api.post(`${TEXTS}/${KEY}/restore`, { headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' } })
+	const res = await api.post(`${TEXTS}/${KEY}/restore`, {
+		headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' },
+	})
 	expect(res.ok(), `restore -> ${res.status()}`).toBeTruthy()
 }
 
@@ -63,7 +67,9 @@ async function restoreShipped(): Promise<void> {
 async function openRow(page: Page) {
 	await openAdminTab(page, /^(General|Algemeen)/)
 	// The card mounts when its section comes near the viewport.
-	await page.locator('[data-section="section-resident-notice-texts"]').scrollIntoViewIfNeeded()
+	await page
+		.locator('[data-section="section-resident-notice-texts"]')
+		.scrollIntoViewIfNeeded()
 	const row = page.getByTestId(`dossiq-notice-text-${KEY}`)
 	await row.scrollIntoViewIfNeeded()
 	await expect(row).toBeVisible({ timeout: 30_000 })
@@ -77,7 +83,10 @@ test.describe('The resident notice texts on the General tab', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		await restoreShipped()
@@ -92,7 +101,9 @@ test.describe('The resident notice texts on the General tab', () => {
 	})
 
 	// @e2e admin-settings::an-administrator-changes-the-status-change-text
-	test('editing the status-change subject and saving shows it in the row and stores it as the instance text', async ({ page }) => {
+	test('editing the status-change subject and saving shows it in the row and stores it as the instance text', async ({
+		page,
+	}) => {
 		const subject = `${RUN_PREFIX} Uw zaak {reference} heeft een nieuwe status`
 		const row = await openRow(page)
 		await expect(row).toContainText(shipped.subject)
@@ -113,11 +124,13 @@ test.describe('The resident notice texts on the General tab', () => {
 		expect(stored.customised).toBe(true)
 		expect(stored.body).toBe(shipped.body)
 		await page.reload()
-		await expect((await openRow(page))).toContainText(subject)
+		await expect(await openRow(page)).toContainText(subject)
 	})
 
 	// @e2e admin-settings::restoring-the-standard-text
-	test('restoring the standard text puts the shipped wording back in the row', async ({ page }) => {
+	test('restoring the standard text puts the shipped wording back in the row', async ({
+		page,
+	}) => {
 		// Changed beforehand, as the scenario's GIVEN says.
 		const changed = await api.put(`${TEXTS}/${KEY}`, {
 			headers: { requesttoken: token, 'OCS-APIREQUEST': 'true' },
@@ -141,18 +154,30 @@ test.describe('The resident notice texts on the General tab', () => {
 	})
 
 	// @e2e admin-settings::a-preview-with-a-case
-	test('a preview with case number 2026-0110 shows the subject and text with the number where {reference} stands', async ({ page }) => {
+	test('a preview with case number 2026-0110 shows the subject and text with the number where {reference} stands', async ({
+		page,
+	}) => {
 		const row = await openRow(page)
 		await row.getByRole('button', { name: 'Edit' }).click()
 		const editor = page.getByTestId(`dossiq-notice-text-editor-${KEY}`)
-		await editor.getByRole('textbox', { name: 'Subject' }).fill('Uw zaak {reference}')
-		await editor.locator(`#dossiq-notice-body-${KEY}`).fill('Er is nieuws over zaak {reference}.')
-		await editor.getByRole('textbox', { name: 'Case number for the preview' }).fill('2026-0110')
-		await editor.getByRole('button', { name: 'Preview with case 2026-0110' }).click()
+		await editor
+			.getByRole('textbox', { name: 'Subject' })
+			.fill('Uw zaak {reference}')
+		await editor
+			.locator(`#dossiq-notice-body-${KEY}`)
+			.fill('Er is nieuws over zaak {reference}.')
+		await editor
+			.getByRole('textbox', { name: 'Case number for the preview' })
+			.fill('2026-0110')
+		await editor
+			.getByRole('button', { name: 'Preview with case 2026-0110' })
+			.click()
 
 		const preview = page.getByTestId('dossiq-notice-text-preview')
 		await expect(preview.locator('strong')).toHaveText('Uw zaak 2026-0110')
-		await expect(preview.locator('p')).toContainText('Er is nieuws over zaak 2026-0110.')
+		await expect(preview.locator('p')).toContainText(
+			'Er is nieuws over zaak 2026-0110.',
+		)
 		await expect(preview).not.toContainText('{reference}')
 
 		// A preview changes nothing: the stored text is still the shipped one.

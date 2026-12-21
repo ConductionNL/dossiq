@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Export;
 
 use OCA\Dossiq\Kernel\Contracts\AnonymisedCaseExportInterface;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -78,13 +78,13 @@ class AnonymisedCaseExport implements AnonymisedCaseExportInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService                  $settingsService Where the register and schemas are configured.
-	 * @param TenantAuditTrailServiceInterface $auditTrail      The processing log.
+	 * @param TenantAuditLogServiceInterface $auditTrail      The processing log.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly TenantAuditTrailServiceInterface $auditTrail,
+		private readonly TenantAuditLogServiceInterface $auditTrail,
 	) {
 	}//end __construct()
 

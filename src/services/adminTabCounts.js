@@ -14,8 +14,14 @@ import { generateUrl } from '@nextcloud/router'
 
 /** The OpenRegister lists each counted tab reads, with the filter it applies. */
 const SOURCES = {
-	integrations: { path: '/apps/openregister/api/objects/integriq/app_connection', params: { app: 'dossiq' } },
-	'map-layers': { path: '/apps/openregister/api/objects/dossiq/wmsLayer', params: {} },
+	integrations: {
+		path: '/apps/openregister/api/objects/integriq/app_connection',
+		params: { app: 'dossiq' },
+	},
+	'map-layers': {
+		path: '/apps/openregister/api/objects/dossiq/wmsLayer',
+		params: {},
+	},
 }
 
 /**
@@ -33,9 +39,15 @@ const SOURCES = {
  */
 async function countOf(source) {
 	try {
-		const query = new URLSearchParams({ ...source.params, _limit: '1' }).toString()
+		const query = new URLSearchParams({
+			...source.params,
+			_limit: '1',
+		}).toString()
 		const response = await fetch(generateUrl(source.path) + '?' + query, {
-			headers: { Accept: 'application/json', requesttoken: getRequestToken() ?? '' },
+			headers: {
+				Accept: 'application/json',
+				requesttoken: getRequestToken() ?? '',
+			},
 			credentials: 'same-origin',
 		})
 		// Read the body either way: an unread error body keeps the request open.

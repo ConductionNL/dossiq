@@ -58,11 +58,16 @@ function caption(content, payload) {
 	})
 }
 
-const files = [['src', 'manifest.json'], ['src', 'menu-layout.simple.json']]
+const files = [
+	['src', 'manifest.json'],
+	['src', 'menu-layout.simple.json'],
+]
 
 describe('Completed this month without an average (DASH-001g)', () => {
 	for (const parts of files) {
-		const tiles = averageTiles(JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')))
+		const tiles = averageTiles(
+			JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')),
+		)
 
 		it(`${parts.join('/')} declares an empty caption for a missing average`, () => {
 			expect(tiles.length).toBeGreaterThan(0)
@@ -73,8 +78,12 @@ describe('Completed this month without an average (DASH-001g)', () => {
 
 		it(`${parts.join('/')} omits the caption when avgProcessingDays is null, and shows it otherwise`, () => {
 			for (const content of tiles) {
-				expect(caption(content, { completedCount: 0, avgProcessingDays: null })).toBe('')
-				expect(caption(content, { completedCount: 12, avgProcessingDays: 18 })).toBe('18 days on average')
+				expect(
+					caption(content, { completedCount: 0, avgProcessingDays: null }),
+				).toBe('')
+				expect(
+					caption(content, { completedCount: 12, avgProcessingDays: 18 }),
+				).toBe('18 days on average')
 			}
 		})
 	}

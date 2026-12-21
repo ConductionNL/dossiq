@@ -16,12 +16,15 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const contacts = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-	.pages.find((page) => page.id === 'Contacts' && page.config.schema === 'brpPerson').config
+const contacts = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).pages.find(
+	(page) => page.id === 'Contacts' && page.config.schema === 'brpPerson',
+).config
 const column = (key) => contacts.columns.find((entry) => entry.key === key)
 
 describe('contacts list columns (DqContacts)', () => {
-	it('gives each column the board\'s width and leaves the rest to the description', () => {
+	it("gives each column the board's width and leaves the rest to the description", () => {
 		expect(column('displayName').width).toBe('250px')
 		expect(column('citizenServiceNumber').width).toBe('240px')
 		expect(column('residence.city').width).toBe('157px')

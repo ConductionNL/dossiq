@@ -154,7 +154,9 @@ test.describe.serial('REQ-CT-13: the default case type', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-types::ct-13a-set-default-case-type
-	test('marking a case type the default stars it in the list and New case pre-selects it', async ({ page }) => {
+	test('marking a case type the default stars it in the list and New case pre-selects it', async ({
+		page,
+	}) => {
 		await gotoCaseTypes(page)
 		await expect(starOf(page, first.title)).toHaveCount(0)
 
@@ -163,19 +165,29 @@ test.describe.serial('REQ-CT-13: the default case type', () => {
 
 		await gotoCaseTypes(page)
 		await expect(starOf(page, first.title)).toBeVisible({ timeout: 30_000 })
-		await expect(starOf(page, first.title)).toHaveAttribute('title', 'Default case type')
+		await expect(starOf(page, first.title)).toHaveAttribute(
+			'title',
+			'Default case type',
+		)
 		await expect(starOf(page, second.title)).toHaveCount(0)
 
 		await page.goto('/index.php/apps/dossiq/', PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await page.getByTestId('cn-action-new-case').click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.locator('.vs__selected').first()).toHaveText(first.title, { timeout: 20_000 })
+		await expect(dialog.locator('.vs__selected').first()).toHaveText(
+			first.title,
+			{ timeout: 20_000 },
+		)
 	})
 
 	// @e2e case-types::ct-13c-change-default-case-type
-	test('marking another case type moves the star: one default at a time', async ({ page }) => {
+	test('marking another case type moves the star: one default at a time', async ({
+		page,
+	}) => {
 		await gotoCaseTypes(page)
 		await expect(starOf(page, first.title)).toBeVisible({ timeout: 30_000 })
 
@@ -193,7 +205,9 @@ test.describe.serial('REQ-CT-13: the default case type', () => {
 		await gotoCaseTypes(page)
 		const form = await markDefault(page, draft.title)
 
-		await expect(form.getByText('Only published case types can be set as default')).toBeVisible({ timeout: 20_000 })
+		await expect(
+			form.getByText('Only published case types can be set as default'),
+		).toBeVisible({ timeout: 20_000 })
 		await form.getByRole('button', { name: 'Cancel' }).click()
 		await expect(form).toHaveCount(0, { timeout: 10_000 })
 
@@ -201,6 +215,8 @@ test.describe.serial('REQ-CT-13: the default case type', () => {
 		await expect(rowOf(page, draft.title)).toBeVisible({ timeout: 30_000 })
 		await expect(starOf(page, draft.title)).toHaveCount(0)
 		await expect(starOf(page, second.title)).toBeVisible()
-		expect((await showObject(api, 'caseType', draft.id)).isDefault).not.toBe(true)
+		expect((await showObject(api, 'caseType', draft.id)).isDefault).not.toBe(
+			true,
+		)
 	})
 })

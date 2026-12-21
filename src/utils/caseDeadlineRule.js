@@ -86,7 +86,9 @@ function deadlineWindow(rule, { t, locale }) {
 			to: longDate(rule.deadline, locale),
 		})
 	}
-	return t('dossiq', 'At the latest {date}', { date: longDate(rule.deadline, locale) })
+	return t('dossiq', 'At the latest {date}', {
+		date: longDate(rule.deadline, locale),
+	})
 }
 
 /**
@@ -99,7 +101,9 @@ function deadlineWindow(rule, { t, locale }) {
  * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
  */
 function rowDetail(row, { t, locale }) {
-	return row.date ? longDate(row.date, locale) : t('dossiq', 'Waiting for {field}', { field: row.anchor || '' })
+	return row.date
+		? longDate(row.date, locale)
+		: t('dossiq', 'Waiting for {field}', { field: row.anchor || '' })
 }
 
 /**

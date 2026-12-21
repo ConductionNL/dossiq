@@ -5,10 +5,7 @@
 
 <template>
 	<div class="dq-new-case-from-message">
-		<CnActionButtons
-			ref="buttons"
-			:actions="[]"
-			@created="onCreated" />
+		<CnActionButtons ref="buttons" :actions="[]" @created="onCreated" />
 	</div>
 </template>
 
@@ -34,9 +31,15 @@ export const NEW_CASE_REASON = 'A new case was made from this message'
  */
 export function findNewCaseAction(source) {
 	const pages = source?.pages || []
-	const ordered = [...pages.filter((page) => page?.id === 'Cases'), ...pages.filter((page) => page?.id !== 'Cases')]
+	const ordered = [
+		...pages.filter((page) => page?.id === 'Cases'),
+		...pages.filter((page) => page?.id !== 'Cases'),
+	]
 	for (const page of ordered) {
-		const action = (page?.config?.headerActions || []).find((candidate) => candidate?.id === 'new-case' && candidate?.type === 'open-form')
+		const action = (page?.config?.headerActions || []).find(
+			(candidate) =>
+				candidate?.id === 'new-case' && candidate?.type === 'open-form',
+		)
 		if (action) {
 			return action
 		}
@@ -105,7 +108,8 @@ export default {
 	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-files-a-logged-message-on-a-case-they-pick
 	 */
 	async mounted() {
-		const action = findNewCaseAction(this.cnManifest) || findNewCaseAction(manifest)
+		const action =
+			findNewCaseAction(this.cnManifest) || findNewCaseAction(manifest)
 		const buttons = this.$refs.buttons
 		if (!action || !buttons) {
 			this.$emit('close')
@@ -132,22 +136,34 @@ export default {
 			const caseId = created?.id || created?.['@self']?.id || ''
 			if (caseId !== '' && this.objectId !== '') {
 				try {
-					await axios.post(generateUrl(`/apps/dossiq/api/mail-intake/log/${this.objectId}/file-on-case`), {
-						caseId,
-						reason: NEW_CASE_REASON,
-						addSender: Boolean(this.object?.sender),
-						notifyHandler: false,
-					})
+					await axios.post(
+						generateUrl(
+							`/apps/dossiq/api/mail-intake/log/${this.objectId}/file-on-case`,
+						),
+						{
+							caseId,
+							reason: NEW_CASE_REASON,
+							addSender: Boolean(this.object?.sender),
+							notifyHandler: false,
+						},
+					)
 					showSuccess(t('dossiq', 'The message is on the new case.'))
 				} catch {
-					showError(t('dossiq', 'The case was made, but the message could not be put on it. Link it from the inbox.'))
+					showError(
+						t(
+							'dossiq',
+							'The case was made, but the message could not be put on it. Link it from the inbox.',
+						),
+					)
 				}
 			}
 			emit('cn:page:refresh', {})
 			this.$emit('done', { caseId })
 			this.$emit('close')
 			if (caseId !== '' && this.$router) {
-				this.$router.push({ name: 'CaseDetail', params: { id: caseId } }).catch(() => {})
+				this.$router
+					.push({ name: 'CaseDetail', params: { id: caseId } })
+					.catch(() => {})
 			}
 		},
 	},

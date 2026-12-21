@@ -33,7 +33,11 @@ export async function fetchCaseSummary(caseId) {
  */
 async function readCase(id) {
 	try {
-		const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/dossiq/case/${encodeURIComponent(id)}`))
+		const { data } = await axios.get(
+			generateUrl(
+				`/apps/openregister/api/objects/dossiq/case/${encodeURIComponent(id)}`,
+			),
+		)
 		return data || null
 	} catch {
 		return null

@@ -13,7 +13,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const admin = fs.readFileSync(path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'), 'utf8')
+const admin = fs.readFileSync(
+	path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'),
+	'utf8',
+)
 
 /**
  * @return {string} The section-dmn element, from its tag to its closing tag.
@@ -29,7 +32,9 @@ describe('the Beslistabellen (DMN) card (DqAdminAdvanced)', () => {
 	it('carries its text in the body, not as the description', () => {
 		const section = dmnSection()
 		expect(section).not.toContain(':description=')
-		expect(section).toMatch(/<p class="dq-settings-body-text">\s*\{\{\s*t\(\s*'dossiq',\s*'Decision tables live in the decision-tables register/)
+		expect(section).toMatch(
+			/<p class="dq-settings-body-text">\s*\{\{\s*t\(\s*'dossiq',\s*'Decision tables live in the decision-tables register/,
+		)
 	})
 
 	it('draws that text 15px at 1.5 in the main ink', () => {
@@ -41,7 +46,7 @@ describe('the Beslistabellen (DMN) card (DqAdminAdvanced)', () => {
 		expect(body).toContain('color: var(--color-main-text);')
 	})
 
-	it('starts it 16px under the title, as drawn: 2px past the card\'s 14px gap', () => {
+	it("starts it 16px under the title, as drawn: 2px past the card's 14px gap", () => {
 		const at = admin.indexOf('.dq-settings-body-text {')
 		const body = admin.slice(at, admin.indexOf('}', at))
 		expect(body).toContain('margin: 2px 0 0;')

@@ -91,14 +91,18 @@ describe('BulkDocumentActionDialog frame', () => {
 		['mark-final', 'Apply'],
 		['confidentiality', 'Apply'],
 	])('labels the confirm button for %s as %s', (mode, label) => {
-		const wrapper = mount(BulkDocumentActionDialog, { props: { mode, selectedIds: ['join-1'], caseId: 'case-1' } })
+		const wrapper = mount(BulkDocumentActionDialog, {
+			props: { mode, selectedIds: ['join-1'], caseId: 'case-1' },
+		})
 
 		// The stubbed NcDialog renders its default slot only, so the #actions buttons are read off the component.
 		expect(wrapper.vm.confirmLabel).toBe(label)
 	})
 
-	it('closes from its Cancel handler and from the dialog\'s own close', () => {
-		const wrapper = mount(BulkDocumentActionDialog, { props: { mode: 'zip', selectedIds: ['join-1'], caseId: 'case-1' } })
+	it("closes from its Cancel handler and from the dialog's own close", () => {
+		const wrapper = mount(BulkDocumentActionDialog, {
+			props: { mode: 'zip', selectedIds: ['join-1'], caseId: 'case-1' },
+		})
 
 		wrapper.vm.onClose()
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
@@ -107,7 +111,13 @@ describe('BulkDocumentActionDialog frame', () => {
 	})
 
 	it('clears the case options for an empty search without asking the server', async () => {
-		const wrapper = mount(BulkDocumentActionDialog, { props: { mode: 'copy-to-case', selectedIds: ['join-1'], caseId: 'case-1' } })
+		const wrapper = mount(BulkDocumentActionDialog, {
+			props: {
+				mode: 'copy-to-case',
+				selectedIds: ['join-1'],
+				caseId: 'case-1',
+			},
+		})
 		wrapper.vm.caseOptions = [{ id: 'case-9', label: 'old' }]
 
 		await wrapper.vm.searchCases('   ')
@@ -118,13 +128,21 @@ describe('BulkDocumentActionDialog frame', () => {
 
 	it('clears the case options when the search fails, and encodes what was typed', async () => {
 		mockGet.mockRejectedValueOnce(new Error('500'))
-		const wrapper = mount(BulkDocumentActionDialog, { props: { mode: 'copy-to-case', selectedIds: ['join-1'], caseId: 'case-1' } })
+		const wrapper = mount(BulkDocumentActionDialog, {
+			props: {
+				mode: 'copy-to-case',
+				selectedIds: ['join-1'],
+				caseId: 'case-1',
+			},
+		})
 		wrapper.vm.caseOptions = [{ id: 'case-9', label: 'old' }]
 
 		await wrapper.vm.searchCases(' a&b ')
 		await flushPromises()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case?_search=a%26b&_limit=20')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/case?_search=a%26b&_limit=20',
+		)
 		expect(wrapper.vm.caseOptions).toEqual([])
 	})
 })

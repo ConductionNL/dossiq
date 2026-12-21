@@ -27,7 +27,12 @@
 -->
 <template>
 	<CnDialog
-		:subtitle="t('dossiq', 'The case as OpenRegister stores it, nothing left out and nothing renamed.')"
+		:subtitle="
+			t(
+				'dossiq',
+				'The case as OpenRegister stores it, nothing left out and nothing renamed.',
+			)
+		"
 		:name="t('dossiq', 'Raw data')"
 		size="large"
 		data-testid="case-raw-data-dialog"
@@ -139,7 +144,10 @@ export default {
 				await navigator.clipboard.writeText(this.raw)
 				this.copied = true
 			} catch {
-				this.error = t('dossiq', 'The JSON could not be copied. Select it and copy it by hand.')
+				this.error = t(
+					'dossiq',
+					'The JSON could not be copied. Select it and copy it by hand.',
+				)
 			}
 		},
 

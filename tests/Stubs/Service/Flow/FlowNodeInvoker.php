@@ -30,7 +30,7 @@ use RuntimeException;
 /**
  * Runs a flow node written in either published form.
  *
- * @spec openspec/specs/flow-nodes/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class FlowNodeInvoker {
 
@@ -39,7 +39,7 @@ final class FlowNodeInvoker {
 	 *
 	 * @param ImplementationForm $form Tells the two forms apart.
 	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		private readonly ImplementationForm $form=new ImplementationForm(),
@@ -56,7 +56,7 @@ final class FlowNodeInvoker {
 	 *
 	 * @throws RuntimeException When the node declares no execute().
 	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function execute(IFlowNode $node, FlowNodeCall $call): array {
 		if ($node instanceof ICallFlowNode) {

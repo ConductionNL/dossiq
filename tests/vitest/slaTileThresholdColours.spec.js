@@ -53,11 +53,16 @@ function variantFor(content, value) {
 	return rule ? rule.variant : null
 }
 
-const files = [['src', 'manifest.json'], ['src', 'menu-layout.simple.json']]
+const files = [
+	['src', 'manifest.json'],
+	['src', 'menu-layout.simple.json'],
+]
 
 describe('SLA compliance tile colours (DASH-012a)', () => {
 	for (const parts of files) {
-		const tiles = slaTiles(JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')))
+		const tiles = slaTiles(
+			JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')),
+		)
 
 		it(`${parts.join('/')} colours the figure by its threshold`, () => {
 			expect(tiles.length).toBeGreaterThan(0)

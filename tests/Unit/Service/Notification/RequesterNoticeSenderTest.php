@@ -262,6 +262,27 @@ class RequesterNoticeSenderTest extends TestCase {
 	}//end testACallerMayAskForEmailOnly()
 
 	/**
+	 * REQ-ACK-COPY-001: an e-mail copy asked for a case without an address is recorded as not sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#scenario-a-copy-without-an-address-does-not-undo-the-receipt
+	 */
+	public function testAnEmailCopyWithoutAnAddressIsRecordedAsNotSent(): void {
+		$case = $this->seedCase(fields: ['portalSubject' => 'ps-abc']);
+
+		$result = $this->sender(portaliq: true)->send($case, 'ontvangstbevestiging', $this->rendered(), 'acknowledgement', ['channels' => ['email']]);
+
+		self::assertSame('not-sent', $result['status']);
+		self::assertArrayNotHasKey('messageId', $result);
+		self::assertSame([], $this->mailed);
+		self::assertSame([], $this->store->findObjects('dossiq', 'portaalBericht'), 'the copy does not fall back to the inbox');
+		$stored = $this->store->get('case', 'case-1')['outboundCommunications'];
+		self::assertCount(1, $stored);
+		self::assertSame('not-sent', $stored[0]['status']);
+	}//end testAnEmailCopyWithoutAnAddressIsRecordedAsNotSent()
+
+	/**
 	 * Without portaliq the inbox is not offered, and the notice goes on to the next channel.
 	 *
 	 * @return void

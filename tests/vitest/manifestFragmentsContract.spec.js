@@ -11,7 +11,12 @@
 import { describe, expect, it } from 'vitest'
 import base from '../../src/manifest.json'
 
-const fragments = Object.entries(import.meta.glob('../../src/manifest.d/*.json', { eager: true, import: 'default' }))
+const fragments = Object.entries(
+	import.meta.glob('../../src/manifest.d/*.json', {
+		eager: true,
+		import: 'default',
+	}),
+)
 	.map(([path, fragment]) => [path.split('/').pop(), fragment])
 	.sort(([a], [b]) => a.localeCompare(b))
 
@@ -36,17 +41,26 @@ describe('manifest fragments', () => {
 
 	it('only adds pages and menu entries, never overriding a base key', () => {
 		for (const [name, fragment] of fragments) {
-			expect(Object.keys(fragment).filter((key) => !['_meta', 'pages', 'menu'].includes(key)), name).toEqual([])
+			expect(
+				Object.keys(fragment).filter(
+					(key) => !['_meta', 'pages', 'menu'].includes(key),
+				),
+				name,
+			).toEqual([])
 		}
 	})
 
 	it('leaves the placeholder empty', () => {
-		const placeholder = fragments.find(([name]) => name === '_placeholder.json')[1]
+		const placeholder = fragments.find(
+			([name]) => name === '_placeholder.json',
+		)[1]
 		expect(placeholder).toEqual({ pages: [], menu: [] })
 	})
 
 	it('licenses each real fragment', () => {
-		for (const [name, fragment] of fragments.filter(([n]) => n !== '_placeholder.json')) {
+		for (const [name, fragment] of fragments.filter(
+			([n]) => n !== '_placeholder.json',
+		)) {
 			expect(fragment._meta?.['spdx-license'], name).toBe('EUPL-1.2')
 		}
 	})
@@ -71,7 +85,10 @@ describe('manifest fragments', () => {
 		const pageIds = new Set(pages.map((p) => p.id))
 		for (const [name, fragment] of fragments) {
 			for (const entry of fragment.menu ?? []) {
-				expect(pageIds.has(entry.route), `${name} ${entry.id} -> ${entry.route}`).toBe(true)
+				expect(
+					pageIds.has(entry.route),
+					`${name} ${entry.id} -> ${entry.route}`,
+				).toBe(true)
 			}
 		}
 		expect(duplicates(menu.map((m) => m.id))).toEqual([])

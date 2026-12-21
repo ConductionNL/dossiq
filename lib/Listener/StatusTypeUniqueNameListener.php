@@ -40,9 +40,9 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\CaseTypeStore;
-use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -88,6 +88,7 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$check = new PreSaveCheck(logger: $this->logger);
 		$check->inspect(event: $event, inspect: $this->inspect(...));
@@ -138,13 +139,13 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * @return array<string, mixed> The payload.
 	 */
 	private function statusPayload(ObjectEntity $entity): array {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'status name check');
-		$expected = (string)$this->settingsService->getConfigValue('status_type_schema');
-		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
-			return [];
-		}
+		$payload = (new PreSaveCheck(logger: $this->logger))->readOfSchema(
+			entity: $entity,
+			check: 'status name check',
+			expected: (string)$this->settingsService->getConfigValue('status_type_schema')
+		);
 
-		return $payload;
+		return ($payload ?? []);
 	}//end statusPayload()
 
 	/**

@@ -29,24 +29,40 @@ let previous = ''
  * @param uid     The new account.
  * @return Whether the support note opened on the second load.
  */
-async function noteOnSecondLoad(browser: Browser, baseURL: string, uid: string): Promise<boolean> {
+async function noteOnSecondLoad(
+	browser: Browser,
+	baseURL: string,
+	uid: string,
+): Promise<boolean> {
 	await ensureUser(api, token, uid, PASSWORD)
 	users.push(uid)
 
-	const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await login(page, uid, PASSWORD)
 	await page.goto('/apps/dossiq/', PAGE_LOAD)
 	await expect(sidebarNav(page)).toBeVisible(PAGE_LOAD)
 
 	// What the walkthrough records when the user finishes it.
-	const marked = await occRun(['user:setting', uid, 'dossiq', 'pref_walkthrough_completed_version', '1'])
+	const marked = await occRun([
+		'user:setting',
+		uid,
+		'dossiq',
+		'pref_walkthrough_completed_version',
+		'1',
+	])
 	expect(marked.code, marked.output).toBe(0)
 
 	await page.reload(PAGE_LOAD)
 	await expect(sidebarNav(page)).toBeVisible(PAGE_LOAD)
 	const note = page.locator('[data-testid-modal="cn-support-dialog"]')
-	const shown = await note.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)
+	const shown = await note.waitFor({ state: 'visible', timeout: 15_000 }).then(
+		() => true,
+		() => false,
+	)
 	await context.close()
 	return shown
 }
@@ -65,7 +81,12 @@ test.describe('The support note follows the administrator switch', () => {
 		if (previous === '') {
 			await occRun(['config:app:delete', 'dossiq', 'show_support_note'])
 		} else {
-			await occRun(['config:app:set', 'dossiq', 'show_support_note', `--value=${previous}`])
+			await occRun([
+				'config:app:set',
+				'dossiq',
+				'show_support_note',
+				`--value=${previous}`,
+			])
 		}
 		for (const uid of users) {
 			await occRun(['user:delete', uid])
@@ -73,15 +94,44 @@ test.describe('The support note follows the administrator switch', () => {
 		await api.dispose()
 	})
 
-	test('switched on, a new user sees the note on the second load', async ({ browser, baseURL }) => {
-		await occRun(['config:app:set', 'dossiq', 'show_support_note', '--value=true'])
+	test('switched on, a new user sees the note on the second load', async ({
+		browser,
+		baseURL,
+	}) => {
+		await occRun([
+			'config:app:set',
+			'dossiq',
+			'show_support_note',
+			'--value=true',
+		])
 		const uid = `${RUN_PREFIX.toLowerCase()}-note-on`.replace(/[^a-z0-9-]/g, '')
 		expect(await noteOnSecondLoad(browser, String(baseURL), uid)).toBe(true)
 	})
 
-	test('switched off, a new user sees no note on the second load', async ({ browser, baseURL }) => {
-		await occRun(['config:app:set', 'dossiq', 'show_support_note', '--value=false'])
+	test('switched off, a new user sees no note on the second load', async ({
+		browser,
+		baseURL,
+	}) => {
+		await occRun([
+			'config:app:set',
+			'dossiq',
+			'show_support_note',
+			'--value=false',
+		])
 		const uid = `${RUN_PREFIX.toLowerCase()}-note-off`.replace(/[^a-z0-9-]/g, '')
 		expect(await noteOnSecondLoad(browser, String(baseURL), uid)).toBe(false)
+	})
+
+	// @e2e first-load-onboarding::unset-nothing-changes
+	test('unset, a new user sees the note on the second load as before', async ({
+		browser,
+		baseURL,
+	}) => {
+		await occRun(['config:app:delete', 'dossiq', 'show_support_note'])
+		const uid = `${RUN_PREFIX.toLowerCase()}-note-unset`.replace(
+			/[^a-z0-9-]/g,
+			'',
+		)
+		expect(await noteOnSecondLoad(browser, String(baseURL), uid)).toBe(true)
 	})
 })

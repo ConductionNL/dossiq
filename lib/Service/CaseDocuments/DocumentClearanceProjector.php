@@ -232,6 +232,7 @@ class DocumentClearanceProjector {
 
 		$desired = $this->block(shipped: $shipped, tenant: $this->tenant());
 		$changed = $this->storeOnSchema(target: ['schema' => $schema, 'mapper' => $schemaMapper], block: $desired);
+
 		$this->alignBaseline(block: $desired);
 
 		return $changed;
@@ -252,7 +253,7 @@ class DocumentClearanceProjector {
 			return false;
 		}
 
-		self::saveSchema(target: $target, configuration: $configuration);
+		$this->saveSchema(target: $target, configuration: $configuration);
 		$this->logger->info(
 			'Dossiq: wrote the document clearances onto the document schema',
 			['clearances' => count($block['clearances']), 'default' => $block['default']]
@@ -269,8 +270,8 @@ class DocumentClearanceProjector {
 	 *
 	 * @return void
 	 */
-	private static function saveSchema(array $target, array $configuration): void {
-		(new SystemOperation())->run(
+	private function saveSchema(array $target, array $configuration): void {
+		(new SystemOperation(container: $this->container))->run(
 			static function () use ($target, $configuration): void {
 				$target['schema']->setConfiguration($configuration);
 				$target['mapper']->update($target['schema']);

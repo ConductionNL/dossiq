@@ -21,6 +21,7 @@
 
 import { DASHBOARD_WIDGET_IDS } from './dashboardWidgetIds.js'
 import { onDemandCatalogue } from './l10nOnDemand.js'
+import logger from './logger.js'
 
 // The cache key this script was served with, reused for the stylesheet link.
 const version = (() => {
@@ -53,21 +54,27 @@ export const loadTranslations = onDemandCatalogue('dossiq', ownScript)
  */
 function loadWidgets() {
 	if (widgets === null) {
-		const module = import(/* webpackChunkName: "dashboard-widgets-app" */ './dashboardWidgetsApp.js')
-		widgets = Promise.all([module, loadTranslations()]).then(([loaded]) => loaded)
+		const module = import(
+			/* webpackChunkName: "dashboard-widgets-app" */ './dashboardWidgetsApp.js'
+		)
+		widgets = Promise.all([module, loadTranslations()]).then(
+			([loaded]) => loaded,
+		)
 	}
 	return widgets
 }
 
-const dashboard = (typeof window !== 'undefined' && window.OCA && window.OCA.Dashboard) || null
+const dashboard =
+	(typeof window !== 'undefined' && window.OCA && window.OCA.Dashboard) || null
 if (dashboard && typeof dashboard.register === 'function') {
 	for (const id of DASHBOARD_WIDGET_IDS) {
 		dashboard.register(id, (el, context) => {
 			loadWidgets()
-				.then((module) => module.mountDashboardWidget(id, { el, context, version }))
+				.then((module) =>
+					module.mountDashboardWidget(id, { el, context, version }),
+				)
 				.catch((error) => {
-					// eslint-disable-next-line no-console
-					console.error('[dossiq] dashboard widget failed to load', id, error)
+					logger.error('dashboard widget failed to load', { id, error })
 				})
 		})
 	}

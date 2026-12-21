@@ -16,6 +16,7 @@ saver may name without being an administrator, and SHALL seed Sanne de Vries as 
 cast.
 
 #### Scenario: the installed set
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSocialSearchContactTest.php::testTheJeugdwetCaseCarriesWhatTheBoardDraws and tests/Unit/Settings/ZuiddrechtSocialSearchContactTest.php::testTheSavedSearchHasItsAlert and tests/Unit/Settings/ZuiddrechtSocialSearchContactTest.php::testSanneIsAContact (phpunit)
 - **GIVEN** the Zuiddrecht example set installed with the jeugdwet package's examples
 - **THEN** the jeugdwet case names its legal basis, initiator and regisseur, the search page offers the saved search
   "Lindelaan" with its alert, and the contact list holds Sanne de Vries

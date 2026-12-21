@@ -102,16 +102,13 @@ test.describe('a live conversation on the case', () => {
 	})
 
 	test.afterAll(async ({ request }) => {
-		await cleanupRunObjects(request, token, [
-			'case',
-			'document',
-			'caseDocument',
-		])
+		await cleanupRunObjects(request, token, ['case', 'document', 'caseDocument'])
 	})
 
 	/**
 	 * @e2e Scenario: a conversation starts from an ordinary case
 	 */
+	// @e2e case-management::a-conversation-starts-from-an-ordinary-case
 	test('a conversation starts from an ordinary case', async ({ request }) => {
 		const seeded = await seedOrdinaryCase(
 			request,
@@ -157,6 +154,7 @@ test.describe('a live conversation on the case', () => {
 	 * ordinary case uses: a room linked to the case, or, without Talk, a 503
 	 * that says why and leaves no half-record.
 	 */
+	// @e2e case-management::the-hoorzitting-still-works-as-it-did
 	test('the hoorzitting still works as it did', async ({ request }) => {
 		const types = await listObjects(request, 'caseType', {
 			identifier: 'klacht-behandeling',
@@ -181,7 +179,10 @@ test.describe('a live conversation on the case', () => {
 				scheduledDate: new Date(Date.now() + 86_400_000).toISOString(),
 				invitees: [
 					{ role: 'Klager', name: `${RUN_PREFIX} Klager` },
-					{ role: 'Betrokken medewerker', name: `${RUN_PREFIX} Medewerker` },
+					{
+						role: 'Betrokken medewerker',
+						name: `${RUN_PREFIX} Medewerker`,
+					},
 				],
 				payload: { location: 'videogesprek' },
 			},

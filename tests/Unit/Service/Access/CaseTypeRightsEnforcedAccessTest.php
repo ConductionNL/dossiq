@@ -126,7 +126,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$lib = SiblingOpenRegister::path(relative: 'lib');
-		$dbal = SiblingOpenRegister::path(relative: 'vendor/doctrine/dbal/src');
+		$dbal = SiblingOpenRegister::dbalSource();
 
 		spl_autoload_register(
 			static function (string $class) use ($lib, $dbal): void {
@@ -588,6 +588,8 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 			self::assertNotContains(needle: $case, haystack: $admitted, message: $why);
 			self::assertNotContains(needle: $case, haystack: $listed, message: $why);
 		}
+		self::assertNotContains(needle: 'c-6', haystack: $this->readable(uid: 'femke'), message: 'another organisation');
+		self::assertNotContains(needle: 'c-6', haystack: $listed, message: 'another organisation');
 	}//end testTheGroupReadStopsAboveVertrouwelijk()
 
 	/**
@@ -596,6 +598,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssignedGroupChangesNothing(): void {
+		self::assertContains(needle: 'c-7', haystack: $this->admitted(uid: 'femke', action: 'read'), message: 'the read itself is allowed');
 		foreach (['update', 'delete', 'create', 'readFiles', 'addFiles', 'deleteFiles'] as $action) {
 			self::assertSame(expected: [], actual: $this->admitted(uid: 'femke', action: $action), message: $action);
 		}

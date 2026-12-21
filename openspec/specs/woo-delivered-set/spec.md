@@ -20,6 +20,7 @@ publish SHALL answer its existing failure. The set SHALL NOT be published or add
 publication payload, and SHALL be readable only with read access to the case.
 
 #### Scenario: A publish writes a frozen set
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testAPublishWritesAFrozenSet (phpunit)
 - **GIVEN** a decided Woo case with two `openbaar` documents and one `deels_openbaar` document with a finished redaction
 - **WHEN** the handler publishes
 - **THEN** one `wooDeliveredSet` SHALL exist with status `frozen`, the publication id, and three items
@@ -27,11 +28,13 @@ publication payload, and SHALL be readable only with read access to the case.
 - **AND** `setHash` SHALL equal the hash computed by the rule above over the three items
 
 #### Scenario: The original never travels
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testThePayloadCarriesNoOriginalRef (phpunit)
 - **GIVEN** the same publish
 - **WHEN** the publication payload sent to opencatalogi is inspected
 - **THEN** it SHALL contain no `originalRef` and no reference to the original of the `deels_openbaar` document
 
 #### Scenario: A failed publish leaves no set
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testAFailedPublishLeavesNoSet (phpunit)
 - **GIVEN** opencatalogi answers an error when the publication is created
 - **WHEN** the handler publishes
 - **THEN** no `wooDeliveredSet` for the case SHALL remain and publish SHALL answer the error
@@ -53,16 +56,19 @@ written, or an OpenRegister without the archive handler, SHALL NOT stop the deli
 still record what went out, and re-verification catches a changed file on the case.
 
 #### Scenario: A delivered file cannot be overwritten
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testAFrozenFileRefusesAWrite (phpunit)
 - **GIVEN** a frozen set whose folder holds `002-nota.pdf`, the redaction that went out
 - **WHEN** someone writes new bytes to that file through OpenRegister's files API
 - **THEN** the write SHALL be refused with 409 naming the freeze, and the file SHALL keep the bytes that went out
 
 #### Scenario: A delivered verdict cannot be changed
+@e2e exclude covered by tests/Unit/Listener/DisclosureDeliveredSetGuardTest.php::testADeliveredVerdictCannotBeChanged (phpunit)
 - **GIVEN** a frozen set naming an assessment `openbaar`
 - **WHEN** a handler changes that assessment to `niet_openbaar` through the OpenRegister API
 - **THEN** the write SHALL be refused with the delivered-on sentence and the assessment SHALL be unchanged
 
 #### Scenario: A second delivery is a new set
+@e2e exclude covered by tests/Unit/Service/WooPublicationDeliveredSetTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheSetFrozen and tests/Unit/Disclosure/DisclosureDeliveredSetWriterTest.php::testASecondDeliveryIsANewSetAndAWithdrawKeepsTheFirstFrozen (phpunit)
 - **GIVEN** a frozen set on a case whose publication was withdrawn
 - **WHEN** the handler publishes again
 - **THEN** a second set SHALL exist with `supersedes` naming the first, and the first SHALL still be frozen with `withdrawnAt` set
@@ -76,11 +82,13 @@ SHALL recompute the SHA-256 of every delivered file and the set hash, and SHALL 
 be read SHALL be `missing`, never `match`. The route SHALL require read access to the case.
 
 #### Scenario: An untouched set verifies
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetVerifierTest.php::testAnUntouchedSetVerifies (phpunit)
 - **GIVEN** a frozen set whose files are unchanged
 - **WHEN** the verify route is called
 - **THEN** `verified` SHALL be true and every item SHALL be `match`
 
 #### Scenario: A replaced file is caught
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureDeliveredSetVerifierTest.php::testAReplacedFileIsCaught (phpunit)
 - **GIVEN** a frozen set whose redacted file was overwritten afterwards
 - **WHEN** the verify route is called
 - **THEN** `verified` SHALL be false and that item SHALL be `changed` with both hashes

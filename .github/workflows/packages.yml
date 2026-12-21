@@ -13,6 +13,7 @@ name: Case definition packages
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths:
       - 'lib/Settings/packages/**'
@@ -36,6 +37,7 @@ permissions:
 
 jobs:
   install:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Install packages on a clean instance
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -77,7 +79,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           extensions: mbstring, intl, pdo_pgsql, pgsql, zip, gd, curl, xml, json
           tools: composer:v2
 
@@ -85,8 +87,9 @@ jobs:
         run: |
           for app in openregister decidiq integriq; do
             # openregister develops on main since 2026-11-09 (ADR-122); development is frozen.
-            branch=development
-            if [ "$app" = "openregister" ]; then branch=main; fi
+            # integriq and decidiq are read from main too, as in code-quality.yml: their
+            # development branch lags main (integriq's still called SystemOperationContext::run() statically).
+            branch=main
             git clone --depth 1 --branch "$branch" "https://github.com/ConductionNL/${app}.git" "server/apps/${app}"
             if [ -f "server/apps/${app}/composer.json" ]; then
               (cd "server/apps/${app}" && composer install --no-progress --prefer-dist --optimize-autoloader --no-dev)
@@ -151,7 +154,22 @@ jobs:
         with:
           node-version: "20"
 
+      # The ADR-124 request budget, as the shared quality.yml applies it to every
+      # other collection: each request asserts its response time (300 ms on
+      # pull requests and pushes), with exceptions in tests/performance/budget.json.
+      - name: Checkout the request budget helper
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          repository: ConductionNL/.github
+          path: gates
+          sparse-checkout: hydra-gates/scripts/lib
+
       - name: Read the rows back
+        env:
+          PERF_API_BUDGET_MS: "300"
+          PERF_HELPER: ${{ github.workspace }}/gates/hydra-gates/scripts/lib/check_perf_budget.py
+          PERF_BUDGET_FILE: ${{ github.workspace }}/server/apps/dossiq/tests/performance/budget.json
         run: |
           npm install -g newman
           shopt -s nullglob
@@ -176,6 +194,15 @@ jobs:
               continue
             fi
             version="$(jq -r '.version' "$manifest")"
-            newman run "$collection" --env-var baseUrl=http://localhost:8080 --env-var "packageVersion=$version" || fail=1
+            budgeted="$RUNNER_TEMP/newman-budgeted/$package.postman_collection.json"
+            mkdir -p "$(dirname "$budgeted")"
+            budget_args=()
+            [ -f "$PERF_BUDGET_FILE" ] && budget_args=(--budget-file "$PERF_BUDGET_FILE")
+            if ! python3 "$PERF_HELPER" inject "$collection" "$budgeted" "${budget_args[@]}"; then
+              echo "::error::Could not add the request budget to the $package collection, so it was not run."
+              fail=1
+              continue
+            fi
+            newman run "$budgeted" --env-var baseUrl=http://localhost:8080 --env-var "packageVersion=$version" || fail=1
           done
           exit "$fail"

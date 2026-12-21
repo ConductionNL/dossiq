@@ -184,25 +184,20 @@ test.describe('The requester on the case', () => {
 			)
 		}
 
-		plainPersonId = await ensureParty(
-			'brpPerson',
-			'displayName',
-			PLAIN.name,
-			{
-				citizenServiceNumber: PLAIN.bsn,
-				name: { givenNames: 'Stephan', namePrefix: '', surname: 'Janssen' },
-				birth: { date: '1975-04-06' },
-				residence: {
-					street: 'Mandelaplein',
-					houseNumber: 2,
-					postcode: '2572HT',
-					city: "'s-Gravenhage",
-				},
-				displayName: PLAIN.name,
-				description:
-					'Officiele fictieve testpersoon uit de BRP personen-mock: geen echte persoon.',
+		plainPersonId = await ensureParty('brpPerson', 'displayName', PLAIN.name, {
+			citizenServiceNumber: PLAIN.bsn,
+			name: { givenNames: 'Stephan', namePrefix: '', surname: 'Janssen' },
+			birth: { date: '1975-04-06' },
+			residence: {
+				street: 'Mandelaplein',
+				houseNumber: 2,
+				postcode: '2572HT',
+				city: "'s-Gravenhage",
 			},
-		)
+			displayName: PLAIN.name,
+			description:
+				'Officiele fictieve testpersoon uit de BRP personen-mock: geen echte persoon.',
+		})
 
 		companyId = await ensureParty('kvkCompany', 'kvkNumber', COMPANY.kvk, {
 			kvkNumber: COMPANY.kvk,
@@ -374,7 +369,9 @@ test.describe('The requester on the case', () => {
 		// on every run — which is what it did. Answer the two required fields,
 		// leave the requester empty, and the button then says what it is being
 		// asked to say.
-		const create = dialog.getByRole('button', { name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/ })
+		const create = dialog.getByRole('button', {
+			name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/,
+		})
 		await expect(create).toBeDisabled()
 
 		await chooseCaseType(page, dialog)
@@ -422,7 +419,6 @@ test.describe('The requester on the case', () => {
 		).toBeEnabled({ timeout: 15_000 })
 		// No tooltip saying the field is set by an integration.
 		await expect(requester).not.toContainText(/provides Requester|Install /i)
-
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md
@@ -551,6 +547,7 @@ test.describe('The requester on the case', () => {
 	//
 	// The citation also named the spec FILE and no requirement, so gate-19
 	// credited it to nothing at all. It names the scenario now.
+	// @e2e initiator-display::the-list-filters-on-the-requesters-name
 	test('the list filters on the requester name', async ({ page }) => {
 		// The list under test is exactly the scenario's two cases: same
 		// marker, different requesters. Asserting on the marker alone first is

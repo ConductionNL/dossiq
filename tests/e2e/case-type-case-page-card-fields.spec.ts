@@ -40,11 +40,16 @@ async function saveMenuStructure(value: string): Promise<void> {
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
-	const installed = await occRun(['dossiq:package:install', 'handelsregister-inschrijving'])
+	const installed = await occRun([
+		'dossiq:package:install',
+		'handelsregister-inschrijving',
+	])
 	expect(installed.code, installed.output).toBe(0)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -56,32 +61,61 @@ test.afterAll(async () => {
 })
 
 // @e2e case-page::the-editor-offers-the-field
-test('the Case page card lists the transition buttons beside the tabs, side cards, header and primary action', async ({ page }) => {
+test('the Case page card lists the transition buttons beside the tabs, side cards, header and primary action', async ({
+	page,
+}) => {
 	test.setTimeout(120_000)
 	await page.goto(`/apps/${REGISTER}/settings/case-types/${CASE_TYPE}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
 
 	// The Case page card is an overflow tab of the case type page.
-	await page.locator('.cn-tabs-widget').first().getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+	await page
+		.locator('.cn-tabs-widget')
+		.first()
+		.getByRole('button', { name: /^(Actions|Acties)$/ })
+		.click()
 	await page.getByRole('menuitem', { name: /^(Case page|Zaakpagina)$/ }).click()
 
 	// The four id lists are edited in place, each with its own Edit button.
-	for (const label of ['Tabs on the case page', 'Side cards', 'Header actions', 'Primary action']) {
-		await expect(page.getByRole('button', { name: `Edit ${label}` }), `the card offers ${label}`).toBeVisible({ timeout: 15_000 })
+	for (const label of [
+		'Tabs on the case page',
+		'Side cards',
+		'Header actions',
+		'Primary action',
+	]) {
+		await expect(
+			page.getByRole('button', { name: `Edit ${label}` }),
+			`the card offers ${label}`,
+		).toBeVisible({ timeout: 15_000 })
 	}
 	// Beside them, the transition buttons the case type declares, one row
 	// each with its id, target status, label and reason.
 	// The card: the innermost element that holds both the header actions
 	// and the transition buttons.
-	const card = page.locator('div')
+	const card = page
+		.locator('div')
 		.filter({ has: page.getByText('Header actions', { exact: true }) })
 		.filter({ has: page.getByText('Transition buttons', { exact: true }) })
 		.last()
-	for (const label of ['Header actions', 'Primary action', 'Side cards', 'Tabs on the case page', 'Transition buttons']) {
+	for (const label of [
+		'Header actions',
+		'Primary action',
+		'Side cards',
+		'Tabs on the case page',
+		'Transition buttons',
+	]) {
 		await expect(card).toContainText(label)
 	}
-	for (const text of ['ask-supplement', 'Aanvulling vragen', 'refuse', 'Weigeren (Hrb 5)', 'Grond voor weigering', 'Inschrijving bevestigen', '1e2ed2cd-a705-58ce-8679-ada3e97ca9e1']) {
+	for (const text of [
+		'ask-supplement',
+		'Aanvulling vragen',
+		'refuse',
+		'Weigeren (Hrb 5)',
+		'Grond voor weigering',
+		'Inschrijving bevestigen',
+		'1e2ed2cd-a705-58ce-8679-ada3e97ca9e1',
+	]) {
 		await expect(card).toContainText(text)
 	}
 })

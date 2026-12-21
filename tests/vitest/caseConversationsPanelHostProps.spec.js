@@ -18,7 +18,11 @@ vi.mock('@nextcloud/axios', () => ({
 	default: { get: (...a) => mockGet(...a), post: vi.fn() },
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('@nextcloud/l10n', () => ({ getLanguage: () => 'en', translate: (_app, s) => s, translatePlural: (_app, one, other, n) => (n === 1 ? one : other) }))
+vi.mock('@nextcloud/l10n', () => ({
+	getLanguage: () => 'en',
+	translate: (_app, s) => s,
+	translatePlural: (_app, one, other, n) => (n === 1 ? one : other),
+}))
 vi.mock('@nextcloud/vue', () => {
 	const stub = (name) => ({ name, render: () => null })
 	return {
@@ -29,7 +33,11 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnStatusBadge: { name: 'CnStatusBadge', props: ['label', 'variant', 'size'], render: () => null },
+	CnStatusBadge: {
+		name: 'CnStatusBadge',
+		props: ['label', 'variant', 'size'],
+		render: () => null,
+	},
 }))
 vi.mock('../../src/utils/caseConversation.js', () => ({
 	conversationError: () => '',
@@ -67,18 +75,25 @@ describe('CaseConversationsPanel on a manifest card', () => {
 		mockGet.mockResolvedValue({ data: { available: true } })
 	})
 
-	it('reads the conversations from the host\'s objectData', async () => {
-		const wrapper = mountPanel({ objectId: seededCase.id, objectData: seededCase })
+	it("reads the conversations from the host's objectData", async () => {
+		const wrapper = mountPanel({
+			objectId: seededCase.id,
+			objectData: seededCase,
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.conversations).toHaveLength(1)
-		expect(wrapper.find('[data-testid="conversation-records"]').exists()).toBe(true)
-		expect(wrapper.text()).toContain('Gesprek met Sanne de Vries over de stukken')
+		expect(wrapper.find('[data-testid="conversation-records"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.text()).toContain(
+			'Gesprek met Sanne de Vries over de stukken',
+		)
 		expect(wrapper.vm.isMajor).toBe(true)
 		expect(wrapper.vm.majorChannelUrl).toBe('/call/major')
 	})
 
-	it('takes the case id from the host\'s objectId', () => {
+	it("takes the case id from the host's objectId", () => {
 		const wrapper = mountPanel({ objectId: seededCase.id })
 
 		expect(wrapper.vm.resolvedCaseId).toBe(seededCase.id)
@@ -112,14 +127,16 @@ describe('a held conversation as DqCaseContact "Live gesprek" draws it', () => {
 	const held = {
 		...seededCase,
 		isMajor: false,
-		conversations: [{
-			roomId: '184',
-			subject: 'Gesprek met Sanne de Vries over de stukken',
-			startedAt: '2026-10-04T10:30:00',
-			endedAt: '2026-10-04T10:42:00',
-			participants: ['Pieter Jansen', 'Sanne de Vries'],
-			durationSeconds: 720,
-		}],
+		conversations: [
+			{
+				roomId: '184',
+				subject: 'Gesprek met Sanne de Vries over de stukken',
+				startedAt: '2026-10-04T10:30:00',
+				endedAt: '2026-10-04T10:42:00',
+				participants: ['Pieter Jansen', 'Sanne de Vries'],
+				durationSeconds: 720,
+			},
+		],
 	}
 
 	it('leaves out the empty actions row when the buttons stand in the card title', async () => {
@@ -139,7 +156,8 @@ describe('a held conversation as DqCaseContact "Live gesprek" draws it', () => {
 	it('says under the list what the list holds', async () => {
 		const wrapper = mountPanel({ objectData: held, actionsInHeader: true })
 		await flushPromises()
-		expect(wrapper.find('.case-conversations__footnote').text())
-			.toBe('Every conversation you start from this case lands here: when it was held, who joined and how long it lasted.')
+		expect(wrapper.find('.case-conversations__footnote').text()).toBe(
+			'Every conversation you start from this case lands here: when it was held, who joined and how long it lasted.',
+		)
 	})
 })

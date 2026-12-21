@@ -39,7 +39,15 @@ describe('the palette', () => {
 	})
 
 	it('names each hue and its light variant', () => {
-		for (const hue of ['blue', 'green', 'orange', 'red', 'purple', 'teal', 'grey']) {
+		for (const hue of [
+			'blue',
+			'green',
+			'orange',
+			'red',
+			'purple',
+			'teal',
+			'grey',
+		]) {
 			expect(STATUS_COLOURS).toContain(hue)
 			expect(STATUS_COLOURS).toContain(`${hue}-light`)
 		}
@@ -146,7 +154,7 @@ describe('statusColourStyle', () => {
 })
 
 describe('statusBadgeStyle', () => {
-	it('draws a full hue as its own tint with the theme\'s pill text, else the darkened hue', () => {
+	it("draws a full hue as its own tint with the theme's pill text, else the darkened hue", () => {
 		const style = statusBadgeStyle('blue')
 		expect(style.backgroundColor).toBe(statusColourToken('blue-light'))
 		expect(style.color).toBe(
@@ -154,7 +162,7 @@ describe('statusBadgeStyle', () => {
 		)
 	})
 
-	it('leaves a light tint as its tint, with the theme\'s pill text, else the main text', () => {
+	it("leaves a light tint as its tint, with the theme's pill text, else the main text", () => {
 		expect(statusBadgeStyle('green-light')).toEqual({
 			backgroundColor: statusColourStyle('green-light').backgroundColor,
 			color: 'var(--nl-color-green-text, var(--color-main-text))',
@@ -163,8 +171,15 @@ describe('statusBadgeStyle', () => {
 
 	it('reads the pill text token of every hue', () => {
 		for (const hue of ['blue', 'green', 'orange', 'red', 'purple', 'grey']) {
-			expect(statusBadgeStyle(hue).color.startsWith(`var(--nl-color-${hue}-text, `), hue).toBe(true)
-			expect(statusTextToken(hue, 'black')).toBe(`var(--nl-color-${hue}-text, black)`)
+			expect(
+				statusBadgeStyle(hue).color.startsWith(
+					`var(--nl-color-${hue}-text, `,
+				),
+				hue,
+			).toBe(true)
+			expect(statusTextToken(hue, 'black')).toBe(
+				`var(--nl-color-${hue}-text, black)`,
+			)
 		}
 	})
 
@@ -192,7 +207,15 @@ describe('statusBadgeStyle', () => {
 						.padStart(2, '0'),
 				)
 				.join('')
-		for (const hue of ['blue', 'green', 'orange', 'red', 'purple', 'teal', 'grey']) {
+		for (const hue of [
+			'blue',
+			'green',
+			'orange',
+			'red',
+			'purple',
+			'teal',
+			'grey',
+		]) {
 			const text = mix(hex(statusColourToken(hue)), '#1b1c1d', 0.65)
 			const tint = hex(statusColourToken(`${hue}-light`))
 			const [hi, lo] = [luminance(text), luminance(tint)].sort((a, b) => b - a)
@@ -201,18 +224,32 @@ describe('statusBadgeStyle', () => {
 	})
 
 	it('is drawn by the library badge on the Status column, with the colour read off the status type', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-		const status = manifest.pages.find((p) => p.id === 'Cases').config.columns.find(
-			(c) => typeof c === 'object' && c.key === 'status',
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
 		)
+		const status = manifest.pages
+			.find((p) => p.id === 'Cases')
+			.config.columns.find((c) => typeof c === 'object' && c.key === 'status')
 		expect(status.widget).toBe('case-status-quick')
-		expect(status.widgetProps.resolve).toEqual({ register: 'dossiq', schema: 'statusType', colorField: 'colour' })
+		expect(status.widgetProps.resolve).toEqual({
+			register: 'dossiq',
+			schema: 'statusType',
+			colorField: 'colour',
+		})
 	})
 })
 
 describe('the badge tone of a status colour', () => {
 	it('gives every colour the schema allows a tone the library badge knows', () => {
-		const tones = ['default', 'info', 'success', 'warning', 'error', 'purple', 'teal']
+		const tones = [
+			'default',
+			'info',
+			'success',
+			'warning',
+			'error',
+			'purple',
+			'teal',
+		]
 		for (const hue of STATUS_COLOURS) {
 			expect(tones).toContain(STATUS_COLOUR_BADGE_VARIANTS[hue])
 		}

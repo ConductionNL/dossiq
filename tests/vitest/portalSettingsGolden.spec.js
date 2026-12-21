@@ -11,7 +11,11 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { portalPayload, portalStateFrom, WRITABLE_CEILING } from '../../src/services/caseTypePortalSettings.js'
+import {
+	portalPayload,
+	portalStateFrom,
+	WRITABLE_CEILING,
+} from '../../src/services/caseTypePortalSettings.js'
 
 const [FIRST, SECOND] = WRITABLE_CEILING
 
@@ -52,17 +56,29 @@ describe('portal settings golden', () => {
 	})
 
 	it('reads a filled case type', () => {
-		expect(portalStateFrom({
-			portalWritable: [
-				{ field: FIRST, openStatuses: ['s1', 3], closedReason: ' Closed ', audiences: ['citizen'] },
-				{ field: SECOND, audiences: [] },
-				{ field: 'not-in-ceiling' },
-				null,
-			],
-			portalAmendmentWindow: { openStatuses: ['s2'], closedReason: 'No' },
-			portalDocumentWindow: null,
-			portalWithdrawal: { targetStatus: 'st-w', openStatuses: ['s3'], closedReason: 'x', confirmText: 'Sure?' },
-		})).toMatchInlineSnapshot(`
+		expect(
+			portalStateFrom({
+				portalWritable: [
+					{
+						field: FIRST,
+						openStatuses: ['s1', 3],
+						closedReason: ' Closed ',
+						audiences: ['citizen'],
+					},
+					{ field: SECOND, audiences: [] },
+					{ field: 'not-in-ceiling' },
+					null,
+				],
+				portalAmendmentWindow: { openStatuses: ['s2'], closedReason: 'No' },
+				portalDocumentWindow: null,
+				portalWithdrawal: {
+					targetStatus: 'st-w',
+					openStatuses: ['s3'],
+					closedReason: 'x',
+					confirmText: 'Sure?',
+				},
+			}),
+		).toMatchInlineSnapshot(`
 			{
 			  "amendment": {
 			    "closedReason": "No",
@@ -102,12 +118,22 @@ describe('portal settings golden', () => {
 	it('writes the body for a state', () => {
 		const state = portalStateFrom({
 			portalWritable: [
-				{ field: FIRST, openStatuses: ['s1'], closedReason: 'Closed', audiences: ['citizen'] },
+				{
+					field: FIRST,
+					openStatuses: ['s1'],
+					closedReason: 'Closed',
+					audiences: ['citizen'],
+				},
 				{ field: SECOND },
 			],
 			portalAmendmentWindow: { openStatuses: ['s2'], closedReason: '' },
 			portalDocumentWindow: { openStatuses: [], closedReason: 'Docs closed' },
-			portalWithdrawal: { targetStatus: 'st-w', openStatuses: ['s3'], closedReason: '', confirmText: 'Sure?' },
+			portalWithdrawal: {
+				targetStatus: 'st-w',
+				openStatuses: ['s3'],
+				closedReason: '',
+				confirmText: 'Sure?',
+			},
 		})
 		expect(portalPayload(state)).toMatchInlineSnapshot(`
 			{
@@ -144,9 +170,19 @@ describe('portal settings golden', () => {
 	})
 
 	it('writes a withdrawal only when it is enabled and names a target', () => {
-		expect(portalPayload({ withdrawal: { enabled: true, targetStatus: '' } }).portalWithdrawal).toEqual({})
-		expect(portalPayload({ withdrawal: { enabled: false, targetStatus: 'st' } }).portalWithdrawal).toEqual({})
-		expect(portalPayload({ withdrawal: { enabled: true, targetStatus: 'st', closedReason: 'c' } }).portalWithdrawal).toEqual({ openStatuses: [], targetStatus: 'st', closedReason: 'c' })
+		expect(
+			portalPayload({ withdrawal: { enabled: true, targetStatus: '' } })
+				.portalWithdrawal,
+		).toEqual({})
+		expect(
+			portalPayload({ withdrawal: { enabled: false, targetStatus: 'st' } })
+				.portalWithdrawal,
+		).toEqual({})
+		expect(
+			portalPayload({
+				withdrawal: { enabled: true, targetStatus: 'st', closedReason: 'c' },
+			}).portalWithdrawal,
+		).toEqual({ openStatuses: [], targetStatus: 'st', closedReason: 'c' })
 		expect(portalPayload(null)).toMatchInlineSnapshot(`
 			{
 			  "portalAmendmentWindow": {

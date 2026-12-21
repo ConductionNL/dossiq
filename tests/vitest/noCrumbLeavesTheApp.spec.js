@@ -6,7 +6,7 @@
  * that page has no way back to case types, object types, organisations or
  * departments. The "Settings" crumb stays as text, as the boards draw it.
  *
- * @spec openspec/specs/page-header/spec.md#requirement-a-list-dashboard-or-settings-page-can-show-a-breadcrumb-and-a-meta-note
+ * @spec exclude the page header and its breadcrumb are specified in nextcloud-vue (page-header); this test pins dossiq's use of it.
  */
 
 import fs from 'fs'
@@ -14,7 +14,14 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const files = ['src/manifest.json', 'src/menu-layout.simple.json', ...fs.readdirSync(path.join(ROOT, 'src/manifest.d')).filter((name) => name.endsWith('.json')).map((name) => `src/manifest.d/${name}`)]
+const files = [
+	'src/manifest.json',
+	'src/menu-layout.simple.json',
+	...fs
+		.readdirSync(path.join(ROOT, 'src/manifest.d'))
+		.filter((name) => name.endsWith('.json'))
+		.map((name) => `src/manifest.d/${name}`),
+]
 
 /**
  * Every breadcrumb in a JSON tree.
@@ -40,7 +47,13 @@ function crumbsIn(node, found = []) {
 
 describe('breadcrumbs', () => {
 	it.each(files)('%s has no crumb that opens the Nextcloud admin page', (file) => {
-		const crumbs = crumbsIn(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')))
-		expect(crumbs.filter((crumb) => String(crumb?.href ?? '').includes('/settings/admin/'))).toEqual([])
+		const crumbs = crumbsIn(
+			JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')),
+		)
+		expect(
+			crumbs.filter((crumb) =>
+				String(crumb?.href ?? '').includes('/settings/admin/'),
+			),
+		).toEqual([])
 	})
 })

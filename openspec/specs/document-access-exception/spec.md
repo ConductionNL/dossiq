@@ -17,6 +17,7 @@ When a document is stored with an `accessException` that the last entry of its `
 - AND OpenRegister serves the file only to Pieter Jansen, team Vergunningen, the case's handler and administrators
 
 #### Scenario: An exception the writer stored is left alone
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DeclaredAccessExceptionsTest.php::testAnExceptionTheWriterStoredIsLeftAlone (phpunit)
 - GIVEN a document whose exception was set through the Who can see this card
 - WHEN the document is saved again without a change to its exception or its file
 - THEN no history entry is added and the file is not restricted again
@@ -28,16 +29,19 @@ and when. Every set, change and removal MUST be recorded in `accessExceptionHist
 new exception, and the reason.
 
 #### Scenario: setting an exception records it
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testSettingRestrictsTheFileFirstAndRecordsWhoWhenAndWhy (phpunit)
 - GIVEN Pieter may change the case of "Offerte verlichting.pdf"
 - WHEN he sets the exception to himself and the group woo-team with reason "Commercially sensitive prices"
 - THEN the document carries that exception with setBy pieter and the time
 - AND the history holds one entry: action set, by pieter, old empty, new that exception, the reason
 
 #### Scenario: an exception without people, groups or reason is refused
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testAnInvalidExceptionIs400AndStoresNothing (phpunit)
 - WHEN the exception names nobody, or has no reason
 - THEN the answer is 400 and nothing is stored
 
 #### Scenario: removing the exception records it
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testRemovingFreesTheFileAndRecordsIt (phpunit)
 - WHEN Pieter removes the exception
 - THEN the document carries none and the history holds an entry: action remove, the old exception, new empty
 
@@ -75,15 +79,18 @@ search leave it out for everyone else.
 - THEN the document is not in the archive or its manifest
 
 #### Scenario: the resident portal never shows it
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionPathsTest.php::testTheResidentPortalNeverShowsIt (phpunit)
 - WHEN the portal asks for the case's published documents
 - THEN a document with an exception is not among them, even when final and outgoing
 
 #### Scenario: the file is restricted in OpenRegister
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testSettingRestrictsTheFileFirstAndRecordsWhoWhenAndWhy and tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testWithoutAnOpenRegisterThatRestrictsFilesNothingIsStored (phpunit)
 - WHEN the exception is set
 - THEN the document's file is restricted in OpenRegister to the same users and groups with the same reason
 - AND when OpenRegister cannot restrict files, setting the exception is refused with 503 and nothing is stored
 
 #### Scenario: OpenRegister asks dossiq about the handler
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRuleTest.php::testOpenRegisterIsToldToAdmitTheHandlerAndNobodyElse (phpunit)
 - WHEN OpenRegister asks whether the case's handler may read the restricted file
 - THEN dossiq admits them, and nobody else who is not listed
 
@@ -94,6 +101,7 @@ change one of the cases the document is on (DocumentCaseWriteGuard). The caller 
 document.
 
 #### Scenario: a reader who may not change the case
+@e2e exclude covered by tests/Unit/Controller/DocumentAccessExceptionControllerTest.php::testACallerWhoMayNotChangeTheCaseIsRefusedBeforeAnythingIsRead (phpunit)
 - WHEN Anna sets an exception
 - THEN the answer is 403 naming the case, and nothing is read or written
 
@@ -120,11 +128,13 @@ derived lists MUST be writable only by the background service account; the write
 its own checks. A change of a case's handler MUST refresh `accessUsers` of the case's restricted documents.
 
 #### Scenario: staff who are not listed do not get the record from OpenRegister
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testTheRegisterLetsStaffReadOnlyDocumentsWithoutAnExceptionAndListedReadersTheRest (the read rules OpenRegister enforces) (phpunit)
 - GIVEN "Offerte verlichting.pdf" carries an exception for pieter and woo-team
 - WHEN Anna (dossiq-medewerkers) lists or reads informatieobjecten through OpenRegister
 - THEN the record is not in the list or its total, and a direct read is refused
 
 #### Scenario: a listed outsider reads the record but does not change it
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testTheRegisterLetsStaffReadOnlyDocumentsWithoutAnExceptionAndListedReadersTheRest (the update and delete rules OpenRegister enforces) (phpunit)
 - GIVEN Anna is listed on the exception but is not a handler of the document's cases
 - WHEN she updates or deletes the record through OpenRegister
 - THEN the write is refused; update and delete of a restricted document are for its cases' handlers (`accessHandlers`)
@@ -134,10 +144,12 @@ its own checks. A change of a case's handler MUST refresh `accessUsers` of the c
 - THEN both are kept (openregister omitted-unwritable-properties-are-kept)
 
 #### Scenario: a raw write of the exception is refused
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testTheRegisterLetsStaffReadOnlyDocumentsWithoutAnExceptionAndListedReadersTheRest (the property rules OpenRegister enforces) (phpunit)
 - WHEN a member of dossiq-medewerkers writes `accessException`, `restricted`, `accessUsers` or `accessGroups` through OpenRegister
 - THEN the write is refused
 
 #### Scenario: the new handler of a reassigned case
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testAReassignedCasesRestrictedDocumentsNameTheNewHandler (phpunit)
 - WHEN the case is reassigned from Hanna to Kees
 - THEN the restricted document's `accessUsers` names Kees instead of Hanna
 
@@ -148,10 +160,12 @@ is restricted in OpenRegister to the same people and groups, and the copy's reco
 entry naming the original.
 
 #### Scenario: the redacted copy
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testARedactedCopyCarriesTheOriginalsException (phpunit)
 - WHEN a redacted copy of "Offerte verlichting.pdf" is recorded
 - THEN the copy carries the exception and its file is restricted
 
 #### Scenario: the signed version
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testASignedVersionCarriesTheOriginalsException (phpunit)
 - WHEN a signed version of the document is stored
 - THEN its file is restricted to the same people and groups
 
@@ -161,5 +175,6 @@ A Woo publication MUST be refused while one of its disclosable documents carries
 documents, and nothing is sent.
 
 #### Scenario: publishing with a restricted document
+@e2e exclude covered by tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php::testAPublicationWithADocumentUnderAnAccessExceptionIsRefused (phpunit)
 - WHEN the case is published and a disclosable document carries an exception
 - THEN the publication is refused with `documents_restricted` and nothing is attached

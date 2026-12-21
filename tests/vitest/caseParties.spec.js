@@ -28,9 +28,8 @@ const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
-const { fetchCaseParties, resolvePartyByAddress } = await import(
-	'../../src/services/caseParties.js'
-)
+const { fetchCaseParties, resolvePartyByAddress } =
+	await import('../../src/services/caseParties.js')
 
 /** A listing with a primary party in the second role the grouping names. */
 const LISTING = {

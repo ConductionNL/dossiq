@@ -96,7 +96,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		}),
 	)
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -121,15 +123,27 @@ test.describe('a case whose type declares no cards', () => {
 
 		// Overview: the request and case data cards, as before.
 		const main = page.locator('main, #app-content, #app-content-vue').first()
-		await expect(main.getByText('The request', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
-		await expect(main.getByText('Case details', { exact: true }).first()).toBeVisible()
+		await expect(
+			main.getByText('The request', { exact: true }).first(),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(
+			main.getByText('Case details', { exact: true }).first(),
+		).toBeVisible()
 
 		// Side column: deadline, requester, handling and work instruction,
 		// in that order from the top.
-		const deadline = await top(page.getByText('Deadline', { exact: true }).first())
-		const requester = await top(page.getByText('Requester', { exact: true }).first())
-		const handling = await top(page.getByText('Handling', { exact: true }).first())
-		const instruction = await top(page.getByText('Work instruction', { exact: true }).first())
+		const deadline = await top(
+			page.getByText('Deadline', { exact: true }).first(),
+		)
+		const requester = await top(
+			page.getByText('Requester', { exact: true }).first(),
+		)
+		const handling = await top(
+			page.getByText('Handling', { exact: true }).first(),
+		)
+		const instruction = await top(
+			page.getByText('Work instruction', { exact: true }).first(),
+		)
 		expect(deadline).toBeLessThan(requester)
 		expect(requester).toBeLessThan(handling)
 		expect(handling).toBeLessThan(instruction)

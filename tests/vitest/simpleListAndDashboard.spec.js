@@ -41,7 +41,13 @@ const iconsSource = read('src', 'icons.js')
 const registrySource = read('src', 'registry.js')
 
 /** The signal tiles board DqDashboard draws under the case tiles (signalering-widgets). */
-const SIGNAL_TILES = ['my-open-work', 'teams-queue-signal', 'deadline-signals', 'task-reminders', 'woo-deadlines']
+const SIGNAL_TILES = [
+	'my-open-work',
+	'teams-queue-signal',
+	'deadline-signals',
+	'task-reminders',
+	'woo-deadlines',
+]
 
 const WOO = '3c0f5a00-0000-4000-a000-00000000a001'
 
@@ -106,9 +112,16 @@ describe('the full structure', () => {
 		// patches back to the Queue page it had (menu-layout.json `pages`).
 		const withoutQueue = (cases) => ({
 			...cases,
-			config: { ...cases.config, defaultSavedViews: cases.config.defaultSavedViews.filter((view) => view.slug !== 'team-queue') },
+			config: {
+				...cases.config,
+				defaultSavedViews: cases.config.defaultSavedViews.filter(
+					(view) => view.slug !== 'team-queue',
+				),
+			},
 		})
-		expect(withoutQueue(page(builtFull, 'Cases'))).toEqual(withoutQueue(original('Cases')))
+		expect(withoutQueue(page(builtFull, 'Cases'))).toEqual(
+			withoutQueue(original('Cases')),
+		)
 	})
 })
 
@@ -177,7 +190,14 @@ describe('the cases list', () => {
 		const keys = simple.columns.map((column) =>
 			typeof column === 'string' ? column : column.key,
 		)
-		expect(keys).toEqual(['title', 'caseType', 'status', 'assignee', 'assignedGroup', 'deadline'])
+		expect(keys).toEqual([
+			'title',
+			'caseType',
+			'status',
+			'assignee',
+			'assignedGroup',
+			'deadline',
+		])
 		for (const key of keys) {
 			expect(caseFields.has(key), key).toBe(true)
 		}
@@ -201,13 +221,19 @@ describe('the cases list', () => {
 	})
 
 	it('wraps the title, the type and the team over lines at the board widths, as DqCases draws them', () => {
-		const byKey = Object.fromEntries(simple.columns.map((column) => [column.key, column]))
+		const byKey = Object.fromEntries(
+			simple.columns.map((column) => [column.key, column]),
+		)
 		// The board's widths, except that Type holds a one-word case type
 		// ("Omgevingsvergunning") without breaking it and Deadline holds its
 		// English head with the sort and filter icons, Status holds the
 		// "In behandeling" pill and Case handler holds its head and a full
 		// name; Case gives the room, and the six still add up to 992px.
-		expect(Object.fromEntries(simple.columns.map((column) => [column.key, column.width]))).toEqual({
+		expect(
+			Object.fromEntries(
+				simple.columns.map((column) => [column.key, column.width]),
+			),
+		).toEqual({
 			title: '232px',
 			caseType: '172px',
 			status: '145px',
@@ -244,7 +270,11 @@ describe('the cases list', () => {
 		// The scope stays, pane-less (dossiq#5321): one case type picked under
 		// Filter brings that type's columns and field filters (DqZaken).
 		expect(before.folderSidebar.filterField).toBe('caseType')
-		expect(simple.folderSidebar).toEqual({ ...before.folderSidebar, allLabel: undefined, pane: false })
+		expect(simple.folderSidebar).toEqual({
+			...before.folderSidebar,
+			allLabel: undefined,
+			pane: false,
+		})
 		expect(page(builtFull, 'Cases').config.folderSidebar).toEqual(
 			before.folderSidebar,
 		)
@@ -299,8 +329,10 @@ describe('the cases list', () => {
 		)
 	})
 
-	it('opens New case as the board\'s two-column form with the duplicate check (DqNewCase)', () => {
-		const button = simple.headerButtons.find((entry) => entry.label === 'New case')
+	it("opens New case as the board's two-column form with the duplicate check (DqNewCase)", () => {
+		const button = simple.headerButtons.find(
+			(entry) => entry.label === 'New case',
+		)
 		const form = simple.headerActions.find((entry) => entry.id === button.action)
 		expect(form).toMatchObject({
 			type: 'open-form',
@@ -309,17 +341,26 @@ describe('the cases list', () => {
 			columns: 2,
 			createOverride: 'caseCreateWithDuplicateCheck',
 		})
-		expect(form.includeFields.slice(0, 4)).toEqual(['caseType', 'title', 'requester', 'intakeChannel'])
+		expect(form.includeFields.slice(0, 4)).toEqual([
+			'caseType',
+			'title',
+			'requester',
+			'intakeChannel',
+		])
 		// The actions menu keeps what the bar's own menu loses while header buttons show.
-		expect(simple.headerButtons.find((entry) => entry.action === 'actions-menu').items).toContain('import')
+		expect(
+			simple.headerButtons.find((entry) => entry.action === 'actions-menu')
+				.items,
+		).toContain('import')
 	})
 
-	it('draws the map with its numbered list and keeps the full profile\'s map (DqCasesMap)', () => {
+	it("draws the map with its numbered list and keeps the full profile's map (DqCasesMap)", () => {
 		expect(simple.mapConfig.list).toMatchObject({ title: '{title}' })
 		// The second line is the case address, falling back to the identifier.
 		expect(simple.mapConfig.list.sub).toContain('{identifier}')
 		const { list, ...rest } = simple.mapConfig
-		const { _basemapNote, _parityNote, plotAll, count, ...fullMap } = before.mapConfig
+		const { _basemapNote, _parityNote, plotAll, count, ...fullMap } =
+			before.mapConfig
 		expect(rest).toEqual(fullMap)
 	})
 
@@ -448,11 +489,13 @@ describe('the landing page', () => {
 		})
 		expect(entry('simple-recent-activity')).toMatchObject({
 			gridX: 8,
-			gridY: entry('simple-my-tasks').gridY + entry('simple-my-tasks').gridHeight,
+			gridY:
+				entry('simple-my-tasks').gridY + entry('simple-my-tasks').gridHeight,
 			gridWidth: 4,
 		})
 		expect(
-			entry('simple-recent-activity').gridY + entry('simple-recent-activity').gridHeight,
+			entry('simple-recent-activity').gridY
+				+ entry('simple-recent-activity').gridHeight,
 		).toBe(entry('simple-continue').gridY + entry('simple-continue').gridHeight)
 	})
 
@@ -473,12 +516,27 @@ describe('the landing page', () => {
 		expect(team(builtFull)).toEqual(pageView(original('MyWorkHome'), 'team'))
 		// The stalled-cases and team-queue rows are held in landingViews.spec.js;
 		// the rest of the view is the manifest's.
-		const rest = (view) => ({ ...view, widgets: withoutNotes(view.widgets.filter((w) => !['stalled-cases', 'your-teams-queue'].includes(w.id))) })
+		const rest = (view) => ({
+			...view,
+			widgets: withoutNotes(
+				view.widgets.filter(
+					(w) => !['stalled-cases', 'your-teams-queue'].includes(w.id),
+				),
+			),
+		})
 		// The overdue tile is the dashboard's, which carries DqDashboard's and
 		// DqMyTeam's word Te laat (Late) in the simple structure.
 		const late = (view) => ({
 			...view,
-			widgets: view.widgets.map((w) => (w.id === 'kpi-overdue' ? { ...w, title: 'Late', content: { ...w.content, label: 'Late' } } : w)),
+			widgets: view.widgets.map((w) =>
+				w.id === 'kpi-overdue'
+					? {
+							...w,
+							title: 'Late',
+							content: { ...w.content, label: 'Late' },
+						}
+					: w,
+			),
 		})
 		expect(rest(team(builtSimple))).toEqual(rest(late(team(builtFull))))
 		expect(simple.config.views.map((view) => view.id)).toEqual(['mine', 'team'])
@@ -595,9 +653,19 @@ describe('the landing page', () => {
 		const asRows = ['stalled-cases', 'favourite-cases', 'recent-cases']
 		// The five signal tiles (DqDashboard, signalering-widgets) are the
 		// simple structure's own as well.
-		const kept = (list) => list.filter((item) => item.id !== 'layout-note' && !asRows.includes(item.id) && !SIGNAL_TILES.includes(item.id))
-		expect(kept(dashboard.config.widgets)).toEqual(sameButBars(kept(before.config.widgets)))
-		expect(dashboard.config.widgets.map((item) => item.id)).toContain('layout-note')
+		const kept = (list) =>
+			list.filter(
+				(item) =>
+					item.id !== 'layout-note'
+					&& !asRows.includes(item.id)
+					&& !SIGNAL_TILES.includes(item.id),
+			)
+		expect(kept(dashboard.config.widgets)).toEqual(
+			sameButBars(kept(before.config.widgets)),
+		)
+		expect(dashboard.config.widgets.map((item) => item.id)).toContain(
+			'layout-note',
+		)
 		expect(dashboard.config.kpiRow).toEqual([
 			'kpi-open-cases',
 			'kpi-overdue',
@@ -632,7 +700,7 @@ describe('the landing page', () => {
 		)
 	})
 
-	it('draws the dashboard case tiles as the board\'s rows: title, number, one line, no chevron', () => {
+	it("draws the dashboard case tiles as the board's rows: title, number, one line, no chevron", () => {
 		// DqDashboard: Vastgelopen zaken, Zaken die u volgt and Recent geopend
 		// are rows of the case title, its number and a muted trailing line, without a
 		// chevron, and their View all sits in the card header.
@@ -663,45 +731,71 @@ describe('the landing page', () => {
 			// The line is the row's trailing text, which wraps under the number at
 			// the row's start as the board draws it, not a second meta line.
 			expect(rows.content.text).toBeUndefined()
-			expect(rows.content.trailing).toEqual(text === undefined ? undefined : [text])
+			expect(rows.content.trailing).toEqual(
+				text === undefined ? undefined : [text],
+			)
 			// The header link opens the list the table's View all opened.
-			const layout = dashboard.config.layout.find((entry) => entry.widgetId === id)
+			const layout = dashboard.config.layout.find(
+				(entry) => entry.widgetId === id,
+			)
 			const { name, ...rest } = table.content.viewAllRoute
 			// Under the title, where the board draws "Alles bekijken".
-			expect(layout.headerLink).toEqual({ label: 'View all', route: name, ...rest, placement: 'title' })
+			expect(layout.headerLink).toEqual({
+				label: 'View all',
+				route: name,
+				...rest,
+				placement: 'title',
+			})
 			// Three rows in a card the board's height (376px: five grid rows).
 			expect(layout.gridHeight, id).toBe(5)
 		}
 		// Zaken die u volgt and Recent geopend also end with "Alles bekijken"
 		// under the rows, as the board draws them (record-list-footer-link).
 		for (const id of ['favourite-cases', 'recent-cases']) {
-			const { name, ...rest } = tile(before.config.widgets, id).content.viewAllRoute
-			expect(tile(dashboard.config.widgets, id).content.footerLink, id).toEqual({ label: 'View all', route: name, ...rest })
+			const { name, ...rest } = tile(before.config.widgets, id).content
+				.viewAllRoute
+			expect(
+				tile(dashboard.config.widgets, id).content.footerLink,
+				id,
+			).toEqual({ label: 'View all', route: name, ...rest })
 		}
-		expect(tile(dashboard.config.widgets, 'stalled-cases').content.footerLink).toBeUndefined()
+		expect(
+			tile(dashboard.config.widgets, 'stalled-cases').content.footerLink,
+		).toBeUndefined()
 		const stalled = tile(dashboard.config.widgets, 'stalled-cases').content
 		expect(stalled.extend).toEqual(['calculations'])
 		expect(stalled.sort).toEqual({ field: 'lastActivityAt', dir: 'asc' })
 		// The info line under the grid is a line, not a card (DqDashboard).
-		const note = dashboard.config.layout.find((entry) => entry.widgetId === 'layout-note')
+		const note = dashboard.config.layout.find(
+			(entry) => entry.widgetId === 'layout-note',
+		)
 		expect(note).toMatchObject({ borderless: true, sizeToContent: true })
-		expect(tile(dashboard.config.widgets, 'recent-cases').content.lensReasonTexts)
-			.toEqual(tile(before.config.widgets, 'recent-cases').content.lensReasonTexts)
+		expect(
+			tile(dashboard.config.widgets, 'recent-cases').content.lensReasonTexts,
+		).toEqual(
+			tile(before.config.widgets, 'recent-cases').content.lensReasonTexts,
+		)
 	})
 
-	it('names the dashboard\'s month and who it covers in the description, as the board does', () => {
+	it("names the dashboard's month and who it covers in the description, as the board does", () => {
 		// DqDashboard: "Hoe het team ervoor staat · oktober 2026, alle teams
 		// waar u in zit". `{dateRange}` reads the dashboard's date range as a
 		// period (nextcloud-vue description-period-from-date-range), so the
 		// range must open on a calendar month preset.
 		const dashboard = page(builtSimple, 'Dashboard')
-		expect(dashboard.config.description).toBe('How the team is doing · {dateRange}, all teams you are in')
+		expect(dashboard.config.description).toBe(
+			'How the team is doing · {dateRange}, all teams you are in',
+		)
 		const range = dashboard.config.dateRange
 		expect(range.enabled).toBe(true)
-		const preset = range.presets.find((entry) => entry.id === range.default.preset)
+		const preset = range.presets.find(
+			(entry) => entry.id === range.default.preset,
+		)
 		expect(preset.period).toBe('month')
 		const nl = readJson('l10n', 'source', 'nl.json').translations
-		expect(nl[dashboard.config.description]).toBe('Hoe het team ervoor staat · {dateRange}, alle teams waar u in zit')
+		expect(nl[dashboard.config.description]).toBe(
+			'Hoe het team ervoor staat · {dateRange}, alle teams waar je in zit',
+		)
 	})
 
 	it('rules above the first case row as well, as the boards draw their case lists', () => {
@@ -710,15 +804,22 @@ describe('the landing page', () => {
 		// (nextcloud-vue record-list ruleAbove).
 		const dashboard = page(builtSimple, 'Dashboard').config.widgets
 		for (const id of ['stalled-cases', 'favourite-cases', 'recent-cases']) {
-			expect(dashboard.find((item) => item.id === id).content.ruleAbove, id).toBe(true)
+			expect(
+				dashboard.find((item) => item.id === id).content.ruleAbove,
+				id,
+			).toBe(true)
 		}
 		expect(widget('followed-cases').content.ruleAbove).toBe(true)
 		expect(widget('stalled-cases').content.ruleAbove).toBe(true)
 		// DqMyWork Verder werken too (design-system #393).
 		expect(widget('simple-continue').content.ruleAbove).toBe(true)
 		// The status pills take their status type's colour (DqMyWork "In behandeling" purple).
-		expect(widget('simple-continue').content.pill.colorField).toBe('status.colour')
-		expect(widget('followed-cases').content.pill.colorField).toBe('status.colour')
+		expect(widget('simple-continue').content.pill.colorField).toBe(
+			'status.colour',
+		)
+		expect(widget('followed-cases').content.pill.colorField).toBe(
+			'status.colour',
+		)
 		// DqMyTeam Wachtrij van uw team too.
 		expect(widget('your-teams-queue').content.ruleAbove).toBe(true)
 		// DqMyTeam "Oppakken" is the outlined row action (nextcloud-vue 24t1o opt-in).
@@ -815,9 +916,15 @@ describe('the landing page', () => {
 		expect(simple.slots?.['widget-simple-first-today']).toBeUndefined()
 		expect(registrySource).not.toContain('FirstTodayWidget')
 		const open = card.content.actions.find((action) => action.primary === true)
-		expect(open.route).toEqual({ name: 'CaseDetail', params: { id: '@subject.id' } })
+		expect(open.route).toEqual({
+			name: 'CaseDetail',
+			params: { id: '@subject.id' },
+		})
 		expect(card.content.visibleWhen.source.order).toEqual({ deadline: 'asc' })
-		expect(card.content.visibleWhen.source.filter).toHaveProperty(['deadline[lt]'], '@today+1d')
+		expect(card.content.visibleWhen.source.filter).toHaveProperty(
+			['deadline[lt]'],
+			'@today+1d',
+		)
 	})
 
 	it('places every widget of every grid, and no two cards of one grid overlap', () => {
@@ -953,12 +1060,14 @@ describe('the landing page', () => {
 	// stands in for, so the pill reads as that entry.
 	it('draws each view link with the icon of the menu entry it replaces', () => {
 		const entries = []
-		const walk = (items) => (items ?? []).forEach((entry) => {
-			entries.push(entry)
-			walk(entry.children)
-		})
+		const walk = (items) =>
+			(items ?? []).forEach((entry) => {
+				entries.push(entry)
+				walk(entry.children)
+			})
 		walk(builtFull.menu)
-		const menuIcon = (route) => entries.find((entry) => entry.route === route && entry.icon)?.icon
+		const menuIcon = (route) =>
+			entries.find((entry) => entry.route === route && entry.icon)?.icon
 		for (const link of simple.config.viewLinks) {
 			expect(link.icon, link.label).toBeTruthy()
 			// A link to a saved view (an object route) replaces no menu entry by
@@ -1030,7 +1139,9 @@ describe('the case type list', () => {
 		// in no catalogue, so the library drew it as written.
 		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		// DqCaseTypes: "14 zaaktypen · 9 meegeleverd, 5 eigen".
-		expect(nl[list.config.headerMeta]).toBe('{total} zaaktypen · {count:shipped} meegeleverd, {count:own} eigen')
+		expect(nl[list.config.headerMeta]).toBe(
+			'{total} zaaktypen · {count:shipped} meegeleverd, {count:own} eigen',
+		)
 		// DqCaseTypes draws the field as "Zoek een zaaktype".
 		expect(nl[list.config.searchPlaceholder]).toBe('Zoek een zaaktype')
 	})
@@ -1038,8 +1149,16 @@ describe('the case type list', () => {
 	it('counts the shipped and the own case types, current versions only, for the header line', () => {
 		const current = { supersededBy: { isnull: true } }
 		expect(list.config.headerMetaCounts).toEqual({
-			shipped: { register: 'dossiq', schema: 'caseType', filter: { ...current, '@self': { owner: '__system__' } } },
-			own: { register: 'dossiq', schema: 'caseType', filter: { ...current, '@self[owner][ne]': '__system__' } },
+			shipped: {
+				register: 'dossiq',
+				schema: 'caseType',
+				filter: { ...current, '@self': { owner: '__system__' } },
+			},
+			own: {
+				register: 'dossiq',
+				schema: 'caseType',
+				filter: { ...current, '@self[owner][ne]': '__system__' },
+			},
 		})
 	})
 
@@ -1058,7 +1177,11 @@ describe('the case type list', () => {
 			own: {
 				self: true,
 				counts: {
-					openCases: { register: 'dossiq', schema: 'case', where: { caseType: '@self.id', isFinalStatus: false } },
+					openCases: {
+						register: 'dossiq',
+						schema: 'case',
+						where: { caseType: '@self.id', isFinalStatus: false },
+					},
 				},
 			},
 		})

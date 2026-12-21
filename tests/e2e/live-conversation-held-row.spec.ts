@@ -71,15 +71,23 @@ test.describe('A held conversation on the case', () => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
 
-		const res = await api.get('/index.php/apps/dossiq/api/conversations/availability', { headers: OCS })
+		const res = await api.get(
+			'/index.php/apps/dossiq/api/conversations/availability',
+			{ headers: OCS },
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		talk = (await res.json())?.available === true
 
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -115,8 +123,13 @@ test.describe('A held conversation on the case', () => {
 	})
 
 	// @e2e case-management::a-held-conversation-reads-as-the-board-draws-it
-	test('the row reads the moment, the people and the minutes', async ({ page }) => {
-		test.skip(!talk, 'Talk is not installed here: the card shows no records without it')
+	test('the row reads the moment, the people and the minutes', async ({
+		page,
+	}) => {
+		test.skip(
+			!talk,
+			'Talk is not installed here: the card shows no records without it',
+		)
 
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		const panel = await openCasePanel(page, 'conversations')
@@ -131,9 +144,16 @@ test.describe('A held conversation on the case', () => {
 		await expect(row.locator('.case-conversations__meta')).toHaveText(
 			'4 okt, 10:30 tot 10:42 · Pieter Jansen en Sanne de Vries · 12 minuten',
 		)
-		const subjectBox = await row.locator('.case-conversations__subject').boundingBox()
+		const subjectBox = await row
+			.locator('.case-conversations__subject')
+			.boundingBox()
 		const metaBox = await row.locator('.case-conversations__meta').boundingBox()
-		expect(subjectBox && metaBox && metaBox.y >= subjectBox.y + subjectBox.height - 1, 'the line sits under the subject').toBeTruthy()
+		expect(
+			subjectBox
+				&& metaBox
+				&& metaBox.y >= subjectBox.y + subjectBox.height - 1,
+			'the line sits under the subject',
+		).toBeTruthy()
 
 		// The status pill.
 		await expect(row.getByText('Afgelopen', { exact: true })).toBeVisible()
@@ -145,6 +165,9 @@ test.describe('A held conversation on the case', () => {
 		)
 		const listBox = await list.boundingBox()
 		const noteBox = await footnote.boundingBox()
-		expect(listBox && noteBox && noteBox.y >= listBox.y + listBox.height - 1, 'the footnote sits under the list').toBeTruthy()
+		expect(
+			listBox && noteBox && noteBox.y >= listBox.y + listBox.height - 1,
+			'the footnote sits under the list',
+		).toBeTruthy()
 	})
 })

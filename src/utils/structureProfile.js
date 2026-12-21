@@ -107,7 +107,12 @@ export function applyPageOverlay(page, overlay) {
 	patchItems(config, overlay.configPatch || {})
 	appendItems(config, overlay.configAppend || {})
 	orderItems(config, overlay.configOrder || {})
-	return { ...page, ...overlayTitle(overlay), config, ...overlaySlots(page, overlay) }
+	return {
+		...page,
+		...overlayTitle(overlay),
+		config,
+		...overlaySlots(page, overlay),
+	}
 }
 
 /**
@@ -362,7 +367,11 @@ export function buildProfiledManifest(
 	context = {},
 ) {
 	const file = profileFile || {}
-	const builtPages = buildManifest(profiledBase(base, file), fragments, profileLayout(file))
+	const builtPages = buildManifest(
+		profiledBase(base, file),
+		fragments,
+		profileLayout(file),
+	)
 	const built = withNav(builtPages, profileNav(file, context))
 
 	return withPageOverlays(built, Array.isArray(file.pages) ? file.pages : [])
@@ -400,10 +409,7 @@ function profiledBase(base, file) {
 		...base,
 		// Copies, because buildManifest merges into the entries it is
 		// given and the profile file is a shared module object.
-		menu: [
-			...profileMenu.map((entry) => ({ ...entry })),
-			...(base.menu || []),
-		],
+		menu: [...profileMenu.map((entry) => ({ ...entry })), ...(base.menu || [])],
 	}
 }
 
@@ -535,7 +541,9 @@ function isPlainObject(value) {
  * @return {object[]} The valid entries.
  */
 function overlayMenuEntries(overlay) {
-	return listOf(overlay.menu).filter((entry) => entry && typeof entry.id === 'string')
+	return listOf(overlay.menu).filter(
+		(entry) => entry && typeof entry.id === 'string',
+	)
 }
 
 /**
@@ -561,7 +569,9 @@ function overlayIdLists(file, overlay) {
 	const broughtBack = new Set(overlayMenuEntries(overlay).map((entry) => entry.id))
 	const out = {}
 	for (const key of OVERLAY_ID_LISTS) {
-		const own = listOf(file[key]).filter((id) => key === 'integrationsSection' || !broughtBack.has(id))
+		const own = listOf(file[key]).filter(
+			(id) => key === 'integrationsSection' || !broughtBack.has(id),
+		)
 		const added = listOf(overlay[key]).filter((id) => !own.includes(id))
 		if (file[key] !== undefined || added.length > 0) {
 			out[key] = [...own, ...added]
@@ -595,5 +605,7 @@ function overlayObjects(file, overlay) {
  * @return {object} `{ pages }` or an empty object.
  */
 function overlayPagesOf(file, overlay) {
-	return listOf(overlay.pages).length > 0 ? { pages: [...listOf(file.pages), ...listOf(overlay.pages)] } : {}
+	return listOf(overlay.pages).length > 0
+		? { pages: [...listOf(file.pages), ...listOf(overlay.pages)] }
+		: {}
 }

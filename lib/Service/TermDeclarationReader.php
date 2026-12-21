@@ -77,6 +77,7 @@ class TermDeclarationReader {
 	 * @param CaseTypeResolverInterface|null $types The statuses a derived case type inherits from its parent.
 	 * @param IUserSession|null $userSession Who reads, so a kept row is only handed to the same reader.
 	 * @param bool $keepsReads Keep case type rows for the rest of the request; off in a CLI process.
+	 * @param SystemOperation $systemOperation Says whether OpenRegister's system operation is running.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -84,6 +85,7 @@ class TermDeclarationReader {
 		private readonly ?CaseTypeResolverInterface $types = null,
 		private readonly ?IUserSession $userSession = null,
 		private readonly bool $keepsReads = PHP_SAPI !== 'cli',
+		private readonly SystemOperation $systemOperation = new SystemOperation(),
 	) {
 	}//end __construct()
 
@@ -450,7 +452,7 @@ class TermDeclarationReader {
 
 		// Stored values: every declaration read here is a duration, a date, a
 		// number, a flag or a uuid, none of which the render changes.
-		$row = $this->findRow(schemaKey: 'case_type_schema', id: $caseTypeId, rendered: false);
+		$row = $this->findStoredRow(schemaKey: 'case_type_schema', id: $caseTypeId);
 		// A CLI process (cron, occ) runs for minutes and sees other processes'
 		// writes, and a miss may be created later in the same run: neither is kept.
 		if ($row !== [] && $this->keepsReads === true) {
@@ -468,7 +470,7 @@ class TermDeclarationReader {
 	private function readerKey(): string {
 		$uid = (string)($this->userSession?->getUser()?->getUID() ?? '');
 		$system = '0';
-		if ((new SystemOperation())->isActive() === true) {
+		if ($this->systemOperation->isActive() === true) {
 			$system = '1';
 		}
 
@@ -476,15 +478,57 @@ class TermDeclarationReader {
 	}//end readerKey()
 
 	/**
-	 * Read one row of a configured schema by id.
+	 * Read one row of a configured schema by id, rendered.
 	 *
 	 * @param string $schemaKey The app-config key naming the schema.
 	 * @param string $id The row's UUID.
-	 * @param bool $rendered False reads the stored row without OpenRegister's render.
 	 *
 	 * @return array<string, mixed> The row, empty when unresolvable.
 	 */
-	private function findRow(string $schemaKey, string $id, bool $rendered = true): array {
+	private function findRow(string $schemaKey, string $id): array {
+		return $this->readRow(
+			schemaKey: $schemaKey,
+			id: $id,
+			finder: fn (object $service, int|string $register, int|string $schema): ?array => $this->findObjectAsArray(
+				objectService: $service,
+				register: $register,
+				schema: $schema,
+				id: $id
+			),
+		);
+	}//end findRow()
+
+	/**
+	 * Read one row without OpenRegister's render.
+	 *
+	 * @param string $schemaKey The app-config key naming the schema.
+	 * @param string $id The row's UUID.
+	 *
+	 * @return array<string, mixed> The stored row, empty when unresolvable.
+	 */
+	private function findStoredRow(string $schemaKey, string $id): array {
+		return $this->readRow(
+			schemaKey: $schemaKey,
+			id: $id,
+			finder: fn (object $service, int|string $register, int|string $schema): ?array => $this->findStoredObjectAsArray(
+				objectService: $service,
+				register: $register,
+				schema: $schema,
+				id: $id
+			),
+		);
+	}//end findStoredRow()
+
+	/**
+	 * Read one row through a finder.
+	 *
+	 * @param string $schemaKey The app-config key naming the schema.
+	 * @param string $id The row's UUID.
+	 * @param callable $finder Receives the object service, register and schema; returns the row or null.
+	 *
+	 * @return array<string, mixed> The row, empty when unresolvable.
+	 */
+	private function readRow(string $schemaKey, string $id, callable $finder): array {
 		$source = $this->configuredSource(schemaKey: $schemaKey, id: $id);
 		if ($source === null) {
 			return [];
@@ -492,11 +536,7 @@ class TermDeclarationReader {
 
 		[$objectService, $register, $schema] = $source;
 		try {
-			if ($rendered === false) {
-				$row = $this->findStoredObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id);
-			} else {
-				$row = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id);
-			}
+			$row = $finder($objectService, $register, $schema);
 		} catch (\Throwable $e) {
 			// A row that is not there comes back as null from the finder, which
 			// is a read miss and an ordinary answer. Reaching this catch means
@@ -506,5 +546,5 @@ class TermDeclarationReader {
 		}
 
 		return ($row ?? []);
-	}//end findRow()
+	}//end readRow()
 }//end class

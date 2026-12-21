@@ -13,7 +13,9 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((entry) => entry.id === 'Organisations')
 
 describe('the organisations list sort', () => {
@@ -23,7 +25,9 @@ describe('the organisations list sort', () => {
 	})
 
 	it('sorts by a column the list draws and lets people sort', () => {
-		const column = page.config.columns.find((entry) => entry.key === page.config.sortKey)
+		const column = page.config.columns.find(
+			(entry) => entry.key === page.config.sortKey,
+		)
 		expect(column).toBeDefined()
 		expect(column.sortable).not.toBe(false)
 	})

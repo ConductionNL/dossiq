@@ -62,7 +62,8 @@ function statusPill(page: Page): Locator {
  * @return The row's value cell.
  */
 function factValue(page: Page, card: RegExp, label: RegExp): Locator {
-	return page.locator('.cn-widget-wrapper, .cn-detail-page__side-card, section, aside')
+	return page
+		.locator('.cn-widget-wrapper, .cn-detail-page__side-card, section, aside')
 		.filter({ has: page.getByRole('heading', { name: card }) })
 		.locator('.cn-facts-widget__row')
 		.filter({ has: page.locator('.cn-facts-widget__label', { hasText: label }) })
@@ -75,7 +76,10 @@ test.describe('The case type page names its version and counts its running cases
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		profileBefore = await pinMenuStructure(api, token, 'simple')
@@ -88,28 +92,40 @@ test.describe('The case type page names its version and counts its running cases
 	})
 
 	// @e2e case-types::a-draft-fifth-version
-	test('a draft fifth version reads "Version 5 draft" in amber', async ({ page }) => {
+	test('a draft fifth version reads "Version 5 draft" in amber', async ({
+		page,
+	}) => {
 		await createObject(api, token, 'caseType', {
 			title: DRAFT,
 			identifier: `${RUN_PREFIX.toLowerCase()}-version-pill`,
-			description: 'Throwaway caseType for case-type-version-pill-and-running-cases.',
+			description:
+				'Throwaway caseType for case-type-version-pill-and-running-cases.',
 			isDraft: true,
 			version: 5,
 		})
 		await openCaseTypeTab(page, DRAFT, /^(Overview|Overzicht)/)
 		const pill = statusPill(page)
-		await expect(pill).toHaveText(/^\s*(Version 5 draft|Versie 5 concept)\s*$/, { timeout: 30_000 })
+		await expect(pill).toHaveText(/^\s*(Version 5 draft|Versie 5 concept)\s*$/, {
+			timeout: 30_000,
+		})
 		await expect(pill).toHaveClass(/cn-status-badge--warning/)
 		await expect(pill).not.toHaveText(/(published|gepubliceerd)/)
 	})
 
 	// @e2e case-types::a-permit-case-type-with-43-open-cases
-	test('the Data card counts the running cases and leaves the closed one out', async ({ page }) => {
+	test('the Data card counts the running cases and leaves the closed one out', async ({
+		page,
+	}) => {
 		const sm = await seedStateMachine(api, token)
-		const result = trackCreatedObject('resultType', objectId(await createObject(api, token, 'resultType', {
-			name: `${RUN_PREFIX} Verleend`,
-			caseType: sm.caseTypeId,
-		})))
+		const result = trackCreatedObject(
+			'resultType',
+			objectId(
+				await createObject(api, token, 'resultType', {
+					name: `${RUN_PREFIX} Verleend`,
+					caseType: sm.caseTypeId,
+				}),
+			),
+		)
 		for (let i = 1; i <= 3; i++) {
 			await seedCase(api, token, {
 				title: `${RUN_PREFIX} Lopende vergunning ${i}`,
@@ -126,10 +142,17 @@ test.describe('The case type page names its version and counts its running cases
 
 		await openCaseTypeTab(page, sm.caseTypeTitle, /^(Overview|Overzicht)/)
 		// A published version: the pill says so, in the success tone.
-		await expect(statusPill(page)).toHaveText(/^\s*(Version 1 published|Versie 1 gepubliceerd)\s*$/, { timeout: 30_000 })
+		await expect(statusPill(page)).toHaveText(
+			/^\s*(Version 1 published|Versie 1 gepubliceerd)\s*$/,
+			{ timeout: 30_000 },
+		)
 		await expect(statusPill(page)).toHaveClass(/cn-status-badge--success/)
 
-		const running = factValue(page, /^(Data|Gegevens)$/, /^(Running cases|Lopende zaken)$/)
+		const running = factValue(
+			page,
+			/^(Data|Gegevens)$/,
+			/^(Running cases|Lopende zaken)$/,
+		)
 		await expect(running).toHaveText(/^\s*3\s*$/, { timeout: 30_000 })
 	})
 })

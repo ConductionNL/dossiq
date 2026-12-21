@@ -20,7 +20,11 @@
 		testid="grant-settle"
 		:submitLabel="t('dossiq', 'Settle')"
 		:loading="loading"
-		:empty="settlements.length === 0 ? t('dossiq', 'This case has no settlement to determine.') : ''"
+		:empty="
+			settlements.length === 0
+				? t('dossiq', 'This case has no settlement to determine.')
+				: ''
+		"
 		:error="error"
 		:canSubmit="canSettle"
 		:saving="saving"
@@ -43,7 +47,14 @@
 			type="number"
 			@update:modelValue="(value) => setFigure(figure.name, value)" />
 		<template #note>
-			{{ settlements.length === 0 ? '' : t('dossiq', 'When the advances exceed the settled amount, a recovery is proposed to the manager.') }}
+			{{
+				settlements.length === 0
+					? ''
+					: t(
+							'dossiq',
+							'When the advances exceed the settled amount, a recovery is proposed to the manager.',
+						)
+			}}
 		</template>
 		<template #icon>
 			<ScaleBalance :size="20" />
@@ -100,14 +111,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		settlements() {
-			return this.executions.flatMap((execution) => (Array.isArray(execution.settlements) ? execution.settlements : [])
-				.filter((row) => row.status !== 'determined')
-				.map((row) => ({
-					...row,
-					grant: executionLabel(execution),
-					grantedAmount: execution.grantedAmount ?? null,
-					advancesPaid: execution.advancesPaid ?? null,
-				})))
+			return this.executions.flatMap((execution) =>
+				(Array.isArray(execution.settlements) ? execution.settlements : [])
+					.filter((row) => row.status !== 'determined')
+					.map((row) => ({
+						...row,
+						grant: executionLabel(execution),
+						grantedAmount: execution.grantedAmount ?? null,
+						advancesPaid: execution.advancesPaid ?? null,
+					})),
+			)
 		},
 
 		/**
@@ -120,7 +133,10 @@ export default {
 		settlementOptions() {
 			return this.settlements.map((row) => {
 				const costs = formatAmount(row.actualCostTotal)
-				return { id: row.id, label: costs === '' ? row.grant : `${row.grant} · ${costs}` }
+				return {
+					id: row.id,
+					label: costs === '' ? row.grant : `${row.grant} · ${costs}`,
+				}
 			})
 		},
 
@@ -132,7 +148,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		selected() {
-			return this.settlements.find((row) => row.id === this.settlementId) ?? null
+			return (
+				this.settlements.find((row) => row.id === this.settlementId) ?? null
+			)
 		},
 
 		/**
@@ -143,8 +161,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		canSettle() {
-			return this.selected !== null
-				&& Object.values(this.figures).every((value) => String(value).trim() !== '' && Number(value) >= 0)
+			return (
+				this.selected !== null
+				&& Object.values(this.figures).every(
+					(value) => String(value).trim() !== '' && Number(value) >= 0,
+				)
+			)
 		},
 	},
 
@@ -226,9 +248,15 @@ export default {
 			const settled = formatAmount(data?.determination?.determinedAmount)
 			const recovery = formatAmount(data?.terugvordering?.amount)
 			if (recovery !== '') {
-				return t('dossiq', 'Grant settled at {settled}. A recovery of {recovery} is proposed to the manager.', { settled, recovery })
+				return t(
+					'dossiq',
+					'Grant settled at {settled}. A recovery of {recovery} is proposed to the manager.',
+					{ settled, recovery },
+				)
 			}
-			return settled === '' ? t('dossiq', 'Grant settled.') : t('dossiq', 'Grant settled at {settled}.', { settled })
+			return settled === ''
+				? t('dossiq', 'Grant settled.')
+				: t('dossiq', 'Grant settled at {settled}.', { settled })
 		},
 	},
 }

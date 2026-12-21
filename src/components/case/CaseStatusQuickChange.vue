@@ -1,10 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<span
-		class="dq-status-quick"
-		data-testid="case-status-quick"
-		@click.stop>
+	<span class="dq-status-quick" data-testid="case-status-quick" @click.stop>
 		<CnCellRenderer
 			:value="value"
 			:row="row"
@@ -27,12 +24,13 @@
 			<NcActionText v-if="loading" data-testid="case-status-quick-loading">
 				{{ t('dossiq', 'Loading the statuses…') }}
 			</NcActionText>
-			<NcActionText v-else-if="loadError !== ''" data-testid="case-status-quick-error">
+			<NcActionText
+				v-else-if="loadError !== ''"
+				data-testid="case-status-quick-error">
 				{{ loadError }}
 			</NcActionText>
 			<template v-else-if="pending !== null">
-				<NcActionCaption
-					:name="t('dossiq', 'Close with which result?')" />
+				<NcActionCaption :name="t('dossiq', 'Close with which result?')" />
 				<NcActionButton
 					v-for="result in pending.resultTypes"
 					:key="result.id"
@@ -73,7 +71,12 @@
 				<NcActionText
 					v-if="loaded && choices.length === 0"
 					data-testid="case-status-quick-none">
-					{{ t('dossiq', 'This case cannot move to another status from here.') }}
+					{{
+						t(
+							'dossiq',
+							'This case cannot move to another status from here.',
+						)
+					}}
 				</NcActionText>
 			</template>
 		</NcActions>
@@ -156,10 +159,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		caseId() {
 			return quickStatusCaseId(this.row)
 		},
 
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		statusId() {
 			const value = this.value
 			if (value && typeof value === 'object') {
@@ -168,11 +177,17 @@ export default {
 			return String(value ?? '')
 		},
 
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		currentName() {
 			const name = String(this.formatted ?? '')
 			return name !== '' ? name : t('dossiq', 'Current status')
 		},
 
+		/**
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		badgeProps() {
 			return this.resolve ? { resolve: this.resolve } : {}
 		},
@@ -186,22 +201,33 @@ export default {
 		 *
 		 * @param {object} choice The choice.
 		 * @return {boolean} True for a closing move with results to pick from.
+		 * @spec openspec/specs/case-management/spec.md
 		 */
 		needsResult(choice) {
 			return choice.closesCase === true && choice.resultTypes.length > 0
 		},
 
-		/** Ask the engine what is on offer, each time the menu opens. */
+		/**
+		 * Ask the engine what is on offer, each time the menu opens.
+		 *
+		 * @spec openspec/specs/case-management/spec.md
+		 */
 		async load() {
 			this.pending = null
 			this.loading = true
 			this.loadError = ''
 			try {
-				this.choices = await loadQuickStatusChoices(this.caseId, this.statusId)
+				this.choices = await loadQuickStatusChoices(
+					this.caseId,
+					this.statusId,
+				)
 				this.loaded = true
 			} catch {
 				this.choices = []
-				this.loadError = t('dossiq', 'The statuses could not be loaded. Try again.')
+				this.loadError = t(
+					'dossiq',
+					'The statuses could not be loaded. Try again.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -212,6 +238,7 @@ export default {
 		 *
 		 * @param {object} choice The choice.
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async choose(choice) {
 			if (this.needsResult(choice)) {
@@ -227,6 +254,7 @@ export default {
 		 * @param {object} choice The choice.
 		 * @param {string} resultTypeId The result, for a closing move.
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async move(choice, resultTypeId) {
 			this.moving = true
@@ -236,10 +264,16 @@ export default {
 				if (warning !== '') {
 					showWarning(warning)
 				}
-				showSuccess(t('dossiq', 'Status changed to {status}.', { status: choice.name }))
+				showSuccess(
+					t('dossiq', 'Status changed to {status}.', {
+						status: choice.name,
+					}),
+				)
 				announceCasesChanged(this.caseId)
 			} catch (error) {
-				showError(error.message || t('dossiq', 'This did not work. Try again.'))
+				showError(
+					error.message || t('dossiq', 'This did not work. Try again.'),
+				)
 			} finally {
 				this.moving = false
 				this.pending = null

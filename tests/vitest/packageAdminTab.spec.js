@@ -20,7 +20,8 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
 		...actual,
-		translatePlural: (app, singular, plural, count) => (count === 1 ? singular : plural).replace(/%n/g, String(count)),
+		translatePlural: (app, singular, plural, count) =>
+			(count === 1 ? singular : plural).replace(/%n/g, String(count)),
 	}
 })
 import PackageAdminTab from '../../src/views/settings/components/PackageAdminTab.vue'
@@ -34,7 +35,12 @@ import {
 } from '../../src/utils/packageAdminTab.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const vth = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/Settings/packages/vth/package.json'), 'utf8'))
+const vth = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib/Settings/packages/vth/package.json'),
+		'utf8',
+	),
+)
 
 const stubs = {
 	CnSettingsSection: {
@@ -70,7 +76,14 @@ describe('the VTH package declares its tab', () => {
 
 describe('what a package tab reads', () => {
 	it('makes one tab per listed package, titled as the package declares', () => {
-		expect(packageTabsOf([{ id: 'vth', title: 'VTH' }, { id: 'woo' }, { title: 'no id' }, null])).toEqual([
+		expect(
+			packageTabsOf([
+				{ id: 'vth', title: 'VTH' },
+				{ id: 'woo' },
+				{ title: 'no id' },
+				null,
+			]),
+		).toEqual([
 			{ id: 'vth', label: 'VTH' },
 			{ id: 'woo', label: 'woo' },
 		])
@@ -78,10 +91,18 @@ describe('what a package tab reads', () => {
 	})
 
 	it('opens case types and flows in their own editor, and fee rules and connections where they are kept', () => {
-		expect(packageItemUrl('caseTypes', 'ct 1')).toBe('/index.php/apps/dossiq/settings/case-types/ct%201')
-		expect(packageItemUrl('flows', 'fl-1')).toBe('/index.php/apps/dossiq/flows/fl-1')
-		expect(packageItemUrl('feeRules', 'f')).toBe('/index.php/apps/shillinq/overheid/fee-schedules')
-		expect(packageItemUrl('connections', 'c')).toBe('/index.php/apps/dossiq/settings/integrations')
+		expect(packageItemUrl('caseTypes', 'ct 1')).toBe(
+			'/index.php/apps/dossiq/settings/case-types/ct%201',
+		)
+		expect(packageItemUrl('flows', 'fl-1')).toBe(
+			'/index.php/apps/dossiq/flows/fl-1',
+		)
+		expect(packageItemUrl('feeRules', 'f')).toBe(
+			'/index.php/apps/shillinq/overheid/fee-schedules',
+		)
+		expect(packageItemUrl('connections', 'c')).toBe(
+			'/index.php/apps/dossiq/settings/integrations',
+		)
 		expect(packageItemUrl('templates', 't')).toBe('')
 		expect(packageItemUrl('checklists', 'k')).toBe('')
 		expect(packageItemUrl('constructor', 'k')).toBe('')
@@ -89,9 +110,20 @@ describe('what a package tab reads', () => {
 	})
 
 	it('names each list and each status', () => {
-		expect(PACKAGE_LISTS.map(packageListLabel)).toEqual(['Case types', 'Flows', 'Fee rules', 'Templates', 'Connections', 'Inspection checklists'])
+		expect(PACKAGE_LISTS.map(packageListLabel)).toEqual([
+			'Case types',
+			'Flows',
+			'Fee rules',
+			'Templates',
+			'Connections',
+			'Inspection checklists',
+		])
 		expect(packageListLabel('other')).toBe('other')
-		expect(['draft', 'published', 'active', 'paused', undefined].map(packageItemStatus)).toEqual(['Draft', 'Published', 'Active', 'paused', ''])
+		expect(
+			['draft', 'published', 'active', 'paused', undefined].map(
+				packageItemStatus,
+			),
+		).toEqual(['Draft', 'Published', 'Active', 'paused', ''])
 	})
 })
 
@@ -99,7 +131,11 @@ describe('the package tab', () => {
 	it('draws one card with a row per declared list: its count and its draft or published state', () => {
 		const wrapper = mount(PackageAdminTab, { props: { pkg }, global: { stubs } })
 
-		expect(wrapper.findAll('section').map((section) => section.attributes('data-name'))).toEqual(['Installed by VTH 1.4.0'])
+		expect(
+			wrapper
+				.findAll('section')
+				.map((section) => section.attributes('data-name')),
+		).toEqual(['Installed by VTH 1.4.0'])
 		const rows = wrapper.findAll('tr.dq-package-tab__row')
 		expect(rows.map((row) => row.attributes('data-testid'))).toEqual([
 			'package-list-caseTypes',
@@ -107,11 +143,17 @@ describe('the package tab', () => {
 			'package-list-templates',
 			'package-list-checklists',
 		])
-		const cells = (row) => row.findAll('td').slice(0, 3).map((cell) => cell.text())
+		const cells = (row) =>
+			row
+				.findAll('td')
+				.slice(0, 3)
+				.map((cell) => cell.text())
 		expect(cells(rows[0])).toEqual(['Case types', '1', ''])
 		expect(cells(rows[1])).toEqual(['Flows', '2', '1 published · 1 draft'])
 		expect(cells(rows[2])).toEqual(['Templates', '0', 'Nothing loaded'])
-		expect(rows[2].find('[data-testid="package-open-templates"]').exists()).toBe(false)
+		expect(rows[2].find('[data-testid="package-open-templates"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.findAll('[data-testid^="package-item-"]')).toHaveLength(0)
 	})
 
@@ -123,13 +165,26 @@ describe('the package tab', () => {
 		await open.trigger('click')
 		expect(open.attributes('aria-expanded')).toBe('true')
 		const flows = wrapper.findAll('[data-testid="package-item-flows"]')
-		expect(flows.map((row) => row.text())).toEqual(['HandhavingstrajectPublished', 'fl-2Draft'])
-		expect(flows[0].find('a').attributes('href')).toBe('/index.php/apps/dossiq/flows/fl-1')
+		expect(flows.map((row) => row.text())).toEqual([
+			'HandhavingstrajectPublished',
+			'fl-2Draft',
+		])
+		expect(flows[0].find('a').attributes('href')).toBe(
+			'/index.php/apps/dossiq/flows/fl-1',
+		)
 
 		await wrapper.find('[data-testid="package-open-caseTypes"]').trigger('click')
-		expect(wrapper.find('[data-testid="package-item-caseTypes"] a').attributes('href')).toBe('/index.php/apps/dossiq/settings/case-types/ct-1')
-		await wrapper.find('[data-testid="package-open-checklists"]').trigger('click')
-		expect(wrapper.find('[data-testid="package-item-checklists"] a').exists()).toBe(false)
+		expect(
+			wrapper
+				.find('[data-testid="package-item-caseTypes"] a')
+				.attributes('href'),
+		).toBe('/index.php/apps/dossiq/settings/case-types/ct-1')
+		await wrapper
+			.find('[data-testid="package-open-checklists"]')
+			.trigger('click')
+		expect(
+			wrapper.find('[data-testid="package-item-checklists"] a').exists(),
+		).toBe(false)
 
 		await open.trigger('click')
 		expect(wrapper.findAll('[data-testid="package-item-flows"]')).toHaveLength(0)
@@ -139,11 +194,20 @@ describe('the package tab', () => {
 		expect(packageListState([])).toBe('Nothing loaded')
 		expect(packageListState(undefined)).toBe('Nothing loaded')
 		expect(packageListState([{ status: 'active' }, { status: '' }])).toBe('')
-		expect(packageListState([{ status: 'published' }, { status: 'draft' }, { status: 'draft' }])).toBe('1 published · 2 drafts')
+		expect(
+			packageListState([
+				{ status: 'published' },
+				{ status: 'draft' },
+				{ status: 'draft' },
+			]),
+		).toBe('1 published · 2 drafts')
 	})
 
 	it('draws nothing for a package that lists nothing', () => {
-		const wrapper = mount(PackageAdminTab, { props: { pkg: { id: 'x', title: 'X' } }, global: { stubs } })
+		const wrapper = mount(PackageAdminTab, {
+			props: { pkg: { id: 'x', title: 'X' } },
+			global: { stubs },
+		})
 		expect(wrapper.findAll('section')).toHaveLength(0)
 	})
 })

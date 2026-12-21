@@ -93,8 +93,6 @@ class EditShare {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @psalm-suppress UndefinedClass OpenRegister is an optional dependency; a missing class is caught below.
-	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */

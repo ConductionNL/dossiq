@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Listener\Support\NamesTheActor;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCA\Dossiq\Service\Intake\SpecialCategoryClassification;
@@ -69,7 +69,7 @@ class SpecialCategoryProcessingLogListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param TenantAuditTrailServiceInterface  $auditTrail   The processing log.
+	 * @param TenantAuditLogServiceInterface  $auditTrail   The processing log.
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Tells a case from other objects.
 	 * @param IUserSession                      $userSession  Who made the save.
 	 * @param LoggerInterface                   $logger       For a row that could not be written.
@@ -77,7 +77,7 @@ class SpecialCategoryProcessingLogListener implements IEventListener {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly TenantAuditTrailServiceInterface $auditTrail,
+		private readonly TenantAuditLogServiceInterface $auditTrail,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,

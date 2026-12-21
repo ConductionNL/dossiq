@@ -114,4 +114,3 @@ describe('Sub-case confidentiality', () => {
 		expect(saved.confidentiality).toBe('geheim')
 	})
 })
-

@@ -17,15 +17,21 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.filter((name) => name.endsWith('.json'))
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
-function caseDetail (file) {
-  return buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, file)
-	.pages.find((page) => page.id === 'CaseDetail')
+function caseDetail(file) {
+	return buildProfiledManifest(
+		buildManifest,
+		readJson('src', 'manifest.json'),
+		fragments,
+		file,
+	).pages.find((page) => page.id === 'CaseDetail')
 }
 
 describe('the case page names its status once', () => {
@@ -40,6 +46,8 @@ describe('the case page names its status once', () => {
 	it('keeps the status chip in the full profile, which draws no pills', () => {
 		const page = caseDetail(null)
 		expect(page.config.statusPill ?? null).toBeNull()
-		expect(page.config.headerFields.map((field) => field.key)).toContain('status')
+		expect(page.config.headerFields.map((field) => field.key)).toContain(
+			'status',
+		)
 	})
 })

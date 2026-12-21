@@ -14,7 +14,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '88-postvak.json'), 'utf8'))
+const file = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '88-postvak.json'), 'utf8'),
+)
 const config = file.pages.find((page) => page.id === 'Postvak').config
 
 describe('DqInbox filter panel', () => {
@@ -24,8 +26,20 @@ describe('DqInbox filter panel', () => {
 
 	it('filters on the channel the endpoint takes, with its labels', () => {
 		const channel = config.sidebar.fields.channel
-		expect(channel).toMatchObject({ facetable: true, inputControl: 'select', enum: ['email', 'portal', 'webform'] })
-		expect(channel.enumLabels).toEqual({ email: 'Email', portal: 'Portal', webform: 'Web form' })
-		expect(Object.keys(config.sidebar.fields).every((key) => key in config.sourceConfig.searchFields)).toBe(true)
+		expect(channel).toMatchObject({
+			facetable: true,
+			inputControl: 'select',
+			enum: ['email', 'portal', 'webform'],
+		})
+		expect(channel.enumLabels).toEqual({
+			email: 'Email',
+			portal: 'Portal',
+			webform: 'Web form',
+		})
+		expect(
+			Object.keys(config.sidebar.fields).every(
+				(key) => key in config.sourceConfig.searchFields,
+			),
+		).toBe(true)
 	})
 })

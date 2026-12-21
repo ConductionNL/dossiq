@@ -20,7 +20,14 @@
 		testid="interim-report-assess"
 		:submitLabel="t('dossiq', 'Assess')"
 		:loading="loading"
-		:empty="reports.length === 0 ? t('dossiq', 'This case has no interim report waiting for an assessment.') : ''"
+		:empty="
+			reports.length === 0
+				? t(
+						'dossiq',
+						'This case has no interim report waiting for an assessment.',
+					)
+				: ''
+		"
 		:error="error"
 		:canSubmit="canAssess"
 		:saving="saving"
@@ -39,7 +46,14 @@
 			:label="t('dossiq', 'Approved amount (optional)')"
 			type="number" />
 		<template #note>
-			{{ reports.length === 0 ? '' : t('dossiq', 'The report is approved with the assessment voldoende (sufficient).') }}
+			{{
+				reports.length === 0
+					? ''
+					: t(
+							'dossiq',
+							'The report is approved with the assessment voldoende (sufficient).',
+						)
+			}}
 		</template>
 		<template #icon>
 			<ClipboardCheckOutline :size="20" />
@@ -82,9 +96,17 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		reports() {
-			return this.executions.flatMap((execution) => (Array.isArray(execution.interimReports) ? execution.interimReports : [])
-				.filter((report) => report.assessed !== true)
-				.map((report) => ({ ...report, grant: executionLabel(execution) })))
+			return this.executions.flatMap((execution) =>
+				(Array.isArray(execution.interimReports)
+					? execution.interimReports
+					: []
+				)
+					.filter((report) => report.assessed !== true)
+					.map((report) => ({
+						...report,
+						grant: executionLabel(execution),
+					})),
+			)
 		},
 
 		/**

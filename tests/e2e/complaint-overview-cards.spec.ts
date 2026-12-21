@@ -52,19 +52,29 @@ async function saveMenuStructure(value: string): Promise<void> {
  * @param page The page.
  * @return The two cards' title locators.
  */
-function priorityAndLocations(page: Page): { priority: Locator, locations: Locator } {
+function priorityAndLocations(page: Page): {
+	priority: Locator
+	locations: Locator
+} {
 	return {
-		priority: page.getByText('The priority follows from the matrix. Override it with a reason.'),
+		priority: page.getByText(
+			'The priority follows from the matrix. Override it with a reason.',
+		),
 		locations: page.getByText('No locations linked to this case yet'),
 	}
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
-	const installed = await occRun(['dossiq:package:install', 'handelsregister-inschrijving'])
+	const installed = await occRun([
+		'dossiq:package:install',
+		'handelsregister-inschrijving',
+	])
 	expect(installed.code, installed.output).toBe(0)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -77,22 +87,33 @@ test.afterAll(async () => {
 })
 
 // @e2e case-page::a-complaint
-test('a complaint shows its hearing date in the Hearing card, without the priority and locations cards', async ({ page }) => {
+test('a complaint shows its hearing date in the Hearing card, without the priority and locations cards', async ({
+	page,
+}) => {
 	test.setTimeout(180_000)
-	const types = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=klacht-behandeling&_limit=2`)
+	const types = await api.get(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=klacht-behandeling&_limit=2`,
+	)
 	expect(types.ok()).toBe(true)
 	const complaintType = String(((await types.json()).results ?? [])[0]?.id ?? '')
 	expect(complaintType, 'the register ships Klacht behandeling').not.toBe('')
 
-	const complaint = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Klacht over de balie`,
-		caseType: complaintType,
-		properties: [
-			{ name: 'hoorgesprekWanneer', value: '2026-12-15' },
-			{ name: 'hoorgesprekSoort', value: 'Telefonisch' },
-		],
-	}))
-	const control = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} Inschrijving`, caseType: CONTROL_TYPE }))
+	const complaint = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Klacht over de balie`,
+			caseType: complaintType,
+			properties: [
+				{ name: 'hoorgesprekWanneer', value: '2026-12-15' },
+				{ name: 'hoorgesprekSoort', value: 'Telefonisch' },
+			],
+		}),
+	)
+	const control = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Inschrijving`,
+			caseType: CONTROL_TYPE,
+		}),
+	)
 
 	// The control draws the priority and locations cards on this layout.
 	await page.goto(`/apps/${REGISTER}/cases/${control}`, PAGE_LOAD)
@@ -103,7 +124,9 @@ test('a complaint shows its hearing date in the Hearing card, without the priori
 
 	await page.goto(`/apps/${REGISTER}/cases/${complaint}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const hearing = page.getByTestId('case-overview-section').filter({ has: page.getByRole('heading', { name: 'Hearing' }) })
+	const hearing = page
+		.getByTestId('case-overview-section')
+		.filter({ has: page.getByRole('heading', { name: 'Hearing' }) })
 	await expect(hearing).toBeVisible({ timeout: 60_000 })
 	await expect(hearing).toContainText('When')
 	await expect(hearing).toContainText('Dec 15, 2026')

@@ -45,7 +45,8 @@ async function saveMenuStructure(value: string): Promise<void> {
  * @return The section.
  */
 function section(page: Page, title: string, text: string): Locator {
-	return page.locator('div')
+	return page
+		.locator('div')
 		.filter({ has: page.getByText(title, { exact: true }) })
 		.filter({ hasText: text })
 		.last()
@@ -63,29 +64,46 @@ function section(page: Page, title: string, text: string): Locator {
  * @param result.output What it printed.
  * @return Whether the set is in place for this spec.
  */
-function installedApartFromSkippedGrants(result: { code: number, output: string }): boolean {
+function installedApartFromSkippedGrants(result: {
+	code: number
+	output: string
+}): boolean {
 	if (result.code === 0) {
 		return true
 	}
 	// The suite's occ runs with colour on; the colour codes wrap each problem line.
 	const colour = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
-	const problems = result.output.split('\n')
+	const problems = result.output
+		.split('\n')
 		.map((line) => line.replace(colour, '').trim())
-		.filter((line) => /^(Refused|Not written|File refused|Not on the instance|Written but not kept):/.test(line))
-	const skippedGrant = /^Not on the instance: sub-admin \S+ \/ \S+: not granted, the group exists and this set did not create it$/
+		.filter((line) =>
+			/^(Refused|Not written|File refused|Not on the instance|Written but not kept):/.test(
+				line,
+			),
+		)
+	const skippedGrant =
+		/^Not on the instance: sub-admin \S+ \/ \S+: not granted, the group exists and this set did not create it$/
 	return problems.length > 0 && problems.every((line) => skippedGrant.test(line))
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(600_000)
 	// The set finds its case types on what these packages ship.
-	const packages = await occRun(['dossiq:package:install', 'bezwaar-beroep', 'handelsregister-inschrijving', 'handelsregister-mutaties', 'handelsregister-kwaliteit'])
+	const packages = await occRun([
+		'dossiq:package:install',
+		'bezwaar-beroep',
+		'handelsregister-inschrijving',
+		'handelsregister-mutaties',
+		'handelsregister-kwaliteit',
+	])
 	expect(packages.code, packages.output).toBe(0)
 	const set = await occRun(['openregister:example-set:install', 'kvk'])
 	expect(installedApartFromSkippedGrants(set), set.output).toBe(true)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -97,24 +115,44 @@ test.afterAll(async () => {
 })
 
 // @e2e case-page::the-counter-case-shows-the-bakerys-address-and-its-neighbours
-test('the counter case shows the bakery\'s address in the BAG and the three businesses at it', async ({ page }) => {
+test("the counter case shows the bakery's address in the BAG and the three businesses at it", async ({
+	page,
+}) => {
 	test.setTimeout(180_000)
-	const found = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/case?identifier=HR-2026-0412&_limit=2`)
+	const found = await api.get(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case?identifier=HR-2026-0412&_limit=2`,
+	)
 	expect(found.ok()).toBe(true)
 	const rows = (await found.json()).results ?? []
 	expect(rows, 'the example set installs HR-2026-0412').toHaveLength(1)
 
 	await page.goto(`/apps/${REGISTER}/cases/${rows[0].id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText('Address in the BAG', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByText('Address in the BAG', { exact: true }).first(),
+	).toBeVisible({ timeout: 60_000 })
 
-	const bag = section(page, 'Address in the BAG', 'Broodmarkt 12, 3811KX Amersfoort')
-	await expect(bag).toContainText('Broodmarkt 12, 3811KX Amersfoort', { timeout: 30_000 })
+	const bag = section(
+		page,
+		'Address in the BAG',
+		'Broodmarkt 12, 3811KX Amersfoort',
+	)
+	await expect(bag).toContainText('Broodmarkt 12, 3811KX Amersfoort', {
+		timeout: 30_000,
+	})
 	await expect(bag).toContainText('Exists')
 	await expect(bag).not.toContainText('Not found')
 
-	const neighbours = section(page, 'Other registrations at this address', 'Eemlicht Fotografie')
-	for (const business of ['Banketbakkerij Van Leeuwen', 'Administratiekantoor Eemkwartier', 'Eemlicht Fotografie']) {
+	const neighbours = section(
+		page,
+		'Other registrations at this address',
+		'Eemlicht Fotografie',
+	)
+	for (const business of [
+		'Banketbakkerij Van Leeuwen',
+		'Administratiekantoor Eemkwartier',
+		'Eemlicht Fotografie',
+	]) {
 		await expect(neighbours).toContainText(business, { timeout: 30_000 })
 	}
 	// Three businesses, and not the bakery itself.

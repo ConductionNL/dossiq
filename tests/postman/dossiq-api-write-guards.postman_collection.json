@@ -19889,6 +19889,140 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/public/federation/activity/{shareToken}/{federatedShareId} (anonymous, no message)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/public/federation/activity/{{missing_id}}/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"public",
+								"federation",
+								"activity",
+								"{{missing_id}}",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/public/federation/activity/{shareToken}/{federatedShareId} anonymous with no message answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('the refusal is a JSON object with success false and an error string, and leaks no activity', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.success).to.equal(false);",
+									"    pm.expect(b.error).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.error).to.equal(\"message is required\");",
+									"    pm.expect(b).to.not.have.property('activity');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/public/federation/activity/{shareToken}/{federatedShareId} (anonymous, made-up token)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/public/federation/activity/{{missing_id}}/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"public",
+								"federation",
+								"activity",
+								"{{missing_id}}",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"message\":\"hello\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/public/federation/activity/{shareToken}/{federatedShareId} anonymous with a made-up share token answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal is a JSON object with success false and an error string, and leaks no activity', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.success).to.equal(false);",
+									"    pm.expect(b.error).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.error).to.equal(\"Invalid, unauthorized or revoked federated share token\");",
+									"    pm.expect(b).to.not.have.property('activity');",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},

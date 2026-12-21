@@ -123,7 +123,14 @@ const CUSTOM_PAGE_COUNT_AFTER = 9
 // is library config; deleted cases is an endpoint index; the store is a
 // library `type: "store"` page; substitution admin lives in the admin
 // settings; the redaction page of a case is the library `redaction` page type).
-const CUSTOM_PAGES_RETIRED_SINCE = ['EndOfDay', 'PersonalQueue', 'CasesDeleted', 'Store', 'SubstitutionAdmin', 'CaseRedaction']
+const CUSTOM_PAGES_RETIRED_SINCE = [
+	'EndOfDay',
+	'PersonalQueue',
+	'CasesDeleted',
+	'Store',
+	'SubstitutionAdmin',
+	'CaseRedaction',
+]
 
 /**
  * One page as the manifest declares it.
@@ -157,9 +164,17 @@ describe('the case-tasks widget on the library task widget', () => {
 		// dossiq's own component; the library CnTasksWidget does it now
 		// (`variant: focus`), so the key and the file are gone.
 		expect(registrySource()).not.toMatch(/^\t'case-task-pane': \{/m)
-		expect(fs.existsSync(path.join(ROOT, 'src/components/tasks/CaseTaskPane.vue'))).toBe(false)
-		expect(fs.existsSync(path.join(ROOT, 'src/components/tasks/TaskFormFields.vue'))).toBe(false)
-		expect(fs.existsSync(path.join(ROOT, 'src/utils/caseTaskPaneHelpers.js'))).toBe(false)
+		expect(
+			fs.existsSync(path.join(ROOT, 'src/components/tasks/CaseTaskPane.vue')),
+		).toBe(false)
+		expect(
+			fs.existsSync(
+				path.join(ROOT, 'src/components/tasks/TaskFormFields.vue'),
+			),
+		).toBe(false)
+		expect(
+			fs.existsSync(path.join(ROOT, 'src/utils/caseTaskPaneHelpers.js')),
+		).toBe(false)
 	})
 
 	it('keeps its id and title, and declares the first open task with its verbs', () => {
@@ -190,12 +205,18 @@ describe('the case-tasks widget on the library task widget', () => {
 		// refusals before the engine completes; the capability probe keeps
 		// Claim off where the engine has no claim act.
 		const pane = widget('CaseDetail', 'case-tasks')
-		expect(pane.content.completeUrl).toBe('/apps/dossiq/api/case-tasks/{id}/complete')
-		expect(pane.content.claimCapabilityUrl).toBe('/apps/dossiq/api/case-tasks/capabilities')
+		expect(pane.content.completeUrl).toBe(
+			'/apps/dossiq/api/case-tasks/{id}/complete',
+		)
+		expect(pane.content.claimCapabilityUrl).toBe(
+			'/apps/dossiq/api/case-tasks/capabilities',
+		)
 	})
 
 	it('drops the stale note that pointed at nextcloud-vue#1033', () => {
-		expect(JSON.stringify(widget('CaseDetail', 'case-tasks'))).not.toContain('1033')
+		expect(JSON.stringify(widget('CaseDetail', 'case-tasks'))).not.toContain(
+			'1033',
+		)
 	})
 
 	it('stays inside the tabs strip and out of the layout', () => {
@@ -223,8 +244,12 @@ describe('the case-tasks widget on the library task widget', () => {
 		// TaskDetail, which spent one unit while it was a custom view, is a
 		// typed detail page again (task-page-on-the-manifest).
 		const custom = pages.filter((entry) => entry.type === 'custom')
-		expect(custom).toHaveLength(CUSTOM_PAGE_COUNT_AFTER - CUSTOM_PAGES_RETIRED_SINCE.length)
-		expect(custom.map((entry) => entry.id)).not.toEqual(expect.arrayContaining(CUSTOM_PAGES_RETIRED_SINCE))
+		expect(custom).toHaveLength(
+			CUSTOM_PAGE_COUNT_AFTER - CUSTOM_PAGES_RETIRED_SINCE.length,
+		)
+		expect(custom.map((entry) => entry.id)).not.toEqual(
+			expect.arrayContaining(CUSTOM_PAGES_RETIRED_SINCE),
+		)
 		expect(CUSTOM_PAGE_COUNT_AFTER - CUSTOM_PAGE_COUNT_BEFORE).toBe(0)
 		expect(custom.map((entry) => entry.id)).not.toContain('TaskDetail')
 
@@ -300,7 +325,9 @@ describe('the TaskDetail page after the retype (remove-casetask 2.1)', () => {
 		expect(detail.config.entitySource).toBe('tasks')
 		expect(detail).not.toHaveProperty('component')
 		expect(registrySource()).not.toMatch(/^\tTaskDetailView: \{/m)
-		expect(fs.existsSync(path.join(ROOT, 'src/views/tasks/TaskDetailView.vue'))).toBe(false)
+		expect(
+			fs.existsSync(path.join(ROOT, 'src/views/tasks/TaskDetailView.vue')),
+		).toBe(false)
 	})
 
 	it('binds no register and no schema, which is the point of the retype', () => {
@@ -320,13 +347,27 @@ describe('the TaskDetail page after the retype (remove-casetask 2.1)', () => {
 		// case's next status (task-holds-up-next-status); the case card is the
 		// library facts widget reading the case.
 		const config = page('TaskDetail').config
-		const types = [...config.widgets, ...config.sideColumn].map((widget) => widget.type)
-		for (const type of ['integration', 'events', 'audit-trail', 'facts', 'checklist']) {
+		const types = [...config.widgets, ...config.sideColumn].map(
+			(widget) => widget.type,
+		)
+		for (const type of [
+			'integration',
+			'events',
+			'audit-trail',
+			'facts',
+			'checklist',
+		]) {
 			expect(types, `${type} must be on the page`).toContain(type)
 		}
-		const caseCard = config.sideColumn.find((widget) => widget.id === 'side-case')
+		const caseCard = config.sideColumn.find(
+			(widget) => widget.id === 'side-case',
+		)
 		expect(caseCard.type).toBe('facts')
-		expect(caseCard.content.source).toEqual({ register: 'dossiq', schema: 'case', id: '@object.objectUuid' })
+		expect(caseCard.content.source).toEqual({
+			register: 'dossiq',
+			schema: 'case',
+			id: '@object.objectUuid',
+		})
 	})
 
 	it('drives the lifecycle with the engine verbs, not CnLifecycleActions', () => {
@@ -346,7 +387,11 @@ describe('the TaskDetail page after the retype (remove-casetask 2.1)', () => {
 		// TaskCaseCard is gone: the card is CnFactsWidget over the case.
 		expect(registrySource()).not.toMatch(/^\tTaskCaseCard: \{/m)
 		expect(registrySource()).not.toMatch(/^\t'task-waiting-case': \{/m)
-		expect(fs.existsSync(path.join(ROOT, 'src/components/flow/TaskWaitingCaseSection.vue'))).toBe(false)
+		expect(
+			fs.existsSync(
+				path.join(ROOT, 'src/components/flow/TaskWaitingCaseSection.vue'),
+			),
+		).toBe(false)
 		expect(
 			fs.existsSync(path.join(ROOT, 'src/components/tasks/TaskCaseCard.vue')),
 		).toBe(false)

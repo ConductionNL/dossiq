@@ -67,4 +67,37 @@ final class SerialisedResult {
 	public function arrayOf(mixed $value): array {
 		return ($this->rowOf(value: $value) ?? []);
 	}//end arrayOf()
+
+	/**
+	 * Normalise a store search answer into plain rows.
+	 *
+	 * The store answers with either a bare list or a paged envelope; reading
+	 * one shape only is how a reader finds nothing on an instance that answers
+	 * the other way.
+	 *
+	 * @param mixed $value The answer.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, empty ones left out.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function rowsOf(mixed $value): array {
+		if (is_array($value) === true && isset($value['results']) === true) {
+			$value = $value['results'];
+		}
+
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($value as $row) {
+			$row = $this->arrayOf(value: $row);
+			if ($row !== []) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end rowsOf()
 }//end class

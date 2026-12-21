@@ -222,6 +222,8 @@ class EmailController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt Configuration catalogue of mail templates per case type: no case or personal data, open to every signed-in user by design.
+	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function templates(string $caseTypeId): JSONResponse {

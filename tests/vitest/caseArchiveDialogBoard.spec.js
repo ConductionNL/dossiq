@@ -15,8 +15,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 
 /**
  * Every action in the manifest with the given id, wherever it is declared.
@@ -68,8 +72,11 @@ describe('the Archive this case dialog against board DqArchive', () => {
 	})
 
 	it('says under the reason how the case comes back', () => {
-		const hint = 'Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.'
+		const hint =
+			'Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.'
 		expect(archive().reason.hint).toBe(hint)
-		expect(nl[hint]).toBe('Komt in de historie van de zaak. Terughalen kan met Terughalen uit het archief, onder Volgende stap.')
+		expect(nl[hint]).toBe(
+			'Komt in de historie van de zaak. Terughalen kan met Terughalen uit het archief, onder Volgende stap.',
+		)
 	})
 })

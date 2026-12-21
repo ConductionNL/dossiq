@@ -57,11 +57,19 @@ vi.mock('@nextcloud/password-confirmation', () => ({
 	PwdConfirmationMode: {},
 }))
 vi.mock('axios-retry', () => {
-	const retry = Object.assign(() => {}, { exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false })
-	return { default: retry, exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false }
+	const retry = Object.assign(() => {}, {
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	})
+	return {
+		default: retry,
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	}
 })
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params) => url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
+	generateUrl: (url, params) =>
+		url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
 	generateOcsUrl: (url) => url,
 	generateRemoteUrl: (url) => url,
 	imagePath: (app, file) => file,
@@ -69,8 +77,15 @@ vi.mock('@nextcloud/router', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const register = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'), 'utf8'))
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const register = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'),
+		'utf8',
+	),
+)
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const pageConfig = manifest.pages.find((page) => page.id === 'CaseDetail').config
 
 const SCHEMA = { ...register.components.schemas.case, id: 5, slug: 'case' }
@@ -88,17 +103,23 @@ const CASE = {
 	properties: [{ propertyDefinition: 'def-1', name: 'Area', value: '10' }],
 }
 const DEFINITIONS = [
-	{ id: 'def-1', name: 'Area', propertyType: 'string', caseType: 'type-1', isRequired: true },
+	{
+		id: 'def-1',
+		name: 'Area',
+		propertyType: 'string',
+		caseType: 'type-1',
+		isRequired: true,
+	},
 	{ id: 'def-2', name: 'Floors', propertyType: 'integer', caseType: 'type-1' },
 ]
 
-globalThis.ResizeObserver = globalThis.ResizeObserver || class {
-
-	observe() {}
-	unobserve() {}
-	disconnect() {}
-
-}
+globalThis.ResizeObserver =
+	globalThis.ResizeObserver
+	|| class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	}
 
 /** Whether the server holds the edit lock for the signed-in user. */
 let locked = false
@@ -115,7 +136,16 @@ function withLock(record) {
 	if (!locked) {
 		return record
 	}
-	return { ...record, '@self': { ...record['@self'], locked: { user: 'admin', expiresAt: new Date(Date.now() + 900000).toISOString() } } }
+	return {
+		...record,
+		'@self': {
+			...record['@self'],
+			locked: {
+				user: 'admin',
+				expiresAt: new Date(Date.now() + 900000).toISOString(),
+			},
+		},
+	}
 }
 
 /**
@@ -134,16 +164,20 @@ async function fakeFetch(url, init = {}) {
 	} else if (/propertyDefinition/.test(url)) {
 		body = { results: DEFINITIONS }
 	} else if (/\/objects\/dossiq\/case\/case-1(\?|$)/.test(url)) {
-		body = method === 'PATCH'
-			? withLock({ ...CASE, ...JSON.parse(init.body) })
-			: withLock(CASE)
+		body =
+			method === 'PATCH'
+				? withLock({ ...CASE, ...JSON.parse(init.body) })
+				: withLock(CASE)
 		if (method === 'GET' && locked) {
 			// The re-read after the lock lands late on the demo, after the
 			// dialog has seeded its form from the case it already had.
 			await new Promise((resolve) => setTimeout(resolve, 50))
 		}
 	}
-	return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+	return new Response(JSON.stringify(body), {
+		status: 200,
+		headers: { 'content-type': 'application/json' },
+	})
 }
 
 /**
@@ -167,8 +201,20 @@ async function openEditCase() {
 	setActivePinia(pinia)
 	const { headerActions, widgets, layout, sidebar, ...config } = pageConfig
 	const wrapper = mount(CnDetailPage, {
-		props: { ...config, objectId: 'case-1', showEditAction: true, subscribe: true },
-		global: { plugins: [pinia], stubs: { CnDetailGrid: true, CnObjectSidebar: true, CnDashboardGrid: true } },
+		props: {
+			...config,
+			objectId: 'case-1',
+			showEditAction: true,
+			subscribe: true,
+		},
+		global: {
+			plugins: [pinia],
+			stubs: {
+				CnDetailGrid: true,
+				CnObjectSidebar: true,
+				CnDashboardGrid: true,
+			},
+		},
 		attachTo: document.body,
 	})
 	await settle()
@@ -193,8 +239,14 @@ describe('Edit case saves the case', () => {
 	it('opens the case form and takes the lock', async () => {
 		const wrapper = await openEditCase()
 
-		expect(wrapper.vm.$refs.editFormDialog, 'the edit dialog is open').toBeTruthy()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case/case-1/lock', expect.anything())
+		expect(
+			wrapper.vm.$refs.editFormDialog,
+			'the edit dialog is open',
+		).toBeTruthy()
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/case/case-1/lock',
+			expect.anything(),
+		)
 		expect(wrapper.vm.lockState.lockedByMe.value).toBe(true)
 		wrapper.unmount()
 	})
@@ -202,14 +254,21 @@ describe('Edit case saves the case', () => {
 	it('🔴 picking a handler and pressing Save sends the PATCH, closes the dialog and hands back the lock', async () => {
 		const wrapper = await openEditCase()
 		const dialog = wrapper.vm.$refs.editFormDialog
-		const assignee = dialog.visibleFields.find((field) => field.key === 'assignee')
+		const assignee = dialog.visibleFields.find(
+			(field) => field.key === 'assignee',
+		)
 		expect(assignee, 'the handler field is on the form').toBeTruthy()
 
 		// What NcSelectUsers emits when Thomas Brouwer is picked.
-		dialog.onEffectiveSelectChange(assignee, { id: 'thomas', displayName: 'Thomas Brouwer' })
+		dialog.onEffectiveSelectChange(assignee, {
+			id: 'thomas',
+			displayName: 'Thomas Brouwer',
+		})
 		await flushPromises()
 		// The dialog is teleported to the body, so its buttons are read there.
-		const save = [...document.body.querySelectorAll('button')].find((button) => button.textContent.trim() === dialog.resolvedConfirmLabel)
+		const save = [...document.body.querySelectorAll('button')].find(
+			(button) => button.textContent.trim() === dialog.resolvedConfirmLabel,
+		)
 		expect(save, 'the Save button renders').toBeTruthy()
 		expect(save.disabled).toBe(false)
 		save.click()
@@ -218,7 +277,9 @@ describe('Edit case saves the case', () => {
 		const writes = requests.filter((request) => request.method !== 'GET')
 		expect(writes).toHaveLength(1)
 		expect(writes[0].method).toBe('PATCH')
-		expect(writes[0].url).toBe('/apps/openregister/api/objects/dossiq/case/case-1')
+		expect(writes[0].url).toBe(
+			'/apps/openregister/api/objects/dossiq/case/case-1',
+		)
 		expect(writes[0].body).toEqual({ assignee: 'thomas' })
 		// The form dialog is a lazy wrapper since nextcloud-vue 2.234: once closed it
 		// no longer forwards `loading`, so read it only while a dialog is still up.
@@ -228,7 +289,9 @@ describe('Edit case saves the case', () => {
 		}
 		expect(wrapper.vm.editFormOpen, 'the dialog closes').toBe(false)
 		expect(wrapper.vm.$refs.editFormDialog).toBeFalsy()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case/case-1/unlock')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/case/case-1/unlock',
+		)
 		expect(toasts.filter(([kind]) => kind === 'error')).toEqual([])
 		wrapper.unmount()
 	})

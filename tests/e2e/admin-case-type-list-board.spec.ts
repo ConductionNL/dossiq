@@ -41,7 +41,7 @@ const CASE_TYPES_URL = '/apps/dossiq/settings/case-types'
 let api: APIRequestContext
 let token = ''
 
-type Seeded = { id: string, title: string }
+type Seeded = { id: string; title: string }
 
 const seeded: Record<'permit' | 'grant' | 'complaint' | 'objection', Seeded> = {
 	permit: { id: '', title: `${RUN_PREFIX} Omgevingsvergunning` },
@@ -57,7 +57,10 @@ const seeded: Record<'permit' | 'grant' | 'complaint' | 'objection', Seeded> = {
  * @param fields The case type's own fields.
  * @return The status id.
  */
-async function seedType(key: keyof typeof seeded, fields: Record<string, unknown>): Promise<string> {
+async function seedType(
+	key: keyof typeof seeded,
+	fields: Record<string, unknown>,
+): Promise<string> {
 	const row = await createObject(api, token, 'caseType', {
 		title: seeded[key].title,
 		identifier: `${RUN_PREFIX.toLowerCase()}-${key}`,
@@ -85,7 +88,12 @@ async function openList(page: Page): Promise<void> {
 	await page.goto(CASE_TYPES_URL, { timeout: 60_000 })
 	await dismissSupportDialog(page)
 	await lens(page, /^(All|Alles|Alle)\s+\d+/).click()
-	await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(RUN_PREFIX)
+	await page
+		.getByPlaceholder(
+			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+		)
+		.first()
+		.fill(RUN_PREFIX)
 }
 
 /**
@@ -96,7 +104,10 @@ async function openList(page: Page): Promise<void> {
  * @return The button.
  */
 function lens(page: Page, label: RegExp): Locator {
-	return page.getByRole('group', { name: /^(Quick filters|Snelfilters)$/ }).getByRole('button', { name: label }).first()
+	return page
+		.getByRole('group', { name: /^(Quick filters|Snelfilters)$/ })
+		.getByRole('button', { name: label })
+		.first()
 }
 
 /**
@@ -134,9 +145,16 @@ function rowOf(page: Page, title: string): Locator {
  */
 async function cellUnder(page: Page, row: Locator, header: RegExp): Promise<string> {
 	const names = await page.locator('thead th').allInnerTexts()
-	const index = names.findIndex((name) => header.test(name.replace(/\s+/g, ' ').trim()))
-	expect(index, `a column headed ${header} is drawn (got ${names.map((n) => n.trim()).join(' | ')})`).toBeGreaterThanOrEqual(0)
-	return (await row.locator('td').nth(index).innerText()).replace(/\s+/g, ' ').trim()
+	const index = names.findIndex((name) =>
+		header.test(name.replace(/\s+/g, ' ').trim()),
+	)
+	expect(
+		index,
+		`a column headed ${header} is drawn (got ${names.map((n) => n.trim()).join(' | ')})`,
+	).toBeGreaterThanOrEqual(0)
+	return (await row.locator('td').nth(index).innerText())
+		.replace(/\s+/g, ' ')
+		.trim()
 }
 
 test.describe('The Case types list draws the board DqCaseTypes', () => {
@@ -145,7 +163,10 @@ test.describe('The Case types list draws the board DqCaseTypes', () => {
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		test.setTimeout(240_000)
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 
@@ -157,8 +178,16 @@ test.describe('The Case types list draws the board DqCaseTypes', () => {
 			validFrom: '2026-01-01',
 			validUntil: '2027-12-31',
 		})
-		await seedType('grant', { isDraft: false, processingDeadline: 'P42D', validFrom: '2026-01-01' })
-		await seedType('complaint', { isDraft: false, processingDeadline: 'P28D', validFrom: '2026-01-01' })
+		await seedType('grant', {
+			isDraft: false,
+			processingDeadline: 'P42D',
+			validFrom: '2026-01-01',
+		})
+		await seedType('complaint', {
+			isDraft: false,
+			processingDeadline: 'P28D',
+			validFrom: '2026-01-01',
+		})
 		await seedType('objection', { isDraft: true, processingDeadline: 'P84D' })
 
 		const running = await seedCase(api, token, {
@@ -175,14 +204,21 @@ test.describe('The Case types list draws the board DqCaseTypes', () => {
 	})
 
 	// @e2e admin-settings::list-all-case-types
-	test('all four seeded types are listed under the board\'s columns, with origin, running cases, lead time with extension, and status', async ({ page }) => {
+	test("all four seeded types are listed under the board's columns, with origin, running cases, lead time with extension, and status", async ({
+		page,
+	}) => {
 		await openList(page)
 		for (const type of Object.values(seeded)) {
-			await expect(rowOf(page, type.title), `${type.title} is listed once`).toHaveCount(1, { timeout: 30_000 })
+			await expect(
+				rowOf(page, type.title),
+				`${type.title} is listed once`,
+			).toHaveCount(1, { timeout: 30_000 })
 		}
 
 		// The board's columns: Zaaktype, Domein, Doorlooptijd, Versie, Status, Acties.
-		const headers = (await page.locator('thead th').allInnerTexts()).map((name) => name.replace(/\s+/g, ' ').trim())
+		const headers = (await page.locator('thead th').allInnerTexts()).map(
+			(name) => name.replace(/\s+/g, ' ').trim(),
+		)
 		for (const header of [
 			/^(Case type|Zaaktype)$/,
 			/^(Domain|Domein)$/,
@@ -191,28 +227,70 @@ test.describe('The Case types list draws the board DqCaseTypes', () => {
 			/^Status$/,
 			/^(Actions|Acties)$/,
 		]) {
-			expect(headers.some((name) => header.test(name)), `column ${header} (got ${headers.join(' | ')})`).toBe(true)
+			expect(
+				headers.some((name) => header.test(name)),
+				`column ${header} (got ${headers.join(' | ')})`,
+			).toBe(true)
 		}
 
 		// The Zaaktype cell names the origin and the running cases.
-		const permit = await cellUnder(page, rowOf(page, seeded.permit.title), /^(Case type|Zaaktype)$/)
+		const permit = await cellUnder(
+			page,
+			rowOf(page, seeded.permit.title),
+			/^(Case type|Zaaktype)$/,
+		)
 		expect(permit).toMatch(/(Own case type|Eigen zaaktype|Eigen)/i)
-		expect(permit).toMatch(/(One open case|1 open case|Eén lopende zaak|1 lopende zaak)/i)
-		const grant = await cellUnder(page, rowOf(page, seeded.grant.title), /^(Case type|Zaaktype)$/)
+		expect(permit).toMatch(
+			/(One open case|1 open case|Eén lopende zaak|1 lopende zaak)/i,
+		)
+		const grant = await cellUnder(
+			page,
+			rowOf(page, seeded.grant.title),
+			/^(Case type|Zaaktype)$/,
+		)
 		expect(grant).toMatch(/(Own case type|Eigen zaaktype|Eigen)/i)
 		expect(grant).toMatch(/(0 open cases|0 lopende zaken)/i)
 
 		// The Doorlooptijd cell reads the deadline, with its extension.
-		expect(await cellUnder(page, rowOf(page, seeded.permit.title), /^(Lead time|Doorlooptijd)$/)).toMatch(/^8 (weeks|weken), \+6$/)
-		expect(await cellUnder(page, rowOf(page, seeded.grant.title), /^(Lead time|Doorlooptijd)$/)).toMatch(/^6 (weeks|weken)$/)
-		expect(await cellUnder(page, rowOf(page, seeded.complaint.title), /^(Lead time|Doorlooptijd)$/)).toMatch(/^4 (weeks|weken)$/)
-		expect(await cellUnder(page, rowOf(page, seeded.objection.title), /^(Lead time|Doorlooptijd)$/)).toMatch(/^12 (weeks|weken)$/)
+		expect(
+			await cellUnder(
+				page,
+				rowOf(page, seeded.permit.title),
+				/^(Lead time|Doorlooptijd)$/,
+			),
+		).toMatch(/^8 (weeks|weken), \+6$/)
+		expect(
+			await cellUnder(
+				page,
+				rowOf(page, seeded.grant.title),
+				/^(Lead time|Doorlooptijd)$/,
+			),
+		).toMatch(/^6 (weeks|weken)$/)
+		expect(
+			await cellUnder(
+				page,
+				rowOf(page, seeded.complaint.title),
+				/^(Lead time|Doorlooptijd)$/,
+			),
+		).toMatch(/^4 (weeks|weken)$/)
+		expect(
+			await cellUnder(
+				page,
+				rowOf(page, seeded.objection.title),
+				/^(Lead time|Doorlooptijd)$/,
+			),
+		).toMatch(/^12 (weeks|weken)$/)
 
 		// The Status cell reads Published or Draft.
 		for (const type of [seeded.permit, seeded.grant, seeded.complaint]) {
-			expect(await cellUnder(page, rowOf(page, type.title), /^Status$/), type.title).toMatch(/^(Published|Gepubliceerd)$/)
+			expect(
+				await cellUnder(page, rowOf(page, type.title), /^Status$/),
+				type.title,
+			).toMatch(/^(Published|Gepubliceerd)$/)
 		}
-		expect(await cellUnder(page, rowOf(page, seeded.objection.title), /^Status$/)).toMatch(/^(Draft|Concept)$/)
+		expect(
+			await cellUnder(page, rowOf(page, seeded.objection.title), /^Status$/),
+		).toMatch(/^(Draft|Concept)$/)
 
 		// The lenses Alles, Gepubliceerd, Concept and Meegeleverd, each with its
 		// count; the count of each is what that lens lists.
@@ -221,34 +299,57 @@ test.describe('The Case types list draws the board DqCaseTypes', () => {
 		const draft = await lensCount(page, /^(Draft|Concept)\s+\d+/)
 		const shipped = await lensCount(page, /^(Included|Meegeleverd)\s+\d+/)
 		expect(draft, 'the seeded draft is counted').toBeGreaterThanOrEqual(1)
-		expect(published, 'the three seeded published types are counted').toBeGreaterThanOrEqual(3)
+		expect(
+			published,
+			'the three seeded published types are counted',
+		).toBeGreaterThanOrEqual(3)
 		expect(published + draft, 'All is Published plus Draft').toBe(all)
-		expect(shipped, 'own types are not counted as shipped').toBeLessThanOrEqual(all - 4)
+		expect(shipped, 'own types are not counted as shipped').toBeLessThanOrEqual(
+			all - 4,
+		)
 
 		await lens(page, /^(Draft|Concept)\s+\d+/).click()
-		await expect(rowOf(page, seeded.objection.title)).toHaveCount(1, { timeout: 30_000 })
+		await expect(rowOf(page, seeded.objection.title)).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rowOf(page, seeded.permit.title)).toHaveCount(0)
 
 		await lens(page, /^(Published|Gepubliceerd)\s+\d+/).click()
-		await expect(rowOf(page, seeded.permit.title)).toHaveCount(1, { timeout: 30_000 })
+		await expect(rowOf(page, seeded.permit.title)).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rowOf(page, seeded.objection.title)).toHaveCount(0)
 
 		await lens(page, /^(Included|Meegeleverd)\s+\d+/).click()
-		await expect(rowOf(page, seeded.permit.title)).toHaveCount(0, { timeout: 30_000 })
+		await expect(rowOf(page, seeded.permit.title)).toHaveCount(0, {
+			timeout: 30_000,
+		})
 		await expect(rowOf(page, seeded.objection.title)).toHaveCount(0)
 	})
 
 	// @e2e admin-settings::draft-types-visually-distinguished
-	test('the draft reads Concept where a published type reads Gepubliceerd', async ({ page }) => {
+	test('the draft reads Concept where a published type reads Gepubliceerd', async ({
+		page,
+	}) => {
 		await openList(page)
-		await expect(rowOf(page, seeded.objection.title)).toHaveCount(1, { timeout: 30_000 })
-		await expect(rowOf(page, seeded.complaint.title)).toHaveCount(1, { timeout: 30_000 })
-		expect(await cellUnder(page, rowOf(page, seeded.objection.title), /^Status$/)).toMatch(/^(Draft|Concept)$/)
-		expect(await cellUnder(page, rowOf(page, seeded.complaint.title), /^Status$/)).toMatch(/^(Published|Gepubliceerd)$/)
+		await expect(rowOf(page, seeded.objection.title)).toHaveCount(1, {
+			timeout: 30_000,
+		})
+		await expect(rowOf(page, seeded.complaint.title)).toHaveCount(1, {
+			timeout: 30_000,
+		})
+		expect(
+			await cellUnder(page, rowOf(page, seeded.objection.title), /^Status$/),
+		).toMatch(/^(Draft|Concept)$/)
+		expect(
+			await cellUnder(page, rowOf(page, seeded.complaint.title), /^Status$/),
+		).toMatch(/^(Published|Gepubliceerd)$/)
 	})
 
 	// @e2e admin-settings::the-case-type-list-marks-no-default
-	test('no seeded row carries a default marker and no row action sets one', async ({ page }) => {
+	test('no seeded row carries a default marker and no row action sets one', async ({
+		page,
+	}) => {
 		await openList(page)
 		for (const type of [seeded.permit, seeded.grant, seeded.complaint]) {
 			const row = rowOf(page, type.title)
@@ -256,12 +357,17 @@ test.describe('The Case types list draws the board DqCaseTypes', () => {
 			await expect(row.getByTestId('cn-row-indicator-default')).toHaveCount(0)
 			await expect(row).not.toContainText(/default|standaard/i)
 
-			await row.getByRole('button', { name: /^(Actions for|Acties voor)/ }).click()
+			await row
+				.getByRole('button', { name: /^(Actions for|Acties voor)/ })
+				.click()
 			const items = page.getByRole('menuitem')
 			await expect(items.first()).toBeVisible({ timeout: 15_000 })
 			const labels = (await items.allInnerTexts()).map((label) => label.trim())
 			expect(labels.length, `${type.title} has a row menu`).toBeGreaterThan(0)
-			expect(labels.filter((label) => /default|standaard/i.test(label)), `row actions: ${labels.join(', ')}`).toEqual([])
+			expect(
+				labels.filter((label) => /default|standaard/i.test(label)),
+				`row actions: ${labels.join(', ')}`,
+			).toEqual([])
 			await page.keyboard.press('Escape')
 			await expect(items).toHaveCount(0, { timeout: 15_000 })
 		}

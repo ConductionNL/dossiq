@@ -470,6 +470,7 @@ retired on 2026-09-13.
 - **AND** reopening the dialog SHALL show both keywords
 
 #### Scenario: A document without keywords reads as an empty list
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentMetadataValuesTest.php::testAbsentOrNullKeywordsReadAsAnEmptyList (phpunit)
 
 - **GIVEN** a document record with no `keywords` property, or with `keywords` set to null
 - **WHEN** its keywords are read
@@ -485,6 +486,7 @@ A value that no party of the case answers to SHALL be dropped rather than
 stored, and a free-text name SHALL never be stored.
 
 #### Scenario: A submitted name that matches no party is dropped
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCorrespondentsTest.php::testATypedNameIsDroppedAndTheSamePartysUuidIsKept (phpunit)
 
 - **GIVEN** a case whose parties are Jan Jansen and Gemeente Utrecht
 - **WHEN** a document is saved with `sender` set to the words `Jan Jansen`
@@ -506,6 +508,7 @@ carry either. A correspondent that contradicts the direction SHALL be
 dropped, and the document SHALL still be saved.
 
 #### Scenario: A sender on an outgoing document is dropped
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentCorrespondentsTest.php::testASenderOnAnOutgoingDocumentIsDroppedAndTheRecipientsAreKept (phpunit)
 
 - **GIVEN** a document with `direction` outgoing
 - **WHEN** it is saved with both a sender and a recipient, each a party of the case
@@ -547,6 +550,7 @@ row carrying the document, the case, the party and the role `afzender` or
 written.
 
 #### Scenario: Two recipients give two dispatch rows
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/CorrespondentWriterTest.php::testTwoAddresseesGiveTwoDispatchRows (phpunit)
 
 - **GIVEN** an outgoing document on a case with two parties addressed
 - **WHEN** the correspondents are written
@@ -662,6 +666,7 @@ the chosen keyword.
 - **AND** clearing the filter SHALL show both
 
 #### Scenario: The keyword property is English
+@e2e exclude covered by tests/Unit/Settings/DocumentsOfTheCaseSchemaTest.php::testTheKeywordPropertyIsEnglishEverywhereInTheFile (phpunit)
 
 - **GIVEN** the imported `informatieobject` schema
 - **WHEN** you read its properties
@@ -683,6 +688,7 @@ a column.
 - **THEN** the row SHALL show Incoming in the Direction column
 
 #### Scenario: Direction defaults to internal
+@e2e exclude covered by tests/Unit/Settings/DocumentsOfTheCaseSchemaTest.php::testDirectionIsAnEnumDefaultingToInternal (phpunit)
 
 - **GIVEN** an informatieobject saved without a direction
 - **WHEN** you read it back

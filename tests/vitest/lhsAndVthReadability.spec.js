@@ -16,12 +16,23 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const root = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.json'), 'utf8'))
-const admin = fs.readFileSync(path.join(root, 'src/views/settings/AdminRoot.vue'), 'utf8')
-const checklists = fs.readFileSync(path.join(root, 'src/views/settings/tabs/ChecklistTemplatesTab.vue'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(root, 'src/manifest.json'), 'utf8'),
+)
+const admin = fs.readFileSync(
+	path.join(root, 'src/views/settings/AdminRoot.vue'),
+	'utf8',
+)
+const checklists = fs.readFileSync(
+	path.join(root, 'src/views/settings/tabs/ChecklistTemplatesTab.vue'),
+	'utf8',
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * @param {string} id The page id.
@@ -36,7 +47,9 @@ function page(id) {
  * @return {object} The LHS recommendation's side card.
  */
 function sideCard(id) {
-	return page('LhsRecommendationDetail').config.sideColumn.find((card) => card.id === id)
+	return page('LhsRecommendationDetail').config.sideColumn.find(
+		(card) => card.id === id,
+	)
 }
 
 /**
@@ -45,14 +58,20 @@ function sideCard(id) {
  */
 function buttonAround(at) {
 	const i = admin.indexOf(at)
-	return admin.slice(admin.lastIndexOf('<NcButton', i), admin.indexOf('</NcButton>', i))
+	return admin.slice(
+		admin.lastIndexOf('<NcButton', i),
+		admin.indexOf('</NcButton>', i),
+	)
 }
 
 describe('LHS recommendation side cards (dossiq#6064, #6063)', () => {
 	it('links the case to its page in both cards', () => {
 		for (const id of ['side-case', 'side-recommendation']) {
 			const field = sideCard(id).content.fields.find((f) => f.path === 'case')
-			expect(field.route).toEqual({ name: 'CaseDetail', params: { id: '@source.case' } })
+			expect(field.route).toEqual({
+				name: 'CaseDetail',
+				params: { id: '@source.case' },
+			})
 		}
 	})
 
@@ -68,7 +87,9 @@ describe('LHS recommendation side cards (dossiq#6064, #6063)', () => {
 			ernstig: 'Serious',
 			zeer_ernstig: 'Very serious',
 		})
-		expect(fields.find((f) => f.path === 'behaviour').map.calculerend).toBe('Calculating')
+		expect(fields.find((f) => f.path === 'behaviour').map.calculerend).toBe(
+			'Calculating',
+		)
 		const labels = fields.map((f) => f.label).filter(Boolean)
 		expect(labels).toContain('Matrix version')
 		expect(labels).toContain('Recommended by')
@@ -87,7 +108,12 @@ describe('LHS recommendations list (dossiq#6066)', () => {
 	const config = page('LhsRecommendations').config
 
 	it('shows the case by its title and links it', () => {
-		expect(config.columns[0]).toEqual({ key: 'case', label: 'Case', labelField: 'title', route: 'CaseDetail' })
+		expect(config.columns[0]).toEqual({
+			key: 'case',
+			label: 'Case',
+			labelField: 'title',
+			route: 'CaseDetail',
+		})
 	})
 
 	it('offers no Add, a recommendation is calculated', () => {
@@ -102,24 +128,40 @@ describe('VTH settings tab (dossiq#6028, #6030, #6032, #6026)', () => {
 		expect(body).toContain("label: this.t('dossiq', 'Matrix')")
 		expect(body).toContain("label: this.t('dossiq', 'Version')")
 		expect(body).toContain("label: this.t('dossiq', 'Last changed')")
-		expect(body).toContain("emptyText: this.t('dossiq', 'No active enforcement matrix yet')")
+		expect(body).toContain(
+			"emptyText: this.t('dossiq', 'No active enforcement matrix yet')",
+		)
 		expect(body).not.toMatch(/label: '/)
 	})
 
 	it('marks Link activity and Add rule as leaving for another app, Add checklist keeps its plus', () => {
-		expect(buttonAround("t('dossiq', 'Link activity')")).toContain('<OpenInNew :size="20" />')
-		expect(buttonAround("t('dossiq', 'Add rule')")).toContain('<OpenInNew :size="20" />')
-		expect(buttonAround('@click="openNewChecklist"')).toContain('<Plus :size="20" />')
+		expect(buttonAround("t('dossiq', 'Link activity')")).toContain(
+			'<OpenInNew :size="20" />',
+		)
+		expect(buttonAround("t('dossiq', 'Add rule')")).toContain(
+			'<OpenInNew :size="20" />',
+		)
+		expect(buttonAround('@click="openNewChecklist"')).toContain(
+			'<Plus :size="20" />',
+		)
 	})
 
 	it('gives Edit and Delete in the checklist row menu their icons', () => {
-		expect(checklists).toContain("{ id: 'edit', label: t('dossiq', 'Edit'), icon: 'Pencil',")
-		expect(checklists).toContain("{ id: 'delete', label: t('dossiq', 'Delete'), icon: 'DeleteOutline',")
+		expect(fold(checklists)).toContain(
+			"{ id: 'edit', label: t('dossiq', 'Edit'), icon: 'Pencil',",
+		)
+		expect(fold(checklists)).toContain(
+			"{ id: 'delete', label: t('dossiq', 'Delete'), icon: 'DeleteOutline',",
+		)
 	})
 
 	it('wraps a checklist name instead of cutting it off', () => {
-		const at = checklists.indexOf('.checklists-tab__item :deep(.cn-object-row__title) {')
+		const at = checklists.indexOf(
+			'.checklists-tab__item :deep(.cn-object-row__title) {',
+		)
 		expect(at).toBeGreaterThan(-1)
-		expect(checklists.slice(at, checklists.indexOf('}', at))).toContain('white-space: normal;')
+		expect(checklists.slice(at, checklists.indexOf('}', at))).toContain(
+			'white-space: normal;',
+		)
 	})
 })

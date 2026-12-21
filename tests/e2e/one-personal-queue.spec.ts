@@ -65,11 +65,15 @@ async function openFromQueue(page: Page, caseId: string): Promise<void> {
 	await expect
 		.poll(
 			async () => {
-				const res = await page.request.get(`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`)
+				const res = await page.request.get(
+					`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`,
+				)
 				if (res.status() !== 200) {
 					return 'unreadable'
 				}
-				return (await res.json())?.['@self']?.unread === true ? 'unread' : 'read'
+				return (await res.json())?.['@self']?.unread === true
+					? 'unread'
+					: 'read'
 			},
 			{ timeout: 30_000, message: 'the opened case never read as opened' },
 		)
@@ -133,7 +137,9 @@ test.describe('One personal queue', () => {
 		// Two mechanisms, two groups, one page. The assertion is on the GROUPS
 		// rather than on a row count: a queue that merged everything into one
 		// heading would still show both rows.
-		await expect(page.getByTestId('cn-work-queue-group-assigned-cases')).toBeVisible()
+		await expect(
+			page.getByTestId('cn-work-queue-group-assigned-cases'),
+		).toBeVisible()
 		await expect(page.getByTestId('cn-work-queue-group-tasks')).toBeVisible()
 
 		expect(errors, errors.join('\n')).toEqual([])
@@ -185,7 +191,9 @@ test.describe('One personal queue', () => {
 		page,
 	}) => {
 		await navToRoute(page, '/my-queue')
-		const item = page.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.live}`)
+		const item = page.getByTestId(
+			`cn-work-queue-item-assigned-cases:case:${cases.live}`,
+		)
 		await expect(item).toBeVisible(PAGE_LOAD)
 
 		// There is no per-item remove control at all. The offer is the group.
@@ -197,8 +205,12 @@ test.describe('One personal queue', () => {
 		// (CnWorkQueue `cn-work-queue-hide-<group>`), not inside it.
 		await page.getByTestId('cn-work-queue-hide-assigned-cases').click()
 
-		await expect(page.getByTestId('cn-work-queue-group-assigned-cases')).toHaveCount(0)
-		await expect(page.getByTestId('cn-work-queue-show-assigned-cases')).toBeVisible()
+		await expect(
+			page.getByTestId('cn-work-queue-group-assigned-cases'),
+		).toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-work-queue-show-assigned-cases'),
+		).toBeVisible()
 
 		// Hidden is not gone: showing it again brings back the same live work.
 		await page.getByTestId('cn-work-queue-show-assigned-cases').click()
@@ -244,7 +256,9 @@ test.describe('One personal queue', () => {
 
 		await navToRoute(page, '/end-of-day')
 		await expect(
-			page.getByTestId(`cn-record-list-note-assigned-cases:case:${cases.mine}`),
+			page.getByTestId(
+				`cn-record-list-note-assigned-cases:case:${cases.mine}`,
+			),
 		).toBeVisible(PAGE_LOAD)
 	})
 
@@ -261,9 +275,10 @@ test.describe('One personal queue', () => {
 		await expect(field).toBeVisible(PAGE_LOAD)
 		// NcTextField hands its attributes to the <input> itself, so the testid
 		// may sit on the input rather than on a wrapper around it.
-		const input = (await field.evaluate((node) => node.tagName)) === 'INPUT'
-			? field
-			: field.locator('input')
+		const input =
+			(await field.evaluate((node) => node.tagName)) === 'INPUT'
+				? field
+				: field.locator('input')
 		await input.fill(`${RUN_PREFIX} handled the intake`)
 		await page
 			.getByTestId(`cn-record-list-record-assigned-cases:case:${cases.mine}`)
@@ -298,7 +313,9 @@ test.describe('One personal queue', () => {
 		await navToRoute(page, '/end-of-day')
 		await page.reload()
 		await expect(
-			page.getByTestId('cn-record-list').filter({ hasText: `${RUN_PREFIX} handled the intake` }),
+			page
+				.getByTestId('cn-record-list')
+				.filter({ hasText: `${RUN_PREFIX} handled the intake` }),
 		).toBeVisible(PAGE_LOAD)
 	})
 
@@ -329,11 +346,15 @@ test.describe('One personal queue', () => {
 			.getByTestId('cn-action-dialog-field-startsAt')
 			.locator('input')
 			.fill(`${day}T09:00`)
-		await dialog.getByRole('button', { name: /schedule it|plan it|plan het in|inplannen/i }).click()
+		await dialog
+			.getByRole('button', {
+				name: /schedule it|plan it|plan het in|inplannen/i,
+			})
+			.click()
 
-		await expect(page.getByTestId('cn-work-queue-group-planned-items')).toBeVisible(
-			PAGE_LOAD,
-		)
+		await expect(
+			page.getByTestId('cn-work-queue-group-planned-items'),
+		).toBeVisible(PAGE_LOAD)
 
 		// It is NOT a case: the case list does not carry it. That is the whole
 		// point of writing it to the calendar, and the assertion that would
@@ -343,7 +364,9 @@ test.describe('One personal queue', () => {
 		)
 		// Read the RESULTS: the listing echoes its own `_search` back under
 		// `@self.query`, so the whole body always contains the words.
-		const found = ((await cases.json()).results ?? []).map((row: any) => String(row.title ?? ''))
+		const found = ((await cases.json()).results ?? []).map((row: any) =>
+			String(row.title ?? ''),
+		)
 		expect(found.join('\n')).not.toContain('call the applicant back')
 	})
 

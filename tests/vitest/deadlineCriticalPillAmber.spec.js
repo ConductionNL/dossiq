@@ -12,7 +12,9 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((entry) => entry.id === 'Doorlooptijd')
 const severityColumns = page.config.widgets
 	.flatMap((widget) => (widget.content && widget.content.columns) || [])
@@ -24,6 +26,11 @@ describe('the lead-time severity pills', () => {
 	})
 
 	it.each([0, 1])('table %i draws critical amber and overdue red', (index) => {
-		expect(severityColumns[index].colorMap).toEqual({ overdue: 'error', critical: 'warning', warning: 'warning', ok: 'success' })
+		expect(severityColumns[index].colorMap).toEqual({
+			overdue: 'error',
+			critical: 'warning',
+			warning: 'warning',
+			ok: 'success',
+		})
 	})
 })

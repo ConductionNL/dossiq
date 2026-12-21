@@ -21,27 +21,53 @@ const zgwStore = vi.hoisted(() => ({
 	saveMapping: vi.fn(),
 	resetMapping: vi.fn(),
 }))
-const substitutionApi = vi.hoisted(() => ({ listSubstitutions: vi.fn(), revokeSubstitution: vi.fn() }))
+const substitutionApi = vi.hoisted(() => ({
+	listSubstitutions: vi.fn(),
+	revokeSubstitution: vi.fn(),
+}))
 const auth = vi.hoisted(() => ({ user: { uid: 'anna' } }))
 
-vi.mock('../../src/store/modules/zgwMapping.js', () => ({ useZgwMappingStore: () => zgwStore }))
+vi.mock('../../src/store/modules/zgwMapping.js', () => ({
+	useZgwMappingStore: () => zgwStore,
+}))
 vi.mock('../../src/services/substitutionApi.js', () => substitutionApi)
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => auth.user }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['type'], template: '<button><slot /></button>' },
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name', 'description'], template: '<div class="empty">{{ name }}</div>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['type'],
+		template: '<button><slot /></button>',
+	},
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name', 'description'],
+		template: '<div class="empty">{{ name }}</div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<i class="loading" />' },
 }))
-vi.mock('vue-material-design-icons/AccountSwitch.vue', () => ({ default: { template: '<i />' } }))
+vi.mock('vue-material-design-icons/AccountSwitch.vue', () => ({
+	default: { template: '<i />' },
+}))
 vi.mock('../../src/dialogs/ZgwMappingDialog.vue', () => ({
-	default: { name: 'ZgwMappingDialog', props: ['open', 'resourceKey', 'mapping'], emits: ['save', 'close'], template: '<div />' },
+	default: {
+		name: 'ZgwMappingDialog',
+		props: ['open', 'resourceKey', 'mapping'],
+		emits: ['save', 'close'],
+		template: '<div />',
+	},
 }))
 vi.mock('../../src/modals/SubstitutionFormModal.vue', () => ({
-	default: { name: 'SubstitutionFormModal', emits: ['created', 'close'], template: '<div class="form" />' },
+	default: {
+		name: 'SubstitutionFormModal',
+		emits: ['created', 'close'],
+		template: '<div class="form" />',
+	},
 }))
 
-const { default: ZgwMappingSettings } = await import('../../src/views/settings/ZgwMappingSettings.vue')
-const { default: SubstitutionSettings } = await import('../../src/views/settings/SubstitutionSettings.vue')
+const { default: ZgwMappingSettings } =
+	await import('../../src/views/settings/ZgwMappingSettings.vue')
+const { default: SubstitutionSettings } =
+	await import('../../src/views/settings/SubstitutionSettings.vue')
 
 function button(wrapper, text) {
 	return wrapper.findAll('button').filter((b) => b.text() === text)
@@ -49,7 +75,11 @@ function button(wrapper, text) {
 
 describe('ZgwMappingSettings', () => {
 	beforeEach(() => {
-		zgwStore.mappings = { zaak: { enabled: true }, roltype: { enabled: false }, custom: null }
+		zgwStore.mappings = {
+			zaak: { enabled: true },
+			roltype: { enabled: false },
+			custom: null,
+		}
 		zgwStore.fetchMappings.mockReset().mockResolvedValue()
 		zgwStore.saveMapping.mockReset()
 		zgwStore.resetMapping.mockReset().mockResolvedValue()
@@ -64,9 +94,22 @@ describe('ZgwMappingSettings', () => {
 		await flushPromises()
 
 		expect(zgwStore.fetchMappings).toHaveBeenCalledTimes(1)
-		const rows = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').slice(0, 2).map((td) => td.text()))
-		expect(rows).toEqual([['Case', 'Enabled'], ['Role type', 'Disabled'], ['custom', 'Not configured']])
-		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props()).toEqual({ open: false, resourceKey: '', mapping: {} })
+		const rows = wrapper.findAll('tbody tr').map((tr) =>
+			tr
+				.findAll('td')
+				.slice(0, 2)
+				.map((td) => td.text()),
+		)
+		expect(rows).toEqual([
+			['Case', 'Enabled'],
+			['Role type', 'Disabled'],
+			['custom', 'Not configured'],
+		])
+		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props()).toEqual({
+			open: false,
+			resourceKey: '',
+			mapping: {},
+		})
 	})
 
 	it('opens the dialog on a mapping, and a saved mapping closes it and confirms for three seconds', async () => {
@@ -77,13 +120,24 @@ describe('ZgwMappingSettings', () => {
 
 		await button(wrapper, 'Edit')[1].trigger('click')
 		const dialog = wrapper.findComponent({ name: 'ZgwMappingDialog' })
-		expect(dialog.props()).toEqual({ open: true, resourceKey: 'roltype', mapping: { enabled: false } })
+		expect(dialog.props()).toEqual({
+			open: true,
+			resourceKey: 'roltype',
+			mapping: { enabled: false },
+		})
 
 		dialog.vm.$emit('save', { enabled: true, propertyMapping: {} })
 		await flushPromises()
-		expect(zgwStore.saveMapping).toHaveBeenCalledWith('roltype', { enabled: true, propertyMapping: {} })
-		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('open')).toBe(false)
-		expect(wrapper.find('.success-message').text()).toBe('Mapping saved successfully')
+		expect(zgwStore.saveMapping).toHaveBeenCalledWith('roltype', {
+			enabled: true,
+			propertyMapping: {},
+		})
+		expect(
+			wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('open'),
+		).toBe(false)
+		expect(wrapper.find('.success-message').text()).toBe(
+			'Mapping saved successfully',
+		)
 
 		vi.advanceTimersByTime(3000)
 		await flushPromises()
@@ -96,15 +150,21 @@ describe('ZgwMappingSettings', () => {
 		await flushPromises()
 
 		await button(wrapper, 'Edit')[2].trigger('click')
-		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('mapping')).toEqual({})
+		expect(
+			wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('mapping'),
+		).toEqual({})
 		wrapper.findComponent({ name: 'ZgwMappingDialog' }).vm.$emit('save', {})
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('open')).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('open'),
+		).toBe(true)
 		expect(wrapper.find('.success-message').exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'ZgwMappingDialog' }).vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('open')).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'ZgwMappingDialog' }).props('open'),
+		).toBe(false)
 	})
 
 	it('resets a mapping and confirms', async () => {
@@ -125,9 +185,36 @@ describe('ZgwMappingSettings', () => {
 
 describe('SubstitutionSettings', () => {
 	const ROWS = [
-		{ id: 's1', absentee: 'anna', substitute: 'bram', startDate: '2026-11-01', endDate: '2026-11-14', scope: 'all', reason: 'leave', status: 'active' },
-		{ id: 's2', absentee: 'anna', substitute: 'cees', startDate: '2026-10-01', endDate: '2026-10-05', scope: 'cases', reason: 'ill', status: 'expired' },
-		{ id: 's3', absentee: 'dirk', substitute: 'anna', startDate: '2026-11-01', endDate: '2026-11-30', scope: 'all', reason: 'leave', status: 'active' },
+		{
+			id: 's1',
+			absentee: 'anna',
+			substitute: 'bram',
+			startDate: '2026-11-01',
+			endDate: '2026-11-14',
+			scope: 'all',
+			reason: 'leave',
+			status: 'active',
+		},
+		{
+			id: 's2',
+			absentee: 'anna',
+			substitute: 'cees',
+			startDate: '2026-10-01',
+			endDate: '2026-10-05',
+			scope: 'cases',
+			reason: 'ill',
+			status: 'expired',
+		},
+		{
+			id: 's3',
+			absentee: 'dirk',
+			substitute: 'anna',
+			startDate: '2026-11-01',
+			endDate: '2026-11-30',
+			scope: 'all',
+			reason: 'leave',
+			status: 'active',
+		},
 	]
 
 	beforeEach(() => {
@@ -136,13 +223,20 @@ describe('SubstitutionSettings', () => {
 		substitutionApi.revokeSubstitution.mockReset().mockResolvedValue()
 	})
 
-	it('lists only the signed-in user\'s own substitutions, with revoke on the active ones', async () => {
+	it("lists only the signed-in user's own substitutions, with revoke on the active ones", async () => {
 		const wrapper = mount(SubstitutionSettings)
 		expect(wrapper.find('.loading').exists()).toBe(true)
 		await flushPromises()
 
 		const rows = wrapper.findAll('tbody tr')
-		expect(rows.map((tr) => tr.findAll('td').slice(0, 5).map((td) => td.text()))).toEqual([
+		expect(
+			rows.map((tr) =>
+				tr
+					.findAll('td')
+					.slice(0, 5)
+					.map((td) => td.text()),
+			),
+		).toEqual([
 			['bram', '2026-11-01 → 2026-11-14', 'all', 'leave', 'active'],
 			['cees', '2026-10-01 → 2026-10-05', 'cases', 'ill', 'expired'],
 		])
@@ -180,7 +274,7 @@ describe('SubstitutionSettings', () => {
 		expect(failed.find('.empty').text()).toBe('No substitutions')
 	})
 
-	it('shows nothing of anyone else\'s when nobody is signed in', async () => {
+	it("shows nothing of anyone else's when nobody is signed in", async () => {
 		auth.user = null
 		const wrapper = mount(SubstitutionSettings)
 		await flushPromises()
@@ -198,12 +292,16 @@ describe('SubstitutionSettings', () => {
 		expect(form.exists()).toBe(true)
 		form.vm.$emit('created')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'SubstitutionFormModal' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'SubstitutionFormModal' }).exists(),
+		).toBe(false)
 		expect(substitutionApi.listSubstitutions).toHaveBeenCalledTimes(2)
 
 		await button(wrapper, 'Register substitution')[0].trigger('click')
 		wrapper.findComponent({ name: 'SubstitutionFormModal' }).vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'SubstitutionFormModal' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'SubstitutionFormModal' }).exists(),
+		).toBe(false)
 	})
 })

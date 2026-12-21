@@ -18,19 +18,25 @@ describe('rule fields golden', () => {
 	})
 
 	it('reads each property definition', () => {
-		expect(ruleFields({
-			propertyDefinitions: [
-				null,
-				{},
-				{ name: 'bouwkosten', propertyType: 'number', title: 'Bouwkosten' },
-				{ name: 'bouwkosten2', propertyType: 'string' },
-				{ name: 'feeAmount', propertyType: 'integer', label: 'Fee' },
-				{ name: 'kind', propertyType: 'enum', enumValues: ['a', 2] },
-				{ name: 'empty', propertyType: 'enum', enumValues: [] },
-				{ name: 'mystery', propertyType: 'weird' },
-				{ name: 'title', title: { nl: 'Titel', en: 'Title' } },
-			],
-		})).toMatchInlineSnapshot(`
+		expect(
+			ruleFields({
+				propertyDefinitions: [
+					null,
+					{},
+					{
+						name: 'bouwkosten',
+						propertyType: 'number',
+						title: 'Bouwkosten',
+					},
+					{ name: 'bouwkosten2', propertyType: 'string' },
+					{ name: 'feeAmount', propertyType: 'integer', label: 'Fee' },
+					{ name: 'kind', propertyType: 'enum', enumValues: ['a', 2] },
+					{ name: 'empty', propertyType: 'enum', enumValues: [] },
+					{ name: 'mystery', propertyType: 'weird' },
+					{ name: 'title', title: { nl: 'Titel', en: 'Title' } },
+				],
+			}),
+		).toMatchInlineSnapshot(`
 			[
 			  {
 			    "format": "currency",
@@ -83,10 +89,22 @@ describe('rule fields golden', () => {
 	})
 
 	it('reads the statuses and document types', () => {
-		expect(ruleFields({
-			statusTypes: [{ id: 's1', name: 'Open' }, { id: 's2', title: 'Closed' }, { id: 's3' }],
-			documentTypes: [null, {}, { id: 'd1', name: 'Plan' }, { id: 'd2', title: 'Tekening' }, { id: 'd3' }],
-		})).toMatchInlineSnapshot(`
+		expect(
+			ruleFields({
+				statusTypes: [
+					{ id: 's1', name: 'Open' },
+					{ id: 's2', title: 'Closed' },
+					{ id: 's3' },
+				],
+				documentTypes: [
+					null,
+					{},
+					{ id: 'd1', name: 'Plan' },
+					{ id: 'd2', title: 'Tekening' },
+					{ id: 'd3' },
+				],
+			}),
+		).toMatchInlineSnapshot(`
 			[
 			  {
 			    "id": "status",

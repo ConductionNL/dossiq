@@ -23,6 +23,7 @@ The set SHALL give Anouk Bakker the case-list view "Woo-verzoeken team", shared 
 informatie, with the conditions of the default view "Woo-verzoeken" ("Zaaktype Woo-verzoek, status open", en "Woo requests"), as board IndexSidePanel draws it.
 
 #### Scenario: Gedeeld met mij
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtBoardSavedViewsTest.php::testAnoukSharesTheWooTeamView (phpunit)
 
 - **GIVEN** the Zuiddrecht set is installed and Pieter is in Woo en informatie
 - **WHEN** Pieter opens the Weergaven tab

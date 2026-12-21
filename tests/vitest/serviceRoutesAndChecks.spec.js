@@ -458,9 +458,19 @@ describe('duplicate check', () => {
 
 	it('treats a match list that is no list as no matches', async () => {
 		axios.post.mockResolvedValueOnce({ data: { matches: 'oops' } })
-		expect(await duplicates.checkForDuplicates({})).toEqual({ matches: [], total: 0, threshold: 0, checked: true })
+		expect(await duplicates.checkForDuplicates({})).toEqual({
+			matches: [],
+			total: 0,
+			threshold: 0,
+			checked: true,
+		})
 		axios.post.mockResolvedValueOnce({ data: null })
-		expect(await duplicates.checkForDuplicates({})).toEqual({ matches: [], total: 0, threshold: 0, checked: true })
+		expect(await duplicates.checkForDuplicates({})).toEqual({
+			matches: [],
+			total: 0,
+			threshold: 0,
+			checked: true,
+		})
 	})
 
 	it('reports nothing checked for no candidate or a failure', async () => {

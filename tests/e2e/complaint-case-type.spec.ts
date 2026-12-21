@@ -37,7 +37,12 @@ import {
 	RUN_PREFIX,
 	seedCase,
 } from './helpers/fixtures.ts'
-import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD, PAGE_LOAD_MS } from './helpers/nav.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+	PAGE_LOAD_MS,
+} from './helpers/nav.ts'
 import { CasesSavedView } from './helpers/page-components.ts'
 
 /** The complaint case type's identifier in the register. */
@@ -61,8 +66,12 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
-		const rows = await listObjects(api, 'caseType', { identifier: IDENTIFIER, _limit: '5' })
-		complaintType = rows.find((row: any) => row.identifier === IDENTIFIER) ?? null
+		const rows = await listObjects(api, 'caseType', {
+			identifier: IDENTIFIER,
+			_limit: '5',
+		})
+		complaintType =
+			rows.find((row: any) => row.identifier === IDENTIFIER) ?? null
 	})
 
 	test.afterAll(async () => {
@@ -71,13 +80,24 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 	})
 
 	test.beforeEach(() => {
-		test.skip(complaintType === null, `this instance carries no ${IDENTIFIER} case type; the register import that ships it has not run here`)
+		test.skip(
+			complaintType === null,
+			`this instance carries no ${IDENTIFIER} case type; the register import that ships it has not run here`,
+		)
 	})
 
 	// @e2e openspec/specs/complaint-management/spec.md#scenario-a-complaint-starts-as-a-case-with-its-term
-	test('a complaint received on 1 March carries a term ending 12 April and is on the complaint list', async ({ page }) => {
-		expect(complaintType.processingDeadline, 'the default term is six weeks (Awb 9:11 lid 1)').toBe('P42D')
-		expect(String(complaintType.statutoryTermDefinition ?? ''), 'it picks no second term (REQ-CMP-CT-03)').toBe('')
+	test('a complaint received on 1 March carries a term ending 12 April and is on the complaint list', async ({
+		page,
+	}) => {
+		expect(
+			complaintType.processingDeadline,
+			'the default term is six weeks (Awb 9:11 lid 1)',
+		).toBe('P42D')
+		expect(
+			String(complaintType.statutoryTermDefinition ?? ''),
+			'it picks no second term (REQ-CMP-CT-03)',
+		).toBe('')
 
 		const title = `${RUN_PREFIX} klacht ontvangen 1 maart`
 		const caseId = objectId(
@@ -89,34 +109,64 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 			}),
 		)
 
-		const res = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`, {
-			headers: { requesttoken: token },
-		})
+		const res = await api.get(
+			`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const terms = ((await res.json()).terms ?? []) as any[]
 		const statutory = terms.find((term) => term.kind === 'statutory')
-		expect(statutory, `the case carries a statutory term: ${JSON.stringify(terms)}`).toBeTruthy()
-		expect(String(statutory.startDate).slice(0, 10), 'counted from the receipt').toBe(TERM_START)
-		expect(String(statutory.endDate).slice(0, 10), 'six weeks later').toBe(TERM_END)
+		expect(
+			statutory,
+			`the case carries a statutory term: ${JSON.stringify(terms)}`,
+		).toBeTruthy()
+		expect(
+			String(statutory.startDate).slice(0, 10),
+			'counted from the receipt',
+		).toBe(TERM_START)
+		expect(String(statutory.endDate).slice(0, 10), 'six weeks later').toBe(
+			TERM_END,
+		)
 
 		// Board DqComplaints's list is the Complaints view of the Cases list.
-		await page.goto(`/index.php/apps/${REGISTER}${CasesSavedView('complaints')}`, PAGE_LOAD)
+		await page.goto(
+			`/index.php/apps/${REGISTER}${CasesSavedView('complaints')}`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
-		await expect(page.getByText(title).first(), 'the complaint list shows the new complaint').toBeVisible({
+		await expect(
+			page.getByText(title).first(),
+			'the complaint list shows the new complaint',
+		).toBeVisible({
 			timeout: PAGE_LOAD_MS,
 		})
 	})
 
 	// @e2e openspec/specs/complaint-management/spec.md#scenario-the-hearing-is-a-session-on-the-case
-	test('the handler plans the hearing and a session with the parties is linked to the case', async ({ page }) => {
-		const hearing = ((complaintType.sessions ?? []) as any[]).find((s) => s.key === 'hoorgesprek')
-		expect(hearing, 'the case type declares the hearing as a session').toBeTruthy()
-		expect(hearing.inviteeRoles).toEqual(expect.arrayContaining(['Klager', 'Betrokken medewerker']))
+	test('the handler plans the hearing and a session with the parties is linked to the case', async ({
+		page,
+	}) => {
+		const hearing = ((complaintType.sessions ?? []) as any[]).find(
+			(s) => s.key === 'hoorgesprek',
+		)
+		expect(
+			hearing,
+			'the case type declares the hearing as a session',
+		).toBeTruthy()
+		expect(hearing.inviteeRoles).toEqual(
+			expect.arrayContaining(['Klager', 'Betrokken medewerker']),
+		)
 		expect(hearing.waivable, 'waivable under Awb 9:10 lid 2').toBe(true)
 
 		const title = `${RUN_PREFIX} klacht hoorgesprek`
 		const caseId = objectId(
-			await seedCase(api, token, { title, caseType: objectId(complaintType), intakeChannel: 'email' }),
+			await seedCase(api, token, {
+				title,
+				caseType: objectId(complaintType),
+				intakeChannel: 'email',
+			}),
 		)
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -133,29 +183,49 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 		const complainant = `${RUN_PREFIX} Klager`
 		const employee = `${RUN_PREFIX} Medewerker`
 		await dialog.getByTestId('session-schedule-invitee-Klager').fill(complainant)
-		await dialog.getByTestId('session-schedule-invitee-Betrokken medewerker').fill(employee)
-		await dialog.getByTestId('session-schedule-location').fill('Stadhuis, kamer 2')
-		const when = dialog.getByTestId('session-schedule-when').locator('input').first()
+		await dialog
+			.getByTestId('session-schedule-invitee-Betrokken medewerker')
+			.fill(employee)
+		await dialog
+			.getByTestId('session-schedule-location')
+			.fill('Stadhuis, kamer 2')
+		const when = dialog
+			.getByTestId('session-schedule-when')
+			.locator('input')
+			.first()
 		await when.fill(WHEN_TYPED)
 		await when.press('Enter')
 		await expect(when).toHaveValue(WHEN_TYPED)
 
 		const planned = page.waitForResponse(
-			(r) => r.request().method() === 'POST' && r.url().includes(`/api/cases/${caseId}/sessions`),
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes(`/api/cases/${caseId}/sessions`),
 		)
 		await dialog.getByTestId('session-schedule-submit').click()
 		const answer = await planned
-		expect(answer.ok(), `plan the hearing -> ${answer.status()} ${await answer.text()} sent ${answer.request().postData()}`).toBeTruthy()
+		expect(
+			answer.ok(),
+			`plan the hearing -> ${answer.status()} ${await answer.text()} sent ${answer.request().postData()}`,
+		).toBeTruthy()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
 		// The session is linked to the case, with those parties.
-		const read = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/sessions`, {
-			headers: { requesttoken: token },
-		})
+		const read = await api.get(
+			`/index.php/apps/${REGISTER}/api/cases/${caseId}/sessions`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 		expect(read.status(), await read.text()).toBe(200)
 		const sessions = ((await read.json()).sessions ?? []) as any[]
-		const session = sessions.find((s) => (s.sessionKey ?? s.key) === 'hoorgesprek')
-		expect(session, `the case holds the hearing: ${JSON.stringify(sessions)}`).toBeTruthy()
+		const session = sessions.find(
+			(s) => (s.sessionKey ?? s.key) === 'hoorgesprek',
+		)
+		expect(
+			session,
+			`the case holds the hearing: ${JSON.stringify(sessions)}`,
+		).toBeTruthy()
 		const invitees = JSON.stringify(session.invitees ?? session)
 		expect(invitees).toContain(complainant)
 		expect(invitees).toContain(employee)
@@ -163,7 +233,10 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 		// And it appears in the case history.
 		await openCaseTab(page, /^(History|Historie)\b/)
 		await expect(
-			page.getByTestId('cn-timeline-entry').filter({ hasText: new RegExp(hearing.label, 'i') }).first(),
+			page
+				.getByTestId('cn-timeline-entry')
+				.filter({ hasText: new RegExp(hearing.label, 'i') })
+				.first(),
 			'the session appears in the case history',
 		).toBeVisible({ timeout: PAGE_LOAD_MS })
 	})

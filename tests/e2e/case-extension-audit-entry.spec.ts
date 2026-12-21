@@ -75,7 +75,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(300_000)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -86,12 +88,14 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		extensionAllowed: true,
 		extensionPeriod: `P${EXTENSION_DAYS}D`,
 	})
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Termijn verlengen`,
-		caseType: sm.caseTypeId,
-		description: 'Seeded for the extension audit e2e.',
-		status: sm.statusInProgress,
-	}))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Termijn verlengen`,
+			caseType: sm.caseTypeId,
+			description: 'Seeded for the extension audit e2e.',
+			status: sm.statusInProgress,
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -105,10 +109,14 @@ test.describe('REQ-CM-22: a deadline extension is audited', () => {
 
 	// @e2e case-management::cm-22c-deadline-extension-audit-entry
 	// @e2e case-management::cm-02d-update-deadline-manually
-	test('extending the term records who, when, the old and new end date and the reason', async ({ page }) => {
+	test('extending the term records who, when, the old and new end date and the reason', async ({
+		page,
+	}) => {
 		const before = await showObject(api, 'case', caseId)
 		const oldEnd = String(before.plannedEndDate ?? '').slice(0, 10)
-		expect(oldEnd, 'the seeded case has an end date to move').toMatch(/^\d{4}-\d{2}-\d{2}$/)
+		expect(oldEnd, 'the seeded case has an end date to move').toMatch(
+			/^\d{4}-\d{2}-\d{2}$/,
+		)
 
 		const card = await deadlineCard(page)
 		await card.getByRole('button', { name: /^(Extend|Verlengen)$/ }).click()
@@ -119,11 +127,20 @@ test.describe('REQ-CM-22: a deadline extension is audited', () => {
 		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
 
 		// The new end date, over the API.
-		await expect.poll(async () => String((await showObject(api, 'case', caseId)).plannedEndDate ?? '').slice(0, 10), { timeout: 25_000 })
+		await expect
+			.poll(
+				async () =>
+					String(
+						(await showObject(api, 'case', caseId)).plannedEndDate ?? '',
+					).slice(0, 10),
+				{ timeout: 25_000 },
+			)
 			.not.toBe(oldEnd)
 		const after = await showObject(api, 'case', caseId)
 		const newEnd = String(after.plannedEndDate).slice(0, 10)
-		expect(Math.round((Date.parse(newEnd) - Date.parse(oldEnd)) / DAY)).toBe(EXTENSION_DAYS)
+		expect(Math.round((Date.parse(newEnd) - Date.parse(oldEnd)) / DAY)).toBe(
+			EXTENSION_DAYS,
+		)
 
 		// The audit trail: the newest update entry is the extension, by the
 		// handler, today.
@@ -134,26 +151,41 @@ test.describe('REQ-CM-22: a deadline extension is audited', () => {
 		await sidebar.getByRole('combobox', { name: 'Action' }).click()
 		await page.getByRole('option', { name: 'update', exact: true }).click()
 		await page.keyboard.press('Escape')
-		const entries = sidebar.getByRole('listitem').filter({ has: page.getByRole('link') })
+		const entries = sidebar
+			.getByRole('listitem')
+			.filter({ has: page.getByRole('link') })
 		await expect(entries.first()).toContainText('update', PAGE_LOAD)
 		await expect(entries.filter({ hasText: /\bread\b/ })).toHaveCount(0)
 		const latest = entries.first()
 		await expect(latest).toContainText(ADMIN)
-		const todayShown = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+		const todayShown = new Date().toLocaleDateString('en-US', {
+			month: 'short',
+			day: 'numeric',
+			year: 'numeric',
+		})
 		await expect(latest).toContainText(todayShown)
 
 		await latest.getByRole('link').click()
 		const detail = page.locator('.app-sidebar')
-		await expect(detail.getByText('Changes', { exact: true })).toBeVisible(PAGE_LOAD)
-		const text = async (): Promise<string> => (await detail.innerText()).replace(/\s+/g, ' ')
+		await expect(detail.getByText('Changes', { exact: true })).toBeVisible(
+			PAGE_LOAD,
+		)
+		const text = async (): Promise<string> =>
+			(await detail.innerText()).replace(/\s+/g, ' ')
 
 		// THEN: user and timestamp ...
 		await expect.poll(text).toContain(`User ${ADMIN}`)
-		expect(await text()).toMatch(new RegExp(`Date ${todayShown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, \\d{1,2}:\\d{2}`))
+		expect(await text()).toMatch(
+			new RegExp(
+				`Date ${todayShown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, \\d{1,2}:\\d{2}`,
+			),
+		)
 		// ... the old and the new deadline ...
 		expect(await text()).toContain(`plannedEndDate ${oldEnd} → ${newEnd}`)
 		expect(await text()).toContain('extensionCount 0 → 1')
 		// ... and the reason, as the extension event itself.
-		expect(await text()).toContain(`"type":"extend","reason":"${REASON}","newEndDate":"${newEnd}"`)
+		expect(await text()).toContain(
+			`"type":"extend","reason":"${REASON}","newEndDate":"${newEnd}"`,
+		)
 	})
 })

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\DisplaySettingsInitialStateListener;
+use OCA\Dossiq\Listener\MyTeamInitialStateListener;
 use OCA\Dossiq\Listener\RolePermissionsInitialStateListener;
 use OCA\Dossiq\Listener\SetupStatusInitialStateListener;
 use OCA\Dossiq\Listener\SupportNoteInitialStateListener;
@@ -66,6 +67,10 @@ class OnboardingListenerRegistrar {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
 			listener: SetupStatusInitialStateListener::class
+		);
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: MyTeamInitialStateListener::class
 		);
 	}//end register()
 }//end class

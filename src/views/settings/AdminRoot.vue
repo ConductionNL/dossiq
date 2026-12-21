@@ -44,14 +44,19 @@
 			:actionsInTitle="true"
 			:name="t('dossiq', 'Working days and holidays')">
 			<template #actions>
-				<NcButton variant="secondary" data-testid="dossiq-working-days-add" @click="$refs.workingCalendar.openAdd()">
+				<NcButton
+					variant="secondary"
+					data-testid="dossiq-working-days-add"
+					@click="$refs.workingCalendar.openAdd()">
 					<template #icon>
 						<Plus :size="20" />
 					</template>
 					{{ t('dossiq', 'Add day') }}
 				</NcButton>
 			</template>
-			<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />
+			<CnWorkingCalendarWidget
+				ref="workingCalendar"
+				:content="workingCalendarContent" />
 		</CnSettingsSection>
 
 		<!-- DqSettingsGeneral: the working calendar sits beside Texts and access; the long list of
@@ -71,8 +76,15 @@
 			id="section-resident-notice-texts"
 			:wide="true"
 			:name="t('dossiq', 'Resident notice texts')"
-			:description="t('dossiq', 'The text a resident receives for each notice from the case. Keys in braces are filled in from the case; an unknown key is refused on save, with its name. A case type with its own message template on a moment keeps its template.')">
-			<WhenNearView data-section="section-resident-notice-texts" placeholderHeight="360px">
+			:description="
+				t(
+					'dossiq',
+					'The text a resident receives for each notice from the case. Keys in braces are filled in from the case; an unknown key is refused on save, with its name. A case type with its own message template on a moment keeps its template.',
+				)
+			">
+			<WhenNearView
+				data-section="section-resident-notice-texts"
+				placeholderHeight="360px">
 				<ResidentNoticeTexts />
 			</WhenNearView>
 		</CnSettingsSection>
@@ -100,10 +112,7 @@
 				appId="dossiq"
 				:name="t('dossiq', 'Menu structure')"
 				:description="
-					t(
-						'dossiq',
-						'How much the menu shows. Simple is the default.',
-					)
+					t('dossiq', 'How much the menu shows. Simple is the default.')
 				"
 				valuesPath="config"
 				:autoSave="true"
@@ -144,7 +153,12 @@
 				:url="widgetAudienceUrl"
 				:saveAll="true"
 				:saveLabel="t('dossiq', 'Save')"
-				:savedMessage="t('dossiq', 'Saved. The widgets follow the new groups the next time the dashboard is opened.')"
+				:savedMessage="
+					t(
+						'dossiq',
+						'Saved. The widgets follow the new groups the next time the dashboard is opened.',
+					)
+				"
 				:fields="widgetAudienceFields" />
 
 			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
@@ -184,7 +198,9 @@
 				:fields="aiFields" />
 
 			<!-- Below the fold: reads its settings when the reader scrolls towards it (2.3). -->
-			<WhenNearView data-section="section-consultation" placeholderHeight="320px">
+			<WhenNearView
+				data-section="section-consultation"
+				placeholderHeight="320px">
 				<CnSettingsFieldsSection
 					id="section-consultation"
 					appId="dossiq"
@@ -228,12 +244,22 @@
 						'A connection stays off until you choose a source. Off means: not one request goes outside. The rows come from one dossiq file, in this order; integriq keeps them in its register and measures the status. A row without Settings has nothing to set here.',
 					)
 				">
-				<div v-if="ownerApps.integriq" class="dq-settings-action-row cn-settings-row-actions">
-					<NcButton :href="integriqConnectionsUrl" variant="secondary" data-testid="dossiq-add-connection">
+				<div
+					v-if="ownerApps.integriq"
+					class="dq-settings-action-row cn-settings-row-actions">
+					<NcButton
+						:href="integriqConnectionsUrl"
+						variant="secondary"
+						data-testid="dossiq-add-connection">
 						{{ t('dossiq', 'Add connection in integriq') }}
 					</NcButton>
 					<span class="dq-settings-action-row__note">
-						{{ t('dossiq', 'Opens integriq, Connections, filtered on app dossiq. There is no general Add button, and dossiq\'s app menu shows no Integrations.') }}
+						{{
+							t(
+								'dossiq',
+								"Opens integriq, Connections, filtered on app dossiq. There is no general Add button, and dossiq's app menu shows no Integrations.",
+							)
+						}}
 					</span>
 				</div>
 				<NcNoteCard v-if="!ownerApps.integriq" type="info">
@@ -259,7 +285,10 @@
 						)
 					">
 					<template #row-actions="{ row }">
-						<CnRowActions v-if="row.settingsUrl" :actions="connectionRowActions" :row="row" />
+						<CnRowActions
+							v-if="row.settingsUrl"
+							:actions="connectionRowActions"
+							:row="row" />
 					</template>
 				</CnWidgetObjectTable>
 			</CnSettingsSection>
@@ -294,7 +323,10 @@
 			<CnSettingsSection
 				id="section-term-definitions"
 				:actionsInTitle="true"
-				:footerLink="{ label: t('dossiq', 'All term definitions'), href: allTermDefinitionsUrl }"
+				:footerLink="{
+					label: t('dossiq', 'All term definitions'),
+					href: allTermDefinitionsUrl,
+				}"
 				:name="t('dossiq', 'Term definitions (Awb)')"
 				:description="
 					t(
@@ -305,12 +337,18 @@
 				:loading="!storesReady">
 				<template v-if="storesReady" #actions>
 					<span class="cn-settings-row-actions">
-						<NcButton variant="secondary" data-testid="dossiq-add-term-definition" @click="$refs.termSummary.openNew()">
+						<NcButton
+							variant="secondary"
+							data-testid="dossiq-add-term-definition"
+							@click="$refs.termSummary.openNew()">
 							{{ t('dossiq', 'Add definition') }}
 						</NcButton>
 					</span>
 				</template>
-				<DeadlineDefinitionsTab v-if="storesReady" ref="termSummary" :summary="true" />
+				<DeadlineDefinitionsTab
+					v-if="storesReady"
+					ref="termSummary"
+					:summary="true" />
 			</CnSettingsSection>
 
 			<div class="dq-settings-pair cn-settings-cards">
@@ -353,7 +391,10 @@
 				">
 				<template #actions>
 					<span class="cn-settings-row-actions">
-						<NcButton :href="wooRefusalGroundsUrl" variant="secondary" data-testid="dossiq-add-refusal-ground">
+						<NcButton
+							:href="wooRefusalGroundsUrl"
+							variant="secondary"
+							data-testid="dossiq-add-refusal-ground">
 							{{ t('dossiq', 'Add ground') }}
 						</NcButton>
 					</span>
@@ -404,166 +445,229 @@
 			     fee rules, checklists, DSO links and (in the last band) flows. -->
 			<PackageAdminTab v-if="pkg.id !== 'vth'" :pkg="pkg" />
 			<template v-if="pkg.id === 'vth'">
-			<CnSettingsSection
-				id="section-intake-activities"
-				:actionsInTitle="true"
-				:wide="true"
-				:name="t('dossiq', 'Activities from the Omgevingsloket')"
-				:description="t('dossiq', 'An application from the DSO becomes a case of the linked case type.')"
-				:footerLink="ownerApps.integriq ? { label: t('dossiq', 'Manage the links in integriq'), href: integriqAdminUrl } : null">
-				<template v-if="ownerApps.integriq" #actions>
-					<NcButton :href="integriqAdminUrl" variant="secondary">
-						<template #icon>
-							<OpenInNew :size="20" />
-						</template>
-						{{ t('dossiq', 'Link activity') }}
-					</NcButton>
-				</template>
-				<NcNoteCard v-if="!ownerApps.integriq" type="info">
-					{{
-						t(
-							'dossiq',
-							'The {app} app is not installed, so there is nothing to list here.',
-							{ app: 'integriq' },
-						)
-					}}
-				</NcNoteCard>
-				<CnWidgetObjectTable
-					v-else
-					:hideWrapper="true"
-					:endpointSource="intakeActivitySource"
-					:rowClass="[{ when: { field: 'unmapped', value: true }, class: 'dq-dso-activity--unmapped' }]"
-					:sortable="true"
-					:filterable="true"
-					:columns="intakeActivityColumns"
-					:emptyText="t('dossiq', 'No activities linked yet.')" />
-			</CnSettingsSection>
-
-			<CnSettingsSection
-				id="section-fee-schedules"
-				:actionsInTitle="true"
-				:wide="true"
-				:name="t('dossiq', 'Fee rules')"
-				:description="t('dossiq', 'Loaded at installation; adjusted per year.')"
-				:footerLink="ownerApps.shillinq ? { label: t('dossiq', 'Manage fees in shillinq'), href: feeSchedulesUrl } : null">
-				<template v-if="ownerApps.shillinq" #actions>
-					<NcButton :href="feeSchedulesUrl" variant="secondary">
-						<template #icon>
-							<OpenInNew :size="20" />
-						</template>
-						{{ t('dossiq', 'Add rule') }}
-					</NcButton>
-				</template>
-				<NcNoteCard v-if="!ownerApps.shillinq" type="info">
-					{{
-						t(
-							'dossiq',
-							'The {app} app is not installed, so there is nothing to list here.',
-							{ app: 'shillinq' },
-						)
-					}}
-				</NcNoteCard>
-				<CnWidgetObjectTable
-					v-else
-					:hideWrapper="true"
-					:source="feeScheduleSource"
-					:sortable="true"
-					:filterable="true"
-					:columns="feeScheduleColumns"
-					:emptyText="t('dossiq', 'No fee rules for dossiq yet.')" />
-			</CnSettingsSection>
-
-			<div class="dq-settings-trio cn-settings-cards">
 				<CnSettingsSection
+					id="section-intake-activities"
 					:actionsInTitle="true"
-					:name="t('dossiq', 'Inspection checklists')"
-					:loading="!storesReady">
-					<template v-if="storesReady" #actions>
-						<NcButton variant="secondary" @click="openNewChecklist">
+					:wide="true"
+					:name="t('dossiq', 'Activities from the Omgevingsloket')"
+					:description="
+						t(
+							'dossiq',
+							'An application from the DSO becomes a case of the linked case type.',
+						)
+					"
+					:footerLink="
+						ownerApps.integriq
+							? {
+									label: t(
+										'dossiq',
+										'Manage the links in integriq',
+									),
+									href: integriqAdminUrl,
+								}
+							: null
+					">
+					<template v-if="ownerApps.integriq" #actions>
+						<NcButton :href="integriqAdminUrl" variant="secondary">
 							<template #icon>
-								<Plus :size="20" />
+								<OpenInNew :size="20" />
 							</template>
-							{{ t('dossiq', 'Add checklist') }}
+							{{ t('dossiq', 'Link activity') }}
 						</NcButton>
 					</template>
-					<ChecklistTemplatesTab v-if="storesReady" ref="checklists" :hideAddButton="true" />
+					<NcNoteCard v-if="!ownerApps.integriq" type="info">
+						{{
+							t(
+								'dossiq',
+								'The {app} app is not installed, so there is nothing to list here.',
+								{ app: 'integriq' },
+							)
+						}}
+					</NcNoteCard>
+					<CnWidgetObjectTable
+						v-else
+						:hideWrapper="true"
+						:endpointSource="intakeActivitySource"
+						:rowClass="[
+							{
+								when: { field: 'unmapped', value: true },
+								class: 'dq-dso-activity--unmapped',
+							},
+						]"
+						:sortable="true"
+						:filterable="true"
+						:columns="intakeActivityColumns"
+						:emptyText="t('dossiq', 'No activities linked yet.')" />
 				</CnSettingsSection>
 
 				<CnSettingsSection
-					id="section-advice"
-					:name="t('dossiq', 'Advice and advisers')"
+					id="section-fee-schedules"
+					:actionsInTitle="true"
+					:wide="true"
+					:name="t('dossiq', 'Fee rules')"
 					:description="
-						t(
-							'dossiq',
-							'An advice request makes a task for the adviser and puts the request on the case timeline.',
-						)
+						t('dossiq', 'Loaded at installation; adjusted per year.')
+					"
+					:footerLink="
+						ownerApps.shillinq
+							? {
+									label: t('dossiq', 'Manage fees in shillinq'),
+									href: feeSchedulesUrl,
+								}
+							: null
 					">
-					<AdviceSettingsFacts />
+					<template v-if="ownerApps.shillinq" #actions>
+						<NcButton :href="feeSchedulesUrl" variant="secondary">
+							<template #icon>
+								<OpenInNew :size="20" />
+							</template>
+							{{ t('dossiq', 'Add rule') }}
+						</NcButton>
+					</template>
+					<NcNoteCard v-if="!ownerApps.shillinq" type="info">
+						{{
+							t(
+								'dossiq',
+								'The {app} app is not installed, so there is nothing to list here.',
+								{ app: 'shillinq' },
+							)
+						}}
+					</NcNoteCard>
+					<CnWidgetObjectTable
+						v-else
+						:hideWrapper="true"
+						:source="feeScheduleSource"
+						:sortable="true"
+						:filterable="true"
+						:columns="feeScheduleColumns"
+						:emptyText="t('dossiq', 'No fee rules for dossiq yet.')" />
 				</CnSettingsSection>
 
-				<CnSettingsSection
-					id="section-publications"
-					:name="t('dossiq', 'Public notices')"
-					:description="
-						t(
-							'dossiq',
-							'After the decision dossiq writes the publication text and watches the objection period.',
-						)
-					">
-					<SettingsFactsList :rows="publicationRows" />
-				</CnSettingsSection>
+				<div class="dq-settings-trio cn-settings-cards">
+					<CnSettingsSection
+						:actionsInTitle="true"
+						:name="t('dossiq', 'Inspection checklists')"
+						:loading="!storesReady">
+						<template v-if="storesReady" #actions>
+							<NcButton variant="secondary" @click="openNewChecklist">
+								<template #icon>
+									<Plus :size="20" />
+								</template>
+								{{ t('dossiq', 'Add checklist') }}
+							</NcButton>
+						</template>
+						<ChecklistTemplatesTab
+							v-if="storesReady"
+							ref="checklists"
+							:hideAddButton="true" />
+					</CnSettingsSection>
 
-				<CnSettingsSection
-					id="section-enforcement-strategy"
-					:name="t('dossiq', 'Enforcement strategy')">
-					<!-- The lhs-matrix package keeps one active matrix; an instance
+					<CnSettingsSection
+						id="section-advice"
+						:name="t('dossiq', 'Advice and advisers')"
+						:description="
+							t(
+								'dossiq',
+								'An advice request makes a task for the adviser and puts the request on the case timeline.',
+							)
+						">
+						<AdviceSettingsFacts />
+					</CnSettingsSection>
+
+					<CnSettingsSection
+						id="section-publications"
+						:name="t('dossiq', 'Public notices')"
+						:description="
+							t(
+								'dossiq',
+								'After the decision dossiq writes the publication text and watches the objection period.',
+							)
+						">
+						<SettingsFactsList :rows="publicationRows" />
+					</CnSettingsSection>
+
+					<CnSettingsSection
+						id="section-enforcement-strategy"
+						:name="t('dossiq', 'Enforcement strategy')">
+						<!-- The lhs-matrix package keeps one active matrix; an instance
 					     that already holds two (dossiq#6031) says so here, as the
 					     facts above show only one of them. -->
-					<NcNoteCard v-if="activeMatrixCount > 1" type="warning" data-testid="enforcement-two-active">
-						{{ t('dossiq', 'More than one enforcement matrix is active, and the recommendation reads only one of them. Earlier versions lists them all: keep only one active.') }}
-					</NcNoteCard>
-					<CnFactsWidget :content="enforcementMatrixFacts" />
-					<CnFactsWidget data-testid="enforcement-decision-table" :content="enforcementDecisionTableFacts" />
-					<p>
-						<a
-							href="#section-enforcement-strategy"
-							role="button"
-							class="dq-text-link"
-							data-testid="enforcement-earlier-versions"
-							:aria-expanded="String(showEarlierMatrices)"
-							@click.prevent="showEarlierMatrices = !showEarlierMatrices">
-							{{ showEarlierMatrices ? t('dossiq', 'Hide earlier versions') : t('dossiq', 'Earlier versions') }}
-						</a>
-					</p>
-					<CnWidgetObjectTable
-						v-if="showEarlierMatrices"
-						:hideWrapper="true"
-						:source="enforcementMatrixSource"
-						:columns="enforcementMatrixColumns"
-						:emptyText="t('dossiq', 'No enforcement matrix yet.')" />
-				</CnSettingsSection>
-			</div>
+						<NcNoteCard
+							v-if="activeMatrixCount > 1"
+							type="warning"
+							data-testid="enforcement-two-active">
+							{{
+								t(
+									'dossiq',
+									'More than one enforcement matrix is active, and the recommendation reads only one of them. Earlier versions lists them all: keep only one active.',
+								)
+							}}
+						</NcNoteCard>
+						<CnFactsWidget :content="enforcementMatrixFacts" />
+						<CnFactsWidget
+							data-testid="enforcement-decision-table"
+							:content="enforcementDecisionTableFacts" />
+						<p>
+							<a
+								href="#section-enforcement-strategy"
+								role="button"
+								class="dq-text-link"
+								data-testid="enforcement-earlier-versions"
+								:aria-expanded="String(showEarlierMatrices)"
+								@click.prevent="
+									showEarlierMatrices = !showEarlierMatrices
+								">
+								{{
+									showEarlierMatrices
+										? t('dossiq', 'Hide earlier versions')
+										: t('dossiq', 'Earlier versions')
+								}}
+							</a>
+						</p>
+						<CnWidgetObjectTable
+							v-if="showEarlierMatrices"
+							:hideWrapper="true"
+							:source="enforcementMatrixSource"
+							:columns="enforcementMatrixColumns"
+							:emptyText="t('dossiq', 'No enforcement matrix yet.')" />
+					</CnSettingsSection>
+				</div>
 
-			<!-- Board DqVthSettings, card Toezichtplan: the editor the plan page's
+				<!-- Board DqVthSettings, card Toezichtplan: the editor the plan page's
 			     'Set categories and capacity' opens (supervision-plan-page). -->
-			<CnSettingsSection
-				id="section-supervision-plan"
-				:wide="true"
-				:name="t('dossiq', 'Supervision plan')"
-				:description="t('dossiq', 'Per year the capacity in hours and the categories with their planned inspections.')"
-				:footerLink="{ label: t('dossiq', 'Go to the supervision plan'), href: supervisionPlanPageUrl }">
-				<PlanCategoriesSettings />
-			</CnSettingsSection>
+				<CnSettingsSection
+					id="section-supervision-plan"
+					:wide="true"
+					:name="t('dossiq', 'Supervision plan')"
+					:description="
+						t(
+							'dossiq',
+							'Per year the capacity in hours and the categories with their planned inspections.',
+						)
+					"
+					:footerLink="{
+						label: t('dossiq', 'Go to the supervision plan'),
+						href: supervisionPlanPageUrl,
+					}">
+					<PlanCategoriesSettings />
+				</CnSettingsSection>
 
-			<CnSettingsSection
-				id="section-package-workflows"
-				:wide="true"
-				:name="t('dossiq', 'Workflows, preview and DSO mapping')"
-				:description="t('dossiq', 'The VTH workflows with version and state, the checklist as the phone shows it, and the mapping of DSO fields with what could not be mapped.')">
-				<PackageWorkflowsBand :pkg="pkg" :integriqUrl="ownerApps.integriq ? integriqAdminUrl : ''" />
-			</CnSettingsSection>
+				<CnSettingsSection
+					id="section-package-workflows"
+					:wide="true"
+					:name="t('dossiq', 'Workflows, preview and DSO mapping')"
+					:description="
+						t(
+							'dossiq',
+							'The VTH workflows with version and state, the checklist as the phone shows it, and the mapping of DSO fields with what could not be mapped.',
+						)
+					">
+					<PackageWorkflowsBand
+						:pkg="pkg"
+						:integriqUrl="ownerApps.integriq ? integriqAdminUrl : ''" />
+				</CnSettingsSection>
 
-			<PackageAdminTab :pkg="pkg" />
+				<PackageAdminTab :pkg="pkg" />
 			</template>
 		</template>
 
@@ -629,7 +733,12 @@
 				:name="t('dossiq', 'Decision tables (DMN)')"
 				:loading="!storesReady">
 				<p class="dq-settings-body-text">
-					{{ t('dossiq', 'Decision tables live in the decision-tables register of OpenRegister. Dossiq stores its own tables there under keys that start with dossiq. and evaluates them from workflow steps and the enforcement recommendation. Open OpenRegister to read or change a table.') }}
+					{{
+						t(
+							'dossiq',
+							'Decision tables live in the decision-tables register of OpenRegister. Dossiq stores its own tables there under keys that start with dossiq. and evaluates them from workflow steps and the enforcement recommendation. Open OpenRegister to read or change a table.',
+						)
+					}}
 				</p>
 			</CnSettingsSection>
 
@@ -754,7 +863,10 @@
 			<CnSettingsSection
 				:name="t('dossiq', 'Case type management')"
 				:description="
-					t('dossiq', 'Case types, with their statuses, fields, messages and workflow, are managed on the Case types page.')
+					t(
+						'dossiq',
+						'Case types, with their statuses, fields, messages and workflow, are managed on the Case types page.',
+					)
 				">
 				<NcButton :href="caseTypesUrl" variant="secondary">
 					{{ t('dossiq', 'Open the case types') }}
@@ -904,8 +1016,16 @@
 			<CnSettingsSection
 				id="section-privacy-breaches"
 				:name="t('dossiq', 'Privacy: data breaches')"
-				:description="t('dossiq', 'The data breach register is kept in Dossiq itself, where people with the privacy permission record, follow and export breaches.')">
-				<NcButton :href="breachRegisterUrl" variant="secondary" data-testid="dossiq-breach-register-link">
+				:description="
+					t(
+						'dossiq',
+						'The data breach register is kept in Dossiq itself, where people with the privacy permission record, follow and export breaches.',
+					)
+				">
+				<NcButton
+					:href="breachRegisterUrl"
+					variant="secondary"
+					data-testid="dossiq-breach-register-link">
 					{{ t('dossiq', 'Open the data breach register') }}
 				</NcButton>
 			</CnSettingsSection>
@@ -915,8 +1035,16 @@
 			<CnSettingsSection
 				id="section-processing-register"
 				:name="t('dossiq', 'Processing (DPO)')"
-				:description="t('dossiq', 'The processing overview for the data protection officer is kept in Dossiq itself, where the DPO role reads the catalogue, classifies processing and exports a subject access request.')">
-				<NcButton :href="processingRegisterUrl" variant="secondary" data-testid="dossiq-processing-register-link">
+				:description="
+					t(
+						'dossiq',
+						'The processing overview for the data protection officer is kept in Dossiq itself, where the DPO role reads the catalogue, classifies processing and exports a subject access request.',
+					)
+				">
+				<NcButton
+					:href="processingRegisterUrl"
+					variant="secondary"
+					data-testid="dossiq-processing-register-link">
 					{{ t('dossiq', 'Open the processing register') }}
 				</NcButton>
 			</CnSettingsSection>
@@ -986,7 +1114,11 @@ import manifest from '../../manifest.json'
 import { adminBootReads, SETTINGS_PATH } from '../../services/adminBootReads.js'
 import { fetchAdminTabCounts } from '../../services/adminTabCounts.js'
 import { initializeStores } from '../../store/store.js'
-import { feeRuleBasis, feeRuleCalculation, feeRuleName } from '../../utils/feeRules.js'
+import {
+	feeRuleBasis,
+	feeRuleCalculation,
+	feeRuleName,
+} from '../../utils/feeRules.js'
 import { INTEGRIQ_CONNECTIONS_PATH } from '../../utils/integriqConnections.js'
 import { packageTabsOf } from '../../utils/packageAdminTab.js'
 import { activityOverviewFormatters } from './activityOverviewFormatters.js'
@@ -1055,7 +1187,10 @@ export function connectionSettingsHref(url) {
  *
  * @type {Array<string>}
  */
-const SILENT_CONNECTION_MESSAGES = ['Not checked yet.', 'Required settings are filled.']
+const SILENT_CONNECTION_MESSAGES = [
+	'Not checked yet.',
+	'Required settings are filled.',
+]
 
 /**
  * Why a connection row is in its state, in the reader's language: the
@@ -1137,7 +1272,11 @@ export default {
 				// A shillinq fee rule: its name, its basis and its calculation in words.
 				feeRuleName: (value, row) => feeRuleName(row),
 				feeRuleBasis: (value, row) => feeRuleBasis(row),
-				feeRuleCalculation: (value, row) => feeRuleCalculation(row, { t: (text, vars) => this.t('dossiq', text, vars), locale: getCanonicalLocale() }),
+				feeRuleCalculation: (value, row) =>
+					feeRuleCalculation(row, {
+						t: (text, vars) => this.t('dossiq', text, vars),
+						locale: getCanonicalLocale(),
+					}),
 			},
 		}
 	},
@@ -1269,7 +1408,10 @@ export default {
 				return this.t('dossiq', 'applies to the whole organisation')
 			}
 			if (this.activeTab === 'advanced') {
-				return this.t('dossiq', 'applies to the whole organisation; settings you set once or with a specialist')
+				return this.t(
+					'dossiq',
+					'applies to the whole organisation; settings you set once or with a specialist',
+				)
 			}
 			return this.t(
 				'dossiq',
@@ -1340,18 +1482,28 @@ export default {
 					widget: 'link',
 					// settingsUrl is app-relative (connections.json); the base
 					// adds /index.php and a subfolder webroot where needed (#5868).
-					widgetProps: { href: `${connectionUrlBase()}{settingsUrl}`, target: '_self' },
+					widgetProps: {
+						href: `${connectionUrlBase()}{settingsUrl}`,
+						target: '_self',
+					},
+
 					// The description, then why the row is in its state (#5871).
 					secondary: (row) =>
 						[
 							row.description ? this.t('dossiq', row.description) : '',
 							connectionMessage(row, this.t.bind(this)),
-						].filter(Boolean).join(' '),
+						]
+							.filter(Boolean)
+							.join(' '),
 				},
 				{
 					key: 'source',
 					label: this.t('dossiq', 'Source'),
-					resolve: { register: 'integriq', schema: 'source', labelField: 'name' },
+					resolve: {
+						register: 'integriq',
+						schema: 'source',
+						labelField: 'name',
+					},
 				},
 				{
 					key: 'status',
@@ -1412,7 +1564,13 @@ export default {
 					label: this.t('dossiq', 'DSO activity'),
 					// The row's note and a switched-off row stay readable here.
 					secondary: 'note',
-					pills: [{ field: 'isActive', equals: false, label: this.t('dossiq', 'Inactive') }],
+					pills: [
+						{
+							field: 'isActive',
+							equals: false,
+							label: this.t('dossiq', 'Inactive'),
+						},
+					],
 				},
 				{
 					key: 'caseTypes',
@@ -1462,8 +1620,16 @@ export default {
 					label: this.t('dossiq', 'Rule'),
 					formatter: 'feeRuleName',
 				},
-				{ key: 'legalBasis', label: this.t('dossiq', 'Basis'), formatter: 'feeRuleBasis' },
-				{ key: 'calculation', label: this.t('dossiq', 'Amount'), formatter: 'feeRuleCalculation' },
+				{
+					key: 'legalBasis',
+					label: this.t('dossiq', 'Basis'),
+					formatter: 'feeRuleBasis',
+				},
+				{
+					key: 'calculation',
+					label: this.t('dossiq', 'Amount'),
+					formatter: 'feeRuleCalculation',
+				},
 				{ key: 'validFrom', label: this.t('dossiq', 'Valid from') },
 			]
 		},
@@ -1552,7 +1718,6 @@ export default {
 		queueUrgencyFields() {
 			return queueUrgencyFields(this.t.bind(this))
 		},
-
 
 		/**
 		 * The consultation behaviour.
@@ -1694,11 +1859,20 @@ export default {
 		 */
 		enforcementMatrixFacts() {
 			return {
-				source: { register: 'dossiq', schema: 'lhsMatrix', filter: { active: true } },
+				source: {
+					register: 'dossiq',
+					schema: 'lhsMatrix',
+					filter: { active: true },
+				},
+
 				fields: [
 					{ label: this.t('dossiq', 'Matrix'), path: 'name' },
 					{ label: this.t('dossiq', 'Version'), path: 'version' },
-					{ label: this.t('dossiq', 'Last changed'), path: '@self.updated', format: 'date' },
+					{
+						label: this.t('dossiq', 'Last changed'),
+						path: '@self.updated',
+						format: 'date',
+					},
 				],
 
 				emptyText: this.t('dossiq', 'No active enforcement matrix yet'),
@@ -1718,19 +1892,34 @@ export default {
 		 */
 		enforcementDecisionTableFacts() {
 			return {
-				source: { register: 'decision-tables', schema: 'decision-table', filter: { key: LHS_DECISION_TABLE } },
+				source: {
+					register: 'decision-tables',
+					schema: 'decision-table',
+					filter: { key: LHS_DECISION_TABLE },
+				},
+
 				fields: [
 					{ label: this.t('dossiq', 'Decision table'), path: 'name' },
-					{ label: this.t('dossiq', 'Table version'), path: '@self.version' },
+					{
+						label: this.t('dossiq', 'Table version'),
+						path: '@self.version',
+					},
 				],
 
 				link: {
-					label: this.t('dossiq', 'Open the decision table in OpenRegister'),
+					label: this.t(
+						'dossiq',
+						'Open the decision table in OpenRegister',
+					),
+
 					href: 'objects/decision-tables/decision-table/{@self.id}',
 					hrefBase: '/apps/openregister',
 				},
 
-				emptyText: this.t('dossiq', 'No decision table yet. The recommendation reads the matrix.'),
+				emptyText: this.t(
+					'dossiq',
+					'No decision table yet. The recommendation reads the matrix.',
+				),
 			}
 		},
 
@@ -1825,7 +2014,10 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		allTermDefinitionsUrl() {
-			return generateUrl('/settings/admin/dossiq') + '?tab=advanced#section-term-definitions-all'
+			return (
+				generateUrl('/settings/admin/dossiq')
+				+ '?tab=advanced#section-term-definitions-all'
+			)
 		},
 
 		/**
@@ -1962,11 +2154,16 @@ export default {
 		 */
 		async loadActiveMatrixCount() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/objects/dossiq/lhsMatrix'), {
-					params: { active: true, _limit: 2 },
-				})
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/objects/dossiq/lhsMatrix'),
+					{
+						params: { active: true, _limit: 2 },
+					},
+				)
 				const rows = Array.isArray(data?.results) ? data.results : []
-				this.activeMatrixCount = rows.filter((row) => row?.active === true).length
+				this.activeMatrixCount = rows.filter(
+					(row) => row?.active === true,
+				).length
 			} catch {
 				this.activeMatrixCount = 0
 			}
@@ -1992,9 +2189,11 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		withCounts(tabs) {
-			return tabs.map((tab) => (typeof this.tabCounts[tab.id] === 'number'
-				? { ...tab, count: this.tabCounts[tab.id] }
-				: tab))
+			return tabs.map((tab) =>
+				typeof this.tabCounts[tab.id] === 'number'
+					? { ...tab, count: this.tabCounts[tab.id] }
+					: tab,
+			)
 		},
 
 		/**
@@ -2027,11 +2226,17 @@ export default {
 		async saveRegisterMapping(configuration) {
 			this.registerSaving = true
 			try {
-				const { data } = await axios.put(generateUrl('/apps/dossiq/api/settings'), configuration)
+				const { data } = await axios.put(
+					generateUrl('/apps/dossiq/api/settings'),
+					configuration,
+				)
 				this.registerConfiguration = data?.config ?? configuration
 				showSuccess(this.t('dossiq', 'Configuration saved'))
 			} catch (error) {
-				showError(error?.response?.data?.message || this.t('dossiq', 'That change could not be saved.'))
+				showError(
+					error?.response?.data?.message
+						|| this.t('dossiq', 'That change could not be saved.'),
+				)
 			} finally {
 				this.registerSaving = false
 			}

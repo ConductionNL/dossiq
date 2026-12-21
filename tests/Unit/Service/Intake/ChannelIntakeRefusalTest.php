@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/intake-from-a-channel/spec.md
  * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
+ * @uses \OCA\Dossiq\Service\Intake\RoutedCaseFields
  */
 class ChannelIntakeRefusalTest extends TestCase {
 

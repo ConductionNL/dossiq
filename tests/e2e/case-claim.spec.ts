@@ -192,9 +192,10 @@ test.describe('Claim and release a case', () => {
 		// And it is on Cases under My cases.
 		await page.goto(`/apps/${REGISTER}/cases`, PAGE_LOAD)
 		await chooseLens(page, /^(My cases|Mijn zaken)$/)
-		await expect(
-			page.locator(LIST_ROWS).filter({ hasText: title }),
-		).toHaveCount(1, { timeout: 30_000 })
+		await expect(page.locator(LIST_ROWS).filter({ hasText: title })).toHaveCount(
+			1,
+			{ timeout: 30_000 },
+		)
 
 		expect(errors, errors.join('\n')).toEqual([])
 	})

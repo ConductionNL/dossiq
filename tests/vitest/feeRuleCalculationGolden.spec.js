@@ -19,7 +19,13 @@ import { feeRuleCalculation } from '../../src/utils/feeRules.js'
  * @return {string} The filled, marked text.
  */
 function t(text, vars) {
-	return '[' + text.replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m)) + ']'
+	return (
+		'['
+		+ text.replace(/\{(\w+)\}/g, (m, k) =>
+			vars && vars[k] !== undefined ? vars[k] : m,
+		)
+		+ ']'
+	)
 }
 
 /**
@@ -39,25 +45,54 @@ describe('feeRuleCalculation golden', () => {
 	})
 
 	it('reads a percentage with and without a minimum', () => {
-		expect(fmt({ calculation: 'percentage', percentage: 2.355, minimumAmount: 125, baseProperty: 'bouwkosten', currency: 'USD' }))
-			.toBe('[2,36 % of the bouwkosten, at least US$ 125,00]')
-		expect(fmt({ calculation: 'percentage', percentage: 3 })).toBe('[3 % of the ]')
-		expect(fmt({ calculation: 'percentage', percentage: 3, minimumAmount: 0, baseProperty: 'x' })).toBe('[3 % of the x]')
+		expect(
+			fmt({
+				calculation: 'percentage',
+				percentage: 2.355,
+				minimumAmount: 125,
+				baseProperty: 'bouwkosten',
+				currency: 'USD',
+			}),
+		).toBe('[2,36 % of the bouwkosten, at least US$ 125,00]')
+		expect(fmt({ calculation: 'percentage', percentage: 3 })).toBe(
+			'[3 % of the ]',
+		)
+		expect(
+			fmt({
+				calculation: 'percentage',
+				percentage: 3,
+				minimumAmount: 0,
+				baseProperty: 'x',
+			}),
+		).toBe('[3 % of the x]')
 	})
 
 	it('reads a unit price with its unit or base', () => {
-		expect(fmt({ calculation: 'per_unit', unitPrice: 82.4, unitLabel: 'boom', baseProperty: 'b' })).toBe('[€ 82,40 per boom]')
-		expect(fmt({ calculation: 'per_unit', unitPrice: 1, baseProperty: 'm2' })).toBe('[€ 1,00 per m2]')
+		expect(
+			fmt({
+				calculation: 'per_unit',
+				unitPrice: 82.4,
+				unitLabel: 'boom',
+				baseProperty: 'b',
+			}),
+		).toBe('[€ 82,40 per boom]')
+		expect(
+			fmt({ calculation: 'per_unit', unitPrice: 1, baseProperty: 'm2' }),
+		).toBe('[€ 1,00 per m2]')
 		expect(fmt({ calculation: 'per_unit', unitPrice: 1 })).toBe('[€ 1,00 per ]')
 	})
 
 	it('reads a refund percentage', () => {
-		expect(fmt({ calculation: 'refund_percentage', percentage: 75 })).toBe('[75 % refunded]')
+		expect(fmt({ calculation: 'refund_percentage', percentage: 75 })).toBe(
+			'[75 % refunded]',
+		)
 	})
 
 	it('reads a fixed amount, untranslated, and nothing without one', () => {
 		expect(fmt({ amount: 245 })).toBe('€ 245,00')
-		expect(fmt({ calculation: 'fixed', amount: '10', currency: 'GBP' })).toBe('£ 10,00')
+		expect(fmt({ calculation: 'fixed', amount: '10', currency: 'GBP' })).toBe(
+			'£ 10,00',
+		)
 		expect(fmt({ calculation: 'other', amount: 0 })).toBe('€ 0,00')
 		expect(fmt({ amount: null })).toBe('')
 		expect(fmt({})).toBe('')

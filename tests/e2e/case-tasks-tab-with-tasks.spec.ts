@@ -75,9 +75,14 @@ async function openTasksCard(page: Page): Promise<Locator> {
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await openCaseTab(page, /^Tasks\b/)
-	const card = page.locator('.cn-widget-wrapper').filter({ hasText: 'Tasks on this case' }).first()
+	const card = page
+		.locator('.cn-widget-wrapper')
+		.filter({ hasText: 'Tasks on this case' })
+		.first()
 	await expect(card).toBeVisible({ timeout: 60_000 })
-	await expect(card.getByTestId('cn-tasks-widget-table')).toBeVisible({ timeout: 30_000 })
+	await expect(card.getByTestId('cn-tasks-widget-table')).toBeVisible({
+		timeout: 30_000,
+	})
 	return card
 }
 
@@ -86,17 +91,42 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const caseTypeId = objectId(await ensureCaseType(api, token))
-	caseId = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} Zaak met taken`, caseType: caseTypeId, assignee: 'admin' }))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Zaak met taken`,
+			caseType: caseTypeId,
+			assignee: 'admin',
+		}),
+	)
 
 	for (const key of ['klaar-1', 'klaar-2']) {
-		ids[key] = await seedFlowTask(api, token, { title: title(key), objectUuid: caseId, assignee: 'admin' })
+		ids[key] = await seedFlowTask(api, token, {
+			title: title(key),
+			objectUuid: caseId,
+			assignee: 'admin',
+		})
 		await invokeFlowTask(api, token, ids[key], 'complete')
 	}
-	ids.bezig = await seedFlowTask(api, token, { title: title('bezig'), objectUuid: caseId, assignee: 'admin', state: 'active', dueAt: dueIn(10) })
-	ids['open-1'] = await seedFlowTask(api, token, { title: title('open-1'), objectUuid: caseId, dueAt: dueIn(20) })
-	ids['open-2'] = await seedFlowTask(api, token, { title: title('open-2'), objectUuid: caseId })
+	ids.bezig = await seedFlowTask(api, token, {
+		title: title('bezig'),
+		objectUuid: caseId,
+		assignee: 'admin',
+		state: 'active',
+		dueAt: dueIn(10),
+	})
+	ids['open-1'] = await seedFlowTask(api, token, {
+		title: title('open-1'),
+		objectUuid: caseId,
+		dueAt: dueIn(20),
+	})
+	ids['open-2'] = await seedFlowTask(api, token, {
+		title: title('open-2'),
+		objectUuid: caseId,
+	})
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -115,13 +145,16 @@ test.describe('REQ-CM-11: the Tasks tab of a case with tasks', () => {
 
 	// @e2e case-management::cm-11a-display-tasks-with-completion-count
 	// @e2e case-dashboard-view::cdv-03c-quick-task-creation
-	test('shows how many are open and done, each task with its state, due date and handler, and New task', async ({ page }) => {
+	test('shows how many are open and done, each task with its state, due date and handler, and New task', async ({
+		page,
+	}) => {
 		const card = await openTasksCard(page)
 
 		// The completion indicator under the title.
 		await expect(card).toContainText(/3 open, 2 done/, { timeout: 30_000 })
 
-		const row = (key: string): Locator => card.getByTestId(`cn-tasks-widget-row-${ids[key]}`)
+		const row = (key: string): Locator =>
+			card.getByTestId(`cn-tasks-widget-row-${ids[key]}`)
 		for (const key of Object.keys(ids)) {
 			await expect(row(key)).toBeVisible()
 			await expect(row(key)).toContainText(title(key))
@@ -132,34 +165,58 @@ test.describe('REQ-CM-11: the Tasks tab of a case with tasks', () => {
 		for (const key of ['klaar-1', 'klaar-2']) {
 			await expect(row(key)).toHaveAttribute('data-state', 'completed')
 			await expect(row(key)).toHaveClass(/cn-tasks-widget__table-row--done/)
-			await expect(row(key).locator('.cn-tasks-widget__state-icon--done')).toHaveCount(1)
+			await expect(
+				row(key).locator('.cn-tasks-widget__state-icon--done'),
+			).toHaveCount(1)
 			await expect(row(key)).toContainText('Done')
 		}
 
 		// The active one stands apart: its own state, not done, no check.
 		await expect(row('bezig')).toHaveAttribute('data-state', 'active')
 		await expect(row('bezig')).toContainText('In progress')
-		await expect(row('bezig')).not.toHaveClass(/cn-tasks-widget__table-row--done/)
-		await expect(row('bezig').locator('.cn-tasks-widget__state-icon--done')).toHaveCount(0)
+		await expect(row('bezig')).not.toHaveClass(
+			/cn-tasks-widget__table-row--done/,
+		)
+		await expect(
+			row('bezig').locator('.cn-tasks-widget__state-icon--done'),
+		).toHaveCount(0)
 
 		// Handler where set, "Unassigned" where not; a due date where set.
-		await expect(row('bezig').locator('.cn-tasks-widget__cell-handler')).toContainText('admin')
-		await expect(row('open-2').locator('.cn-tasks-widget__cell-handler')).toContainText('Unassigned')
-		await expect(row('bezig').locator('.cn-tasks-widget__cell-due')).not.toHaveText(/^\s*$/)
-		await expect(row('open-1').locator('.cn-tasks-widget__cell-due')).not.toHaveText(/^\s*$/)
-		await expect(row('open-2').locator('.cn-tasks-widget__cell-due')).toHaveText(/^\s*(-|—)?\s*$/)
+		await expect(
+			row('bezig').locator('.cn-tasks-widget__cell-handler'),
+		).toContainText('admin')
+		await expect(
+			row('open-2').locator('.cn-tasks-widget__cell-handler'),
+		).toContainText('Unassigned')
+		await expect(
+			row('bezig').locator('.cn-tasks-widget__cell-due'),
+		).not.toHaveText(/^\s*$/)
+		await expect(
+			row('open-1').locator('.cn-tasks-widget__cell-due'),
+		).not.toHaveText(/^\s*$/)
+		await expect(row('open-2').locator('.cn-tasks-widget__cell-due')).toHaveText(
+			/^\s*(-|—)?\s*$/,
+		)
 
 		// New task stays in the card header.
-		await expect(card.getByRole('button', { name: /^\s*New task\s*$/ }).first()).toBeVisible()
+		await expect(
+			card.getByRole('button', { name: /^\s*New task\s*$/ }).first(),
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-11c-task-click-navigates-to-task-detail
-	test('clicking a task opens that task\'s own page', async ({ page }) => {
+	test("clicking a task opens that task's own page", async ({ page }) => {
 		const card = await openTasksCard(page)
 		const row = card.getByTestId(`cn-tasks-widget-row-${ids['open-1']}`)
 		await row.locator('.cn-tasks-widget__name').click()
-		await expect(page).toHaveURL(new RegExp(`/tasks/${ids['open-1']}`), { timeout: 30_000 })
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(title('open-1')).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/tasks/${ids['open-1']}`), {
+			timeout: 30_000,
+		})
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(page.getByText(title('open-1')).first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 })

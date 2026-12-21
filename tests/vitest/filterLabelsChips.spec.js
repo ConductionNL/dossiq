@@ -16,8 +16,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 
 /**
  * One page of the shipped manifest.
@@ -42,25 +46,30 @@ function dutchChip(labels, key, value) {
 	return `${nl[entry.label]}: ${nl[entry.values[value]]}`
 }
 
-describe('a saved view\'s line leaves the working-list rules out', () => {
+describe("a saved view's line leaves the working-list rules out", () => {
 	const labels = page('Cases').config.filterLabels
 
 	// Every view of the cases list carries them, so they tell one view from
 	// another in nothing; "Weergaven in mijn menu" read "statusHiddenInLists
 	// nee, isDraft nee" under Woo-verzoeken (DqPersonalSettings).
-	it.each([['statusHiddenInLists'], ['isDraft'], ['isTemplate']])('hides %s from the view summary', (key) => {
-		expect(labels[key]).toEqual({ hidden: true })
-	})
+	it.each([['statusHiddenInLists'], ['isDraft'], ['isTemplate']])(
+		'hides %s from the view summary',
+		(key) => {
+			expect(labels[key]).toEqual({ hidden: true })
+		},
+	)
 })
 
-describe('a saved view\'s filters read as the board words them', () => {
+describe("a saved view's filters read as the board words them", () => {
 	const labels = page('Cases').config.filterLabels
 
 	// DqEditFilter: "Wacht op inwoner ja" under Keep what is saved, and the
 	// Active line named the handler by the schema's "Toegewezen aan" where the
 	// board and the column header say "Behandelaar".
 	it('reads Status: wacht op inwoner for waitingOnApplicant', () => {
-		expect(dutchChip(labels, 'waitingOnApplicant', 'true')).toBe('Status: wacht op inwoner')
+		expect(dutchChip(labels, 'waitingOnApplicant', 'true')).toBe(
+			'Status: wacht op inwoner',
+		)
 	})
 
 	it('names the handler filter Behandelaar', () => {

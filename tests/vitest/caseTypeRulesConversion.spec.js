@@ -16,16 +16,35 @@ const mockGet = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 
-const { fetchRoleNamesByGroup, fromEditorCondition, ruleFields, toEditorCondition } = await import('../../src/services/caseTypeRules.js')
+const { fetchRoleNamesByGroup, fromEditorCondition, ruleFields, toEditorCondition } =
+	await import('../../src/services/caseTypeRules.js')
 
 describe('toEditorCondition', () => {
 	it.each([
-		[{ kind: 'fieldCompare', field: 'a', op: 'gt', value: 3 }, { field: 'a', operator: 'gt', value: 3 }],
-		[{ kind: 'fieldCompare', field: 'a', value: 3 }, { field: 'a', operator: 'eq', value: 3 }],
-		[{ kind: 'fieldEquals', field: 'a', value: true }, { field: 'a', operator: 'eq', value: true }],
-		[{ kind: 'fieldPresent', field: 'a' }, { field: 'a', operator: 'present' }],
-		[{ kind: 'statusIs', status: 's-1' }, { field: 'status', operator: 'eq', value: 's-1' }],
-		[{ kind: 'documentPresent', documentType: 'd-1' }, { field: 'document:d-1', operator: 'present' }],
+		[
+			{ kind: 'fieldCompare', field: 'a', op: 'gt', value: 3 },
+			{ field: 'a', operator: 'gt', value: 3 },
+		],
+		[
+			{ kind: 'fieldCompare', field: 'a', value: 3 },
+			{ field: 'a', operator: 'eq', value: 3 },
+		],
+		[
+			{ kind: 'fieldEquals', field: 'a', value: true },
+			{ field: 'a', operator: 'eq', value: true },
+		],
+		[
+			{ kind: 'fieldPresent', field: 'a' },
+			{ field: 'a', operator: 'present' },
+		],
+		[
+			{ kind: 'statusIs', status: 's-1' },
+			{ field: 'status', operator: 'eq', value: 's-1' },
+		],
+		[
+			{ kind: 'documentPresent', documentType: 'd-1' },
+			{ field: 'document:d-1', operator: 'present' },
+		],
 		[{ kind: 'toString' }, { field: '', operator: 'eq', value: '' }],
 		[{ kind: 'other' }, { field: '', operator: 'eq', value: '' }],
 		[null, { field: '', operator: 'eq', value: '' }],
@@ -38,14 +57,38 @@ describe('fromEditorCondition', () => {
 	it.each([
 		[null, null],
 		[{ field: '' }, null],
-		[{ field: 'document:d-1', operator: 'eq' }, { kind: 'documentPresent', documentType: 'd-1' }],
-		[{ field: 'status', operator: 'eq', value: 's-1' }, { kind: 'statusIs', status: 's-1' }],
-		[{ field: 'status', operator: 'eq' }, { kind: 'statusIs', status: '' }],
-		[{ field: 'status', operator: 'present' }, { kind: 'fieldPresent', field: 'status' }],
-		[{ field: 'a', operator: 'present' }, { kind: 'fieldPresent', field: 'a' }],
-		[{ field: 'a', operator: '', value: 2 }, { kind: 'fieldCompare', field: 'a', op: 'eq', value: 2 }],
-		[{ field: 'a', operator: 'lt', value: 2 }, { kind: 'fieldCompare', field: 'a', op: 'lt', value: 2 }],
-		[{ field: 7, operator: 'gt', value: 1 }, { kind: 'fieldCompare', field: '7', op: 'gt', value: 1 }],
+		[
+			{ field: 'document:d-1', operator: 'eq' },
+			{ kind: 'documentPresent', documentType: 'd-1' },
+		],
+		[
+			{ field: 'status', operator: 'eq', value: 's-1' },
+			{ kind: 'statusIs', status: 's-1' },
+		],
+		[
+			{ field: 'status', operator: 'eq' },
+			{ kind: 'statusIs', status: '' },
+		],
+		[
+			{ field: 'status', operator: 'present' },
+			{ kind: 'fieldPresent', field: 'status' },
+		],
+		[
+			{ field: 'a', operator: 'present' },
+			{ kind: 'fieldPresent', field: 'a' },
+		],
+		[
+			{ field: 'a', operator: '', value: 2 },
+			{ kind: 'fieldCompare', field: 'a', op: 'eq', value: 2 },
+		],
+		[
+			{ field: 'a', operator: 'lt', value: 2 },
+			{ kind: 'fieldCompare', field: 'a', op: 'lt', value: 2 },
+		],
+		[
+			{ field: 7, operator: 'gt', value: 1 },
+			{ kind: 'fieldCompare', field: '7', op: 'gt', value: 1 },
+		],
 	])('writes %j as %j', (row, condition) => {
 		expect(fromEditorCondition(row)).toEqual(condition)
 	})
@@ -55,7 +98,10 @@ describe('ruleFields', () => {
 	it('adds the status only with statuses, and documents only with an id', () => {
 		expect(ruleFields()).toEqual([])
 		expect(ruleFields({ statusTypes: [] })).toEqual([])
-		const fields = ruleFields({ statusTypes: [{ id: 's-1', name: 'Open' }], documentTypes: [{ id: 'd-1', name: 'Plan' }, { name: 'No id' }, null] })
+		const fields = ruleFields({
+			statusTypes: [{ id: 's-1', name: 'Open' }],
+			documentTypes: [{ id: 'd-1', name: 'Plan' }, { name: 'No id' }, null],
+		})
 		expect(fields.map((field) => field.id)).toEqual(['status', 'document:d-1'])
 	})
 })
@@ -79,8 +125,13 @@ describe('fetchRoleNamesByGroup', () => {
 				],
 			},
 		})
-		expect(await fetchRoleNamesByGroup('ct-1')).toEqual({ 'g-1': ['Behandelaar', 'Coordinator'] })
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/roleType', { params: { caseType: 'ct-1', _limit: 100 } })
+		expect(await fetchRoleNamesByGroup('ct-1')).toEqual({
+			'g-1': ['Behandelaar', 'Coordinator'],
+		})
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/roleType',
+			{ params: { caseType: 'ct-1', _limit: 100 } },
+		)
 	})
 
 	it('answers an empty map for an answer without results, and when the read fails', async () => {

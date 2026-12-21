@@ -75,4 +75,33 @@ class ZgwQueryFiltersTest extends TestCase {
 			)
 		);
 	}//end testAMappedParameterTakesItsFieldOperatorAndUuid()
+
+	/**
+	 * A nested route's zaakUuid scopes the list as `?zaak=` does, over a query that names another zaak.
+	 *
+	 * @return void
+	 */
+	public function testTheZaakInThePathScopesTheList(): void {
+		$mapping = ['queryParameterMapping' => ['zaak' => ['field' => 'case', 'extractUuid' => true]]];
+
+		$this->assertSame(
+			expected: ['case' => 'z-1'],
+			actual: (new ZgwQueryFilters())->fromQuery(
+				params: ['zaakUuid' => 'z-1', 'zaak' => 'https://zgw.test/zaken/api/v1/zaken/z-2'],
+				mappingConfig: $mapping
+			)
+		);
+	}//end testTheZaakInThePathScopesTheList()
+
+	/**
+	 * A resource without a `zaak` query parameter is not filtered by a zaakUuid it does not know.
+	 *
+	 * @return void
+	 */
+	public function testAPathScopeNeedsTheMappedQueryParameter(): void {
+		$this->assertSame(
+			expected: [],
+			actual: (new ZgwQueryFilters())->fromQuery(params: ['zaakUuid' => 'z-1'], mappingConfig: ['queryParameterMapping' => []])
+		);
+	}//end testAPathScopeNeedsTheMappedQueryParameter()
 }//end class

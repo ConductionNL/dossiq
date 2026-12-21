@@ -44,7 +44,17 @@ export const FIELD_INTAKE_CHANNEL = 'intakeChannel'
  * The values `case.intakeChannel` accepts, as lib/Settings/dossiq_register.json
  * declares them (a vitest keeps the two in step).
  */
-export const INTAKE_CHANNELS = Object.freeze(['manual', 'balie', 'phone', 'email', 'post', 'website', 'forms', 'other', 'zgw-api'])
+export const INTAKE_CHANNELS = Object.freeze([
+	'manual',
+	'balie',
+	'phone',
+	'email',
+	'post',
+	'website',
+	'forms',
+	'other',
+	'zgw-api',
+])
 
 /**
  * The schema default of `intakeChannel`: what a form holds when nobody chose,
@@ -90,14 +100,22 @@ function fetchServedAnswer(caseTypeId, ask) {
 	if (inFlight.has(token)) {
 		return inFlight.get(token)
 	}
-	const read = axios.get(
-		generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`),
-		{ params },
-	).then(({ data }) => (data && typeof data === 'object' ? data : null), () => {
-		// Not installed (unknown leaf), no access or unreachable: the
-		// manifest form stands, as it does on an instance without buildiq.
-		return null
-	}).finally(() => inFlight.delete(token))
+	const read = axios
+		.get(
+			generateUrl(
+				`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`,
+			),
+			{ params },
+		)
+		.then(
+			({ data }) => (data && typeof data === 'object' ? data : null),
+			() => {
+				// Not installed (unknown leaf), no access or unreachable: the
+				// manifest form stands, as it does on an instance without buildiq.
+				return null
+			},
+		)
+		.finally(() => inFlight.delete(token))
 	inFlight.set(token, read)
 	return read
 }
@@ -206,7 +224,10 @@ function presetFills(written, key, value) {
  */
 function writeChannel(written, channel) {
 	const current = written[FIELD_INTAKE_CHANNEL]
-	if (fits(FIELD_INTAKE_CHANNEL, channel) && (!isAnswered(current) || current === DEFAULT_INTAKE_CHANNEL)) {
+	if (
+		fits(FIELD_INTAKE_CHANNEL, channel)
+		&& (!isAnswered(current) || current === DEFAULT_INTAKE_CHANNEL)
+	) {
 		written[FIELD_INTAKE_CHANNEL] = channel
 	}
 }
@@ -291,7 +312,8 @@ export function servedFormLayout(form) {
  */
 function overrideOf(field, sections, index) {
 	const override = { order: SERVED_ORDER_FROM + index }
-	const section = typeof field.section === 'string' ? sections.get(field.section) : undefined
+	const section =
+		typeof field.section === 'string' ? sections.get(field.section) : undefined
 	if (section !== undefined) {
 		override.section = section
 	}
@@ -363,7 +385,9 @@ export function servedDraft(answer) {
 		return null
 	}
 	const values = offeredDraftValues(newest.values)
-	return Object.keys(values).length > 0 ? { values, updated: newest.updated } : null
+	return Object.keys(values).length > 0
+		? { values, updated: newest.updated }
+		: null
 }
 
 /**
@@ -386,7 +410,11 @@ function nameOrEmpty(value) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function isDraftOfForm(draft, formId) {
-	if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== formId) {
+	if (
+		!draft
+		|| typeof draft !== 'object'
+		|| String(draft.registrationFormId ?? '') !== formId
+	) {
 		return false
 	}
 	return isValuesObject(draft.values)
@@ -415,7 +443,10 @@ function newestDraftOf(drafts, formId) {
 	let newest = null
 	for (const draft of Array.isArray(drafts) ? drafts : []) {
 		if (isDraftOfForm(draft, formId)) {
-			newest = newerDraft(newest, { values: draft.values, updated: nameOrEmpty(draft.updatedAt) })
+			newest = newerDraft(newest, {
+				values: draft.values,
+				updated: nameOrEmpty(draft.updatedAt),
+			})
 		}
 	}
 	return newest
@@ -429,7 +460,9 @@ function newestDraftOf(drafts, formId) {
  * @return {{values: object, updated: string}} The newer of the two.
  */
 function newerDraft(current, candidate) {
-	return current === null || candidate.updated > current.updated ? candidate : current
+	return current === null || candidate.updated > current.updated
+		? candidate
+		: current
 }
 
 /**

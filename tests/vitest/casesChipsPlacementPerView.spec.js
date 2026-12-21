@@ -15,12 +15,18 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((entry) => entry.id === 'Cases')
 
 describe('case list chips per view', () => {
 	it('puts the chips on the toolbar row in the board, map and cards views', () => {
-		expect(page.config.quickFilterPlacementByView).toEqual({ board: 'toolbar', map: 'toolbar', cards: 'toolbar' })
+		expect(page.config.quickFilterPlacementByView).toEqual({
+			board: 'toolbar',
+			map: 'toolbar',
+			cards: 'toolbar',
+		})
 	})
 
 	it('leaves the table view on the page placement', () => {

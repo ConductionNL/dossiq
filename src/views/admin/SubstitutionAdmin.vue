@@ -63,9 +63,10 @@
 					<td>{{ sub.startDate }} → {{ sub.endDate }}</td>
 					<td>{{ sub.scope }}</td>
 					<td>
-						<span :class="`status cn-status-badge cn-status-badge--default status--${sub.status}`">{{
-							sub.status
-						}}</span>
+						<span
+							:class="`status cn-status-badge cn-status-badge--default status--${sub.status}`"
+							>{{ sub.status }}</span
+						>
 					</td>
 					<td class="substitution-admin__row-actions">
 						<NcButton type="tertiary" @click="openActions(sub)">
@@ -266,7 +267,6 @@ export default {
 	padding-top: 12px;
 	border-top: 1px solid var(--color-border);
 }
-
 
 .status--active {
 	background: var(--color-success);

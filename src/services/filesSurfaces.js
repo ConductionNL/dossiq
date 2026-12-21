@@ -63,7 +63,9 @@ export function addSurfaces(html, doc = document) {
  * @return {void}
  */
 function addInitialState(parsed, doc) {
-	for (const input of parsed.querySelectorAll('input[type="hidden"][id^="initial-state-"]')) {
+	for (const input of parsed.querySelectorAll(
+		'input[type="hidden"][id^="initial-state-"]',
+	)) {
 		if (!doc.getElementById(input.id)) {
 			doc.body.appendChild(doc.importNode(input, true))
 		}
@@ -78,7 +80,11 @@ function addInitialState(parsed, doc) {
  * @return {void}
  */
 function addStylesheets(parsed, doc) {
-	const hrefs = new Set([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href')))
+	const hrefs = new Set(
+		[...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
+			link.getAttribute('href'),
+		),
+	)
 	for (const link of parsed.querySelectorAll('link[rel="stylesheet"][href]')) {
 		if (!hrefs.has(link.getAttribute('href'))) {
 			const el = doc.createElement('link')
@@ -97,7 +103,11 @@ function addStylesheets(parsed, doc) {
  * @return {Array<Promise<Event>>} One promise per added script, settled once it loaded or failed.
  */
 function addScripts(parsed, doc) {
-	const srcs = new Set([...doc.querySelectorAll('script[src]')].map((script) => script.getAttribute('src')))
+	const srcs = new Set(
+		[...doc.querySelectorAll('script[src]')].map((script) =>
+			script.getAttribute('src'),
+		),
+	)
 	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
 	const loads = []
 	for (const script of parsed.querySelectorAll('script[src]')) {
@@ -145,7 +155,14 @@ function appendScript(doc, src, type, nonce) {
  * @param {function(): Promise<string>} [fetchPage] Returns the bare page's HTML.
  * @return {Promise<number>} The number of scripts added.
  */
-export function loadFilesSurfaces(fetchPage = () => axios.get(generateUrl('/apps/dossiq/files-surfaces'), { responseType: 'text' }).then((r) => r.data)) {
+export function loadFilesSurfaces(
+	fetchPage = () =>
+		axios
+			.get(generateUrl('/apps/dossiq/files-surfaces'), {
+				responseType: 'text',
+			})
+			.then((r) => r.data),
+) {
 	if (loading === null) {
 		loading = fetchPage()
 			.then((html) => addSurfaces(html))
@@ -165,7 +182,9 @@ export function loadFilesSurfaces(fetchPage = () => axios.get(generateUrl('/apps
  * @return {boolean} True for an object's page.
  */
 export function isObjectPage(route) {
-	return (route?.matched || []).some((record) => String(record.path || '').includes(':'))
+	return (route?.matched || []).some((record) =>
+		String(record.path || '').includes(':'),
+	)
 }
 
 /**
@@ -177,7 +196,10 @@ export function isObjectPage(route) {
  * @param {{subscribe: function(string, function(object): void): void, emit: function(string, object=): void}} [options.bus] The event bus.
  * @return {void}
  */
-export function installFilesSurfaces({ load = loadFilesSurfaces, bus = { subscribe, emit } } = {}) {
+export function installFilesSurfaces({
+	load = loadFilesSurfaces,
+	bus = { subscribe, emit },
+} = {}) {
 	bus.subscribe(SURFACES_NEEDED, () => {
 		Promise.resolve(load()).then(() => bus.emit(SURFACES_LOADED))
 	})

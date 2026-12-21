@@ -11,6 +11,7 @@ When process mining reads a case's dwell from its `statusHistory`, each interval
 names (`actor`, else `by`), and otherwise by the case's `assignee`.
 
 #### Scenario: Example data
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTimeReadFromTheStatusHistoryHasAHolder (phpunit)
 
 - **GIVEN** a case handled by Fatma whose status history names Lars on its first entry and no one on the second
 - **THEN** the per-handler dwell lists Lars and Fatma, not "Niet vastgelegd"

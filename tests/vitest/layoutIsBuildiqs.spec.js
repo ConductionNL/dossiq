@@ -46,13 +46,13 @@ vi.mock('@nextcloud/password-confirmation', () => ({
 	PwdConfirmationMode: { Strict: 'strict', Lax: 'lax' },
 }))
 
-const { default: CnDashboardPage } = await import(
-	'@conduction/nextcloud-vue/src/components/CnDashboardPage/CnDashboardPage.vue'
-)
+const { default: CnDashboardPage } =
+	await import('@conduction/nextcloud-vue/src/components/CnDashboardPage/CnDashboardPage.vue')
 
-describe('the layout is buildiq\'s', () => {
-	it('lets no dossiq page keep a reader\'s own arrangement', () => {
-		const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+describe("the layout is buildiq's", () => {
+	it("lets no dossiq page keep a reader's own arrangement", () => {
+		const fragments = fs
+			.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 			.filter((name) => name.endsWith('.json'))
 			.map((name) => readJson('src', 'manifest.d', name))
 		const pages = [
@@ -62,16 +62,48 @@ describe('the layout is buildiq\'s', () => {
 			...fragments,
 		].flatMap((doc) => doc.pages || [])
 
-		expect(pages.filter((page) => page.config && 'userLayout' in page.config).map((page) => page.id)).toEqual([])
+		expect(
+			pages
+				.filter((page) => page.config && 'userLayout' in page.config)
+				.map((page) => page.id),
+		).toEqual([])
 	})
 
 	it('writes a drag on a page without userLayout into the page layout, which buildiq diffs', () => {
-		const layout = [{ id: '1', widgetId: 'w1', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 }]
-		const context = { userLayout: false, userLayoutItems: null, layout, $emit: vi.fn() }
+		const layout = [
+			{
+				id: '1',
+				widgetId: 'w1',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 6,
+				gridHeight: 4,
+			},
+		]
+		const context = {
+			userLayout: false,
+			userLayoutItems: null,
+			layout,
+			$emit: vi.fn(),
+		}
 
-		CnDashboardPage.methods.onLayoutChange.call(context, [{ id: '1', widgetId: 'w1', gridX: 6, gridY: 2, gridWidth: 6, gridHeight: 3 }])
+		CnDashboardPage.methods.onLayoutChange.call(context, [
+			{
+				id: '1',
+				widgetId: 'w1',
+				gridX: 6,
+				gridY: 2,
+				gridWidth: 6,
+				gridHeight: 3,
+			},
+		])
 
-		expect(layout[0]).toMatchObject({ gridX: 6, gridY: 2, gridWidth: 6, gridHeight: 3 })
+		expect(layout[0]).toMatchObject({
+			gridX: 6,
+			gridY: 2,
+			gridWidth: 6,
+			gridHeight: 3,
+		})
 		expect(context.$emit).toHaveBeenCalledWith('layout-change', layout)
 	})
 
@@ -92,23 +124,48 @@ describe('the layout is buildiq\'s', () => {
 			layout,
 			$emit: vi.fn(),
 			saveUserLayout: vi.fn(),
-			geometryFrom: (u) => ({ gridX: u.gridX, gridY: u.gridY, gridWidth: u.gridWidth, gridHeight: u.gridHeight }),
+			geometryFrom: (u) => ({
+				gridX: u.gridX,
+				gridY: u.gridY,
+				gridWidth: u.gridWidth,
+				gridHeight: u.gridHeight,
+			}),
 			layoutPanel: false,
 		}
 		// nc-vue 2.270 decides through keepsUserLayout (userLayout or the
 		// layout panel); older releases read userLayout directly.
 		if (CnDashboardPage.computed.keepsUserLayout) {
-			context.keepsUserLayout = CnDashboardPage.computed.keepsUserLayout.call(context)
+			context.keepsUserLayout =
+				CnDashboardPage.computed.keepsUserLayout.call(context)
 		}
-		context.showsUserLayout = CnDashboardPage.computed.showsUserLayout.call(context)
+		context.showsUserLayout =
+			CnDashboardPage.computed.showsUserLayout.call(context)
 		return context
 	}
 
-	it('would have kept the same drag out of the page layout with userLayout on, saving it as the reader\'s own', () => {
-		const layout = [{ id: '1', widgetId: 'w1', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 }]
+	it("would have kept the same drag out of the page layout with userLayout on, saving it as the reader's own", () => {
+		const layout = [
+			{
+				id: '1',
+				widgetId: 'w1',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 6,
+				gridHeight: 4,
+			},
+		]
 		const context = userLayoutContext(layout, false)
 
-		CnDashboardPage.methods.onLayoutChange.call(context, [{ id: '1', widgetId: 'w1', gridX: 6, gridY: 2, gridWidth: 6, gridHeight: 3 }])
+		CnDashboardPage.methods.onLayoutChange.call(context, [
+			{
+				id: '1',
+				widgetId: 'w1',
+				gridX: 6,
+				gridY: 2,
+				gridWidth: 6,
+				gridHeight: 3,
+			},
+		])
 
 		expect(layout[0]).toMatchObject({ gridX: 0, gridY: 0 })
 		expect(context.userLayoutItems[0]).toMatchObject({ gridX: 6, gridY: 2 })
@@ -116,10 +173,28 @@ describe('the layout is buildiq\'s', () => {
 	})
 
 	it('sends a drag into the page layout while buildiq edits, even with userLayout on', () => {
-		const layout = [{ id: '1', widgetId: 'w1', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 4 }]
+		const layout = [
+			{
+				id: '1',
+				widgetId: 'w1',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 6,
+				gridHeight: 4,
+			},
+		]
 		const context = userLayoutContext(layout, true)
 
-		CnDashboardPage.methods.onLayoutChange.call(context, [{ id: '1', widgetId: 'w1', gridX: 6, gridY: 2, gridWidth: 6, gridHeight: 3 }])
+		CnDashboardPage.methods.onLayoutChange.call(context, [
+			{
+				id: '1',
+				widgetId: 'w1',
+				gridX: 6,
+				gridY: 2,
+				gridWidth: 6,
+				gridHeight: 3,
+			},
+		])
 
 		expect(layout[0]).toMatchObject({ gridX: 6, gridY: 2 })
 		expect(context.saveUserLayout).not.toHaveBeenCalled()

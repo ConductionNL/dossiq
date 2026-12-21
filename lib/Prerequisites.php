@@ -53,7 +53,7 @@ final class Prerequisites {
 	 *
 	 * @var string
 	 */
-	public const PHP_MIN = '8.3';
+	public const PHP_MIN = '8.4';
 
 	/**
 	 * The Nextcloud range, mirrored by `<nextcloud>` in `appinfo/info.xml`.

@@ -645,6 +645,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	// ---------------------------------------------------------------------
 
 	// @e2e openspec/specs/my-work/spec.md#all-is-the-lens-you-land-on-mine-is-one-click-away
+	// @e2e my-work::all-is-the-lens-you-land-on-mine-is-one-click-away
 	test('All is the lens you land on, and Mine is one click away', async ({
 		page,
 	}) => {
@@ -682,7 +683,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// Through the menu entry, the way a reader reaches it: the entry
 		// carries the view as its route query.
 		await page.getByTestId('cn-nav-entry-Queue').locator('a').first().click()
-		await expect(page).toHaveURL(/savedView=default(%3A|:)team-queue/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/savedView=default(%3A|:)team-queue/, {
+			timeout: 30_000,
+		})
 		await casesTable(page)
 		await narrowToThisRun(page)
 		await listSettled(page, 'unclaimed-open')
@@ -732,6 +735,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	// ---------------------------------------------------------------------
 
 	// @e2e openspec/specs/case-management/spec.md#a-closed-case-leaves-mine
+	// @e2e case-management::a-closed-case-leaves-mine
 	test('a closed case leaves Mine', async ({ page }) => {
 		await visit(page, CASES_URL)
 		await casesTable(page)
@@ -799,6 +803,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#due-this-week-shows-the-case-due-in-three-days-and-neither-neighbour
+	// @e2e case-management::due-this-week-shows-the-case-due-in-three-days-and-neither-neighbour
 	test('Due this week shows the case due in three days and neither neighbour', async ({
 		page,
 	}) => {
@@ -1264,6 +1269,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	// leave every assertion here green. Anchoring would credit that clause to
 	// a test that cannot see it. To close this, open one of the two cases and
 	// assert the status on the page, then anchor.
+	// @e2e case-bulk-status-transition::transition-moves-the-selection-with-a-reason
 	test('Transition moves the selection, with a reason', async ({ page }) => {
 		const dialog = await openBulkAction(page, ['bulk-a', 'bulk-b'], 'transition')
 
@@ -1298,6 +1304,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 	})
 
 	// @e2e openspec/specs/case-bulk-status-transition/spec.md#no-reason-no-execute
+	// @e2e case-bulk-status-transition::no-reason-no-execute
 	test('no reason, no execute', async ({ page }) => {
 		const dialog = await openBulkAction(page, ['suspend-me'], 'suspend')
 

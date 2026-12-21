@@ -45,8 +45,14 @@ const LONG_NAME = `Aannemersbedrijf Van Wijk en Zonen Bouw- en Renovatiewerken B
  * after the three rows above (the list sorts on the name), so those three are
  * on page one and the last filler alone is on page two.
  */
-const FILLERS = ['Tandarts Noord', 'Uitvaart West', 'Vishandel Zuid', 'Wasserette Centrum', 'Zadelmakerij Plein', 'Zonwering Markt']
-	.map((name) => `${name} ${RUN_PREFIX}`)
+const FILLERS = [
+	'Tandarts Noord',
+	'Uitvaart West',
+	'Vishandel Zuid',
+	'Wasserette Centrum',
+	'Zadelmakerij Plein',
+	'Zonwering Markt',
+].map((name) => `${name} ${RUN_PREFIX}`)
 
 /** A resident whose data is protected (indicatieGeheim). */
 const PROTECTED = { name: `Bram Smit ${RUN_PREFIX}`, bsn: '999982011' }
@@ -69,12 +75,21 @@ let token = ''
  * @param legalForm  The legal form as the KvK writes it.
  * @return The new row's id.
  */
-async function seedCompany(tradeName: string, kvkNumber: string, legalForm: string): Promise<string> {
+async function seedCompany(
+	tradeName: string,
+	kvkNumber: string,
+	legalForm: string,
+): Promise<string> {
 	const created = await createObject(api, token, 'kvkCompany', {
 		kvkNumber,
 		tradeName,
 		legalForm,
-		address: { streetName: 'Oosthavenweg', houseNumber: 12, postcode: '2999AJ', place: 'Zuiddrecht' },
+		address: {
+			streetName: 'Oosthavenweg',
+			houseNumber: 12,
+			postcode: '2999AJ',
+			place: 'Zuiddrecht',
+		},
 		description: `Seeded by party-lists-as-the-board.spec.ts (${RUN_PREFIX}).`,
 	})
 	return objectId(created)
@@ -88,14 +103,22 @@ async function seedCompany(tradeName: string, kvkNumber: string, legalForm: stri
  * @param protectedData Whether the person asked for data protection.
  * @return The new row's id.
  */
-async function seedPerson(person: { name: string, bsn: string }, protectedData: boolean): Promise<string> {
+async function seedPerson(
+	person: { name: string; bsn: string },
+	protectedData: boolean,
+): Promise<string> {
 	const [givenNames, ...rest] = person.name.split(' ')
 	const created = await createObject(api, token, 'brpPerson', {
 		citizenServiceNumber: person.bsn,
 		name: { givenNames, surname: rest.join(' ') },
 		displayName: person.name,
 		indicatieGeheim: protectedData,
-		residence: { street: 'Kerkplein', houseNumber: 3, postcode: '2999AB', city: 'Zuiddrecht' },
+		residence: {
+			street: 'Kerkplein',
+			houseNumber: 3,
+			postcode: '2999AB',
+			city: 'Zuiddrecht',
+		},
 		description: `Seeded by party-lists-as-the-board.spec.ts (${RUN_PREFIX}).`,
 	})
 	return objectId(created)
@@ -110,19 +133,31 @@ async function seedPerson(person: { name: string, bsn: string }, protectedData: 
  *                   page-size test pins it, so the others fail on their own
  *                   assertion and not on the page size.
  */
-async function openList(page: Page, path: string, expectRows?: number): Promise<void> {
+async function openList(
+	page: Page,
+	path: string,
+	expectRows?: number,
+): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/${path}`)
 	await dismissSupportDialog(page)
 	const rows = page.getByTestId('cn-object-row')
 	await expect(rows.first()).toBeVisible({ timeout: 30_000 })
 	// The list's own search box (the header's contacts menu has a hidden one).
-	await page.locator('#app-content-vue, #app-content, main').first()
-		.getByPlaceholder(/^(Search by|Zoek op)/).first().fill(RUN_PREFIX)
-	await expect(rows.filter({ hasNotText: RUN_PREFIX })).toHaveCount(0, { timeout: 20_000 })
+	await page
+		.locator('#app-content-vue, #app-content, main')
+		.first()
+		.getByPlaceholder(/^(Search by|Zoek op)/)
+		.first()
+		.fill(RUN_PREFIX)
+	await expect(rows.filter({ hasNotText: RUN_PREFIX })).toHaveCount(0, {
+		timeout: 20_000,
+	})
 	if (expectRows !== undefined) {
 		await expect(rows).toHaveCount(expectRows, { timeout: 20_000 })
 	} else {
-		await expect(rows.filter({ hasText: RUN_PREFIX }).first()).toBeVisible({ timeout: 20_000 })
+		await expect(rows.filter({ hasText: RUN_PREFIX }).first()).toBeVisible({
+			timeout: 20_000,
+		})
 	}
 }
 
@@ -161,13 +196,19 @@ test.describe('party lists as the board draws them', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 
 		const caseTypes = await listObjects(api, 'caseType')
 		const published = caseTypes.filter((t) => t.isDraft === false)
-		expect(published.length, 'the instance must ship a published case type').toBeGreaterThan(0)
+		expect(
+			published.length,
+			'the instance must ship a published case type',
+		).toBeGreaterThan(0)
 
 		const withCaseId = await seedCompany(WITH_CASE, '90004871', 'Vereniging')
 		await seedCompany(WITHOUT_CASE, '90004872', 'Vennootschap onder firma')
@@ -195,7 +236,9 @@ test.describe('party lists as the board draws them', () => {
 	})
 
 	// @e2e party-pages::dqcontacts-bsn-head
-	test('the contacts list neither sorts nor filters on the BSN', async ({ page }) => {
+	test('the contacts list neither sorts nor filters on the BSN', async ({
+		page,
+	}) => {
 		await openList(page, 'contacts')
 		const heads = page.locator('thead th')
 		const bsn = heads.filter({ hasText: /^BSN$/ })
@@ -227,35 +270,61 @@ test.describe('party lists as the board draws them', () => {
 	})
 
 	// @e2e party-pages::dqorganisations-long-name-and-no-cases
-	test('a long trade name wraps over lines and no open case reads as the zero label', async ({ page }) => {
+	test('a long trade name wraps over lines and no open case reads as the zero label', async ({
+		page,
+	}) => {
 		await openList(page, 'organisations')
 		const longRow = row(page, LONG_NAME)
 		const nameCell = await cell(page, longRow, /^(Name|Naam)$/)
 		await expect(nameCell).toContainText(LONG_NAME)
 		const text = nameCell.locator('.cn-cell-renderer')
-		const lineHeight = await text.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || 20)
+		const lineHeight = await text.evaluate(
+			(el) => parseFloat(getComputedStyle(el).lineHeight) || 20,
+		)
 		const box = await text.boundingBox()
-		expect(box?.height ?? 0, 'the long name takes more than one line').toBeGreaterThan(lineHeight * 1.5)
+		expect(
+			box?.height ?? 0,
+			'the long name takes more than one line',
+		).toBeGreaterThan(lineHeight * 1.5)
 		// In full: wrapped, not clipped behind an ellipsis.
-		expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+		expect(
+			await text.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+		).toBe(true)
 
-		const noCase = await cell(page, row(page, WITHOUT_CASE), /^(Ongoing cases|Lopende zaken)$/)
+		const noCase = await cell(
+			page,
+			row(page, WITHOUT_CASE),
+			/^(Ongoing cases|Lopende zaken)$/,
+		)
 		await expect(noCase).toHaveText(ZERO_LABEL)
 	})
 
 	// @e2e party-pages::dqorganisations-count-pill-and-zero-text
-	test('an open case count is a purple pill and none is muted text', async ({ page }) => {
+	test('an open case count is a purple pill and none is muted text', async ({
+		page,
+	}) => {
 		await openList(page, 'organisations')
-		const counted = await cell(page, row(page, WITH_CASE), /^(Ongoing cases|Lopende zaken)$/)
+		const counted = await cell(
+			page,
+			row(page, WITH_CASE),
+			/^(Ongoing cases|Lopende zaken)$/,
+		)
 		await expect(counted).toHaveText('1', { timeout: 20_000 })
 		await expect(counted.getByTestId('cn-cell-zero')).toHaveCount(0)
-		const pill = counted.locator('*').filter({ hasText: /^\s*1\s*$/ }).last()
+		const pill = counted
+			.locator('*')
+			.filter({ hasText: /^\s*1\s*$/ })
+			.last()
 		const pillStyle = await pill.evaluate((el) => {
 			// The painted pill is the nearest ancestor with a background.
 			let n: HTMLElement | null = el as HTMLElement
-			while (n && getComputedStyle(n).backgroundColor === 'rgba(0, 0, 0, 0)') n = n.parentElement
+			while (n && getComputedStyle(n).backgroundColor === 'rgba(0, 0, 0, 0)')
+				n = n.parentElement
 			const s = getComputedStyle(n ?? el)
-			return { bg: s.backgroundColor, radius: parseFloat(s.borderTopLeftRadius) }
+			return {
+				bg: s.backgroundColor,
+				radius: parseFloat(s.borderTopLeftRadius),
+			}
 		})
 		const [r, g, b] = (pillStyle.bg.match(/\d+(\.\d+)?/g) ?? []).map(Number)
 		// Purple: red and blue both above green.
@@ -263,24 +332,49 @@ test.describe('party lists as the board draws them', () => {
 		expect(b, `pill background ${pillStyle.bg}`).toBeGreaterThan(g)
 		expect(pillStyle.radius, 'a pill is rounded').toBeGreaterThan(4)
 
-		const zero = (await cell(page, row(page, WITHOUT_CASE), /^(Ongoing cases|Lopende zaken)$/)).getByTestId('cn-cell-zero')
+		const zero = (
+			await cell(
+				page,
+				row(page, WITHOUT_CASE),
+				/^(Ongoing cases|Lopende zaken)$/,
+			)
+		).getByTestId('cn-cell-zero')
 		await expect(zero).toHaveText(ZERO_LABEL)
-		const zeroBg = await zero.evaluate((el) => getComputedStyle(el).backgroundColor)
+		const zeroBg = await zero.evaluate(
+			(el) => getComputedStyle(el).backgroundColor,
+		)
 		expect(zeroBg, 'the zero label is text, not a pill').toBe('rgba(0, 0, 0, 0)')
-		const [zr, zg, zb] = ((await zero.evaluate((el) => getComputedStyle(el).color)).match(/\d+/g) ?? []).map(Number)
-		const [br, bg, bb] = ((await row(page, WITHOUT_CASE).locator('.cn-cell-renderer').first()
-			.evaluate((el) => getComputedStyle(el).color)).match(/\d+/g) ?? []).map(Number)
-		expect(zr + zg + zb, 'the zero label is lighter than the body text').toBeGreaterThan(br + bg + bb)
+		const [zr, zg, zb] = (
+			(await zero.evaluate((el) => getComputedStyle(el).color)).match(/\d+/g)
+			?? []
+		).map(Number)
+		const [br, bg, bb] = (
+			(
+				await row(page, WITHOUT_CASE)
+					.locator('.cn-cell-renderer')
+					.first()
+					.evaluate((el) => getComputedStyle(el).color)
+			).match(/\d+/g) ?? []
+		).map(Number)
+		expect(
+			zr + zg + zb,
+			'the zero label is lighter than the body text',
+		).toBeGreaterThan(br + bg + bb)
 	})
 
 	// @e2e party-pages::dqorganisations-teal-tile
-	test('each organisation row draws its building icon on a teal tile', async ({ page }) => {
+	test('each organisation row draws its building icon on a teal tile', async ({
+		page,
+	}) => {
 		await openList(page, 'organisations')
 		const r = row(page, WITH_CASE)
 		const tile = r.locator('td.cn-table-col--icon')
 		await expect(tile.locator('.office-building-outline-icon')).toHaveCount(1)
 		const painted = await tile.evaluate((td) => {
-			const nodes = [td, ...Array.from(td.querySelectorAll('*'))] as HTMLElement[]
+			const nodes = [
+				td,
+				...Array.from(td.querySelectorAll('*')),
+			] as HTMLElement[]
 			for (const n of nodes) {
 				const bg = getComputedStyle(n).backgroundColor
 				if (bg !== 'rgba(0, 0, 0, 0)') return bg
@@ -295,19 +389,31 @@ test.describe('party lists as the board draws them', () => {
 		expect(tg, `tile ${painted}`).toBeGreaterThan(tr)
 		expect(tb, `tile ${painted}`).toBeGreaterThan(tr)
 
-		const icon = await tile.locator('.office-building-outline-icon svg').boundingBox()
-		const name = await r.locator('td.cn-table-col--title .cn-cell-renderer').boundingBox()
+		const icon = await tile
+			.locator('.office-building-outline-icon svg')
+			.boundingBox()
+		const name = await r
+			.locator('td.cn-table-col--title .cn-cell-renderer')
+			.boundingBox()
 		expect(icon && name, 'icon and name are drawn').toBeTruthy()
-		expect(name!.x, 'the name follows the tile').toBeGreaterThan(icon!.x + icon!.width)
+		expect(name!.x, 'the name follows the tile').toBeGreaterThan(
+			icon!.x + icon!.width,
+		)
 	})
 
 	// @e2e party-pages::dqorganisations-legal-form-abbreviation
-	test('the legal form reads BV and VOF, and other forms as stored', async ({ page }) => {
+	test('the legal form reads BV and VOF, and other forms as stored', async ({
+		page,
+	}) => {
 		await openList(page, 'organisations')
 		const legal = /^(Legal form|Rechtsvorm)$/
 		await expect(await cell(page, row(page, LONG_NAME), legal)).toHaveText('BV')
-		await expect(await cell(page, row(page, WITHOUT_CASE), legal)).toHaveText('VOF')
-		await expect(await cell(page, row(page, WITH_CASE), legal)).toHaveText('Vereniging')
+		await expect(await cell(page, row(page, WITHOUT_CASE), legal)).toHaveText(
+			'VOF',
+		)
+		await expect(await cell(page, row(page, WITH_CASE), legal)).toHaveText(
+			'Vereniging',
+		)
 	})
 
 	// @e2e party-pages::dqcontacts-initials-chip
@@ -318,29 +424,43 @@ test.describe('party lists as the board draws them', () => {
 		await expect(chip).toHaveText(/^H/)
 		const style = await chip.evaluate((el) => {
 			let n: HTMLElement | null = el as HTMLElement
-			while (n && getComputedStyle(n).backgroundColor === 'rgba(0, 0, 0, 0)') n = n.parentElement
+			while (n && getComputedStyle(n).backgroundColor === 'rgba(0, 0, 0, 0)')
+				n = n.parentElement
 			const r = (n ?? el).getBoundingClientRect()
-			return { bg: getComputedStyle(n ?? el).backgroundColor, w: r.width, h: r.height }
+			return {
+				bg: getComputedStyle(n ?? el).backgroundColor,
+				w: r.width,
+				h: r.height,
+			}
 		})
 		expect(Math.round(style.w)).toBe(36)
 		expect(Math.round(style.h)).toBe(36)
 		const [r, g, b] = (style.bg.match(/\d+(\.\d+)?/g) ?? []).map(Number)
 		// Grey: no channel more than a few steps from the others.
-		expect(Math.max(r, g, b) - Math.min(r, g, b), `chip ${style.bg}`).toBeLessThan(16)
+		expect(
+			Math.max(r, g, b) - Math.min(r, g, b),
+			`chip ${style.bg}`,
+		).toBeLessThan(16)
 	})
 
 	// @e2e party-pages::dqcontacts-protected-resident
-	test('a protected resident carries the protection pill beside the BSN, others none', async ({ page }) => {
+	test('a protected resident carries the protection pill beside the BSN, others none', async ({
+		page,
+	}) => {
 		await openList(page, 'contacts')
 		const bsnHead = /^BSN$/
 		const prot = await cell(page, row(page, PROTECTED.name), bsnHead)
 		await expect(prot).toContainText(`*****${PROTECTED.bsn.slice(-4)}`)
 		await expect(prot.getByTestId('cn-cell-pill')).toHaveText(PROTECTED_LABEL)
 		const pillBox = await prot.getByTestId('cn-cell-pill').boundingBox()
-		const bsnBox = await prot.getByText(`*****${PROTECTED.bsn.slice(-4)}`).boundingBox()
+		const bsnBox = await prot
+			.getByText(`*****${PROTECTED.bsn.slice(-4)}`)
+			.boundingBox()
 		expect(pillBox!.x, 'the pill follows the BSN').toBeGreaterThan(bsnBox!.x)
 		// In full: the cell wraps rather than cutting the pill off.
-		expect(await prot.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+		expect(
+			await prot.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+		).toBe(true)
 
 		const plain = await cell(page, row(page, PLAIN.name), bsnHead)
 		await expect(plain).toContainText(`*****${PLAIN.bsn.slice(-4)}`)
@@ -348,14 +468,21 @@ test.describe('party lists as the board draws them', () => {
 	})
 
 	// @e2e party-pages::dqcontacts-address-under-the-name
-	test('a resident\'s address reads in full under the name', async ({ page }) => {
+	test("a resident's address reads in full under the name", async ({ page }) => {
 		await openList(page, 'contacts')
 		const nameCell = await cell(page, row(page, PLAIN.name), /^(Name|Naam)$/)
-		const address = nameCell.getByText('Kerkplein 3, Zuiddrecht', { exact: true })
+		const address = nameCell.getByText('Kerkplein 3, Zuiddrecht', {
+			exact: true,
+		})
 		await expect(address).toBeVisible()
-		expect(await address.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'not cut off').toBe(true)
+		expect(
+			await address.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+			'not cut off',
+		).toBe(true)
 		const nameBox = await nameCell.getByText(PLAIN.name).first().boundingBox()
 		const addressBox = await address.boundingBox()
-		expect(addressBox!.y, 'the address is under the name').toBeGreaterThan(nameBox!.y)
+		expect(addressBox!.y, 'the address is under the name').toBeGreaterThan(
+			nameBox!.y,
+		)
 	})
 })

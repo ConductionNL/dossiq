@@ -23,8 +23,15 @@ function unknownAddressNotice(id) {
 		'error',
 		t('dossiq', 'Save refused: this address is not in the BAG'),
 		id === ''
-			? t('dossiq', 'The address was not found. Choose an address from the list or check the house number.')
-			: t('dossiq', 'Address designation {id} was not found. Choose an address from the list or check the house number.', { id }),
+			? t(
+					'dossiq',
+					'The address was not found. Choose an address from the list or check the house number.',
+				)
+			: t(
+					'dossiq',
+					'Address designation {id} was not found. Choose an address from the list or check the house number.',
+					{ id },
+				),
 	)
 }
 
@@ -40,7 +47,9 @@ export function locationSaveRefusal(body) {
 	if (code === 'bag-address-unknown') {
 		return unknownAddressNotice(String(body?.addressId ?? ''))
 	}
-	return code === 'bag-check-unavailable' ? checkUnavailableNotice() : unsavedNotice(body)
+	return code === 'bag-check-unavailable'
+		? checkUnavailableNotice()
+		: unsavedNotice(body)
 }
 
 /**
@@ -52,7 +61,10 @@ function checkUnavailableNotice() {
 	return dialogNotice(
 		'warning',
 		t('dossiq', 'The check itself could not run'),
-		t('dossiq', 'The address could not be checked in the BAG: integriq has to be updated or installed for this check. Saving waits until that is done.'),
+		t(
+			'dossiq',
+			'The address could not be checked in the BAG: integriq has to be updated or installed for this check. Saving waits until that is done.',
+		),
 	)
 }
 
@@ -63,5 +75,9 @@ function checkUnavailableNotice() {
  * @return {object} The notice.
  */
 function unsavedNotice(body) {
-	return dialogNotice('error', t('dossiq', 'The location could not be saved.'), String(body?.message ?? body?.error ?? ''))
+	return dialogNotice(
+		'error',
+		t('dossiq', 'The location could not be saved.'),
+		String(body?.message ?? body?.error ?? ''),
+	)
 }

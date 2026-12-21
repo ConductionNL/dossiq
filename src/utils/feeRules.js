@@ -12,7 +12,10 @@
  * @return {string} The amount, e.g. "€ 125,00".
  */
 function money(value, format) {
-	return new Intl.NumberFormat(format.locale || undefined, { style: 'currency', currency: format.currency || 'EUR' }).format(Number(value))
+	return new Intl.NumberFormat(format.locale || undefined, {
+		style: 'currency',
+		currency: format.currency || 'EUR',
+	}).format(Number(value))
 }
 
 /**
@@ -23,7 +26,9 @@ function money(value, format) {
  * @return {string} The number, e.g. "2,35".
  */
 function decimal(value, locale) {
-	return new Intl.NumberFormat(locale || undefined, { maximumFractionDigits: 2 }).format(Number(value))
+	return new Intl.NumberFormat(locale || undefined, {
+		maximumFractionDigits: 2,
+	}).format(Number(value))
 }
 
 /**
@@ -49,7 +54,6 @@ export function feeRuleBasis(rule) {
 	return [basis.regulation, basis.article].filter(Boolean).join(', ')
 }
 
-
 /**
  * A percentage of a base, with its minimum when the rule has one.
  *
@@ -60,8 +64,15 @@ export function feeRuleBasis(rule) {
 function percentageLine(rule, format) {
 	const { t } = format
 	return rule.minimumAmount
-		? t('{percentage} % of the {base}, at least {minimum}', { percentage: decimal(rule.percentage, format.locale), base: rule.baseProperty || '', minimum: money(rule.minimumAmount, format) })
-		: t('{percentage} % of the {base}', { percentage: decimal(rule.percentage, format.locale), base: rule.baseProperty || '' })
+		? t('{percentage} % of the {base}, at least {minimum}', {
+				percentage: decimal(rule.percentage, format.locale),
+				base: rule.baseProperty || '',
+				minimum: money(rule.minimumAmount, format),
+			})
+		: t('{percentage} % of the {base}', {
+				percentage: decimal(rule.percentage, format.locale),
+				base: rule.baseProperty || '',
+			})
 }
 
 /**
@@ -73,7 +84,10 @@ function percentageLine(rule, format) {
  */
 function perUnitLine(rule, format) {
 	const { t } = format
-	return t('{price} per {unit}', { price: money(rule.unitPrice, format), unit: rule.unitLabel || rule.baseProperty || '' })
+	return t('{price} per {unit}', {
+		price: money(rule.unitPrice, format),
+		unit: rule.unitLabel || rule.baseProperty || '',
+	})
 }
 
 /**
@@ -85,7 +99,9 @@ function perUnitLine(rule, format) {
  */
 function refundLine(rule, format) {
 	const { t } = format
-	return t('{percentage} % refunded', { percentage: decimal(rule.percentage, format.locale) })
+	return t('{percentage} % refunded', {
+		percentage: decimal(rule.percentage, format.locale),
+	})
 }
 
 /**
@@ -96,7 +112,9 @@ function refundLine(rule, format) {
  * @return {string} The amount.
  */
 function fixedAmountLine(rule, format) {
-	return rule.amount === undefined || rule.amount === null ? '' : money(rule.amount, format)
+	return rule.amount === undefined || rule.amount === null
+		? ''
+		: money(rule.amount, format)
 }
 
 /**

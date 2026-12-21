@@ -13,13 +13,21 @@ import { applyPageOverlay } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTypeDetail')
-const overlay = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
+const full = read('src/manifest.json').pages.find(
+	(page) => page.id === 'CaseTypeDetail',
+)
+const overlay = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseTypeDetail',
+)
 const nl = read('l10n/source/nl.json').translations
 
 describe('case type privacy card (DqCaseTypeOverview)', () => {
-	const privacy = applyPageOverlay(full, overlay).config.widgets.find((widget) => widget.id === 'case-type-privacy')
-	const original = full.config.widgets.find((widget) => widget.id === 'case-type-privacy')
+	const privacy = applyPageOverlay(full, overlay).config.widgets.find(
+		(widget) => widget.id === 'case-type-privacy',
+	)
+	const original = full.config.widgets.find(
+		(widget) => widget.id === 'case-type-privacy',
+	)
 
 	it('reads Privacy', () => {
 		expect(nl[privacy.title]).toBe('Privacy')

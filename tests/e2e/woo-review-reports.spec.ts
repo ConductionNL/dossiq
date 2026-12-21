@@ -196,8 +196,7 @@ test.describe('Review reports', () => {
 		// The switches first: the reader group cannot go while the report that names it is on.
 		await saveSettings({
 			reviewerThroughputReport: 'false',
-			collectionPartiesReport:
-				previous.collectionPartiesReport || 'false',
+			collectionPartiesReport: previous.collectionPartiesReport || 'false',
 			reviewerThroughputReaders: previous.reviewerThroughputReaders,
 		})
 		if (previous.reviewerThroughputReport === 'true') {
@@ -232,7 +231,9 @@ test.describe('Review reports', () => {
 
 		// The address still resolves; it draws neither half.
 		await navToRoute(page, '/document-review-reports')
-		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(0)
+		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(
+			0,
+		)
 		await expect(page.getByTestId('case-mail-parties')).toHaveCount(0)
 		expect(errors).toEqual([])
 	})
@@ -269,7 +270,9 @@ test.describe('Review reports', () => {
 			sidebarNav(page).locator('a[href$="/document-review-reports"]'),
 		).toHaveCount(0)
 		await navToRoute(page, '/document-review-reports')
-		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(0)
+		await expect(page.getByText('Assessments per reviewer per day')).toHaveCount(
+			0,
+		)
 	})
 
 	test('a member of the reader group sees the throughput table (REQ-WRR-002)', async ({
@@ -304,8 +307,12 @@ test.describe('Review reports', () => {
 
 		// The report is a widget over the route, for the page's own period, and
 		// it reads only when asked. The counts themselves are WooThroughputReportTest's.
-		await expect(page.getByText('Assessments per reviewer per day')).toBeVisible(PAGE_LOAD)
-		const shown = page.waitForResponse((res) => res.url().includes('/document-review/reports/throughput'))
+		await expect(page.getByText('Assessments per reviewer per day')).toBeVisible(
+			PAGE_LOAD,
+		)
+		const shown = page.waitForResponse((res) =>
+			res.url().includes('/document-review/reports/throughput'),
+		)
 		// The parties report is off here, so its Show button is not on the page.
 		await page.getByRole('button', { name: 'Show', exact: true }).click()
 		expect((await shown).status(), 'the widget read the route').toBe(200)
@@ -348,7 +355,11 @@ test.describe('Review reports', () => {
 		await expect(page.getByTestId('case-mail-parties')).toBeVisible(PAGE_LOAD)
 		// The widget is the library's count-tables report; its test ids carry the library's prefix.
 		await expect(
-			page.locator('input[data-testid="cn-count-tables-report-object"], [data-testid="cn-count-tables-report-object"] input').first(),
+			page
+				.locator(
+					'input[data-testid="cn-count-tables-report-object"], [data-testid="cn-count-tables-report-object"] input',
+				)
+				.first(),
 		).toHaveValue(caseId)
 		await page.getByTestId('cn-count-tables-report-show').click()
 
@@ -371,7 +382,9 @@ test.describe('Review reports', () => {
 		await expect(
 			page.getByTestId('cn-count-tables-report-domains').locator('tbody tr'),
 		).toHaveCount(2)
-		await expect(page.getByTestId('cn-count-tables-report-totals')).toContainText('4')
+		await expect(
+			page.getByTestId('cn-count-tables-report-totals'),
+		).toContainText('4')
 		await expect(page.getByTestId('cn-count-tables-report-csv')).toBeVisible()
 		expect(errors).toEqual([])
 	})

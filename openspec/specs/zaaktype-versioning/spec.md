@@ -104,6 +104,7 @@ specific version.
 **Feature tier**: V1
 
 #### Scenario: A new version leaves the running cases alone
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testNewVersionKeepsIdentityAndChainsBack + ::testNewVersionLeavesTheRunningVersionUntouched (phpunit)
 
 - **GIVEN** a published case type Vergunning at version 2 with five running cases
 - **WHEN** the administrator chooses New version
@@ -112,6 +113,7 @@ specific version.
 - **AND** the five cases SHALL still resolve their type, statuses and deadline through version 2
 
 #### Scenario: Publishing a version closes the one it replaces
+@e2e exclude covered by tests/Unit/Service/CaseTypePublishServiceTest.php::testPublishingClosesThePreviousVersion (phpunit)
 
 - **GIVEN** draft version 3 linked back to published version 2
 - **WHEN** the administrator publishes version 3 with a change note
@@ -189,6 +191,7 @@ entry for the rebind.
 - **AND** the History tab SHALL show the rebind with the reason and the old type
 
 #### Scenario: The term keeps its start
+@e2e exclude covered by tests/Unit/Service/TermijnRearmTest.php::testTheSuccessorKeepsTheStartAndCarriesTheExtension (phpunit)
 
 - **GIVEN** a 56-day term started 1 June, extended once by 14 days, rebound on 20 June to an 84-day definition
 - **WHEN** the terms are re-armed
@@ -218,12 +221,14 @@ entry for the rebind.
 - **AND** `bouwjaar` SHALL be listed as required, and confirm SHALL stay disabled until it holds a valid year
 
 #### Scenario: A value that does not fit is dropped, not converted
+@e2e exclude covered by tests/Unit/Service/Cases/CaseRebindImpactTest.php::testAValueThatDoesNotFitIsDroppedNotConverted (phpunit)
 
 - **GIVEN** a case answering `oppervlakte` = "groot" as text, and a target whose `oppervlakte` is a number
 - **WHEN** the impact is computed
 - **THEN** `oppervlakte` SHALL be listed as dropped with the reason that its value does not fit
 
 #### Scenario: A dropped answer is moved onto another field
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testARemappedAnswerIsWrittenOntoTheChosenField (phpunit)
 
 - **GIVEN** `boomsoort` is dropped and the target has a text field `soort`
 - **WHEN** the coordinator moves `boomsoort` onto `soort`
@@ -231,6 +236,7 @@ entry for the rebind.
 - **AND** the rebind SHALL write eik under `soort`
 
 #### Scenario: An unconfirmed drop is refused
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testAnUnconfirmedDropIsRefusedWithNothingWritten (phpunit)
 
 - **GIVEN** the impact drops `boomsoort`
 - **WHEN** the rebind is posted without confirming that drop

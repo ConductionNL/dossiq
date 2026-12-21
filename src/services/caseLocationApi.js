@@ -28,6 +28,33 @@ export function designationOf(result) {
 }
 
 /**
+ * The coordinates of a chosen address: what the address search emitted, else
+ * the GeoJSON point integriq's normalised result carries (`location`, as
+ * `[lng, lat]`), so a pick that came with no coordinates still centres the map
+ * and saves its position (dossiq#6052).
+ *
+ * @param {{result?: object|null, coordinates?: object|null}|null|undefined} chosen What the address search emitted.
+ * @return {{lat: number, lng: number}|null} The coordinates, or null when neither names them.
+ * @spec openspec/specs/case-dashboard-view/spec.md
+ */
+export function coordinatesOf(chosen) {
+	const emitted = chosen?.coordinates
+	if (emitted && Number.isFinite(emitted.lat) && Number.isFinite(emitted.lng)) {
+		return { lat: emitted.lat, lng: emitted.lng }
+	}
+	const point = chosen?.result?.location
+	const pair = point?.type === 'Point' ? point.coordinates : null
+	if (
+		Array.isArray(pair)
+		&& Number.isFinite(pair[0])
+		&& Number.isFinite(pair[1])
+	) {
+		return { lat: pair[1], lng: pair[0] }
+	}
+	return null
+}
+
+/**
  * The parts of a parcel reference such as `ZDR00-K-1234`: integriq's
  * `parcel`, else PDOK's own `gekoppeld_perceel`.
  *
@@ -63,7 +90,7 @@ export function parcelOf(result) {
  */
 export function caseLocationRecord(caseId, chosen, description = '') {
 	const result = chosen?.result || {}
-	const coordinates = chosen?.coordinates || {}
+	const coordinates = coordinatesOf(chosen) || {}
 	const address = addressText(chosen, result)
 	return {
 		case: caseId,

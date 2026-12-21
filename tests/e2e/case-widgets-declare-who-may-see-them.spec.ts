@@ -49,7 +49,11 @@ const ITEMS = `/ocs/v2.php/apps/dashboard/api/v1/widget-items?format=json&widget
  *
  * @return The context.
  */
-async function as(playwright: any, baseURL: string, user: string): Promise<APIRequestContext> {
+async function as(
+	playwright: any,
+	baseURL: string,
+	user: string,
+): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL,
 		storageState: { cookies: [], origins: [] },
@@ -69,7 +73,10 @@ async function as(playwright: any, baseURL: string, user: string): Promise<APIRe
  */
 async function placeable(api: APIRequestContext): Promise<string[]> {
 	const res = await api.get(WIDGETS)
-	expect(res.ok(), `the dashboard API must answer the widget list; got ${res.status()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`the dashboard API must answer the widget list; got ${res.status()}`,
+	).toBeTruthy()
 	const body: any = await res.json()
 
 	return Object.keys(body?.ocs?.data ?? {})
@@ -86,8 +93,12 @@ test.describe('A case widget declares who may see it', () => {
 		admin = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(admin, '', MEMBER, PASSWORD)
 		await ensureUser(admin, '', OUTSIDER, PASSWORD)
-		await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: GROUP } })
-		await admin.post(`/ocs/v2.php/cloud/users/${MEMBER}/groups?format=json`, { form: { groupid: GROUP } })
+		await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: GROUP },
+		})
+		await admin.post(`/ocs/v2.php/cloud/users/${MEMBER}/groups?format=json`, {
+			form: { groupid: GROUP },
+		})
 
 		member = await as(playwright, String(baseURL), MEMBER)
 		outsider = await as(playwright, String(baseURL), OUTSIDER)
@@ -111,11 +122,16 @@ test.describe('A case widget declares who may see it', () => {
 	// @e2e openspec/specs/dashboard-widget-visibility/spec.md#requirement-req-dwv-004-an-administrator-sets-the-audience-per-widget
 	test('a non-administrator cannot change the audience', async () => {
 		const res = await outsider.put(AUDIENCE, { data: { [WIDGET]: '' } })
-		expect(res.status(), 'the server refuses the save, whatever the page shows').toBeGreaterThanOrEqual(401)
+		expect(
+			res.status(),
+			'the server refuses the save, whatever the page shows',
+		).toBeGreaterThanOrEqual(401)
 		expect(res.status()).toBeLessThan(500)
 
 		const read: any = await (await admin.get(AUDIENCE)).json()
-		expect(read[WIDGET], 'the refused save left the audience as it was').toBe(GROUP)
+		expect(read[WIDGET], 'the refused save left the audience as it was').toBe(
+			GROUP,
+		)
 	})
 
 	// @e2e openspec/specs/dashboard-widget-visibility/spec.md#scenario-launchpads-widget-picker

@@ -13,6 +13,7 @@ Manages citizen complaints as first-class entities with their own schema, sequen
 The system SHALL detect patterns in complaints, as recurring complaints about the same subject, department, or employee signal systemic issues that require management attention.
 
 #### Scenario: Complaint frequency dashboard
+@e2e exclude covered by tests/Unit/Service/Complaint/ComplaintPatternFiguresTest.php::testCategoriesAreRankedWithSharpRisesFlagged and tests/Unit/Service/Complaint/ComplaintPatternFiguresTest.php::testDepartmentsSkipBlanksAndARiseFromNothingIsNotFlagged and tests/Unit/Service/Complaint/ComplaintPatternFiguresTest.php::testChannelsCarryNoComparison and tests/Unit/Service/Complaint/ComplaintPatternFiguresTest.php::testMonthsCoverTheTrailingYear and tests/Unit/Service/Complaint/ComplaintPatternFiguresTest.php::testHandlingIsMeasuredOnTheClosedComplaints (phpunit)
 - **GIVEN** 5 complaints in the last quarter are about waiting times at the balie
 - **WHEN** a manager views the complaint analytics dashboard
 - **THEN** the system MUST show:
@@ -37,6 +38,7 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** the systemic issue report MUST be exportable as PDF for management reporting
 
 #### Scenario: Benchmarking against targets
+@e2e exclude covered by tests/Unit/Service/Complaint/ComplaintPatternNotesTest.php::testEachKpiIsJudgedAgainstItsTarget and tests/Unit/Service/Complaint/ComplaintPatternNotesTest.php::testTheBoundariesFallOnTheRightSide (phpunit)
 - **GIVEN** the municipality has set targets: max 10 complaints/month, >90% resolved within Awb deadline, <15% gegrond rate
 - **WHEN** the dashboard loads
 - **THEN** KPI cards MUST show actual vs. target for each metric
@@ -59,6 +61,7 @@ Complaints MUST be accessible through dedicated views and dashboard widgets.
 - **AND** the handler MUST be able to change status, schedule hearing, record disposition, and escalate to case from this view
 
 #### Scenario: Dashboard complaint widget
+@e2e exclude covered by tests/Unit/Service/Complaint/MyComplaintsTest.php::testRowsCountLateAndDueSoonInWorkingDays and tests/Unit/Service/Complaint/MyComplaintsTest.php::testDueSoonEndsAtFiveWorkingDaysAndAnUnansweredCalendarStaysOnTime (phpunit)
 - **GIVEN** the Dossiq dashboard (Dashboard.vue)
 - **WHEN** a complaint handler views their dashboard
 - **THEN** a "Mijn klachten" widget MUST show: open complaints count, overdue count, and upcoming deadlines (next 5 working days)
@@ -75,6 +78,7 @@ The frequency analysis SHALL be drawn at the foot of the process analysis page, 
 The patterns SHALL be read from the cases of the shipped complaint case type (`klacht-behandeling`, REQ-CMP-CT-01), not from the legacy complaint records the upgrade carries into cases: a case is received on its start date, its category and department are its case properties `klachtCategorie` and `afdeling`, its channel is its intake channel, it is handled once it has an end date, it is handled within the term when that end date falls on or before its deadline (else 42 days after receipt), and it is upheld when the latest finding recorded on it is `upheld` or `partly-upheld`.
 
 #### Scenario: A manager reads the quarter's complaint patterns
+@e2e exclude covered by tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testFiguresCountTheQuarterAgainstTheOneBefore and tests/Unit/Service/Complaint/ComplaintPatternsTest.php::testTheAnswerCarriesNoEmployee (phpunit)
 - **GIVEN** complaints in the last two quarters
 - **WHEN** a manager opens the process analysis page
 - **THEN** the complaint cards show the quarter's figures, the system report and the breakdowns
@@ -136,6 +140,7 @@ role `in-progress`, and a card keyed on the role stood for both. The buttons kee
 Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
 
 #### Scenario: The hearing's card reads as the board
+@e2e exclude covered by tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php::testTheHearingReadsAsTheBoard (phpunit)
 - **GIVEN** a complaint in Hoorgesprek whose acknowledgement of receipt went out
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
@@ -185,15 +190,18 @@ only the source's description, link it on both cases as `vervolg`, and leave the
 - **AND** the complaint's Gerelateerd card lists it, and the complaint is still in Hoorgesprek
 
 #### Scenario: Only a handler who may change the case escalates it
+@e2e exclude covered by tests/Unit/Controller/CaseRelationStartTest.php::testOnlyACallerWhoMayChangeTheCaseEscalatesIt (phpunit)
 - **GIVEN** a user who may read the complaint but not change it
 - **WHEN** they post an escalation
 - **THEN** the answer is 403 and no case is written
 
 #### Scenario: An unknown case type is refused
+@e2e exclude covered by tests/Unit/Controller/CaseRelationStartTest.php::testAnUnknownCaseTypeIsNotFound (phpunit)
 - **WHEN** the escalation names a case type that does not resolve
 - **THEN** the answer is 404 with code `case_type_not_found` and no case is written
 
 #### Scenario: A refused link leaves the new case standing
+@e2e exclude covered by tests/Unit/Service/RelatedCaseStarterTest.php::testARefusedLinkLeavesTheCaseStanding (phpunit)
 - **WHEN** the new case is written but the link is refused
 - **THEN** the answer carries the new case with `linked: false`
 
@@ -256,6 +264,7 @@ case type's escalated expired cases MUST read as a notice naming the role (board
 de klachtencoördinator").
 
 #### Scenario: The coordinator hears of a complaint past its term
+@e2e exclude covered by tests/Unit/Service/Term/TermRoleNoticeTest.php::testTheCoordinatorIsToldWhenTheTermRunsOut and tests/Unit/Service/Term/TermRoleNoticeTest.php::testNothingHappensBeforeTheTermRunsOutOrTwice and tests/Unit/Service/Term/TermRoleNoticeTest.php::testTheComplaintTypeEscalatesToItsCoordinator (phpunit)
 - **GIVEN** a complaint with Joris Vink as Klachtencoördinator, whose term ran out
 - **WHEN** the term rung for the end of the term fires
 - **THEN** Joris Vink gets the notification that the case's term ran out, and the case records when, to whom and

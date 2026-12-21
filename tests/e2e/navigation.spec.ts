@@ -108,7 +108,10 @@ test.describe('Sidebar Navigation', () => {
 			await expect(link).toHaveText(new RegExp(label))
 		}
 		await byHref('/index.php/apps/dossiq/cases', 'All cases')
-		await byHref('/index.php/apps/dossiq/cases?savedView=default:my-work', 'Assigned to me')
+		await byHref(
+			'/index.php/apps/dossiq/cases?savedView=default:my-work',
+			'Assigned to me',
+		)
 		await byHref('/index.php/apps/dossiq/cases?_view=board', 'Workflow board')
 	})
 

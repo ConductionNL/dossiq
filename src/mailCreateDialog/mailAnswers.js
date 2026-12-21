@@ -30,9 +30,12 @@ export async function readMailQuestions(caseType, values) {
 		// The same query the form's case type field asks
 		// (`x-openregister-extends-form`: caseType = the value, 100 at most),
 		// so the dialog can show these records instead of reading them again.
-		const response = await axios.get(generateUrl('/apps/openregister/api/objects/dossiq/propertyDefinition'), {
-			params: { caseType, _limit: 100 },
-		})
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/objects/dossiq/propertyDefinition'),
+			{
+				params: { caseType, _limit: 100 },
+			},
+		)
 		return answersOf(response.data?.results, values)
 	} catch {
 		return { answers: {}, definitions: null }
@@ -48,7 +51,10 @@ export async function readMailQuestions(caseType, values) {
  */
 function answersOf(records, values) {
 	const definitions = Array.isArray(records) ? records : null
-	return { answers: values ? questionAnswersFromMail(definitions || [], values) : {}, definitions }
+	return {
+		answers: values ? questionAnswersFromMail(definitions || [], values) : {},
+		definitions,
+	}
 }
 
 /**

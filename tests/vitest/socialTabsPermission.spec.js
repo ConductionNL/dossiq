@@ -14,11 +14,18 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8')).pages.find((page) => page.id === 'CaseDetail')
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+).pages.find((page) => page.id === 'CaseDetail')
 const tabs = simple.configPatch.widgets['case-panels'].content.tabs
 
 describe('the social-domain tabs on the case page', () => {
-	it.each(['case-social-indications', 'case-social-meetings'])('%s needs sociaal-domein', (widgetId) => {
-		expect(tabs.find((tab) => (tab.widgetId || tab.id) === widgetId).permission).toBe('sociaal-domein')
-	})
+	it.each(['case-social-indications', 'case-social-meetings'])(
+		'%s needs sociaal-domein',
+		(widgetId) => {
+			expect(
+				tabs.find((tab) => (tab.widgetId || tab.id) === widgetId).permission,
+			).toBe('sociaal-domein')
+		},
+	)
 })

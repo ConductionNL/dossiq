@@ -15,16 +15,22 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const overrides = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((item) => item.slug === 'my-work').overrides
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const overrides = manifest.pages
+	.find((page) => page.id === 'Cases')
+	.config.defaultSavedViews.find((item) => item.slug === 'my-work').overrides
 
 describe('DqAssignedToMe', () => {
 	it('draws no lenses of the case list, only the covering chip the board puts on the Active line', () => {
-		expect(overrides.quickFilters.map((chip) => chip.label)).toEqual(['Including work you cover as stand-in'])
+		expect(overrides.quickFilters.map((chip) => chip.label)).toEqual([
+			'Including work you cover as stand-in',
+		])
 		expect(overrides.quickFilterPlacement).toBe('active')
 	})
 
-	it('draws the workload heading under the header and the team\'s name chips at the start of the toolbar row', () => {
+	it("draws the workload heading under the header and the team's name chips at the start of the toolbar row", () => {
 		expect(overrides.slots['below-header']).toEqual(['WorkloadTeamHeading'])
 		expect(overrides.slots['toolbar-start']).toEqual(['WorkloadTeamChips'])
 	})
@@ -34,8 +40,15 @@ describe('DqAssignedToMe', () => {
 	})
 
 	it('keeps the export and copy and delete for the selection in the Actions menu', () => {
-		const menu = overrides.headerButtons.find((button) => button.action === 'actions-menu')
-		expect(menu.items).toEqual(['header-actions', 'export', 'copy-selected', 'delete-selected'])
+		const menu = overrides.headerButtons.find(
+			(button) => button.action === 'actions-menu',
+		)
+		expect(menu.items).toEqual([
+			'header-actions',
+			'export',
+			'copy-selected',
+			'delete-selected',
+		])
 	})
 
 	it('opens as cards, with the table, board and map as the other view modes', () => {

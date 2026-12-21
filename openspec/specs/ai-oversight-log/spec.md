@@ -26,6 +26,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 `GET /api/ai/audit/export` SHALL stream the audit log as CSV (all schema fields; `format=json` optional), and SHALL be restricted to members of `auditors`, `secretariaat`, `beheerders`, `admin` groups or NC admins — the same gate as the parafering audit export. Unauthorized users receive 403.
 
 #### Scenario: Auditor exports CSV
+@e2e exclude covered by tests/Unit/Controller/AiAuditExportControllerTest.php::testExportAllowedGroupReturnsCsv (phpunit)
 
 - **GIVEN** a user in the `auditors` group
 - **WHEN** they request the export

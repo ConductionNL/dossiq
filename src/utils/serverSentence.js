@@ -19,8 +19,13 @@
  */
 export function serverSentence(failure, fallback) {
 	// An Error's own message ("Network Error") is never the server's sentence.
-	const body = failure?.response?.data ?? (failure instanceof Error ? {} : failure) ?? {}
-	return [body?.message, body?.error].map(sentenceOf).find((sentence) => sentence !== '') ?? fallback
+	const body =
+		failure?.response?.data ?? (failure instanceof Error ? {} : failure) ?? {}
+	return (
+		[body?.message, body?.error]
+			.map(sentenceOf)
+			.find((sentence) => sentence !== '') ?? fallback
+	)
 }
 
 /**

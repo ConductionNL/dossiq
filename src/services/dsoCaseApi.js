@@ -22,7 +22,10 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function dsoCaseUrl(caseId, action) {
-	return generateUrl('/apps/dossiq/api/dso/cases/{caseId}/{action}', { caseId, action })
+	return generateUrl('/apps/dossiq/api/dso/cases/{caseId}/{action}', {
+		caseId,
+		action,
+	})
 }
 
 /**
@@ -72,5 +75,8 @@ export function dsoErrorOf(error) {
 	if (status === 404) {
 		return t('dossiq', 'This case could not be found.')
 	}
-	return t('dossiq', 'The DSO could not be reached. Nothing was sent; try again later.')
+	return t(
+		'dossiq',
+		'The DSO could not be reached. Nothing was sent; try again later.',
+	)
 }

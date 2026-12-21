@@ -74,24 +74,42 @@
 				</span>
 				<span class="mandaat-import__counter mandaat-import__counter--warn">
 					{{
-						n('dossiq', '{n} update', '{n} updates', previewResult.summary?.update || 0, {
-							n: previewResult.summary?.update || 0,
-						})
+						n(
+							'dossiq',
+							'{n} update',
+							'{n} updates',
+							previewResult.summary?.update || 0,
+							{
+								n: previewResult.summary?.update || 0,
+							},
+						)
 					}}
 				</span>
 				<span
 					class="mandaat-import__counter mandaat-import__counter--neutral">
 					{{
-						n('dossiq', '{n} skip', '{n} skips', previewResult.summary?.skip || 0, {
-							n: previewResult.summary?.skip || 0,
-						})
+						n(
+							'dossiq',
+							'{n} skip',
+							'{n} skips',
+							previewResult.summary?.skip || 0,
+							{
+								n: previewResult.summary?.skip || 0,
+							},
+						)
 					}}
 				</span>
 				<span class="mandaat-import__counter mandaat-import__counter--alert">
 					{{
-						n('dossiq', '{n} conflict', '{n} conflicts', previewResult.summary?.conflicts || 0, {
-							n: previewResult.summary?.conflicts || 0,
-						})
+						n(
+							'dossiq',
+							'{n} conflict',
+							'{n} conflicts',
+							previewResult.summary?.conflicts || 0,
+							{
+								n: previewResult.summary?.conflicts || 0,
+							},
+						)
 					}}
 				</span>
 			</div>

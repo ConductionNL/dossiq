@@ -13,7 +13,10 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const table = fs.readFileSync(path.join(ROOT, 'src/views/settings/components/DelegationMatrixTable.vue'), 'utf8')
+const table = fs.readFileSync(
+	path.join(ROOT, 'src/views/settings/components/DelegationMatrixTable.vue'),
+	'utf8',
+)
 
 describe('the delegation matrix table', () => {
 	it('names a mandate decision by its decisionName before falling back to its id', () => {

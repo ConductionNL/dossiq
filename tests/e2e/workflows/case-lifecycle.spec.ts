@@ -268,7 +268,9 @@ test.describe('Case lifecycle — state machine', () => {
 		// without a workflow template knows none, so the free-form move that
 		// seeds a case in a later status was refused
 		// (lifecycle-off-edge-refused). The type gets its linear template.
-		await updateObject(api, token, 'caseType', boardType, { initialStatus: received })
+		await updateObject(api, token, 'caseType', boardType, {
+			initialStatus: received,
+		})
 		await createObject(api, token, 'workflowTemplate', {
 			title: `${board} workflow`,
 			caseType: boardType,
@@ -276,9 +278,27 @@ test.describe('Case lifecycle — state machine', () => {
 			isDraft: false,
 			version: 1,
 			transitions: JSON.stringify([
-				{ id: 't1', label: 'In behandeling nemen', fromStatus: received, toStatus: handling, guards: [] },
-				{ id: 't2', label: 'Besluiten', fromStatus: handling, toStatus: decision, guards: [] },
-				{ id: 't3', label: 'Afhandelen', fromStatus: decision, toStatus: done, guards: [] },
+				{
+					id: 't1',
+					label: 'In behandeling nemen',
+					fromStatus: received,
+					toStatus: handling,
+					guards: [],
+				},
+				{
+					id: 't2',
+					label: 'Besluiten',
+					fromStatus: handling,
+					toStatus: decision,
+					guards: [],
+				},
+				{
+					id: 't3',
+					label: 'Afhandelen',
+					fromStatus: decision,
+					toStatus: done,
+					guards: [],
+				},
 			]),
 		})
 

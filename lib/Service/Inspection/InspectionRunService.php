@@ -108,7 +108,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	#[Override]
 	public function submit(string $caseId, string $templateId, array $payload, string $actor): array {
 		$template = $this->templateFor(templateId: $templateId);
-		$answers = $this->answers->fromPayload(payload: $payload);
+		$answers = $this->answers->keyedTo(snapshot: $template, answers: $this->answers->fromPayload(payload: $payload));
 		$violations = $this->answers->violations(snapshot: $template, answers: $answers);
 		if ($violations !== []) {
 			throw new RuntimeException(implode(' ', $violations));
@@ -204,6 +204,33 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	}//end runsForCase()
 
 	/**
+	 * One run of a case, by its task uuid or by the uuid of the older
+	 * inspection report it was carried over from (`legacyRef`).
+	 *
+	 * @param string $caseId The case uuid.
+	 * @param string $runId  The run's task uuid, or the older report's uuid.
+	 * @param string $actor  The reader's uid.
+	 *
+	 * @return array<string, mixed>|null The run, as {@see runsForCase()} answers one; null when the case has no such run.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function runOfCase(string $caseId, string $runId, string $actor): ?array {
+		$wanted = trim($runId);
+		if ($wanted === '') {
+			return null;
+		}
+
+		foreach ($this->runsForCase(caseId: $caseId, actor: $actor) as $run) {
+			if ((string)($run['id'] ?? '') === $wanted || str_ends_with((string)($run['legacyRef'] ?? ''), '/' . $wanted) === true) {
+				return $run;
+			}
+		}
+
+		return null;
+	}//end runOfCase()
+
+	/**
 	 * A task in the shape the panel and the results endpoint read.
 	 *
 	 * @param array<string, mixed> $task The serialised task.
@@ -263,6 +290,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 			'location' => ($metadata['location'] ?? null),
 			'photos' => ($task['evidence'] ?? []),
 			'state' => (string)($task['state'] ?? ''),
+			'legacyRef' => (string)($metadata['legacyRef'] ?? ''),
 		];
 	}//end runFindings()
 

@@ -97,10 +97,14 @@ function isAbsent(value) {
 async function download(url, fileName, mime) {
 	const response = await fetch(url, { credentials: 'same-origin' })
 	if (!response.ok) {
-		throw new Error(`Download of ${fileName} failed with status ${response.status}`)
+		throw new Error(
+			`Download of ${fileName} failed with status ${response.status}`,
+		)
 	}
 	const blob = await response.blob()
-	return new File([blob], fileName, { type: mime || blob.type || 'application/octet-stream' })
+	return new File([blob], fileName, {
+		type: mime || blob.type || 'application/octet-stream',
+	})
 }
 
 /**
@@ -126,11 +130,13 @@ export async function mailFiles(messageId) {
 		if (!attachment?.downloadUrl) {
 			continue
 		}
-		files.push(await download(
-			attachment.downloadUrl,
-			attachment.fileName || `attachment-${attachment.id}`,
-			attachment.mime,
-		))
+		files.push(
+			await download(
+				attachment.downloadUrl,
+				attachment.fileName || `attachment-${attachment.id}`,
+				attachment.mime,
+			),
+		)
 	}
 	return files
 }
@@ -149,7 +155,10 @@ export async function fileMailOnCase(target, messageId) {
 		formData.append('files[]', file)
 	}
 	await axios.post(
-		generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files-multipart', target),
+		generateUrl(
+			'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files-multipart',
+			target,
+		),
 		formData,
 		{ headers: { 'Content-Type': 'multipart/form-data' }, timeout: 30000 },
 	)

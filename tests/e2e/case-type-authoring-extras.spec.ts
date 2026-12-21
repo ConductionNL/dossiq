@@ -284,9 +284,27 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 			isDraft: false,
 			version: 1,
 			transitions: JSON.stringify([
-				{ id: 't1', label: 'In behandeling nemen', fromStatus: parent.intake, toStatus: parent.progress, guards: [] },
-				{ id: 't2', label: 'Naar besluitvorming', fromStatus: parent.progress, toStatus: parent.decision, guards: [] },
-				{ id: 't3', label: 'Afhandelen', fromStatus: parent.decision, toStatus: parent.closed, guards: [] },
+				{
+					id: 't1',
+					label: 'In behandeling nemen',
+					fromStatus: parent.intake,
+					toStatus: parent.progress,
+					guards: [],
+				},
+				{
+					id: 't2',
+					label: 'Naar besluitvorming',
+					fromStatus: parent.progress,
+					toStatus: parent.decision,
+					guards: [],
+				},
+				{
+					id: 't3',
+					label: 'Afhandelen',
+					fromStatus: parent.decision,
+					toStatus: parent.closed,
+					guards: [],
+				},
 			]),
 		})
 

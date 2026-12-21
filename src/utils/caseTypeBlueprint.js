@@ -189,7 +189,10 @@ export function blueprintSummary(blueprint) {
 		statuses: statuses.length,
 		finalStatuses: statuses.filter((row) => row?.isFinal === true).length,
 		results: list('resultTypes').length,
-		attributes: Number.isFinite(total) && total > 0 ? total : list('propertyDefinitions').length,
+		attributes:
+			Number.isFinite(total) && total > 0
+				? total
+				: list('propertyDefinitions').length,
 		inheritedAttributes: Number(counted.inherited) || 0,
 		parent: parentTitleOf(blueprint),
 	}

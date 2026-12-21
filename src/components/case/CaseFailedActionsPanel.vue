@@ -7,32 +7,46 @@
 		<NcLoadingIcon v-if="loading" :size="24" />
 
 		<p v-else-if="failed" class="case-failed-actions__quiet">
-			{{ t('dossiq', 'We could not read the failed actions of this case. Try again in a moment.') }}
+			{{
+				t(
+					'dossiq',
+					'We could not read the failed actions of this case. Try again in a moment.',
+				)
+			}}
 		</p>
 
-		<p v-else-if="lines.length === 0" class="case-failed-actions__quiet" data-testid="case-failed-actions-empty">
+		<p
+			v-else-if="lines.length === 0"
+			class="case-failed-actions__quiet"
+			data-testid="case-failed-actions-empty">
 			{{ t('dossiq', 'Nothing failed on this case.') }}
 		</p>
 
 		<template v-else>
 			<ul class="case-failed-actions__list">
 				<li
-v-for="line in lines"
+					v-for="line in lines"
 					:key="line.key"
 					class="case-failed-actions__line"
 					:data-kind="line.kind">
 					<CnStatusBadge
-class="case-failed-actions__tag"
+						class="case-failed-actions__tag"
 						:label="line.tag"
 						:variant="line.kind === 'duty' ? 'warning' : 'error'"
 						size="small" />
 					<span class="case-failed-actions__body">
-						<span class="case-failed-actions__what">{{ line.what }}</span>
-						<span v-if="line.meta" class="case-failed-actions__meta">{{ line.meta }}</span>
-						<span class="case-failed-actions__meta">{{ t('dossiq', 'The requester does not see this line.') }}</span>
+						<span class="case-failed-actions__what">{{
+							line.what
+						}}</span>
+						<span v-if="line.meta" class="case-failed-actions__meta">{{
+							line.meta
+						}}</span>
+						<span class="case-failed-actions__meta">{{
+							t('dossiq', 'The requester does not see this line.')
+						}}</span>
 					</span>
 					<NcButton
-v-if="line.kind === 'run'"
+						v-if="line.kind === 'run'"
 						variant="secondary"
 						:disabled="retrying === line.uuid"
 						@click="retry(line)">
@@ -44,10 +58,20 @@ v-if="line.kind === 'run'"
 				{{ retryError }}
 			</p>
 			<p v-if="retried" class="case-failed-actions__quiet" role="status">
-				{{ t('dossiq', 'The action runs again. Its new run shows on the Flows card.') }}
+				{{
+					t(
+						'dossiq',
+						'The action runs again. Its new run shows on the Flows card.',
+					)
+				}}
 			</p>
 			<p class="case-failed-actions__quiet">
-				{{ t('dossiq', 'The handler gets a notice of every failed action; the line stays here until the action succeeds.') }}
+				{{
+					t(
+						'dossiq',
+						'The handler gets a notice of every failed action; the line stays here until the action succeeds.',
+					)
+				}}
 			</p>
 		</template>
 	</div>
@@ -58,6 +82,7 @@ import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import logger from '../../logger.js'
 import {
 	readFailedActions,
 	readUnmetAcknowledgement,
@@ -126,7 +151,18 @@ export default {
 				uuid: run.uuid,
 				tag: t('dossiq', 'Failed'),
 				what: run.flowName,
-				meta: [this.momentOf(run.created), run.reason ? t('dossiq', 'reason: {reason}', { reason: run.reason }, undefined, { escape: false }) : '']
+				meta: [
+					this.momentOf(run.created),
+					run.reason
+						? t(
+								'dossiq',
+								'reason: {reason}',
+								{ reason: run.reason },
+								undefined,
+								{ escape: false },
+							)
+						: '',
+				]
 					.filter(Boolean)
 					.join(' · '),
 			}))
@@ -135,8 +171,19 @@ export default {
 					key: 'duty',
 					kind: 'duty',
 					tag: t('dossiq', 'Duty open'),
-					what: t('dossiq', 'Confirmation of receipt not sent: the duty of Awb 4:3a is not met yet'),
-					meta: this.duty.lastError ? t('dossiq', 'reason: {reason}', { reason: this.duty.lastError }, undefined, { escape: false }) : '',
+					what: t(
+						'dossiq',
+						'Confirmation of receipt not sent: the duty of Awb 4:3a is not met yet',
+					),
+					meta: this.duty.lastError
+						? t(
+								'dossiq',
+								'reason: {reason}',
+								{ reason: this.duty.lastError },
+								undefined,
+								{ escape: false },
+							)
+						: '',
 				})
 			}
 			return lines
@@ -183,7 +230,9 @@ export default {
 				this.runs = runs
 				this.duty = duty
 			} catch (error) {
-				console.error('dossiq: could not read the failed actions of the case', error) // eslint-disable-line no-console
+				logger.error('could not read the failed actions of the case', {
+					error,
+				})
 				this.failed = true
 			} finally {
 				this.loading = false
@@ -205,7 +254,9 @@ export default {
 				await retryFailedAction(line.uuid)
 				this.retried = true
 			} catch (error) {
-				this.retryError = error?.response?.data?.error || t('dossiq', 'The action could not be started again.')
+				this.retryError =
+					error?.response?.data?.error
+					|| t('dossiq', 'The action could not be started again.')
 			} finally {
 				this.retrying = ''
 			}
@@ -226,7 +277,12 @@ export default {
 			if (Number.isNaN(moment.getTime())) {
 				return ''
 			}
-			return moment.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return moment.toLocaleString(undefined, {
+				day: 'numeric',
+				month: 'short',
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 	},
 }

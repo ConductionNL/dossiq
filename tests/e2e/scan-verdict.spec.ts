@@ -114,9 +114,13 @@ test.describe('scan verdict on the row', () => {
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim
+	// @e2e document-zaakdossier::no-scanner-no-claim
 	test('no scanner, no claim', async ({ page, request }) => {
 		await page.goto(`/apps/dossiq/cases/${caseId}`)
-		await page.getByRole('tab', { name: /Documents|Files/ }).first().click()
+		await page
+			.getByRole('tab', { name: /Documents|Files/ })
+			.first()
+			.click()
 
 		// Document properties is in the row's own actions menu (CnFilesBrowser
 		// rowActions), as in document-acts.spec.ts.
@@ -127,7 +131,9 @@ test.describe('scan verdict on the row', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.locator('.cn-files-browser__col-actions button').first().click()
 		await page
-			.locator('[data-testid="cn-files-browser-host-action-document-properties"]')
+			.locator(
+				'[data-testid="cn-files-browser-host-action-document-properties"]',
+			)
 			.click()
 
 		const verdict = page.locator('[data-testid="document-scan-verdict"]')
@@ -139,12 +145,16 @@ test.describe('scan verdict on the row', () => {
 		// the scanner rather than about the file: an instance with no scanner
 		// reports one absent, so nobody can read the answer as a clean file.
 		const token = await getRequestToken(request)
-		const listed = await request.get(`/index.php/apps/dossiq/api/cases/${caseId}/dossier`, {
-			headers: { requesttoken: token },
-		})
+		const listed = await request.get(
+			`/index.php/apps/dossiq/api/cases/${caseId}/dossier`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 		expect(listed.ok(), await listed.text()).toBeTruthy()
 		const document = ((await listed.json()).informatieobjecten ?? []).find(
-			(entry: any) => String(entry.fileName ?? entry.title ?? '').includes(RUN_PREFIX),
+			(entry: any) =>
+				String(entry.fileName ?? entry.title ?? '').includes(RUN_PREFIX),
 		)
 		expect(document, 'the dropped file is in the dossier').toBeTruthy()
 		expect(document.scanVerdict.state).toBe('not-scanned')

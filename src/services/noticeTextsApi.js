@@ -22,7 +22,13 @@ import { generateUrl } from '@nextcloud/router'
  * @return {string} The URL.
  */
 function url(key = '', act = '') {
-	const path = ['/apps/dossiq/api/settings/notice-texts', key ? encodeURIComponent(key) : '', act].filter(Boolean).join('/')
+	const path = [
+		'/apps/dossiq/api/settings/notice-texts',
+		key ? encodeURIComponent(key) : '',
+		act,
+	]
+		.filter(Boolean)
+		.join('/')
 	return generateUrl(path)
 }
 
@@ -46,7 +52,10 @@ export async function listNoticeTexts() {
  * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 export async function saveNoticeText(key, text) {
-	const { data } = await axios.put(url(key), { subject: text.subject, body: text.body })
+	const { data } = await axios.put(url(key), {
+		subject: text.subject,
+		body: text.body,
+	})
 	return data
 }
 
@@ -71,6 +80,10 @@ export async function restoreNoticeText(key) {
  * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
  */
 export async function previewNoticeText(key, text) {
-	const { data } = await axios.post(url(key, 'preview'), { subject: text.subject, body: text.body, caseNumber: text.caseNumber })
+	const { data } = await axios.post(url(key, 'preview'), {
+		subject: text.subject,
+		body: text.body,
+		caseNumber: text.caseNumber,
+	})
 	return data
 }

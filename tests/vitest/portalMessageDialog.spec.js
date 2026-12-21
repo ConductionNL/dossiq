@@ -42,7 +42,11 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 const mockBusEmit = vi.fn()
-vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockBusEmit(...a), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (...a) => mockBusEmit(...a),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@nextcloud/auth', () => ({
 	getCurrentUser: () => ({ uid: 'handler-1', displayName: 'Petra de Vries' }),
 }))
@@ -145,7 +149,11 @@ describe('PortalMessageDialog', () => {
 
 	it('a Send pressed before the case read returns waits for it instead of refusing', async () => {
 		let answer
-		mockGet.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		mockGet.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const wrapper = mountDialog()
 
 		wrapper.vm.form.content = 'Sent at once.'
@@ -195,7 +203,9 @@ describe('PortalMessageDialog', () => {
 		await wrapper.vm.send()
 		await flushPromises()
 
-		expect(mockBusEmit).toHaveBeenCalledWith('cn:conversation:reply-sent', { objectId: 'case-1' })
+		expect(mockBusEmit).toHaveBeenCalledWith('cn:conversation:reply-sent', {
+			objectId: 'case-1',
+		})
 	})
 
 	it('reads the case from the route when the action passes the unresolved token', async () => {
@@ -263,14 +273,18 @@ describe('attachments on the handler message (REQ-PORTAL-RT-01)', () => {
 		const input = wrapper.find('[data-testid="portal-message-files"]')
 
 		expect(input.exists()).toBe(true)
-		expect(input.attributes('accept')).toBe('.pdf,.jpg,.jpeg,.png,.doc,.docx,.odt')
+		expect(input.attributes('accept')).toBe(
+			'.pdf,.jpg,.jpeg,.png,.doc,.docx,.odt',
+		)
 	})
 
 	it('puts the picked files in the folder of the message just written', async () => {
 		const wrapper = mountDialog()
 		await flushPromises()
 
-		const file = new File(['%PDF-1.4'], 'tekening.pdf', { type: 'application/pdf' })
+		const file = new File(['%PDF-1.4'], 'tekening.pdf', {
+			type: 'application/pdf',
+		})
 		wrapper.vm.pickFiles({ target: { files: [file] } })
 		wrapper.vm.form.content = 'Wilt u de tekening aanvullen?'
 		await wrapper.vm.send()
@@ -278,7 +292,9 @@ describe('attachments on the handler message (REQ-PORTAL-RT-01)', () => {
 
 		expect(mockPost).toHaveBeenCalledTimes(2)
 		const [url, body] = mockPost.mock.calls[1]
-		expect(url).toBe('/apps/openregister/api/objects/dossiq/portaalBericht/msg-9/files-multipart')
+		expect(url).toBe(
+			'/apps/openregister/api/objects/dossiq/portaalBericht/msg-9/files-multipart',
+		)
 		expect(body.getAll('files[]')).toEqual([file])
 		expect(wrapper.emitted('close')).toBeTruthy()
 	})
@@ -310,7 +326,9 @@ describe('attachments on the handler message (REQ-PORTAL-RT-01)', () => {
 		await flushPromises()
 
 		expect(wrapper.emitted('sent')).toBeTruthy()
-		expect(wrapper.vm.error).toBe('The message was sent, but its attachments could not be added.')
+		expect(wrapper.vm.error).toBe(
+			'The message was sent, but its attachments could not be added.',
+		)
 		expect(wrapper.emitted('close')).toBeFalsy()
 	})
 })
@@ -345,7 +363,9 @@ describe('Reply on a resident message in the timeline', () => {
 		const pane = manifest.pages
 			.find((page) => page.id === 'CaseDetail')
 			.config.widgets.find((widget) => widget.id === 'case-timeline-panel')
-		const reply = pane.content.entryActions.find((action) => action.id === 'reply')
+		const reply = pane.content.entryActions.find(
+			(action) => action.id === 'reply',
+		)
 
 		expect(reply.kinds).toEqual(['portaalbericht-inkomend'])
 		expect(reply.modal).toBe('PortalMessageDialog')
@@ -359,7 +379,11 @@ describe('Reply on a resident message in the timeline', () => {
 	})
 
 	it('also logs the answer as a contact moment on the case when asked to', async () => {
-		mockPost.mockImplementation(async (url) => (url.endsWith('/contact-moments') ? { data: { contactmoment: { id: 'cm-1' } } } : { data: { id: 'msg-9' } }))
+		mockPost.mockImplementation(async (url) =>
+			url.endsWith('/contact-moments')
+				? { data: { contactmoment: { id: 'cm-1' } } }
+				: { data: { id: 'msg-9' } },
+		)
 		const wrapper = mountDialog({ logContactMoment: true })
 		await flushPromises()
 
@@ -370,7 +394,12 @@ describe('Reply on a resident message in the timeline', () => {
 		expect(mockPost).toHaveBeenCalledTimes(2)
 		const [url, moment] = mockPost.mock.calls[1]
 		expect(url).toContain('/pipelinq/contact-moments')
-		expect(moment).toMatchObject({ notificationChannel: 'webformulier', direction: 'outbound', summary: 'We sent the documents.', visibleToApplicant: true })
+		expect(moment).toMatchObject({
+			notificationChannel: 'webformulier',
+			direction: 'outbound',
+			summary: 'We sent the documents.',
+			visibleToApplicant: true,
+		})
 		expect(typeof moment.startTime).toBe('string')
 		expect(wrapper.emitted('close')).toBeTruthy()
 	})
@@ -398,6 +427,8 @@ describe('Reply on a resident message in the timeline', () => {
 		await flushPromises()
 		expect(wrapper.emitted('sent')[0][0]).toEqual({ id: 'msg-9' })
 		expect(wrapper.emitted('close')).toBeFalsy()
-		expect(wrapper.vm.error).toBe('The message was sent, but it could not be logged as a contact moment.')
+		expect(wrapper.vm.error).toBe(
+			'The message was sent, but it could not be logged as a contact moment.',
+		)
 	})
 })

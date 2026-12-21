@@ -90,7 +90,10 @@ async function formFor(id, resultTypes) {
  */
 async function type(wrapper, change) {
 	const fields = wrapper.findComponent({ name: 'CnTransitionInputFields' })
-	fields.vm.$emit('update:modelValue', { ...fields.props('modelValue'), ...change })
+	fields.vm.$emit('update:modelValue', {
+		...fields.props('modelValue'),
+		...change,
+	})
 	await wrapper.vm.$nextTick()
 }
 
@@ -112,26 +115,50 @@ describe('Afronden in the lifecycle dialog', () => {
 		vi.clearAllMocks()
 	})
 
-	it('draws every act as a card, a refused one disabled with its reason, and confirms under the act\'s name (DqNextStep)', async () => {
+	it("draws every act as a card, a refused one disabled with its reason, and confirms under the act's name (DqNextStep)", async () => {
 		const wrapper = await formFor('finish', RESULTS)
-		const archive = wrapper.vm.choiceOptions.find((option) => option.value.endsWith(':archive'))
+		const archive = wrapper.vm.choiceOptions.find((option) =>
+			option.value.endsWith(':archive'),
+		)
 
-		expect(archive).toMatchObject({ disabled: true, disabledReason: 'Not ended.', description: '', icon: 'ArchiveOutline' })
+		expect(archive).toMatchObject({
+			disabled: true,
+			disabledReason: 'Not ended.',
+			description: '',
+			icon: 'ArchiveOutline',
+		})
 		expect(wrapper.vm.chosenKey.endsWith(':finish')).toBe(true)
-		expect(wrapper.find('[data-testid="case-acts-confirm"]').text()).toBe('Finish')
+		expect(wrapper.find('[data-testid="case-acts-confirm"]').text()).toBe(
+			'Finish',
+		)
 
 		wrapper.vm.chooseByKey(archive.value)
-		expect(wrapper.vm.chosenKey.endsWith(':finish'), 'a refused act cannot be chosen').toBe(true)
+		expect(
+			wrapper.vm.chosenKey.endsWith(':finish'),
+			'a refused act cannot be chosen',
+		).toBe(true)
 	})
 
 	it('offers the results in a picker and no free field', async () => {
 		const wrapper = await formFor('finish', RESULTS)
 
 		const fields = wrapper.findComponent({ name: 'CnTransitionInputFields' })
-		const result = fields.props('inputs').find((input) => input.field === 'resultTypeId')
-		expect(result).toMatchObject({ optionsSource: 'resultTypes', optionValue: 'id', optionLabel: 'name', label: 'Result', testid: 'case-act-result-picker' })
+		const result = fields
+			.props('inputs')
+			.find((input) => input.field === 'resultTypeId')
+		expect(result).toMatchObject({
+			optionsSource: 'resultTypes',
+			optionValue: 'id',
+			optionLabel: 'name',
+			label: 'Result',
+			testid: 'case-act-result-picker',
+		})
 		expect(fields.props('context').resultTypes).toEqual(RESULTS)
-		expect(fields.props('inputs').map((input) => input.field)).toEqual(['resultTemplate', 'reason', 'resultTypeId'])
+		expect(fields.props('inputs').map((input) => input.field)).toEqual([
+			'resultTemplate',
+			'reason',
+			'resultTypeId',
+		])
 	})
 
 	it('sends the picked id, not a name', async () => {
@@ -154,7 +181,9 @@ describe('Afronden in the lifecycle dialog', () => {
 
 		const fields = wrapper.findComponent({ name: 'CnTransitionInputFields' })
 		expect(fields.props('context').resultTypes).toEqual([])
-		expect(fields.props('inputs').some((input) => input.field === 'result')).toBe(false)
+		expect(
+			fields.props('inputs').some((input) => input.field === 'result'),
+		).toBe(false)
 		await type(wrapper, { reason: 'Klaar.' })
 		expect(wrapper.vm.canConfirm).toBe(true)
 	})

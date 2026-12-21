@@ -48,8 +48,14 @@ function isBlank(raw) {
  * @spec openspec/specs/dashboard/spec.md
  */
 export function formatGaugeNumber(value, format = {}) {
-	const decimals = Number.isInteger(format.decimals) && format.decimals >= 0 ? format.decimals : 0
-	return Number(value).toFixed(decimals) + (typeof format.suffix === 'string' ? format.suffix : '')
+	const decimals =
+		Number.isInteger(format.decimals) && format.decimals >= 0
+			? format.decimals
+			: 0
+	return (
+		Number(value).toFixed(decimals)
+		+ (typeof format.suffix === 'string' ? format.suffix : '')
+	)
 }
 
 /**
@@ -73,10 +79,12 @@ export function gaugeReading(rawValue, rawTarget, options = {}) {
 		return null
 	}
 	const declaredMax = toNumber(options.max)
-	const max = declaredMax !== null && declaredMax > 0
-		? Math.max(declaredMax, value, target)
-		: Math.max(value, target)
-	const share = (number) => (max > 0 ? Math.min(100, Math.max(0, (number / max) * 100)) : 0)
+	const max =
+		declaredMax !== null && declaredMax > 0
+			? Math.max(declaredMax, value, target)
+			: Math.max(value, target)
+	const share = (number) =>
+		max > 0 ? Math.min(100, Math.max(0, (number / max) * 100)) : 0
 	return {
 		value,
 		target,

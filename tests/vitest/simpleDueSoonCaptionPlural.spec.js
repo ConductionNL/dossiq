@@ -13,7 +13,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function read(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 /**
  * Find the widget with the given id anywhere in a layout tree.
@@ -53,13 +55,17 @@ const en = read('l10n', 'source', 'en.json').translations
  * @return {string} The caption.
  */
 function caption(catalogue, count) {
-	const form = count === 1 ? tile.content.caption.singular : tile.content.caption.plural
+	const form =
+		count === 1 ? tile.content.caption.singular : tile.content.caption.plural
 	return catalogue[form].replace('{count}', String(count))
 }
 
 describe('simple profile "Due this week" caption', () => {
 	it('carries a singular and a plural form', () => {
-		expect(tile.content.caption).toEqual({ singular: '{count} ends today', plural: '{count} end today' })
+		expect(tile.content.caption).toEqual({
+			singular: '{count} ends today',
+			plural: '{count} end today',
+		})
 	})
 
 	it('reads in the singular for one case', () => {
@@ -74,12 +80,19 @@ describe('simple profile "Due this week" caption', () => {
 
 	it('keeps its figure in ink and turns only the caption red while a case ends today, as DqMyWork draws it', () => {
 		expect(tile.content.variant).toBeUndefined()
-		expect(tile.content.captionVariantWhen).toEqual([{ op: 'gt', value: 0, variant: 'error' }])
-		const closed = findWidget(read('src', 'menu-layout.simple.json'), 'simple-closed-month')
+		expect(tile.content.captionVariantWhen).toEqual([
+			{ op: 'gt', value: 0, variant: 'error' },
+		])
+		const closed = findWidget(
+			read('src', 'menu-layout.simple.json'),
+			'simple-closed-month',
+		)
 		expect(closed.content.variant).toBeUndefined()
 	})
 
 	it('keeps its zero text', () => {
-		expect(nl[tile.content.captionSource.zeroText]).toBe('niets loopt vandaag af')
+		expect(nl[tile.content.captionSource.zeroText]).toBe(
+			'niets loopt vandaag af',
+		)
 	})
 })

@@ -5,7 +5,12 @@
 		v-if="open"
 		:name="t('dossiq', 'Generate document')"
 		:eyebrow="eyebrow"
-		:subtitle="t('dossiq', 'A letter or decision (formal order) from a template, filled with the details of this case.')"
+		:subtitle="
+			t(
+				'dossiq',
+				'A letter or decision (formal order) from a template, filled with the details of this case.',
+			)
+		"
 		width="form"
 		:noClose="submitting"
 		@closing="onClose">
@@ -18,7 +23,9 @@
 					:label="t('dossiq', 'Template')"
 					:loading="loadingTemplates"
 					:options="templateOptions"
-					:emptyText="t('dossiq', 'The template library has no templates yet.')"
+					:emptyText="
+						t('dossiq', 'The template library has no templates yet.')
+					"
 					:descriptionLines="1" />
 
 				<section v-if="kase" class="generate-document__fills">
@@ -32,7 +39,13 @@
 						</div>
 						<div>
 							<dt>{{ t('dossiq', 'Case') }}</dt>
-							<dd>{{ [kase.identifier, kase.title].filter(Boolean).join(', ') }}</dd>
+							<dd>
+								{{
+									[kase.identifier, kase.title]
+										.filter(Boolean)
+										.join(', ')
+								}}
+							</dd>
 						</div>
 						<div v-if="kase.resultPublicLabel">
 							<dt>{{ t('dossiq', 'Decision') }}</dt>
@@ -41,7 +54,9 @@
 						<div
 							v-for="fill in chosenTemplateFills"
 							:key="fill.label"
-							:class="{ 'generate-document__fill--missing': fill.missing }">
+							:class="{
+								'generate-document__fill--missing': fill.missing,
+							}">
 							<dt>
 								{{ t('dossiq', fill.label) }}
 								<CnStatusBadge
@@ -52,9 +67,18 @@
 									variant="error"
 									size="small" />
 							</dt>
-							<dd :class="{ 'generate-document__missing': fill.missing }">
-								{{ fill.fixed ? t('dossiq', fill.value) : fill.value }}
-								<span v-if="fill.note" class="generate-document__fill-note">· {{ fill.note }}</span>
+							<dd
+								:class="{
+									'generate-document__missing': fill.missing,
+								}">
+								{{
+									fill.fixed ? t('dossiq', fill.value) : fill.value
+								}}
+								<span
+									v-if="fill.note"
+									class="generate-document__fill-note"
+									>· {{ fill.note }}</span
+								>
 							</dd>
 						</div>
 					</dl>
@@ -64,13 +88,29 @@
 					<template #icon>
 						<FileDocumentCheckOutline :size="18" />
 					</template>
-					{{ t('dossiq', 'The document is added to the case as a draft, under Documents. You sign and send it afterwards, from Decisions.') }}
+					{{
+						t(
+							'dossiq',
+							'The document is added to the case as a draft, under Documents. You sign and send it afterwards, from Decisions.',
+						)
+					}}
 				</NcNoteCard>
-				<NcNoteCard v-if="missingRequired.length > 0" type="error" data-testid="generate-document-missing">
+				<NcNoteCard
+					v-if="missingRequired.length > 0"
+					type="error"
+					data-testid="generate-document-missing">
 					<template #icon>
 						<AlertCircle :size="18" />
 					</template>
-					{{ n('dossiq', 'A required field is missing: {fields}. The draft stays in Draft until you have filled it in; approval can only come after that.', 'Required fields are missing: {fields}. The draft stays in Draft until you have filled them in; approval can only come after that.', missingRequired.length, { fields: missingRequired.join(', ') }) }}
+					{{
+						n(
+							'dossiq',
+							'A required field is missing: {fields}. The draft stays in Draft until you have filled it in; approval can only come after that.',
+							'Required fields are missing: {fields}. The draft stays in Draft until you have filled them in; approval can only come after that.',
+							missingRequired.length,
+							{ fields: missingRequired.join(', ') },
+						)
+					}}
 				</NcNoteCard>
 				<NcNoteCard
 					v-for="note in chosenTemplateNotes"
@@ -82,8 +122,16 @@
 					</template>
 					{{ note }}
 				</NcNoteCard>
-				<NcNoteCard v-if="filinqMissing" type="warning" data-testid="generate-document-no-filinq">
-					{{ t('dossiq', 'Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.') }}
+				<NcNoteCard
+					v-if="filinqMissing"
+					type="warning"
+					data-testid="generate-document-no-filinq">
+					{{
+						t(
+							'dossiq',
+							'Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.',
+						)
+					}}
 				</NcNoteCard>
 				<NcNoteCard v-if="error" type="error">
 					{{ error }}
@@ -123,10 +171,7 @@ import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcNoteCard,
-} from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import FileDocumentCheckOutline from 'vue-material-design-icons/FileDocumentCheckOutline.vue'
@@ -134,7 +179,10 @@ import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditO
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openable } from '../mixins/openable.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
-import { filinqTemplateOptions, filinqTemplatesPath } from '../utils/filinqTemplates.js'
+import {
+	filinqTemplateOptions,
+	filinqTemplatesPath,
+} from '../utils/filinqTemplates.js'
 import { appMissing, serverSentence } from '../utils/serverSentence.js'
 import { templateFillRows } from '../utils/templateFills.js'
 
@@ -235,7 +283,10 @@ export default {
 
 		/** @spec openspec/specs/generate-fills-per-template/spec.md */
 		chosenTemplate() {
-			return this.templates.find((template) => template.id === this.templateId) ?? null
+			return (
+				this.templates.find((template) => template.id === this.templateId)
+				?? null
+			)
 		},
 
 		/**
@@ -259,18 +310,30 @@ export default {
 		 */
 		chosenTemplateNotes() {
 			const notes = this.chosenTemplate?.notes
-			return Array.isArray(notes) ? notes.filter((note) => typeof note === 'string' && note.trim() !== '') : []
+			return Array.isArray(notes)
+				? notes.filter(
+						(note) => typeof note === 'string' && note.trim() !== '',
+					)
+				: []
 		},
 
 		templateOptions() {
-			const library = this.templates.filter((template) => template.category === 'document').map((template) => ({
-				value: template.id,
-				label: template.title || template.id,
-				description: [
-					template.version ? t('dossiq', 'Version {version}', { version: template.version }) : '',
-					template.description || '',
-				].filter(Boolean).join(' · '),
-			}))
+			const library = this.templates
+				.filter((template) => template.category === 'document')
+				.map((template) => ({
+					value: template.id,
+					label: template.title || template.id,
+					description: [
+						template.version
+							? t('dossiq', 'Version {version}', {
+									version: template.version,
+								})
+							: '',
+						template.description || '',
+					]
+						.filter(Boolean)
+						.join(' · '),
+				}))
 			return [...library, ...filinqTemplateOptions(this.filinqTemplates)]
 		},
 
@@ -314,7 +377,9 @@ export default {
 		 * @spec openspec/specs/template-library/spec.md
 		 */
 		initialTemplateId() {
-			const asked = this.templateOptions.find((option) => this.template !== '' && option.value === this.template)
+			const asked = this.templateOptions.find(
+				(option) => this.template !== '' && option.value === this.template,
+			)
 			return asked ? asked.value : this.templateOptions[0].value
 		},
 
@@ -385,7 +450,10 @@ export default {
 				// The new letter sits in the case folder now: an open Files tab reads it again.
 				emit('cn:page:refresh', {})
 			} catch (failure) {
-				this.error = serverSentence(failure, this.t('dossiq', 'The document could not be generated.'))
+				this.error = serverSentence(
+					failure,
+					this.t('dossiq', 'The document could not be generated.'),
+				)
 			} finally {
 				this.submitting = false
 			}
@@ -423,7 +491,11 @@ export default {
 	gap: 8px;
 	padding: 14px 16px;
 	border-radius: var(--border-radius-large);
-	background: color-mix(in srgb, var(--color-background-hover) 60%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-background-hover) 60%,
+		var(--color-main-background)
+	);
 }
 
 .generate-document__fills-title {

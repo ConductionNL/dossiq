@@ -9,6 +9,7 @@ A handler registers a notice of default (ingebrekestelling) on a case whose deci
 On a case whose case type carries a penalty on a late decision, the case page SHALL offer "Ingebrekestelling registreren", which records the date the notice was received and who sent it, links the notice to the case and its running decision term, and starts the accruing amount. A notice on a case whose term has not passed SHALL be refused with the reason.
 
 #### Scenario: A notice after the term starts the accrual
+@e2e exclude covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testValidNoticeCreatesBerekeningWithCorrectGrace and tests/Unit/Controller/AccrualNoticeControllerTest.php::testANoticeAfterTheTermIsRegisteredOnTheCasesTerm (phpunit)
 
 - **GIVEN** a case whose decision term ended 3 days ago
 - **WHEN** the handler registers a notice received today from the applicant
@@ -17,6 +18,7 @@ On a case whose case type carries a penalty on a late decision, the case page SH
 - @e2e tests/e2e/notice-of-default.spec.ts
 
 #### Scenario: A notice before the term ends is refused
+@e2e exclude covered by tests/Unit/Controller/AccrualNoticeControllerTest.php::testANoticeWhileTheTermRunsIsRefused and tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testPrematureNoticeIsRejected (phpunit)
 
 - **GIVEN** a case whose decision term has 10 days left
 - **WHEN** the handler registers a notice
@@ -39,6 +41,7 @@ A notice whose accruing amount is definitive SHALL offer "Uitbetaling voorbereid
 Only the first valid notice of default on a decision term SHALL start the penalty calculation; the term records that notice as its basis (`relevantIngbrekes`). A later valid notice on the same term SHALL still be stored, for the record, but SHALL NOT start a second calculation.
 
 #### Scenario: A second notice on the same term starts no second calculation
+@e2e exclude covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testSecondNoticeDoesNotSpawnSecondBerekening (phpunit)
 
 - **GIVEN** a term whose first valid notice already started a penalty calculation
 - **WHEN** a second valid notice is registered on that term

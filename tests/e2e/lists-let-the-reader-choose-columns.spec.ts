@@ -101,10 +101,14 @@ async function openColumnsTab(page: Page): Promise<Locator> {
 	if (!(await sidebar.isVisible())) {
 		await page.getByTestId('cn-actions-bar-filter-button').click()
 	}
-	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({
+		timeout: 30_000,
+	})
 	await sidebar.locator('#tab-button-columns-tab').click()
 	const columns = sidebar.locator('.cn-sidebar-columns')
-	await expect(columns, 'the side panel has a Columns tab').toBeVisible({ timeout: 15_000 })
+	await expect(columns, 'the side panel has a Columns tab').toBeVisible({
+		timeout: 15_000,
+	})
 	return columns
 }
 
@@ -118,7 +122,11 @@ async function openColumnsTab(page: Page): Promise<Locator> {
 function columnSwitch(columns: Locator, label: RegExp): Locator {
 	return columns
 		.locator('.cn-sidebar-columns__group-content .checkbox-radio-switch')
-		.filter({ has: columns.page().locator('.checkbox-content__text', { hasText: label }) })
+		.filter({
+			has: columns
+				.page()
+				.locator('.checkbox-content__text', { hasText: label }),
+		})
 }
 
 /**
@@ -156,10 +164,15 @@ test.describe('a reader chooses which columns a list shows', () => {
 		// empty lists, where an empty CnIndexPage draws no header to read.
 		const added = await provisioning.post(
 			`/ocs/v2.php/cloud/users/${HANDLER}/groups?format=json`,
-			{ headers: { 'OCS-APIRequest': 'true' }, form: { groupid: STAFF_GROUP } },
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				form: { groupid: STAFF_GROUP },
+			},
 		)
 		expect(
-			Number((await added.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1),
+			Number(
+				(await added.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1,
+			),
 			`"${HANDLER}" must be in "${STAFF_GROUP}"`,
 		).toBe(200)
 		await provisioning.dispose()
@@ -233,15 +246,22 @@ test.describe('a reader chooses which columns a list shows', () => {
 
 		await expect
 			.poll(async () => await headerHas(page, TYPE_LABEL), {
-				message: 'the Cases list does not show the Type column to begin with',
+				message:
+					'the Cases list does not show the Type column to begin with',
 				timeout: 30_000,
 			})
 			.toBe(true)
 
 		const columns = await openColumnsTab(page)
 		const toggle = columnSwitch(columns, TYPE_LABEL)
-		await expect(toggle, 'the Columns tab lists the Type column with a switch').toHaveCount(1)
-		expect(await isOn(toggle), 'the Type switch is on while the column shows').toBe(true)
+		await expect(
+			toggle,
+			'the Columns tab lists the Type column with a switch',
+		).toHaveCount(1)
+		expect(
+			await isOn(toggle),
+			'the Type switch is on while the column shows',
+		).toBe(true)
 
 		await flip(toggle)
 		await expect
@@ -282,17 +302,24 @@ test.describe('a reader chooses which columns a list shows', () => {
 			})
 			.toBeGreaterThan(0)
 		// The row-actions header is the table's own, not a data column.
-		const shown = (await headerLabels(page)).filter((label) => !/^(Actions|Acties)$/.test(label))
+		const shown = (await headerLabels(page)).filter(
+			(label) => !/^(Actions|Acties)$/.test(label),
+		)
 
 		const columns = await openColumnsTab(page)
 		const offered = (
 			await columns
-				.locator('.cn-sidebar-columns__group-content .checkbox-content__text')
+				.locator(
+					'.cn-sidebar-columns__group-content .checkbox-content__text',
+				)
 				.allInnerTexts()
 		).map((text) => text.trim())
 
 		for (const label of shown) {
-			expect(offered, `the Columns tab has no switch for the "${label}" column`).toContain(label)
+			expect(
+				offered,
+				`the Columns tab has no switch for the "${label}" column`,
+			).toContain(label)
 		}
 
 		await page.close()

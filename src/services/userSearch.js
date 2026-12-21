@@ -40,9 +40,18 @@ async function searchSharees(term, shareType, key) {
 		return []
 	}
 	try {
-		const { data } = await axios.get(generateOcsUrl('apps/files_sharing/api/v1/sharees'), {
-			params: { search, itemType: 'file', perPage: 20, shareType: [shareType], format: 'json' },
-		})
+		const { data } = await axios.get(
+			generateOcsUrl('apps/files_sharing/api/v1/sharees'),
+			{
+				params: {
+					search,
+					itemType: 'file',
+					perPage: 20,
+					shareType: [shareType],
+					format: 'json',
+				},
+			},
+		)
 		return shareesOf(data?.ocs?.data ?? {}, shareType, key)
 	} catch {
 		return []
@@ -59,8 +68,14 @@ async function searchSharees(term, shareType, key) {
  */
 function shareesOf(result, shareType, key) {
 	return [...(result.exact?.[key] ?? []), ...(result[key] ?? [])]
-		.filter((entry) => entry?.value?.shareType === shareType && entry.value.shareWith)
-		.map((entry) => ({ id: String(entry.value.shareWith), label: String(entry.label || entry.value.shareWith) }))
+		.filter(
+			(entry) =>
+				entry?.value?.shareType === shareType && entry.value.shareWith,
+		)
+		.map((entry) => ({
+			id: String(entry.value.shareWith),
+			label: String(entry.label || entry.value.shareWith),
+		}))
 }
 
 const SHARE_TYPE_GROUP = 1

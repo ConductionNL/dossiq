@@ -15,7 +15,9 @@ import { describe, expect, it } from 'vitest'
 import { CONNECTION_STATUS_TONES } from '../../src/views/settings/adminFields.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 
 /**
  * Every column with this key anywhere in the overlay, outside widgets that
@@ -53,25 +55,45 @@ describe('board pill tones', () => {
 	})
 
 	it('wires the tones into the integrations table', () => {
-		const source = fs.readFileSync(path.join(ROOT, 'src', 'views', 'settings', 'AdminRoot.vue'), 'utf8')
-		expect(source).toContain('widgetProps: { colorMap: CONNECTION_STATUS_TONES }')
+		const source = fs.readFileSync(
+			path.join(ROOT, 'src', 'views', 'settings', 'AdminRoot.vue'),
+			'utf8',
+		)
+		expect(source).toContain(
+			'widgetProps: { colorMap: CONNECTION_STATUS_TONES }',
+		)
 	})
 
 	it('draws a task in progress purple, keyed on the state itself', () => {
 		const columns = columnsWithKey(simple, 'state')
 		expect(columns.length).toBeGreaterThan(0)
 		for (const column of columns) {
-			expect(column.widgetProps.colorMap).toEqual({ enabled: 'info', active: 'purple', completed: 'success', terminated: 'error' })
+			expect(column.widgetProps.colorMap).toEqual({
+				enabled: 'info',
+				active: 'purple',
+				completed: 'success',
+				terminated: 'error',
+			})
 		}
 	})
 
 	it('names a task state in the words of the task page (DqTasks "In uitvoering")', () => {
-		const taskPage = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-			.pages.find((page) => page.id === 'TaskDetail')
+		const taskPage = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+		).pages.find((page) => page.id === 'TaskDetail')
 		const columns = columnsWithKey(simple, 'state')
 		for (const column of columns) {
-			expect(column.enum).toEqual(['available', 'enabled', 'active', 'completed', 'terminated', 'disabled'])
-			expect(column.enumLabels.active).toBe(taskPage.config.typePill.labels.active)
+			expect(column.enum).toEqual([
+				'available',
+				'enabled',
+				'active',
+				'completed',
+				'terminated',
+				'disabled',
+			])
+			expect(column.enumLabels.active).toBe(
+				taskPage.config.typePill.labels.active,
+			)
 			expect(column.enumLabels.enabled).toBe('Ready to claim')
 			expect(column.enumLabels.completed).toBe('Completed')
 		}

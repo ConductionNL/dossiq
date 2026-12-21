@@ -78,7 +78,9 @@ export const useSubCaseStore = defineStore('subCase', {
 			const counts = await apiFetchSubCaseCounts(caseUuidArray)
 			// A case the answer leaves out has no sub-cases: store its 0 so
 			// the list does not ask for it again on every render.
-			const answered = Object.fromEntries(caseUuidArray.map((uuid) => [uuid, 0]))
+			const answered = Object.fromEntries(
+				caseUuidArray.map((uuid) => [uuid, 0]),
+			)
 			this.subCaseCounts = { ...this.subCaseCounts, ...answered, ...counts }
 			return counts
 		},

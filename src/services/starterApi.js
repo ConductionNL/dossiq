@@ -166,9 +166,7 @@ export async function stepUsedBy(stepId) {
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  */
 export async function deleteStep(stepId) {
-	const { data } = await axios.delete(
-		base('/api/starter/steps/' + stepId),
-	)
+	const { data } = await axios.delete(base('/api/starter/steps/' + stepId))
 	return data
 }
 

@@ -30,11 +30,13 @@ ITIL `urgency` field of a case.
 - THEN its deadline tier MUST be `normal` and `daysUntilDeadline` MUST be `null`
 
 #### Scenario: Overdue tier
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testOverdueDeadlineScoresOverdueTier (phpunit)
 - GIVEN an item whose deadline is 2 working days in the past
 - WHEN it is scored
 - THEN its deadline tier MUST be `overdue`
 
 #### Scenario: Critical tier boundary
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testCriticalTierAtThreeBusinessDaysBoundary (phpunit)
 - GIVEN no threshold is configured anywhere
 - AND an item whose deadline is exactly 3 working days away
 - WHEN it is scored
@@ -49,6 +51,7 @@ ITIL `urgency` field of a case.
 - AND an item whose deadline is exactly 8 working days away MUST be `normal`
 
 #### Scenario: Configured thresholds move the boundaries
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testConfiguredThresholdsMoveTheBoundaries (phpunit)
 - GIVEN the critical threshold is 5 and the warning threshold is 10
 - WHEN items 5, 6, 10 and 11 working days from their deadline are scored
 - THEN their deadline tiers MUST be `critical`, `warning`, `warning` and `normal`
@@ -65,6 +68,7 @@ ITIL `urgency` field of a case.
 - THEN their scores MUST be equal
 
 #### Scenario: The tier always outranks the weights
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testTheTierAlwaysOutranksTheWeights (phpunit)
 - GIVEN both weights at their maximum
 - AND an urgent item in the `warning` tier that has been lying still for 90 days
 - AND a low-priority item in the `critical` tier touched today
@@ -72,6 +76,7 @@ ITIL `urgency` field of a case.
 - THEN the `critical` item's score MUST be higher
 
 #### Scenario: Default weights keep today's priority points
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testDefaultWeightsKeepTodaysPriorityPoints (phpunit)
 - GIVEN no weight is configured
 - WHEN items with priority urgent, high, normal and low are scored
 - THEN their priority parts MUST be 30, 20, 10 and 0
@@ -90,6 +95,7 @@ can render it from the ranked answer. Unauthenticated callers MUST receive 401.
 
 
 #### Scenario: Only the caller's open items are returned
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testComputeQueueOnlyReturnsCallersOpenItems (phpunit)
 - GIVEN user "Jan" is assignee on 2 open cases and 1 closed case, and user
   "Marie" is assignee on 1 open case
 - WHEN Jan calls `GET /api/work-queue`
@@ -97,10 +103,12 @@ can render it from the ranked answer. Unauthenticated callers MUST receive 401.
 - AND MUST NOT contain Jan's closed case or Marie's case
 
 #### Scenario: The case search names its limit and the list's filters
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testCaseSearchNamesItsLimitAndTheListsFilters (phpunit)
 - WHEN the queue reads the caller's cases
 - THEN the search MUST pass `assignee`, `statusHiddenInLists: false`, `isDraft: false` and `_limit: 1000`
 
 #### Scenario: A case item carries its row
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testCaseItemCarriesItsRowAndDeadlineTier (phpunit)
 - GIVEN Jan has one open case
 - WHEN Jan calls `GET /api/work-queue`
 - THEN that case's item MUST carry the case row under `case`
@@ -129,6 +137,7 @@ case data; not assertable without seeded fixtures.
 - THEN the response MUST list each handler with their open-case count
 
 #### Scenario: Only the people of the reader's teams are listed
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadKeepsTheMembersOfTheReadersTeams (phpunit)
 - GIVEN a coordinator in team A, handlers Anouk (in team A) and Beheerder (not in team A), each with open cases
 - WHEN the coordinator calls `GET /api/work-queue/workload`
 - THEN the response MUST list Anouk with all her open cases
@@ -240,10 +249,12 @@ queue MUST NOT fail on a stored setting.
 @e2e exclude Read-time normalisation has no browser surface; asserted by tests/Unit/Service/Queue/QueueUrgencySettingsTest.php.
 
 #### Scenario: Nothing stored reads as the defaults
+@e2e exclude covered by tests/Unit/Service/Queue/QueueUrgencySettingsTest.php::testNothingStoredReadsAsTheDefaults (phpunit)
 - GIVEN none of the four keys is set
 - THEN the settings MUST read 3, 7, 10 and 0.5
 
 #### Scenario: A broken value reads as the default
+@e2e exclude covered by tests/Unit/Service/Queue/QueueUrgencySettingsTest.php::testABrokenValueReadsAsTheDefault (phpunit)
 - GIVEN `queue_critical_days` holds `abc`
 - THEN the critical threshold MUST read 3
 
@@ -262,11 +273,13 @@ tier.
 
 
 #### Scenario: The case type's own threshold wins
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testTheCaseTypesOwnThresholdWins (phpunit)
 - GIVEN the admin critical threshold is 3 and case type "Woo-verzoek" sets `queueCriticalDays` 10
 - WHEN a Woo-verzoek case 8 working days from its deadline is scored
 - THEN its deadline tier MUST be `critical`
 
 #### Scenario: An empty override falls back
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testAnEmptyOverrideFallsBack (phpunit)
 - GIVEN case type "Melding" sets `queueWarningDays` 12 and no `queueCriticalDays`
 - WHEN a Melding case 3 working days from its deadline is scored
 - THEN its deadline tier MUST be `critical`, by the admin default of 3
@@ -281,16 +294,19 @@ MUST be capped at 60. Tasks MUST have no idle part.
 
 
 #### Scenario: A recent edit resets the idle days
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testARecentEditResetsTheIdleDays (phpunit)
 - GIVEN a case started 40 days ago whose `@self.updated` is 2 days ago
 - WHEN it is scored
 - THEN its idle days MUST be 2
 
 #### Scenario: A journal entry newer than the save counts
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testAJournalEntryNewerThanTheSaveCounts (phpunit)
 - GIVEN a case whose `@self.updated` is 9 days ago and whose newest journal entry is 4 days ago
 - WHEN it is scored
 - THEN its idle days MUST be 4
 
 #### Scenario: No activity counts from the start
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testNoActivityCountsFromTheStart (phpunit)
 - GIVEN a case with no `@self.updated`, no journal and a `startDate` 12 days ago
 - WHEN it is scored
 - THEN its idle days MUST be 12

@@ -25,12 +25,14 @@ dossiq MUST answer every mandate question (may this person perform this act for 
 - THEN an OpenRegister user task opens on the case whose candidates are the accounts and groups decidiq names as holders of that act for that amount
 
 #### Scenario: No decidiq, the local matrix answers
+@e2e exclude covered by tests/Unit/Service/Mandate/LocalMandatesTest.php::testAnActUnderTheCeilingIsAuthorised, tests/Unit/Service/Mandate/LocalMandatesTest.php::testOverTheCeilingAndAnUnheldActRefuse and tests/Unit/Service/Mandate/LocalMandatesTest.php::testTheGuardFallsBackWithoutDecidiq (phpunit)
 
 - GIVEN decidiq is not installed, and dossiq's matrix gives a person's role a mandate for an act up to 1,000 euro through a role assignment whose window is open today
 - WHEN the person makes a transition that requires that act for 900 euro
 - THEN the transition proceeds; for 1,001 euro it is refused as above the ceiling
 
 #### Scenario: No decidiq and no readable matrix, no mandate
+@e2e exclude covered by tests/Unit/Service/Mandate/LocalMandatesTest.php::testAnUnreadableMatrixAnswersNull and tests/Unit/Service/Mandate/LocalMandatesTest.php::testTheGuardFallsBackWithoutDecidiq (phpunit)
 
 - GIVEN decidiq is not installed and the local matrix cannot be read
 - WHEN any mandate question is asked

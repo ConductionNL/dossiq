@@ -93,6 +93,7 @@ test.describe('Case timeline — one history, in the sidebar', () => {
 	})
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#the-newest-write-reads-first-with-its-actor
+	// @e2e case-dashboard-view::the-newest-write-reads-first-with-its-actor
 	test('the newest write reads first, with its actor', async ({ page }) => {
 		const sidebar = await openSidebar(page, caseId)
 		await sidebar.locator('#tab-button-audit').click()

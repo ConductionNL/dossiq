@@ -71,7 +71,10 @@ test.describe('Merge two cases into one', () => {
 		// requires a participant and a role type, so the first role type this
 		// instance declares is borrowed.
 		const roleType = (await listObjects(api, 'roleType'))[0]
-		expect(roleType, 'the instance must declare at least one role type').toBeTruthy()
+		expect(
+			roleType,
+			'the instance must declare at least one role type',
+		).toBeTruthy()
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager duplicaat`,
 			case: cases.duplicate,
@@ -143,7 +146,9 @@ test.describe('Merge two cases into one', () => {
 			.first()
 			.fill('Dezelfde aanvraag, twee keer ingediend.')
 		await dialog.getByTestId('cn-action-dialog-confirm').click()
-		await expect(dialog.getByTestId('cn-action-dialog-done')).toBeVisible({ timeout: 30_000 })
+		await expect(dialog.getByTestId('cn-action-dialog-done')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		const api = await playwright.request.newContext({ baseURL })
 

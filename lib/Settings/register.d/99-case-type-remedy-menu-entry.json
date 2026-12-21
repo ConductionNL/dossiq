@@ -5,6 +5,8 @@
       "caseType": {
         "properties": {
           "remedy": {
+            "title": "Remedy against the decisions of this case type",
+            "description": "What somebody may lodge against a decision of this case type, within how long, and with whom. The decision document prints the clause from this declaration and never from a document template, so two case types sharing one template print different terms and a change in the law is one configuration change. Sending the decision binds a term instance of kind remedy from the same declaration, which is what makes 'is this still open to bezwaar' answerable without arithmetic.",
             "properties": {
               "id": { "type": "string", "title": "Menu id", "description": "The id the lifecycle menu knows this remedy by, e.g. objection; the manifest maps it to the dialog that lodges it." },
               "label": { "type": "string", "title": "Menu label", "description": "The menu entry, e.g. Bezwaar registreren." },

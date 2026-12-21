@@ -267,10 +267,12 @@ function walkEntries(run, node) {
  * @return {boolean} True for an override map.
  */
 function isOverrideMap(key, value) {
-	return FIELD_OVERRIDE_KEYS.includes(key)
+	return (
+		FIELD_OVERRIDE_KEYS.includes(key)
 		&& value
 		&& typeof value === 'object'
 		&& !Array.isArray(value)
+	)
 }
 
 /**

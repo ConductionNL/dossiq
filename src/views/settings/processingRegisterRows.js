@@ -38,15 +38,17 @@ export const CONFIRMED_STATUS = 'published'
  * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
  */
 export function catalogueState(activities) {
-	const ours = (Array.isArray(activities) ? activities : [])
-		.filter((activity) => DOSSIQ_ACTIVITY_CODES.includes(activity?.code))
+	const ours = (Array.isArray(activities) ? activities : []).filter((activity) =>
+		DOSSIQ_ACTIVITY_CODES.includes(activity?.code),
+	)
 	const changed = ours
 		.map((activity) => activity.updated || activity.created || null)
 		.filter(Boolean)
 		.sort()
 	return {
 		total: ours.length,
-		confirmed: ours.filter((activity) => activity.status === CONFIRMED_STATUS).length,
+		confirmed: ours.filter((activity) => activity.status === CONFIRMED_STATUS)
+			.length,
 		lastChanged: changed.length > 0 ? changed[changed.length - 1] : null,
 	}
 }
@@ -60,6 +62,9 @@ export function catalogueState(activities) {
  * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
  */
 export function unclassifiedCaseTypes(caseTypes) {
-	return (Array.isArray(caseTypes) ? caseTypes : [])
-		.filter((caseType) => typeof caseType?.verwerkingsactiviteit !== 'string' || caseType.verwerkingsactiviteit.trim() === '')
+	return (Array.isArray(caseTypes) ? caseTypes : []).filter(
+		(caseType) =>
+			typeof caseType?.verwerkingsactiviteit !== 'string'
+			|| caseType.verwerkingsactiviteit.trim() === '',
+	)
 }

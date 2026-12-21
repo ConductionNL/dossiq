@@ -94,8 +94,8 @@ class CaseIncidentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $caseId): JSONResponse {
-		if ($this->caller()->reader(caseId: $caseId) === null) {
-			return $this->caller()->notYours();
+		if ($this->guardedCaller()->reader(caseId: $caseId) === null) {
+			return $this->guardedCaller()->notYours();
 		}
 
 		$incidents = [];
@@ -121,9 +121,9 @@ class CaseIncidentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function record(string $caseId): JSONResponse {
-		$user = $this->caller()->writer(caseId: $caseId);
+		$user = $this->guardedCaller()->writer(caseId: $caseId);
 		if ($user === null) {
-			return $this->caller()->notYours();
+			return $this->guardedCaller()->notYours();
 		}
 
 		$fields = $this->incidentFields();
@@ -201,8 +201,8 @@ class CaseIncidentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function assign(string $caseId, string $incidentId): JSONResponse {
-		if ($this->caller()->writer(caseId: $caseId) === null) {
-			return $this->caller()->notYours();
+		if ($this->guardedCaller()->writer(caseId: $caseId) === null) {
+			return $this->guardedCaller()->notYours();
 		}
 
 		try {
@@ -229,8 +229,8 @@ class CaseIncidentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function settle(string $caseId, string $incidentId): JSONResponse {
-		if ($this->caller()->writer(caseId: $caseId) === null) {
-			return $this->caller()->notYours();
+		if ($this->guardedCaller()->writer(caseId: $caseId) === null) {
+			return $this->guardedCaller()->notYours();
 		}
 
 		$outcome = trim((string)$this->request->getParam('outcome', ''));
@@ -262,7 +262,7 @@ class CaseIncidentController extends Controller {
 	 *
 	 * @return CaseCaller
 	 */
-	private function caller(): CaseCaller {
+	private function guardedCaller(): CaseCaller {
 		return new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard);
-	}//end caller()
+	}//end guardedCaller()
 }//end class

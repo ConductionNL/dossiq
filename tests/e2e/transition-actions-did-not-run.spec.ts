@@ -43,12 +43,14 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	const machine = await seedStateMachine(api, token)
 	inProgress = machine.statusInProgress
 	inProgressName = String((await showObject(api, 'statusType', inProgress)).name)
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Acties die niet liepen`,
-		description: 'Twee acties',
-		caseType: machine.caseTypeId,
-		assignee: 'admin',
-	}))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Acties die niet liepen`,
+			description: 'Twee acties',
+			caseType: machine.caseTypeId,
+			assignee: 'admin',
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -60,47 +62,72 @@ test.describe('A transition that moved without all of its actions says so', () =
 	test.setTimeout(180_000)
 
 	// @e2e status-transition-engine::the-handler-is-told-how-many-actions-did-not-run
-	test('two failed actions in the answer: a warning says two did not run, the dialog closes, the page shows the new status', async ({ page }) => {
-		await page.route(`**/apps/dossiq/api/case/${caseId}/transition`, async (route) => {
-			if (route.request().method() !== 'POST') {
-				await route.fallback()
-				return
-			}
-			const response = await route.fetch()
-			const body = await response.json()
-			body.failedActions = [
-				{ action: 'send-confirmation', error: 'mail server unreachable' },
-				{ action: 'create-task', error: 'task engine refused' },
-			]
-			await route.fulfill({ response, json: body })
-		})
+	test('two failed actions in the answer: a warning says two did not run, the dialog closes, the page shows the new status', async ({
+		page,
+	}) => {
+		await page.route(
+			`**/apps/dossiq/api/case/${caseId}/transition`,
+			async (route) => {
+				if (route.request().method() !== 'POST') {
+					await route.fallback()
+					return
+				}
+				const response = await route.fetch()
+				const body = await response.json()
+				body.failedActions = [
+					{
+						action: 'send-confirmation',
+						error: 'mail server unreachable',
+					},
+					{ action: 'create-task', error: 'task engine refused' },
+				]
+				await route.fulfill({ response, json: body })
+			},
+		)
 
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
 
 		// GIVEN the handler confirms a transition in the case-page dialog.
 		await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
 		const dialog = page.getByTestId('case-acts-dialog')
-		await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 30_000 })
-		await dialog.getByRole('radio', { name: /^Start behandeling/ }).check({ force: true })
-		await dialog.getByRole('textbox', { name: 'Reason' }).fill('Aanvraag is compleet')
+		await expect(page.getByTestId('case-acts-list')).toBeVisible({
+			timeout: 30_000,
+		})
+		await dialog
+			.getByRole('radio', { name: /^Start behandeling/ })
+			.check({ force: true })
+		await dialog
+			.getByRole('textbox', { name: 'Reason' })
+			.fill('Aanvraag is compleet')
 		const moved = page.waitForResponse(
-			(res) => res.url().includes(`/api/case/${caseId}/transition`) && res.request().method() === 'POST',
+			(res) =>
+				res.url().includes(`/api/case/${caseId}/transition`)
+				&& res.request().method() === 'POST',
 		)
 		await page.getByTestId('case-acts-confirm').click()
 		expect((await moved).ok()).toBeTruthy()
 
 		// THEN a warning says two automatic actions did not run ...
 		// (the toast; the same sentence is also logged for screen readers as "Warning: ...")
-		await expect(page.getByText(
-			'You moved the case, but 2 automatic actions did not run. Its status record shows which.',
-			{ exact: true },
-		)).toBeVisible(PAGE_LOAD)
+		await expect(
+			page.getByText(
+				'You moved the case, but 2 automatic actions did not run. Its status record shows which.',
+				{ exact: true },
+			),
+		).toBeVisible(PAGE_LOAD)
 		// ... the dialog closes ...
 		await expect(dialog).toBeHidden(PAGE_LOAD)
 		// ... and the page shows the case where the move put it.
-		await expect(page.getByTestId('cn-detail-page')).toContainText(inProgressName.replace(`${RUN_PREFIX} `, ''), PAGE_LOAD)
-		expect(String((await showObject(api, 'case', caseId)).status)).toBe(inProgress)
+		await expect(page.getByTestId('cn-detail-page')).toContainText(
+			inProgressName.replace(`${RUN_PREFIX} `, ''),
+			PAGE_LOAD,
+		)
+		expect(String((await showObject(api, 'case', caseId)).status)).toBe(
+			inProgress,
+		)
 	})
 })

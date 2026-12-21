@@ -10,6 +10,7 @@ Extend dossiq's existing in-instance case sharing/transfer (`CaseSharingService:
 Dossiq SHALL create a federated case share by building a purpose-made `caseFederatedShare` object containing only fields from a hard-coded allow-list and document references actually attached to the case, and SHALL share that object — never the live case object — through OpenRegister's `FederationShareService::createOutgoingShare()` with `permissions: 'read'`. A field or document not explicitly selected, or a field outside the allow-list, SHALL NOT cross the boundary. Requesting a disallowed field SHALL fail the whole request with an explicit error, not silently drop the field.
 
 #### Scenario: Creating a federated share includes only allow-listed fields
+@e2e exclude covered by tests/Unit/Service/CaseSharingServiceFederationTest.php::testCreateFederatedShareIncludesOnlyAllowListedFields (phpunit)
 
 - **GIVEN** a case with fields `title`, `description`, `status`, and a sensitive internal field `internalRiskScore`
 - **WHEN** a handler creates a federated share selecting `title` and `status`
@@ -103,18 +104,21 @@ Unlike `canUserAccessCase()` (which fails open when OpenRegister is unavailable,
 Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) scoped to exactly one federated case share, postable by the owning org (local session, authorized via case access) and by the remote org (authenticated via the federated share's scoped bearer token). Entries SHALL be append-only — an actor SHALL NOT be able to edit or delete another actor's entry. Real-time co-editing SHALL NOT be implemented or implied by this stream; it is documented as async collaboration.
 
 #### Scenario: A local handler posts an activity entry
+@e2e exclude covered by tests/Unit/Service/CaseCollaborationServiceTest.php::testLocalHandlerPostsAnActivityEntry (phpunit)
 
 - **GIVEN** an active federated case share
 - **WHEN** the owning-org handler (who has case access) posts an activity message
 - **THEN** an entry with `actorType: 'local'` SHALL be appended to the share's activity stream
 
 #### Scenario: A remote org posts an activity entry via its scoped token
+@e2e exclude covered by tests/Unit/Service/CaseCollaborationServiceTest.php::testRemoteOrgPostsAnActivityEntryViaItsScopedToken (phpunit)
 
 - **GIVEN** an active federated case share with a valid, non-revoked bearer token
 - **WHEN** a request bearing that token posts an activity message
 - **THEN** an entry with `actorType: 'remote'` and the token's `sharedWith` cloud id SHALL be appended
 
 #### Scenario: A revoked or mismatched token cannot post activity
+@e2e exclude covered by tests/Unit/Service/CaseCollaborationServiceTest.php::testRevokedRemoteTokenCannotPostActivity (phpunit)
 
 - **GIVEN** a federated case share that has been revoked, or a token minted for a different share
 - **WHEN** a request bearing that token attempts to post an activity entry
@@ -129,6 +133,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 `CaseTransferService::initiateTransfer` SHALL accept an optional `remoteCloudId`. When set, the service SHALL mint a transfer-scoped OR federated share (`permissions: read-write`, pointed at the transfer object only) used exclusively to authenticate the remote accept/reject call, and SHALL be idempotent per `(caseId, targetOrganization, remoteCloudId)` — a duplicate initiate SHALL return the existing pending/accepted transfer rather than creating a second one. `acceptTransfer`/`rejectTransfer` SHALL append a `custodyAuditTrail` entry on every transition, SHALL be idempotent on a repeated call matching the already-reached status, and SHALL refuse (with an explicit error) any call that would resolve an ambiguous state (e.g. accepting an already-rejected transfer).
 
 #### Scenario: Initiating the same federated transfer twice is idempotent
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testInitiatingTheSameFederatedTransferTwiceIsIdempotent (phpunit)
 
 - **GIVEN** a case, a target organization, and a remote cloud id
 - **WHEN** `initiateTransfer` is called twice with the same case/target/remoteCloudId
@@ -136,6 +141,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **AND** no second `casetransfer` object SHALL be created
 
 #### Scenario: A remote org accepts a transfer addressed to it via its scoped token
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testRemoteAcceptsTransferViaValidScopedToken (phpunit)
 
 - **GIVEN** a pending federated transfer with a valid `read-write` transfer-scoped token
 - **WHEN** the remote org calls the transfer accept endpoint bearing that token
@@ -143,6 +149,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **AND** a `custodyAuditTrail` entry with `actorType: 'remote'` SHALL be appended
 
 #### Scenario: A read-only case-share token cannot accept a transfer
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testReadOnlyCaseShareTokenCannotAcceptATransfer (phpunit)
 
 - **GIVEN** a federated case-summary share token (`permissions: 'read'`)
 - **WHEN** that token is used to call the transfer accept endpoint
@@ -150,6 +157,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **AND** the transfer status SHALL remain unchanged
 
 #### Scenario: Accepting an already-rejected transfer is refused loudly
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testAcceptingAnAlreadyRejectedTransferIsRefusedLoudly (phpunit)
 
 - **GIVEN** a transfer whose status is `rejected`
 - **WHEN** an accept call is made against it
@@ -157,6 +165,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **AND** the transfer status SHALL remain `rejected`
 
 #### Scenario: Repeating an accept call after it already succeeded is a safe no-op
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testRepeatingAnAcceptCallAfterItAlreadySucceededIsASafeNoOp (phpunit)
 
 - **GIVEN** a transfer whose status is already `accepted`
 - **WHEN** an accept call is made again with the same remote actor
@@ -177,6 +186,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 Every federated-sharing, federated-activity and federated-transfer action that crosses the org boundary (share create/revoke, activity post from either side, transfer initiate/accept/reject) SHALL emit a structured audit entry via `TenantAuditTrailService`.
 
 #### Scenario: Creating a federated share emits an audit entry
+@e2e exclude covered by tests/Unit/Service/CaseSharingServiceFederationTest.php::testCreateFederatedShareEmitsAuditEntry (phpunit)
 
 - **GIVEN** a valid federated-share request
 - **WHEN** the share is created

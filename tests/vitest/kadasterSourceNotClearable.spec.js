@@ -14,7 +14,9 @@ import { kadasterFields } from '../../src/views/settings/adminFields.js'
 
 describe('the Kadaster and WOZ source selects', () => {
 	it('are required, so they draw no clear button', () => {
-		const sources = kadasterFields((app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? k)).filter((field) => field.type === 'select')
+		const sources = kadasterFields((app, text, vars = {}) =>
+			text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? k),
+		).filter((field) => field.type === 'select')
 		expect(sources).toHaveLength(2)
 		expect(sources.every((field) => field.required === true)).toBe(true)
 	})

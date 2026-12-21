@@ -230,13 +230,15 @@ test.describe('A dossiq task is projected into Nextcloud Tasks and written back'
 				.catch(() => undefined)
 		}
 		if (madeCalendar !== '') {
-			await api.fetch(madeCalendar, { method: 'DELETE', headers: dav() }).catch(() => undefined)
+			await api
+				.fetch(madeCalendar, { method: 'DELETE', headers: dav() })
+				.catch(() => undefined)
 		}
 		await cleanupRunObjects(api, token)
 		await api.dispose()
 	})
 
-	test('the task a transition creates appears in the handler\'s Tasks calendar', async () => {
+	test("the task a transition creates appears in the handler's Tasks calendar", async () => {
 		const moved = await executeTransition(api, token, seeded.caseId, START)
 		expect(moved.status, JSON.stringify(moved.body)).toBe(200)
 
@@ -252,7 +254,9 @@ test.describe('A dossiq task is projected into Nextcloud Tasks and written back'
 		const rows: any[] = (await listed.json())?.results ?? []
 		const task = rows.find((row) => String(row.title) === ITEM)
 		expect(task, 'the status brought its checklist task').toBeTruthy()
-		expect(String(task.assignee), 'the task goes to the handler').toBe(currentUser)
+		expect(String(task.assignee), 'the task goes to the handler').toBe(
+			currentUser,
+		)
 		projected.task = String(task.uuid)
 
 		// The projector writes into the user's FIRST VTODO calendar, so every
@@ -266,10 +270,15 @@ test.describe('A dossiq task is projected into Nextcloud Tasks and written back'
 			projected.body = await res.text()
 			break
 		}
-		expect(projected.href, 'a VTODO for the task exists in a Tasks calendar').not.toBe('')
+		expect(
+			projected.href,
+			'a VTODO for the task exists in a Tasks calendar',
+		).not.toBe('')
 		expect(projected.body).toContain('BEGIN:VTODO')
 		expect(projected.body).toContain(`X-OPENREGISTER-TASK:${projected.task}`)
-		expect(projected.body).toContain(`X-OPENREGISTER-TASK-ASSIGNEE:${currentUser}`)
+		expect(projected.body).toContain(
+			`X-OPENREGISTER-TASK-ASSIGNEE:${currentUser}`,
+		)
 		expect(projected.body).toContain('STATUS:NEEDS-ACTION')
 	})
 
@@ -278,20 +287,34 @@ test.describe('A dossiq task is projected into Nextcloud Tasks and written back'
 
 		// What the Tasks app writes when a user ticks a task: STATUS, the
 		// percentage and the completion stamp, on the same object.
-		const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
+		const stamp = new Date()
+			.toISOString()
+			.replace(/[-:]/g, '')
+			.replace(/\.\d+/, '')
 		const ticked = projected.body
 			.replace(/\r?\n/g, '\r\n')
 			.replace(/STATUS:NEEDS-ACTION/, 'STATUS:COMPLETED')
-			.replace(/END:VTODO/, `PERCENT-COMPLETE:100\r\nCOMPLETED:${stamp}\r\nEND:VTODO`)
+			.replace(
+				/END:VTODO/,
+				`PERCENT-COMPLETE:100\r\nCOMPLETED:${stamp}\r\nEND:VTODO`,
+			)
 
 		const headers = dav({ 'Content-Type': 'text/calendar; charset=utf-8' })
 		if (projected.etag !== '') headers['If-Match'] = projected.etag
 		const put = await api.put(projected.href, { headers, data: ticked })
-		expect(put.status(), `PUT ticked VTODO -> ${put.status()} ${await put.text()}`).toBeLessThan(300)
+		expect(
+			put.status(),
+			`PUT ticked VTODO -> ${put.status()} ${await put.text()}`,
+		).toBeLessThan(300)
 
 		const task = await engineTask(projected.task)
-		expect(String(task.state), 'the engine task after the calendar tick').toBe('completed')
-		expect(String(task.completedBy ?? ''), 'completed by the user who ticked it').toBe(currentUser)
+		expect(String(task.state), 'the engine task after the calendar tick').toBe(
+			'completed',
+		)
+		expect(
+			String(task.completedBy ?? ''),
+			'completed by the user who ticked it',
+		).toBe(currentUser)
 
 		// The stored VTODO is the engine's fresh rendering, not the client's.
 		const after = await api.get(projected.href, { headers: dav() })
@@ -302,7 +325,10 @@ test.describe('A dossiq task is projected into Nextcloud Tasks and written back'
 	test('removing the VTODO does not cancel the task', async () => {
 		test.skip(projected.href === '', 'no projected VTODO to remove')
 
-		const removed = await api.fetch(projected.href, { method: 'DELETE', headers: dav() })
+		const removed = await api.fetch(projected.href, {
+			method: 'DELETE',
+			headers: dav(),
+		})
 		expect(removed.status(), 'a projected VTODO cannot be deleted').toBe(403)
 		expect(String((await engineTask(projected.task)).state)).toBe('completed')
 	})

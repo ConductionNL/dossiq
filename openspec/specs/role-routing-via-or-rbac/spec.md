@@ -59,6 +59,7 @@ least one listed group. Dossiq MUST NOT use a bespoke role-resolution scheme to
 make this group decision.
 
 #### Scenario: Unauthorized group is rejected
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testOutsiderIsRefusedAndTheCaseIsNotSaved (phpunit)
 
 - GIVEN a published transition with `authorization: ["vergunningverleners"]`
 - AND user "jan" is NOT in group `vergunningverleners`
@@ -66,6 +67,7 @@ make this group decision.
 - THEN the execution MUST be rejected (`transition_unauthorized`)
 
 #### Scenario: Authorized group passes
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testMemberMovesTheCaseAndItsActionsAreDispatched (phpunit)
 
 - GIVEN the same transition
 - AND user "piet" IS in group `vergunningverleners`
@@ -73,6 +75,7 @@ make this group decision.
 - THEN the group gate MUST pass and execution proceeds to guard evaluation
 
 #### Scenario: Empty authorization is open and admins bypass
+@e2e exclude covered by tests/Unit/Service/StatusTransitionGroupAuthTest.php::testEmptyAuthorizationIsOpen (phpunit)
 
 - GIVEN a transition with an empty or absent `authorization` list
 - WHEN any authenticated user executes it
@@ -104,6 +107,7 @@ store access permissions for OR-owned objects. Access configuration lives in the
 `roleType.ncGroupId` bridge and the transition `authorization` lists.
 
 #### Scenario: No permission store added
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoPermissionStoreOfItsOwn (phpunit)
 
 - GIVEN the dossiq app after this change
 - WHEN its schemas and tables are inspected
@@ -209,6 +213,7 @@ role is bound to that group or the case has no team.
 - **THEN** the case's `assignedGroup` SHALL be `burgerzaken-intake`
 
 #### Scenario: A destination role without a group leaves the case unassigned
+@e2e exclude covered by tests/Unit/Service/Routing/RefusalOutcomeTest.php::testADestinationRoleWithoutAGroupLeavesTheCaseUnassigned (phpunit)
 - **GIVEN** the same destination, and the role carries no `ncGroupId`
 - **WHEN** a case of that type is refused
 - **THEN** the refusal SHALL be recorded

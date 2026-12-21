@@ -85,7 +85,6 @@ const CONTACT = /^Contact\b/
 const TASKS = /^(Tasks|Taken)\b/
 const RELATED = /^(Related|Gerelateerd)\b/
 
-
 /**
  * The panels that were folded INTO a tab, and the section each one is now.
  *
@@ -611,6 +610,7 @@ test.describe('Case detail — KPI row, tabbed panels, right column', () => {
 	})
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#every-folded-panel-still-renders-inside-the-tab-it-moved-to
+	// @e2e case-dashboard-view::every-folded-panel-still-renders-inside-the-tab-it-moved-to
 	test('every folded panel still renders, inside the tab it moved to', async ({
 		page,
 	}) => {
@@ -672,7 +672,9 @@ test.describe('Case detail — KPI row, tabbed panels, right column', () => {
 					const heading = el.querySelector(
 						':scope > .cn-sections-widget__heading',
 					)
-					const host = el.querySelector(':scope > .cn-sections-widget__body')
+					const host = el.querySelector(
+						':scope > .cn-sections-widget__body',
+					)
 					const filled =
 						!!host && (host.textContent || '').trim().length > 0
 					if (!heading)
@@ -942,7 +944,9 @@ test.describe('Case detail — KPI row, tabbed panels, right column', () => {
 		// either the composer or its toggle is the leaf's own control.
 		await expect(
 			panel
-				.locator('.cn-sidebar-tab__composer, .cn-sidebar-tab__composer-toggle')
+				.locator(
+					'.cn-sidebar-tab__composer, .cn-sidebar-tab__composer-toggle',
+				)
 				.first(),
 		).toBeVisible({ timeout: 15_000 })
 	})

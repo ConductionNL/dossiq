@@ -66,10 +66,13 @@ export function flowListRows(statuses = [], steps = [], trigger = null) {
 			first: true,
 			last: true,
 			// The board's subline: the first status, or an end status.
-			place: statusIndex === 0 ? 'first' : (status.isFinal === true ? 'end' : ''),
+			place:
+				statusIndex === 0 ? 'first' : status.isFinal === true ? 'end' : '',
 			description: '',
 		})
-		const own = byOrder((steps || []).filter((step) => step.status === status.id))
+		const own = byOrder(
+			(steps || []).filter((step) => step.status === status.id),
+		)
 		own.forEach((step, index) => {
 			rows.push({
 				id: step.id,

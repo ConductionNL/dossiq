@@ -36,11 +36,24 @@ vi.mock('@nextcloud/l10n', () => ({
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'value', 'label', 'placeholder', 'type', 'name', 'disabled', 'size', 'variant'],
+		props: [
+			'modelValue',
+			'value',
+			'label',
+			'placeholder',
+			'type',
+			'name',
+			'disabled',
+			'size',
+			'variant',
+		],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h('div', { class: name, onClick: () => this.$emit('click') },
-				this.$slots.default ? this.$slots.default() : [])
+			return h(
+				'div',
+				{ class: name, onClick: () => this.$emit('click') },
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	})
 }
@@ -53,7 +66,8 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: control('NcTextField'),
 }))
 
-const { default: FileRequestDialog } = await import('../../src/modals/FileRequestDialog.vue')
+const { default: FileRequestDialog } =
+	await import('../../src/modals/FileRequestDialog.vue')
 
 beforeEach(() => {
 	mockGet.mockReset()
@@ -66,10 +80,12 @@ describe('FileRequestDialog uncovered branches', () => {
 		const wrapper = mount(FileRequestDialog, { props: { caseId: 'case-1' } })
 		await flushPromises()
 
-		expect(wrapper.vm.reasonFor({ sendRefusal: 'geheimhouding' }))
-			.toBe('Refused by the indicator geheimhouding on this party')
-		expect(wrapper.vm.reasonFor({}))
-			.toBe('No email address, so this party cannot be asked')
+		expect(wrapper.vm.reasonFor({ sendRefusal: 'geheimhouding' })).toBe(
+			'Refused by the indicator geheimhouding on this party',
+		)
+		expect(wrapper.vm.reasonFor({})).toBe(
+			'No email address, so this party cannot be asked',
+		)
 	})
 
 	it('reads no parties and says so when the listing fails', async () => {

@@ -40,8 +40,15 @@ describe('normaliseDeclaration golden', () => {
 	it('reads a full declaration and copies its lists', () => {
 		const source = {
 			caseType: 'ct-1',
-			intakeRequirements: { requiredBeforeCreation: ['a'], requiredBeforeComplete: ['b'] },
-			classification: { scheme: 'bio', classificationIsAccessRule: true, facets: ['f'] },
+			intakeRequirements: {
+				requiredBeforeCreation: ['a'],
+				requiredBeforeComplete: ['b'],
+			},
+			classification: {
+				scheme: 'bio',
+				classificationIsAccessRule: true,
+				facets: ['f'],
+			},
 			classificationValues: ['v'],
 			schemeResolves: false,
 			assigneeNarrowing: { allowedGroups: ['g'], allowedUsers: ['u'] },
@@ -76,13 +83,15 @@ describe('normaliseDeclaration golden', () => {
 	})
 
 	it('reads every flag strictly', () => {
-		expect(normaliseDeclaration({
-			classification: { classificationIsAccessRule: 'true' },
-			schemeResolves: 0,
-			narrowsNothing: null,
-			canRefuse: 'yes',
-			duplicatePolicy: { policy: 'BLOCK', mayOverride: 1 },
-			unreadable: 1,
-		})).toEqual({ ...EMPTY, schemeResolves: true, narrowsNothing: true })
+		expect(
+			normaliseDeclaration({
+				classification: { classificationIsAccessRule: 'true' },
+				schemeResolves: 0,
+				narrowsNothing: null,
+				canRefuse: 'yes',
+				duplicatePolicy: { policy: 'BLOCK', mayOverride: 1 },
+				unreadable: 1,
+			}),
+		).toEqual({ ...EMPTY, schemeResolves: true, narrowsNothing: true })
 	})
 })

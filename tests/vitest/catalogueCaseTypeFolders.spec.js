@@ -17,8 +17,10 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 
 describe('the case type folders', () => {
-	it('are the case types index\'s folder sidebar, on the category facet', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+	it("are the case types index's folder sidebar, on the category facet", () => {
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+		)
 		const index = manifest.pages.find((entry) => entry.id === 'CaseTypes')
 		expect(index.config.folderSidebar.filterField).toBe('category')
 	})

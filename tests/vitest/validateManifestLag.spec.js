@@ -196,40 +196,75 @@ describe('check:manifest tells a lag from a defect', () => {
 		)
 
 		// The `redaction` page type (schema 2.137.0) is derived the same way.
-		const declaresRedaction = (installed.$defs.page?.properties?.type?.enum || []).includes('redaction')
+		const declaresRedaction = (
+			installed.$defs.page?.properties?.type?.enum || []
+		).includes('redaction')
 
 		// The generated quarter and year page filters (schema 2.138.0): a
 		// value and an anyOf branch, not a property, so the newer schema is
 		// asked about the path itself.
-		const declaresGeneratedFilters = (installed.$defs.page?.properties?.config?.properties?.pageFilters?.items?.properties?.type?.enum || []).includes('quarter')
+		const declaresGeneratedFilters = (
+			installed.$defs.page?.properties?.config?.properties?.pageFilters?.items
+				?.properties?.type?.enum || []
+		).includes('quarter')
 
 		// A page filter option's rolling window `months` (schema 2.147.0) is
 		// derived the same way.
 		const declaresOptionMonths = Object.hasOwn(
-			installed.$defs.page?.properties?.config?.properties?.pageFilters?.items?.properties?.options?.items?.properties || {},
+			installed.$defs.page?.properties?.config?.properties?.pageFilters?.items
+				?.properties?.options?.items?.properties || {},
 			'months',
 		)
 
 		// A page filter without a control (schema 2.151.0) is derived the same way.
-		const declaresControlNone = (installed.$defs.page?.properties?.config?.properties?.pageFilters?.items?.properties?.control?.enum || []).includes('none')
+		const declaresControlNone = (
+			installed.$defs.page?.properties?.config?.properties?.pageFilters?.items
+				?.properties?.control?.enum || []
+		).includes('none')
 
 		// A dotted path into @self (`@self.can.update`, schema 2.172.0) is
 		// asked of the token pattern itself, the way the guard reads it.
-		const declaresDottedSelf = new RegExp(installed.$defs.sentinelDeclarativeToken?.pattern || '^$').test('@self.can.update')
+		const declaresDottedSelf = new RegExp(
+			installed.$defs.sentinelDeclarativeToken?.pattern || '^$',
+		).test('@self.can.update')
 
 		// A crumb naming the record's parent (schema 2.174.0) is derived the same way.
-		const declaresParentCrumb = Object.hasOwn(installed.$defs.breadcrumbCrumb?.properties || {}, 'parent')
+		const declaresParentCrumb = Object.hasOwn(
+			installed.$defs.breadcrumbCrumb?.properties || {},
+			'parent',
+		)
 
 		// The summary step's rows and button labels (schema 2.175.0) are derived the same way.
-		const declaresSummaryRows = JSON.stringify(installed).includes('summary, board look: the readiness rows')
+		const declaresSummaryRows = JSON.stringify(installed).includes(
+			'summary, board look: the readiness rows',
+		)
 
 		// A bulk action under More (`menu`, schema 2.191.0) is derived the same way.
-		const declaresBulkMenu = Object.hasOwn(installed.$defs.actionFields?.properties || {}, 'menu')
+		const declaresBulkMenu = Object.hasOwn(
+			installed.$defs.actionFields?.properties || {},
+			'menu',
+		)
 
 		// A create form's served layout (`layoutFrom`, schema 2.217.0) is derived the same way.
-		const declaresLayoutFrom = Object.hasOwn(installed.$defs.actionFields?.properties || {}, 'layoutFrom')
+		const declaresLayoutFrom = Object.hasOwn(
+			installed.$defs.actionFields?.properties || {},
+			'layoutFrom',
+		)
 
-		if (declaresAll && declaresStartOn && declaresCardResolve && declaresRedaction && declaresGeneratedFilters && declaresOptionMonths && declaresControlNone && declaresDottedSelf && declaresParentCrumb && declaresSummaryRows && declaresBulkMenu && declaresLayoutFrom) {
+		if (
+			declaresAll
+			&& declaresStartOn
+			&& declaresCardResolve
+			&& declaresRedaction
+			&& declaresGeneratedFilters
+			&& declaresOptionMonths
+			&& declaresControlNone
+			&& declaresDottedSelf
+			&& declaresParentCrumb
+			&& declaresSummaryRows
+			&& declaresBulkMenu
+			&& declaresLayoutFrom
+		) {
 			expect(out).not.toContain('pending a library release')
 			return
 		}
@@ -245,28 +280,44 @@ describe('check:manifest tells a lag from a defect', () => {
 			expect(out).toContain('/config/board/card uses "resolve"')
 		}
 		if (!declaresGeneratedFilters) {
-			expect(out).toMatch(/\/config\/pageFilters\/0\/type uses "enum", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/pageFilters\/0\/type uses "enum", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresControlNone) {
-			expect(out).toMatch(/\/config\/pageFilters\/\d+\/control uses "enum", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/pageFilters\/\d+\/control uses "enum", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresDottedSelf) {
-			expect(out).toMatch(/\/config\/widgets\/\d+ uses "if", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/widgets\/\d+ uses "if", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresParentCrumb) {
-			expect(out).toMatch(/\/config\/breadcrumb\/\d+ uses "additionalProperties", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/breadcrumb\/\d+ uses "additionalProperties", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresOptionMonths) {
-			expect(out).toMatch(/\/config\/pageFilters\/\d+\/options\/\d+ uses "additionalProperties", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/pageFilters\/\d+\/options\/\d+ uses "additionalProperties", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresSummaryRows) {
-			expect(out).toMatch(/\/setup\/steps\/\d+ uses "additionalProperties", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/setup\/steps\/\d+ uses "additionalProperties", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresBulkMenu) {
-			expect(out).toMatch(/\/config\/bulkActions\/\d+ uses "unevaluatedProperties", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/bulkActions\/\d+ uses "unevaluatedProperties", which schema [\d.]+ accepts/,
+			)
 		}
 		if (!declaresLayoutFrom) {
-			expect(out).toMatch(/\/config\/headerActions\/\d+ uses "unevaluatedProperties", which schema [\d.]+ accepts/)
+			expect(out).toMatch(
+				/\/config\/headerActions\/\d+ uses "unevaluatedProperties", which schema [\d.]+ accepts/,
+			)
 		}
 	}, 30000)
 
@@ -274,7 +325,9 @@ describe('check:manifest tells a lag from a defect', () => {
 		const manifest = JSON.parse(
 			fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
 		)
-		const page = manifest.pages.find((candidate) => Array.isArray(candidate?.config?.pageFilters))
+		const page = manifest.pages.find((candidate) =>
+			Array.isArray(candidate?.config?.pageFilters),
+		)
 		page.config.pageFilters[0].type = 'fortnight'
 
 		const result = validate(manifest)
@@ -329,11 +382,14 @@ describe('check:manifest tells a lag from a defect', () => {
 		const vendored = JSON.parse(fs.readFileSync(VENDORED, 'utf8'))
 		expect(vendored.$defs.page.properties.type.enum).toContain('redaction')
 
-		const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+		)
 		const named = validate(manifest)
 		expect(named.code).toBe(0)
 
-		manifest.pages.find((page) => page.id === 'CaseRedaction').type = 'thisPageTypeExistsNowhere'
+		manifest.pages.find((page) => page.id === 'CaseRedaction').type =
+			'thisPageTypeExistsNowhere'
 		const bogus = validate(manifest)
 		expect(bogus.code).toBe(1)
 		expect(bogus.out).toContain('FAIL')
@@ -342,20 +398,37 @@ describe('check:manifest tells a lag from a defect', () => {
 	// @spec openspec/specs/case-types/spec.md#requirement-a-case-type-carries-a-colour-and-an-icon
 	it('a pill resolve key, a board card resolve or a view icon only the newer schema declares is a lag, and an unknown one is not', () => {
 		const vendored = JSON.parse(fs.readFileSync(VENDORED, 'utf8'))
-		expect(Object.hasOwn(vendored.$defs.headerPill.properties.resolve.properties, 'colorField')).toBe(true)
+		expect(
+			Object.hasOwn(
+				vendored.$defs.headerPill.properties.resolve.properties,
+				'colorField',
+			),
+		).toBe(true)
 
 		const manifest = JSON.parse(
 			fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
 		)
 		const page = manifest.pages.find((candidate) => candidate.type === 'detail')
-		page.config.typePill = { field: 'caseType', resolve: { register: 'dossiq', schema: 'caseType', colorField: 'colour', iconField: 'icon' } }
+		page.config.typePill = {
+			field: 'caseType',
+			resolve: {
+				register: 'dossiq',
+				schema: 'caseType',
+				colorField: 'colour',
+				iconField: 'icon',
+			},
+		}
 		expect(validate(manifest).code).toBe(0)
 
-		const cases = manifest.pages.find((candidate) => Array.isArray(candidate?.config?.defaultSavedViews))
+		const cases = manifest.pages.find((candidate) =>
+			Array.isArray(candidate?.config?.defaultSavedViews),
+		)
 		cases.config.defaultSavedViews[0].icon = 'FileDocumentOutline'
 		expect(validate(manifest).code).toBe(0)
 
-		const board = manifest.pages.find((candidate) => candidate?.config?.board?.card)
+		const board = manifest.pages.find(
+			(candidate) => candidate?.config?.board?.card,
+		)
 		board.config.board.card.resolve = { colorField: 'colour', iconField: 'icon' }
 		expect(validate(manifest).code).toBe(0)
 

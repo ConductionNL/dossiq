@@ -121,7 +121,11 @@ function fileName(n: number): string {
  * @param caseId The case.
  * @return The document rows.
  */
-async function dossierRows(api: APIRequestContext, token: string, caseId: string): Promise<any[]> {
+async function dossierRows(
+	api: APIRequestContext,
+	token: string,
+	caseId: string,
+): Promise<any[]> {
 	const res = await api.get(caseRoute(caseId, '/dossier'), {
 		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 	})
@@ -154,7 +158,11 @@ function writeHeaders(token: string): Record<string, string> {
  * @param user       The account.
  * @return The context.
  */
-async function loggedInAs(playwright: any, baseURL: string, user: string): Promise<APIRequestContext> {
+async function loggedInAs(
+	playwright: any,
+	baseURL: string,
+	user: string,
+): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL,
 		storageState: { cookies: [], origins: [] },
@@ -186,10 +194,16 @@ test.describe('A blind second review of a Woo request', () => {
 		provisioning = await provisioningContext(playwright, String(baseURL))
 		for (const uid of [FIRST_REVIEWER, SECOND_REVIEWER]) {
 			await ensureUser(provisioning, '', uid, PASSWORD)
-			const joined = await provisioning.post(`/ocs/v2.php/cloud/users/${uid}/groups?format=json`, {
-				form: { groupid: STAFF_GROUP },
-			})
-			expect(joined.ok(), `add ${uid} to ${STAFF_GROUP} -> ${joined.status()}`).toBeTruthy()
+			const joined = await provisioning.post(
+				`/ocs/v2.php/cloud/users/${uid}/groups?format=json`,
+				{
+					form: { groupid: STAFF_GROUP },
+				},
+			)
+			expect(
+				joined.ok(),
+				`add ${uid} to ${STAFF_GROUP} -> ${joined.status()}`,
+			).toBeTruthy()
 		}
 
 		admin = await playwright.request.newContext({ baseURL })
@@ -203,18 +217,28 @@ test.describe('A blind second review of a Woo request', () => {
 		// schema names readFiles, and an object share never carries a file verb
 		// (OpenRegister file-actions D-4), so the Files tab would list nothing.
 		const team = await ensureTeam(admin, token, 'Woo review')
-		const joinedTeam = await provisioning.post(`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}/groups?format=json`, {
-			form: { groupid: team.id },
-		})
-		expect(joinedTeam.ok(), `add ${SECOND_REVIEWER} to ${team.id} -> ${joinedTeam.status()}`).toBeTruthy()
+		const joinedTeam = await provisioning.post(
+			`/ocs/v2.php/cloud/users/${SECOND_REVIEWER}/groups?format=json`,
+			{
+				form: { groupid: team.id },
+			},
+		)
+		expect(
+			joinedTeam.ok(),
+			`add ${SECOND_REVIEWER} to ${team.id} -> ${joinedTeam.status()}`,
+		).toBeTruthy()
 
 		// Hiding on: the Woo case type's own declaration, with hideOthers switched on.
 		const woo = await showObject(admin, 'caseType', WOO_CASE_TYPE)
-		expect(woo.reviewerAccess, 'the seeded Woo case type declares reviewerAccess (REQ-WSA-002)').toBeTruthy()
+		expect(
+			woo.reviewerAccess,
+			'the seeded Woo case type declares reviewerAccess (REQ-WSA-002)',
+		).toBeTruthy()
 		const caseType = await createObject(admin, token, 'caseType', {
 			title: `${RUN_PREFIX} Woo blind`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-woo-blind`,
-			description: 'Throwaway case type: the Woo reviewer access with hideOthers on.',
+			description:
+				'Throwaway case type: the Woo reviewer access with hideOthers on.',
 			isDraft: false,
 			reviewerAccess: { ...woo.reviewerAccess, hideOthers: true },
 			// The Files tab draws the verdict pill only on a case type that reviews its documents.
@@ -240,18 +264,31 @@ test.describe('A blind second review of a Woo request', () => {
 		for (let n = 1; n <= DOCUMENTS; n++) {
 			const added = await admin.post(filesUrl, {
 				headers: writeHeaders(token),
-				data: { name: fileName(n), content: `%PDF-1.4\n% ${fileName(n)}\n%%EOF\n` },
+				data: {
+					name: fileName(n),
+					content: `%PDF-1.4\n% ${fileName(n)}\n%%EOF\n`,
+				},
 			})
-			expect(added.ok(), `add ${fileName(n)} -> ${added.status()} ${await added.text()}`).toBeTruthy()
+			expect(
+				added.ok(),
+				`add ${fileName(n)} -> ${added.status()} ${await added.text()}`,
+			).toBeTruthy()
 			const file = await added.json()
 			files.push(Number(file?.id ?? file?.fileId ?? 0))
 		}
 		let rows: any[] = []
 		await expect
-			.poll(async () => {
-				rows = await dossierRows(admin, token, caseId)
-				return rows.length
-			}, { timeout: 60_000, message: 'every file in the case folder becomes a document of the case' })
+			.poll(
+				async () => {
+					rows = await dossierRows(admin, token, caseId)
+					return rows.length
+				},
+				{
+					timeout: 60_000,
+					message:
+						'every file in the case folder becomes a document of the case',
+				},
+			)
 			.toBe(DOCUMENTS)
 		for (let n = 1; n <= DOCUMENTS; n++) {
 			const row = rows.find((candidate) => candidate.fileName === fileName(n))
@@ -263,19 +300,28 @@ test.describe('A blind second review of a Woo request', () => {
 
 		// Each marked in scope, so a verdict is all it waits for.
 		for (const ref of documents) {
-			await createObject(admin, token, 'documentReview', { case: caseId, documentRef: ref, relevance: 'in-scope' })
+			await createObject(admin, token, 'documentReview', {
+				case: caseId,
+				documentRef: ref,
+				relevance: 'in-scope',
+			})
 		}
 
 		// The first reviewer assesses four of them, through the route the assess dialog posts to.
 		const assessed = await first.post(caseRoute(caseId, '/woo/assessment'), {
 			data: {
-				assessments: documents.slice(0, ASSESSED_BY_FIRST).map((documentRef) => ({
-					documentRef,
-					classification: 'openbaar',
-				})),
+				assessments: documents
+					.slice(0, ASSESSED_BY_FIRST)
+					.map((documentRef) => ({
+						documentRef,
+						classification: 'openbaar',
+					})),
 			},
 		})
-		expect(assessed.status(), `first reviewer assesses -> ${await assessed.text()}`).toBe(200)
+		expect(
+			assessed.status(),
+			`first reviewer assesses -> ${await assessed.text()}`,
+		).toBe(200)
 		const saved = ((await assessed.json()).saved ?? []) as any[]
 		expect(saved).toHaveLength(ASSESSED_BY_FIRST)
 		assessments.push(...saved.map((row) => objectId(row)))
@@ -289,7 +335,10 @@ test.describe('A blind second review of a Woo request', () => {
 				documents: documents.slice(ASSESSED_BY_FIRST),
 			},
 		})
-		expect(batch.status(), `batch for the second reviewer -> ${await batch.text()}`).toBe(201)
+		expect(
+			batch.status(),
+			`batch for the second reviewer -> ${await batch.text()}`,
+		).toBe(201)
 		const made = await batch.json()
 		serverMade.push(['reviewBatch', objectId(made.batch)])
 		// The batch reconciles the case before it answers (REQ-CRA-002, REQ-WRT-003).
@@ -299,7 +348,9 @@ test.describe('A blind second review of a Woo request', () => {
 	test.afterAll(async () => {
 		for (const fileId of files.filter((id) => id > 0)) {
 			await admin
-				.delete(`${OBJECTS}/case/${caseId}/files/${fileId}`, { headers: writeHeaders(token) })
+				.delete(`${OBJECTS}/case/${caseId}/files/${fileId}`, {
+					headers: writeHeaders(token),
+				})
 				.catch(() => undefined)
 		}
 		for (const id of assessments) {
@@ -313,7 +364,12 @@ test.describe('A blind second review of a Woo request', () => {
 		for (const uid of [FIRST_REVIEWER, SECOND_REVIEWER]) {
 			await provisioning.delete(`/ocs/v2.php/cloud/users/${uid}?format=json`)
 		}
-		await Promise.all([admin?.dispose(), first?.dispose(), second?.dispose(), provisioning?.dispose()])
+		await Promise.all([
+			admin?.dispose(),
+			first?.dispose(),
+			second?.dispose(),
+			provisioning?.dispose(),
+		])
 	})
 
 	// @e2e openspec/specs/document-assessment/spec.md#scenario-another-reviewers-assessment
@@ -325,23 +381,36 @@ test.describe('A blind second review of a Woo request', () => {
 		expect(list.count).toBe(DOCUMENTS)
 		expect(list.outstanding).toBe(DOCUMENTS - ASSESSED_BY_FIRST)
 
-		const hidden = (list.documents as any[]).filter((row) => row.outstanding === false)
-		expect(hidden.map((row) => row.id).sort()).toEqual(documents.slice(0, ASSESSED_BY_FIRST).sort())
+		const hidden = (list.documents as any[]).filter(
+			(row) => row.outstanding === false,
+		)
+		expect(hidden.map((row) => row.id).sort()).toEqual(
+			documents.slice(0, ASSESSED_BY_FIRST).sort(),
+		)
 		for (const row of hidden) {
 			// Assessed, so not outstanding; hidden, so nothing of the verdict.
-			expect(row.assessment, `document ${row.id} carries another reviewer's verdict`).toBeNull()
+			expect(
+				row.assessment,
+				`document ${row.id} carries another reviewer's verdict`,
+			).toBeNull()
 		}
 
 		// The outstanding list counts the hidden assessments as assessed too (task 4.1).
-		const outstanding = await (await second.get(caseRoute(caseId, '/document-assessments/outstanding'))).json()
+		const outstanding = await (
+			await second.get(caseRoute(caseId, '/document-assessments/outstanding'))
+		).json()
 		expect(outstanding.count).toBe(DOCUMENTS - ASSESSED_BY_FIRST)
 		expect((outstanding.documents as any[]).map((row) => row.id)).not.toEqual(
 			expect.arrayContaining([documents[0]]),
 		)
 
 		// The first reviewer still reads their own four.
-		const own = await (await first.get(caseRoute(caseId, '/document-assessments'))).json()
-		const mine = (own.documents as any[]).filter((row) => row.assessment !== null)
+		const own = await (
+			await first.get(caseRoute(caseId, '/document-assessments'))
+		).json()
+		const mine = (own.documents as any[]).filter(
+			(row) => row.assessment !== null,
+		)
 		expect(mine).toHaveLength(ASSESSED_BY_FIRST)
 		for (const row of mine) {
 			expect(row.assessment.classification).toBe('openbaar')
@@ -349,31 +418,52 @@ test.describe('A blind second review of a Woo request', () => {
 	})
 
 	// @e2e openspec/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
-	test('with hiding on the batch reviewer holds no grant on the first reviewer\'s assessments', async () => {
-		const listed = await second.get(`${OBJECTS}/wooDocumentAssessment?caseRef=${caseId}&_limit=200`)
+	test("with hiding on the batch reviewer holds no grant on the first reviewer's assessments", async () => {
+		const listed = await second.get(
+			`${OBJECTS}/wooDocumentAssessment?caseRef=${caseId}&_limit=200`,
+		)
 		expect(listed.status()).toBeLessThan(500)
-		const rows = listed.ok() ? (((await listed.json())?.results ?? []) as any[]) : []
-		expect(rows.map((row) => objectId(row))).not.toEqual(expect.arrayContaining([assessments[0]]))
+		const rows = listed.ok()
+			? (((await listed.json())?.results ?? []) as any[])
+			: []
+		expect(rows.map((row) => objectId(row))).not.toEqual(
+			expect.arrayContaining([assessments[0]]),
+		)
 
-		const direct = await second.get(`${OBJECTS}/wooDocumentAssessment/${assessments[0]}`)
-		expect(direct.ok(), 'a direct read of a hidden assessment is refused').toBeFalsy()
+		const direct = await second.get(
+			`${OBJECTS}/wooDocumentAssessment/${assessments[0]}`,
+		)
+		expect(
+			direct.ok(),
+			'a direct read of a hidden assessment is refused',
+		).toBeFalsy()
 
 		// Only the handler is granted under hideOthers; the handler made them, so nobody holds a user grant.
 		for (const id of assessments) {
 			// The admin context carries the session cookie, not OCS-APIRequest, and
 			// OpenRegister's shares route is CSRF-guarded: without the header it
 			// answers 412 before it reads anything.
-			const shares = await admin.get(`${OBJECTS}/wooDocumentAssessment/${id}/shares`, {
-				headers: { 'OCS-APIRequest': 'true' },
-			})
-			expect(shares.ok(), `list the grants on ${id} -> ${shares.status()}`).toBeTruthy()
-			const grantees = (((await shares.json())?.results ?? []) as any[]).map((grant) => grant.sharedWith)
+			const shares = await admin.get(
+				`${OBJECTS}/wooDocumentAssessment/${id}/shares`,
+				{
+					headers: { 'OCS-APIRequest': 'true' },
+				},
+			)
+			expect(
+				shares.ok(),
+				`list the grants on ${id} -> ${shares.status()}`,
+			).toBeTruthy()
+			const grantees = (((await shares.json())?.results ?? []) as any[]).map(
+				(grant) => grant.sharedWith,
+			)
 			expect(grantees).not.toContain(SECOND_REVIEWER)
 		}
 
 		// The batch reviewer still reads their own batch.
 		const batches = await listObjects(second, 'reviewBatch', { case: caseId })
-		expect(batches.map((batch: any) => batch[HANDLER_FIELD])).toContain(SECOND_REVIEWER)
+		expect(batches.map((batch: any) => batch[HANDLER_FIELD])).toContain(
+			SECOND_REVIEWER,
+		)
 	})
 
 	// @e2e openspec/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
@@ -405,9 +495,13 @@ test.describe('A blind second review of a Woo request', () => {
 
 		// Each document is a row under its file name.
 		for (let n = 1; n <= DOCUMENTS; n++) {
-			await expect(page.getByText(fileName(n), { exact: true }).first()).toBeVisible(PAGE_LOAD)
+			await expect(
+				page.getByText(fileName(n), { exact: true }).first(),
+			).toBeVisible(PAGE_LOAD)
 		}
-		const hidden = page.getByText('Assessed by another reviewer', { exact: true })
+		const hidden = page.getByText('Assessed by another reviewer', {
+			exact: true,
+		})
 		await expect(hidden).toHaveCount(ASSESSED_BY_FIRST)
 		// No classification of a hidden verdict. (Its author is not asserted on
 		// the whole page: the first reviewer is the case handler, named in the header.)

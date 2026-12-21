@@ -53,13 +53,25 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 const DialogStub = {
 	name: 'DialogStub',
 	inheritAttrs: false,
-	props: { name: { type: String, default: '' }, open: { type: Boolean, default: true } },
+	props: {
+		name: { type: String, default: '' },
+		open: { type: Boolean, default: true },
+	},
 	emits: ['update:open', 'closing'],
 	render() {
 		return h('div', { class: 'dialog-stub', 'data-open': String(this.open) }, [
 			h('h2', { class: 'dialog-stub__name' }, this.name),
-			h('button', { class: 'stub-close', onClick: () => { this.$emit('update:open', false); this.$emit('closing') } }),
-			h('button', { class: 'stub-reopen', onClick: () => this.$emit('update:open', true) }),
+			h('button', {
+				class: 'stub-close',
+				onClick: () => {
+					this.$emit('update:open', false)
+					this.$emit('closing')
+				},
+			}),
+			h('button', {
+				class: 'stub-reopen',
+				onClick: () => this.$emit('update:open', true),
+			}),
 			this.$slots.default?.(),
 			this.$slots.actions?.(),
 		])
@@ -71,7 +83,15 @@ const ButtonStub = {
 	props: { disabled: { type: Boolean, default: false } },
 	emits: ['click'],
 	render() {
-		return h('button', { class: 'button-stub', disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+		return h(
+			'button',
+			{
+				class: 'button-stub',
+				disabled: this.disabled,
+				onClick: () => this.$emit('click'),
+			},
+			this.$slots.default?.(),
+		)
 	},
 }
 
@@ -139,7 +159,9 @@ beforeEach(() => {
 
 describe('EndAssignmentDialog', () => {
 	it('proposes today and saves the date as typed', async () => {
-		const wrapper = mountDialog(EndAssignmentDialog, { assignment: { id: 'a1' } })
+		const wrapper = mountDialog(EndAssignmentDialog, {
+			assignment: { id: 'a1' },
+		})
 		const input = wrapper.find('#ea-end')
 
 		expect(input.element.value).toBe(new Date().toISOString().slice(0, 10))
@@ -152,7 +174,9 @@ describe('EndAssignmentDialog', () => {
 	})
 
 	it('refuses to save without a date', async () => {
-		const wrapper = mountDialog(EndAssignmentDialog, { assignment: { id: 'a1' } })
+		const wrapper = mountDialog(EndAssignmentDialog, {
+			assignment: { id: 'a1' },
+		})
 
 		await wrapper.find('#ea-end').setValue('')
 
@@ -160,7 +184,9 @@ describe('EndAssignmentDialog', () => {
 	})
 
 	it('closes from Cancel and from the frame, but not when the frame opens', async () => {
-		const wrapper = mountDialog(EndAssignmentDialog, { assignment: { id: 'a1' } })
+		const wrapper = mountDialog(EndAssignmentDialog, {
+			assignment: { id: 'a1' },
+		})
 
 		await wrapper.find('.stub-reopen').trigger('click')
 		expect(wrapper.emitted('close')).toBeUndefined()
@@ -175,7 +201,9 @@ describe('EndAssignmentDialog', () => {
 
 describe('DeleteRolDialog', () => {
 	it('names the role and confirms the delete', async () => {
-		const wrapper = mountDialog(DeleteRolDialog, { role: { id: 'r1', name: 'Applicant' } })
+		const wrapper = mountDialog(DeleteRolDialog, {
+			role: { id: 'r1', name: 'Applicant' },
+		})
 
 		expect(wrapper.text()).toContain('Delete role Applicant?')
 		expect(buttons(wrapper)[1].attributes('disabled')).toBeUndefined()
@@ -197,7 +225,9 @@ describe('DeleteRolDialog', () => {
 			blockedReason: 'Two cases still use this role.',
 		})
 
-		expect(wrapper.find('.rol-manager__warning').text()).toBe('Two cases still use this role.')
+		expect(wrapper.find('.rol-manager__warning').text()).toBe(
+			'Two cases still use this role.',
+		)
 		expect(buttons(wrapper)[1].attributes('disabled')).toBeDefined()
 	})
 
@@ -216,38 +246,70 @@ describe('DeleteRolDialog', () => {
 })
 
 describe.each([
-	['CaseTypeNewVersionDialog', CaseTypeNewVersionDialog, 'new-version', 'The draft was made but could not be opened.'],
-	['CaseTypeDuplicateDialog', CaseTypeDuplicateDialog, 'copy', 'The copy was made but could not be opened.'],
+	[
+		'CaseTypeNewVersionDialog',
+		CaseTypeNewVersionDialog,
+		'new-version',
+		'The draft was made but could not be opened.',
+	],
+	[
+		'CaseTypeDuplicateDialog',
+		CaseTypeDuplicateDialog,
+		'copy',
+		'The copy was made but could not be opened.',
+	],
 ])('%s', (name, component, action, lost) => {
 	it('posts for the given case type and lands on the one it made', async () => {
 		axiosMock.post.mockResolvedValue({ data: { id: 'ct-2' } })
 		const push = vi.fn()
-		const wrapper = mountDialog(component, { caseTypeId: 'ct/1' }, { $router: { push }, $route: { params: { id: 'other' } } })
+		const wrapper = mountDialog(
+			component,
+			{ caseTypeId: 'ct/1' },
+			{ $router: { push }, $route: { params: { id: 'other' } } },
+		)
 
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith(`/apps/dossiq/api/case-definitions/ct%2F1/${action}`)
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			`/apps/dossiq/api/case-definitions/ct%2F1/${action}`,
+		)
 		expect(wrapper.emitted('close')).toEqual([[]])
-		expect(push).toHaveBeenCalledWith({ name: 'CaseTypeDetail', params: { id: 'ct-2' } })
+		expect(push).toHaveBeenCalledWith({
+			name: 'CaseTypeDetail',
+			params: { id: 'ct-2' },
+		})
 	})
 
 	it('falls back to the route id', async () => {
 		axiosMock.post.mockResolvedValue({ data: { '@self': { id: 'ct-9' } } })
 		const push = vi.fn()
-		const wrapper = mountDialog(component, {}, { $router: { push }, $route: { params: { id: 'ct-3' } } })
+		const wrapper = mountDialog(
+			component,
+			{},
+			{ $router: { push }, $route: { params: { id: 'ct-3' } } },
+		)
 
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith(`/apps/dossiq/api/case-definitions/ct-3/${action}`)
-		expect(push).toHaveBeenCalledWith({ name: 'CaseTypeDetail', params: { id: 'ct-9' } })
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			`/apps/dossiq/api/case-definitions/ct-3/${action}`,
+		)
+		expect(push).toHaveBeenCalledWith({
+			name: 'CaseTypeDetail',
+			params: { id: 'ct-9' },
+		})
 	})
 
 	it('says the result was lost when the answer carries no id', async () => {
 		axiosMock.post.mockResolvedValue({ data: {} })
 		const push = vi.fn()
-		const wrapper = mountDialog(component, { caseTypeId: 'ct-1' }, { $router: { push } })
+		const wrapper = mountDialog(
+			component,
+			{ caseTypeId: 'ct-1' },
+			{ $router: { push } },
+		)
 
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
@@ -257,13 +319,21 @@ describe.each([
 	})
 
 	it('shows the sentence for a refusal and stays open', async () => {
-		axiosMock.post.mockRejectedValue({ response: { status: 403, data: { message: '/var/www secret' } } })
-		const wrapper = mountDialog(component, { caseTypeId: 'ct-1' }, { $router: { push: vi.fn() } })
+		axiosMock.post.mockRejectedValue({
+			response: { status: 403, data: { message: '/var/www secret' } },
+		})
+		const wrapper = mountDialog(
+			component,
+			{ caseTypeId: 'ct-1' },
+			{ $router: { push: vi.fn() } },
+		)
 
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('Your account may not do this.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'Your account may not do this.',
+		)
 		expect(wrapper.text()).not.toContain('/var/www')
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(buttons(wrapper)[1].attributes('disabled')).toBeUndefined()
@@ -286,7 +356,9 @@ describe('CaseCopyDialog', () => {
 		const wrapper = mountDialog(CaseCopyDialog, { caseId: 'c 1' })
 		await flushPromises()
 
-		expect(axiosMock.get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case/c%201')
+		expect(axiosMock.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/case/c%201',
+		)
 		expect(wrapper.find('.field-stub').element.value).toBe('Copy of Permit 12')
 	})
 
@@ -310,7 +382,11 @@ describe('CaseCopyDialog', () => {
 		axiosMock.get.mockResolvedValue({ data: { title: 'Permit 12' } })
 		axiosMock.post.mockResolvedValue({ data: { id: 'c2' } })
 		const push = vi.fn()
-		const wrapper = mountDialog(CaseCopyDialog, {}, { $router: { push }, $route: { params: { id: 'c1' } } })
+		const wrapper = mountDialog(
+			CaseCopyDialog,
+			{},
+			{ $router: { push }, $route: { params: { id: 'c1' } } },
+		)
 		await flushPromises()
 
 		await wrapper.find('.field-stub').setValue('  My copy  ')
@@ -318,16 +394,26 @@ describe('CaseCopyDialog', () => {
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/apps/dossiq/api/case/c1/copy', { title: 'My copy', documents: true })
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case/c1/copy',
+			{ title: 'My copy', documents: true },
+		)
 		expect(wrapper.emitted('close')).toEqual([[]])
-		expect(push).toHaveBeenCalledWith({ name: 'CaseDetail', params: { id: 'c2' } })
+		expect(push).toHaveBeenCalledWith({
+			name: 'CaseDetail',
+			params: { id: 'c2' },
+		})
 	})
 
 	it('closes without navigating when the answer has no id', async () => {
 		axiosMock.get.mockResolvedValue({ data: { title: 'A' } })
 		axiosMock.post.mockResolvedValue({ data: {} })
 		const push = vi.fn()
-		const wrapper = mountDialog(CaseCopyDialog, { caseId: 'c1' }, { $router: { push } })
+		const wrapper = mountDialog(
+			CaseCopyDialog,
+			{ caseId: 'c1' },
+			{ $router: { push } },
+		)
 		await flushPromises()
 
 		await buttons(wrapper)[1].trigger('click')
@@ -351,14 +437,18 @@ describe('CaseCopyDialog', () => {
 
 	it('shows the sentence for the refusal code and stays open', async () => {
 		axiosMock.get.mockResolvedValue({ data: { title: 'A' } })
-		axiosMock.post.mockRejectedValue({ response: { data: { code: 'copy_failed' } } })
+		axiosMock.post.mockRejectedValue({
+			response: { data: { code: 'copy_failed' } },
+		})
 		const wrapper = mountDialog(CaseCopyDialog, { caseId: 'c1' })
 		await flushPromises()
 
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="case-copy-error"]').text()).toBe('The copy could not be created.')
+		expect(wrapper.find('[data-testid="case-copy-error"]').text()).toBe(
+			'The copy could not be created.',
+		)
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
 
@@ -371,7 +461,9 @@ describe('CaseCopyDialog', () => {
 		await buttons(wrapper)[1].trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="case-copy-error"]').text()).toBe('This did not work. Try again.')
+		expect(wrapper.find('[data-testid="case-copy-error"]').text()).toBe(
+			'This did not work. Try again.',
+		)
 	})
 
 	it('closes from Cancel and from the frame', async () => {

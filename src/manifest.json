@@ -215,6 +215,24 @@
 						}
 					},
 					{
+						"id": "see-flows",
+						"sinceVersion": "1.2.0",
+						"placement": "right",
+						"title": "Flows",
+						"body": "The automations that run on your cases; this is where the administrator sets them up.",
+						"task": "Open Advanced, then Flows",
+						"optional": true,
+						"allowManualNext": true,
+						"target": {
+							"kind": "nav-item",
+							"ref": "Flows"
+						},
+						"advanceOn": {
+							"type": "route-match",
+							"route": "Flows"
+						}
+					},
+					{
 						"id": "done",
 						"sinceVersion": "0.2.17",
 						"placement": "right",
@@ -2470,6 +2488,13 @@
 						"icon": "ShieldAccountOutline",
 						"handler": "exportAnonymisedSelection",
 						"menu": true
+					},
+					{
+						"id": "publish-github",
+						"label": "Publish to GitHub",
+						"icon": "Publish",
+						"handler": "publishSelectionToGitHub",
+						"menu": true
 					}
 				],
 				"register": "dossiq",
@@ -2562,6 +2587,8 @@
 					{ "slug": "unclaimed-overdue", "icon": "AlertCircleOutline", "description": "No handler, deadline before today", "secondary": true, "name": "Unclaimed, overdue", "filters": { "assignee": "IS NULL", "isTemplate": false, "isFinalStatus": false, "statusHiddenInLists": false, "isDraft": false, "deadline[lt]": "@today" } },
 					{ "slug": "woo-requests", "description": "Case type Woo request", "secondary": true, "name": "Woo requests", "icon": "FileDocumentOutline", "filters": { "caseTypeIdentifier": "woo-verzoek", "statusHiddenInLists": false, "isDraft": false } },
 					{ "slug": "subsidies", "icon": "CurrencyEur", "description": "Case type subsidy", "secondary": true, "name": "Subsidies", "filters": { "caseType": "b3c1a000-0000-4000-a000-0000000005ab", "statusHiddenInLists": false, "isDraft": false }, "overrides": { "title": "Subsidies", "columns": ["identifier", "title", { "key": "status", "label": "Status", "formatter": "statusTypeName" }, "assignee", "deadline"] } },
+					{ "slug": "ready-to-publish", "icon": "CloudUploadOutline", "description": "Publication tag publicatie:klaar", "secondary": true, "name": "Ready to publish", "filters": { "tags": "publicatie:klaar", "isDraft": false } },
+					{ "slug": "publication-needs-review", "icon": "AlertCircleOutline", "description": "Publication tag publicatie:review-nodig", "secondary": true, "name": "Publication needs review", "filters": { "tags": "publicatie:review-nodig", "isDraft": false } },
 					{ "slug": "re-integration-pathways", "description": "Case type re-integration pathway", "secondary": true, "name": "Re-integration pathways", "icon": "BriefcaseAccountOutline", "filters": { "caseTypeIdentifier": "re-integratietraject", "statusHiddenInLists": false, "isDraft": false }, "overrides": { "title": "Re-integration pathways", "columns": ["identifier", "title", { "key": "properties", "label": "Benefit case", "formatter": "caseAnswer", "formatterOptions": { "name": "bijstandszaak" } }, "assignee", { "key": "status", "label": "Status", "formatter": "statusTypeName" }, "startDate", { "key": "properties", "label": "Distance to Labour Market", "formatter": "caseAnswer", "formatterOptions": { "name": "afstandTotArbeidsmarkt" } }], "defaultSort": [{ "key": "startDate", "order": "desc" }] } },
 					{
 						"slug": "my-work",
@@ -6777,24 +6804,31 @@
 							"op": "notEmpty"
 						},
 						"content": {
+							"_note": "inspection-checklists-onto-task: a run is one OpenRegister task, created and completed in one request (design D2-D4), so the run reads the checklist template the case type names and holds every answer until Finish, which posts them all to the case's checklist-results (InspectionRunService::submit). Nothing is written while the run is open. Photos follow when that endpoint takes uploads; until then an item whose photo rule needs one is refused with its reason, as the portal inspector's run is.",
 							"record": {
 								"register": "dossiq",
-								"schema": "inspectionChecklistRun",
+								"schema": "inspectionChecklistTemplate",
 								"filter": {
-									"case": "@objectId"
-								},
-								"sort": {
-									"field": "startedAt",
-									"dir": "desc"
+									"id": "@context.caseType.inspectionChecklist"
 								}
 							},
-							"emptyText": "No inspection has been started on this case yet",
-							"questionsPath": "templateSnapshot.sections",
+							"answersOnFinish": true,
+							"recordIdField": "checklistId",
+							"finishAction": {
+								"type": "api-call",
+								"url": "/apps/dossiq/api/cases/@objectId/checklist-results",
+								"method": "POST",
+								"successMessage": "Inspection saved",
+								"errorMessage": "The inspection could not be saved"
+							},
+							"keepOffline": true,
+							"emptyText": "This case type names no inspection checklist",
+							"questionsPath": "sections",
 							"itemsKey": "items",
 							"groupLabelField": "name",
 							"orderField": "order",
 							"fields": {
-								"id": "id",
+								"id": "order",
 								"text": "label",
 								"type": "responseType",
 								"options": "choices",
@@ -6827,18 +6861,7 @@
 									"whenAnswer": "nee"
 								}
 							},
-							"answersPath": "responses",
-							"answerKey": "itemId",
-							"answerFields": {
-								"value": "value",
-								"number": "numericValue",
-								"choice": "choice",
-								"note": "comment",
-								"photos": "photos",
-								"at": "respondedAt"
-							},
-							"recordPhotosField": "photos",
-							"caption": "{templateSnapshot.name} version {templateVersion}"
+							"caption": "{name} version {version}"
 						}
 					},
 					{

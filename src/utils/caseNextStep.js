@@ -18,7 +18,11 @@ import { getUserLocale, resolveTranslatable } from './i18nResolver.js'
 function inOrder(statusTypes) {
 	return statusTypes
 		.map((status, index) => ({ status, index }))
-		.sort((a, b) => (Number(a.status?.order ?? a.index) - Number(b.status?.order ?? b.index)) || (a.index - b.index))
+		.sort(
+			(a, b) =>
+				Number(a.status?.order ?? a.index)
+					- Number(b.status?.order ?? b.index) || a.index - b.index,
+		)
 		.map((entry) => entry.status)
 }
 
@@ -50,5 +54,8 @@ function stepAfter(ordered, currentId) {
 		return null
 	}
 
-	return { number: at + 2, name: resolveTranslatable(ordered[at + 1]?.name ?? '', getUserLocale()).text }
+	return {
+		number: at + 2,
+		name: resolveTranslatable(ordered[at + 1]?.name ?? '', getUserLocale()).text,
+	}
 }

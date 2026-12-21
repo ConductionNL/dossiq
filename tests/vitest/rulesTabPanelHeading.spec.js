@@ -15,17 +15,26 @@ import manifest from '../../src/manifest.json'
 
 const page = manifest.pages.find((p) => p.id === 'CaseTypeDetail').config
 const rules = page.widgets.find((w) => w.id === 'case-type-rules')
-const sfc = readFileSync(new URL('../../src/views/settings/tabs/RulesTab.vue', import.meta.url), 'utf8')
+const sfc = readFileSync(
+	new URL('../../src/views/settings/tabs/RulesTab.vue', import.meta.url),
+	'utf8',
+)
 
 describe('the Rules tab against DqCaseTypeRules', () => {
 	it('carries the description that heads its panel, in the board words', () => {
 		expect(nl.translations[rules.title]).toBe('Regels op de zaak')
-		expect(nl.translations[rules.description]).toBe('Alles wat het platform controleert bij het opslaan van een zaak, in de volgorde waarin het dat doet.')
+		expect(nl.translations[rules.description]).toBe(
+			'Alles wat het platform controleert bij het opslaan van een zaak, in de volgorde waarin het dat doet.',
+		)
 	})
 
 	it('puts Regel toevoegen at the start, with a plus', () => {
-		expect(sfc).toMatch(/\.rules-tab__head \{\s*display: flex;\s*justify-content: flex-start;/)
-		expect(sfc).toMatch(/data-testid="rules-add"[\s\S]{0,120}<template #icon>\s*<Plus :size="20" \/>/)
+		expect(sfc).toMatch(
+			/\.rules-tab__head \{\s*display: flex;\s*justify-content: flex-start;/,
+		)
+		expect(sfc).toMatch(
+			/data-testid="rules-add"[\s\S]{0,120}<template #icon>\s*<Plus :size="20" \/>/,
+		)
 	})
 })
 
@@ -36,7 +45,9 @@ describe('the Rules tab rows against DqCaseTypeRules', () => {
 
 	it('draws a row as the board: a 15px title at 500 and its line 2px under it, on their natural leading', () => {
 		expect(sfc).toMatch(/\.rules-tab__text \{[^}]*gap: 2px;/)
-		expect(sfc).toMatch(/\.rules-tab__title \{[^}]*font-size: 15px;\s*font-weight: 500;\s*line-height: normal;/)
+		expect(sfc).toMatch(
+			/\.rules-tab__title \{[^}]*font-size: 15px;\s*font-weight: 500;\s*line-height: normal;/,
+		)
 		expect(sfc).toMatch(/\.rules-tab__line \{[^}]*line-height: normal;/)
 	})
 })

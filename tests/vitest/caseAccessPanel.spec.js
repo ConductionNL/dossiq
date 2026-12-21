@@ -48,6 +48,7 @@ import {
 	grantRows,
 	objectPermissionRows,
 } from '../../src/services/caseAccessApi.js'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -585,7 +586,7 @@ describe('The access tab is wired, not orphaned', () => {
 		// A `component:` sidebar tab naming a key the registry does not hold
 		// renders an empty panel, and the warning goes to a console nobody reads.
 		expect(registrySource).toContain('CaseAccessTab: {')
-		expect(registrySource).toContain(
+		expect(fold(registrySource)).toContain(
 			"const CaseAccessTab = lazyComponent(() => import('./views/cases/components/CaseAccessTab.vue'), 'CaseAccessTab')",
 		)
 	})

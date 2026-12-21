@@ -58,6 +58,7 @@ Dossiq MUST NOT add a second Talk surface to the case page. One already shipped:
 Dossiq MUST add an optional `intakeFormRef` string property to the `caseType` schema, and a Forms submission listener + `FormsIntakeService` (`lib/Service/FormsIntakeService.php`) that, for submissions of a bound form, creates a `case` of that `caseType` with the caseType's initial status and `intakeChannel: "forms"`. The case MUST be created through `FormsIntakeService`, never by a raw `ObjectService` insert from the frontend. Submissions of forms not bound by any `caseType.intakeFormRef` MUST create nothing.
 
 #### Scenario: Bound form submission opens a case
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testABoundFormOpensACaseOfThatType (phpunit)
 
 - **WHEN** a citizen submits the Forms form whose hash matches a caseType's `intakeFormRef`
 - **THEN** a case of that caseType SHALL exist with the caseType's initial status and `intakeChannel` = "forms"
@@ -137,12 +138,14 @@ The service SHALL NOT write `startDate`: the receipt listener sets the receipt a
 The case SHALL be written through OpenRegister's form submit with the case type's `intakeFormMapping`, and through the object service where OpenRegister has no form submit.
 
 #### Scenario: The case goes through the form submit with the case type's mapping
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testTheCaseGoesThroughTheFormSubmitWithTheCaseTypesMapping (phpunit)
 
 - **GIVEN** a bound form whose caseType carries an `intakeFormMapping`
 - **WHEN** a citizen submits it
 - **THEN** the case SHALL be written through OpenRegister's form submit with that mapping
 
 #### Scenario: Without the form submit the mapped answers are saved
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testWithoutTheFormSubmitTheMappedAnswersAreSaved (phpunit)
 
 - **GIVEN** an OpenRegister without the form submit
 - **WHEN** a citizen submits a bound form
@@ -153,6 +156,7 @@ The case SHALL be written through OpenRegister's form submit with the case type'
 The service MUST re-check the form hash on every row the store hands back, rather than trusting the filter. A store that does not recognise a filter key answers the whole register, confidently and with no error, and the first row of that answer would open a case of a type nobody bound.
 
 #### Scenario: A store that ignores the filter opens nothing
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testAStoreThatIgnoresTheFilterOpensNothing (phpunit)
 
 - **GIVEN** a store that answers the whole register when asked for one form hash
 - **WHEN** a form bound by no caseType receives a submission

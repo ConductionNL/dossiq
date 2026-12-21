@@ -34,7 +34,6 @@ use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -57,8 +56,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class ApplicantTermNoteListenerTest extends TestCase {
 
@@ -369,16 +372,19 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
 	public function testItIsRegisteredBelowTheTermDeadline(): void {
 		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->method('registerEventListener')->willReturnCallback(
+		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->method('addServiceListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[] = [$event, $listener, $priority];
 			}
 		);
 
-		(new CaseTypeListenerRegistrar())->register($context);
+		// Subscribed from boot(); without an OpenRegister that takes a priority
+		// (a separate process, so no stub of it) it is the plain service listener.
+		(new \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: new \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription());
 
 		self::assertContains([ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120], $registered);
 		self::assertContains(needle: [ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120], haystack: $registered);

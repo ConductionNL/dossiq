@@ -110,6 +110,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  * @uses \OCA\Dossiq\Service\ExtensionLimits
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -230,12 +232,19 @@ class StatutoryTermParityTest extends TestCase {
 	 */
 	public function testTheSecondExtensionIsRefused(): void {
 		$controller = $this->extendController();
-		$controller->extendDeadline(self::CASE_ID);
+		$first = $controller->extendDeadline(self::CASE_ID);
+
+		self::assertSame(expected: '2026-11-16', actual: $first->getData()['deadline'], message: 'The first extension moves the deadline two weeks.');
 
 		$second = $controller->extendDeadline(self::CASE_ID);
 
-		self::assertSame(Http::STATUS_CONFLICT, $second->getStatus());
-		self::assertSame('extension-ceiling-reached', $second->getData()['error']);
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $second->getStatus());
+		self::assertSame(expected: 'extension-ceiling-reached', actual: $second->getData()['error']);
+		self::assertSame(
+			expected: '2026-11-16',
+			actual: $this->terms['t1']['endDateCurrent'],
+			message: 'The refused second extension leaves the deadline where the first put it.'
+		);
 	}//end testTheSecondExtensionIsRefused()
 
 	/**

@@ -68,7 +68,9 @@ function rowOfArg(arg) {
  */
 function showRefusal(err) {
 	const refusal = String(err?.response?.data?.message ?? '')
-	showError(refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'))
+	showError(
+		refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.'),
+	)
 }
 
 /**

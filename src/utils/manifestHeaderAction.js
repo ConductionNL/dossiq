@@ -35,5 +35,7 @@ export function findHeaderAction(manifest, id) {
  * @return {Array<object>} The actions.
  */
 function headerActionsOf(page) {
-	return Array.isArray(page?.config?.headerActions) ? page.config.headerActions : []
+	return Array.isArray(page?.config?.headerActions)
+		? page.config.headerActions
+		: []
 }

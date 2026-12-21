@@ -25,9 +25,15 @@ const ANCHOR = /^[A-Za-z0-9]+$/
 export function statusSources(token) {
 	const sources = []
 	if (ANCHOR.test(token)) {
-		sources.push({ kind: 'link', url: `/apps/openregister/api/public/links/${token}` })
+		sources.push({
+			kind: 'link',
+			url: `/apps/openregister/api/public/links/${token}`,
+		})
 	}
-	sources.push({ kind: 'case-token', url: `/apps/openregister/api/public/case-tokens/${encodeURIComponent(token)}` })
+	sources.push({
+		kind: 'case-token',
+		url: `/apps/openregister/api/public/case-tokens/${encodeURIComponent(token)}`,
+	})
 	return sources
 }
 

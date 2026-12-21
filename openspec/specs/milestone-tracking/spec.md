@@ -333,6 +333,7 @@ Milestone instances (reached milestones on a case) MUST be stored as structured 
 - **AND** the schema MUST be registered as `milestone_record_schema` in `SettingsService::SLUG_TO_CONFIG_KEY`
 
 #### Scenario: Milestone records are created on milestone reach
+@e2e exclude covered by tests/Unit/Service/MilestoneServiceProgressTest.php::testMarkWritesAStampedRecord (phpunit)
 - **GIVEN** milestone `documenten_compleet` is reached on case `zaak-1`
 - **WHEN** the milestone is marked as reached
 - **THEN** a new milestone record object MUST be created in the case's register via OpenRegister ObjectService
@@ -380,6 +381,7 @@ move every item downstream of it.
 - **AND** every item downstream of it SHALL move with it
 
 #### Scenario: An item with no predecessor is unchanged
+@e2e exclude covered by tests/Unit/Service/Milestone/MilestoneScheduleTest.php::testAnItemWithNoPredecessorIsCumulativeFromTheStart (phpunit)
 
 - **GIVEN** a milestone declaring no `dependsOn`
 - **WHEN** the timeline is computed
@@ -407,6 +409,7 @@ guessed one.
 - **THEN** the milestone SHALL be owned by that handler
 
 #### Scenario: The owner follows a change of handler
+@e2e exclude covered by tests/Unit/Service/Milestone/MilestoneScheduleTest.php::testTheOwnerFollowsAChangeOfHandler (phpunit)
 
 - **GIVEN** the same milestone
 - **WHEN** the case's handler changes

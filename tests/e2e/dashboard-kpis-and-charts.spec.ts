@@ -88,7 +88,9 @@ function day(offsetDays = 0): string {
  * @return The figures.
  */
 async function readKpis(): Promise<Record<string, any>> {
-	const response = await api.get(KPI_URL, { headers: { requesttoken: token, 'OCS-APIRequest': 'true' } })
+	const response = await api.get(KPI_URL, {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+	})
 	expect(response.status(), `GET ${KPI_URL}: ${await response.text()}`).toBe(200)
 	return response.json()
 }
@@ -112,7 +114,9 @@ function widget(page: Page, id: string): Locator {
 async function openDashboard(page: Page): Promise<void> {
 	await page.goto(DASHBOARD_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(widget(page, 'kpi-open-cases').locator('.cn-kpi-card__value')).toHaveText(/\d/, { timeout: 30_000 })
+	await expect(
+		widget(page, 'kpi-open-cases').locator('.cn-kpi-card__value'),
+	).toHaveText(/\d/, { timeout: 30_000 })
 }
 
 /**
@@ -124,7 +128,9 @@ async function openDashboard(page: Page): Promise<void> {
  * @return The bar row.
  */
 function bar(page: Page, id: string, label: string): Locator {
-	return widget(page, id).locator('.cn-chart-widget__bar-row').filter({ hasText: label })
+	return widget(page, id)
+		.locator('.cn-chart-widget__bar-row')
+		.filter({ hasText: label })
 }
 
 test.describe('dashboard KPI tiles and bar charts', () => {
@@ -150,7 +156,9 @@ test.describe('dashboard KPI tiles and bar charts', () => {
 				isFinal: false,
 				description: 'Starting status seeded by the dashboard KPI e2e spec.',
 			})
-			await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+			await updateObject(api, token, 'caseType', caseTypeId, {
+				initialStatus: objectId(status),
+			})
 			for (let n = 1; n <= type.open; n++) {
 				seeded++
 				const late = seeded <= OVERDUE_SEEDED
@@ -170,56 +178,88 @@ test.describe('dashboard KPI tiles and bar charts', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001a-open-cases-count-with-today-indicator
-	test('Open cases says the open count and how many started today', async ({ page }) => {
-		expect(after.openCount - before.openCount, 'every seeded case is open').toBe(OPEN_SEEDED)
-		expect(after.newToday - before.newToday, 'every seeded case started today').toBe(OPEN_SEEDED)
+	test('Open cases says the open count and how many started today', async ({
+		page,
+	}) => {
+		expect(after.openCount - before.openCount, 'every seeded case is open').toBe(
+			OPEN_SEEDED,
+		)
+		expect(
+			after.newToday - before.newToday,
+			'every seeded case started today',
+		).toBe(OPEN_SEEDED)
 
 		await openDashboard(page)
 		const tile = widget(page, 'kpi-open-cases')
-		await expect(tile.locator('.cn-kpi-card__value')).toHaveText(String(after.openCount))
+		await expect(tile.locator('.cn-kpi-card__value')).toHaveText(
+			String(after.openCount),
+		)
 		await expect(tile).toContainText(`+${after.newToday}`)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001b-overdue-cases-count-with-action-indicator
-	test('Overdue says the late count, asks for action and opens the late cases', async ({ page }) => {
-		expect(after.overdueCount - before.overdueCount, 'the seeded late cases count as overdue').toBe(OVERDUE_SEEDED)
+	test('Overdue says the late count, asks for action and opens the late cases', async ({
+		page,
+	}) => {
+		expect(
+			after.overdueCount - before.overdueCount,
+			'the seeded late cases count as overdue',
+		).toBe(OVERDUE_SEEDED)
 
 		await openDashboard(page)
 		const tile = widget(page, 'kpi-overdue')
-		await expect(tile.locator('.cn-kpi-card__value')).toHaveText(String(after.overdueCount))
+		await expect(tile.locator('.cn-kpi-card__value')).toHaveText(
+			String(after.overdueCount),
+		)
 		await expect(tile).toContainText(/action needed|actie nodig/i)
 
 		await tile.locator('.cn-stat-widget').click()
 		await expect(page).toHaveURL(/\/cases\b.*deadline/)
 		const list = page.getByTestId('cn-object-list-table')
-		await expect(list.getByRole('row').filter({ hasText: overdueTitle })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			list.getByRole('row').filter({ hasText: overdueTitle }),
+		).toBeVisible({ timeout: 30_000 })
 		// A case of this run that is not late stays out of the list.
-		await expect(list.getByRole('row').filter({ hasText: `${TYPES[1].title} zaak 3` })).toHaveCount(0)
+		await expect(
+			list.getByRole('row').filter({ hasText: `${TYPES[1].title} zaak 3` }),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001d-my-tasks-count-with-due-today-indicator
-	test('My tasks says the reader\'s open tasks and how many are due today', async ({ page }) => {
+	test("My tasks says the reader's open tasks and how many are due today", async ({
+		page,
+	}) => {
 		await openDashboard(page)
 		const tile = widget(page, 'kpi-my-tasks')
-		await expect(tile.locator('.cn-kpi-card__value')).toHaveText(String(after.taskCount))
+		await expect(tile.locator('.cn-kpi-card__value')).toHaveText(
+			String(after.taskCount),
+		)
 		await expect(tile).toContainText(`${after.tasksDueToday}`)
 		await expect(tile).toContainText(/due today|vandaag/i)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001e-sla-compliance-kpi-card
-	test('SLA Compliance shows the share as a percentage and opens the lead time page', async ({ page }) => {
+	test('SLA Compliance shows the share as a percentage and opens the lead time page', async ({
+		page,
+	}) => {
 		await openDashboard(page)
 		const tile = widget(page, 'kpi-sla-compliance')
 		const value = tile.locator('.cn-kpi-card__value')
 		if (after.slaCompliance === null || after.slaCompliance === undefined) {
 			await expect(value).toHaveText(/—|-/)
 		} else {
-			await expect(value).toHaveText(`${Math.round(Number(after.slaCompliance))}%`)
+			await expect(value).toHaveText(
+				`${Math.round(Number(after.slaCompliance))}%`,
+			)
 		}
 		await tile.locator('.cn-stat-widget').click()
 		await expect(page).toHaveURL(/\/doorlooptijd\b/)
@@ -227,48 +267,76 @@ test.describe('dashboard KPI tiles and bar charts', () => {
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-002a-status-distribution-with-multiple-statuses
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-002c-multiple-case-types-with-same-named-statuses
-	test('Cases by status merges a status two case types share into one bar', async ({ page }) => {
+	test('Cases by status merges a status two case types share into one bar', async ({
+		page,
+	}) => {
 		await openDashboard(page)
 		const merged = bar(page, 'cases-by-status', SHARED_STATUS)
 		await expect(merged).toHaveCount(1, { timeout: 30_000 })
-		await expect(merged.locator('.cn-chart-widget__bar-value')).toHaveText(String(OPEN_SEEDED))
+		await expect(merged.locator('.cn-chart-widget__bar-value')).toHaveText(
+			String(OPEN_SEEDED),
+		)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-003a-case-type-distribution
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-003a-cases-distributed-across-multiple-case-types
-	test('Cases by type has a bar per case type with its open count, largest first', async ({ page }) => {
+	test('Cases by type has a bar per case type with its open count, largest first', async ({
+		page,
+	}) => {
 		await openDashboard(page)
-		const rows = widget(page, 'cases-by-type').locator('.cn-chart-widget__bar-row')
+		const rows = widget(page, 'cases-by-type').locator(
+			'.cn-chart-widget__bar-row',
+		)
 		for (const type of TYPES) {
-			await expect(bar(page, 'cases-by-type', type.title).locator('.cn-chart-widget__bar-value')).toHaveText(String(type.open), { timeout: 30_000 })
+			await expect(
+				bar(page, 'cases-by-type', type.title).locator(
+					'.cn-chart-widget__bar-value',
+				),
+			).toHaveText(String(type.open), { timeout: 30_000 })
 		}
-		const labels = await rows.locator('.cn-chart-widget__bar-label').allInnerTexts()
+		const labels = await rows
+			.locator('.cn-chart-widget__bar-label')
+			.allInnerTexts()
 		const first = labels.findIndex((label) => label.includes(TYPES[0].title))
 		const second = labels.findIndex((label) => label.includes(TYPES[1].title))
 		expect(first, `bars in order: ${labels.join(' | ')}`).toBeLessThan(second)
-		const counts = (await rows.locator('.cn-chart-widget__bar-value').allInnerTexts()).map((text) => Number(text.replace(/\D/g, '')))
-		expect(counts, 'bars ordered by count, descending').toEqual([...counts].sort((a, b) => b - a))
+		const counts = (
+			await rows.locator('.cn-chart-widget__bar-value').allInnerTexts()
+		).map((text) => Number(text.replace(/\D/g, '')))
+		expect(counts, 'bars ordered by count, descending').toEqual(
+			[...counts].sort((a, b) => b - a),
+		)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-003c-click-through-to-filtered-case-list
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-003b-click-bar-navigates-to-filtered-case-list
-	test('a case type bar opens All cases narrowed to that type', async ({ page }) => {
+	test('a case type bar opens All cases narrowed to that type', async ({
+		page,
+	}) => {
 		await openDashboard(page)
 		await bar(page, 'cases-by-type', TYPES[1].title).click()
 		await expect(page).toHaveURL(/\/cases\b.*caseType/)
 		const list = page.getByTestId('cn-object-list-table')
-		await expect(list.getByRole('row').filter({ hasText: `${TYPES[1].title} zaak 3` })).toBeVisible({ timeout: 30_000 })
-		await expect(list.getByRole('row').filter({ hasText: `${TYPES[0].title} zaak` })).toHaveCount(0)
+		await expect(
+			list.getByRole('row').filter({ hasText: `${TYPES[1].title} zaak 3` }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			list.getByRole('row').filter({ hasText: `${TYPES[0].title} zaak` }),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-002e-status-chart-click-navigation
-	test('a status bar opens All cases narrowed to that status', async ({ page }) => {
+	test('a status bar opens All cases narrowed to that status', async ({
+		page,
+	}) => {
 		await openDashboard(page)
 		await bar(page, 'cases-by-status', SHARED_STATUS).click()
 		await expect(page).toHaveURL(/\/cases\b.*status/)
 		const list = page.getByTestId('cn-object-list-table')
 		for (const type of TYPES) {
-			await expect(list.getByRole('row').filter({ hasText: `${type.title} zaak 1` })).toBeVisible({ timeout: 30_000 })
+			await expect(
+				list.getByRole('row').filter({ hasText: `${type.title} zaak 1` }),
+			).toBeVisible({ timeout: 30_000 })
 		}
 	})
 })

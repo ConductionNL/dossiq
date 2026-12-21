@@ -80,14 +80,22 @@ async function seedType(): Promise<string> {
  */
 async function typeUntil(page: Page, value: string): Promise<Locator> {
 	const terms = page.getByRole('group', { name: 'case-type-terms' })
-	const editor = terms.locator('.cn-object-data-widget__editor').filter({ has: page.locator('input[type="date"]') })
+	const editor = terms
+		.locator('.cn-object-data-widget__editor')
+		.filter({ has: page.locator('input[type="date"]') })
 	await expect(async () => {
-		const more = terms.getByRole('button', { name: /^(Show all \d+ fields|Toon alle \d+ velden)$/ })
+		const more = terms.getByRole('button', {
+			name: /^(Show all \d+ fields|Toon alle \d+ velden)$/,
+		})
 		if (await more.isVisible().catch(() => false)) {
 			await more.click()
 		}
-		if (await editor.count() === 0) {
-			await terms.getByRole('button', { name: /(Edit Valid until|Geldig tot bewerken)$/ }).click({ timeout: 5_000 })
+		if ((await editor.count()) === 0) {
+			await terms
+				.getByRole('button', {
+					name: /(Edit Valid until|Geldig tot bewerken)$/,
+				})
+				.click({ timeout: 5_000 })
 		}
 		await editor.locator('input').fill(value, { timeout: 3_000 })
 		await page.waitForTimeout(500)
@@ -107,12 +115,15 @@ function day(value: unknown): string {
 	return String(value ?? '').slice(0, 10)
 }
 
-test.describe('A case type\'s validity window', () => {
+test.describe("A case type's validity window", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -126,27 +137,46 @@ test.describe('A case type\'s validity window', () => {
 	// @e2e admin-settings::valid-from-must-precede-valid-until
 	// @e2e case-types::ct-14f-validuntil-must-be-after-validfrom
 	// @e2e admin-settings::valid-from-must-precede-valid-until
-	test('an end before the start is refused with the sentence and nothing is stored; a later end is saved', async ({ page }) => {
+	test('an end before the start is refused with the sentence and nothing is stored; a later end is saved', async ({
+		page,
+	}) => {
 		const id = await seedType()
 
-		await page.goto(`/apps/dossiq/settings/case-types/${id}`, { timeout: 60_000 })
+		await page.goto(`/apps/dossiq/settings/case-types/${id}`, {
+			timeout: 60_000,
+		})
 		await dismissSupportDialog(page)
 		const editor = await typeUntil(page, '2025-12-31')
 		await editor.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
 
-		await expect(page.getByText(/'Valid until' must be after 'Valid from'|'Geldig tot' moet na 'Geldig vanaf' liggen/).first())
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(
+					/'Valid until' must be after 'Valid from'|'Geldig tot' moet na 'Geldig vanaf' liggen/,
+				)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		const kept = await showObject(api, 'caseType', id)
 		expect(day(kept.validFrom)).toBe('2026-01-01')
-		expect(day(kept.validUntil), 'the refused end is not stored').toBe('2027-12-31')
+		expect(day(kept.validUntil), 'the refused end is not stored').toBe(
+			'2027-12-31',
+		)
 
 		// An end after the start is saved, on a fresh page.
 		await page.reload()
 		await dismissSupportDialog(page)
 		const again = await typeUntil(page, '2026-12-31')
 		await again.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
-		await expect.poll(async () => day((await showObject(api, 'caseType', id)).validUntil), { timeout: 30_000 })
+		await expect
+			.poll(
+				async () => day((await showObject(api, 'caseType', id)).validUntil),
+				{ timeout: 30_000 },
+			)
 			.toBe('2026-12-31')
-		await expect(page.getByText(/'Valid until' must be after 'Valid from'|'Geldig tot' moet na 'Geldig vanaf' liggen/)).toHaveCount(0)
+		await expect(
+			page.getByText(
+				/'Valid until' must be after 'Valid from'|'Geldig tot' moet na 'Geldig vanaf' liggen/,
+			),
+		).toHaveCount(0)
 	})
 })

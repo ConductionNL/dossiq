@@ -3,7 +3,12 @@
 		v-if="isOpen"
 		:name="t('dossiq', 'Message to the Berichtenbox')"
 		:eyebrow="eyebrow"
-		:subtitle="t('dossiq', 'Digital post to the applicant, in MijnOverheid. Only when the applicant is a person.')"
+		:subtitle="
+			t(
+				'dossiq',
+				'Digital post to the applicant, in MijnOverheid. Only when the applicant is a person.',
+			)
+		"
 		width="form"
 		:noClose="sending"
 		v-bind="noticeProps"
@@ -11,12 +16,19 @@
 		<div class="compose-dialog">
 			<div class="compose-dialog__row">
 				<div
-class="compose-dialog__field"
+					class="compose-dialog__field"
 					@focusin="onBsnFocus"
 					@focusout="onBsnBlur">
-					<label class="compose-dialog__label" for="berichtenbox-compose-bsn">
+					<label
+						class="compose-dialog__label"
+						for="berichtenbox-compose-bsn">
 						{{ t('dossiq', 'BSN') }}
-						<span v-if="bsnFromCase" class="compose-dialog__optional" data-testid="compose-bsn-optional">{{ t('dossiq', '(optional)') }}</span>
+						<span
+							v-if="bsnFromCase"
+							class="compose-dialog__optional"
+							data-testid="compose-bsn-optional"
+							>{{ t('dossiq', '(optional)') }}</span
+						>
 					</label>
 					<NcTextField
 						id="berichtenbox-compose-bsn"
@@ -26,15 +38,27 @@ class="compose-dialog__field"
 						:labelOutside="true"
 						:error="!!errors.bsn"
 						@update:modelValue="(v) => (form.bsn = v)" />
-					<span v-if="errors.bsn" class="form-error">{{ errors.bsn }}</span>
+					<span v-if="errors.bsn" class="form-error">{{
+						errors.bsn
+					}}</span>
 					<span v-else-if="recipientName" class="compose-dialog__hint">
-						{{ t('dossiq', '{name}, from the case. Not shown to anyone.', { name: recipientName }) }}
+						{{
+							t(
+								'dossiq',
+								'{name}, from the case. Not shown to anyone.',
+								{ name: recipientName },
+							)
+						}}
 					</span>
 				</div>
 				<div class="compose-dialog__field">
-					<label class="compose-dialog__label" for="berichtenbox-compose-type">
+					<label
+						class="compose-dialog__label"
+						for="berichtenbox-compose-type">
 						{{ t('dossiq', 'Kind of message') }}
-						<span class="compose-dialog__optional">{{ t('dossiq', '(optional)') }}</span>
+						<span class="compose-dialog__optional">{{
+							t('dossiq', '(optional)')
+						}}</span>
 					</label>
 					<NcSelect
 						v-model="form.berichtTypeCode"
@@ -60,7 +84,12 @@ class="compose-dialog__field"
 					}}
 				</NcCheckboxRadioSwitch>
 				<span class="compose-dialog__hint compose-dialog__check-note">
-					{{ t('dossiq', 'On for the kind Decision. A resident who unsubscribed from messages still receives a decision.') }}
+					{{
+						t(
+							'dossiq',
+							'On for the kind Decision. A resident who unsubscribed from messages still receives a decision.',
+						)
+					}}
 				</span>
 			</div>
 
@@ -72,7 +101,11 @@ class="compose-dialog__field"
 				@fill="onTemplateFill" />
 
 			<div class="compose-dialog__field">
-				<label class="compose-dialog__label" for="berichtenbox-compose-subject">{{ t('dossiq', 'Subject') }}</label>
+				<label
+					class="compose-dialog__label"
+					for="berichtenbox-compose-subject"
+					>{{ t('dossiq', 'Subject') }}</label
+				>
 				<NcTextField
 					id="berichtenbox-compose-subject"
 					:modelValue="form.subject"
@@ -80,13 +113,17 @@ class="compose-dialog__field"
 					:labelOutside="true"
 					:error="!!errors.subject"
 					@update:modelValue="(v) => (form.subject = v)" />
-				<span v-if="errors.subject" class="form-error">{{ errors.subject }}</span>
+				<span v-if="errors.subject" class="form-error">{{
+					errors.subject
+				}}</span>
 			</div>
 
 			<div class="compose-dialog__field">
-				<label class="compose-dialog__label" for="berichtenbox-compose-body">{{
-					t('dossiq', 'Message, plain text only')
-				}}</label>
+				<label
+					class="compose-dialog__label"
+					for="berichtenbox-compose-body"
+					>{{ t('dossiq', 'Message, plain text only') }}</label
+				>
 				<textarea
 					id="berichtenbox-compose-body"
 					v-model="form.body"
@@ -95,7 +132,12 @@ class="compose-dialog__field"
 					:maxlength="maxBody"
 					:placeholder="t('dossiq', 'Enter your message…')" />
 				<span class="compose-dialog__hint compose-dialog__char-count">
-					{{ t('dossiq', '{count} of {max} characters', { count: form.body.length, max: maxBody }) }}
+					{{
+						t('dossiq', '{count} of {max} characters', {
+							count: form.body.length,
+							max: maxBody,
+						})
+					}}
 				</span>
 				<span v-if="errors.body" class="form-error">{{ errors.body }}</span>
 			</div>
@@ -104,7 +146,12 @@ class="compose-dialog__field"
 				<template #icon>
 					<EmailFastOutline :size="20" />
 				</template>
-				{{ t('dossiq', 'The message goes through integriq to the Berichtenbox of MijnOverheid. Delivered and read come back on the case, under Contact and History.') }}
+				{{
+					t(
+						'dossiq',
+						'The message goes through integriq to the Berichtenbox of MijnOverheid. Delivered and read come back on the case, under Contact and History.',
+					)
+				}}
 			</NcNoteCard>
 
 			<DialogNotice :notice="sendNotice" />
@@ -118,7 +165,11 @@ class="compose-dialog__field"
 				<template #icon>
 					<SendIcon :size="20" />
 				</template>
-				{{ sending ? t('dossiq', 'Sending…') : t('dossiq', 'Send the message') }}
+				{{
+					sending
+						? t('dossiq', 'Sending…')
+						: t('dossiq', 'Send the message')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -260,7 +311,10 @@ export default {
 				return dialogNotice(
 					'error',
 					t('dossiq', 'Not sent: no Berichtenbox connection is set up'),
-					t('dossiq', 'An administrator sets up the connection under Settings, Connections (key berichtenbox_provider in integriq). Dossiq sends no post without a connection and does not pretend to: the Berichtenbox row under Connections then says Not set up, never Simulated. The message is recorded as not sent under Contact, with this reason.'),
+					t(
+						'dossiq',
+						'An administrator sets up the connection under Settings, Connections (key berichtenbox_provider in integriq). Dossiq sends no post without a connection and does not pretend to: the Berichtenbox row under Connections then says Not set up, never Simulated. The message is recorded as not sent under Contact, with this reason.',
+					),
 				)
 			}
 
@@ -301,7 +355,9 @@ export default {
 		 * @spec openspec/specs/berichtenbox-integration/spec.md
 		 */
 		shownBsn() {
-			return this.bsnFromCase && !this.bsnEditing ? this.maskedCaseBsn : this.form.bsn
+			return this.bsnFromCase && !this.bsnEditing
+				? this.maskedCaseBsn
+				: this.form.bsn
 		},
 
 		/**
@@ -558,10 +614,7 @@ export default {
 				this.refusalText(code)
 				|| answer?.error
 				|| answer?.message?.error
-				|| t(
-					'dossiq',
-					'This letter was not sent, and no reason was given.',
-				)
+				|| t('dossiq', 'This letter was not sent, and no reason was given.')
 		},
 
 		/**

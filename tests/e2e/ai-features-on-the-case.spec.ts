@@ -68,7 +68,9 @@ async function fakeHermiq(page: Page, group: object): Promise<void> {
 		route.fulfill({ json: group }),
 	)
 	await page.route(
-		new RegExp(`/apps/openregister/api/(v1/)?objects/dossiq/case/${caseId}/files$`),
+		new RegExp(
+			`/apps/openregister/api/(v1/)?objects/dossiq/case/${caseId}/files$`,
+		),
 		(route) =>
 			route.fulfill({
 				json: { results: [{ id: 42, title: 'offerte-verlichting.pdf' }] },

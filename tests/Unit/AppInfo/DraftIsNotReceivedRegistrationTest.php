@@ -86,6 +86,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  * @uses \OCA\Dossiq\Service\Intake\CaseTypeIntake
  * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\Support\AfterCommit
+ * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class DraftIsNotReceivedRegistrationTest extends TestCase {
 

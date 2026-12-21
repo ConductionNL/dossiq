@@ -47,8 +47,7 @@ async function keepPublishedDefinition(store, response) {
 	const body = await response.json().catch(() => null)
 	if (!response.ok || !body?.success) {
 		store.error =
-			body?.error
-			|| t('dossiq', 'Could not publish workflow definition')
+			body?.error || t('dossiq', 'Could not publish workflow definition')
 		return null
 	}
 
@@ -263,7 +262,10 @@ function missingTypesOf(importData, statusTypes, roleTypes, docTypes) {
 		roleTypes: lacking(manifest?.roleTypes, idsByName(roleTypes)),
 		documentTypes: lacking(manifest?.documentTypes, idsByName(docTypes || [])),
 	}
-	const any = missing.statusTypes.length + missing.roleTypes.length + missing.documentTypes.length
+	const any =
+		missing.statusTypes.length
+		+ missing.roleTypes.length
+		+ missing.documentTypes.length
 	return any > 0 ? missing : null
 }
 
@@ -280,7 +282,9 @@ function importedSteps(steps, statusNameMap, roleNameMap) {
 		...s,
 		id: generateUUID(),
 		status: statusNameMap[s.status] || s.status,
-		assigneeRole: s.assigneeRole ? roleNameMap[s.assigneeRole] || s.assigneeRole : null,
+		assigneeRole: s.assigneeRole
+			? roleNameMap[s.assigneeRole] || s.assigneeRole
+			: null,
 	}))
 }
 
@@ -309,10 +313,7 @@ function importedTransitions(transitions, statusNameMap, roleNameMap) {
  * @return {number} The next version number
  */
 function nextVersion(versions) {
-	const maxVersion = versions.reduce(
-		(max, v) => Math.max(max, v.version || 0),
-		0,
-	)
+	const maxVersion = versions.reduce((max, v) => Math.max(max, v.version || 0), 0)
 	return maxVersion + 1
 }
 
@@ -599,7 +600,10 @@ export const useWorkflowStore = defineStore('workflow', {
 		async saveTemplate(templateData) {
 			return this.whileLoading(null, async () => {
 				const objectStore = useObjectStore()
-				const result = await objectStore.saveObject('workflowTemplate', templateAsText(templateData))
+				const result = await objectStore.saveObject(
+					'workflowTemplate',
+					templateAsText(templateData),
+				)
 				this.currentTemplate = result
 				return result
 			})
@@ -684,7 +688,10 @@ export const useWorkflowStore = defineStore('workflow', {
 					return null
 				}
 
-				const draft = await objectStore.saveObject('workflowTemplate', draftOf(source, nextVersion(this.versions)))
+				const draft = await objectStore.saveObject(
+					'workflowTemplate',
+					draftOf(source, nextVersion(this.versions)),
+				)
 				this.currentTemplate = draft
 				return draft
 			})
@@ -953,7 +960,9 @@ export const useWorkflowStore = defineStore('workflow', {
 		async dispatchActions(actions, caseData, transition) {
 			const results = []
 			for (const action of actions) {
-				results.push(await this.dispatchAction(action, { caseData, transition }))
+				results.push(
+					await this.dispatchAction(action, { caseData, transition }),
+				)
 			}
 			return results
 		},
@@ -1173,7 +1182,9 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		interpolateTemplate(template, caseData, transition) {
 			return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (match, path) => {
-				return placeholderValue(path.split('.'), caseData, transition) ?? match
+				return (
+					placeholderValue(path.split('.'), caseData, transition) ?? match
+				)
 			})
 		},
 
@@ -1291,7 +1302,12 @@ export const useWorkflowStore = defineStore('workflow', {
 			roleTypes,
 			docTypes,
 		) {
-			const missingTypes = missingTypesOf(importData, statusTypes, roleTypes, docTypes)
+			const missingTypes = missingTypesOf(
+				importData,
+				statusTypes,
+				roleTypes,
+				docTypes,
+			)
 			if (missingTypes !== null) {
 				return { success: false, missingTypes, template: null }
 			}
@@ -1299,7 +1315,11 @@ export const useWorkflowStore = defineStore('workflow', {
 			const statusNameMap = idsByName(statusTypes)
 			const roleNameMap = idsByName(roleTypes)
 			const steps = importedSteps(importData.steps, statusNameMap, roleNameMap)
-			const transitions = importedTransitions(importData.transitions, statusNameMap, roleNameMap)
+			const transitions = importedTransitions(
+				importData.transitions,
+				statusNameMap,
+				roleNameMap,
+			)
 
 			const objectStore = useObjectStore()
 			const template = await objectStore.saveObject('workflowTemplate', {
@@ -1336,7 +1356,11 @@ export const useWorkflowStore = defineStore('workflow', {
 				type: 'statusType',
 				data: { name, caseType: caseTypeId, order: statusCount + i + 1 },
 			}))
-			const named = (type, names) => (names || []).map((name) => ({ type, data: { name, caseType: caseTypeId } }))
+			const named = (type, names) =>
+				(names || []).map((name) => ({
+					type,
+					data: { name, caseType: caseTypeId },
+				}))
 			const wanted = [
 				...statuses,
 				...named('roleType', missingTypes?.roleTypes),

@@ -409,13 +409,15 @@ The dashboard MUST load data on mount and support manual refresh.
 Amended 11 Dec 2026 to board DqDashboard (reconciliation after the cov-pw-5 NOTE): the board draws no refresh button in the header, so Refresh is the Actions menu item and has no spinning button of its own.
 
 #### Scenario DASH-032c: API error during dashboard load
-- GIVEN the OpenRegister API is temporarily unavailable
+- GIVEN the dashboard's data API is temporarily unavailable
 - WHEN the user navigates to the dashboard
-- THEN the system MUST display an error message (e.g., "Unable to load dashboard data")
-- AND the system MUST provide a retry option
-- AND the system MUST NOT display partial or misleading data
+- THEN each KPI tile that could not be read MUST show a dash with the failure as its title, never a 0 or a partial figure
+- AND the page's Actions menu MUST offer Refresh, the one retry, which reads every section again
+
+Amended 15 Dec 2026 to the shipped page, checked live with the dashboard's data calls answering 503: the page draws no error banner and no retry button of its own, and the five KPI tiles show a dash (as DASH-032e). `tests/e2e/dashboard-api-unavailable.spec.ts` covers it.
 
 #### Scenario DASH-032d: Auto-refresh interval
+@e2e exclude Not built: the Dashboard reads its data on mount and on Refresh in the Actions menu (DASH-032a, DASH-032b); no 5 minute timer exists in src/ or src/manifest.json.
 - GIVEN the user is viewing the dashboard
 - WHEN 5 minutes have elapsed since the last data load
 - THEN the system MUST automatically re-fetch dashboard data
@@ -918,6 +920,7 @@ definition.
 - **THEN** the structural test SHALL pass
 
 #### Scenario: A widget inside a view is checked
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetRoleResolutionTest.php::testItReadsTheWidgetsDeclaredInsideAViewOfADashboardPage (phpunit)
 
 - GIVEN a dashboard page whose view "team" declares a widget `team-sla`
   with `roles: ["dossiq-teamleider"]`

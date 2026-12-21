@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Status\DerivedStatusJournal;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 
 /**
  * Wires the listener that moves a case into a status that has become true.
@@ -53,8 +54,9 @@ class DerivedStatusListenerRegistrar {
 	public const DERIVATION_PRIORITY = -300;
 
 	/**
-	 * Register the derived-status listener.
+	 * Register the derived-status journal and the post-persist timeline listener.
 	 *
+	 * The derivation itself subscribes from boot(), see subscribe(). It runs
 	 * ONLY on update. A case being created has no documents and no form
 	 * answers, so every condition is false; its status comes from the case
 	 * type's `initialStatus` through OpenRegister's own prefill, and racing
@@ -80,11 +82,7 @@ class DerivedStatusListenerRegistrar {
 			}
 		);
 
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: DerivedStatusListener::class,
-			priority: self::DERIVATION_PRIORITY
-		);
+		// The pre-persist half subscribes from boot(): see subscribe().
 
 		// The post-persist half: it records the staged move on the case
 		// timeline once the save that carried it has actually landed.
@@ -93,4 +91,28 @@ class DerivedStatusListenerRegistrar {
 			listener: DerivedStatusTimelineListener::class
 		);
 	}//end register()
+
+	/**
+	 * Subscribe the derived-status listener (from boot()), on update only.
+	 *
+	 * Through a case-schema-narrowed slot at the same priority
+	 * ({@see PrioritisedSubscription}). BootRegistrar subscribes it after the
+	 * case marker derivation, which shares this priority, so the two keep the
+	 * order they had as plain registrations.
+	 *
+	 * @param IEventDispatcher        $dispatcher The live event dispatcher.
+	 * @param PrioritisedSubscription $via        The prioritised case subscription.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
+		$via->add(
+			dispatcher: $dispatcher,
+			event: ObjectUpdatingEvent::class,
+			listener: DerivedStatusListener::class,
+			priority: self::DERIVATION_PRIORITY
+		);
+	}//end subscribe()
 }//end class

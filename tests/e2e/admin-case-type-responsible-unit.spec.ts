@@ -37,7 +37,9 @@ let token = ''
  * @param title The title.
  * @return The rows.
  */
-async function storedWithTitle(title: string): Promise<Array<Record<string, unknown>>> {
+async function storedWithTitle(
+	title: string,
+): Promise<Array<Record<string, unknown>>> {
 	const rows = await listObjects(api, 'caseType', { _search: title, _limit: 50 })
 	return rows.filter((row: Record<string, unknown>) => String(row.title) === title)
 }
@@ -47,7 +49,10 @@ test.describe('Choosing the responsible unit of a case type', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -59,14 +64,24 @@ test.describe('Choosing the responsible unit of a case type', () => {
 	})
 
 	// @e2e admin-settings::responsible-unit-selection
-	test('the case type form offers the units in a dropdown and stores the one chosen', async ({ page }) => {
+	test('the case type form offers the units in a dropdown and stores the one chosen', async ({
+		page,
+	}) => {
 		const title = `${RUN_PREFIX} Afdeling kiezen`
 		await page.goto('/apps/dossiq/settings/case-types', { timeout: 60_000 })
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(New case type|Nieuw zaaktype)$/i }).first().click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+		await page
+			.getByRole('button', {
+				name: /^(New case type|Nieuw zaaktype|Add case type|Zaaktype toevoegen)$/i,
+			})
+			.first()
+			.click()
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		const input = (key: string): Locator => dialog.locator(`[data-cn-field="${key}"]`)
+		const input = (key: string): Locator =>
+			dialog.locator(`[data-cn-field="${key}"]`)
 		await input('title').locator('input').fill(title)
 		await input('purpose').locator('textarea').fill('Een afdeling kiezen')
 		await input('trigger').locator('textarea, input').first().fill('Aanvraag')
@@ -76,16 +91,28 @@ test.describe('Choosing the responsible unit of a case type', () => {
 		await field.locator('.vs__dropdown-toggle').click()
 		const options = page.getByRole('option')
 		await expect(options.first()).toBeVisible({ timeout: 20_000 })
-		const labels = (await options.allInnerTexts()).map((label) => label.trim()).filter((label) => label !== '')
-		expect(labels.length, `units offered: ${labels.join(', ')}`).toBeGreaterThan(1)
+		const labels = (await options.allInnerTexts())
+			.map((label) => label.trim())
+			.filter((label) => label !== '')
+		expect(labels.length, `units offered: ${labels.join(', ')}`).toBeGreaterThan(
+			1,
+		)
 		const chosen = labels[labels.length - 1]
 		await options.filter({ hasText: chosen }).last().click()
 		await expect(field.locator('.vs__selected')).toContainText(chosen)
 
-		await page.getByRole('button', { name: /^\s*(Create as draft|Als concept aanmaken)\s*$/ }).click()
+		await page
+			.getByRole('button', {
+				name: /^\s*(Create as draft|Als concept aanmaken)\s*$/,
+			})
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect.poll(async () => (await storedWithTitle(title)).length, { timeout: 30_000 }).toBe(1)
+		await expect
+			.poll(async () => (await storedWithTitle(title)).length, {
+				timeout: 30_000,
+			})
+			.toBe(1)
 		const [stored] = await storedWithTitle(title)
 		trackCreatedObject('caseType', objectId(stored))
 		const unit = String(stored.responsibleUnit ?? '')

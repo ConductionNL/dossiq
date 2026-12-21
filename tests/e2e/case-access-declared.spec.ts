@@ -32,7 +32,9 @@ import { occRun } from './helpers/occ.ts'
 const TEAM = 'behandelaars'
 const STAFF = 'dossiq-medewerkers'
 const PASSWORD = 'case-access-e2e-Pass-1'
-const name = (suffix: string): string => `${RUN_PREFIX.toLowerCase()}-${suffix}`.replace(/[^a-z0-9-]/g, '')
+function name(suffix: string): string {
+	return `${RUN_PREFIX.toLowerCase()}-${suffix}`.replace(/[^a-z0-9-]/g, '')
+}
 const PEOPLE = {
 	assignee: name('ass'),
 	groupMember: name('grp'),
@@ -54,7 +56,12 @@ let caseId = ''
  * @param password   Its password.
  * @return The context.
  */
-async function as(playwright: any, baseURL: string, uid: string, password: string): Promise<APIRequestContext> {
+async function as(
+	playwright: any,
+	baseURL: string,
+	uid: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return playwright.request.newContext({
 		baseURL,
 		storageState: { cookies: [], origins: [] },
@@ -71,13 +78,23 @@ async function as(playwright: any, baseURL: string, uid: string, password: strin
  * @param who The person's request context.
  * @return Read and handle as booleans, with the raw statuses for the message.
  */
-async function rights(who: APIRequestContext): Promise<{ read: boolean; handle: boolean; statuses: string }> {
-	const read = await who.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/links`)
-	const handle = await who.post(`/index.php/apps/${REGISTER}/api/cases/${caseId}/links/requester`, { data: {} })
+async function rights(
+	who: APIRequestContext,
+): Promise<{ read: boolean; handle: boolean; statuses: string }> {
+	const read = await who.get(
+		`/index.php/apps/${REGISTER}/api/cases/${caseId}/links`,
+	)
+	const handle = await who.post(
+		`/index.php/apps/${REGISTER}/api/cases/${caseId}/links/requester`,
+		{ data: {} },
+	)
 
 	return {
 		read: read.status() === 200,
-		handle: handle.status() !== 403 && handle.status() !== 401 && handle.status() !== 404,
+		handle:
+			handle.status() !== 403
+			&& handle.status() !== 401
+			&& handle.status() !== 404,
 		statuses: `read ${read.status()}, handle ${handle.status()}`,
 	}
 }
@@ -89,25 +106,39 @@ test.describe('Case access is declared on the case schema and answered by OpenRe
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 
-		const types = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=woo-verzoek&_limit=10`)
-		const woo = ((await types.json())?.results ?? []).find((row: any) => row?.handling?.defaultGroup === TEAM && row?.isDraft !== true)
-		expect(woo, 'no published Woo request case type handled by behandelaars on this instance').toBeTruthy()
+		const types = await api.get(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=woo-verzoek&_limit=10`,
+		)
+		const woo = ((await types.json())?.results ?? []).find(
+			(row: any) =>
+				row?.handling?.defaultGroup === TEAM && row?.isDraft !== true,
+		)
+		expect(
+			woo,
+			'no published Woo request case type handled by behandelaars on this instance',
+		).toBeTruthy()
 
 		expect((await occRun(['group:add', GROUP])).code).toBe(0)
 		for (const uid of Object.values(PEOPLE)) {
 			await ensureUser(api, token, uid, PASSWORD)
 			await occRun(['group:adduser', STAFF, uid])
 		}
-		expect((await occRun(['group:adduser', GROUP, PEOPLE.groupMember])).code).toBe(0)
-		expect((await occRun(['group:adduser', TEAM, PEOPLE.teamMember])).code).toBe(0)
+		expect(
+			(await occRun(['group:adduser', GROUP, PEOPLE.groupMember])).code,
+		).toBe(0)
+		expect((await occRun(['group:adduser', TEAM, PEOPLE.teamMember])).code).toBe(
+			0,
+		)
 
-		caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} declared access`,
-			caseType: objectId(woo),
-			assignee: PEOPLE.assignee,
-			assignedGroup: GROUP,
-			confidentiality: 'intern',
-		}))
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} declared access`,
+				caseType: objectId(woo),
+				assignee: PEOPLE.assignee,
+				assignedGroup: GROUP,
+				confidentiality: 'intern',
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -119,21 +150,41 @@ test.describe('Case access is declared on the case schema and answered by OpenRe
 		await api.dispose()
 	})
 
-	const matrix: Array<[string, keyof typeof PEOPLE | 'admin', boolean, boolean]> = [
-		['the administrator reads and handles', 'admin', true, true],
-		['the assignee reads and handles', 'assignee', true, true],
-		['a member of the assigned group reads but does not handle', 'groupMember', true, false],
-		['a member of the handling team reads but does not handle', 'teamMember', true, false],
-		['a stranger neither reads nor handles', 'stranger', false, false],
-	]
+	const matrix: Array<[string, keyof typeof PEOPLE | 'admin', boolean, boolean]> =
+		[
+			['the administrator reads and handles', 'admin', true, true],
+			['the assignee reads and handles', 'assignee', true, true],
+			[
+				'a member of the assigned group reads but does not handle',
+				'groupMember',
+				true,
+				false,
+			],
+			[
+				'a member of the handling team reads but does not handle',
+				'teamMember',
+				true,
+				false,
+			],
+			['a stranger neither reads nor handles', 'stranger', false, false],
+		]
 
 	for (const [label, who, read, handle] of matrix) {
 		test(label, async ({ playwright, baseURL }) => {
-			const context = who === 'admin'
-				? await as(playwright, baseURL as string, process.env.ADMIN_USER ?? 'admin', process.env.ADMIN_PASSWORD ?? 'admin')
-				: await as(playwright, baseURL as string, PEOPLE[who], PASSWORD)
+			const context =
+				who === 'admin'
+					? await as(
+							playwright,
+							baseURL as string,
+							process.env.ADMIN_USER ?? 'admin',
+							process.env.ADMIN_PASSWORD ?? 'admin',
+						)
+					: await as(playwright, baseURL as string, PEOPLE[who], PASSWORD)
 			const answer = await rights(context)
-			expect({ read: answer.read, handle: answer.handle }, answer.statuses).toEqual({ read, handle })
+			expect(
+				{ read: answer.read, handle: answer.handle },
+				answer.statuses,
+			).toEqual({ read, handle })
 			await context.dispose()
 		})
 	}

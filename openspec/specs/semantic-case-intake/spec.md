@@ -113,12 +113,14 @@ naming the field.
 - **THEN** the confidentiality SHALL be asked for
 
 #### Scenario: an internal case type may ask for neither
+@e2e exclude covered by tests/Unit/Service/IntakeRequirementsTest.php::testAnInternalCaseTypeCreatesWithoutEitherField (phpunit)
 
 - **GIVEN** a case type declaring neither field required before creation
 - **WHEN** a handler creates a case without them
 - **THEN** it SHALL be created
 
 #### Scenario: required before complete is not required before creation
+@e2e exclude covered by tests/Unit/Service/IntakeRequirementsTest.php::testAFieldRequiredBeforeCompletionDoesNotRefuseTheCreation (phpunit)
 
 - **GIVEN** a case type requiring the applicant's address before completion
 - **WHEN** a handler creates a case without it
@@ -149,6 +151,7 @@ created.
 - **THEN** it SHALL NOT be found
 
 #### Scenario: an unresolvable scheme fails closed
+@e2e exclude covered by tests/Unit/Service/CaseClassificationTest.php::testAnUnresolvableSchemeRefusesAndNamesTheScheme (phpunit)
 
 - **GIVEN** a case type naming a classification scheme that does not resolve
 - **WHEN** a case is created
@@ -170,6 +173,7 @@ a verdict `complete` or `incomplete`. A document the reader may not read SHALL c
 case type without a list SHALL answer an empty list.
 
 #### Scenario: Two of five present
+@e2e exclude covered by tests/Unit/Service/Intake/CaseCompletenessTest.php::testTwoOfFivePresentReadsIncomplete (phpunit)
 
 - **GIVEN** the Woo request case type with five items and a case holding `verzoek-2026-0110.pdf` and the requester's
   e-mail address
@@ -178,6 +182,7 @@ case type without a list SHALL answer an empty list.
 - **AND** `present` is 2, `missing` is 3 and `verdict` is `incomplete`
 
 #### Scenario: A reader who may not read the case
+@e2e exclude covered by tests/Unit/Controller/CaseCompletenessControllerTest.php::testACallerWhoMayNotReadTheCaseIsRefusedBeforeAnyRead (phpunit)
 
 - **WHEN** a signed-in user without read access on the case asks for its completeness
 - **THEN** the answer is 403 and nothing about the case is read

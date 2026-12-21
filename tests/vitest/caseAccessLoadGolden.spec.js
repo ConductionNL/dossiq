@@ -43,7 +43,8 @@ vi.mock('../../src/utils/fieldRoleRules.js', () => ({
 	roleRuleSentence: vi.fn(),
 }))
 
-const { default: CaseAccessTab } = await import('../../src/views/cases/components/CaseAccessTab.vue')
+const { default: CaseAccessTab } =
+	await import('../../src/views/cases/components/CaseAccessTab.vue')
 
 const FIELD_RULES = { declared: ['d'], decided: ['x'] }
 
@@ -74,7 +75,10 @@ function instance(objectId = 'case-1') {
  * @return {void}
  */
 function sourcesAnswer() {
-	api.fetchPermissionCatalogue.mockResolvedValue({ permissions: ['read'], denyEnforcement: 'staged' })
+	api.fetchPermissionCatalogue.mockResolvedValue({
+		permissions: ['read'],
+		denyEnforcement: 'staged',
+	})
 	api.fetchObjectGrants.mockResolvedValue(['og'])
 	api.fetchRoleGrants.mockResolvedValue(['rg'])
 	api.fetchCallerScope.mockResolvedValue({ scope: 1 })

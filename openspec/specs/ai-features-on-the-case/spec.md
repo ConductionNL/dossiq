@@ -58,11 +58,13 @@ a second answer, and a functionaris gegevensbescherming given two has none.
 - **THEN** the provider and its residency SHALL be shown beside that feature
 
 #### Scenario: dossiq offers no provider choice
+@e2e exclude covered by tests/Unit/Service/Ai/CaseTypeAiFeaturesDeclarationTest.php::testTheCaseTypeCarriesNoProviderModelOrResidency (phpunit)
 
 - **WHEN** the case type declaration is inspected
 - **THEN** it SHALL carry no provider, model or residency property
 
 #### Scenario: Without hermiq, the features read unavailable rather than local
+@e2e exclude covered by tests/Unit/Service/Assistant/HermiqAiFeatureClientTest.php::testAnAbsentHermiqIsAnsweredWithoutARequestAndNeverAsLocal (phpunit)
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** the case type's AI features are read
@@ -107,6 +109,7 @@ near-duplicates listed beside it. dossiq SHALL NOT score similarity itself.
 What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
 
 #### Scenario: Two hundred reports read as one item with a count
+@e2e exclude covered by tests/Unit/Service/Queue/ReportGroupFoldTest.php::testTwoHundredReportsReadAsOneItemWithACount (phpunit)
 @e2e tests/e2e/ai-features-on-the-case.spec.ts
 
 - **GIVEN** two hundred reports hermiq answers as one group
@@ -130,12 +133,14 @@ What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
   should look at
 
 #### Scenario: Grouping does not reduce the confirmations owed
+@e2e exclude covered by tests/Unit/Service/Ai/ReportGroupingConsumerTest.php::testGroupingDoesNotReduceTheConfirmationsOwed (phpunit)
 
 - **GIVEN** two hundred reports collapsed into one group
 - **WHEN** the confirmations of receipt owed are counted
 - **THEN** two hundred SHALL be owed, one per report
 
 #### Scenario: dossiq holds no similarity scoring of its own
+@e2e exclude covered by tests/Unit/Service/Ai/ReportGroupingConsumerTest.php::testDossiqHoldsNoSimilarityScoringOfItsOwn + ::testTheDuplicateCheckIsUntouched (phpunit)
 
 - **WHEN** dossiq is inspected for text-similarity scoring beside hermiq's grouping
 - **THEN** none SHALL exist, and the duplicate check for one person filing twice
@@ -167,6 +172,7 @@ from the municipality's own list.
 - **THEN** it SHALL be refused, and no case SHALL be created
 
 #### Scenario: The request catalogue is the case types declared for intake
+@e2e exclude covered by tests/Unit/Service/Intake/RequestCatalogueTest.php::testOnlyPublishedCaseTypesDeclaredForIntakeAreOffered (phpunit)
 
 - **GIVEN** published case types, some of which place an AI feature on the
   `intake` surface
@@ -176,6 +182,7 @@ from the municipality's own list.
   not configured on a case type
 
 #### Scenario: Only the create tool is annotated for intake
+@e2e exclude covered by tests/Unit/Mcp/DossiqScannableServicesTest.php::testOnlyTheCreateToolCarriesTheIntakeMark (phpunit)
 
 - **WHEN** the tool catalogue is read
 - **THEN** exactly the create-only tool SHALL carry the intake annotation, and no

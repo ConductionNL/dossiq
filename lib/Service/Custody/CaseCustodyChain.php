@@ -69,6 +69,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	public const PAGE_SIZE = 200;
 
 	/**
+	 * Write scope that respects the caller's write rules.
+	 */
+	private const SCOPE_SCOPED = 'scoped';
+
+	/**
+	 * Write scope that writes past the caller's write rules.
+	 */
+	private const SCOPE_UNSCOPED = 'unscoped';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
@@ -151,11 +161,15 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		$moment = $this->moment(candidate: $move->movedAt);
 		$previous = $this->openHoldingFor(caseId: $caseId);
 		$sequence = $this->sequenceAfter(previous: $previous);
+		$writeScope = self::SCOPE_SCOPED;
+		if ($move->pastWriteRules === true) {
+			$writeScope = self::SCOPE_UNSCOPED;
+		}
 
-		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null, pastWriteRules: $move->pastWriteRules);
+		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null, writeScope: $writeScope);
 
 		if ($previous !== null) {
-			$this->close(holding: $previous, closedAt: $moment, pastWriteRules: $move->pastWriteRules);
+			$this->close(holding: $previous, closedAt: $moment, writeScope: $writeScope);
 		}
 
 		$this->logMove(move: $move, sequence: $sequence);
@@ -371,11 +385,11 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding as it was read.
 	 * @param string               $closedAt       The closing moment in ISO 8601.
-	 * @param bool                 $pastWriteRules Whether to write past the caller's write rules.
+	 * @param string               $writeScope     SCOPE_UNSCOPED writes past the caller's write rules, SCOPE_SCOPED respects them.
 	 *
 	 * @return void
 	 */
-	private function close(array $holding, string $closedAt, bool $pastWriteRules = false): void {
+	private function close(array $holding, string $closedAt, string $writeScope = self::SCOPE_SCOPED): void {
 		$uuid = trim((string)($holding['id'] ?? ($holding['uuid'] ?? '')));
 		if ($uuid === '') {
 			$this->logger->error(
@@ -393,7 +407,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		$holding['organisationUnit'] = trim((string)($holding['organisationUnit'] ?? ''));
 
 		try {
-			$this->write(holding: $holding, uuid: $uuid, pastWriteRules: $pastWriteRules);
+			$this->write(holding: $holding, uuid: $uuid, writeScope: $writeScope);
 		} catch (RefusedException $e) {
 			// The next holding is already open, so the case is held by
 			// somebody. Two open holdings is the recoverable half of the pair;
@@ -410,16 +424,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding.
 	 * @param string|null          $uuid    The uuid to update, or null to create.
-	 * @param bool                 $pastWriteRules Whether to write past the caller's write rules.
+	 * @param string               $writeScope     SCOPE_UNSCOPED writes past the caller's write rules, SCOPE_SCOPED respects them.
 	 *
 	 * @return array<string, mixed> The stored holding.
 	 *
 	 * @throws RefusedException When it could not be stored.
 	 */
-	private function write(array $holding, ?string $uuid, bool $pastWriteRules = false): array {
+	private function write(array $holding, ?string $uuid, string $writeScope = self::SCOPE_SCOPED): array {
 		return $this->stored(
 			holding: $holding,
-			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid, pastWriteRules: $pastWriteRules)
+			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid, writeScope: $writeScope)
 		);
 	}//end write()
 
@@ -490,16 +504,16 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @param array<string, mixed> $holding The holding, without its identifiers.
 	 * @param string|null          $uuid    The uuid to update, or null to create.
-	 * @param bool                 $pastWriteRules Whether to write past the caller's write rules.
+	 * @param string               $writeScope     SCOPE_UNSCOPED writes past the caller's write rules, SCOPE_SCOPED respects them.
 	 *
 	 * @return array<string, mixed>|null The stored holding, or null when nothing was stored.
 	 *
 	 * @throws Throwable When the register is unavailable or refuses the write.
 	 */
-	private function saveHolding(array $holding, ?string $uuid, bool $pastWriteRules = false): ?array {
+	private function saveHolding(array $holding, ?string $uuid, string $writeScope = self::SCOPE_SCOPED): ?array {
 		[$objectService, $register] = $this->dossierRegister()->context();
 
-		if ($pastWriteRules === true) {
+		if ($writeScope === self::SCOPE_UNSCOPED) {
 			return $this->saveObjectAsArrayUnscoped(
 				objectService: $objectService,
 				register: $register,

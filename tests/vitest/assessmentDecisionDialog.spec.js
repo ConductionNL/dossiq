@@ -58,7 +58,13 @@ const ASSESSED = [
  * @param {Array<object>|Error} answers.assessed The stored assessments, or the failure.
  * @return {Promise<{wrapper: object, axios: object}>} The mounted dialog and the axios double.
  */
-async function mountDialog({ outstanding = [], assessed = ASSESSED, letter = null, kase = null, statusTypes = null } = {}) {
+async function mountDialog({
+	outstanding = [],
+	assessed = ASSESSED,
+	letter = null,
+	kase = null,
+	statusTypes = null,
+} = {}) {
 	const axios = (await import('@nextcloud/axios')).default
 	axios.get.mockImplementation((url, config) => {
 		if (String(url).includes('/document-assessments/outstanding')) {
@@ -78,7 +84,11 @@ async function mountDialog({ outstanding = [], assessed = ASSESSED, letter = nul
 				? Promise.reject(assessed)
 				: Promise.resolve({ data: { results: assessed } })
 		}
-		if (String(url).includes(`/apps/dossiq/api/cases/${CASE_ID}/letters/decision`)) {
+		if (
+			String(url).includes(
+				`/apps/dossiq/api/cases/${CASE_ID}/letters/decision`,
+			)
+		) {
 			if (letter instanceof Error) {
 				return Promise.reject(letter)
 			}
@@ -89,10 +99,20 @@ async function mountDialog({ outstanding = [], assessed = ASSESSED, letter = nul
 				},
 			})
 		}
-		if (kase && String(url).includes(`/apps/openregister/api/objects/dossiq/case/${CASE_ID}`)) {
+		if (
+			kase
+			&& String(url).includes(
+				`/apps/openregister/api/objects/dossiq/case/${CASE_ID}`,
+			)
+		) {
 			return Promise.resolve({ data: kase })
 		}
-		if (statusTypes && String(url).includes(`/apps/dossiq/api/case-types/${kase?.caseType}/blueprint`)) {
+		if (
+			statusTypes
+			&& String(url).includes(
+				`/apps/dossiq/api/case-types/${kase?.caseType}/blueprint`,
+			)
+		) {
 			return Promise.resolve({ data: { statusTypes } })
 		}
 		return Promise.reject(new Error('unexpected GET ' + url))
@@ -108,7 +128,8 @@ async function mountDialog({ outstanding = [], assessed = ASSESSED, letter = nul
 				GenerateDocumentDialog: true,
 				NcNoteCard: {
 					props: ['type', 'heading', 'showAlert'],
-					template: '<div :data-type="type" :data-heading="heading" :data-alert="String(showAlert)"><slot /></div>',
+					template:
+						'<div :data-type="type" :data-heading="heading" :data-alert="String(showAlert)"><slot /></div>',
 				},
 				NcButton: {
 					props: ['disabled'],
@@ -156,7 +177,12 @@ describe('AssessmentDecisionDialog', () => {
 
 	it('says which step the case moves to, from the case type\'s statuses (board: "De zaak gaat naar stap 3, besluit.")', async () => {
 		const { wrapper } = await mountDialog({
-			kase: { id: CASE_ID, identifier: '2026-0082', caseType: 'ct-woo', status: 'st-2' },
+			kase: {
+				id: CASE_ID,
+				identifier: '2026-0082',
+				caseType: 'ct-woo',
+				status: 'st-2',
+			},
 			statusTypes: [
 				{ id: 'st-3', name: 'Besluit', order: 3 },
 				{ id: 'st-1', name: 'Ontvangen', order: 1 },
@@ -165,30 +191,47 @@ describe('AssessmentDecisionDialog', () => {
 			],
 		})
 
-		expect(wrapper.vm.subtitle).toBe('The case moves to step 3, besluit. The decision is built from the %n assessed documents.')
+		expect(wrapper.vm.subtitle).toBe(
+			'The case moves to step 3, besluit. The decision is built from the %n assessed documents.',
+		)
 	})
 
 	it('keeps the subtitle as it was when the step cannot be read', async () => {
 		const { wrapper } = await mountDialog({
-			kase: { id: CASE_ID, identifier: '2026-0082', caseType: 'ct-woo', status: 'st-2' },
+			kase: {
+				id: CASE_ID,
+				identifier: '2026-0082',
+				caseType: 'ct-woo',
+				status: 'st-2',
+			},
 		})
 
-		expect(wrapper.vm.subtitle).toBe('The decision is built from the %n assessed documents.')
+		expect(wrapper.vm.subtitle).toBe(
+			'The decision is built from the %n assessed documents.',
+		)
 	})
 
 	it('points to decidiq for a decision by the board or the mayor, only where decidiq is installed', async () => {
 		globalThis.OC = { appswebroots: {} }
 		const without = (await mountDialog()).wrapper
-		expect(without.find('[data-testid="assessment-decision-aside"]').exists()).toBe(false)
+		expect(
+			without.find('[data-testid="assessment-decision-aside"]').exists(),
+		).toBe(false)
 
 		globalThis.OC = { appswebroots: { decidesk: '/apps/decidesk' } }
 		const withApp = (await mountDialog()).wrapper
-		expect(withApp.find('[data-testid="assessment-decision-aside"]').text()).toBe(
+		expect(
+			withApp.find('[data-testid="assessment-decision-aside"]').text(),
+		).toBe(
 			'Does the board or the mayor decide? Then you make a proposal in decidiq, on the Decisions tab (Make proposal). The decision then arrives on this case by itself.',
 		)
 
 		globalThis.OC = { appswebroots: { decidiq: '/apps/decidiq' } }
-		expect((await mountDialog()).wrapper.find('[data-testid="assessment-decision-aside"]').exists()).toBe(true)
+		expect(
+			(await mountDialog()).wrapper
+				.find('[data-testid="assessment-decision-aside"]')
+				.exists(),
+		).toBe(true)
 		delete globalThis.OC
 	})
 
@@ -293,15 +336,27 @@ describe('AssessmentDecisionDialog', () => {
 		)
 	})
 
-	it('shows the case\'s letter and records the decision with it', async () => {
+	it("shows the case's letter and records the decision with it", async () => {
 		const { wrapper, axios } = await mountDialog({
-			letter: { id: 'io-9', title: 'Besluit Woo-verzoek.docx', creatiedatum: '2026-10-28' },
+			letter: {
+				id: 'io-9',
+				title: 'Besluit Woo-verzoek.docx',
+				creatiedatum: '2026-10-28',
+			},
 		})
 		axios.post.mockResolvedValue({ data: { decisionId: 'dec-1' } })
 
-		expect(wrapper.find('[data-testid="assessment-decision-letter-title"]').text()).toBe('Besluit Woo-verzoek.docx')
-		expect(wrapper.find('[data-testid="assessment-decision-letter-other"]').exists()).toBe(true)
-		await wrapper.find('[data-testid="assessment-decision-save"]').trigger('click')
+		expect(
+			wrapper.find('[data-testid="assessment-decision-letter-title"]').text(),
+		).toBe('Besluit Woo-verzoek.docx')
+		expect(
+			wrapper
+				.find('[data-testid="assessment-decision-letter-other"]')
+				.exists(),
+		).toBe(true)
+		await wrapper
+			.find('[data-testid="assessment-decision-save"]')
+			.trigger('click')
 		await flushPromises()
 
 		expect(axios.post.mock.calls[0][1]).toEqual({ decision: {}, letter: 'io-9' })
@@ -310,8 +365,14 @@ describe('AssessmentDecisionDialog', () => {
 	it('says the letter could not be read instead of hiding the row', async () => {
 		const { wrapper } = await mountDialog({ letter: new Error('404') })
 
-		expect(wrapper.find('[data-testid="assessment-decision-letter"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="assessment-decision-letter-unread"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="assessment-decision-letter"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find('[data-testid="assessment-decision-letter-unread"]')
+				.exists(),
+		).toBe(true)
 	})
 
 	it('offers to draft the letter when the case has none', async () => {
@@ -319,15 +380,25 @@ describe('AssessmentDecisionDialog', () => {
 		axios.post.mockResolvedValue({
 			data: {
 				declaration: { title: 'Woo-besluit', documentType: 'Besluit' },
-				document: { id: 'io-10', title: 'Woo-besluit.docx', creatiedatum: '2026-10-28' },
+				document: {
+					id: 'io-10',
+					title: 'Woo-besluit.docx',
+					creatiedatum: '2026-10-28',
+				},
 			},
 		})
 
-		await wrapper.find('[data-testid="assessment-decision-letter-draft"]').trigger('click')
+		await wrapper
+			.find('[data-testid="assessment-decision-letter-draft"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(axios.post.mock.calls[0][0]).toContain(`/apps/dossiq/api/cases/${CASE_ID}/letters/decision`)
-		expect(wrapper.find('[data-testid="assessment-decision-letter-title"]').text()).toBe('Woo-besluit.docx')
+		expect(axios.post.mock.calls[0][0]).toContain(
+			`/apps/dossiq/api/cases/${CASE_ID}/letters/decision`,
+		)
+		expect(
+			wrapper.find('[data-testid="assessment-decision-letter-title"]').text(),
+		).toBe('Woo-besluit.docx')
 	})
 
 	it('posts an empty decision when no summary is given, so the server writes its own', async () => {

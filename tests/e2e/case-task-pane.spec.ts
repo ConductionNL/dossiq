@@ -422,7 +422,9 @@ test.describe('Case detail — the task pane', () => {
 
 		const before = new URL(page.url()).pathname
 		const answer = page.waitForResponse(
-			(res) => /\/api\/case-tasks\/[^/]+\/complete/.test(res.url()) && res.request().method() === 'POST',
+			(res) =>
+				/\/api\/case-tasks\/[^/]+\/complete/.test(res.url())
+				&& res.request().method() === 'POST',
 		)
 		await panel.locator(COMPLETE_BUTTON).click()
 
@@ -434,7 +436,11 @@ test.describe('Case detail — the task pane', () => {
 		const notice = (await completion.json())?.notice
 		expect(notice?.variant).toBe('success')
 		expect(notice?.role).toBe('status')
-		expect(notice?.title).toMatch(new RegExp(`^(Task|Taak) ${completeFirstTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (completed|afgerond)\\.$`))
+		expect(notice?.title).toMatch(
+			new RegExp(
+				`^(Task|Taak) ${completeFirstTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (completed|afgerond)\\.$`,
+			),
+		)
 
 		// The confirmation names the task that was finished. Without it the
 		// press is indistinguishable from a press that did nothing.

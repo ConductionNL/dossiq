@@ -9,7 +9,11 @@
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
-import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as n,
+	translate as t,
+} from '@nextcloud/l10n'
 import { SEARCH_INDEX_COMMAND } from '../services/searchIndexApi.js'
 
 /**
@@ -37,7 +41,10 @@ export function lastRunText(lastRun) {
 	if (Number.isNaN(when.getTime())) {
 		return String(lastRun)
 	}
-	return when.toLocaleString(getCanonicalLocale(), { dateStyle: 'long', timeStyle: 'short' })
+	return when.toLocaleString(getCanonicalLocale(), {
+		dateStyle: 'long',
+		timeStyle: 'short',
+	})
 }
 
 /**
@@ -71,10 +78,22 @@ export function durationText(seconds) {
 export function indexedText(indexed) {
 	const parts = []
 	if (hasCount(indexed, 'case')) {
-		parts.push(n('dossiq', '{count} case', '{count} cases', Number(indexed.case), { count: formatCount(indexed.case) }))
+		parts.push(
+			n('dossiq', '{count} case', '{count} cases', Number(indexed.case), {
+				count: formatCount(indexed.case),
+			}),
+		)
 	}
 	if (hasCount(indexed, 'document')) {
-		parts.push(n('dossiq', '{count} document', '{count} documents', Number(indexed.document), { count: formatCount(indexed.document) }))
+		parts.push(
+			n(
+				'dossiq',
+				'{count} document',
+				'{count} documents',
+				Number(indexed.document),
+				{ count: formatCount(indexed.document) },
+			),
+		)
 	}
 	return parts.length > 0 ? parts.join(', ') : t('dossiq', 'nothing yet')
 }
@@ -101,13 +120,25 @@ function hasCount(indexed, kind) {
 export function runFacts(status) {
 	const ran = Boolean(status.lastRun)
 	return [
-		{ label: t('dossiq', 'Latest run'), value: lastRunText(status.lastRun), muted: false, strong: true },
+		{
+			label: t('dossiq', 'Latest run'),
+			value: lastRunText(status.lastRun),
+			muted: false,
+			strong: true,
+		},
 		{
 			label: t('dossiq', 'Duration'),
-			value: status.lastRunSeconds === null ? t('dossiq', 'no run yet') : durationText(status.lastRunSeconds),
+			value:
+				status.lastRunSeconds === null
+					? t('dossiq', 'no run yet')
+					: durationText(status.lastRunSeconds),
 			muted: status.lastRunSeconds === null,
 		},
-		{ label: t('dossiq', 'Indexed'), value: indexedText(ran ? status.indexed : null), muted: !ran || !status.indexed },
+		{
+			label: t('dossiq', 'Indexed'),
+			value: indexedText(ran ? status.indexed : null),
+			muted: !ran || !status.indexed,
+		},
 	]
 }
 
@@ -124,21 +155,33 @@ export function runFacts(status) {
 export function indexRowFacts(status) {
 	const rows = []
 	if (status.rowsInTables !== null) {
-		rows.push({ label: t('dossiq', 'Rows in the tables'), value: formatCount(status.rowsInTables) })
+		rows.push({
+			label: t('dossiq', 'Rows in the tables'),
+			value: formatCount(status.rowsInTables),
+		})
 	}
 	if (status.rowsInIndex !== null) {
-		rows.push({ label: t('dossiq', 'Rows in the index'), value: formatCount(status.rowsInIndex) })
+		rows.push({
+			label: t('dossiq', 'Rows in the index'),
+			value: formatCount(status.rowsInIndex),
+		})
 	}
 	const lastRun = lastRunText(status.lastRun)
 	rows.push({
 		label: t('dossiq', 'Latest run'),
-		value: status.lastRunSeconds === null ? lastRun : `${lastRun} · ${durationText(status.lastRunSeconds)}`,
+		value:
+			status.lastRunSeconds === null
+				? lastRun
+				: `${lastRun} · ${durationText(status.lastRunSeconds)}`,
 	})
 	rows.push({
 		label: t('dossiq', 'Rebuild with'),
 		value: `${SEARCH_INDEX_COMMAND} rebuild`,
 		code: true,
-		hint: t('dossiq', 'With snapshot, restore and status as the other verbs of the same command.'),
+		hint: t(
+			'dossiq',
+			'With snapshot, restore and status as the other verbs of the same command.',
+		),
 	})
 	return rows
 }

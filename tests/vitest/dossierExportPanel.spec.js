@@ -37,7 +37,9 @@ function control(name) {
 	})
 }
 
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcEmptyContent: control('NcEmptyContent'),
 	NcLoadingIcon: control('NcLoadingIcon'),

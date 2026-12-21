@@ -38,7 +38,10 @@ export function mapLayerDefinition(layer) {
 		return { type: 'tile', url: arcgisTileUrl(url), options }
 	}
 
-	return namedLayerDefinition({ kind, url, options }, trimmedString(layer.layerName))
+	return namedLayerDefinition(
+		{ kind, url, options },
+		trimmedString(layer.layerName),
+	)
 }
 
 /**
@@ -56,7 +59,12 @@ function namedLayerDefinition(layer, layerName) {
 	return {
 		type: layer.kind,
 		url: layer.url,
-		options: { ...layer.options, layers: layerName, format: 'image/png', transparent: true },
+		options: {
+			...layer.options,
+			layers: layerName,
+			format: 'image/png',
+			transparent: true,
+		},
 	}
 }
 

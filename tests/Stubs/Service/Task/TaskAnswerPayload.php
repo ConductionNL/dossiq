@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Task;
  * The submitted answer fields and the references to files already stored for
  * one completion; both absent for a plain completion.
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class TaskAnswerPayload {
 

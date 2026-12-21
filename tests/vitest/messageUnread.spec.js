@@ -29,7 +29,9 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+function read(file) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+}
 const manifest = read('manifest.json')
 const simpleLayout = read('menu-layout.simple.json')
 const iconsSource = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
@@ -47,7 +49,11 @@ function messageLists(node, id, found = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => messageLists(child, id, found))
 	} else if (node && typeof node === 'object') {
-		if (node.id === id && node.type === 'object-list' && node.content?.schema === 'contactmoment') {
+		if (
+			node.id === id
+			&& node.type === 'object-list'
+			&& node.content?.schema === 'contactmoment'
+		) {
 			found.push(node)
 		}
 		Object.values(node).forEach((child) => messageLists(child, id, found))
@@ -55,7 +61,8 @@ function messageLists(node, id, found = []) {
 	return found
 }
 
-const URL = '/index.php/apps/openregister/api/objects/dossiq/contactmoment/msg-3/read-state'
+const URL =
+	'/index.php/apps/openregister/api/objects/dossiq/contactmoment/msg-3/read-state'
 
 describe('the message lists offer both marks', () => {
 	it.each([
@@ -63,12 +70,25 @@ describe('the message lists offer both marks', () => {
 		['manifest.json', 'contact-moments', 2],
 		['menu-layout.simple.json', 'case-contact-moments-card', 1],
 	])('%s %s', (file, id, count) => {
-		const lists = messageLists(file === 'manifest.json' ? manifest : simpleLayout, id)
+		const lists = messageLists(
+			file === 'manifest.json' ? manifest : simpleLayout,
+			id,
+		)
 		expect(lists).toHaveLength(count)
 		for (const list of lists) {
-			const byId = Object.fromEntries(list.content.rowActions.map((a) => [a.id, a]))
-			expect(byId['mark-unread']).toMatchObject({ type: 'handler', handler: 'markMessageUnread', icon: 'EmailMarkAsUnread' })
-			expect(byId['mark-read']).toMatchObject({ type: 'handler', handler: 'markMessageRead', icon: 'EmailOpenOutline' })
+			const byId = Object.fromEntries(
+				list.content.rowActions.map((a) => [a.id, a]),
+			)
+			expect(byId['mark-unread']).toMatchObject({
+				type: 'handler',
+				handler: 'markMessageUnread',
+				icon: 'EmailMarkAsUnread',
+			})
+			expect(byId['mark-read']).toMatchObject({
+				type: 'handler',
+				handler: 'markMessageRead',
+				icon: 'EmailOpenOutline',
+			})
 		}
 	})
 
@@ -76,9 +96,15 @@ describe('the message lists offer both marks', () => {
 		for (const icon of ['EmailMarkAsUnread', 'EmailOpenOutline']) {
 			expect(iconsSource).toMatch(new RegExp(`\\n\\t${icon},\\n`))
 		}
-		expect(registrySource).toContain("import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'")
-		expect(registrySource).toMatch(/\n\tmarkMessageRead: \{\n\t\tkind: 'handler',\n\t\thandler: markMessageRead,\n/)
-		expect(registrySource).toMatch(/\n\tmarkMessageUnread: \{\n\t\tkind: 'handler',\n\t\thandler: markMessageUnread,\n/)
+		expect(registrySource).toContain(
+			"import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'",
+		)
+		expect(registrySource).toMatch(
+			/\n\tmarkMessageRead: \{\n\t\tkind: 'handler',\n\t\thandler: markMessageRead,\n/,
+		)
+		expect(registrySource).toMatch(
+			/\n\tmarkMessageUnread: \{\n\t\tkind: 'handler',\n\t\thandler: markMessageUnread,\n/,
+		)
 	})
 })
 
@@ -97,7 +123,9 @@ describe('the handlers write the message read state and nowhere else', () => {
 
 		expect(axios.delete).toHaveBeenCalledTimes(1)
 		expect(axios.delete.mock.calls[0][0]).toBe(URL)
-		expect(mockShowSuccess).toHaveBeenCalledWith('You will see this message as unread again.')
+		expect(mockShowSuccess).toHaveBeenCalledWith(
+			'You will see this message as unread again.',
+		)
 	})
 
 	it('takes the row from the argument itself when its item is no row, and skips arguments that are no object', async () => {
@@ -110,14 +138,18 @@ describe('the handlers write the message read state and nowhere else', () => {
 	})
 
 	it('marks a message read with a PUT carrying no sub-resource', async () => {
-		axios.put.mockResolvedValue({ data: { unread: false, notificationsCleared: 1 } })
+		axios.put.mockResolvedValue({
+			data: { unread: false, notificationsCleared: 1 },
+		})
 
 		await markMessageRead({ id: 'msg-3' })
 
 		expect(axios.put).toHaveBeenCalledTimes(1)
 		expect(axios.put.mock.calls[0][0]).toBe(URL)
 		expect(axios.put.mock.calls[0][1]).toEqual({})
-		expect(mockShowSuccess).toHaveBeenCalledWith('You have marked this message read.')
+		expect(mockShowSuccess).toHaveBeenCalledWith(
+			'You have marked this message read.',
+		)
 	})
 
 	it('reads the id off the metadata when the row carries no plain one', async () => {
@@ -137,7 +169,9 @@ describe('the handlers write the message read state and nowhere else', () => {
 	})
 
 	it('shows the refusal OpenRegister gave', async () => {
-		axios.put.mockRejectedValue({ response: { data: { message: 'Not allowed' } } })
+		axios.put.mockRejectedValue({
+			response: { data: { message: 'Not allowed' } },
+		})
 
 		await markMessageRead({ item: { id: 'msg-3' } })
 

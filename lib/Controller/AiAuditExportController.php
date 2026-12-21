@@ -252,10 +252,10 @@ class AiAuditExportController extends Controller {
 			return '';
 		}
 
-		fputcsv($handle, self::CSV_COLUMNS);
+		fputcsv($handle, self::CSV_COLUMNS, ',', '"', '');
 
 		foreach ($entries as $entry) {
-			fputcsv($handle, $this->csvRow(entry: $entry));
+			fputcsv($handle, $this->csvRow(entry: $entry), ',', '"', '');
 		}
 
 		rewind($handle);

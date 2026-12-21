@@ -64,16 +64,25 @@ test.describe('REQ-CM-07: dates on the status timeline', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-07b-status-timeline-with-dates
-	test('each passed status shows the date it was reached, a later one shows none', async ({ page }) => {
-		const id = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Tijdlijn met data`,
-			caseType: sm.caseTypeId,
-			status: sm.statusInProgress,
-		}))
+	test('each passed status shows the date it was reached, a later one shows none', async ({
+		page,
+	}) => {
+		const id = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Tijdlijn met data`,
+				caseType: sm.caseTypeId,
+				status: sm.statusInProgress,
+			}),
+		)
 		const widget = await openTimeline(page, id)
 		const stages = widget.getByRole('listitem')
 		// Today as the strip writes it (`Dec 13`): both moves happened today.
-		const today = await page.evaluate(() => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))
+		const today = await page.evaluate(() =>
+			new Date().toLocaleDateString('en-US', {
+				month: 'short',
+				day: 'numeric',
+			}),
+		)
 
 		// THEN the passed status carries the date it was reached, under its node.
 		await expect(stages.nth(0)).toContainText(today, { timeout: 30_000 })
@@ -84,6 +93,8 @@ test.describe('REQ-CM-07: dates on the status timeline', () => {
 		await expect(stages.nth(1)).toContainText(`since ${today}`)
 		// AND the status not reached yet carries no date at all.
 		await expect(stages.nth(2)).not.toContainText(today)
-		await expect(stages.nth(2)).not.toContainText(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/)
+		await expect(stages.nth(2)).not.toContainText(
+			/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/,
+		)
 	})
 })

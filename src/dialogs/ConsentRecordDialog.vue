@@ -35,7 +35,9 @@
 				v-model="parties"
 				data-testid="consent-record-party"
 				:label="t('dossiq', 'Sharing with (party)')"
-				:helperText="t('dossiq', 'Separate several parties with a comma.')" />
+				:helperText="
+					t('dossiq', 'Separate several parties with a comma.')
+				" />
 			<NcTextField
 				v-model="purpose"
 				data-testid="consent-record-purpose"
@@ -50,10 +52,7 @@
 				data-testid="consent-record-until"
 				type="date"
 				:label="t('dossiq', 'Valid until (optional)')" />
-			<p
-				v-if="problem === 'until'"
-				class="consent-record__error"
-				role="alert">
+			<p v-if="problem === 'until'" class="consent-record__error" role="alert">
 				{{ t('dossiq', 'The end date lies before the start date.') }}
 			</p>
 			<p
@@ -132,7 +131,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		targetCaseId() {
-			const passed = this.caseId && !this.caseId.startsWith('@') ? this.caseId : ''
+			const passed =
+				this.caseId && !this.caseId.startsWith('@') ? this.caseId : ''
 			return passed || String(this.$route?.params?.id ?? '')
 		},
 
@@ -164,7 +164,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		canConfirm() {
-			return this.busy === false && this.targetCaseId !== '' && this.problem === ''
+			return (
+				this.busy === false
+				&& this.targetCaseId !== ''
+				&& this.problem === ''
+			)
 		},
 	},
 
@@ -186,13 +190,16 @@ export default {
 			this.error = ''
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/objects/${CONSENT_REGISTER}/${CONSENT_SCHEMA}`),
+					generateUrl(
+						`/apps/openregister/api/objects/${CONSENT_REGISTER}/${CONSENT_SCHEMA}`,
+					),
 					consentPayload(this.form, this.targetCaseId),
 				)
 				emit(PAGE_REFRESH)
 				this.$emit('close')
 			} catch (e) {
-				this.error = e?.response?.data?.message
+				this.error =
+					e?.response?.data?.message
 					|| e?.response?.data?.error
 					|| t('dossiq', 'The consent could not be recorded.')
 			} finally {

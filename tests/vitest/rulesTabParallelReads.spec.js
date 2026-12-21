@@ -28,9 +28,17 @@ function held(name, answer) {
 	return new Promise((resolve) => pending.push(() => resolve(answer)))
 }
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: (url) => held(url, { data: url.endsWith('/rules') ? { rules: [] } : {} }), post: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: {
+		get: (url) =>
+			held(url, { data: url.endsWith('/rules') ? { rules: [] } : {} }),
+		post: vi.fn(),
+	},
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: {} }) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({ config: {} }),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => ({
 		fetchObject: (type) => held(`object:${type}`, { id: 'type-1', rules: [] }),
@@ -39,9 +47,12 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	}),
 }))
 function stub(name) {
-	return defineComponent({ name, render() {
-		return h('div', { class: name }, this.$slots.default?.() ?? [])
-	} })
+	return defineComponent({
+		name,
+		render() {
+			return h('div', { class: name }, this.$slots.default?.() ?? [])
+		},
+	})
 }
 vi.mock('@nextcloud/vue', () => ({
 	NcActionButton: stub('NcActionButton'),
@@ -55,19 +66,25 @@ vi.mock('@nextcloud/vue', () => ({
 
 describe('the Rules tab reads side by side', () => {
 	it('asks the vocabulary, the schema, the rules, the case type and its catalogue before any answer', async () => {
-		const { default: RulesTab } = await import('../../src/views/settings/tabs/RulesTab.vue')
-		const w = mount(RulesTab, { props: { caseTypeId: 'type-1' }, global: { mocks: { t: (_app, text) => text } } })
+		const { default: RulesTab } =
+			await import('../../src/views/settings/tabs/RulesTab.vue')
+		const w = mount(RulesTab, {
+			props: { caseTypeId: 'type-1' },
+			global: { mocks: { t: (_app, text) => text } },
+		})
 		await flushPromises()
-		expect(started).toEqual(expect.arrayContaining([
-			'/apps/openregister/api/rules/vocabulary',
-			'/apps/openregister/api/schemas/case',
-			'/apps/openregister/api/schemas/case/rules',
-			'object:caseType',
-			'/apps/dossiq/api/case-types/type-1/blueprint',
-			'list:documentType',
-			'list:emailTemplate',
-			'list:roleType',
-		]))
+		expect(started).toEqual(
+			expect.arrayContaining([
+				'/apps/openregister/api/rules/vocabulary',
+				'/apps/openregister/api/schemas/case',
+				'/apps/openregister/api/schemas/case/rules',
+				'object:caseType',
+				'/apps/dossiq/api/case-types/type-1/blueprint',
+				'list:documentType',
+				'list:emailTemplate',
+				'list:roleType',
+			]),
+		)
 		while (pending.length > 0) {
 			pending.splice(0).forEach((answer) => answer())
 			await flushPromises()

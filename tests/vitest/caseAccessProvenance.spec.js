@@ -64,7 +64,13 @@ const questionSource = fs.readFileSync(
 )
 const handleDeclaration = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'lib', 'Settings', 'register.d', '99-case-handle-and-posture.json'),
+		path.join(
+			ROOT,
+			'lib',
+			'Settings',
+			'register.d',
+			'99-case-handle-and-posture.json',
+		),
 		'utf8',
 	),
 ).components.schemas.case
@@ -254,14 +260,20 @@ describe('the write does not widen on the way down', () => {
 		expect(handleDeclaration.authorization.handle).toEqual([
 			{ group: 'authenticated', match: { assignee: '$userId' } },
 		])
-		expect(handleDeclaration.configuration['x-openregister-action']).toHaveProperty('handle')
+		expect(
+			handleDeclaration.configuration['x-openregister-action'],
+		).toHaveProperty('handle')
 
 		const assertHandle = questionSource.slice(
 			questionSource.indexOf('public function assertAllowsHandle'),
 			questionSource.indexOf('private function asks'),
 		)
-		expect(assertHandle, 'the gate asks the handle verb').toContain('allowsHandle(')
+		expect(assertHandle, 'the gate asks the handle verb').toContain(
+			'allowsHandle(',
+		)
 		expect(assertHandle).not.toContain('allowsRead(')
-		expect(questionSource).toMatch(/function allowsHandle[\s\S]*?action: self::HANDLE/)
+		expect(questionSource).toMatch(
+			/function allowsHandle[\s\S]*?action: self::HANDLE/,
+		)
 	})
 })

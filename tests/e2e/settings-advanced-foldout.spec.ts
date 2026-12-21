@@ -63,7 +63,9 @@ test.describe('the Advanced foldout for an administrator', () => {
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
-		const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		const current = await api.get(SETTINGS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		const body = await current.json()
 		menuBefore = String((body.config ?? body).menu_structure ?? '')
 	})
@@ -75,17 +77,24 @@ test.describe('the Advanced foldout for an administrator', () => {
 
 	for (const structure of ['full', 'simple']) {
 		// @e2e settings-navigation::an-administrator-opens-advanced
-		test(`starts with the four configuration entries and has no Catalogue (${structure} menu)`, async ({ page }) => {
+		test(`starts with the four configuration entries and has no Catalogue (${structure} menu)`, async ({
+			page,
+		}) => {
 			await saveMenuStructure(structure)
 			const labels = await openAdvanced(page)
 
-			expect(labels.slice(0, 4), `Advanced lists ${labels.join(' | ')}`).toEqual([
+			expect(
+				labels.slice(0, 4),
+				`Advanced lists ${labels.join(' | ')}`,
+			).toEqual([
 				expect.stringMatching(/^(Case types|Zaaktypen)$/),
 				expect.stringMatching(/^(Attributes|Attributen)$/),
 				expect.stringMatching(/^(Templates|Sjablonen)$/),
 				expect.stringMatching(/^(Object types|Objecttypen)$/),
 			])
-			expect(labels.filter((label) => /^(Catalogue|Catalogus)$/.test(label))).toEqual([])
+			expect(
+				labels.filter((label) => /^(Catalogue|Catalogus)$/.test(label)),
+			).toEqual([])
 		})
 	}
 })

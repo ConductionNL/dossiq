@@ -36,6 +36,7 @@ Dossiq SHALL expose what Shillinq needs to cost cases per taakveld through its O
 - @e2e exclude register contract, read by Shillinq's own tests
 
 #### Scenario: No money sum in dossiq
+@e2e exclude covered by tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testNoRouteServesIv3OrATaakveldList and tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testNoTaakveldListOrIv3ClassUnderLib and tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testTheRegisterHoldsTheCodeAndNoCost (phpunit)
 
 - **GIVEN** the dossiq code and manifest
 - **WHEN** they are searched for an Iv3 or taakveld cost aggregation, a cost field on the case or an Iv3 route

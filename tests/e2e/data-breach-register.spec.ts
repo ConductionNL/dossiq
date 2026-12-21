@@ -27,7 +27,8 @@ import { ensureUser, login, provisioningContext } from './helpers/auth.ts'
 import { unprivilegedRequestOptions } from './helpers/principals.ts'
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/dossiq/avgIncident'
-const EXPORT = '/index.php/apps/openregister/api/v1/objects/dossiq/avgIncident/export'
+const EXPORT =
+	'/index.php/apps/openregister/api/v1/objects/dossiq/avgIncident/export'
 const PRIVACY_GROUP = 'dossiq-privacy'
 const STAFF_GROUP = 'dossiq-medewerkers'
 const PASSWORD = 'Datalek-e2e-2026!'
@@ -47,15 +48,30 @@ test.describe('data breach register', () => {
 		admin = await provisioningContext(playwright, baseURL!)
 		for (const group of [PRIVACY_GROUP, STAFF_GROUP]) {
 			// 102 (already there) is the answer every run after the first gets.
-			await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: group } })
+			await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+				form: { groupid: group },
+			})
 		}
-		for (const [uid, group] of [[OFFICER, PRIVACY_GROUP], [STAFF, STAFF_GROUP]]) {
+		for (const [uid, group] of [
+			[OFFICER, PRIVACY_GROUP],
+			[STAFF, STAFF_GROUP],
+		]) {
 			await ensureUser(admin, '', uid, PASSWORD)
-			const joined = await admin.post(`/ocs/v2.php/cloud/users/${uid}/groups?format=json`, { form: { groupid: group } })
-			expect(joined.ok(), `adding ${uid} to ${group}: ${await joined.text()}`).toBeTruthy()
+			const joined = await admin.post(
+				`/ocs/v2.php/cloud/users/${uid}/groups?format=json`,
+				{ form: { groupid: group } },
+			)
+			expect(
+				joined.ok(),
+				`adding ${uid} to ${group}: ${await joined.text()}`,
+			).toBeTruthy()
 		}
-		officer = await playwright.request.newContext(unprivilegedRequestOptions(baseURL!, OFFICER, PASSWORD))
-		staff = await playwright.request.newContext(unprivilegedRequestOptions(baseURL!, STAFF, PASSWORD))
+		officer = await playwright.request.newContext(
+			unprivilegedRequestOptions(baseURL!, OFFICER, PASSWORD),
+		)
+		staff = await playwright.request.newContext(
+			unprivilegedRequestOptions(baseURL!, STAFF, PASSWORD),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -65,58 +81,98 @@ test.describe('data breach register', () => {
 		for (const uid of [OFFICER, STAFF]) {
 			await admin.delete(`/ocs/v2.php/cloud/users/${uid}?format=json`)
 		}
-		await Promise.all([admin, officer, staff].map((context) => context?.dispose()))
+		await Promise.all(
+			[admin, officer, staff].map((context) => context?.dispose()),
+		)
 	})
 
 	test('a privacy officer records a breach and it gets its DL number', async () => {
 		const res = await officer.post(OBJECTS, {
-			data: { incidentDate: '2026-12-06T10:30:00Z', cause: `Mail met bijlage naar verkeerd adres ${RUN}`, affectedCount: 1 },
+			data: {
+				incidentDate: '2026-12-06T10:30:00Z',
+				cause: `Mail met bijlage naar verkeerd adres ${RUN}`,
+				affectedCount: 1,
+			},
 		})
 		expect(res.ok(), `recording the breach: ${await res.text()}`).toBeTruthy()
 		const breach = await res.json()
 		created.push(String(breach.id ?? breach['@self']?.id))
 
-		expect(breach.identifier, 'OpenRegister numbers the breach from its own counter').toMatch(/^DL-\d{4}-\d{3}$/)
+		expect(
+			breach.identifier,
+			'OpenRegister numbers the breach from its own counter',
+		).toMatch(/^DL-\d{4}-\d{3}$/)
 		expect(breach.status, 'a new breach is being assessed').toBe('assessing')
 	})
 
 	test('the privacy officer exports the register; staff are refused', async () => {
 		const exported = await officer.get(`${EXPORT}?format=csv`)
-		expect(exported.status(), 'Export for the AP is the privacy officer\'s to take').toBe(200)
+		expect(
+			exported.status(),
+			"Export for the AP is the privacy officer's to take",
+		).toBe(200)
 		expect(await exported.text()).toContain(`verkeerd adres ${RUN}`)
 
 		const refused = await staff.get(`${EXPORT}?format=csv`)
-		expect(refused.status(), 'a member of staff does not take the register off the instance').toBe(403)
+		expect(
+			refused.status(),
+			'a member of staff does not take the register off the instance',
+		).toBe(403)
 	})
 
 	test('a member of staff reports a breach but does not read another one', async () => {
 		const reported = await staff.post(OBJECTS, {
-			data: { incidentDate: '2026-12-06T11:00:00Z', cause: `Laptop vermist ${RUN}` },
+			data: {
+				incidentDate: '2026-12-06T11:00:00Z',
+				cause: `Laptop vermist ${RUN}`,
+			},
 		})
-		expect(reported.ok(), `any member of staff can report: ${await reported.text()}`).toBeTruthy()
+		expect(
+			reported.ok(),
+			`any member of staff can report: ${await reported.text()}`,
+		).toBeTruthy()
 		const breach = await reported.json()
 		created.push(String(breach.id ?? breach['@self']?.id))
 
 		const listed = await staff.get(`${OBJECTS}?_limit=50`)
-		const rows: Array<Record<string, unknown>> = listed.ok() ? ((await listed.json()).results ?? []) : []
+		const rows: Array<Record<string, unknown>> = listed.ok()
+			? ((await listed.json()).results ?? [])
+			: []
 		// The reporter keeps reading what they reported (OpenRegister's owner read); the
 		// privacy officer's breach stays out of their sight.
 		expect(
-			rows.some((row) => String(row.cause ?? '') === `Mail met bijlage naar verkeerd adres ${RUN}`),
+			rows.some(
+				(row) =>
+					String(row.cause ?? '')
+					=== `Mail met bijlage naar verkeerd adres ${RUN}`,
+			),
 			'a breach record names how personal data escaped, so staff do not read another one',
 		).toBe(false)
 	})
 
-	test('the page draws the board\'s header', async ({ browser, baseURL }) => {
-		const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	test("the page draws the board's header", async ({ browser, baseURL }) => {
+		const context = await browser.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		})
 		const page = await context.newPage()
 		await login(page, OFFICER, PASSWORD)
 		await page.goto('/index.php/apps/dossiq/settings/avg-incidents')
 
-		await expect(page.getByRole('heading', { name: 'Data breach register' })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: 'Export for the AP' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Report a data breach' })).toBeVisible()
-		await expect(page.getByText(/in the register · only visible to whoever holds the privacy role permission/)).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Data breach register' }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('button', { name: 'Export for the AP' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'Report a data breach' }),
+		).toBeVisible()
+		await expect(
+			page.getByText(
+				/in the register · only visible to whoever holds the privacy role permission/,
+			),
+		).toBeVisible()
 		await context.close()
 	})
 })

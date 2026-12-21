@@ -91,6 +91,7 @@ parent with a surface, and no reason-bearing allowlist entry naming the
 change that surfaces it or the app that reads it.
 
 #### Scenario: A new schema without a surface fails
+@e2e exclude covered by tests/Unit/Architecture/SchemaHasSurfaceTest.php::testAnOrphanInAFixtureRegisterIsFound (phpunit)
 
 - **GIVEN** a register fragment declaring schema `orphan`
 - **WHEN** the test runs
@@ -135,6 +136,7 @@ a site, and when the count exceeds the recorded ceiling. Each entry SHALL
 name its class: `refusal`, `degradation` or `read-miss`.
 
 #### Scenario: A new swallowing catch fails the build
+@e2e exclude covered by tests/Unit/Architecture/ServiceCatchReturnsNullTest.php::testANewSwallowingCatchFailsTheBuild (phpunit)
 
 - **GIVEN** a service method with a new `catch (\Throwable) { return null; }`
 - **WHEN** the structural test runs

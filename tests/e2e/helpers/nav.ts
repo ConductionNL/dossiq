@@ -82,6 +82,31 @@ export function sidebarNav(page: Page) {
 }
 
 /**
+ * Build the Settings foldout's entries, so its links are in the DOM.
+ *
+ * CnAppNav renders the `section: "settings"` entries (Case types, Flows, ...)
+ * only after the foldout is first opened (`settingsListBuilt`); closed, the
+ * list is not in the DOM at all. A reader that looks for those hrefs has to
+ * open it first. Clicking the foldout's own button is what a user does; an app
+ * without a Settings foldout is left alone.
+ *
+ * @param page The page.
+ */
+export async function openSettingsFoldout(page: Page): Promise<void> {
+	const foldout = page.locator('[data-testid="cn-nav-settings"]').first()
+	if ((await foldout.count()) === 0) {
+		return
+	}
+	if ((await foldout.locator('.cn-app-nav__settings-list').count()) > 0) {
+		return
+	}
+	await foldout.locator('button').first().click()
+	await foldout
+		.locator('.cn-app-nav__settings-list')
+		.waitFor({ state: 'attached', timeout: 10_000 })
+}
+
+/**
  * Close a modal by testid if it is open, tolerating its absence.
  *
  * @param page   The page.
@@ -132,6 +157,7 @@ export async function dismissSupportDialog(page: Page): Promise<void> {
 async function readNavLinks(
 	page: Page,
 ): Promise<Array<{ label: string; href: string | null }>> {
+	await openSettingsFoldout(page)
 	return await sidebarNav(page)
 		.locator('a')
 		.evaluateAll((els) =>
@@ -272,7 +298,11 @@ export async function navToRoute(page: Page, route: string): Promise<void> {
  * @param tab   The tab's label, English or Dutch.
  * @return Resolves once the tab is selected.
  */
-export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): Promise<void> {
+export async function openCaseTypeTab(
+	page: Page,
+	title: string,
+	tab: RegExp,
+): Promise<void> {
 	await navToRoute(page, '/settings/case-types')
 	const row = page.getByRole('row').filter({ hasText: title })
 	// The list pages: an instance with the shipped set holds 30+ case types,
@@ -290,11 +320,19 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 		const search = page.getByPlaceholder(
 			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
 		)
-		if (await search.first().isVisible().catch(() => false)) {
+		if (
+			await search
+				.first()
+				.isVisible()
+				.catch(() => false)
+		) {
 			await search.first().fill(title)
 		}
 	}
-	await expect(row.first(), `the case type list should offer ${title}`).toBeVisible({ timeout: 120_000 })
+	await expect(
+		row.first(),
+		`the case type list should offer ${title}`,
+	).toBeVisible({ timeout: 120_000 })
 	// A row that opens its record carries a link over the whole row, which
 	// takes the click from the title under it; follow that link when present.
 	const link = row.first().getByTestId('cn-row-link')
@@ -303,7 +341,9 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 	} else {
 		await row.first().getByText(title, { exact: true }).first().click()
 	}
-	await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, { timeout: 60_000 })
+	await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, {
+		timeout: 60_000,
+	})
 	// The page draws its editors either as tabs or, as the manifest's
 	// CaseTypeDetail does now, as titled cards down one grid (Statuses,
 	// Fields, Phases and tasks, ...). Click the tab when there is a strip;
@@ -312,15 +352,27 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 	const strip = page.getByRole('tab', { name: tab })
 	// The card's heading is the whole label: "Statuses, results and
 	// attributes" (the blueprint) must not pass for "Statuses".
-	const whole = new RegExp(tab.source.endsWith('$') ? tab.source : `${tab.source}$`, tab.flags)
+	const whole = new RegExp(
+		tab.source.endsWith('$') ? tab.source : `${tab.source}$`,
+		tab.flags,
+	)
 	// A declared widget draws its title in a .cn-widget-wrapper; a custom
 	// widget (the Workflow canvas, Translations, ...) has its title as the
 	// grid item's own heading, outside any wrapper.
-	const card = page.locator('.cn-widget-wrapper, .cn-detail-page__grid-item').filter({
-		has: page.getByRole('heading', { name: whole }),
-	})
-	await expect(strip.or(card).first()).toBeAttached({ timeout: 60_000 }).catch(() => {})
-	if (await strip.first().isVisible().catch(() => false)) {
+	const card = page
+		.locator('.cn-widget-wrapper, .cn-detail-page__grid-item')
+		.filter({
+			has: page.getByRole('heading', { name: whole }),
+		})
+	await expect(strip.or(card).first())
+		.toBeAttached({ timeout: 60_000 })
+		.catch(() => {})
+	if (
+		await strip
+			.first()
+			.isVisible()
+			.catch(() => false)
+	) {
 		await strip.first().click()
 		return
 	}
@@ -331,10 +383,16 @@ export async function openCaseTypeTab(page: Page, title: string, tab: RegExp): P
 	const slots = page.locator('.cn-detail-page [role="group"][aria-label]')
 	const total = await slots.count()
 	for (let i = 0; i < total && (await card.count()) === 0; i++) {
-		await slots.nth(i).scrollIntoViewIfNeeded().catch(() => {})
+		await slots
+			.nth(i)
+			.scrollIntoViewIfNeeded()
+			.catch(() => {})
 		await page.waitForTimeout(300)
 	}
-	await expect(card.first(), `the case type page should carry a ${tab} card or tab`).toBeAttached({
+	await expect(
+		card.first(),
+		`the case type page should carry a ${tab} card or tab`,
+	).toBeAttached({
 		timeout: 60_000,
 	})
 	await card.first().scrollIntoViewIfNeeded()
@@ -378,10 +436,15 @@ export async function loadAllAdminSections(page: Page): Promise<void> {
  * @return Resolves once the tab is selected.
  */
 export async function openAdminTab(page: Page, tab: RegExp): Promise<void> {
-	await page.goto('/settings/admin/dossiq', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+	await page.goto('/settings/admin/dossiq', {
+		waitUntil: 'domcontentloaded',
+		timeout: 60_000,
+	})
 	await expect(page).not.toHaveURL(/login/, { timeout: 10_000 })
 	const button = page.getByRole('tab', { name: tab }).first()
-	await expect(button, `the admin page should offer a ${tab} tab`).toBeVisible({ timeout: 60_000 })
+	await expect(button, `the admin page should offer a ${tab} tab`).toBeVisible({
+		timeout: 60_000,
+	})
 	await button.click()
 	await expect(button).toHaveAttribute('aria-selected', 'true')
 }
@@ -487,10 +550,7 @@ export function trackDossiqErrors(page: Page): string[] {
 		}
 
 		const url = r.url()
-		if (
-			isOrApiPath(url, 'objects/')
-			|| isOrApiPath(url, 'cases/')
-		) {
+		if (isOrApiPath(url, 'objects/') || isOrApiPath(url, 'cases/')) {
 			dangling += 1
 		}
 	})
@@ -750,7 +810,10 @@ export async function expectSort(page: Page, label: string): Promise<void> {
 	// The line reads as a sentence ("Now: by urgency. ..."), so the label is
 	// matched without regard to case.
 	const wanted = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(wanted, { timeout: 30_000 })
+	await expect(section.getByTestId('cn-index-sidebar-sort-current')).toContainText(
+		wanted,
+		{ timeout: 30_000 },
+	)
 }
 
 /**
@@ -778,7 +841,7 @@ export async function expectFlowUnderVersions(
 	flowTitle: string,
 ): Promise<void> {
 	const flow = await page.evaluate(
-		async ({ id, title }: { id: string, title: string }) => {
+		async ({ id, title }: { id: string; title: string }) => {
 			const res = await fetch(
 				`/index.php/apps/openregister/api/objects/dossiq/workflowTemplate?caseType=${encodeURIComponent(id)}&_limit=200`,
 				{ headers: { Accept: 'application/json' } },
@@ -787,32 +850,44 @@ export async function expectFlowUnderVersions(
 			const rows: any[] = Array.isArray(body) ? body : (body?.results ?? [])
 			const row = rows.find((r) => r.title === title)
 			return row
-				? { version: String(row.version ?? ''), description: String(row.description ?? '') }
+				? {
+						version: String(row.version ?? ''),
+						description: String(row.description ?? ''),
+					}
 				: null
 		},
 		{ id: caseTypeId, title: flowTitle },
 	)
-	expect(flow, `case type ${caseTypeId} should own the flow ${flowTitle}`).not.toBeNull()
+	expect(
+		flow,
+		`case type ${caseTypeId} should own the flow ${flowTitle}`,
+	).not.toBeNull()
 
 	// Every card's grid slot is there from the start, labelled by its widget
 	// id; the card itself mounts once its slot is near the viewport and
 	// unmounts again when scrolled far off, so bring the slot into view
 	// rather than wheeling past it.
 	const slot = page.getByRole('group', { name: 'case-type-versions', exact: true })
-	await expect(slot, 'the case type page should carry a Versions card').toBeAttached({
+	await expect(
+		slot,
+		'the case type page should carry a Versions card',
+	).toBeAttached({
 		timeout: 60_000,
 	})
 	await slot.scrollIntoViewIfNeeded()
 	const card = slot.locator('.cn-widget-wrapper').filter({
 		has: page.getByRole('heading', { name: /^Versions$/ }),
 	})
-	await expect(card.first(), 'the Versions card should mount in view').toBeVisible({
-		timeout: 30_000,
-	})
+	await expect(card.first(), 'the Versions card should mount in view').toBeVisible(
+		{
+			timeout: 30_000,
+		},
+	)
 	await card.first().scrollIntoViewIfNeeded()
-	const shown = flow!.description.trim() !== ''
-		? flow!.description.trim().slice(0, 40)
-		: flow!.version
+	const shown =
+		flow!.description.trim() !== ''
+			? flow!.description.trim().slice(0, 40)
+			: flow!.version
 	// The card's cell shows a few rows; a case type with more flows than fit
 	// (Handhavingszaak: two routes and a draft, with tied version numbers so
 	// the order is not fixed) folds the rest behind View all, which opens the

@@ -14,6 +14,7 @@ refuse a reader outside the reporting audience and an unknown `format` before re
 `=`, `+`, `-`, `@`, a tab or a carriage return SHALL be prefixed with `'`.
 
 #### Scenario: DqLeadTime Downloaden
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/MonthlyByCaseTypeTest.php::testGroupsClosedCasesPerCaseTypeAndMonthInsideThePeriod and tests/Unit/Controller/DoorlooptijdControllerContractTest.php::testMetricsDownloadsTheMonthlyFiguresAsCsv (phpunit)
 
 - **GIVEN** the Doorlooptijd page with the period "Quarter" and the case type Woo-verzoek chosen
 - **WHEN** the reader activates "Downloaden"

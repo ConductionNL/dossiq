@@ -19,7 +19,9 @@ import { generateUrl } from '@nextcloud/router'
  */
 export async function fetchCalculationOperators() {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/openregister/api/schemas/calculation-operators'))
+		const { data } = await axios.get(
+			generateUrl('/apps/openregister/api/schemas/calculation-operators'),
+		)
 		return data && Array.isArray(data.operators) ? data : null
 	} catch {
 		return null
@@ -43,6 +45,8 @@ export async function tryCalculation(calculation, object) {
 		return data
 	} catch (e) {
 		const body = e?.response?.data
-		return body && typeof body === 'object' ? { ok: false, ...body } : { ok: false, error: {} }
+		return body && typeof body === 'object'
+			? { ok: false, ...body }
+			: { ok: false, error: {} }
 	}
 }

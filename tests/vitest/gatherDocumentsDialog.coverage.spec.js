@@ -49,7 +49,10 @@ const SOURCES = [
 const PLAN = {
 	recorded: true,
 	plan: {
-		custodians: [{ name: 'Wethouder Ruimte' }, { name: 'Afdeling Vergunningen' }],
+		custodians: [
+			{ name: 'Wethouder Ruimte' },
+			{ name: 'Afdeling Vergunningen' },
+		],
 		terms: 'Stationsweg',
 		periodFrom: '',
 		periodTo: '',
@@ -130,7 +133,10 @@ async function mountDialog({ sources = SOURCES, notices = [] } = {}) {
 							entries: [
 								{
 									title: 'notulen.pdf',
-									attributes: { fileId: '11', path: '/Team/notulen.pdf' },
+									attributes: {
+										fileId: '11',
+										path: '/Team/notulen.pdf',
+									},
 								},
 							],
 						},
@@ -151,7 +157,12 @@ async function mountDialog({ sources = SOURCES, notices = [] } = {}) {
 			return Promise.resolve({
 				data: {
 					results: [
-						{ source: 'files', key: '11', status: 'added', documentId: 'd1' },
+						{
+							source: 'files',
+							key: '11',
+							status: 'added',
+							documentId: 'd1',
+						},
 					],
 				},
 			})
@@ -209,9 +220,9 @@ describe('GatherDocumentsDialog — remaining paths', () => {
 		expect(second.wrapper.find('[data-testid="gather-error"]').text()).toBe(
 			'The sources could not be read.',
 		)
-		expect(second.wrapper.find('[data-testid="gather-source-files"]').exists()).toBe(
-			false,
-		)
+		expect(
+			second.wrapper.find('[data-testid="gather-source-files"]').exists(),
+		).toBe(false)
 	})
 
 	it('searches only the ticked sources with the chosen period, and closes when every pick is added', async () => {
@@ -222,12 +233,18 @@ describe('GatherDocumentsDialog — remaining paths', () => {
 		await wrapper
 			.find('[data-testid="gather-source-microsoft365"] input')
 			.setValue(false)
-		await wrapper.find('[data-testid="gather-source-files"] input').setValue(false)
+		await wrapper
+			.find('[data-testid="gather-source-files"] input')
+			.setValue(false)
 		expect(
 			wrapper.find('[data-testid="gather-search"]').attributes('disabled'),
 		).toBeDefined()
-		await wrapper.find('[data-testid="gather-source-files"] input').setValue(true)
-		await wrapper.find('[data-testid="gather-source-files"] input').setValue(true)
+		await wrapper
+			.find('[data-testid="gather-source-files"] input')
+			.setValue(true)
+		await wrapper
+			.find('[data-testid="gather-source-files"] input')
+			.setValue(true)
 
 		await wrapper.find('[data-testid="gather-to"]').setValue('2025-12-31')
 		await wrapper
@@ -251,7 +268,9 @@ describe('GatherDocumentsDialog — remaining paths', () => {
 			),
 		).toBe(false)
 
-		await wrapper.find('[data-testid="gather-pick-files-11"] input').setValue(true)
+		await wrapper
+			.find('[data-testid="gather-pick-files-11"] input')
+			.setValue(true)
 		await wrapper.find('[data-testid="gather-add"]').trigger('click')
 		await flushPromises()
 

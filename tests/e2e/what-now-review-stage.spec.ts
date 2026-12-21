@@ -74,20 +74,37 @@ function whatNow(page: Page, title: string) {
  * @param nextStep The case type's own What now? texts, or none.
  * @return The case type id and its review status id.
  */
-async function reviewCaseType(label: string, nextStep?: object): Promise<{ type: string; review: string }> {
-	const type = objectId(await createObject(api, token, 'caseType', {
-		title: `${RUN_PREFIX} ${label}`,
-		identifier: `${RUN_PREFIX.toLowerCase()}-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`,
-		description: 'Throwaway case type for the What now? review stage e2e.',
-		isDraft: false,
-		...(nextStep ? { nextStep } : {}),
-	}))
-	const intake = objectId(await createObject(api, token, 'statusType', {
-		name: 'Ontvangen', caseType: type, order: 1, isFinal: false, role: 'intake',
-	}))
-	const review = objectId(await createObject(api, token, 'statusType', {
-		name: 'Advies uitgebracht', caseType: type, order: 2, isFinal: false, role: 'review',
-	}))
+async function reviewCaseType(
+	label: string,
+	nextStep?: object,
+): Promise<{ type: string; review: string }> {
+	const type = objectId(
+		await createObject(api, token, 'caseType', {
+			title: `${RUN_PREFIX} ${label}`,
+			identifier: `${RUN_PREFIX.toLowerCase()}-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`,
+			description: 'Throwaway case type for the What now? review stage e2e.',
+			isDraft: false,
+			...(nextStep ? { nextStep } : {}),
+		}),
+	)
+	const intake = objectId(
+		await createObject(api, token, 'statusType', {
+			name: 'Ontvangen',
+			caseType: type,
+			order: 1,
+			isFinal: false,
+			role: 'intake',
+		}),
+	)
+	const review = objectId(
+		await createObject(api, token, 'statusType', {
+			name: 'Advies uitgebracht',
+			caseType: type,
+			order: 2,
+			isFinal: false,
+			role: 'review',
+		}),
+	)
 	await seedLinearLifecycle(api, token, type, [intake, review])
 	return { type, review }
 }
@@ -108,12 +125,22 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		},
 	})
 	const plain = await reviewCaseType('Vergunning paginatekst')
-	ownWordingId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Bezwaar met eigen tekst`, caseType: own.type, assignee: 'admin', status: own.review,
-	}))
-	pageWordingId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Vergunning met paginatekst`, caseType: plain.type, assignee: 'admin', status: plain.review,
-	}))
+	ownWordingId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Bezwaar met eigen tekst`,
+			caseType: own.type,
+			assignee: 'admin',
+			status: own.review,
+		}),
+	)
+	pageWordingId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Vergunning met paginatekst`,
+			caseType: plain.type,
+			assignee: 'admin',
+			status: plain.review,
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -126,7 +153,9 @@ test.describe('the What now? card on the review stage', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::an-objection-with-its-own-wording
-	test('a case type with its own wording shows it, another keeps the page text', async ({ page }) => {
+	test('a case type with its own wording shows it, another keeps the page text', async ({
+		page,
+	}) => {
 		await page.goto(`${APP_URL}cases/${ownWordingId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const own = whatNow(page, OWN_REVIEW)

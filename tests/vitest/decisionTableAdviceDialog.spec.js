@@ -18,6 +18,7 @@ import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DecisionTableAdviceDialog from '../../src/dialogs/DecisionTableAdviceDialog.vue'
 const panels = require('./helpers/casePanels.js')
+import { fold } from './support/foldSource.js'
 
 vi.mock('@nextcloud/axios', () => ({
 	default: { get: vi.fn(), post: vi.fn() },
@@ -79,7 +80,10 @@ async function axiosDouble() {
  * @return {Promise<object>} The wrapper.
  */
 async function mountDialog(props, mocks = {}) {
-	const wrapper = mount(DecisionTableAdviceDialog, { props, global: { stubs, mocks } })
+	const wrapper = mount(DecisionTableAdviceDialog, {
+		props,
+		global: { stubs, mocks },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -94,8 +98,8 @@ async function mountDialog(props, mocks = {}) {
  */
 async function pick(wrapper, select, value) {
 	const option = wrapper
-		.findAll('.stub-select')[select]
-		.findAll('.stub-option')
+		.findAll('.stub-select')
+		[select].findAll('.stub-option')
 		.find((button) => button.text() === value)
 	await option.trigger('click')
 }
@@ -127,17 +131,32 @@ describe('DecisionTableAdviceDialog', () => {
 
 		expect(axios.get).toHaveBeenCalledWith(FORM_URL)
 		const selects = wrapper.findAll('.stub-select')
-		expect(selects.map((s) => s.attributes('data-label'))).toEqual(['behaviour', 'consequence'])
-		expect(selects[0].findAll('.stub-option').map((o) => o.text())).toEqual(['A', 'B', 'C'])
+		expect(selects.map((s) => s.attributes('data-label'))).toEqual([
+			'behaviour',
+			'consequence',
+		])
+		expect(selects[0].findAll('.stub-option').map((o) => o.text())).toEqual([
+			'A',
+			'B',
+			'C',
+		])
 		expect(selects[0].attributes('data-taggable')).toBe('false')
-		expect(wrapper.find('[data-testid="decision-advice-ask"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper
+				.find('[data-testid="decision-advice-ask"]')
+				.attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('accepts the recommendation: the outcome posted equals it, with no reason', async () => {
 		const axios = await axiosDouble()
 		axios.post
-			.mockResolvedValueOnce({ data: { id: 'advice-1', recommendation: 'Waarschuwen' } })
-			.mockResolvedValueOnce({ data: { id: 'advice-1', outcome: 'Waarschuwen', accepted: true } })
+			.mockResolvedValueOnce({
+				data: { id: 'advice-1', recommendation: 'Waarschuwen' },
+			})
+			.mockResolvedValueOnce({
+				data: { id: 'advice-1', outcome: 'Waarschuwen', accepted: true },
+			})
 		const wrapper = await mountDialog({ caseId: CASE_ID })
 
 		await askFor(wrapper)
@@ -147,13 +166,22 @@ describe('DecisionTableAdviceDialog', () => {
 			'/index.php/apps/dossiq/api/decision-advice/recommend',
 			{ caseId: CASE_ID, inputs: { behaviour: 'C', consequence: '2' } },
 		)
-		expect(wrapper.find('[data-testid="decision-advice-recommendation"]').text())
-			.toBe('The decision table recommends: Waarschuwen')
+		expect(
+			wrapper.find('[data-testid="decision-advice-recommendation"]').text(),
+		).toBe('The decision table recommends: Waarschuwen')
 		// The recommendation leads the outcomes and is preselected.
-		expect(wrapper.findAll('.stub-select')[0].findAll('.stub-option').map((o) => o.text()))
-			.toEqual(['Waarschuwen', 'Aanspreken / informeren', 'Bestuurlijke sanctie'])
-		expect(wrapper.find('[data-testid="decision-advice-reason"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="decision-advice-save"]').text()).toBe('Accept the advice')
+		expect(
+			wrapper
+				.findAll('.stub-select')[0]
+				.findAll('.stub-option')
+				.map((o) => o.text()),
+		).toEqual(['Waarschuwen', 'Aanspreken / informeren', 'Bestuurlijke sanctie'])
+		expect(wrapper.find('[data-testid="decision-advice-reason"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="decision-advice-save"]').text()).toBe(
+			'Accept the advice',
+		)
 
 		await wrapper.find('[data-testid="decision-advice-save"]').trigger('click')
 		await flushPromises()
@@ -163,8 +191,9 @@ describe('DecisionTableAdviceDialog', () => {
 			'/index.php/apps/dossiq/api/decision-advice/override',
 			{ adviceId: 'advice-1', outcome: 'Waarschuwen', reason: '' },
 		)
-		expect(wrapper.find('[data-testid="decision-advice-saved"]').text())
-			.toBe('The advice is accepted and recorded on this case.')
+		expect(wrapper.find('[data-testid="decision-advice-saved"]').text()).toBe(
+			'The advice is accepted and recorded on this case.',
+		)
 		await wrapper.find('[data-testid="decision-advice-close"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
@@ -172,14 +201,25 @@ describe('DecisionTableAdviceDialog', () => {
 	it('a deviation without a reason shows the server refusal and records nothing', async () => {
 		const axios = await axiosDouble()
 		axios.post
-			.mockResolvedValueOnce({ data: { id: 'advice-2', recommendation: 'Waarschuwen' } })
-			.mockRejectedValueOnce({ response: { status: 400, data: { error: 'Geef een reden voor de afwijking' } } })
+			.mockResolvedValueOnce({
+				data: { id: 'advice-2', recommendation: 'Waarschuwen' },
+			})
+			.mockRejectedValueOnce({
+				response: {
+					status: 400,
+					data: { error: 'Geef een reden voor de afwijking' },
+				},
+			})
 		const wrapper = await mountDialog({ caseId: CASE_ID })
 		await askFor(wrapper)
 
 		await pick(wrapper, 0, 'Bestuurlijke sanctie')
-		expect(wrapper.find('[data-testid="decision-advice-reason"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="decision-advice-save"]').text()).toBe('Record the deviation')
+		expect(wrapper.find('[data-testid="decision-advice-reason"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.find('[data-testid="decision-advice-save"]').text()).toBe(
+			'Record the deviation',
+		)
 		await wrapper.find('[data-testid="decision-advice-save"]').trigger('click')
 		await flushPromises()
 
@@ -187,15 +227,27 @@ describe('DecisionTableAdviceDialog', () => {
 			'/index.php/apps/dossiq/api/decision-advice/override',
 			{ adviceId: 'advice-2', outcome: 'Bestuurlijke sanctie', reason: '' },
 		)
-		expect(wrapper.find('[data-testid="decision-advice-error"]').text()).toBe('Geef een reden voor de afwijking')
-		expect(wrapper.find('[data-testid="decision-advice-saved"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="decision-advice-error"]').text()).toBe(
+			'Geef een reden voor de afwijking',
+		)
+		expect(wrapper.find('[data-testid="decision-advice-saved"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('a deviation with a reason is recorded and said', async () => {
 		const axios = await axiosDouble()
 		axios.post
-			.mockResolvedValueOnce({ data: { id: 'advice-3', recommendation: 'Waarschuwen' } })
-			.mockResolvedValueOnce({ data: { id: 'advice-3', outcome: 'Bestuurlijke sanctie', accepted: false } })
+			.mockResolvedValueOnce({
+				data: { id: 'advice-3', recommendation: 'Waarschuwen' },
+			})
+			.mockResolvedValueOnce({
+				data: {
+					id: 'advice-3',
+					outcome: 'Bestuurlijke sanctie',
+					accepted: false,
+				},
+			})
 		const wrapper = await mountDialog({ caseId: CASE_ID })
 		await askFor(wrapper)
 
@@ -206,31 +258,54 @@ describe('DecisionTableAdviceDialog', () => {
 
 		expect(axios.post).toHaveBeenLastCalledWith(
 			'/index.php/apps/dossiq/api/decision-advice/override',
-			{ adviceId: 'advice-3', outcome: 'Bestuurlijke sanctie', reason: 'Herhaalde overtreding' },
+			{
+				adviceId: 'advice-3',
+				outcome: 'Bestuurlijke sanctie',
+				reason: 'Herhaalde overtreding',
+			},
 		)
-		expect(wrapper.find('[data-testid="decision-advice-saved"]').text())
-			.toBe('The deviation is recorded on this case: Bestuurlijke sanctie.')
+		expect(wrapper.find('[data-testid="decision-advice-saved"]').text()).toBe(
+			'The deviation is recorded on this case: Bestuurlijke sanctie.',
+		)
 	})
 
 	it('says so when the case type names no table, and offers no ask', async () => {
 		const axios = await axiosDouble()
-		axios.get.mockResolvedValue({ data: { available: false, decisionTable: '', inputs: [], outcomes: [] } })
-		const wrapper = await mountDialog({ caseId: '@objectId' }, { $route: { params: { id: CASE_ID } } })
+		axios.get.mockResolvedValue({
+			data: { available: false, decisionTable: '', inputs: [], outcomes: [] },
+		})
+		const wrapper = await mountDialog(
+			{ caseId: '@objectId' },
+			{ $route: { params: { id: CASE_ID } } },
+		)
 
 		expect(axios.get).toHaveBeenCalledWith(FORM_URL)
-		expect(wrapper.find('[data-testid="decision-advice-unavailable"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="decision-advice-ask"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="decision-advice-unavailable"]').exists(),
+		).toBe(true)
+		expect(wrapper.find('[data-testid="decision-advice-ask"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('shows the server refusal of the recommendation and stays on the inputs', async () => {
 		const axios = await axiosDouble()
-		axios.post.mockRejectedValueOnce({ response: { status: 422, data: { error: 'De beslistabel geeft geen advies voor deze invoer' } } })
+		axios.post.mockRejectedValueOnce({
+			response: {
+				status: 422,
+				data: { error: 'De beslistabel geeft geen advies voor deze invoer' },
+			},
+		})
 		const wrapper = await mountDialog({ caseId: CASE_ID })
 
 		await askFor(wrapper)
 
-		expect(wrapper.find('[data-testid="decision-advice-error"]').text()).toBe('De beslistabel geeft geen advies voor deze invoer')
-		expect(wrapper.find('[data-testid="decision-advice-ask"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="decision-advice-error"]').text()).toBe(
+			'De beslistabel geeft geen advies voor deze invoer',
+		)
+		expect(wrapper.find('[data-testid="decision-advice-ask"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('falls back to its own sentence when the form cannot be read', async () => {
@@ -238,8 +313,12 @@ describe('DecisionTableAdviceDialog', () => {
 		axios.get.mockRejectedValue(new Error('network'))
 		const wrapper = await mountDialog({ caseId: CASE_ID })
 
-		expect(wrapper.find('[data-testid="decision-advice-error"]').text()).toBe('The decision table could not be read.')
-		expect(wrapper.find('[data-testid="decision-advice-unavailable"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="decision-advice-error"]').text()).toBe(
+			'The decision table could not be read.',
+		)
+		expect(
+			wrapper.find('[data-testid="decision-advice-unavailable"]').exists(),
+		).toBe(true)
 	})
 })
 
@@ -247,7 +326,9 @@ describe('the case page wiring', () => {
 	const headerActions = panels.pageConfig('CaseDetail').headerActions
 
 	it('offers the advice action only when the case type names a decision table', () => {
-		const action = headerActions.find((entry) => entry.id === 'advice-from-decision-table')
+		const action = headerActions.find(
+			(entry) => entry.id === 'advice-from-decision-table',
+		)
 		expect(action).toMatchObject({
 			type: 'open-modal',
 			target: 'DecisionTableAdviceDialog',
@@ -261,13 +342,19 @@ describe('the case page wiring', () => {
 
 	it('registers the dialog under the name the action targets', () => {
 		const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
-		expect(registry).toContain("const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')")
-		expect(registry).toMatch(/^\tDecisionTableAdviceDialog: \{\n\t\tkind: 'modal',\n\t\tcomponent: DecisionTableAdviceDialog,/m)
+		expect(fold(registry)).toContain(
+			"const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')",
+		)
+		expect(registry).toMatch(
+			/^\tDecisionTableAdviceDialog: \{\n\t\tkind: 'modal',\n\t\tcomponent: DecisionTableAdviceDialog,/m,
+		)
 	})
 
 	it('lists the stored advice of the case on the Decisions tab, without a create', () => {
 		const sections = panels.caseWidget('case-decisions-panel').content.sections
-		const list = sections.map((entry) => entry.widget).find((child) => child.id === 'case-decision-advice')
+		const list = sections
+			.map((entry) => entry.widget)
+			.find((child) => child.id === 'case-decision-advice')
 		expect(list).toMatchObject({
 			type: 'object-list',
 			content: {
@@ -277,7 +364,12 @@ describe('the case page wiring', () => {
 				filter: { case: '@objectId' },
 			},
 		})
-		expect(list.content.columns.map((column) => column.key))
-			.toEqual(['recommendedAt', 'recommendation', 'outcome', 'reason', 'decidedBy'])
+		expect(list.content.columns.map((column) => column.key)).toEqual([
+			'recommendedAt',
+			'recommendation',
+			'outcome',
+			'reason',
+			'decidedBy',
+		])
 	})
 })

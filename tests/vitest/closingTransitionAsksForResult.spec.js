@@ -114,7 +114,10 @@ function resultInput(fields) {
  */
 async function type(wrapper, change) {
 	const fields = wrapper.findComponent({ name: 'CnTransitionInputFields' })
-	fields.vm.$emit('update:modelValue', { ...fields.props('modelValue'), ...change })
+	fields.vm.$emit('update:modelValue', {
+		...fields.props('modelValue'),
+		...change,
+	})
 	await wrapper.vm.$nextTick()
 }
 
@@ -150,15 +153,24 @@ describe('the lifecycle dialog on a closing move', () => {
 		const wrapper = await formFor('tr-close')
 
 		const fields = wrapper.findComponent({ name: 'CnTransitionInputFields' })
-		expect(resultInput(fields)).toMatchObject({ optionsSource: 'resultTypes', optionValue: 'id', optionLabel: 'name', required: true })
+		expect(resultInput(fields)).toMatchObject({
+			optionsSource: 'resultTypes',
+			optionValue: 'id',
+			optionLabel: 'name',
+			required: true,
+		})
 		expect(fields.props('context').resultTypes).toEqual(RESULTS)
-		expect(fields.props('inputs').some((input) => input.field === 'result')).toBe(false)
+		expect(
+			fields.props('inputs').some((input) => input.field === 'result'),
+		).toBe(false)
 	})
 
 	it('offers no picker on a move that does not close the case', async () => {
 		const wrapper = await formFor('tr-start')
 
-		expect(resultInput(wrapper.findComponent({ name: 'CnTransitionInputFields' }))).toBeUndefined()
+		expect(
+			resultInput(wrapper.findComponent({ name: 'CnTransitionInputFields' })),
+		).toBeUndefined()
 	})
 
 	it('keeps confirm closed until a result is picked, then sends it', async () => {

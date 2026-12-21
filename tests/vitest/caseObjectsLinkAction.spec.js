@@ -12,12 +12,18 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const card = simple.configAppend.widgets.find((widget) => widget.id === 'case-objects-card').content
-const link = read('src/manifest.json').pages.find((page) => page.id === 'CaseDetail').config.headerActions.find((action) => action.id === 'link-object')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const card = simple.configAppend.widgets.find(
+	(widget) => widget.id === 'case-objects-card',
+).content
+const link = read('src/manifest.json')
+	.pages.find((page) => page.id === 'CaseDetail')
+	.config.headerActions.find((action) => action.id === 'link-object')
 
 describe('the Objecten card', () => {
-	it('links an object with the case page\'s own form', () => {
+	it("links an object with the case page's own form", () => {
 		expect(card.createAction).toMatchObject({
 			type: 'open-form',
 			label: 'Link object',
@@ -36,10 +42,16 @@ describe('the Objecten card', () => {
 	it('links the object from its title, with no separate Link column (coordinator, 24 Oct)', () => {
 		const keys = card.columns.map((column) => column.key)
 		expect(keys).not.toContain('objectUrl')
-		expect(card.columns[0]).toMatchObject({ key: 'objectTitle', widget: 'link', widgetProps: { href: '{objectUrl}' } })
+		expect(card.columns[0]).toMatchObject({
+			key: 'objectTitle',
+			widget: 'link',
+			widgetProps: { href: '{objectUrl}' },
+		})
 	})
 
 	it('keeps All cases on this object in the row menu', () => {
-		expect(card.rowActions.map((action) => action.label)).toContain('All cases on this object')
+		expect(card.rowActions.map((action) => action.label)).toContain(
+			'All cases on this object',
+		)
 	})
 })

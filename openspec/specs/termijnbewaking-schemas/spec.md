@@ -53,6 +53,7 @@ and `endDateCalculated` SHALL be computed in the same mode, so the two
 agree at day granularity.
 
 #### Scenario: A working-day term skips the weekend
+@e2e exclude covered by tests/Unit/Service/Term/WorkingDayRollTest.php::testAWorkingDayTermSkipsTheWeekend (phpunit)
 
 - **GIVEN** a definition of 5 `workingDays` and a case started on a Thursday
 - **WHEN** the instance is created
@@ -192,6 +193,7 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testATermEndingOnKoningsdagRunsToTheNextOrdinaryDay (phpunit)
 
 - **GIVEN** a bekendmaking six weeks before 27 April
 - **WHEN** `ObjectionTermDates::computeTermijn()` runs with the roll on
@@ -213,6 +215,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the same SHALL hold when an unused remainder is taken off
 
 #### Scenario: A term without the roll is unchanged
+@e2e exclude covered by tests/Unit/Service/TermijnTimerRollTest.php::testATermWithoutTheRollIsUnchanged (phpunit)
 
 - **GIVEN** a definition with `rollToWorkingDay` false
 - **WHEN** any of the three paths computes a date
@@ -242,6 +245,7 @@ change that will take the file. An entry without a named owner SHALL NOT
 be accepted.
 
 #### Scenario: A new statutory path without the calendar fails
+@e2e exclude covered by tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testANewStatutoryPathWithoutTheCalendarFails (phpunit)
 
 - **GIVEN** a service that computes a beslistermijn with `modify('+N days')`
 - **WHEN** the test runs
@@ -304,6 +308,7 @@ case's term SHALL be recorded on the case.
 - **THEN** each SHALL receive its own municipality's term
 
 #### Scenario: The fallback is the case type
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testAnOrganisationThatDeclaresNothingFallsBackToTheCaseType (phpunit)
 
 - **GIVEN** an organisation that declares no term for a case type
 - **WHEN** a case is created there
@@ -318,6 +323,7 @@ case's term SHALL be recorded on the case.
 - **AND** the explanation SHALL not depend on the configuration as it stands now
 
 #### Scenario: Priority resolves a shorter lead time
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testPriorityResolvesAShorterLeadTime (phpunit)
 
 - **GIVEN** a service declaring a shorter term for urgent cases
 - **WHEN** a case derives the priority urgent through REQ-PRI-02
@@ -341,6 +347,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the end date SHALL move by the same amount on resuming
 
 #### Scenario: A quarter of the term means two different dates
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testAQuarterOfTwoTermsIsTwoDifferentOffsets (phpunit)
 
 - **GIVEN** a threshold declared at 25 per cent of the term
 - **WHEN** it is armed on a six-week term and on a twenty-six-week term
@@ -355,6 +362,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the threshold date SHALL be recomputed from the new term
 
 #### Scenario: A ladder may mix days and shares
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testALadderMixesDaysAndShares (phpunit)
 
 - **GIVEN** a ladder with a threshold at 50 per cent and one at two days before the end
 - **WHEN** the timer is armed

@@ -19,7 +19,9 @@
 			<p v-if="loading" :data-testid="`${testid}-loading`">
 				{{ t('dossiq', 'Loading the grants of this case …') }}
 			</p>
-			<p v-else-if="empty !== '' && error === ''" :data-testid="`${testid}-empty`">
+			<p
+				v-else-if="empty !== '' && error === ''"
+				:data-testid="`${testid}-empty`">
 				{{ empty }}
 			</p>
 			<slot v-else-if="empty === ''" />

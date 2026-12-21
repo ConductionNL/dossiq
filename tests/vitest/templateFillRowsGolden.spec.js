@@ -25,37 +25,94 @@ const KASE = {
 }
 
 describe('template fill rows golden', () => {
-	it.each([[null, KASE], [undefined, KASE], ['x', KASE], [[], null]])('reads no rows for fills %j', (fills, kase) => {
+	it.each([
+		[null, KASE],
+		[undefined, KASE],
+		['x', KASE],
+		[[], null],
+	])('reads no rows for fills %j', (fills, kase) => {
 		expect(templateFillRows(fills, kase, 'en-GB')).toEqual([])
 	})
 
 	it('reads every kind of fill', () => {
-		expect(templateFillRows([
-			null,
-			{ label: 'Fixed', value: 'Sent' },
-			{ label: 'Empty fixed', value: '', field: 'title' },
-			{ label: 'Text', field: 'title' },
-			{ label: 'Zero', field: 'zero' },
-			{ label: 'Blank', field: 'empty' },
-			{ label: 'Null', field: 'nothing' },
-			{ label: 'Absent', field: 'missing' },
-			{ label: 'No field' },
-			{ label: 'Date', field: 'start', as: 'date' },
-			{ label: 'Bad date', field: 'title', as: 'date' },
-			{ label: 'Deadline', field: 'ends', as: 'deadline', term: 'term' },
-			{ label: 'Month deadline', field: 'ends', as: 'deadline', term: 'monthTerm' },
-			{ label: 'No term', field: 'ends', as: 'deadline' },
-			{ label: 'Extension', field: 'ext', as: 'extension', from: 'start' },
-			{ label: 'Odd extension', field: 'extOdd', as: 'extension', from: 'start' },
-			{ label: 'Extension without start', field: 'ext', as: 'extension', from: 'missing' },
-			{ label: 'Bad extension', field: 'badExt', as: 'extension', from: 'start' },
-			{ label: 'After', field: 'ext', as: 'after-extension', from: 'start' },
-			{ label: 'After without start', field: 'ext', as: 'after-extension', from: 'missing' },
-			{ label: 'Inherited name', field: 'title', as: 'toString' },
-			{ label: 'Required missing', field: 'missing', required: true },
-			{ label: 'Required present', field: 'title', required: true },
-			{ label: 'Required deadline', field: 'ends', as: 'deadline', term: 'term', required: true },
-		], KASE, 'en-GB')).toMatchInlineSnapshot(`
+		expect(
+			templateFillRows(
+				[
+					null,
+					{ label: 'Fixed', value: 'Sent' },
+					{ label: 'Empty fixed', value: '', field: 'title' },
+					{ label: 'Text', field: 'title' },
+					{ label: 'Zero', field: 'zero' },
+					{ label: 'Blank', field: 'empty' },
+					{ label: 'Null', field: 'nothing' },
+					{ label: 'Absent', field: 'missing' },
+					{ label: 'No field' },
+					{ label: 'Date', field: 'start', as: 'date' },
+					{ label: 'Bad date', field: 'title', as: 'date' },
+					{
+						label: 'Deadline',
+						field: 'ends',
+						as: 'deadline',
+						term: 'term',
+					},
+					{
+						label: 'Month deadline',
+						field: 'ends',
+						as: 'deadline',
+						term: 'monthTerm',
+					},
+					{ label: 'No term', field: 'ends', as: 'deadline' },
+					{
+						label: 'Extension',
+						field: 'ext',
+						as: 'extension',
+						from: 'start',
+					},
+					{
+						label: 'Odd extension',
+						field: 'extOdd',
+						as: 'extension',
+						from: 'start',
+					},
+					{
+						label: 'Extension without start',
+						field: 'ext',
+						as: 'extension',
+						from: 'missing',
+					},
+					{
+						label: 'Bad extension',
+						field: 'badExt',
+						as: 'extension',
+						from: 'start',
+					},
+					{
+						label: 'After',
+						field: 'ext',
+						as: 'after-extension',
+						from: 'start',
+					},
+					{
+						label: 'After without start',
+						field: 'ext',
+						as: 'after-extension',
+						from: 'missing',
+					},
+					{ label: 'Inherited name', field: 'title', as: 'toString' },
+					{ label: 'Required missing', field: 'missing', required: true },
+					{ label: 'Required present', field: 'title', required: true },
+					{
+						label: 'Required deadline',
+						field: 'ends',
+						as: 'deadline',
+						term: 'term',
+						required: true,
+					},
+				],
+				KASE,
+				'en-GB',
+			),
+		).toMatchInlineSnapshot(`
 			[
 			  {
 			    "fixed": true,

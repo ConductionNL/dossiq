@@ -21,15 +21,19 @@ const pages = expandedManifest().pages
 const nl = read('l10n/source/nl.json').translations
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s Tickets card', (id) => {
-	const card = pages.find((page) => page.id === id).config.widgets.find((widget) => widget.id === 'contact-open-tickets')
+	const card = pages
+		.find((page) => page.id === id)
+		.config.widgets.find((widget) => widget.id === 'contact-open-tickets')
 
-	it('links to the party\'s tickets in pipelinq by its master entity', () => {
+	it("links to the party's tickets in pipelinq by its master entity", () => {
 		expect(card.content.headerLink).toEqual({
 			label: 'View {total||all }{total} {total|ticket|tickets}',
 			href: '/apps/pipelinq/tickets/party/{ref}',
 			params: { ref: '@object.masterEntityRef' },
 		})
-		expect(nl[card.content.headerLink.label]).toBe('{total||Alle }{total} {total|ticket|tickets} bekijken')
+		expect(nl[card.content.headerLink.label]).toBe(
+			'{total||Alle }{total} {total|ticket|tickets} bekijken',
+		)
 	})
 
 	it('says one ticket in the singular, more in the plural', () => {

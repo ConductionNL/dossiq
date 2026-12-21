@@ -32,7 +32,9 @@ describe('the Woo publication on the case page', () => {
 		// Board DqPubliceren: a dialog that shows what goes out before one press.
 		expect(publish.type).toBe('open-modal')
 		expect(publish.target).toBe('CasePublishDialog')
-		expect(publish.props.publishUrl).toBe('/apps/dossiq/api/cases/{caseId}/woo/publish')
+		expect(publish.props.publishUrl).toBe(
+			'/apps/dossiq/api/cases/{caseId}/woo/publish',
+		)
 	})
 
 	it('offers Withdraw publication only on a published case, after a confirmation', () => {

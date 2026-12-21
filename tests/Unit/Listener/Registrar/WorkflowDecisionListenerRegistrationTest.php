@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * A decision event whose class is not loaded gets no listener; a loaded one gets both.
  *
  * @covers \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
  */
 class WorkflowDecisionListenerRegistrationTest extends TestCase {
 

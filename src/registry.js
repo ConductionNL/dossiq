@@ -91,10 +91,14 @@
 import { lazyComponent } from '@conduction/nextcloud-vue'
 import { leafTab } from './integrations/leafTabs.js'
 import { createCaseWithDuplicateCheck } from './services/createCaseWithDuplicateCheck.js'
-import { caseTypeServedDraft, caseTypeServedLayout } from './services/servedRegistrationForm.js'
+import {
+	caseTypeServedDraft,
+	caseTypeServedLayout,
+} from './services/servedRegistrationForm.js'
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
+	publishSelectionToGitHub,
 	reassignSelection,
 	resumeSelection,
 	suspendSelection,
@@ -105,9 +109,15 @@ import { declareCaseMajor, startCaseConversation } from './utils/caseConversatio
 import { openCaseFileInEditor } from './utils/caseFileEditor.js'
 import { toggleCaseFollow } from './utils/caseFollow.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
-import { restoreWithdrawnCaseType, withdrawCaseType } from './utils/caseTypeRetirement.js'
+import {
+	restoreWithdrawnCaseType,
+	withdrawCaseType,
+} from './utils/caseTypeRetirement.js'
 import { markCaseRead, markCaseUnread } from './utils/caseUnread.js'
-import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocuments.js'
+import {
+	openCaseOfDocument,
+	openDocumentOfDispatch,
+} from './utils/contactDocuments.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
 import { deleteReusableStep } from './utils/reusableSteps.js'
@@ -115,105 +125,402 @@ import { readFileAsMessage } from './utils/savedMail.js'
 
 // Every component here loads with the page or widget that uses it, not with
 // the app: the entry bundle holds the registry, not the components.
-const CaseAiFeaturesPanel = lazyComponent(() => import('./components/case/CaseAiFeaturesPanel.vue'), 'CaseAiFeaturesPanel')
-const CaseCustodyPanel = lazyComponent(() => import('./components/case/CaseCustodyPanel.vue'), 'CaseCustodyPanel')
-const CaseFailedActionsPanel = lazyComponent(() => import('./components/case/CaseFailedActionsPanel.vue'), 'CaseFailedActionsPanel')
-const DocumentReviewPanel = lazyComponent(() => import('./components/case/DocumentReviewPanel.vue'), 'DocumentReviewPanel')
-const RequiredAppsSection = lazyComponent(() => import('./views/settings/components/RequiredAppsSection.vue'), 'RequiredAppsSection')
-const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseType/CaseTypeBlueprintWidget.vue'), 'CaseTypeBlueprintWidget')
-const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
-const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
-const CaseTypePartyKindsWidget = lazyComponent(() => import('./components/caseType/CaseTypePartyKindsWidget.vue'), 'CaseTypePartyKindsWidget')
-const CaseTypeDecisionsWidget = lazyComponent(() => import('./components/caseType/CaseTypeDecisionsWidget.vue'), 'CaseTypeDecisionsWidget')
-const CaseTypePortalWidget = lazyComponent(() => import('./components/caseType/CaseTypePortalWidget.vue'), 'CaseTypePortalWidget')
-const CaseTypeRulesWidget = lazyComponent(() => import('./components/caseType/CaseTypeRulesWidget.vue'), 'CaseTypeRulesWidget')
-const CaseTypeTranslationsWidget = lazyComponent(() => import('./components/caseType/CaseTypeTranslationsWidget.vue'), 'CaseTypeTranslationsWidget')
-const CaseTypeWorkflowEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeWorkflowEditorWidget.vue'), 'CaseTypeWorkflowEditorWidget')
-const KpiTargetGauge = lazyComponent(() => import('./components/dashboard/KpiTargetGauge.vue'), 'KpiTargetGauge')
-const RequesterProjection = lazyComponent(() => import('./components/initiator/RequesterProjection.vue'), 'RequesterProjection')
-const AdviceRequestDialog = lazyComponent(() => import('./dialogs/AdviceRequestDialog.vue'), 'AdviceRequestDialog')
-const AdviceResponseDialog = lazyComponent(() => import('./dialogs/AdviceResponseDialog.vue'), 'AdviceResponseDialog')
-const AnswerPublishDialog = lazyComponent(() => import('./dialogs/AnswerPublishDialog.vue'), 'AnswerPublishDialog')
-const TenderEvaluationMatrix = lazyComponent(() => import('./components/case/TenderEvaluationMatrix.vue'), 'TenderEvaluationMatrix')
-const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'), 'BidScoreDialog')
-const CreateRecordDialog = lazyComponent(() => import('./dialogs/CreateRecordDialog.vue'), 'CreateRecordDialog')
-const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
-const InterimReportAssessDialog = lazyComponent(() => import('./dialogs/InterimReportAssessDialog.vue'), 'InterimReportAssessDialog')
-const GrantSettleDialog = lazyComponent(() => import('./dialogs/GrantSettleDialog.vue'), 'GrantSettleDialog')
-const GrantRecoverDialog = lazyComponent(() => import('./dialogs/GrantRecoverDialog.vue'), 'GrantRecoverDialog')
-const GrantPayAdvanceDialog = lazyComponent(() => import('./dialogs/GrantPayAdvanceDialog.vue'), 'GrantPayAdvanceDialog')
-const RecordFindingDialog = lazyComponent(() => import('./dialogs/RecordFindingDialog.vue'), 'RecordFindingDialog')
-const SessionScheduleDialog = lazyComponent(() => import('./dialogs/SessionScheduleDialog.vue'), 'SessionScheduleDialog')
-const SessionMinutesDialog = lazyComponent(() => import('./dialogs/SessionMinutesDialog.vue'), 'SessionMinutesDialog')
-const AwardProposeDialog = lazyComponent(() => import('./dialogs/AwardProposeDialog.vue'), 'AwardProposeDialog')
-const AssessmentDecisionDialog = lazyComponent(() => import('./dialogs/AssessmentDecisionDialog.vue'), 'AssessmentDecisionDialog')
-const BerichtenboxComposeDialog = lazyComponent(() => import('./dialogs/BerichtenboxComposeDialog.vue'), 'BerichtenboxComposeDialog')
-const CaseCopyDialog = lazyComponent(() => import('./dialogs/CaseCopyDialog.vue'), 'CaseCopyDialog')
-const CaseLifecycleMenuDialog = lazyComponent(() => import('./dialogs/CaseLifecycleMenuDialog.vue'), 'CaseLifecycleMenuDialog')
-const CaseLocationDialog = lazyComponent(() => import('./dialogs/CaseLocationDialog.vue'), 'CaseLocationDialog')
-const CasePlanFollowUpDialog = lazyComponent(() => import('./dialogs/CasePlanFollowUpDialog.vue'), 'CasePlanFollowUpDialog')
-const CasePublishDialog = lazyComponent(() => import('./dialogs/CasePublishDialog.vue'), 'CasePublishDialog')
-const CaseRawDataDialog = lazyComponent(() => import('./dialogs/CaseRawDataDialog.vue'), 'CaseRawDataDialog')
-const CaseFlowRunsDialog = lazyComponent(() => import('./dialogs/CaseFlowRunsDialog.vue'), 'CaseFlowRunsDialog')
-const CaseRebindDialog = lazyComponent(() => import('./dialogs/CaseRebindDialog.vue'), 'CaseRebindDialog')
-const CaseSplitDialog = lazyComponent(() => import('./dialogs/CaseSplitDialog.vue'), 'CaseSplitDialog')
-const CaseStartFlowDialog = lazyComponent(() => import('./dialogs/CaseStartFlowDialog.vue'), 'CaseStartFlowDialog')
-const CaseTypeDuplicateDialog = lazyComponent(() => import('./dialogs/CaseTypeDuplicateDialog.vue'), 'CaseTypeDuplicateDialog')
-const CaseTypeImportDialog = lazyComponent(() => import('./dialogs/CaseTypeImportDialog.vue'), 'CaseTypeImportDialog')
-const CaseTypeNewVersionDialog = lazyComponent(() => import('./dialogs/CaseTypeNewVersionDialog.vue'), 'CaseTypeNewVersionDialog')
-const CaseTypePublishDialog = lazyComponent(() => import('./dialogs/CaseTypePublishDialog.vue'), 'CaseTypePublishDialog')
-const CaseVersionMoveDialog = lazyComponent(() => import('./dialogs/CaseVersionMoveDialog.vue'), 'CaseVersionMoveDialog')
-const ConsentRecordDialog = lazyComponent(() => import('./dialogs/ConsentRecordDialog.vue'), 'ConsentRecordDialog')
-const ContactMomentDetailDialog = lazyComponent(() => import('./dialogs/ContactMomentDetailDialog.vue'), 'ContactMomentDetailDialog')
-const CrossDomainLookupDialog = lazyComponent(() => import('./dialogs/CrossDomainLookupDialog.vue'), 'CrossDomainLookupDialog')
-const RecordDeviationDialog = lazyComponent(() => import('./dialogs/RecordDeviationDialog.vue'), 'RecordDeviationDialog')
-const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')
-const DocumentAccessExceptionDialog = lazyComponent(() => import('./dialogs/DocumentAccessExceptionDialog.vue'), 'DocumentAccessExceptionDialog')
-const DocumentAssessDialog = lazyComponent(() => import('./dialogs/DocumentAssessDialog.vue'), 'DocumentAssessDialog')
-const DocumentCompareDialog = lazyComponent(() => import('./dialogs/DocumentCompareDialog.vue'), 'DocumentCompareDialog')
-const DsoCollaborationDialog = lazyComponent(() => import('./dialogs/DsoCollaborationDialog.vue'), 'DsoCollaborationDialog')
-const DsoForwardDialog = lazyComponent(() => import('./dialogs/DsoForwardDialog.vue'), 'DsoForwardDialog')
-const FieldCatalogueDialog = lazyComponent(() => import('./dialogs/FieldCatalogueDialog.vue'), 'FieldCatalogueDialog')
-const FileContactMomentDialog = lazyComponent(() => import('./dialogs/FileContactMomentDialog.vue'), 'FileContactMomentDialog')
-const GatherDocumentsDialog = lazyComponent(() => import('./dialogs/GatherDocumentsDialog.vue'), 'GatherDocumentsDialog')
-const GenerateDocumentDialog = lazyComponent(() => import('./dialogs/GenerateDocumentDialog.vue'), 'GenerateDocumentDialog')
-const LinkProgrammeDialog = lazyComponent(() => import('./dialogs/LinkProgrammeDialog.vue'), 'LinkProgrammeDialog')
-const LogContactDialog = lazyComponent(() => import('./dialogs/LogContactDialog.vue'), 'LogContactDialog')
-const CalculationField = lazyComponent(() => import('./components/caseType/CalculationField.vue'), 'CalculationField')
-const NoticeOfDefaultDialog = lazyComponent(() => import('./dialogs/NoticeOfDefaultDialog.vue'), 'NoticeOfDefaultDialog')
-const PartnerAskDialog = lazyComponent(() => import('./dialogs/PartnerAskDialog.vue'), 'PartnerAskDialog')
-const PortalMessageDialog = lazyComponent(() => import('./dialogs/PortalMessageDialog.vue'), 'PortalMessageDialog')
-const RecordStepsDialog = lazyComponent(() => import('./dialogs/RecordStepsDialog.vue'), 'RecordStepsDialog')
-const RemedyLodgeDialog = lazyComponent(() => import('./dialogs/RemedyLodgeDialog.vue'), 'RemedyLodgeDialog')
-const RemindDialog = lazyComponent(() => import('./dialogs/RemindDialog.vue'), 'RemindDialog')
-const RowRecordActionDialog = lazyComponent(() => import('./dialogs/RowRecordActionDialog.vue'), 'RowRecordActionDialog')
-const SearchPlanDialog = lazyComponent(() => import('./dialogs/SearchPlanDialog.vue'), 'SearchPlanDialog')
-const TaskAssignDialog = lazyComponent(() => import('./dialogs/TaskAssignDialog.vue'), 'TaskAssignDialog')
-const AanvullingVragenModal = lazyComponent(() => import('./modals/AanvullingVragenModal.vue'), 'AanvullingVragenModal')
-const BulkDocumentActionDialog = lazyComponent(() => import('./modals/BulkDocumentActionDialog.vue'), 'BulkDocumentActionDialog')
-const SubCaseCreateModal = lazyComponent(() => import('./modals/SubCaseCreateModal.vue'), 'SubCaseCreateModal')
-const DocumentMetadataDialog = lazyComponent(() => import('./modals/DocumentMetadataDialog.vue'), 'DocumentMetadataDialog')
-const DossierExportPanel = lazyComponent(() => import('./modals/DossierExportPanel.vue'), 'DossierExportPanel')
-const FileRequestDialog = lazyComponent(() => import('./modals/FileRequestDialog.vue'), 'FileRequestDialog')
-const CaseStartingDocumentDialog = lazyComponent(() => import('./modals/CaseStartingDocumentDialog.vue'), 'CaseStartingDocumentDialog')
-const LinkToCaseDialog = lazyComponent(() => import('./modals/LinkToCaseDialog.vue'), 'LinkToCaseDialog')
-const NewCaseFromMessageDialog = lazyComponent(() => import('./modals/NewCaseFromMessageDialog.vue'), 'NewCaseFromMessageDialog')
-const VersionHistoryPanel = lazyComponent(() => import('./modals/VersionHistoryPanel.vue'), 'VersionHistoryPanel')
-const CaseAccessTab = lazyComponent(() => import('./views/cases/components/CaseAccessTab.vue'), 'CaseAccessTab')
-const CaseConversationsPanel = lazyComponent(() => import('./views/cases/components/CaseConversationsPanel.vue'), 'CaseConversationsPanel')
-const CaseOverviewSections = lazyComponent(() => import('./views/cases/components/CaseOverviewSections.vue'), 'CaseOverviewSections')
-const CaseSharingTab = lazyComponent(() => import('./views/cases/components/CaseSharingTab.vue'), 'CaseSharingTab')
-const CaseTermsTab = lazyComponent(() => import('./views/cases/components/CaseTermsTab.vue'), 'CaseTermsTab')
-const DataSubjectRequestTab = lazyComponent(() => import('./views/cases/components/DataSubjectRequestTab.vue'), 'DataSubjectRequestTab')
-const MailIntakeLogView = lazyComponent(() => import('./views/intake/MailIntakeLogView.vue'), 'MailIntakeLogView')
-const ProcessingRegisterView = lazyComponent(() => import('./views/settings/ProcessingRegisterView.vue'), 'ProcessingRegisterView')
-const PublicAppointmentPage = lazyComponent(() => import('./views/public/PublicAppointmentPage.vue'), 'PublicAppointmentPage')
-const PublicFederatedTransferPage = lazyComponent(() => import('./views/public/PublicFederatedTransferPage.vue'), 'PublicFederatedTransferPage')
-const PublicStatusPage = lazyComponent(() => import('./views/public/PublicStatusPage.vue'), 'PublicStatusPage')
-const MailPartiesReportWidget = lazyComponent(() => import('./views/reports/MailPartiesReportWidget.vue'), 'MailPartiesReportWidget')
-const CaseTypeFlowView = lazyComponent(() => import('./views/settings/CaseTypeFlowView.vue'), 'CaseTypeFlowView')
-const WorkloadTeamChips = lazyComponent(() => import('./views/WorkloadTeamChips.vue'), 'WorkloadTeamChips')
-const WorkloadTeamHeading = lazyComponent(() => import('./views/WorkloadTeamHeading.vue'), 'WorkloadTeamHeading')
+const CaseAiFeaturesPanel = lazyComponent(
+	() => import('./components/case/CaseAiFeaturesPanel.vue'),
+	'CaseAiFeaturesPanel',
+)
+const CaseCustodyPanel = lazyComponent(
+	() => import('./components/case/CaseCustodyPanel.vue'),
+	'CaseCustodyPanel',
+)
+const CaseFailedActionsPanel = lazyComponent(
+	() => import('./components/case/CaseFailedActionsPanel.vue'),
+	'CaseFailedActionsPanel',
+)
+const DocumentReviewPanel = lazyComponent(
+	() => import('./components/case/DocumentReviewPanel.vue'),
+	'DocumentReviewPanel',
+)
+const RequiredAppsSection = lazyComponent(
+	() => import('./views/settings/components/RequiredAppsSection.vue'),
+	'RequiredAppsSection',
+)
+const CaseTypeBlueprintWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeBlueprintWidget.vue'),
+	'CaseTypeBlueprintWidget',
+)
+const CaseTypeFieldRightsWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'),
+	'CaseTypeFieldRightsWidget',
+)
+const CaseTypeMessagesEditorWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'),
+	'CaseTypeMessagesEditorWidget',
+)
+const CaseTypePartyKindsWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypePartyKindsWidget.vue'),
+	'CaseTypePartyKindsWidget',
+)
+const CaseTypeDecisionsWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeDecisionsWidget.vue'),
+	'CaseTypeDecisionsWidget',
+)
+const CaseTypePortalWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypePortalWidget.vue'),
+	'CaseTypePortalWidget',
+)
+const CaseTypeRulesWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeRulesWidget.vue'),
+	'CaseTypeRulesWidget',
+)
+const CaseTypeTranslationsWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeTranslationsWidget.vue'),
+	'CaseTypeTranslationsWidget',
+)
+const CaseTypeWorkflowEditorWidget = lazyComponent(
+	() => import('./components/caseType/CaseTypeWorkflowEditorWidget.vue'),
+	'CaseTypeWorkflowEditorWidget',
+)
+const KpiTargetGauge = lazyComponent(
+	() => import('./components/dashboard/KpiTargetGauge.vue'),
+	'KpiTargetGauge',
+)
+const RequesterProjection = lazyComponent(
+	() => import('./components/initiator/RequesterProjection.vue'),
+	'RequesterProjection',
+)
+const AdviceRequestDialog = lazyComponent(
+	() => import('./dialogs/AdviceRequestDialog.vue'),
+	'AdviceRequestDialog',
+)
+const AdviceResponseDialog = lazyComponent(
+	() => import('./dialogs/AdviceResponseDialog.vue'),
+	'AdviceResponseDialog',
+)
+const AnswerPublishDialog = lazyComponent(
+	() => import('./dialogs/AnswerPublishDialog.vue'),
+	'AnswerPublishDialog',
+)
+const TenderEvaluationMatrix = lazyComponent(
+	() => import('./components/case/TenderEvaluationMatrix.vue'),
+	'TenderEvaluationMatrix',
+)
+const BidScoreDialog = lazyComponent(
+	() => import('./dialogs/BidScoreDialog.vue'),
+	'BidScoreDialog',
+)
+const CreateRecordDialog = lazyComponent(
+	() => import('./dialogs/CreateRecordDialog.vue'),
+	'CreateRecordDialog',
+)
+const InterimReportRecordDialog = lazyComponent(
+	() => import('./dialogs/InterimReportRecordDialog.vue'),
+	'InterimReportRecordDialog',
+)
+const InterimReportAssessDialog = lazyComponent(
+	() => import('./dialogs/InterimReportAssessDialog.vue'),
+	'InterimReportAssessDialog',
+)
+const GrantSettleDialog = lazyComponent(
+	() => import('./dialogs/GrantSettleDialog.vue'),
+	'GrantSettleDialog',
+)
+const GrantRecoverDialog = lazyComponent(
+	() => import('./dialogs/GrantRecoverDialog.vue'),
+	'GrantRecoverDialog',
+)
+const GrantPayAdvanceDialog = lazyComponent(
+	() => import('./dialogs/GrantPayAdvanceDialog.vue'),
+	'GrantPayAdvanceDialog',
+)
+const RecordFindingDialog = lazyComponent(
+	() => import('./dialogs/RecordFindingDialog.vue'),
+	'RecordFindingDialog',
+)
+const SessionScheduleDialog = lazyComponent(
+	() => import('./dialogs/SessionScheduleDialog.vue'),
+	'SessionScheduleDialog',
+)
+const SessionMinutesDialog = lazyComponent(
+	() => import('./dialogs/SessionMinutesDialog.vue'),
+	'SessionMinutesDialog',
+)
+const AwardProposeDialog = lazyComponent(
+	() => import('./dialogs/AwardProposeDialog.vue'),
+	'AwardProposeDialog',
+)
+const AssessmentDecisionDialog = lazyComponent(
+	() => import('./dialogs/AssessmentDecisionDialog.vue'),
+	'AssessmentDecisionDialog',
+)
+const BerichtenboxComposeDialog = lazyComponent(
+	() => import('./dialogs/BerichtenboxComposeDialog.vue'),
+	'BerichtenboxComposeDialog',
+)
+const CaseCopyDialog = lazyComponent(
+	() => import('./dialogs/CaseCopyDialog.vue'),
+	'CaseCopyDialog',
+)
+const CaseLifecycleMenuDialog = lazyComponent(
+	() => import('./dialogs/CaseLifecycleMenuDialog.vue'),
+	'CaseLifecycleMenuDialog',
+)
+const CaseLocationDialog = lazyComponent(
+	() => import('./dialogs/CaseLocationDialog.vue'),
+	'CaseLocationDialog',
+)
+const CasePlanFollowUpDialog = lazyComponent(
+	() => import('./dialogs/CasePlanFollowUpDialog.vue'),
+	'CasePlanFollowUpDialog',
+)
+const CasePublishDialog = lazyComponent(
+	() => import('./dialogs/CasePublishDialog.vue'),
+	'CasePublishDialog',
+)
+const CaseRawDataDialog = lazyComponent(
+	() => import('./dialogs/CaseRawDataDialog.vue'),
+	'CaseRawDataDialog',
+)
+const CaseFlowRunsDialog = lazyComponent(
+	() => import('./dialogs/CaseFlowRunsDialog.vue'),
+	'CaseFlowRunsDialog',
+)
+const CaseRebindDialog = lazyComponent(
+	() => import('./dialogs/CaseRebindDialog.vue'),
+	'CaseRebindDialog',
+)
+const CaseSplitDialog = lazyComponent(
+	() => import('./dialogs/CaseSplitDialog.vue'),
+	'CaseSplitDialog',
+)
+const CaseStartFlowDialog = lazyComponent(
+	() => import('./dialogs/CaseStartFlowDialog.vue'),
+	'CaseStartFlowDialog',
+)
+const CaseTypeDuplicateDialog = lazyComponent(
+	() => import('./dialogs/CaseTypeDuplicateDialog.vue'),
+	'CaseTypeDuplicateDialog',
+)
+const CaseTypeImportDialog = lazyComponent(
+	() => import('./dialogs/CaseTypeImportDialog.vue'),
+	'CaseTypeImportDialog',
+)
+const CaseTypeNewVersionDialog = lazyComponent(
+	() => import('./dialogs/CaseTypeNewVersionDialog.vue'),
+	'CaseTypeNewVersionDialog',
+)
+const CaseTypePublishDialog = lazyComponent(
+	() => import('./dialogs/CaseTypePublishDialog.vue'),
+	'CaseTypePublishDialog',
+)
+const CaseVersionMoveDialog = lazyComponent(
+	() => import('./dialogs/CaseVersionMoveDialog.vue'),
+	'CaseVersionMoveDialog',
+)
+const ConsentRecordDialog = lazyComponent(
+	() => import('./dialogs/ConsentRecordDialog.vue'),
+	'ConsentRecordDialog',
+)
+const ContactMomentDetailDialog = lazyComponent(
+	() => import('./dialogs/ContactMomentDetailDialog.vue'),
+	'ContactMomentDetailDialog',
+)
+const CrossDomainLookupDialog = lazyComponent(
+	() => import('./dialogs/CrossDomainLookupDialog.vue'),
+	'CrossDomainLookupDialog',
+)
+const RecordDeviationDialog = lazyComponent(
+	() => import('./dialogs/RecordDeviationDialog.vue'),
+	'RecordDeviationDialog',
+)
+const DecisionTableAdviceDialog = lazyComponent(
+	() => import('./dialogs/DecisionTableAdviceDialog.vue'),
+	'DecisionTableAdviceDialog',
+)
+const DocumentAccessExceptionDialog = lazyComponent(
+	() => import('./dialogs/DocumentAccessExceptionDialog.vue'),
+	'DocumentAccessExceptionDialog',
+)
+const DocumentAssessDialog = lazyComponent(
+	() => import('./dialogs/DocumentAssessDialog.vue'),
+	'DocumentAssessDialog',
+)
+const DocumentCompareDialog = lazyComponent(
+	() => import('./dialogs/DocumentCompareDialog.vue'),
+	'DocumentCompareDialog',
+)
+const DsoCollaborationDialog = lazyComponent(
+	() => import('./dialogs/DsoCollaborationDialog.vue'),
+	'DsoCollaborationDialog',
+)
+const DsoForwardDialog = lazyComponent(
+	() => import('./dialogs/DsoForwardDialog.vue'),
+	'DsoForwardDialog',
+)
+const FieldCatalogueDialog = lazyComponent(
+	() => import('./dialogs/FieldCatalogueDialog.vue'),
+	'FieldCatalogueDialog',
+)
+const FileContactMomentDialog = lazyComponent(
+	() => import('./dialogs/FileContactMomentDialog.vue'),
+	'FileContactMomentDialog',
+)
+const GatherDocumentsDialog = lazyComponent(
+	() => import('./dialogs/GatherDocumentsDialog.vue'),
+	'GatherDocumentsDialog',
+)
+const GenerateDocumentDialog = lazyComponent(
+	() => import('./dialogs/GenerateDocumentDialog.vue'),
+	'GenerateDocumentDialog',
+)
+const LinkProgrammeDialog = lazyComponent(
+	() => import('./dialogs/LinkProgrammeDialog.vue'),
+	'LinkProgrammeDialog',
+)
+const LogContactDialog = lazyComponent(
+	() => import('./dialogs/LogContactDialog.vue'),
+	'LogContactDialog',
+)
+const CalculationField = lazyComponent(
+	() => import('./components/caseType/CalculationField.vue'),
+	'CalculationField',
+)
+const NoticeOfDefaultDialog = lazyComponent(
+	() => import('./dialogs/NoticeOfDefaultDialog.vue'),
+	'NoticeOfDefaultDialog',
+)
+const PartnerAskDialog = lazyComponent(
+	() => import('./dialogs/PartnerAskDialog.vue'),
+	'PartnerAskDialog',
+)
+const PortalMessageDialog = lazyComponent(
+	() => import('./dialogs/PortalMessageDialog.vue'),
+	'PortalMessageDialog',
+)
+const RecordStepsDialog = lazyComponent(
+	() => import('./dialogs/RecordStepsDialog.vue'),
+	'RecordStepsDialog',
+)
+const RemedyLodgeDialog = lazyComponent(
+	() => import('./dialogs/RemedyLodgeDialog.vue'),
+	'RemedyLodgeDialog',
+)
+const RemindDialog = lazyComponent(
+	() => import('./dialogs/RemindDialog.vue'),
+	'RemindDialog',
+)
+const RowRecordActionDialog = lazyComponent(
+	() => import('./dialogs/RowRecordActionDialog.vue'),
+	'RowRecordActionDialog',
+)
+const SearchPlanDialog = lazyComponent(
+	() => import('./dialogs/SearchPlanDialog.vue'),
+	'SearchPlanDialog',
+)
+const TaskAssignDialog = lazyComponent(
+	() => import('./dialogs/TaskAssignDialog.vue'),
+	'TaskAssignDialog',
+)
+const AanvullingVragenModal = lazyComponent(
+	() => import('./modals/AanvullingVragenModal.vue'),
+	'AanvullingVragenModal',
+)
+const BulkDocumentActionDialog = lazyComponent(
+	() => import('./modals/BulkDocumentActionDialog.vue'),
+	'BulkDocumentActionDialog',
+)
+const SubCaseCreateModal = lazyComponent(
+	() => import('./modals/SubCaseCreateModal.vue'),
+	'SubCaseCreateModal',
+)
+const DocumentMetadataDialog = lazyComponent(
+	() => import('./modals/DocumentMetadataDialog.vue'),
+	'DocumentMetadataDialog',
+)
+const DossierExportPanel = lazyComponent(
+	() => import('./modals/DossierExportPanel.vue'),
+	'DossierExportPanel',
+)
+const FileRequestDialog = lazyComponent(
+	() => import('./modals/FileRequestDialog.vue'),
+	'FileRequestDialog',
+)
+const CaseStartingDocumentDialog = lazyComponent(
+	() => import('./modals/CaseStartingDocumentDialog.vue'),
+	'CaseStartingDocumentDialog',
+)
+const LinkToCaseDialog = lazyComponent(
+	() => import('./modals/LinkToCaseDialog.vue'),
+	'LinkToCaseDialog',
+)
+const NewCaseFromMessageDialog = lazyComponent(
+	() => import('./modals/NewCaseFromMessageDialog.vue'),
+	'NewCaseFromMessageDialog',
+)
+const VersionHistoryPanel = lazyComponent(
+	() => import('./modals/VersionHistoryPanel.vue'),
+	'VersionHistoryPanel',
+)
+const CaseAccessTab = lazyComponent(
+	() => import('./views/cases/components/CaseAccessTab.vue'),
+	'CaseAccessTab',
+)
+const CaseConversationsPanel = lazyComponent(
+	() => import('./views/cases/components/CaseConversationsPanel.vue'),
+	'CaseConversationsPanel',
+)
+const CaseOverviewSections = lazyComponent(
+	() => import('./views/cases/components/CaseOverviewSections.vue'),
+	'CaseOverviewSections',
+)
+const CaseSharingTab = lazyComponent(
+	() => import('./views/cases/components/CaseSharingTab.vue'),
+	'CaseSharingTab',
+)
+const CaseTermsTab = lazyComponent(
+	() => import('./views/cases/components/CaseTermsTab.vue'),
+	'CaseTermsTab',
+)
+const DataSubjectRequestTab = lazyComponent(
+	() => import('./views/cases/components/DataSubjectRequestTab.vue'),
+	'DataSubjectRequestTab',
+)
+const MailIntakeLogView = lazyComponent(
+	() => import('./views/intake/MailIntakeLogView.vue'),
+	'MailIntakeLogView',
+)
+const ProcessingRegisterView = lazyComponent(
+	() => import('./views/settings/ProcessingRegisterView.vue'),
+	'ProcessingRegisterView',
+)
+const PublicAppointmentPage = lazyComponent(
+	() => import('./views/public/PublicAppointmentPage.vue'),
+	'PublicAppointmentPage',
+)
+const PublicFederatedTransferPage = lazyComponent(
+	() => import('./views/public/PublicFederatedTransferPage.vue'),
+	'PublicFederatedTransferPage',
+)
+const PublicStatusPage = lazyComponent(
+	() => import('./views/public/PublicStatusPage.vue'),
+	'PublicStatusPage',
+)
+const MailPartiesReportWidget = lazyComponent(
+	() => import('./views/reports/MailPartiesReportWidget.vue'),
+	'MailPartiesReportWidget',
+)
+const CaseTypeFlowView = lazyComponent(
+	() => import('./views/settings/CaseTypeFlowView.vue'),
+	'CaseTypeFlowView',
+)
+const WorkloadTeamChips = lazyComponent(
+	() => import('./views/WorkloadTeamChips.vue'),
+	'WorkloadTeamChips',
+)
+const WorkloadTeamHeading = lazyComponent(
+	() => import('./views/WorkloadTeamHeading.vue'),
+	'WorkloadTeamHeading',
+)
 
 // ADR-049 dissolution: the manifest Dashboard page's signal widgets (open /
 // overdue / stalled cases, my tasks, task reminders, deadline alerts) and the
@@ -395,7 +702,7 @@ const registry = {
 		chrome: 'card',
 		component: CaseTypeFieldRightsWidget,
 		...PANEL_WIDGET_META,
-		_note: 'CaseTypeDetail Fields: the field rights as a matrix of fields by status (DqCaseTypeFields), read from fieldRoleRules, the statuses\' required field rules and requiredAtStatus.',
+		_note: "CaseTypeDetail Fields: the field rights as a matrix of fields by status (DqCaseTypeFields), read from fieldRoleRules, the statuses' required field rules and requiredAtStatus.",
 	},
 	// @spec openspec/specs/case-types/spec.md
 	CaseTypeRulesWidget: {
@@ -405,7 +712,7 @@ const registry = {
 		chrome: 'card',
 		component: CaseTypeRulesWidget,
 		...PANEL_WIDGET_META,
-		_note: 'CaseTypeDetail Fields: the OpenRegister rules of the case schema with a try-it. They belong to the case schema rather than to one case type, so this is a candidate to move to OpenRegister\'s schema page.',
+		_note: "CaseTypeDetail Fields: the OpenRegister rules of the case schema with a try-it. They belong to the case schema rather than to one case type, so this is a candidate to move to OpenRegister's schema page.",
 	},
 	// @spec openspec/specs/zaaktype-versioning/spec.md
 	CaseTypePublishDialog: {
@@ -548,14 +855,14 @@ const registry = {
 		kind: 'modal',
 		component: RecordFindingDialog,
 		propsSchema: {},
-		_note: "CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.",
+		_note: 'CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.',
 	},
 	// @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
 		component: SessionScheduleDialog,
 		propsSchema: {},
-		_note: "CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.",
+		_note: 'CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.',
 	},
 	// @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	SessionMinutesDialog: {
@@ -572,8 +879,6 @@ const registry = {
 		_note: "CaseDetail `award-propose` header action (REQ-TND-CASE-01). Lists the case's admissible bids from its scoring sheet (GET /api/cases/{caseId}/scoring), highest total first with the bid proposed now marked, and walks the bid lifecycle through OpenRegister's transition endpoint (releaseAward on the lot's earlier proposal, then proposeAward); the bid holds the proposal (state proposed-award, one per lot) and the flow makes the award final after the standstill term.",
 	},
 
-
-
 	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-handler-registers-a-notice-of-default-on-the-case-req-ing-case-01
 	NoticeOfDefaultDialog: {
 		kind: 'modal',
@@ -587,7 +892,7 @@ const registry = {
 		kind: 'modal',
 		component: DsoForwardDialog,
 		propsSchema: {},
-		_note: "CaseDetail `dso-forward` header action, on a case whose source is the DSO. Posts to /api/dso/cases/{caseId}/doorsturen, where the server checks the caller may change the case, sends the forward and records it on the case history; a declared form over a schema could not send anything to the DSO.",
+		_note: 'CaseDetail `dso-forward` header action, on a case whose source is the DSO. Posts to /api/dso/cases/{caseId}/doorsturen, where the server checks the caller may change the case, sends the forward and records it on the case history; a declared form over a schema could not send anything to the DSO.',
 	},
 
 	// @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
@@ -595,7 +900,7 @@ const registry = {
 		kind: 'modal',
 		component: DsoCollaborationDialog,
 		propsSchema: {},
-		_note: "CaseDetail `dso-collaborate` header action, on a case whose source is the DSO. Posts to /api/dso/cases/{caseId}/samenwerking, where the server checks the caller may change the case and starts the collaboration request with the other competent authority.",
+		_note: 'CaseDetail `dso-collaborate` header action, on a case whose source is the DSO. Posts to /api/dso/cases/{caseId}/samenwerking, where the server checks the caller may change the case and starts the collaboration request with the other competent authority.',
 	},
 
 	LogContactDialog: {
@@ -610,7 +915,7 @@ const registry = {
 		kind: 'form-field',
 		component: CalculationField,
 		appliesTo: ['object'],
-		_note: 'CaseTypeDetail Fields editor, the calculation key (dossiq#2751): the operators and result types come from OpenRegister\'s calculation-operators catalogue, an operator starts or wraps the expression, and Try evaluates the unsaved declaration against sample answers through calculation-evaluate. The JSON stays editable, also when the catalogue cannot be read.',
+		_note: "CaseTypeDetail Fields editor, the calculation key (dossiq#2751): the operators and result types come from OpenRegister's calculation-operators catalogue, an operator starts or wraps the expression, and Try evaluates the unsaved declaration against sample answers through calculation-evaluate. The JSON stays editable, also when the catalogue cannot be read.",
 	},
 
 	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
@@ -628,7 +933,7 @@ const registry = {
 		kind: 'widget',
 		component: CaseTypeDecisionsWidget,
 		...PANEL_WIDGET_META,
-		_note: 'CaseTypeDetail: the Decisions section. Per kind in the case type\'s decisionDocuments, the template and the engine that renders it, chosen from what filinq reports (filinq and each active integriq document vendor). Without filinq only filinq and the stored engines are offered.',
+		_note: "CaseTypeDetail: the Decisions section. Per kind in the case type's decisionDocuments, the template and the engine that renders it, chosen from what filinq reports (filinq and each active integriq document vendor). Without filinq only filinq and the stored engines are offered.",
 	},
 
 	CasePublishDialog: {
@@ -751,7 +1056,7 @@ const registry = {
 		kind: 'modal',
 		component: CaseFlowRunsDialog,
 		propsSchema: {},
-		_note: 'The View flow runs entry of the CaseDetail Inspect action. It replaced a navigate to /apps/openregister/#/flows/runs?subjectUuid=…, which OpenRegister (HTML5 history router, no per-subject runs list) answered with its start page. Lists the case\'s running and finished runs from OpenRegister\'s subject-scoped reads and opens each on OpenRegister\'s run page, whose Steps and Context tabs hold the steps and the variables. Reads the case from the ROUTE, as CaseRawDataDialog does.',
+		_note: "The View flow runs entry of the CaseDetail Inspect action. It replaced a navigate to /apps/openregister/#/flows/runs?subjectUuid=…, which OpenRegister (HTML5 history router, no per-subject runs list) answered with its start page. Lists the case's running and finished runs from OpenRegister's subject-scoped reads and opens each on OpenRegister's run page, whose Steps and Context tabs hold the steps and the variables. Reads the case from the ROUTE, as CaseRawDataDialog does.",
 	},
 
 	// --- Start a sub-process for the case (case-actions-menu, row A25). ---
@@ -822,7 +1127,7 @@ const registry = {
 		kind: 'modal',
 		component: ContactMomentDetailDialog,
 		propsSchema: {},
-		_note: 'The contact and organisation pages\' Contact moments panels: opens the moment a row names, read-only. Opened by the open-moment row action with the moment as `row`. No contact-moment page exists, and a modal over the list keeps the agent on the contact. A field the reader may not see arrives empty from OpenRegister and is left out rather than shown blank.',
+		_note: "The contact and organisation pages' Contact moments panels: opens the moment a row names, read-only. Opened by the open-moment row action with the moment as `row`. No contact-moment page exists, and a modal over the list keeps the agent on the contact. A field the reader may not see arrives empty from OpenRegister and is left out rather than shown blank.",
 	},
 	// @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 	TaskAssignDialog: {
@@ -835,7 +1140,7 @@ const registry = {
 		kind: 'modal',
 		component: LinkProgrammeDialog,
 		propsSchema: {},
-		_note: 'CaseDetail Related tab, the Programme card: hangs this case under a pipelinq programme. Opened from the facts card\'s empty action with `caseId` and `caseTitle`; pipelinq\'s refusal names the programme that already holds the case. Asks the page to refresh on success.',
+		_note: "CaseDetail Related tab, the Programme card: hangs this case under a pipelinq programme. Opened from the facts card's empty action with `caseId` and `caseTitle`; pipelinq's refusal names the programme that already holds the case. Asks the page to refresh on success.",
 	},
 
 	CasePlanFollowUpDialog: {
@@ -1281,7 +1586,7 @@ const registry = {
 	ProcessingRegisterView: {
 		kind: 'page',
 		component: ProcessingRegisterView,
-		_note: 'Named by src/manifest.d/38-processing-register.json. Board DqAdminAdvanced \'Verwerkingen (FG)\' on its in-app page (admin-processing-register): three rows over OpenRegister\'s processing register, dossiq\'s case types and OpenRegister\'s subject access export.',
+		_note: "Named by src/manifest.d/38-processing-register.json. Board DqAdminAdvanced 'Verwerkingen (FG)' on its in-app page (admin-processing-register): three rows over OpenRegister's processing register, dossiq's case types and OpenRegister's subject access export.",
 	},
 	'kpi-target-gauge': {
 		// @custom-widget-ratchet exclude the library gauge reads only an aggregate of one schema and prints the value-to-target RATIO (89% for 80 against 90), while this KPI is computed server-side and must read as itself against its target
@@ -1339,6 +1644,12 @@ const registry = {
 		handler: restoreWithdrawnCaseType,
 		_note: "The Case types list's Restore row action (dossiq#5834): POST /api/starter/case-types/{id}/restore, back under New case.",
 	},
+	// @spec openspec/changes/archive/2026-12-20-issue-case-publish-fields/specs/case-type-packages/spec.md
+	publishSelectionToGitHub: {
+		kind: 'handler',
+		handler: publishSelectionToGitHub,
+		_note: "The Cases index's Publish to GitHub bulk action (issue-case-publish-fields 1.2): POSTs the selection to integriq's admin-only /api/issue-tracker/publish in batches of 100 and puts integriq's per-case outcome counts above the list. integriq decides per case whether it is ready, where it goes and whether the outbound content guard holds it, so a mixed selection is safe. A function because a bulk action cannot be a declarative api-call.",
+	},
 	claimCase: {
 		kind: 'handler',
 		handler: claimCase,
@@ -1377,7 +1688,7 @@ const registry = {
 	exportAnonymisedSelection: {
 		kind: 'handler',
 		handler: exportAnonymisedSelection,
-		_note: 'The Cases page\'s Export anonymised bulk action. The library export menu (CSV and Excel) streams OpenRegister\'s export leaf and has no anonymised variant, so this posts the selected ids to POST /api/cases/anonymised-export, which removes or generalises each case type\'s identifyingFields and writes the processing-log row, and saves the answer as CSV. A refusal is shown and nothing falls back to the plain export.',
+		_note: "The Cases page's Export anonymised bulk action. The library export menu (CSV and Excel) streams OpenRegister's export leaf and has no anonymised variant, so this posts the selected ids to POST /api/cases/anonymised-export, which removes or generalises each case type's identifyingFields and writes the processing-log row, and saves the answer as CSV. A refusal is shown and nothing falls back to the plain export.",
 	},
 	// @spec openspec/specs/case-management/spec.md
 	reassignSelection: {
@@ -1427,13 +1738,13 @@ const registry = {
 	startCaseConversation: {
 		kind: 'handler',
 		handler: startCaseConversation,
-		_note: "The Contact tab's \"Gesprek starten\" card button: the same start the live-conversation panel runs (utils/caseConversation.js), for the open case.",
+		_note: 'The Contact tab\'s "Gesprek starten" card button: the same start the live-conversation panel runs (utils/caseConversation.js), for the open case.',
 	},
 	// @spec openspec/specs/case-management/spec.md
 	declareCaseMajor: {
 		kind: 'handler',
 		handler: declareCaseMajor,
-		_note: "The Contact tab's \"Groot incident melden\" card button: the same declaration the live-conversation panel runs (utils/caseConversation.js), for the open case.",
+		_note: 'The Contact tab\'s "Groot incident melden" card button: the same declaration the live-conversation panel runs (utils/caseConversation.js), for the open case.',
 	},
 	// @spec openspec/specs/case-management/spec.md
 	openCaseFileInEditor: {
@@ -1447,7 +1758,6 @@ const registry = {
 		handler: readFileAsMessage,
 		_note: "The case Files tab's read-as-message row action. A function because CnFilesBrowser's row-action vocabulary is `open-modal` and `handler` and has no `api-call`, so a declared POST would render a menu item that does nothing when clicked; and because the browser has NO per-row condition, so the check that this row is a mail file at all lives in the handler and answers with a sentence rather than by being absent.",
 	},
-
 }
 
 export default registry

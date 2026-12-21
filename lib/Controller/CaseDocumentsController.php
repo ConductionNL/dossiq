@@ -90,6 +90,10 @@ class CaseDocumentsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
+	 *
+	 * @no-admin-idor-exempt The dossier is read as the caller (OpenRegister per-object read RBAC and clearance,
+	 *   DossierRecords::documentsOf() with the default scope), so a document the caller may not read is left out
+	 *   of the answer.
 	 */
 	public function listDossier(string $caseId): JSONResponse {
 		$user = $this->userSession->getUser();

@@ -51,7 +51,14 @@ function declaredSchemas() {
 			// labels a property keeps the base's other properties).
 			const slug = schema?.slug || key
 			const before = out[slug] ?? {}
-			out[slug] = { ...before, ...schema, properties: { ...(before.properties ?? {}), ...(schema.properties ?? {}) } }
+			out[slug] = {
+				...before,
+				...schema,
+				properties: {
+					...(before.properties ?? {}),
+					...(schema.properties ?? {}),
+				},
+			}
 		}
 	}
 	return out
@@ -144,7 +151,9 @@ describe.each([
 	it('shows only columns the schema actually has', () => {
 		const declared = Object.keys(schemas[slug].properties ?? {})
 		for (const column of page(pageId).config.columns) {
-			expect(declared).toContain(typeof column === 'string' ? column : column.key)
+			expect(declared).toContain(
+				typeof column === 'string' ? column : column.key,
+			)
 		}
 	})
 })
@@ -155,7 +164,9 @@ describe('what the supplier accounts page does not show', () => {
 		// it, and a list is the wrong place: an admin screenshotting the page
 		// would be handing out account access. The sidebar still has it for
 		// anyone who genuinely needs it.
-		const keys = page('SupplierUsers').config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		const keys = page('SupplierUsers').config.columns.map((column) =>
+			typeof column === 'string' ? column : column.key,
+		)
 		expect(keys).not.toContain('activationToken')
 		expect(schemas.supplierUser.properties.activationToken).toBeTruthy()
 	})
@@ -250,11 +261,19 @@ describe('what the sociaal domein pages do not show', () => {
 		// Being excused from the work obligation is usually a health fact.
 		// Re-integration trajectories are cases now; their list is a view of
 		// the case list, and its columns name no exemption answer.
-		const view = page('Cases').config.defaultSavedViews.find((entry) => entry.slug === 're-integration-pathways')
+		const view = page('Cases').config.defaultSavedViews.find(
+			(entry) => entry.slug === 're-integration-pathways',
+		)
 		const answered = view.overrides.columns
 			.filter((column) => column.formatter === 'caseAnswer')
 			.map((column) => column.formatterOptions.name)
-		expect(answered.some((name) => name.startsWith('vrijstelling') || name === 'herbeoordelingsdatum')).toBe(false)
+		expect(
+			answered.some(
+				(name) =>
+					name.startsWith('vrijstelling')
+					|| name === 'herbeoordelingsdatum',
+			),
+		).toBe(false)
 		// The stored trajectories keep their schema, so nothing they hold is lost.
 		expect(
 			schemas.reIntegratieTraject.properties.exemptionWorkObligation,
@@ -273,12 +292,12 @@ describe('the supplier reads their own performance figures', () => {
 		// show a supplier somebody else's payment record.
 		// The supplier collections are one constant, and every entry of it
 		// is emitted with the supplierRef scope.
-		const constant = provider.slice(
-			provider.indexOf('COLLECTIONS = ['),
-		).split('];')[0]
-		const emitter = provider.slice(
-			provider.indexOf('foreach (self::COLLECTIONS'),
-		).split('}')[0]
+		const constant = provider
+			.slice(provider.indexOf('COLLECTIONS = ['))
+			.split('];')[0]
+		const emitter = provider
+			.slice(provider.indexOf('foreach (self::COLLECTIONS'))
+			.split('}')[0]
 		expect(constant).toContain("'schema' => 'supplierKpi'")
 		expect(emitter).toContain("'scopeField' => 'supplierRef'")
 	})

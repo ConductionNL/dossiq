@@ -13,12 +13,23 @@
 // here. (`mapFormatters.js` is the separate registry for `type:"map"`
 // marker formatting.)
 
-import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as n,
+	translate as t,
+} from '@nextcloud/l10n'
 import { reactive } from 'vue'
 import { useObjectStore } from '../store/modules/object.js'
 import { useSubCaseStore } from '../store/modules/subCase.js'
 import { formatDuration, parseDuration } from '../utils/durationHelpers.js'
-import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldShownInCaseList, fieldTitle } from '../utils/fieldDescription.js'
+import {
+	fieldFill,
+	fieldInCaseList,
+	fieldKind,
+	fieldOrigin,
+	fieldShownInCaseList,
+	fieldTitle,
+} from '../utils/fieldDescription.js'
 import { portalName } from '../utils/portalName.js'
 import { subCaseCountBadge } from '../utils/subCaseHelpers.js'
 import { approvalMarkerLabel } from './approvalMarker.js'
@@ -27,8 +38,7 @@ import { caseAnswerText } from './caseAnswer.js'
 import { coveredForLabel } from './coveredFor.js'
 import { routingNoteLabel } from './routingNote.js'
 import { scanVerdictLabel } from './scanVerdict.js'
-
-
+import { readSharedListRows } from './sharedListRows.js'
 
 // Batch-fetch guard for sub-case counts: collect the UUIDs requested during a
 // render frame and flush them in a single round-trip on the next microtask,
@@ -40,7 +50,6 @@ const pendingCountIds = new Set()
 // must not ask for the same case again.
 const inFlightCountIds = new Set()
 let countFlushScheduled = false
-
 
 /**
  * An ISO duration's parts, with a number of days that is a whole number of
@@ -87,7 +96,9 @@ function countsOnlyDays(parts) {
  * @return {{unit: string, count: number}|null} The unit and its count.
  */
 function singleUnit(parts) {
-	const used = ['years', 'months', 'weeks', 'days'].filter((unit) => parts[unit] > 0)
+	const used = ['years', 'months', 'weeks', 'days'].filter(
+		(unit) => parts[unit] > 0,
+	)
 	return used.length === 1 ? { unit: used[0], count: parts[used[0]] } : null
 }
 
@@ -115,7 +126,9 @@ function extensionWords(base, extension) {
 		return formatDuration(extension)
 	}
 	const moreUnit = singleUnit(more)
-	return sharesUnit(base, moreUnit) ? String(moreUnit.count) : formatDuration(toIsoDuration(more))
+	return sharesUnit(base, moreUnit)
+		? String(moreUnit.count)
+		: formatDuration(toIsoDuration(more))
 }
 
 /**
@@ -137,11 +150,13 @@ function sharesUnit(base, moreUnit) {
  * @return {string} The ISO duration.
  */
 function toIsoDuration(parts) {
-	return 'P'
+	return (
+		'P'
 		+ (parts.years ? `${parts.years}Y` : '')
 		+ (parts.months ? `${parts.months}M` : '')
 		+ (parts.weeks ? `${parts.weeks}W` : '')
 		+ (parts.days ? `${parts.days}D` : '')
+	)
 }
 /**
  * The deelzaak store, or null when no store can be had (no active pinia).
@@ -206,6 +221,9 @@ function queueSubCaseCount(store, uuid) {
 // read only from there stays a raw UUID.
 const relatedLabels = reactive({})
 const relatedFetchStarted = {}
+// Ids the type-wide lookup did not hold, each read once on its own: by
+// `type::uuid`, true while the read runs, false once it found nothing.
+const relatedSingleReads = {}
 
 /**
  * Resolve a related object's UUID to its human label: from the store's
@@ -214,6 +232,7 @@ const relatedFetchStarted = {}
  * rendering component tracks the reactive read, so the cell re-renders with
  * the label once it arrives.
  *
+ * @spec openspec/specs/case-management/spec.md
  * @param {string} type Registered object type ('caseType' / 'statusType').
  * @param {string} uuid The related object's UUID.
  * @return {string} The label; '' while the lookup is under way, so a list
@@ -231,7 +250,58 @@ function lookupRelatedName(type, uuid) {
 		return label
 	}
 	startLookupOnce(store, type)
-	return lookupPending(type) ? '' : uuid
+	return lookupPending(type) ? '' : singleReadLabel(store, type, uuid)
+}
+
+/**
+ * The label of one id the type-wide lookup did not hold. That lookup reads
+ * a capped page, and an install with many case types has more status types
+ * than fit in it, so a list showed raw status ids (env sweep D1). The row is
+ * read on its own, once, and its label joins the label map.
+ *
+ * @spec openspec/specs/case-management/spec.md
+ * @param {object} store The object store.
+ * @param {string} type Registered object type.
+ * @param {string} uuid The related object's UUID.
+ * @return {string} '' while the read runs; the raw UUID when it cannot run
+ *   or found nothing.
+ */
+function singleReadLabel(store, type, uuid) {
+	const key = `${type}::${uuid}`
+	if (
+		relatedSingleReads[key] === undefined
+		&& relatedLabels[type] !== undefined
+		&& typeof store.fetchObject === 'function'
+	) {
+		relatedSingleReads[key] = true
+		Promise.resolve(store.fetchObject(type, uuid))
+			.then((row) => {
+				const label = rowLabel(row)
+				settleSingleRead(type, uuid, label)
+			})
+			.catch(() => {
+				settleSingleRead(type, uuid, undefined)
+			})
+	}
+	return relatedSingleReads[key] === true ? '' : uuid
+}
+
+/**
+ * Record a single read's answer. The label map is replaced either way, so a
+ * cell that showed '' while the read ran renders again: with the label, or
+ * with the raw UUID when nothing was found.
+ *
+ * @spec openspec/specs/case-management/spec.md
+ * @param {string} type Registered object type.
+ * @param {string} uuid The related object's UUID.
+ * @param {string|undefined} label The label the read found.
+ * @return {void}
+ */
+function settleSingleRead(type, uuid, label) {
+	relatedSingleReads[`${type}::${uuid}`] = Boolean(label)
+	relatedLabels[type] = label
+		? { ...relatedLabels[type], [uuid]: label }
+		: { ...relatedLabels[type] }
 }
 
 /**
@@ -243,7 +313,9 @@ function lookupRelatedName(type, uuid) {
  * @return {string|undefined} The label, when known.
  */
 function knownLabel(store, type, uuid) {
-	return collectionLabel(store.collections[type], uuid) || relatedLabels[type]?.[uuid]
+	return (
+		collectionLabel(store.collections[type], uuid) || relatedLabels[type]?.[uuid]
+	)
 }
 
 /**
@@ -300,7 +372,7 @@ function collectionLabel(collection, uuid) {
 	const hit = (collection || []).find(
 		(o) => o.id === uuid || o['@self']?.id === uuid,
 	)
-	return hit ? (hit.title || hit.name || undefined) : undefined
+	return hit ? hit.title || hit.name || undefined : undefined
 }
 
 /**
@@ -371,7 +443,10 @@ function isReplaced(row) {
  * @return {boolean} True when it has the lookup and knows the type.
  */
 function canLookUp(store, type) {
-	return typeof store.fetchCollectionForOptions === 'function' && Boolean(store.objectTypeRegistry && store.objectTypeRegistry[type])
+	return (
+		typeof store.fetchCollectionForOptions === 'function'
+		&& Boolean(store.objectTypeRegistry && store.objectTypeRegistry[type])
+	)
 }
 
 /**
@@ -383,17 +458,24 @@ function canLookUp(store, type) {
  */
 function startRelatedLookup(store, type) {
 	relatedFetchStarted[type] = true
-	Promise.resolve(store.fetchCollectionForOptions(type, { _limit: 500 }))
-		.then((rows) => {
-			const labels = labelsById(rows)
-			relatedLabels[type] = labels
-			if (Object.keys(labels).length === 0) {
-				relatedFetchStarted[type] = false
-			}
-		})
-		.catch(() => {
+	const read = readSharedListRows(type, () =>
+		store.fetchCollectionForOptions(type, { _limit: 500 }),
+	)
+	// Rows taken from the folder pane's read did not pass through the store:
+	// announce them, so the list's reference labels wait for them instead of
+	// reading the same case types again by id.
+	if (typeof store.trackWholeRowRead === 'function') {
+		store.trackWholeRowRead(read)
+	}
+	read.then((rows) => {
+		const labels = labelsById(rows)
+		relatedLabels[type] = labels
+		if (Object.keys(labels).length === 0) {
 			relatedFetchStarted[type] = false
-		})
+		}
+	}).catch(() => {
+		relatedFetchStarted[type] = false
+	})
 }
 
 /**
@@ -490,13 +572,15 @@ function objectStoreOrNull() {
  * @return {boolean} True when not looked up, not under way, and lookable.
  */
 function lookupDue(store, type) {
-	const known = Boolean(relatedFetchStarted[type]) || relatedLabels[type] !== undefined
+	const known =
+		Boolean(relatedFetchStarted[type]) || relatedLabels[type] !== undefined
 	return !known && canLookUp(store, type)
 }
 
 /**
  * Forget the related labels (tests).
  *
+ * @spec openspec/specs/case-management/spec.md
  * @return {void}
  */
 export function resetRelatedLabels() {
@@ -505,6 +589,9 @@ export function resetRelatedLabels() {
 	}
 	for (const key of Object.keys(relatedFetchStarted)) {
 		delete relatedFetchStarted[key]
+	}
+	for (const key of Object.keys(relatedSingleReads)) {
+		delete relatedSingleReads[key]
 	}
 }
 
@@ -549,7 +636,12 @@ function asCount(count) {
  * @return {string} The amount; an unreadable amount reads as zero.
  */
 function penaltyAmount(row) {
-	return new Intl.NumberFormat(getCanonicalLocale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(row?.penaltyEuros) || 0)
+	return new Intl.NumberFormat(getCanonicalLocale(), {
+		style: 'currency',
+		currency: 'EUR',
+		minimumFractionDigits: 0,
+		maximumFractionDigits: 0,
+	}).format(Number(row?.penaltyEuros) || 0)
 }
 
 /**
@@ -559,12 +651,19 @@ function penaltyAmount(row) {
  * @return {string}
  */
 function shortDay(value) {
-	const match = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null
+	const match =
+		typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null
 	if (!match) {
 		return ''
 	}
-	const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
-	return new Intl.DateTimeFormat(getCanonicalLocale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date)
+	const date = new Date(
+		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+	)
+	return new Intl.DateTimeFormat(getCanonicalLocale(), {
+		day: 'numeric',
+		month: 'short',
+		timeZone: 'UTC',
+	}).format(date)
 }
 
 /**
@@ -603,7 +702,12 @@ function outboundChannels() {
  * @return {Intl.DateTimeFormat} The format.
  */
 function outboundTimeFormat() {
-	return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+	return new Intl.DateTimeFormat(undefined, {
+		day: 'numeric',
+		month: 'short',
+		hour: '2-digit',
+		minute: '2-digit',
+	})
 }
 
 /**
@@ -656,14 +760,19 @@ function sentTime(value, when) {
  * @return {string} The sentence.
  */
 function exceptionSentence(value) {
-	const names = (Array.isArray(value) ? value : []).map((name) => String(name ?? '').trim()).filter((name) => name !== '')
+	const names = (Array.isArray(value) ? value : [])
+		.map((name) => String(name ?? '').trim())
+		.filter((name) => name !== '')
 	if (names.length === 0) {
 		return ''
 	}
 	if (names.length === 1) {
 		return t('dossiq', 'Only {name}', { name: names[0] })
 	}
-	return t('dossiq', 'Only {names} and {last}', { names: names.slice(0, -1).join(', '), last: names[names.length - 1] })
+	return t('dossiq', 'Only {names} and {last}', {
+		names: names.slice(0, -1).join(', '),
+		last: names[names.length - 1],
+	})
 }
 
 export default {
@@ -752,7 +861,8 @@ export default {
 	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	year: (value) => {
-		const match = typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null
+		const match =
+			typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null
 		return match ? match[1] : ''
 	},
 
@@ -774,7 +884,9 @@ export default {
 			return t('dossiq', '{amount}, fixed', { amount })
 		}
 		const since = shortDay(row?.penaltySince)
-		return since === '' ? amount : t('dossiq', '{amount}, running since {date}', { amount, date: since })
+		return since === ''
+			? amount
+			: t('dossiq', '{amount}, running since {date}', { amount, date: since })
 	},
 
 	/**
@@ -792,7 +904,7 @@ export default {
 	containsLabel: (value, row, property, options) => {
 		const opts = options || {}
 		const holds = listHolds(value, opts.token)
-		return t('dossiq', holds ? (opts.yes || 'Yes') : (opts.no || 'No'))
+		return t('dossiq', holds ? opts.yes || 'Yes' : opts.no || 'No')
 	},
 
 	/**
@@ -879,7 +991,9 @@ export default {
 	 */
 	caseTypeCount: (value) => {
 		const count = knownCount(value)
-		return count === null ? '' : n('dossiq', '%n case type', '%n case types', count)
+		return count === null
+			? ''
+			: n('dossiq', '%n case type', '%n case types', count)
 	},
 
 	/**
@@ -890,7 +1004,9 @@ export default {
 	 */
 	caseCount: (value) => {
 		const count = Number(value)
-		return Number.isInteger(count) && count >= 0 ? n('dossiq', '%n case', '%n cases', count) : ''
+		return Number.isInteger(count) && count >= 0
+			? n('dossiq', '%n case', '%n cases', count)
+			: ''
 	},
 
 	/**
@@ -944,8 +1060,10 @@ export default {
 	 * @return {string} Yes or No.
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	fieldInCaseList: (value, row, property, options, context) => fieldInCaseList(row, context && context.object),
-	fieldShownInCaseList: (value, row, property, options, context) => fieldShownInCaseList(row, context && context.object),
+	fieldInCaseList: (value, row, property, options, context) =>
+		fieldInCaseList(row, context && context.object),
+	fieldShownInCaseList: (value, row, property, options, context) =>
+		fieldShownInCaseList(row, context && context.object),
 
 	/**
 	 * A schema's number of properties as a phrase ("9 properties"), empty
@@ -957,7 +1075,9 @@ export default {
 	 */
 	propertyCount: (value) => {
 		const count = knownCount(value)
-		return count === null ? '' : n('dossiq', '%n property', '%n properties', count)
+		return count === null
+			? ''
+			: n('dossiq', '%n property', '%n properties', count)
 	},
 
 	/**
@@ -969,7 +1089,10 @@ export default {
 	 */
 	objectViews: (value) => {
 		const labels = { map: t('dossiq', 'Map'), table: t('dossiq', 'Table') }
-		return (Array.isArray(value) ? value : []).map((view) => labels[view]).filter(Boolean).join(', ')
+		return (Array.isArray(value) ? value : [])
+			.map((view) => labels[view])
+			.filter(Boolean)
+			.join(', ')
 	},
 
 	/**
@@ -1029,12 +1152,17 @@ export default {
 	 */
 	processingTime: (value, row) => {
 		const base = inWholeWeeks(value)
-		const time = base ? formatDuration(toIsoDuration(base)) : formatDuration(value)
+		const time = base
+			? formatDuration(toIsoDuration(base))
+			: formatDuration(value)
 		const extension = allowedExtension(row)
 		if (!time || !extension) {
 			return time
 		}
-		return t('dossiq', '{time}, +{extension}', { time, extension: extensionWords(base, extension) })
+		return t('dossiq', '{time}, +{extension}', {
+			time,
+			extension: extensionWords(base, extension),
+		})
 	},
 
 	/**
@@ -1205,7 +1333,11 @@ export default {
 		if (!Array.isArray(value)) {
 			return ''
 		}
-		const labels = { moments: outboundMoments(), channels: outboundChannels(), when: outboundTimeFormat() }
+		const labels = {
+			moments: outboundMoments(),
+			channels: outboundChannels(),
+			when: outboundTimeFormat(),
+		}
 		return value
 			.filter((entry) => entry && typeof entry === 'object')
 			.map((entry) => outboundLine(entry, labels))

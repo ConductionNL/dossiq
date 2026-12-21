@@ -274,20 +274,41 @@ describe('the items of a delivered set', () => {
 	)
 	const registry = fs.readFileSync(path.join(root, 'src', 'registry.js'), 'utf8')
 	const page = manifest.pages.find((p) => p.id === 'WooDeliveredSetDetail')
-	const widget = page.config.widgets.find((w) => w.id === 'woo-delivered-set-items')
+	const widget = page.config.widgets.find(
+		(w) => w.id === 'woo-delivered-set-items',
+	)
 
-	it('lists the set\'s own items, read only, with the columns the record shows', () => {
+	it("lists the set's own items, read only, with the columns the record shows", () => {
 		expect(widget.type).toBe('field-list')
-		expect(widget.content).toMatchObject({ field: 'items', variant: 'table', readOnly: true, emptyText: 'This set has no items.' })
-		expect(widget.content.columns.map((c) => c.path)).toEqual(['fileName', 'classification', 'sha256'])
-		expect(widget.content.columns[1].map).toEqual({ openbaar: 'Public', deels_openbaar: 'Disclosed in part' })
+		expect(widget.content).toMatchObject({
+			field: 'items',
+			variant: 'table',
+			readOnly: true,
+			emptyText: 'This set has no items.',
+		})
+		expect(widget.content.columns.map((c) => c.path)).toEqual([
+			'fileName',
+			'classification',
+			'sha256',
+		])
+		expect(widget.content.columns[1].map).toEqual({
+			openbaar: 'Public',
+			deels_openbaar: 'Disclosed in part',
+		})
 		expect(page.config.layout.some((l) => l.widgetId === widget.id)).toBe(true)
 	})
 
 	it('offers Compare only on an item whose file that went out is not its original', () => {
 		const [compare] = widget.content.rowActions
-		expect(compare).toMatchObject({ id: 'compare', label: 'Compare', placement: 'inline', dialog: 'DocumentCompareDialog' })
-		expect(compare.when).toEqual({ deliveredRef: { set: true, neq: '@row.originalRef' } })
+		expect(compare).toMatchObject({
+			id: 'compare',
+			label: 'Compare',
+			placement: 'inline',
+			dialog: 'DocumentCompareDialog',
+		})
+		expect(compare.when).toEqual({
+			deliveredRef: { set: true, neq: '@row.originalRef' },
+		})
 		expect(compare.ariaLabel).toBe('Compare {fileName} with the original')
 	})
 
@@ -296,6 +317,8 @@ describe('the items of a delivered set', () => {
 		expect(compare.props.filesUrl).toBe(
 			'/apps/dossiq/api/cases/@object.case/woo/delivered-sets/@objectId/items/@index',
 		)
-		expect(registry).toMatch(/DocumentCompareDialog: \{\s*kind: 'modal',\s*component: DocumentCompareDialog/)
+		expect(registry).toMatch(
+			/DocumentCompareDialog: \{\s*kind: 'modal',\s*component: DocumentCompareDialog/,
+		)
 	})
 })

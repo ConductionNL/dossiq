@@ -61,9 +61,9 @@ async function setStatutoryTerm(
 	caseId: string,
 	fields: Record<string, unknown>,
 ): Promise<string> {
-	const terms = (await listObjects(api, 'deadlineInstance', { case: caseId })).filter(
-		(term: any) => term.kind === 'statutory',
-	)
+	const terms = (
+		await listObjects(api, 'deadlineInstance', { case: caseId })
+	).filter((term: any) => term.kind === 'statutory')
 	if (terms.length === 0) {
 		return objectId(
 			await createObject(api, token, 'deadlineInstance', {
@@ -74,11 +74,17 @@ async function setStatutoryTerm(
 		)
 	}
 	const id = objectId(terms[0])
-	const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/deadlineInstance/${id}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: fields,
-	})
-	expect(res.ok(), `patch deadlineInstance -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	const res = await api.patch(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/deadlineInstance/${id}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: fields,
+		},
+	)
+	expect(
+		res.ok(),
+		`patch deadlineInstance -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	return id
 }
 
@@ -197,7 +203,9 @@ test.describe('Notice of default from the case', () => {
 
 		const rowOf = async () => {
 			const list = await (
-				await request.get(`${APP}/deadlines/notices`, { headers: { requesttoken: token } })
+				await request.get(`${APP}/deadlines/notices`, {
+					headers: { requesttoken: token },
+				})
 			).json()
 			return (list.notices || []).find(
 				(row: any) => row.id === objectId(notice),

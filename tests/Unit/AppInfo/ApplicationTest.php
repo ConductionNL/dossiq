@@ -21,7 +21,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Security\IContentSecurityPolicyManager;
+use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,6 +53,7 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
@@ -60,6 +61,7 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
@@ -83,6 +85,7 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
  * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TermTimerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
  * @uses \OCA\Dossiq\Middleware\MiddlewareRegistrar
@@ -103,6 +106,8 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class ApplicationTest extends TestCase {
 
@@ -171,12 +176,14 @@ class ApplicationTest extends TestCase {
 
 	/**
 	 * boot() hands the server's event dispatcher to the objection subscriptions and
-	 * adds the map's content security policy.
+	 * subscribes the map's content security policy to the page's CSP event, without
+	 * reading the CSP manager at boot (MapCspRegistrar).
 	 *
 	 * @return void
 	 */
 	public function testBootSubscribesListenersAndAddsTheMapPolicy(): void {
 		$subscriptions = 0;
+		$events = [];
 		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('addServiceListener')->willReturnCallback(
 			static function () use (&$subscriptions): void {
@@ -184,18 +191,16 @@ class ApplicationTest extends TestCase {
 			}
 		);
 		$dispatcher->method('addListener')->willReturnCallback(
-			static function () use (&$subscriptions): void {
+			static function (string $eventName) use (&$subscriptions, &$events): void {
 				$subscriptions++;
+				$events[] = $eventName;
 			}
 		);
-		$csp = $this->createMock(originalClassName: IContentSecurityPolicyManager::class);
-		$csp->expects($this->once())->method('addDefaultPolicy');
 		$server = $this->createMock(originalClassName: ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
-			static function (string $id) use ($dispatcher, $csp): object {
+			static function (string $id) use ($dispatcher): object {
 				return match ($id) {
 					IEventDispatcher::class => $dispatcher,
-					IContentSecurityPolicyManager::class => $csp,
 					LoggerInterface::class => new NullLogger(),
 					default => throw new \RuntimeException('no ' . $id),
 				};
@@ -207,5 +212,6 @@ class ApplicationTest extends TestCase {
 		self::application()->boot($context);
 
 		$this->assertGreaterThan(expected: 0, actual: $subscriptions);
+		$this->assertContains(needle: AddContentSecurityPolicyEvent::class, haystack: $events, message: 'the map policy is added when a page builds its CSP');
 	}//end testBootSubscribesListenersAndAddsTheMapPolicy()
 }//end class

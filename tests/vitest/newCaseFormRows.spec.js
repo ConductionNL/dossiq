@@ -41,7 +41,12 @@ const fragments = fs
  * @return {object[]} The actions.
  */
 function newCaseForms(file) {
-	const built = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, readJson('src', file))
+	const built = buildProfiledManifest(
+		buildManifest,
+		readJson('src', 'manifest.json'),
+		fragments,
+		readJson('src', file),
+	)
 	return built.pages
 		.flatMap((page) => (page.config && page.config.headerActions) || [])
 		.filter((action) => action.id === 'new-case' && action.type === 'open-form')
@@ -55,31 +60,37 @@ function newCaseForms(file) {
  */
 function shownOrder(form) {
 	const overrides = form.fieldOverrides || {}
-	const orderOf = (key) => (overrides[key] && Number.isFinite(overrides[key].order) ? overrides[key].order : Infinity)
+	const orderOf = (key) =>
+		overrides[key] && Number.isFinite(overrides[key].order)
+			? overrides[key].order
+			: Infinity
 	return [...form.includeFields].sort((a, b) => orderOf(a) - orderOf(b))
 }
 
-describe.each(['menu-layout.simple.json', 'menu-layout.json'])('the New case dialog rows in %s', (file) => {
-	const forms = newCaseForms(file)
+describe.each(['menu-layout.simple.json', 'menu-layout.json'])(
+	'the New case dialog rows in %s',
+	(file) => {
+		const forms = newCaseForms(file)
 
-	it('has a two-column New case form', () => {
-		expect(forms.length).toBeGreaterThan(0)
-		forms.forEach((form) => expect(form.columns).toBe(2))
-	})
-
-	it('gives Case type the first row to itself', () => {
-		forms.forEach((form) => {
-			expect(shownOrder(form)[0]).toBe('caseType')
-			expect(form.fieldOverrides.caseType.width).toBe('full')
+		it('has a two-column New case form', () => {
+			expect(forms.length).toBeGreaterThan(0)
+			forms.forEach((form) => expect(form.columns).toBe(2))
 		})
-	})
 
-	it('puts Title on the left and Requester on the right of the second row', () => {
-		forms.forEach((form) => {
-			const order = shownOrder(form)
-			expect(order.slice(1, 3)).toEqual(['title', 'requester'])
-			expect(form.fieldOverrides.title?.width).not.toBe('full')
-			expect(form.fieldOverrides.requester?.width).not.toBe('full')
+		it('gives Case type the first row to itself', () => {
+			forms.forEach((form) => {
+				expect(shownOrder(form)[0]).toBe('caseType')
+				expect(form.fieldOverrides.caseType.width).toBe('full')
+			})
 		})
-	})
-})
+
+		it('puts Title on the left and Requester on the right of the second row', () => {
+			forms.forEach((form) => {
+				const order = shownOrder(form)
+				expect(order.slice(1, 3)).toEqual(['title', 'requester'])
+				expect(form.fieldOverrides.title?.width).not.toBe('full')
+				expect(form.fieldOverrides.requester?.width).not.toBe('full')
+			})
+		})
+	},
+)

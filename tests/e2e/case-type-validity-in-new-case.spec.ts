@@ -54,7 +54,10 @@ function day(days: number): string {
  * @param window The validity dates.
  * @return Its title.
  */
-async function seedType(label: string, window: Record<string, string | boolean>): Promise<string> {
+async function seedType(
+	label: string,
+	window: Record<string, string | boolean>,
+): Promise<string> {
 	seq += 1
 	const title = `${RUN_PREFIX} ${label}`
 	const row = await createObject(api, token, 'caseType', {
@@ -71,7 +74,9 @@ async function seedType(label: string, window: Record<string, string | boolean>)
 		order: 1,
 		isFinal: false,
 	})
-	await updateObject(api, token, 'caseType', id, { initialStatus: trackCreatedObject('statusType', objectId(status)) })
+	await updateObject(api, token, 'caseType', id, {
+		initialStatus: trackCreatedObject('statusType', objectId(status)),
+	})
 
 	return title
 }
@@ -81,7 +86,10 @@ test.describe('The New case dialog offers a case type only inside its validity w
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -94,21 +102,35 @@ test.describe('The New case dialog offers a case type only inside its validity w
 
 	// @e2e case-types::ct-03a-case-type-within-validity-window
 	// @e2e case-types::ct-03d-case-type-with-no-end-date
-	test('a type inside its window and an open-ended one are offered; a draft beside them is not', async ({ page }) => {
-		const valid = await seedType('Omgevingsvergunning', { validFrom: day(-30), validUntil: day(365) })
-		const openEnded = await seedType('Klacht behandeling', { validFrom: day(-30) })
-		const draft = await seedType('Concept', { validFrom: day(-30), isDraft: true })
+	test('a type inside its window and an open-ended one are offered; a draft beside them is not', async ({
+		page,
+	}) => {
+		const valid = await seedType('Omgevingsvergunning', {
+			validFrom: day(-30),
+			validUntil: day(365),
+		})
+		const openEnded = await seedType('Klacht behandeling', {
+			validFrom: day(-30),
+		})
+		const draft = await seedType('Concept', {
+			validFrom: day(-30),
+			isDraft: true,
+		})
 
 		await page.goto('/apps/dossiq/cases', { timeout: 60_000 })
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i }).first().click()
+		await page
+			.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i })
+			.first()
+			.click()
 		const dialog = page.getByRole('dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		const picker = dialog.getByRole('combobox', { name: /case ?type|zaaktype/i })
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		await picker.fill(RUN_PREFIX)
 
-		const option = (title: string) => page.getByRole('option').filter({ hasText: title })
+		const option = (title: string) =>
+			page.getByRole('option').filter({ hasText: title })
 		await expect(option(valid)).toHaveCount(1, { timeout: 20_000 })
 		await expect(option(openEnded)).toHaveCount(1)
 		await expect(option(draft)).toHaveCount(0)
@@ -123,21 +145,30 @@ test.describe('The New case dialog offers a case type only inside its validity w
 	// @e2e case-management::cm-01e-cannot-create-case-with-expired-case-type
 	// @e2e case-management::cm-01f-cannot-create-case-with-case-type-not-yet-valid
 	// @e2e case-management::cm-20d-case-type-must-be-within-validity-window
-	test('a type whose window ended or has not started is not offered; one without dates is', async ({ page }) => {
-		const expired = await seedType('Bouwvergunning verlopen', { validFrom: day(-400), validUntil: day(-1) })
+	test('a type whose window ended or has not started is not offered; one without dates is', async ({
+		page,
+	}) => {
+		const expired = await seedType('Bouwvergunning verlopen', {
+			validFrom: day(-400),
+			validUntil: day(-1),
+		})
 		const future = await seedType('Nieuwe subsidie', { validFrom: day(1) })
 		const undated = await seedType('Zonder data', {})
 
 		await page.goto('/apps/dossiq/cases', { timeout: 60_000 })
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i }).first().click()
+		await page
+			.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i })
+			.first()
+			.click()
 		const dialog = page.getByRole('dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		const picker = dialog.getByRole('combobox', { name: /case ?type|zaaktype/i })
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		await picker.fill(RUN_PREFIX)
 
-		const option = (title: string) => page.getByRole('option').filter({ hasText: title })
+		const option = (title: string) =>
+			page.getByRole('option').filter({ hasText: title })
 		await expect(option(undated)).toHaveCount(1, { timeout: 20_000 })
 		await expect(option(expired)).toHaveCount(0)
 		await expect(option(future)).toHaveCount(0)
@@ -148,8 +179,14 @@ test.describe('The New case dialog offers a case type only inside its validity w
 			await picker.fill(title)
 			await page.waitForTimeout(1_500)
 			await expect(option(title)).toHaveCount(0)
-			await expect(page.getByRole('listbox').getByText(/No results|Geen resultaten/)).toBeVisible()
+			await expect(
+				page.getByRole('listbox').getByText(/No results|Geen resultaten/),
+			).toBeVisible()
 		}
-		await expect(dialog.getByRole('button', { name: /^\s*(Create|Create case|Aanmaken|Zaak aanmaken)\s*$/ })).toBeDisabled()
+		await expect(
+			dialog.getByRole('button', {
+				name: /^\s*(Create|Create case|Aanmaken|Zaak aanmaken)\s*$/,
+			}),
+		).toBeDisabled()
 	})
 })

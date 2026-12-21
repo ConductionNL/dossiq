@@ -78,15 +78,22 @@ test.describe('The case type page tabs carry their counts', () => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
 
-		const register = await api.get('/apps/openregister/api/registers/dossiq', { headers: { Accept: 'application/json' } })
+		const register = await api.get('/apps/openregister/api/registers/dossiq', {
+			headers: { Accept: 'application/json' },
+		})
 		registerLanguages = (await register.json())?.languages ?? []
 
 		const m = await seedStateMachine(api, token)
@@ -131,16 +138,25 @@ test.describe('The case type page tabs carry their counts', () => {
 	})
 
 	// @e2e case-types::a-permit-case-type-with-six-tasks-three-rules-and-two-languages
-	test('the tabs read Fasen en taken 6, Regels 3 and Vertalingen 2', async ({ page }) => {
+	test('the tabs read Fasen en taken 6, Regels 3 and Vertalingen 2', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		expect(registerLanguages, 'the dossiq register is kept in Dutch and English').toEqual(['nl', 'en'])
+		expect(
+			registerLanguages,
+			'the dossiq register is kept in Dutch and English',
+		).toEqual(['nl', 'en'])
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		await expect.poll(() => tabLabels(page), { timeout: 60_000 }).toEqual(expect.arrayContaining([
-			'Fasen en taken 6',
-			'Regels 3',
-			'Vertalingen 2',
-		]))
+		await expect
+			.poll(() => tabLabels(page), { timeout: 60_000 })
+			.toEqual(
+				expect.arrayContaining([
+					'Fasen en taken 6',
+					'Regels 3',
+					'Vertalingen 2',
+				]),
+			)
 	})
 })

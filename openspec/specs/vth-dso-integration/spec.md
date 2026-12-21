@@ -62,11 +62,13 @@ The system SHALL ship the settings-only case definition package `dso-intake`, in
 - **AND** that schema SHALL be integriq's `dso_verzoek`
 
 #### Scenario: An administrator turned intake off
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testSettingsNeverOverruleAnAdministratorsValue (phpunit)
 
 - **WHEN** an administrator set the key to an empty value and dossiq is upgraded
 - **THEN** the key SHALL stay empty
 
 #### Scenario: integriq is not installed
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testAReferenceToAnAppThatIsNotInstalledRefusesThePackage and tests/Unit/SetupCheck/DsoIntakeCheckTest.php::testWarnsWithoutIntegriq and tests/Unit/SetupCheck/DsoIntakeCheckTest.php::testTheMissingIntegriqWarningIsExact (phpunit)
 
 - **WHEN** dossiq is installed without integriq
 - **THEN** the package SHALL be refused naming integriq, the key SHALL stay absent, and the setup check SHALL warn that DSO intake is off

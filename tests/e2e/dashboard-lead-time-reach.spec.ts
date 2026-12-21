@@ -36,13 +36,19 @@ let menuBefore: 'full' | 'simple' = 'full'
  */
 async function navEntries(page: Page): Promise<string[]> {
 	const nav = page.locator('#app-navigation-vue, .app-navigation').first()
-	await expect(nav.getByRole('link', { name: /^Dashboard$/ })).toBeVisible({ timeout: 60_000 })
+	await expect(nav.getByRole('link', { name: /^Dashboard$/ })).toBeVisible({
+		timeout: 60_000,
+	})
 	const advanced = nav.getByText('Advanced', { exact: true })
-	if (await advanced.count() > 0) {
+	if ((await advanced.count()) > 0) {
 		await advanced.first().click()
-		await expect(nav.getByRole('link', { name: /^Personal settings$/ })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			nav.getByRole('link', { name: /^Personal settings$/ }),
+		).toBeVisible({ timeout: 30_000 })
 	}
-	return (await nav.locator('a').allInnerTexts()).map((text) => text.trim()).filter(Boolean)
+	return (await nav.locator('a').allInnerTexts())
+		.map((text) => text.trim())
+		.filter(Boolean)
 }
 
 test.describe('the lead time page is reached from the SLA card and from Reports, not from the menu', () => {
@@ -59,7 +65,9 @@ test.describe('the lead time page is reached from the SLA card and from Reports,
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-010a-doorlooptijd-reached-from-the-sla-compliance-card-and-the-reports-page
-	test('the SLA Compliance card and the Reports page open /doorlooptijd, and neither menu profile has an entry for it', async ({ page }) => {
+	test('the SLA Compliance card and the Reports page open /doorlooptijd, and neither menu profile has an entry for it', async ({
+		page,
+	}) => {
 		menuBefore = await pinMenuStructure(api, token, 'full')
 
 		// The SLA Compliance card opens the lead time page.
@@ -70,11 +78,20 @@ test.describe('the lead time page is reached from the SLA card and from Reports,
 		// The dashboard header carries no separate Analytics or Lead time tab.
 		await expect(page.getByRole('link', { name: RETIRED })).toHaveCount(0)
 		await expect(page.getByRole('tab', { name: RETIRED })).toHaveCount(0)
-		expect((await navEntries(page)).filter((name) => RETIRED.test(name)), 'full profile: no lead time entry').toEqual([])
+		expect(
+			(await navEntries(page)).filter((name) => RETIRED.test(name)),
+			'full profile: no lead time entry',
+		).toEqual([])
 
 		await sla.locator('.cn-stat-widget').click()
-		await expect(page).toHaveURL(/\/apps\/dossiq\/doorlooptijd\b/, { timeout: 30_000 })
-		await expect(page.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/ }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page).toHaveURL(/\/apps\/dossiq\/doorlooptijd\b/, {
+			timeout: 30_000,
+		})
+		await expect(
+			page
+				.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/ })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 
 		// Reports lists Lead time, and it opens the same route.
 		await page.goto('/apps/dossiq/reports', PAGE_LOAD)
@@ -82,13 +99,22 @@ test.describe('the lead time page is reached from the SLA card and from Reports,
 		const entry = page.getByRole('link', { name: /^(Lead time|Doorlooptijd)$/ })
 		await expect(entry).toBeVisible({ timeout: 60_000 })
 		await entry.click()
-		await expect(page).toHaveURL(/\/apps\/dossiq\/doorlooptijd\b/, { timeout: 30_000 })
-		await expect(page.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/ }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page).toHaveURL(/\/apps\/dossiq\/doorlooptijd\b/, {
+			timeout: 30_000,
+		})
+		await expect(
+			page
+				.getByRole('heading', { name: /^(Lead time|Doorlooptijd)$/ })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 
 		// The simple profile has no entry for it either.
 		await pinMenuStructure(api, token, 'simple')
 		await page.goto('/apps/dossiq/dashboard', PAGE_LOAD)
 		await dismissSupportDialog(page)
-		expect((await navEntries(page)).filter((name) => RETIRED.test(name)), 'simple profile: no lead time entry').toEqual([])
+		expect(
+			(await navEntries(page)).filter((name) => RETIRED.test(name)),
+			'simple profile: no lead time entry',
+		).toEqual([])
 	})
 })

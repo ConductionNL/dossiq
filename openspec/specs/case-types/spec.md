@@ -1457,6 +1457,7 @@ and name every shipped object that import still could not write.
 - **AND** the register is imported again, so the case type is updated to 1.4.7 with `handling.defaultGroup: behandelaars` and the flow
 
 #### Scenario: Nothing new to install
+@e2e exclude covered by tests/Unit/Repair/InstallShippedPackagesTest.php::testCurrentPackagesImportNothing (phpunit)
 
 - **WHEN** every automatic package is already current
 - **THEN** the register is not imported again
@@ -1470,6 +1471,7 @@ a case type without a handling group SHALL be left as they are. Only
 `assignedGroup` SHALL be written, and a second run SHALL write nothing.
 
 #### Scenario: A case filed while its case type had no handling block
+@e2e exclude covered by tests/Unit/Repair/AssignOpenCasesTheirCaseTypeTeamTest.php::testOnlyOpenCasesWithoutATeamGetTheHandlingTeam (phpunit)
 
 - **GIVEN** an open case of the Woo case type with no `assignedGroup`
 - **AND** the case type now has `handling.defaultGroup: behandelaars`
@@ -1510,11 +1512,13 @@ JSON string, and each row SHALL match its schema's types, enums and required
 properties.
 
 #### Scenario: A shipped package installs with its example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testTheShippedBezwaarPackageInstallsWithItsExampleCase (phpunit)
 - GIVEN an instance that loaded example data
 - WHEN bezwaar-beroep is installed
 - THEN its example case is written, with `statusHistory` as a JSON string
 
 #### Scenario: Every shipped example row matches its schema
+@e2e exclude covered by tests/Unit/Settings/PackageExampleRowsMatchTheirSchemasTest.php::testEveryExampleRowMatchesItsSchemaAsWritten (phpunit)
 - GIVEN every `examples/*.json` file of every shipped package
 - WHEN its rows are prepared as the installer writes them
 - THEN no row has a property of another type than its schema declares
@@ -2129,6 +2133,7 @@ A package install SHALL read and write the rows it ships past the caller's acces
 - **THEN** the case reads `legalBasis` "Jeugdwet artikel 2.3" and `initiatorDisplayName` "Huisarts, met toestemming van de ouders"
 
 #### Scenario: a plain install keeps a local edit
+@e2e exclude covered by tests/Unit/Service/PackageRowRefreshAsSystemTest.php::testAPlainInstallKeepsALocalEdit (phpunit)
 
 - **GIVEN** the case's assignee was changed here
 - **WHEN** the package is installed without `--over-local-changes`
@@ -2275,6 +2280,7 @@ with the package, after the seed rows, recorded in the shipped-set ledger
 like every other row.
 
 #### Scenario: Example rows install with the package
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an instance that loaded example data
 - AND a package that declares `examples` with one case row
 - WHEN the package is installed
@@ -2298,6 +2304,7 @@ without them and log one line.
 - THEN the case type is written and the example case is not
 
 #### Scenario: An instance with example data gets the example case
+@e2e exclude covered by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testExampleRowsInstallWhenTheInstanceOptedIntoExampleData (phpunit)
 - GIVEN an instance whose operator loaded example data
 - WHEN a package with an `examples` part is installed
 - THEN the example case is written with the package
@@ -2309,6 +2316,7 @@ type that only an on-request package ships. Example data of such a case type
 SHALL ship with its package.
 
 #### Scenario: The set installs without the on-request packages
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSetNeedsNoOnRequestPackageTest.php::testNoLookupNeedsAnOnRequestPackage (phpunit)
 - GIVEN an instance without bezwaar-beroep, jeugdwet and aanbesteding
 - WHEN the Zuiddrecht set is checked
 - THEN no lookup of dossiq's fragment refers to a key only those packages ship
@@ -2318,6 +2326,7 @@ SHALL ship with its package.
 A case type rights row SHALL accept department `$ownTeam`, granting its actions on the cases assigned to a team the caller is a member of, resolved when access is checked.
 
 #### Scenario: an intaker sees only their own team's cases
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testAnIntakerReadsTheirOwnTeamOnBothPaths (phpunit)
 
 - **GIVEN** case type Omgevingsvergunning regulier with a row Intaker, `$ownTeam`, read
 - **AND** user A, an Intaker in team Vergunningen
@@ -2329,6 +2338,7 @@ A case type rights row SHALL accept department `$ownTeam`, granting its actions 
 A rights row SHALL accept `statuses`. Its edit verbs SHALL apply only while the case is in one of them; its read verbs SHALL apply in every status.
 
 #### Scenario: an intaker edits in the first phase only
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testAnIntakerEditsOnlyInTheRowsStatuses (phpunit)
 
 - **GIVEN** a row Intaker, `$ownTeam`, read and update, statuses [Ontvangen]
 - **WHEN** A edits a case in Ontvangen and one in In behandeling
@@ -2340,6 +2350,7 @@ A rights row SHALL accept `statuses`. Its edit verbs SHALL apply only while the 
 A rights row SHALL accept `documentActions` (`read`, `add`, `delete`), enforced on the case's files.
 
 #### Scenario: an inspector reads documents and adds none
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testAnInspectorReadsOnly (phpunit)
 
 - **GIVEN** a row Toezichthouder, `*`, read, documents read
 - **WHEN** an inspector lists a case's files and then uploads one
@@ -2806,10 +2817,10 @@ The `CaseTypes` page SHALL show the case types in sections by `package`, each he
 `GET /api/packages` SHALL answer every signed-in user. It SHALL decide whether the caller is an administrator before it reads the catalogue. An administrator SHALL get the full catalogue; any other user SHALL get only each package's `id`, `title`, `summary` and `version`. A request without a user SHALL get 401. Install and reload SHALL stay admin-only.
 
 #### Scenario: A non-admin reads the names
+@e2e exclude covered by tests/Unit/Controller/PackageControllerTest.php::testANonAdminReadsOnlyTheNames (phpunit)
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they GET `/api/packages`
 - **THEN** each result holds only id, title, summary and version
-- @e2e exclude covered by `PackageControllerTest::testANonAdminReadsOnlyTheNames`
 
 ### Requirement: A message template says when and how it goes out
 

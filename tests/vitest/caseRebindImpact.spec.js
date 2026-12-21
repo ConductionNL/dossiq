@@ -97,10 +97,17 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 			return h('div', [
 				h('input', {
 					value: String(this.modelValue ?? ''),
-					onInput: (event) => this.$emit('update:modelValue', event.target.value),
+					onInput: (event) =>
+						this.$emit('update:modelValue', event.target.value),
 				}),
 				this.error
-					? h('p', { 'data-testid': `cn-settings-field-error-${this.field.key}` }, this.error)
+					? h(
+							'p',
+							{
+								'data-testid': `cn-settings-field-error-${this.field.key}`,
+							},
+							this.error,
+						)
 					: null,
 			])
 		},
@@ -301,7 +308,9 @@ describe('CaseRebindDialog property impact', () => {
 		).toBe(true)
 		expect(
 			wrapper
-				.find('[data-testid="case-rebind-required-bouwjaar"] [data-testid="cn-settings-field-error-bouwjaar"]')
+				.find(
+					'[data-testid="case-rebind-required-bouwjaar"] [data-testid="cn-settings-field-error-bouwjaar"]',
+				)
 				.text(),
 		).toBe('Fill this in to continue.')
 
@@ -319,7 +328,9 @@ describe('CaseRebindDialog property impact', () => {
 		await flush(400)
 		expect(
 			wrapper
-				.find('[data-testid="case-rebind-required-bouwjaar"] [data-testid="cn-settings-field-error-bouwjaar"]')
+				.find(
+					'[data-testid="case-rebind-required-bouwjaar"] [data-testid="cn-settings-field-error-bouwjaar"]',
+				)
 				.text(),
 		).toBe('This value does not fit this field.')
 		expect(confirmDisabled(wrapper)).toBe(true)
@@ -413,7 +424,9 @@ describe('one required field, asked in the control its kind needs', () => {
 	})
 
 	it('offers a choice from the list the server sent', () => {
-		expect(requiredField({ name: 'soort', kind: 'choice', choices: ['a', 'b'] })).toEqual({
+		expect(
+			requiredField({ name: 'soort', kind: 'choice', choices: ['a', 'b'] }),
+		).toEqual({
 			key: 'soort',
 			label: 'soort',
 			type: 'select',

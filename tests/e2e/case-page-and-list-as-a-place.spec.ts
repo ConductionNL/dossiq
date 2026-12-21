@@ -373,7 +373,9 @@ test.describe('A case opens beside the list it came from', () => {
 		// The list pages at 20 rows, so on an instance that already holds
 		// cases this run's rows need not be on page 1; the search narrows the
 		// list to them without touching the order being held.
-		const search = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
+		const search = page
+			.getByPlaceholder(/^(Search by case|Zoek op zaak)/)
+			.first()
 		await search.fill(`${RUN_PREFIX} plaats`)
 		await search.press('Enter')
 
@@ -412,11 +414,18 @@ test.describe('A case opens beside the list it came from', () => {
 			['email-matching', /Link mail to cases|Mail aan zaken koppelen/],
 		] as const) {
 			const block = dialog.locator(`#settings-section_${section}`)
-			await expect(block, `dossiq's ${section} options are in the dialog`).toBeVisible(PAGE_LOAD)
-			await expect(dialog.locator(`#settings-section_${section}--label`)).toHaveText(heading)
+			await expect(
+				block,
+				`dossiq's ${section} options are in the dialog`,
+			).toBeVisible(PAGE_LOAD)
+			await expect(
+				dialog.locator(`#settings-section_${section}--label`),
+			).toHaveText(heading)
 		}
 		await expect(
-			dialog.locator('#settings-section_substitution').getByRole('button', { name: /Register substitution|Waarneming registreren/ }),
+			dialog.locator('#settings-section_substitution').getByRole('button', {
+				name: /Register substitution|Waarneming registreren/,
+			}),
 			'the substitution option is something to act on, not a label',
 		).toBeEnabled()
 	})

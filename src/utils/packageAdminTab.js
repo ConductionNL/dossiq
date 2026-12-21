@@ -19,7 +19,14 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @type {Array<string>}
  */
-export const PACKAGE_LISTS = ['caseTypes', 'flows', 'feeRules', 'templates', 'connections', 'checklists']
+export const PACKAGE_LISTS = [
+	'caseTypes',
+	'flows',
+	'feeRules',
+	'templates',
+	'connections',
+	'checklists',
+]
 
 /**
  * The heading of a list.

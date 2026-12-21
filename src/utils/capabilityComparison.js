@@ -64,7 +64,7 @@ export const RATING_COLUMNS = Object.freeze([...RATINGS, 'unknown'])
  * @param {{name: string, name_nl?: string}} entry Labelled entry from the data file.
  * @param {string} [locale] BCP 47 locale, e.g. `nl`, `nl_NL`, `en-GB`; English when absent.
  * @return {string} The label to render.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-every-user-visible-string-must-exist-in-dutch
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-every-user-visible-string-must-exist-in-dutch
  */
 export function labelFor(entry, locale) {
 	if (!entry) {
@@ -100,7 +100,7 @@ function hasDutchName(entry) {
  * @param {Array<object>} capabilities Capability rows.
  * @param {string} systemKey Key of the system column, e.g. `dossiq`.
  * @return {{yes: number, partial: number, no: number, unknown: number, total: number}} The tally.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-comparison-data-must-match-the-audit-it-came-from
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-comparison-data-must-match-the-audit-it-came-from
  */
 export function tally(capabilities, systemKey) {
 	const counts = { yes: 0, partial: 0, no: 0, unknown: 0, total: 0 }
@@ -123,7 +123,7 @@ export function tally(capabilities, systemKey) {
  *
  * @param {object} data Parsed `openspec/parity/capabilities.json`.
  * @return {Array<object>} The pending proposals, or an empty list.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-page-must-present-the-capability-comparison-by-area
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-page-must-present-the-capability-comparison-by-area
  */
 export function pendingRows(data) {
 	return data?.pending ?? []
@@ -147,7 +147,7 @@ export function pendingRows(data) {
  * @param {object} data Parsed `openspec/parity/capabilities.json`.
  * @param {string} [locale] BCP 47 locale used to pick labels.
  * @return {Array<object>} One entry per area, each with its rows, proposals and tallies.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-page-must-present-the-capability-comparison-by-area
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-page-must-present-the-capability-comparison-by-area
  */
 export function groupByArea(data, locale = 'en') {
 	const systems = (data?.systems ?? []).map((s) => s.key)
@@ -179,7 +179,7 @@ export function groupByArea(data, locale = 'en') {
  *
  * @param {object} data Parsed `openspec/parity/capabilities.json`.
  * @return {Record<string, {yes: number, partial: number, no: number, unknown: number, total: number}>} Tally per system key.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-page-must-present-the-capability-comparison-by-area
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-page-must-present-the-capability-comparison-by-area
  */
 export function overallTallies(data) {
 	const out = {}
@@ -200,7 +200,7 @@ export function overallTallies(data) {
  * @param {string} iso ISO 8601 date, e.g. `2026-09-07`.
  * @param {string} [locale] BCP 47 locale.
  * @return {string} A human-readable date.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-comparison-must-state-its-own-limits
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-comparison-must-state-its-own-limits
  */
 export function formatComparedOn(iso, locale = 'en') {
 	if (typeof iso !== 'string' || iso.trim() === '') {
@@ -235,7 +235,10 @@ function longUtcDateOrRaw(iso, locale) {
 		return iso
 	}
 	try {
-		return new Intl.DateTimeFormat(locale.replace('_', '-'), LONG_UTC_DATE).format(parsed)
+		return new Intl.DateTimeFormat(
+			locale.replace('_', '-'),
+			LONG_UTC_DATE,
+		).format(parsed)
 	} catch {
 		// No Intl data for this locale in this runtime. The ISO string is
 		// still a date a reader can act on, which is the whole job here.
@@ -258,7 +261,7 @@ function longUtcDateOrRaw(iso, locale) {
  *
  * @param {object} data Parsed `openspec/parity/capabilities.json`.
  * @return {Array<object>} Rows where every non-self system is `yes` and we are not.
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-comparison-must-state-its-own-limits
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-comparison-must-state-its-own-limits
  */
 export function behindEveryRival(data) {
 	const systems = data?.systems ?? []

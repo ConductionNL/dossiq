@@ -12,6 +12,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { newestTermDefinitions } from '../../src/utils/termDefinitions.js'
+import { fold } from './support/foldSource.js'
 
 function read(...parts) {
 	return fs.readFileSync(path.resolve(__dirname, '../..', ...parts), 'utf8')
@@ -60,14 +61,14 @@ describe('the term table split', () => {
 			'DeadlineDefinitionsTab.vue',
 		)
 		expect(tab).toContain('v-for="def in shownDefinitions"')
-		expect(tab).toMatch(
+		expect(fold(tab)).toMatch(
 			/shownDefinitions\(\) \{\s+return this\.summary \? newestTermDefinitions\(this\.definitions\) : this\.definitions/,
 		)
 	})
 
 	it('links Integrations to the full table on Advanced', () => {
 		const admin = read('src', 'views', 'settings', 'AdminRoot.vue')
-		expect(admin).toContain(
+		expect(fold(admin)).toContain(
 			":footerLink=\"{ label: t('dossiq', 'All term definitions'), href: allTermDefinitionsUrl }\"",
 		)
 		expect(admin).toContain('id="section-term-definitions-all"')

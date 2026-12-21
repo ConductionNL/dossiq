@@ -26,8 +26,19 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 const { useEngineTaskStore } = await import('../../src/store/modules/engineTask.js')
 
 const REFUSALS = [
-	[{ response: { data: { message: 'Engine says no', error: 'slug' } }, message: 'm' }, 'Engine says no', 'slug'],
-	[{ response: { data: { message: 'Engine says no' } } }, 'Engine says no', 'Engine says no'],
+	[
+		{
+			response: { data: { message: 'Engine says no', error: 'slug' } },
+			message: 'm',
+		},
+		'Engine says no',
+		'slug',
+	],
+	[
+		{ response: { data: { message: 'Engine says no' } } },
+		'Engine says no',
+		'Engine says no',
+	],
 	[new Error('network'), 'network', 'network'],
 	['plain', 'plain', 'plain'],
 ]
@@ -74,15 +85,32 @@ describe('create payload', () => {
 			dueAt: '2026-03-01',
 			kind: 'reminder',
 		})
-		expect(Object.keys(post.mock.calls[0][1])).toEqual(['title', 'appId', 'state', 'objectUuid', 'description', 'dueAt', 'kind'])
+		expect(Object.keys(post.mock.calls[0][1])).toEqual([
+			'title',
+			'appId',
+			'state',
+			'objectUuid',
+			'description',
+			'dueAt',
+			'kind',
+		])
 	})
 
 	it('falls back to objectUuid and sends no object without either', async () => {
 		post.mockResolvedValue({ data: {} })
 		await useEngineTaskStore().create({ objectUuid: 'obj-1' })
-		expect(post.mock.calls[0][1]).toEqual({ title: '', appId: 'dossiq', state: 'available', objectUuid: 'obj-1' })
+		expect(post.mock.calls[0][1]).toEqual({
+			title: '',
+			appId: 'dossiq',
+			state: 'available',
+			objectUuid: 'obj-1',
+		})
 		await useEngineTaskStore().create()
-		expect(post.mock.calls[1][1]).toEqual({ title: '', appId: 'dossiq', state: 'available' })
+		expect(post.mock.calls[1][1]).toEqual({
+			title: '',
+			appId: 'dossiq',
+			state: 'available',
+		})
 	})
 })
 
@@ -93,47 +121,54 @@ describe('create / invoke / checkItem state', () => {
 		['checkItem', (store) => store.checkItem('u-1', 'i-1', true), patch],
 	]
 
-	it.each(CALLS)('%s keeps the answered task, unwrapped or bare', async (_name, call, verb) => {
-		const store = useEngineTaskStore()
-		store.error = 'old'
-		verb.mockResolvedValue({ data: { results: { id: 'wrapped' } } })
-		expect(await call(store)).toEqual({ id: 'wrapped' })
-		expect(store.task).toEqual({ id: 'wrapped' })
-		expect(store.error).toBeNull()
-		expect(store.loading).toBe(false)
-
-		verb.mockResolvedValue({ data: { id: 'bare' } })
-		expect(await call(store)).toEqual({ id: 'bare' })
-
-		verb.mockResolvedValue({})
-		expect(await call(store)).toBeNull()
-		expect(store.task).toBeNull()
-	})
-
-	it.each(CALLS)('%s keeps loading while the request runs', async (_name, call, verb) => {
-		const store = useEngineTaskStore()
-		let seen = null
-		verb.mockImplementation(() => {
-			seen = { loading: store.loading, error: store.error }
-			return Promise.resolve({ data: {} })
-		})
-		store.error = 'old'
-		await call(store)
-		expect(seen).toEqual({ loading: true, error: null })
-	})
-
-	it.each(CALLS.flatMap(([name, call, verb]) => REFUSALS.map(([thrown, message]) => [name, call, verb, thrown, message])))(
-		'%s keeps the refusal text',
-		async (_name, call, verb, thrown, message) => {
+	it.each(CALLS)(
+		'%s keeps the answered task, unwrapped or bare',
+		async (_name, call, verb) => {
 			const store = useEngineTaskStore()
-			store.task = { id: 'kept' }
-			verb.mockRejectedValue(thrown)
-			expect(await call(store)).toBeNull()
-			expect(store.error).toBe(message)
-			expect(store.task).toEqual({ id: 'kept' })
+			store.error = 'old'
+			verb.mockResolvedValue({ data: { results: { id: 'wrapped' } } })
+			expect(await call(store)).toEqual({ id: 'wrapped' })
+			expect(store.task).toEqual({ id: 'wrapped' })
+			expect(store.error).toBeNull()
 			expect(store.loading).toBe(false)
+
+			verb.mockResolvedValue({ data: { id: 'bare' } })
+			expect(await call(store)).toEqual({ id: 'bare' })
+
+			verb.mockResolvedValue({})
+			expect(await call(store)).toBeNull()
+			expect(store.task).toBeNull()
 		},
 	)
+
+	it.each(CALLS)(
+		'%s keeps loading while the request runs',
+		async (_name, call, verb) => {
+			const store = useEngineTaskStore()
+			let seen = null
+			verb.mockImplementation(() => {
+				seen = { loading: store.loading, error: store.error }
+				return Promise.resolve({ data: {} })
+			})
+			store.error = 'old'
+			await call(store)
+			expect(seen).toEqual({ loading: true, error: null })
+		},
+	)
+
+	it.each(
+		CALLS.flatMap(([name, call, verb]) =>
+			REFUSALS.map(([thrown, message]) => [name, call, verb, thrown, message]),
+		),
+	)('%s keeps the refusal text', async (_name, call, verb, thrown, message) => {
+		const store = useEngineTaskStore()
+		store.task = { id: 'kept' }
+		verb.mockRejectedValue(thrown)
+		expect(await call(store)).toBeNull()
+		expect(store.error).toBe(message)
+		expect(store.task).toEqual({ id: 'kept' })
+		expect(store.loading).toBe(false)
+	})
 
 	it('sends complete to dossiq and other verbs to the engine, with the body', async () => {
 		post.mockResolvedValue({ data: {} })
@@ -148,10 +183,19 @@ describe('create / invoke / checkItem state', () => {
 		])
 	})
 
-	it.each([[true, 'true'], [false, 'false'], ['true', 'false'], [1, 'false']])('sends checked %j as %s', async (checked, flag) => {
+	it.each([
+		[true, 'true'],
+		[false, 'false'],
+		['true', 'false'],
+		[1, 'false'],
+	])('sends checked %j as %s', async (checked, flag) => {
 		patch.mockResolvedValue({ data: {} })
 		await useEngineTaskStore().checkItem('u-1', 'i/1', checked)
-		expect(patch).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/u-1/checklist/i%2F1', null, { params: { checked: flag } })
+		expect(patch).toHaveBeenCalledWith(
+			'/apps/openregister/api/flow-tasks/u-1/checklist/i%2F1',
+			null,
+			{ params: { checked: flag } },
+		)
 	})
 
 	it.each([
@@ -169,16 +213,28 @@ describe('create / invoke / checkItem state', () => {
 })
 
 describe('leaf refusals', () => {
-	it.each(REFUSALS)('reads, writes and removes with the leaf refusal text', async (thrown, _message, leafMessage) => {
-		const store = useEngineTaskStore()
-		get.mockRejectedValue(thrown)
-		post.mockRejectedValue(thrown)
-		del.mockRejectedValue(thrown)
-		expect(await store.readLeaf('u', 'notes')).toEqual({ results: [], error: leafMessage })
-		expect(await store.writeNote('u', 'x')).toEqual({ note: null, error: leafMessage })
-		expect(await store.removeNote('u', 3)).toEqual({ removed: false, error: leafMessage })
-		expect(store.error).toBeNull()
-	})
+	it.each(REFUSALS)(
+		'reads, writes and removes with the leaf refusal text',
+		async (thrown, _message, leafMessage) => {
+			const store = useEngineTaskStore()
+			get.mockRejectedValue(thrown)
+			post.mockRejectedValue(thrown)
+			del.mockRejectedValue(thrown)
+			expect(await store.readLeaf('u', 'notes')).toEqual({
+				results: [],
+				error: leafMessage,
+			})
+			expect(await store.writeNote('u', 'x')).toEqual({
+				note: null,
+				error: leafMessage,
+			})
+			expect(await store.removeNote('u', 3)).toEqual({
+				removed: false,
+				error: leafMessage,
+			})
+			expect(store.error).toBeNull()
+		},
+	)
 
 	it('answers the rows of a leaf, unwrapped, bare or not a list', async () => {
 		const store = useEngineTaskStore()
@@ -186,10 +242,24 @@ describe('leaf refusals', () => {
 		get.mockResolvedValueOnce({ data: [2] })
 		get.mockResolvedValueOnce({ data: { results: 'x' } })
 		get.mockResolvedValueOnce({})
-		expect(await store.readLeaf('u 1', 'au/dit')).toEqual({ results: [1], error: null })
-		expect(await store.readLeaf('u', 'notes')).toEqual({ results: [2], error: null })
-		expect(await store.readLeaf('u', 'notes')).toEqual({ results: [], error: null })
-		expect(await store.readLeaf('u', 'notes')).toEqual({ results: [], error: null })
-		expect(get.mock.calls[0][0]).toBe('/apps/openregister/api/flow-tasks/u%201/au%2Fdit')
+		expect(await store.readLeaf('u 1', 'au/dit')).toEqual({
+			results: [1],
+			error: null,
+		})
+		expect(await store.readLeaf('u', 'notes')).toEqual({
+			results: [2],
+			error: null,
+		})
+		expect(await store.readLeaf('u', 'notes')).toEqual({
+			results: [],
+			error: null,
+		})
+		expect(await store.readLeaf('u', 'notes')).toEqual({
+			results: [],
+			error: null,
+		})
+		expect(get.mock.calls[0][0]).toBe(
+			'/apps/openregister/api/flow-tasks/u%201/au%2Fdit',
+		)
 	})
 })

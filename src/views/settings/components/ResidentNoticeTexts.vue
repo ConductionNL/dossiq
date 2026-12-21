@@ -21,7 +21,11 @@
 					<th scope="col">{{ t('dossiq', 'Subject') }}</th>
 					<th scope="col">{{ t('dossiq', 'Text') }}</th>
 					<th scope="col">{{ t('dossiq', 'Channels') }}</th>
-					<th scope="col"><span class="hidden-visually">{{ t('dossiq', 'Actions') }}</span></th>
+					<th scope="col">
+						<span class="hidden-visually">{{
+							t('dossiq', 'Actions')
+						}}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -29,7 +33,11 @@
 					<tr :data-testid="`dossiq-notice-text-${notice.key}`">
 						<td class="resident-notice-texts__name">
 							{{ noticeLabel(notice.key) }}
-							<span v-if="notice.customised" class="resident-notice-texts__own">{{ t('dossiq', 'own text') }}</span>
+							<span
+								v-if="notice.customised"
+								class="resident-notice-texts__own"
+								>{{ t('dossiq', 'own text') }}</span
+							>
 						</td>
 						<td>{{ notice.subject }}</td>
 						<td class="resident-notice-texts__excerpt">
@@ -37,7 +45,11 @@
 						</td>
 						<td>{{ channelLabels(notice.channels) }}</td>
 						<td>
-							<NcButton variant="secondary" size="small" :disabled="editing === notice.key" @click="edit(notice)">
+							<NcButton
+								variant="secondary"
+								size="small"
+								:disabled="editing === notice.key"
+								@click="edit(notice)">
 								<template #icon>
 									<PencilIcon :size="16" />
 								</template>
@@ -45,13 +57,23 @@
 							</NcButton>
 						</td>
 					</tr>
-					<tr v-if="editing === notice.key" class="resident-notice-texts__editor-row">
+					<tr
+						v-if="editing === notice.key"
+						class="resident-notice-texts__editor-row">
 						<td colspan="5">
-							<div class="resident-notice-texts__editor" :data-testid="`dossiq-notice-text-editor-${notice.key}`">
-								<NcTextField v-model="draft.subject" :label="t('dossiq', 'Subject')" />
-								<label class="resident-notice-texts__label" :for="`dossiq-notice-body-${notice.key}`">{{ t('dossiq', 'Text') }}</label>
+							<div
+								class="resident-notice-texts__editor"
+								:data-testid="`dossiq-notice-text-editor-${notice.key}`">
+								<NcTextField
+									v-model="draft.subject"
+									:label="t('dossiq', 'Subject')" />
+								<label
+									class="resident-notice-texts__label"
+									:for="`dossiq-notice-body-${notice.key}`"
+									>{{ t('dossiq', 'Text') }}</label
+								>
 								<textarea
-:id="`dossiq-notice-body-${notice.key}`"
+									:id="`dossiq-notice-body-${notice.key}`"
 									ref="body"
 									v-model="draft.body"
 									class="resident-notice-texts__body"
@@ -59,7 +81,7 @@
 								<div class="resident-notice-texts__keys">
 									<span>{{ t('dossiq', 'Insert') }}</span>
 									<NcButton
-v-for="key in notice.placeholders"
+										v-for="key in notice.placeholders"
 										:key="key"
 										variant="secondary"
 										size="small"
@@ -69,28 +91,61 @@ v-for="key in notice.placeholders"
 									</NcButton>
 								</div>
 								<ul class="resident-notice-texts__key-list">
-									<li v-for="key in notice.placeholders" :key="`${key}-meaning`">
-										<code>{{ braced(key) }}</code> {{ keyLabel(key) }}
+									<li
+										v-for="key in notice.placeholders"
+										:key="`${key}-meaning`">
+										<code>{{ braced(key) }}</code>
+										{{ keyLabel(key) }}
 									</li>
 								</ul>
 								<div class="resident-notice-texts__actions">
-									<NcButton variant="primary" :disabled="saving" @click="save(notice)">
+									<NcButton
+										variant="primary"
+										:disabled="saving"
+										@click="save(notice)">
 										{{ t('dossiq', 'Save') }}
 									</NcButton>
-									<NcButton variant="secondary" :disabled="saving" @click="cancel">
+									<NcButton
+										variant="secondary"
+										:disabled="saving"
+										@click="cancel">
 										{{ t('dossiq', 'Cancel') }}
 									</NcButton>
-									<NcButton variant="tertiary" :disabled="saving || !notice.customised" @click="restore(notice)">
+									<NcButton
+										variant="tertiary"
+										:disabled="saving || !notice.customised"
+										@click="restore(notice)">
 										{{ t('dossiq', 'Restore standard text') }}
 									</NcButton>
 								</div>
 								<div class="resident-notice-texts__preview-ask">
-									<NcTextField v-model="caseNumber" :label="t('dossiq', 'Case number for the preview')" />
-									<NcButton variant="secondary" @click="showPreview(notice)">
-										{{ t('dossiq', 'Preview with case {number}', { number: caseNumber || '2026-0110' }) }}
+									<NcTextField
+										v-model="caseNumber"
+										:label="
+											t(
+												'dossiq',
+												'Case number for the preview',
+											)
+										" />
+									<NcButton
+										variant="secondary"
+										@click="showPreview(notice)">
+										{{
+											t(
+												'dossiq',
+												'Preview with case {number}',
+												{
+													number:
+														caseNumber || '2026-0110',
+												},
+											)
+										}}
 									</NcButton>
 								</div>
-								<div v-if="preview" class="resident-notice-texts__preview" data-testid="dossiq-notice-text-preview">
+								<div
+									v-if="preview"
+									class="resident-notice-texts__preview"
+									data-testid="dossiq-notice-text-preview">
 									<strong>{{ preview.subject }}</strong>
 									<p>{{ preview.body }}</p>
 								</div>
@@ -109,7 +164,12 @@ import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import PencilIcon from 'vue-material-design-icons/Pencil.vue'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
-import { listNoticeTexts, previewNoticeText, restoreNoticeText, saveNoticeText } from '../../../services/noticeTextsApi.js'
+import {
+	listNoticeTexts,
+	previewNoticeText,
+	restoreNoticeText,
+	saveNoticeText,
+} from '../../../services/noticeTextsApi.js'
 
 export default {
 	name: 'ResidentNoticeTexts',
@@ -168,12 +228,14 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		noticeLabel(key) {
-			return {
-				ontvangstbevestiging: t('dossiq', 'Acknowledgement of receipt'),
-				'status-changed': t('dossiq', 'Status change'),
-				'hersteltermijn-reminder': t('dossiq', 'Term reminder'),
-				'decision-made': t('dossiq', 'Decision sent'),
-			}[key] || key
+			return (
+				{
+					ontvangstbevestiging: t('dossiq', 'Acknowledgement of receipt'),
+					'status-changed': t('dossiq', 'Status change'),
+					'hersteltermijn-reminder': t('dossiq', 'Term reminder'),
+					'decision-made': t('dossiq', 'Decision sent'),
+				}[key] || key
+			)
 		},
 
 		/**
@@ -195,16 +257,26 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		keyLabel(key) {
-			return {
-				reference: t('dossiq', 'the case number'),
-				subjectPhrase: t('dossiq', '"about" and the case subject, when the case has one'),
-				status: t('dossiq', 'the name of the new status'),
-				termStartLines: t('dossiq', 'when the request came in and the term started'),
-				termLine: t('dossiq', 'the date by which a decision is due'),
-				contactLine: t('dossiq', 'who to contact with questions'),
-				chaseLine: t('dossiq', 'what is still missing'),
-				due: t('dossiq', 'the date the answer is due'),
-			}[key] || key
+			return (
+				{
+					reference: t('dossiq', 'the case number'),
+					subjectPhrase: t(
+						'dossiq',
+						'"about" and the case subject, when the case has one',
+					),
+
+					status: t('dossiq', 'the name of the new status'),
+					termStartLines: t(
+						'dossiq',
+						'when the request came in and the term started',
+					),
+
+					termLine: t('dossiq', 'the date by which a decision is due'),
+					contactLine: t('dossiq', 'who to contact with questions'),
+					chaseLine: t('dossiq', 'what is still missing'),
+					due: t('dossiq', 'the date the answer is due'),
+				}[key] || key
+			)
 		},
 
 		/**
@@ -220,7 +292,9 @@ export default {
 				email: t('dossiq', 'E-mail'),
 				'digital-post': t('dossiq', 'Digital post'),
 			}
-			return (channels || []).map((channel) => labels[channel] || channel).join(', ')
+			return (channels || [])
+				.map((channel) => labels[channel] || channel)
+				.join(', ')
 		},
 
 		/**
@@ -231,7 +305,13 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		excerpt(body) {
-			const line = String(body || '').split('\n').find((part) => part.trim() !== '' && !/^(Beste|Dear)\b/.test(part)) || ''
+			const line =
+				String(body || '')
+					.split('\n')
+					.find(
+						(part) =>
+							part.trim() !== '' && !/^(Beste|Dear)\b/.test(part),
+					) || ''
 			return line.length > 90 ? `${line.slice(0, 89)}…` : line
 		},
 
@@ -267,10 +347,16 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		insertKey(key) {
-			const area = Array.isArray(this.$refs.body) ? this.$refs.body[0] : this.$refs.body
+			const area = Array.isArray(this.$refs.body)
+				? this.$refs.body[0]
+				: this.$refs.body
 			const token = this.braced(key)
-			const at = area && typeof area.selectionStart === 'number' ? area.selectionStart : this.draft.body.length
-			this.draft.body = this.draft.body.slice(0, at) + token + this.draft.body.slice(at)
+			const at =
+				area && typeof area.selectionStart === 'number'
+					? area.selectionStart
+					: this.draft.body.length
+			this.draft.body =
+				this.draft.body.slice(0, at) + token + this.draft.body.slice(at)
 		},
 
 		/**
@@ -281,7 +367,9 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		replace(updated) {
-			this.notices = this.notices.map((notice) => (notice.key === updated.key ? updated : notice))
+			this.notices = this.notices.map((notice) =>
+				notice.key === updated.key ? updated : notice,
+			)
 		},
 
 		/**
@@ -292,7 +380,10 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async save(notice) {
-			await this.act(() => saveNoticeText(notice.key, this.draft), t('dossiq', 'Notice text saved.'))
+			await this.act(
+				() => saveNoticeText(notice.key, this.draft),
+				t('dossiq', 'Notice text saved.'),
+			)
 		},
 
 		/**
@@ -303,7 +394,10 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-resident-notice-req-ntx-001
 		 */
 		async restore(notice) {
-			await this.act(() => restoreNoticeText(notice.key), t('dossiq', 'Standard text restored.'))
+			await this.act(
+				() => restoreNoticeText(notice.key),
+				t('dossiq', 'Standard text restored.'),
+			)
 		},
 
 		/**
@@ -322,7 +416,10 @@ export default {
 				this.preview = null
 				showSuccess(done)
 			} catch (e) {
-				showError(e?.response?.data?.message || t('dossiq', 'The notice text could not be saved.'))
+				showError(
+					e?.response?.data?.message
+						|| t('dossiq', 'The notice text could not be saved.'),
+				)
 			} finally {
 				this.saving = false
 			}
@@ -337,7 +434,10 @@ export default {
 		 */
 		async showPreview(notice) {
 			try {
-				this.preview = await previewNoticeText(notice.key, { ...this.draft, caseNumber: this.caseNumber })
+				this.preview = await previewNoticeText(notice.key, {
+					...this.draft,
+					caseNumber: this.caseNumber,
+				})
 			} catch {
 				showError(t('dossiq', 'The preview could not be made.'))
 			}

@@ -8,7 +8,7 @@
  * account from the KvK number and e-mail address, and puts the task in the
  * partner's portal inbox with the due date and upload rules frozen on it.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 
 import axios from '@nextcloud/axios'
@@ -20,7 +20,10 @@ export const CASE_REGISTER = 'dossiq'
 export const CASE_SCHEMA = 'case'
 
 /** The upload rule of "a PDF must be uploaded". */
-export const PDF_REQUIRED = Object.freeze({ mimeType: 'application/pdf', required: true })
+export const PDF_REQUIRED = Object.freeze({
+	mimeType: 'application/pdf',
+	required: true,
+})
 
 /**
  * An empty ask form.
@@ -28,7 +31,15 @@ export const PDF_REQUIRED = Object.freeze({ mimeType: 'application/pdf', require
  * @return {{title: string, description: string, dueAt: string, kvk: string, email: string, name: string, pdfRequired: boolean}}
  */
 export function emptyAsk() {
-	return { title: '', description: '', dueAt: '', kvk: '', email: '', name: '', pdfRequired: false }
+	return {
+		title: '',
+		description: '',
+		dueAt: '',
+		kvk: '',
+		email: '',
+		name: '',
+		pdfRequired: false,
+	}
 }
 
 /**
@@ -37,6 +48,8 @@ export function emptyAsk() {
  * @param {object} form The ask form.
  * @param {string} caseId The case the ask hangs on.
  * @return {string} The sentence.
+ *
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 export function askRefusal(form, caseId) {
 	if (String(caseId || '') === '') {
@@ -56,7 +69,7 @@ function askFieldRefusal(form) {
 		return t('dossiq', 'Say what the partner is asked for.')
 	}
 	if (!/^\d{8}$/.test(String(form.kvk || '').trim())) {
-		return t('dossiq', 'Enter the partner\'s KvK number of eight digits.')
+		return t('dossiq', "Enter the partner's KvK number of eight digits.")
 	}
 	return contactRefusal(form)
 }
@@ -69,7 +82,7 @@ function askFieldRefusal(form) {
  */
 function contactRefusal(form) {
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim())) {
-		return t('dossiq', 'Enter the partner\'s e-mail address.')
+		return t('dossiq', "Enter the partner's e-mail address.")
 	}
 	return dueDateRefusal(form.dueAt)
 }
@@ -81,7 +94,9 @@ function contactRefusal(form) {
  * @return {string} The sentence.
  */
 function dueDateRefusal(dueAt) {
-	return dueAt && !/^\d{4}-\d{2}-\d{2}$/.test(String(dueAt)) ? t('dossiq', 'Choose the date the answer is wanted by.') : ''
+	return dueAt && !/^\d{4}-\d{2}-\d{2}$/.test(String(dueAt))
+		? t('dossiq', 'Choose the date the answer is wanted by.')
+		: ''
 }
 
 /**
@@ -93,7 +108,10 @@ function dueDateRefusal(dueAt) {
  */
 export function askPayload(form, caseId) {
 	const name = String(form.name || '').trim()
-	const partner = { kvk: String(form.kvk).trim(), email: String(form.email).trim() }
+	const partner = {
+		kvk: String(form.kvk).trim(),
+		email: String(form.email).trim(),
+	}
 	if (name !== '') {
 		partner.name = name
 	}
@@ -115,16 +133,24 @@ export function askPayload(form, caseId) {
  *
  * @param {number|undefined} status The HTTP status, undefined when there was no answer.
  * @return {string} The sentence.
+ *
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 export function askFailure(status) {
 	if (status === 403) {
 		return t('dossiq', 'You may not ask a partner on this case.')
 	}
 	if (status === 400) {
-		return t('dossiq', 'The ask was not raised. Check the partner\'s KvK number and e-mail address.')
+		return t(
+			'dossiq',
+			"The ask was not raised. Check the partner's KvK number and e-mail address.",
+		)
 	}
 	if (status === 404) {
-		return t('dossiq', 'Portaliq is not installed here, so a partner cannot be asked.')
+		return t(
+			'dossiq',
+			'Portaliq is not installed here, so a partner cannot be asked.',
+		)
 	}
 	return t('dossiq', 'The ask could not be sent. Try again in a moment.')
 }
@@ -137,7 +163,10 @@ export function askFailure(status) {
  */
 export async function sendAsk(payload) {
 	try {
-		const { data } = await axios.post(generateUrl('/apps/portaliq/api/partner-tasks/ask'), payload)
+		const { data } = await axios.post(
+			generateUrl('/apps/portaliq/api/partner-tasks/ask'),
+			payload,
+		)
 		return { ok: true, data: data || null, error: '' }
 	} catch (e) {
 		return { ok: false, data: null, error: askFailure(e?.response?.status) }

@@ -74,13 +74,23 @@ export function relationTypeLabel(aardRelatie) {
 const RELATION_REFUSALS = new Map([
 	['self_relation', () => t('dossiq', 'A case cannot be related to itself.')],
 	['duplicate', () => t('dossiq', 'This relation already exists.')],
-	['hierarchy_overlap', () => t(
-		'dossiq',
-		'These cases are already linked through the main/sub-case hierarchy.',
-	)],
-	['access_denied', () => t('dossiq', 'You do not have access to one of the cases.')],
+	[
+		'hierarchy_overlap',
+		() =>
+			t(
+				'dossiq',
+				'These cases are already linked through the main/sub-case hierarchy.',
+			),
+	],
+	[
+		'access_denied',
+		() => t('dossiq', 'You do not have access to one of the cases.'),
+	],
 	['invalid_aard_relatie', () => t('dossiq', 'Select a valid relation type.')],
-	['missing_case_id', () => t('dossiq', 'A target case and relation type are required.')],
+	[
+		'missing_case_id',
+		() => t('dossiq', 'A target case and relation type are required.'),
+	],
 ])
 
 /**

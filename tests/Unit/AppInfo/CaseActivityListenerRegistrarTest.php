@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 use OCA\Dossiq\Listener\CaseCreationActivityStampListener;
 use OCA\Dossiq\Listener\CaseLastActivityListener;
 use OCA\Dossiq\Listener\TransferredCaseActListener;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for the case activity listener registrar.
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class CaseActivityListenerRegistrarTest extends TestCase {
 
@@ -62,16 +64,14 @@ class CaseActivityListenerRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Event\TaskTerminalEvent',
 				'OCP\Comments\CommentsEvent',
 				'OCP\Comments\Events\CommentAddedEvent',
-				'OCA\OpenRegister\Event\ObjectCreatingEvent',
 			],
 			actual: array_keys($registered),
 		);
-		$creating = $registered['OCA\OpenRegister\Event\ObjectCreatingEvent'];
-		unset($registered['OCA\OpenRegister\Event\ObjectCreatingEvent']);
 		foreach ($registered as $listeners) {
 			self::assertSame(expected: [CaseLastActivityListener::class, TransferredCaseActListener::class], actual: $listeners);
 		}
 
-		self::assertSame(expected: [CaseCreationActivityStampListener::class], actual: $creating);
+		// The creation stamp is subscribed at boot in the pre-save block.
+		self::assertTrue(PreSaveBlock::holds(event: 'OCA\OpenRegister\Event\ObjectCreatingEvent', listener: CaseCreationActivityStampListener::class));
 	}//end testTheListenerHearsEveryKindOfWork()
 }//end class

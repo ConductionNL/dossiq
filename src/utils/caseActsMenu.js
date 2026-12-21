@@ -149,7 +149,8 @@ export const ENDING_ACTS = [
 	{
 		act: 'finish',
 		label: 'Finish',
-		explainer: 'Choose the result type. The end date and the archive outcome are recorded.',
+		explainer:
+			'Choose the result type. The end date and the archive outcome are recorded.',
 	},
 	{
 		act: 'abort',
@@ -220,7 +221,9 @@ function transitionEntries(transitions) {
  */
 function withheldEntries(withheld) {
 	return (Array.isArray(withheld) ? withheld : [])
-		.filter((row) => row && typeof row === 'object' && String(row.id ?? '') !== '')
+		.filter(
+			(row) => row && typeof row === 'object' && String(row.id ?? '') !== '',
+		)
 		.map((row) => ({
 			kind: 'transition',
 			id: String(row.id),
@@ -374,7 +377,11 @@ function archiveStateEntries(acts) {
  */
 function unarchiveVerdict(verdict) {
 	if (!verdict) {
-		return { disabled: true, reason: 'What you may do with this case could not be read.', role: '' }
+		return {
+			disabled: true,
+			reason: 'What you may do with this case could not be read.',
+			role: '',
+		}
 	}
 	return {
 		disabled: verdict.allowed !== true,
@@ -387,9 +394,18 @@ function unarchiveVerdict(verdict) {
  * The label and explainer of each act that depends on the case's own state.
  */
 const STATE_ACTS = {
-	'release-hold': { label: 'Take off hold', explainer: 'You pick the case up again before its date.' },
-	hold: { label: 'Hold', explainer: 'Park it internally, the term keeps running.' },
-	promote: { label: 'Promote to case', explainer: 'The term starts now. The case leaves your drafts.' },
+	'release-hold': {
+		label: 'Take off hold',
+		explainer: 'You pick the case up again before its date.',
+	},
+	hold: {
+		label: 'Hold',
+		explainer: 'Park it internally, the term keeps running.',
+	},
+	promote: {
+		label: 'Promote to case',
+		explainer: 'The term starts now. The case leaves your drafts.',
+	},
 }
 
 /**
@@ -414,7 +430,14 @@ function stateEntries(acts) {
  * @return {object} The entry.
  */
 function stateEntry(id) {
-	return { kind: 'state', id, label: STATE_ACTS[id].label, explainer: STATE_ACTS[id].explainer, disabled: false, reason: '' }
+	return {
+		kind: 'state',
+		id,
+		label: STATE_ACTS[id].label,
+		explainer: STATE_ACTS[id].explainer,
+		disabled: false,
+		reason: '',
+	}
 }
 
 /**
@@ -503,7 +526,13 @@ function kindIcon(entry) {
  * @return {Array<object>} The menu entries.
  * @spec openspec/specs/case-management/spec.md
  */
-export function buildActsMenu({ transitions, withheld, state, acts, objectActions } = {}) {
+export function buildActsMenu({
+	transitions,
+	withheld,
+	state,
+	acts,
+	objectActions,
+} = {}) {
 	const rank = (entry) => {
 		const at = ACT_ORDER.indexOf(entry.id)
 		return at === -1 ? ACT_ORDER.length : at
@@ -512,8 +541,9 @@ export function buildActsMenu({ transitions, withheld, state, acts, objectAction
 	// an archived case refuses every write until it is restored, so on an
 	// archived case the entry restores, and otherwise it reopens.
 	const restore = archiveStateEntries(acts)
-	const gestures = gestureEntries(state)
-		.filter((entry) => restore.length === 0 || entry.id !== 'reopen')
+	const gestures = gestureEntries(state).filter(
+		(entry) => restore.length === 0 || entry.id !== 'reopen',
+	)
 	const acting = [
 		...gestures,
 		...endingEntries(acts),
@@ -553,7 +583,8 @@ function remedyEntries(acts) {
 			label: String(remedy.label ?? remedy.id).trim(),
 			explainer: String(remedy.description ?? '').trim(),
 			disabled: remedy.available === false,
-			reason: remedy.available === false ? String(remedy.reason ?? '').trim() : '',
+			reason:
+				remedy.available === false ? String(remedy.reason ?? '').trim() : '',
 		}))
 }
 
@@ -602,7 +633,9 @@ function alwaysAvailableEntries(acts, objectActions = null) {
 			}
 			const action = String(act.action ?? '').trim()
 
-			return action === '' ? entry : withActionVerdict(entry, action, objectActions)
+			return action === ''
+				? entry
+				: withActionVerdict(entry, action, objectActions)
 		})
 }
 
@@ -642,7 +675,10 @@ function withActionVerdict(entry, action, objectActions) {
 		...entry,
 		action,
 		label: sameLabel && offered?.label ? String(offered.label) : entry.label,
-		explainer: entry.explainer === '' && offered?.description ? String(offered.description) : entry.explainer,
+		explainer:
+			entry.explainer === '' && offered?.description
+				? String(offered.description)
+				: entry.explainer,
 		inputs: offered?.inputs ?? null,
 		disabled: entry.disabled || verdict.disabled,
 		reason: entry.disabled ? entry.reason : verdict.reason,
@@ -695,7 +731,9 @@ export function namesDeclaredActions(acts) {
  * @spec openspec/specs/case-management/spec.md
  */
 export function inputsFor(entry) {
-	return String(entry?.action ?? '') !== '' ? declaredInputs(entry) : builtInInputs(entry)
+	return String(entry?.action ?? '') !== ''
+		? declaredInputs(entry)
+		: builtInInputs(entry)
 }
 
 /**
@@ -707,7 +745,12 @@ export function inputsFor(entry) {
  */
 function declaredInputs(entry) {
 	const named = entry?.inputs?.properties ?? {}
-	return { reason: named.reason !== undefined, result: false, until: named.until !== undefined, days: false }
+	return {
+		reason: named.reason !== undefined,
+		result: false,
+		until: named.until !== undefined,
+		days: false,
+	}
 }
 
 /**
@@ -750,10 +793,12 @@ function asksResult(entry, id) {
  * @return {boolean} True for such a transition.
  */
 function closesWithResults(entry) {
-	return entry?.kind === 'transition'
+	return (
+		entry?.kind === 'transition'
 		&& entry?.closesCase === true
 		&& Array.isArray(entry?.resultTypes)
 		&& entry.resultTypes.length > 0
+	)
 }
 
 /**
@@ -776,7 +821,11 @@ export function endpointFor(entry) {
  * @return {boolean} True when it does.
  */
 function postsToOwnEndpoint(entry) {
-	return Boolean(entry) && entry.kind !== 'transition' && String(entry.action ?? '') === ''
+	return (
+		Boolean(entry)
+		&& entry.kind !== 'transition'
+		&& String(entry.action ?? '') === ''
+	)
 }
 
 /**

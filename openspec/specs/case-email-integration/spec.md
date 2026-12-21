@@ -29,6 +29,7 @@ Email correspondence on a `case` MUST be displayed and linked through the OpenRe
 - **THEN** the leaf's email sidebar tab MUST list emails linked to that case (subject, sender, date) without any dossiq-authored email display component
 
 #### Scenario: Reviewer confirms no parallel email storage or UI
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelEmailStorageOrUi (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** scanned for `emailMessage`/`emailThread` schemas, `lib/Db/*email*`, `lib/Mapper/*Email*`, or `EmailComposer`/`EmailThread`/`EmailTab`/`UnlinkedQueue` Vue files
@@ -69,6 +70,7 @@ No custom PHP Entity, Mapper, or database table MAY be created for `emailTemplat
 - **THEN** the schema MUST be created without validation errors and be accessible via the OR object API
 
 #### Scenario: No emailMessage or emailThread schema is declared
+@e2e exclude covered by tests/Unit/Settings/EmailTemplateFragmentTest.php::testNoParallelEmailSchemaInvented (phpunit) and tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelEmailStorageOrUi (phpunit)
 
 - **GIVEN** `dossiq_register.json` after this change
 - **WHEN** its schemas are enumerated
@@ -404,6 +406,7 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the handler SHALL be told there is no message in it to read
 
 #### Scenario: Without integriq the file is kept and the reason is given
+@e2e exclude covered by tests/Unit/Service/Email/SavedMailImportTest.php::testWithNoIntegriqTheFileIsKeptAndTheReasonIsRecorded (phpunit)
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler reads a `.eml` file as a message
@@ -502,6 +505,7 @@ connection, and a mail the case already had SHALL NOT be filed again.
 - **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
 
 #### Scenario: Somebody else's mail files nothing
+@e2e exclude covered by tests/Unit/Service/Email/ConnectedMailFilingTest.php::testAMailThePersonMayNotReadFilesNothing (phpunit)
 
 - **GIVEN** a reference naming a mail account or message that is not the signed-in person's
 - **WHEN** it is connected to a case
@@ -525,6 +529,7 @@ row the archive keeps SHALL link that document. A message without a source SHALL
 task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-case.
 
 #### Scenario: a reply naming its case lands in the dossier
+@e2e exclude covered by tests/Unit/Service/Email/InboundMessageDocumentTest.php::testAReplyNamingItsCaseIsFiledUnderItsSubject + tests/Unit/Service/Email/EmailArchivalServiceTest.php::testALinkedMessageIsRecordedAndAudited (phpunit)
 
 - **GIVEN** a case `2026-000142` and a message in the intake mailbox with subject `Re: [ZAAK-2026-000142] Aanvulling`
 - **WHEN** `InboundEmailJob` runs and accepts the message for that case
@@ -532,6 +537,7 @@ task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-cas
 - **AND** the archive's `caseDocument` row for the message SHALL name that document
 
 #### Scenario: a message without its source writes nothing the schema refuses
+@e2e exclude covered by tests/Unit/Service/Email/EmailArchivalServiceTest.php::testAMessageWithoutASourceIsSkipped (phpunit)
 
 - **GIVEN** the Mail app returns no source for an accepted message
 - **WHEN** the archive files it
@@ -571,6 +577,7 @@ Composing a mail from a case SHALL let the handler pick documents of that case a
 Rows: `6.3` (dossiq matrix).
 
 #### Scenario: Two documents attached
+@e2e exclude covered by tests/Unit/Service/Email/CaseMailDraftTest.php::testTheDraftCarriesBothPickedDocuments (phpunit)
 - **GIVEN** a case with a decision and a map
 - **WHEN** a handler composes a mail and picks both
 - **THEN** the draft carries the decision and the map as attachments

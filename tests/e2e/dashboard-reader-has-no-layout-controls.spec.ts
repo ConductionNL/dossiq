@@ -26,10 +26,12 @@ import { REGISTER } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const READER = process.env.DOSSIQ_E2E_LAYOUT_READER ?? 'e2e-layout-reader'
-const PASSWORD = process.env.DOSSIQ_E2E_LAYOUT_READER_PASSWORD ?? 'e2eLayoutReader!2026'
+const PASSWORD =
+	process.env.DOSSIQ_E2E_LAYOUT_READER_PASSWORD ?? 'e2eLayoutReader!2026'
 const READER_STATE = storageStatePath(READER)
 
-const EDIT_CONTROL = /^(Edit|Edit layout|Reset layout|Customi[sz]e|Edit dashboard|Bewerken|Indeling bewerken|Indeling herstellen)$/i
+const EDIT_CONTROL =
+	/^(Edit|Edit layout|Reset layout|Customi[sz]e|Edit dashboard|Bewerken|Indeling bewerken|Indeling herstellen)$/i
 
 test.describe('the Dashboard layout for a reader', () => {
 	test.use({ storageState: READER_STATE })
@@ -50,14 +52,20 @@ test.describe('the Dashboard layout for a reader', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-014c-one-layout-the-administrators
-	test('offers no Edit layout button, no Reset layout and no personal arrangement', async ({ page }) => {
+	test('offers no Edit layout button, no Reset layout and no personal arrangement', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 1000 })
 		await page.goto(`/apps/${REGISTER}/dashboard`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
 		// The page has drawn its cards: there is an arrangement to be read.
-		await expect(page.locator('.grid-stack-item').first()).toBeVisible({ timeout: 60_000 })
-		const header = page.getByRole('button', { name: /^(New case|Nieuwe zaak)/ }).first()
+		await expect(page.locator('.grid-stack-item').first()).toBeVisible({
+			timeout: 60_000,
+		})
+		const header = page
+			.getByRole('button', { name: /^(New case|Nieuwe zaak)/ })
+			.first()
 		await expect(header).toBeVisible({ timeout: 30_000 })
 
 		await expect(page.getByRole('button', { name: EDIT_CONTROL })).toHaveCount(0)
@@ -65,31 +73,57 @@ test.describe('the Dashboard layout for a reader', () => {
 
 		// Nor in the Actions menu, where the reader has one: it holds no layout entry.
 		const actions = page.getByRole('button', { name: /^(Actions|Acties)$/ })
-		if (await actions.count() > 0) {
+		if ((await actions.count()) > 0) {
 			await actions.first().click()
-			await expect(page.getByRole('menuitem').first()).toBeVisible({ timeout: 15_000 })
-			await expect(page.getByRole('menuitem', { name: EDIT_CONTROL })).toHaveCount(0)
+			await expect(page.getByRole('menuitem').first()).toBeVisible({
+				timeout: 15_000,
+			})
+			await expect(
+				page.getByRole('menuitem', { name: EDIT_CONTROL }),
+			).toHaveCount(0)
 		}
 		await expect(page.getByText(EDIT_CONTROL)).toHaveCount(0)
 
 		// And the grid cannot be rearranged by dragging: its items are locked.
-		const locked = await page.locator('.grid-stack').first().evaluate((grid) => {
-			const el = grid as HTMLElement & { gridstack?: { opts?: { disableDrag?: boolean; staticGrid?: boolean } } }
-			const opts = el.gridstack?.opts
-			return opts === undefined ? null : Boolean(opts.staticGrid || opts.disableDrag)
-		})
-		expect(locked === null || locked === true, 'the reader\'s grid is not draggable').toBe(true)
+		const locked = await page
+			.locator('.grid-stack')
+			.first()
+			.evaluate((grid) => {
+				const el = grid as HTMLElement & {
+					gridstack?: {
+						opts?: { disableDrag?: boolean; staticGrid?: boolean }
+					}
+				}
+				const opts = el.gridstack?.opts
+				return opts === undefined
+					? null
+					: Boolean(opts.staticGrid || opts.disableDrag)
+			})
+		expect(
+			locked === null || locked === true,
+			"the reader's grid is not draggable",
+		).toBe(true)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-a-reader-is-offered-no-add-widget-dialog
-	test('shows no Add widget button and no in-page Edit button', async ({ page }) => {
+	test('shows no Add widget button and no in-page Edit button', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 1000 })
 		await page.goto(`/apps/${REGISTER}/dashboard`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.locator('.grid-stack-item').first()).toBeVisible({ timeout: 60_000 })
-		await expect(page.getByRole('button', { name: /^(New case|Nieuwe zaak)/ }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.grid-stack-item').first()).toBeVisible({
+			timeout: 60_000,
+		})
+		await expect(
+			page.getByRole('button', { name: /^(New case|Nieuwe zaak)/ }).first(),
+		).toBeVisible({ timeout: 30_000 })
 
-		await expect(page.getByRole('button', { name: /^(Add widget|Widget toevoegen)/i })).toHaveCount(0)
-		await expect(page.getByRole('button', { name: /^(Edit|Bewerken)$/i })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: /^(Add widget|Widget toevoegen)/i }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: /^(Edit|Bewerken)$/i }),
+		).toHaveCount(0)
 	})
 })

@@ -89,7 +89,11 @@
 			<NcButton variant="tertiary" @click="$emit('close')">
 				{{ t('dossiq', 'Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" :disabled="!complete" data-testid="rule-save" @click="save">
+			<NcButton
+				variant="primary"
+				:disabled="!complete"
+				data-testid="rule-save"
+				@click="save">
 				{{ t('dossiq', 'Save rule') }}
 			</NcButton>
 		</template>
@@ -101,7 +105,12 @@ import { CnConditionListEditor, CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { fromEditorCondition, toEditorCondition } from '../services/caseTypeRules.js'
 
-const TARGET_KEYS = { chooseVariant: 'variant', sendMessage: 'emailTemplate', requireDocument: 'documentType', setField: 'field' }
+const TARGET_KEYS = {
+	chooseVariant: 'variant',
+	sendMessage: 'emailTemplate',
+	requireDocument: 'documentType',
+	setField: 'field',
+}
 
 export default {
 	name: 'CaseTypeRuleDialog',
@@ -144,7 +153,10 @@ export default {
 			return [
 				{ id: 'saved', label: t('dossiq', 'When the case is saved') },
 				{ id: 'created', label: t('dossiq', 'When the case is created') },
-				{ id: 'statusEntered', label: t('dossiq', 'When the case enters a status') },
+				{
+					id: 'statusEntered',
+					label: t('dossiq', 'When the case enters a status'),
+				},
 			]
 		},
 
@@ -160,7 +172,10 @@ export default {
 			if (this.fields.length > 0) {
 				return undefined
 			}
-			return t('dossiq', 'This case type has no fields, statuses or document types yet, so a rule cannot test anything. Add them on the Fields and Statuses tabs.')
+			return t(
+				'dossiq',
+				'This case type has no fields, statuses or document types yet, so a rule cannot test anything. Add them on the Fields and Statuses tabs.',
+			)
 		},
 
 		whenOption() {
@@ -194,17 +209,25 @@ export default {
 				chooseVariant: this.choices.variants,
 				sendMessage: this.choices.templates,
 				requireDocument: this.choices.documentTypes,
-				setField: this.fields.filter((f) => f.type !== 'presence' && f.id !== 'status').map((f) => ({ id: f.id, label: f.label })),
+				setField: this.fields
+					.filter((f) => f.type !== 'presence' && f.id !== 'status')
+					.map((f) => ({ id: f.id, label: f.label })),
 			}
 			return lists[this.form.action] || []
 		},
 
 		roleOptions() {
-			return [{ id: '', label: t('dossiq', 'The applicant') }, ...(this.choices.roles || [])]
+			return [
+				{ id: '', label: t('dossiq', 'The applicant') },
+				...(this.choices.roles || []),
+			]
 		},
 
 		roleOption() {
-			return this.roleOptions.find((o) => o.id === this.form.recipientRole) || this.roleOptions[0]
+			return (
+				this.roleOptions.find((o) => o.id === this.form.recipientRole)
+				|| this.roleOptions[0]
+			)
 		},
 
 		targetOption() {
@@ -212,7 +235,14 @@ export default {
 		},
 
 		targetLabel() {
-			return { chooseVariant: t('dossiq', 'Variant'), sendMessage: t('dossiq', 'Message'), requireDocument: t('dossiq', 'Document'), setField: t('dossiq', 'Field') }[this.form.action] || ''
+			return (
+				{
+					chooseVariant: t('dossiq', 'Variant'),
+					sendMessage: t('dossiq', 'Message'),
+					requireDocument: t('dossiq', 'Document'),
+					setField: t('dossiq', 'Field'),
+				}[this.form.action] || ''
+			)
 		},
 
 		/**
@@ -224,7 +254,9 @@ export default {
 			if (this.form.event === 'statusEntered' && !this.form.status) {
 				return false
 			}
-			return this.form.action === 'addTask' ? this.form.title.trim() !== '' : this.form.target !== ''
+			return this.form.action === 'addTask'
+				? this.form.title.trim() !== ''
+				: this.form.target !== ''
 		},
 	},
 
@@ -243,7 +275,10 @@ export default {
 				if (this.form.action === 'setField') {
 					action.value = this.form.value
 				}
-				if (this.form.action === 'sendMessage' && this.form.recipientRole !== '') {
+				if (
+					this.form.action === 'sendMessage'
+					&& this.form.recipientRole !== ''
+				) {
 					action.recipientRole = this.form.recipientRole
 				}
 			}
@@ -255,7 +290,10 @@ export default {
 				id: this.rule?.id || this.newId,
 				enabled: this.rule?.enabled !== false,
 				when,
-				conditions: this.form.conditions.map(fromEditorCondition).filter(Boolean),
+				conditions: this.form.conditions
+					.map(fromEditorCondition)
+					.filter(Boolean),
+
 				actions: [action],
 			}
 			if (this.form.name.trim() !== '') {

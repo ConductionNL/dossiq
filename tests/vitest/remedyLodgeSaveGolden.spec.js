@@ -23,10 +23,18 @@ vi.mock('@nextcloud/axios', () => ({
 		}),
 	},
 }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => calls.push(['emit', name, payload]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('@nextcloud/router', async (importOriginal) => ({ ...(await importOriginal()), generateUrl: (url) => '/index.php' + url }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (name, payload) => calls.push(['emit', name, payload]),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
+vi.mock('@nextcloud/router', async (importOriginal) => ({
+	...(await importOriginal()),
+	generateUrl: (url) => '/index.php' + url,
+}))
 
-const { default: RemedyLodgeDialog } = await import('../../src/dialogs/RemedyLodgeDialog.vue')
+const { default: RemedyLodgeDialog } =
+	await import('../../src/dialogs/RemedyLodgeDialog.vue')
 
 /**
  * Lodge through the dialog's own method, on a stand-in for the dialog.
@@ -52,16 +60,28 @@ async function lodge(state, reply) {
 	}
 	await RemedyLodgeDialog.methods.save.call(dialog)
 	replies.length = 0
-	return { calls: [...calls], busy: dialog.busy, error: dialog.error, lodged: dialog.lodged }
+	return {
+		calls: [...calls],
+		busy: dialog.busy,
+		error: dialog.error,
+		lodged: dialog.lodged,
+	}
 }
 
 describe('lodging a remedy', () => {
 	it('asks, keeps, announces and refuses as before', async () => {
-		const failing = (data) => Object.assign(new Error('refused'), { response: { data } })
+		const failing = (data) =>
+			Object.assign(new Error('refused'), { response: { data } })
 		expect({
 			lodged: await lodge({}, { data: { caseId: 'case-2' } }),
-			lodgedWithoutAnswer: await lodge({ lodgeUrl: '/apps/dossiq/api/cases/{caseId}/appeals' }, {}),
-			refusedWithMessage: await lodge({}, failing({ message: 'Too late', error: 'late' })),
+			lodgedWithoutAnswer: await lodge(
+				{ lodgeUrl: '/apps/dossiq/api/cases/{caseId}/appeals' },
+				{},
+			),
+			refusedWithMessage: await lodge(
+				{},
+				failing({ message: 'Too late', error: 'late' }),
+			),
 			refusedWithError: await lodge({}, failing({ error: 'late' })),
 			failed: await lodge({}, new Error('offline')),
 		}).toMatchSnapshot()

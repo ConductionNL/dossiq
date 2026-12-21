@@ -53,7 +53,9 @@ let caseId = ''
 async function openContactTab(page: Page, id: string): Promise<void> {
 	await page.goto(`/index.php/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const contactTab = page.getByRole('tab', { name: /^(Contact|Communication|Communicatie)$/i })
+	const contactTab = page.getByRole('tab', {
+		name: /^(Contact|Communication|Communicatie)$/i,
+	})
 	await expect(contactTab).toBeVisible(PAGE_LOAD)
 	await contactTab.click()
 }
@@ -73,18 +75,27 @@ test.describe('Receipt confirmation card reads in words', () => {
 		caseId = objectId(row)
 		await updateObject(api, token, 'case', caseId, {
 			outboundCommunications: [
-				{ moment: 'acknowledgement', channel: 'portal-inbox', sentAt: SENT_AT },
+				{
+					moment: 'acknowledgement',
+					channel: 'portal-inbox',
+					sentAt: SENT_AT,
+				},
 			],
 		})
 		const stored = await showObject(api, 'case', caseId)
-		expect(stored.outboundCommunications?.[0]?.channel, 'the seeded message is stored').toBe('portal-inbox')
+		expect(
+			stored.outboundCommunications?.[0]?.channel,
+			'the seeded message is stored',
+		).toBe('portal-inbox')
 		await api.dispose()
 		// No portal name: the line says "the portal".
 		await occRun(['config:app:delete', 'portaliq', 'portalName'])
 	})
 
 	test.afterAll(async ({ playwright, baseURL }) => {
-		await occRun(['config:app:delete', 'portaliq', 'portalName']).catch(() => undefined)
+		await occRun(['config:app:delete', 'portaliq', 'portalName']).catch(
+			() => undefined,
+		)
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 		await cleanupRunObjects(api, token)
@@ -92,22 +103,37 @@ test.describe('Receipt confirmation card reads in words', () => {
 	})
 
 	// @e2e receipt-confirmation-card::an-acknowledgement-through-the-portal
-	test('an acknowledgement through the portal reads as a line', async ({ page }) => {
+	test('an acknowledgement through the portal reads as a line', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		await openContactTab(page, caseId)
 
 		await expect(
-			page.getByText(new RegExp(`Receipt confirmation via the portal, ${DAY_AND_MONTH}`)).first(),
+			page
+				.getByText(
+					new RegExp(
+						`Receipt confirmation via the portal, ${DAY_AND_MONTH}`,
+					),
+				)
+				.first(),
 		).toBeVisible(PAGE_LOAD)
 
-		expect(errors, `dossiq errors on the case page: ${errors.join(' | ')}`).toEqual([])
+		expect(
+			errors,
+			`dossiq errors on the case page: ${errors.join(' | ')}`,
+		).toEqual([])
 	})
 
 	// @e2e receipt-confirmation-card::dqcasecontact
 	test('the card shows words, not the stored codes', async ({ page }) => {
 		await openContactTab(page, caseId)
 
-		const line = page.getByText(new RegExp(`Receipt confirmation via the portal, ${DAY_AND_MONTH}`)).first()
+		const line = page
+			.getByText(
+				new RegExp(`Receipt confirmation via the portal, ${DAY_AND_MONTH}`),
+			)
+			.first()
 		await expect(line).toBeVisible(PAGE_LOAD)
 
 		// The codes and the ISO time the case stores are not what the card shows.
@@ -121,14 +147,27 @@ test.describe('Receipt confirmation card reads in words', () => {
 
 	// @e2e receipt-confirmation-card::portaliq-names-the-portal
 	test('portaliq names the portal in the line', async ({ page }) => {
-		const set = await occRun(['config:app:set', 'portaliq', 'portalName', `--value=${PORTAL_NAME}`])
+		const set = await occRun([
+			'config:app:set',
+			'portaliq',
+			'portalName',
+			`--value=${PORTAL_NAME}`,
+		])
 		expect(set.code, `occ config:app:set -> ${set.output}`).toBe(0)
 
 		await openContactTab(page, caseId)
 
 		await expect(
-			page.getByText(new RegExp(`Receipt confirmation via ${PORTAL_NAME}, ${DAY_AND_MONTH}`)).first(),
+			page
+				.getByText(
+					new RegExp(
+						`Receipt confirmation via ${PORTAL_NAME}, ${DAY_AND_MONTH}`,
+					),
+				)
+				.first(),
 		).toBeVisible(PAGE_LOAD)
-		await expect(page.getByText(/Receipt confirmation via the portal,/)).toHaveCount(0)
+		await expect(
+			page.getByText(/Receipt confirmation via the portal,/),
+		).toHaveCount(0)
 	})
 })

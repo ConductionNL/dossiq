@@ -643,7 +643,9 @@ export default {
 			if (!target) return
 
 			if (this.isLastFinalStatus(target)) {
-				this.showValidationError(t('dossiq', 'At least one status must be marked as final'))
+				this.showValidationError(
+					t('dossiq', 'At least one status must be marked as final'),
+				)
 				return
 			}
 			if (!this.confirmStatusDelete(target)) return
@@ -762,7 +764,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
 		 */
 		nextStatusOf(statusId) {
-			const outgoing = this.transitions.find((tr) => tr.fromStatus === statusId)
+			const outgoing = this.transitions.find(
+				(tr) => tr.fromStatus === statusId,
+			)
 			return outgoing ? outgoing.toStatus : ''
 		},
 
@@ -781,7 +785,9 @@ export default {
 				this.showValidationError(t('dossiq', 'Failed to save status'))
 				return
 			}
-			this.statusNodes = this.statusNodes.map((s) => (s.id === saved.id ? saved : s))
+			this.statusNodes = this.statusNodes.map((s) =>
+				s.id === saved.id ? saved : s,
+			)
 			this.writeNextStatus(status.id, nextStatus)
 			this.$emit('dirty')
 		},
@@ -795,13 +801,17 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		writeNextStatus(statusId, nextStatus) {
-			const outgoing = this.transitions.find((tr) => tr.fromStatus === statusId)
+			const outgoing = this.transitions.find(
+				(tr) => tr.fromStatus === statusId,
+			)
 			if (!outgoing && nextStatus) {
 				this.workflowStore.addTransition(statusId, nextStatus)
 			} else if (outgoing && !nextStatus) {
 				this.workflowStore.removeTransition(outgoing.id)
 			} else if (outgoing && outgoing.toStatus !== nextStatus) {
-				this.workflowStore.updateTransition(outgoing.id, { toStatus: nextStatus })
+				this.workflowStore.updateTransition(outgoing.id, {
+					toStatus: nextStatus,
+				})
 			}
 		},
 

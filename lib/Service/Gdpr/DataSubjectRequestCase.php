@@ -101,12 +101,14 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 * @param CaseStatusStore           $cases     The case and its status record chain.
 	 * @param FourEyesRule              $fourEyes  Who performed which act on this case.
 	 * @param CaseTimeline              $timeline  The one timeline on the case.
+	 * @param SystemOperation           $systemOperation Runs the platform write as OpenRegister's system operation.
 	 */
 	public function __construct(
 		private readonly PlatformDataSubjectRights $platform,
 		private readonly CaseStatusStore $cases,
 		private readonly FourEyesRule $fourEyes,
 		private readonly CaseTimeline $timeline,
+		private readonly SystemOperation $systemOperation = new SystemOperation(),
 	) {
 	}//end __construct()
 
@@ -522,7 +524,7 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 	 * @spec openspec/specs/avg-processing-surface/spec.md#requirement-an-erasure-runs-only-after-a-second-person-approves-it-req-avg-dsr-02
 	 */
 	private function savePlatformFields(array $case): void {
-		(new SystemOperation())->run(
+		$this->systemOperation->run(
 			function () use ($case): void {
 				$this->cases->saveCase($case);
 			}

@@ -17,7 +17,10 @@ import registry from '../registry.js'
 import { caseTarget, fileMailOnCase } from './fileMailOnCase.js'
 import { readMailQuestions } from './mailAnswers.js'
 import { actionFromMail, findNewCaseAction } from './newCaseAction.js'
-import { prefetchFormSchema, prefetchReferencedObject } from './prefetchFormSchema.js'
+import {
+	prefetchFormSchema,
+	prefetchReferencedObject,
+} from './prefetchFormSchema.js'
 
 import '@conduction/nextcloud-vue/css/index.css'
 
@@ -63,11 +66,16 @@ async function formFromMail(context, action) {
 		prefetchFormSchema(store, action),
 		prefetchReferencedObject(store, action.register, 'caseType', caseType),
 	])
-	const opened = actionFromMail(action, { ...(context?.initialData || {}), ...answers })
+	const opened = actionFromMail(action, {
+		...(context?.initialData || {}),
+		...answers,
+	})
 	// The questions were read for the case type the form opens on: the
 	// dialog shows them instead of reading them a second time.
 	if (definitions) {
-		opened.preloadedDefinitions = { caseType: { value: caseType, records: definitions } }
+		opened.preloadedDefinitions = {
+			caseType: { value: caseType, records: definitions },
+		}
 	}
 	return opened
 }
@@ -110,7 +118,12 @@ export async function fileTheMail(context, created) {
 	try {
 		await fileMailOnCase(target, messageId)
 	} catch {
-		showWarning(t('dossiq', 'The case was created, but the mail and its attachments could not be saved on it'))
+		showWarning(
+			t(
+				'dossiq',
+				'The case was created, but the mail and its attachments could not be saved on it',
+			),
+		)
 	}
 }
 

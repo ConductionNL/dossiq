@@ -39,6 +39,7 @@ use ReflectionClass;
  * @covers \OCA\Dossiq\Notification\Notifier
  * @covers \OCA\Dossiq\Notification\NotificationText
  * @uses \OCA\Dossiq\Service\QuotaLimitLabel
+ * @uses \OCA\Dossiq\Notification\DeadlineNotificationWording
  */
 class NotifierWordingGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/notifier-wording.json';

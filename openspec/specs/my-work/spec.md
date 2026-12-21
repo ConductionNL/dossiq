@@ -64,7 +64,7 @@ page because the stock index base-filter resolves only `@route.*` tokens, not
 the `@me` current-user token; the wrapper injects the resolved uid.
 
 #### Scenario: View assigned cases
-list contents are not assertable without pre-seeded per-user data.
+@e2e tests/e2e/my-work-assigned-cases.spec.ts
 
 - GIVEN user "Jan" is `assignee` on 3 cases and on 0 other cases
 - WHEN Jan navigates to "My Work"
@@ -127,6 +127,7 @@ index empty state (provided by `CnIndexPage`) rather than an error or a blank
 page.
 
 #### Scenario: No assigned cases
+@e2e tests/e2e/my-work-assigned-cases.spec.ts
 - GIVEN the current user is the assignee on no cases
 - WHEN they navigate to "My Work"
 - THEN the system MUST display the index empty state and MUST NOT error
@@ -242,6 +243,7 @@ person SHALL NOT be able to dismiss an item whose work still stands.
 - **AND** they SHALL be offered to hide its group for today instead
 
 #### Scenario: covering for an absent colleague reaches the queue
+@e2e exclude covered by tests/Unit/Service/Queue/Source/CoveredWorkSourceTest.php::testCoveredCasesThenTasksBecomeRowsNamingTheAbsentee and tests/Unit/Service/Queue/QueueSourceContractTest.php::testCoveredWorkIsMarked (phpunit)
 
 - **GIVEN** a handler covering for an absent colleague
 - **WHEN** they open their queue
@@ -264,6 +266,7 @@ notification preferences.
 - **THEN** they SHALL receive one message naming those four
 
 #### Scenario: an empty queue sends nothing
+@e2e exclude covered by tests/Unit/BackgroundJob/DailyDigestJobTest.php::testAnEmptyQueueSendsNothing (phpunit)
 @e2e tests/e2e/one-personal-queue.spec.ts
 
 - **GIVEN** a handler with an empty queue
@@ -278,6 +281,7 @@ notification preferences.
 - **AND** it SHALL NOT be the assignment notice message
 
 #### Scenario: a person switches it off where they switch off everything else
+@e2e exclude covered by tests/Unit/Service/Queue/DigestPreferencesDueTest.php::testNeverDueWhenSwitchedOff and tests/Unit/Service/Queue/DigestPreferencesRoutingTest.php::testTheRoutedAnswerWinsOverTheLocalMirror (phpunit)
 
 - **GIVEN** a handler who disabled the digest in the notification preferences
 - **WHEN** the digest job runs

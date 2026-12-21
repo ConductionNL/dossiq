@@ -66,21 +66,34 @@ let menuBefore: 'full' | 'simple' = 'simple'
  * @param title      The list's title.
  * @return The list.
  */
-async function openList(page: Page, caseTypeId: string, title: RegExp): Promise<Locator> {
+async function openList(
+	page: Page,
+	caseTypeId: string,
+	title: RegExp,
+): Promise<Locator> {
 	await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
 	// At a narrow width Statuses sits in the tab row's More menu.
 	const tab = page.getByRole('tab', { name: /^(Statuses|Statussen)/ })
-	if (await tab.count() > 0) {
+	if ((await tab.count()) > 0) {
 		await tab.first().click()
 	} else {
-		await page.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ }).first().click()
-		await page.getByRole('menuitem', { name: /^(Statuses|Statussen)/ }).first().click()
+		await page
+			.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ })
+			.first()
+			.click()
+		await page
+			.getByRole('menuitem', { name: /^(Statuses|Statussen)/ })
+			.first()
+			.click()
 	}
-	const list = page.locator('.cn-widget-wrapper').filter({
-		has: page.locator('.cn-widget-wrapper__title', { hasText: title }),
-	}).first()
+	const list = page
+		.locator('.cn-widget-wrapper')
+		.filter({
+			has: page.locator('.cn-widget-wrapper__title', { hasText: title }),
+		})
+		.first()
 	await expect(list).toBeVisible({ timeout: 30_000 })
 
 	return list
@@ -94,7 +107,9 @@ async function openList(page: Page, caseTypeId: string, title: RegExp): Promise<
  * @return The row.
  */
 function row(list: Locator, name: string): Locator {
-	return list.getByTestId('cn-object-row').filter({ hasText: `${RUN_PREFIX} ${name}` })
+	return list
+		.getByTestId('cn-object-row')
+		.filter({ hasText: `${RUN_PREFIX} ${name}` })
 }
 
 /**
@@ -105,8 +120,16 @@ function row(list: Locator, name: string): Locator {
  * @param field  The field key.
  * @param option The option's label.
  */
-async function pick(page: Page, dialog: Locator, field: string, option: string): Promise<void> {
-	await dialog.locator(`[data-cn-field="${field}"] .vs__dropdown-toggle`).first().click()
+async function pick(
+	page: Page,
+	dialog: Locator,
+	field: string,
+	option: string,
+): Promise<void> {
+	await dialog
+		.locator(`[data-cn-field="${field}"] .vs__dropdown-toggle`)
+		.first()
+		.click()
 	await page.getByRole('option', { name: option, exact: true }).click()
 }
 
@@ -116,7 +139,10 @@ async function pick(page: Page, dialog: Locator, field: string, option: string):
  * @param dialog The form.
  */
 async function create(dialog: Locator): Promise<void> {
-	await dialog.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ }).last().click()
+	await dialog
+		.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ })
+		.last()
+		.click()
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 }
 
@@ -128,10 +154,19 @@ async function create(dialog: Locator): Promise<void> {
  * @param name The row's name without the run prefix.
  */
 async function deleteRow(page: Page, list: Locator, name: string): Promise<void> {
-	await row(list, name).getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+	await row(list, name)
+		.getByRole('button', { name: /^(Actions|Acties)$/ })
+		.click()
 	await page.getByRole('menuitem', { name: /^(Delete|Verwijderen)$/ }).click()
-	const confirm = page.getByRole('dialog').getByRole('button', { name: /^(Delete|Verwijderen|Confirm|Bevestigen|Yes|Ja)$/ })
-	if (await confirm.first().isVisible({ timeout: 3_000 }).catch(() => false)) {
+	const confirm = page.getByRole('dialog').getByRole('button', {
+		name: /^(Delete|Verwijderen|Confirm|Bevestigen|Yes|Ja)$/,
+	})
+	if (
+		await confirm
+			.first()
+			.isVisible({ timeout: 3_000 })
+			.catch(() => false)
+	) {
 		await confirm.first().click()
 	}
 	await expect(row(list, name)).toHaveCount(0, { timeout: 30_000 })
@@ -144,7 +179,10 @@ async function deleteRow(page: Page, list: Locator, name: string): Promise<void>
  * @param caseTypeId The case type.
  */
 async function track(schema: string, caseTypeId: string): Promise<void> {
-	for (const stored of await listObjects(api, schema, { caseType: caseTypeId, _limit: 100 })) {
+	for (const stored of await listObjects(api, schema, {
+		caseType: caseTypeId,
+		_limit: 100,
+	})) {
 		trackCreatedObject(schema, objectId(stored))
 	}
 }
@@ -156,7 +194,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	menuBefore = await pinMenuStructure(api, token, 'simple')
-	expect((await occRun(['group:add', '--display-name', GROUP_NAME, GROUP_ID])).code).toBe(0)
+	expect(
+		(await occRun(['group:add', '--display-name', GROUP_NAME, GROUP_ID])).code,
+	).toBe(0)
 })
 
 test.afterAll(async () => {
@@ -176,7 +216,9 @@ test.describe('Results and role types on the case type page', () => {
 
 	// @e2e case-types::ct-07a-add-result-types-to-a-case-type
 	// @e2e case-types::ct-07c-delete-a-result-type
-	test('three results added with their archival rules are listed, and one deleted from its row is gone', async ({ page }) => {
+	test('three results added with their archival rules are listed, and one deleted from its row is gone', async ({
+		page,
+	}) => {
 		const { caseTypeId } = await seedStateMachine(api, token)
 		caseTypes.push(caseTypeId)
 		const list = await openList(page, caseTypeId, /^(Results|Resultaten)$/)
@@ -187,10 +229,17 @@ test.describe('Results and role types on the case type page', () => {
 			['Ingetrokken', 'Destroy', '5', 'P5Y'],
 		]
 		for (const [name, action, years] of results) {
-			await list.getByRole('button', { name: /^(Add result|Resultaat toevoegen)$/ }).first().click()
-			const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="archivalAction"]') })
+			await list
+				.getByRole('button', { name: /^(Add result|Resultaat toevoegen)$/ })
+				.first()
+				.click()
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ has: page.locator('[data-cn-field="archivalAction"]') })
 			await expect(dialog).toBeVisible({ timeout: 20_000 })
-			await dialog.locator('[data-cn-field="name"] input').fill(`${RUN_PREFIX} ${name}`)
+			await dialog
+				.locator('[data-cn-field="name"] input')
+				.fill(`${RUN_PREFIX} ${name}`)
 			await pick(page, dialog, 'archivalAction', action)
 			const period = dialog.locator('[data-cn-field="archivalPeriod"]')
 			await period.locator('input[type="number"]').fill(years)
@@ -201,8 +250,16 @@ test.describe('Results and role types on the case type page', () => {
 		}
 
 		// Stored on this case type, with the rules typed.
-		const stored = await listObjects(api, 'resultType', { caseType: caseTypeId, _limit: 50 })
-		const byName = new Map(stored.map((r: any) => [String(r.name).replace(`${RUN_PREFIX} `, ''), r]))
+		const stored = await listObjects(api, 'resultType', {
+			caseType: caseTypeId,
+			_limit: 50,
+		})
+		const byName = new Map(
+			stored.map((r: any) => [
+				String(r.name).replace(`${RUN_PREFIX} `, ''),
+				r,
+			]),
+		)
 		for (const [name, , , iso] of results) {
 			expect(byName.get(name)?.archivalPeriod, `${name} period`).toBe(iso)
 		}
@@ -217,13 +274,28 @@ test.describe('Results and role types on the case type page', () => {
 
 		// CT-07c: Ingetrokken, used by no case, deleted from its row.
 		await deleteRow(page, list, 'Ingetrokken')
-		await expect.poll(async () => (await listObjects(api, 'resultType', { caseType: caseTypeId, _limit: 50 }))
-			.map((r: any) => String(r.name).replace(`${RUN_PREFIX} `, '')).sort(), { timeout: 30_000 })
+		await expect
+			.poll(
+				async () =>
+					(
+						await listObjects(api, 'resultType', {
+							caseType: caseTypeId,
+							_limit: 50,
+						})
+					)
+						.map((r: any) =>
+							String(r.name).replace(`${RUN_PREFIX} `, ''),
+						)
+						.sort(),
+				{ timeout: 30_000 },
+			)
 			.toEqual(['Vergunning geweigerd', 'Vergunning verleend'])
 	})
 
 	// @e2e case-types::ct-07d-delete-result-type-in-use-blocked
-	test('deleting a result five closed cases carry is refused with the count, and the result stays', async ({ page }) => {
+	test('deleting a result five closed cases carry is refused with the count, and the result stays', async ({
+		page,
+	}) => {
 		const sm = await seedStateMachine(api, token)
 		caseTypes.push(sm.caseTypeId)
 		const name = 'Vergunning verleend'
@@ -243,30 +315,63 @@ test.describe('Results and role types on the case type page', () => {
 			closed.push(objectId(done))
 		}
 		try {
-			const list = await openList(page, sm.caseTypeId, /^(Results|Resultaten)$/)
+			const list = await openList(
+				page,
+				sm.caseTypeId,
+				/^(Results|Resultaten)$/,
+			)
 			await expect(row(list, name)).toHaveCount(1, { timeout: 30_000 })
-			await row(list, name).getByRole('button', { name: /^(Actions|Acties)$/ }).click()
-			await page.getByRole('menuitem', { name: /^(Delete|Verwijderen)$/ }).click()
-			const confirm = page.getByRole('dialog').getByRole('button', { name: /^(Delete|Verwijderen|Confirm|Bevestigen|Yes|Ja)$/ })
-			if (await confirm.first().isVisible({ timeout: 3_000 }).catch(() => false)) {
+			await row(list, name)
+				.getByRole('button', { name: /^(Actions|Acties)$/ })
+				.click()
+			await page
+				.getByRole('menuitem', { name: /^(Delete|Verwijderen)$/ })
+				.click()
+			const confirm = page.getByRole('dialog').getByRole('button', {
+				name: /^(Delete|Verwijderen|Confirm|Bevestigen|Yes|Ja)$/,
+			})
+			if (
+				await confirm
+					.first()
+					.isVisible({ timeout: 3_000 })
+					.catch(() => false)
+			) {
 				await confirm.first().click()
 			}
 
-			await expect(page.getByText(new RegExp(
-				`Cannot delete result type '${RUN_PREFIX} ${name}': referenced by 5 cases`,
-			)).first()).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page
+					.getByText(
+						new RegExp(
+							`Cannot delete result type '${RUN_PREFIX} ${name}': referenced by 5 cases`,
+						),
+					)
+					.first(),
+			).toBeVisible({ timeout: 30_000 })
 			await expect(row(list, name)).toHaveCount(1)
-			expect((await listObjects(api, 'resultType', { caseType: sm.caseTypeId, _limit: 50 })).map((r: any) => objectId(r)))
-				.toContain(resultId)
+			expect(
+				(
+					await listObjects(api, 'resultType', {
+						caseType: sm.caseTypeId,
+						_limit: 50,
+					})
+				).map((r: any) => objectId(r)),
+			).toContain(resultId)
 		} finally {
 			// The result type stays in use while its results exist, so the
 			// cases and their results go first. A closed case whose archive date
 			// lies ahead is held by retention; date it in the past before the purge.
 			for (const id of closed) {
 				const stored = await showObject(api, 'case', id).catch(() => null)
-				await patchObject(api, token, 'case', id, { archiveActionDate: '2000-01-01' }).catch(() => undefined)
+				await patchObject(api, token, 'case', id, {
+					archiveActionDate: '2000-01-01',
+				}).catch(() => undefined)
 				await purgeObject(api, token, 'case', id)
-				if (stored !== null && typeof stored.result === 'string' && stored.result !== '') {
+				if (
+					stored !== null
+					&& typeof stored.result === 'string'
+					&& stored.result !== ''
+				) {
 					await purgeObject(api, token, 'result', stored.result)
 				}
 			}
@@ -275,7 +380,9 @@ test.describe('Results and role types on the case type page', () => {
 
 	// @e2e case-types::ct-08a-add-role-types-to-a-case-type
 	// @e2e case-types::ct-08e-delete-a-role-type-not-in-use
-	test('four role types added with their generic roles are listed, and an unused one deleted from its row is gone', async ({ page }) => {
+	test('four role types added with their generic roles are listed, and an unused one deleted from its row is gone', async ({
+		page,
+	}) => {
 		const { caseTypeId } = await seedStateMachine(api, token)
 		caseTypes.push(caseTypeId)
 		const list = await openList(page, caseTypeId, /^(Role types|Roltypen)$/)
@@ -287,56 +394,98 @@ test.describe('Results and role types on the case type page', () => {
 			['Beslisser', 'Decision maker', 'decision_maker'],
 		]
 		for (const [name, label] of roles) {
-			await list.getByRole('button', { name: /^(Add role type|Roltype toevoegen)$/ }).first().click()
-			const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="genericRole"]') })
+			await list
+				.getByRole('button', { name: /^(Add role type|Roltype toevoegen)$/ })
+				.first()
+				.click()
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ has: page.locator('[data-cn-field="genericRole"]') })
 			await expect(dialog).toBeVisible({ timeout: 20_000 })
-			await dialog.locator('[data-cn-field="name"] input').fill(`${RUN_PREFIX} ${name}`)
+			await dialog
+				.locator('[data-cn-field="name"] input')
+				.fill(`${RUN_PREFIX} ${name}`)
 			await pick(page, dialog, 'genericRole', label)
 			await create(dialog)
 			await expect(row(list, name)).toHaveCount(1, { timeout: 30_000 })
 			await expect(row(list, name)).toContainText(label)
 		}
 
-		const stored = await listObjects(api, 'roleType', { caseType: caseTypeId, _limit: 50 })
-		expect(stored.map((r: any) => `${String(r.name).replace(`${RUN_PREFIX} `, '')} ${r.genericRole}`).sort())
-			.toEqual(roles.map(([name, , code]) => `${name} ${code}`).sort())
+		const stored = await listObjects(api, 'roleType', {
+			caseType: caseTypeId,
+			_limit: 50,
+		})
+		expect(
+			stored
+				.map(
+					(r: any) =>
+						`${String(r.name).replace(`${RUN_PREFIX} `, '')} ${r.genericRole}`,
+				)
+				.sort(),
+		).toEqual(roles.map(([name, , code]) => `${name} ${code}`).sort())
 
 		// CT-08e: Beslisser, on no case, deleted from its row.
 		await deleteRow(page, list, 'Beslisser')
-		await expect.poll(async () => (await listObjects(api, 'roleType', { caseType: caseTypeId, _limit: 50 })).length, { timeout: 30_000 })
+		await expect
+			.poll(
+				async () =>
+					(
+						await listObjects(api, 'roleType', {
+							caseType: caseTypeId,
+							_limit: 50,
+						})
+					).length,
+				{ timeout: 30_000 },
+			)
 			.toBe(3)
 	})
 
 	// @e2e case-types::role-types-read-as-the-board
 	// @e2e case-types::role-types-say-how-often-they-are-used
 	// @e2e case-types::role-types-name-the-nextcloud-group-that-holds-them
-	test('the role types read as the board: bold name, plain generic role, use count and Nextcloud group', async ({ page }) => {
+	test('the role types read as the board: bold name, plain generic role, use count and Nextcloud group', async ({
+		page,
+	}) => {
 		const { caseTypeId } = await seedStateMachine(api, token)
 		caseTypes.push(caseTypeId)
-		const used = objectId(await createObject(api, token, 'roleType', {
-			name: `${RUN_PREFIX} Aanvrager`,
-			caseType: caseTypeId,
-			genericRole: 'initiator',
-			ncGroupId: GROUP_ID,
-		}))
-		trackCreatedObject('roleType', used)
-		trackCreatedObject('roleType', objectId(await createObject(api, token, 'roleType', {
-			name: `${RUN_PREFIX} Zaakcoordinator`,
-			caseType: caseTypeId,
-			genericRole: 'coordinator',
-		})))
-		for (let i = 1; i <= 3; i++) {
-			const caseId = objectId(await seedCase(api, token, {
-				title: `${RUN_PREFIX} Roltype in gebruik ${i}`,
+		const used = objectId(
+			await createObject(api, token, 'roleType', {
+				name: `${RUN_PREFIX} Aanvrager`,
 				caseType: caseTypeId,
-				description: 'Seeded for the role types list e2e.',
-			}))
-			trackCreatedObject('role', objectId(await createObject(api, token, 'role', {
-				name: `${RUN_PREFIX} Aanvrager ${i}`,
-				case: caseId,
-				roleType: used,
-				participant: 'admin',
-			})))
+				genericRole: 'initiator',
+				ncGroupId: GROUP_ID,
+			}),
+		)
+		trackCreatedObject('roleType', used)
+		trackCreatedObject(
+			'roleType',
+			objectId(
+				await createObject(api, token, 'roleType', {
+					name: `${RUN_PREFIX} Zaakcoordinator`,
+					caseType: caseTypeId,
+					genericRole: 'coordinator',
+				}),
+			),
+		)
+		for (let i = 1; i <= 3; i++) {
+			const caseId = objectId(
+				await seedCase(api, token, {
+					title: `${RUN_PREFIX} Roltype in gebruik ${i}`,
+					caseType: caseTypeId,
+					description: 'Seeded for the role types list e2e.',
+				}),
+			)
+			trackCreatedObject(
+				'role',
+				objectId(
+					await createObject(api, token, 'role', {
+						name: `${RUN_PREFIX} Aanvrager ${i}`,
+						case: caseId,
+						roleType: used,
+						participant: 'admin',
+					}),
+				),
+			)
 		}
 
 		const list = await openList(page, caseTypeId, /^(Role types|Roltypen)$/)
@@ -359,9 +508,15 @@ test.describe('Results and role types on the case type page', () => {
 		})
 		expect(look.weight, 'the name is bold').toBeGreaterThanOrEqual(600)
 		// A link-styled title is drawn in the primary colour; text is not.
-		expect(look.color, 'the name is text, not drawn as a link').not.toBe(look.primary)
+		expect(look.color, 'the name is text, not drawn as a link').not.toBe(
+			look.primary,
+		)
 		await expect(aanvrager).toContainText('Initiator')
-		await expect(aanvrager.locator('.cn-pill, .cn-status-badge, [class*="pill"]').filter({ hasText: 'Initiator' })).toHaveCount(0)
+		await expect(
+			aanvrager
+				.locator('.cn-pill, .cn-status-badge, [class*="pill"]')
+				.filter({ hasText: 'Initiator' }),
+		).toHaveCount(0)
 
 		// In use: 3 for the role three cases name, None for the other.
 		// Columns: role type, description, generic role, in use, group.
@@ -371,11 +526,18 @@ test.describe('Results and role types on the case type page', () => {
 		await expect(cell(other, 3)).toHaveText(/^\s*(None|Geen)\s*$/)
 
 		// The Nextcloud group by its display name, or Not linked.
-		await expect(cell(aanvrager, 4)).toHaveText(new RegExp(`^\\s*${GROUP_NAME}\\s*$`), { timeout: 30_000 })
-		await expect(cell(other, 4)).toHaveText(/^\s*(Not linked|Niet gekoppeld)\s*$/)
+		await expect(cell(aanvrager, 4)).toHaveText(
+			new RegExp(`^\\s*${GROUP_NAME}\\s*$`),
+			{ timeout: 30_000 },
+		)
+		await expect(cell(other, 4)).toHaveText(
+			/^\s*(Not linked|Niet gekoppeld)\s*$/,
+		)
 
 		// The row still opens the role type.
 		await name.click()
-		await expect(page).toHaveURL(new RegExp(`/settings/role-types/${used}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/settings/role-types/${used}`), {
+			timeout: 30_000,
+		})
 	})
 })

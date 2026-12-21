@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 use OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars;
 use OCA\Dossiq\Listener\CaseDecisionAccessListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
@@ -29,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class CaseAccessListenerRegistrarTest extends TestCase {
 
@@ -48,9 +50,10 @@ class CaseAccessListenerRegistrarTest extends TestCase {
 
 		(new CaseAccessListenerRegistrar())->register(context: $context);
 
+		// The pre-save guard is subscribed at boot in the pre-save block.
+		self::assertTrue(PreSaveBlock::holds(event: 'OCA\OpenRegister\Event\ObjectUpdatingEvent', listener: CaseReassignGuardListener::class));
 		self::assertSame(
 			expected: [
-				['OCA\OpenRegister\Event\ObjectUpdatingEvent', CaseReassignGuardListener::class],
 				['OCA\OpenRegister\Event\ObjectUpdatedEvent', CaseReassignGuardListener::class],
 				['OCA\OpenRegister\Event\DecisionChangeRequestedEvent', CaseDecisionAccessListener::class],
 				['OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent', CaseDecisionAccessListener::class],

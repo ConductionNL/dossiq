@@ -37,7 +37,8 @@ import {
 import { dismissSupportDialog } from './helpers/nav.ts'
 
 const INTEGRIQ_OBJECTS = '/index.php/apps/openregister/api/objects/integriq'
-const INTEGRIQ_ABSENT = 'integriq is not enabled on this instance, so every party is local'
+const INTEGRIQ_ABSENT =
+	'integriq is not enabled on this instance, so every party is local'
 
 /**
  * The source the synchronisation names. Unique to the run but WITHOUT the
@@ -75,10 +76,16 @@ function writeHeaders(requestToken: string): Record<string, string> {
  * @param appId   The app id.
  * @return Whether it is enabled.
  */
-async function appEnabled(context: APIRequestContext, appId: string): Promise<boolean> {
-	const res = await context.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+async function appEnabled(
+	context: APIRequestContext,
+	appId: string,
+): Promise<boolean> {
+	const res = await context.get(
+		'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(res.ok(), `The enabled-apps list answered ${res.status()}.`).toBeTruthy()
 	const apps = ((await res.json())?.ocs?.data?.apps ?? []) as string[]
 	return apps.includes(appId)
@@ -91,9 +98,18 @@ async function appEnabled(context: APIRequestContext, appId: string): Promise<bo
  * @param data   The object.
  * @return The id.
  */
-async function createIntegriqObject(schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await api.post(`${INTEGRIQ_OBJECTS}/${schema}`, { headers: writeHeaders(token), data })
-	expect(res.ok(), `create integriq ${schema} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+async function createIntegriqObject(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await api.post(`${INTEGRIQ_OBJECTS}/${schema}`, {
+		headers: writeHeaders(token),
+		data,
+	})
+	expect(
+		res.ok(),
+		`create integriq ${schema} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	return String(body?.['@self']?.id ?? body?.id ?? '')
 }
@@ -134,7 +150,10 @@ test.describe('A source-owned person', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		if (!(await appEnabled(api, 'integriq'))) return
 		token = await getRequestToken(api)
@@ -158,9 +177,14 @@ test.describe('A source-owned person', () => {
 
 	test.afterAll(async () => {
 		if (token !== '') {
-			for (const [schema, id] of [['synchronization_contract', contractId], ['synchronization', synchronizationId]]) {
+			for (const [schema, id] of [
+				['synchronization_contract', contractId],
+				['synchronization', synchronizationId],
+			]) {
 				if (id !== '') {
-					await api.delete(`${INTEGRIQ_OBJECTS}/${schema}/${id}`, { headers: writeHeaders(token) })
+					await api.delete(`${INTEGRIQ_OBJECTS}/${schema}/${id}`, {
+						headers: writeHeaders(token),
+					})
 				}
 			}
 			await cleanupRunObjects(api, token, ['brpPerson'])
@@ -171,24 +195,36 @@ test.describe('A source-owned person', () => {
 	test('shows the Source card and offers no delete', async ({ page }) => {
 		test.skip(token === '', INTEGRIQ_ABSENT)
 
-		const answer = await api.get(`/index.php/apps/dossiq/api/parties/${syncedId}/ownership?schema=brpPerson`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		const answer = await api.get(
+			`/index.php/apps/dossiq/api/parties/${syncedId}/ownership?schema=brpPerson`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(answer.ok(), `ownership -> ${answer.status()}`).toBeTruthy()
-		expect(await answer.json()).toMatchObject({ mode: 'source', sourceOwned: true })
+		expect(await answer.json()).toMatchObject({
+			mode: 'source',
+			sourceOwned: true,
+		})
 
 		await openContactMenu(page, syncedId)
-		await expect(page.getByRole('menuitem', { name: 'Delete contact' })).toHaveCount(0)
+		await expect(
+			page.getByRole('menuitem', { name: 'Delete contact' }),
+		).toHaveCount(0)
 		await page.keyboard.press('Escape')
 		await expect(page.getByText('Maintained by')).toBeVisible()
 		await expect(page.getByText(SOURCE, { exact: true })).toBeVisible()
 	})
 
-	test('a person made in dossiq keeps the delete and has no Source card', async ({ page }) => {
+	test('a person made in dossiq keeps the delete and has no Source card', async ({
+		page,
+	}) => {
 		test.skip(token === '', INTEGRIQ_ABSENT)
 
 		await openContactMenu(page, localId)
-		await expect(page.getByRole('menuitem', { name: 'Delete contact' })).toBeVisible()
+		await expect(
+			page.getByRole('menuitem', { name: 'Delete contact' }),
+		).toBeVisible()
 		await page.keyboard.press('Escape')
 		await expect(page.getByText('Maintained by')).toHaveCount(0)
 	})

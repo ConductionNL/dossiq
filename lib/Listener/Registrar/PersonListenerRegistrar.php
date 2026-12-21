@@ -104,13 +104,13 @@ class PersonListenerRegistrar {
 		// A role row carries its role type's generic role, so the portal's
 		// shared-cases join can filter on the row itself (REQ-PORTAL-031).
 		foreach (self::ROLE_ROW_SAVE_EVENTS as $event) {
-			$context->registerEventListener(event: $event, listener: RoleGenericRoleStampListener::class);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: RoleGenericRoleStampListener::class);
 		}
 
 		// A role row carries the Nextcloud uid it binds, so the case's read rule
 		// can admit that person on that case (case-role-binding-grants-read).
 		foreach (self::ROLE_ROW_SAVE_EVENTS as $event) {
-			$context->registerEventListener(event: $event, listener: RoleHolderUidStampListener::class);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: RoleHolderUidStampListener::class);
 		}
 
 		// A co-applicant a portal filing named sits on the received case (REQ-PORTAL-032).

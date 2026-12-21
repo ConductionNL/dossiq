@@ -41,6 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCA\Dossiq\Controller\CaseVersionController;
 use OCA\Dossiq\Controller\Support\CaseVersionMoves;
 use OCA\Dossiq\Exception\RefusedException;
@@ -132,7 +133,7 @@ class CaseVersionControllerTest extends TestCase {
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->body[$key] ?? $default)
 		);
@@ -210,7 +211,7 @@ class CaseVersionControllerTest extends TestCase {
 	 */
 	public function testACallerWithoutCaseAccessCannotMoveTheCase(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->guard->method('allowsHandle')->willReturn(false);
+		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->move->expects(self::never())->method('move');
 		$this->body = ['target' => 'ct-2', 'reason' => 'Nieuwe regels'];
 
@@ -232,7 +233,7 @@ class CaseVersionControllerTest extends TestCase {
 	 */
 	public function testACallerWithoutCaseAccessCannotReadTheOptions(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->guard->method('allowsHandle')->willReturn(false);
+		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->move->expects(self::never())->method('options');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->options(caseId: 'case-1')->getStatus());

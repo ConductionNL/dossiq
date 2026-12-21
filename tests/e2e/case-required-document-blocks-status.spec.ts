@@ -50,7 +50,9 @@ const REQUIRED_DOC = `${RUN_PREFIX} Welstandsadvies`
 async function openCase(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -75,7 +77,13 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 				toStatus: sm.statusInProgress,
 				guards: [{ type: 'requiredDocument', documentType: REQUIRED_DOC }],
 			},
-			{ id: 't2', label: 'Afhandelen', fromStatus: sm.statusInProgress, toStatus: sm.statusDone, guards: [] },
+			{
+				id: 't2',
+				label: 'Afhandelen',
+				fromStatus: sm.statusInProgress,
+				toStatus: sm.statusDone,
+				guards: [],
+			},
 		]),
 	})
 })
@@ -90,7 +98,9 @@ test.describe('REQ-CM-14: a status change blocked by a missing required document
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-14d-status-change-blocked-by-required-documents-v1
-	test('the next stage is refused and names the missing document; clicking it leaves the case where it is', async ({ page }) => {
+	test('the next stage is refused and names the missing document; clicking it leaves the case where it is', async ({
+		page,
+	}) => {
 		const c = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Wacht op welstandsadvies`,
 			caseType: sm.caseTypeId,
@@ -106,7 +116,9 @@ test.describe('REQ-CM-14: a status change blocked by a missing required document
 
 		const next = s.nth(1)
 		await expect(next).toContainText(`${RUN_PREFIX} In behandeling`)
-		await expect(next).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
+		await expect(next).toHaveAttribute('aria-disabled', 'true', {
+			timeout: 20_000,
+		})
 		await expect(next).toHaveClass(/stage--blocked/)
 		await expect(next).toContainText(REQUIRED_DOC)
 

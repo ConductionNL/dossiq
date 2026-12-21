@@ -17,8 +17,16 @@
 	<section class="case-access-grants" data-testid="case-access-grants">
 		<h4>{{ t('dossiq', 'People and groups with access') }}</h4>
 
-		<NcNoteCard v-if="forbidden" type="info" data-testid="case-access-grants-forbidden">
-			{{ t('dossiq', 'Only the owner of this case and administrators can see and change who has access to it.') }}
+		<NcNoteCard
+			v-if="forbidden"
+			type="info"
+			data-testid="case-access-grants-forbidden">
+			{{
+				t(
+					'dossiq',
+					'Only the owner of this case and administrators can see and change who has access to it.',
+				)
+			}}
 		</NcNoteCard>
 
 		<template v-else>
@@ -29,7 +37,12 @@
 				{{ t('dossiq', 'The access to this case could not be loaded.') }}
 			</p>
 			<p v-else-if="grants.length === 0" class="case-access-grants__note">
-				{{ t('dossiq', 'Nobody was given access to this case by name or group.') }}
+				{{
+					t(
+						'dossiq',
+						'Nobody was given access to this case by name or group.',
+					)
+				}}
 			</p>
 			<ul v-else class="case-access-grants__list">
 				<li
@@ -37,7 +50,9 @@
 					:key="grant.id"
 					class="case-access-grants__item"
 					:data-grant="grant.id">
-					<span class="case-access-grants__who">{{ grant.sharedWith }}</span>
+					<span class="case-access-grants__who">{{
+						grant.sharedWith
+					}}</span>
 					<span class="case-access-grants__meta">
 						{{ grantLabel(grant) }}
 					</span>
@@ -51,7 +66,10 @@
 				</li>
 			</ul>
 
-			<form class="case-access-grants__form" data-testid="case-access-grant-form" @submit.prevent="giveAccess">
+			<form
+				class="case-access-grants__form"
+				data-testid="case-access-grant-form"
+				@submit.prevent="giveAccess">
 				<NcSelect
 					v-model="draftType"
 					:options="typeOptions"
@@ -61,7 +79,11 @@
 					:inputLabel="t('dossiq', 'Give access to')" />
 				<NcTextField
 					v-model="draftName"
-					:label="draftType === 'group' ? t('dossiq', 'Group') : t('dossiq', 'User name')"
+					:label="
+						draftType === 'group'
+							? t('dossiq', 'Group')
+							: t('dossiq', 'User name')
+					"
 					data-testid="case-access-grant-name" />
 				<NcCheckboxRadioSwitch v-model="draftCanEdit" type="switch">
 					{{ t('dossiq', 'Can also edit the case') }}
@@ -82,13 +104,29 @@
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import { caseTab } from '../../../mixins/caseTab.js'
-import { caseGrantsEndpoint, grantPermissions, personalGrants } from '../../../utils/caseAccessGrants.js'
+import {
+	caseGrantsEndpoint,
+	grantPermissions,
+	personalGrants,
+} from '../../../utils/caseAccessGrants.js'
 
 export default {
 	name: 'CaseAccessGrants',
-	components: { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcSelect, NcTextField },
+	components: {
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcNoteCard,
+		NcSelect,
+		NcTextField,
+	},
 
 	mixins: [caseTab],
 
@@ -132,7 +170,9 @@ export default {
 			this.loading = true
 			this.loadFailed = false
 			try {
-				const { data } = await axios.get(generateUrl(caseGrantsEndpoint(this.objectId)))
+				const { data } = await axios.get(
+					generateUrl(caseGrantsEndpoint(this.objectId)),
+				)
 				this.grants = personalGrants(data?.results)
 				this.forbidden = false
 			} catch (error) {
@@ -170,7 +210,10 @@ export default {
 				this.draftCanEdit = false
 				await this.load()
 			} catch (error) {
-				showError(error?.response?.data?.message || t('dossiq', 'The access could not be given.'))
+				showError(
+					error?.response?.data?.message
+						|| t('dossiq', 'The access could not be given.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -186,11 +229,16 @@ export default {
 		async withdraw(grant) {
 			this.busy = true
 			try {
-				await axios.delete(generateUrl(caseGrantsEndpoint(this.objectId, grant.id)))
+				await axios.delete(
+					generateUrl(caseGrantsEndpoint(this.objectId, grant.id)),
+				)
 				showSuccess(t('dossiq', 'Access withdrawn'))
 				await this.load()
 			} catch (error) {
-				showError(error?.response?.data?.message || t('dossiq', 'The access could not be withdrawn.'))
+				showError(
+					error?.response?.data?.message
+						|| t('dossiq', 'The access could not be withdrawn.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -203,8 +251,11 @@ export default {
 		 * @return {string}
 		 */
 		grantLabel(grant) {
-			const who = grant.type === 'group' ? t('dossiq', 'Group') : t('dossiq', 'Person')
-			const what = grant.canEdit ? t('dossiq', 'can edit') : t('dossiq', 'can read')
+			const who =
+				grant.type === 'group' ? t('dossiq', 'Group') : t('dossiq', 'Person')
+			const what = grant.canEdit
+				? t('dossiq', 'can edit')
+				: t('dossiq', 'can read')
 			return `${who} · ${what}`
 		},
 	},

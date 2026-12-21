@@ -76,13 +76,16 @@ async function seedMachineAndCase(kind: string, at: 'received' | 'inProgress') {
 	})
 	// One active definition per route: version 1 of the machine is retired,
 	// as what-a-transition-declares does, or OpenRegister's edges refuse moves.
-	await patchObject(api, token, 'workflowTemplate', machine.workflowTemplateId, { isActive: false })
+	await patchObject(api, token, 'workflowTemplate', machine.workflowTemplateId, {
+		isActive: false,
+	})
 
 	const seeded = await seedCase(api, token, {
 		title: `${RUN_PREFIX} says why (${kind})`,
 		caseType: machine.caseTypeId,
 		assignee: USER,
-		status: at === 'received' ? machine.statusReceived : machine.statusInProgress,
+		status:
+			at === 'received' ? machine.statusReceived : machine.statusInProgress,
 	})
 
 	return { machine, caseId: objectId(seeded) }
@@ -112,7 +115,9 @@ async function openActs(page: Page, caseId: string) {
  * @param value The card value, `<kind>:<id>`.
  */
 function card(page: Page, value: string) {
-	return page.getByTestId('case-acts-list').locator('label', { has: page.locator(`input[value="${value}"]`) })
+	return page
+		.getByTestId('case-acts-list')
+		.locator('label', { has: page.locator(`input[value="${value}"]`) })
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -130,7 +135,9 @@ test.describe('The transition dialog says why', () => {
 
 	// @e2e status-transition-engine::a-case-with-an-open-advice-request-cannot-be-closed
 	// @e2e status-transition-engine::settling-the-dependency-restores-the-transition
-	test('an open advice request greys out the closing move with its name, and settling it brings the move back', async ({ page }) => {
+	test('an open advice request greys out the closing move with its name, and settling it brings the move back', async ({
+		page,
+	}) => {
 		const { caseId } = await seedMachineAndCase('advice', 'inProgress')
 		const closing = 'input[value="transition:t2"]'
 
@@ -154,10 +161,14 @@ test.describe('The transition dialog says why', () => {
 		await expect(list.locator(closing)).toBeDisabled({ timeout: 20_000 })
 		await expect(card(page, 'transition:t2')).toContainText(ADVICE)
 		// Nothing else in the list stands in for it.
-		await expect(list.locator('input[value^="transition:"]:enabled')).toHaveCount(0)
+		await expect(
+			list.locator('input[value^="transition:"]:enabled'),
+		).toHaveCount(0)
 
 		// WHEN the advice is received and the request is settled...
-		await updateObject(api, token, 'obligation', objectId(obligation), { state: 'met' })
+		await updateObject(api, token, 'obligation', objectId(obligation), {
+			state: 'met',
+		})
 
 		// ...THEN the closing status is offered again, and the reason is gone.
 		list = await openActs(page, caseId)

@@ -13,10 +13,15 @@
  * @e2e task-management::a-reminder-is-closed-like-a-task
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
@@ -61,7 +66,9 @@ async function annasTasksOnCase(): Promise<Record<string, any>[]> {
 	expect(res.ok(), `list tasks -> ${res.status()}`).toBeTruthy()
 	const body = await res.json()
 	const rows = Array.isArray(body) ? body : (body?.results ?? body?.data ?? [])
-	return rows.filter((row: Record<string, any>) => String(row.objectUuid ?? '') === caseId)
+	return rows.filter(
+		(row: Record<string, any>) => String(row.objectUuid ?? '') === caseId,
+	)
 }
 
 test.describe.serial('Remind on the case page', () => {
@@ -91,7 +98,10 @@ test.describe.serial('Remind on the case page', () => {
 		})
 
 		const types = await adoptableCaseTypes(api)
-		expect(types.length, 'the instance must ship a published case type').toBeGreaterThan(0)
+		expect(
+			types.length,
+			'the instance must ship a published case type',
+		).toBeGreaterThan(0)
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Remind a colleague`,
 			caseType: objectId(types[0]),
@@ -104,9 +114,11 @@ test.describe.serial('Remind on the case page', () => {
 	test.afterAll(async () => {
 		if (!api) return
 		if (reminderUuid !== '') {
-			await api.post(`${FLOW_TASKS_BASE}/${reminderUuid}/cancel`, {
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			}).catch(() => undefined)
+			await api
+				.post(`${FLOW_TASKS_BASE}/${reminderUuid}/cancel`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				})
+				.catch(() => undefined)
 		}
 		await saveMenuStructure(api, token, menuBefore).catch(() => undefined)
 		await annaApi?.dispose()
@@ -114,11 +126,17 @@ test.describe.serial('Remind on the case page', () => {
 	})
 
 	// @e2e task-management::a-reminder-reaches-a-colleague
-	test('Remind with Anna, the 3rd and a title puts a task for Anna on the case, under her Mine', async ({ page, browser, baseURL }) => {
+	test('Remind with Anna, the 3rd and a title puts a task for Anna on the case, under her Mine', async ({
+		page,
+		browser,
+		baseURL,
+	}) => {
 		const due = third()
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await page.getByRole('button', { name: 'More' }).first().click()
 		await page.getByRole('menuitem', { name: 'Remind' }).click()
@@ -132,13 +150,21 @@ test.describe.serial('Remind on the case page', () => {
 		await dialog.locator('[data-test-id="dp-input"]').click()
 		const calendar = page.locator('.dp__menu').last()
 		await expect(calendar).toBeVisible({ timeout: 10_000 })
-		await calendar.locator('[aria-label*="Next month" i], .dp__inner_nav').last().click()
-		await calendar.locator(`[data-test-id="dp-${due}"], #dp-${due}`).first().click()
+		await calendar
+			.locator('[aria-label*="Next month" i], .dp__inner_nav')
+			.last()
+			.click()
+		await calendar
+			.locator(`[data-test-id="dp-${due}"], #dp-${due}`)
+			.first()
+			.click()
 		const select = calendar.locator('.dp__action_select')
 		if (await select.count()) {
 			await select.click()
 		}
-		await expect(dialog.locator('[data-test-id="dp-input"]')).toHaveValue(/\b3\b/)
+		await expect(dialog.locator('[data-test-id="dp-input"]')).toHaveValue(
+			/\b3\b/,
+		)
 		const confirm = dialog.getByTestId('case-remind-confirm')
 		await expect(confirm).toBeEnabled({ timeout: 10_000 })
 		await confirm.click()
@@ -146,10 +172,17 @@ test.describe.serial('Remind on the case page', () => {
 
 		// THEN the task exists on the case: title, due the 3rd, assigned to Anna.
 		let reminder: Record<string, any> | undefined
-		await expect.poll(async () => {
-			reminder = (await annasTasksOnCase()).find((row) => row.title === reminderTitle)
-			return reminder !== undefined
-		}, { timeout: 20_000 }).toBe(true)
+		await expect
+			.poll(
+				async () => {
+					reminder = (await annasTasksOnCase()).find(
+						(row) => row.title === reminderTitle,
+					)
+					return reminder !== undefined
+				},
+				{ timeout: 20_000 },
+			)
+			.toBe(true)
 		reminderUuid = String(reminder!.uuid)
 		expect(String(reminder!.assignee)).toBe(ANNA)
 		expect(String(reminder!.dueAt ?? '').slice(0, 10)).toBe(due)
@@ -157,8 +190,16 @@ test.describe.serial('Remind on the case page', () => {
 
 		// AND Anna sees it under Mine on Tasks.
 		const statePath = storageStatePath(ANNA)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: ANNA, password: ANNA_PASS, statePath })
-		const annaContext = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: ANNA,
+			password: ANNA_PASS,
+			statePath,
+		})
+		const annaContext = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const anna = await annaContext.newPage()
 		try {
 			await anna.goto(`/apps/${REGISTER}/tasks`, PAGE_LOAD)
@@ -166,15 +207,24 @@ test.describe.serial('Remind on the case page', () => {
 			// Tasks opens with a "Due by" window that ends this year; a reminder
 			// on the 3rd of next month can fall outside it, so take it off the
 			// way a reader would, as case-list-lenses.spec.ts does.
-			const remove = anna.getByRole('button', { name: /^Remove filter: Due by/ })
-			if (await remove.waitFor({ timeout: 15_000 }).then(() => true, () => false)) {
+			const remove = anna.getByRole('button', {
+				name: /^Remove filter: Due by/,
+			})
+			if (
+				await remove.waitFor({ timeout: 15_000 }).then(
+					() => true,
+					() => false,
+				)
+			) {
 				await remove.click()
 				await expect(remove).toHaveCount(0, { timeout: 15_000 })
 			}
 			// The Mine lens: the manifest labels it My cases on this list.
 			await chooseLens(anna, /^(My cases|Mine|Mijn zaken|Mijn)\b/)
 			await expect(
-				anna.locator('[data-testid="cn-object-row"]').filter({ hasText: reminderTitle }),
+				anna
+					.locator('[data-testid="cn-object-row"]')
+					.filter({ hasText: reminderTitle }),
 			).toHaveCount(1, { timeout: 30_000 })
 		} finally {
 			await annaContext.close()
@@ -182,23 +232,36 @@ test.describe.serial('Remind on the case page', () => {
 	})
 
 	// @e2e task-management::a-reminder-is-closed-like-a-task
-	test('the reminder is completed on the case pane and leaves its open tasks', async ({ page }) => {
+	test('the reminder is completed on the case pane and leaves its open tasks', async ({
+		page,
+	}) => {
 		expect(reminderUuid, 'the reminder from the test above').not.toBe('')
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 		await openCaseTab(page, /^(Tasks|Taken)\b/)
 		const panel = page.locator('.cn-tabs-widget [role="tabpanel"]:not([hidden])')
 		const title = panel.locator('[data-testid="cn-tasks-widget-work-title"]')
 		await expect(title).toHaveText(reminderTitle, { timeout: 20_000 })
 
 		await panel.locator('[data-testid="cn-tasks-widget-work-complete"]').click()
-		await expect(panel.locator('[data-testid="cn-tasks-widget-empty"]')).toBeVisible({ timeout: 30_000 })
+		await expect(
+			panel.locator('[data-testid="cn-tasks-widget-empty"]'),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(panel).not.toContainText(reminderTitle)
-		await expect.poll(async () => {
-			const res = await api.get(`${FLOW_TASKS_BASE}/${reminderUuid}`, { headers: { 'OCS-APIRequest': 'true' } })
-			return String((await res.json())?.state ?? '')
-		}, { timeout: 20_000 }).toBe('completed')
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(`${FLOW_TASKS_BASE}/${reminderUuid}`, {
+						headers: { 'OCS-APIRequest': 'true' },
+					})
+					return String((await res.json())?.state ?? '')
+				},
+				{ timeout: 20_000 },
+			)
+			.toBe('completed')
 		reminderUuid = ''
 	})
 })

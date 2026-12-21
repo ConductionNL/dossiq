@@ -51,6 +51,8 @@ export function coveredForLabel(value, locale = getLanguage()) {
 	if (day === null) {
 		return t('dossiq', 'For {name}', { name })
 	}
-	const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(day).replace(/\.$/, '')
+	const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+		.format(day)
+		.replace(/\.$/, '')
 	return t('dossiq', 'For {name}, until {date}', { name, date })
 }

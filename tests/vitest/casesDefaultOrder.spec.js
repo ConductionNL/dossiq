@@ -17,7 +17,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+)
 const cases = layout.pages.find((page) => page.id === 'Cases')
 
 describe('Cases page order', () => {
@@ -27,6 +29,8 @@ describe('Cases page order', () => {
 	})
 
 	it('orders by a column it shows, so the header is marked sorted', () => {
-		expect(cases.config.columns.map((column) => column.key)).toContain(cases.config.defaultOrder.split(',')[0].replace(/^-/, ''))
+		expect(cases.config.columns.map((column) => column.key)).toContain(
+			cases.config.defaultOrder.split(',')[0].replace(/^-/, ''),
+		)
 	})
 })

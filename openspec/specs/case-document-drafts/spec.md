@@ -15,6 +15,7 @@ declaration of REQ-CDD-002. A purpose the case type does not declare SHALL answe
 ask filinq nothing.
 
 #### Scenario: An undeclared purpose
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testAnUndeclaredPurposeAsksNothing (phpunit)
 - **WHEN** a draft is asked for a purpose the case type does not declare
 - **THEN** the answer SHALL be `not-declared` and no event SHALL be dispatched
 
@@ -45,6 +46,7 @@ answered the event) or `failed` (filinq's error is the reason, or nothing could 
 SHALL be filed unless filinq stored a file.
 
 #### Scenario: Filinq refuses
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testFilinqsErrorIsTheReasonAndNothingIsFiled (phpunit)
 - **GIVEN** filinq answers the event with an error
 - **WHEN** the draft is asked
 - **THEN** the answer SHALL be `failed` with filinq's error as the reason, and nothing SHALL be filed

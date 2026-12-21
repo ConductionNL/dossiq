@@ -32,6 +32,7 @@ optional `appartementsrechtVolgnummer` against `^A[0-9]{1,4}$`, before making an
 returning `INVALID_INPUT` on a malformed value.
 
 #### Scenario: Malformed sectie is rejected without a network call
+@e2e exclude covered by tests/Unit/Service/External/Brk/BrkAdapterTest.php::testInvalidKadastraleAanduidingInputIsRejectedWithoutNetworkCall (phpunit)
 
 - **GIVEN** a caller supplies sectie `"ABC"` (too long) or perceelnummer `"not-a-number"`
 - **WHEN** `lookupByKadastraleAanduiding()` is called
@@ -118,6 +119,7 @@ search.
 regardless of the array's input order.
 
 #### Scenario: Valuation history is sorted before selection
+@e2e exclude covered by tests/Unit/Service/External/Woz/WozResponseMapperTest.php::testFullRecordSelectsMostRecentValuation (phpunit)
 
 - **GIVEN** a raw WOZ object fragment with two `vastgesteldeWaarden[]` entries, dated 2024-01-01
   and 2025-01-01, in that (ascending) order

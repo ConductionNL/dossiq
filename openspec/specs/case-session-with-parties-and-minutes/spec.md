@@ -20,6 +20,7 @@ take the documented defaults. A session that is not well formed, or two with
 one key, MUST be refused with a sentence that names the session and the field.
 
 #### Scenario: A key alone gets the defaults
+@e2e exclude covered by tests/Unit/Service/Session/SessionDefinitionTest.php::testAKeyAloneGetsTheDefaults (phpunit)
 - **GIVEN** a session entry with only `key: talk`
 - **WHEN** it is read
 - **THEN** its label MUST be `talk`, one invitee MUST be required, the inspection floor MUST be 0 days and minutes MUST be required
@@ -80,6 +81,7 @@ OpenRegister's virtual calendar shows each session under the viewer's own
 rights. No dossiq class writes calendar events for a session.
 
 #### Scenario: The session schema is a calendar
+@e2e exclude covered by tests/Unit/Service/Session/SessionServiceTest.php::testTheSessionSchemaIsACalendar (phpunit)
 - **GIVEN** the merged dossiq register
 - **WHEN** the `hearingSession` schema is read
 - **THEN** its `calendarProvider` MUST be enabled on `scheduledDate`

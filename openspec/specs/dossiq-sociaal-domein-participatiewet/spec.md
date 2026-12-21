@@ -163,6 +163,7 @@ A trajectory SHALL NOT move to In uitvoering before its kind and its distance to
 are answered, and SHALL NOT close as Afgerond without a result.
 
 #### Scenario: The case type carries the trajectory's data
+@e2e exclude covered by tests/Unit/Settings/ReIntegrationCaseTypeTest.php::testEveryImportedFieldIsAFieldOfTheCaseType (phpunit)
 - **GIVEN** the shipped package
 - **THEN** every field the trajectory record held SHALL be a case field or a field of the case type
 - **AND** the exemption fields SHALL be hidden on the create form
@@ -175,6 +176,7 @@ and every other field answered on the case. The trajectory SHALL be left as it w
 `migratedTo` and `migratedAt`.
 
 #### Scenario: A shipped trajectory maps onto a case
+@e2e exclude covered by tests/Unit/Settings/ReIntegrationCaseTypeTest.php::testAStoredTrajectoryMapsOntoACase (phpunit)
 - **GIVEN** a trajectory with instruments, parties, evaluation moments and an exemption
 - **WHEN** the case type's import maps it
 - **THEN** the case SHALL carry each value, lists as JSON, the exemption as three answers
@@ -234,6 +236,7 @@ confidential, with a status for every status of the old `participatiewetZaak` li
 household situation and the asset and income tests SHALL be case-type fields flagged `sensitive`.
 
 #### Scenario: Restricted data stays restricted
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testARestrictedFieldStaysRestricted (phpunit)
 - **GIVEN** the old record restricted `bsn`, `householdsSituation`, `equityAssessment` and `incomeAssessment` to dossiq-sensitive
 - **THEN** on the case they SHALL be `subjectBsn` and `sensitiveProperties`, restricted to the same group
 
@@ -248,6 +251,7 @@ the case. The record SHALL be left as it was apart from `migratedTo` and `migrat
 (`participatiewetZaak` 1.3.0), and SHALL answer the cross-domain lookup only through its case.
 
 #### Scenario: A shipped application maps onto a case
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testEveryShippedApplicationMapsOntoACase (phpunit)
 - **GIVEN** each of the three shipped applications
 - **WHEN** the import maps it
 - **THEN** its case SHALL carry the subject BSN, the klantmanager, the former case number, the sensitive answers apart and the ordinary ones in `properties`

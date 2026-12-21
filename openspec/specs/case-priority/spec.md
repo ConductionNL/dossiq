@@ -127,6 +127,7 @@ NOT hardcode a colour in a component.
 - **THEN** the cases SHALL be ordered by the declared order
 
 #### Scenario: the colour is a token, not a hex value
+@e2e exclude covered by tests/Unit/Service/CasePriorityDeclarationTest.php::testEveryDeclaredColourIsAPaletteToken (phpunit)
 
 - **GIVEN** the declared priority values
 - **WHEN** their colours are read

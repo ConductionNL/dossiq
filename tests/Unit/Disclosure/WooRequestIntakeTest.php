@@ -340,6 +340,13 @@ class WooRequestIntakeTest extends TestCase {
 		self::assertSame(expected: 'digid', actual: $case['intakeIdentification']);
 		self::assertSame(expected: 'Mijn Zuiddrecht', actual: $case['intakeSourceName']);
 
+		$named = $this->intake->start($this->request(overrides: ['collectionId' => null, 'audience' => 'client', 'intakeIdentification' => 'eherkenning']));
+		self::assertSame(
+			expected: 'digid',
+			actual: $this->store->row(schema: 'case', uuid: $named['caseId'])['intakeIdentification'],
+			message: 'the assertion decides how the requester logged in, not the body'
+		);
+
 		$business = $this->intake->start($this->request(overrides: ['collectionId' => null, 'audience' => 'business']));
 		self::assertSame(expected: 'eherkenning', actual: $this->store->row(schema: 'case', uuid: $business['caseId'])['intakeIdentification']);
 

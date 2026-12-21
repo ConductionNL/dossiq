@@ -68,11 +68,13 @@ class IntakeFormListenerRegistrar {
 		// A case type's intake form is judged against the case schema when the
 		// case type is saved, before it is stored: a binding that would open a
 		// case the schema refuses is refused here (decision 181).
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectCreatingEvent::class,
 			listener: IntakeFormBindingListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: IntakeFormBindingListener::class
 		);
@@ -81,7 +83,8 @@ class IntakeFormListenerRegistrar {
 		// judged on the same saves: refused before the save where the owning
 		// app asks for that, unpublished after it otherwise.
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $caseTypeSave) {
-			$context->registerEventListener(
+			(new PreSaveBlock())->register(
+				context: $context,
 				event: $caseTypeSave,
 				listener: CaseTypeBoundFormsListener::class
 			);

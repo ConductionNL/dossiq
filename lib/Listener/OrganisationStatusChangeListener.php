@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantBillingServiceInterface;
 use OCA\Dossiq\Listener\Support\NamesTheActor;
 use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
@@ -60,13 +60,13 @@ class OrganisationStatusChangeListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param TenantAuditTrailServiceInterface $auditTrail  Writes the audit row on the tenant anchor.
+	 * @param TenantAuditLogServiceInterface $auditTrail  Writes the audit row on the tenant anchor.
 	 * @param TenantBillingServiceInterface    $billing     Reads this month's billing events.
 	 * @param IUserSession            $userSession The acting user, when there is one.
 	 * @param LoggerInterface         $logger      Logger.
 	 */
 	public function __construct(
-		private readonly TenantAuditTrailServiceInterface $auditTrail,
+		private readonly TenantAuditLogServiceInterface $auditTrail,
 		private readonly TenantBillingServiceInterface $billing,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,

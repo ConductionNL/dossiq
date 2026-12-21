@@ -41,7 +41,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
@@ -239,7 +238,7 @@ class TermijnDefinitieController extends Controller {
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Failed to save TermijnDefinitie: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
+				['app' => $this->appName]
 			);
 			return new JSONResponse(
 				['message' => 'Failed to save term definition: ' . $e->getMessage()],

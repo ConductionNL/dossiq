@@ -13,8 +13,12 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const chat = simple.configAppend.widgets.find((widget) => widget.id === 'case-assistant-chat')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const chat = simple.configAppend.widgets.find(
+	(widget) => widget.id === 'case-assistant-chat',
+)
 const nl = read('l10n/source/nl.json').translations
 
 describe('the assistant card', () => {
@@ -29,7 +33,7 @@ describe('the assistant card', () => {
 		})
 	})
 
-	it('opens the handler\'s conversation about this case, with its pending proposal', () => {
+	it("opens the handler's conversation about this case, with its pending proposal", () => {
 		expect(chat.content.openSubjectSession).toBe(true)
 	})
 
@@ -37,15 +41,20 @@ describe('the assistant card', () => {
 		expect(chat.content).toMatchObject({
 			approvalTitlePrefix: 'Proposal:',
 			allowLabel: 'Run',
-			denyLabel: 'Don\'t do it',
+			denyLabel: "Don't do it",
 		})
-		expect([nl[chat.content.approvalTitlePrefix], nl[chat.content.allowLabel], nl[chat.content.denyLabel]])
-			.toEqual(['Voorstel:', 'Uitvoeren', 'Niet doen'])
+		expect([
+			nl[chat.content.approvalTitlePrefix],
+			nl[chat.content.allowLabel],
+			nl[chat.content.denyLabel],
+		]).toEqual(['Voorstel:', 'Uitvoeren', 'Niet doen'])
 	})
 
 	it('reads as the board in Dutch', () => {
 		expect(nl[chat.title]).toBe('Assistent')
-		expect(nl[chat.content.note]).toBe('De assistent ziet alleen wat u op deze zaak ziet. Is Hermiq er niet, dan staat dit paneel uit.')
+		expect(nl[chat.content.note]).toBe(
+			'De assistent ziet alleen wat je op deze zaak ziet. Is Hermiq er niet, dan staat dit paneel uit.',
+		)
 		expect(nl[chat.content.placeholder]).toBe('Vraag iets over deze zaak')
 		expect(nl[chat.content.sendLabel]).toBe('Vragen')
 	})

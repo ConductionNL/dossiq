@@ -90,6 +90,7 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND the Integrations page SHALL carry a Berichtenbox card reading Simulated
 
 #### Scenario: A named class that cannot serve the seam is an error
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testAClassThatCannotServeTheSeamIsLoggedAsAnError (phpunit)
 
 - WHEN `berichtenbox_adapter` names a class that is absent or does not implement `BerichtenboxAdapterInterface`
 - THEN the seam SHALL log an ERROR naming the setting and the class
@@ -126,6 +127,7 @@ adapter. A simulated delivery that reads as a real one is how a citizen stops
 being notified without anyone noticing.
 
 #### Scenario: No integriq, no send
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched (phpunit)
 
 - **GIVEN** `berichtenbox_adapter` selects the integriq adapter
 - **AND** integriq is not installed
@@ -148,6 +150,7 @@ id or a literal integriq class name, because an id that nothing answers to
 makes the integration a silent no-op rather than an error.
 
 #### Scenario: A renamed integriq still resolves
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testIntegriqStillResolvesUnderItsOldId (phpunit)
 
 - **GIVEN** integriq installed under either of its two ids
 - **WHEN** the adapter resolves it
@@ -225,6 +228,7 @@ while it is the fallback.
 - **AND** the row SHALL name the digital post source key that is still missing
 
 #### Scenario: Without integriq the send is refused and names the missing app
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched (phpunit)
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler sends a letter

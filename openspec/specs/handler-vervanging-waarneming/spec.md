@@ -44,6 +44,7 @@ The system SHALL store vervanging/waarneming registrations as objects of a dedic
 - **AND** both Jan and Marieke MUST be notified of the registration
 
 #### Scenario: Self-substitution is rejected
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testSelfSubstitutionRejected (phpunit)
 
 - **WHEN** a substitution is submitted with the same user as absentee and substitute
 - **THEN** the request MUST be rejected with a validation error and no object created
@@ -213,6 +214,7 @@ substitution's own dates SHALL rule. humaniq being absent SHALL leave the
 typed dates in force.
 
 #### Scenario: Leave extends the period
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testLeaveOverridesTypedPeriod (phpunit)
 
 - **GIVEN** a substitution typed to end yesterday and an approved leave ending next week
 - **WHEN** the resolver runs today

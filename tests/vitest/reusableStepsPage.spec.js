@@ -17,7 +17,10 @@ import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteRefusalText, deleteReusableStep } from '../../src/utils/reusableSteps.js'
+import {
+	deleteRefusalText,
+	deleteReusableStep,
+} from '../../src/utils/reusableSteps.js'
 
 const mockShowSuccess = vi.fn()
 const mockShowError = vi.fn()
@@ -47,17 +50,32 @@ describe('the Reusable steps page', () => {
 	const page = fragment.pages[0]
 
 	it('lists reusableStep objects for administrators, under Settings', () => {
-		expect(page).toMatchObject({ id: 'ReusableSteps', type: 'index', permission: 'admin' })
-		expect(page.config).toMatchObject({ register: 'dossiq', schema: 'reusableStep' })
-		expect(fragment.menu[0]).toMatchObject({ route: 'ReusableSteps', section: 'settings', permission: 'admin' })
+		expect(page).toMatchObject({
+			id: 'ReusableSteps',
+			type: 'index',
+			permission: 'admin',
+		})
+		expect(page.config).toMatchObject({
+			register: 'dossiq',
+			schema: 'reusableStep',
+		})
+		expect(fragment.menu[0]).toMatchObject({
+			route: 'ReusableSteps',
+			section: 'settings',
+			permission: 'admin',
+		})
 		expect(Number.isInteger(fragment.menu[0].order)).toBe(true)
 		expect(nl[page.title]).toBe('Herbruikbare stappen')
 	})
 
 	it('deletes only through the server, never the built-in Delete', () => {
 		expect(page.config.showDeleteAction).toBe(false)
-		expect(page.config.actions.find((a) => a.id === 'delete-step')).toMatchObject({ type: 'handler', handler: 'deleteReusableStep' })
-		expect(registrySource).toMatch(/deleteReusableStep: \{\n\t\tkind: 'handler',\n\t\thandler: deleteReusableStep,/)
+		expect(
+			page.config.actions.find((a) => a.id === 'delete-step'),
+		).toMatchObject({ type: 'handler', handler: 'deleteReusableStep' })
+		expect(registrySource).toMatch(
+			/deleteReusableStep: \{\n\t\tkind: 'handler',\n\t\thandler: deleteReusableStep,/,
+		)
 		expect(routes).toContain("'url' => '/api/starter/steps/{stepId}',")
 		for (const icon of [fragment.menu[0].icon, page.config.actions[0].icon]) {
 			expect(iconsSource).toContain(`import ${icon} from`)
@@ -68,13 +86,19 @@ describe('the Reusable steps page', () => {
 describe('deleting a reusable step', () => {
 	it('asks first and does nothing on no', async () => {
 		const del = vi.spyOn(axios, 'delete')
-		await expect(deleteReusableStep({ item: STEP }, () => false)).resolves.toBe(false)
+		await expect(deleteReusableStep({ item: STEP }, () => false)).resolves.toBe(
+			false,
+		)
 		expect(del).not.toHaveBeenCalled()
 	})
 
 	it('deletes through the starter route', async () => {
-		const del = vi.spyOn(axios, 'delete').mockResolvedValue({ data: { ok: true } })
-		await expect(deleteReusableStep({ item: STEP }, () => true)).resolves.toBe(true)
+		const del = vi
+			.spyOn(axios, 'delete')
+			.mockResolvedValue({ data: { ok: true } })
+		await expect(deleteReusableStep({ item: STEP }, () => true)).resolves.toBe(
+			true,
+		)
 		expect(del.mock.calls[0][0]).toContain('/api/starter/steps/st-1')
 		expect(mockShowSuccess).toHaveBeenCalled()
 	})
@@ -90,9 +114,24 @@ describe('deleting a reusable step', () => {
 	})
 
 	it('names the case type that still uses the step', async () => {
-		vi.spyOn(axios, 'delete').mockRejectedValue({ response: { status: 409, data: { ok: false, reason: 'in_use', usedBy: 'Omgevingsvergunning uitgebreid' } } })
-		await expect(deleteReusableStep({ item: STEP }, () => true)).resolves.toBe(false)
-		expect(mockShowError).toHaveBeenCalledWith('Not deleted: Welstandsadvies vragen is used by Omgevingsvergunning uitgebreid. Take the step out there first.')
-		expect(deleteRefusalText({ reason: 'not_found' }, 'x')).toBe('This step no longer exists.')
+		vi.spyOn(axios, 'delete').mockRejectedValue({
+			response: {
+				status: 409,
+				data: {
+					ok: false,
+					reason: 'in_use',
+					usedBy: 'Omgevingsvergunning uitgebreid',
+				},
+			},
+		})
+		await expect(deleteReusableStep({ item: STEP }, () => true)).resolves.toBe(
+			false,
+		)
+		expect(mockShowError).toHaveBeenCalledWith(
+			'Not deleted: Welstandsadvies vragen is used by Omgevingsvergunning uitgebreid. Take the step out there first.',
+		)
+		expect(deleteRefusalText({ reason: 'not_found' }, 'x')).toBe(
+			'This step no longer exists.',
+		)
 	})
 })

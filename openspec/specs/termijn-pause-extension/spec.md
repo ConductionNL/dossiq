@@ -76,6 +76,7 @@ once, naming the escalation target the case type declared.
 - **AND** the count SHALL stay as it was
 
 #### Scenario: The handler hears after the last reminder
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheHandlerHearsAfterTheLastReminder (phpunit)
 
 - **GIVEN** the same pause after two reminders without a reply
 - **WHEN** one more interval passes
@@ -119,6 +120,7 @@ reason a suspended clock is suspended for and the reminders sent under it.
 - **THEN** it SHALL say waiting on the applicant for 9 days, chased 2 times
 
 #### Scenario: A case nobody waits on carries no sentence
+@e2e exclude covered by tests/Unit/Service/Queue/AssignedCasesWaitingTest.php::testACaseNobodyWaitsOnCarriesNoSentence (phpunit)
 
 - **GIVEN** a case that is ours to move
 - **WHEN** the queue is read
@@ -233,6 +235,7 @@ refused with a 4xx carrying `{message, error}`, the rule named in `error`.
 SHALL NOT be read only by the ZGW mapping.
 
 #### Scenario: an extension beyond the declared period is refused
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionBeyondTheDeclaredPeriodIsRefused (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a case type declaring an extension period of 42 days
@@ -241,6 +244,7 @@ SHALL NOT be read only by the ZGW mapping.
 - **AND** the response SHALL name the rule and the declared period
 
 #### Scenario: an extension within the period is allowed
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testAnExtensionWithinThePeriodIsAllowed (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** a case type declaring an extension period of 42 days
@@ -248,6 +252,7 @@ SHALL NOT be read only by the ZGW mapping.
 - **THEN** the term SHALL move by 30 working days
 
 #### Scenario: a suspension beyond the declared length is refused
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseLimitTest.php::testASuspensionBeyondTheDeclaredMaximumIsRefused (phpunit)
 
 - **GIVEN** a case type declaring a maximum suspension of 28 days
 - **WHEN** a handler suspends for 60 days
@@ -319,6 +324,7 @@ When the case type declares pause reasons, the Opschorten form SHALL offer them 
 - **THEN** the form shows the free-text reason and the days, as before
 
 #### Scenario: An undeclared key is refused
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testSuspendPassesThePauseReasonAndRefusesAnUndeclaredOne (phpunit)
 
 - **GIVEN** a case whose case type does not declare the key "made-up"
 - **WHEN** a client posts Opschorten with `pauseReason: "made-up"`
@@ -385,6 +391,7 @@ the new end of a pause and of a resume does.
 When a handler asks the applicant for missing information on a case that has a `portalSubject`, dossiq MUST also raise an OpenRegister external task for that resident: performer type `external`, assignee `party:` followed by the case's `portalSubject`, the case as the task's subject, due at the end of the hersteltermijn day, with every missing item in its description. The request MUST remember the task in `portalTask`. When the request leaves `open` (answered, expired or withdrawn), dossiq MUST close the task and record why. A case without a `portalSubject` MUST raise no task. A task that cannot be raised or closed MUST NOT refuse the ask or the answer; it MUST be logged.
 
 #### Scenario: Asking puts a task on the resident's list
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAskingRaisesThePortalTaskAndRemembersIt (phpunit)
 
 - **GIVEN** a case with `portalSubject` `person:bsn-hash-1` and a running term
 - **WHEN** the handler asks for "Bankafschrift" and "Huurcontract" with a hersteltermijn ending 24 October 2026
@@ -392,6 +399,7 @@ When a handler asks the applicant for missing information on a case that has a `
 - **AND** the request's `portalTask` names that task
 
 #### Scenario: Answering closes the task
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAWriteThatLeavesOpenClosesThePortalTask (phpunit)
 
 - **GIVEN** an open request with a portal task
 - **WHEN** the handler records the answer

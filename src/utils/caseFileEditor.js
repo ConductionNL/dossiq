@@ -90,7 +90,9 @@ function editorUrlOf(data) {
  */
 async function editorLinkFor(caseId, fileId) {
 	const { data } = await axios.post(
-		generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`),
+		generateUrl(
+			`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/files/${fileId}/editor`,
+		),
 	)
 	return editorUrlOf(data)
 }
@@ -103,7 +105,10 @@ async function editorLinkFor(caseId, fileId) {
  * @spec openspec/specs/case-management/spec.md
  */
 function refusalOf(error) {
-	return error?.response?.data?.error || t('dossiq', 'This file could not be opened for editing.')
+	return (
+		error?.response?.data?.error
+		|| t('dossiq', 'This file could not be opened for editing.')
+	)
 }
 
 /**

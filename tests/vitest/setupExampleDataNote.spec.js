@@ -13,12 +13,16 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 
 describe('the example data step', () => {
 	it('shows its note as an info notice', () => {
 		const step = manifest.setup.steps.find((entry) => entry.id === 'demo-data')
-		expect(step.note).toBe('Example data uses fictional people and organisations only.')
+		expect(step.note).toBe(
+			'Example data uses fictional people and organisations only.',
+		)
 		expect(step.noteStyle).toBe('card')
 	})
 })

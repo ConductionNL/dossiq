@@ -94,6 +94,8 @@ class AnonymousRefusingObjectService {
  * @uses \OCA\Dossiq\Service\CaseModelConverter
  * @uses \OCA\Dossiq\Service\SentryConverter
  * @uses \OCA\Dossiq\Service\CaseModelSearchHits
+ * @uses \OCA\Dossiq\Service\Session\CaseSessionMarks
+ * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
 class BackgroundReadsRunAsSystemTest extends TestCase {
 

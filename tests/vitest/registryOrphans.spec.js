@@ -106,7 +106,9 @@ function manifestTargets() {
 		// A field-list row action opens a registry dialog by name too.
 		if (Array.isArray(node.rowActions)) {
 			node.rowActions
-				.filter((rowAction) => rowAction && typeof rowAction.dialog === 'string')
+				.filter(
+					(rowAction) => rowAction && typeof rowAction.dialog === 'string',
+				)
 				.forEach((rowAction) => targets.add(rowAction.dialog))
 		}
 		Object.values(node).forEach(walk)

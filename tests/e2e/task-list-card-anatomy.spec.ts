@@ -45,7 +45,9 @@ function row(page: Page, key: string): Locator {
 /** Open the Tasks index, drop the default deadline filter, narrow to this run. */
 async function openRun(page: Page): Promise<void> {
 	await page.goto(TASKS_URL)
-	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 	const remove = page.getByRole('button', { name: /^Remove filter: Due by/ })
 	if (await remove.isVisible({ timeout: 10_000 }).catch(() => false)) {
 		await remove.click()
@@ -97,14 +99,19 @@ test.describe('The task row on the Tasks index', () => {
 	})
 
 	// @e2e task-management::task-card-anatomy-in-list-view
-	test('a task row carries its title, status, priority, deadline and assignee', async ({ page }) => {
+	test('a task row carries its title, status, priority, deadline and assignee', async ({
+		page,
+	}) => {
 		await openRun(page)
 		const card = row(page, 'ta-card').first()
 		await expect(card).toContainText(`${RUN_PREFIX} ta-card`)
 		await expect(card).toContainText(/Available|Beschikbaar/)
 		await expect(card).toContainText(/High|Hoog/)
 		await expect(card).toContainText(
-			new Date(Date.now() + 5 * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+			new Date(Date.now() + 5 * 864e5).toLocaleDateString('en-US', {
+				month: 'short',
+				day: 'numeric',
+			}),
 		)
 		await expect(card).toContainText(ME)
 	})
@@ -119,19 +126,27 @@ test.describe('The task row on the Tasks index', () => {
 	})
 
 	// @e2e task-management::terminal-state-task-card-styling
-	test('a completed task row says Completed and leaves the open lens', async ({ page }) => {
+	test('a completed task row says Completed and leaves the open lens', async ({
+		page,
+	}) => {
 		await openRun(page)
 		const finished = row(page, 'ta-finished').first()
 		await expect(finished).toBeVisible()
 		await expect(finished).toContainText(/Completed|Afgerond|Voltooid/)
-		await expect(row(page, 'ta-card').first()).not.toContainText(/Completed|Afgerond|Voltooid/)
+		await expect(row(page, 'ta-card').first()).not.toContainText(
+			/Completed|Afgerond|Voltooid/,
+		)
 	})
 
 	// @e2e task-management::search-tasks-by-title
-	test('searching a title keeps that task and drops the others', async ({ page }) => {
+	test('searching a title keeps that task and drops the others', async ({
+		page,
+	}) => {
 		await openRun(page)
 		await page
-			.getByRole('searchbox', { name: /^(Search by task or case number|Zoek)/ })
+			.getByRole('searchbox', {
+				name: /^(Search by task or case number|Zoek)/,
+			})
 			.or(page.getByPlaceholder(/^Search by task or case number/))
 			.first()
 			.fill(`${RUN_PREFIX} ta-sooner`)
@@ -150,7 +165,10 @@ test.describe('The task row on the Tasks index', () => {
 		const order = ['ta-sooner', 'ta-card', 'ta-unassigned'].map((key) =>
 			titles.findIndex((text) => text.includes(`${RUN_PREFIX} ${key}`)),
 		)
-		expect(order.every((i) => i >= 0), `rows found: ${JSON.stringify(titles)}`).toBe(true)
+		expect(
+			order.every((i) => i >= 0),
+			`rows found: ${JSON.stringify(titles)}`,
+		).toBe(true)
 		expect(order[0]).toBeLessThan(order[1])
 		expect(order[1]).toBeLessThan(order[2])
 	})

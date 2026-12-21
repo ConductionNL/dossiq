@@ -32,7 +32,11 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { confirmSessionPassword, ensureUser, provisioningContext } from './helpers/auth.ts'
+import {
+	confirmSessionPassword,
+	ensureUser,
+	provisioningContext,
+} from './helpers/auth.ts'
 import {
 	createObject,
 	getRequestToken,
@@ -172,7 +176,10 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		// the running case starts in the kapvergunning's status, and after the
 		// rebind it moves along the omgevingsvergunning's.
 		await seedLinearLifecycle(api, token, kapvergunning, [kapInBehandeling])
-		await seedLinearLifecycle(api, token, omgevingsvergunning, [omgInBehandeling, omgToetsing])
+		await seedLinearLifecycle(api, token, omgevingsvergunning, [
+			omgInBehandeling,
+			omgToetsing,
+		])
 
 		// The property that makes the mapping cost something: the target asks
 		// for it in Toetsing, and the case filed as a kapvergunning has never
@@ -203,9 +210,15 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 			groupid: COORDINATORS,
 		})
 		expect(
-			await ocsForm(api, token, 'post', `/ocs/v2.php/cloud/users/${coordinator}/groups`, {
-				groupid: COORDINATORS,
-			}),
+			await ocsForm(
+				api,
+				token,
+				'post',
+				`/ocs/v2.php/cloud/users/${coordinator}/groups`,
+				{
+					groupid: COORDINATORS,
+				},
+			),
 			'the session should have been made a coordinator',
 		).toBeLessThan(300)
 		await api.dispose()
@@ -218,9 +231,15 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 		await confirmSessionPassword(api)
-		await ocsForm(api, token, 'delete', `/ocs/v2.php/cloud/users/${coordinator}/groups`, {
-			groupid: COORDINATORS,
-		})
+		await ocsForm(
+			api,
+			token,
+			'delete',
+			`/ocs/v2.php/cloud/users/${coordinator}/groups`,
+			{
+				groupid: COORDINATORS,
+			},
+		)
 		await api.dispose()
 	})
 
@@ -411,9 +430,10 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		// what it used to be.
 		// `activity` is declared a JSON-encoded string; OpenRegister answers
 		// it decoded. Read the stored fact either way.
-		const activity = typeof rebound.activity === 'string'
-			? JSON.parse(rebound.activity || '[]')
-			: (rebound.activity ?? [])
+		const activity =
+			typeof rebound.activity === 'string'
+				? JSON.parse(rebound.activity || '[]')
+				: (rebound.activity ?? [])
 		const entry = activity.find((row: any) => row.type === 'case-type-rebind')
 		expect(entry, 'the rebind is on the journal').toBeTruthy()
 		expect(entry.fromCaseType).toBe(kapvergunning)

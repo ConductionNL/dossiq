@@ -61,6 +61,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 - AND the response MUST carry `Link: </index.php/apps/dossiq/api/v1/settings>; rel="successor-version"`
 
 #### Scenario: The versioned path answers the same request
+@e2e exclude covered by tests/Unit/Middleware/Support/ApiPathAliasesTest.php::testEveryDeprecatedRouteHasAReachableTwin and tests/Unit/Middleware/ApiContractMiddlewareTest.php::testVersionedPathIsNotDeprecated (phpunit)
 
 
 - GIVEN a route `/api/settings`

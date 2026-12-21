@@ -26,7 +26,12 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { STORAGE_STATE } from './helpers/auth.ts'
-import { adoptableCaseTypes, getRequestToken, listObjects, objectId } from './helpers/fixtures.ts'
+import {
+	adoptableCaseTypes,
+	getRequestToken,
+	listObjects,
+	objectId,
+} from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
 
@@ -58,10 +63,11 @@ let menuBefore: 'full' | 'simple' = 'simple'
  * @return The labels, each its first line (a count follows on the next).
  */
 async function offeredTabs(page: Page): Promise<string[]> {
-	const firstLine = (texts: string[]) => texts.map((text) => text.split('\n')[0].trim()).filter((text) => text !== '')
+	const firstLine = (texts: string[]) =>
+		texts.map((text) => text.split('\n')[0].trim()).filter((text) => text !== '')
 	const tabs = firstLine(await page.getByRole('tab').allInnerTexts())
 	const more = page.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ })
-	if (await more.count() === 0) {
+	if ((await more.count()) === 0) {
 		return tabs
 	}
 	await more.first().click()
@@ -76,11 +82,17 @@ test.describe('Case type page tabs', () => {
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
-		api = await playwright.request.newContext({ baseURL, storageState: STORAGE_STATE })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: STORAGE_STATE,
+		})
 		token = await getRequestToken(api)
 		menuBefore = await pinMenuStructure(api, token, 'simple')
 		const chosen = (await adoptableCaseTypes(api))[0]
-		expect(chosen, 'the instance must ship at least one published case type').toBeTruthy()
+		expect(
+			chosen,
+			'the instance must ship at least one published case type',
+		).toBeTruthy()
 		caseTypeId = objectId(chosen)
 	})
 
@@ -92,25 +104,43 @@ test.describe('Case type page tabs', () => {
 	// @e2e admin-settings::tab-layout
 	// @e2e case-types::ct-15a-tab-layout
 	// @e2e admin-settings::tab-layout
-	test('offers the board\'s tabs, Overview first, with Edit and Download in the header', async ({ page }) => {
+	test("offers the board's tabs, Overview first, with Edit and Download in the header", async ({
+		page,
+	}) => {
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)
 		await dismissSupportDialog(page)
 		await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
 
-		expect((await page.getByRole('tab', { selected: true }).first().innerText()).trim()).toMatch(BOARD_TABS.Overview)
+		expect(
+			(
+				await page.getByRole('tab', { selected: true }).first().innerText()
+			).trim(),
+		).toMatch(BOARD_TABS.Overview)
 
 		const offered = await offeredTabs(page)
 		for (const [name, label] of Object.entries(BOARD_TABS)) {
-			expect(offered.some((text) => label.test(text)), `${name} is offered (got ${offered.join(', ')})`).toBe(true)
+			expect(
+				offered.some((text) => label.test(text)),
+				`${name} is offered (got ${offered.join(', ')})`,
+			).toBe(true)
 		}
 
-		await expect(page.getByRole('button', { name: /^(Edit|Bewerken)$/ }).first()).toBeVisible()
-		await expect(page.getByRole('button', { name: /^(Download|Downloaden)$/ }).first()).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /^(Edit|Bewerken)$/ }).first(),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /^(Download|Downloaden)$/ }).first(),
+		).toBeVisible()
 	})
 
 	// @e2e case-types::ct-15b-the-statuses-tab-lists-the-case-types-statuses
-	test('the Statuses tab lists the case type\'s statuses and carries their number', async ({ page }) => {
-		const statuses = await listObjects(api, 'statusType', { caseType: caseTypeId })
+	// @e2e case-types::the-statuses-tab-lists-the-case-types-statuses
+	test("the Statuses tab lists the case type's statuses and carries their number", async ({
+		page,
+	}) => {
+		const statuses = await listObjects(api, 'statusType', {
+			caseType: caseTypeId,
+		})
 		expect(statuses.length, 'the case type has statuses').toBeGreaterThan(0)
 
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)
@@ -118,23 +148,29 @@ test.describe('Case type page tabs', () => {
 		await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
 		// At a narrow width Statuses sits in the More menu; the count goes with it.
 		const tab = page.getByRole('tab', { name: /(Statuses|Statussen)/ })
-		if (await tab.count() > 0) {
+		if ((await tab.count()) > 0) {
 			await expect(tab.first()).toContainText(String(statuses.length))
 			await tab.first().click()
 		} else {
 			await page.getByRole('tab', { name: MORE }).first().click()
-			const entry = page.getByRole('menuitem', { name: /(Statuses|Statussen)/ }).first()
+			const entry = page
+				.getByRole('menuitem', { name: /(Statuses|Statussen)/ })
+				.first()
 			await expect(entry).toContainText(String(statuses.length))
 			await entry.click()
 		}
 
 		// The tab's first table is the statuses; the results follow in a second one.
 		const panel = page.locator('[role="tabpanel"]:visible').first()
-		await expect(panel.locator('table').first().locator('tbody tr')).toHaveCount(statuses.length)
+		await expect(panel.locator('table').first().locator('tbody tr')).toHaveCount(
+			statuses.length,
+		)
 	})
 
 	// @e2e case-types::the-strip-reads-as-the-board
-	test('the strip carries the board\'s tabs in the board\'s order, and Portal is an overflow tab', async ({ page }) => {
+	test("the strip carries the board's tabs in the board's order, and Portal is an overflow tab", async ({
+		page,
+	}) => {
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)
 		await dismissSupportDialog(page)
 		await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
@@ -150,21 +186,34 @@ test.describe('Case type page tabs', () => {
 		const offered = await offeredTabs(page)
 		const positions = Object.entries(BOARD_TABS).map(([name, label]) => {
 			const at = offered.findIndex((text) => label.test(text))
-			expect(at, `${name} is offered (got ${offered.join(', ')})`).toBeGreaterThanOrEqual(0)
+			expect(
+				at,
+				`${name} is offered (got ${offered.join(', ')})`,
+			).toBeGreaterThanOrEqual(0)
 			return at
 		})
-		expect(positions, `the board's order (got ${offered.join(', ')})`).toEqual([...positions].sort((a, b) => a - b))
+		expect(positions, `the board's order (got ${offered.join(', ')})`).toEqual(
+			[...positions].sort((a, b) => a - b),
+		)
 
 		// AND Portal is an overflow tab: neither in the strip nor in its More
 		// menu, but in the overflow menu beside the strip (`overflow: true`
 		// under `overflowMenu: separate`), and choosing it opens its panel.
-		expect(strip.some((text) => /^Portal\b/.test(text)), `Portal is not in the strip (got ${strip.join(', ')})`).toBe(false)
-		expect(offered.some((text) => /^Portal\b/.test(text)), `Portal is not under More (got ${offered.join(', ')})`).toBe(false)
+		expect(
+			strip.some((text) => /^Portal\b/.test(text)),
+			`Portal is not in the strip (got ${strip.join(', ')})`,
+		).toBe(false)
+		expect(
+			offered.some((text) => /^Portal\b/.test(text)),
+			`Portal is not under More (got ${offered.join(', ')})`,
+		).toBe(false)
 		const panels = page.getByRole('group', { name: 'case-type-panels' })
 		await panels.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
 		const portal = page.getByRole('menuitem', { name: /^Portal\b/ })
 		await expect(portal).toBeVisible()
 		await portal.click()
-		await expect(page.getByRole('tabpanel', { name: /^Portal\b/ })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('tabpanel', { name: /^Portal\b/ })).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 })

@@ -99,7 +99,10 @@ function typeKind(row) {
  */
 function sourcedKind(row, kind) {
 	if (typeof row.propertySource === 'string' && row.propertySource !== '') {
-		return t('dossiq', '{kind} from {source}', { kind, source: row.propertySource.toUpperCase() })
+		return t('dossiq', '{kind} from {source}', {
+			kind,
+			source: row.propertySource.toUpperCase(),
+		})
 	}
 	return kind
 }
@@ -150,7 +153,9 @@ export function fieldFill(field) {
 	if (typeof row.calculation === 'string' && row.calculation !== '') {
 		return t('dossiq', 'Read only')
 	}
-	return row.isRequired === true ? t('dossiq', 'Required') : t('dossiq', 'Optional')
+	return row.isRequired === true
+		? t('dossiq', 'Required')
+		: t('dossiq', 'Optional')
 }
 
 /**
@@ -173,7 +178,9 @@ export function fieldTitle(field) {
  * @return {string} The words.
  */
 function inheritedWords(parentTitle) {
-	return hasText(parentTitle) ? t('dossiq', 'Inherited from {caseType}', { caseType: parentTitle }) : t('dossiq', 'Inherited')
+	return hasText(parentTitle)
+		? t('dossiq', 'Inherited from {caseType}', { caseType: parentTitle })
+		: t('dossiq', 'Inherited')
 }
 
 /**
@@ -204,7 +211,9 @@ export function fieldOrigin(field) {
  * @return {string} Yes or No.
  */
 export function fieldInCaseList(field, caseType) {
-	return fieldShownInCaseList(field, caseType) ? t('dossiq', 'Yes') : t('dossiq', 'No')
+	return fieldShownInCaseList(field, caseType)
+		? t('dossiq', 'Yes')
+		: t('dossiq', 'No')
 }
 
 /**
@@ -217,7 +226,10 @@ export function fieldInCaseList(field, caseType) {
  */
 export function fieldShownInCaseList(field, caseType) {
 	const name = rowOf(field).name
-	return hasText(name) && listColumns(caseType).some((column) => columnKey(column) === name)
+	return (
+		hasText(name)
+		&& listColumns(caseType).some((column) => columnKey(column) === name)
+	)
 }
 
 /**

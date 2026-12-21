@@ -209,11 +209,17 @@ webpackConfig.module.rules.push({
 // bundle with all 7,000 icons, beside the few that @nextcloud/dialogs imports
 // by name. Dynamic imports get a module of their own instead, so the static
 // imports stay tree-shaken and the full set loads only with the icon browser.
-webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(/^@mdi\/js$/, (resource) => {
-	if ((resource.dependencies || []).some((dependency) => dependency.type === 'import()')) {
-		resource.request = '@mdi/js/mdi.js?on-demand'
-	}
-}))
+webpackConfig.plugins.push(
+	new webpack.NormalModuleReplacementPlugin(/^@mdi\/js$/, (resource) => {
+		if (
+			(resource.dependencies || []).some(
+				(dependency) => dependency.type === 'import()',
+			)
+		) {
+			resource.request = '@mdi/js/mdi.js?on-demand'
+		}
+	}),
+)
 
 // Share Vue + @nextcloud/vue + pinia + icons + @conduction/nextcloud-vue
 // across every entry-point so each widget bundle no longer inlines its own
@@ -279,17 +285,19 @@ webpackConfig.optimization = {
 // bundles inserting ~1.1 MB of CSS text: a linked sheet stays parsed between
 // page loads. The file is what '@conduction/nextcloud-vue/css/index.css' @imports.
 class LibraryStylesheetCopy {
-
 	apply(compiler) {
 		compiler.hooks.afterEmit.tap('LibraryStylesheetCopy', () => {
 			const entry = require.resolve('@conduction/nextcloud-vue/css/index.css')
-			const imported = /@import\s+['"]([^'"]+)['"]/.exec(fs.readFileSync(entry, 'utf8'))
-			const source = imported ? path.resolve(path.dirname(entry), imported[1]) : entry
+			const imported = /@import\s+['"]([^'"]+)['"]/.exec(
+				fs.readFileSync(entry, 'utf8'),
+			)
+			const source = imported
+				? path.resolve(path.dirname(entry), imported[1])
+				: entry
 			fs.mkdirSync(path.join(__dirname, 'css'), { recursive: true })
 			fs.copyFileSync(source, path.join(__dirname, 'css', 'nextcloud-vue.css'))
 		})
 	}
-
 }
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
 
@@ -301,11 +309,18 @@ webpackConfig.plugins.push(new LibraryStylesheetCopy())
 // chunk's sheet (the Dashboard widgets, the Mail dialog) loads with the chunk.
 // The order warnings are between independent, scoped component sheets that
 // two on-demand chunks share.
-webpackConfig.plugins.push(new MiniCssExtractPlugin({
-	filename: ({ chunk }) => '../css/' + (chunk.name.startsWith(appId + '-') ? chunk.name : appId + '-' + chunk.name) + '.css',
-	chunkFilename: appId + '-[name].css?v=[contenthash]',
-	ignoreOrder: true,
-}))
+webpackConfig.plugins.push(
+	new MiniCssExtractPlugin({
+		filename: ({ chunk }) =>
+			'../css/'
+			+ (chunk.name.startsWith(appId + '-')
+				? chunk.name
+				: appId + '-' + chunk.name)
+			+ '.css',
+		chunkFilename: appId + '-[name].css?v=[contenthash]',
+		ignoreOrder: true,
+	}),
+)
 
 // templates/index.php and templates/settings/admin.php load both shared
 // chunks by name. With minChunks: 2 the library chunk exists only while both
@@ -313,24 +328,34 @@ webpackConfig.plugins.push(new MiniCssExtractPlugin({
 // missing file fails here instead.
 const SHARED_CHUNKS = [appId + '-shared-vendor.js', appId + '-shared-nc-vue.js']
 // The extracted stylesheets those templates link.
-const LINKED_STYLES = ['main', 'adminSettings', 'shared-nc-vue'].map((name) => '../css/' + appId + '-' + name + '.css')
+const LINKED_STYLES = ['main', 'adminSettings', 'shared-nc-vue'].map(
+	(name) => '../css/' + appId + '-' + name + '.css',
+)
 class SharedChunksEmitted {
-
 	apply(compiler) {
 		compiler.hooks.afterEmit.tap('SharedChunksEmitted', (compilation) => {
 			for (const file of SHARED_CHUNKS) {
 				if (!compilation.getAsset(file)) {
-					compilation.errors.push(new Error(file + ' was not emitted, but the page templates load it.'))
+					compilation.errors.push(
+						new Error(
+							file
+								+ ' was not emitted, but the page templates load it.',
+						),
+					)
 				}
 			}
 			for (const file of LINKED_STYLES) {
 				if (!compilation.getAsset(file)) {
-					compilation.errors.push(new Error(file + ' was not emitted, but the page templates link it.'))
+					compilation.errors.push(
+						new Error(
+							file
+								+ ' was not emitted, but the page templates link it.',
+						),
+					)
 				}
 			}
 		})
 	}
-
 }
 webpackConfig.plugins.push(new SharedChunksEmitted())
 

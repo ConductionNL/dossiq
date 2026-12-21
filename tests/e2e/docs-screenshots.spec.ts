@@ -183,6 +183,51 @@ async function captureCreateDialog(
 	return true
 }
 
+/**
+ * Open a Nextcloud admin settings section (`/index.php/settings/admin/<id>`)
+ * and wait for its content, not for network idle (ADR-074 rule 4).
+ */
+async function openAdminSettings(page: Page, section: string): Promise<void> {
+	await page.goto(`/index.php/settings/admin/${section}`, {
+		waitUntil: 'domcontentloaded',
+	})
+	await page
+		.locator('#content, main, .section')
+		.first()
+		.waitFor({ state: 'visible', timeout: 20_000 })
+		.catch(() => {})
+	await dismissOverlays(page)
+	await page.waitForTimeout(900)
+}
+
+/** Click a control when it is there; a missing control is not a failure. */
+async function clickIfVisible(
+	page: Page,
+	target: ReturnType<Page['locator']>,
+): Promise<void> {
+	if (
+		await target
+			.first()
+			.isVisible()
+			.catch(() => false)
+	) {
+		await target
+			.first()
+			.click()
+			.catch(() => {})
+		await page.waitForTimeout(500)
+	}
+}
+
+/** Scroll the first text matching `pattern` into view, when there is one. */
+async function scrollToText(page: Page, pattern: RegExp): Promise<void> {
+	const target = page.getByText(pattern).first()
+	if (await target.isVisible().catch(() => false)) {
+		await target.scrollIntoViewIfNeeded().catch(() => {})
+		await page.waitForTimeout(300)
+	}
+}
+
 test.beforeEach(async ({ page }) => {
 	page.setViewportSize({ width: 1280, height: 800 })
 })
@@ -384,5 +429,85 @@ test.describe('docs: admin track', () => {
 		await page.waitForTimeout(300)
 		await shoot(page, 'admin', '03-admin-settings-05.png')
 		expect(page.url()).toContain('/settings/admin/dossiq')
+	})
+
+	// docs/user-guide/admin/04-connect-github.md. The GitHub App and issue
+	// sync screens are integriq's admin settings (tab Connections); the
+	// publish action is dossiq's case list. Synthetic data only: the owner
+	// typed below is a placeholder and the form is never submitted.
+	test('A4 connect-github', async ({ page }) => {
+		await openAdminSettings(page, 'integriq')
+		await clickIfVisible(page, page.getByRole('tab', { name: /Connections/i }))
+		await shoot(page, 'admin', '04-connect-github-01.png')
+		await scrollToText(page, /Create GitHub App/i)
+		const owner = page.getByLabel(/Organisation|Organization/i).first()
+		if (await owner.isVisible().catch(() => false)) {
+			await owner.fill('example-org').catch(() => {})
+		}
+		await shoot(page, 'admin', '04-connect-github-02.png')
+		await scrollToText(page, /Connection test|Test connection|Install/i)
+		await shoot(page, 'admin', '04-connect-github-03.png')
+		await scrollToText(page, /Issue sync/i)
+		await shoot(page, 'admin', '04-connect-github-04.png')
+		await scrollToText(page, /Dry run/i)
+		await shoot(page, 'admin', '04-connect-github-05.png')
+
+		await go(page, '/cases')
+		// Bounded waits: the row checkbox is a styled input, and an unbounded
+		// check() retries until the test times out when its label takes the
+		// click. Select the first case, then open the bulk bar's More menu.
+		const firstRow = page.locator('tbody tr input[type="checkbox"]').first()
+		if (await firstRow.isVisible().catch(() => false)) {
+			await firstRow.check({ force: true, timeout: 5_000 }).catch(() => {})
+			const more = page.getByRole('button', { name: /^More$/i }).first()
+			await more.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {})
+			await more.click({ timeout: 5_000 }).catch(() => {})
+			await page.waitForTimeout(500)
+		}
+		await shoot(page, 'admin', '04-connect-github-06.png')
+		await page.keyboard.press('Escape').catch(() => {})
+	})
+
+	// docs/user-guide/admin/05-connect-jira.md. Integriq change
+	// jira-tempo-sync ships the Jira Cloud and Tempo Cloud sources; until it
+	// is released these shots fall back to integriq's settings page. Never
+	// type a real token here: the credential form is only opened.
+	test('A5 connect-jira', async ({ page }) => {
+		// No 05-connect-jira-01 shot: the broker credential is stored in
+		// keepiq, which this capture stack does not install; integriq's own
+		// settings page shows no credential.
+		// integriq#4937 ships the Jira and Tempo sources disabled, in
+		// Integriq -> Sources. Their ids differ per instance, so look each
+		// one up by name and open its detail page; nothing is filled in or
+		// saved.
+		for (const [name, file] of [
+			['Jira Cloud', '05-connect-jira-02.png'],
+			['Tempo Cloud', '05-connect-jira-03.png'],
+		] as const) {
+			const found = await page.request
+				.get('/index.php/apps/openregister/api/objects/integriq/source', {
+					params: { _search: name, _limit: 5 },
+					headers: { 'OCS-APIRequest': 'true' },
+				})
+				.then((response) => response.json())
+				.catch(() => ({ results: [] }))
+			const source = (found.results ?? []).find(
+				(row: { name?: string }) => row.name === name,
+			)
+			const id = source?.id ?? source?.['@self']?.id ?? ''
+			await go(page, `/apps/integriq/sources/${id}`)
+			// The first visit opens integriq's welcome tour; close it.
+			await clickIfVisible(
+				page,
+				page.getByRole('button', { name: /^(Close|Skip)/i }),
+			)
+			await page
+				.getByText(name)
+				.first()
+				.waitFor({ state: 'visible', timeout: 15_000 })
+				.catch(() => {})
+			await page.waitForTimeout(800)
+			await shoot(page, 'admin', file)
+		}
 	})
 })

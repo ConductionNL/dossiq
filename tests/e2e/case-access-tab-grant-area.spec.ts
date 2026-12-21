@@ -60,12 +60,17 @@ let original: Record<string, unknown> | null = null
  *
  * @param block The block.
  */
-async function writeSchemaAuthorization(block: Record<string, unknown>): Promise<void> {
+async function writeSchemaAuthorization(
+	block: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.patch(`${SCHEMAS}/${schemaId}`, {
 		headers: { requesttoken: token, 'Content-Type': 'application/json' },
 		data: { authorization: block },
 	})
-	expect(res.ok(), `patch schema ${schemaId} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`patch schema ${schemaId} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -76,9 +81,16 @@ async function writeSchemaAuthorization(block: Record<string, unknown>): Promise
  * @param action    The verb.
  */
 function rowsOf(page: Page, principal: string, action: string) {
-	return page.locator('.case-access-tab__row')
-		.filter({ has: page.locator('td').first().getByText(principal, { exact: true }) })
-		.filter({ has: page.locator('.case-access-tab__right').getByText(action, { exact: true }) })
+	return page
+		.locator('.case-access-tab__row')
+		.filter({
+			has: page.locator('td').first().getByText(principal, { exact: true }),
+		})
+		.filter({
+			has: page
+				.locator('.case-access-tab__right')
+				.getByText(action, { exact: true }),
+		})
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -86,11 +98,18 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const caseTypeId = objectId(await ensureCaseType(api, token))
-	caseId = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} access area`, caseType: caseTypeId }))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} access area`,
+			caseType: caseTypeId,
+		}),
+	)
 
 	const listed = await api.get(`${SCHEMAS}?_limit=1000`)
 	expect(listed.ok(), `list schemas -> ${listed.status()}`).toBeTruthy()
-	const schema = ((await listed.json()).results || []).find((row: any) => row.slug === 'case')
+	const schema = ((await listed.json()).results || []).find(
+		(row: any) => row.slug === 'case',
+	)
 	expect(schema, 'the case schema is installed').toBeTruthy()
 	schemaId = String(schema.id)
 	original = schema.authorization || {}
@@ -114,14 +133,18 @@ test.afterAll(async () => {
 })
 
 // @e2e case-management::a-delegated-administrators-area-is-on-the-row
-test('a grant confined to one register names that register on its row', async ({ page }) => {
+test('a grant confined to one register names that register on its row', async ({
+	page,
+}) => {
 	test.setTimeout(120_000)
 
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	const sidebar = await openCaseSidebar(page)
 	await sidebar.locator('#tab-button-access').click({ timeout: 15_000 })
-	await expect(page.locator('.case-access-tab__row').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.case-access-tab__row').first()).toBeVisible({
+		timeout: 30_000,
+	})
 
 	const confined = rowsOf(page, DELEGATE, VERB)
 	await expect(confined.first()).toBeVisible()

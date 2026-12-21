@@ -338,6 +338,7 @@ The team queue MUST read a deadline fewer than five days away as late and one up
 A saved view whose sort starts with the deadline SHALL sort cases with the same deadline by `receivedAt`, oldest first, as the case list's own deadline orders do.
 
 #### Scenario: DqFilterInMenu "Termijn deze week"
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtSavedViewsTieOrderTest.php::testTheMenuViewSortsByDeadline and tests/Unit/Settings/ZuiddrechtSavedViewsTieOrderTest.php::testEqualDeadlinesKeepTheOrderTheyCameIn and tests/Unit/Settings/ZuiddrechtOwnSavedViewTest.php::testItsConditionsAreTheShippedDefaultViews (phpunit)
 
 - GIVEN Pieter's cases Parkeervergunningen binnenstad (received 28 days ago) and Bezwaar parkeerboete Havenstraat (received 16 days ago) fall due the same day
 - WHEN he opens his saved view "Termijn deze week"

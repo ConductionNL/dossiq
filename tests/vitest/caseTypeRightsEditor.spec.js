@@ -16,10 +16,17 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const page = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
-const rights = page.configAppend.widgets.find((widget) => widget.id === 'case-type-rights').content
-const fields = Object.fromEntries(rights.add.fields.map((field) => [field.key, field]))
-const caseType = read('lib/Settings/register.d/99-case-type-rights-enforced.json').components.schemas.caseType.properties.rightsMatrix.items.properties
+const page = read('src/menu-layout.simple.json').pages.find(
+	(entry) => entry.id === 'CaseTypeDetail',
+)
+const rights = page.configAppend.widgets.find(
+	(widget) => widget.id === 'case-type-rights',
+).content
+const fields = Object.fromEntries(
+	rights.add.fields.map((field) => [field.key, field]),
+)
+const caseType = read('lib/Settings/register.d/99-case-type-rights-enforced.json')
+	.components.schemas.caseType.properties.rightsMatrix.items.properties
 const nl = read('l10n/source/nl.json').translations
 
 describe('the Rights tab editor (case-type-rights-enforced)', () => {
@@ -30,19 +37,32 @@ describe('the Rights tab editor (case-type-rights-enforced)', () => {
 	})
 
 	it('offers own team and every department before the departments of the roles', () => {
-		expect(fields.department.options.map((option) => option.value)).toEqual(['$ownTeam', '*'])
-		expect(fields.department.optionsSource).toEqual(expect.objectContaining({ valuePath: 'department', path: 'results' }))
+		expect(fields.department.options.map((option) => option.value)).toEqual([
+			'$ownTeam',
+			'*',
+		])
+		expect(fields.department.optionsSource).toEqual(
+			expect.objectContaining({ valuePath: 'department', path: 'results' }),
+		)
 		expect(nl[fields.department.options[0].label]).toBe('Eigen team')
 	})
 
 	it('picks the statuses from the case type and the documents from the enum', () => {
-		expect(fields.statuses).toEqual(expect.objectContaining({ type: 'multiselect' }))
-		expect(fields.statuses.optionsSource.url).toBe('/apps/dossiq/api/case-types/@objectId/blueprint')
-		expect(fields.documentActions.options.map((option) => option.value)).toEqual(caseType.documentActions.items.enum)
+		expect(fields.statuses).toEqual(
+			expect.objectContaining({ type: 'multiselect' }),
+		)
+		expect(fields.statuses.optionsSource.url).toBe(
+			'/apps/dossiq/api/case-types/@objectId/blueprint',
+		)
+		expect(fields.documentActions.options.map((option) => option.value)).toEqual(
+			caseType.documentActions.items.enum,
+		)
 	})
 
 	it('words the statuses by name in the table', () => {
-		expect(rights.columns.find((column) => column.path === 'statuses').labelsFrom).toBe('statuses')
+		expect(
+			rights.columns.find((column) => column.path === 'statuses').labelsFrom,
+		).toBe('statuses')
 	})
 
 	it('translates every label it adds', () => {

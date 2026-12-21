@@ -340,6 +340,12 @@ class ApiCredentialResolver {
 	 * @throws ZgwAuthValidationException When OpenRegister cannot be asked.
 	 */
 	private function consumers(): array {
+		// No OpenRegister means no consumers to check against: refuse, never pass.
+		if ($this->openRegisterInstalled() === false) {
+			$this->logger->warning('ApiCredentialResolver: OpenRegister is not installed, so the consumers cannot be read');
+			throw new ZgwAuthValidationException(message: 'Authorization service is unavailable');
+		}
+
 		try {
 			$this->consumerMapper ??= $this->container->get('OCA\OpenRegister\Db\ConsumerMapper');
 			return array_values((array)$this->consumerMapper->findAll());
@@ -349,6 +355,25 @@ class ApiCredentialResolver {
 			throw new ZgwAuthValidationException(message: 'Authorization service is unavailable');
 		}
 	}//end consumers()
+
+	/**
+	 * Whether OpenRegister is installed, asked of the app manager in the container.
+	 *
+	 * Looked up by name, like the ConsumerMapper, so this class does not take one
+	 * more injected type. A container without an app manager does not refuse here:
+	 * the consumer lookup below still fails closed.
+	 *
+	 * @return bool False only when the app manager says OpenRegister is not installed.
+	 */
+	private function openRegisterInstalled(): bool {
+		try {
+			$apps = $this->container->get('OCP\App\IAppManager');
+		} catch (Throwable $e) {
+			return true;
+		}
+
+		return is_object($apps) === false || $apps->isInstalled('openregister') !== false;
+	}//end openRegisterInstalled()
 
 	/**
 	 * Bind the consumer's Nextcloud user to the request, when it has a known one.

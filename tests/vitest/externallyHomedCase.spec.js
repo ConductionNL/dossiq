@@ -109,7 +109,9 @@ describe('the handover gesture', () => {
 		expect(hand.type).toBe('open-modal')
 		expect(hand.target).toBe('CnAssignDialog')
 		expect(hand.props.config.note.field).toBe('reason')
-		expect(hand.props.config.confirm.request.url).toBe('/apps/dossiq/api/case/@objectId/handover')
+		expect(hand.props.config.confirm.request.url).toBe(
+			'/apps/dossiq/api/case/@objectId/handover',
+		)
 	})
 
 	it('is not offered on a closed case', () => {
@@ -124,7 +126,8 @@ describe('the handover gesture', () => {
 		// A target nothing declares renders no modal and no error, which is
 		// the silent-modal trap: the gesture would be a button that does
 		// nothing on a page that looks finished.
-		const { BUILT_IN_MODALS } = await import('@conduction/nextcloud-vue/src/utils/builtInModals.js')
+		const { BUILT_IN_MODALS } =
+			await import('@conduction/nextcloud-vue/src/utils/builtInModals.js')
 
 		expect(BUILT_IN_MODALS.CnAssignDialog).toMatchObject({ kind: 'modal' })
 	})

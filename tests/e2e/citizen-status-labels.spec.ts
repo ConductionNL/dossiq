@@ -194,7 +194,10 @@ test.describe('A status says to the applicant what the author wrote for them', (
 		// The initial status, and a lifecycle on OpenRegister's edges
 		// (dossiq#8543) that knows the second status, so a case can be seeded
 		// into it.
-		await seedLinearLifecycle(api, token, seeded.caseType, [seeded.labelled, seeded.unlabelled])
+		await seedLinearLifecycle(api, token, seeded.caseType, [
+			seeded.labelled,
+			seeded.unlabelled,
+		])
 
 		cases.labelled = objectId(
 			await seedCase(api, token, {
