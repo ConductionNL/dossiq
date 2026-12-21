@@ -198,25 +198,33 @@ final class UrgencyProfile {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function withCaseTypeThresholds(mixed $criticalDays, mixed $warningDays): self {
-		$critical = $this->criticalDays;
-		if (self::isSet(raw: $criticalDays) === true) {
-			$critical = $criticalDays;
-		}
-
-		$warning = $this->warningDays;
-		if (self::isSet(raw: $warningDays) === true) {
-			$warning = $warningDays;
-		}
-
 		$typed = new self(
-			criticalDays: $critical,
-			warningDays: $warning,
+			criticalDays: self::overriding(raw: $criticalDays, current: $this->criticalDays),
+			warningDays: self::overriding(raw: $warningDays, current: $this->warningDays),
 			priorityWeight: $this->priorityWeight,
 			idleWeight: $this->idleWeight,
 		);
 
 		return $typed->withQueueExtras(inSightDays: $this->inSight, residentWaitWeight: $this->residentWait);
 	}//end withCaseTypeThresholds()
+
+	/**
+	 * The case type's value when it sets one, else the current one.
+	 *
+	 * @param mixed $raw     The case type's raw value.
+	 * @param mixed $current The value in force.
+	 *
+	 * @return mixed The value to use.
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	private static function overriding(mixed $raw, mixed $current): mixed {
+		if (self::isSet(raw: $raw) === true) {
+			return $raw;
+		}
+
+		return $current;
+	}//end overriding()
 
 	/**
 	 * The profile as the admin settings page reads it.
