@@ -23,6 +23,7 @@ The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves th
 - **AND** a `TermijnGebeurtenis` of type `pauze` SHALL be recorded with `dagenImpact` = +14
 
 #### Scenario: Resume consumes only elapsed pause days
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testResumeConsumesElapsedDays (phpunit)
 
 - **GIVEN** a 14-day pauze was registered and the burger responds with aanvulling after 8 days
 - **WHEN** the handler registers the aanvulling-ontvangst
@@ -42,6 +43,7 @@ The system SHALL allow exactly one motivated extension and SHALL block a second 
 - **AND** a verlengingsbrief notification trigger SHALL be emitted
 
 #### Scenario: Second extension is blocked
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testSecondExtensionBlockedByCeiling and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testEachExtensionRecordsItsEventAndTheEndAsAsked (phpunit)
 
 - **GIVEN** a `TermijnInstance` already has `aantalVerlengingen` = 1
 - **WHEN** the handler attempts a second extension
@@ -384,6 +386,7 @@ rolled date. The rolled date SHALL reach the case's `deadline` (REQ-OTE-01), as
 the new end of a pause and of a resume does.
 
 #### Scenario: A Sunday sent to termijn#verleng lands on Monday
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASundayEndDateIsRolledToMonday and tests/Unit/Listener/TermInstanceMovesCaseDeadlineListenerTest.php::testACreatedOrUpdatedTermInstanceIsFollowedByItsCase (phpunit)
 
 - **GIVEN** a running term instance with `endDateCurrent` 2026-11-02
 - **WHEN** POST `/api/termijn/instances/{id}/verleng` is called with `newEinddatum` 2026-11-15, a Sunday, and a rationale

@@ -132,6 +132,7 @@ callers MUST receive 401.
 case data; not assertable without seeded fixtures.
 
 #### Scenario: Coordinator sees per-handler counts
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadReturns200ForCoordinator and tests/Unit/Service/WorkQueueServiceTest.php::testComputeWorkloadCountsOpenCasesPerHandler (phpunit)
 - GIVEN an admin-group user, and open cases distributed across 3 handlers
 - WHEN the admin calls `GET /api/work-queue/workload`
 - THEN the response MUST list each handler with their open-case count
@@ -145,6 +146,7 @@ case data; not assertable without seeded fixtures.
 - AND a team-A member without open cases MUST be listed with 0
 
 #### Scenario: Non-coordinator is denied
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadReturns403ForNonCoordinator (phpunit)
 - GIVEN an authenticated non-admin user
 - WHEN they call `GET /api/work-queue/workload`
 - THEN the system MUST respond 403

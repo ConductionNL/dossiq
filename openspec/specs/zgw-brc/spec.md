@@ -39,12 +39,14 @@ It SHALL apply to `decision_schema` alone, and not to any other key whose name
 contains `decision`.
 
 #### Scenario: A configured instance keeps its own schema
+@e2e exclude covered by tests/Unit/Service/BesluitResolvesToDecidiqTest.php::testALocalValueWinsOverDecidiq (phpunit)
 
 - **GIVEN** an instance with `decision_schema` set
 - **WHEN** the value is read
 - **THEN** the configured value is returned, not decidiq's.
 
 #### Scenario: An unconfigured instance resolves to decidiq
+@e2e exclude covered by tests/Unit/Service/BesluitResolvesToDecidiqTest.php::testWithNothingLocalItResolvesToDecidiq (phpunit)
 
 - **GIVEN** an instance with no `decision_schema` set, and decidiq installed
 - **WHEN** the value is read
@@ -112,6 +114,7 @@ and its rows SHALL be left in place, so restoring the key reverses the move.
 - **AND** `decision_schema` is removed.
 
 #### Scenario: A second run does not duplicate
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testASecondRunSkipsWhatIsAlreadyThere (phpunit)
 
 - **GIVEN** besluiten already migrated
 - **WHEN** the command runs again with `--commit`

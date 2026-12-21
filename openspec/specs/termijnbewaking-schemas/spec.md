@@ -110,6 +110,7 @@ or a calendar class that is not in a reason-bearing allowlist naming its
 retirement.
 
 #### Scenario: A new holiday list fails the build
+@e2e exclude covered by tests/Unit/Architecture/NoLocalCalendarTest.php::testNoFileUnderLibHoldsACalendar (phpunit)
 
 - **GIVEN** a service with a `HOLIDAYS` array
 - **WHEN** the test runs
@@ -141,6 +142,7 @@ on the page can tell from a correct one.
 - **AND** it SHALL NOT be Tuesday 11 May, which is the answer only the built-in list gives
 
 #### Scenario: A day the calendar works is a working day
+@e2e exclude covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php::testTheBuiltInHolidayListDoesNotOverrideTheCalendar (phpunit)
 
 - **GIVEN** a calendar that works 25 December
 - **WHEN** a working-day answer is asked for that date
@@ -201,6 +203,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
 #### Scenario: The ingebrekestelling grace ends on a Sunday
+@e2e exclude covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheGracePeriodEndingOnASundayMovesToTheMonday and tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheRollDoesNotChangeTheValidityRules (phpunit)
 
 - **GIVEN** a receipt date whose grace period of the regime ends on a Sunday
 - **WHEN** `AccrualNoticeService` computes the start of the dwangsom window
@@ -252,6 +255,7 @@ be accepted.
 - **THEN** it SHALL fail naming the file and the line
 
 #### Scenario: An allowlisted file passes and says why
+@e2e exclude covered by tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testEveryStatutoryPathReachesTheCalendarOrIsAllowlisted and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testEveryAllowlistEntryNamesAChangeAndAReason (phpunit)
 
 - **GIVEN** a statutory path allowlisted with a reason and a named change
 - **WHEN** the test runs
