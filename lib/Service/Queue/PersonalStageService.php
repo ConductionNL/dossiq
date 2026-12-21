@@ -133,8 +133,17 @@ class PersonalStageService implements PersonalStageServiceInterface {
 			$raw = '';
 		}
 
-		$decoded = (new JsonPreference())->decode(raw: $raw);
+		return self::stagesOf(decoded: (new JsonPreference())->decode(raw: $raw));
+	}//end all()
 
+	/**
+	 * The stages of a decoded preference: case id to a non-blank stage.
+	 *
+	 * @param array<mixed> $decoded The decoded preference.
+	 *
+	 * @return array<string, string> Case id to stage.
+	 */
+	private static function stagesOf(array $decoded): array {
 		$stages = [];
 		foreach ($decoded as $caseId => $stage) {
 			if (is_string($caseId) === true && is_string($stage) === true && trim($stage) !== '') {
@@ -143,7 +152,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 		}
 
 		return $stages;
-	}//end all()
+	}//end stagesOf()
 
 	/**
 	 * Set, or clear, this person's stage on one case.

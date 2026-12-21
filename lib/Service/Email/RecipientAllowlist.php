@@ -89,12 +89,7 @@ class RecipientAllowlist {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function entriesFor(string $fromAddress): array {
-		$configured = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_KEY,
-			'',
-		);
-
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		$entries = $this->normalizeEntries(raw: $configured);
 		if ($entries !== []) {
 			return $entries;

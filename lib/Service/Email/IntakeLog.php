@@ -42,7 +42,6 @@ namespace OCA\Dossiq\Service\Email;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -58,8 +57,6 @@ use Override;
  * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 class IntakeLog implements IntakeLogInterface {
-
-	use SearchesObjects;
 
 	/**
 	 * The config key naming the schema an entry is stored in.
@@ -82,6 +79,13 @@ class IntakeLog implements IntakeLogInterface {
 	public const ORIGINAL_LIMIT_BYTES = 262144;
 
 	/**
+	 * Where the entries are stored, and how they are read and written there.
+	 *
+	 * @var IntakeLogStore
+	 */
+	private readonly IntakeLogStore $store;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Register and schema resolution.
@@ -95,6 +99,7 @@ class IntakeLog implements IntakeLogInterface {
 		private readonly LoggerInterface $logger,
 		private readonly CaseTimeline $timeline,
 	) {
+		$this->store = new IntakeLogStore(settingsService: $settingsService);
 	}//end __construct()
 
 	/**
@@ -155,17 +160,28 @@ class IntakeLog implements IntakeLogInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function recordMessage(InboundMessage $message, array $placed): string {
-		$outcome = $placed['outcome'];
-		$caseId = $placed['caseId'];
-		$target = $this->target();
+		$target = $this->store->target();
 		if ($target === null) {
 			$this->logger->warning(
 				'Dossiq: the intake log is not provisioned, so a processed message was not recorded',
-				['messageId' => $message->messageId, 'outcome' => $outcome]
+				['messageId' => $message->messageId, 'outcome' => $placed['outcome']]
 			);
 			return '';
 		}
 
+		return $this->storeMessage(message: $message, placed: $placed, target: $target);
+	}//end recordMessage()
+
+	/**
+	 * Store the entry of a processed message and note it on the case's timeline.
+	 *
+	 * @param InboundMessage       $message The message.
+	 * @param array<string, mixed> $placed  What became of it.
+	 * @param array<string, mixed> $target  Where the log is stored.
+	 *
+	 * @return string The entry id, or '' when nothing was stored.
+	 */
+	private function storeMessage(InboundMessage $message, array $placed, array $target): string {
 		$entryId = $this->saveEntry(
 			write: $target + ['object' => $this->entryPayload(message: $message, placed: $placed)],
 			failure: ['Dossiq: writing an intake log entry failed', ['messageId' => $message->messageId]]
@@ -174,10 +190,10 @@ class IntakeLog implements IntakeLogInterface {
 			return '';
 		}
 
-		$this->recordOnTimeline(message: $message, placed: ['outcome' => $outcome, 'caseId' => $caseId, 'entryId' => $entryId]);
+		$this->recordOnTimeline(message: $message, placed: ['outcome' => $placed['outcome'], 'caseId' => $placed['caseId'], 'entryId' => $entryId]);
 
 		return $entryId;
-	}//end recordMessage()
+	}//end storeMessage()
 
 	/**
 	 * The intake log entry of a processed message: the message, the verdict, where it went and the original.
@@ -257,7 +273,7 @@ class IntakeLog implements IntakeLogInterface {
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
 	private function recordChannelEntry(array $message, array $placed): string {
-		$target = $this->target();
+		$target = $this->store->target();
 		if ($target === null) {
 			$this->logger->warning(
 				'Dossiq: the intake log is not provisioned, so a channel message was not recorded',
@@ -266,15 +282,25 @@ class IntakeLog implements IntakeLogInterface {
 			return '';
 		}
 
-		$payload = array_map(static fn (string $value): string => mb_substr($value, 0, 255), $message) + [
-			'receivedAt' => $this->time->getDateTime()->format(DATE_ATOM),
-		] + $placed;
-
 		return ($this->saveEntry(
-			write: $target + ['object' => $payload],
+			write: $target + ['object' => $this->channelPayload(message: $message, placed: $placed)],
 			failure: ['Dossiq: writing a channel intake log entry failed', ['channel' => $message['channel'], 'message' => $message['channelMessageId']]]
 		) ?? '');
 	}//end recordChannelEntry()
+
+	/**
+	 * The intake log entry of a channel message: its fields cut to the stored length, when it arrived, what became of it.
+	 *
+	 * @param array<string, string> $message The channel message's fields.
+	 * @param array<string, mixed>  $placed  What became of it.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function channelPayload(array $message, array $placed): array {
+		return array_map(static fn (string $value): string => mb_substr($value, 0, 255), $message) + [
+			'receivedAt' => $this->time->getDateTime()->format(DATE_ATOM),
+		] + $placed;
+	}//end channelPayload()
 
 	/**
 	 * The entry this channel already holds for this message, when there is one.
@@ -298,21 +324,7 @@ class IntakeLog implements IntakeLogInterface {
 			return null;
 		}
 
-		$rows = $this->search(
-			filters: [
-				'channel' => $channel,
-				'channelMessageId' => $channelMessageId,
-				'_limit' => 1,
-			]
-		);
-
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				return $row;
-			}
-		}
-
-		return null;
+		return $this->firstEntry(filters: ['channel' => $channel, 'channelMessageId' => $channelMessageId]);
 	}//end findChannelEntry()
 
 	/**
@@ -334,23 +346,25 @@ class IntakeLog implements IntakeLogInterface {
 			return null;
 		}
 
-		$rows = $this->search(
-			filters: [
-				'accountId' => $accountId,
-				'mailbox' => $mailbox,
-				'uid' => $uid,
-				'_limit' => 1,
-			]
-		);
+		return $this->firstEntry(filters: ['accountId' => $accountId, 'mailbox' => $mailbox, 'uid' => $uid]);
+	}//end findMailEntry()
 
-		foreach ($rows as $row) {
+	/**
+	 * The first entry under these filters, or null.
+	 *
+	 * @param array<string, mixed> $filters The filters.
+	 *
+	 * @return array<string, mixed>|null The entry.
+	 */
+	private function firstEntry(array $filters): ?array {
+		foreach ($this->search(filters: $filters + ['_limit' => 1]) as $row) {
 			if (is_array($row) === true) {
 				return $row;
 			}
 		}
 
 		return null;
-	}//end findMailEntry()
+	}//end firstEntry()
 
 	/**
 	 * Put a message that reached a case on that case's timeline.
@@ -439,24 +453,15 @@ class IntakeLog implements IntakeLogInterface {
 	 */
 	#[Override]
 	public function amend(string $entryId, array $changes): bool {
-		$target = $this->target();
+		$target = $this->store->target();
 		if ($entryId === '' || $target === null) {
 			return false;
 		}
 
 		try {
-			$patched = $this->patchObjectAsArray(
-				objectService: $target['objectService'],
-				register: $target['register'],
-				schema: $target['schema'],
-				id: $entryId,
-				changes: $changes
-			);
+			$patched = $this->store->patchIn(target: $target, entryId: $entryId, changes: $changes);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: amending an intake log entry failed',
-				['entry' => $entryId, 'error' => $e->getMessage()]
-			);
+			$this->logger->error('Dossiq: amending an intake log entry failed', ['entry' => $entryId, 'error' => $e->getMessage()]);
 			return false;
 		}
 
@@ -474,23 +479,15 @@ class IntakeLog implements IntakeLogInterface {
 	 */
 	#[Override]
 	public function find(string $entryId): ?array {
-		$target = $this->target();
+		$target = $this->store->target();
 		if ($entryId === '' || $target === null) {
 			return null;
 		}
 
 		try {
-			return $this->findObjectAsArray(
-				objectService: $target['objectService'],
-				register: $target['register'],
-				schema: $target['schema'],
-				id: $entryId
-			);
+			return $this->store->findIn(target: $target, entryId: $entryId);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				'Dossiq: reading an intake log entry failed',
-				['entry' => $entryId, 'error' => $e->getMessage()]
-			);
+			$this->logger->debug('Dossiq: reading an intake log entry failed', ['entry' => $entryId, 'error' => $e->getMessage()]);
 			return null;
 		}
 	}//end find()
@@ -506,44 +503,18 @@ class IntakeLog implements IntakeLogInterface {
 	 */
 	#[Override]
 	public function search(array $filters = []): array {
-		$target = $this->target();
+		$target = $this->store->target();
 		if ($target === null) {
 			return [];
 		}
 
 		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $target['objectService'],
-				register: $target['register'],
-				schema: $target['schema'],
-				filters: $filters
-			);
+			return $this->store->searchIn(target: $target, filters: $filters);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				'Dossiq: searching the intake log failed',
-				['error' => $e->getMessage()]
-			);
+			$this->logger->debug('Dossiq: searching the intake log failed', ['error' => $e->getMessage()]);
 			return [];
 		}
 	}//end search()
-
-	/**
-	 * Where entries are stored, or null when the log is not provisioned.
-	 *
-	 * @return array{objectService: object, register: string, schema: string}|null The store, register and schema.
-	 *
-	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 */
-	private function target(): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue(self::SCHEMA_KEY);
-		if ($objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema];
-	}//end target()
 
 	/**
 	 * Store one entry and answer its id; a failure is logged, never thrown.
@@ -558,12 +529,7 @@ class IntakeLog implements IntakeLogInterface {
 	private function saveEntry(array $write, array $failure): ?string {
 		$stored = null;
 		try {
-			$stored = $this->saveObjectAsArray(
-				objectService: $write['objectService'],
-				register: $write['register'],
-				schema: $write['schema'],
-				object: $write['object']
-			);
+			$stored = $this->store->saveIn(write: $write);
 		} catch (Throwable $e) {
 			$this->logger->error($failure[0], $failure[1] + ['error' => $e->getMessage()]);
 		}

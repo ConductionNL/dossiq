@@ -280,19 +280,42 @@ final class UrgencyProfile {
 			return $default;
 		}
 
-		if (is_string($raw) === true) {
-			$raw = trim($raw);
-		}
-
-		$value = (float)$raw;
+		$value = self::wholeIf(value: self::numberOf(raw: $raw), whole: $range['whole']);
 		if (is_finite($value) === false) {
 			return $default;
 		}
 
-		if ($range['whole'] === true) {
-			$value = floor($value);
-		}
-
 		return min(max($value, 0.0), (float)$range['max']);
 	}//end bounded()
+
+	/**
+	 * A stored value as a number, a string read without its surrounding space.
+	 *
+	 * @param mixed $raw The stored value.
+	 *
+	 * @return float The number.
+	 */
+	private static function numberOf(mixed $raw): float {
+		if (is_string($raw) === true) {
+			return (float)trim($raw);
+		}
+
+		return (float)$raw;
+	}//end numberOf()
+
+	/**
+	 * The value rounded down to a whole number when the setting counts whole days.
+	 *
+	 * @param float $value The value.
+	 * @param bool  $whole Whether it is a whole number of days.
+	 *
+	 * @return float The value.
+	 */
+	private static function wholeIf(float $value, bool $whole): float {
+		if ($whole === true) {
+			return floor($value);
+		}
+
+		return $value;
+	}//end wholeIf()
 }//end class

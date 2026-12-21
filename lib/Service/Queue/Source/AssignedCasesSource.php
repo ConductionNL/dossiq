@@ -197,10 +197,7 @@ class AssignedCasesSource extends RegisterBackedSource {
 		// what the aanvullingsverzoek wrote before pause reasons existed. The
 		// older one is the fallback so a case paused last week still reads a
 		// number rather than a zero.
-		$since = trim((string)($row['waitingSince'] ?? ''));
-		if ($since === '') {
-			$since = trim((string)($row['waitingOnApplicantSince'] ?? ''));
-		}
+		$since = self::waitingSinceOf(row: $row);
 
 		return [
 			'on' => $party,
@@ -209,6 +206,22 @@ class AssignedCasesSource extends RegisterBackedSource {
 			'chases' => max(0, (int)($row['chasesSent'] ?? 0)),
 		];
 	}//end waitingFactsOf()
+
+	/**
+	 * Since when a case waits: the pause's moment, or the older aanvullingsverzoek's.
+	 *
+	 * @param array<string, mixed> $row The case row.
+	 *
+	 * @return string The moment, '' when neither is stored.
+	 */
+	private static function waitingSinceOf(array $row): string {
+		$since = trim((string)($row['waitingSince'] ?? ''));
+		if ($since === '') {
+			return trim((string)($row['waitingOnApplicantSince'] ?? ''));
+		}
+
+		return $since;
+	}//end waitingSinceOf()
 
 	/**
 	 * How many days have passed since a stored moment.

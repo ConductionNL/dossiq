@@ -171,21 +171,13 @@ final class MailOutboxDelivery {
 	private function saveToOutbox(OutboxSend $send, array $message): bool {
 		$recipients = self::recipientsOf(message: $message);
 		$attachments = self::attachmentsOf(message: $message);
+		$local = ($this->localMessage)($send->accountId, $message);
 
 		try {
-			$send->saved = $send->outbox->saveMessage(
-				$send->account,
-				($this->localMessage)($send->accountId, $message),
-				$recipients,
-				[],
-				[],
-				$attachments
-			);
+			$send->saved = $send->outbox->saveMessage($send->account, $local, $recipients, [], [], $attachments);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq: Nextcloud Mail did not take the message into its outbox',
-				['account' => $send->accountId, 'error' => $e->getMessage()]
-			);
+			$context = ['account' => $send->accountId, 'error' => $e->getMessage()];
+			$this->logger->warning('Dossiq: Nextcloud Mail did not take the message into its outbox', $context);
 			return false;
 		}
 
