@@ -212,19 +212,33 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 		}
 
 		$l = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($this->users->get($handler)));
+		$this->notify(
+			handler: $handler,
+			caseId: $caseId,
+			message: $l->t('A message from %1$s was linked to this case: %2$s', [$sender, $subject])
+		);
+
+		return 'notified';
+	}//end notifyHandler()
+
+	/**
+	 * Send the handler a case notification carrying one message.
+	 *
+	 * @param string $handler The handler's uid.
+	 * @param string $caseId  The case UUID.
+	 * @param string $message The message, in the handler's language.
+	 *
+	 * @return void
+	 */
+	private function notify(string $handler, string $caseId, string $message): void {
 		$notification = $this->notifications->createNotification();
 		$notification->setApp(AppIdentity::APP_ID)
 			->setUser($handler)
 			->setDateTime(new DateTime())
 			->setObject('case', $caseId)
-			->setSubject(
-				Notifier::SUBJECT_CASE_ROLE_NOTIFIED,
-				['message' => $l->t('A message from %1$s was linked to this case: %2$s', [$sender, $subject])]
-			);
+			->setSubject(Notifier::SUBJECT_CASE_ROLE_NOTIFIED, ['message' => $message]);
 		$this->notifications->notify($notification);
-
-		return 'notified';
-	}//end notifyHandler()
+	}//end notify()
 
 	/**
 	 * The case, or null when it cannot be read.
