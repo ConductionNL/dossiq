@@ -109,7 +109,7 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 		DateTimeImmutable $sent,
 		string $countingMode = WorkingDayRoll::MODE_WORKING_DAYS,
 	): array {
-		$outcome = $this->outcome(due: $due, sent: $sent, countingMode: $countingMode);
+		$outcome = $this->outcome(moments: ['due' => $due, 'sent' => $sent], countingMode: $countingMode);
 
 		$this->write(caseId: $caseId, changes: $this->changesOf(outcome: $outcome, sent: $sent));
 
@@ -136,15 +136,15 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 * Whether the first response met its term, and by how many days it ran
 	 * over when it did not.
 	 *
-	 * @param DateTimeImmutable $due          When the first response was promised.
-	 * @param DateTimeImmutable $sent         When it actually went out.
-	 * @param string            $countingMode Whether the term counts working or calendar days.
+	 * @param array{due: DateTimeImmutable, sent: DateTimeImmutable} $moments      When it was promised and when it went out.
+	 * @param string                                                 $countingMode Whether the term counts working or calendar days.
 	 *
 	 * @return array{status: string, overrunDays: int} The outcome.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
-	private function outcome(DateTimeImmutable $due, DateTimeImmutable $sent, string $countingMode): array {
+	private function outcome(array $moments, string $countingMode): array {
+		['due' => $due, 'sent' => $sent] = $moments;
 		if ($sent > $due) {
 			return ['status' => self::MISSED, 'overrunDays' => $this->overrunBetween(due: $due, sent: $sent, countingMode: $countingMode)];
 		}

@@ -76,7 +76,10 @@ class SupervisionPlannedMap {
 	public function place(array $inspections, array $categories, array $locations, DateTimeImmutable $month): array {
 		$monthKey = $month->format('Y-m');
 		$planned  = self::plannedIn(inspections: $inspections, monthKey: $monthKey);
-		[$placed, $unplaced] = $this->split(planned: $planned, names: $this->categoryNames(categories: $categories), locations: $locations);
+		[$placed, $unplaced] = $this->split(
+			planned: $planned,
+			lookups: ['names' => $this->categoryNames(categories: $categories), 'locations' => $locations]
+		);
 		[$features, $clusters] = $this->routes->number(groups: $this->clustersOf(rows: $placed));
 
 		return [
@@ -119,12 +122,12 @@ class SupervisionPlannedMap {
 	 * The planned inspections as rows, split into those with an address point and those without.
 	 *
 	 * @param list<array<string, mixed>>          $planned   The planned inspections, in order.
-	 * @param array<string, string>               $names     Category uuid => name.
-	 * @param array<string, array<string, mixed>> $locations Per case id: `lat`, `lng` and `address`.
+	 * @param array{names: array<string, string>, locations: array<string, array<string, mixed>>} $lookups The category names and the per case point.
 	 *
 	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The placed and the unplaced rows.
 	 */
-	private function split(array $planned, array $names, array $locations): array {
+	private function split(array $planned, array $lookups): array {
+		['names' => $names, 'locations' => $locations] = $lookups;
 		$placed   = [];
 		$unplaced = [];
 		foreach ($planned as $inspection) {

@@ -558,7 +558,10 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		$this->timerService?->resumeBeslistermijn(instance: $instance, reason: 'Aanvulling ontvangen; termijn hervat');
 		$updated = $this->termService->updateTermijnInstance($termInstanceId, (['endDateCurrent' => $newEnd] + self::RESUME_CLEARS));
 
-		$this->recordResumed(termInstanceId: $termInstanceId, instance: $instance, received: $aanvullingDatum, reason: $reason, unused: $unused);
+		$this->recordResumed(
+			termInstanceId: $termInstanceId,
+			resume: ['instance' => $instance, 'received' => $aanvullingDatum, 'reason' => $reason, 'unused' => $unused]
+		);
 
 		return $updated ?? $instance;
 	}//end resumeAfterPauze()
@@ -567,14 +570,12 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 * Record the resume on the term (AWB 4:15) with the pause days it gave back.
 	 *
 	 * @param string               $termInstanceId The term instance id.
-	 * @param array<string, mixed> $instance       The paused instance.
-	 * @param DateTimeImmutable    $received       When the supplement arrived.
-	 * @param string               $reason         Why it resumed, when given.
-	 * @param int                  $unused         The unused pause days credited back.
+	 * @param array{instance: array<string, mixed>, received: DateTimeImmutable, reason: string, unused: int} $resume Instance, arrival, reason, credit.
 	 *
 	 * @return void
 	 */
-	private function recordResumed(string $termInstanceId, array $instance, DateTimeImmutable $received, string $reason, int $unused): void {
+	private function recordResumed(string $termInstanceId, array $resume): void {
+		['instance' => $instance, 'received' => $received, 'reason' => $reason, 'unused' => $unused] = $resume;
 		$this->termService->recordEvent(
 			termInstanceId: $termInstanceId,
 			type: 'hervat',

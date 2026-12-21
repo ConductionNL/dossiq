@@ -78,7 +78,7 @@ final class EngineTimerCalls {
 		}
 
 		try {
-			return $this->armOn(engine: $engine, config: $config, term: $term);
+			return $this->armOn(engine: $engine, arm: ['config' => $config, 'term' => $term]);
 		} catch (\Throwable $e) {
 			$this->logFailure(operation: 'arm ' . $term['kind'], timerId: $term['instance'], error: $e);
 			return null;
@@ -89,14 +89,14 @@ final class EngineTimerCalls {
 	 * Arm one timer on the engine and log it.
 	 *
 	 * @param object                                $engine The engine timer service.
-	 * @param array<string, mixed>                  $config The engine arm configuration.
-	 * @param array{kind: string, instance: string} $term   Which term kind and which instance, for logging.
+	 * @param array{config: array<string, mixed>, term: array{kind: string, instance: string}} $arm The arm config and the term, for logging.
 	 *
 	 * @return string The timer uuid.
 	 *
 	 * @throws \Throwable When the engine refuses.
 	 */
-	private function armOn(object $engine, array $config, array $term): string {
+	private function armOn(object $engine, array $arm): string {
+		['config' => $config, 'term' => $term] = $arm;
 		$uuid = (string)$engine->arm(config: $config, actor: null)->getUuid();
 		$this->logger->info(
 			'Dossiq termijn: engine timer armed',

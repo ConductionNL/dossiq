@@ -46,9 +46,9 @@ class SupervisionClusterRoutes {
 		$features = [];
 		$clusters = [];
 		foreach ($groups as $index => $group) {
-			$first      = (count($features) + 1);
-			$features   = array_merge($features, self::groupFeatures(group: $group, first: $first, cluster: ($index + 1)));
-			$clusters[] = $this->clusterSummary(group: $group, number: ($index + 1), first: $first);
+			$place      = ['number' => ($index + 1), 'first' => (count($features) + 1)];
+			$features   = array_merge($features, self::groupFeatures(group: $group, place: $place));
+			$clusters[] = $this->clusterSummary(group: $group, place: $place);
 		}
 
 		return [$features, $clusters];
@@ -57,16 +57,15 @@ class SupervisionClusterRoutes {
 	/**
 	 * The map features of one cluster, numbered on from the clusters before it.
 	 *
-	 * @param list<array<string, mixed>> $group   The cluster's rows, in date order.
-	 * @param int                        $first   The number of its first feature.
-	 * @param int                        $cluster The cluster's number.
+	 * @param list<array<string, mixed>>       $group The cluster's rows, in date order.
+	 * @param array{number: int, first: int} $place The cluster's number, and the number of its first feature.
 	 *
 	 * @return list<array<string, mixed>> The features.
 	 */
-	private static function groupFeatures(array $group, int $first, int $cluster): array {
+	private static function groupFeatures(array $group, array $place): array {
 		$features = [];
 		foreach ($group as $at => $row) {
-			$features[] = self::feature(row: ($row + ['cluster' => $cluster]), number: ($first + $at));
+			$features[] = self::feature(row: ($row + ['cluster' => $place['number']]), number: ($place['first'] + $at));
 		}
 
 		return $features;
@@ -99,15 +98,16 @@ class SupervisionClusterRoutes {
 	/**
 	 * Describe one cluster.
 	 *
-	 * @param list<array<string, mixed>> $group  The cluster's rows, in date order.
-	 * @param int                        $number The cluster's number.
-	 * @param int                        $first  The number of its first feature.
+	 * @param list<array<string, mixed>>       $group The cluster's rows, in date order.
+	 * @param array{number: int, first: int} $place The cluster's number, and the number of its first feature.
 	 *
 	 * @return array<string, mixed> `number`, `count`, `first`, `last`, `streets`, `categories`, `days`, `inspectors` and `km`.
 	 */
-	private function clusterSummary(array $group, int $number, int $first): array {
+	private function clusterSummary(array $group, array $place): array {
+		$first = $place['first'];
+
 		return [
-			'number'     => $number,
+			'number'     => $place['number'],
 			'count'      => count($group),
 			'first'      => $first,
 			'last'       => ($first + count($group) - 1),
