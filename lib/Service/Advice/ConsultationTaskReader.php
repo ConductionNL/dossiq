@@ -119,8 +119,7 @@ class ConsultationTaskReader {
 	public function fromTask(array $task, string $caseId): array {
 		$metadata = (array)($task['metadata'] ?? []);
 		$status   = $this->status(task: $task);
-
-		$row      = $this->taskRow(task: $task, caseId: $caseId, status: $status);
+		$row      = $this->taskRow(task: $task, of: ['caseId' => $caseId, 'status' => $status]);
 		foreach (self::METADATA_FIELDS as $field) {
 			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
 		}
@@ -135,25 +134,24 @@ class ConsultationTaskReader {
 	/**
 	 * The consultation row a task reads as, before its metadata fields and close date.
 	 *
-	 * @param array<string, mixed> $task   The task.
-	 * @param string               $caseId The case UUID.
-	 * @param string               $status The consultation status.
+	 * @param array<string, mixed>                  $task The task.
+	 * @param array{caseId: string, status: string} $of   The case UUID, and the consultation status.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function taskRow(array $task, string $caseId, string $status): array {
+	private function taskRow(array $task, array $of): array {
 		$metadata = (array)($task['metadata'] ?? []);
 		return [
 			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
 			'task'               => (string)$task['uuid'],
-			'parentCase'         => $caseId,
+			'parentCase'         => $of['caseId'],
 			'subject'            => (string)($task['title'] ?? ''),
 			'mandatory'          => (($metadata['mandatory'] ?? false) === true),
 			'assignee'           => (string)($task['assignee'] ?? ''),
 			'latestResponseDate' => $this->orNull(value: $task['dueAt'] ?? null),
 			'createdAt'          => $this->orNull(value: $task['createdAt'] ?? null),
 			'closedAt'           => null,
-			'status'             => $status,
+			'status'             => $of['status'],
 		];
 	}//end taskRow()
 
