@@ -166,13 +166,8 @@ class IntakeLog implements IntakeLogInterface {
 			return '';
 		}
 
-		$payload = $this->messageFields(message: $message)
-			+ $this->verdictFields(verdict: $placed['verdict'], results: $placed['results'])
-			+ ['outcome' => $outcome, 'reason' => $placed['reason'], 'case' => $caseId]
-			+ $this->originalFields(message: $message);
-
 		$entryId = $this->saveEntry(
-			write: $target + ['object' => $payload],
+			write: $target + ['object' => $this->entryPayload(message: $message, placed: $placed)],
 			failure: ['Dossiq: writing an intake log entry failed', ['messageId' => $message->messageId]]
 		);
 		if ($entryId === null) {
@@ -183,6 +178,23 @@ class IntakeLog implements IntakeLogInterface {
 
 		return $entryId;
 	}//end recordMessage()
+
+	/**
+	 * The intake log entry of a processed message: the message, the verdict, where it went and the original.
+	 *
+	 * @param InboundMessage       $message The message.
+	 * @param array<string, mixed> $placed  What became of it.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function entryPayload(InboundMessage $message, array $placed): array {
+		return $this->messageFields(message: $message)
+			+ $this->verdictFields(verdict: $placed['verdict'], results: $placed['results'])
+			+ ['outcome' => $placed['outcome'], 'reason' => $placed['reason'], 'case' => $placed['caseId']]
+			+ $this->originalFields(message: $message);
+	}//end entryPayload()
 
 	/**
 	 * Record a message that arrived on a channel rather than in the mailbox.

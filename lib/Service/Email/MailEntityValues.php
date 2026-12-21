@@ -179,17 +179,30 @@ final class MailEntityValues {
 				continue;
 			}
 
-			$messages[] = [
-				'id' => $this->identifierOf(entity: $row),
-				'uid' => (int)$this->call(entity: $row, getter: ['getUid', 0]),
-				'messageId' => (string)$this->call(entity: $row, getter: ['getMessageId', '']),
-				'subject' => (string)$this->call(entity: $row, getter: ['getSubject', '']),
-				'sentAt' => (string)$this->call(entity: $row, getter: ['getSentAt', '']),
-			];
-		}//end foreach
+			$messages[] = $this->messageRow(entity: $row);
+		}
 
 		return $messages;
 	}//end eventMessages()
+
+	/**
+	 * One Mail message entity as a row: id, uid, Message-ID, subject and send time.
+	 *
+	 * @param object $entity The Mail message entity.
+	 *
+	 * @return array{id: int, uid: int, messageId: string, subject: string, sentAt: string} The row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function messageRow(object $entity): array {
+		return [
+			'id' => $this->identifierOf(entity: $entity),
+			'uid' => (int)$this->call(entity: $entity, getter: ['getUid', 0]),
+			'messageId' => (string)$this->call(entity: $entity, getter: ['getMessageId', '']),
+			'subject' => (string)$this->call(entity: $entity, getter: ['getSubject', '']),
+			'sentAt' => (string)$this->call(entity: $entity, getter: ['getSentAt', '']),
+		];
+	}//end messageRow()
 
 	/**
 	 * The attachments Mail answered, as rows; anything that is not a list of arrays reads as none.

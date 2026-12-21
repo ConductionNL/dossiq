@@ -115,20 +115,32 @@ final class ConnectedMessageReader {
 			return trim((string)$value);
 		};
 
-		$sentAt = '';
-		$time   = strtotime($first('date'));
-		if ($time !== false) {
-			$sentAt = gmdate('Y-m-d\TH:i:s\Z', $time);
-		}
-
 		return [
 			'subject' => $first('subject'),
 			'from' => $first('from'),
 			'to' => $first('to'),
-			'sentAt' => $sentAt,
+			'sentAt' => self::utcTime(date: $first('date')),
 			'messageId' => trim($first('message-id'), '<> '),
 		];
 	}//end headers()
+
+	/**
+	 * A Date header as an ISO 8601 UTC time.
+	 *
+	 * @param string $date The Date header.
+	 *
+	 * @return string The time, or '' when the header cannot be read.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function utcTime(string $date): string {
+		$time = strtotime($date);
+		if ($time === false) {
+			return '';
+		}
+
+		return gmdate('Y-m-d\TH:i:s\Z', $time);
+	}//end utcTime()
 
 	/**
 	 * Mail's attachment objects as name, type and bytes; ones without bytes are left out.
