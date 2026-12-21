@@ -19,6 +19,7 @@ foldout, the task SHALL say to open Advanced first.
 - **THEN** the task reads "Klik op Alle zaken in het menu" (en "Click All cases in the menu"), as board DqTour draws it
 
 #### Scenario: The case types step names the menu label
+@e2e exclude a text property of the tour declaration; covered by tests/vitest/advancedHoldsCatalogueFolders.spec.js ('opens Advanced, then Case types') (vitest)
 
 - **GIVEN** either menu structure, with Case types in the Advanced foldout
 - **WHEN** the tour reaches the case types step
