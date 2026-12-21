@@ -426,6 +426,7 @@ The system MUST support configuring extension and suspension rules on case types
 - THEN cases of this type MUST allow one deadline extension of 28 days
 
 #### Scenario CT-06b: Extension allowed without a period
+@e2e exclude covered by tests/Unit/Settings/ExtensionAllowedWithoutAPeriodTest.php::testTheCaseTypeSchemaAcceptsExtensionWithoutAPeriod and ::testExtendingWithoutANamedDateIsRefused (phpunit)
 
 Amended 12 Dec 2026 to the shipped product: refusing the save would refuse
 CT-06a's own flow, where the admin switches extension on and then types the

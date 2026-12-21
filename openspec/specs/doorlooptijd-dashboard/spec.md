@@ -331,6 +331,7 @@ be refused with 400. The processing-time page SHALL offer Maand, Kwartaal and Ja
 keep the one-year window.
 
 #### Scenario: A year per quarter
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/ThroughputSummaryTest.php::testSummaryGroupsTheWindowPerQuarter (phpunit)
 
 - **GIVEN** cases closed in February, July and September 2026, read on 16 October 2026
 - **WHEN** the metrics are read with `granularity=quarter`
@@ -349,6 +350,7 @@ it is absent, every closed case MUST count, as before. A malformed value MUST be
 - **THEN** `caseTypeBreakdown` lists only the second case type
 
 #### Scenario: without the parameter nothing changes
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/CaseTypeBreakdownTest.php::testBreakdownCountsOnlyCasesClosedOnOrAfterTheDate (phpunit)
 - **GIVEN** the same cases
 - **WHEN** a widget reads the metrics without `breakdownClosedWithin`
 - **THEN** `caseTypeBreakdown` lists both case types
@@ -364,12 +366,14 @@ The processing-time metrics summary SHALL contain `avgDaysDecimal`: the average 
 rounded to one decimal, or null when no case closed. `avgDays` SHALL keep its whole-number value.
 
 #### Scenario: an average with a fraction
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/ThroughputSummaryTest.php::testSummaryGivesTheAverageToOneDecimal (phpunit)
 - GIVEN five cases closed in the past 12 months that took 3, 4, 3, 3 and 4 days
 - WHEN the processing-time metrics are read
 - THEN `summary.avgDays` is 3
 - AND `summary.avgDaysDecimal` is 3.4
 
 #### Scenario: no closed cases
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/ThroughputSummaryTest.php::testSummaryDecimalAverageIsNullWithoutClosedCases (phpunit)
 - GIVEN no case closed in the past 12 months
 - WHEN the processing-time metrics are read
 - THEN `summary.avgDays` and `summary.avgDaysDecimal` are null

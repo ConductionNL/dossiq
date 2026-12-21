@@ -97,6 +97,7 @@ date, granting the substitute the authority of the role they are covering when s
 permit.
 
 #### Scenario: Waarnemer authorized during active coverage period
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAWaarnemerIsAuthorizedOnlyInsideTheCoveragePeriod (phpunit)
 
 - GIVEN a MedewerkerRolToewijzing where Hoofd Stadsbeheer is waarnemer for role "Hoofd VTH" from
   2026-06-15 to 2026-06-30
@@ -174,6 +175,7 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND the initiator SHALL be notified with the rejection reason
 
 #### Scenario: Approval endpoint rejects an unauthorized approver
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnApproverOtherThanTheRoutedHolderChangesNothing (phpunit)
 
 - GIVEN an open escalation routed to a specific mandaathouder
 - WHEN a different authenticated user who does not hold the required mandate calls approve
@@ -197,6 +199,7 @@ The `DecideskImportService` SHALL fetch a besluit and its attached mandate table
 parse the table, and create concept `MandateringsBesluit` + `Mandaat` records.
 
 #### Scenario: Import creates concept records from the besluit table
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnImportCreatesConceptRecordsThatReferenceTheBesluit (phpunit)
 
 - GIVEN a collegebesluit "Algemene mandaatregeling gemeente 2026" in decidesk with an Excel mandate table
 - WHEN a juridisch medewerker calls `POST /api/mandate/import` with `{decidesk_uuid}`
@@ -285,6 +288,7 @@ decision, snapshotting role, mandate, and conditions, and SHALL reject mutation 
 - THEN the system SHALL respond 403 Forbidden and the record SHALL remain unchanged
 
 #### Scenario: Audit trail queryable per zaak
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testTheAuditTrailOfAZaakKeepsItsSnapshots (phpunit)
 
 - GIVEN a zaak with multiple logged decisions
 - WHEN `getDecisionAuditTrail(zaakId)` is called
