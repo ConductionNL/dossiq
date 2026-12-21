@@ -157,6 +157,26 @@ class RetiredNavEntriesStayGoneTest extends TestCase {
 	}//end testTheCommitteePagesAreGone()
 
 	/**
+	 * The setup wizard no longer carries the register check step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testTheRegisterCheckStepIsGone(): void {
+		$steps = [];
+		foreach (self::files() as $file) {
+			$decoded = json_decode((string)file_get_contents($file), true);
+			foreach ((array)($decoded['setup']['steps'] ?? []) as $step) {
+				$steps[] = (string)($step['id'] ?? '');
+			}
+		}
+
+		$this->assertContains('welcome', $steps, 'the setup steps were read');
+		$this->assertNotContains('register-check', $steps);
+	}//end testTheRegisterCheckStepIsGone()
+
+	/**
 	 * The routes file registers no ORI feed.
 	 *
 	 * @return void

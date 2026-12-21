@@ -234,6 +234,7 @@ Provisioning, repair and register-import actions MUST NOT be wizard steps. The a
 - AND the result message is shown on the page
 
 #### Scenario: The wizard no longer asks
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRegisterCheckStepIsGone (phpunit)
 
 - GIVEN the Dossiq manifest
 - WHEN the setup steps are read
