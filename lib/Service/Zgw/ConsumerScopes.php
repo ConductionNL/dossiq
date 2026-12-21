@@ -64,22 +64,7 @@ class ConsumerScopes {
 		try {
 			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
 			// consumer all deny, never grant.
-			$authConfig = $this->authConfig(request: $request);
-			if ($authConfig === null) {
-				return false;
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return true;
-			}
-
-			foreach (($authConfig['scopes'] ?? []) as $auth) {
-				if (($auth['component'] ?? '') === $component && in_array($scope, $auth['scopes'] ?? [], true) === true) {
-					return true;
-				}
-			}
-
-			return false;
+			return $this->grants(authConfig: $this->authConfig(request: $request), component: $component, scope: $scope);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Could not check consumer scope: ' . $e->getMessage()
@@ -103,23 +88,7 @@ class ConsumerScopes {
 		try {
 			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
 			// consumer all return the empty set (restricted), never null (unrestricted).
-			$authConfig = $this->authConfig(request: $request);
-			if ($authConfig === null) {
-				return [];
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return null;
-			}
-
-			$result = [];
-			foreach (($authConfig['scopes'] ?? []) as $auth) {
-				if (($auth['component'] ?? '') === $component) {
-					$result[] = $auth;
-				}
-			}
-
-			return $result;
+			return $this->restrictions(authConfig: $this->authConfig(request: $request), component: $component);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Could not get consumer autorisaties: ' . $e->getMessage()
@@ -130,6 +99,78 @@ class ConsumerScopes {
 			return [];
 		}//end try
 	}//end authorisaties()
+
+	/**
+	 * Whether one of the consumer's autorisaties for the component lists the scope.
+	 *
+	 * @param array|null $authConfig The consumer's authorisation configuration, null when none matches
+	 * @param string     $component  The ZGW component
+	 * @param string     $scope      The required scope
+	 *
+	 * @return bool True when a scope entry of the component holds the scope
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function grants(?array $authConfig, string $component, string $scope): bool {
+		if ($authConfig === null) {
+			return false;
+		}
+
+		if (($authConfig['superuser'] ?? false) === true) {
+			return true;
+		}
+
+		foreach ($this->entriesOf(authConfig: $authConfig, component: $component) as $auth) {
+			if (in_array($scope, $auth['scopes'] ?? [], true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end grants()
+
+	/**
+	 * The autorisaties a consumer is restricted to: none without a consumer, null for a superuser.
+	 *
+	 * @param array|null $authConfig The consumer's authorisation configuration, null when none matches
+	 * @param string     $component  The ZGW component
+	 *
+	 * @return array|null The entries, [] when nothing is granted, null when unrestricted
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function restrictions(?array $authConfig, string $component): ?array {
+		if ($authConfig === null) {
+			return [];
+		}
+
+		if (($authConfig['superuser'] ?? false) === true) {
+			return null;
+		}
+
+		return $this->entriesOf(authConfig: $authConfig, component: $component);
+	}//end restrictions()
+
+	/**
+	 * The consumer's autorisatie entries for one component.
+	 *
+	 * @param array  $authConfig The consumer's authorisation configuration
+	 * @param string $component  The ZGW component
+	 *
+	 * @return array The entries naming the component
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function entriesOf(array $authConfig, string $component): array {
+		$result = [];
+		foreach (($authConfig['scopes'] ?? []) as $auth) {
+			if (($auth['component'] ?? '') === $component) {
+				$result[] = $auth;
+			}
+		}
+
+		return $result;
+	}//end entriesOf()
 
 	/**
 	 * The authorisation configuration of the consumer a request's bearer JWT names.

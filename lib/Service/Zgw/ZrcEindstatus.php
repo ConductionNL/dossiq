@@ -74,18 +74,12 @@ class ZrcEindstatus {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function finalState(array $body): bool|string|null {
-		$statustypeUuid = $this->uuidOf(value: (string)($body['statustype'] ?? ''));
-		$stConfig = $this->mappings->getMapping('statustype');
-		if ($statustypeUuid === null || $stConfig === null) {
+		$read = $this->readStatusType(body: $body);
+		if ($read === null) {
 			return 'none';
 		}
 
-		$statustype = $this->find(uuid: $statustypeUuid, config: $stConfig);
-		if ($statustype === null) {
-			return 'none';
-		}
-
-		$stData = $this->objectToArray(row: $statustype);
+		['data' => $stData, 'config' => $stConfig] = $read;
 		$flag = $this->finalFlagOf(stData: $stData);
 		if ($this->saysTrue(flag: $flag) === true || $this->hasHighestSequenceNumber(stData: $stData, stConfig: $stConfig) === true) {
 			return true;
@@ -97,6 +91,28 @@ class ZrcEindstatus {
 
 		return null;
 	}//end finalState()
+
+	/**
+	 * The status type the body names with the mapping it was read through.
+	 *
+	 * @param array $body The status body
+	 *
+	 * @return array{data: array, config: array}|null Null when the body names no readable status type
+	 */
+	private function readStatusType(array $body): ?array {
+		$statustypeUuid = $this->uuidOf(value: (string)($body['statustype'] ?? ''));
+		$stConfig = $this->mappings->getMapping('statustype');
+		$statustype = null;
+		if ($statustypeUuid !== null && $stConfig !== null) {
+			$statustype = $this->find(uuid: $statustypeUuid, config: $stConfig);
+		}
+
+		if ($statustype === null) {
+			return null;
+		}
+
+		return ['data' => $this->objectToArray(row: $statustype), 'config' => $stConfig];
+	}//end readStatusType()
 
 	/**
 	 * What the body's status type's own flag says, ignoring the volgnummer; null when there is no type to read.
@@ -177,22 +193,25 @@ class ZrcEindstatus {
 	private function statusTypesOf(string $caseTypeUuid, array $stConfig): array {
 		$objects = $this->openRegister->objectService();
 		try {
-			$query = $objects->buildSearchQuery(
-				requestParams: ['caseType' => $caseTypeUuid, '_limit' => 100],
-				register: $stConfig['sourceRegister'],
-				schema: $stConfig['sourceSchema']
-			);
+			$params = ['caseType' => $caseTypeUuid, '_limit' => 100];
+			$query = $objects->buildSearchQuery(requestParams: $params, register: $stConfig['sourceRegister'], schema: $stConfig['sourceSchema']);
 			return $objects->searchObjectsPaginated(query: $query);
 		} catch (\Throwable $e) {
-			return $objects->searchObjectsPaginated(
-				query: [
-					'@self' => [
-						'register' => (int)$stConfig['sourceRegister'],
-						'schema' => (int)$stConfig['sourceSchema'],
-					],
-					'caseType' => $caseTypeUuid,
-				]
-			);
+			return $objects->searchObjectsPaginated(query: $this->plainQuery(caseTypeUuid: $caseTypeUuid, stConfig: $stConfig));
 		}
 	}//end statusTypesOf()
+
+	/**
+	 * The status types search query that needs no query building.
+	 *
+	 * @param string $caseTypeUuid The case type UUID
+	 * @param array  $stConfig     The statustype mapping
+	 *
+	 * @return array The OpenRegister query
+	 */
+	private function plainQuery(string $caseTypeUuid, array $stConfig): array {
+		$scope = ['register' => (int)$stConfig['sourceRegister'], 'schema' => (int)$stConfig['sourceSchema']];
+
+		return ['@self' => $scope, 'caseType' => $caseTypeUuid];
+	}//end plainQuery()
 }//end class

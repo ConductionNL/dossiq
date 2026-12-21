@@ -43,6 +43,13 @@ class ZgwQueryFilters {
 	private const PATH_SCOPES = ['zaakUuid' => 'zaak'];
 
 	/**
+	 * Request parameters that are routing or paging, never filters.
+	 *
+	 * @var string[]
+	 */
+	private const RESERVED = ['page', 'pageSize', '_route', 'zgwApi', 'resource', 'uuid'];
+
+	/**
 	 * Translate ZGW query parameters to OpenRegister filter parameters.
 	 *
 	 * @param array $params The request query parameters
@@ -56,17 +63,8 @@ class ZgwQueryFilters {
 		$queryMapping = $mappingConfig['queryParameterMapping'] ?? [];
 		$filters = [];
 
-		$reserved = [
-			'page',
-			'pageSize',
-			'_route',
-			'zgwApi',
-			'resource',
-			'uuid',
-		];
-
 		foreach ($params as $key => $value) {
-			if (in_array($key, $reserved, true) === true) {
+			if (in_array($key, self::RESERVED, true) === true) {
 				continue;
 			}
 

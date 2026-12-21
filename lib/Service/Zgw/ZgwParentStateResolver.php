@@ -293,10 +293,19 @@ class ZgwParentStateResolver {
 			throw new RuntimeException('OpenRegister ObjectService is not available');
 		}
 
-		$object = $objectService->find(
-			$mapped['uuid'],
-			new ObjectFindOptions(register: $config['sourceRegister'], schema: $config['sourceSchema'])
-		);
+		$object = $objectService->find($mapped['uuid'], new ObjectFindOptions(register: $config['sourceRegister'], schema: $config['sourceSchema']));
+
+		return $this->arrayOf(object: $object);
+	}//end findMapped()
+
+	/**
+	 * A found object as an array.
+	 *
+	 * @param mixed $object The object a find returned, an array, an entity or null
+	 *
+	 * @return array|null The data, null when nothing was found
+	 */
+	private function arrayOf(mixed $object): ?array {
 		if ($object === null) {
 			return null;
 		}
@@ -306,7 +315,7 @@ class ZgwParentStateResolver {
 		}
 
 		return $object;
-	}//end findMapped()
+	}//end arrayOf()
 
 	/**
 	 * Whether a zaak carries an einddatum.
