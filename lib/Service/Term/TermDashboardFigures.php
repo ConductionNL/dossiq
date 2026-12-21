@@ -318,10 +318,12 @@ class TermDashboardFigures {
 		}
 
 		try {
-			return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
 		} catch (\Throwable $e) {
-			return [];
+			$rows = [];
 		}
+
+		return $rows;
 	}//end accruingRows()
 
 	/**
