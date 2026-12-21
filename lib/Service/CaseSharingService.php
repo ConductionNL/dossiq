@@ -255,20 +255,10 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array<string, mixed>|null The document link, or null.
 	 */
 	private function documentLink(array $share, mixed $fileId): ?array {
-		$fileLink = $this->accessLinks->mintFileLink(
-			caseId: $share['caseId'],
-			fileId: (string)$fileId,
-			userId: $share['createdBy'],
-			expiresAt: ($share['link']['expiresAt'] ?? $share['expiresAt']),
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
-		);
-
+		$fileLink = $this->mintDocumentLink(share: $share, fileId: (string)$fileId);
 		if (isset($fileLink['error']) === true) {
-			$this->logger->warning(
-				'Dossiq: a document named on a case share did not get a link',
-				['caseId' => $share['caseId'], 'fileId' => $fileId, 'error' => $fileLink['error']]
-			);
+			$context = ['caseId' => $share['caseId'], 'fileId' => $fileId, 'error' => $fileLink['error']];
+			$this->logger->warning('Dossiq: a document named on a case share did not get a link', $context);
 			return null;
 		}
 
@@ -279,6 +269,26 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			'url' => ($fileLink['url'] ?? null),
 		];
 	}//end documentLink()
+
+	/**
+	 * Mint the file link for one document named on a share, under the share's
+	 * expiry (the case link's own when it has one), password and label.
+	 *
+	 * @param array<string, mixed> $share  The share being minted.
+	 * @param string               $fileId The document's file id.
+	 *
+	 * @return array<string, mixed> The minted link, or `{error}`.
+	 */
+	private function mintDocumentLink(array $share, string $fileId): array {
+		return $this->accessLinks->mintFileLink(
+			caseId: $share['caseId'],
+			fileId: $fileId,
+			userId: $share['createdBy'],
+			expiresAt: ($share['link']['expiresAt'] ?? $share['expiresAt']),
+			password: $share['password'],
+			label: $this->linkLabel(share: $share)
+		);
+	}//end mintDocumentLink()
 
 	/**
 	 * Record the share with its links, or withdraw the links when it cannot be recorded.
@@ -323,19 +333,10 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array<string, mixed> The refusal, naming any link left live.
 	 */
 	private function withdrawUnrecorded(array $share, array $stored): array {
-		$refused = $this->linkShares->revokeMinted(
-			link: $share['link'],
-			documents: $share['documents'],
-			userId: $share['createdBy']
-		);
-
+		$refused = $this->linkShares->revokeMinted(link: $share['link'], documents: $share['documents'], userId: $share['createdBy']);
 		$this->logger->error(
 			'Dossiq: a case share could not be recorded, so its links were withdrawn',
-			[
-				'caseId' => $share['caseId'],
-				'error' => $stored['error'],
-				'linksNotRevoked' => $refused,
-			]
+			['caseId' => $share['caseId'], 'error' => $stored['error'], 'linksNotRevoked' => $refused]
 		);
 
 		if ($refused !== []) {
@@ -431,26 +432,15 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array The created share data, or an error array.
 	 */
 	private function sharePartner(ShareStore $store, array $request): array {
-		$verdict = $this->consent->assess(
-			caseId: $request['caseId'],
-			sourceOrganisation: '',
-			receivingOrg: $request['partnerId'],
-		);
+		$verdict = $this->consent->assess(caseId: $request['caseId'], sourceOrganisation: '', receivingOrg: $request['partnerId']);
 		if ($verdict['allowed'] === false) {
 			return ['error' => $verdict['sentence'], 'rule' => $verdict['rule']];
 		}
 
-		$result = $store->save(
-			share: $this->partnerShareFields(request: $request, verdict: $verdict)
-		);
-
+		$result = $store->save(share: $this->partnerShareFields(request: $request, verdict: $verdict));
 		$this->logger->info(
 			'Dossiq: Partner share created',
-			[
-				'caseId' => $request['caseId'],
-				'partnerId' => $request['partnerId'],
-				'shareId' => $result->getUuid(),
-			]
+			['caseId' => $request['caseId'], 'partnerId' => $request['partnerId'], 'shareId' => $result->getUuid()]
 		);
 
 		return $result->jsonSerialize();
@@ -480,16 +470,30 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			'consentScope' => $verdict['scope'],
 			'consentUntil' => $verdict['until'],
 		];
+
+		return ($shareData + self::optionalShareFields(request: $request));
+	}//end partnerShareFields()
+
+	/**
+	 * The partner share's optional fields: a message when one was written, and
+	 * the excluded fields when any are.
+	 *
+	 * @param array<string, mixed> $request The partner share request.
+	 *
+	 * @return array<string, string> The optional fields set.
+	 */
+	private static function optionalShareFields(array $request): array {
+		$fields = [];
 		if (trim($request['message']) !== '') {
-			$shareData['message'] = trim($request['message']);
+			$fields['message'] = trim($request['message']);
 		}
 
 		if ($request['excluded'] !== []) {
-			$shareData['fieldExclusions'] = json_encode($request['excluded']);
+			$fields['fieldExclusions'] = json_encode($request['excluded']);
 		}
 
-		return $shareData;
-	}//end partnerShareFields()
+		return $fields;
+	}//end optionalShareFields()
 
 	/**
 	 * The share register and schema as configured, bound to the object service.
@@ -527,16 +531,9 @@ class CaseSharingService implements CaseSharingServiceInterface {
 
 		try {
 			$shareData = $store->read(shareId: $shareId);
-			if (isset($shareData['caseId']) === true) {
-				return (string)$shareData['caseId'];
-			}
-
-			return null;
+			return isset($shareData['caseId']) === true ? (string)$shareData['caseId'] : null;
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'CaseSharingService: getCaseIdForShare failed',
-				['shareId' => $shareId, 'exception' => $e->getMessage()]
-			);
+			$this->logger->debug('CaseSharingService: getCaseIdForShare failed', ['shareId' => $shareId, 'exception' => $e->getMessage()]);
 			return null;
 		}//end try
 	}//end getCaseIdForShare()
@@ -603,10 +600,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 
 		$result = $store->save(share: $shareData);
 
-		$this->logger->info(
-			'Dossiq: Case share revoked',
-			['shareId' => $revocation['shareId'], 'revokedBy' => $revocation['userId']]
-		);
+		$this->logger->info('Dossiq: Case share revoked', ['shareId' => $revocation['shareId'], 'revokedBy' => $revocation['userId']]);
 
 		$revoked = $this->gateway->toArray($result);
 		if ($refused !== []) {
