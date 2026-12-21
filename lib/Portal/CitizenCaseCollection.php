@@ -131,11 +131,24 @@ final class CitizenCaseCollection {
 	}//end caseProjectionKeys()
 
 	/**
-	 * The detail pane: its layout, fields, actions, the turn's words and what happened on the case.
+	 * The detail pane: its layout, fields, actions and the turn's words, what happened on the case, then its turn and due fields.
 	 *
 	 * @return array<string, mixed> The keys.
 	 */
 	private function caseDetailPaneKeys(): array {
+		// The case detail carries what has happened on it. The
+		// contract names the method rather than embedding the
+		// entries, because the manifest is built once per subject
+		// and a timeline is read once per case.
+		return array_merge($this->caseDetailLayoutKeys(), $this->casePageBlocks(), $this->caseTurnKeys());
+	}//end caseDetailPaneKeys()
+
+	/**
+	 * The detail pane's layout, its fields and actions, and the turn's words on the field itself.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function caseDetailLayoutKeys(): array {
 		return [
 			'detail' => [
 				'layout' => 'card',
@@ -149,18 +162,23 @@ final class CitizenCaseCollection {
 			'fieldConfigs' => PortalContributionProvider::CITIZEN_CASE_DETAIL_LABELS + [
 				'portalTurn' => ['valueLabels' => self::TURN_WORDS],
 			],
-			// The case detail carries what has happened on it. The
-			// contract names the method rather than embedding the
-			// entries, because the manifest is built once per subject
-			// and a timeline is read once per case.
-			...$this->casePageBlocks(),
+		];
+	}//end caseDetailLayoutKeys()
+
+	/**
+	 * The turn and due fields of the case, with the turn's words.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function caseTurnKeys(): array {
+		return [
 			'turnField' => 'portalTurn',
 			'dueField' => 'deadline',
 			'valueLabels' => [
 				'portalTurn' => self::TURN_WORDS,
 			],
 		];
-	}//end caseDetailPaneKeys()
+	}//end caseTurnKeys()
 
 	/**
 	 * The blocks a resident's case page shows under its fields: what happened,

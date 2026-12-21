@@ -117,12 +117,7 @@ class CaseEndingActs {
 		LanguageMapText $text = new LanguageMapText(),
 		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
-		$this->landings = new EndingLanding(
-			results: $results,
-			statuses: $statuses,
-			rows: new StatusRows(text: $text),
-			moves: $moves,
-		);
+		$this->landings = new EndingLanding(results: $results, statuses: $statuses, rows: new StatusRows(text: $text), moves: $moves);
 	}//end __construct()
 
 	/**
