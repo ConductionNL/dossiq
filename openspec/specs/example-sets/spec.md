@@ -199,6 +199,7 @@ kvkCompany row as requester, `initiatorType` company, `initiatorDisplayName` the
 `initiatorSourceId` its KVK number.
 
 #### Scenario: the teamleider reads the cases at risk
+@e2e exclude a seed-data property read; covered by tests/vitest/kvkDeadlinesAtRisk.spec.js ('lists the six cases of board kvk/LpTeamLead, by deadline', 'names a company and its KVK number on every case at risk (board column Onderneming, KVK-nummer)') (vitest)
 - GIVEN the kvk example set is installed
 - WHEN ruud.hofstede opens Mijn team
 - THEN "Termijnen in gevaar" shows for HR-2026-0412 Bakkerij De Gouden Korst, 90412736
