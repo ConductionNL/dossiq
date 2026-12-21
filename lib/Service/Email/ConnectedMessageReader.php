@@ -70,24 +70,37 @@ final class ConnectedMessageReader {
 			return null;
 		}
 
-		$source      = (new MailSourceReader())->read(
+		$source      = self::sourceOf(call: $call, clientFactory: $clientFactory, mailbox: $mailbox, message: $message);
+		$attachments = $call->manager->getMailAttachments($call->account, $mailbox, $message);
+
+		return array_merge(self::headers(source: $source), ['source' => $source, 'attachments' => self::attachmentFiles(found: $attachments)]);
+	}//end read()
+
+	/**
+	 * The raw source of a message, '' when Mail answers none.
+	 *
+	 * @param ThreadingLookup $call          Mail's manager and the account.
+	 * @param Closure         $clientFactory Opens an IMAP client for the account.
+	 * @param object          $mailbox       Mail's mailbox the message is in.
+	 * @param object          $message       Mail's message.
+	 *
+	 * @return string The source.
+	 */
+	private static function sourceOf(ThreadingLookup $call, Closure $clientFactory, object $mailbox, object $message): string {
+		$source = (new MailSourceReader())->read(
 			manager: $call->manager,
 			clientFactory: $clientFactory,
 			account: $call->account,
 			mailbox: (string)$mailbox->getName(),
 			uid: (int)$message->getUid()
 		);
-		$attachments = $call->manager->getMailAttachments($call->account, $mailbox, $message);
 
 		if (is_string($source) === false) {
-			$source = '';
+			return '';
 		}
 
-		return array_merge(
-			self::headers(source: $source),
-			['source' => $source, 'attachments' => self::attachmentFiles(found: $attachments)]
-		);
-	}//end read()
+		return $source;
+	}//end sourceOf()
 
 	/**
 	 * The subject, addresses, date and Message-ID a raw message carries.
@@ -99,21 +112,8 @@ final class ConnectedMessageReader {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function headers(string $source): array {
-		$block   = preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '';
-		$decoded = iconv_mime_decode_headers($block, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
-		if (is_array($decoded) === false) {
-			$decoded = [];
-		}
-
-		$headers = array_change_key_case($decoded, CASE_LOWER);
-		$first   = static function (string $name) use ($headers): string {
-			$value = ($headers[$name] ?? '');
-			if (is_array($value) === true) {
-				$value = (string)($value[0] ?? '');
-			}
-
-			return trim((string)$value);
-		};
+		$headers = self::headerBlock(source: $source);
+		$first   = static fn (string $name): string => self::firstValue(value: ($headers[$name] ?? ''));
 
 		return [
 			'subject' => $first('subject'),
@@ -123,6 +123,38 @@ final class ConnectedMessageReader {
 			'messageId' => trim($first('message-id'), '<> '),
 		];
 	}//end headers()
+
+	/**
+	 * The decoded header block of a raw message, keyed by lower-case name.
+	 *
+	 * @param string $source The raw message.
+	 *
+	 * @return array<string, mixed> The headers.
+	 */
+	private static function headerBlock(string $source): array {
+		$block   = preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '';
+		$decoded = iconv_mime_decode_headers($block, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return array_change_key_case($decoded, CASE_LOWER);
+	}//end headerBlock()
+
+	/**
+	 * A header's value, the first one when the header repeats.
+	 *
+	 * @param mixed $value The decoded value.
+	 *
+	 * @return string The value, trimmed.
+	 */
+	private static function firstValue(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = (string)($value[0] ?? '');
+		}
+
+		return trim((string)$value);
+	}//end firstValue()
 
 	/**
 	 * A Date header as an ISO 8601 UTC time.

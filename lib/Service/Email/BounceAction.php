@@ -199,30 +199,36 @@ class BounceAction implements BounceActionInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function forward(InboundMessage $message, string $recipient): bool {
-		$fromAddress = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''));
-		$fromName = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_name', ''));
-		if ($fromAddress === '') {
-			$this->logger->warning(
-				'Dossiq: no from-address is configured, so a bounce could not be sent',
-				['messageId' => $message->messageId]
-			);
+		$sender = $this->configuredSender();
+		if ($sender === null) {
+			$this->logger->warning('Dossiq: no from-address is configured, so a bounce could not be sent', ['messageId' => $message->messageId]);
 			return false;
 		}
 
-		$sender = new BounceSender(fromAddress: $fromAddress, fromName: $fromName);
 		try {
-			$outbound = $this->outboundCopy(message: $message, forward: ['recipient' => $recipient, 'sender' => $sender]);
-			$this->mailer->send($outbound);
+			$this->mailer->send($this->outboundCopy(message: $message, forward: ['recipient' => $recipient, 'sender' => $sender]));
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: sending a bounce failed',
-				['messageId' => $message->messageId, 'error' => $e->getMessage()]
-			);
+			$this->logger->error('Dossiq: sending a bounce failed', ['messageId' => $message->messageId, 'error' => $e->getMessage()]);
 			return false;
 		}
 
 		return true;
 	}//end forward()
+
+	/**
+	 * The configured from-address and from-name, or null when no from-address is configured.
+	 *
+	 * @return BounceSender|null The sender.
+	 */
+	private function configuredSender(): ?BounceSender {
+		$fromAddress = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''));
+		if ($fromAddress === '') {
+			return null;
+		}
+
+		$fromName = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_name', ''));
+		return new BounceSender(fromAddress: $fromAddress, fromName: $fromName);
+	}//end configuredSender()
 
 	/**
 	 * The outbound copy: the covering note, with the original attached when its source was read.
@@ -267,17 +273,29 @@ class BounceAction implements BounceActionInterface {
 			'Afzender: ' . $message->from,
 			'Onderwerp: ' . $message->subject,
 		];
+
+		return implode("\n", [...$lines, ...self::noteTail(message: $message)]);
+	}//end coveringNote()
+
+	/**
+	 * The lines under the covering note's sender and subject: when it was sent, and whether the original is attached.
+	 *
+	 * @param InboundMessage $message The message.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private static function noteTail(InboundMessage $message): array {
+		$lines = [];
 		if ($message->sentAt !== '') {
 			$lines[] = 'Verzonden: ' . $message->sentAt;
 		}
 
 		if ($message->source === '') {
-			$lines[] = '';
-			$lines[] = 'Het originele bericht kon niet worden meegestuurd.';
+			array_push($lines, '', 'Het originele bericht kon niet worden meegestuurd.');
 		}
 
-		return implode("\n", $lines);
-	}//end coveringNote()
+		return $lines;
+	}//end noteTail()
 
 	/**
 	 * What the log says about this bounce.
