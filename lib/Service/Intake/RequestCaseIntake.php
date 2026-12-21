@@ -503,22 +503,7 @@ class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 		$register = $target->register;
 		$case = $this->caseFields(caseType: $caseType, request: $request);
 
-		// THE REQUESTER DETAILS ALSO ANSWER THE CASE TYPE'S OWN QUESTIONS.
-		// The Woo type declares verzoekerNaam, verzoekerEmail and
-		// verzoekerType as property definitions, which is where a handler
-		// reads them on the case screen; `wooRequest` is where the request as
-		// sent is kept. Both, because they answer different questions: what
-		// this case knows about its requester, and what the resident filled in
-		// at the time (site-woo-request-in-steps REQ-SWS-010).
-		$properties = (new DisclosureRequesterProperties(
-			settingsService: $this->settingsService,
-			logger: $this->logger
-		))->forCaseType(
-			objectService: $objectService,
-			register: $register,
-			caseTypeId: (string)($caseType['id'] ?? self::CASE_TYPE_ID),
-			wooRequest: $request['wooRequest']
-		);
+		$properties = $this->requesterProperties(target: $target, caseType: $caseType, request: $request);
 		if ($properties !== []) {
 			$case['properties'] = $properties;
 		}
@@ -529,6 +514,34 @@ class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 			written: $this->cases->write(objectService: $objectService, register: $register, case: $case, caseType: $caseType)
 		);
 	}//end writeCase()
+
+	/**
+	 * The requester details as the case type's own property answers.
+	 *
+	 * The Woo type declares verzoekerNaam, verzoekerEmail and verzoekerType as
+	 * property definitions, which is where a handler reads them on the case
+	 * screen; `wooRequest` is where the request as sent is kept. Both, because
+	 * they answer different questions: what this case knows about its
+	 * requester, and what the resident filled in at the time
+	 * (site-woo-request-in-steps REQ-SWS-010).
+	 *
+	 * @param IntakeRegister       $target   The register to read definitions from.
+	 * @param array<string, mixed> $caseType The Woo request case type.
+	 * @param array<string, mixed> $request  See {@see self::writeCase()}.
+	 *
+	 * @return array<string, mixed> The properties, empty when none apply.
+	 */
+	private function requesterProperties(IntakeRegister $target, array $caseType, array $request): array {
+		return (new DisclosureRequesterProperties(
+			settingsService: $this->settingsService,
+			logger: $this->logger
+		))->forCaseType(
+			objectService: $target->objectService,
+			register: $target->register,
+			caseTypeId: (string)($caseType['id'] ?? self::CASE_TYPE_ID),
+			wooRequest: $request['wooRequest']
+		);
+	}//end requesterProperties()
 
 	/**
 	 * The case fields from the request, before the requester properties.
@@ -546,22 +559,34 @@ class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 			'caseType' => (string)($caseType['id'] ?? self::CASE_TYPE_ID),
 		] + $request['intake'] + ['wooRequest' => $wooRequest];
 
+		return $case + $this->optionalFields(request: $request);
+	}//end caseFields()
+
+	/**
+	 * The fields a request only sometimes carries: the request it starts from and the branch.
+	 *
+	 * @param array<string, mixed> $request See {@see self::writeCase()}.
+	 *
+	 * @return array<string, string> The fields that are present.
+	 */
+	private function optionalFields(array $request): array {
+		$fields = [];
 		// A request that starts from an earlier one names it; DisclosureStartFromListener
 		// copies that request's configuration once the case exists (REQ-WRC-005).
 		$startFrom = (string)($request['startFrom'] ?? '');
 		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $startFrom) === 1) {
-			$case['wooStartFrom'] = $startFrom;
+			$fields['wooStartFrom'] = $startFrom;
 		}
 
 		// THE BRANCH A COMPANY FILED UNDER, so a session restricted to that
 		// branch lists the case (portal-case-list-declarations D3).
 		$branch = (string)($request['branch'] ?? '');
 		if ($branch !== '') {
-			$case['portalBranch'] = $branch;
+			$fields['portalBranch'] = $branch;
 		}
 
-		return $case;
-	}//end caseFields()
+		return $fields;
+	}//end optionalFields()
 
 	/**
 	 * The case with who asked, by name, and the case type's initial status.
