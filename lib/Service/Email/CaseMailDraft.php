@@ -172,6 +172,20 @@ class CaseMailDraft {
 			throw new RuntimeException('The documents of this case cannot be read.');
 		}
 
+		return self::documentRows(folder: $folder, fileIds: $fileIds);
+	}//end documentsOf()
+
+	/**
+	 * The name, mime type and content of each file in the case's folder.
+	 *
+	 * @param Folder          $folder  The case's folder.
+	 * @param array<int, int> $fileIds The file ids, without duplicates.
+	 *
+	 * @return array<int, array{name: string, mimeType: string, content: string}> The documents.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 */
+	private static function documentRows(Folder $folder, array $fileIds): array {
 		$documents = [];
 		foreach ($fileIds as $fileId) {
 			$file        = self::fileIn(folder: $folder, fileId: $fileId);
@@ -183,7 +197,7 @@ class CaseMailDraft {
 		}
 
 		return $documents;
-	}//end documentsOf()
+	}//end documentRows()
 
 	/**
 	 * The file with this id inside the case's folder.

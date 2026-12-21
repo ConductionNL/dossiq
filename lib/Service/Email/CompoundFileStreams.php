@@ -216,15 +216,28 @@ final class CompoundFileStreams {
 			$next = ($words[$perSector] ?? self::NO_STREAM);
 		}
 
-		$fat = '';
-		foreach ($fatSectors as $id) {
+		return $this->words(data: $this->sectorsData(ids: $fatSectors));
+	}//end readFat()
+
+	/**
+	 * The bytes of the given sectors in order, skipping the free and end markers.
+	 *
+	 * @param array<int, int> $ids The sector ids.
+	 *
+	 * @return string The concatenated sectors.
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 */
+	private function sectorsData(array $ids): string {
+		$data = '';
+		foreach ($ids as $id) {
 			if ($id < self::LAST_REGULAR_SECTOR) {
-				$fat .= $this->sector(id: $id);
+				$data .= $this->sector(id: $id);
 			}
 		}
 
-		return $this->words(data: $fat);
-	}//end readFat()
+		return $data;
+	}//end sectorsData()
 
 	/**
 	 * The directory entries along the directory chain.
@@ -237,21 +250,36 @@ final class CompoundFileStreams {
 		$data = $this->chain(start: $firstSector);
 		$entries = [];
 		for ($offset = 0; ($offset + 128) <= strlen($data); $offset += 128) {
-			$nameLength = min(64, unpack('v', substr($data, ($offset + 0x40), 2))[1]);
-			$name = substr($data, $offset, max(0, ($nameLength - 2)));
-			$entries[] = [
-				'name' => (string)mb_convert_encoding($name, 'UTF-8', 'UTF-16LE'),
-				'type' => ord($data[($offset + 0x42)]),
-				'left' => unpack('V', substr($data, ($offset + 0x44), 4))[1],
-				'right' => unpack('V', substr($data, ($offset + 0x48), 4))[1],
-				'child' => unpack('V', substr($data, ($offset + 0x4C), 4))[1],
-				'start' => unpack('V', substr($data, ($offset + 0x74), 4))[1],
-				'size' => unpack('V', substr($data, ($offset + 0x78), 4))[1],
-			];
+			$entries[] = $this->directoryEntry(data: $data, offset: $offset);
 		}
 
 		return $entries;
 	}//end readDirectory()
+
+	/**
+	 * One 128-byte directory entry: its name, type, siblings, child, start sector and size.
+	 *
+	 * @param string $data   The directory stream.
+	 * @param int    $offset Where the entry starts.
+	 *
+	 * @return array{name: string, type: int, left: int, right: int, child: int, start: int, size: int} The entry.
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
+	 */
+	private function directoryEntry(string $data, int $offset): array {
+		$nameLength = min(64, unpack('v', substr($data, ($offset + 0x40), 2))[1]);
+		$name = substr($data, $offset, max(0, ($nameLength - 2)));
+
+		return [
+			'name' => (string)mb_convert_encoding($name, 'UTF-8', 'UTF-16LE'),
+			'type' => ord($data[($offset + 0x42)]),
+			'left' => unpack('V', substr($data, ($offset + 0x44), 4))[1],
+			'right' => unpack('V', substr($data, ($offset + 0x48), 4))[1],
+			'child' => unpack('V', substr($data, ($offset + 0x4C), 4))[1],
+			'start' => unpack('V', substr($data, ($offset + 0x74), 4))[1],
+			'size' => unpack('V', substr($data, ($offset + 0x78), 4))[1],
+		];
+	}//end directoryEntry()
 
 	/**
 	 * The indexes of the root storage's direct children, walking its sibling tree.

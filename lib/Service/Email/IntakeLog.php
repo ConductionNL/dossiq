@@ -368,24 +368,52 @@ class IntakeLog implements IntakeLogInterface {
 		}
 
 		$subject = mb_substr($message->subject, 0, 255);
-		$text = trim($subject);
-		if ($text === '') {
-			$text = 'Bericht ontvangen zonder onderwerp';
-		}
-
 		$this->timeline->record(
 			caseId: $caseId,
 			kind: TimelineKinds::MAIL_IN,
-			message: $text,
-			fields: [
-				'sender' => $message->senderAddress(),
-				'subject' => $subject,
-				'outcome' => $placed['outcome'],
-				'intakeEntryId' => $placed['entryId'],
-			],
+			message: $this->timelineText(subject: $subject),
+			fields: self::timelineFields(message: $message, subject: $subject, placed: $placed),
 			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end recordOnTimeline()
+
+	/**
+	 * The timeline line of a received message: its subject, or a fixed line when it has none.
+	 *
+	 * @param string $subject The subject, cut to 255 characters.
+	 *
+	 * @return string The line.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private function timelineText(string $subject): string {
+		$text = trim($subject);
+		if ($text === '') {
+			return 'Bericht ontvangen zonder onderwerp';
+		}
+
+		return $text;
+	}//end timelineText()
+
+	/**
+	 * The fields of a received message's timeline entry.
+	 *
+	 * @param InboundMessage $message The inbound message.
+	 * @param string         $subject The subject, cut to 255 characters.
+	 * @param array{outcome: string, caseId: string, entryId: string} $placed Where the message went.
+	 *
+	 * @return array<string, string> The fields.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private static function timelineFields(InboundMessage $message, string $subject, array $placed): array {
+		return [
+			'sender' => $message->senderAddress(),
+			'subject' => $subject,
+			'outcome' => $placed['outcome'],
+			'intakeEntryId' => $placed['entryId'],
+		];
+	}//end timelineFields()
 
 	/**
 	 * Write a few fields onto an entry that already exists.
