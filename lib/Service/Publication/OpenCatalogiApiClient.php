@@ -228,14 +228,7 @@ class OpenCatalogiApiClient {
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
-	public function attachFile(
-		string $register,
-		string $schema,
-		string $objectId,
-		string $fileName,
-		string $base64Content,
-		string $mimeType,
-	): array {
+	public function attachFile(string $register, string $schema, string $objectId, string $fileName, string $base64Content, string $mimeType): array {
 		$fileService = $this->availableFileService(objectId: $objectId);
 
 		$attachment = new FileAttachment(objectId: $objectId, fileName: $fileName, base64Content: $base64Content);
@@ -299,6 +292,20 @@ class OpenCatalogiApiClient {
 	}//end addedFile()
 
 	/**
+	 * Log a warning carrying the app id.
+	 *
+	 * @param string               $message What happened.
+	 * @param array<string, mixed> $context What it happened to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function warn(string $message, array $context): void {
+		$this->logger->warning($message, array_merge(['app' => AppIdentity::APP_ID], $context));
+	}//end warn()
+
+	/**
 	 * Log a failed attach and describe it as the domain error.
 	 *
 	 * @param FileAttachment $attachment The object and file name the attach was for.
@@ -339,10 +346,8 @@ class OpenCatalogiApiClient {
 		try {
 			$result = $this->fetchCatalogi();
 		} catch (Throwable $e) {
-			$this->logger->info(
-				'OpenCatalogiApiClient::resolveCatalog: discovery call failed, continuing with defaults',
-				['app' => AppIdentity::APP_ID, 'error' => $e->getMessage()],
-			);
+			$failure = ['app' => AppIdentity::APP_ID, 'error' => $e->getMessage()];
+			$this->logger->info('OpenCatalogiApiClient::resolveCatalog: discovery call failed, continuing with defaults', $failure);
 			return null;
 		}
 
@@ -437,15 +442,9 @@ class OpenCatalogiApiClient {
 		$objectService = $this->requireObjectService();
 
 		try {
-			$stored = $objectService->findSilent(
-				id: $id,
-				options: $target->findOptions()
-			);
+			$stored = $objectService->findSilent(id: $id, options: $target->findOptions());
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'OpenCatalogiApiClient: could not read the object to patch',
-				['app' => AppIdentity::APP_ID, 'id' => $id, 'error' => $e->getMessage()],
-			);
+			$this->warn(message: 'OpenCatalogiApiClient: could not read the object to patch', context: ['id' => $id, 'error' => $e->getMessage()]);
 			throw new RuntimeException(self::DOMAIN_ERROR, 0, $e);
 		}
 
@@ -492,19 +491,12 @@ class OpenCatalogiApiClient {
 	 */
 	private function saveOrFail(PublicationTarget $target, array $object, ?string $uuid): mixed {
 		$objectService = $this->requireObjectService();
-		$register = $target->register;
-		$schema = $target->schema;
 
 		try {
-			$saved = $objectService->saveObject(
-				object: $object,
-				options: $target->saveOptions(uuid: $uuid)
-			);
+			$saved = $objectService->saveObject(object: $object, options: $target->saveOptions(uuid: $uuid));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'OpenCatalogiApiClient: object write failed',
-				['app' => AppIdentity::APP_ID, 'register' => $register, 'schema' => $schema, 'uuid' => ($uuid ?? ''), 'error' => $e->getMessage()],
-			);
+			$failure = ['register' => $target->register, 'schema' => $target->schema, 'uuid' => ($uuid ?? ''), 'error' => $e->getMessage()];
+			$this->warn(message: 'OpenCatalogiApiClient: object write failed', context: $failure);
 			throw new RuntimeException(self::DOMAIN_ERROR, 0, $e);
 		}//end try
 
@@ -537,10 +529,7 @@ class OpenCatalogiApiClient {
 			}
 		}
 
-		$this->logger->warning(
-			'OpenCatalogiApiClient: OpenRegister returned an unreadable object shape',
-			['app' => AppIdentity::APP_ID, 'type' => get_debug_type($entity)],
-		);
+		$this->warn(message: 'OpenCatalogiApiClient: OpenRegister returned an unreadable object shape', context: ['type' => get_debug_type($entity)]);
 		throw new RuntimeException(self::DOMAIN_ERROR);
 	}//end objectData()
 
@@ -598,22 +587,34 @@ class OpenCatalogiApiClient {
 			$client = $this->clientService->newClient();
 			$response = $client->get($url, $options);
 
-			$decoded = json_decode((string)$response->getBody(), true);
-			if (is_array($decoded) === false) {
-				throw new RuntimeException(self::DOMAIN_ERROR);
-			}
-
-			return $decoded;
+			return $this->decodedListing(body: (string)$response->getBody());
 		} catch (RuntimeException $e) {
 			throw $e;
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'OpenCatalogiApiClient: catalog discovery request failed',
-				['app' => AppIdentity::APP_ID, 'url' => $url, 'error' => $e->getMessage()],
-			);
+			$this->warn(message: 'OpenCatalogiApiClient: catalog discovery request failed', context: ['url' => $url, 'error' => $e->getMessage()]);
 			throw new RuntimeException(self::DOMAIN_ERROR, 0, $e);
 		}//end try
 	}//end fetchCatalogi()
+
+	/**
+	 * Decode the catalog listing's JSON body.
+	 *
+	 * @param string $body The response body.
+	 *
+	 * @return array<string, mixed> The decoded listing.
+	 *
+	 * @throws RuntimeException 'opencatalogi_api_error' when the body is not a JSON object or list.
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	private function decodedListing(string $body): array {
+		$decoded = json_decode($body, true);
+		if (is_array($decoded) === false) {
+			throw new RuntimeException(self::DOMAIN_ERROR);
+		}
+
+		return $decoded;
+	}//end decodedListing()
 
 	/**
 	 * The request options for the catalog listing, with the service account when one is configured.
