@@ -124,7 +124,7 @@ class PaperPostChannel {
 			return $this->refused(code: 'paper-post-no-letter', reason: $e->getMessage());
 		}
 
-		return $this->handOver(case: $case, notice: $notice, letter: $letter, key: $key);
+		return $this->handOver(case: $case, handover: ['notice' => $notice, 'letter' => $letter, 'key' => $key]);
 	}//end deliver()
 
 	/**
@@ -166,37 +166,13 @@ class PaperPostChannel {
 	/**
 	 * Write the print-and-post task for the handler.
 	 *
-	 * @param array<string, mixed>           $case   The case row.
-	 * @param array<string, string>          $notice The notice.
-	 * @param array{id: string, fileId: int} $letter The filed letter.
-	 * @param string                         $key    The task key, or ''.
+	 * @param array<string, mixed> $case     The case row.
+	 * @param array{notice: array<string, string>, letter: array{id: string, fileId: int}, key: string} $handover The notice, its filed letter and the task key, or ''.
 	 *
 	 * @return array<string, mixed> The sent answer, or the refusal.
 	 */
-	private function handOver(array $case, array $notice, array $letter, string $key): array {
-		$task = [
-			'title' => $this->l10n->t('Print and post: %s', [$this->title(notice: $notice)]),
-			'description' => $this->l10n->t(
-				'The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.'
-			),
-			'status' => 'available',
-			'assignee' => $this->assignees->referenceId(value: ($case['assignee'] ?? '')),
-			'assigneeGroup' => $this->assignees->resolveTeam(case: $case),
-			'metadata' => [
-				'dossiq' => [
-					'paperPost' => [
-						'template' => (string)($notice['template'] ?? ''),
-						'moment' => (string)($notice['moment'] ?? ''),
-						'letter' => $letter['id'],
-						'fileId' => $letter['fileId'],
-					],
-				],
-			],
-		];
-		if ($key !== '') {
-			$task['onceKey'] = $key;
-		}
-
+	private function handOver(array $case, array $handover): array {
+		$task = $this->printTask(case: $case, handover: $handover);
 		$taskId = $this->tasks->mirrorImport(task: $task, caseId: trim((string)$case['id']), actor: null);
 		if ($taskId === '') {
 			return $this->refused(
@@ -207,6 +183,57 @@ class PaperPostChannel {
 
 		return ['sent' => true, 'messageId' => self::MESSAGE_PREFIX . $taskId, 'sentAt' => $this->now()];
 	}//end handOver()
+
+	/**
+	 * The print-and-post task: what to print, who gets it, and the once-key.
+	 *
+	 * @param array<string, mixed> $case     The case row.
+	 * @param array{notice: array<string, string>, letter: array{id: string, fileId: int}, key: string} $handover The notice, its filed letter and the task key, or ''.
+	 *
+	 * @return array<string, mixed> The task.
+	 */
+	private function printTask(array $case, array $handover): array {
+		$task = [
+			'title' => $this->l10n->t('Print and post: %s', [$this->title(notice: $handover['notice'])]),
+			'description' => $this->taskDescription(),
+			'status' => 'available',
+			'assignee' => $this->assignees->referenceId(value: ($case['assignee'] ?? '')),
+			'assigneeGroup' => $this->assignees->resolveTeam(case: $case),
+			'metadata' => ['dossiq' => ['paperPost' => $this->paperPostMetadata(handover: $handover)]],
+		];
+		if ($handover['key'] !== '') {
+			$task['onceKey'] = $handover['key'];
+		}
+
+		return $task;
+	}//end printTask()
+
+	/**
+	 * The task text the handler reads.
+	 *
+	 * @return string
+	 */
+	private function taskDescription(): string {
+		return $this->l10n->t(
+			'The applicant asked for letters by post. Print the letter filed on this case and post it, then complete this task.'
+		);
+	}//end taskDescription()
+
+	/**
+	 * The letter's coordinates the task carries.
+	 *
+	 * @param array{notice: array<string, string>, letter: array{id: string, fileId: int}, key: string} $handover The notice, its filed letter and the task key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function paperPostMetadata(array $handover): array {
+		return [
+			'template' => (string)($handover['notice']['template'] ?? ''),
+			'moment' => (string)($handover['notice']['moment'] ?? ''),
+			'letter' => $handover['letter']['id'],
+			'fileId' => $handover['letter']['fileId'],
+		];
+	}//end paperPostMetadata()
 
 	/**
 	 * The letter's title: the notice's subject, or its template.
