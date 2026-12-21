@@ -379,6 +379,7 @@ Departments and external advisory bodies that can receive consultations MUST be 
 - **AND** the advisory body MUST be stored as an OpenRegister object
 
 #### Scenario: Search advisory bodies by specialization
+@e2e exclude covered by tests/Unit/Service/AdvisoryBodyServiceTest.php::testSearchBySpecializationRanksMatchingFirst (phpunit)
 - **GIVEN** 15 advisory bodies are configured, 3 of which have specialization "brandveiligheid"
 - **WHEN** a case worker creates a consultation and searches for "brand"
 - **THEN** the search results MUST show the 3 brandveiligheid-specialized bodies first
