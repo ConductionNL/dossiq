@@ -4170,6 +4170,7 @@ A page an administrator adds to dossiq in buildiq edit mode SHALL get a route on
 - **THEN** that page opens, not the dashboard
 
 #### Scenario: An added admin page keeps its permission
+@e2e exclude covered by tests/vitest/routePermissions.spec.js::routesFromManifest carries every page permission onto its route + permissionGuard redirects an ordinary account away from an admin route (vitest)
 
 - **GIVEN** the added page declares `permission: admin`
 - **WHEN** a handler who is not an administrator opens its address

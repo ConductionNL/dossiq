@@ -1087,6 +1087,7 @@ rebuild from the schema, and a wrong filter arrives as a blank card rather
 than a refusal.
 
 #### Scenario: An administrator adds a list they did not have to configure
+@e2e exclude covered by tests/vitest/declarationsReachTheLibrary.spec.js::offers the two preset lists through the library that reads them (vitest)
 
 - **GIVEN** an administrator on the Dashboard in buildiq edit mode
 - **WHEN** they open "Add widget" under the buildiq button
