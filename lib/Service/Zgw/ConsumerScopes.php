@@ -112,17 +112,20 @@ class ConsumerScopes {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function grants(?array $authConfig, string $component, string $scope): bool {
+		if ($authConfig === null) {
+			return false;
+		}
+
 		if (($authConfig['superuser'] ?? false) === true) {
 			return true;
 		}
 
-		foreach ($this->entriesOf(authConfig: ($authConfig ?? []), component: $component) as $auth) {
-			if (in_array($scope, $auth['scopes'] ?? [], true) === true) {
-				return true;
-			}
-		}
+		$holding = array_filter(
+			$this->entriesOf(authConfig: $authConfig, component: $component),
+			static fn(mixed $auth): bool => in_array($scope, $auth['scopes'] ?? [], true) === true
+		);
 
-		return false;
+		return $holding !== [];
 	}//end grants()
 
 	/**
