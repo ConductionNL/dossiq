@@ -112,6 +112,7 @@ class RequestInformationSuspendsTest extends TestCase {
 					'daysImpact' => $daysImpact,
 					'items' => $items,
 					'moment' => ($moment ?? new DateTimeImmutable())->format('c'),
+					'momentGiven' => ($moment !== null),
 				];
 				$this->events[] = $event;
 
@@ -148,6 +149,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		self::assertSame(InformationRequestService::EVENT_REQUESTED, $this->events[0]['type']);
 		self::assertSame(['Bankafschrift', 'Bouwtekening'], $this->events[0]['items'], 'what was asked');
 		self::assertNotSame('', $this->events[0]['moment'], 'when it was asked');
+		self::assertTrue($this->events[0]['momentGiven'], 'the moment of the letter, not a later default');
 		self::assertSame(14, $this->events[0]['daysImpact'], 'the suspension it caused');
 	}//end testTheLetterAndThePauseHappenTogether()
 
