@@ -180,13 +180,9 @@ class CaseAssignmentController extends Controller {
 			return $this->forbidden(message: $this->l10n->t('You can only release a case you handle yourself.'));
 		}
 
-		return $this->deprecated(
-			response: $this->answer(
-				caseId: $caseId,
-				run: fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID()),
-			),
-			action: 'release',
-		);
+		$run = fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID());
+
+		return $this->deprecated(response: $this->answer(caseId: $caseId, run: $run), action: 'release');
 	}//end release()
 
 	/**
@@ -293,17 +289,29 @@ class CaseAssignmentController extends Controller {
 		} catch (RuntimeException $e) {
 			return $this->refusal(code: $e->getMessage(), caseId: $caseId);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'CaseAssignmentController: the gesture failed',
-				['exception' => $e->getMessage(), 'caseId' => $caseId]
-			);
-
-			return new JSONResponse(
-				['error' => $this->l10n->t('The assignment could not be changed.')],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->failed(error: $e, caseId: $caseId);
 		}//end try
 	}//end answer()
+
+	/**
+	 * The 500 answer for a gesture that failed unexpectedly; the failure is logged.
+	 *
+	 * @param \Throwable $error  What went wrong.
+	 * @param string     $caseId The case UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private function failed(\Throwable $error, string $caseId): JSONResponse {
+		$this->logger->error(
+			'CaseAssignmentController: the gesture failed',
+			['exception' => $error->getMessage(), 'caseId' => $caseId]
+		);
+
+		return new JSONResponse(
+			['error' => $this->l10n->t('The assignment could not be changed.')],
+			Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end failed()
 
 	/**
 	 * One refusal, as a sentence a handler reads and a code a surface acts on.
