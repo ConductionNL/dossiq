@@ -66,6 +66,7 @@ When decidiq is unavailable the request SHALL fail closed — the run does not p
 - **AND** the run suspends
 
 #### Scenario: The concluded decision resumes the waiting run
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testAConcludedDecisionResumesTheRunThatAskedForIt (phpunit)
 - **WHEN** decidiq concludes the decision the run is waiting for
 - **THEN** the run resumes at the step that asked
 - **AND** the outcome is available to the steps after it, so the flow can route on it

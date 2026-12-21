@@ -236,6 +236,7 @@ that is settled.
 - **THEN** it SHALL proceed
 
 #### Scenario: an unreadable state does not open the gate
+@e2e exclude covered by tests/Unit/Service/Transitions/PaymentFirstRuleTest.php::testAnUnreadableStateDoesNotOpenTheGate (phpunit)
 
 - **GIVEN** a case type requiring payment, whose state cannot be read
 - **WHEN** a handler moves the case on
