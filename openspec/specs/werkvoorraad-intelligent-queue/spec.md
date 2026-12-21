@@ -171,6 +171,7 @@ deadline.
 - THEN the list MUST be in the order of the work-queue score, highest first
 
 #### Scenario: Urgency does not follow the deadline alone
+@e2e exclude covered by tests/Unit/Service/Queue/UrgencyScorerTest.php::testUrgencyDoesNotFollowTheDeadlineAlone, the score QueueOrdering::order sorts by (phpunit)
 
 - GIVEN two of Jan's cases in the `warning` tier, an urgent one due in 6
   working days and a low one due in 5

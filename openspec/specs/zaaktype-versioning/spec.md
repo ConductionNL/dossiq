@@ -128,6 +128,7 @@ specific version.
 - **AND** asking for version 2 by id SHALL be refused with a sentence naming the replacement, not one about drafts or expiry
 
 #### Scenario: A duplicate is not a version
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testCopyDeepCopiesCaseTypeAndChildren (phpunit)
 
 - **GIVEN** a published case type
 - **WHEN** the administrator chooses Duplicate
@@ -143,6 +144,7 @@ owned by another type files cases into a lifecycle it cannot move them out of.
 **Feature tier**: V1
 
 #### Scenario: The initial status follows the copy
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testCopyDeepCopiesCaseTypeAndChildren, tests/Unit/Service/CaseTypeCopyServiceTest.php::testAChildThatFailsToCopyDoesNotAbortTheRest and tests/Unit/Service/CaseTypeCopyServiceTest.php::testAnExpandedInitialStatusReferenceStillRepoints (phpunit)
 
 - **GIVEN** a case type whose initial status is its own status Ontvangen
 - **WHEN** it is duplicated or versioned
@@ -213,6 +215,7 @@ entry for the rebind.
 - **AND** the response SHALL carry the engine's reason
 
 #### Scenario: The preview shows what is dropped, ported and required
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testThePreviewReadsTheListShapeAndGroupsTheImpact (phpunit)
 
 - **GIVEN** a case answering `boomsoort` = eik and `oppervlakte` = 120, rebound onto a type with `oppervlakte` as a number and `bouwjaar` required at Toetsing
 - **WHEN** the coordinator picks the type and Toetsing
@@ -382,6 +385,7 @@ into one. The literal "Array" SHALL never be shown.
   "In behandeling" and "Afgehandeld"
 
 #### Scenario: The reader's language wins
+@e2e exclude covered by tests/Unit/Service/Support/LanguageMapTextTest.php::testTheReadersLanguageWins and tests/Unit/Service/Support/LanguageMapTextTest.php::testDutchThenTheFirstText, the one reading the dialogs receive, and tests/Unit/Service/CaseRebindServiceTest.php::testLanguageMapsReadAsTextInTheReadersLanguage over the rebind dialog's options and preview (phpunit)
 
 - GIVEN a target case type titled `{"nl": "Omgevingsvergunning", "en": "Environmental permit"}`
 - WHEN a coordinator whose language is English opens the dialog
@@ -389,6 +393,7 @@ into one. The literal "Array" SHALL never be shown.
 - AND for a coordinator whose language is Dutch it reads "Omgevingsvergunning"
 
 #### Scenario: A map without the reader's language falls back
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testLanguageMapsReadAsTextInTheReadersLanguage (a status stored as {"de": "In Bearbeitung"} reads so for an English and a Dutch reader) and tests/Unit/Service/Support/LanguageMapTextTest.php::testDutchThenTheFirstText (phpunit)
 
 - GIVEN a status stored as `{"de": "In Bearbeitung"}` only
 - WHEN an English or Dutch reader previews the rebind
@@ -408,6 +413,7 @@ register stores it: a list of `{propertyDefinition, name, value}` entries.
 A legacy name-keyed map SHALL still be read.
 
 #### Scenario: An answered field that the next version drops is named
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseVersionMoveTest.php::testThePreviewSeparatesTheAnswersAboutToBeLost (phpunit)
 
 - GIVEN a case whose `properties` list holds `oppervlakte` with value 42
 - AND the next version of its case type has no field `oppervlakte`
@@ -421,6 +427,7 @@ target case type's slug. A case type uuid SHALL be turned into its slug
 first, because term definitions are keyed by slug and a uuid matches none.
 
 #### Scenario: The uuid becomes the slug
+@e2e exclude covered by tests/Unit/Service/Cases/CaseRebindTermsTest.php::testTheTermsAreReArmedUnderTheTargetsSlug (phpunit)
 
 - GIVEN a rebind onto the case type with uuid `6f1c2a0e-uuid-of-kapvergunning` and slug `kapvergunning`
 - WHEN the terms are re-armed
@@ -434,6 +441,7 @@ The `case.caseType` property SHALL scope its picker through
 versioned case type, whatever its name.
 
 #### Scenario: Evenementenvergunning is offered once
+@e2e exclude covered by tests/Unit/Settings/CaseTypePickerOffersCurrentVersionTest.php::testEvenementenvergunningIsOfferedOnce and tests/Unit/Settings/CaseTypePickerOffersCurrentVersionTest.php::testThePickerDeclaresTheCurrentVersionRule (phpunit)
 
 - **GIVEN** Evenementenvergunning version 1 carrying `supersededBy` naming version 2
 - **WHEN** somebody opens the New case form
@@ -445,6 +453,7 @@ versioned case type, whatever its name.
 Resolving a translatable value to the reader's language SHALL NOT load the app's translation catalogue when the language factory is available; the language SHALL be the one Nextcloud's language factory finds for dossiq.
 
 #### Scenario: An English reader's case type title
+@e2e exclude covered by tests/Unit/Service/Support/TranslatedTextReaderLanguageTest.php::testTheLanguageFactoryNamesTheLanguageAndTheTranslatorIsNotAsked (phpunit)
 - **GIVEN** a case type titled `{"nl": "Kapvergunning", "en": "Felling permit"}` and a reader whose language is English
 - **WHEN** the menu entry reads its title
 - **THEN** it SHALL read "Felling permit"
@@ -458,6 +467,7 @@ Resolving a translatable value to the reader's language SHALL NOT load the app's
 **Feature tier**: V1
 
 #### Scenario: A duplicate carries the parts and starts its own chain
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testCopyDeepCopiesCaseTypeAndChildren and tests/Unit/Service/CaseTypeCopyServiceTest.php::testADuplicateStillCarriesNoWorkflow (phpunit)
 
 - **GIVEN** a published case type at version 3 with three status types, two property definitions, a workflow definition and a related case type
 - **WHEN** an administrator duplicates it
@@ -468,6 +478,7 @@ Resolving a translatable value to the reader's language SHALL NOT load the app's
 - @unit tests/Unit/Service/CaseTypeCopyServiceTest.php
 
 #### Scenario: Duplicating a case type that does not exist
+@e2e exclude covered by tests/Unit/Controller/CaseDefinitionControllerTest.php::testCopyReturns404WhenSourceMissing and tests/Unit/Service/CaseTypeCopyServiceTest.php::testCopyReturnsNullWhenSourceMissing (phpunit)
 
 - **GIVEN** no case type with the id `does-not-exist`
 - **WHEN** an administrator duplicates `does-not-exist`
