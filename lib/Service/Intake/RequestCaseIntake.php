@@ -503,7 +503,7 @@ class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 		$register = $target->register;
 		$case = $this->caseFields(caseType: $caseType, request: $request);
 
-		$properties = $this->requesterProperties(target: $target, caseType: $caseType, request: $request);
+		$properties = $this->requesterProperties(target: $target, filing: $filing);
 		if ($properties !== []) {
 			$case['properties'] = $properties;
 		}
@@ -525,21 +525,20 @@ class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 	 * requester, and what the resident filled in at the time
 	 * (site-woo-request-in-steps REQ-SWS-010).
 	 *
-	 * @param IntakeRegister       $target   The register to read definitions from.
-	 * @param array<string, mixed> $caseType The Woo request case type.
-	 * @param array<string, mixed> $request  See {@see self::writeCase()}.
+	 * @param IntakeRegister       $target The register to read definitions from.
+	 * @param array<string, mixed> $filing The Woo request case type (`caseType`) and the request (`request`), see {@see self::writeCase()}.
 	 *
 	 * @return array<int, array<string, string>> The properties, empty when none apply.
 	 */
-	private function requesterProperties(IntakeRegister $target, array $caseType, array $request): array {
+	private function requesterProperties(IntakeRegister $target, array $filing): array {
 		return (new DisclosureRequesterProperties(
 			settingsService: $this->settingsService,
 			logger: $this->logger
 		))->forCaseType(
 			objectService: $target->objectService,
 			register: $target->register,
-			caseTypeId: (string)($caseType['id'] ?? self::CASE_TYPE_ID),
-			wooRequest: $request['wooRequest']
+			caseTypeId: (string)($filing['caseType']['id'] ?? self::CASE_TYPE_ID),
+			wooRequest: $filing['request']['wooRequest']
 		);
 	}//end requesterProperties()
 
