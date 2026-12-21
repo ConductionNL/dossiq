@@ -494,6 +494,7 @@ cannot answer MUST say why instead of showing no results.
 - **AND** matching documents on other cases MUST be listed under Cases
 
 #### Scenario: A source that is not connected
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureSourcesTest.php::testWithoutIntegriqItsSourceIsListedAsNotConnectedWithTheReason (phpunit)
 - **GIVEN** an instance without a Microsoft Graph connection in integriq
 - **WHEN** the handler opens Gather documents
 - **THEN** SharePoint, Teams and mail MUST be shown as not connected, with the

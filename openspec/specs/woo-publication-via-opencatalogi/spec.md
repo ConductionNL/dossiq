@@ -501,6 +501,7 @@ their own check.
 Publishing a Woo decision MUST attach the file of every document assessed `openbaar` and the redacted copy of every document assessed `deels_openbaar`, and nothing else. A case file MUST be read from OpenRegister's managed tree, where it lives, whoever the caller is, and from the root folder only when the managed tree does not know it. When the file of a document that would be disclosed cannot be read, the publish MUST be refused with 409 and the reason `documents_unreadable`, naming those documents, and no publication MUST be created or changed.
 
 #### Scenario: The handler publishes a case with a public and a redacted document
+@e2e exclude covered by tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php::testThePublicDocumentAndTheRedactedCopyAreAttached (phpunit)
 
 - **GIVEN** a Woo request with a document assessed Openbaar, a document assessed Deels openbaar with a redacted copy, one Deels openbaar without a copy, and one Niet openbaar
 - **AND** the handler has no mount on the folder that holds the case files

@@ -852,6 +852,7 @@ When `wooPublicationStatus` becomes `published`, dossiq SHALL write `resultLink`
 - e2e: `tests/e2e/woo-dossier-shared-with-the-requester.spec.ts` "the link appears after publishing"
 
 #### Scenario: The link goes with a withdrawn publication
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationResultLinkTest.php::testWithdrawnClearsTheLinkEvenWithAUrl (phpunit)
 - **GIVEN** a published Woo case with a `resultLink`
 - **WHEN** the publication is withdrawn
 - **THEN** `resultLink` is empty

@@ -58,6 +58,7 @@ Dossiq SHALL register no cloud federation provider of its own.
 - **THEN** it is refused, because `case` does not declare `federatable`
 
 #### Scenario: a transfer to another instance mints its share
+@e2e exclude covered by tests/Unit/Service/CaseTransferServiceFederationTest.php::testInitiateFederatedTransferMintsReadWriteTransferScopedShare (phpunit)
 
 - **GIVEN** a handler initiates a transfer with a `remoteCloudId`
 - **WHEN** dossiq asks OpenRegister for the transfer-scoped share

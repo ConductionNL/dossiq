@@ -510,6 +510,7 @@ page SHALL show the same card for a source-owned company.
 - **AND** "Delete contact" is not offered
 
 #### Scenario: An instance without integriq
+@e2e exclude covered by tests/Unit/Service/Registry/PartyOwnershipTest.php::testWithoutIntegriqThePartyIsLocal (phpunit)
 
 - **GIVEN** integriq is not installed
 - **WHEN** a handler opens a contact

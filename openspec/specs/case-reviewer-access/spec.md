@@ -139,6 +139,7 @@ answered as `failed`, SHALL NOT undo the write, and SHALL leave the record witho
 - **THEN** the answer SHALL be the refusal `review-pages-unseen`
 
 #### Scenario: A reconcile that cannot run keeps the write
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAReconcileThatCannotRunAfterAWriteIsAnsweredAsFailedAndKeepsTheWrite (phpunit)
 - **GIVEN** a writer that stored two records and a sharing service that throws
 - **WHEN** it calls `reconcileAfterCreate()`
 - **THEN** the answer SHALL be `{status: failed, refused: 2}` and no exception SHALL reach the writer

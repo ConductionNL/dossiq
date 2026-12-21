@@ -168,6 +168,7 @@ problems (400) and unauthenticated access (401).
 - **THEN** the response MUST be HTTP 200 with `lookupStatus = LOOKUP_DEFERRED` in the body
 
 #### Scenario: Missing required query parameters is a 400
+@e2e exclude covered by tests/Unit/Controller/BrkControllerTest.php::testParcelReturns400WhenParamsMissing (phpunit)
 
 - **GIVEN** an authenticated user calls `GET /api/external/brk/parcel` with no
   `kadastraleGemeenteCode`, `sectie`, or `perceelnummer`, OR calls `GET /api/external/woz/value`
