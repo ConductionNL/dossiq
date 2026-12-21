@@ -24,6 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseType;
 
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\ContainerInterface;
+
 /**
  * The same evaluation a rule flow's filter does: the case under `json`.
  *
@@ -42,6 +45,19 @@ class CaseConditionEvaluator {
 	private const EXPRESSIONS = 'OCA\OpenRegister\Service\Flow\FlowExpression';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param ContainerInterface|null $container Resolves OpenRegister's expression service. Null leaves only
+	 *                                           the static method of an OpenRegister from before the service.
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
+	 */
+	public function __construct(
+		private readonly ?ContainerInterface $container = null,
+	) {
+	}//end __construct()
+
+	/**
 	 * Whether the condition holds for the case.
 	 *
 	 * @param array<string, mixed> $condition The JSONLogic expression, as RuleConditionLogic writes it.
@@ -56,10 +72,33 @@ class CaseConditionEvaluator {
 			return null;
 		}
 
-		// The method isTrue() is an instance method on current OpenRegister, was static
-		// before; calling it on an instance works for both.
-		$expressions = self::EXPRESSIONS;
+		$isTrue = $this->isTrue();
+		if ($isTrue === null) {
+			return null;
+		}
 
-		return (bool)(new $expressions())->isTrue($condition, ['json' => $case]);
+		return (bool)call_user_func($isTrue, $condition, ['json' => $case]);
 	}//end holds()
+
+	/**
+	 * OpenRegister's `isTrue`: on the service from the container, or the static method of an older OpenRegister.
+	 *
+	 * @return callable|null The callable, or null when neither is reachable.
+	 */
+	private function isTrue(): ?callable {
+		if ($this->container !== null) {
+			try {
+				return [$this->container->get(self::EXPRESSIONS), 'isTrue'];
+			} catch (ContainerExceptionInterface) {
+				return null;
+			}
+		}
+
+		// Since PHP 8 an instance method is not callable as a static pair.
+		$legacy = [self::EXPRESSIONS, 'isTrue'];
+		return match (is_callable($legacy)) {
+			true => $legacy,
+			false => null,
+		};
+	}//end isTrue()
 }//end class
