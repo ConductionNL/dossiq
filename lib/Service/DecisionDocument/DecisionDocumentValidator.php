@@ -65,6 +65,23 @@ class DecisionDocumentValidator {
 	 * @spec openspec/specs/decision-document/spec.md
 	 */
 	public function problems(DecisionDocumentDefinition $definition, array $document): array {
+		return array_merge(
+			$this->fieldProblems(definition: $definition, document: $document),
+			$this->ruleProblems(definition: $definition, document: $document)
+		);
+	}//end problems()
+
+	/**
+	 * The required-field and remedy-clause problems of a document.
+	 *
+	 * @param DecisionDocumentDefinition $definition The kind's definition.
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return array<int, array{field: string, rule: string, message: string}> The problems.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	private function fieldProblems(DecisionDocumentDefinition $definition, array $document): array {
 		$problems = [];
 		foreach ($definition->requiredFields as $field) {
 			if ($this->isEmpty(value: ($document[$field] ?? null)) === true) {
@@ -76,6 +93,21 @@ class DecisionDocumentValidator {
 			$problems[] = ['field' => 'remedyClause', 'rule' => 'remedy-clause-required', 'message' => 'The decision must state how to object or appeal.'];
 		}
 
+		return $problems;
+	}//end fieldProblems()
+
+	/**
+	 * The problems of the kind's declared rules that do not hold.
+	 *
+	 * @param DecisionDocumentDefinition $definition The kind's definition.
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return array<int, array{field: string, rule: string, message: string}> The problems.
+	 *
+	 * @spec openspec/specs/decision-document/spec.md
+	 */
+	private function ruleProblems(DecisionDocumentDefinition $definition, array $document): array {
+		$problems = [];
 		foreach ($definition->rules as $rule) {
 			$holds = $this->holds(rule: $rule, document: $document, library: $definition->conditions);
 			if ($holds === true) {
@@ -91,7 +123,7 @@ class DecisionDocumentValidator {
 		}
 
 		return $problems;
-	}//end problems()
+	}//end ruleProblems()
 
 	/**
 	 * Whether a rule holds, or null when it cannot be evaluated.

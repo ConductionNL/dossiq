@@ -541,23 +541,35 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	private function substituteVariables(string $template, array $data, string $escaping): string {
 		return preg_replace_callback(
 			'/\{\{(\w+)\}\}/',
-			static function (array $matches) use ($data, $escaping): string {
-				$key = $matches[1];
-				if (isset($data[$key]) === true && is_scalar($data[$key]) === true) {
-					$value = (string)$data[$key];
-					if ($escaping === self::ESCAPE_HTML) {
-						return htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-					}
-
-					return $value;
-				}
-
-				return $matches[0];
-				// Leave unresolved variables as-is.
-			},
+			fn (array $matches): string => $this->resolveVariable(match: $matches, data: $data, escaping: $escaping),
 			$template,
 		) ?? $template;
 	}//end substituteVariables()
+
+	/**
+	 * The replacement for one {{variable}} match; unresolved variables stay as written.
+	 *
+	 * @param array<int, string> $match The regex match
+	 * @param array<string, mixed> $data Available data for resolution
+	 * @param string $escaping One of self::ESCAPE_HTML or self::ESCAPE_NONE
+	 *
+	 * @return string The replacement
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function resolveVariable(array $match, array $data, string $escaping): string {
+		$key = $match[1];
+		if (isset($data[$key]) === false || is_scalar($data[$key]) === false) {
+			return $match[0];
+		}
+
+		$value = (string)$data[$key];
+		if ($escaping === self::ESCAPE_HTML) {
+			return htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		}
+
+		return $value;
+	}//end resolveVariable()
 
 	/**
 	 * Find unresolved variables in a template string.
