@@ -148,12 +148,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 * @return array<string, mixed>
 	 */
 	private function context(ProcessingTimeRun $run, array $scoped): array {
-		$completed = array_values(
-			array_filter(
-				$scoped,
-				static fn (array $record): bool => $record['isFinal'] === true && $record['endDate'] !== null
-			)
-		);
+		$completed = array_values(array_filter($scoped, static fn (array $record): bool => $record['isFinal'] === true && $record['endDate'] !== null));
 
 		return [
 			'today'     => $run->today,
@@ -198,27 +193,49 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		return match ($name) {
 			'sla' => $this->slaBlock(context: $context),
 			'distribution' => $this->distributionBlock(context: $context),
-			'trend' => [
-				'trend' => $this->steps->calculator->monthlyTrend(
-					completed: $context['completed'],
-					types: $context['types'],
-					months: $context['months'],
-					today: $context['today'],
-				),
-			],
+			'trend' => $this->trendBlock(context: $context),
 			'throughput' => ['throughput' => $this->steps->calculator->weeklyThroughput(completed: $context['inPeriod'])],
-			'atRisk' => ['atRisk' => $this->labelAtRisk(rows: $this->steps->rows->atRisk(
-				open: $context['open'],
-				types: $context['types'],
-				threshold: $context['threshold'],
-				today: $context['today'],
-			))],
+			'atRisk' => $this->atRiskBlock(context: $context),
 			default => ['breakdown' => $this->labelBreakdown(rows: $this->steps->rows->performance(
 				completed: $context['inPeriod'],
 				types: $context['types'],
 			))],
 		};
 	}//end block()
+
+	/**
+	 * The trend block: completed cases per month over the period's months.
+	 *
+	 * @param array<string, mixed> $context The shared report context.
+	 *
+	 * @return array<string, mixed> `{trend}`.
+	 */
+	private function trendBlock(array $context): array {
+		return [
+			'trend' => $this->steps->calculator->monthlyTrend(
+				completed: $context['completed'],
+				types: $context['types'],
+				months: $context['months'],
+				today: $context['today'],
+			),
+		];
+	}//end trendBlock()
+
+	/**
+	 * The at-risk block: open cases near or past their target, labelled.
+	 *
+	 * @param array<string, mixed> $context The shared report context.
+	 *
+	 * @return array<string, mixed> `{atRisk}`.
+	 */
+	private function atRiskBlock(array $context): array {
+		return ['atRisk' => $this->labelAtRisk(rows: $this->steps->rows->atRisk(
+			open: $context['open'],
+			types: $context['types'],
+			threshold: $context['threshold'],
+			today: $context['today'],
+		))];
+	}//end atRiskBlock()
 
 	/**
 	 * The compliance block: per-type rows that hold a completed record.
@@ -242,10 +259,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 */
 	private function distributionBlock(array $context): array {
 		$histogram = $this->steps->calculator->distribution(completed: $context['inPeriod'], types: $context['types']);
-		$bins      = $histogram['bins'];
-		if (array_sum(array_column($bins, 'count')) === 0) {
-			$bins = [];
-		}
+		$bins      = (array_sum(array_column($histogram['bins'], 'count')) === 0) ? [] : $histogram['bins'];
 
 		$target = null;
 		if ($histogram['slaTargetDays'] !== null) {
@@ -276,22 +290,32 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		];
 
 		foreach ($rows as $index => $row) {
-			$remaining = (int)$row['remainingDays'];
-			$label     = $this->l10n->n('%n day remaining', '%n days remaining', $remaining);
-			if ($remaining < 0) {
-				$label = $this->l10n->n('%n day late', '%n days late', abs($remaining));
-			}
-
-			if ($remaining === 0) {
-				$label = $this->l10n->t('Due today');
-			}
-
 			$rows[$index]['severityLabel']  = $severities[$row['severity']];
-			$rows[$index]['remainingLabel'] = $label;
+			$rows[$index]['remainingLabel'] = $this->remainingLabel(remaining: (int)$row['remainingDays']);
 		}
 
 		return $rows;
 	}//end labelAtRisk()
+
+	/**
+	 * The days left on an open case in words: remaining, due today, or late.
+	 *
+	 * @param int $remaining Days left; negative when late.
+	 *
+	 * @return string The label.
+	 */
+	private function remainingLabel(int $remaining): string {
+		$label = $this->l10n->n('%n day remaining', '%n days remaining', $remaining);
+		if ($remaining < 0) {
+			$label = $this->l10n->n('%n day late', '%n days late', abs($remaining));
+		}
+
+		if ($remaining === 0) {
+			$label = $this->l10n->t('Due today');
+		}
+
+		return $label;
+	}//end remainingLabel()
 
 	/**
 	 * Add the status word to breakdown rows, so the status dot is not the only
@@ -331,23 +355,35 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 				continue;
 			}
 
-			$name = $this->text->textOf(value: ($row['title'] ?? null));
-			if ($name === '') {
-				$name = $this->text->textOr(value: ($row['name'] ?? null), fallback: $this->l10n->t('Unknown'));
-			}
-
-			$types[$typeId] = [
-				'id'         => $typeId,
-				'slug'       => (string)($row['slug'] ?? ''),
-				'keys'       => $this->typeKeys(row: $row),
-				'family'     => $this->typeFamily(row: $row, typeId: $typeId),
-				'name'       => $name,
-				'targetDays' => $this->steps->calculator->durationToDays(duration: ($row['processingDeadline'] ?? null)),
-			];
-		}//end foreach
+			$types[$typeId] = $this->typeEntry(row: $row, typeId: $typeId);
+		}
 
 		return $types;
 	}//end prepareTypes()
+
+	/**
+	 * One case type as the report keys it: ids, family, display name and target.
+	 *
+	 * @param array<string, mixed> $row    The case type row.
+	 * @param string               $typeId Its id.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function typeEntry(array $row, string $typeId): array {
+		$name = $this->text->textOf(value: ($row['title'] ?? null));
+		if ($name === '') {
+			$name = $this->text->textOr(value: ($row['name'] ?? null), fallback: $this->l10n->t('Unknown'));
+		}
+
+		return [
+			'id'         => $typeId,
+			'slug'       => (string)($row['slug'] ?? ''),
+			'keys'       => $this->typeKeys(row: $row),
+			'family'     => $this->typeFamily(row: $row, typeId: $typeId),
+			'name'       => $name,
+			'targetDays' => $this->steps->calculator->durationToDays(duration: ($row['processingDeadline'] ?? null)),
+		];
+	}//end typeEntry()
 
 	/**
 	 * The id of the record type a filter names by id or slug.
@@ -392,12 +428,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 			return [$key];
 		}
 
-		$ids = [];
-		foreach ($types as $typeId => $type) {
-			if (in_array($key, $type['keys'], true) === true) {
-				$ids[] = (string)$typeId;
-			}
-		}
+		$ids = array_map('strval', array_keys(array_filter($types, static fn (array $type): bool => in_array($key, $type['keys'], true))));
 
 		if ($ids === []) {
 			return [$key];
