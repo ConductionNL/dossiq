@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Email;
 
+use Generator;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
 use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
@@ -115,28 +116,55 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 */
 	public function processBatch(array $rows, int $accountId, string $mailbox): array {
 		$counts = [];
-		foreach ($rows as $row) {
-			if ($this->log->findMailEntry(accountId: $accountId, mailbox: $mailbox, uid: (int)($row['uid'] ?? 0)) !== null) {
-				continue;
-			}
-
+		foreach ($this->unlogged(rows: $rows, accountId: $accountId, mailbox: $mailbox) as $row) {
 			try {
-				$outcome = $this->process(
-					message: $this->hydrate(row: $row, accountId: $accountId, mailbox: $mailbox)
-				);
+				$outcome = $this->process(message: $this->hydrate(row: $row, accountId: $accountId, mailbox: $mailbox));
 			} catch (Throwable $e) {
-				$this->logger->error(
-					'Dossiq: intake failed on one message and the rest of the batch continues',
-					['error' => $e->getMessage()]
-				);
+				$this->logFailedMessage(error: $e);
 				continue;
 			}
 
 			$counts[$outcome] = (($counts[$outcome] ?? 0) + 1);
-		}//end foreach
+		}
 
 		return $counts;
 	}//end processBatch()
+
+	/**
+	 * The rows no earlier sweep logged yet, in their order.
+	 *
+	 * @param array<int, array<string, mixed>> $rows      The message rows.
+	 * @param integer                          $accountId The account they came from.
+	 * @param string                           $mailbox   The folder they sit in.
+	 *
+	 * Lazy on purpose: each row is checked only after the one before it went through the path, so a uid that
+	 * appears twice in one batch is logged once.
+	 *
+	 * @return Generator<int, array<string, mixed>> The rows still to take through the path.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function unlogged(array $rows, int $accountId, string $mailbox): Generator {
+		foreach ($rows as $row) {
+			if ($this->log->findMailEntry(accountId: $accountId, mailbox: $mailbox, uid: (int)($row['uid'] ?? 0)) === null) {
+				yield $row;
+			}
+		}
+	}//end unlogged()
+
+	/**
+	 * Say that one message failed; the rest of the batch continues.
+	 *
+	 * @param Throwable $error What the path threw.
+	 *
+	 * @return void
+	 */
+	private function logFailedMessage(Throwable $error): void {
+		$this->logger->error(
+			'Dossiq: intake failed on one message and the rest of the batch continues',
+			['error' => $error->getMessage()]
+		);
+	}//end logFailedMessage()
 
 	/**
 	 * Take one message through the whole path.
@@ -380,18 +408,30 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		}
 
 		$this->archiveOnCase(message: $message, onCase: $onCase);
+		$this->logFiledOnCase(screened: $screened, reason: $reason, onCase: $onCase);
 
+		return IntakeLog::OUTCOME_CASE;
+	}//end fileScreened()
+
+	/**
+	 * Write the intake log line of a message filed on a case.
+	 *
+	 * @param ScreenedMessage $screened The message, the pipeline's verdict and the four authentication results.
+	 * @param string          $reason   Why it went to this case.
+	 * @param string          $onCase   The case it was filed on.
+	 *
+	 * @return void
+	 */
+	private function logFiledOnCase(ScreenedMessage $screened, string $reason, string $onCase): void {
 		$this->log->record(
-			message: $message,
+			message: $screened->message,
 			verdict: $screened->verdict,
 			results: $screened->results,
 			outcome: IntakeLog::OUTCOME_CASE,
 			reason: $reason,
 			caseId: $onCase
 		);
-
-		return IntakeLog::OUTCOME_CASE;
-	}//end fileScreened()
+	}//end logFiledOnCase()
 
 	/**
 	 * The case to file on and the reason, falling back to the fallback case type.
@@ -587,11 +627,24 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 			return '';
 		}
 
+		return self::caseTypeIdOf(record: $record);
+	}//end caseTypeOf()
+
+	/**
+	 * The case type id a case record carries, whether it holds the id or the expanded type.
+	 *
+	 * @param array<string, mixed> $record The case record.
+	 *
+	 * @return string The case type id, or ''.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private static function caseTypeIdOf(array $record): string {
 		$caseType = ($record['caseType'] ?? '');
 		if (is_array($caseType) === true) {
 			return (string)($caseType['id'] ?? '');
 		}
 
 		return (string)$caseType;
-	}//end caseTypeOf()
+	}//end caseTypeIdOf()
 }//end class

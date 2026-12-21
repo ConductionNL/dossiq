@@ -154,12 +154,7 @@ class MessageThreadReader {
 	 * @return array<string, string> Lower-cased header name to its value.
 	 */
 	private function headerFields(string $block): array {
-		$end = preg_match('/\r?\n\r?\n/', $block, $match, PREG_OFFSET_CAPTURE);
-		if ($end === 1) {
-			$block = substr($block, 0, $match[0][1]);
-		}
-
-		$unfolded = preg_replace('/\r?\n[ \t]+/', ' ', $block);
+		$unfolded = preg_replace('/\r?\n[ \t]+/', ' ', self::headerBlock(block: $block));
 		$fields = [];
 		foreach (preg_split('/\r?\n/', (string)$unfolded) as $line) {
 			if (preg_match('/^([!-9;-~]+):[ \t]*(.*)$/', $line, $parts) !== 1) {
@@ -174,6 +169,21 @@ class MessageThreadReader {
 
 		return $fields;
 	}//end headerFields()
+
+	/**
+	 * The text up to the first empty line: the header block without any body.
+	 *
+	 * @param string $block The text, from the first header line on.
+	 *
+	 * @return string The header block.
+	 */
+	private static function headerBlock(string $block): string {
+		if (preg_match('/\r?\n\r?\n/', $block, $match, PREG_OFFSET_CAPTURE) === 1) {
+			return substr($block, 0, $match[0][1]);
+		}
+
+		return $block;
+	}//end headerBlock()
 
 	/**
 	 * The message ids in a header value, without angle brackets, in order, each once.

@@ -114,22 +114,40 @@ class ConnectedMailFiling {
 			return ['filed' => false, 'files' => 0, 'reason' => 'not a mail reference'];
 		}
 
+		$message = $this->readMessage(caseId: $caseId, reference: $reference, userId: $userId, ids: $ids);
+		if (is_string($message) === true) {
+			return ['filed' => false, 'files' => 0, 'reason' => $message];
+		}
+
+		return ['filed' => true, 'files' => $this->storeFiles(caseId: $caseId, message: $message), 'reason' => ''];
+	}//end fileOnCase()
+
+	/**
+	 * Read the connected mail as the person who connected it, or say why it cannot be filed.
+	 *
+	 * @param string $caseId    The case uuid, for the log line.
+	 * @param string $reference The linked mail id, already known to parse.
+	 * @param string $userId    The person who connected it.
+	 * @param int[]  $ids       The account id and message id the reference names.
+	 *
+	 * @return array<string, mixed>|string The message, or the reason it is not filed.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private function readMessage(string $caseId, string $reference, string $userId, array $ids): array|string {
+		[$accountId, $messageId] = $ids;
 		try {
-			$message = $this->mail->connectedMessage(userId: $userId, accountId: $ids[0], messageId: $ids[1]);
+			$message = $this->mail->connectedMessage(userId: $userId, accountId: $accountId, messageId: $messageId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: a connected mail could not be read from Mail, so it is not filed',
 				['case' => $caseId, 'mail' => $reference, 'error' => $e->getMessage()]
 			);
-			return ['filed' => false, 'files' => 0, 'reason' => 'Mail could not read the message'];
+			return 'Mail could not read the message';
 		}
 
-		if ($message === null) {
-			return ['filed' => false, 'files' => 0, 'reason' => 'the message is not readable as the person who connected it'];
-		}
-
-		return ['filed' => true, 'files' => $this->storeFiles(caseId: $caseId, message: $message), 'reason' => ''];
-	}//end fileOnCase()
+		return $message ?? 'the message is not readable as the person who connected it';
+	}//end readMessage()
 
 	/**
 	 * Write the message and its attachments as incoming documents of the case.
@@ -234,17 +252,13 @@ class ConnectedMailFiling {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function messageFile(array $message): array {
-		$name  = self::fileName(name: $message['subject'], fallback: 'mail', extension: 'eml');
-		$title = $message['subject'];
-		if ($title === '') {
-			$title = $name;
-		}
+		$name = self::fileName(name: $message['subject'], fallback: 'mail', extension: 'eml');
 
 		return [
 			$name,
 			$message['source'],
 			[
-				'title' => $title,
+				'title' => self::orElse(value: $message['subject'], fallback: $name),
 				'format' => 'message/rfc822',
 				'description' => $message['from'],
 				'informatieobjecttype' => $this->type(name: self::MESSAGE_TYPE),
@@ -264,23 +278,37 @@ class ConnectedMailFiling {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function attachmentFile(array $attachment, int $index, string $subject): array {
-		$name   = self::fileName(name: $attachment['name'], fallback: 'attachment-' . ($index + 1), extension: '');
-		$format = $attachment['mimeType'];
-		if ($format === '') {
-			$format = 'application/octet-stream';
-		}
+		$name = self::fileName(name: $attachment['name'], fallback: 'attachment-' . ($index + 1), extension: '');
 
 		return [
 			$name,
 			$attachment['content'],
 			[
 				'title' => $name,
-				'format' => $format,
+				'format' => self::orElse(value: $attachment['mimeType'], fallback: 'application/octet-stream'),
 				'description' => $subject,
 				'informatieobjecttype' => $this->type(name: self::ATTACHMENT_TYPE),
 			],
 		];
 	}//end attachmentFile()
+
+	/**
+	 * The value, or the fallback when the value is empty.
+	 *
+	 * @param string $value    The value.
+	 * @param string $fallback What an empty value reads as.
+	 *
+	 * @return string The value or the fallback.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	private static function orElse(string $value, string $fallback): string {
+		if ($value === '') {
+			return $fallback;
+		}
+
+		return $value;
+	}//end orElse()
 
 	/**
 	 * The catalogue row of a document type name, or the name when the catalogue has none.
