@@ -179,6 +179,7 @@ A Woo request that carries a requester name SHALL write that name as the case's 
 - **THEN** Requester reads "Sanne de Vries"
 
 #### Scenario: A request portaliq writes straight into the case names its requester
+@e2e exclude covered by tests/Unit/Service/Intake/CaseTypeIntakeTest.php::testAReceivedRequestIsCompleted (phpunit)
 - **GIVEN** the Woo case type's `portalIntake.requesterName` is `verzoekerNaam`
 - **WHEN** portaliq creates a case whose answers carry `verzoekerNaam` "Sanne de Vries" and no `initiatorDisplayName`
 - **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
@@ -406,6 +407,7 @@ The declaration SHALL:
 - **AND** a later extension on the case SHALL be refused with 409
 
 #### Scenario: Running the import twice changes nothing
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already migrated every request
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0
@@ -422,6 +424,7 @@ The declaration SHALL:
 - **THEN** the case SHALL be in the results
 
 #### Scenario: No opencatalogi, nothing to import
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testWithoutOpencatalogiNothingIsImported and tests/Unit/Command/ImportCaseRecordsCommandTest.php::testAnAbsentSourceAppIsSaidAndExitsZero (phpunit)
 - **GIVEN** opencatalogi is not installed
 - **WHEN** `occ dossiq:case:import-records woo-verzoek` runs
 - **THEN** it SHALL say opencatalogi is not installed, answer zeros, exit 0 and write nothing

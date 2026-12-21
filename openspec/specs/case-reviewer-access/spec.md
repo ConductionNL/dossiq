@@ -195,6 +195,7 @@ finish. Its `status` SHALL be `incomplete`, never `reconciled`, when a case is i
 case type in `unfinished`.
 
 #### Scenario: A non-administrator
+@e2e exclude covered by tests/Unit/Controller/CaseReviewerAccessControllerTest.php::testANonAdminIsRefusedAndNothingRuns (phpunit)
 - **WHEN** a coordinator who is no administrator posts to the route
 - **THEN** the answer SHALL be 403 and nothing SHALL be reconciled
 
@@ -238,26 +239,31 @@ output and as an error in the log, with the counts, up to twenty case ids and th
 REQ-CRA-004.
 
 #### Scenario: A review made by an earlier upgrade
+@e2e exclude covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testTheRegisteredStepGivesAnExistingReviewItsGrantsWithNobodySignedIn (phpunit)
 - **GIVEN** a case with assignee `j.devries`, a batch of `p.bakker` and a review in that batch with no owner and no grant
 - **WHEN** the instance is upgraded with nobody signed in
 - **THEN** `j.devries` and `p.bakker` SHALL read and update the review, and the output SHALL say the counts and the service account it ran as
 - **AND** nobody SHALL be signed in afterwards, and the service account SHALL still not read the review
 
 #### Scenario: No usable service account, while an administrator exists
+@e2e exclude covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testWithoutAUsableServiceAccountTheRegisteredStepRefusesToBorrowAnAdministrator (phpunit)
 - **GIVEN** an enabled administrator `root`, and a background service account that is not chosen, disabled or not in its group
 - **WHEN** the instance is upgraded with nobody signed in
 - **THEN** no grant SHALL be written, nobody SHALL be signed in at any point, and the output SHALL be a warning that no administrator account is used instead
 
 #### Scenario: The upgrade runs twice
+@e2e exclude covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testRunningTheRegisteredStepTwiceChangesNothingTheSecondTime (phpunit)
 - **WHEN** the step runs a second time
 - **THEN** it SHALL add and revoke no grant
 
 #### Scenario: A case that could not be reconciled
+@e2e exclude covered by tests/Unit/Service/Access/CaseRecordGrantsBackfillTest.php::testACaseThatThrowsIsNamedAndTheWalkGoesOn and tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testAnUnfinishedRunIsAWarningAndAnErrorNeverASuccess (phpunit)
 - **GIVEN** a case whose reconcile throws
 - **WHEN** the step runs
 - **THEN** the other cases SHALL still be reconciled, and the output SHALL be a warning that names the case, never a success
 
 #### Scenario: The case types could not be read
+@e2e exclude covered by tests/Unit/Service/Access/CaseRecordGrantsBackfillTest.php::testACaseTypeReadThatFailsIsNotARunOverNoCases and tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testAWalkThatThrowsDoesNotStopTheUpgradeAndIsNotASuccess (phpunit)
 - **GIVEN** a store that fails the read of the case types
 - **WHEN** the step runs
 - **THEN** the output SHALL be a warning that the reconcile did not finish, never "0 cases reconciled", and the session SHALL be put back

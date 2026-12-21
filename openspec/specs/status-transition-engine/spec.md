@@ -138,6 +138,7 @@ page.
 - **THEN** the Tasks pane SHALL show the two tasks
 
 #### Scenario: A status without a list creates nothing
+@e2e exclude covered by tests/Unit/Service/Transitions/StatusChecklistTest.php::testAnAbsentOrEmptyListYieldsNothing and tests/Unit/Lifecycle/CaseMoveAftermathTest.php::testAStatusWithoutAListStillRunsTheTransitionsOwnActions (phpunit)
 
 - **GIVEN** a status whose `checklist` is empty or absent
 - **WHEN** a case enters it

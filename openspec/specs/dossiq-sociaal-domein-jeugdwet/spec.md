@@ -298,6 +298,7 @@ intervention by id SHALL also need the right to change that record's case. A pla
 - **AND** nothing is written
 
 #### Scenario: Another family's goal named by id
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveGoalCannotRewriteAGoalOfAnotherCase (phpunit)
 
 - **GIVEN** a user who may change case A but not case B
 - **WHEN** they save a goal on case A's plan with the `id` of a goal on case B's plan

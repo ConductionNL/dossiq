@@ -885,6 +885,7 @@ SHALL show each with present or missing, read live. `composer.json`,
 declaration, proven by a unit test.
 
 #### Scenario: A missing extension is named
+@e2e exclude covered by tests/Unit/PrerequisitesTest.php::testAMissingExtensionIsNamed (phpunit)
 
 - **GIVEN** `ext-zip` is absent
 - **WHEN** the admin opens the dossiq settings section
@@ -1084,6 +1085,7 @@ step SHALL run again on the next repair until none is left.
 **Feature tier**: MVP
 
 #### Scenario: A fresh install has no old schema
+@e2e exclude covered by tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testAFreshInstallShipsNoIntegrationSchema (phpunit)
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
@@ -1091,6 +1093,7 @@ step SHALL run again on the next repair until none is left.
 - **AND** no config key for one SHALL be set
 
 #### Scenario: An upgrade deletes the leftover rows
+@e2e exclude covered by tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testEveryRowGoesAndTheKeyIsDropped and tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testARowThatStaysKeepsTheStepOpen (phpunit)
 
 - **GIVEN** an instance upgraded from a version that held the old connection-status rows
 - **WHEN** the repair step runs

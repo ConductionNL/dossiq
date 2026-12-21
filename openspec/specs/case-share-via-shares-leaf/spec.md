@@ -99,6 +99,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** dossiq SHALL report the refusal rather than reporting a revoke that did not happen
 
 #### Scenario: A share over a case the caller cannot open is refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareActingUserTest.php::testShareRefusesACallerWhoForgesAnAuthorisedOwner (phpunit)
 
 - **GIVEN** a user who is not assigned to the case
 - **WHEN** they ask for a share on it

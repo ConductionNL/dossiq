@@ -175,11 +175,13 @@ that a stopping rule is declared before review. A case without a declared rule S
 stopping rule was declared, and SHALL never record one as met.
 
 #### Scenario: Declared in advance
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleIsDeclaredBeforeReview (phpunit)
 - **GIVEN** a case with no document marked yet
 - **WHEN** the handler declares target recall 0.80 at confidence 0.95
 - **THEN** the rule SHALL be stored with the handler and the time
 
 #### Scenario: Not changeable once review started
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleCannotChangeOnceReviewStarted and tests/Unit/Listener/StoppingRuleGuardTest.php::testARuleCannotChangeOnceReviewStarted (phpunit)
 - **GIVEN** a declared rule and one document marked in scope
 - **WHEN** the handler tries to lower the target to 0.70
 - **THEN** the change SHALL be refused and the rule SHALL stay 0.80
@@ -225,6 +227,7 @@ saying the stopping rule was met with those numbers. An estimate below the targe
 nothing and the case SHALL show the gap. A rule SHALL be recorded as met at most once per sample.
 
 #### Scenario: Met
+@e2e exclude covered by tests/Unit/Review/StoppingRuleMetTest.php::testMeetingTheRuleIsRecorded (phpunit)
 - **GIVEN** a rule of 0.80 at 0.95 and the first scenario's sample
 - **WHEN** the estimate is computed
 - **THEN** a `dossiq.review.stopping-rule-met` entry SHALL exist with lower bound 0.8892 and target 0.80, and the timeline SHALL say the stopping rule was met

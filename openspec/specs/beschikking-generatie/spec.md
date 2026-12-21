@@ -392,6 +392,7 @@ declaration SHALL warn, naming the case type.
 - **AND** the other's SHALL be unchanged
 
 #### Scenario: a missing declaration is warned about
+@e2e exclude covered by tests/Unit/Service/RemedyClauseDeclarationTest.php::testTheWarningIsTranslatedWithTheTitleFilledIn (phpunit)
 
 - **GIVEN** a case type whose decisions declare no remedy
 - **WHEN** it is published

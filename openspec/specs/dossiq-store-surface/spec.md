@@ -82,6 +82,7 @@ accepting data.
 - **AND** the result MUST report that component as installed
 
 #### Scenario: A record component is refused
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testARecordComponentIsRefusedAndNothingIsWritten (phpunit)
 
 - **GIVEN** a marketplace item carrying one `case` component
 - **WHEN** it is installed
@@ -137,6 +138,7 @@ against, which is an administrative act even though browsing is not.
 - **THEN** the response status MUST be 401
 
 #### Scenario: Install is admin-guarded
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testInstallIsAdminGuarded (phpunit)
 
 - **GIVEN** `StoreController::install()`
 - **THEN** it MUST declare an administrator authorization attribute
