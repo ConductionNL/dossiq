@@ -136,10 +136,7 @@ class CaseStateFieldRuleProjector {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function statesOf(string $caseTypeId): array {
-		$statusTypes = $this->store->rowsOfType(
-			schemaKey: 'status_type_schema',
-			caseTypeId: $caseTypeId
-		);
+		$statusTypes = $this->store->rowsOfType(schemaKey: 'status_type_schema', caseTypeId: $caseTypeId);
 
 		$requiredByStatus = $this->requiredByStatus(caseTypeId: $caseTypeId);
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);
@@ -173,10 +170,8 @@ class CaseStateFieldRuleProjector {
 			return $states;
 		}
 
-		$fields = $this->stateFields(
-			statusType: $statusType,
-			state: ['key' => $stateKey, 'required' => ($source['requiredByStatus'][$stateKey] ?? []), 'caseType' => $source['caseType']]
-		);
+		$state = ['key' => $stateKey, 'required' => ($source['requiredByStatus'][$stateKey] ?? []), 'caseType' => $source['caseType']];
+		$fields = $this->stateFields(statusType: $statusType, state: $state);
 		if ($fields === []) {
 			return $states;
 		}
@@ -226,11 +221,7 @@ class CaseStateFieldRuleProjector {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function publish(string $caseTypeId): bool {
-		if ($caseTypeId === '') {
-			return false;
-		}
-
-		$schema = $this->liveCaseSchema();
+		$schema = $this->liveSchemaFor(caseTypeId: $caseTypeId);
 		if ($schema === null) {
 			return false;
 		}
@@ -238,14 +229,7 @@ class CaseStateFieldRuleProjector {
 		$configuration = $this->configurationOf(schema: $schema);
 		$lifecycle = $this->lifecycleOf(configuration: $configuration);
 
-		$updated = $this->withStates(
-			lifecycle: $lifecycle,
-			states: $this->mergeStates(
-				live: $this->statesIn(lifecycle: $lifecycle),
-				own: $this->statesOf(caseTypeId: $caseTypeId),
-				ownKeys: $this->stateKeysOf(caseTypeId: $caseTypeId)
-			)
-		);
+		$updated = $this->updatedLifecycle(lifecycle: $lifecycle, caseTypeId: $caseTypeId);
 
 		// Comparing the whole block rather than the states alone is what makes
 		// this idempotent in both directions: a case type that declared nothing
@@ -259,6 +243,59 @@ class CaseStateFieldRuleProjector {
 
 		return $this->write(schema: $schema, publish: ['configuration' => $configuration, 'caseTypeId' => $caseTypeId]);
 	}//end publish()
+
+	/**
+	 * The live case schema, or null when there is no case type to publish or no schema.
+	 *
+	 * @param string $caseTypeId The case type UUID.
+	 *
+	 * @return object|null The schema entity.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function liveSchemaFor(string $caseTypeId): ?object {
+		if ($caseTypeId === '') {
+			return null;
+		}
+
+		return $this->liveCaseSchema();
+	}//end liveSchemaFor()
+
+	/**
+	 * The lifecycle block with this case type's own states brought up to date.
+	 *
+	 * @param array<string, mixed> $lifecycle  The lifecycle block as it is on the schema.
+	 * @param string               $caseTypeId The case type UUID.
+	 *
+	 * @return array<string, mixed> The lifecycle block to publish.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function updatedLifecycle(array $lifecycle, string $caseTypeId): array {
+		$states = $this->mergeStates(
+			live: $this->statesIn(lifecycle: $lifecycle),
+			own: $this->statesOf(caseTypeId: $caseTypeId),
+			ownKeys: $this->stateKeysOf(caseTypeId: $caseTypeId)
+		);
+
+		return $this->withStates(lifecycle: $lifecycle, states: $states);
+	}//end updatedLifecycle()
+
+	/**
+	 * The field names a status block already requires through its own rule.
+	 *
+	 * @param array<string, array<int, array<string, mixed>>> $fields The status's own block.
+	 *
+	 * @return array<int, string> The names.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function declaredRequired(array $fields): array {
+		$entries = ($fields[StatusFieldRuleDeclaration::RULE_REQUIRED] ?? []);
+		$names = array_map(static fn (array $entry): array => array_map('strval', (array)($entry['fields'] ?? [])), $entries);
+
+		return array_merge([], ...$names);
+	}//end declaredRequired()
 
 	/**
 	 * The lifecycle block of one schema configuration, always as an array.
@@ -335,10 +372,7 @@ class CaseStateFieldRuleProjector {
 		try {
 			$schemaMapper = $this->container->get('OCA\OpenRegister\Db\SchemaMapper');
 		} catch (Throwable $e) {
-			$this->logger->info(
-				'Dossiq: no OpenRegister SchemaMapper, so per-status field rules were not published',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->info('Dossiq: no OpenRegister SchemaMapper, so per-status field rules were not published', ['exception' => $e->getMessage()]);
 			return null;
 		}
 
@@ -393,10 +427,8 @@ class CaseStateFieldRuleProjector {
 			$schema->setConfiguration($publish['configuration']);
 			$this->schemaMapper->update($schema);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: could not publish per-status field rules onto the case schema',
-				['caseType' => $publish['caseTypeId'], 'exception' => $e->getMessage()]
-			);
+			$failure = ['caseType' => $publish['caseTypeId'], 'exception' => $e->getMessage()];
+			$this->logger->error('Dossiq: could not publish per-status field rules onto the case schema', $failure);
 			return false;
 		}
 
@@ -491,10 +523,7 @@ class CaseStateFieldRuleProjector {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function requiredByStatus(string $caseTypeId): array {
-		$properties = $this->store->rowsOfType(
-			schemaKey: 'property_definition_schema',
-			caseTypeId: $caseTypeId
-		);
+		$properties = $this->store->rowsOfType(schemaKey: 'property_definition_schema', caseTypeId: $caseTypeId);
 
 		$required = [];
 		foreach ($properties as $property) {
@@ -533,13 +562,7 @@ class CaseStateFieldRuleProjector {
 			return $fields;
 		}
 
-		$declared = [];
-		foreach (($fields[StatusFieldRuleDeclaration::RULE_REQUIRED] ?? []) as $entry) {
-			foreach (($entry['fields'] ?? []) as $name) {
-				$declared[] = (string)$name;
-			}
-		}
-
+		$declared = $this->declaredRequired(fields: $fields);
 		foreach ($required as $name) {
 			if (in_array($name, $declared, true) === true) {
 				continue;
