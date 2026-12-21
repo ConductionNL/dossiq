@@ -291,7 +291,7 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 
 		// A handler that cannot be read is left out: a reader too few is visible, a stale one is a leak.
 		try {
-			$handlers = $this->assigneesOf(caseIds: $this->caseIds->caseIdsOf(recordId: $documentId));
+			$handlers = $this->assigneesOf(joined: $this->caseIds->caseIdsOf(recordId: $documentId));
 		} catch (Throwable $e) {
 			$handlers = [];
 		}
@@ -302,13 +302,13 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 	/**
 	 * The assignees of the cases, each once, in order.
 	 *
-	 * @param list<string> $caseIds The cases.
+	 * @param list<string> $joined The cases the document is joined to.
 	 *
 	 * @return list<string> Their uids.
 	 */
-	private function assigneesOf(array $caseIds): array {
+	private function assigneesOf(array $joined): array {
 		$handlers = [];
-		foreach ($caseIds as $caseId) {
+		foreach ($joined as $caseId) {
 			$assignee = trim((string)($this->store->findCase(caseId: $caseId)['assignee'] ?? ''));
 			if ($assignee !== '' && in_array($assignee, $handlers, true) === false) {
 				$handlers[] = $assignee;
