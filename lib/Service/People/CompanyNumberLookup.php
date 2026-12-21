@@ -92,7 +92,7 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 			return ['results' => []];
 		}
 
-		$known = $this->knownCompanies(objectService: $objectService, register: $register, kvkNumber: $kvkNumber);
+		$known = $this->knownCompanies(where: ['objectService' => $objectService, 'register' => $register], kvkNumber: $kvkNumber);
 		if ($known !== []) {
 			return ['results' => $known];
 		}
@@ -103,9 +103,8 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	/**
 	 * The companies the register already holds under this KvK number.
 	 *
-	 * @param object $objectService OpenRegister's object service.
-	 * @param string $register      The register.
-	 * @param string $kvkNumber     The KvK number.
+	 * @param array{objectService: object, register: string} $where     OpenRegister's object service, and the register.
+	 * @param string                                         $kvkNumber The KvK number.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -113,10 +112,9 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
  * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
-	private function knownCompanies(object $objectService, string $register, string $kvkNumber): array {
+	private function knownCompanies(array $where, string $kvkNumber): array {
 		return $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
+			...$where,
 			schema: self::SCHEMA,
 			filters: ['kvkNumber' => $kvkNumber, '_limit' => 5]
 		);
