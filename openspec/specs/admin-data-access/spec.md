@@ -111,6 +111,7 @@ only link to the page.
 - **THEN** the catalogue row says 2 of 7 activities confirmed and the unclassified row says 1 to classify
 
 #### Scenario: a privacy officer who is not the DPO
+@e2e exclude covered by tests/vitest/rolePermissions.spec.js::opens the processing register to the data protection officer only (vitest)
 
 - **GIVEN** a member of dossiq-privacy who is not in OpenRegister's FG group
 - **WHEN** they look for the processing register

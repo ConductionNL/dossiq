@@ -562,12 +562,14 @@ When dossiq's New case dialog, opened from a mail through OpenRegister's Mail pa
 - **THEN** the mail MUST be filed as `mail-<id>.eml`
 
 #### Scenario: Filing fails
+@e2e exclude covered by tests/vitest/mailCreateDialogFiling.spec.js::keeps the case and warns when filing fails (vitest)
 - **GIVEN** the mail cannot be read or the upload is refused
 - **WHEN** the case is created from the mail
 - **THEN** the case MUST stay created and be handed to the panel
 - **AND** the person MUST be told that the mail and its attachments could not be saved on the case
 
 #### Scenario: The dialog is closed without a case
+@e2e exclude covered by tests/vitest/newCaseFromMessageDialog.spec.js::closes without filing when the form is closed without a case (vitest)
 - **GIVEN** dossiq's dialog opened from a mail
 - **WHEN** the person closes it without saving
 - **THEN** nothing MUST be filed
