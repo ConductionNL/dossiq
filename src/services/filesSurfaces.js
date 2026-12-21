@@ -96,33 +96,12 @@ function addStylesheets(parsed, doc) {
 }
 
 /**
- * Add the scripts whose `src` `doc` does not have yet, in the order the server wrote them.
+ * The `src` of every script already in a document.
  *
- * @param {Document} parsed The parsed server page.
- * @param {Document} doc The page to add to.
- * @return {Array<Promise<Event>>} One promise per added script, settled once it loaded or failed.
+ * @param {Document} doc The document.
+ * @return {Set<string>} The sources.
  */
-function addScripts(parsed, doc) {
-	const srcs = loadedSrcs(doc)
-	const loads = []
-	for (const script of parsed.querySelectorAll('script[src]')) {
-		const src = script.getAttribute('src')
-		if (srcs.has(src)) {
-			continue
-		}
-		srcs.add(src)
-		loads.push(appendScript(doc, { src, type: script.getAttribute('type') }))
-	}
-	return loads
-}
-
-/**
- * The addresses of the scripts the page already has.
- *
- * @param {Document} doc The page.
- * @return {Set<string>} The script addresses.
- */
-function loadedSrcs(doc) {
+function scriptSrcs(doc) {
 	return new Set(
 		[...doc.querySelectorAll('script[src]')].map((script) =>
 			script.getAttribute('src'),
@@ -131,16 +110,37 @@ function loadedSrcs(doc) {
 }
 
 /**
+ * Add the scripts whose `src` `doc` does not have yet, in the order the server wrote them.
+ *
+ * @param {Document} parsed The parsed server page.
+ * @param {Document} doc The page to add to.
+ * @return {Array<Promise<Event>>} One promise per added script, settled once it loaded or failed.
+ */
+function addScripts(parsed, doc) {
+	const srcs = scriptSrcs(doc)
+	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
+	const loads = []
+	for (const script of parsed.querySelectorAll('script[src]')) {
+		const src = script.getAttribute('src')
+		if (srcs.has(src)) {
+			continue
+		}
+		srcs.add(src)
+		const type = script.getAttribute('type')
+		loads.push(appendScript(doc, { src, type, nonce }))
+	}
+	return loads
+}
+
+/**
  * Append one non-async script to the head and wait for it.
  *
  * @param {Document} doc The page to add to.
- * @param {object} script The script to add.
- * @param {string} script.src The script address.
- * @param {string|null} script.type The script type, when the server gave one.
+ * @param {{src: string, type: string|null, nonce: string}} script The address, the type when the server gave one, and the page's script nonce or ''.
  * @return {Promise<Event>} Settled once the script loaded or failed.
  */
-function appendScript(doc, { src, type }) {
-	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
+function appendScript(doc, script) {
+	const { src, type, nonce } = script
 	const el = doc.createElement('script')
 	if (type) {
 		el.type = type

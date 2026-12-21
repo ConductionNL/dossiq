@@ -263,15 +263,14 @@ class InformationRequestService {
 	 * Record one event of the request on its term instance.
 	 *
 	 * @param InformationRequestRun $run   The request being made.
-	 * @param string                $type  The event type.
-	 * @param array<string, mixed>  $event The event's rationale and the days it moves.
+	 * @param array{type: string, rationale: string, daysImpact: int} $event The event's type, rationale and the days it moves.
 	 *
 	 * @return array<string, mixed>|null The recorded event.
 	 */
-	private function recordEvent(InformationRequestRun $run, string $type, array $event): ?array {
+	private function recordEvent(InformationRequestRun $run, array $event): ?array {
 		return $this->termService->recordEvent(
 			termInstanceId: $run->instanceId,
-			type: $type,
+			type: $event['type'],
 			basis: 'Awb 4:5',
 			rationale: $event['rationale'],
 			daysImpact: $event['daysImpact'],
@@ -322,7 +321,7 @@ class InformationRequestService {
 	 * @return array<string, mixed>|null The recorded event.
 	 */
 	private function recordRequested(InformationRequestRun $run, string $why): ?array {
-		$record = $this->recordEvent(run: $run, type: self::EVENT_REQUESTED, event: ['rationale' => $why, 'daysImpact' => $run->days]);
+		$record = $this->recordEvent(run: $run, event: ['type' => self::EVENT_REQUESTED, 'rationale' => $why, 'daysImpact' => $run->days]);
 
 		$context = ['case' => $run->caseId, 'instance' => $run->instanceId, 'items' => count($run->items)];
 		$this->logger->info('Dossiq term: the applicant was asked and the term was suspended in one act', $context);
@@ -428,7 +427,7 @@ class InformationRequestService {
 	 */
 	private function recordNotSent(InformationRequestRun $run, string $error): ?array {
 		$rationale = 'De aanvraag om aanvulling kon niet worden verzonden, dus de termijn loopt door.';
-		$record = $this->recordEvent(run: $run, type: self::EVENT_FAILED, event: ['rationale' => $rationale, 'daysImpact' => 0]);
+		$record = $this->recordEvent(run: $run, event: ['type' => self::EVENT_FAILED, 'rationale' => $rationale, 'daysImpact' => 0]);
 
 		$context = ['instance' => $run->instanceId, 'error' => $error];
 		$this->logger->warning('Dossiq term: a request for information could not be sent, so the term was NOT suspended', $context);

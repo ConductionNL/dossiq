@@ -160,7 +160,7 @@ class ZtcUrlValidityFilter implements ZtcUrlValidityFilterInterface {
 		}
 
 		try {
-			return $this->isCurrentTarget(targetResource: $targetResource, id: $matches[1], today: $today);
+			return $this->isCurrentTarget(target: ['resource' => $targetResource, 'id' => $matches[1]], today: $today);
 		} catch (\Throwable $e) {
 			// If we can't look up the object, exclude the URL.
 			return false;
@@ -170,15 +170,15 @@ class ZtcUrlValidityFilter implements ZtcUrlValidityFilterInterface {
 	/**
 	 * Whether the referenced object is published and valid today; true when its resource has no mapping.
 	 *
-	 * @param string $targetResource The ZGW resource the schema key maps to
-	 * @param string $id             The referenced object's UUID
-	 * @param string $today          Today as Y-m-d
+	 * @param array{resource: string, id: string} $target The ZGW resource the schema key maps to and the referenced object's UUID
+	 * @param string                              $today  Today as Y-m-d
 	 *
 	 * @return bool True when the URL stays in the list
 	 *
 	 * @throws \Throwable When the object cannot be read
 	 */
-	private function isCurrentTarget(string $targetResource, string $id, string $today): bool {
+	private function isCurrentTarget(array $target, string $today): bool {
+		['resource' => $targetResource, 'id' => $id] = $target;
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $targetResource);
 		if ($mappingConfig === null) {
 			return true;

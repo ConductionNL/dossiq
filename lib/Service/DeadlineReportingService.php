@@ -666,7 +666,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		}
 
 		return array_values(
-			array_filter($rows, static fn (array $row): bool => self::startsWithin(row: $row, from: $from, until: $until))
+			array_filter($rows, static fn (array $row): bool => self::startsWithin(row: $row, period: ['from' => $from, 'until' => $until]))
 		);
 	}//end listInstances()
 
@@ -674,16 +674,15 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * Whether a term instance's start date falls within the bounds.
 	 *
 	 * @param array<string, mixed> $row   The deadline instance.
-	 * @param string               $from  YYYY-MM-DD.
-	 * @param string               $until YYYY-MM-DD.
+	 * @param array{from: string, until: string} $period The first and last day, YYYY-MM-DD.
 	 *
 	 * @return bool True when it starts within them.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
-	private static function startsWithin(array $row, string $from, string $until): bool {
+	private static function startsWithin(array $row, array $period): bool {
 		$start = substr((string)($row['startDate'] ?? ''), 0, 10);
-		return $start !== '' && $start >= $from && $start <= $until;
+		return $start !== '' && $start >= $period['from'] && $start <= $period['until'];
 	}//end startsWithin()
 
 	/**

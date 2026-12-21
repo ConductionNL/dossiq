@@ -67,13 +67,11 @@ function caseIdOf(created, self) {
 /**
  * Whether the register, schema and case id are all present.
  *
- * @param {object} refs The references to check.
- * @param {string|number|null|undefined} refs.register The register reference.
- * @param {string|number|null|undefined} refs.schema The schema reference.
- * @param {string|number|null|undefined} refs.id The case id.
+ * @param {{register: string|number|null|undefined, schema: string|number|null|undefined, id: string|number|null|undefined}} ref The register reference, the schema reference and the case id.
  * @return {boolean}
  */
-function isComplete({ register, schema, id }) {
+function isComplete(ref) {
+	const { register, schema, id } = ref
 	return !isAbsent(register) && !isAbsent(schema) && Boolean(id)
 }
 

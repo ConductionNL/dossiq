@@ -202,7 +202,7 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 		}
 
 		$people = [];
-		foreach ($this->matchingIds(objectService: $objectService, register: $register, bsn: $bsn) as $id) {
+		foreach ($this->matchingIds(where: ['objectService' => $objectService, 'register' => $register], bsn: $bsn) as $id) {
 			$person = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: 'brpPerson', id: $id);
 			if ($person !== null) {
 				$people[] = $person;
@@ -215,9 +215,8 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	/**
 	 * The ids of the persons with this BSN, found with row and property rights stood down.
 	 *
-	 * @param object $objectService OpenRegister's object service.
-	 * @param string $register      The register.
-	 * @param string $bsn           The BSN.
+	 * @param array{objectService: object, register: string} $where OpenRegister's object service, and the register.
+	 * @param string                                         $bsn   The BSN.
 	 *
 	 * @return array<int, string>
 	 *
@@ -225,11 +224,10 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 *
  * @spec openspec/changes/archive/2026-11-28-bsn-exact-lookup/specs/initiator-selection/spec.md#requirement-a-person-is-found-by-bsn-through-a-guarded-recorded-lookup
 	 */
-	private function matchingIds(object $objectService, string $register, string $bsn): array {
+	private function matchingIds(array $where, string $bsn): array {
 		$matches = (array)$this->trusted->run(
 			fn (): array => $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
+				...$where,
 				schema: 'brpPerson',
 				filters: ['citizenServiceNumber' => $bsn, '_limit' => 5]
 			)

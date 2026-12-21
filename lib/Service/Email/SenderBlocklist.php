@@ -128,9 +128,8 @@ class SenderBlocklist implements SenderBlocklistInterface {
 			return false;
 		}
 
-		$domain = strstr($address, '@');
 		foreach ($this->entries() as $entry) {
-			if (self::matches(entry: $entry, address: $address, domain: $domain) === true) {
+			if (self::matches(entry: $entry, address: $address) === true) {
 				return true;
 			}
 		}
@@ -141,18 +140,17 @@ class SenderBlocklist implements SenderBlocklistInterface {
 	/**
 	 * Whether one blocklist entry names this address, or its whole domain as `@domain`.
 	 *
-	 * @param string       $entry   The entry.
-	 * @param string       $address The bare address.
-	 * @param string|false $domain  The address's `@domain` part.
+	 * @param string $entry   The entry.
+	 * @param string $address The bare address.
 	 *
 	 * @return boolean True when the entry blocks the address.
 	 */
-	private static function matches(string $entry, string $address, string|false $domain): bool {
+	private static function matches(string $entry, string $address): bool {
 		if ($entry === $address) {
 			return true;
 		}
 
-		return str_starts_with($entry, '@') === true && $domain === $entry;
+		return str_starts_with($entry, '@') === true && strstr($address, '@') === $entry;
 	}//end matches()
 
 	/**

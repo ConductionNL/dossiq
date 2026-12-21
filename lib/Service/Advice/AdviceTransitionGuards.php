@@ -138,7 +138,7 @@ class AdviceTransitionGuards {
 
 		// Recorded before raising, and refused whether or not the entry is
 		// written; an unwritten entry goes to the error log in full.
-		$this->recordPanelRefusal(request: $request, event: $event, independence: $independence);
+		$this->recordPanelRefusal(request: $request, refusal: ['event' => $event, 'independence' => $independence]);
 
 		throw new GuardFailedException(
 			failedGuards: [],
@@ -150,12 +150,12 @@ class AdviceTransitionGuards {
 	 * Record on the request's trail that its panel was refused, and why.
 	 *
 	 * @param array{objectService: object, register: string, schema: string, id: string, current: array<string, mixed>} $request      The stored request.
-	 * @param string $event The refusal event.
-	 * @param array<string, mixed> $independence The independence check's answer.
+	 * @param array{event: string, independence: array<string, mixed>} $refusal The refusal event, and the independence check's answer.
 	 *
 	 * @return void
 	 */
-	private function recordPanelRefusal(array $request, string $event, array $independence): void {
+	private function recordPanelRefusal(array $request, array $refusal): void {
+		['event' => $event, 'independence' => $independence] = $refusal;
 		$this->auditTrail->recordRefusal(
 			register: $request['register'],
 			schema: $request['schema'],

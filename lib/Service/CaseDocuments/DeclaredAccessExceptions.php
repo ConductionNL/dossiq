@@ -78,7 +78,7 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 			return false;
 		}
 
-		$this->persist(record: $record, exception: $exception, fileNamed: $fileNamed);
+		$this->persist(record: $record, declared: ['exception' => $exception, 'fileNamed' => $fileNamed]);
 
 		return true;
 	}//end apply()
@@ -87,12 +87,12 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 * Restrict the file when the record names one, then write the exception onto the record.
 	 *
 	 * @param array<string, mixed> $record    The record.
-	 * @param array<string, mixed> $exception The exception it declares.
-	 * @param bool                 $fileNamed Whether its file is to be restricted.
+	 * @param array{exception: array<string, mixed>, fileNamed: bool} $declared The exception it declares and whether its file is to be restricted.
 	 *
 	 * @return void
 	 */
-	private function persist(array $record, array $exception, bool $fileNamed): void {
+	private function persist(array $record, array $declared): void {
+		['exception' => $exception, 'fileNamed' => $fileNamed] = $declared;
 		if ($fileNamed === true) {
 			$this->restrict(record: $record, exception: $exception);
 		}

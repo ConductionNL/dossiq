@@ -100,7 +100,10 @@ class WriteObjectHandler implements ActionHandlerInterface {
 		unset($config['type']);
 
 		try {
-			$items = self::written(node: $registry->get(type: self::NODE), config: $config, case: $case, transitionContext: $transitionContext);
+			$items = self::written(
+				node: $registry->get(type: self::NODE),
+				input: ['config' => $config, 'case' => $case, 'transitionContext' => $transitionContext]
+			);
 		} catch (Throwable $e) {
 			return $this->notWritten(case: $case, failure: $e);
 		}
@@ -124,13 +127,12 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 * Run the write-object node on the case, with its answers.
 	 *
 	 * @param IFlowNode            $node              The write-object node.
-	 * @param array<string, mixed> $config            The action config without its type.
-	 * @param array<string, mixed> $case              The case.
-	 * @param array<string, mixed> $transitionContext Transition context.
+	 * @param array{config: array, case: array, transitionContext: array} $input The config, the case and the context.
 	 *
 	 * @return array<int|string, mixed> The node's output items.
 	 */
-	private static function written(IFlowNode $node, array $config, array $case, array $transitionContext): array {
+	private static function written(IFlowNode $node, array $input): array {
+		['config' => $config, 'case' => $case, 'transitionContext' => $transitionContext] = $input;
 		return (new FlowNodeInvoker())->execute(
 			node: $node,
 			call: new FlowNodeCall(

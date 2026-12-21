@@ -207,12 +207,11 @@ function writePresets(written, presets) {
  * Whether a preset value may fill a still-empty field.
  *
  * @param {object} written The candidate being written.
- * @param {object} preset The preset to apply.
- * @param {string} preset.key The case field.
- * @param {unknown} preset.value The preset's value.
+ * @param {{key: string, value: unknown}} preset The case field and the preset's value.
  * @return {boolean} True when the field is empty and the value is answered and fits.
  */
-function presetFills(written, { key, value }) {
+function presetFills(written, preset) {
+	const { key, value } = preset
 	return isAnswered(value) && !isAnswered(written[key]) && fits(key, value)
 }
 
@@ -310,12 +309,11 @@ export function servedFormLayout(form) {
  * known section, that section's label.
  *
  * @param {object} field The served field.
- * @param {object} placement Where the field sits.
- * @param {Map<string, string>} placement.sections The section label per section name.
- * @param {number} placement.index How many fields were placed before this one.
+ * @param {{sections: Map<string, string>, index: number}} placing The section label per section name, and how many fields were placed before this one.
  * @return {{order: number, section?: string}} The override.
  */
-function overrideOf(field, { sections, index }) {
+function overrideOf(field, placing) {
+	const { sections, index } = placing
 	const override = { order: SERVED_ORDER_FROM + index }
 	const section =
 		typeof field.section === 'string' ? sections.get(field.section) : undefined
