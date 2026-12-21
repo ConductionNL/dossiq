@@ -54,6 +54,7 @@ import {
 	persistOverrides,
 } from './services/persistedOverrides.js'
 import { installRelatedLabelPrime } from './services/relatedLabelPrime.js'
+import { installListSharing } from './services/sharedListRows.js'
 import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
@@ -413,6 +414,11 @@ watch(() => editedManifest.value?.menu, retitlePage)
 installCaseLiveUpdates(router, () => useObjectStore())
 // The files browser's actions load when a files browser is on the page. See `services/filesSurfaces.js`.
 installFilesSurfaces()
+// The case type labels share their read with the Cases folder pane. See `services/sharedListRows.js`.
+installListSharing({
+	folderRowsInFlight: ncVue.folderRowsInFlight,
+	shareFolderRows: ncVue.shareFolderRows,
+})
 // The case list's type and status labels load beside the list. See `services/relatedLabelPrime.js`.
 installRelatedLabelPrime(router, storesReady)
 // The team the team queue opens on (@myTeam). Read through the namespace so
