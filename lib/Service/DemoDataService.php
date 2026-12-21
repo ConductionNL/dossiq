@@ -266,14 +266,11 @@ class DemoDataService implements DemoDataServiceInterface {
 		// as one half of a comparison rather than as the answer.
 		$requested = $this->requestedCount(data: $data);
 
+		$importData = $this->objectsOnly(data: $data);
+		$importVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 		$result = (new OpenRegisterAppImport())->run(
 			importer: $this->configurationService(),
-			import: [
-				'appId'   => self::CONFIG_APP_ID,
-				'data'    => $this->objectsOnly(data: $data),
-				'version' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
-				'force'   => true,
-			]
+			import: ['appId' => self::CONFIG_APP_ID, 'data' => $importData, 'version' => $importVersion, 'force' => true]
 		);
 
 		$imported = $this->readLanding(result: $result, requested: $requested);

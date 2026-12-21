@@ -171,12 +171,7 @@ class ConfigurationImport {
 		try {
 			$importResult = (new OpenRegisterAppImport())->run(
 				importer: $configurationService,
-				import: [
-					'appId'   => AppIdentity::APP_ID,
-					'data'    => $configData,
-					'version' => $configVersion,
-					'force'   => $import['force'],
-				]
+				import: ['appId' => AppIdentity::APP_ID, 'data' => $configData, 'version' => $configVersion, 'force' => $import['force']]
 			);
 
 			return $this->reconciledAnswer(importResult: $importResult, configVersion: $configVersion);
