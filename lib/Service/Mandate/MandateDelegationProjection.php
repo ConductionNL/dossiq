@@ -95,19 +95,33 @@ final class MandateDelegationProjection {
 			return 'the mandate is not active';
 		}
 
-		$terms = (array)($mandate['terms'] ?? []);
-		foreach (self::NARROWING_TERMS as $term) {
-			if (empty($terms[$term]) === false) {
-				return 'narrowed by case type or confidentiality, which a decidiq delegation cannot express';
-			}
+		if (self::isNarrowed(terms: (array)($mandate['terms'] ?? [])) === true) {
+			return 'narrowed by case type or confidentiality, which a decidiq delegation cannot express';
 		}
 
-		if ($this->acts(terms: $terms) === []) {
+		if ($this->acts(terms: (array)($mandate['terms'] ?? [])) === []) {
 			return 'no decision types, so it would cover no act';
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether the terms narrow the mandate by case type or confidentiality.
+	 *
+	 * @param array<mixed> $terms The mandate's terms.
+	 *
+	 * @return bool
+	 */
+	private static function isNarrowed(array $terms): bool {
+		foreach (self::NARROWING_TERMS as $term) {
+			if (empty($terms[$term]) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isNarrowed()
 
 	/**
 	 * The delegation for one assignment of the mandate's role, or a reason it has none.
