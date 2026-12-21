@@ -120,7 +120,30 @@ class ConsultationTaskReader {
 		$metadata = (array)($task['metadata'] ?? []);
 		$status   = $this->status(task: $task);
 
-		$row = [
+		$row      = $this->taskRow(task: $task, caseId: $caseId, status: $status);
+		foreach (self::METADATA_FIELDS as $field) {
+			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
+		}
+
+		if ($status === 'closed') {
+			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
+		}
+
+		return $row;
+	}//end fromTask()
+
+	/**
+	 * The consultation row a task reads as, before its metadata fields and close date.
+	 *
+	 * @param array<string, mixed> $task   The task.
+	 * @param string               $caseId The case UUID.
+	 * @param string               $status The consultation status.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function taskRow(array $task, string $caseId, string $status): array {
+		$metadata = (array)($task['metadata'] ?? []);
+		return [
 			'id'                 => substr((string)($metadata['legacyRef'] ?? ''), strlen(self::LEGACY_PREFIX)),
 			'task'               => (string)$task['uuid'],
 			'parentCase'         => $caseId,
@@ -132,16 +155,7 @@ class ConsultationTaskReader {
 			'closedAt'           => null,
 			'status'             => $status,
 		];
-		foreach (self::METADATA_FIELDS as $field) {
-			$row[$field] = $this->orNull(value: $metadata[$field] ?? null);
-		}
-
-		if ($status === 'closed') {
-			$row['closedAt'] = $this->orNull(value: $metadata['processedAt'] ?? null);
-		}
-
-		return $row;
-	}//end fromTask()
+	}//end taskRow()
 
 	/**
 	 * The consultation status a task stands for.

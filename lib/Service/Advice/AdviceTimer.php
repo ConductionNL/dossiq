@@ -222,26 +222,19 @@ class AdviceTimer implements AdviceTimerInterface {
 	 * @return array<string, mixed> The config.
 	 */
 	private function timerConfig(array $advice, TimerWindow $window): array {
-		$adviceId = self::idOf(advice: $advice);
-		$anchor = $window->anchor;
-		$slaDays = $window->slaDays;
-		$rules = $this->escalationRules(slaDays: $slaDays);
-
-		$config = [
+		return [
 			'subjectType'     => 'object',
-			'subjectUuid'     => $adviceId,
+			'subjectUuid'     => self::idOf(advice: $advice),
 			'appId'           => 'dossiq',
-			'title'           => 'Adviestermijn '.(string) ($advice['subject'] ?? $adviceId),
+			'title'           => 'Adviestermijn '.(string) ($advice['subject'] ?? self::idOf(advice: $advice)),
 			'purpose'         => 'due',
 			'legalEffect'     => 'none',
-			'sla'             => ['value' => $slaDays, 'unit' => 'calendarDays'],
-			'escalationRules' => $rules,
+			'sla'             => ['value' => $window->slaDays, 'unit' => 'calendarDays'],
+			'escalationRules' => $this->escalationRules(slaDays: $window->slaDays),
 			'anchorEvent'     => 'advice_requested',
-			'anchorEventAt'   => $anchor,
+			'anchorEventAt'   => $window->anchor,
 			'metadata'        => $this->timerMetadata(advice: $advice),
 		];
-
-		return $config;
 	}//end timerConfig()
 
 	/**

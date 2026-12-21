@@ -187,19 +187,7 @@ class AdviceRepository {
 		// the caller in, and OpenRegister's patchObject() looks its target up
 		// under the caller's read rules whatever the flags.
 		try {
-			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
-			if ($stored === null) {
-				throw new RuntimeException('Advice request not found');
-			}
-
-			unset($stored['@self'], $stored['id'], $stored['uuid']);
-			$advice = $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				object: array_merge($stored, $update),
-				uuid: $adviceId
-			);
+			$advice = $this->mergedAndSaved(store: [$objectService, $register, $schema], update: $update, adviceId: $adviceId);
 		} catch (Throwable $e) {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
@@ -212,6 +200,34 @@ class AdviceRepository {
 
 		return $saved;
 	}//end save()
+
+	/**
+	 * Read the stored advice whole, merge the update onto it and save it, both past the caller's rules.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store    The object service, register and schema.
+	 * @param array<string, mixed>                   $update   The fields to change.
+	 * @param string                                 $adviceId The advice request id.
+	 *
+	 * @return mixed What the save answered.
+	 *
+	 * @throws RuntimeException When the advice request is not found.
+	 */
+	private function mergedAndSaved(array $store, array $update, string $adviceId): mixed {
+		[$objectService, $register, $schema] = $store;
+		$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
+		if ($stored === null) {
+			throw new RuntimeException('Advice request not found');
+		}
+
+		unset($stored['@self'], $stored['id'], $stored['uuid']);
+		return $this->saveObjectAsArrayUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			object: array_merge($stored, $update),
+			uuid: $adviceId
+		);
+	}//end mergedAndSaved()
 
 	/**
 	 * The object service, register and advice schema advice requests are written to.

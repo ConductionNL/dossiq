@@ -349,15 +349,8 @@ class AdviceTaskStore {
 			return '';
 		}
 
-		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
-		foreach (['bezwaar', 'committee'] as $field) {
-			$value = trim((string)($request[$field] ?? ''));
-			if ($value !== '') {
-				$metadata[$field] = $value;
-			}
-		}
-
-		$task = [
+		$metadata = $this->objectionMetadata(request: $request, rowId: $rowId);
+		$task     = [
 			'title'         => 'Advies van de bezwaaradviescommissie',
 			'description'   => 'Het advies van de commissie over dit bezwaar (Awb art. 7:13).',
 			'dueDate'       => (string)($request['deadline'] ?? ''),
@@ -367,6 +360,26 @@ class AdviceTaskStore {
 
 		return $this->write(task: $task, metadata: $metadata, caseId: (string)($request['bezwaar'] ?? ''), rowId: $rowId);
 	}//end fileObjectionReferral()
+
+	/**
+	 * The metadata of an objection referral: its route and legacy row, and the objection and committee it names.
+	 *
+	 * @param array<string, mixed> $request The referral.
+	 * @param string               $rowId   The legacy row id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectionMetadata(array $request, string $rowId): array {
+		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
+		foreach (['bezwaar', 'committee'] as $field) {
+			$value = trim((string)($request[$field] ?? ''));
+			if ($value !== '') {
+				$metadata[$field] = $value;
+			}
+		}
+
+		return $metadata;
+	}//end objectionMetadata()
 
 	/**
 	 * Move one existing row to its advice task, once (advice-onto-task 4.6).
