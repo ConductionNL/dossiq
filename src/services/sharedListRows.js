@@ -46,6 +46,7 @@ export const FOLDER_LISTS = { caseType: ['dossiq', 'caseType'] }
 /**
  * The library's sharing helpers, or null on a release without them.
  *
+ * @spec openspec/specs/case-management/spec.md
  * @param {object} lib The library module.
  * @return {{inFlight: Function, share: Function}|null} The helpers.
  */
@@ -65,12 +66,11 @@ export function sharingOf(lib = library) {
  * @spec openspec/specs/case-management/spec.md
  * @param {string} type The registered object type.
  * @param {function(): Promise<Array>} read Reads the rows the caller's own way.
- * @param {object} [lib] The library module, for tests.
  * @return {Promise<Array>} The rows.
  */
-export function readSharedListRows(type, read, lib = library) {
+export function readSharedListRows(type, read) {
 	const list = FOLDER_LISTS[type]
-	const sharing = list ? sharingOf(lib) : null
+	const sharing = list ? sharingOf() : null
 	if (!sharing) {
 		return Promise.resolve(read())
 	}
