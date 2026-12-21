@@ -193,20 +193,34 @@ class BelplanController extends Controller {
 			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('belplan_schema');
-		if ($this->isConfigured(hasObjects: $objectService !== null, register: $register, schema: $schema) === false) {
+		$store = $this->configuredStore();
+		if ($store === null) {
 			return new JSONResponse(['error' => 'Belplan schema not configured'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return $this->objects->patched(
-			store: [$objectService, $register, $schema],
+			store: $store,
 			id: $id,
 			changes: $this->requestedPatch(),
 			answer: fn (mixed $updated): JSONResponse => new JSONResponse($this->toArray(result: $updated))
 		);
 	}//end update()
+
+	/**
+	 * The object service, register and belplan schema, or null when one is missing.
+	 *
+	 * @return array{0: object, 1: string, 2: string}|null
+	 */
+	private function configuredStore(): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('belplan_schema');
+		if ($this->isConfigured(hasObjects: $objectService !== null, register: $register, schema: $schema) === false) {
+			return null;
+		}
+
+		return [$objectService, $register, $schema];
+	}//end configuredStore()
 
 	/**
 	 * Whether the object service, register and belplan schema are all there.
