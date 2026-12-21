@@ -84,6 +84,7 @@ resolver SHALL NOT return `null` from inside the `catch (\Throwable)` block as i
 were simply absent. The single caller SHALL treat a resolver failure as DENY.
 
 #### Scenario: A transient backend error denies the role-gated action
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceEdgesTest.php::testAFailingRoleLookupDeniesTheMandateCheck and tests/Unit/Service/MandaatCheckServiceEdgesTest.php::testAFailingRoleLookupFailsClosedAndLogs (phpunit)
 
 - **GIVEN** the role lookup backing `resolveUserRole()` raises a `\Throwable`
 - **WHEN** the mandate-matrix validation resolves the caller's role
