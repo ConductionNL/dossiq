@@ -99,16 +99,25 @@ function dropUnsetLenses(page, values) {
 	if (!Array.isArray(lenses)) {
 		return
 	}
-	const kept = lenses.filter(
-		(lens) =>
-			!lens
-			|| typeof lens !== 'object'
-			|| requiredKeys(lens).every((key) => holds(values, key)),
-	)
+	const kept = lenses.filter((lens) => lensStays(lens, values))
 	if (kept.length === lenses.length) {
 		return
 	}
 	page.config.quickFilters = withDefaultLens(kept)
+}
+
+/**
+ * Whether a lens stays: anything that is not a lens object, or one whose keys all hold.
+ *
+ * @param {unknown} lens The lens entry.
+ * @param {object} values The values.
+ * @return {boolean} True when it stays.
+ */
+function lensStays(lens, values) {
+	if (!lens || typeof lens !== 'object') {
+		return true
+	}
+	return requiredKeys(lens).every((key) => holds(values, key))
 }
 
 /**

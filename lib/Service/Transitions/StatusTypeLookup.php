@@ -286,19 +286,21 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return string
 	 */
 	private static function lowestOrderedWithRole(array $rows, string $wanted): string {
-		$best = '';
-		$bestOrder = null;
-		foreach ($rows as $row) {
-			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			$order = (int)($row['order'] ?? 0);
-			$hasRole = ($id !== '' && strtolower(trim((string)($row['role'] ?? ''))) === $wanted);
-			if ($hasRole === true && ($bestOrder === null || $order < $bestOrder)) {
-				$best = $id;
-				$bestOrder = $order;
-			}
-		}
+		$withRole = array_filter(
+			array_map(
+				static fn(array $row): array => [
+					'id'    => (string)($row['id'] ?? ($row['uuid'] ?? '')),
+					'order' => (int)($row['order'] ?? 0),
+					'role'  => strtolower(trim((string)($row['role'] ?? ''))),
+				],
+				$rows
+			),
+			static fn(array $row): bool => $row['id'] !== '' && $row['role'] === $wanted
+		);
+		// A stable sort keeps the first of equal orders, as the strict comparison did.
+		usort($withRole, static fn(array $a, array $b): int => $a['order'] <=> $b['order']);
 
-		return $best;
+		return (string)(array_values($withRole)[0]['id'] ?? '');
 	}//end lowestOrderedWithRole()
 
 	/**

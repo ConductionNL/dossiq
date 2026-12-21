@@ -87,12 +87,13 @@ class SensitiveAnswerCheck {
 	 * @return bool
 	 */
 	private static function holdsAnswer(?array $case, string $name): bool {
-		foreach ((array)($case['sensitiveProperties'] ?? []) as $entry) {
-			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $name && trim((string)($entry['value'] ?? '')) !== '') {
-				return true;
-			}
-		}
+		$answered = array_filter(
+			(array)($case['sensitiveProperties'] ?? []),
+			static fn(mixed $entry): bool => is_array($entry) === true
+				&& (string)($entry['name'] ?? '') === $name
+				&& trim((string)($entry['value'] ?? '')) !== ''
+		);
 
-		return false;
+		return $answered !== [];
 	}//end holdsAnswer()
 }//end class

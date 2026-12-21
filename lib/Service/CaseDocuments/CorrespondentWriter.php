@@ -250,19 +250,13 @@ class CorrespondentWriter {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	private function partiesInRole(array $parties, string $role): array {
-		$found = [];
-		foreach ($parties as $party) {
-			if (is_array($party) === false || (string)($party['role'] ?? '') !== $role) {
-				continue;
-			}
+		$inRole = array_filter(
+			$parties,
+			static fn(mixed $party): bool => is_array($party) === true && (string)($party['role'] ?? '') === $role
+		);
+		$identifiers = array_map(fn(array $party): string => $this->rules->identifierOf(party: $party), $inRole);
 
-			$identifier = $this->rules->identifierOf(party: $party);
-			if ($identifier !== '' && in_array($identifier, $found, true) === false) {
-				$found[] = $identifier;
-			}
-		}
-
-		return $found;
+		return array_values(array_unique(array_filter($identifiers, static fn(string $id): bool => $id !== '')));
 	}//end partiesInRole()
 
 	/**

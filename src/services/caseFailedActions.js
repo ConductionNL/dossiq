@@ -47,8 +47,17 @@ function failedStepReason(entry) {
 	if (entry?.status !== 'failed') {
 		return ''
 	}
-	const reason = entry.error ?? entry.reason ?? entry.message ?? ''
-	return typeof reason === 'string' ? reason.trim() : ''
+	return trimmedText(entry.error ?? entry.reason ?? entry.message)
+}
+
+/**
+ * The text trimmed, or the empty string when the value is not text.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The trimmed text.
+ */
+function trimmedText(value) {
+	return typeof value === 'string' ? value.trim() : ''
 }
 
 /**

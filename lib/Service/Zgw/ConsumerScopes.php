@@ -120,13 +120,12 @@ class ConsumerScopes {
 			return true;
 		}
 
-		foreach ($this->entriesOf(authConfig: $authConfig, component: $component) as $auth) {
-			if (in_array($scope, $auth['scopes'] ?? [], true) === true) {
-				return true;
-			}
-		}
+		$holding = array_filter(
+			$this->entriesOf(authConfig: $authConfig, component: $component),
+			static fn(mixed $auth): bool => in_array($scope, $auth['scopes'] ?? [], true) === true
+		);
 
-		return false;
+		return $holding !== [];
 	}//end grants()
 
 	/**

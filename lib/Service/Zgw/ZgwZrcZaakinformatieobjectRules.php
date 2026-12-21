@@ -91,11 +91,11 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 		}
 
 		$error = $this->validateInformatieobjectUrl(ioUrl: $ioUrl);
-		if ($error === null && $caseUrl !== '' && $this->objectService !== null) {
-			$error = $this->validateZioInformatieobjecttype(caseUrl: $caseUrl, ioUrl: $ioUrl);
+		if ($error !== null || $caseUrl === '' || $this->objectService === null) {
+			return $error;
 		}
 
-		return $error;
+		return $this->validateZioInformatieobjecttype(caseUrl: $caseUrl, ioUrl: $ioUrl);
 	}//end urlRefusal()
 
 	/**
