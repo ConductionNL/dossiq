@@ -35,6 +35,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseType;
 
 use OCA\Dossiq\Service\CaseType\CaseConditionEvaluator;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\ContainerInterface;
 
 /**
  * Unit tests for CaseConditionEvaluator.
@@ -75,12 +77,11 @@ class CaseConditionEvaluatorTest extends TestCase {
 	 */
 	public function testTheCaseIsReadUnderJsonAndTheAnswerIsABool(): void {
 		// A stand-in for OpenRegister's FlowExpression, declared in this process only.
-		// isTrue() is an instance method there, so it is one here too.
 		eval(
 			'namespace OCA\OpenRegister\Service\Flow;'
 			. 'class FlowExpression {'
 			. ' public static array $calls = [];'
-			. ' public function isTrue(array $logic, array $data): mixed {'
+			. ' public static function isTrue(array $logic, array $data): mixed {'
 			. '  self::$calls[] = [$logic, $data];'
 			. '  return ($data["json"]["bouwkosten"] ?? 0) > 100000 ? 1 : 0;'
 			. ' }'
@@ -100,4 +101,67 @@ class CaseConditionEvaluatorTest extends TestCase {
 			$expressions::$calls
 		);
 	}//end testTheCaseIsReadUnderJsonAndTheAnswerIsABool()
+
+	/**
+	 * With a container, `isTrue` is called on the service it returns.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testTheServiceFromTheContainerAnswers(): void {
+		// A stand-in for OpenRegister's FlowExpression as an instance service.
+		eval(
+			'namespace OCA\OpenRegister\Service\Flow;'
+			. 'class FlowExpression {'
+			. ' public array $calls = [];'
+			. ' public function isTrue(array $logic, array $data): bool {'
+			. '  $this->calls[] = [$logic, $data];'
+			. '  return ($data["json"]["bouwkosten"] ?? 0) > 100000;'
+			. ' }'
+			. '}'
+		);
+		$expressions = self::EXPRESSIONS;
+		$service = new $expressions();
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with(self::EXPRESSIONS)->willReturn(value: $service);
+		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];
+
+		self::assertTrue(condition: (new CaseConditionEvaluator(container: $container))->holds(condition: $condition, case: ['bouwkosten' => 150000]));
+		self::assertSame(expected: [[$condition, ['json' => ['bouwkosten' => 150000]]]], actual: $service->calls);
+	}//end testTheServiceFromTheContainerAnswers()
+
+	/**
+	 * A container that cannot build the service leaves the condition unanswerable.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testAContainerFailureAnswersNull(): void {
+		eval('namespace OCA\OpenRegister\Service\Flow; class FlowExpression {}');
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(exception: new class extends \Exception implements ContainerExceptionInterface {});
+
+		self::assertNull(actual: (new CaseConditionEvaluator(container: $container))->holds(condition: ['==' => [1, 1]], case: []));
+	}//end testAContainerFailureAnswersNull()
+
+	/**
+	 * Without a container, an OpenRegister whose `isTrue` is an instance method gives no answer.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testWithoutAContainerAnInstanceMethodAnswersNull(): void {
+		eval(
+			'namespace OCA\OpenRegister\Service\Flow;'
+			. 'class FlowExpression { public function isTrue(array $logic, array $data): bool { return true; } }'
+		);
+
+		self::assertNull(actual: (new CaseConditionEvaluator())->holds(condition: ['==' => [1, 1]], case: []));
+	}//end testWithoutAContainerAnInstanceMethodAnswersNull()
 }//end class

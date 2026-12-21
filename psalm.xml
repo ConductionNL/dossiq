@@ -56,9 +56,6 @@
         <file name="tests/Stubs/OpenRegister/Kernel/Contracts/ExampleSetInstallInput.php" />
         <!-- OpenRegister's user share grant, which EditShare builds by FQN. -->
         <file name="tests/Stubs/OpenRegister/Files/Service/File/UserShareGrant.php" />
-        <!-- OpenRegister's JSONLogic evaluator, which CaseConditionEvaluator
-             builds by FQN behind a class_exists() guard. -->
-        <file name="tests/Stubs/OpenRegister/Service/Flow/FlowExpression.php" />
         <file name="tests/Stubs/OpenRegister/Event/DecisionVisibilityRequestedEvent.php" />
         <!-- flow-nodes-to-their-owners: the sent-mail and generated-document
              events dossiq files on the case. Verbatim copies of the real classes. -->
