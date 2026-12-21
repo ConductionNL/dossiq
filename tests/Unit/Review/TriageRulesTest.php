@@ -317,6 +317,29 @@ class TriageRulesTest extends TestCase {
 	}//end testADocumentWithoutTextNeverMatchesATextCondition()
 
 	/**
+	 * The scenario: "Mail van de projectleider" takes the custodian from the provenance and needs the text too.
+	 *
+	 * @spec openspec/specs/document-review/spec.md#a-rule-takes-a-custodian-from-the-provenance
+	 *
+	 * @return void
+	 */
+	public function testARuleTakesACustodianFromTheProvenanceAndNeedsTheText(): void {
+		$this->document(id: 'doc-fietspad', provenance: ['custodian' => 'A. de Wit'], record: ['fileId' => 21]);
+		$this->document(id: 'doc-zonder-tekst', provenance: ['custodian' => 'A. de Wit'], record: ['fileId' => 22]);
+		$this->texts = [21 => 'Overleg over het fietspad langs de Vaart'];
+		$rules = $this->rules();
+		$rules->save(caseId: 'case-x', input: ['name' => 'Mail van de projectleider', 'conditions' => ['custodian' => 'A. de Wit', 'textContains' => 'fietspad'], 'effect' => 'in-scope']);
+
+		$applied = $rules->apply(caseId: 'case-x');
+
+		$this->assertSame(['Mail van de projectleider' => 1], $applied['counts']);
+		$review = $this->reviewOf(id: 'doc-fietspad');
+		$this->assertSame('in-scope', $review['relevance']);
+		$this->assertSame('Mail van de projectleider', $review['rule']);
+		$this->assertSame([], $this->reviewOf(id: 'doc-zonder-tekst'), 'a document without extracted text is left unmarked');
+	}//end testARuleTakesACustodianFromTheProvenanceAndNeedsTheText()
+
+	/**
 	 * Custodian, source system, file type and a date range read the provenance and the record together.
 	 *
 	 * @return void

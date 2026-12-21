@@ -556,6 +556,7 @@ When dossiq's New case dialog, opened from a mail through OpenRegister's Mail pa
 - **AND** the panel MUST connect the mail to the case as before
 
 #### Scenario: A mail without subject
+@e2e exclude needs a mail server; covered by tests/vitest/mailCreateDialogFiling.spec.js ('is mail-<id>.eml without subject') (vitest)
 - **GIVEN** a mail without subject
 - **WHEN** a case is created from it
 - **THEN** the mail MUST be filed as `mail-<id>.eml`
