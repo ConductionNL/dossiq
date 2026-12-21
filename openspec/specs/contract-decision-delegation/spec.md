@@ -131,6 +131,7 @@ approval.
 - **AND** no contract SHALL be marked approved/renewed and no dossiq-local approval state SHALL be set
 
 #### Scenario: Unhandled event blocks the decision
+@e2e exclude covered by tests/Unit/Service/RemainingDecisionDelegationTest.php::testRaiseDecisionFailsClosedWhenEventUnhandled (phpunit)
 
 - **GIVEN** decidesk is installed but its listener does not handle the event (`isHandled()` false or `getDecisionId()` null)
 - **WHEN** dossiq dispatches the `DecisionRequestedEvent`

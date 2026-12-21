@@ -57,6 +57,7 @@ is the only path.
   effectiveFrom/effectiveUntil in `data`.
 
 #### Scenario: Reviewer scans for parallel event mechanisms
+@e2e exclude covered by tests/Unit/Architecture/NoAppLocalPlumbingTest.php::testNoServiceDeclaresItsOwnEventMachinery (phpunit)
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `class *EventEmitter*`, `class *EventDispatcher*`

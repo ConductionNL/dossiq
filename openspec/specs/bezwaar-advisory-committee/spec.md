@@ -304,6 +304,7 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 - **THEN** the response is 200 with the updated advice request, `@self` included
 
 #### Scenario: a case handler cannot issue the advice
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACaseHandlerOutsideTheCommitteeIsRefused (phpunit)
 - **GIVEN** a handler of the bezwaar case who is not in `bezwaarcommissie`
 - **WHEN** the handler posts a transition
 - **THEN** the response is 403 and the advice request is unchanged

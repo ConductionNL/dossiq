@@ -457,6 +457,7 @@ An administrator SHALL maintain the working days and closure days on one setting
 Rows: `8.12` (dossiq matrix).
 
 #### Scenario: A local closure day
+@e2e exclude covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php::testTheArithmeticSkipsAnAdministeredClosureDay (phpunit)
 - **GIVEN** an administrator who adds 2 January as a closure day
 - **WHEN** a five working day term starts on 31 December
 - **THEN** the term skips 2 January

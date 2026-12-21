@@ -30,6 +30,7 @@ would return 500 on every route in this app rather than only the store's.
 - **AND** it MUST NOT extend any class from the `OCA\OpenRegister` namespace
 
 #### Scenario: No app-local discovery
+@e2e exclude covered by tests/Unit/Architecture/NoAppLocalPlumbingTest.php::testNoFileFetchesTheObjectsApiOverHttp (phpunit)
 
 - **GIVEN** dossiq's `lib/` tree
 - **THEN** no file MUST both name the OpenRegister objects-API path and use an
