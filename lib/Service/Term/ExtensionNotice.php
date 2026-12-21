@@ -95,32 +95,42 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 * @return array{noticeStatus: string, noticeChannel: string, noticeReasonCode: string, noticeReason: string}
 	 */
 	private function tellOn(array $case, array $extension): array {
-		$caseId = $extension['caseId'];
-		$instanceId = $extension['instanceId'];
-		$newEnd = $extension['newEnd'];
-
 		try {
 			$payload = $this->notifications->sendTermijnNotification(
 				'extension',
-				$instanceId,
+				$extension['instanceId'],
 				'',
-				[
-					'case' => (string)($case['identifier'] ?? $caseId),
-					'reason' => $extension['reason'],
-					'newEinddatum' => $newEnd,
-					'dedupeKey' => 'extension|' . $instanceId . '|' . $newEnd,
-				],
+				self::noticeData(case: $case, extension: $extension),
 				$case,
 			);
 		} catch (NoticeNotSentException $e) {
 			return $this->notSent(code: $e->getReasonCode(), reason: $e->getMessage());
 		} catch (Throwable $e) {
-			$this->logger->error('Dossiq: the extension notice could not be sent', ['case' => $caseId, 'exception' => $e]);
+			$this->logger->error('Dossiq: the extension notice could not be sent', ['case' => $extension['caseId'], 'exception' => $e]);
 			return $this->notSent(code: 'send-failed', reason: 'The extension notice could not be sent.');
 		}
 
 		return $this->sent(channel: (string)($payload['dispatch']['channel'] ?? ''));
 	}//end tellOn()
+
+	/**
+	 * The fields the extension notice fills in: the case number, the reason, the new end date and its dedupe key.
+	 *
+	 * @param array<string, mixed> $case      The case.
+	 * @param array<string, string> $extension The extension.
+	 *
+	 * @return array<string, string> The notice data.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-an-extension-reaches-the-requester-with-its-reason-req-wrn-005
+	 */
+	private static function noticeData(array $case, array $extension): array {
+		return [
+			'case' => (string)($case['identifier'] ?? $extension['caseId']),
+			'reason' => $extension['reason'],
+			'newEinddatum' => $extension['newEnd'],
+			'dedupeKey' => 'extension|' . $extension['instanceId'] . '|' . $extension['newEnd'],
+		];
+	}//end noticeData()
 
 	/**
 	 * The case row, read as the system; just its id when it cannot be read.
