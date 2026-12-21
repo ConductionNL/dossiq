@@ -114,7 +114,7 @@ class TermResolution implements TermResolutionInterface {
 	 */
 	#[Override]
 	public function resolve(string $caseType, array $context, string $kind = TermKind::STATUTORY): ?array {
-		$candidates = $this->candidatesFor(caseType: $caseType, context: $context, kind: $kind);
+		$candidates = $this->candidatesFor(want: ['caseType' => $caseType, 'kind' => $kind], context: $context);
 		if ($candidates === []) {
 			return null;
 		}
@@ -139,13 +139,13 @@ class TermResolution implements TermResolutionInterface {
 	 * A definition whose case condition does not hold is no candidate at all;
 	 * one whose condition holds is tried before the rest (D1).
 	 *
-	 * @param string               $caseType The zaaktype slug.
-	 * @param array<string, mixed> $context  The case's own values.
-	 * @param string               $kind     The term kind.
+	 * @param array{caseType: string, kind: string} $want    The zaaktype slug and the term kind.
+	 * @param array<string, mixed>                  $context The case's own values.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function candidatesFor(string $caseType, array $context, string $kind): array {
+	private function candidatesFor(array $want, array $context): array {
+		['caseType' => $caseType, 'kind' => $kind] = $want;
 		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
 		if ($candidates === []) {
 			$candidates = $this->inherited(caseTypeId: trim((string)($context['caseTypeId'] ?? '')), kind: $kind);

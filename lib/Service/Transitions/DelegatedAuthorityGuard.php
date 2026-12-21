@@ -140,19 +140,19 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 			return $refusal;
 		}
 
-		return $this->ask(actor: $actor, asked: $this->askedOf(config: $config, case: $case, act: $act));
+		return $this->ask(actor: $actor, asked: $this->askedOf(config: $config, request: $request));
 	}//end askForActor()
 
 	/**
 	 * The act and the amount the mandate is asked about, in euros and in cents.
 	 *
 	 * @param array<string, mixed> $config The guard config.
-	 * @param array<string, mixed> $case   The case.
-	 * @param string               $act    The act.
+	 * @param array<string, mixed> $request The case and the act key.
 	 *
 	 * @return array{act: string, amount: float|null, amountCents: int|null}
 	 */
-	private function askedOf(array $config, array $case, string $act): array {
+	private function askedOf(array $config, array $request): array {
+		['case' => $case, 'act' => $act] = $request;
 		$cents = $this->amountCents(config: $config, case: $case);
 		$asked = ['act' => $act, 'amount' => $this->amountOf(config: $config, case: $case), 'amountCents' => null];
 		if ($cents !== null) {
