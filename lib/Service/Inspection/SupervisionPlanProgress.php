@@ -88,27 +88,25 @@ final class SupervisionPlanProgress {
 
 		$quarters = $this->quarters(inspections: $this->planned(byCategory: $byCategory, rows: $rows));
 		$quarter  = self::currentQuarter(quarters: $quarters, year: $year, today: $today);
-		[$period, $shown] = $this->shown(categories: $categories, inspections: $inspections, period: $period, quarter: $quarter['quarter']);
+		$scope            = ['categories' => $categories, 'inspections' => $inspections, 'period' => $period, 'quarter' => $quarter['quarter']];
+		[$period, $shown] = $this->shown(scope: $scope);
 
 		return ['year' => $year, 'period' => $period]
 			+ $this->figures->periodTotals(shown: $shown)
 			+ $this->figures->hours(plan: $plan, rows: $rows)
 			+ ['categories' => $shown, 'quarters' => $quarters, 'quarter' => $quarter]
-			+ $this->outlook(plan: $plan, categories: $categories, rows: $rows, today: $today);
+			+ $this->outlook(plan: $plan, scope: ['categories' => $categories, 'rows' => $rows, 'today' => $today]);
 	}//end measure()
 
 	/**
 	 * The period shown and its category rows.
 	 *
-	 * @param list<array<string, mixed>> $categories  The plan's categories.
-	 * @param list<array<string, mixed>> $inspections The plan's field inspections.
-	 * @param string                     $period      The period asked for.
-	 * @param int                        $quarter     The current quarter, 1 to 4.
+	 * @param array{categories: list<array<string, mixed>>, inspections: list<array<string, mixed>>, period: string, quarter: int} $scope The plan's categories and field inspections, the period asked for and the current quarter (1 to 4).
 	 *
 	 * @return array{0: string, 1: list<array<string, mixed>>} The period and its rows.
 	 */
-	private function shown(array $categories, array $inspections, string $period, int $quarter): array {
-		$scope = (new SupervisionPlanQuarter())->narrow(categories: $categories, inspections: $inspections, period: $period, quarter: $quarter);
+	private function shown(array $scope): array {
+		$scope = (new SupervisionPlanQuarter())->narrow(...$scope);
 
 		return [$scope['period'], $this->rowsOf(categories: $scope['categories'], byCategory: $this->groupByCategory(inspections: $scope['inspections']))];
 	}//end shown()
@@ -116,23 +114,21 @@ final class SupervisionPlanProgress {
 	/**
 	 * The year's forecast, risk, next visits and capacity suggestion.
 	 *
-	 * @param array<string, mixed>       $plan       The plan.
-	 * @param list<array<string, mixed>> $categories The plan's categories.
-	 * @param list<array<string, mixed>> $rows       The year's category rows.
-	 * @param DateTimeImmutable|null     $today      Today, or null for now.
+	 * @param array<string, mixed> $plan  The plan.
+	 * @param array{categories: list<array<string, mixed>>, rows: list<array<string, mixed>>, today: DateTimeImmutable|null} $scope The plan's categories, the year's category rows, and today (null for now).
 	 *
 	 * @return array<string, mixed> `forecast`, `risk`, `riskProfiles` and `capacitySuggestion`.
 	 */
-	private function outlook(array $plan, array $categories, array $rows, DateTimeImmutable|null $today): array {
+	private function outlook(array $plan, array $scope): array {
 		$year  = (int)($plan['year'] ?? 0);
-		$hours = $this->figures->hours(plan: $plan, rows: $rows);
+		$hours = $this->figures->hours(plan: $plan, rows: $scope['rows']);
 
 		return [
-			'forecast'           => self::forecast(rows: $rows, year: $year, today: $today),
-			'risk'               => $this->riskRows(categories: $this->ordered(categories: $categories)),
-			'riskProfiles'       => $this->nextVisits(categories: $categories, today: $today),
+			'forecast'           => self::forecast(rows: $scope['rows'], when: ['year' => $year, 'today' => $scope['today']]),
+			'risk'               => $this->riskRows(categories: $this->ordered(categories: $scope['categories'])),
+			'riskProfiles'       => $this->nextVisits(categories: $scope['categories'], today: $scope['today']),
 			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
-				categories: $categories,
+				categories: $scope['categories'],
 				capacity: $hours['capacityHours'],
 				demand: $hours['demandHours'],
 				year: $year
@@ -143,19 +139,15 @@ final class SupervisionPlanProgress {
 	/**
 	 * Where the year ends at the current pace.
 	 *
-	 * @param list<array<string, mixed>> $rows  The year's category rows.
-	 * @param int                        $year  The plan's year.
-	 * @param DateTimeImmutable|null     $today Today, or null for now.
+	 * @param list<array<string, mixed>>                      $rows The year's category rows.
+	 * @param array{year: int, today: DateTimeImmutable|null} $when The plan's year, and today (null for now).
 	 *
 	 * @return list<array<string, mixed>> The forecast row, or none.
 	 */
-	private static function forecast(array $rows, int $year, DateTimeImmutable|null $today): array {
-		return (new SupervisionPlanForecast())->project(
-			target: (int)array_sum(array_column($rows, 'planned')),
-			completed: (int)array_sum(array_column($rows, 'completed')),
-			year: $year,
-			today: $today
-		);
+	private static function forecast(array $rows, array $when): array {
+		$totals = ['target' => (int)array_sum(array_column($rows, 'planned')), 'completed' => (int)array_sum(array_column($rows, 'completed'))];
+
+		return (new SupervisionPlanForecast())->project(...($totals + $when));
 	}//end forecast()
 
 	/**

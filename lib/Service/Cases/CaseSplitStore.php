@@ -214,10 +214,10 @@ class CaseSplitStore {
 	 */
 	private function discardCase(string $caseId): bool {
 		try {
-			[$objectService, $register] = $this->context();
-			$this->deleteStatusRecords(objectService: $objectService, register: $register, caseId: $caseId);
+			$store = $this->context();
+			$this->deleteStatusRecords(store: $store, caseId: $caseId);
 
-			return ($this->deleteRow(objectService: $objectService, target: ['case_schema', $caseId], register: $register) !== false);
+			return ($this->deleteRow(store: $store, target: ['case_schema', $caseId]) !== false);
 		} catch (Throwable) {
 			return false;
 		}
@@ -226,39 +226,37 @@ class CaseSplitStore {
 	/**
 	 * Delete every status record written for a case.
 	 *
-	 * @param object $objectService OpenRegister's object service.
-	 * @param string $register      The register.
-	 * @param string $caseId        The case.
+	 * @param array{0: object, 1: string} $store  OpenRegister's object service and the register.
+	 * @param string                      $caseId The case.
 	 *
 	 * @return void
 	 */
-	private function deleteStatusRecords(object $objectService, string $register, string $caseId): void {
+	private function deleteStatusRecords(array $store, string $caseId): void {
 		$schemaKey = 'status_record_schema';
 		$records = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
+			objectService: $store[0],
+			register: $store[1],
 			schema: $this->schema(key: $schemaKey),
 			filters: ['case' => $caseId],
 		);
 		foreach ($records as $record) {
-			$this->deleteRow(objectService: $objectService, target: [$schemaKey, $this->uuidOf(row: $record)], register: $register);
+			$this->deleteRow(store: $store, target: [$schemaKey, $this->uuidOf(row: $record)]);
 		}
 	}//end deleteStatusRecords()
 
 	/**
 	 * Delete one stored row.
 	 *
-	 * @param object                $objectService OpenRegister's object service.
-	 * @param array{0: string, 1: string} $target  The schema key and the uuid of the row.
-	 * @param string                $register      The register.
+	 * @param array{0: object, 1: string} $store  OpenRegister's object service and the register.
+	 * @param array{0: string, 1: string} $target The schema key and the uuid of the row.
 	 *
 	 * @return mixed What the object service answered.
 	 */
-	private function deleteRow(object $objectService, array $target, string $register): mixed {
+	private function deleteRow(array $store, array $target): mixed {
 		[$schemaKey, $uuid] = $target;
-		$where = new ObjectFindTarget(register: $register, schema: $this->schema(key: $schemaKey));
+		$where = new ObjectFindTarget(register: $store[1], schema: $this->schema(key: $schemaKey));
 
-		return $objectService->deleteObject(new ObjectDeletion(uuid: $uuid, target: $where));
+		return $store[0]->deleteObject(new ObjectDeletion(uuid: $uuid, target: $where));
 	}//end deleteRow()
 
 	/**

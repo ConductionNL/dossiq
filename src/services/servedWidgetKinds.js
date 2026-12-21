@@ -141,6 +141,8 @@ export function servedComponentKind(component) {
  * @param {Map<string, object>} known The page's widgets by id (`pageWidgetsById`).
  * @param {string} key A unique id for the placed widget.
  * @return {object|null} The widget definition, or null when the id names nothing dossiq renders.
+ *
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
  */
 export function servedWidget(served, known, key) {
 	const id = typeof served?.id === 'string' ? served.id : ''

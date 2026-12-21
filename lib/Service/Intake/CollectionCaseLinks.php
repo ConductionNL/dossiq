@@ -201,22 +201,15 @@ class CollectionCaseLinks {
 	 */
 	private function saveCaseObject(CollectionLink $link, array $object, string $schema, string $publication): void {
 		$objectService = $link->objectService;
-		$register = $link->register;
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $link->register, schema: $schema));
 		try {
 			$this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				operation: fn (): mixed => $objectService->saveObject(
-					object: $object,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-					_rbac: false,
-					_multitenancy: false
-				)
+				operation: fn (): mixed => $objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false)
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'CollectionCaseLinks: a collection item could not be linked to the case',
-				['case' => $link->caseId, 'publication' => $publication, 'error' => $e->getMessage()]
-			);
+			$context = ['case' => $link->caseId, 'publication' => $publication, 'error' => $e->getMessage()];
+			$this->logger->error('CollectionCaseLinks: a collection item could not be linked to the case', $context);
 		}
 	}//end saveCaseObject()
 

@@ -54,6 +54,8 @@ async function offeredTransitions(caseId) {
  * @param {string} move.value The statusType id of the case's own case type.
  * @param {string} move.toKey The column (status name).
  * @return {Promise<object>} The engine's answer.
+ *
+ * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 export async function moveCaseStatus({ card, value, toKey }) {
 	const caseId = cardIdOf(card)
@@ -129,6 +131,7 @@ async function postTransition(caseId, transition) {
  * @param {object} query The board's question.
  * @param {object} query.card The case row.
  * @return {Promise<Array<{key: string, allowed: boolean, reason: string}>>} One entry per target statusType id.
+ *
  * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 export async function caseStatusTargets({ card }) {

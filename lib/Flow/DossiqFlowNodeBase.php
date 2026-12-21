@@ -165,11 +165,10 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
         // of defect hermiq's agent node documents, so the same guard.
         $this->validateConfig(config: $config);
 
-        $outKey = (string) ($config['output'] ?? 'actionResult');
-        $out    = [];
+        $out = [];
 
         foreach ($call->items as $item) {
-            $out[] = $this->withResult(item: $item, call: $call, outKey: $outKey);
+            $out[] = $this->withResult(item: $item, call: $call);
         }//end foreach
 
         return $out;
@@ -179,15 +178,15 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
     /**
      * Run the handler on one item and return the item carrying the result.
      *
-     * @param array        $item   The flow item (its `json` is the case).
-     * @param FlowNodeCall $call   The step config and the run context.
-     * @param string       $outKey The key the handler's data goes under.
+     * @param array        $item The flow item (its `json` is the case).
+     * @param FlowNodeCall $call The step config (its `output` is the key the handler's data goes under) and the run context.
      *
      * @return array The item, with the handler's case writes and data.
      *
      * @throws UnexpectedValueException When the handler reports a failure.
      */
-    private function withResult(array $item, FlowNodeCall $call, string $outKey): array {
+    private function withResult(array $item, FlowNodeCall $call): array {
+        $outKey = (string) ($call->config['output'] ?? 'actionResult');
         $case   = (array) ($item['json'] ?? []);
         $result = $this->handler()->handle(
             actionConfig: $call->config,

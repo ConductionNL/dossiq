@@ -372,6 +372,8 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 * @param \OCP\Calendar\ICalendar $calendar The calendar.
 	 *
 	 * @return bool True when it creates from a string and is not read-only.
+	 *
+	 * @phpstan-assert-if-true ICreateFromString $calendar
 	 */
 	private static function takesEvents(\OCP\Calendar\ICalendar $calendar): bool {
 		if (($calendar instanceof ICreateFromString) === false) {

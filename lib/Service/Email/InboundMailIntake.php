@@ -115,7 +115,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 */
 	public function processBatch(array $rows, int $accountId, string $mailbox): array {
 		$counts = [];
-		foreach ($this->unlogged(rows: $rows, accountId: $accountId, mailbox: $mailbox) as $row) {
+		foreach ($this->unlogged(rows: $rows, folder: ['accountId' => $accountId, 'mailbox' => $mailbox]) as $row) {
 			try {
 				$outcome = $this->process(message: $this->hydrate(row: $row, accountId: $accountId, mailbox: $mailbox));
 			} catch (Throwable $e) {
@@ -132,9 +132,8 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	/**
 	 * The rows no earlier sweep logged yet, in their order.
 	 *
-	 * @param array<int, array<string, mixed>> $rows      The message rows.
-	 * @param integer                          $accountId The account they came from.
-	 * @param string                           $mailbox   The folder they sit in.
+	 * @param array<int, array<string, mixed>>           $rows   The message rows.
+	 * @param array{accountId: integer, mailbox: string} $folder The account they came from, and the folder they sit in.
 	 *
 	 * Lazy on purpose: each row is checked only after the one before it went through the path, so a uid that
 	 * appears twice in one batch is logged once.
@@ -143,9 +142,9 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	private function unlogged(array $rows, int $accountId, string $mailbox): iterable {
+	private function unlogged(array $rows, array $folder): iterable {
 		foreach ($rows as $row) {
-			if ($this->log->findMailEntry(accountId: $accountId, mailbox: $mailbox, uid: (int)($row['uid'] ?? 0)) === null) {
+			if ($this->log->findMailEntry(...$folder, uid: (int)($row['uid'] ?? 0)) === null) {
 				yield $row;
 			}
 		}
@@ -407,7 +406,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		}
 
 		$this->archiveOnCase(message: $message, onCase: $onCase);
-		$this->logFiledOnCase(screened: $screened, reason: $reason, onCase: $onCase);
+		$this->logFiledOnCase(screened: $screened, filing: ['reason' => $reason, 'caseId' => $onCase]);
 
 		return IntakeLog::OUTCOME_CASE;
 	}//end fileScreened()
@@ -415,20 +414,19 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	/**
 	 * Write the intake log line of a message filed on a case.
 	 *
-	 * @param ScreenedMessage $screened The message, the pipeline's verdict and the four authentication results.
-	 * @param string          $reason   Why it went to this case.
-	 * @param string          $onCase   The case it was filed on.
+	 * @param ScreenedMessage                        $screened The message, the pipeline's verdict and the four authentication results.
+	 * @param array{reason: string, caseId: string} $filing   Why it went to this case, and the case it was filed on.
 	 *
 	 * @return void
 	 */
-	private function logFiledOnCase(ScreenedMessage $screened, string $reason, string $onCase): void {
+	private function logFiledOnCase(ScreenedMessage $screened, array $filing): void {
 		$this->log->record(
 			message: $screened->message,
 			verdict: $screened->verdict,
 			results: $screened->results,
 			outcome: IntakeLog::OUTCOME_CASE,
-			reason: $reason,
-			caseId: $onCase
+			reason: $filing['reason'],
+			caseId: $filing['caseId']
 		);
 	}//end logFiledOnCase()
 
@@ -526,7 +524,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 			return '';
 		}
 
-		if ($this->honoursSubjectTag(message: $message, results: $results, identifier: $identifier) === false) {
+		if ($this->honoursSubjectTag(message: $message, results: $results) === false) {
 			return '';
 		}
 
@@ -536,15 +534,14 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	/**
 	 * Whether the threading check lets the subject's case tag link the message; logs a refusal.
 	 *
-	 * @param InboundMessage       $message    The inbound message.
-	 * @param array<string, string> $results    The four authentication results.
-	 * @param string               $identifier The case number the subject names.
+	 * @param InboundMessage        $message The inbound message; its subject names the case number.
+	 * @param array<string, string> $results The four authentication results.
 	 *
 	 * @return bool False when the message claims a reply this account never sent.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	private function honoursSubjectTag(InboundMessage $message, array $results, string $identifier): bool {
+	private function honoursSubjectTag(InboundMessage $message, array $results): bool {
 		$threadingResult = ($results['threading'] ?? AuthenticationVerdict::UNKNOWN['threading']);
 		if ($this->checks->threading->allowsSubjectTagLink(threadingResult: $threadingResult) === true) {
 			return true;
@@ -553,7 +550,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 		$this->logger->warning(
 			'Dossiq: a message naming case {identifier} claims a reply this account never sent, '
 				. 'so the subject tag was not honoured',
-			['identifier' => $identifier, 'sender' => $message->senderAddress()]
+			['identifier' => $this->identifierFromSubject(subject: $message->subject), 'sender' => $message->senderAddress()]
 		);
 		return false;
 	}//end honoursSubjectTag()

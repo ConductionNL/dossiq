@@ -41,6 +41,8 @@ function untilDay(until) {
  * @param {object|null} value The case's `coveredFor`.
  * @param {string} [locale] The locale the day is written in; the user's by default.
  * @return {string} The line, or '' for the reader's own case.
+ *
+ * @spec openspec/specs/handler-vervanging-waarneming/spec.md
  */
 export function coveredForLabel(value, locale = getLanguage()) {
 	const name = coveredName(value)

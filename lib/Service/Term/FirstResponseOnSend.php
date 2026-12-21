@@ -109,9 +109,9 @@ class FirstResponseOnSend {
 	 * @param array{days: int, countingMode: string} $term   The first-response term.
 	 * @param DateTimeImmutable|null                 $sent   When it went out; now when not given.
 	 *
-	 * @return array{status: string, overrunDays: int}|null What was recorded, or null.
+	 * @return array{status: string, overrunDays: int} What was recorded.
 	 */
-	private function recordDue(string $caseId, DateTimeImmutable $due, array $term, ?DateTimeImmutable $sent): ?array {
+	private function recordDue(string $caseId, DateTimeImmutable $due, array $term, ?DateTimeImmutable $sent): array {
 		return $this->outcomes->record(
 			caseId: $caseId,
 			due: $due,

@@ -124,11 +124,10 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 		$this->validateConfig(config: $call->config);
 		$act    = (string)$call->config['act'];
 		$inputs = (array)($call->context['inputs'] ?? []);
-		$reason = (string)($inputs['reason'] ?? '');
 		$out    = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$answer = $this->answer(act: $act, case: $case, inputs: $inputs, reason: $reason);
+			$answer = $this->answer(act: $act, case: $case, inputs: $inputs);
 			$item['json'] = array_merge($case, ['hold' => $answer]);
 			$out[]        = $item;
 		}
@@ -141,12 +140,12 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 	 *
 	 * @param string               $act    hold or release.
 	 * @param string               $caseId The case uuid.
-	 * @param array<string, mixed> $inputs The action's inputs.
-	 * @param string               $reason The reason.
+	 * @param array<string, mixed> $inputs The action's inputs: the reason, and for a hold the date it runs until.
 	 *
 	 * @return array<string, mixed> The hold state afterwards.
 	 */
-	private function run(string $act, string $caseId, array $inputs, string $reason): array {
+	private function run(string $act, string $caseId, array $inputs): array {
+		$reason = (string)($inputs['reason'] ?? '');
 		if ($act === self::ACT_RELEASE) {
 			return $this->holds->release(caseId: $caseId, reason: $reason);
 		}
@@ -159,17 +158,16 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 	 *
 	 * @param string               $act    hold or release.
 	 * @param array<string, mixed> $case   The item's case.
-	 * @param array<string, mixed> $inputs The action's inputs.
-	 * @param string               $reason The reason.
+	 * @param array<string, mixed> $inputs The action's inputs, the reason among them.
 	 *
 	 * @return array<string, mixed> The hold state afterwards.
 	 *
 	 * @throws UnexpectedValueException When the case has no id or the act is refused.
 	 */
-	private function answer(string $act, array $case, array $inputs, string $reason): array {
+	private function answer(string $act, array $case, array $inputs): array {
 		$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
 		try {
-			return $this->run(act: $act, caseId: $caseId, inputs: $inputs, reason: $reason);
+			return $this->run(act: $act, caseId: $caseId, inputs: $inputs);
 		} catch (RefusedException $e) {
 			throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
 		}

@@ -291,7 +291,8 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
 			$order = (int)($row['order'] ?? 0);
-			if (self::rowHasRole(row: $row, id: $id, wanted: $wanted) === true && ($bestOrder === null || $order < $bestOrder)) {
+			$hasRole = ($id !== '' && strtolower(trim((string)($row['role'] ?? ''))) === $wanted);
+			if ($hasRole === true && $order < ($bestOrder ?? PHP_INT_MAX)) {
 				$best = $id;
 				$bestOrder = $order;
 			}
@@ -299,19 +300,6 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 
 		return $best;
 	}//end lowestOrderedWithRole()
-
-	/**
-	 * Whether a status row has an id and the wanted role.
-	 *
-	 * @param array<string, mixed> $row    The status row.
-	 * @param string               $id     The row's id, '' when it has none.
-	 * @param string               $wanted The role, trimmed and lower-cased.
-	 *
-	 * @return bool
-	 */
-	private static function rowHasRole(array $row, string $id, string $wanted): bool {
-		return ($id !== '' && strtolower(trim((string)($row['role'] ?? ''))) === $wanted);
-	}//end rowHasRole()
 
 	/**
 	 * A case type's statuses as `id => name`.

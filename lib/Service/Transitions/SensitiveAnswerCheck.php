@@ -88,27 +88,12 @@ class SensitiveAnswerCheck {
 	 */
 	private static function holdsAnswer(?array $case, string $name): bool {
 		foreach ((array)($case['sensitiveProperties'] ?? []) as $entry) {
-			if (self::entryAnswers(entry: $entry, name: $name) === true) {
+			$entry = (array)$entry;
+			if ((string)($entry['name'] ?? '') === $name && trim((string)($entry['value'] ?? '')) !== '') {
 				return true;
 			}
 		}
 
 		return false;
 	}//end holdsAnswer()
-
-	/**
-	 * Whether one sensitive-property entry is the named one and holds a non-blank value.
-	 *
-	 * @param mixed  $entry The entry.
-	 * @param string $name  The sensitive property name.
-	 *
-	 * @return bool
-	 */
-	private static function entryAnswers(mixed $entry, string $name): bool {
-		if (is_array($entry) === false || (string)($entry['name'] ?? '') !== $name) {
-			return false;
-		}
-
-		return trim((string)($entry['value'] ?? '')) !== '';
-	}//end entryAnswers()
 }//end class

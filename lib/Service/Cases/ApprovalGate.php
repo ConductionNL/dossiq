@@ -172,20 +172,18 @@ class ApprovalGate {
 	 */
 	private function gatedVerdict(array $gate, array $asker): array {
 		$reference = (new ApprovalGateDeclaration())->referenceFor(case: $asker['case'], act: $asker['act']);
-		if ($reference === '') {
-			return $this->refused(
-				refusal: [
-					'rule' => self::RULE_OUTSTANDING,
-					'sentence' => $this->l10n->t('%s has not been asked for yet. Start it in decidiq, then come back to this act.', [$gate['label']]),
-					'status' => RefusedException::STATUS_UNPROCESSABLE,
-				],
-				answer: new DecidiqAnswer(gate: $gate, reference: '', approvers: []),
-			);
+		$answer = new DecidiqAnswer(gate: $gate, reference: $reference, approvers: []);
+		if ($reference !== '') {
+			return $this->verdictFromDecidiq(asked: $answer, userId: $asker['userId']);
 		}
 
-		return $this->verdictFromDecidiq(
-			asked: new DecidiqAnswer(gate: $gate, reference: $reference, approvers: []),
-			userId: $asker['userId']
+		return $this->refused(
+			refusal: [
+				'rule' => self::RULE_OUTSTANDING,
+				'sentence' => $this->l10n->t('%s has not been asked for yet. Start it in decidiq, then come back to this act.', [$gate['label']]),
+				'status' => RefusedException::STATUS_UNPROCESSABLE,
+			],
+			answer: $answer,
 		);
 	}//end gatedVerdict()
 
@@ -217,17 +215,29 @@ class ApprovalGate {
 				continue;
 			}
 
-			$waiting[] = [
-				'act' => $gate['act'],
-				'label' => $gate['label'],
-				'sentence' => $verdict['sentence'],
-				'approvers' => $verdict['approvers'],
-				'decisionRef' => $verdict['decisionRef'],
-			];
+			$waiting[] = $this->waitingEntry(gate: $gate, verdict: $verdict);
 		}//end foreach
 
 		return $waiting;
 	}//end awaiting()
+
+	/**
+	 * One entry of what a case is waiting for.
+	 *
+	 * @param array<string, mixed> $gate    The declared gate.
+	 * @param array<string, mixed> $verdict The verdict on that gate's act.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function waitingEntry(array $gate, array $verdict): array {
+		return [
+			'act' => $gate['act'],
+			'label' => $gate['label'],
+			'sentence' => $verdict['sentence'],
+			'approvers' => $verdict['approvers'],
+			'decisionRef' => $verdict['decisionRef'],
+		];
+	}//end waitingEntry()
 
 	/**
 	 * Turn decidiq's answer about one decision into this app's verdict.
@@ -238,13 +248,10 @@ class ApprovalGate {
 	 * @return array<string, mixed> The verdict.
 	 */
 	private function verdictFromDecidiq(DecidiqAnswer $asked, string $userId): array {
-		$gate = $asked->gate;
-		$reference = $asked->reference;
-		$read = $this->decisions->readDecisionState(decisionId: $reference, actorId: $userId);
+		$read = $this->decisions->readDecisionState(decisionId: $asked->reference, actorId: $userId);
 		$state = (string)($read['state'] ?? '');
-		$approvers = $this->approversIn(envelope: (array)($read['envelope'] ?? []));
 
-		$answer = new DecidiqAnswer(gate: $gate, reference: $reference, approvers: $approvers);
+		$answer = new DecidiqAnswer(gate: $asked->gate, reference: $asked->reference, approvers: $this->approversIn(read: $read));
 		if ($state === ContractDecisionDelegationService::DECISION_STATE_DECIDED) {
 			return $this->decided(answer: $answer, status: (string)($read['status'] ?? ''));
 		}
@@ -254,7 +261,7 @@ class ApprovalGate {
 		}
 
 		if ($state === ContractDecisionDelegationService::DECISION_STATE_WITHDRAWN) {
-			return $this->withdrawn(gate: $gate, reference: $reference);
+			return $this->withdrawn(gate: $asked->gate, reference: $asked->reference);
 		}
 
 		// GONE, REFUSED and UNREADABLE all end here, and all three block. They
@@ -311,23 +318,16 @@ class ApprovalGate {
 	 */
 	private function decided(DecidiqAnswer $answer, string $status): array {
 		if ($status === 'approved') {
-			return [
-				'gated' => true,
-				'allowed' => true,
-				'rule' => '',
-				'sentence' => '',
-				'status' => 0,
-				'label' => $answer->gate['label'],
-				'decisionRef' => $answer->reference,
-				'approvers' => $answer->approvers,
-			];
+			return array_replace(
+				$this->ungated(),
+				['gated' => true, 'label' => $answer->gate['label'], 'decisionRef' => $answer->reference, 'approvers' => $answer->approvers],
+			);
 		}
 
 		return $this->refused(
 			refusal: [
-				'rule' => self::RULE_REJECTED,
+				'rule' => self::RULE_REJECTED, 'status' => RefusedException::STATUS_REFUSED,
 				'sentence' => $this->l10n->t('%s was refused. This act stays closed while that stands.', [$answer->gate['label']]),
-				'status' => RefusedException::STATUS_REFUSED,
 			],
 			answer: $answer,
 		);
@@ -342,35 +342,43 @@ class ApprovalGate {
 	 * @return array<string, mixed> The verdict.
 	 */
 	private function cannotRead(DecidiqAnswer $asked, string $state): array {
-		$gate = $asked->gate;
-		$reference = $asked->reference;
 		$this->logger->warning(
 			'Dossiq approval gate: the approval outcome could not be read, so the act stays refused',
-			['decisionRef' => $reference, 'state' => $state, 'act' => $gate['act']],
+			['decisionRef' => $asked->reference, 'state' => $state, 'act' => $asked->gate['act']],
 		);
-
-		$sentence = $this->l10n->t(
-			'We could not reach the approval service, so %s could not be checked. This act stays closed until it answers.',
-			[$gate['label']]
-		);
-
-		if ($state === ContractDecisionDelegationService::DECISION_STATE_REFUSED) {
-			$sentence = $this->l10n->t('You may not read the outcome of %s, so this act stays closed. Ask somebody who may.', [$gate['label']]);
-		}
-
-		if ($state === ContractDecisionDelegationService::DECISION_STATE_GONE) {
-			$sentence = $this->l10n->t('%s no longer exists in decidiq. Ask for it again, then come back to this act.', [$gate['label']]);
-		}
 
 		return $this->refused(
 			refusal: [
 				'rule' => self::RULE_UNREADABLE,
-				'sentence' => $sentence,
+				'sentence' => $this->unreadableSentence(state: $state, label: $asked->gate['label']),
 				'status' => RefusedException::STATUS_INDETERMINATE,
 			],
 			answer: $asked,
 		);
 	}//end cannotRead()
+
+	/**
+	 * The sentence for an outcome decidiq could not give.
+	 *
+	 * @param string $state The state decidiq answered.
+	 * @param string $label The gate's label.
+	 *
+	 * @return string The sentence.
+	 */
+	private function unreadableSentence(string $state, string $label): string {
+		$sentences = [
+			ContractDecisionDelegationService::DECISION_STATE_REFUSED => $this->l10n->t(
+				'You may not read the outcome of %s, so this act stays closed. Ask somebody who may.', [$label]
+			),
+			ContractDecisionDelegationService::DECISION_STATE_GONE => $this->l10n->t(
+				'%s no longer exists in decidiq. Ask for it again, then come back to this act.', [$label]
+			),
+		];
+
+		return ($sentences[$state] ?? $this->l10n->t(
+			'We could not reach the approval service, so %s could not be checked. This act stays closed until it answers.', [$label]
+		));
+	}//end unreadableSentence()
 
 	/**
 	 * The sentence naming who the approval waits on.
@@ -393,11 +401,12 @@ class ApprovalGate {
 	/**
 	 * The approvers decidiq named in its envelope, in order, de-duplicated.
 	 *
-	 * @param array<string, mixed> $envelope The outcome envelope.
+	 * @param array<string, mixed> $read The decision state read, holding the outcome envelope.
 	 *
 	 * @return array<int, string> The names, empty when decidiq named none.
 	 */
-	private function approversIn(array $envelope): array {
+	private function approversIn(array $read): array {
+		$envelope = (array)($read['envelope'] ?? []);
 		foreach (self::APPROVER_KEYS as $key) {
 			$named = $this->namesIn(value: ($envelope[$key] ?? null));
 			if ($named !== []) {
@@ -422,15 +431,7 @@ class ApprovalGate {
 
 		$names = [];
 		foreach ($value as $entry) {
-			$name = '';
-			if (is_string($entry) === true) {
-				$name = trim($entry);
-			}
-
-			if (is_array($entry) === true) {
-				$name = trim((string)($entry['name'] ?? ($entry['displayName'] ?? ($entry['userId'] ?? ''))));
-			}
-
+			$name = $this->nameOf(entry: $entry);
 			if ($name !== '' && in_array($name, $names, true) === false) {
 				$names[] = $name;
 			}
@@ -438,6 +439,25 @@ class ApprovalGate {
 
 		return $names;
 	}//end namesIn()
+
+	/**
+	 * The name in one envelope entry, empty when it holds none.
+	 *
+	 * @param mixed $entry The envelope entry.
+	 *
+	 * @return string The name.
+	 */
+	private function nameOf(mixed $entry): string {
+		if (is_string($entry) === true) {
+			return trim($entry);
+		}
+
+		if (is_array($entry) === true) {
+			return trim((string)($entry['name'] ?? ($entry['displayName'] ?? ($entry['userId'] ?? ''))));
+		}
+
+		return '';
+	}//end nameOf()
 
 	/**
 	 * The verdict for an act no gate applies to.
@@ -492,12 +512,7 @@ class ApprovalGate {
 	 * @return array<string, mixed>|null The effective case type, or null.
 	 */
 	private function caseTypeOf(array $case): ?array {
-		$caseTypeId = $case['caseType'] ?? '';
-		if (is_array($caseTypeId) === true) {
-			$caseTypeId = ($caseTypeId['id'] ?? ($caseTypeId['uuid'] ?? ''));
-		}
-
-		$caseTypeId = trim((string)$caseTypeId);
+		$caseTypeId = $this->caseTypeIdOf(case: $case);
 		if ($caseTypeId === '') {
 			// A case with no type declares no gates. That is an ordinary
 			// answer and not a failed read, so it is an empty case type and
@@ -516,4 +531,20 @@ class ApprovalGate {
 			return null;
 		}
 	}//end caseTypeOf()
+
+	/**
+	 * The trimmed case type id on a case, empty when it names none.
+	 *
+	 * @param array<string, mixed> $case The stored case payload.
+	 *
+	 * @return string The id.
+	 */
+	private function caseTypeIdOf(array $case): string {
+		$caseTypeId = ($case['caseType'] ?? '');
+		if (is_array($caseTypeId) === true) {
+			$caseTypeId = ($caseTypeId['id'] ?? ($caseTypeId['uuid'] ?? ''));
+		}
+
+		return trim((string)$caseTypeId);
+	}//end caseTypeIdOf()
 }//end class

@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\QueryRefusal;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DeadlineComplianceCalculatorInterface;
 use OCA\Dossiq\Kernel\Contracts\DoorlooptijdServiceInterface;
@@ -231,36 +232,24 @@ class DoorlooptijdController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T02
 	 */
 	private function badRequest(array $query): ?JSONResponse {
-		$message = $this->queryProblem(query: $query);
-		if ($message === null) {
-			return null;
-		}
-
-		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
+		return (new QueryRefusal())->firstFailed(checks: $this->queryChecks(query: $query));
 	}//end badRequest()
 
 	/**
-	 * The first thing wrong with a query, or null when it reads.
+	 * The checks a query must pass, each message with whether it passes.
 	 *
 	 * @param array<string, mixed> $query The query as it arrived.
 	 *
-	 * @return string|null The message of the first failed check, or null.
+	 * @return array<string, bool> Each check's message, and whether the query passes it, in order.
 	 */
-	private function queryProblem(array $query): ?string {
-		$checks = [
+	private function queryChecks(array $query): array {
+		return [
 			'caseType must be a string' => ($query['caseType'] === null || is_string($query['caseType']) === true),
 			'period must look like 12m' => self::isPeriod(value: $query['period']),
 			'atRiskDays must be a number' => is_numeric($query['atRiskDays']),
 			'breakdownClosedWithin must look like 1m or 30d' => self::isWindow(value: ($query['breakdownClosedWithin'] ?? null)),
 		];
-		foreach ($checks as $message => $reads) {
-			if ($reads === false) {
-				return $message;
-			}
-		}
-
-		return null;
-	}//end queryProblem()
+	}//end queryChecks()
 
 	/**
 	 * Whether a value is a period of whole months, like 12m.
