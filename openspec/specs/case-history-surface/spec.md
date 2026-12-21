@@ -19,6 +19,7 @@ A case's status/change history SHALL be presented as a sidebar tab on the `CaseD
 - **AND** no standalone "Status history" page or menu item exists in the app navigation
 
 #### Scenario: Retired page is not routable from the menu
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheStatusHistoryMenuIsGone (phpunit)
 
 - **GIVEN** the app navigation
 - **THEN** there is no `StatusRecordsMenu` entry and no relocation of it into the Reports group
@@ -135,6 +136,7 @@ on the others. The timeline SHALL say, on an entry that has siblings,
 how many other cases carry it.
 
 #### Scenario: a call about three cases lands on three timelines
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testRelatedCasesAreWrittenInOneAct (phpunit)
 
 - **GIVEN** a contact moment logged on a case naming two related cases
 - **WHEN** it is recorded

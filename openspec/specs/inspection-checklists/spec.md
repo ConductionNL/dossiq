@@ -186,6 +186,7 @@ the same names.
 `OCA\Dossiq\Controller\InspectionController` SHALL provide endpoints for the field inspector: `index()` (list assigned inspections), `captureLocation($id)` (record GPS), `completeChecklistItem($id, $itemId)` (mark one item with conformity + comment + mandatory photos), `addPhoto($id)` (attach photo with EXIF metadata), and `complete($id)` (finalise the inspection with overall conclusion). Each endpoint SHALL delegate to `InspectionService` or `ChecklistService` and SHALL enforce that the calling user is the assigned inspector for the record.
 
 #### Scenario: Inspector completes an item with mandatory photo
+@e2e exclude covered by tests/Unit/Service/ChecklistServiceTest.php::testCompleteItemRefusesAnAnswerMissingItsMandatoryPhoto (phpunit)
 - **GIVEN** a checklist item flagged `photoRequired: true`
 - **WHEN** the inspector calls `completeChecklistItem` without attaching at least one photo
 - **THEN** the controller SHALL respond `400 Bad Request` and the item SHALL remain incomplete

@@ -402,6 +402,7 @@ case. A milestone that names no role SHALL have no owner rather than a
 guessed one.
 
 #### Scenario: The role resolves to the person on this case
+@e2e exclude covered by tests/Unit/Service/Milestone/MilestoneScheduleTest.php::testTheOwnerIsResolvedFromTheRole (phpunit)
 @e2e tests/e2e/task-dependencies-and-the-next-planned-action.spec.ts
 
 - **GIVEN** a milestone owned by the role of case handler

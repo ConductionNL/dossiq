@@ -483,6 +483,30 @@ class ProcessMiningServiceTest extends TestCase {
 	}//end testGetReportFiltersByCaseType()
 
 	/**
+	 * Without a `caseType` filter the report has one entry per case type in
+	 * the case population.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
+	 */
+	public function testTheReportIsGroupedPerCaseTypeByDefault(): void {
+		$this->objects->seed('caseType', ['id' => 'ct-1', 'title' => 'Type A']);
+		$this->objects->seed('caseType', ['id' => 'ct-2', 'title' => 'Type B']);
+		$this->objects->seed('case', ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => null]);
+		$this->objects->seed('case', ['id' => 'case-2', 'caseType' => 'ct-2', 'endDate' => null]);
+		$this->objects->seed('case', ['id' => 'case-3', 'caseType' => 'ct-2', 'endDate' => null]);
+
+		$report = $this->service->getReport([]);
+
+		$ids = array_column($report['caseTypes'], 'id');
+		sort($ids);
+		self::assertSame(['ct-1', 'ct-2'], $ids);
+		$volumes = array_column($report['caseTypes'], 'caseVolume', 'id');
+		self::assertSame(['ct-1' => 1, 'ct-2' => 2], ['ct-1' => $volumes['ct-1'], 'ct-2' => $volumes['ct-2']]);
+	}//end testTheReportIsGroupedPerCaseTypeByDefault()
+
+	/**
 	 * A case without a case type belongs to no case type's report.
 	 *
 	 * @return void

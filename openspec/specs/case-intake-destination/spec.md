@@ -64,6 +64,7 @@ as a warning. A reference the instance configured itself SHALL still warn.
 `receivedAt`, `termStartsAt` and `receivedOutsideWorkingHours` SHALL be set before the case is saved, so the create result holds them. A case in OpenRegister status `draft` SHALL carry none of them; they SHALL be set on the save that moves the case out of `draft` (decision 180).
 
 #### Scenario: A Sunday request returns its term in the submit response
+@e2e exclude covered by tests/Unit/Listener/IntakeTermStartListenerTest.php::testASundaySubmitCarriesItsTermAndStartsOnTheDayTheTermStarts (phpunit)
 
 - **GIVEN** a request form into case type `omgevingsvergunning` with a processing term of 8 weeks
 - **WHEN** a resident submits it on Sunday 11 October 2026 at 21:40
@@ -173,6 +174,7 @@ Publishing a case type SHALL validate every form bound to it against the case sc
 - **AND** otherwise the case type is saved, the form is unpublished and its author is told
 
 #### Scenario: A case schema change re-checks the case types' own Forms bindings
+@e2e exclude covered by tests/Unit/AppInfo/BoundFormsRegistrationTest.php::testDossiqAnnouncesItsOwnFormsBindingsForTheCaseSchema (phpunit)
 
 - **GIVEN** a published case type with a Nextcloud Forms form bound in `intakeFormRef`
 - **WHEN** OpenRegister asks which forms write into the case schema before that schema changes
@@ -197,6 +199,7 @@ The case type's own intake form (`intakeFormRef`) is part of the case type, so a
 The portal's bezwaar and klacht actions SHALL submit into `case`. The case type each action opens SHALL come from the app setting `portal_filing_case_types`, which maps an action id to a case type; an action without a known case type SHALL NOT be offered. The `portaalVerzoek` schema SHALL be drained by `occ dossiq:intake:drain-portaalverzoek`, which turns each object into a case or reports it with findings, and SHALL be removed when the report shows zero pending.
 
 #### Scenario: An old portaalVerzoek becomes a case
+@e2e exclude covered by tests/Unit/Service/Intake/IntakeObjectDrainTest.php::testAnObjectionBecomesACase (phpunit)
 - **GIVEN** a stored `portaalVerzoek` of kind `bezwaarschrift` against case Z/2026/09128
 - **WHEN** the drain runs
 - **THEN** a bezwaar case exists with `contestedCase` Z/2026/09128 and the old id as `externalReference`

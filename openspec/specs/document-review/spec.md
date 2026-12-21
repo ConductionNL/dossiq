@@ -14,6 +14,7 @@ Document review is a generic capability of dossiq core: any case type switches i
 When a verdict on a document is saved and that document's relevance is `unmarked`, its `documentReview` SHALL be set to `in-scope` with `relevanceSource` `reviewer`, `markedBy` the person who gave the verdict and `markedAt` the moment of saving. A document already marked `in-scope` or `out-of-scope` SHALL keep its marking. A verdict that is refused SHALL mark nothing.
 
 #### Scenario: Assessing the only document opens the next step
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testAVerdictMarksAnUnmarkedDocumentInScope (phpunit)
 
 - **GIVEN** a case with document review enabled and two unmarked documents without a verdict
 - **WHEN** a handler saves the verdict `openbaar` on the first
@@ -21,6 +22,7 @@ When a verdict on a document is saved and that document's relevance is `unmarked
 - **AND** the outstanding list holds only the second document
 
 #### Scenario: An out-of-scope document stays out of scope
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testAVerdictKeepsAnOutOfScopeMarking (phpunit)
 
 - **GIVEN** a document a reviewer marked `out-of-scope`
 - **WHEN** a verdict is saved on it
@@ -114,6 +116,7 @@ and for a recall sample no sample.
 - **THEN** the add SHALL be refused, naming the batch it is in
 
 #### Scenario: A batch by custodian
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testABatchByCustodianTakesThatCustodiansDocuments (phpunit)
 - **GIVEN** three collected documents, two whose provenance names custodian "A. de Wit" and one "B. Smit"
 - **WHEN** the handler creates a batch with filter `custodian` "A. de Wit" for reviewer A
 - **THEN** the batch SHALL hold the two documents of A. de Wit and record the filter
@@ -172,11 +175,13 @@ that a stopping rule is declared before review. A case without a declared rule S
 stopping rule was declared, and SHALL never record one as met.
 
 #### Scenario: Declared in advance
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleIsDeclaredBeforeReview (phpunit)
 - **GIVEN** a case with no document marked yet
 - **WHEN** the handler declares target recall 0.80 at confidence 0.95
 - **THEN** the rule SHALL be stored with the handler and the time
 
 #### Scenario: Not changeable once review started
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleCannotChangeOnceReviewStarted and tests/Unit/Listener/StoppingRuleGuardTest.php::testARuleCannotChangeOnceReviewStarted (phpunit)
 - **GIVEN** a declared rule and one document marked in scope
 - **WHEN** the handler tries to lower the target to 0.70
 - **THEN** the change SHALL be refused and the rule SHALL stay 0.80
@@ -222,6 +227,7 @@ saying the stopping rule was met with those numbers. An estimate below the targe
 nothing and the case SHALL show the gap. A rule SHALL be recorded as met at most once per sample.
 
 #### Scenario: Met
+@e2e exclude covered by tests/Unit/Review/StoppingRuleMetTest.php::testMeetingTheRuleIsRecorded (phpunit)
 - **GIVEN** a rule of 0.80 at 0.95 and the first scenario's sample
 - **WHEN** the estimate is computed
 - **THEN** a `dossiq.review.stopping-rule-met` entry SHALL exist with lower bound 0.8892 and target 0.80, and the timeline SHALL say the stopping rule was met

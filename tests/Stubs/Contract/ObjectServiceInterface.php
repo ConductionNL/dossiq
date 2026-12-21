@@ -431,9 +431,9 @@ interface ObjectServiceInterface {
 	/**
 	 * Take a lock on an object.
 	 *
-	 * @param LockRequest $request The object, the process label, the duration in seconds and the flow
-	 *                             run step taking the lock. A run-scoped lock refuses every other caller,
-	 *                             the run's own runAs user included.
+	 * @param LockRequest $request  The object, the process label, the duration in seconds and the flow
+	 *                              run step taking the lock. A run-scoped lock refuses every other caller,
+	 *                              the run's own runAs user included.
 	 *
 	 * @return array The resulting lock state.
 	 */

@@ -148,6 +148,7 @@ snapshot and the seed differ. The snapshot SHALL be read-only data for other app
 SHALL be used only for citing a ground on a redacted passage when dossiq is absent (D12).
 
 #### Scenario: A seed edit without a snapshot update fails the check
+@e2e exclude covered by tests/Unit/Settings/RefusalGroundsSnapshotTest.php::testTheCheckNamesAGroundThatDiffers (phpunit)
 - **GIVEN** a change that edits a ground's label in the seed
 - **WHEN** `composer check:refusal-grounds-snapshot` runs without the snapshot regenerated
 - **THEN** it SHALL exit non-zero and name the ground that differs

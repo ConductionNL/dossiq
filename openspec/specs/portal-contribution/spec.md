@@ -86,6 +86,7 @@ frontend. The backend controllers/services and their `/api/leverancier-portaal/*
 MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 #### Scenario: Retired portal nav entries no longer render
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRetiredPortalEntriesAreGone (phpunit)
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders
@@ -852,6 +853,7 @@ When `wooPublicationStatus` becomes `published`, dossiq SHALL write `resultLink`
 - e2e: `tests/e2e/woo-dossier-shared-with-the-requester.spec.ts` "the link appears after publishing"
 
 #### Scenario: The link goes with a withdrawn publication
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationResultLinkTest.php::testWithdrawnClearsTheLinkEvenWithAUrl (phpunit)
 - **GIVEN** a published Woo case with a `resultLink`
 - **WHEN** the publication is withdrawn
 - **THEN** `resultLink` is empty
@@ -995,6 +997,7 @@ A portal action endpoint that creates a record SHALL read the `Idempotency-Key` 
 The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPublicLabel` and `descriptionField` `resultPublicDescription`, and both fields SHALL be among the fields the collection projects, so the portal's case page shows what was decided and why on an ended case.
 
 #### Scenario: An ended case shows its outcome
+@e2e exclude covered by tests/Unit/Portal/PortalCasePageTest.php::testTheCaseNamesItsOutcomeFields and ::testTheOutcomeSitsAboveTheSteps (phpunit)
 
 - **GIVEN** a resident's case on a final status with `resultPublicLabel` "Vergunning verleend" and an explanation in `resultPublicDescription`
 - **WHEN** the resident opens the case page
@@ -1405,6 +1408,7 @@ The citizen contribution MUST offer one create action per current case type that
 - THEN the case is listed under "Gedeelde zaken" for Bram and under "Mijn zaken" for Anna
 
 #### Scenario: the Zuiddrecht example set declares it on the regulier case type
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtJointFilingTest.php::testTheCurrentRegulierTypeDeclaresItWithACoApplicantRoleType (phpunit)
 
 - GIVEN the Zuiddrecht example set
 - WHEN it is imported
@@ -1506,6 +1510,7 @@ The citizen inbox collection `berichten` MUST name the field that holds who wrot
 - THEN it reads the sender from `senderName` and the case number from `caseReference`, and the case card opens that case in Mijn zaken
 
 #### Scenario: Noor's message names her case by number and title
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase (phpunit)
 - GIVEN a message from Team Bevolkingsregister about case LM-2026-00871, titled Verhuizing doorgeven, Lindelaan 12
 - WHEN portaliq draws the open message
 - THEN it reads "hoort bij LM-2026-00871, Verhuizing doorgeven, Lindelaan 12" from `caseReference` and `caseTitle`
@@ -1735,6 +1740,7 @@ without public words MUST NOT be answered. Without OpenRegister's reader, or whe
 answer MUST be empty.
 
 #### Scenario: a public appointment
+@e2e exclude covered by tests/Unit/Portal/PortalCaseAppointmentsTest.php::testTheCasesPublicAppointmentsComeBack (phpunit)
 
 - **GIVEN** a case with a linked event whose public summary is "Identiteitscontrole"
 - **WHEN** the portal asks `caseAppointments` for that case

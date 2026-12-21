@@ -300,6 +300,28 @@ class CaseReviewerAccessTest extends TestCase {
 		self::assertTrue($this->access->mayChange(caseId: self::CASE_ID, record: $this->register->row('assessment', 'a-1'), userId: 'reviewer2'));
 	}//end testAnUndeclaredCaseTypeKeepsEveryRecordChangeable()
 
+	/**
+	 * A value the declaration does not know grants read only: `write` is not `update`.
+	 *
+	 * @spec openspec/specs/case-reviewer-access/spec.md
+	 */
+	public function testAnUnknownValueGrantsReadOnly(): void {
+		$this->declare();
+		$this->caseType['reviewerAccess']['records'] = [
+			['schemaKey' => 'batch_schema_key', 'caseField' => 'case', 'readers' => 'own', 'userField' => 'assignee', 'assigneeMay' => 'write'],
+		];
+
+		self::assertSame('read', $this->access->declarationFor(caseType: $this->caseType)['records'][0]['assigneeMay']);
+
+		$this->access->reconcile(caseId: self::CASE_ID);
+
+		self::assertSame(
+			['b-1' => ['handler' => 1, 'reviewer1' => 1], 'b-2' => ['handler' => 1, 'reviewer2' => 1]],
+			array_column($this->calls, 'grants', 'uuid'),
+			'the assignee reads, and nothing more'
+		);
+	}//end testAnUnknownValueGrantsReadOnly()
+
 	public function testTheDeclarationIsNormalised(): void {
 		$declaration = $this->access->declarationFor(caseType: ['reviewerAccess' => ['records' => [['schemaKey' => ' k '], ['schemaKey' => '']], 'supervisorGroup' => 'woo-leads']]);
 

@@ -16,12 +16,14 @@ Send a citizen a message in their Mijn Overheid Berichtenbox, list the messages 
 The system SHALL expose two `@NoAdminRequired` JSON endpoints on `BerichtenboxController`, `send` and `messages`, that route to `BerichtenboxService` for message dispatch and case-scoped message listing. There SHALL be no read-status endpoint: Logius Berichtenbox has no read status (integriq spec `berichtenbox-client`).
 
 #### Scenario: Send a message
+@e2e exclude covered by tests/Unit/Controller/BerichtenboxControllerContractTest.php::testSendRejectsAMissingCaseIdWith400BeforeGuarding and ::testSendReturns200WithTheDispatchedMessageRecord and ::testSendReportsAServiceFailureAs400WithSuccessFalse (phpunit)
 
 - WHEN a user POSTs to `send` with `caseId`, `bsn`, `subject`, `body`, `berichtTypeCode`, and optional `attachmentFileId`
 - THEN the controller SHALL return HTTP 400 `{success: false, error: 'caseId is required'}` when `caseId` is empty
 - AND it SHALL otherwise delegate to `BerichtenboxService::sendMessage` and return `{success: true, message: <result>}` on success or `{success: false, error: <validation message>}` on validation failure
 
 #### Scenario: List messages for a case
+@e2e exclude covered by tests/Unit/Controller/BerichtenboxControllerContractTest.php::testMessagesReturnsTheCorrespondenceForTheNamedCase (phpunit)
 
 - WHEN a user calls `messages` with `caseId`
 - THEN the controller SHALL return `{success: true, messages: [...]}` containing every Berichtenbox message stored in OpenRegister for that case
@@ -70,6 +72,7 @@ The system SHALL validate every outbound Berichtenbox message before dispatch: B
 The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendMessage(bsn, subject, body, typeCode, ?attachment): array` returning at minimum `{messageId, status}`, so that production Berichtenbox API adapters can be swapped in without touching `BerichtenboxService`. The seam SHALL NOT ask for a read status, because the Berichtenbox has none.
 
 #### Scenario: The adapter is injected, not built inside the service
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testAnIntegratorCanSubstituteARealAdapterFromConfigAlone (phpunit)
 
 - WHEN `BerichtenboxService::sendMessage` needs to talk to Berichtenbox
 - THEN it SHALL use the `BerichtenboxAdapterInterface` its constructor was given
@@ -203,6 +206,7 @@ while it is the fallback.
 - **AND** the recorded reason SHALL be the one integriq gave
 
 #### Scenario: An unanswered result is a refusal, not a send
+@e2e exclude covered by tests/Unit/Service/BerichtenboxAdapter/IntegriqAdapterTest.php::testAnUnansweredSlotIsARefusal (phpunit)
 
 - **GIVEN** integriq is installed and its listener writes nothing into the result
 - **WHEN** a handler sends a letter
@@ -279,6 +283,7 @@ A Berichtenbox send SHALL answer HTTP 400 with `code: provider-not-configured` w
 simulate a send.
 
 #### Scenario: No source
+@e2e exclude covered by tests/Unit/Controller/BerichtenboxControllerContractTest.php::testSendWithoutAProviderAnswersProviderNotConfigured (phpunit)
 
 - **GIVEN** no integriq digital post source is set
 - **WHEN** a handler sends a message

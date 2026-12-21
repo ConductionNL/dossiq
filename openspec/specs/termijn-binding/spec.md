@@ -236,6 +236,7 @@ clock SHALL be bound from the `planned` definition that resolves for the case, f
 declares its own `plannedLeadTime` SHALL keep it.
 
 #### Scenario: A case of an English demo type gets a planned end and no statutory term
+@e2e exclude covered by tests/Unit/Service/CaseTermsServicePlannedDefinitionTest.php::testAPlannedDefinitionBindsThePlannedClock (phpunit)
 
 - **GIVEN** a case type with no `plannedLeadTime` and a `planned` definition of 56 calendar days
 - **WHEN** a case of that type is created
@@ -318,6 +319,7 @@ without a statutory instance SHALL keep the calculated fallback: its start date
 plus the case type's own or inherited `processingDeadline`.
 
 #### Scenario: A pause moves the deadline on the list
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testACaseDeadlineFollowsItsTermAfterAPause (phpunit)
 
 - **GIVEN** a case whose statutory term ends on 2026-11-02
 - **WHEN** the term is paused for 10 days
@@ -521,6 +523,7 @@ decision breaches, the term core SHALL run the declared acts for that decision. 
 SHALL complete the remedy instance, so no act runs.
 
 #### Scenario: A decision nobody objected to is archived
+@e2e exclude covered by tests/Unit/Service/Term/RemedyExpiryActsTest.php::testADeclaredArchiveArchivesTheDecision (phpunit)
 
 - **GIVEN** a case type whose remedy declares `onExpiry: ["archiveDecision"]`
 - **AND** a decision sent on 1 March 2027 with a six-week remedy term
@@ -528,6 +531,7 @@ SHALL complete the remedy instance, so no act runs.
 - **THEN** the decision SHALL move to `archived` through its lifecycle, the day after the term's last day
 
 #### Scenario: An objection in time keeps the decision open
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATimelyObjectionCompletesTheRemedyTerm (phpunit)
 
 - **GIVEN** the same decision
 - **WHEN** an objection is lodged on 2 April 2027
@@ -540,6 +544,7 @@ the case's running instance of that kind is `exceeded` and no extension was reco
 it otherwise.
 
 #### Scenario: A late objection decision is refused
+@e2e exclude covered by tests/Unit/Lifecycle/TermNotExceededGuardTest.php::testAnExceededTermRefuses and tests/Unit/Lifecycle/BezwaarLifecycleTest.php::testGuardedTransitionsDeclareRequires (phpunit)
 
 - **GIVEN** the `bezwaar-beroep` package declaring the guard on `beslissen` with kind `statutory`
 - **AND** a bezwaar case whose statutory term is exceeded
@@ -547,6 +552,7 @@ it otherwise.
 - **THEN** the transition SHALL be refused with the guard's message
 
 #### Scenario: An extension after the breach lets it through
+@e2e exclude covered by tests/Unit/Lifecycle/TermNotExceededGuardTest.php::testAnExceededThenExtendedTermAllows (phpunit)
 
 - **GIVEN** the same case with a verdaging recorded after the breach
 - **WHEN** a handler decides it

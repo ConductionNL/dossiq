@@ -124,6 +124,7 @@ A refusal's `message` SHALL be its sentence translated through the reader's tran
 - **AND** `error` is `result-type-required` and `code` is `result_type_required`
 
 #### Scenario: No translator keeps the sentence
+@e2e exclude covered by tests/Unit/Controller/RefusalCarriesAStatusTest.php::testARefusalWithoutATranslatorKeepsItsSentence (phpunit)
 
 - **GIVEN** a request with no translator available
 - **WHEN** the same refusal is answered
