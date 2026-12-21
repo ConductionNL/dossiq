@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
 use Throwable;
 
@@ -280,4 +281,105 @@ class CaseSplitStore {
 			sentence: 'We could not read that case, so it was not split.',
 		);
 	}//end requireCase()
+
+	/**
+	 * The stored rows of one part of a case.
+	 *
+	 * @param array<string, string> $source The part's schema key and the key that names its case.
+	 * @param string                $caseId The case being split.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function rowsOfPart(array $source, string $caseId): array {
+		[$objectService, $register] = $this->context();
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: $source['schema']),
+			filters: [$source['key'] => $caseId, '_limit' => CaseSplitExecutor::PAGE_SIZE],
+		);
+	}//end rowsOfPart()
+
+	/**
+	 * Read one case type.
+	 *
+	 * @param string $caseTypeId The case type's id.
+	 *
+	 * @return array<string, mixed>|null The case type.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function caseType(string $caseTypeId): ?array {
+		[$objectService, $register] = $this->context();
+
+		return $this->findObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: 'case_type_schema'),
+			id: $caseTypeId,
+		);
+	}//end caseType()
+
+	/**
+	 * Save a case row.
+	 *
+	 * @param array<string, string> $payload The case.
+	 *
+	 * @return array<string, mixed>|null The stored case.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function writeCase(array $payload): ?array {
+		[$objectService, $register] = $this->context();
+
+		return $this->saveObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: 'case_schema'),
+			object: $payload,
+		);
+	}//end writeCase()
+
+	/**
+	 * Save one stored row on a schema of the register, updating it when a uuid is given.
+	 *
+	 * @param array<string, mixed> $payload   The row, without its ids.
+	 * @param string               $schemaKey The schema's key.
+	 * @param string|null          $uuid      The row to update, or null to create one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function writeRow(array $payload, string $schemaKey, ?string $uuid=null): void {
+		[$objectService, $register] = $this->context();
+		$objectService->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $this->schema(key: $schemaKey)),
+				uuid: $uuid
+			)
+		);
+	}//end writeRow()
+
+	/**
+	 * The recorded move that enters the original's status on the second case.
+	 *
+	 * @param array<string, mixed> $move   The case being split (`source`) and who split it (`actor`).
+	 * @param string               $status The status the original held.
+	 *
+	 * @return array<string, string> The move.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function statusMove(array $move, string $status): array {
+		$source = $move['source'];
+		$origin = trim((string)($source['identifier'] ?? $this->uuidOf(row: $source)));
+
+		return ['toStatus' => $status, 'label' => 'Split from ' . $origin, 'actor' => (string)$move['actor']];
+	}//end statusMove()
+
 }//end class
