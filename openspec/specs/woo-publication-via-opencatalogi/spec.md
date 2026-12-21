@@ -548,6 +548,7 @@ category on upgrade, and a row that already carries one SHALL keep it.
 
 
 #### Scenario: A decision type without a category
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationCategoryTest.php::testEverythingElseFallsBack and tests/Unit/Service/Publication/PublicationCategoryTest.php::testTheFallbackIsTheFormerDefault (phpunit)
 - **GIVEN** a decision whose `decisionType` is not a stored row, or whose row carries no complete `publicationCategory`
 - **WHEN** `PublicationCategory::forDecision()` is called
 - **THEN** it returns the `infocat014` entry, never null
@@ -581,6 +582,7 @@ refused or the call throws. `withdraw()` SHALL call `record($publicationId, [], 
 - **AND** the publish answer SHALL carry `withheldRecord.status` `recorded`
 
 #### Scenario: Nothing that could reveal content is sent
+@e2e exclude covered by tests/Unit/Service/Publication/WithheldDocumentsContractTest.php::testTheEntriesCarryExactlyTheEntryKeys (phpunit)
 - **GIVEN** the same case, with file ids, hashes and document references on its documents and assessments
 - **WHEN** the entries are built
 - **THEN** no entry SHALL carry any key other than `position` and `grounds`

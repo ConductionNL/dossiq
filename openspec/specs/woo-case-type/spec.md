@@ -535,6 +535,7 @@ before collecting" while the case has no plan. Every change to the plan SHALL be
 audit trail, and the case page SHALL show the plan and its history.
 
 #### Scenario: No plan, no collection
+@e2e exclude covered by tests/Unit/Controller/DisclosureSourcesControllerTest.php::testSearchWithoutAPlanAnswers409 (phpunit)
 - **GIVEN** a Woo case in status "Zoeken documenten" without a search plan
 - **WHEN** the handler searches the sources
 - **THEN** the search SHALL be refused with 409 and the plan sentence
@@ -632,6 +633,7 @@ under.
 - **AND** `copiedFrom` SHALL name the template
 
 #### Scenario: A plan cannot claim a template nobody can read
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testAPlanNamingATemplateTheCallerCannotUseIsRefused (phpunit)
 - **GIVEN** a plan sent with `startedFrom` naming a template the caller may not use
 - **WHEN** it is recorded
 - **THEN** the answer SHALL be 400 `template_not_found`
