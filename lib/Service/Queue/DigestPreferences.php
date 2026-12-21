@@ -130,14 +130,14 @@ class DigestPreferences implements DigestPreferencesInterface {
 		try {
 			$enabled = $this->userConfig->getValueBool($userId, AppIdentity::APP_ID, self::PREF_ENABLED, true);
 			$hour = $this->storedHour(userId: $userId);
-			[$enabled, $decided] = $this->routedSwitch(userId: $userId, enabled: $enabled, decided: $decided);
+			[$enabled, $decided] = $this->routedSwitch(userId: $userId, local: [$enabled, $decided]);
 		} catch (InvalidArgumentException $e) {
 			$this->logger->warning('Dossiq: the digest settings could not be read: ' . $e->getMessage());
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the routed digest switch could not be read: ' . $e->getMessage());
 		}
 
-		return $this->settingsOf(enabled: $enabled, hour: $hour, decided: $decided);
+		return $this->settingsOf(settings: ['enabled' => $enabled, 'hour' => $hour, 'decided' => $decided]);
 	}//end forUser()
 
 	/**
@@ -156,36 +156,34 @@ class DigestPreferences implements DigestPreferencesInterface {
 	/**
 	 * The digest switch the platform routes for this person, with who decided it; the local answer when nothing routes.
 	 *
-	 * @param string                $userId  The person.
-	 * @param bool                  $enabled The local switch.
-	 * @param array<string, string> $decided The local source and scope.
+	 * @param string                                  $userId The person.
+	 * @param array{0: bool, 1: array<string, string>} $local  The local switch, and the local source and scope.
 	 *
 	 * @return array{0: bool, 1: array<string, mixed>} The switch and who decided it.
 	 */
-	private function routedSwitch(string $userId, bool $enabled, array $decided): array {
+	private function routedSwitch(string $userId, array $local): array {
 		$routed = $this->routing->digestEnabledFor(userId: $userId);
 		if ($routed === null) {
-			return [$enabled, $decided];
+			return $local;
 		}
 
-		return [$routed, ($this->routing->digestDecidedBy(userId: $userId) ?? $decided)];
+		return [$routed, ($this->routing->digestDecidedBy(userId: $userId) ?? $local[1])];
 	}//end routedSwitch()
 
 	/**
 	 * The settings as the callers read them.
 	 *
-	 * @param bool                 $enabled Whether the digest is on.
-	 * @param integer              $hour    The hour it is sent in.
-	 * @param array<string, mixed> $decided Who decided the switch, and at which scope.
+	 * @param array{enabled: bool, hour: int, decided: array<string, mixed>} $settings Whether the digest is on, the hour it is sent
+	 *                                                                           in, and who decided the switch at which scope.
 	 *
 	 * @return array{enabled: bool, hour: int, source: string, scope: string} The settings.
 	 */
-	private function settingsOf(bool $enabled, int $hour, array $decided): array {
+	private function settingsOf(array $settings): array {
 		return [
-			'enabled' => $enabled,
-			'hour' => $hour,
-			'source' => (string)$decided['source'],
-			'scope' => (string)$decided['scope'],
+			'enabled' => $settings['enabled'],
+			'hour' => $settings['hour'],
+			'source' => (string)$settings['decided']['source'],
+			'scope' => (string)$settings['decided']['scope'],
 		];
 	}//end settingsOf()
 
