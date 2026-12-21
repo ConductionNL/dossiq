@@ -271,7 +271,20 @@ class CollectionCaseLinks {
 			$title = '';
 		}
 
-		$note = trim($note);
+		return self::joined(title: $title, note: trim($note));
+	}//end describe()
+
+	/**
+	 * The publication's title and the note joined, or whichever of them there is.
+	 *
+	 * @param string $title The publication's title, or ''.
+	 * @param string $note  The note, or ''.
+	 *
+	 * @return string The description.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
+	 */
+	private static function joined(string $title, string $note): string {
 		if ($title !== '' && $note !== '') {
 			return $title . ': ' . $note;
 		}
@@ -281,7 +294,7 @@ class CollectionCaseLinks {
 		}
 
 		return $note;
-	}//end describe()
+	}//end joined()
 
 	/**
 	 * Append the case to the collection's `sourceOf`, once, leaving its items alone.
