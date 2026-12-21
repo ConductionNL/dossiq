@@ -352,6 +352,7 @@ Mail account (decision 147, change
 - **AND** the message SHALL stay queued and visible on the case
 
 #### Scenario: a term notice keeps its unsubscribe headers
+@e2e exclude covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php::testADueReminderIsMailedOnceWithTheUnsubscribeLink (phpunit)
 
 - **GIVEN** a term notice or other service mail
 - **WHEN** dossiq sends it

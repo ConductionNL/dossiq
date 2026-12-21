@@ -155,6 +155,7 @@ Jeugdwet cases may generate subject-access requests from both the child and pare
 The implementation chain MUST load three realistic Jeugdwet seed cases (OpenRegister-backed) so testers can explore the zaaktype.
 
 #### Scenario: Three representative Jeugdwet cases are seeded
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinSeedCasesTest.php::testThreeRepresentativeJeugdwetCasesAreSeeded (phpunit)
 - **GIVEN** the Jeugdwet register patch is applied with seed data
 - **WHEN** a tester lists Jeugdwet cases
 - **THEN** a post-divorce behavioral case (`zaak-2026-jeugd-00921`, age 9, gezin-04472, ambulante jeugdhulp, status `ondersteuning-loopt`, jeugdteam-noord, AVG gezinssituatie + medisch, 20-jaar bewaartermijn) is present

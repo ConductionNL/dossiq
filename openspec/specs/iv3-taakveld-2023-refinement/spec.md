@@ -18,6 +18,7 @@ A case type SHALL carry at most one Iv3 taakveld code in `iv3TaskField`. Dossiq 
 - @e2e tests/e2e/iv3-link-to-shillinq.spec.ts
 
 #### Scenario: Without Shillinq the code is typed
+@e2e exclude covered by tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testTheCaseTypeFieldReadsShillinqsCatalogue (phpunit)
 
 - **GIVEN** Shillinq is not installed
 - **WHEN** the beheerder opens the taakveld field of a case type
