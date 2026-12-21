@@ -169,19 +169,19 @@ class IntakeLog implements IntakeLogInterface {
 			return '';
 		}
 
-		return $this->storeMessage(message: $message, placed: $placed, target: $target);
+		return $this->storeMessage(message: $message, where: ['placed' => $placed, 'target' => $target]);
 	}//end recordMessage()
 
 	/**
 	 * Store the entry of a processed message and note it on the case's timeline.
 	 *
 	 * @param InboundMessage       $message The message.
-	 * @param array<string, mixed> $placed  What became of it.
-	 * @param array<string, mixed> $target  Where the log is stored.
+	 * @param array{placed: array<string, mixed>, target: array<string, mixed>} $where What became of it and where the log is stored.
 	 *
 	 * @return string The entry id, or '' when nothing was stored.
 	 */
-	private function storeMessage(InboundMessage $message, array $placed, array $target): string {
+	private function storeMessage(InboundMessage $message, array $where): string {
+		['placed' => $placed, 'target' => $target] = $where;
 		$entryId = $this->saveEntry(
 			write: $target + ['object' => $this->entryPayload(message: $message, placed: $placed)],
 			failure: ['Dossiq: writing an intake log entry failed', ['messageId' => $message->messageId]]
@@ -398,7 +398,7 @@ class IntakeLog implements IntakeLogInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::MAIL_IN,
 			message: $this->timelineText(subject: $subject),
-			fields: self::timelineFields(message: $message, subject: $subject, placed: $placed),
+			fields: self::timelineFields(message: $message, facts: ['subject' => $subject, 'placed' => $placed]),
 			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end recordOnTimeline()
@@ -425,14 +425,14 @@ class IntakeLog implements IntakeLogInterface {
 	 * The fields of a received message's timeline entry.
 	 *
 	 * @param InboundMessage $message The inbound message.
-	 * @param string         $subject The subject, cut to 255 characters.
-	 * @param array{outcome: string, caseId: string, entryId: string} $placed Where the message went.
+	 * @param array{subject: string, placed: array{outcome: string, caseId: string, entryId: string}} $facts Subject and where it went.
 	 *
 	 * @return array<string, string> The fields.
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
-	private static function timelineFields(InboundMessage $message, string $subject, array $placed): array {
+	private static function timelineFields(InboundMessage $message, array $facts): array {
+		['subject' => $subject, 'placed' => $placed] = $facts;
 		return [
 			'sender' => $message->senderAddress(),
 			'subject' => $subject,

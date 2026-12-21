@@ -27,10 +27,10 @@ function unknownAddressNotice(id) {
 }
 
 /**
- * The sentence for an unknown address, naming it when we have its id.
+ * The text of the unknown address notice, naming the designation when there is one.
  *
  * @param {string} id The address designation, or ''.
- * @return {string} The sentence.
+ * @return {string} The text.
  */
 function unknownAddressText(id) {
 	if (id === '') {

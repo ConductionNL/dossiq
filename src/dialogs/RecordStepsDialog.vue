@@ -233,33 +233,12 @@ export default {
 		 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
 		 */
 		async save() {
-			try {
-				await axios.post(
-					generateUrl(
-						`/apps/openregister/api/objects/dossiq/${this.schema}`,
-					),
-					recordFromValues(this.values, {
-						steps: this.steps,
-						caseId: this.targetCaseId,
-					}),
-				)
-			} catch (error) {
-				this.$refs.wizard.setError(
-					error?.response?.data?.message
-						|| t('dossiq', 'This could not be saved.'),
-				)
+			const refused = await this.postRecord()
+			if (refused !== null) {
+				this.$refs.wizard.setError(refused)
 				return
 			}
-			const task = followUpTask(this.task, {
-				values: this.values,
-				caseId: this.targetCaseId,
-			})
-			const created =
-				task === null
-				|| (await this.tasks.create({
-					...task,
-					title: t('dossiq', task.title),
-				}))
+			const created = await this.createFollowUp()
 			emit(PAGE_REFRESH)
 			this.$refs.wizard.setResult(
 				created
@@ -271,6 +250,65 @@ export default {
 								'The record is saved, but its task could not be made.',
 							),
 						},
+			)
+		},
+
+		/**
+		 * Write the record.
+		 *
+		 * @return {Promise<string|null>} The sentence for a refusal, null when saved.
+		 */
+		async postRecord() {
+			try {
+				await axios.post(this.recordUrl(), this.recordBody())
+				return null
+			} catch (error) {
+				return (
+					error?.response?.data?.message
+					|| t('dossiq', 'This could not be saved.')
+				)
+			}
+		},
+
+		/**
+		 * The address the record is written to.
+		 *
+		 * @return {string} The URL.
+		 */
+		recordUrl() {
+			return generateUrl(
+				`/apps/openregister/api/objects/dossiq/${this.schema}`,
+			)
+		},
+
+		/**
+		 * The record the steps' values make.
+		 *
+		 * @return {object} The body to post.
+		 */
+		recordBody() {
+			return recordFromValues(this.values, {
+				steps: this.steps,
+				caseId: this.targetCaseId,
+			})
+		},
+
+		/**
+		 * Make the follow-up task the step configuration asks for.
+		 *
+		 * @return {Promise<boolean>} True when no task was asked for or it was made.
+		 */
+		async createFollowUp() {
+			const task = followUpTask(this.task, {
+				values: this.values,
+				caseId: this.targetCaseId,
+			})
+			return (
+				task === null
+				|| (await this.tasks.create({
+					...task,
+					title: t('dossiq', task.title),
+				}))
 			)
 		},
 	},

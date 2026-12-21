@@ -119,7 +119,7 @@ final class DossierRecords {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function link(string $caseId, string $infoObjectId): array {
-		$existing = $this->joinsOf(caseId: $caseId, infoObjectId: $infoObjectId, limit: 1);
+		$existing = $this->joinsOf(ids: ['caseId' => $caseId, 'infoObjectId' => $infoObjectId], limit: 1);
 
 		if (empty($existing) === false) {
 			return [
@@ -136,15 +136,15 @@ final class DossierRecords {
 	/**
 	 * The join records between one case and one informatieobject.
 	 *
-	 * @param string $caseId       The case (zaak) UUID.
-	 * @param string $infoObjectId The informatieobject UUID.
-	 * @param int    $limit        How many joins to read at most.
+	 * @param array{caseId: string, infoObjectId: string} $ids   The case (zaak) UUID and the informatieobject UUID.
+	 * @param int                                         $limit How many joins to read at most.
 	 *
 	 * @return array<int, array<string, mixed>> The joins.
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 */
-	private function joinsOf(string $caseId, string $infoObjectId, int $limit): array {
+	private function joinsOf(array $ids, int $limit): array {
+		['caseId' => $caseId, 'infoObjectId' => $infoObjectId] = $ids;
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 
@@ -173,7 +173,7 @@ final class DossierRecords {
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 
-		$joins = $this->joinsOf(caseId: $caseId, infoObjectId: $infoObjectId, limit: 100);
+		$joins = $this->joinsOf(ids: ['caseId' => $caseId, 'infoObjectId' => $infoObjectId], limit: 100);
 
 		$removed = false;
 		foreach ($joins as $join) {

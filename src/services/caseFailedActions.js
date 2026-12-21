@@ -51,7 +51,7 @@ function failedStepReason(entry) {
 }
 
 /**
- * The text trimmed, or the empty string when the value is not text.
+ * A value as trimmed text: the empty string when it is not a string.
  *
  * @param {unknown} value The value.
  * @return {string} The trimmed text.

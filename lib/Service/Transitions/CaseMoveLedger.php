@@ -196,7 +196,7 @@ class CaseMoveLedger {
 		$endDate = self::endDateOf(case: $case);
 		$case['endDate'] = $endDate;
 
-		return $this->withClosingResult(case: $case, move: $move, endDate: $endDate);
+		return $this->withClosingResult(case: $case, move: $move);
 	}//end closed()
 
 	/**
@@ -220,11 +220,10 @@ class CaseMoveLedger {
 	 *
 	 * @param array<string, mixed> $case    The case, with its end date.
 	 * @param array{caseId: string, resultTypeId: string|null} $move    The case uuid and the chosen result type, or null.
-	 * @param string               $endDate The end date, Y-m-d.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function withClosingResult(array $case, array $move, string $endDate): array {
+	private function withClosingResult(array $case, array $move): array {
 		$resultId = $this->resultWriter->resolveClosingResult(
 			caseId: $move['caseId'],
 			caseTypeId: (string)($case['caseType'] ?? ''),
@@ -238,7 +237,7 @@ class CaseMoveLedger {
 
 		return array_merge(
 			$case,
-			$this->resultWriter->archivalFuture(case: $case, resultTypeId: (string)$move['resultTypeId'], endDate: $endDate)
+			$this->resultWriter->archivalFuture(case: $case, resultTypeId: (string)$move['resultTypeId'], endDate: (string)$case['endDate'])
 		);
 	}//end withClosingResult()
 

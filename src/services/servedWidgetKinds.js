@@ -228,14 +228,18 @@ function builtWidget(source, key) {
 		...fieldBinding(kind.type, field, config),
 		...rest,
 	}
-	const definition = { id: key, type: kind.type, content }
-	const named = [title, config.label, template?.title].find(
-		(text) => typeof text === 'string' && text !== '',
-	)
-	if (typeof named === 'string' && named !== '') {
-		definition.title = named
-	}
-	return definition
+	const named = firstText(title, config.label, template?.title)
+	return { id: key, type: kind.type, content, ...(named ? { title: named } : {}) }
+}
+
+/**
+ * The first of the values that is a non-empty string.
+ *
+ * @param {...unknown} texts The candidates, in order.
+ * @return {string|undefined} The first text, or undefined.
+ */
+function firstText(...texts) {
+	return texts.find((text) => typeof text === 'string' && text !== '')
 }
 
 /**

@@ -220,7 +220,7 @@ class SavedMailImport implements SavedMailImportInterface {
 		$title = $this->titleOf(file: $file, parsed: $parsed);
 		$from = $this->stringFrom(parsed: $parsed, method: 'getFrom');
 
-		$this->recordOnCase(file: $file, parsed: $parsed, header: [$title, $from]);
+		$this->recordOnCase(source: ['file' => $file, 'parsed' => $parsed], header: [$title, $from]);
 
 		return [
 			'outcome' => self::OUTCOME_IMPORTED,
@@ -234,13 +234,13 @@ class SavedMailImport implements SavedMailImportInterface {
 	/**
 	 * Record the parsed message on the case's timeline as a received e-mail.
 	 *
-	 * @param SavedMailFile         $file   The file.
-	 * @param object                $parsed The parsed message.
+	 * @param array{file: SavedMailFile, parsed: object} $source The file and the parsed message.
 	 * @param array{string, string} $header The title and sender fileOnCase() already read.
 	 *
 	 * @return void
 	 */
-	private function recordOnCase(SavedMailFile $file, object $parsed, array $header): void {
+	private function recordOnCase(array $source, array $header): void {
+		['file' => $file, 'parsed' => $parsed] = $source;
 		[$title, $from] = $header;
 		$this->cases->recordReceivedEmail(
 			caseId: $file->caseId,

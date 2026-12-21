@@ -96,6 +96,20 @@ function addStylesheets(parsed, doc) {
 }
 
 /**
+ * The `src` of every script already in a document.
+ *
+ * @param {Document} doc The document.
+ * @return {Set<string>} The sources.
+ */
+function scriptSrcs(doc) {
+	return new Set(
+		[...doc.querySelectorAll('script[src]')].map((script) =>
+			script.getAttribute('src'),
+		),
+	)
+}
+
+/**
  * Add the scripts whose `src` `doc` does not have yet, in the order the server wrote them.
  *
  * @param {Document} parsed The parsed server page.
@@ -112,7 +126,8 @@ function addScripts(parsed, doc) {
 			continue
 		}
 		srcs.add(src)
-		loads.push(appendScript(doc, src, script.getAttribute('type'), nonce))
+		const type = script.getAttribute('type')
+		loads.push(appendScript(doc, { src, type, nonce }))
 	}
 	return loads
 }
@@ -135,12 +150,11 @@ function scriptSrcs(doc) {
  * Append one non-async script to the head and wait for it.
  *
  * @param {Document} doc The page to add to.
- * @param {string} src The script address.
- * @param {string|null} type The script type, when the server gave one.
- * @param {string} nonce The page's script nonce, or ''.
+ * @param {{src: string, type: string|null, nonce: string}} script The address, the type when the server gave one, and the page's script nonce or ''.
  * @return {Promise<Event>} Settled once the script loaded or failed.
  */
-function appendScript(doc, src, type, nonce) {
+function appendScript(doc, script) {
+	const { src, type, nonce } = script
 	const el = doc.createElement('script')
 	if (type) {
 		el.type = type

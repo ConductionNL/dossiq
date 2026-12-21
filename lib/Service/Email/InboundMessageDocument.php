@@ -83,7 +83,7 @@ class InboundMessageDocument {
 			$title = $name;
 		}
 
-		$document = $this->documentMetadata(metadata: $metadata, title: $title, sender: $sender);
+		$document = $this->documentMetadata(metadata: $metadata, names: ['title' => $title, 'sender' => $sender]);
 		$summary  = $this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $source, metadata: $document);
 
 		return $this->addresses->forId(id: (string)($summary['id'] ?? ''));
@@ -93,14 +93,14 @@ class InboundMessageDocument {
 	 * The document metadata of an incoming message: title, format, sender, date and document type.
 	 *
 	 * @param array<string, mixed> $metadata The message metadata.
-	 * @param string               $title    The document title.
-	 * @param string               $sender   The party the message came from, or ''.
+	 * @param array{title: string, sender: string} $names The document title and the party the message came from, or ''.
 	 *
 	 * @return array<string, mixed> The metadata.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
-	private function documentMetadata(array $metadata, string $title, string $sender): array {
+	private function documentMetadata(array $metadata, array $names): array {
+		['title' => $title, 'sender' => $sender] = $names;
 		$document = [
 			'title' => $title,
 			'format' => 'message/rfc822',
