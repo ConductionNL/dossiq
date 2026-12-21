@@ -566,6 +566,8 @@ A case type whose term is a lead time in days SHALL give each new case a target 
 Rows: `8.1` (dossiq matrix).
 
 #### Scenario: Eight weeks from the start
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/CaseEnricherTest.php::testAFiftySixDayLeadTimeFromFirstMarchReadsTwentySixthApril (phpunit)
+
 - **GIVEN** a case type with a lead time of 56 days
 - **WHEN** a case starts on 1 March
 - **THEN** its target date reads 26 April
