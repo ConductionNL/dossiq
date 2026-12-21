@@ -193,18 +193,42 @@ class CaseMoveLedger {
 	 * @throws RuntimeException When a closing move carries no result type.
 	 */
 	private function closed(array $case, array $move): array {
-		$resultTypeId = $move['resultTypeId'];
+		$endDate = self::endDateOf(case: $case);
+		$case['endDate'] = $endDate;
+
+		return $this->withClosingResult(case: $case, move: $move, endDate: $endDate);
+	}//end closed()
+
+	/**
+	 * The day the case ends: its own end date when it has one, today otherwise.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return string Y-m-d.
+	 */
+	private static function endDateOf(array $case): string {
 		$endDate = substr((string)($case['endDate'] ?? ''), 0, 10);
 		if ($endDate === '') {
 			$endDate = date('Y-m-d');
 		}
 
-		$case['endDate'] = $endDate;
+		return $endDate;
+	}//end endDateOf()
 
+	/**
+	 * The closed case with its result and the archival dates that result sets; unchanged when there is no result.
+	 *
+	 * @param array<string, mixed> $case    The case, with its end date.
+	 * @param array{caseId: string, resultTypeId: string|null} $move    The case uuid and the chosen result type, or null.
+	 * @param string               $endDate The end date, Y-m-d.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withClosingResult(array $case, array $move, string $endDate): array {
 		$resultId = $this->resultWriter->resolveClosingResult(
 			caseId: $move['caseId'],
 			caseTypeId: (string)($case['caseType'] ?? ''),
-			resultTypeId: $resultTypeId,
+			resultTypeId: $move['resultTypeId'],
 		);
 		if ($resultId === null) {
 			return $case;
@@ -214,9 +238,9 @@ class CaseMoveLedger {
 
 		return array_merge(
 			$case,
-			$this->resultWriter->archivalFuture(case: $case, resultTypeId: (string)$resultTypeId, endDate: $endDate)
+			$this->resultWriter->archivalFuture(case: $case, resultTypeId: (string)$move['resultTypeId'], endDate: $endDate)
 		);
-	}//end closed()
+	}//end withClosingResult()
 
 	/**
 	 * Save the case in the status it enters, once.

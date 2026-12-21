@@ -100,16 +100,10 @@ class TransitionSpecReader {
 		// `GuardedMove`, the other moved the implicit guards into this
 		// method. Two lists that must agree is how the board offers a move the
 		// engine then refuses.
-		$guards[] = [
-			'type' => GuardRegistry::STATUS_CAPACITY,
-			'toStatus' => (string)($transition['toStatus'] ?? ''),
-		];
+		$guards[] = ['type' => GuardRegistry::STATUS_CAPACITY, 'toStatus' => (string)($transition['toStatus'] ?? '')];
 
 		if ($wired['entry'] === true) {
-			$guards[] = [
-				'type' => GuardRegistry::STATUS_ENTRY_REQUIREMENTS,
-				'toStatus' => (string)($transition['toStatus'] ?? ''),
-			];
+			$guards[] = ['type' => GuardRegistry::STATUS_ENTRY_REQUIREMENTS, 'toStatus' => (string)($transition['toStatus'] ?? '')];
 		}
 
 		$act = trim((string)($transition['id'] ?? ''));
@@ -204,7 +198,17 @@ class TransitionSpecReader {
 			return $guard;
 		}
 
-		// A single role, however it is spelled, is a one-entry allow-list.
+		return self::withSingleRole(guard: $guard);
+	}//end normaliseGuard()
+
+	/**
+	 * The guard with its single role, however it is spelled, as a one-entry allow-list.
+	 *
+	 * @param array<string, mixed> $guard One guard entry without an allow-list.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withSingleRole(array $guard): array {
 		foreach (['roleTypeId', 'roleName', 'role', 'requiredRole'] as $singleKey) {
 			$single = trim((string)($guard[$singleKey] ?? ''));
 			if ($single !== '') {
@@ -214,7 +218,7 @@ class TransitionSpecReader {
 		}
 
 		return $guard;
-	}//end normaliseGuard()
+	}//end withSingleRole()
 
 	/**
 	 * Extract automaticActions[] from a transition definition.

@@ -402,6 +402,18 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 			$task['dueDate'] = $due;
 		}
 
+		return self::withCandidates(task: $task, declaration: $declaration);
+	}//end declared()
+
+	/**
+	 * The task with the candidate groups and users and the metadata its declaration names.
+	 *
+	 * @param array<string, mixed> $task        The task.
+	 * @param array<string, mixed> $declaration The task declaration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withCandidates(array $task, array $declaration): array {
 		foreach (['candidateGroups', 'candidateUsers'] as $key) {
 			$candidates = ($declaration[$key] ?? []);
 			if (is_array($candidates) === true && $candidates !== []) {
@@ -415,7 +427,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 		}
 
 		return $task;
-	}//end declared()
+	}//end withCandidates()
 
 	/**
 	 * The form, the effects and the completion action, in the shapes their readers expect.

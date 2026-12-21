@@ -274,23 +274,32 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		// Deterministic rather than "whichever the store returned first",
 		// because a flow that lands on a different phase between two runs of
 		// the same case type is the kind of thing nobody reproduces.
+		return self::lowestOrderedWithRole(rows: $this->statusRowsFor(caseTypeId: $caseTypeId), wanted: $wanted);
+	}//end idForRole()
+
+	/**
+	 * The id of the lowest-ordered status row with the wanted role; '' when none has it.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The case type's status rows.
+	 * @param string                         $wanted The role, trimmed and lower-cased.
+	 *
+	 * @return string
+	 */
+	private static function lowestOrderedWithRole(array $rows, string $wanted): string {
 		$best = '';
 		$bestOrder = null;
-		foreach ($this->statusRowsFor(caseTypeId: $caseTypeId) as $row) {
+		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			if ($id === '' || strtolower(trim((string)($row['role'] ?? ''))) !== $wanted) {
-				continue;
-			}
-
 			$order = (int)($row['order'] ?? 0);
-			if ($bestOrder === null || $order < $bestOrder) {
+			$hasRole = ($id !== '' && strtolower(trim((string)($row['role'] ?? ''))) === $wanted);
+			if ($hasRole === true && ($bestOrder === null || $order < $bestOrder)) {
 				$best = $id;
 				$bestOrder = $order;
 			}
 		}
 
 		return $best;
-	}//end idForRole()
+	}//end lowestOrderedWithRole()
 
 	/**
 	 * A case type's statuses as `id => name`.

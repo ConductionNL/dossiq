@@ -144,23 +144,41 @@ class RoleGuard implements GuardEvaluatorInterface {
 		}
 
 		foreach ($caseRoles as $entry) {
-			if (is_array($entry) === false) {
-				continue;
-			}
-
-			$entryUser = (string)($entry['userId'] ?? ($entry['user'] ?? ''));
-			if ($entryUser !== $userId) {
-				continue;
-			}
-
-			$entryRole = (string)($entry['role'] ?? ($entry['roleType'] ?? ''));
-			if (in_array($entryRole, $allowed, true) === true) {
+			$entryRole = self::allowedRoleOf(entry: $entry, userId: $userId, allowed: $allowed);
+			if ($entryRole !== null) {
 				return $entryRole;
 			}
-		}//end foreach
+		}
 
 		return null;
 	}//end matchCaseRole()
+
+	/**
+	 * The role a case role entry gives the user, when it is one of the allowed roles.
+	 *
+	 * @param mixed        $entry   One entry of case.roles[].
+	 * @param string       $userId  Current user UID.
+	 * @param array<mixed> $allowed Allowed role identifiers.
+	 *
+	 * @return string|null
+	 */
+	private static function allowedRoleOf(mixed $entry, string $userId, array $allowed): ?string {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$entryUser = (string)($entry['userId'] ?? ($entry['user'] ?? ''));
+		if ($entryUser !== $userId) {
+			return null;
+		}
+
+		$entryRole = (string)($entry['role'] ?? ($entry['roleType'] ?? ''));
+		if (in_array($entryRole, $allowed, true) === true) {
+			return $entryRole;
+		}
+
+		return null;
+	}//end allowedRoleOf()
 
 	/**
 	 * Find an allowed role the user holds through Nextcloud group membership.
@@ -180,20 +198,34 @@ class RoleGuard implements GuardEvaluatorInterface {
 				return null;
 			}
 
-			foreach ($allowed as $role) {
-				$groupId = strtolower((string)$role);
-				if ($groupId === '') {
-					continue;
-				}
-
-				if ($this->groupManager->isInGroup($userId, $groupId) === true) {
-					return (string)$role;
-				}
-			}//end foreach
+			return $this->firstGroupRole(userId: $userId, allowed: $allowed);
 		} catch (\Throwable $e) {
 			$this->logger->error('RoleGuard: group lookup failed', ['exception' => $e->getMessage()]);
 		}//end try
 
 		return null;
 	}//end matchGroupRole()
+
+	/**
+	 * The first allowed role whose Nextcloud group the user is in.
+	 *
+	 * @param string            $userId  Current user UID.
+	 * @param array<int, mixed> $allowed Allowed role identifiers.
+	 *
+	 * @return string|null
+	 */
+	private function firstGroupRole(string $userId, array $allowed): ?string {
+		foreach ($allowed as $role) {
+			$groupId = strtolower((string)$role);
+			if ($groupId === '') {
+				continue;
+			}
+
+			if ($this->groupManager->isInGroup($userId, $groupId) === true) {
+				return (string)$role;
+			}
+		}
+
+		return null;
+	}//end firstGroupRole()
 }//end class
