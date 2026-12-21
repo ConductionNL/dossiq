@@ -230,15 +230,10 @@ class TermEndRoll implements TermEndRollInterface {
 	 */
 	private function engineRoll(array $engine, TermEndAsk $ask): DateTimeImmutable {
 		try {
-			$calendar = $engine['calendars']->resolve(calendarSlug: $ask->calendarSlug, organisation: $ask->organisation);
-
-			// The engine answers an instant on the calendar's clock; the end is the DAY it names.
-			return (new CalendarDay())->dayNamed(
-				answered: $engine['calculator']->add(
-					new SlaAddition(start: $ask->date, value: 0.0, unit: TermTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
-				),
-				calendar: $calendar,
-				asked: $ask->date->getTimezone()
+			return $this->dayOnCalendar(
+				engine: $engine,
+				ask: $ask,
+				calendar: $engine['calendars']->resolve(calendarSlug: $ask->calendarSlug, organisation: $ask->organisation)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -248,6 +243,26 @@ class TermEndRoll implements TermEndRollInterface {
 			return $this->fallbackRoll(date: $ask->date, because: 'the engine calendar could not be read');
 		}
 	}//end engineRoll()
+
+	/**
+	 * The day the engine names for the date on the resolved calendar.
+	 *
+	 * @param array{calendars: object, calculator: object} $engine   The engine's calendar service and calculator.
+	 * @param TermEndAsk                                   $ask      The date and the calendar named on the term.
+	 * @param object                                       $calendar The resolved calendar.
+	 *
+	 * @return DateTimeImmutable The first ordinary day on or after the date.
+	 */
+	private function dayOnCalendar(array $engine, TermEndAsk $ask, object $calendar): DateTimeImmutable {
+		// The engine answers an instant on the calendar's clock; the end is the DAY it names.
+		return (new CalendarDay())->dayNamed(
+			answered: $engine['calculator']->add(
+				new SlaAddition(start: $ask->date, value: 0.0, unit: TermTimerService::UNIT_BUSINESS_DAYS, calendar: $calendar)
+			),
+			calendar: $calendar,
+			asked: $ask->date->getTimezone()
+		);
+	}//end dayOnCalendar()
 
 	/**
 	 * The roll on dossiq's own calendar, used only when the engine cannot answer.

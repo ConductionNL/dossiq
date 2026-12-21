@@ -97,11 +97,7 @@ class TermMoveHistory {
 	 */
 	public function movesFor(array $instance): array {
 		$timerId = trim((string)($instance['engineTimerId'] ?? ''));
-		if ($timerId === '') {
-			return [];
-		}
-
-		$engine = $this->historyEngine();
+		$engine = ($timerId === '') ? null : $this->historyEngine();
 		if ($engine === null) {
 			return [];
 		}
@@ -109,19 +105,32 @@ class TermMoveHistory {
 		try {
 			$events = $engine->history($timerId);
 		} catch (Throwable $e) {
-			// Logged rather than swallowed: an empty Moved dates section and
-			// an unreadable one look the same on the page, and only one of
-			// them means the deadline never moved.
-			$this->logger?->warning(
-				'Dossiq termijn: the timer history could not be read; the moved dates section will read as empty',
-				['timer' => $timerId, 'error' => $e->getMessage()],
-			);
+			$this->logUnreadable(timerId: $timerId, error: $e);
 
 			return [];
 		}
 
 		return $this->movesIn(events: $events);
 	}//end movesFor()
+
+	/**
+	 * Say that a timer history could not be read.
+	 *
+	 * Logged rather than swallowed: an empty Moved dates section and an
+	 * unreadable one look the same on the page, and only one of them means the
+	 * deadline never moved.
+	 *
+	 * @param string    $timerId The engine timer.
+	 * @param Throwable $error   What the engine refused with.
+	 *
+	 * @return void
+	 */
+	private function logUnreadable(string $timerId, Throwable $error): void {
+		$this->logger?->warning(
+			'Dossiq termijn: the timer history could not be read; the moved dates section will read as empty',
+			['timer' => $timerId, 'error' => $error->getMessage()],
+		);
+	}//end logUnreadable()
 
 	/**
 	 * The engine's timer service when it can answer a history, else null.
@@ -177,14 +186,21 @@ class TermMoveHistory {
 			$data = $event->jsonSerialize();
 		}
 
-		if (is_array($data) === false) {
+		if (is_array($data) === false || trim((string)($data['type'] ?? '')) !== self::TYPE_SUPERSEDED) {
 			return null;
 		}
 
-		if (trim((string)($data['type'] ?? '')) !== self::TYPE_SUPERSEDED) {
-			return null;
-		}
+		return $this->rowOf(data: $data);
+	}//end asRow()
 
+	/**
+	 * A superseded event's data as a row.
+	 *
+	 * @param array<string, mixed> $data The event data.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function rowOf(array $data): array {
 		return [
 			'at' => (string)($data['occurredAt'] ?? ($data['created'] ?? '')),
 			// The reason the engine recorded. Not defaulted to a sentence of
@@ -194,5 +210,5 @@ class TermMoveHistory {
 			'from' => (string)($data['previousFireAt'] ?? ''),
 			'to' => (string)($data['fireAt'] ?? ''),
 		];
-	}//end asRow()
+	}//end rowOf()
 }//end class

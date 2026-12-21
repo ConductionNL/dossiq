@@ -243,20 +243,8 @@ class WorkingDayRoll {
 			return null;
 		}
 
-		// Duck-typed, like every other call into the engine: an older
-		// OpenRegister resolves the calendar without exposing its weekdays,
-		// and answering null there is degrading rather than fatal.
-		if (method_exists($this->calendar, 'getWorkingWeekdays') === false) {
-			return null;
-		}
-
 		try {
-			$weekdays = $this->calendar->getWorkingWeekdays();
-			if (is_array($weekdays) === false || $weekdays === []) {
-				return null;
-			}
-
-			return array_map(static fn ($iso): int => (int)$iso, array_values($weekdays));
+			return $this->isoWeekdays();
 		} catch (Throwable $e) {
 			$this->logger?->warning(
 				'Dossiq termijn: the organisation calendar refused its working weekdays',
@@ -266,6 +254,27 @@ class WorkingDayRoll {
 			return null;
 		}
 	}//end workingWeekdays()
+
+	/**
+	 * The calendar's working weekdays as ISO integers, or null when it names none.
+	 *
+	 * @return array<int, int>|null The ISO weekdays.
+	 */
+	private function isoWeekdays(): ?array {
+		// Duck-typed, like every other call into the engine: an older
+		// OpenRegister resolves the calendar without exposing its weekdays,
+		// and answering null there is degrading rather than fatal.
+		if (method_exists($this->calendar, 'getWorkingWeekdays') === false) {
+			return null;
+		}
+
+		$weekdays = $this->calendar->getWorkingWeekdays();
+		if (is_array($weekdays) === false || $weekdays === []) {
+			return null;
+		}
+
+		return array_map(static fn ($iso): int => (int)$iso, array_values($weekdays));
+	}//end isoWeekdays()
 
 	/**
 	 * A date this many days after the one given, counted in one mode.
@@ -318,14 +327,7 @@ class WorkingDayRoll {
 		}
 
 		try {
-			// The engine answers an instant on the calendar's clock; the end is the DAY it names.
-			return (new CalendarDay())->dayNamed(
-				answered: $this->calculator->add(
-					new SlaAddition(start: $start, value: (float)$days, unit: self::UNIT_BUSINESS_DAYS, calendar: $this->calendar)
-				),
-				calendar: $this->calendar,
-				asked: $start->getTimezone()
-			);
+			return $this->dayNamedAfter(start: $start, days: $days);
 		} catch (Throwable $e) {
 			$this->logger?->warning(
 				'Dossiq termijn: the organisation calendar refused a working-day end date',
@@ -335,6 +337,25 @@ class WorkingDayRoll {
 			return null;
 		}
 	}//end workingDayEnd()
+
+	/**
+	 * The day the engine names for a start plus working days.
+	 *
+	 * @param DateTimeImmutable $start When the term starts.
+	 * @param int               $days  How many working days it runs.
+	 *
+	 * @return DateTimeImmutable The day the calendar answers.
+	 */
+	private function dayNamedAfter(DateTimeImmutable $start, int $days): DateTimeImmutable {
+		// The engine answers an instant on the calendar's clock; the end is the DAY it names.
+		return (new CalendarDay())->dayNamed(
+			answered: $this->calculator->add(
+				new SlaAddition(start: $start, value: (float)$days, unit: self::UNIT_BUSINESS_DAYS, calendar: $this->calendar)
+			),
+			calendar: $this->calendar,
+			asked: $start->getTimezone()
+		);
+	}//end dayNamedAfter()
 
 	/**
 	 * The end date N days after a start, falling back to calendar days.
@@ -406,12 +427,7 @@ class WorkingDayRoll {
 		}
 
 		try {
-			return (int)round(
-				$this->calculator->measure(
-					span: new CalendarSpan(from: $from, to: $to, calendar: $this->calendar),
-					unit: self::UNIT_BUSINESS_DAYS
-				)
-			);
+			return $this->measuredDays(from: $from, to: $to);
 		} catch (Throwable $e) {
 			$this->logger?->warning(
 				'Dossiq termijn: the organisation calendar refused a working-day span',
@@ -421,6 +437,23 @@ class WorkingDayRoll {
 			return null;
 		}
 	}//end workingDaysBetween()
+
+	/**
+	 * The engine's measure of a span, in whole working days.
+	 *
+	 * @param DateTimeImmutable $from The first moment.
+	 * @param DateTimeImmutable $to   The second moment.
+	 *
+	 * @return int The working days.
+	 */
+	private function measuredDays(DateTimeImmutable $from, DateTimeImmutable $to): int {
+		return (int)round(
+			$this->calculator->measure(
+				span: new CalendarSpan(from: $from, to: $to, calendar: $this->calendar),
+				unit: self::UNIT_BUSINESS_DAYS
+			)
+		);
+	}//end measuredDays()
 
 	/**
 	 * The first working moment at or after this one, or null.
@@ -458,9 +491,7 @@ class WorkingDayRoll {
 		}
 
 		try {
-			$answered = $this->calculator->add(
-				new SlaAddition(start: $moment, value: 0.0, unit: self::UNIT_BUSINESS_DAYS, calendar: $this->calendar)
-			);
+			$answered = $this->zeroDayAddition(moment: $moment);
 		} catch (Throwable $e) {
 			$this->logger?->warning(
 				'Dossiq termijn: the organisation calendar refused to name the first working moment',
@@ -470,9 +501,20 @@ class WorkingDayRoll {
 			return null;
 		}
 
-		// FORWARD ONLY. A calendar answering
-		// earlier than the moment asked about would start a citizen's term
-		// before their request arrived.
+		return $this->forwardOnly(answered: $answered, moment: $moment);
+	}//end firstWorkingMomentAtOrAfter()
+
+	/**
+	 * The engine's answer, unless it names a moment before the one asked about.
+	 *
+	 * @param DateTimeImmutable $answered The moment the engine named.
+	 * @param DateTimeImmutable $moment   The moment the request arrived.
+	 *
+	 * @return DateTimeImmutable|null The answer, or null when it points backwards.
+	 */
+	private function forwardOnly(DateTimeImmutable $answered, DateTimeImmutable $moment): ?DateTimeImmutable {
+		// FORWARD ONLY. A calendar answering earlier than the moment asked
+		// about would start a citizen's term before their request arrived.
 		if ($answered < $moment) {
 			$this->logger?->warning(
 				'Dossiq termijn: the organisation calendar named a working moment before the one asked about',
@@ -483,7 +525,20 @@ class WorkingDayRoll {
 		}
 
 		return $answered;
-	}//end firstWorkingMomentAtOrAfter()
+	}//end forwardOnly()
+
+	/**
+	 * What the engine answers for adding no business days to a moment.
+	 *
+	 * @param DateTimeImmutable $moment The moment the request arrived.
+	 *
+	 * @return DateTimeImmutable The engine's first working moment.
+	 */
+	private function zeroDayAddition(DateTimeImmutable $moment): DateTimeImmutable {
+		return $this->calculator->add(
+			new SlaAddition(start: $moment, value: 0.0, unit: self::UNIT_BUSINESS_DAYS, calendar: $this->calendar)
+		);
+	}//end zeroDayAddition()
 
 	/**
 	 * Look for the engine, once.

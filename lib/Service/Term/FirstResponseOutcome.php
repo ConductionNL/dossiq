@@ -111,17 +111,26 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	): array {
 		$outcome = $this->outcome(due: $due, sent: $sent, countingMode: $countingMode);
 
-		$this->write(
-			caseId: $caseId,
-			changes: [
-				'firstResponseStatus' => $outcome['status'],
-				'firstResponseOverrunDays' => $outcome['overrunDays'],
-				'firstResponseAt' => $sent->format('Y-m-d\TH:i:sP'),
-			]
-		);
+		$this->write(caseId: $caseId, changes: $this->changesOf(outcome: $outcome, sent: $sent));
 
 		return $outcome;
 	}//end record()
+
+	/**
+	 * The case fields an outcome is stored in.
+	 *
+	 * @param array{status: string, overrunDays: int} $outcome The outcome.
+	 * @param DateTimeImmutable                       $sent    When the response went out.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function changesOf(array $outcome, DateTimeImmutable $sent): array {
+		return [
+			'firstResponseStatus' => $outcome['status'],
+			'firstResponseOverrunDays' => $outcome['overrunDays'],
+			'firstResponseAt' => $sent->format('Y-m-d\TH:i:sP'),
+		];
+	}//end changesOf()
 
 	/**
 	 * Whether the first response met its term, and by how many days it ran
@@ -158,31 +167,38 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 */
 	#[Override]
 	public function report(array $filters = []): array {
-		$missed = 0;
-		$met = 0;
-		$total = 0;
-
-		foreach ($this->casesWithAnOutcome(filters: $filters) as $case) {
-			$status = (string)($case['firstResponseStatus'] ?? '');
-			if ($status === self::MET) {
-				$met++;
-				continue;
-			}
-
-			if ($status !== self::MISSED) {
-				continue;
-			}
-
-			$missed++;
-			$total += max(0, (int)($case['firstResponseOverrunDays'] ?? 0));
-		}
+		$tally = $this->tallyOf(cases: $this->casesWithAnOutcome(filters: $filters));
 
 		return [
-			'missed' => $missed,
-			'met' => $met,
-			'averageOverrunDays' => self::averageOf(total: $total, count: $missed),
+			'missed' => $tally['missed'],
+			'met' => $tally['met'],
+			'averageOverrunDays' => self::averageOf(total: $tally['total'], count: $tally['missed']),
 		];
 	}//end report()
+
+	/**
+	 * Count the met and missed outcomes and sum the stored overruns.
+	 *
+	 * @param array<int, array<string, mixed>> $cases The cases that carry an outcome.
+	 *
+	 * @return array{missed: int, met: int, total: int} The tally.
+	 */
+	private function tallyOf(array $cases): array {
+		$tally = ['missed' => 0, 'met' => 0, 'total' => 0];
+		foreach ($cases as $case) {
+			$status = (string)($case['firstResponseStatus'] ?? '');
+			if ($status === self::MET) {
+				$tally['met']++;
+			}
+
+			if ($status === self::MISSED) {
+				$tally['missed']++;
+				$tally['total'] += max(0, (int)($case['firstResponseOverrunDays'] ?? 0));
+			}
+		}
+
+		return $tally;
+	}//end tallyOf()
 
 	/**
 	 * The average overrun in days, to two decimals; 0 when nothing was missed.
@@ -215,21 +231,33 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 			return [];
 		}
 
-		[$objectService, $register, $schema] = $source;
-
 		try {
-			return $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: $filters
-			);
+			return $this->searchCases(source: $source, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the first-response report could not be read: ' . $e->getMessage());
 
 			return [];
 		}
 	}//end casesWithAnOutcome()
+
+	/**
+	 * Search the case schema for the given filters.
+	 *
+	 * @param array<int, mixed>    $source  The object service, register and schema.
+	 * @param array<string, mixed> $filters The caller's filters.
+	 *
+	 * @return array<int, array<string, mixed>> The cases.
+	 */
+	private function searchCases(array $source, array $filters): array {
+		[$objectService, $register, $schema] = $source;
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: $filters
+		);
+	}//end searchCases()
 
 	/**
 	 * Write the outcome onto the case.
