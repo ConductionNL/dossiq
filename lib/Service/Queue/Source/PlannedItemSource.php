@@ -113,24 +113,44 @@ class PlannedItemSource implements QueueSource {
 	public function itemsFor(string $userId): array {
 		$items = [];
 		foreach ($this->agenda->upcomingFor(userId: $userId) as $planned) {
-			$startsAt = trim((string)$planned['startsAt']);
-			$day = null;
-			if ($startsAt !== '') {
-				$day = substr($startsAt, 0, 10);
-			}
-
-			$items[] = new QueueItem(
-				source: $this->name(),
-				subjectType: 'plannedItem',
-				subjectId: (string)$planned['uid'],
-				title: (string)$planned['title'],
-				priority: '',
-				dueAt: $day,
-				coveredFor: null,
-				route: ['name' => 'PersonalQueue']
-			);
+			$items[] = $this->itemOf(planned: $planned);
 		}
 
 		return $items;
 	}//end itemsFor()
+
+	/**
+	 * The queue item of one planned agenda entry, due on the day it starts.
+	 *
+	 * @param array<string, mixed> $planned The planned agenda entry.
+	 *
+	 * @return QueueItem The item.
+	 */
+	private function itemOf(array $planned): QueueItem {
+		return new QueueItem(
+			source: $this->name(),
+			subjectType: 'plannedItem',
+			subjectId: (string)$planned['uid'],
+			title: (string)$planned['title'],
+			priority: '',
+			dueAt: $this->dayOf(startsAt: trim((string)$planned['startsAt'])),
+			coveredFor: null,
+			route: ['name' => 'PersonalQueue']
+		);
+	}//end itemOf()
+
+	/**
+	 * The day part of a start moment, null when it has none.
+	 *
+	 * @param string $startsAt The start moment.
+	 *
+	 * @return string|null The `YYYY-MM-DD` day.
+	 */
+	private function dayOf(string $startsAt): ?string {
+		if ($startsAt === '') {
+			return null;
+		}
+
+		return substr($startsAt, 0, 10);
+	}//end dayOf()
 }//end class

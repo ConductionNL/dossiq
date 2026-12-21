@@ -118,25 +118,37 @@ class MentionSource implements QueueSource {
 	public function itemsFor(string $userId): array {
 		$items = [];
 		foreach ($this->records->openFor(userId: $userId) as $row) {
-			$subjectId = trim((string)($row['subjectId'] ?? ''));
-			if ($subjectId === '') {
-				continue;
+			$item = $this->itemOf(row: $row);
+			if ($item !== null) {
+				$items[] = $item;
 			}
-
-			$items[] = new QueueItem(
-				source: $this->name(),
-				subjectType: 'mention',
-				subjectId: $subjectId,
-				title: $this->titleFor(actor: trim((string)($row['actor'] ?? ''))),
-				priority: '',
-				dueAt: null,
-				coveredFor: null,
-				route: ['name' => 'CaseDetail', 'params' => ['id' => $subjectId], 'query' => ['tab' => 'notes']]
-			);
 		}
 
 		return $items;
 	}//end itemsFor()
+
+	/**
+	 * The queue item of one mention record, null when it names no subject.
+	 *
+	 * @param array<string, mixed> $row The mention record.
+	 *
+	 * @return QueueItem|null The item.
+	 */
+	private function itemOf(array $row): ?QueueItem {
+		$subjectId = trim((string)($row['subjectId'] ?? ''));
+		if ($subjectId === '') {
+			return null;
+		}
+
+		return new QueueItem(
+			source: $this->name(),
+			subjectType: 'mention',
+			subjectId: $subjectId,
+			title: $this->titleFor(actor: trim((string)($row['actor'] ?? ''))),
+			priority: '', dueAt: null, coveredFor: null,
+			route: ['name' => 'CaseDetail', 'params' => ['id' => $subjectId], 'query' => ['tab' => 'notes']]
+		);
+	}//end itemOf()
 
 	/**
 	 * The queue line of a mention: who mentioned the reader, when known.

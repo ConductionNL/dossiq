@@ -191,7 +191,7 @@ final class QueueItem implements JsonSerializable {
 	 */
 	#[Override]
 	public function jsonSerialize(): array {
-		$wire = [
+		return [
 			'id' => $this->identity(),
 			'source' => $this->source,
 			'subjectType' => $this->subjectType,
@@ -203,12 +203,19 @@ final class QueueItem implements JsonSerializable {
 			'covered' => $this->isCovered(),
 			'route' => $this->route,
 			'waiting' => $this->waiting,
-		];
-		if ($this->isCovered() === true) {
-			$wire['coveredForName'] = $this->coveredForName();
-			$wire['coveredUntil']   = $this->coveredUntil();
+		] + $this->coveredFields();
+	}//end jsonSerialize()
+
+	/**
+	 * Who the item is covered for and until when, nothing when it is not covered.
+	 *
+	 * @return array<string, mixed> The extra wire fields of a covered item.
+	 */
+	private function coveredFields(): array {
+		if ($this->isCovered() === false) {
+			return [];
 		}
 
-		return $wire;
-	}//end jsonSerialize()
+		return ['coveredForName' => $this->coveredForName(), 'coveredUntil' => $this->coveredUntil()];
+	}//end coveredFields()
 }//end class
