@@ -229,6 +229,17 @@ class CaseRelationController extends Controller {
 			return $this->accessDenied();
 		}
 
+		return $this->started(caseId: $caseId);
+	}//end start()
+
+	/**
+	 * Start the follow-up case from the request's case type and title, answering 201 or the refusal.
+	 *
+	 * @param string $caseId The case it starts from.
+	 *
+	 * @return JSONResponse The new case with `linked` (201), or the refusal.
+	 */
+	private function started(string $caseId): JSONResponse {
 		try {
 			$created = $this->starter->start(
 				caseId: $caseId,
@@ -242,7 +253,7 @@ class CaseRelationController extends Controller {
 		}
 
 		return new JSONResponse($created, Http::STATUS_CREATED);
-	}//end start()
+	}//end started()
 
 	/**
 	 * Refuse a relation without a target or nature (400), or between cases the caller cannot both read (403).
