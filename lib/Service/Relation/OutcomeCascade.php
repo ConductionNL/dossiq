@@ -270,20 +270,38 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 			throw new InvalidArgumentException('A setDependents step needs schema, field and values.');
 		}
 
-		$changes    = $this->values(values: $spec['values'], inputs: $run->inputs);
+		$changes = $this->values(values: $spec['values'], inputs: $run->inputs);
+		foreach ($this->dependentIds(run: $run, schemaKey: $schemaKey, field: $field) as $id) {
+			$this->write(schemaKey: $schemaKey, written: ['id' => $id, 'changes' => $changes]);
+		}
+	}//end setDependents()
+
+	/**
+	 * The ids of the objects whose field references the target of the run.
+	 *
+	 * @param CascadeRun $run       The cascade run.
+	 * @param string     $schemaKey The schema of the dependents.
+	 * @param string     $field     The field that references the target.
+	 *
+	 * @return array<int, string> The non-empty ids.
+	 */
+	private function dependentIds(CascadeRun $run, string $schemaKey, string $field): array {
 		$dependents = $this->searchObjectsAsArrays(
 			objectService: $this->objectService(),
 			register: $this->settingsService->getConfigValue(key: 'register'),
 			schema: $this->schema(key: $schemaKey),
 			filters: [$field => $run->targetId]
 		);
+		$ids = [];
 		foreach ($dependents as $dependent) {
 			$id = $this->text(value: ($dependent['@self']['id'] ?? ($dependent['id'] ?? '')));
 			if ($id !== '') {
-				$this->write(schemaKey: $schemaKey, written: ['id' => $id, 'changes' => $changes]);
+				$ids[] = $id;
 			}
 		}
-	}//end setDependents()
+
+		return $ids;
+	}//end dependentIds()
 
 	/**
 	 * Run a named transition on the case of the target, or of an object it references.
