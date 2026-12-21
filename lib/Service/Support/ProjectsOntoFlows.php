@@ -141,7 +141,7 @@ trait ProjectsOntoFlows {
 	 * Write one flow, never letting a single failure abort the rest.
 	 *
 	 * @param object                                                                   $flowService OpenRegister's FlowService.
-	 * @param array{document: array<string, mixed>, marker: string, uuid: string|null} $write       The flow document, its provenance marker and the existing flow uuid (null to create).
+	 * @param array{document: array<string, mixed>, marker: string, uuid: string|null} $write The flow, marker and existing uuid.
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
 	 */
@@ -188,7 +188,7 @@ trait ProjectsOntoFlows {
 	 * and stays one.
 	 *
 	 * @param object                                                                   $flowService OpenRegister's FlowService.
-	 * @param array{document: array<string, mixed>, marker: string, uuid: string|null} $write       The flow document, its marker and the existing flow uuid.
+	 * @param array{document: array<string, mixed>, marker: string, uuid: string|null} $write The flow document, marker and existing uuid.
 	 *
 	 * @return array{0: object, 1: bool} The saved flow and whether it went to a new draft.
 	 *

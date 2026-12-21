@@ -167,7 +167,7 @@ class PaperPostChannel {
 	 * Write the print-and-post task for the handler.
 	 *
 	 * @param array<string, mixed> $case     The case row.
-	 * @param array{notice: array<string, string>, letter: array{id: string, fileId: int}, key: string} $handover The notice, its filed letter and the task key, or ''.
+	 * @param array<string, mixed> $handover The notice, its filed letter and the task key ('' for none).
 	 *
 	 * @return array<string, mixed> The sent answer, or the refusal.
 	 */
@@ -188,7 +188,7 @@ class PaperPostChannel {
 	 * The print-and-post task: what to print, who gets it, and the once-key.
 	 *
 	 * @param array<string, mixed> $case     The case row.
-	 * @param array{notice: array<string, string>, letter: array{id: string, fileId: int}, key: string} $handover The notice, its filed letter and the task key, or ''.
+	 * @param array<string, mixed> $handover The notice, its filed letter and the task key ('' for none).
 	 *
 	 * @return array<string, mixed> The task.
 	 */
@@ -222,7 +222,7 @@ class PaperPostChannel {
 	/**
 	 * The letter's coordinates the task carries.
 	 *
-	 * @param array{notice: array<string, string>, letter: array{id: string, fileId: int}, key: string} $handover The notice, its filed letter and the task key.
+	 * @param array<string, mixed> $handover The notice, its filed letter and the task key ('' for none).
 	 *
 	 * @return array<string, mixed>
 	 */

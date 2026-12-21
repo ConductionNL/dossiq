@@ -190,7 +190,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	/**
 	 * Write the projected flow, or report what a dry run would have done.
 	 *
-	 * @param array{template: array<string, mixed>, graph: array<string, mixed>, marker: string} $projection The template, its graph and its provenance marker.
+	 * @param array{template: array<string, mixed>, graph: array<string, mixed>, marker: string} $projection The template, graph and marker.
 	 * @param FlowMigrationPass $pass The flow service, existing flows and dry-run flag.
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
@@ -204,14 +204,18 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 
 		return $this->writeFlow(
 			flowService: $pass->flowService,
-			write: ['document' => $this->flowDocument(template: $projection['template'], graph: $projection['graph'], marker: $marker), 'marker' => $marker, 'uuid' => $uuid]
+			write: [
+				'document' => $this->flowDocument(template: $projection['template'], graph: $projection['graph'], marker: $marker),
+				'marker' => $marker,
+				'uuid' => $uuid,
+			]
 		);
 	}//end projectGraph()
 
 	/**
 	 * The row a dry run reports for a template it would have written.
 	 *
-	 * @param array{template: array<string, mixed>, graph: array<string, mixed>, marker: string} $projection The template, its graph and its provenance marker.
+	 * @param array{template: array<string, mixed>, graph: array<string, mixed>, marker: string} $projection The template, graph and marker.
 	 * @param string|null $uuid The existing flow uuid, or null when it would be created.
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
