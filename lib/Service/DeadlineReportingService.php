@@ -330,7 +330,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 			$rows,
 			static function (array $row, int $index) use ($department, $types): bool {
 				// The row's own department, else its case type's.
-				$units = array_filter([(string)($row['department'] ?? ''), (string)($types[$index]['department'] ?? '')], static fn (string $unit): bool => $unit !== '');
+				$units = array_diff([(string)($row['department'] ?? ''), (string)($types[$index]['department'] ?? '')], ['']);
 				return (array_values($units)[0] ?? '') === $department;
 			},
 			ARRAY_FILTER_USE_BOTH
