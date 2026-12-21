@@ -198,6 +198,7 @@ reason beside the stage.
 - **THEN** the stage In behandeling SHALL be offered with no reason beside it
 
 #### Scenario: The guard fails server-side too
+@e2e exclude covered by tests/Unit/Service/StatusTransitionServiceEnforcementTest.php::testAnOpenRequiredChecklistItemRefusesThePostedTransition (phpunit)
 
 - **GIVEN** a case in Intake with a required item's task still open
 - **WHEN** the transition is posted to the API
