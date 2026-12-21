@@ -101,19 +101,11 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 		// Calendar days as Y-m-d compare correctly as strings.
 		$order = strcmp($this->dates->todayAsCalendarDate(), $day);
 		if ($after === true && $order <= 0) {
-			return new GuardResult(
-				passed: false,
-				failureMessage: $this->l10n->t('Only possible after %s', [$day]),
-				details: $details,
-			);
+			return new GuardResult(passed: false, failureMessage: $this->l10n->t('Only possible after %s', [$day]), details: $details);
 		}
 
 		if ($order < 0) {
-			return new GuardResult(
-				passed: false,
-				failureMessage: $this->l10n->t('Not possible before %s', [$day]),
-				details: $details,
-			);
+			return new GuardResult(passed: false, failureMessage: $this->l10n->t('Not possible before %s', [$day]), details: $details);
 		}
 
 		return new GuardResult(passed: true, details: $details);
