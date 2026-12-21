@@ -25,6 +25,8 @@ const METRICS_URL = generateUrl('/apps/dossiq/api/doorlooptijd/metrics')
  * @param {string} [options.period] Period spec (e.g. `12m`, `6m`).
  * @param {number} [options.atRiskDays] At-risk threshold (days).
  * @return {Promise<object>} Metrics body { kpi, compliance, caseTypeBreakdown, cases }.
+ *
+ * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T04
  */
 export async function fetchMetrics(options = {}) {
 	const response = await axios.get(METRICS_URL, { params: metricsParams(options) })

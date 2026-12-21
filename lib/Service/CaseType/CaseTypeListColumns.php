@@ -98,6 +98,8 @@ class CaseTypeListColumns {
 	 * @param boolean $shown      Whether the list shows it.
 	 *
 	 * @return array<string, mixed>|null The case type, or null when it could not be read or written.
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-velden-table-shows-inherited-fields-and-where-each-comes-from
 	 */
 	public function setShown(string $caseTypeId, string $name, bool $shown): ?array {
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);

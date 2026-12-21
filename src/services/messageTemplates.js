@@ -17,6 +17,8 @@ import { generateUrl } from '@nextcloud/router'
  * @param {object} template The template.
  * @param {Array<string>} channels The surface's channels.
  * @return {boolean} Whether it fits.
+ *
+ * @spec openspec/specs/case-messages/spec.md#requirement-choosing-a-message-template-fills-the-message
  */
 export function fitsChannel(template, channels) {
 	const channel = channelOf(template)

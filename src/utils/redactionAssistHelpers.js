@@ -26,6 +26,8 @@ const SPAN_CONTEXT = 10
  * @param {string} text The full document text.
  * @param {{start: number, end: number}} span The span.
  * @return {string} The preview snippet, ellipsis-bounded.
+ *
+ * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-4-1
  */
 export function buildSpanPreview(text, span) {
 	const safeText = typeof text === 'string' ? text : ''

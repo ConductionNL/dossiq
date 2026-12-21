@@ -332,6 +332,8 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 * @param string $caseId The case UUID.
 	 *
 	 * @return string The case type identifier or id.
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
 	protected function caseTypeOf(string $caseId): string {
 		try {
