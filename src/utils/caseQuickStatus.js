@@ -56,7 +56,7 @@ export function quickStatusChoices(offered, currentStatusId = '') {
 	const seen = new Set()
 	for (const transition of Array.isArray(offered) ? offered : []) {
 		const statusId = String(transition?.toStatus ?? '')
-		if (isSkippedStatus(statusId, current, seen)) {
+		if (isSkippedStatus(statusId, { current, seen })) {
 			continue
 		}
 		seen.add(statusId)
@@ -69,11 +69,11 @@ export function quickStatusChoices(offered, currentStatusId = '') {
  * Whether a destination is left off the list: empty, the current status, or already offered.
  *
  * @param {string} statusId The destination status id.
- * @param {string} current The current status id.
- * @param {Set<string>} seen The destinations already on the list.
+ * @param {{current: string, seen: Set<string>}} list The current status id and the destinations already on the list.
  * @return {boolean} True when the destination is skipped.
  */
-function isSkippedStatus(statusId, current, seen) {
+function isSkippedStatus(statusId, list) {
+	const { current, seen } = list
 	return statusId === '' || statusId === current || seen.has(statusId)
 }
 
@@ -106,10 +106,18 @@ function quickStatusChoice(transition, statusId) {
 		allowed,
 		reason: allowed ? '' : blockedReason(transition),
 		closesCase: transition.closesCase === true,
-		resultTypes: Array.isArray(transition.resultTypes)
-			? transition.resultTypes
-			: [],
+		resultTypes: resultTypesOf(transition),
 	}
+}
+
+/**
+ * The result types a transition can end the case with.
+ *
+ * @param {object} transition The transition.
+ * @return {Array<object>} The result types, none when it names none.
+ */
+function resultTypesOf(transition) {
+	return Array.isArray(transition.resultTypes) ? transition.resultTypes : []
 }
 
 /**

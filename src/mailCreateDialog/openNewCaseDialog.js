@@ -47,6 +47,17 @@ export async function openNewCaseDialog(context) {
 }
 
 /**
+ * The question definitions of a case type, in the shape the dialog preloads.
+ *
+ * @param {string} caseType The case type the form opens on.
+ * @param {Array<object>} definitions The question definitions read for it.
+ * @return {object} The preloaded definitions.
+ */
+function preloadedCaseType(caseType, definitions) {
+	return { caseType: { value: caseType, records: definitions } }
+}
+
+/**
  * The New case action, filled from the mail, with the case type's questions
  * it read on the way.
  *
@@ -73,9 +84,7 @@ async function formFromMail(context, action) {
 	// The questions were read for the case type the form opens on: the
 	// dialog shows them instead of reading them a second time.
 	if (definitions) {
-		opened.preloadedDefinitions = {
-			caseType: { value: caseType, records: definitions },
-		}
+		opened.preloadedDefinitions = preloadedCaseType(caseType, definitions)
 	}
 	return opened
 }
