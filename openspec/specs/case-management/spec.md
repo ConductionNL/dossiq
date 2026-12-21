@@ -1878,6 +1878,7 @@ stored raw, and it SHALL NOT be replaced by today.
 - **AND** the deadline SHALL NOT default to today
 
 #### Scenario: a date written yesterday still reads the same today
+@e2e exclude covered by tests/Unit/Service/CaseDateNormaliserTest.php::testAStoredValueReadsBackUnchanged (phpunit)
 
 - **GIVEN** a case whose `endDate` was written before this change
 - **WHEN** the case is read
@@ -1899,12 +1900,14 @@ otherwise. No class in `lib/` SHALL name an IANA zone as a literal.
 - **THEN** both SHALL carry the offset for `Europe/Brussels`
 
 #### Scenario: the engine calendar wins over the tenant setting
+@e2e exclude covered by tests/Unit/Service/Term/TermZoneIsTheCalendarsTest.php::testTheCalendarZoneWinsOverTheTenants (phpunit)
 
 - **GIVEN** a working calendar declaring `Europe/Amsterdam` and a tenant declaring `UTC`
 - **WHEN** a case date is normalised
 - **THEN** the calendar's zone SHALL be used
 
 #### Scenario: no calendar falls back to the tenant
+@e2e exclude covered by tests/Unit/Service/CaseDateNormaliserTest.php::testTheTenantZoneIsRead and tests/Unit/Service/CaseDateNormaliserTest.php::testTheFallbackIsLoggedOncePerRequest (phpunit)
 
 - **GIVEN** an instance with no working calendar configured
 - **WHEN** a case date is normalised
@@ -3051,6 +3054,7 @@ description, transport and target, and SHALL leave its enabled flag, its
 connection, its location, its state and its settings exactly as they are.
 
 #### Scenario: an administrator switched a channel off
+@e2e exclude covered by tests/Unit/Service/IntakeSourceSeederTest.php::testAnUpgradeNeverSwitchesAChannelBackOn (phpunit)
 
 - **GIVEN** an intake source an administrator disabled
 - **WHEN** the app is upgraded

@@ -324,6 +324,7 @@ authorised, so the record is evidence and not a gate.
 - **THEN** a `sociaalDomeinAuditLog` row SHALL name that account with result `geweigerd-none-toegang`
 
 #### Scenario: An audit outage does not become a lookup outage
+@e2e exclude covered by tests/Unit/Service/Kcc/CitizenLookupRecorderTest.php::testAnAuditOutageIsLoggedAndDoesNotStopTheLookup and tests/Unit/Service/Kcc/CitizenLookupRecorderTest.php::testAFailedWriteDoesNotReachTheCaller (phpunit)
 
 - **GIVEN** an OpenRegister that refuses the audit write
 - **WHEN** a permitted lookup is made

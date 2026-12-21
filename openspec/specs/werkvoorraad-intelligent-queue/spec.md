@@ -25,6 +25,7 @@ ITIL `urgency` field of a case.
 @e2e exclude A pure function with no browser surface; asserted by tests/Unit/Service/WorkQueueServiceTest.php.
 
 #### Scenario: No deadline
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testNoDeadlineScoresNormalTierWithNullDays (phpunit)
 - GIVEN an item with no resolvable deadline
 - WHEN it is scored
 - THEN its deadline tier MUST be `normal` and `daysUntilDeadline` MUST be `null`
@@ -57,12 +58,14 @@ ITIL `urgency` field of a case.
 - THEN their deadline tiers MUST be `critical`, `warning`, `warning` and `normal`
 
 #### Scenario: Priority increases score within a tier
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testHigherPriorityScoresHigherWithinSameTier (phpunit)
 - GIVEN two items in the same deadline tier, one `priority: urgent` and one
   `priority: low`, and a priority weight above 0
 - WHEN both are scored
 - THEN the `urgent` item's score MUST be strictly higher
 
 #### Scenario: A weight of zero switches its part off
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testZeroWeightsSwitchTheirPartsOff (phpunit)
 - GIVEN the priority weight is 0 and the idle weight is 0
 - WHEN two items with the same deadline but different priority and idle days are scored
 - THEN their scores MUST be equal

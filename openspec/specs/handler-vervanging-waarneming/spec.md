@@ -127,6 +127,7 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 - **THEN** the audit entry MUST NOT contain `actedOnBehalfOf`
 
 #### Scenario: All actions under a substitution are queryable
+@e2e exclude covered by tests/Unit/Service/SubstitutionAuditServiceTest.php::testGetActionsForSubstitution (phpunit)
 
 - **GIVEN** a substitution that was active during July
 - **WHEN** a coordinator opens that substitution's detail view

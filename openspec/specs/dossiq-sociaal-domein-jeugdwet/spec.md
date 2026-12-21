@@ -298,6 +298,7 @@ intervention by id SHALL also need the right to change that record's case. A pla
 - **AND** nothing is written
 
 #### Scenario: Another family's goal named by id
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveGoalCannotRewriteAGoalOfAnotherCase (phpunit)
 
 - **GIVEN** a user who may change case A but not case B
 - **WHEN** they save a goal on case A's plan with the `id` of a goal on case B's plan
@@ -322,6 +323,7 @@ Saving an intervention that names a `goal` SHALL be refused with 404 before anyt
 there, belongs to another plan, or belongs to a case rather than to this plan. The goal written is the goal checked.
 
 #### Scenario: Another plan's goal
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveInterventionRefusesAGoalOfAnotherPlan (phpunit)
 
 - **GIVEN** a user who may change cases A and B
 - **WHEN** they save an intervention on case A's plan naming a goal of case B's plan

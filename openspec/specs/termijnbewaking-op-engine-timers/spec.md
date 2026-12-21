@@ -181,6 +181,7 @@ terminal instances, and SHALL NOT cause duplicate escalations: catch-up rung fir
 by the `notificatiesVerstuurd` dedup.
 
 #### Scenario: A verlengd instance arms at its current deadline
+@e2e exclude covered by tests/Unit/Service/TermTimerServiceTest.php::testArmSpansTheCurrentDeadlineForInFlightInstances (phpunit)
 
 - **GIVEN** an in-flight instance extended to a later `endDateCurrent`
 - **WHEN** the repair step runs

@@ -128,6 +128,7 @@ The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day f
 - THEN the case is opened and keeps the period as 2026-01-01 to 2026-10-13
 
 #### Scenario: A resident's requester kind arrives as the word she read
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testTheRequestersDutchWordIsKeptAsItsValue (phpunit)
 - GIVEN the request says she asks as "Inwoner"
 - WHEN it is opened
 - THEN the case keeps `burger`
@@ -179,11 +180,13 @@ A Woo request that carries a requester name SHALL write that name as the case's 
 - **THEN** Requester reads "Sanne de Vries"
 
 #### Scenario: A request portaliq writes straight into the case names its requester
+@e2e exclude covered by tests/Unit/Service/Intake/CaseTypeIntakeTest.php::testAReceivedRequestIsCompleted (phpunit)
 - **GIVEN** the Woo case type's `portalIntake.requesterName` is `verzoekerNaam`
 - **WHEN** portaliq creates a case whose answers carry `verzoekerNaam` "Sanne de Vries" and no `initiatorDisplayName`
 - **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
 
 #### Scenario: A request without a name names nobody
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheCaseNamesWhoAsked (phpunit)
 - **GIVEN** a request converted from a phone call without a requester name
 - **WHEN** the case is written
 - **THEN** it carries no `initiatorDisplayName`
@@ -406,6 +409,7 @@ The declaration SHALL:
 - **AND** a later extension on the case SHALL be refused with 409
 
 #### Scenario: Running the import twice changes nothing
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already migrated every request
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0
@@ -422,6 +426,7 @@ The declaration SHALL:
 - **THEN** the case SHALL be in the results
 
 #### Scenario: No opencatalogi, nothing to import
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testWithoutOpencatalogiNothingIsImported and tests/Unit/Command/ImportCaseRecordsCommandTest.php::testAnAbsentSourceAppIsSaidAndExitsZero (phpunit)
 - **GIVEN** opencatalogi is not installed
 - **WHEN** `occ dossiq:case:import-records woo-verzoek` runs
 - **THEN** it SHALL say opencatalogi is not installed, answer zeros, exit 0 and write nothing

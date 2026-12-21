@@ -2841,6 +2841,7 @@ SHALL keep the moment, channel and message category its edit does not name, and 
 - @e2e exclude covered by `EmailTemplateMomentChannelTest`
 
 #### Scenario: Clearing the moment
+@e2e exclude covered by tests/Unit/Service/EmailTemplateMomentChannelTest.php::testUpdateClearsAFieldTheEditSetsToNothing (phpunit)
 
 - **GIVEN** the template "Besluit" with moment decision-made
 - **WHEN** an administrator saves it with the moment set to nothing (an explicit null)

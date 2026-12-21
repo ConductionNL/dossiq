@@ -137,6 +137,7 @@ answer `installed: false` and zeros and write nothing. A dry run SHALL count unm
 write nothing.
 
 #### Scenario: Running the import twice changes nothing
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already moved every record
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of records, no timer SHALL be armed and `unmigrated` SHALL be 0

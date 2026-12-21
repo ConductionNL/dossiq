@@ -494,6 +494,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 `GET /api/consultations/due-soon` and `GET /api/consultations/overdue` SHALL keep only the advice requests whose parent case the caller may read, by the case pages' own check (`CaseAccessGuard::hasCaseReadAccess`), asked of each request before the list is built. The configured background service account, in its group `dossiq-background-service`, SHALL see every request: it is the account the scheduled consultation workflows call as. A request without a case SHALL never be listed.
 
 #### Scenario: A reader without access
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationListAccessTest.php::testAReaderWithoutCaseAccessSeesNoRequest (phpunit)
 - GIVEN a user who may read neither case of two advice requests
 - WHEN they ask for the due-soon list
 - THEN the list is empty

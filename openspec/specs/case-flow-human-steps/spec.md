@@ -309,6 +309,7 @@ The system SHALL NOT raise a second decision on a re-entry, and SHALL NOT
 restamp when the decision was asked.
 
 #### Scenario: A heartbeat delivers a conclusion whose announcement never arrived
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAHeartbeatDeliversAnAnswerWhoseSignalNeverArrived (phpunit)
 
 - **GIVEN** a run suspended on a decision that decidiq has since concluded, whose conclusion never reached the run
 - **WHEN** the heartbeat wakes the run and no signal is in hand

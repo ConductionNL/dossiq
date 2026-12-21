@@ -121,6 +121,7 @@ and its rows SHALL be left in place, so restoring the key reverses the move.
 - **THEN** every already-stamped source is skipped and no Decision is written twice.
 
 #### Scenario: A besluit left behind keeps the key
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testAFailureHoldsBackTheDetach (phpunit)
 
 - **GIVEN** one besluit that cannot be written
 - **WHEN** the command runs with `--commit`
@@ -146,6 +147,7 @@ Existing besluiten in the local schema SHALL NOT be moved, changed or deleted by
 this requirement.
 
 #### Scenario: A configured instance writes a new besluit to decidiq
+@e2e exclude covered by tests/Unit/Service/ZgwServiceDecisionToDecidiqTest.php::testANewBesluitIsStoredInDecidiq (phpunit)
 
 - **GIVEN** an instance with `decision_schema` set and decidiq installed
 - **WHEN** a ZGW client POSTs a besluit
