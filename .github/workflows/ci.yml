@@ -33,11 +33,11 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@574c3d046ba25d970efded073865c6c51cd53515
+    uses: ConductionNL/.github/.github/workflows/quality.yml@de24ffed406b25b1fb1d6ab06deb28672ab464d7
     with:
       app-name: dossiq
-      php-version: '8.4'
-      php-test-versions: '["8.4"]'
+      php-version: '8.3'
+      php-test-versions: '["8.3", "8.4"]'
       enable-psalm: true
       enable-phpstan: true
       enable-phpmetrics: false
@@ -68,9 +68,20 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@574c3d046ba25d970efded073865c6c51cd53515
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@de24ffed406b25b1fb1d6ab06deb28672ab464d7
     with:
       branch-model: main
+
+  # Fails a pull request that closes an issue someone else opened: write
+  # `Refs #N` there, the reporter closes it. The reusable job skips a draft
+  # itself, so it reports skipped, not pending (ADR-144).
+  issue-keywords:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@de24ffed406b25b1fb1d6ab06deb28672ab464d7
 
   checks:
     # A draft pull request runs no CI (ADR-144).
@@ -79,7 +90,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@574c3d046ba25d970efded073865c6c51cd53515
+    uses: ConductionNL/.github/.github/workflows/ci.yml@de24ffed406b25b1fb1d6ab06deb28672ab464d7
     with:
       app-name: dossiq
       l10n: true
