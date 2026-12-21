@@ -175,12 +175,11 @@ function templateAsText(templateData) {
  * The value a `{{case.x.y}}` or `{{transition.x}}` placeholder points at.
  *
  * @param {Array<string>} parts The dotted path split into its parts
- * @param {object} caseData The case object
- * @param {object|null} transition The transition context
+ * @param {{caseData: object, transition: object|null}} context The case object and the transition context
  * @return {string|number|object|null|undefined} The value, or null when the root is neither
  */
-function placeholderValue(parts, caseData, transition) {
-	const root = placeholderRoot(parts[0], caseData, transition)
+function placeholderValue(parts, context) {
+	const root = placeholderRoot(parts[0], context)
 	return parts.slice(1).reduce((value, key) => value?.[key], root)
 }
 
@@ -188,26 +187,25 @@ function placeholderValue(parts, caseData, transition) {
  * The object a placeholder path starts from.
  *
  * @param {string} name `case` or `transition`
- * @param {object} caseData The case object
- * @param {object|null} transition The transition context
+ * @param {{caseData: object, transition: object|null}} context The case object and the transition context
  * @return {object|null} The root, or null for another name or no transition
  */
-function placeholderRoot(name, caseData, transition) {
+function placeholderRoot(name, context) {
 	if (name === 'case') {
-		return caseData
+		return context.caseData
 	}
-	return name === 'transition' && transition ? transition : null
+	return name === 'transition' && context.transition ? context.transition : null
 }
 
 /**
  * A new transition with fresh id and defaults for what data leaves out.
  *
- * @param {string} fromStatus UUID of the source status
- * @param {string} toStatus UUID of the target status
+ * @param {{fromStatus: string, toStatus: string}} ends UUIDs of the source and target status
  * @param {object} data Optional transition properties
  * @return {object} The transition
  */
-function newTransitionOf(fromStatus, toStatus, data) {
+function newTransitionOf(ends, data) {
+	const { fromStatus, toStatus } = ends
 	return {
 		id: generateUUID(),
 		fromStatus,
@@ -250,12 +248,11 @@ function lacking(names, idByName) {
  * target lacks is as broken as a missing status).
  *
  * @param {object} importData The imported JSON data
- * @param {Array<object>} statusTypes Status types of the target
- * @param {Array<object>} roleTypes Role types of the target
- * @param {Array<object>|undefined} docTypes Document types of the target
+ * @param {{statusTypes: Array<object>, roleTypes: Array<object>, docTypes: Array<object>|undefined}} target Status, role and document types of the target
  * @return {object|null} {statusTypes, roleTypes, documentTypes} names, or null when none are missing
  */
-function missingTypesOf(importData, statusTypes, roleTypes, docTypes) {
+function missingTypesOf(importData, target) {
+	const { statusTypes, roleTypes, docTypes } = target
 	const manifest = importData.manifest
 	const missing = {
 		statusTypes: lacking(manifest?.statusTypes, idsByName(statusTypes)),
@@ -273,11 +270,11 @@ function missingTypesOf(importData, statusTypes, roleTypes, docTypes) {
  * The imported steps with fresh ids and the names mapped back to UUIDs.
  *
  * @param {Array<object>|undefined} steps The imported steps
- * @param {object} statusNameMap Status id per name
- * @param {object} roleNameMap Role id per name
+ * @param {{status: object, role: object}} nameMaps Status id and role id per name
  * @return {Array<object>} The steps to store
  */
-function importedSteps(steps, statusNameMap, roleNameMap) {
+function importedSteps(steps, nameMaps) {
+	const { status: statusNameMap, role: roleNameMap } = nameMaps
 	return (steps || []).map((s) => ({
 		...s,
 		id: generateUUID(),
@@ -292,11 +289,11 @@ function importedSteps(steps, statusNameMap, roleNameMap) {
  * The imported transitions with fresh ids and the names mapped back to UUIDs.
  *
  * @param {Array<object>|undefined} transitions The imported transitions
- * @param {object} statusNameMap Status id per name
- * @param {object} roleNameMap Role id per name
+ * @param {{status: object, role: object}} nameMaps Status id and role id per name
  * @return {Array<object>} The transitions to store
  */
-function importedTransitions(transitions, statusNameMap, roleNameMap) {
+function importedTransitions(transitions, nameMaps) {
+	const { status: statusNameMap, role: roleNameMap } = nameMaps
 	return (transitions || []).map((t) => ({
 		...t,
 		id: generateUUID(),
@@ -1183,7 +1180,8 @@ export const useWorkflowStore = defineStore('workflow', {
 		interpolateTemplate(template, caseData, transition) {
 			return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (match, path) => {
 				return (
-					placeholderValue(path.split('.'), caseData, transition) ?? match
+					placeholderValue(path.split('.'), { caseData, transition })
+					?? match
 				)
 			})
 		},
@@ -1302,24 +1300,20 @@ export const useWorkflowStore = defineStore('workflow', {
 			roleTypes,
 			docTypes,
 		) {
-			const missingTypes = missingTypesOf(
-				importData,
+			const missingTypes = missingTypesOf(importData, {
 				statusTypes,
 				roleTypes,
 				docTypes,
-			)
+			})
 			if (missingTypes !== null) {
 				return { success: false, missingTypes, template: null }
 			}
 
 			const statusNameMap = idsByName(statusTypes)
 			const roleNameMap = idsByName(roleTypes)
-			const steps = importedSteps(importData.steps, statusNameMap, roleNameMap)
-			const transitions = importedTransitions(
-				importData.transitions,
-				statusNameMap,
-				roleNameMap,
-			)
+			const nameMaps = { status: statusNameMap, role: roleNameMap }
+			const steps = importedSteps(importData.steps, nameMaps)
+			const transitions = importedTransitions(importData.transitions, nameMaps)
 
 			const objectStore = useObjectStore()
 			const template = await objectStore.saveObject('workflowTemplate', {
@@ -1471,7 +1465,7 @@ export const useWorkflowStore = defineStore('workflow', {
 		 */
 		addTransition(fromStatus, toStatus, data = {}) {
 			const transitions = [...this.parsedTransitions]
-			const newTransition = newTransitionOf(fromStatus, toStatus, data)
+			const newTransition = newTransitionOf({ fromStatus, toStatus }, data)
 			transitions.push(newTransition)
 			if (this.currentTemplate) {
 				this.currentTemplate.transitions = JSON.stringify(transitions)
