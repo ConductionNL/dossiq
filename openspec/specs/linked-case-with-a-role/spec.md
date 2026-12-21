@@ -51,6 +51,7 @@ for every role with `requiredAtIntake`, whether a record or relation for it
 exists yet.
 
 #### Scenario: A required role with no link is reported missing
+@e2e exclude covered by tests/Unit/Service/Relation/RoleLinkServiceTest.php::testARequiredRoleIsMissingUntilLinked (phpunit)
 - **GIVEN** a role `reviews` with `requiredAtIntake: true` and no record for case C
 - **WHEN** the roles of C are listed
 - **THEN** `reviews` MUST be reported missing

@@ -33,6 +33,7 @@ On an inbound contact, the system MUST resolve the burger and return a case-voor
 Every contactmoment and quick-action MUST append a timestamped, immutable entry to the related case `activity` array for audit.
 
 #### Scenario: Status terugkoppelen records an activity on confirm
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerContractTest.php::testStatusGevenRecordsTheActivityUnderTheSessionEmployeeWhenConfirmed (phpunit)
 - **GIVEN** a case with a known status
 - **WHEN** `statusGeven` is invoked with `confirm=true`
 - **THEN** a `status_given` activity entry (timestamp, medewerker, text) is appended to the case via `ContactMomentService::recordActivity()`
