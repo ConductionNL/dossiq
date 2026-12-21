@@ -140,6 +140,7 @@ Notes
 `OCA\Dossiq\Service\ZgwDrcRulesService` SHALL validate DRC writes for `enkelvoudiginformatieobjecten` (Create/Update/Patch/Destroy), `objectinformatieobjecten` (Create) and related resources against the DRC v1.4.3 standard. Rules SHALL include: required-field presence, vertrouwelijkheid enum membership, lock-state checks (write only allowed if locked by the same client), and zaak-relation integrity.
 
 #### Scenario: Reject patch on locked document by other client
+@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testLockRules (phpunit)
 - **GIVEN** an existing document locked by client A
 - **WHEN** client B calls `rulesEnkelvoudiginformatieobjectenPatch($body, $existingObject)`
 - **THEN** the rules service SHALL return an `invalidParams` lock-violation error and the write SHALL be blocked
@@ -149,11 +150,13 @@ Notes
 `OCA\Dossiq\Service\ZgwZtcRulesService` SHALL validate ZTC writes for `zaaktypen`, `besluittypen`, `resultaattypen` and `zaaktype-informatieobjecttypen` per ZTC v1.3.1, including concept protection: only objects with `concept=true` may be mutated; published objects SHALL be immutable. The service SHALL also default `concept=true` on Create when the body omits it and preserve the existing concept flag on Update/Patch unless explicit caller intent is signalled.
 
 #### Scenario: Reject update of published zaaktype
+@e2e exclude covered by tests/Unit/Service/Zgw/ZtcConceptRulesTest.php::testAZaaktypeStartsAsAConceptAndIsProtectedOncePublished and tests/Unit/Service/ZgwBusinessRulesServiceGuardsTest.php::testAConceptRefusalStopsTheWrite (phpunit)
 - **GIVEN** an existing `zaaktype` with `concept=false`
 - **WHEN** `checkConceptProtection($existingObject)` is called
 - **THEN** the service SHALL return an error blocking the write
 
 #### Scenario: Default new zaaktype to concept=true
+@e2e exclude covered by tests/Unit/Service/Zgw/ZtcConceptRulesTest.php::testAZaaktypeStartsAsAConceptAndIsProtectedOncePublished (phpunit)
 - **WHEN** `defaultConcept($body, 'zaaktypen')` is called with a body missing the `concept` field
 - **THEN** the returned body SHALL have `concept: true`
 
@@ -233,11 +236,13 @@ A rule SHALL NOT answer a finding it did not make. A duplicate search that faile
 - **AND** the log holds the rule, the case and the document
 
 #### Scenario: The counterpart lookup of drc-004 finds nothing
+@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testMissingCrossRegisterRelationIsInconsistent (phpunit)
 - **GIVEN** the same objectinformatieobject
 - **WHEN** the search runs and finds no ZaakInformatieObject
 - **THEN** the create is refused with 400 and code `inconsistent-relation`
 
 #### Scenario: The relation search of a document delete fails
+@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testDestroyPassesWithoutARelationAndRefusesWhenTheSearchFails (phpunit)
 - **GIVEN** a document
 - **WHEN** a search for the relations that point at it throws
 - **THEN** the delete is refused with 503 and code `check-not-completed`
@@ -259,12 +264,14 @@ A check that ran and found no cases SHALL let the delete through, as before. Act
 The refusal SHALL be logged at error with the check and the case type.
 
 #### Scenario: The cases cannot be read
+@e2e exclude covered by tests/Unit/Service/ZgwZtcRulesServiceTest.php::testValidateDeletionBlocksWhenCasesCannotBeRead and tests/Unit/Service/ZgwBusinessRulesServiceDestroyGuardTest.php::testACheckThatCouldNotRunRefusesTheDelete (phpunit)
 - **GIVEN** a case type
 - **WHEN** the search for its cases throws
 - **THEN** the delete is refused with 503 and code `destroy_check_not_completed`
 - **AND** the case type stays
 
 #### Scenario: Nobody uses the case type
+@e2e exclude covered by tests/Unit/Service/Zgw/ZtcPublishAndDeleteChecksTest.php::testAnUnusedCaseTypeMayBeDeleted and tests/Unit/Service/ZgwBusinessRulesServiceDestroyGuardTest.php::testACheckThatCouldNotRunRefusesTheDelete (phpunit)
 - **GIVEN** a case type
 - **WHEN** the search runs and finds no cases
 - **THEN** the delete goes through
@@ -309,17 +316,20 @@ A delete that happened SHALL answer 204 even when its notification fails afterwa
 The writes the Besluiten API makes in another register (the zaakbesluit of brc-006, the objectinformatieobject of brc-005a, brc-005b and brc-009) stay best effort, but a failure SHALL be logged at error with the rule, the resource and the objects involved.
 
 #### Scenario: The store is down when a besluit is deleted
+@e2e exclude covered by tests/Unit/Service/ZgwServiceStoreFailureTest.php::testADeleteTheStoreCouldNotCompleteIsNotANotFound (phpunit)
 - **GIVEN** a stored besluit
 - **WHEN** deleting it fails because the store cannot be reached
 - **THEN** the delete answers 503 with code `store-not-reached`
 - **AND** no notification goes out
 
 #### Scenario: The caller may not delete the object
+@e2e exclude covered by tests/Unit/Service/ZgwServiceStoreFailureTest.php::testARefusedDeleteAnswersForbidden (phpunit)
 - **GIVEN** a stored object the caller may not delete
 - **WHEN** OpenRegister refuses the delete
 - **THEN** the delete answers 403 with code `permission_denied`
 
 #### Scenario: The object is not there
+@e2e exclude covered by tests/Unit/Service/ZgwServiceStoreFailureTest.php::testADeleteAnswersNotFoundOnlyForAnAbsentObject (phpunit)
 - **GIVEN** an id the store does not hold
 - **WHEN** it is deleted
 - **THEN** the delete answers 404 "Not found"
@@ -329,11 +339,13 @@ The writes the Besluiten API makes in another register (the zaakbesluit of brc-0
 A ZRC update (PUT or PATCH) of a zaak SHALL accept `uiterlijkeEinddatumAfdoening` when it carries the date the case holds, in any date or date-time spelling of that day: the case's `deadline` is derived from its term and readOnly, and an unchanged echo is not a change. A different date SHALL reach OpenRegister as sent and SHALL be refused there as a change to a readOnly property; the client's value SHALL NOT be dropped silently. (Coordinator decision 7 Dec 2026 04:26Z on the VNG 'ZGW OAS tests' cluster 1.)
 
 #### Scenario: A PUT echoes the deadline it read
+@e2e exclude covered by tests/Unit/Service/Zgw/ZgwReadOnlyEchoTest.php::testAnEchoOfTheStoredDayIsTheStoredValue (phpunit)
 - **GIVEN** a zaak whose deadline is 2026-12-31
 - **WHEN** a client PUTs the zaak with uiterlijkeEinddatumAfdoening "2026-12-31"
 - **THEN** the deadline is written as the stored value and the update is not refused for it
 
 #### Scenario: A PUT tries to move the deadline
+@e2e exclude covered by tests/Unit/Service/Zgw/ZgwReadOnlyEchoTest.php::testAnotherDateReachesTheStoreAsSent (phpunit)
 - **GIVEN** a zaak whose deadline is 2026-12-31
 - **WHEN** a client PUTs the zaak with uiterlijkeEinddatumAfdoening "2027-01-15"
 - **THEN** the value reaches OpenRegister unchanged and the update is refused as a change to a readOnly property
