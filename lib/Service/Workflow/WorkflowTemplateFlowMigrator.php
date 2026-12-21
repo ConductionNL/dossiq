@@ -195,9 +195,11 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 
 		return $this->writeFlow(
 			flowService: $pass->flowService,
-			document: $this->flowDocument(template: $template, graph: $graph, marker: $marker),
-			marker: $marker,
-			uuid: ($existing[$marker] ?? null),
+			write: [
+				'document' => $this->flowDocument(template: $template, graph: $graph, marker: $marker),
+				'marker' => $marker,
+				'uuid' => ($existing[$marker] ?? null),
+			]
 		);
 
 	}//end migrateOne()
