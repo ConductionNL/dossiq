@@ -99,28 +99,20 @@ final class DrcLockRule {
 		if ($requestLock === '') {
 			$detail = 'Het document is vergrendeld. Geef een geldig lock ID mee.';
 
-			return $this->lockField(code: 'required', detail: $detail, reason: 'Het document is vergrendeld.');
+			return $this->results->fieldRefusal(fieldName: 'lock', code: 'required', detail: $detail, reason: 'Het document is vergrendeld.');
 		}
 
 		if ($requestLock !== $existingLock) {
 			$reason = 'Het opgegeven lock ID komt niet overeen.';
 
-			return $this->lockField(code: 'incorrect-lock-id', detail: 'Het opgegeven lock ID is niet geldig.', reason: $reason);
+			return $this->results->fieldRefusal(
+				fieldName: 'lock',
+				code: 'incorrect-lock-id',
+				detail: 'Het opgegeven lock ID is niet geldig.',
+				reason: $reason
+			);
 		}
 
 		return null;
 	}//end lockRefusal()
-
-	/**
-	 * A refusal on the lock field.
-	 *
-	 * @param string $code   The error code
-	 * @param string $detail The error detail
-	 * @param string $reason The field reason
-	 *
-	 * @return array The refusal
-	 */
-	private function lockField(string $code, string $detail, string $reason): array {
-		return $this->results->fieldRefusal(fieldName: 'lock', code: $code, detail: $detail, reason: $reason);
-	}//end lockField()
 }//end class

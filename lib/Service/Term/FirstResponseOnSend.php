@@ -98,20 +98,22 @@ class FirstResponseOnSend {
 			return null;
 		}
 
-		return $this->recordDue(caseId: $caseId, due: $this->dueFrom(start: $start, term: $term), term: $term, sent: $sent);
+		return $this->recordDue(
+			caseId: $caseId,
+			timing: ['due' => $this->dueFrom(start: $start, term: $term), 'term' => $term, 'sent' => $sent]
+		);
 	}//end recordIfFirst()
 
 	/**
 	 * Record the first response against its due moment.
 	 *
 	 * @param string                                 $caseId The case.
-	 * @param DateTimeImmutable                      $due    When the first response was due.
-	 * @param array{days: int, countingMode: string} $term   The first-response term.
-	 * @param DateTimeImmutable|null                 $sent   When it went out; now when not given.
+	 * @param array{due: DateTimeImmutable, term: array{days: int, countingMode: string}, sent: DateTimeImmutable|null} $timing Due, term, sent.
 	 *
 	 * @return array{status: string, overrunDays: int} What was recorded.
 	 */
-	private function recordDue(string $caseId, DateTimeImmutable $due, array $term, ?DateTimeImmutable $sent): array {
+	private function recordDue(string $caseId, array $timing): array {
+		['due' => $due, 'term' => $term, 'sent' => $sent] = $timing;
 		return $this->outcomes->record(
 			caseId: $caseId,
 			due: $due,

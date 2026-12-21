@@ -136,15 +136,13 @@ class RoleGuard implements GuardEvaluatorInterface {
 	 * @return string|null The matched role, or null when no entry matches
 	 */
 	private function matchCaseRole(array $case, array $actor): ?string {
-		$userId = $actor['userId'];
-		$allowed = $actor['allowed'];
 		$caseRoles = $case['roles'] ?? ($case['participants'] ?? []);
 		if (is_array($caseRoles) === false) {
 			return null;
 		}
 
 		foreach ($caseRoles as $entry) {
-			$entryRole = self::allowedRoleOf(entry: $entry, userId: $userId, allowed: $allowed);
+			$entryRole = self::allowedRoleOf(entry: $entry, actor: $actor);
 			if ($entryRole !== null) {
 				return $entryRole;
 			}
@@ -157,12 +155,12 @@ class RoleGuard implements GuardEvaluatorInterface {
 	 * The role a case role entry gives the user, when it is one of the allowed roles.
 	 *
 	 * @param mixed        $entry   One entry of case.roles[].
-	 * @param string       $userId  Current user UID.
-	 * @param array<mixed> $allowed Allowed role identifiers.
+	 * @param array{userId: string, allowed: array<mixed>} $actor The current user UID and the allowed role identifiers.
 	 *
 	 * @return string|null
 	 */
-	private static function allowedRoleOf(mixed $entry, string $userId, array $allowed): ?string {
+	private static function allowedRoleOf(mixed $entry, array $actor): ?string {
+		['userId' => $userId, 'allowed' => $allowed] = $actor;
 		if (is_array($entry) === false) {
 			return null;
 		}

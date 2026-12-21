@@ -98,7 +98,7 @@ final class QueueCaseTypeRows {
 			return;
 		}
 
-		$this->remember(prefix: $register.'|'.$schema.'|', found: $found, wanted: $wanted);
+		$this->remember(answer: ['prefix' => $register.'|'.$schema.'|', 'rows' => $found], wanted: $wanted);
 	}//end prime()
 
 	/**
@@ -123,19 +123,18 @@ final class QueueCaseTypeRows {
 	/**
 	 * Keep the found rows that were asked for, by their key.
 	 *
-	 * @param string                           $prefix The `register|schema|` key prefix.
-	 * @param array<int, array<string, mixed>> $found  The rows the search answered.
-	 * @param list<string>                     $wanted The ids asked for.
+	 * @param array{prefix: string, rows: array<int, array<string, mixed>>} $answer The `register|schema|` key prefix and the rows the search answered.
+	 * @param list<string>                                                  $wanted The ids asked for.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
-	private function remember(string $prefix, array $found, array $wanted): void {
-		foreach ($found as $row) {
+	private function remember(array $answer, array $wanted): void {
+		foreach ($answer['rows'] as $row) {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 			if (in_array($id, $wanted, true) === true) {
-				$this->rows[$prefix.$id] = $row;
+				$this->rows[$answer['prefix'].$id] = $row;
 			}
 		}
 	}//end remember()

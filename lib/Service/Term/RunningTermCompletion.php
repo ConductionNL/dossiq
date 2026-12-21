@@ -78,7 +78,10 @@ class RunningTermCompletion {
 		$completed = 0;
 		try {
 			foreach ($this->terms->instancesForCase(caseId: $caseId) as $instance) {
-				$completed += $this->completeIfMatching(instance: $instance, match: ['kind' => $kind, 'decisionId' => $decisionId], rationale: $rationale);
+				$completed += $this->completeIfMatching(
+					instance: $instance,
+					match: ['kind' => $kind, 'decisionId' => $decisionId, 'rationale' => $rationale]
+				);
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -94,19 +97,18 @@ class RunningTermCompletion {
 	 * Complete one instance when it is a running term of the kind, for the decision or for none named.
 	 *
 	 * @param array<string, mixed>                    $instance  The instance.
-	 * @param array{kind: string, decisionId: string} $match     The kind and the decision, '' for any.
-	 * @param string                                  $rationale Why the term ended.
+	 * @param array{kind: string, decisionId: string, rationale: string} $match The kind, the decision ('' for any) and why the term ended.
 	 *
 	 * @return int 1 when it was completed, else 0.
 	 *
 	 * @throws Throwable When the completion cannot be written.
 	 */
-	private function completeIfMatching(array $instance, array $match, string $rationale): int {
+	private function completeIfMatching(array $instance, array $match): int {
 		if ($this->matches(instance: $instance, kind: $match['kind'], decisionId: $match['decisionId']) === false) {
 			return 0;
 		}
 
-		$this->terms->markTermijnCompleted(termInstanceId: (string)($instance['id'] ?? ''), rationale: $rationale);
+		$this->terms->markTermijnCompleted(termInstanceId: (string)($instance['id'] ?? ''), rationale: $match['rationale']);
 		return 1;
 	}//end completeIfMatching()
 

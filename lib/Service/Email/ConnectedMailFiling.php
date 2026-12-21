@@ -114,7 +114,7 @@ class ConnectedMailFiling {
 			return ['filed' => false, 'files' => 0, 'reason' => 'not a mail reference'];
 		}
 
-		$message = $this->readMessage(caseId: $caseId, reference: $reference, userId: $userId, ids: $ids);
+		$message = $this->readMessage(mail: ['caseId' => $caseId, 'reference' => $reference, 'userId' => $userId], ids: $ids);
 		if (is_string($message) === true) {
 			return ['filed' => false, 'files' => 0, 'reason' => $message];
 		}
@@ -125,16 +125,15 @@ class ConnectedMailFiling {
 	/**
 	 * Read the connected mail as the person who connected it, or say why it cannot be filed.
 	 *
-	 * @param string $caseId    The case uuid, for the log line.
-	 * @param string $reference The linked mail id, already known to parse.
-	 * @param string $userId    The person who connected it.
-	 * @param int[]  $ids       The account id and message id the reference names.
+	 * @param array{caseId: string, reference: string, userId: string} $mail The case uuid (for the log line), the linked mail id and who connected it.
+	 * @param int[]                                                    $ids  The account id and message id the reference names.
 	 *
 	 * @return array<string, mixed>|string The message, or the reason it is not filed.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
-	private function readMessage(string $caseId, string $reference, string $userId, array $ids): array|string {
+	private function readMessage(array $mail, array $ids): array|string {
+		['caseId' => $caseId, 'reference' => $reference, 'userId' => $userId] = $mail;
 		[$accountId, $messageId] = $ids;
 		try {
 			$message = $this->mail->connectedMessage(userId: $userId, accountId: $accountId, messageId: $messageId);
