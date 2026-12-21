@@ -91,13 +91,9 @@ final class QueueCaseTypeRows {
 			return;
 		}
 
+		$filters = ['_ids' => $wanted, '_limit' => count($wanted)];
 		try {
-			$found = $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['_ids' => $wanted, '_limit' => count($wanted)]
-			);
+			$found = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 		} catch (\Throwable $e) {
 			return;
 		}

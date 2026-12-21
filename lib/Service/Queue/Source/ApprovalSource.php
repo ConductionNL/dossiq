@@ -150,10 +150,8 @@ class ApprovalSource extends RegisterBackedSource {
 	 */
 	private function itemOf(array $row, string $id): QueueItem {
 		$case = trim((string)($row['case'] ?? ''));
-		$route = $this->waitingRows()->routeOf(
-			case: $case,
-			caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case], 'hash' => '#' . self::ADVICE_TAB]
-		);
+		$caseRoute = ['name' => 'CaseDetail', 'params' => ['id' => $case], 'hash' => '#' . self::ADVICE_TAB];
+		$route = $this->waitingRows()->routeOf(case: $case, caseRoute: $caseRoute);
 
 		return new QueueItem(
 			source: $this->name(),

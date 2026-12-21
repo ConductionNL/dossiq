@@ -252,10 +252,7 @@ class ConsultationSource extends RegisterBackedSource {
 	private function itemOf(array $row, string $id): QueueItem {
 		$case = trim((string)($row['parentCase'] ?? ''));
 		// The case has no consultations tab, so the row opens the case itself.
-		$route = $this->waitingRows()->routeOf(
-			case: $case,
-			caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case]]
-		);
+		$route = $this->waitingRows()->routeOf(case: $case, caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case]]);
 
 		return new QueueItem(
 			source: $this->name(),

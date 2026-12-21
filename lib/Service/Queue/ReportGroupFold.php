@@ -96,22 +96,17 @@ class ReportGroupFold {
 	public function fold(array $ordered, array $groups): array {
 		$sizes = self::groupSizes(ordered: $ordered, groups: $groups);
 		$kept = [];
-		$seen = [];
 		foreach ($ordered as $item) {
 			$group = ($groups[(string)($item['id'] ?? '')] ?? '');
 			$size  = ($sizes[$group] ?? 0);
 			if ($size < 2) {
 				$kept[] = $item;
-				continue;
-			}
-
-			if (isset($seen[$group]) === false) {
-				$seen[$group] = true;
-				$kept[]       = $this->groupHead(item: $item, size: $size);
+			} else if (isset($kept['group:' . $group]) === false) {
+				$kept['group:' . $group] = $this->groupHead(item: $item, size: $size);
 			}
 		}
 
-		return $kept;
+		return array_values($kept);
 	}//end fold()
 
 	/**

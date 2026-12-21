@@ -132,18 +132,33 @@ class QualificationRenewalSource extends RegisterBackedSource {
 		$horizon = (new DateTimeImmutable('today'))->add(new DateInterval(self::AHEAD))->format('Y-m-d');
 		$items = [];
 		foreach ($this->managedSuppliers(userId: $userId) as $supplierId) {
-			foreach ($this->rows(schema: 'procurementSupplierQualification', filters: ['supplier' => $supplierId]) as $row) {
-				$validUntil = substr((string)($row['validUntil'] ?? ''), 0, 10);
-				if ($validUntil === '' || $validUntil > $horizon) {
-					continue;
-				}
-
-				$items[] = $this->itemOf(row: $row, supplierId: $supplierId, validUntil: $validUntil);
-			}
+			array_push($items, ...$this->renewalsOf(supplierId: $supplierId, horizon: $horizon));
 		}
 
 		return $items;
 	}//end itemsFor()
+
+	/**
+	 * The items of one supplier's qualifications that run out by the horizon.
+	 *
+	 * @param string $supplierId The supplier.
+	 * @param string $horizon    The last day looked ahead to, Y-m-d.
+	 *
+	 * @return array<int, QueueItem> The items.
+	 */
+	private function renewalsOf(string $supplierId, string $horizon): array {
+		$items = [];
+		foreach ($this->rows(schema: 'procurementSupplierQualification', filters: ['supplier' => $supplierId]) as $row) {
+			$validUntil = substr((string)($row['validUntil'] ?? ''), 0, 10);
+			if ($validUntil === '' || $validUntil > $horizon) {
+				continue;
+			}
+
+			$items[] = $this->itemOf(row: $row, supplierId: $supplierId, validUntil: $validUntil);
+		}
+
+		return $items;
+	}//end renewalsOf()
 
 	/**
 	 * The suppliers of the contracts this person manages, each once.
