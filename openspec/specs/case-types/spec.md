@@ -1752,6 +1752,7 @@ It SHALL NOT show raw codes such as the handling model or the confidentiality
 key.
 
 #### Scenario: A shipped case type
+@e2e exclude a card declaration read; covered by tests/vitest/caseTypeBoards.spec.js ('name a shipped case type as shipped') (vitest)
 
 - **GIVEN** a case type owned by `__system__`
 - **WHEN** its page opens
