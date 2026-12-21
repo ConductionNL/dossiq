@@ -126,7 +126,13 @@ function addScripts(parsed, doc) {
 			continue
 		}
 		srcs.add(src)
-		loads.push(appendScript(doc, src, script.getAttribute('type'), nonce))
+		loads.push(
+			appendScript(doc, {
+				src,
+				type: script.getAttribute('type'),
+				nonce,
+			}),
+		)
 	}
 	return loads
 }
@@ -135,12 +141,11 @@ function addScripts(parsed, doc) {
  * Append one non-async script to the head and wait for it.
  *
  * @param {Document} doc The page to add to.
- * @param {string} src The script address.
- * @param {string|null} type The script type, when the server gave one.
- * @param {string} nonce The page's script nonce, or ''.
+ * @param {{src: string, type: string|null, nonce: string}} script The address, the type when the server gave one, and the page's script nonce or ''.
  * @return {Promise<Event>} Settled once the script loaded or failed.
  */
-function appendScript(doc, src, type, nonce) {
+function appendScript(doc, script) {
+	const { src, type, nonce } = script
 	const el = doc.createElement('script')
 	if (type) {
 		el.type = type

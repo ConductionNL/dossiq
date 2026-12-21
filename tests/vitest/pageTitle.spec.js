@@ -113,6 +113,13 @@ describe('pageTitleFor on a list narrowed to one case type', () => {
 		).toBe('Zaken van één zaaktype - Dossiq - Conduction Nextcloud')
 	})
 
+	it('ignores a menu entry that opens another page with the same case type', () => {
+		const otherPage = [{ ...DELTA_MENU[1], route: 'Documents' }]
+		expect(
+			pageTitleFor(manifest, filteredRoute, BASE, (s) => s, otherPage),
+		).toBe('Cases of one case type - Dossiq - Conduction Nextcloud')
+	})
+
 	it('keeps the page name on the unfiltered list', () => {
 		expect(
 			pageTitleFor(

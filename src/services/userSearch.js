@@ -23,18 +23,18 @@ const SHARE_TYPE_USER = 0
  * @spec openspec/specs/advice-management/spec.md
  */
 export async function searchUsers(term) {
-	return searchSharees(term, SHARE_TYPE_USER, 'users')
+	return searchSharees(term, { shareType: SHARE_TYPE_USER, key: 'users' })
 }
 
 /**
  * The sharees of one type whose name or id matches what was typed.
  *
  * @param {string} term What was typed.
- * @param {number} shareType The sharee type asked for.
- * @param {string} key The key the answer lists them under (`users` or `groups`).
+ * @param {{shareType: number, key: string}} share The sharee type asked for and the key the answer lists them under (`users` or `groups`).
  * @return {Promise<Array<{id: string, label: string}>>} The sharees; none for a short term or a failed search.
  */
-async function searchSharees(term, shareType, key) {
+async function searchSharees(term, share) {
+	const { shareType } = share
 	const search = String(term ?? '').trim()
 	if (search.length < 2) {
 		return []
@@ -43,7 +43,7 @@ async function searchSharees(term, shareType, key) {
 		const { data } = await axios.get(shareesUrl(), {
 			params: shareeParams(search, shareType),
 		})
-		return shareesOf(data?.ocs?.data ?? {}, shareType, key)
+		return shareesOf(data?.ocs?.data ?? {}, share)
 	} catch {
 		return []
 	}
@@ -79,11 +79,11 @@ function shareeParams(search, shareType) {
  * The sharees of one type in a sharee answer, exact matches first.
  *
  * @param {object} result The answer's `ocs.data`.
- * @param {number} shareType The sharee type asked for.
- * @param {string} key The key the answer lists them under.
+ * @param {{shareType: number, key: string}} share The sharee type asked for and the key the answer lists them under.
  * @return {Array<{id: string, label: string}>} The sharees with a type and an id.
  */
-function shareesOf(result, shareType, key) {
+function shareesOf(result, share) {
+	const { shareType, key } = share
 	return [...(result.exact?.[key] ?? []), ...(result[key] ?? [])]
 		.filter(
 			(entry) =>
@@ -110,5 +110,5 @@ const SHARE_TYPE_GROUP = 1
  * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
  */
 export async function searchGroups(term) {
-	return searchSharees(term, SHARE_TYPE_GROUP, 'groups')
+	return searchSharees(term, { shareType: SHARE_TYPE_GROUP, key: 'groups' })
 }
