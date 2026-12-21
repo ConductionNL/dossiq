@@ -107,7 +107,7 @@ class CaseTypeListColumns {
 			return null;
 		}
 
-		$caseType['x-index'] = self::indexWith(index: $caseType['x-index'] ?? null, name: $name, shown: $shown);
+		$caseType['x-index'] = self::indexWith(index: $caseType['x-index'] ?? null, field: ['name' => $name, 'shown' => $shown]);
 
 		if ($this->save(caseType: $caseType, caseTypeId: $caseTypeId) === false) {
 			return null;
@@ -124,13 +124,12 @@ class CaseTypeListColumns {
 	/**
 	 * The case type's `x-index` with one field shown or hidden.
 	 *
-	 * @param mixed   $index The `x-index` now.
-	 * @param string  $name  The field's name.
-	 * @param boolean $shown Whether the list shows it.
+	 * @param mixed                            $index The `x-index` now.
+	 * @param array{name: string, shown: bool} $field The field's name and whether the list shows it.
 	 *
 	 * @return array<string, mixed> The new `x-index`.
 	 */
-	private static function indexWith(mixed $index, string $name, bool $shown): array {
+	private static function indexWith(mixed $index, array $field): array {
 		$result = [];
 		if (is_array($index) === true) {
 			$result = $index;
@@ -141,7 +140,7 @@ class CaseTypeListColumns {
 			$now = $result['columns'];
 		}
 
-		$result['columns'] = self::withField(columns: $now, name: $name, shown: $shown);
+		$result['columns'] = self::withField(columns: $now, name: $field['name'], shown: $field['shown']);
 		return $result;
 	}//end indexWith()
 

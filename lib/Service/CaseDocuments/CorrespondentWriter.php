@@ -120,28 +120,10 @@ class CorrespondentWriter {
 			return null;
 		}
 
-		return [
-			'sender' => self::submittedOrStored(current: $current, metadata: $metadata, key: 'sender'),
-			'recipients' => self::submittedOrStored(current: $current, metadata: $metadata, key: 'recipients'),
-		];
+		// A submitted key wins, an explicit null included; the stored value fills the rest.
+		$merged = array_replace($current, $metadata);
+		return ['sender' => ($merged['sender'] ?? null), 'recipients' => ($merged['recipients'] ?? null)];
 	}//end editedCorrespondents()
-
-	/**
-	 * The submitted value of one field when the edit names it, else the stored one.
-	 *
-	 * @param array<string, mixed> $current  The stored document.
-	 * @param array<string, mixed> $metadata The submitted edit.
-	 * @param string               $key      The field.
-	 *
-	 * @return mixed The value; an explicitly submitted null stays null.
-	 */
-	private static function submittedOrStored(array $current, array $metadata, string $key): mixed {
-		if (array_key_exists($key, $metadata) === true) {
-			return $metadata[$key];
-		}
-
-		return ($current[$key] ?? null);
-	}//end submittedOrStored()
 
 	/**
 	 * The case a document is filed on, read from its joins.
