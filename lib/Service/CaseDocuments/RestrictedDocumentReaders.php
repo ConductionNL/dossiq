@@ -72,21 +72,33 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 		}
 
 		$handlers = $this->handlersOf(documentId: (string)($record['id'] ?? ''));
-		$users = $exception['users'];
-		foreach ($handlers as $handler) {
-			if (in_array($handler, $users, true) === false) {
-				$users[] = $handler;
-			}
-		}
 
 		return [
 			...$record,
 			'restricted' => true,
-			'accessUsers' => $users,
+			'accessUsers' => self::withMissing(values: $exception['users'], more: $handlers),
 			'accessGroups' => $exception['groups'],
 			'accessHandlers' => $handlers,
 		];
 	}//end withReaders()
+
+	/**
+	 * The values, followed by each of the others that is not among them yet.
+	 *
+	 * @param list<string> $values The values.
+	 * @param list<string> $more   The values to add.
+	 *
+	 * @return list<string> The union, in order.
+	 */
+	private static function withMissing(array $values, array $more): array {
+		foreach ($more as $value) {
+			if (in_array($value, $values, true) === false) {
+				$values[] = $value;
+			}
+		}
+
+		return $values;
+	}//end withMissing()
 
 	/**
 	 * Save a record as the background service account, with its reader fields derived.
@@ -118,26 +130,41 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 			operation: function () use ($caseId): int {
 				$changed = 0;
 				foreach ($this->caseIds->documentIdsOf(caseId: $caseId) as $documentId) {
-					$record = $this->store->findRecord(recordId: $documentId);
-					if ($record === null || ($record['restricted'] ?? false) !== true) {
-						continue;
+					if ($this->refreshDocument(documentId: $documentId) === true) {
+						$changed++;
 					}
-
-					$refreshed = $this->withReaders(record: $record);
-					if (($refreshed['accessUsers'] ?? []) === ($record['accessUsers'] ?? [])
-						&& ($refreshed['accessHandlers'] ?? []) === ($record['accessHandlers'] ?? [])
-					) {
-						continue;
-					}
-
-					$this->store->saveRecord(record: $refreshed);
-					$changed++;
 				}
 
 				return $changed;
 			}
 		);
 	}//end refreshCase()
+
+	/**
+	 * Re-derive one restricted document's readers and save it when they changed.
+	 *
+	 * @param string $documentId The document.
+	 *
+	 * @return bool Whether the document changed.
+	 *
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+	 */
+	private function refreshDocument(string $documentId): bool {
+		$record = $this->store->findRecord(recordId: $documentId);
+		if ($record === null || ($record['restricted'] ?? false) !== true) {
+			return false;
+		}
+
+		$refreshed = $this->withReaders(record: $record);
+		if (($refreshed['accessUsers'] ?? []) === ($record['accessUsers'] ?? [])
+			&& ($refreshed['accessHandlers'] ?? []) === ($record['accessHandlers'] ?? [])
+		) {
+			return false;
+		}
+
+		$this->store->saveRecord(record: $refreshed);
+		return true;
+	}//end refreshDocument()
 
 	/**
 	 * Give a copy of a document (a redacted copy, a signed version) the exception of its original.
@@ -263,18 +290,31 @@ class RestrictedDocumentReaders implements RestrictedDocumentReadersInterface {
 		}
 
 		// A handler that cannot be read is left out: a reader too few is visible, a stale one is a leak.
-		$handlers = [];
 		try {
-			foreach ($this->caseIds->caseIdsOf(recordId: $documentId) as $caseId) {
-				$assignee = trim((string)($this->store->findCase(caseId: $caseId)['assignee'] ?? ''));
-				if ($assignee !== '' && in_array($assignee, $handlers, true) === false) {
-					$handlers[] = $assignee;
-				}
-			}
+			$handlers = $this->assigneesOf(caseIds: $this->caseIds->caseIdsOf(recordId: $documentId));
 		} catch (Throwable $e) {
 			$handlers = [];
 		}
 
 		return $handlers;
 	}//end handlersOf()
+
+	/**
+	 * The assignees of the cases, each once, in order.
+	 *
+	 * @param list<string> $caseIds The cases.
+	 *
+	 * @return list<string> Their uids.
+	 */
+	private function assigneesOf(array $caseIds): array {
+		$handlers = [];
+		foreach ($caseIds as $caseId) {
+			$assignee = trim((string)($this->store->findCase(caseId: $caseId)['assignee'] ?? ''));
+			if ($assignee !== '' && in_array($assignee, $handlers, true) === false) {
+				$handlers[] = $assignee;
+			}
+		}
+
+		return $handlers;
+	}//end assigneesOf()
 }//end class

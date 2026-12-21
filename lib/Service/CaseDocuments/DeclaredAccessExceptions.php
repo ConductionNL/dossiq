@@ -78,14 +78,27 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 			return false;
 		}
 
+		$this->persist(record: $record, exception: $exception, fileNamed: $fileNamed);
+
+		return true;
+	}//end apply()
+
+	/**
+	 * Restrict the file when the record names one, then write the exception onto the record.
+	 *
+	 * @param array<string, mixed> $record    The record.
+	 * @param array<string, mixed> $exception The exception it declares.
+	 * @param bool                 $fileNamed Whether its file is to be restricted.
+	 *
+	 * @return void
+	 */
+	private function persist(array $record, array $exception, bool $fileNamed): void {
 		if ($fileNamed === true) {
 			$this->restrict(record: $record, exception: $exception);
 		}
 
 		$this->write(record: $record, exception: $exception);
-
-		return true;
-	}//end apply()
+	}//end persist()
 
 	/**
 	 * Whether the record's history already ends in the exception.
@@ -230,27 +243,51 @@ class DeclaredAccessExceptions implements DeclaredAccessExceptionsInterface {
 	 * @return array<string, mixed> The entry.
 	 */
 	private function entry(array $exception, mixed $last): array {
-		$action = 'set';
-		$old = null;
-		if (is_array($last) === true && is_array($last['new'] ?? null) === true) {
-			$action = 'change';
-			$old = $last['new'];
-		}
-
-		$setAt = $exception['setAt'];
-		if ($setAt === '') {
-			$setAt = (new DateTimeImmutable())->format(DATE_ATOM);
+		$old = self::previousOf(last: $last);
+		$action = 'change';
+		if ($old === null) {
+			$action = 'set';
 		}
 
 		return [
 			'action' => $action,
 			'by' => $exception['setBy'],
-			'at' => $setAt,
+			'at' => self::setAtOf(exception: $exception),
 			'old' => $old,
 			'new' => $exception,
 			'reason' => $exception['reason'],
 		];
 	}//end entry()
+
+	/**
+	 * The exception the newest history entry set, or null when there is none to change.
+	 *
+	 * @param mixed $last The newest entry so far, false when none.
+	 *
+	 * @return array<string, mixed>|null The previous exception.
+	 */
+	private static function previousOf(mixed $last): ?array {
+		if (is_array($last) === true && is_array($last['new'] ?? null) === true) {
+			return $last['new'];
+		}
+
+		return null;
+	}//end previousOf()
+
+	/**
+	 * When the exception was set, now when it does not say.
+	 *
+	 * @param array<string, mixed> $exception The exception.
+	 *
+	 * @return string The moment, as an ATOM date.
+	 */
+	private static function setAtOf(array $exception): string {
+		if ($exception['setAt'] === '') {
+			return (new DateTimeImmutable())->format(DATE_ATOM);
+		}
+
+		return $exception['setAt'];
+	}//end setAtOf()
 
 	/**
 	 * The record's history as a list of entries.
