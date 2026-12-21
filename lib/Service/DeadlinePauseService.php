@@ -75,6 +75,17 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	];
 
 	/**
+	 * A fresh pause starts with no reminders sent and no escalation.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FRESH_CHASES = [
+		'chasesSent' => 0,
+		'lastChasedAt' => null,
+		'chaseEscalatedAt' => null,
+	];
+
+	/**
 	 * Why a term whose pause ran out resumed, on the timer and on the event.
 	 *
 	 * @var string
@@ -269,10 +280,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			'pauzeDuurDagen' => $run->durationDays,
 			'pauseReason' => (string)($run->reason['key'] ?? ''),
 			'pauseWaitingOn' => (string)($run->reason['waitingOn'] ?? ''),
-			'chasesSent' => 0,
-			'lastChasedAt' => null,
-			'chaseEscalatedAt' => null,
-		];
+		] + self::FRESH_CHASES;
 	}//end pausePatch()
 
 	/**
@@ -290,16 +298,9 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			return $patch;
 		}
 
-		$this->timerService->suspendBeslistermijn(
-			instance: $run->instance,
-			reason: $run->rationale,
-			until: new DateTimeImmutable($run->pauseEnd)
-		);
-		$pauseTimerId = $this->timerService->armHersteltermijn(
-			instance: $run->instance,
-			durationDays: $run->durationDays,
-			chaseOffsets: $this->chaseOffsetsFor(reason: $run->reason, durationDays: $run->durationDays)
-		);
+		$this->timerService->suspendBeslistermijn(instance: $run->instance, reason: $run->rationale, until: new DateTimeImmutable($run->pauseEnd));
+		$offsets      = $this->chaseOffsetsFor(reason: $run->reason, durationDays: $run->durationDays);
+		$pauseTimerId = $this->timerService->armHersteltermijn(instance: $run->instance, durationDays: $run->durationDays, chaseOffsets: $offsets);
 		if ($pauseTimerId !== null) {
 			$patch['pauseTimerId'] = $pauseTimerId;
 		}
@@ -342,21 +343,30 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		}
 
 		return array_map(
-			static function (array $reason): array {
-				$offered = [
-					'key' => (string)$reason['key'],
-					'name' => (string)$reason['name'],
-					'legalBasis' => (string)$reason['legalBasis'],
-				];
-				if (is_int($reason['defaultDays'] ?? null) === true) {
-					$offered['defaultDays'] = $reason['defaultDays'];
-				}
-
-				return $offered;
-			},
+			static fn (array $reason): array => self::offeredReason(reason: $reason),
 			$this->reasons->forCase(caseId: $caseId)
 		);
 	}//end offeredReasons()
+
+	/**
+	 * One declared pause reason as the dialog offers it.
+	 *
+	 * @param array<string, mixed> $reason The declared reason.
+	 *
+	 * @return array<string, mixed> Key, name, legal basis and, when declared, the default days.
+	 */
+	private static function offeredReason(array $reason): array {
+		$offered = [
+			'key' => (string)$reason['key'],
+			'name' => (string)$reason['name'],
+			'legalBasis' => (string)$reason['legalBasis'],
+		];
+		if (is_int($reason['defaultDays'] ?? null) === true) {
+			$offered['defaultDays'] = $reason['defaultDays'];
+		}
+
+		return $offered;
+	}//end offeredReason()
 
 	/**
 	 * The rationale a suspension from the case page is registered with.
@@ -447,7 +457,20 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			);
 		}
 
-		$maximum = (int)$declared['maxSuspensionDays'];
+		self::assertWithinMaximum(maximum: (int)$declared['maxSuspensionDays'], durationDays: $durationDays);
+	}//end assertSuspensionAllowed()
+
+	/**
+	 * Refuse a suspension longer than the case type's declared maximum (0: none).
+	 *
+	 * @param int $maximum      The declared maximum in days.
+	 * @param int $durationDays The asked duration.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the duration exceeds the maximum.
+	 */
+	private static function assertWithinMaximum(int $maximum, int $durationDays): void {
 		if ($maximum > 0 && $durationDays > $maximum) {
 			throw new RefusedException(
 				rule: 'suspension-beyond-declared-maximum',
@@ -456,7 +479,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 				status: RefusedException::STATUS_UNPROCESSABLE,
 			);
 		}
-	}//end assertSuspensionAllowed()
+	}//end assertWithinMaximum()
 
 	/**
 	 * The declared reason this pause is registered under.
@@ -496,13 +519,24 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			}
 		}//end foreach
 
-		throw new RefusedException(
+		throw self::undeclaredReason(wanted: $wanted);
+	}//end resolveReason()
+
+	/**
+	 * The refusal for a pause reason the case type does not declare.
+	 *
+	 * @param string $wanted The reason key asked for.
+	 *
+	 * @return RefusedException The refusal to throw.
+	 */
+	private static function undeclaredReason(string $wanted): RefusedException {
+		return new RefusedException(
 			rule: 'pause-reason-not-declared',
 			sentence: 'This case type does not have a pause reason called ' . $wanted
 				. '. Pick one of the reasons it declares.',
 			status: RefusedException::STATUS_UNPROCESSABLE,
 		);
-	}//end resolveReason()
+	}//end undeclaredReason()
 
 	/**
 	 * The rung offsets the reminders for this pause fire on.
@@ -554,23 +588,35 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		// case-data arithmetic computes. The hersteltermijn helper
 		// cannot be cancelled individually (engine gap, see design D-2);
 		// the fired-listener's still-paused guard drops its late fire.
-		$this->timerService?->resumeBeslistermijn(
-			instance: $instance,
-			reason: 'Aanvulling ontvangen; termijn hervat'
-		);
+		$this->timerService?->resumeBeslistermijn(instance: $instance, reason: 'Aanvulling ontvangen; termijn hervat');
 		$updated = $this->termService->updateTermijnInstance($termInstanceId, (['endDateCurrent' => $newEnd] + self::RESUME_CLEARS));
 
+		$this->recordResumed(termInstanceId: $termInstanceId, instance: $instance, received: $aanvullingDatum, reason: $reason, unused: $unused);
+
+		return $updated ?? $instance;
+	}//end resumeAfterPauze()
+
+	/**
+	 * Record the resume on the term (AWB 4:15) with the pause days it gave back.
+	 *
+	 * @param string               $termInstanceId The term instance id.
+	 * @param array<string, mixed> $instance       The paused instance.
+	 * @param DateTimeImmutable    $received       When the supplement arrived.
+	 * @param string               $reason         Why it resumed, when given.
+	 * @param int                  $unused         The unused pause days credited back.
+	 *
+	 * @return void
+	 */
+	private function recordResumed(string $termInstanceId, array $instance, DateTimeImmutable $received, string $reason, int $unused): void {
 		$this->termService->recordEvent(
 			termInstanceId: $termInstanceId,
 			type: 'hervat',
 			basis: 'AWB 4:15',
-			rationale: $this->resumeRationale(instance: $instance, received: $aanvullingDatum, reason: $reason),
+			rationale: $this->resumeRationale(instance: $instance, received: $received, reason: $reason),
 			daysImpact: (-1 * $unused),
-			moment: $aanvullingDatum,
+			moment: $received,
 		);
-
-		return $updated ?? $instance;
-	}//end resumeAfterPauze()
+	}//end recordResumed()
 
 	/**
 	 * The sentence a resume records: the handler's reason and the days suspended, or the fixed supplement sentence.
