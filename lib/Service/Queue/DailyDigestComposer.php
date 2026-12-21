@@ -85,10 +85,28 @@ class DailyDigestComposer implements DailyDigestComposerInterface {
 			return null;
 		}
 
-		$late = array_values(
-			array_filter($items, static fn (array $item): bool => (($item['deadlineTier'] ?? '') === 'overdue'))
-		);
+		$late = array_filter($items, static fn (array $item): bool => (($item['deadlineTier'] ?? '') === 'overdue'));
 
+		return [
+			'person' => $userId,
+			'day' => $now->format('Y-m-d'),
+			'waiting' => count($items),
+			'late' => count($late),
+			'named' => self::namedItems(items: $items),
+			'unavailableSources' => count($queue['unavailable']),
+		];
+	}//end compose()
+
+	/**
+	 * The first items of the queue as the digest names them.
+	 *
+	 * @param array<int, array<string, mixed>> $items The ordered queue items.
+	 *
+	 * @return list<array{id: string, title: string, source: string, deadlineTier: string}> The named items.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private static function namedItems(array $items): array {
 		$named = [];
 		foreach (array_slice($items, 0, self::NAMED_ITEMS) as $item) {
 			$named[] = [
@@ -99,13 +117,6 @@ class DailyDigestComposer implements DailyDigestComposerInterface {
 			];
 		}
 
-		return [
-			'person' => $userId,
-			'day' => $now->format('Y-m-d'),
-			'waiting' => count($items),
-			'late' => count($late),
-			'named' => $named,
-			'unavailableSources' => count($queue['unavailable']),
-		];
-	}//end compose()
+		return $named;
+	}//end namedItems()
 }//end class
