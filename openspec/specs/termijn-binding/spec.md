@@ -449,6 +449,7 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **THEN** `deadline` SHALL be 2026-11-08
 
 #### Scenario: A case type without a rule is unchanged
+@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php::testEverythingElseIsLeftAlone (phpunit)
 
 - **GIVEN** a case type that declares no `deadlineRule`
 - **WHEN** a case of it is saved
