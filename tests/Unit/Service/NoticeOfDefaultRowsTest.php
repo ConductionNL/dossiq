@@ -147,6 +147,8 @@ class NoticeOfDefaultRowsTest extends TestCase {
 
 		self::assertSame(expected: 'running', actual: $row['penaltyState']);
 		self::assertSame(expected: 'amount-open', actual: $row['financeState']);
+		self::assertSame(expected: 50.0, actual: $row['penaltyEuros']);
+		self::assertSame(expected: '2026-10-20', actual: $row['penaltySince']);
 	}
 
 	/**

@@ -111,17 +111,7 @@ class TermDefinitions {
 			return $this->cache[$caseType];
 		}
 
-		// STATUTORY ONLY. Every caller of this method means the term the Awb
-		// sets: the start on case creation, the rearm on a case-type change,
-		// the status clock and the Woo term. A case type whose only definition
-		// is a service norm (`kind: planned`) used to have that norm armed as
-		// its statutory term through the fallback in createTermijnInstance().
-		$active = array_values(
-			array_filter(
-				$this->allActiveFor(caseType: $caseType),
-				static fn (array $row): bool => (new TermDefinitionReadings())->isStatutory(definitie: $row)
-			)
-		);
+		$active = $this->statutoryOf(rows: $this->allActiveFor(caseType: $caseType));
 		if (count($active) === 0) {
 			return null;
 		}
@@ -129,6 +119,28 @@ class TermDefinitions {
 		$this->cache[$caseType] = $active[0];
 		return $active[0];
 	}//end activeFor()
+
+	/**
+	 * Keep only the statutory definitions.
+	 *
+	 * Every caller of activeFor() means the term the Awb sets: the start on
+	 * case creation, the rearm on a case-type change, the status clock and the
+	 * Woo term. A case type whose only definition is a service norm
+	 * (`kind: planned`) used to have that norm armed as its statutory term
+	 * through the fallback in createTermijnInstance().
+	 *
+	 * @param array<int, array<string, mixed>> $rows The active definitions.
+	 *
+	 * @return array<int, array<string, mixed>> The statutory ones.
+	 */
+	private function statutoryOf(array $rows): array {
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (array $row): bool => (new TermDefinitionReadings())->isStatutory(definitie: $row)
+			)
+		);
+	}//end statutoryOf()
 
 	/**
 	 * EVERY active TermijnDefinitie for a zaaktype, newest validFrom first.

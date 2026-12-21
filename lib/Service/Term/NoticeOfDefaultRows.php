@@ -234,12 +234,7 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 	 * @spec openspec/changes/archive/2026-11-25-notice-of-default-from-the-case/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
 	 */
 	private function payoutsByCalculation(object $objectService, string $register): array {
-		$schema = (string)$this->settingsService->getConfigValue(MoneyConfigKeys::PAYOUT_SCHEMA);
-		$stored = [];
-		if ($schema !== '') {
-			$stored = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
-		}
-
+		$stored = $this->storedPayouts(objectService: $objectService, register: $register);
 		if ($this->payoutReader !== null) {
 			$stored = $this->payoutReader->mergedRows(storedRows: $stored);
 		}
@@ -254,6 +249,23 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 
 		return $byCalculation;
 	}//end payoutsByCalculation()
+
+	/**
+	 * The payout objects held in the payout schema, none when it is not configured.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param string $register      The register id.
+	 *
+	 * @return array<int, array<string, mixed>> The stored payouts.
+	 */
+	private function storedPayouts(object $objectService, string $register): array {
+		$schema = (string)$this->settingsService->getConfigValue(MoneyConfigKeys::PAYOUT_SCHEMA);
+		if ($schema === '') {
+			return [];
+		}
+
+		return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+	}//end storedPayouts()
 
 	/**
 	 * A notice's penalty: fixed, running or none, its amount in euros, the day
@@ -276,6 +288,17 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 			return $this->definitivePenalty(calculation: $calculation, payouts: $payouts);
 		}
 
+		return $this->runningPenalty(calculation: $calculation);
+	}//end penaltyOf()
+
+	/**
+	 * A running penalty: what has accrued so far, in euros, and the day it started.
+	 *
+	 * @param array<string, mixed> $calculation The calculation, without a definitive amount.
+	 *
+	 * @return array{penaltyState: string, penaltyEuros: float, penaltySince: string, financeState: string, accruingAmountId: string}
+	 */
+	private function runningPenalty(array $calculation): array {
 		$cents = (int)($calculation['cumulativeAmount'] ?? 0);
 
 		return [
@@ -285,7 +308,7 @@ class NoticeOfDefaultRows implements NoticeOfDefaultRowsInterface {
 			'financeState' => 'amount-open',
 			'accruingAmountId' => $this->calculationId(calculation: $calculation),
 		];
-	}//end penaltyOf()
+	}//end runningPenalty()
 
 	/**
 	 * A fixed penalty: its definitive amount in euros and where its payout stands.
