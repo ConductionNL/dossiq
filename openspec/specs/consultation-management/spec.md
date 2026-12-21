@@ -432,6 +432,7 @@ current behaviour.
 - **AND** recording the inspection SHALL release them
 
 #### Scenario: The advice request behaves as it does today
+@e2e exclude covered by tests/Unit/Service/Obligations/ObligationReleaseTest.php::testTheAdviceRequestBlocksExactlyAsItDidBefore (phpunit)
 
 - **GIVEN** a case with an advice request
 - **WHEN** the request is placed, chased and answered
@@ -513,6 +514,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 A case type SHALL hold the advice types its cases know (`caseType.adviceTypes`): for each, a name, whether it is mandatory, a default advisor from the advisory body registry and a default term. When a case of the type is received (created as anything but a draft, or a draft sent), the system SHALL place one mandatory consultation for each mandatory advice type that the case does not carry yet. The consultation goes to the default advisor and is due after the default term, or after the instance's default advice term when the type names none. Placing SHALL run off the request, so that a failure to place does not stop the case being received, and running it twice SHALL NOT place a second request of the same type. An optional advice type SHALL place nothing.
 
 #### Scenario: a mandatory advice is placed on receipt
+@e2e exclude covered by tests/Unit/Service/Consultation/MandatoryAdviceRequestsTest.php::testOnlyTheMandatoryTypeIsPlaced (phpunit)
 
 - **GIVEN** case type Omgevingsvergunning with advice types Brandveiligheid (mandatory, Brandweer, 4 weeks) and Welstandstoets (optional)
 - **WHEN** a case of the type is received on 7 December 2026
