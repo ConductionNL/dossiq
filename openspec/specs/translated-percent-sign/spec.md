@@ -11,6 +11,7 @@ Every text that lib/ translates without parameters, and its Dutch translation, S
 arguments: a literal percent sign is written `%%`.
 
 #### Scenario: DqLeadTime Monthly SLA trend
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeSeriesPublisherTest.php::testTheDutchTrendSeriesFormatsItsPercentSign (phpunit)
 
 - **GIVEN** a Dutch reader on Doorlooptijd
 - **WHEN** the Monthly SLA trend card asks `/api/reports/processing-time?view=trend`
