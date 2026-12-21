@@ -304,6 +304,8 @@ class PauseChaseServiceTest extends TestCase {
 				now: new DateTimeImmutable('2026-09-06')
 			)
 		);
+		$this->assertSame([], $this->patches, 'The count stays as it was.');
+		$this->assertSame([], $this->events);
 	}//end testASecondTriggerOnAStaleRowSendsNothing()
 
 	/**

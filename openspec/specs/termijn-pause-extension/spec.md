@@ -14,6 +14,7 @@ Manages hersteltermijn pauses and statutory extensions on a running TermijnInsta
 The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves the original deadline window, resuming with only the unconsumed pause days added back.
 
 #### Scenario: Pauze registration extends the deadline
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseRegistrationFlowTest.php::testAPauseWithoutTheEngineWritesThePatchAndTheEvent (phpunit)
 
 - **GIVEN** a `TermijnInstance` is running with `einddatumActueel` = 2026-07-27
 - **WHEN** the handler registers a hersteltermijn-verzoek with `duurDagen` = 14
@@ -61,6 +62,7 @@ instance. After the last reminder in the budget the silence SHALL be escalated
 once, naming the escalation target the case type declared.
 
 #### Scenario: The applicant is chased on schedule
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheFirstReminderIsSentRecordedAndCounted (phpunit)
 
 - **GIVEN** a case paused for 14 days under a reason with interval 5 and budget 2
 - **WHEN** the first reminder falls due
@@ -69,6 +71,7 @@ once, naming the escalation target the case type declared.
 - **AND** the count on the instance SHALL read one
 
 #### Scenario: The same reminder is never sent twice
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testASecondTriggerOnAStaleRowSendsNothing (phpunit)
 
 - **GIVEN** a pause whose first reminder has already gone out
 - **WHEN** a second trigger arrives carrying the row as it was before
@@ -260,6 +263,8 @@ SHALL NOT be read only by the ZGW mapping.
 - **AND** the refusal SHALL name the maximum
 
 #### Scenario: a case type that allows neither refuses both
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseLimitTest.php::testACaseTypeThatAllowsNoSuspensionRefuses (phpunit)
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testACaseTypeThatAllowsNoExtensionRefuses (phpunit)
 
 - **GIVEN** a case type with `suspensionAllowed` and `extensionAllowed` false
 - **WHEN** either is attempted

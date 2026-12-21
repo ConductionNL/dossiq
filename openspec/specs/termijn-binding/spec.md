@@ -318,6 +318,7 @@ without a statutory instance SHALL keep the calculated fallback: its start date
 plus the case type's own or inherited `processingDeadline`.
 
 #### Scenario: A pause moves the deadline on the list
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testACaseDeadlineFollowsItsTermAfterAPause (phpunit)
 
 - **GIVEN** a case whose statutory term ends on 2026-11-02
 - **WHEN** the term is paused for 10 days
