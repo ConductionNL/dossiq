@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
+use OCA\Dossiq\Service\OpenRegisterAppImport;
 use OCA\Dossiq\Service\Settings\ConfigurationImport;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
@@ -42,6 +43,7 @@ require_once __DIR__ . '/../../../Support/function-shadows.php';
  */
 #[CoversClass(ConfigurationImport::class)]
 #[UsesClass(OpenRegisterBridge::class)]
+#[UsesClass(OpenRegisterAppImport::class)]
 #[UsesClass(RegisterFragmentMerger::class)]
 #[UsesClass(RegisterStorageDeclaration::class)]
 #[UsesClass(SchemaKeyReconciler::class)]
