@@ -335,13 +335,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 */
 	protected function caseTypeOf(string $caseId): string {
 		try {
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			if ($schema === '') {
-				return '';
-			}
-
-			$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+			$case = $this->caseInRegister(caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the case type could not be read for a request',
@@ -352,7 +346,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		// The first of the two the case carries: the shared identifier, else the version's uuid.
 		$wanted = ['caseType' => true, 'caseTypeIdentifier' => true];
-		$keys = array_filter(array_map('trim', array_map('strval', array_intersect_key(($case ?? []), $wanted))));
+		$keys = array_filter(array_map('trim', array_map('strval', array_intersect_key($case, $wanted))));
 		krsort($keys);
 
 		return (string)(reset($keys));
@@ -409,18 +403,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			// the instance has none configured, so reading the subject outside
 			// this block turned a working ask() into a refusal — the existing
 			// tests of ask() caught exactly that.
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			if ($schema === '') {
-				return '';
-			}
-
-			$case = $this->findObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId
-			);
+			$case = $this->caseInRegister(caseId: $caseId);
 		} catch (Throwable $e) {
 			// A request that cannot name its reader is still a request. It is
 			// written without one and stays invisible in the portal, which is
@@ -432,8 +415,29 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			return '';
 		}
 
-		return trim((string)(($case ?? [])['portalSubject'] ?? ''));
+		return trim((string)($case['portalSubject'] ?? ''));
 	}//end portalSubjectOf()
+
+	/**
+	 * The case row in the app's register; empty when no case schema is set.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed> The case, or [] when there is none to read.
+	 *
+	 * @throws Throwable When no register is configured or the read fails.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 */
+	private function caseInRegister(string $caseId): array {
+		[$objectService, $register] = $this->openRegister();
+		$schema = (string)$this->settingsService->getConfigValue('case_schema');
+		if ($schema === '') {
+			return [];
+		}
+
+		return ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
+	}//end caseInRegister()
 
 	/**
 	 * One text field of the case (its title or its number), or '' when it
@@ -477,12 +481,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 */
 	protected function portalThemeOf(string $caseId): string {
 		try {
-			[$objectService, $register] = $this->openRegister();
-			$schema = (string)$this->settingsService->getConfigValue('case_schema');
-			$case = [];
-			if ($schema !== '') {
-				$case = ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
-			}
+			$case = $this->caseInRegister(caseId: $caseId);
 		} catch (Throwable $e) {
 			// A request without a theme still reaches the resident under Mijn
 			// taken; it is only left off the theme page.
@@ -645,10 +644,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 			$this->patchObjectAsSystem(
 				source: [$objectService, $register, $schema],
 				id: $caseId,
-				changes: [
-					'waitingOnApplicant' => ($since !== null),
-					'waitingOnApplicantSince' => $since,
-				]
+				changes: ['waitingOnApplicant' => ($since !== null), 'waitingOnApplicantSince' => $since]
 			);
 		} catch (Throwable $e) {
 			// The flag is a convenience over rows that are already correct. A
