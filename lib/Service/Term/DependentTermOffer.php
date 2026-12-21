@@ -421,7 +421,18 @@ class DependentTermOffer implements DependentTermOfferInterface {
 			return null;
 		}
 
-		$declared = $this->declaration(task: $task);
+		return self::offerFrom(task: $task, declared: $this->declaration(task: $task));
+	}//end offerOn()
+
+	/**
+	 * The offer an open task declares, or null when it moves no term by any days.
+	 *
+	 * @param array<string, mixed>|null $task     The engine task, null when not found.
+	 * @param array<string, mixed>      $declared What the task declares.
+	 *
+	 * @return array{case: string, source: string, days: int, instance: string}|null The offer.
+	 */
+	private static function offerFrom(?array $task, array $declared): ?array {
 		$days     = (int)($declared['daysImpact'] ?? 0);
 		$instance = (string)($declared['deadlineInstance'] ?? '');
 		if ($days <= 0 || $instance === '') {
@@ -434,7 +445,7 @@ class DependentTermOffer implements DependentTermOfferInterface {
 			'days' => $days,
 			'instance' => $instance,
 		];
-	}//end offerOn()
+	}//end offerFrom()
 
 	/**
 	 * What a task declares under metadata.dossiq when it is one of ours, empty otherwise.

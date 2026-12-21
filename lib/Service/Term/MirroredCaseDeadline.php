@@ -82,34 +82,63 @@ final class MirroredCaseDeadline {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
 	public function writeDeadline(string $caseId, string $deadline): bool {
-		[$objectService, $register, $schema] = $this->caseStore();
-		if ($objectService === null) {
+		$store = $this->caseStore();
+		if ($store[0] === null) {
 			return false;
 		}
 
 		try {
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: [CaseDeadlineMirrorInterface::FIELD => $deadline]
-			);
+			$this->patchDeadline(store: $store, caseId: $caseId, deadline: $deadline);
 		} catch (Throwable $e) {
-			// The term itself is saved, and it is the source. A case whose copy
-			// lags is repaired on its next save by the listener and by the
-			// repair step, so this is a warning rather than a failure of the
-			// act a handler just took.
-			$this->logger->warning(
-				'Dossiq termijn: the case deadline could not follow its statutory term',
-				['case' => $caseId, 'deadline' => $deadline, 'error' => $e->getMessage()]
-			);
-
-			return false;
+			return $this->lagging(caseId: $caseId, deadline: $deadline, error: $e);
 		}
 
 		return true;
 	}//end writeDeadline()
+
+	/**
+	 * Patch the statutory end date onto the case.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store    The object service, register and case schema.
+	 * @param string                                 $caseId   The case uuid.
+	 * @param string                                 $deadline The `Y-m-d` date.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the write fails.
+	 */
+	private function patchDeadline(array $store, string $caseId, string $deadline): void {
+		[$objectService, $register, $schema] = $store;
+		$this->patchObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			id: $caseId,
+			changes: [CaseDeadlineMirrorInterface::FIELD => $deadline]
+		);
+	}//end patchDeadline()
+
+	/**
+	 * Log that the case deadline could not follow its term, and answer false.
+	 *
+	 * The term itself is saved, and it is the source. A case whose copy lags
+	 * is repaired on its next save by the listener and by the repair step, so
+	 * this is a warning rather than a failure of the act a handler just took.
+	 *
+	 * @param string    $caseId   The case uuid.
+	 * @param string    $deadline The `Y-m-d` date.
+	 * @param Throwable $error    Why the write failed.
+	 *
+	 * @return false
+	 */
+	private function lagging(string $caseId, string $deadline, Throwable $error): bool {
+		$this->logger->warning(
+			'Dossiq termijn: the case deadline could not follow its statutory term',
+			['case' => $caseId, 'deadline' => $deadline, 'error' => $error->getMessage()]
+		);
+
+		return false;
+	}//end lagging()
 
 	/**
 	 * The object service, register and case schema, or a null service when unconfigured.

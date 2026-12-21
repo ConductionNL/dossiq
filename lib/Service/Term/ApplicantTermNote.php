@@ -235,11 +235,33 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 			return null;
 		}
 
+		return self::lastExtendReason(journal: self::journalOf(case: $case));
+	}//end extensionReason()
+
+	/**
+	 * The case's lifecycle journal, decoded when stored as JSON.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return mixed The journal; anything but an array means none.
+	 */
+	private static function journalOf(array $case): mixed {
 		$journal = ($case['activity'] ?? '');
 		if (is_array($journal) === false) {
-			$journal = json_decode((string)$journal, true);
+			return json_decode((string)$journal, true);
 		}
 
+		return $journal;
+	}//end journalOf()
+
+	/**
+	 * The reason of the newest extend entry in a journal, or '' without one.
+	 *
+	 * @param mixed $journal The journal.
+	 *
+	 * @return string
+	 */
+	private static function lastExtendReason(mixed $journal): string {
 		if (is_array($journal) === false) {
 			return '';
 		}
@@ -251,7 +273,7 @@ class ApplicantTermNote implements ApplicantTermNoteInterface {
 		}
 
 		return '';
-	}//end extensionReason()
+	}//end lastExtendReason()
 
 	/**
 	 * A moment as a day in words, "6 oktober 2026" or "6 October 2026", or the empty string.

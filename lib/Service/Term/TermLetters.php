@@ -343,21 +343,28 @@ class TermLetters {
 			return $this->letter(key: 'ontvangstbevestiging.withheld', locale: $letter->locale, values: []);
 		}
 
+		return $this->letter(key: 'ontvangstbevestiging', locale: $letter->locale, values: $this->acknowledgementValues(letter: $letter));
+	}//end acknowledgement()
+
+	/**
+	 * The values the acknowledgement fills in: the reference, the subject, the term and the contact lines.
+	 *
+	 * @param TermLetter $letter The case, the end date, the language and the render context.
+	 *
+	 * @return array<string, string>
+	 */
+	private function acknowledgementValues(TermLetter $letter): array {
 		$locale = $letter->locale;
 		$subject = $letter->text(key: 'subject');
 		$contact = $letter->text(key: 'contact');
-		return $this->letter(
-			key: 'ontvangstbevestiging',
-			locale: $locale,
-			values: [
-				'reference' => $letter->reference,
-				'subjectPhrase' => $this->part(applies: $subject !== '', key: 'ontvangstbevestiging.subject', locale: $locale, values: ['subject' => $subject]),
-				'termStartLines' => $this->termStartLines(context: $letter->context, locale: $locale),
-				'termLine' => $this->termLine(letter: $letter),
-				'contactLine' => $this->part(applies: $contact !== '', key: 'ontvangstbevestiging.contact', locale: $locale, values: ['contact' => $contact]),
-			]
-		);
-	}//end acknowledgement()
+		return [
+			'reference' => $letter->reference,
+			'subjectPhrase' => $this->part(applies: $subject !== '', key: 'ontvangstbevestiging.subject', locale: $locale, values: ['subject' => $subject]),
+			'termStartLines' => $this->termStartLines(context: $letter->context, locale: $locale),
+			'termLine' => $this->termLine(letter: $letter),
+			'contactLine' => $this->part(applies: $contact !== '', key: 'ontvangstbevestiging.contact', locale: $locale, values: ['contact' => $contact]),
+		];
+	}//end acknowledgementValues()
 
 	/**
 	 * The acknowledgement's line on the statutory term: its end date, or that none applies.
