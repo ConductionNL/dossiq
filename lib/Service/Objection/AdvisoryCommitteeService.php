@@ -165,21 +165,14 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	public function assignToCommittee(
-		string $objectionId,
-		string $commissieId,
-		array $payload = [],
-	): array {
+	public function assignToCommittee(string $objectionId, string $commissieId, array $payload = []): array {
 		$store = ($this->requestStore() ?? throw new RuntimeException('OpenRegister is not available'));
 		$this->assertCommitteeAcceptsReferrals(
 			committees: ['schema' => $this->committeeSchema(store: $store)] + $store,
 			commissieId: $commissieId
 		);
 
-		$record = $this->newRequest(
-			payload: $payload,
-			referral: ['bezwaar' => $objectionId, 'committee' => $commissieId],
-		);
+		$record = $this->newRequest(payload: $payload, referral: ['bezwaar' => $objectionId, 'committee' => $commissieId]);
 
 		return $this->linkAdviceTask(store: $store, saved: $this->saveNewRequest(store: $store, record: $record));
 	}//end assignToCommittee()
@@ -398,11 +391,8 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		// row answers as before.
 		$committee = ($this->governanceBodies?->resolve(row: $committee) ?? $committee);
 
-		$active = $committee['active'] ?? true;
-		if ($active === false) {
-			throw new RuntimeException(
-				'Committee is archived and cannot accept new bezwaaren'
-			);
+		if (($committee['active'] ?? true) === false) {
+			throw new RuntimeException('Committee is archived and cannot accept new bezwaaren');
 		}
 	}//end assertCommitteeAcceptsReferrals()
 
@@ -585,12 +575,8 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		$chair = '';
 		$committeeId = (string)($request['current']['committee'] ?? '');
 		if ($committeeId !== '') {
-			$committee = $this->findObjectAsArray(
-				objectService: $request['objectService'],
-				register: $request['register'],
-				schema: $this->settingsService->getConfigValue(key: 'bezwaaradviescommissie_schema'),
-				id: $committeeId
-			);
+			$schema    = $this->settingsService->getConfigValue(key: 'bezwaaradviescommissie_schema');
+			$committee = $this->findObjectAsArray(objectService: $request['objectService'], register: $request['register'], schema: $schema, id: $committeeId);
 			if ($committee !== null) {
 				$committee = ($this->governanceBodies?->resolve(row: $committee) ?? $committee);
 				$chair = (string)($committee['chair'] ?? '');
@@ -639,27 +625,16 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function autoAssignDefaultCommittee(string $objectionId): ?array {
-		$defaultId = $this->settingsService->getConfigValue(
-			key: 'bac_default_committee'
-		);
+		$defaultId = $this->settingsService->getConfigValue(key: 'bac_default_committee');
 		if ($defaultId === '') {
-			$this->logger->info(
-				'Dossiq BAC: no default committee configured; '
-				. 'skipping auto-assignment for bezwaar ' . $objectionId
-			);
+			$this->logger->info('Dossiq BAC: no default committee configured; skipping auto-assignment for bezwaar ' . $objectionId);
 			return null;
 		}
 
 		try {
-			return $this->assignToCommittee(
-				objectionId: $objectionId,
-				commissieId: $defaultId,
-			);
+			return $this->assignToCommittee(objectionId: $objectionId, commissieId: $defaultId);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Dossiq BAC: auto-assignment failed for bezwaar '
-				. $objectionId . ': ' . $e->getMessage()
-			);
+			$this->logger->error('Dossiq BAC: auto-assignment failed for bezwaar ' . $objectionId . ': ' . $e->getMessage());
 			return null;
 		}
 	}//end autoAssignDefaultCommittee()
@@ -680,11 +655,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function recordCouncilDeviation(
-		string $requestId,
-		string $decisionId,
-		string $rationaleRef,
-	): void {
+	public function recordCouncilDeviation(string $requestId, string $decisionId, string $rationaleRef): void {
 		$store = $this->requestStore();
 		if ($store === null) {
 			return;
