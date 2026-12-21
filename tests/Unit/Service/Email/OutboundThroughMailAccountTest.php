@@ -436,6 +436,13 @@ class OutboundThroughMailAccountTest extends TestCase {
 			self::assertSame('mail-sender-not-configured', $e->getRule());
 		}
 
+		try {
+			$this->outbound(gateway: $gateway, transports: '{"case-mail":"imailer"}', from: 'noreply@example.nl')->senderFor([], MailTransportPolicy::KIND_CASE_MAIL);
+			self::fail('The example placeholder address must be refused.');
+		} catch (RefusedException $e) {
+			self::assertSame('mail-sender-not-configured', $e->getRule());
+		}
+
 		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createMessage')->willReturn(new RecordingMessage());
 		$mailer->method('send')->willThrowException(new RuntimeException('smtp.internal:25 refused'));

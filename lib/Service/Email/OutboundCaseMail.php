@@ -94,6 +94,19 @@ class OutboundCaseMail {
 			return ['transport' => $transport, 'from' => (string)$account['email'], 'account' => $account];
 		}
 
+		return ['transport' => $transport, 'from' => $this->mailerSender(), 'account' => null];
+	}//end senderFor()
+
+	/**
+	 * The sender address Nextcloud's mailer sends case mail from.
+	 *
+	 * @return string The configured address.
+	 *
+	 * @throws RefusedException mail-sender-not-configured when none is set, or only the example placeholder.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-a-teams-mail-carries-that-teams-sender-identity-req-imf-12
+	 */
+	private function mailerSender(): string {
 		$from = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''));
 		if ($from === '' || str_ends_with($from, '@example.nl') === true) {
 			throw new RefusedException(
@@ -103,8 +116,8 @@ class OutboundCaseMail {
 			);
 		}
 
-		return ['transport' => $transport, 'from' => $from, 'account' => null];
-	}//end senderFor()
+		return $from;
+	}//end mailerSender()
 
 	/**
 	 * Send one message from a sender senderFor() answered.
@@ -237,14 +250,25 @@ class OutboundCaseMail {
 				'Dossiq: Nextcloud\'s mailer refused a case message',
 				['app' => AppIdentity::APP_ID, 'exception' => $e]
 			);
-			throw new RefusedException(
-				rule: 'mail-transport-unavailable',
-				sentence: 'The mail server did not take the message, so it was not sent. Try again later.',
-				status: RefusedException::STATUS_INDETERMINATE,
-				previous: $e
-			);
+			throw self::transportRefused(previous: $e);
 		}
 	}//end sendThroughMailer()
+
+	/**
+	 * The refusal a mailer that did not take the message answers; the server's text stays out of it.
+	 *
+	 * @param Throwable $previous What the mailer threw.
+	 *
+	 * @return RefusedException mail-transport-unavailable.
+	 */
+	private static function transportRefused(Throwable $previous): RefusedException {
+		return new RefusedException(
+			rule: 'mail-transport-unavailable',
+			sentence: 'The mail server did not take the message, so it was not sent. Try again later.',
+			status: RefusedException::STATUS_INDETERMINATE,
+			previous: $previous
+		);
+	}//end transportRefused()
 
 	/**
 	 * Hand one message to the Mail account.

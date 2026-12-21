@@ -67,7 +67,28 @@ final class MailSourceReader {
 			return '';
 		}
 
-		$client = $factory->getClient($account);
+		return self::readThroughClient(
+			manager: $manager,
+			client: $factory->getClient($account),
+			message: [$account, $mailbox, $uid]
+		);
+	}//end read()
+
+	/**
+	 * Read the source through an IMAP client Mail 5 opened, and log the client out whatever happens.
+	 *
+	 * @param object                       $manager The Mail message manager.
+	 * @param object                       $client  The IMAP client.
+	 * @param array{object, string, int}   $message The account, the folder and the message uid.
+	 *
+	 * @return mixed What getSource() answered.
+	 *
+	 * @throws Throwable When Mail cannot read the message.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private static function readThroughClient(object $manager, object $client, array $message): mixed {
+		[$account, $mailbox, $uid] = $message;
 		try {
 			return $manager->getSource($client, $account, $mailbox, $uid);
 		} finally {
@@ -75,5 +96,5 @@ final class MailSourceReader {
 				$client->logout();
 			}
 		}
-	}//end read()
+	}//end readThroughClient()
 }//end class

@@ -86,13 +86,7 @@ class MailMessageSource implements MailMessageSourceInterface {
 		}
 
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('id', 'name', 'email')
-				->from('mail_accounts')
-				->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
-				->orderBy('name', 'ASC');
-
-			$accounts = $this->accountRows(qb: $qb);
+			$accounts = $this->accountRows(qb: $this->accountsQuery(userId: $userId));
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: listing Mail accounts failed: ' . $e->getMessage());
 			return [];
@@ -100,6 +94,25 @@ class MailMessageSource implements MailMessageSourceInterface {
 
 		return $accounts;
 	}//end accountsOf()
+
+	/**
+	 * The query for one user's Mail accounts, by name.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return IQueryBuilder The query, not yet run.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private function accountsQuery(string $userId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'name', 'email')
+			->from('mail_accounts')
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->orderBy('name', 'ASC');
+
+		return $qb;
+	}//end accountsQuery()
 
 	/**
 	 * Every Mail account on the instance.
@@ -173,15 +186,7 @@ class MailMessageSource implements MailMessageSourceInterface {
 	 */
 	public function maxMessageId(int $accountId): int {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select($qb->func()->max('m.id'))
-				->from('mail_messages', 'm')
-				->join('m', 'mail_mailboxes', 'mb', $qb->expr()->eq('mb.id', 'm.mailbox_id'))
-				->where($qb->expr()->eq('mb.account_id', $qb->createNamedParameter($accountId, IQueryBuilder::PARAM_INT)));
-
-			$result = $qb->executeQuery();
-			$max = $result->fetchOne();
-			$result->closeCursor();
+			$max = $this->highestMessageId(accountId: $accountId);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: reading the Mail high-water mark failed: ' . $e->getMessage());
 			return 0;
@@ -189,6 +194,29 @@ class MailMessageSource implements MailMessageSourceInterface {
 
 		return (int)$max;
 	}//end maxMessageId()
+
+	/**
+	 * Read the highest message id in the account's mailboxes straight from Mail's tables.
+	 *
+	 * @param int $accountId The Mail account id.
+	 *
+	 * @return mixed The database's answer: the id, or false/null when there are none.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private function highestMessageId(int $accountId): mixed {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->max('m.id'))
+			->from('mail_messages', 'm')
+			->join('m', 'mail_mailboxes', 'mb', $qb->expr()->eq('mb.id', 'm.mailbox_id'))
+			->where($qb->expr()->eq('mb.account_id', $qb->createNamedParameter($accountId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$max = $result->fetchOne();
+		$result->closeCursor();
+
+		return $max;
+	}//end highestMessageId()
 
 	/**
 	 * The messages an account received after a cursor, oldest first.

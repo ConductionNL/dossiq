@@ -255,17 +255,30 @@ final class InboundMessage {
 				continue;
 			}
 
-			[$name, $value] = $header;
-			if (array_key_exists($name, $headers) === true) {
-				$headers[$name] .= "\n" . $value;
-				continue;
-			}
-
-			$headers[$name] = $value;
-		}//end foreach
+			$headers = self::withHeader(headers: $headers, header: $header);
+		}
 
 		return $headers;
 	}//end headersOf()
+
+	/**
+	 * The headers with one more; a repeated header keeps every value, one per line.
+	 *
+	 * @param array<string, string> $headers The headers read so far.
+	 * @param array{string, string} $header  The lowercased name and the value.
+	 *
+	 * @return array<string, string> The headers.
+	 */
+	private static function withHeader(array $headers, array $header): array {
+		[$name, $value] = $header;
+		if (array_key_exists($name, $headers) === true) {
+			$headers[$name] .= "\n" . $value;
+			return $headers;
+		}
+
+		$headers[$name] = $value;
+		return $headers;
+	}//end withHeader()
 
 	/**
 	 * One header line split into its lowercased name and its value.

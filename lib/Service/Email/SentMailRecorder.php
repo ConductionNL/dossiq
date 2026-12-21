@@ -79,19 +79,31 @@ final class SentMailRecorder {
 			delivery: $sent['delivery']
 		);
 
-		// Record the sent email as a case document.
-		$messageId = $this->repository->recordSentEmail(
+		$messageId = $this->recordDocument(mail: $mail);
+		$this->recordMailOut(mail: $mail, messageId: $messageId);
+
+		return $messageId;
+	}//end record()
+
+	/**
+	 * Record the sent mail as a case document.
+	 *
+	 * @param SentCaseMail $mail The mail.
+	 *
+	 * @return string The message id of the stored email record.
+	 *
+	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function recordDocument(SentCaseMail $mail): string {
+		return (string)$this->repository->recordSentEmail(
 			caseId: $mail->caseId,
 			fromAddress: $mail->fromAddress,
 			to: $mail->to,
 			subject: $mail->subject,
 			body: $mail->body,
 		);
-
-		$this->recordMailOut(mail: $mail, messageId: (string)$messageId);
-
-		return (string)$messageId;
-	}//end record()
+	}//end recordDocument()
 
 	/**
 	 * Put a sent mail's line on the case timeline.

@@ -151,7 +151,10 @@ class ConnectedMailFilingTest extends TestCase {
 	public function testAMailThePersonMayNotReadFilesNothing(): void {
 		$outcome = $this->filing->fileOnCase(caseId: 'case-1', reference: '7/42', userId: 'iemand-anders');
 
-		self::assertFalse($outcome['filed']);
+		self::assertSame(
+			['filed' => false, 'files' => 0, 'reason' => 'the message is not readable as the person who connected it'],
+			$outcome
+		);
 		self::assertSame([], $this->stored);
 	}//end testAMailThePersonMayNotReadFilesNothing()
 

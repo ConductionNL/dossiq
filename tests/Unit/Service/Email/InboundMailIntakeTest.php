@@ -477,6 +477,29 @@ final class InboundMailIntakeTest extends TestCase {
 	}//end testAMessageAlreadyLoggedIsNotLoggedAgain()
 
 	/**
+	 * Each row is checked against the log only after the row before it went through, so a uid twice in one batch is logged once.
+	 *
+	 * @return void
+	 */
+	public function testAUidTwiceInOneBatchIsLoggedOnce(): void {
+		$this->log->method('findMailEntry')->willReturnCallback(
+			function (): ?array {
+				if ($this->recorded === []) {
+					return null;
+				}
+
+				return ['id' => 'entry-this-batch'];
+			}
+		);
+		$row = ['uid' => 5, 'messageId' => '<5@voorbeeld.nl>', 'subject' => 'Bericht 5', 'from' => 'aanvrager@voorbeeld.nl'];
+
+		$counts = $this->intake()->processBatch(rows: [$row, $row], accountId: 7, mailbox: 'INBOX');
+
+		self::assertSame(expected: 1, actual: array_sum($counts), message: 'The repeated row is not processed a second time.');
+		self::assertCount(expectedCount: 1, haystack: $this->recorded, message: 'The repeated row gets no second log line.');
+	}//end testAUidTwiceInOneBatchIsLoggedOnce()
+
+	/**
 	 * Intake reports unavailable rather than throwing when Mail is gone.
 	 *
 	 * @return void

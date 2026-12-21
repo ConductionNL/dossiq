@@ -201,11 +201,7 @@ final class CompoundFileStreams {
 	 * @return list<int>
 	 */
 	private function readFat(): array {
-		$fatSectors = [];
-		for ($slot = 0; $slot < 109; $slot++) {
-			$fatSectors[] = $this->u32(offset: (0x4C + ($slot * 4)));
-		}
-
+		$fatSectors = $this->headerFatSectors();
 		$next = $this->u32(offset: 0x44);
 		$perSector = (intdiv($this->sectorSize, 4) - 1);
 		$guard = $this->sectorCount();
@@ -218,6 +214,20 @@ final class CompoundFileStreams {
 
 		return $this->words(data: $this->sectorsData(ids: $fatSectors));
 	}//end readFat()
+
+	/**
+	 * The first 109 allocation-table sector ids, which the header itself lists.
+	 *
+	 * @return list<int>
+	 */
+	private function headerFatSectors(): array {
+		$fatSectors = [];
+		for ($slot = 0; $slot < 109; $slot++) {
+			$fatSectors[] = $this->u32(offset: (0x4C + ($slot * 4)));
+		}
+
+		return $fatSectors;
+	}//end headerFatSectors()
 
 	/**
 	 * The bytes of the given sectors in order, skipping the free and end markers.

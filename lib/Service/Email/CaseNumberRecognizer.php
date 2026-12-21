@@ -374,10 +374,22 @@ class CaseNumberRecognizer implements CaseNumberRecognizerInterface {
 			return [];
 		}
 
+		return self::exactOnly(rows: $rows, identifier: $identifier);
+	}//end exactMatches()
+
+	/**
+	 * The rows whose identifier equals the candidate exactly, re-indexed.
+	 *
+	 * @param array<int, array<string, mixed>> $rows       The rows the search answered.
+	 * @param string                           $identifier The candidate identifier.
+	 *
+	 * @return array<int, array<string, mixed>> The exact matches.
+	 */
+	private static function exactOnly(array $rows, string $identifier): array {
 		return array_values(
 			array_filter($rows, static fn (array $row): bool => (string)($row['identifier'] ?? '') === $identifier)
 		);
-	}//end exactMatches()
+	}//end exactOnly()
 
 	/**
 	 * The search filters of an exact case-number lookup, inside the owner's organisation.

@@ -76,19 +76,29 @@ final class MailEntityValues {
 		try {
 			$value = $entity->{$method}();
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				'Dossiq: a Mail getter threw',
-				['method' => $method, 'error' => $e->getMessage()]
-			);
+			$this->logThrownGetter(method: $method, error: $e);
 			return $fallback;
 		}
 
-		if ($value === null) {
-			return $fallback;
-		}
-
-		return $value;
+		return $value ?? $fallback;
 	}//end call()
+
+	/**
+	 * Say that a Mail getter threw, at debug level: the caller answers its fallback.
+	 *
+	 * @param string    $method The getter.
+	 * @param Throwable $error  What it threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function logThrownGetter(string $method, Throwable $error): void {
+		$this->logger->debug(
+			'Dossiq: a Mail getter threw',
+			['method' => $method, 'error' => $error->getMessage()]
+		);
+	}//end logThrownGetter()
 
 	/**
 	 * One Mail entity's numeric id.
@@ -140,14 +150,7 @@ final class MailEntityValues {
 		$rows = $this->call(entity: $event, getter: ['getMessages', []]);
 
 		if (is_object($account) === false || is_object($mailbox) === false) {
-			// A Mail release that moved the event's shape arrives here, and so
-			// does a getter that threw. Both mean the run ends with no
-			// messages, which is indistinguishable from a quiet mailbox unless
-			// it is said out loud.
-			$this->logger->warning(
-				'Dossiq: a Mail synchronisation event could not be read',
-				['event' => get_class($event)]
-			);
+			$this->logUnreadableEvent(event: $event);
 			return null;
 		}
 
@@ -157,6 +160,26 @@ final class MailEntityValues {
 			'messages' => $this->eventMessages(rows: $rows),
 		];
 	}//end synchronisation()
+
+	/**
+	 * Say out loud that a synchronisation event could not be read.
+	 *
+	 * A Mail release that moved the event's shape arrives here, and so does a
+	 * getter that threw. Both mean the run ends with no messages, which is
+	 * indistinguishable from a quiet mailbox unless it is said out loud.
+	 *
+	 * @param object $event The dispatched event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function logUnreadableEvent(object $event): void {
+		$this->logger->warning(
+			'Dossiq: a Mail synchronisation event could not be read',
+			['event' => get_class($event)]
+		);
+	}//end logUnreadableEvent()
 
 	/**
 	 * Turn the event's message entities into the rows intake reads.
@@ -225,13 +248,26 @@ final class MailEntityValues {
 				continue;
 			}
 
-			$attachments[] = [
-				'name' => (string)($attachment['fileName'] ?? ($attachment['name'] ?? '')),
-				'mimeType' => (string)($attachment['mime'] ?? ($attachment['mimeType'] ?? '')),
-				'size' => (int)($attachment['size'] ?? 0),
-			];
+			$attachments[] = $this->attachmentRow(attachment: $attachment);
 		}
 
 		return $attachments;
 	}//end attachmentRows()
+
+	/**
+	 * One attachment Mail answered, as a row; Mail's older and newer key names both read.
+	 *
+	 * @param array<string, mixed> $attachment The attachment.
+	 *
+	 * @return array{name: string, mimeType: string, size: int} The row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function attachmentRow(array $attachment): array {
+		return [
+			'name' => (string)($attachment['fileName'] ?? ($attachment['name'] ?? '')),
+			'mimeType' => (string)($attachment['mime'] ?? ($attachment['mimeType'] ?? '')),
+			'size' => (int)($attachment['size'] ?? 0),
+		];
+	}//end attachmentRow()
 }//end class

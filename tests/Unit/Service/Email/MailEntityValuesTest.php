@@ -75,6 +75,7 @@ class MailEntityValuesTest extends TestCase {
 		self::assertSame(expected: 7, actual: $values->identifierOf(entity: $entity));
 		self::assertSame(expected: '', actual: $values->nameOf(entity: $entity));
 		self::assertSame(expected: 'none', actual: $values->call(entity: $entity, getter: ['getSubject', 'none']));
+		self::assertSame(expected: 'unnamed', actual: $values->call(entity: $entity, getter: ['getName', 'unnamed']));
 		self::assertSame(expected: 0, actual: $values->call(entity: $entity, getter: ['getUid', 0]));
 		self::assertSame(expected: [['debug', 'Dossiq: a Mail getter threw']], actual: $log->records);
 	}//end testAGetterFallsBackWhenItCannotAnswer()

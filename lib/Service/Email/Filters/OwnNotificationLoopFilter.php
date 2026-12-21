@@ -126,9 +126,7 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function senderVerdict(InboundMessage $message): FilterVerdict {
-		$ourAddress = strtolower(trim(
-			$this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', '')
-		));
+		$ourAddress = $this->ourAddress();
 		if ($ourAddress === '') {
 			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
@@ -143,4 +141,17 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 
 		return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 	}//end senderVerdict()
+
+	/**
+	 * This instance's own from-address, lower-cased, or '' when none is set.
+	 *
+	 * @return string The address.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function ourAddress(): string {
+		return strtolower(trim(
+			$this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', '')
+		));
+	}//end ourAddress()
 }//end class
