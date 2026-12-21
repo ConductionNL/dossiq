@@ -69,23 +69,17 @@ class AppointmentController extends Controller {
 	public function index(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['success' => false, 'error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->refuse(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		$caseId = (string)($this->request->getParam('caseId') ?? '');
 		if ($caseId === '') {
-			return new JSONResponse(
-				['success' => false, 'error' => 'caseId required'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return $this->refuse(error: 'caseId required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		// Appointment records carry the citizen's name, e-mail and phone.
 		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(
-				['success' => false, 'error' => 'Not authorized'],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->refuse(error: 'Not authorized', status: Http::STATUS_FORBIDDEN);
 		}
 
 		$appointments = $this->appointmentService->getAppointmentsForCase($caseId);
@@ -104,25 +98,36 @@ class AppointmentController extends Controller {
 	public function create(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['success' => false, 'error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->refuse(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		$caseId = $this->request->getParam('caseId');
 		if (empty($caseId) === true) {
-			return new JSONResponse(['success' => false, 'error' => 'caseId required'], Http::STATUS_BAD_REQUEST);
+			return $this->refuse(error: 'caseId required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		// Books onto an arbitrary case and stores citizen contact details.
 		if ($this->caseAccessGuard->allowsHandle(caseId: (string)$caseId, user: $user) === false) {
-			return new JSONResponse(
-				['success' => false, 'error' => 'Not authorized'],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->refuse(error: 'Not authorized', status: Http::STATUS_FORBIDDEN);
 		}
 
 		$result = $this->appointmentService->bookAppointment($caseId, $this->requestedBooking());
 		return new JSONResponse(['success' => true, 'appointment' => $result]);
 	}//end create()
+
+	/**
+	 * A refusal answer in the controller's `success: false` shape.
+	 *
+	 * @param string $error  The message.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function refuse(string $error, int $status): JSONResponse {
+		return new JSONResponse(['success' => false, 'error' => $error], $status);
+	}//end refuse()
 
 	/**
 	 * The booking the request asks for, with the default duration of 30 minutes.

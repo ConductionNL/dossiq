@@ -177,10 +177,7 @@ class CaseAssignmentController extends Controller {
 		}
 
 		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('You can only release a case you handle yourself.')],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->forbidden(message: $this->l10n->t('You can only release a case you handle yourself.'));
 		}
 
 		return $this->deprecated(
@@ -191,6 +188,17 @@ class CaseAssignmentController extends Controller {
 			action: 'release',
 		);
 	}//end release()
+
+	/**
+	 * A 403 answer carrying one message.
+	 *
+	 * @param string $message The translated refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forbidden(string $message): JSONResponse {
+		return new JSONResponse(['error' => $message], Http::STATUS_FORBIDDEN);
+	}//end forbidden()
 
 	/**
 	 * Marks a claim or release answer as deprecated in favour of the declared action.
