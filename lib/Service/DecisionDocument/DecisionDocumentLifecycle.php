@@ -191,14 +191,7 @@ class DecisionDocumentLifecycle {
 		$definition = $move->definition;
 		$document = $move->document;
 		$actor = $move->actor;
-		$problems = $this->validator->problems(definition: $definition, document: $document);
-		if ($problems !== []) {
-			throw new RefusedException(
-				rule: 'decision-document-invalid',
-				sentence: implode(' ', array_column($problems, 'message')),
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
+		$this->refuseWhenInvalid(definition: $definition, document: $document);
 
 		$changes = ['currentStatus' => 'approved', 'approvedBy' => $actor, 'approvedAt' => $move->moment->format(DateTimeInterface::ATOM)];
 		$act = $definition->actFor(document: $document);
@@ -237,6 +230,47 @@ class DecisionDocumentLifecycle {
 	}//end refuseAnUndeclaredAct()
 
 	/**
+	 * Refuse approving a document that fails the kind's validation.
+	 *
+	 * @param DecisionDocumentDefinition $definition The kind's definition.
+	 * @param array<string, mixed>       $document   The document.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 422 when the document has problems.
+	 */
+	private function refuseWhenInvalid(DecisionDocumentDefinition $definition, array $document): void {
+		$problems = $this->validator->problems(definition: $definition, document: $document);
+		if ($problems !== []) {
+			throw new RefusedException(
+				rule: 'decision-document-invalid',
+				sentence: implode(' ', array_column($problems, 'message')),
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+	}//end refuseWhenInvalid()
+
+	/**
+	 * Refuse signing a document that needs a signature and has none.
+	 *
+	 * @param DecisionDocumentDefinition $definition The kind's definition.
+	 * @param array<string, mixed>       $document   The document.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 422 when the kind is signed and the document has no signature.
+	 */
+	private static function refuseWhenUnsigned(DecisionDocumentDefinition $definition, array $document): void {
+		if ($definition->signed === true && empty($document['signature']) === true) {
+			throw new RefusedException(
+				rule: 'decision-document-unsigned',
+				sentence: 'The decision has no signature yet, so it cannot be marked as signed.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+	}//end refuseWhenUnsigned()
+
+	/**
 	 * Signing: the signature is present, and the document takes its number.
 	 *
 	 * @param DecisionDocumentMove $move The kind's definition, the document and the moment.
@@ -249,13 +283,7 @@ class DecisionDocumentLifecycle {
 		$definition = $move->definition;
 		$document = $move->document;
 		$moment = $move->moment;
-		if ($definition->signed === true && empty($document['signature']) === true) {
-			throw new RefusedException(
-				rule: 'decision-document-unsigned',
-				sentence: 'The decision has no signature yet, so it cannot be marked as signed.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
+		self::refuseWhenUnsigned(definition: $definition, document: $document);
 
 		$changes = ['currentStatus' => 'signed', 'signedAt' => $moment->format(DateTimeInterface::ATOM)];
 		if ($definition->series !== '' && trim((string)($document['reference'] ?? '')) === '') {
