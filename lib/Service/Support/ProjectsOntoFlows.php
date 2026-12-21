@@ -149,12 +149,7 @@ trait ProjectsOntoFlows {
 		try {
 			[$flow, $drafted] = $this->saveOrOpenDraft(flowService: $flowService, write: $write);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				$this->flowWriteFailureMessage(),
-				['app' => AppIdentity::APP_ID, 'marker' => $write['marker'], 'exception' => $e->getMessage()]
-			);
-
-			return ['outcome' => 'failed', 'marker' => $write['marker'], 'detail' => $e->getMessage()];
+			return $this->failedFlowRow(error: $e, marker: $write['marker']);
 		}
 
 		$detail = ('flow ' . (string)$flow->getUuid());
@@ -165,6 +160,23 @@ trait ProjectsOntoFlows {
 		return ['outcome' => $this->outcomeFor(uuid: $write['uuid']), 'marker' => $write['marker'], 'detail' => $detail];
 
 	}//end writeFlow()
+
+	/**
+	 * Log a flow that could not be written and report it as a failed row.
+	 *
+	 * @param Throwable $error  What went wrong.
+	 * @param string    $marker The provenance marker.
+	 *
+	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
+	 */
+	private function failedFlowRow(Throwable $error, string $marker): array {
+		$this->logger->error(
+			$this->flowWriteFailureMessage(),
+			['app' => AppIdentity::APP_ID, 'marker' => $marker, 'exception' => $error->getMessage()]
+		);
+
+		return ['outcome' => 'failed', 'marker' => $marker, 'detail' => $error->getMessage()];
+	}//end failedFlowRow()
 
 	/**
 	 * Save the flow, or write it to a new draft when its published version is immutable.
