@@ -292,15 +292,12 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 			schema: $this->schema(key: $schemaKey),
 			filters: [$field => $run->targetId]
 		);
-		$ids = [];
-		foreach ($dependents as $dependent) {
-			$id = $this->text(value: ($dependent['@self']['id'] ?? ($dependent['id'] ?? '')));
-			if ($id !== '') {
-				$ids[] = $id;
-			}
-		}
+		$ids = array_map(
+			fn(array $dependent): string => $this->text(value: ($dependent['@self']['id'] ?? ($dependent['id'] ?? ''))),
+			$dependents
+		);
 
-		return $ids;
+		return array_values(array_filter($ids, static fn(string $id): bool => $id !== ''));
 	}//end dependentIds()
 
 	/**

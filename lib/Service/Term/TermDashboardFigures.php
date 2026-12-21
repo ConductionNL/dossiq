@@ -313,17 +313,15 @@ class TermDashboardFigures {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');
 		$schema = (string)$this->settingsService->getConfigValue(MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA);
-		if ($objectService === null || $register === '' || $schema === '') {
+		if ($objectService === null || in_array('', [$register, $schema], true) === true) {
 			return null;
 		}
 
 		try {
-			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
+			return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: []);
 		} catch (\Throwable $e) {
-			$rows = [];
+			return [];
 		}
-
-		return $rows;
 	}//end accruingRows()
 
 	/**

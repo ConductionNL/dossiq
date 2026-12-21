@@ -161,15 +161,27 @@ class CaseTypeListColumns {
 		try {
 			$objectService->saveObject(object: $caseType, options: new ObjectSaveOptions(target: $target));
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Case type list columns: save failed',
-				['exception' => $e->getMessage(), 'caseType' => $caseTypeId]
-			);
+			$this->logSaveFailure(caseTypeId: $caseTypeId, error: $e);
 			return false;
 		}
 
 		return true;
 	}//end save()
+
+	/**
+	 * Log that the case type could not be saved.
+	 *
+	 * @param string    $caseTypeId The case type's id.
+	 * @param Throwable $error      Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logSaveFailure(string $caseTypeId, Throwable $error): void {
+		$this->logger->error(
+			'Case type list columns: save failed',
+			['exception' => $error->getMessage(), 'caseType' => $caseTypeId]
+		);
+	}//end logSaveFailure()
 
 	/**
 	 * The configured register and schema of the case types.
