@@ -1627,11 +1627,13 @@ MUST read and write as the system user, MUST leave every other value alone,
 and running it again MUST change nothing.
 
 #### Scenario: a result type saved by the retired editor
+@e2e exclude covered by tests/Unit/Repair/MapLegacyArchivalActionsTest.php::testLegacyValuesAreMappedAndTheRestIsLeftAlone (phpunit)
 - GIVEN a result type with archivalAction `destroy`
 - WHEN dossiq is upgraded
 - THEN its archivalAction reads `vernietigen`
 
 #### Scenario: a second upgrade
+@e2e exclude covered by tests/Unit/Repair/MapLegacyArchivalActionsTest.php::testASecondPassOverMappedRowsWritesNothing (phpunit)
 - GIVEN every legacy value has been mapped
 - WHEN the step runs again
 - THEN nothing is written
@@ -2892,6 +2894,7 @@ who opted out; besluit and statutory templates SHALL.
 - **THEN** only the acknowledgement of receipt goes out, not the template beside it
 
 #### Scenario: The shipped templates say what kind of mail they are
+@e2e exclude covered by tests/Unit/Settings/EmailTemplateFragmentTest.php::testSeedObjectsDeclareTheirMessageCategory, tests/Unit/Service/CaseEmailServiceTest.php::testATemplateMarkedBesluitIsSentToAnOptedOutRecipient and tests/Unit/Service/OptOutGateTest.php::testAnAbsentClassStillSendsABesluit (phpunit)
 
 - **GIVEN** the shipped templates Ontvangstbevestiging, Informatieverzoek and Besluit
 - **THEN** Ontvangstbevestiging and Informatieverzoek are of message category statutory and Besluit of besluit

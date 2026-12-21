@@ -37,6 +37,7 @@ document can be linked to multiple cases while its file lives in one case's fold
 - **AND** case B's Files tab MUST show the document as a linked row naming case A
 
 #### Scenario: REQ-ZAK-001c Unlink preserves informatieobject
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DossierRecordsTest.php::testUnlinkingFromOneCaseKeepsTheDocumentAndTheOtherJoin (phpunit)
 - **GIVEN** an `informatieobject` joined to cases A and B, its file in A's folder
 - **WHEN** the join to B is deleted
 - **THEN** the `informatieobject`, its file and the join to A MUST be unchanged
