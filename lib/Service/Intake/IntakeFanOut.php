@@ -382,15 +382,13 @@ class IntakeFanOut implements IntakeFanOutInterface {
 		$register = $this->settingsService->getConfigValue(key: 'register');
 		$schema = $this->settingsService->getConfigValue(key: 'case_schema');
 		foreach ($created as $case) {
-			$siblings = array_values(array_diff(array_column($created, 'title'), [$case['title']]));
-			$note = (new RoutingNote())->intakeSplit(submission: $run->submissionId, siblings: $siblings, failed: $failed);
 			try {
 				$this->patchObjectAsArray(
 					objectService: $objectService,
 					register: $register,
 					schema: $schema,
 					id: (string)$case['id'],
-					changes: ['routingNote' => $note]
+					changes: ['routingNote' => self::splitNote(run: $run, title: (string)$case['title'])]
 				);
 			} catch (Throwable $e) {
 				$this->logger->warning(
@@ -400,6 +398,22 @@ class IntakeFanOut implements IntakeFanOutInterface {
 			}
 		}
 	}//end noteRouting()
+
+	/**
+	 * The routing note of one case of a split submission: the other cases it became and what failed.
+	 *
+	 * @param FanOutRun $run   The fan-out run.
+	 * @param string    $title The case's title.
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private static function splitNote(FanOutRun $run, string $title): array {
+		$siblings = array_values(array_diff(array_column($run->created, 'title'), [$title]));
+
+		return (new RoutingNote())->intakeSplit(submission: $run->submissionId, siblings: $siblings, failed: $run->failed);
+	}//end splitNote()
 
 	/**
 	 * Why one destination failed, in a sentence a handler can read.
