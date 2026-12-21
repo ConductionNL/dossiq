@@ -139,6 +139,7 @@ knows no procedure and no case type.
 - **AND** `between()` for the same two moments MUST answer 3
 
 #### Scenario: A new ad hoc day count is refused
+@e2e exclude covered by tests/Unit/Architecture/DayCountIsTheOnlyDiffTest.php::testOnlyDayCountCallsDiffUnlessAllowlisted and tests/Unit/Architecture/DayCountIsTheOnlyDiffTest.php::testTheScanSeesACallAndIgnoresAComment (phpunit)
 
 - **GIVEN** a file under `lib/` that calls `->diff(` and is not on the allowlist
 - **WHEN** the structural test runs

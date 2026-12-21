@@ -17,6 +17,7 @@ component, because a component reached through the in-app router bypasses the
 server-side access checks the settings framework applies (ADR-004).
 
 #### Scenario: The in-app settings page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheInAppSettingsPageIsGone (phpunit)
 
 - **GIVEN** the manifest
 - **THEN** no page declares route `/settings` with the administration component in a slot
