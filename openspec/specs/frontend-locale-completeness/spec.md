@@ -63,6 +63,7 @@ them in Dutch.
 - **AND** the first panel SHALL be headed "Kerngegevens van de zaak"
 
 #### Scenario: The dashboard captions are Dutch
+@e2e exclude a translated declaration read; covered by tests/vitest/dutchCopyOnTheCasePage.spec.js ('says in Dutch how many tasks are due today', 'says in Dutch what the SLA share counts') (vitest)
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open the Dashboard
@@ -75,6 +76,7 @@ SHALL show the translated sentence for that code and not the server's English
 `error`.
 
 #### Scenario: A failed gesture reads Dutch
+@e2e exclude a server failure no browser run can force; covered by tests/vitest/dutchCopyOnTheCasePage.spec.js ('reads its code, not the English error beside it') (vitest)
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** a pause, resume or extend fails on the server with `change_failed`
