@@ -266,17 +266,13 @@ class CapacityGuard implements GuardEvaluatorInterface {
 			return null;
 		}
 
+		// The status is a BARE key. The objects endpoint reads a bare property
+		// name and answers the empty set for a `filter[...]` one, with no error
+		// either way (openregister#3611) — and an empty set here reads as "the
+		// status is free".
 		return $this->findRows(
 			objectService: $objectService,
-			filters: [
-				'register' => $register,
-				'schema' => $schema,
-				// A BARE key. The objects endpoint reads a bare property
-				// name and answers the empty set for a `filter[...]`
-				// one, with no error either way (openregister#3611) —
-				// and an empty set here reads as "the status is free".
-				'status' => $statusTypeId,
-			]
+			filters: ['register' => $register, 'schema' => $schema, 'status' => $statusTypeId]
 		);
 	}//end casesIn()
 
