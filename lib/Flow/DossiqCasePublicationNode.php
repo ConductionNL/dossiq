@@ -132,11 +132,11 @@ class DossiqCasePublicationNode implements ICallFlowNode {
 			throw new UnexpectedValueException($this->l10n->t('Only a signed-in handler can publish a decision.'));
 		}
 
-		$act        = (string)$call->config['act'];
 		$decisionId = (string)(((array)($call->context['inputs'] ?? []))['decisionId'] ?? '');
+		$step       = ['act' => (string)$call->config['act'], 'user' => $user, 'decisionId' => $decisionId];
 		$out        = [];
 		foreach ($call->items as $item) {
-			$out[] = $this->published(item: $item, act: $act, user: $user, decisionId: $decisionId);
+			$out[] = $this->published(item: $item, step: $step);
 		}
 
 		return $out;
@@ -145,16 +145,15 @@ class DossiqCasePublicationNode implements ICallFlowNode {
 	/**
 	 * Publishes or withdraws one item's decision and returns the item with the answer.
 	 *
-	 * @param array<string, mixed> $item       The flow item (its `json` is the case).
-	 * @param string               $act        publish or withdraw.
-	 * @param IUser                $user       The signed-in handler.
-	 * @param string               $decisionId The decision to act on.
+	 * @param array<string, mixed>                           $item The flow item (its `json` is the case).
+	 * @param array{act: string, user: IUser, decisionId: string} $step The act (publish or withdraw), the signed-in handler and the decision.
 	 *
 	 * @return array<string, mixed> The item with the answer under `publication`.
 	 *
 	 * @throws UnexpectedValueException When the item has no case id or the publication could not be changed.
 	 */
-	private function published(array $item, string $act, IUser $user, string $decisionId): array {
+	private function published(array $item, array $step): array {
+		['act' => $act, 'user' => $user, 'decisionId' => $decisionId] = $step;
 		$case     = (array)($item['json'] ?? []);
 		$caseId   = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
 		$response = match ($act) {

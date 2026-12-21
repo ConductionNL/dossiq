@@ -130,7 +130,7 @@ class DossiqCaseApprovalNode implements ICallFlowNode {
 		$out = [];
 		foreach ($call->items as $item) {
 			$case   = (array)($item['json'] ?? []);
-			$answer = $this->answer(case: $case, act: $act, userId: $user->getUID());
+			$answer = $this->answer(case: $case, request: ['act' => $act, 'userId' => $user->getUID()]);
 			$item['json'] = array_merge($case, ['approval' => $answer]);
 			$out[]        = $item;
 		}
@@ -141,18 +141,17 @@ class DossiqCaseApprovalNode implements ICallFlowNode {
 	/**
 	 * Raises one approval request, turning a refusal into the step's failure.
 	 *
-	 * @param array<string, mixed> $case   The item's case.
-	 * @param string               $act    The act to approve.
-	 * @param string               $userId The signed-in user.
+	 * @param array<string, mixed>              $case    The item's case.
+	 * @param array{act: string, userId: string} $request The act to approve, and the signed-in user.
 	 *
 	 * @return array<string, mixed> The recorded link.
 	 *
 	 * @throws UnexpectedValueException When the case has no id or the request is refused.
 	 */
-	private function answer(array $case, string $act, string $userId): array {
+	private function answer(array $case, array $request): array {
 		$caseId = (new FlowItemCaseId(l10n: $this->l10n))->caseIdOf(case: $case);
 		try {
-			return $this->approvals->raise(caseId: $caseId, act: $act, userId: $userId);
+			return $this->approvals->raise(...$request, caseId: $caseId);
 		} catch (RefusedException $e) {
 			throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
 		}
