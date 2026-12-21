@@ -177,8 +177,6 @@ class CollectionCaseLinks {
 	 * @return void
 	 */
 	private function writeCaseObjects(CollectionLink $link): void {
-		$objectService = $link->objectService;
-		$register = $link->register;
 		$schema = $this->settingsService->getConfigValue('case_object_schema');
 		foreach ((array)($link->collection['items'] ?? []) as $item) {
 			$publication = $this->publicationOf(item: $item);
@@ -186,26 +184,41 @@ class CollectionCaseLinks {
 				continue;
 			}
 
-			$object = $this->caseObjectFor(link: $link, item: $item);
-
-			try {
-				$this->runAsSystemIfAvailable(
-					objectService: $objectService,
-					operation: fn (): mixed => $objectService->saveObject(
-						object: $object,
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-						_rbac: false,
-						_multitenancy: false
-					)
-				);
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'CollectionCaseLinks: a collection item could not be linked to the case',
-					['case' => $link->caseId, 'publication' => $publication, 'error' => $e->getMessage()]
-				);
-			}
-		}//end foreach
+			$this->saveCaseObject(link: $link, object: $this->caseObjectFor(link: $link, item: $item), schema: $schema, publication: $publication);
+		}
 	}//end writeCaseObjects()
+
+	/**
+	 * Store one case object as the system; a failure is logged and the other
+	 * items still go in.
+	 *
+	 * @param CollectionLink       $link        The collection being linked.
+	 * @param array<string, mixed> $object      The case object.
+	 * @param string               $schema      The case object schema.
+	 * @param string               $publication The publication it names, for the log.
+	 *
+	 * @return void
+	 */
+	private function saveCaseObject(CollectionLink $link, array $object, string $schema, string $publication): void {
+		$objectService = $link->objectService;
+		$register = $link->register;
+		try {
+			$this->runAsSystemIfAvailable(
+				objectService: $objectService,
+				operation: fn (): mixed => $objectService->saveObject(
+					object: $object,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+					_rbac: false,
+					_multitenancy: false
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'CollectionCaseLinks: a collection item could not be linked to the case',
+				['case' => $link->caseId, 'publication' => $publication, 'error' => $e->getMessage()]
+			);
+		}
+	}//end saveCaseObject()
 
 	/**
 	 * The publication a collection item names, or '' for an item that is not one.
