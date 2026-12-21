@@ -121,6 +121,7 @@ class CaseEndingActs {
 			results: $results,
 			statuses: $statuses,
 			rows: new StatusRows(text: $text),
+			moves: $moves,
 		);
 	}//end __construct()
 
@@ -516,7 +517,7 @@ class CaseEndingActs {
 		$case = $this->endableCase(act: $act, request: $request);
 
 		$ending = ['act' => $act] + $request + $this->landings->resolve(case: $case, request: $request);
-		$this->writeEnding(case: $this->endedCase(case: $case, ending: $ending), ending: $ending, before: $case);
+		$this->writeEnding(ending: $ending, states: ['ended' => $this->endedCase(case: $case, ending: $ending), 'before' => $case]);
 
 		$this->logger->info(
 			'CaseEndingActs: case ended',
@@ -640,70 +641,53 @@ class CaseEndingActs {
 	 * A refused off-edge move puts the case back as it was before the ending
 	 * was saved, so the refusal leaves no result, end date or ending behind.
 	 *
-	 * @param array<string, mixed> $case   The ended case.
 	 * @param array<string, mixed> $ending The act, its request and its landing.
-	 * @param array<string, mixed> $before The case as loaded, before the ending.
+	 * @param array<string, mixed> $states The `ended` case and the case as loaded `before` the ending.
 	 *
 	 * @return void
 	 *
 	 * @spec exclude one step of end(), which carries the requirement
 	 */
-	private function writeEnding(array $case, array $ending, array $before): void {
-		if ($this->moves !== null && $ending['from'] === '') {
-			// Under the edges a status is only reached along an edge, and a
-			// case with no status stands on none, so OpenRegister would stop
-			// the save with a raw hook refusal. Say what is wrong instead.
-			throw new RefusedException(
-				rule: 'case-has-no-status',
-				sentence: 'This case has no status yet, so it cannot be ended. Give it its first status first.',
-				status: RefusedException::STATUS_REFUSED,
-			);
-		}
-
-		// Under the edges lifecycle a save may only follow an edge, and an
-		// ending may skip phases, so the ending is saved with the status
-		// unchanged and the status moves off the edges (design D-6 of
-		// case-status-on-the-openregister-edges-lifecycle), as a reopen does.
-		$offTheEdges = ($this->moves !== null && $ending['from'] !== '' && $ending['from'] !== $ending['status']);
-		if ($offTheEdges === true) {
-			$case['status'] = $ending['from'];
-		}
+	private function writeEnding(array $ending, array $states): void {
+		$this->landings->write()->refuseWithoutStatus(ending: $ending);
 
 		$case = $this->journal->append(
-			case: $case,
-			entry: [
-				'type' => $ending['act'],
-				'reason' => $ending['reason'],
-				'resultType' => $ending['resultTypeId'],
-				'skippedPhases' => $ending['skippedPhases'],
-				'besluit' => ($ending['act'] === 'finish'),
-			],
+			case: $this->landings->write()->heldStatus(case: $states['ended'], ending: $ending),
+			entry: $this->landings->write()->journalEntry(ending: $ending),
 		);
 		$this->store->saveCase(case: $case);
-		if ($offTheEdges === true) {
-			$moved = false;
-			try {
-				$this->moves->moveOffTheEdges(caseId: $ending['caseId'], toStatus: $ending['status'], reason: ucfirst($ending['act']).': '.$ending['reason']);
-				$moved = true;
-			} finally {
-				// A refused move puts the case back; the refusal still reaches the caller.
-				if ($moved === false) {
-					$this->putBack(caseId: $ending['caseId'], written: $case, before: $before);
-				}
-			}
-		}
-
+		$this->moveOffTheEdges(ending: $ending, states: ['written' => $case, 'before' => $states['before']]);
 		$this->store->writeStatusRecord(
-			move: [
-				'caseId' => $ending['caseId'],
-				'toStatus' => $ending['status'],
-				'fromStatus' => $ending['from'],
-				'label' => ucfirst($ending['act']),
-				'comment' => $ending['reason'],
-			],
+			move: $this->landings->write()->statusMove(ending: $ending),
 			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 		);
 	}//end writeEnding()
+
+	/**
+	 * Move the status off the edges after the save; a refused move puts the case back.
+	 *
+	 * @param array<string, mixed> $ending The act, its request and its landing.
+	 * @param array<string, mixed> $states The case as `written` by the ending and as loaded `before` it.
+	 *
+	 * @return void
+	 */
+	private function moveOffTheEdges(array $ending, array $states): void {
+		if ($this->moves === null || $this->landings->write()->offTheEdges(ending: $ending) === false) {
+			return;
+		}
+
+		$moved = false;
+		try {
+			$reason = (ucfirst($ending['act']).': '.$ending['reason']);
+			$this->moves->moveOffTheEdges(caseId: $ending['caseId'], toStatus: $ending['status'], reason: $reason);
+			$moved = true;
+		} finally {
+			// A refused move puts the case back; the refusal still reaches the caller.
+			if ($moved === false) {
+				$this->putBack(caseId: $ending['caseId'], written: $states['written'], before: $states['before']);
+			}
+		}
+	}//end moveOffTheEdges()
 
 	/**
 	 * Undo the ending save after a refused move: only the fields it wrote go back.

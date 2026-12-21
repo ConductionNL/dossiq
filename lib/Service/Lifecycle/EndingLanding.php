@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 
@@ -40,11 +41,19 @@ use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 final class EndingLanding {
 
 	/**
+	 * What an ending writes on the case.
+	 *
+	 * @var EndingWrite
+	 */
+	private readonly EndingWrite $write;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CaseResultWriter $results  Resolves the closing result.
 	 * @param StatusTypeLookup $statuses The case type's statuses, with their flags.
 	 * @param StatusRows       $rows     Reads status rows: their ids, which are final, and their process order.
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves the status off the case's edges; without it nothing is under the edges lifecycle.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -52,8 +61,21 @@ final class EndingLanding {
 		private readonly CaseResultWriter $results,
 		private readonly StatusTypeLookup $statuses,
 		private readonly StatusRows $rows,
+		?OpenRegisterCaseMovesInterface $moves = null,
 	) {
+		$this->write = new EndingWrite(underEdges: ($moves !== null));
 	}//end __construct()
+
+	/**
+	 * What an ending writes on the case: its status, journal entry and status record.
+	 *
+	 * @return EndingWrite
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function write(): EndingWrite {
+		return $this->write;
+	}//end write()
 
 	/**
 	 * Where the case lands: its terminal status, its result, its end date and the phases it skips.
