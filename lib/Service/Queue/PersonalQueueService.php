@@ -228,20 +228,31 @@ class PersonalQueueService implements PersonalQueueServiceInterface {
 
 		foreach ($items as $item) {
 			$key = $this->groupKeyOf(item: $item, groupBy: $groupBy);
-			if (isset($groups[$key]) === false) {
-				$groups[$key] = [
-					'key' => $key,
-					'label' => ($closings[$key]['label'] ?? $key),
-					'closesWhen' => ($closings[$key]['closesWhen'] ?? ''),
-					'items' => [],
-				];
-			}
-
+			$groups[$key] = ($groups[$key] ?? self::emptyGroup(key: $key, closings: $closings));
 			$groups[$key]['items'][] = $item;
 		}
 
 		return array_values($groups);
 	}//end group()
+
+	/**
+	 * A group with no items yet, labelled by its source's closing condition when known.
+	 *
+	 * @param string                               $key      The group key.
+	 * @param array<string, array<string, string>> $closings Source name to its label and closing sentence.
+	 *
+	 * @return array<string, mixed> The group.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private static function emptyGroup(string $key, array $closings): array {
+		return [
+			'key' => $key,
+			'label' => ($closings[$key]['label'] ?? $key),
+			'closesWhen' => ($closings[$key]['closesWhen'] ?? ''),
+			'items' => [],
+		];
+	}//end emptyGroup()
 
 	/**
 	 * Which group one item lands in.
