@@ -26,6 +26,7 @@ through dossiq's routes or the OpenRegister API.
 - **THEN** the list SHALL hold none of X's assessments and the read SHALL be refused
 
 #### Scenario: The block reaches the instance
+@e2e exclude covered by tests/Unit/Settings/CaseTypePrivateRecordsTest.php::testNoListedRecordIsReadableByAllUsers and tests/Unit/Settings/CaseTypePrivateRecordsTest.php::testEveryPrivateRecordSchemaIsPrivateAndDeclaresNoHierarchy over the merged register the instance imports (phpunit)
 - **GIVEN** an instance upgraded to this change
 - **WHEN** the `wooDocumentAssessment` schema is read through the OpenRegister API
 - **THEN** its `authorization` SHALL carry `scope` `private`

@@ -120,6 +120,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 - **AND** the `version: 1` object MUST still exist with unchanged content
 
 #### Scenario: Default Dutch templates are seeded per case type
+@e2e exclude covered by tests/Unit/Settings/EmailTemplateFragmentTest.php::testSeedObjectsAreWellFormed (phpunit)
 
 - **GIVEN** a newly created case type with no custom templates
 - **WHEN** the admin views the templates tab

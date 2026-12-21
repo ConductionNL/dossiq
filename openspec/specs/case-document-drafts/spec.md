@@ -30,6 +30,7 @@ A value missing from a field's `values` map, or an empty `required` field, SHALL
 before filinq is asked, with the reason.
 
 #### Scenario: Rows are numbered stably
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDraftDataTest.php::testRowsAreNumberedStably (phpunit)
 - **GIVEN** three related records
 - **WHEN** the data is built twice
 - **THEN** each record SHALL carry the same number both times, in `sortBy` order

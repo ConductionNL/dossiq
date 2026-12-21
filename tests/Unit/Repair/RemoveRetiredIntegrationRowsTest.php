@@ -225,4 +225,38 @@ class RemoveRetiredIntegrationRowsTest extends TestCase {
 
 		$step->run(output: $output);
 	}//end testWithoutOpenRegisterTheKeyStays()
+
+	/**
+	 * A fresh install imports no connection-status schema of dossiq's own, and no
+	 * code but this repair step names the config key that pointed at one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-old-integration-schema-is-gone-and-its-rows-with-it-req-admin-028
+	 */
+	public function testAFreshInstallShipsNoIntegrationSchema(): void {
+		$root = dirname(__DIR__, 3);
+		$files = array_merge([$root . '/lib/Settings/dossiq_register.json'], (glob($root . '/lib/Settings/register.d/*.json') ?: []));
+		$schemas = [];
+		foreach ($files as $file) {
+			$register = json_decode((string)file_get_contents($file), true);
+			foreach (($register['components']['schemas'] ?? []) as $key => $schema) {
+				$schemas[] = strtolower((string)$key);
+				$schemas[] = strtolower((string)($schema['slug'] ?? ''));
+			}
+		}
+
+		$this->assertContains(needle: 'casetype', haystack: $schemas, message: 'The scan must read the shipped schemas.');
+		$this->assertSame(expected: [], actual: array_values(array_filter($schemas, static fn (string $slug): bool => in_array($slug, ['integration', 'integrations'], true))));
+
+		$naming = [];
+		$code = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/lib', \FilesystemIterator::SKIP_DOTS));
+		foreach ($code as $file) {
+			if ($file->getExtension() === 'php' && str_contains((string)file_get_contents($file->getPathname()), RemoveRetiredIntegrationRows::SCHEMA_KEY) === true) {
+				$naming[] = substr($file->getPathname(), strlen($root) + 1);
+			}
+		}
+
+		$this->assertSame(expected: ['lib/Repair/RemoveRetiredIntegrationRows.php'], actual: $naming);
+	}//end testAFreshInstallShipsNoIntegrationSchema()
 }//end class

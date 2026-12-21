@@ -127,6 +127,7 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 - **THEN** the audit entry MUST NOT contain `actedOnBehalfOf`
 
 #### Scenario: All actions under a substitution are queryable
+@e2e exclude covered by tests/Unit/Service/SubstitutionAuditServiceTest.php::testGetActionsForSubstitution (phpunit)
 
 - **GIVEN** a substitution that was active during July
 - **WHEN** a coordinator opens that substitution's detail view
@@ -221,6 +222,7 @@ typed dates in force.
 - **THEN** the substitution SHALL be active
 
 #### Scenario: No humaniq, no change
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testWithoutHumaniqTypedDatesRule (phpunit)
 
 - **GIVEN** humaniq is not installed
 - **WHEN** the resolver runs

@@ -46,6 +46,7 @@ This sentence used to require the opposite: `caseProperty` rows written AFTER th
 The case type's questions SHALL follow a heading of their own across the form, "Details of the <case type>" ("Gegevens van het <zaaktype>"), with the line "These fields come from the case type. Another case type asks other fields." under it, as the board DqNieuweZaak draws them; choosing another case type SHALL rename the heading (dossiq#5326).
 
 #### Scenario: The case type's questions have their own heading
+@e2e exclude covered by tests/Unit/Settings/CaseFormStatusPickerTest.php::testTheCaseTypesQuestionsOpenASectionNamedAfterIt (phpunit)
 
 - **GIVEN** a handler has opened the New case dialog
 - **WHEN** they choose the case type Woo-verzoek
@@ -111,6 +112,7 @@ Only an EMPTY target SHALL be written, so a value the person typed survives both
 - **AND** the fields they left empty SHALL still take the case type's answers
 
 #### Scenario: The case type's term fills the planned end date
+@e2e exclude covered by tests/Unit/Settings/CaseFormStatusPickerTest.php::testTheChosenCaseTypePlansTheEndOnItsTerm (phpunit)
 
 - **GIVEN** a handler has opened the New case dialog on 8 December 2026 and left Planned end date empty
 - **WHEN** they choose the case type Woo-verzoek, whose `processingDeadline` is P28D

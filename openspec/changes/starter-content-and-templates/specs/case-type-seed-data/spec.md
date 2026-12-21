@@ -17,6 +17,7 @@ a declared switch that no reader reads.
 - **AND** no other configuration SHALL need changing
 
 #### Scenario: a switch nothing reads cannot be published
+@e2e exclude covered by tests/Unit/Service/CaseTypePublishValidationTest.php::testASwitchNothingReadsCannotBePublished (phpunit)
 
 - **GIVEN** a case type carrying a handling switch with no reader
 - **WHEN** it is published
@@ -24,6 +25,7 @@ a declared switch that no reader reads.
 - **AND** the refusal SHALL name the switch
 
 #### Scenario: the intake screen follows the case type
+@e2e exclude covered by tests/Unit/Service/CaseTypeHandlingSwitchesTest.php::testTheIntakeScreenFollowsTheCaseType (phpunit)
 @e2e tests/e2e/starter-content-and-templates.spec.ts
 
 - **GIVEN** two case types naming different intake screens
@@ -48,6 +50,7 @@ accepted.
 - **AND** it SHALL name the set and version it came from
 
 #### Scenario: an upgrade does not overwrite a local change
+@e2e exclude covered by tests/Unit/Service/SeedDataOriginTest.php::testAnUpgradeDoesNotOverwriteALocalChange (phpunit)
 
 - **GIVEN** a shipped case type changed locally
 - **WHEN** a newer version of the shipped set is installed
@@ -55,6 +58,7 @@ accepted.
 - **AND** the newer version SHALL be offered for adoption
 
 #### Scenario: an untouched shipped object takes the new version
+@e2e exclude covered by tests/Unit/Service/SeedDataOriginTest.php::testAnUntouchedObjectTakesTheNewerVersion (phpunit)
 @e2e tests/e2e/starter-content-and-templates.spec.ts
 
 - **GIVEN** a shipped case type nobody edited
@@ -78,12 +82,14 @@ no grant has been made against a role in it.
 - **AND** no role in it SHALL yet hold a grant
 
 #### Scenario: adoption is undone while nothing uses it
+@e2e exclude covered by tests/Unit/Service/MunicipalRoleSetTest.php::testAdoptionIsUndoneWhileNothingUsesIt (phpunit)
 
 - **GIVEN** an adopted role set with no grants against it
 - **WHEN** the administrator undoes the adoption
 - **THEN** the roles SHALL be dormant again
 
 #### Scenario: adoption is not undone once a grant exists
+@e2e exclude covered by tests/Unit/Service/MunicipalRoleSetTest.php::testAdoptionIsNotUndoneOnceAGrantExists (phpunit)
 
 - **GIVEN** an adopted role set with one grant against a role
 - **WHEN** the administrator tries to undo the adoption
@@ -114,6 +120,7 @@ and restoring SHALL each be recorded with who did it and when.
 - **THEN** the case SHALL close normally
 
 #### Scenario: a retired case type comes back
+@e2e exclude covered by tests/Unit/Service/CaseTypeRetirementServiceTest.php::testARetiredCaseTypeComesBack (phpunit)
 
 - **GIVEN** a retired case type
 - **WHEN** an administrator restores it
@@ -138,6 +145,7 @@ success.
 - **AND** the copy SHALL be a draft
 
 #### Scenario: a whole domain is stood up from another
+@e2e exclude covered by tests/Unit/Service/DomainCopyServiceTest.php::testAWholeDomainIsStoodUpFromAnother (phpunit)
 @e2e tests/e2e/starter-content-and-templates.spec.ts
 
 - **GIVEN** a configured domain
@@ -145,6 +153,7 @@ success.
 - **THEN** the new domain SHALL carry its case types, role types, templates and code lists
 
 #### Scenario: a copy that dropped something says so
+@e2e exclude covered by tests/Unit/Service/DomainCopyServiceTest.php::testACopyThatDroppedSomethingSaysSo (phpunit)
 
 - **GIVEN** a case type referencing a template the copy cannot reach
 - **WHEN** it is copied

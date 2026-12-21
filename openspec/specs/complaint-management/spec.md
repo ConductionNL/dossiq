@@ -293,6 +293,7 @@ be filed leaves the duty met, because it went out. Text until Filinq renders let
 - **AND** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 3 dec per e-mail; de brief staat in Documenten"
 
 #### Scenario: The letter could not be filed
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testALetterThatCannotBeFiledLeavesTheDutyMet (phpunit)
 - **GIVEN** an acknowledgement that went out while the case folder could not be written
 - **WHEN** the duty is recorded
 - **THEN** it reads met, names no document, and the row reads as before
