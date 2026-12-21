@@ -108,10 +108,7 @@ class FreeFormMove {
 		$case = $this->caseForAdmin(caseId: $caseId, userId: $userId);
 		$this->assertHandSettable(case: $case, toStatusId: $toStatusId);
 
-		$move = array_replace(
-			self::MOVE,
-			['fromStatus' => (string)($case['status'] ?? ''), 'toStatus' => $toStatusId, 'comment' => $comment, 'actor' => $userId],
-		);
+		$move = self::moveOf(case: $case, toStatusId: $toStatusId, comment: $comment, userId: $userId);
 
 		// Under the edges lifecycle no save may move the status off the edges,
 		// so the stamped fields are saved with the status unchanged, and the
@@ -126,6 +123,23 @@ class FreeFormMove {
 		);
 		return $this->moveAndRecord(caseId: $caseId, move: $move, ending: ['written' => $written, 'before' => $case]);
 	}//end execute()
+
+	/**
+	 * The free-form move as it is recorded.
+	 *
+	 * @param array<string, mixed> $case       The case as loaded.
+	 * @param string               $toStatusId Target status id.
+	 * @param string|null          $comment    The administrator's comment.
+	 * @param string               $userId     The acting administrator.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function moveOf(array $case, string $toStatusId, ?string $comment, string $userId): array {
+		return array_replace(
+			self::MOVE,
+			['fromStatus' => (string)($case['status'] ?? ''), 'toStatus' => $toStatusId, 'comment' => $comment, 'actor' => $userId],
+		);
+	}//end moveOf()
 
 	/**
 	 * Move the case off the edges and record the move once.
@@ -210,15 +224,26 @@ class FreeFormMove {
 			return;
 		}
 
+		$this->removeResult(resultId: $resultId);
+	}//end putBack()
+
+	/**
+	 * Remove the result a refused close wrote; a failure is logged, the refusal is what the caller hears.
+	 *
+	 * @param string $resultId The result object's id.
+	 *
+	 * @return void
+	 */
+	private function removeResult(string $resultId): void {
 		try {
-			$this->results->remove(resultId: $resultId);
+			$this->results?->remove(resultId: $resultId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: a result a refused free-form close wrote could not be removed',
 				['result' => $resultId, 'exception' => $e->getMessage()]
 			);
 		}
-	}//end putBack()
+	}//end removeResult()
 
 	/**
 	 * The stored case with every field the save changed given back.

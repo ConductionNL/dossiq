@@ -368,6 +368,19 @@ class CaseMoveLedger {
 		}
 
 		$record['dispatchedActions'] = $dispatched;
+
+		return $this->persisted(record: $record, statusRecordId: $statusRecordId);
+	}//end writeBack()
+
+	/**
+	 * Store the record; a failure is logged and the record is answered as it stood.
+	 *
+	 * @param array<string, mixed> $record         The status record with its result rows.
+	 * @param string               $statusRecordId The record's id, for the log.
+	 *
+	 * @return array<string, mixed> The record, updated when it could be.
+	 */
+	private function persisted(array $record, string $statusRecordId): array {
 		try {
 			return $this->store->updateStatusRecord(record: $record);
 		} catch (\Throwable $e) {
@@ -378,7 +391,7 @@ class CaseMoveLedger {
 		}
 
 		return $record;
-	}//end writeBack()
+	}//end persisted()
 
 	/**
 	 * The status records of a case, unsorted, or null when they cannot be read.

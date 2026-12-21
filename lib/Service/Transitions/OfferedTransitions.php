@@ -118,11 +118,7 @@ class OfferedTransitions {
 	 */
 	private function sortTransition(array $transition, array $asked): ?array {
 		$caseRow = $asked['case'];
-		$eval = $this->guardRegistry->evaluateAll(
-			guards: $this->guardsFor(transition: $transition),
-			case: $caseRow,
-			userId: $asked['userId'],
-		);
+		$eval = $this->evaluated(transition: $transition, asked: $asked);
 
 		// Drop transitions whose role guard hides them silently.
 		if ($this->specReader->isRoleHidden(evalResults: $eval) === true) {
@@ -141,6 +137,22 @@ class OfferedTransitions {
 
 		return ['transitions', $this->offeredEntry(transition: $transition, evaluated: ['eval' => $eval, 'case' => $caseRow])];
 	}//end sortTransition()
+
+	/**
+	 * The guard results of one transition for the case and the acting user.
+	 *
+	 * @param array<string, mixed> $transition The transition.
+	 * @param array<string, mixed> $asked      The case (`case`) and the acting user (`userId`).
+	 *
+	 * @return array<int, array{type: string, passed: bool, failureMessage: ?string, details?: array<string, mixed>}>
+	 */
+	private function evaluated(array $transition, array $asked): array {
+		return $this->guardRegistry->evaluateAll(
+			guards: $this->guardsFor(transition: $transition),
+			case: $asked['case'],
+			userId: $asked['userId'],
+		);
+	}//end evaluated()
 
 	/**
 	 * A withheld transition with the reasons it is withheld.

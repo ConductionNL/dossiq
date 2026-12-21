@@ -127,11 +127,9 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 		// The engine, not a register schema. Its own reachability check
 		// names the reason, including the namespace-rename case a
 		// duck-typed lookup would otherwise hide.
-		$unavailable = $this->engineTasks->unavailableReason();
-		if ($unavailable !== '') {
-			$this->logger->error('CreateTaskHandler: the task engine is unavailable', ['reason' => $unavailable]);
-
-			return new ActionResult(succeeded: false, error: 'storage_unavailable');
+		$refused = $this->engineRefusal();
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$caseId = $this->assignees->caseId(case: $action->case);
@@ -147,6 +145,22 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 
 		return $this->mirror(action: $action, task: $task);
 	}//end create()
+
+	/**
+	 * The refusal when the task engine is unavailable, logged with its reason; null when it is reachable.
+	 *
+	 * @return ActionResult|null
+	 */
+	private function engineRefusal(): ?ActionResult {
+		$unavailable = $this->engineTasks->unavailableReason();
+		if ($unavailable === '') {
+			return null;
+		}
+
+		$this->logger->error('CreateTaskHandler: the task engine is unavailable', ['reason' => $unavailable]);
+
+		return new ActionResult(succeeded: false, error: 'storage_unavailable');
+	}//end engineRefusal()
 
 	/**
 	 * The task the action declares, on its case.
