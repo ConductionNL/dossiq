@@ -233,10 +233,7 @@ class ZgwResourceList {
 				$objectData = $object->jsonSerialize();
 			}
 
-			$mapped[] = $this->zgw->fieldMapping()->outbound(
-				objectData: $objectData,
-				outbound: $outbound
-			);
+			$mapped[] = $this->zgw->fieldMapping()->outbound(objectData: $objectData, outbound: $outbound);
 		}
 
 		return $mapped;

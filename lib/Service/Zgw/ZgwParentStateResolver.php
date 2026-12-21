@@ -107,10 +107,8 @@ class ZgwParentStateResolver {
 			return null;
 		}
 
-		$lookup = $this->lookupOf(
-			reference: $existingData['case'] ?? ($existingData['zaak'] ?? null),
-			how: ['strict' => false, 'failMessage' => 'Could not resolve zaak closed status — returning true (fail-closed)']
-		);
+		$how = ['strict' => false, 'failMessage' => 'Could not resolve zaak closed status — returning true (fail-closed)'];
+		$lookup = $this->lookupOf(reference: $existingData['case'] ?? ($existingData['zaak'] ?? null), how: $how);
 		if ($lookup === null) {
 			return null;
 		}
