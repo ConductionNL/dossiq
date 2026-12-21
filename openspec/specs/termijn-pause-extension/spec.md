@@ -35,6 +35,7 @@ The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves th
 The system SHALL allow exactly one motivated extension and SHALL block a second extension unless an exceptional grond is supplied with supervisor approval.
 
 #### Scenario: First extension with valid motivering succeeds
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testFirstExtensionSucceeds and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testEachExtensionRecordsItsEventAndTheEndAsAsked and tests/Unit/Service/StatutoryExtensionNoticeTest.php::testTheGenericRouteTellsTheRequester (phpunit)
 
 - **GIVEN** a `TermijnInstance` is running and `aantalVerlengingen` = 0
 - **WHEN** the handler requests an extension with a non-empty `motivering` and a `newEinddatum` after the current `einddatumActueel`
