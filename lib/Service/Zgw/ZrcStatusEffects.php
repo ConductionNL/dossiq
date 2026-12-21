@@ -277,22 +277,32 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 				return;
 			}
 
-			$caseData = $this->objectToArray(row: $this->find(uuid: $caseUuid, config: $caseConfig));
-
-			// Use the zaak endDate as einddatum (may be null if zaak isn't closed yet).
-			$endDate = ($this->dates->toCalendarDateOrNull($caseData['endDate'] ?? null)
-				?? $this->dates->todayAsCalendarDate());
-
-			$caseData = $this->deriveArchiveActionDate(caseData: $caseData, dateStatusGezet: $endDate);
-			$caseData = $this->withStringFields(caseData: $caseData);
-			$this->saveCase(loaded: [$caseUuid, $caseConfig, $caseData]);
+			$this->settleCase(caseUuid: $caseUuid, caseConfig: $caseConfig);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'zrc-021: handleResultaatCreated failed: ' . $e->getMessage(),
-				['exception' => $e]
-			);
+			$this->logger->error('zrc-021: handleResultaatCreated failed: ' . $e->getMessage(), ['exception' => $e]);
 		}//end try
 	}//end applyResultEffect()
+
+	/**
+	 * Derive the archive action date of a zaak from its end date and save the zaak.
+	 *
+	 * @param string $caseUuid   The zaak UUID
+	 * @param array  $caseConfig The zaak mapping
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the read or the save fails
+	 */
+	private function settleCase(string $caseUuid, array $caseConfig): void {
+		$caseData = $this->objectToArray(row: $this->find(uuid: $caseUuid, config: $caseConfig));
+
+		// Use the zaak endDate as einddatum (may be null if zaak isn't closed yet).
+		$endDate = ($this->dates->toCalendarDateOrNull($caseData['endDate'] ?? null) ?? $this->dates->todayAsCalendarDate());
+
+		$caseData = $this->deriveArchiveActionDate(caseData: $caseData, dateStatusGezet: $endDate);
+		$caseData = $this->withStringFields(caseData: $caseData);
+		$this->saveCase(loaded: [$caseUuid, $caseConfig, $caseData]);
+	}//end settleCase()
 
 	/**
 	 * Whether the zaak already has an einddatum.

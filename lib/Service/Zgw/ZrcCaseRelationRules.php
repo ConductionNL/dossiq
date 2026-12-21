@@ -314,6 +314,17 @@ class ZrcCaseRelationRules extends ZgwRulesBase {
 			return [];
 		}
 
+		return $this->storedProducts(ztData: $ztData);
+	}//end allowedProducts()
+
+	/**
+	 * The products or services a zaaktype's stored data lists, whichever key names them.
+	 *
+	 * @param array $ztData The stored zaaktype
+	 *
+	 * @return array The products, [] when the stored value is not a list
+	 */
+	private function storedProducts(array $ztData): array {
 		$allowedProducts = $ztData['productsOrServices'] ?? ($ztData['productsAndServices'] ?? ($ztData['productenOfDiensten'] ?? []));
 		if (is_string($allowedProducts) === true) {
 			$allowedProducts = json_decode($allowedProducts, true) ?? [];
@@ -324,5 +335,5 @@ class ZrcCaseRelationRules extends ZgwRulesBase {
 		}
 
 		return $allowedProducts;
-	}//end allowedProducts()
+	}//end storedProducts()
 }//end class
