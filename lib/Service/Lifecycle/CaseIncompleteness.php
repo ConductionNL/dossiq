@@ -153,13 +153,24 @@ class CaseIncompleteness {
 
 		$unknown = array_values(array_diff($named, $known));
 		if ($unknown !== []) {
-			throw new RefusedException(
-				rule: 'field-not-declared',
-				sentence: 'Name only fields this case has.',
-				status: 400,
-			);
+			throw $this->undeclaredRefusal();
 		}
 	}//end refuseUndeclared()
+
+	/**
+	 * The refusal for naming a field the case does not have.
+	 *
+	 * @return RefusedException The refusal.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function undeclaredRefusal(): RefusedException {
+		return new RefusedException(
+			rule: 'field-not-declared',
+			sentence: 'Name only fields this case has.',
+			status: 400,
+		);
+	}//end undeclaredRefusal()
 
 	/**
 	 * The fields a case is missing.

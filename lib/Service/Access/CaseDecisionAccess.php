@@ -82,16 +82,12 @@ class CaseDecisionAccess implements CaseDecisionAccessInterface {
 	public function mayChange(string $objectUuid, string $userId): ?bool {
 		$guarded = false;
 		foreach ($this->casesOf(objectUuid: $objectUuid) as $case) {
-			$declaration = $this->access->declarationFor(caseType: $this->lookup->caseTypeOf(case: $case));
-			if ($declaration['records'] === []) {
-				continue;
-			}
-
-			if ($this->access->isSupervisor(userId: $userId, group: $declaration['supervisorGroup']) === false) {
+			$supervises = $this->supervisesGuardedCase(case: $case, userId: $userId);
+			if ($supervises === false) {
 				return false;
 			}
 
-			$guarded = true;
+			$guarded = ($guarded || $supervises === true);
 		}
 
 		if ($guarded === false) {
@@ -100,6 +96,25 @@ class CaseDecisionAccess implements CaseDecisionAccessInterface {
 
 		return true;
 	}//end mayChange()
+
+	/**
+	 * Whether the user supervises a case that guards its decisions.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 * @param string $userId The user.
+	 *
+	 * @return bool|null Null when the case guards no records.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function supervisesGuardedCase(array $case, string $userId): ?bool {
+		$declaration = $this->access->declarationFor(caseType: $this->lookup->caseTypeOf(case: $case));
+		if ($declaration['records'] === []) {
+			return null;
+		}
+
+		return $this->access->isSupervisor(userId: $userId, group: $declaration['supervisorGroup']);
+	}//end supervisesGuardedCase()
 
 	/**
 	 * Whether the user may see a decision hidden under hideOthers on the object.
