@@ -176,6 +176,7 @@ ever minted the token they read, so the surface could never be entered.
 - **THEN** only the comment written by that link SHALL be recorded
 
 #### Scenario: The token page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheConsultationTokenPageIsGone (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** `ConsultationPublicController`, `ExternalConsultationResponsePage.vue` and `/api/public/consultations/{token}` are looked for

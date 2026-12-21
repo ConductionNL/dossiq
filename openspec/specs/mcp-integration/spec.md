@@ -59,6 +59,7 @@ Each `search.filters` entry MUST name a property that exists on that schema, bec
 - **AND** no `mcp-unknown-filter` / `mcp-filters-not-search` error SHALL be raised
 
 #### Scenario: No identifying property is a filter
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testTheDeclaredSearchFiltersAreExactlyTheSpecifiedSet (phpunit)
 
 - **WHEN** the `case` search filter list is inspected
 - **THEN** it SHALL NOT contain `initiatorSourceId`, `initiatorDisplayName`, `initiatorType`, or `requester`

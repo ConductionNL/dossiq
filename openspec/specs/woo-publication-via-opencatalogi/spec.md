@@ -510,6 +510,7 @@ Publishing a Woo decision MUST attach the file of every document assessed `openb
 - **AND** it MUST NOT carry the original of either partly public document or the withheld document
 
 #### Scenario: A file that cannot be read stops the publish
+@e2e exclude covered by tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php::testAPublicationWhoseFilesCannotBeReadIsRefused and tests/Unit/Controller/AssessedCaseControllerTest.php::testAnUnreadableDocumentRefusesThePublish (phpunit)
 
 - **GIVEN** a document assessed Openbaar whose file cannot be read
 - **WHEN** the handler publishes the decision
