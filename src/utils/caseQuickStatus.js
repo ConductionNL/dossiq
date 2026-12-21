@@ -106,10 +106,18 @@ function quickStatusChoice(transition, statusId) {
 		allowed,
 		reason: allowed ? '' : blockedReason(transition),
 		closesCase: transition.closesCase === true,
-		resultTypes: Array.isArray(transition.resultTypes)
-			? transition.resultTypes
-			: [],
+		resultTypes: listOf(transition.resultTypes),
 	}
+}
+
+/**
+ * The value when it is a list, else an empty list.
+ *
+ * @param {unknown} value Anything.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
 }
 
 /**

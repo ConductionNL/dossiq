@@ -99,16 +99,26 @@ function dropUnsetLenses(page, values) {
 	if (!Array.isArray(lenses)) {
 		return
 	}
-	const kept = lenses.filter(
-		(lens) =>
-			!lens
-			|| typeof lens !== 'object'
-			|| requiredKeys(lens).every((key) => holds(values, key)),
-	)
+	const kept = lenses.filter((lens) => lensIsSet(lens, values))
 	if (kept.length === lenses.length) {
 		return
 	}
 	page.config.quickFilters = withDefaultLens(kept)
+}
+
+/**
+ * Whether a lens stays: it is no object, or every setting it needs holds.
+ *
+ * @param {object|null} lens One quick filter.
+ * @param {object} values The app config.
+ * @return {boolean} True to keep it.
+ */
+function lensIsSet(lens, values) {
+	return (
+		!lens
+		|| typeof lens !== 'object'
+		|| requiredKeys(lens).every((key) => holds(values, key))
+	)
 }
 
 /**
