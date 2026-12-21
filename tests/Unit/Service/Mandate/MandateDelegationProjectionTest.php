@@ -90,7 +90,7 @@ final class MandateDelegationProjectionTest extends TestCase {
 		$source = self::source(
 			over: [
 				'decision'   => ['decideskUuid' => 'dq-9'],
-				'mandate'    => ['validUntil' => null, 'competenceType' => 'mandate', 'terms' => ['decisionTypes' => ['vergunning']]],
+				'mandate'    => ['validUntil' => null, 'competenceType' => 'mandate', 'terms' => ['decisionTypes' => ['vergunning']], 'legalBasis' => 'Mandaatregeling art. 4'],
 				'assignment' => ['validUntil' => ''],
 			]
 		);
@@ -98,6 +98,8 @@ final class MandateDelegationProjectionTest extends TestCase {
 		$row = (new MandateDelegationProjection())->project(source: $source, today: '2026-06-01')['delegation'];
 
 		$this->assertSame('dq-9', $row['decision']);
+		// The mandate's own legal basis wins over the mandate decision's.
+		$this->assertSame(['Mandaatregeling art. 4'], $row['statutoryBasis']);
 		$this->assertSame('mandate', $row['type']);
 		$this->assertArrayNotHasKey('validTo', $row);
 		$this->assertArrayNotHasKey('financialCeiling', $row);

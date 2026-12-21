@@ -109,12 +109,25 @@ class MandateCopyToDecidiq {
 			return ['status' => 'blocked', 'message' => 'Could not read the mandate matrix or decidiq\'s delegations: ' . $e->getMessage()] + $summary;
 		}
 
+		return $this->copiedPairs(rows: $rows, run: ['write' => $write, 'today' => $today], summary: $summary);
+	}//end copy()
+
+	/**
+	 * Copy every pair the rows hold and tally each outcome on the summary.
+	 *
+	 * @param array<string, mixed>              $rows    The matrix rows and decidiq's delegations.
+	 * @param array{write: bool, today: string} $run     Whether to write, and today.
+	 * @param array<string, mixed>              $summary The summary so far.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private function copiedPairs(array $rows, array $run, array $summary): array {
 		foreach ($this->pairs(rows: $rows) as $pair) {
-			$summary = $this->tally(summary: $summary, outcome: $this->copyPair(pair: $pair, rows: $rows, write: $write, today: $today));
+			$summary = $this->tally(summary: $summary, outcome: $this->copyPair(pair: $pair, rows: $rows, write: $run['write'], today: $run['today']));
 		}
 
 		return $summary;
-	}//end copy()
+	}//end copiedPairs()
 
 	/**
 	 * The delegations the local matrix grants today, as decidiq would hold them; null when it cannot be read.
@@ -143,6 +156,18 @@ class MandateCopyToDecidiq {
 			return null;
 		}
 
+		return $this->projectedPairs(rows: $rows, today: $today);
+	}//end localDelegations()
+
+	/**
+	 * Every pair the local rows hold, projected as a decidiq delegation; a pair that does not project is left out.
+	 *
+	 * @param array<string, mixed> $rows  The local matrix rows.
+	 * @param string               $today Today, Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function projectedPairs(array $rows, string $today): array {
 		$delegations = [];
 		foreach ($this->pairs(rows: $rows) as $pair) {
 			$delegation = $this->projectPair(pair: $pair, rows: $rows, today: $today);
@@ -152,7 +177,7 @@ class MandateCopyToDecidiq {
 		}
 
 		return $delegations;
-	}//end localDelegations()
+	}//end projectedPairs()
 
 	/**
 	 * The configured schema ids of the local matrix, or null when one is missing.
@@ -289,9 +314,27 @@ class MandateCopyToDecidiq {
 	 * @return array<string, mixed>|string
 	 */
 	private function projectPair(array $pair, array $rows, string $today): array|string {
-		$mandate  = $pair['mandate'];
-		$decision = ($rows['decisionIndex'][(string)($mandate['mandateDecision'] ?? '')] ?? []);
-		$refusal  = $this->projection->refusal(decision: $decision, mandate: $mandate);
+		$decision = ($rows['decisionIndex'][(string)($pair['mandate']['mandateDecision'] ?? '')] ?? []);
+		$stop     = $this->stopBeforeProjecting(pair: $pair, rows: $rows, decision: $decision);
+		if ($stop !== null) {
+			return $stop;
+		}
+
+		return $this->projected(pair: $pair, rows: $rows, decision: $decision, today: $today);
+	}//end projectPair()
+
+	/**
+	 * The outcome that stops a pair before it is projected: refused, nobody assigned, or already copied; null to go on.
+	 *
+	 * @param array{mandate: array<string, mixed>, assignment: array<string, mixed>|null} $pair     The pair.
+	 * @param array<string, mixed>                                                        $rows     The rows read.
+	 * @param array<string, mixed>                                                        $decision The mandate decision.
+	 *
+	 * @return string|null
+	 */
+	private function stopBeforeProjecting(array $pair, array $rows, array $decision): ?string {
+		$mandate = $pair['mandate'];
+		$refusal = $this->projection->refusal(decision: $decision, mandate: $mandate);
 		if ($refusal !== null) {
 			return 'skip:' . $refusal;
 		}
@@ -305,10 +348,24 @@ class MandateCopyToDecidiq {
 			return 'already';
 		}
 
+		return null;
+	}//end stopBeforeProjecting()
+
+	/**
+	 * The delegation a pair projects to, or 'skip:<reason>' when the projection skips it.
+	 *
+	 * @param array{mandate: array<string, mixed>, assignment: array<string, mixed>|null} $pair     The pair, with its assignment.
+	 * @param array<string, mixed>                                                        $rows     The rows read.
+	 * @param array<string, mixed>                                                        $decision The mandate decision.
+	 * @param string                                                                      $today    Today, Y-m-d.
+	 *
+	 * @return array<string, mixed>|string
+	 */
+	private function projected(array $pair, array $rows, array $decision, string $today): array|string {
 		$source    = [
 			'decision'   => $decision,
-			'mandate'    => $mandate,
-			'role'       => ($rows['roleIndex'][(string)($mandate['mandateeRole'] ?? '')] ?? []),
+			'mandate'    => $pair['mandate'],
+			'role'       => ($rows['roleIndex'][(string)($pair['mandate']['mandateeRole'] ?? '')] ?? []),
 			'assignment' => $pair['assignment'],
 		];
 		$projected = $this->projection->project(source: $source, today: $today);
@@ -317,7 +374,7 @@ class MandateCopyToDecidiq {
 		}
 
 		return $projected['delegation'];
-	}//end projectPair()
+	}//end projected()
 
 	/**
 	 * Write one delegation into decidiq's register as the system.
@@ -329,15 +386,7 @@ class MandateCopyToDecidiq {
 	 */
 	private function save(object $objectService, array $delegation): bool {
 		try {
-			$saved = $this->runAsSystemIfAvailable(
-				objectService: $objectService,
-				operation: fn (): ?array => $this->saveObjectAsArray(
-					objectService: $objectService,
-					register: self::TARGET_REGISTER,
-					schema: self::TARGET_SCHEMA,
-					object: $delegation
-				)
-			);
+			$saved = $this->savedAsSystem(objectService: $objectService, delegation: $delegation);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: could not copy a mandate to decidiq', ['key' => $delegation['migratedFromObject'], 'exception' => $e->getMessage()]);
 			return false;
@@ -345,6 +394,26 @@ class MandateCopyToDecidiq {
 
 		return $saved !== null;
 	}//end save()
+
+	/**
+	 * Save the delegation in decidiq's register, as the system where OpenRegister allows it.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $delegation    The delegation to save.
+	 *
+	 * @return mixed The saved delegation, or null.
+	 */
+	private function savedAsSystem(object $objectService, array $delegation): mixed {
+		return $this->runAsSystemIfAvailable(
+			objectService: $objectService,
+			operation: fn (): ?array => $this->saveObjectAsArray(
+				objectService: $objectService,
+				register: self::TARGET_REGISTER,
+				schema: self::TARGET_SCHEMA,
+				object: $delegation
+			)
+		);
+	}//end savedAsSystem()
 
 	/**
 	 * Count one outcome into the summary.

@@ -131,12 +131,7 @@ class SendTemplateMessageHandler implements ActionHandlerInterface, SendTemplate
 				$this->mail->sendFromTemplate(caseId: $message['caseId'], templateId: $message['template'], to: $recipient);
 			}
 		} catch (Throwable $e) {
-			$this->logger->error('SendTemplateMessageHandler: the message was not sent', ['case' => $message['caseId'], 'exception' => $e->getMessage()]);
-			if ($message['claim'] !== '') {
-				$this->ledger->release(key: $message['claim']);
-			}
-
-			return new ActionResult(succeeded: false, error: 'send_message_failed');
+			return $this->notSent(message: $message, failure: $e);
 		}
 
 		if ($message['claim'] !== '') {
@@ -145,6 +140,23 @@ class SendTemplateMessageHandler implements ActionHandlerInterface, SendTemplate
 
 		return new ActionResult(succeeded: true, data: ['sentTo' => $recipients, 'template' => $message['template']]);
 	}//end send()
+
+	/**
+	 * Log a failed send and release its claim, so a later run may send it.
+	 *
+	 * @param array{caseId: string, template: string, claim: string} $message The case id, the template id and the ledger key (or '').
+	 * @param Throwable            $failure What the mail service threw.
+	 *
+	 * @return ActionResult
+	 */
+	private function notSent(array $message, Throwable $failure): ActionResult {
+		$this->logger->error('SendTemplateMessageHandler: the message was not sent', ['case' => $message['caseId'], 'exception' => $failure->getMessage()]);
+		if ($message['claim'] !== '') {
+			$this->ledger->release(key: $message['claim']);
+		}
+
+		return new ActionResult(succeeded: false, error: 'send_message_failed');
+	}//end notSent()
 
 	/**
 	 * The addresses of the role's holders on the case, or the applicant's without a role.

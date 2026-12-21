@@ -210,7 +210,9 @@ final class MandateCopyToDecidiqCoverageTest extends TestCase {
 		$delegations = $this->service(store: $store)->localDelegations(today: '2026-06-01');
 
 		$this->assertIsArray(actual: $delegations);
+		$this->assertCount(expectedCount: 2, haystack: $delegations);
 		$this->assertSame(expected: ['lars', 'noor'], actual: array_column($delegations, 'delegateUser'));
+		$this->assertSame(expected: ['Vergunningverlener', 'Vergunningverlener'], actual: array_column($delegations, 'delegateRole'));
 		$this->assertSame(
 			expected: ['dossiq:mandate/m-held/assignment/a-1', 'dossiq:mandate/m-held/assignment/a-2'],
 			actual: array_column($delegations, 'migratedFromObject')

@@ -189,7 +189,7 @@ class CaseStatusStore {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function saveStatusRecord(array $move, array $verdict): array {
-		[$objectService, $register, $recordSchema] = $this->statusRecordStore();
+		[$objectService, $target] = $this->statusRecordStore();
 
 		$payload = [
 			'case' => $move['caseId'],
@@ -222,7 +222,7 @@ class CaseStatusStore {
 		return $this->toArray(
 			value: $objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $recordSchema))
+				options: new ObjectSaveOptions(target: $target)
 			)
 		);
 	}//end saveStatusRecord()
@@ -252,7 +252,7 @@ class CaseStatusStore {
 	/**
 	 * The object service, register and statusRecord schema.
 	 *
-	 * @return array{0: object, 1: string, 2: string} The store.
+	 * @return array{0: object, 1: ObjectFindTarget} The store: the object service and where records go.
 	 *
 	 * @throws RuntimeException When OpenRegister or the statusRecord schema is unavailable.
 	 *
@@ -264,13 +264,12 @@ class CaseStatusStore {
 			throw new RuntimeException('storage_unavailable');
 		}
 
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$recordSchema = $this->settingsService->getConfigValue(key: 'status_record_schema');
-		if ($register === '' || $recordSchema === '') {
+		$target = $this->recordTarget();
+		if ($target === null) {
 			throw new RuntimeException('status_record_schema_not_configured');
 		}
 
-		return [$objectService, $register, $recordSchema];
+		return [$objectService, $target];
 	}//end statusRecordStore()
 
 	/**
@@ -308,19 +307,30 @@ class CaseStatusStore {
 			return $record;
 		}
 
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$recordSchema = $this->settingsService->getConfigValue(key: 'status_record_schema');
-		if ($register === '' || $recordSchema === '') {
+		$target = $this->recordTarget();
+		if ($target === null) {
 			return $record;
 		}
 
-		return $this->toArray(
-			value: $objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $recordSchema))
-			)
-		);
+		$saved = $objectService->saveObject(object: $record, options: new ObjectSaveOptions(target: $target));
+
+		return $this->toArray(value: $saved);
 	}//end updateStatusRecord()
+
+	/**
+	 * Where status records are stored; null when the register or the record schema is not configured.
+	 *
+	 * @return ObjectFindTarget|null
+	 */
+	private function recordTarget(): ?ObjectFindTarget {
+		$register = $this->settingsService->getConfigValue(key: 'register');
+		$recordSchema = $this->settingsService->getConfigValue(key: 'status_record_schema');
+		if ($register === '' || $recordSchema === '') {
+			return null;
+		}
+
+		return new ObjectFindTarget(register: $register, schema: $recordSchema);
+	}//end recordTarget()
 
 	/**
 	 * Fetch every statusRecord written for a case, unordered.

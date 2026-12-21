@@ -131,13 +131,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 			return false;
 		}
 
-		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
-		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
-		if (is_array($name) === false) {
-			$name = [$name];
-		}
-
-		foreach ($name as $value) {
+		foreach ($this->namesOf(statusTypeId: $statusTypeId) as $value) {
 			if (is_string($value) === true && trim($value) === $wanted) {
 				return true;
 			}
@@ -145,6 +139,23 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 
 		return false;
 	}//end isNameOf()
+
+	/**
+	 * The stored name (or title) of a status type, as a list.
+	 *
+	 * @param string $statusTypeId The status type id.
+	 *
+	 * @return array<mixed>
+	 */
+	private function namesOf(string $statusTypeId): array {
+		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
+		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
+		if (is_array($name) === false) {
+			$name = [$name];
+		}
+
+		return $name;
+	}//end namesOf()
 
 	/**
 	 * The words a status is announced in, or '' when it is not announced.
@@ -263,23 +274,32 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		// Deterministic rather than "whichever the store returned first",
 		// because a flow that lands on a different phase between two runs of
 		// the same case type is the kind of thing nobody reproduces.
+		return self::lowestOrderedWithRole(rows: $this->statusRowsFor(caseTypeId: $caseTypeId), wanted: $wanted);
+	}//end idForRole()
+
+	/**
+	 * The id of the lowest-ordered status row with the wanted role; '' when none has it.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The case type's status rows.
+	 * @param string                         $wanted The role, trimmed and lower-cased.
+	 *
+	 * @return string
+	 */
+	private static function lowestOrderedWithRole(array $rows, string $wanted): string {
 		$best = '';
 		$bestOrder = null;
-		foreach ($this->statusRowsFor(caseTypeId: $caseTypeId) as $row) {
+		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			if ($id === '' || strtolower(trim((string)($row['role'] ?? ''))) !== $wanted) {
-				continue;
-			}
-
 			$order = (int)($row['order'] ?? 0);
-			if ($bestOrder === null || $order < $bestOrder) {
+			$hasRole = ($id !== '' && strtolower(trim((string)($row['role'] ?? ''))) === $wanted);
+			if ($hasRole === true && ($bestOrder === null || $order < $bestOrder)) {
 				$best = $id;
 				$bestOrder = $order;
 			}
 		}
 
 		return $best;
-	}//end idForRole()
+	}//end lowestOrderedWithRole()
 
 	/**
 	 * A case type's statuses as `id => name`.

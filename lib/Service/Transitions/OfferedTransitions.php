@@ -118,11 +118,7 @@ class OfferedTransitions {
 	 */
 	private function sortTransition(array $transition, array $asked): ?array {
 		$caseRow = $asked['case'];
-		$eval = $this->guardRegistry->evaluateAll(
-			guards: $this->guardsFor(transition: $transition),
-			case: $caseRow,
-			userId: $asked['userId'],
-		);
+		$eval = $this->evaluated(transition: $transition, asked: $asked);
 
 		// Drop transitions whose role guard hides them silently.
 		if ($this->specReader->isRoleHidden(evalResults: $eval) === true) {
@@ -141,6 +137,22 @@ class OfferedTransitions {
 
 		return ['transitions', $this->offeredEntry(transition: $transition, evaluated: ['eval' => $eval, 'case' => $caseRow])];
 	}//end sortTransition()
+
+	/**
+	 * The guard results of one transition for the case and the acting user.
+	 *
+	 * @param array<string, mixed> $transition The transition.
+	 * @param array<string, mixed> $asked      The case (`case`) and the acting user (`userId`).
+	 *
+	 * @return array<int, array{type: string, passed: bool, failureMessage: ?string, details?: array<string, mixed>}>
+	 */
+	private function evaluated(array $transition, array $asked): array {
+		return $this->guardRegistry->evaluateAll(
+			guards: $this->guardsFor(transition: $transition),
+			case: $asked['case'],
+			userId: $asked['userId'],
+		);
+	}//end evaluated()
 
 	/**
 	 * A withheld transition with the reasons it is withheld.
@@ -236,18 +248,9 @@ class OfferedTransitions {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function offeredEntry(array $transition, array $evaluated): array {
-		$case = $evaluated['case'];
-		$failed = array_values(
-			array_filter($evaluated['eval'], static fn (array $guard): bool => $guard['passed'] === false)
-		);
 		$toStatus = (string)($transition['toStatus'] ?? '');
 		$toStatusName = $this->statuses->nameOf(statusTypeId: $toStatus);
-		$label = $this->labels->forReader(transition: $transition);
-		// A label that is only the destination's name, in whatever language it
-		// was written, reads as that name in the reader's language.
-		if ($toStatusName !== '' && $this->isOnlyTheStatusName(transition: $transition, toStatus: $toStatus) === true) {
-			$label = $toStatusName;
-		}
+		$label = $this->labelOf(transition: $transition, toStatus: $toStatus, toStatusName: $toStatusName);
 
 		return [
 			'id' => (string)($transition['id'] ?? ''),
@@ -265,14 +268,46 @@ class OfferedTransitions {
 			// The destination's name, so a menu can say where the move goes
 			// ("Naar Besluit") when the move's own label is only that name.
 			'toStatusName' => $toStatusName,
-			'guardsPassed' => count($failed) === 0,
-			'failedGuards' => $failed,
+			...self::guardVerdict(eval: $evaluated['eval']),
 			// Whether the move closes the case and the results it may close
 			// with, so the form asks for one before the post instead of the
 			// engine refusing a close nobody was asked a result for.
-			...$this->moves->closingChoice(transition: $transition, case: $case),
+			...$this->moves->closingChoice(transition: $transition, case: $evaluated['case']),
 		];
 	}//end offeredEntry()
+
+	/**
+	 * The move's label for the reader.
+	 *
+	 * A label that is only the destination's name, in whatever language it
+	 * was written, reads as that name in the reader's language.
+	 *
+	 * @param array<string, mixed> $transition   The transition.
+	 * @param string               $toStatus     The destination status id.
+	 * @param string               $toStatusName The destination's name for the reader.
+	 *
+	 * @return string
+	 */
+	private function labelOf(array $transition, string $toStatus, string $toStatusName): string {
+		if ($toStatusName !== '' && $this->isOnlyTheStatusName(transition: $transition, toStatus: $toStatus) === true) {
+			return $toStatusName;
+		}
+
+		return $this->labels->forReader(transition: $transition);
+	}//end labelOf()
+
+	/**
+	 * Whether every guard passed, and the ones that failed.
+	 *
+	 * @param array<int, array<string, mixed>> $eval The guard results.
+	 *
+	 * @return array{guardsPassed: bool, failedGuards: array<int, array<string, mixed>>}
+	 */
+	private static function guardVerdict(array $eval): array {
+		$failed = array_values(array_filter($eval, static fn (array $guard): bool => $guard['passed'] === false));
+
+		return ['guardsPassed' => count($failed) === 0, 'failedGuards' => $failed];
+	}//end guardVerdict()
 
 	/**
 	 * Whether every text of a transition's label is the destination status's name.
