@@ -65,22 +65,9 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function rulesZaakinformatieobjectenCreate(array $body): array {
-		// Zrc-003: Validate informatieobject URL exists.
-		$ioUrl = $body['informatieobject'] ?? '';
-		if ($ioUrl !== '') {
-			$error = $this->validateInformatieobjectUrl(ioUrl: $ioUrl);
-			if ($error !== null) {
-				return $error;
-			}
-		}
-
-		// Zrc-017: Validate informatieobjecttype belongs to zaak's zaaktype.
-		$caseUrl = ($body['zaak'] ?? ($body['case'] ?? ''));
-		if ($ioUrl !== '' && $caseUrl !== '' && $this->objectService !== null) {
-			$error = $this->validateZioInformatieobjecttype(caseUrl: $caseUrl, ioUrl: $ioUrl);
-			if ($error !== null) {
-				return $error;
-			}
+		$error = $this->urlRefusal(ioUrl: $body['informatieobject'] ?? '', caseUrl: ($body['zaak'] ?? ($body['case'] ?? '')));
+		if ($error !== null) {
+			return $error;
 		}
 
 		// Zrc-004: Set aardRelatieWeergave and registratiedatum.
@@ -89,6 +76,27 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 
 		return $this->isValid(body: $body);
 	}//end rulesZaakinformatieobjectenCreate()
+
+	/**
+	 * The refusal for the informatieobject URL (zrc-003) or its type against the zaak's zaaktype (zrc-017).
+	 *
+	 * @param string $ioUrl   The informatieobject URL from the body, '' when absent
+	 * @param string $caseUrl The zaak URL from the body, '' when absent
+	 *
+	 * @return array|null The refusal, or null when both checks pass or do not apply
+	 */
+	private function urlRefusal(string $ioUrl, string $caseUrl): ?array {
+		if ($ioUrl === '') {
+			return null;
+		}
+
+		$error = $this->validateInformatieobjectUrl(ioUrl: $ioUrl);
+		if ($error === null && $caseUrl !== '' && $this->objectService !== null) {
+			$error = $this->validateZioInformatieobjecttype(caseUrl: $caseUrl, ioUrl: $ioUrl);
+		}
+
+		return $error;
+	}//end urlRefusal()
 
 	/**
 	 * Rules for updating a ZaakInformatieObject (PUT).
@@ -266,19 +274,28 @@ class ZgwZrcZaakinformatieobjectRules extends ZgwRulesBase {
 		}
 
 		try {
-			$query = $this->objectService->buildSearchQuery(
-				requestParams: ['caseType' => $zaaktypeUuid, 'informatieobjecttype' => $docTypeUuid, '_limit' => 1],
-				register: $register,
-				schema: $ziotSchemaId
-			);
-			$result = $this->objectService->searchObjectsPaginated(query: $query);
-			$found = empty($result['results'] ?? []) === false;
+			return $this->ziotExists(link: ['caseType' => $zaaktypeUuid, 'informatieobjecttype' => $docTypeUuid], scope: [$register, $ziotSchemaId]) === false;
 		} catch (\Throwable $e) {
 			return false;
 		}
-
-		return $found === false;
 	}//end isZaaktypeInformatieobjecttypeMissing()
+
+	/**
+	 * Whether a zaaktype-informatieobjecttype link exists.
+	 *
+	 * @param array{caseType: string, informatieobjecttype: string} $link  The zaaktype and the document type
+	 * @param array{0: string, 1: string}                           $scope The register and the schema of the links
+	 *
+	 * @return bool True when a link is stored
+	 *
+	 * @throws \Throwable When the search fails
+	 */
+	private function ziotExists(array $link, array $scope): bool {
+		$query = $this->objectService->buildSearchQuery(requestParams: $link + ['_limit' => 1], register: $scope[0], schema: $scope[1]);
+		$result = $this->objectService->searchObjectsPaginated(query: $query);
+
+		return empty($result['results'] ?? []) === false;
+	}//end ziotExists()
 
 	/**
 	 * Check ZaakInformatieObject field immutability (zrc-004).

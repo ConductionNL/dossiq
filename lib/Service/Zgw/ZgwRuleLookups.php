@@ -400,19 +400,14 @@ class ZgwRuleLookups {
 		string $field2Value,
 		string $field2Search,
 	): bool {
-		if ($field1Value === '' || $this->objectService === null) {
-			return false;
-		}
-
 		$scope = $this->mappedScope();
-		if ($scope === []) {
+		if ($field1Value === '' || $this->objectService === null || $scope === []) {
 			return false;
 		}
 
-		return $this->pairMatches(
-			scope: $scope,
-			pair: ['field1Search' => $field1Search, 'field1Value' => $field1Value, 'field2Search' => $field2Search, 'field2Value' => $field2Value]
-		);
+		$pair = ['field1Search' => $field1Search, 'field1Value' => $field1Value, 'field2Search' => $field2Search, 'field2Value' => $field2Value];
+
+		return $this->pairMatches(scope: $scope, pair: $pair);
 	}//end fieldPairExists()
 
 	/**
@@ -433,19 +428,8 @@ class ZgwRuleLookups {
 			// Search only by field1 (identifier) because OpenRegister may store
 			// numeric strings (e.g. "000000000") as integers, which breaks
 			// exact-match search for field2 (sourceOrganisation).
-			$query = [
-				'@self' => [
-					'register' => (int)$scope['register'],
-					'schema' => (int)$scope['schema'],
-				],
-				$pair['field1Search'] => $pair['field1Value'],
-			];
-
-			$result = $this->objectService->searchObjectsPaginated(
-				query: $query,
-				_rbac: false,
-				_multitenancy: false
-			);
+			$query = ['@self' => ['register' => (int)$scope['register'], 'schema' => (int)$scope['schema']], $pair['field1Search'] => $pair['field1Value']];
+			$result = $this->objectService->searchObjectsPaginated(query: $query, _rbac: false, _multitenancy: false);
 
 			// Post-filter results by field2 value in memory, comparing both
 			// string and numeric forms to handle integer coercion by OpenRegister.
@@ -453,10 +437,8 @@ class ZgwRuleLookups {
 			// as integer 0, which the magic mapper may serialize to empty string.
 			// When the stored value is empty but field2 was provided, we still
 			// count it as a match (conservative: assume coercion happened).
-			$matches = array_filter(
-				($result['results'] ?? []),
-				fn (mixed $obj): bool => $this->storedValueMatches(row: $obj, wanted: [$pair['field2Search'] => $pair['field2Value']])
-			);
+			$wanted = [$pair['field2Search'] => $pair['field2Value']];
+			$matches = array_filter(($result['results'] ?? []), fn (mixed $obj): bool => $this->storedValueMatches(row: $obj, wanted: $wanted));
 
 			return (count($matches) > 0);
 		} catch (\Throwable $e) {

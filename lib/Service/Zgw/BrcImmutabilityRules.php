@@ -106,21 +106,31 @@ class BrcImmutabilityRules extends ZgwRulesBase {
 			return $result;
 		}
 
-		$body = $result['enrichedBody'];
-		$newBesluittype = $body['besluittype'] ?? null;
-		$existBesluittype = $existingObject['decisionType'] ?? '';
-
-		if ($newBesluittype !== null && $existBesluittype !== '') {
-			$newUuid = $this->extractUuid(url: $newBesluittype);
-			if ($newUuid !== null && $newUuid !== $existBesluittype
-				&& $this->extractUuid(url: $existBesluittype) !== $newUuid
-			) {
-				return $this->fieldImmutableError(fieldName: 'besluittype');
-			}
+		$newBesluittype = $result['enrichedBody']['besluittype'] ?? null;
+		if ($this->replacesType(newType: $newBesluittype, existing: $existingObject['decisionType'] ?? '') === true) {
+			return $this->fieldImmutableError(fieldName: 'besluittype');
 		}
 
 		return $result;
 	}//end checkDecisionTypeImmutability()
+
+	/**
+	 * Whether the body names a besluittype other than the stored one.
+	 *
+	 * @param mixed $newType  The besluittype URL in the body, null when absent
+	 * @param mixed $existing The stored besluittype
+	 *
+	 * @return bool True when the type would change
+	 */
+	private function replacesType(mixed $newType, mixed $existing): bool {
+		if ($newType === null || $existing === '') {
+			return false;
+		}
+
+		$newUuid = $this->extractUuid(url: $newType);
+
+		return $newUuid !== null && $newUuid !== $existing && $this->extractUuid(url: $existing) !== $newUuid;
+	}//end replacesType()
 
 	/**
 	 * Check besluit field immutability (brc-002).
@@ -140,10 +150,8 @@ class BrcImmutabilityRules extends ZgwRulesBase {
 		$body = $result['enrichedBody'];
 
 		// Brc-002: identificatie and verantwoordelijkeOrganisatie are immutable.
-		$stored = [
-			'identificatie'                => $this->storedIdentificatie(existing: $existingObject),
-			'verantwoordelijkeOrganisatie' => ($existingObject['responsibleOrganisation'] ?? $existingObject['verantwoordelijkeOrganisatie'] ?? ''),
-		];
+		$organisation = ($existingObject['responsibleOrganisation'] ?? $existingObject['verantwoordelijkeOrganisatie'] ?? '');
+		$stored = ['identificatie' => $this->storedIdentificatie(existing: $existingObject), 'verantwoordelijkeOrganisatie' => $organisation];
 		foreach ($stored as $field => $existing) {
 			if (isset($body[$field]) === true && $existing !== '' && $body[$field] !== $existing) {
 				return $this->fieldImmutableError(fieldName: $field);
