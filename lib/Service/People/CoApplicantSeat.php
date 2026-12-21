@@ -121,7 +121,7 @@ class CoApplicantSeat {
 		$subject    = trim((string)($case[self::SUBJECT_FIELD] ?? ''));
 		$caseId     = $this->ids->idOf(value: $case);
 		$caseTypeId = $this->ids->idOf(value: ($case['caseType'] ?? ''));
-		if ($subject === '' || $caseId === '' || $caseTypeId === '') {
+		if (in_array('', [$subject, $caseId, $caseTypeId], true) === true) {
 			return null;
 		}
 
