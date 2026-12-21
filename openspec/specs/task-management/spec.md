@@ -677,6 +677,7 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND the affordance MUST be discoverable above the fold
 
 #### Scenario: Existing /tasks deep links continue to resolve
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheTasksDeepLinkStillResolves (phpunit)
 
 - GIVEN a stored bookmark or external link points to `/tasks`
 - WHEN a user opens that URL

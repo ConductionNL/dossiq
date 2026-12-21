@@ -177,6 +177,23 @@ class RetiredNavEntriesStayGoneTest extends TestCase {
 	}//end testTheRegisterCheckStepIsGone()
 
 	/**
+	 * Moving tasks under My work kept the `/tasks` deep link on the Tasks index page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-management/spec.md
+	 */
+	public function testTheTasksDeepLinkStillResolves(): void {
+		$manifest = json_decode((string)file_get_contents(self::root() . '/src/manifest.json'), true);
+		$tasks    = array_values(array_filter((array)($manifest['pages'] ?? []), static fn (mixed $page): bool => is_array($page) === true && ($page['route'] ?? '') === '/tasks'));
+
+		$this->assertCount(1, $tasks);
+		$this->assertSame('Tasks', $tasks[0]['id']);
+		$this->assertSame('index', $tasks[0]['type']);
+		$this->assertArrayNotHasKey('redirect', $tasks[0]);
+	}//end testTheTasksDeepLinkStillResolves()
+
+	/**
 	 * The routes file registers no ORI feed.
 	 *
 	 * @return void
