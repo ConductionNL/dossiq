@@ -332,6 +332,7 @@ OpenRegister's answer as it was. A read that throws SHALL refuse.
 - **THEN** dossiq SHALL allow it
 
 #### Scenario: A document on no guarded case
+@e2e exclude covered by tests/Unit/Service/Access/CaseDecisionAccessTest.php::testADocumentOnNoGuardedCaseHasNoOpinion (phpunit)
 - **GIVEN** a document linked to no case, or only to cases whose case type declares no reviewer access
 - **THEN** dossiq SHALL leave OpenRegister's answer unchanged
 

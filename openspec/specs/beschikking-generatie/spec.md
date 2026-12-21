@@ -429,6 +429,7 @@ calls it.
 **Feature tier**: V1
 
 #### Scenario: Every resolved schema key is reconciled
+@e2e exclude covered by tests/Unit/Service/Settings/SchemaKeyCoverageTest.php::testEverySchemaKeyIsReconciledOrRecorded (phpunit)
 
 - **WHEN** the schema key reconciler runs after the register is imported
 - **THEN** every appconfig key that app code passes to the config resolver SHALL have been

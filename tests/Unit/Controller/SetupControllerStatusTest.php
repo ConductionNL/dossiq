@@ -333,6 +333,25 @@ class SetupControllerStatusTest extends TestCase {
 	}//end testTheDwangsomSecretIsNotAWizardStep()
 
 	/**
+	 * The status names exactly the wizard's steps, and no procedure setting.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheStatusNamesTheWizardsSteps(): void {
+		$config = $this->provisioned() + ['payout_schema' => 'dwangsomUitbetaling'];
+		$data = $this->controller($config)->status()->getData();
+
+		$this->assertEqualsCanonicalizing(
+			['welcome', 'demo-data', 'organisation-details', 'house-style', 'case-types', 'done'],
+			array_keys($data['steps'])
+		);
+		$this->assertCount(6, $data['steps']);
+
+	}//end testTheStatusNamesTheWizardsSteps()
+
+	/**
 	 * The go-live flag still reports a missing secret while the payout
 	 * integration is configured, and a configured one once it is set.
 	 *

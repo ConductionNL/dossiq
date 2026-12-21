@@ -168,6 +168,7 @@ it cannot recognise again.
 **Feature tier**: MVP
 
 #### Scenario: The same message delivered twice
+@e2e exclude covered by tests/Unit/Listener/MessageReceivedListenerTest.php::testTheSameMessageOfferedTwiceIsFiledOnce (phpunit)
 @e2e tests/e2e/intake-from-a-channel.spec.ts
 
 - **GIVEN** a channel message that already opened a case

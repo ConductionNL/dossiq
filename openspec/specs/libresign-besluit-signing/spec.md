@@ -55,6 +55,7 @@ naming the decision and the signing request SHALL be logged.
 - **AND** its signature MAY be asked for again
 
 #### Scenario: No usable service account
+@e2e exclude covered by tests/Unit/Listener/SigningConcludedListenerTest.php::testWithoutAServiceAccountNothingIsWrittenAndTheDecisionIsNamed (phpunit)
 
 - **GIVEN** a decision waiting on a signing request and no usable background service account
 - **WHEN** filinq concludes the request

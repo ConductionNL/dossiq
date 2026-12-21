@@ -155,6 +155,7 @@ Jeugdwet cases may generate subject-access requests from both the child and pare
 The implementation chain MUST load three realistic Jeugdwet seed cases (OpenRegister-backed) so testers can explore the zaaktype.
 
 #### Scenario: Three representative Jeugdwet cases are seeded
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinSeedCasesTest.php::testThreeRepresentativeJeugdwetCasesAreSeeded (phpunit)
 - **GIVEN** the Jeugdwet register patch is applied with seed data
 - **WHEN** a tester lists Jeugdwet cases
 - **THEN** a post-divorce behavioral case (`zaak-2026-jeugd-00921`, age 9, gezin-04472, ambulante jeugdhulp, status `ondersteuning-loopt`, jeugdteam-noord, AVG gezinssituatie + medisch, 20-jaar bewaartermijn) is present
@@ -178,6 +179,7 @@ stand in for a goal or an intervention.
 - **AND** one goal SHALL be able to carry two of the interventions
 
 #### Scenario: An overdue intervention is visible as overdue
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/InterventionProviderTest.php::testAnOpenInterventionPastItsTargetDateIsOverdue (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** an intervention whose target date has passed and which is not complete

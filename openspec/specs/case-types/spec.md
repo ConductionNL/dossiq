@@ -426,6 +426,7 @@ The system MUST support configuring extension and suspension rules on case types
 - THEN cases of this type MUST allow one deadline extension of 28 days
 
 #### Scenario CT-06b: Extension allowed without a period
+@e2e exclude covered by tests/Unit/Settings/ExtensionAllowedWithoutAPeriodTest.php::testTheCaseTypeSchemaAcceptsExtensionWithoutAPeriod and ::testExtendingWithoutANamedDateIsRefused (phpunit)
 
 Amended 12 Dec 2026 to the shipped product: refusing the save would refuse
 CT-06a's own flow, where the admin switches extension on and then types the
@@ -3010,6 +3011,7 @@ The Phases and tasks tab SHALL list the reusable steps the case type references,
 The Fields tab of the case type page SHALL list every form of another app that opens a case of the type. Each form is listed with its owning app, and either how many fields it maps or its first finding. Its state is shown as "Mapping fits", or as the finding's code when the mapping no longer fits the case schema or the case type's intake requirements. The list SHALL be judged the way publishing judges it (`BoundFormsCheck`), fitting forms included. `GET /api/case-types/{id}/bound-forms` SHALL answer 404 for a case type the caller may not read.
 
 #### Scenario: a fitting and a broken form
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypePhaseCardsTest.php::testEachBoundFormSaysWhetherItsMappingFits (phpunit)
 
 - **GIVEN** portaliq forms Aanvraag omgevingsvergunning (12 fields mapped, fits) and Melding sloop (required field soortBouwwerk unmapped), both bound to case type Omgevingsvergunning
 - **WHEN** an administrator opens the Fields tab of Omgevingsvergunning

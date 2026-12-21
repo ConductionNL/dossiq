@@ -323,6 +323,7 @@ restamp when the decision was asked.
 - **THEN** the run suspends again on the same ref, no second decision is raised, and the asked-at time is unchanged
 
 #### Scenario: A withdrawn decision fails the step
+@e2e exclude covered by tests/Unit/Flow/AskPersonExchangeTest.php::testAWithdrawnTaskFailsTheStep (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq reports as withdrawn
 - **WHEN** the run next re-enters the step
@@ -352,6 +353,7 @@ holds ONE signal slot, so a flow with two decisions would otherwise have the
 second read the answer given to the first.
 
 #### Scenario: A signal cannot answer for an open decision
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq has not concluded
 - **WHEN** a signal carrying a decision reaches the run
