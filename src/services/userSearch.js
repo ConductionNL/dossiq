@@ -40,21 +40,38 @@ async function searchSharees(term, shareType, key) {
 		return []
 	}
 	try {
-		const { data } = await axios.get(
-			generateOcsUrl('apps/files_sharing/api/v1/sharees'),
-			{
-				params: {
-					search,
-					itemType: 'file',
-					perPage: 20,
-					shareType: [shareType],
-					format: 'json',
-				},
-			},
-		)
+		const { data } = await axios.get(shareesUrl(), {
+			params: shareeParams(search, shareType),
+		})
 		return shareesOf(data?.ocs?.data ?? {}, shareType, key)
 	} catch {
 		return []
+	}
+}
+
+/**
+ * The OCS address of the sharee search.
+ *
+ * @return {string} The URL.
+ */
+function shareesUrl() {
+	return generateOcsUrl('apps/files_sharing/api/v1/sharees')
+}
+
+/**
+ * The query of a sharee search for files.
+ *
+ * @param {string} search The trimmed term.
+ * @param {number} shareType The sharee type asked for.
+ * @return {object} The request params.
+ */
+function shareeParams(search, shareType) {
+	return {
+		search,
+		itemType: 'file',
+		perPage: 20,
+		shareType: [shareType],
+		format: 'json',
 	}
 }
 
