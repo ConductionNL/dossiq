@@ -98,9 +98,8 @@ class EndOfDayRowMeta {
 
 		$case = $this->objectData(id: $caseId, schema: $this->config(key: 'case_schema', default: 'case'));
 		$status = '';
-		if ($task === false && is_string($case['status'] ?? null) === true && $case['status'] !== '') {
-			$statusType = $this->objectData(id: $case['status'], schema: $this->config(key: 'status_type_schema', default: 'statusType'));
-			$status = (new LanguageMapText())->textOf(value: ($statusType['name'] ?? null));
+		if ($task === false) {
+			$status = $this->statusNameOf(case: $case);
 		}
 
 		return [
@@ -110,6 +109,22 @@ class EndOfDayRowMeta {
 			'caseTitle' => trim((string)($case['title'] ?? '')),
 		];
 	}//end factsOf()
+
+	/**
+	 * The name of the status a case is in, '' when it names none.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return string The status name.
+	 */
+	private function statusNameOf(array $case): string {
+		if (is_string($case['status'] ?? null) === false || $case['status'] === '') {
+			return '';
+		}
+
+		$statusType = $this->objectData(id: $case['status'], schema: $this->config(key: 'status_type_schema', default: 'statusType'));
+		return (new LanguageMapText())->textOf(value: ($statusType['name'] ?? null));
+	}//end statusNameOf()
 
 	/**
 	 * Read the cases of these rows in one search and their status types in a
@@ -124,21 +139,15 @@ class EndOfDayRowMeta {
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
 	 */
 	public function prime(array $items): void {
-		$objectService = $this->settings->getObjectService();
-		if ($objectService === null
-			|| (method_exists($objectService, 'searchObjects') === false && method_exists($objectService, 'searchObjectsBySlug') === false)
-		) {
+		$objectService = $this->searchingObjectService();
+		if ($objectService === null) {
 			return;
 		}
 
 		$caseSchema = $this->config(key: 'case_schema', default: 'case');
 		$caseIds = array_map(fn (array $item): string => $this->caseIdOf(item: $item), $items);
 		$cases = $this->readAhead(objectService: $objectService, schema: $caseSchema, ids: $caseIds);
-
-		$statusIds = [];
-		foreach ($cases as $case) {
-			$statusIds[] = (string)($case['status'] ?? '');
-		}
+		$statusIds = array_map(static fn (array $case): string => (string)($case['status'] ?? ''), $cases);
 
 		$this->readAhead(
 			objectService: $objectService,
@@ -146,6 +155,22 @@ class EndOfDayRowMeta {
 			ids: $statusIds
 		);
 	}//end prime()
+
+	/**
+	 * OpenRegister's object service when it can search, or null.
+	 *
+	 * @return object|null The object service.
+	 */
+	private function searchingObjectService(): ?object {
+		$objectService = $this->settings->getObjectService();
+		if ($objectService === null
+			|| (method_exists($objectService, 'searchObjects') === false && method_exists($objectService, 'searchObjectsBySlug') === false)
+		) {
+			return null;
+		}
+
+		return $objectService;
+	}//end searchingObjectService()
 
 	/**
 	 * The line under an open row: "2026-4836 · In behandeling", or for a task
@@ -237,6 +262,19 @@ class EndOfDayRowMeta {
 			filters: ['_ids' => array_values($wanted), '_limit' => count($wanted)]
 		);
 
+		return $this->keepWanted(schema: $schema, rows: $rows, wanted: $wanted);
+	}//end readAhead()
+
+	/**
+	 * Keep the rows a search answered that were asked for, for objectData().
+	 *
+	 * @param string                           $schema The schema.
+	 * @param array<int, array<string, mixed>> $rows   The rows the search answered.
+	 * @param array<string, string>            $wanted The ids asked for, keyed by themselves.
+	 *
+	 * @return array<int, array<string, mixed>> The rows kept.
+	 */
+	private function keepWanted(string $schema, array $rows, array $wanted): array {
 		$found = [];
 		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
@@ -247,7 +285,7 @@ class EndOfDayRowMeta {
 		}
 
 		return $found;
-	}//end readAhead()
+	}//end keepWanted()
 
 	/**
 	 * The ids that are uuids and not read yet under this schema, keyed by themselves.

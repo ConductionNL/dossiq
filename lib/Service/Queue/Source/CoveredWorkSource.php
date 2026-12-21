@@ -131,23 +131,31 @@ class CoveredWorkSource implements QueueSource {
 	public function itemsFor(string $userId): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $userId);
 
-		$items = [];
-		foreach ($this->rowsOf(work: $work, key: 'cases') as $row) {
-			$item = $this->itemOf(row: $row, subjectType: 'case');
-			if ($item !== null) {
-				$items[] = $item;
-			}
-		}
+		return [
+			...$this->itemsOf(rows: $this->rowsOf(work: $work, key: 'cases'), subjectType: 'case'),
+			...$this->itemsOf(rows: $this->rowsOf(work: $work, key: 'tasks'), subjectType: 'task'),
+		];
+	}//end itemsFor()
 
-		foreach ($this->rowsOf(work: $work, key: 'tasks') as $row) {
-			$item = $this->itemOf(row: $row, subjectType: 'task');
+	/**
+	 * The items of the rows that can be marked as covered work.
+	 *
+	 * @param array<int, array<string, mixed>> $rows        The rows.
+	 * @param string                         $subjectType What the items point at, one of SUBJECTS' keys.
+	 *
+	 * @return array<int, QueueItem> The items.
+	 */
+	private function itemsOf(array $rows, string $subjectType): array {
+		$items = [];
+		foreach ($rows as $row) {
+			$item = $this->itemOf(row: $row, subjectType: $subjectType);
 			if ($item !== null) {
 				$items[] = $item;
 			}
 		}
 
 		return $items;
-	}//end itemsFor()
+	}//end itemsOf()
 
 	/**
 	 * One half of the resolver's answer.
@@ -190,21 +198,34 @@ class CoveredWorkSource implements QueueSource {
 			return null;
 		}
 
-		$due = $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']);
+		$item = $this->coveredItem(row: $row, subjectType: $subjectType, subject: ['id' => $id, 'absentee' => $absentee]);
 
-		$item = new QueueItem(
+		return $item->withCover(name: $this->displayNameOf(userId: $absentee), until: $this->untilOf(row: $row));
+	}//end itemOf()
+
+	/**
+	 * The queue item of a row covered for an absentee, before the cover is named.
+	 *
+	 * @param array<string, mixed>                  $row         The row.
+	 * @param string                                $subjectType What the item points at, one of SUBJECTS' keys.
+	 * @param array{id: string, absentee: string}   $subject     The row's id and the absentee it is covered for.
+	 *
+	 * @return QueueItem The item.
+	 */
+	private function coveredItem(array $row, string $subjectType, array $subject): QueueItem {
+		$id = $subject['id'];
+
+		return new QueueItem(
 			source: $this->name(),
 			subjectType: $subjectType,
 			subjectId: $id,
 			title: (string)($row['title'] ?? $id),
 			priority: (string)($row['priority'] ?? ''),
-			dueAt: $due,
-			coveredFor: $absentee,
+			dueAt: $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']),
+			coveredFor: $subject['absentee'],
 			route: ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]]
 		);
-
-		return $item->withCover(name: $this->displayNameOf(userId: $absentee), until: $this->untilOf(row: $row));
-	}//end itemOf()
+	}//end coveredItem()
 
 	/**
 	 * The absentee's display name, or their user id when none is known.
