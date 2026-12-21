@@ -87,11 +87,8 @@ class DecidiqMandates {
 			return $this->local->check(actor: $actor, act: $act, amountCents: $amountCents);
 		}
 
-		$answer = $this->call(
-			relative: 'Service\\DelegatedAuthorityCheck',
-			question: 'check',
-			arguments: ['actor' => $actor, 'act' => $act, 'amount' => $this->euro(cents: $amountCents)]
-		);
+		$arguments = ['actor' => $actor, 'act' => $act, 'amount' => $this->euro(cents: $amountCents)];
+		$answer    = $this->call(relative: 'Service\\DelegatedAuthorityCheck', question: 'check', arguments: $arguments);
 		if ($answer === null) {
 			return null;
 		}
@@ -101,11 +98,7 @@ class DecidiqMandates {
 			return null;
 		}
 
-		return [
-			'authorised' => $authorised,
-			'allocation' => (string)($answer['allocation'] ?? ''),
-			'reason'     => (string)($answer['reason'] ?? ''),
-		];
+		return ['authorised' => $authorised, 'allocation' => (string)($answer['allocation'] ?? ''), 'reason' => (string)($answer['reason'] ?? '')];
 	}//end check()
 
 	/**
@@ -128,22 +121,29 @@ class DecidiqMandates {
 		}
 
 		$held = [];
-		foreach ($answer['authorities'] as $authority) {
-			if (is_array($authority) === false) {
-				continue;
-			}
-
-			$held[] = [
-				'allocation'    => (string)($authority['allocation'] ?? ''),
-				'acts'          => array_values(array_filter((array)($authority['acts'] ?? []), 'is_string')),
-				'ceilingCents'  => $this->cents(euro: ($authority['financialCeiling'] ?? null)),
-				'validTo'       => ($authority['validTo'] ?? null),
-				'delegateGroup' => ($authority['delegateGroup'] ?? null),
-			];
+		foreach (array_filter($answer['authorities'], 'is_array') as $authority) {
+			$held[] = $this->heldRow(authority: $authority);
 		}
 
 		return $held;
 	}//end heldBy()
+
+	/**
+	 * One authority decidiq holds for the actor, in the adapter's shape.
+	 *
+	 * @param array<string, mixed> $authority The authority as decidiq answers it.
+	 *
+	 * @return array{allocation: string, acts: array<int, string>, ceilingCents: mixed, validTo: mixed, delegateGroup: mixed}
+	 */
+	private function heldRow(array $authority): array {
+		return [
+			'allocation'    => (string)($authority['allocation'] ?? ''),
+			'acts'          => array_values(array_filter((array)($authority['acts'] ?? []), 'is_string')),
+			'ceilingCents'  => $this->cents(euro: ($authority['financialCeiling'] ?? null)),
+			'validTo'       => ($authority['validTo'] ?? null),
+			'delegateGroup' => ($authority['delegateGroup'] ?? null),
+		];
+	}//end heldRow()
 
 	/**
 	 * The accounts and groups that may perform the act for the amount; null when decidiq cannot answer.
@@ -189,15 +189,7 @@ class DecidiqMandates {
 	 */
 	public function recordUse(string $actor, string $act, string $caseId, ?int $amountCents=null): bool {
 		$log  = $this->service(relative: 'Service\\AuthorityUseLog');
-		$uses = FleetAppId::classCandidates(canonical: 'decidiq', relative: 'Service\\AuthorityUse');
-		$use  = null;
-		foreach ($uses as $class) {
-			if (class_exists($class) === true) {
-				$use = new $class(actor: $actor, act: $act, subject: $caseId, amount: $this->euro(cents: $amountCents), subjectApp: 'dossiq');
-				break;
-			}
-		}
-
+		$use  = $this->authorityUse(actor: $actor, act: $act, caseId: $caseId, amountCents: $amountCents);
 		if ($log === null || $use === null) {
 			return false;
 		}
@@ -211,6 +203,26 @@ class DecidiqMandates {
 
 		return is_array($answer) === true && ($answer['recorded'] ?? false) === true;
 	}//end recordUse()
+
+	/**
+	 * Decidiq's AuthorityUse for this use of a mandate; null when decidiq ships no such class.
+	 *
+	 * @param string   $actor       The account that used the mandate.
+	 * @param string   $act         The act.
+	 * @param string   $caseId      The case the act was on.
+	 * @param int|null $amountCents The amount in cents, when there is one.
+	 *
+	 * @return object|null
+	 */
+	private function authorityUse(string $actor, string $act, string $caseId, ?int $amountCents): ?object {
+		foreach (FleetAppId::classCandidates(canonical: 'decidiq', relative: 'Service\\AuthorityUse') as $class) {
+			if (class_exists($class) === true) {
+				return new $class(actor: $actor, act: $act, subject: $caseId, amount: $this->euro(cents: $amountCents), subjectApp: 'dossiq');
+			}
+		}
+
+		return null;
+	}//end authorityUse()
 
 	/**
 	 * The mandate uses recorded on a case, oldest first; null when decidiq cannot answer.

@@ -77,11 +77,7 @@ class LocalMandates {
 		}
 
 		$overCeiling = false;
-		foreach ($held as $delegation) {
-			if (in_array($act, (array)($delegation['acts'] ?? []), true) === false) {
-				continue;
-			}
-
+		foreach (array_filter($held, static fn (array $delegation): bool => in_array($act, (array)($delegation['acts'] ?? []), true)) as $delegation) {
 			if ($this->covers(delegation: $delegation, amountCents: $amountCents) === true) {
 				return ['authorised' => true, 'allocation' => (string)($delegation['migratedFromObject'] ?? ''), 'reason' => ''];
 			}
@@ -89,13 +85,23 @@ class LocalMandates {
 			$overCeiling = true;
 		}
 
-		$reason = 'no-allocation';
+		return ['authorised' => false, 'allocation' => '', 'reason' => self::refusalReason(overCeiling: $overCeiling)];
+	}//end check()
+
+	/**
+	 * Why no mandate authorises the act: one covered it but not the amount, or none covered it.
+	 *
+	 * @param bool $overCeiling Whether a mandate for the act was over its ceiling.
+	 *
+	 * @return string
+	 */
+	private static function refusalReason(bool $overCeiling): string {
 		if ($overCeiling === true) {
-			$reason = 'over-ceiling';
+			return 'over-ceiling';
 		}
 
-		return ['authorised' => false, 'allocation' => '', 'reason' => $reason];
-	}//end check()
+		return 'no-allocation';
+	}//end refusalReason()
 
 	/**
 	 * The authorities an account holds today, ceilings in cents; null when the matrix cannot be read.

@@ -156,6 +156,18 @@ class MandateCopyToDecidiq {
 			return null;
 		}
 
+		return $this->projectedPairs(rows: $rows, today: $today);
+	}//end localDelegations()
+
+	/**
+	 * Every pair the local rows hold, projected as a decidiq delegation; a pair that does not project is left out.
+	 *
+	 * @param array<string, mixed> $rows  The local matrix rows.
+	 * @param string               $today Today, Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function projectedPairs(array $rows, string $today): array {
 		$delegations = [];
 		foreach ($this->pairs(rows: $rows) as $pair) {
 			$delegation = $this->projectPair(pair: $pair, rows: $rows, today: $today);
@@ -165,7 +177,7 @@ class MandateCopyToDecidiq {
 		}
 
 		return $delegations;
-	}//end localDelegations()
+	}//end projectedPairs()
 
 	/**
 	 * The configured schema ids of the local matrix, or null when one is missing.
