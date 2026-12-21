@@ -121,15 +121,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 			return;
 		}
 
-		$this->saveCaseDecision(
-			write: new ZaakBesluitWrite(
-				objectService: $objectService,
-				register: $register,
-				zbSchema: $zbSchema,
-				zaakUuid: $zaakUuid,
-				decisionUrl: $decisionUrl
-			)
-		);
+		$this->saveCaseDecision(write: new ZaakBesluitWrite($objectService, $register, $zbSchema, $zaakUuid, $decisionUrl));
 	}//end syncWithSchema()
 
 	/**
