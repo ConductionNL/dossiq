@@ -228,21 +228,31 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 		}
 
 		$warnings = [];
-
 		if ($declaration['inadmissibleResultType'] === '') {
 			$warnings[] = $this->l10n->t('This case type judges admissibility at intake and names no result for an inadmissible '
 				. 'aanvraag. Name one, or the close has no outcome to record.');
 		}
 
 		if ($this->tellsTheApplicant(caseType: $caseType) === false) {
-			$warnings[] = $this->l10n->t(
-				'This case type closes an inadmissible aanvraag without telling the applicant. Add the moment %s to its automatic messages.',
-				[$declaration['moment']]
-			);
+			$warnings[] = $this->untoldWarning(moment: $declaration['moment']);
 		}
 
 		return $warnings;
 	}//end publicationWarnings()
+
+	/**
+	 * The warning for a case type that closes an inadmissible aanvraag in silence.
+	 *
+	 * @param string $moment The moment its automatic messages should name.
+	 *
+	 * @return string The warning.
+	 */
+	private function untoldWarning(string $moment): string {
+		return $this->l10n->t(
+			'This case type closes an inadmissible aanvraag without telling the applicant. Add the moment %s to its automatic messages.',
+			[$moment]
+		);
+	}//end untoldWarning()
 
 	/**
 	 * Record the verdict an intake worker reached, and act on it.
@@ -319,14 +329,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 * @throws RefusedException When the verdict is unknown or the reason is empty.
 	 */
 	private function assertJudgeable(string $verdict, string $reason): void {
-		if (in_array($verdict, [self::ADMISSIBLE, self::INADMISSIBLE], true) === false) {
-			throw new RefusedException(
-				rule: 'admissibility-verdict-unknown',
-				sentence: 'Say whether the aanvraag is ontvankelijk or niet-ontvankelijk.',
-				status: RefusedException::STATUS_UNPROCESSABLE,
-			);
-		}
-
+		$this->assertKnownVerdict(verdict: $verdict);
 		if ($reason === '') {
 			throw new RefusedException(
 				rule: 'admissibility-reason-required',
@@ -336,6 +339,25 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 			);
 		}
 	}//end assertJudgeable()
+
+	/**
+	 * Refuse a verdict that is not one of the two.
+	 *
+	 * @param string $verdict The trimmed verdict.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the verdict is unknown.
+	 */
+	private function assertKnownVerdict(string $verdict): void {
+		if (in_array($verdict, [self::ADMISSIBLE, self::INADMISSIBLE], true) === false) {
+			throw new RefusedException(
+				rule: 'admissibility-verdict-unknown',
+				sentence: 'Say whether the aanvraag is ontvankelijk or niet-ontvankelijk.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+	}//end assertKnownVerdict()
 
 	/**
 	 * The declaration on the case's case type, refused when it asks for no verdict.
