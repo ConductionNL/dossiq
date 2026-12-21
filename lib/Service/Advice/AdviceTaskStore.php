@@ -197,6 +197,17 @@ class AdviceTaskStore {
 			return null;
 		}
 
+		return self::adviceRequestsIn(tasks: $tasks);
+	}//end adviceRequestsOn()
+
+	/**
+	 * The advice requests among a case's tasks, as rows.
+	 *
+	 * @param array<int, array<string, mixed>> $tasks The tasks on the case.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function adviceRequestsIn(array $tasks): array {
 		$requests = [];
 		$rows     = new AdviceTaskRow();
 		foreach ($tasks as $task) {
@@ -208,7 +219,7 @@ class AdviceTaskStore {
 		}
 
 		return $requests;
-	}//end adviceRequestsOn()
+	}//end adviceRequestsIn()
 
 	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
@@ -434,14 +445,7 @@ class AdviceTaskStore {
 		$external = (($request['type'] ?? '') === 'extern');
 		$metadata = $this->metadata(route: self::ROUTE_CASE, legacyRef: 'adviesAanvraag/' . $rowId);
 
-		$task = [
-			'title'         => (string)($request['subject'] ?? ''),
-			'description'   => (string)($request['questions'] ?? ''),
-			'dueDate'       => (string)($request['deadline'] ?? ''),
-			'requester'     => (string)($request['requestedBy'] ?? ''),
-			'performerType' => 'user',
-			'assignee'      => $advisor,
-		];
+		$task = self::requestedTask(request: $request, advisor: $advisor);
 		if ($external === true) {
 			// An organisation is never anybody's assignee: nobody is notified.
 			unset($task['assignee']);
@@ -451,6 +455,25 @@ class AdviceTaskStore {
 
 		return ['task' => $task, 'metadata' => $metadata, 'caseId' => (string)($request['case'] ?? ''), 'rowId' => $rowId];
 	}//end adviceRequestTask()
+
+	/**
+	 * The task an advice request asks of a user advisor.
+	 *
+	 * @param array<string, mixed> $request The advice request.
+	 * @param string               $advisor The advisor, trimmed.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function requestedTask(array $request, string $advisor): array {
+		return [
+			'title'         => (string)($request['subject'] ?? ''),
+			'description'   => (string)($request['questions'] ?? ''),
+			'dueDate'       => (string)($request['deadline'] ?? ''),
+			'requester'     => (string)($request['requestedBy'] ?? ''),
+			'performerType' => 'user',
+			'assignee'      => $advisor,
+		];
+	}//end requestedTask()
 
 	/**
 	 * The task a consultation row becomes (design D2 stack B), its metadata and its case.

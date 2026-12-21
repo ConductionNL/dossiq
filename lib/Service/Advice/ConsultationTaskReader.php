@@ -80,6 +80,18 @@ class ConsultationTaskReader {
 			return null;
 		}
 
+		return $this->consultationsIn(tasks: $tasks, caseId: $caseId);
+	}//end consultationsOn()
+
+	/**
+	 * The consultations among a case's tasks.
+	 *
+	 * @param array<int, array<string, mixed>> $tasks  The tasks on the case.
+	 * @param string                           $caseId The case UUID.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function consultationsIn(array $tasks, string $caseId): array {
 		$consultations = [];
 		foreach ($tasks as $task) {
 			if (($task['kind'] ?? null) === AdviceTaskStore::KIND && $this->standsForConsultation(task: $task) === true) {
@@ -88,7 +100,7 @@ class ConsultationTaskReader {
 		}
 
 		return $consultations;
-	}//end consultationsOn()
+	}//end consultationsIn()
 
 	/**
 	 * One consultation task as the consultation row it stands for.
