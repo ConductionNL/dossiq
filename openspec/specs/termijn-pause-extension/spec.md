@@ -22,6 +22,7 @@ The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves th
 - **AND** a `TermijnGebeurtenis` of type `pauze` SHALL be recorded with `dagenImpact` = +14
 
 #### Scenario: Resume consumes only elapsed pause days
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testResumeConsumesElapsedDays (phpunit)
 
 - **GIVEN** a 14-day pauze was registered and the burger responds with aanvulling after 8 days
 - **WHEN** the handler registers the aanvulling-ontvangst
@@ -41,6 +42,7 @@ The system SHALL allow exactly one motivated extension and SHALL block a second 
 - **AND** a verlengingsbrief notification trigger SHALL be emitted
 
 #### Scenario: Second extension is blocked
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testSecondExtensionBlockedByCeiling and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testEachExtensionRecordsItsEventAndTheEndAsAsked (phpunit)
 
 - **GIVEN** a `TermijnInstance` already has `aantalVerlengingen` = 1
 - **WHEN** the handler attempts a second extension
