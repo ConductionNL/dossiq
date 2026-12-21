@@ -19,6 +19,7 @@ A case's status/change history SHALL be presented as a sidebar tab on the `CaseD
 - **AND** no standalone "Status history" page or menu item exists in the app navigation
 
 #### Scenario: Retired page is not routable from the menu
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheStatusHistoryMenuIsGone (phpunit)
 
 - **GIVEN** the app navigation
 - **THEN** there is no `StatusRecordsMenu` entry and no relocation of it into the Reports group

@@ -157,6 +157,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **AND** it SHALL NOT read paid
 
 #### Scenario: a fee shillinq could not price is not a fee that is owed
+@e2e exclude covered by tests/Unit/Service/Money/CasePaymentReaderTest.php::testAFeeShillinqCouldNotPriceIsStaleNotOutstanding (phpunit)
 
 
 - **GIVEN** a case whose payment request shillinq reports as indeterminate

@@ -86,6 +86,7 @@ frontend. The backend controllers/services and their `/api/leverancier-portaal/*
 MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 #### Scenario: Retired portal nav entries no longer render
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRetiredPortalEntriesAreGone (phpunit)
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders

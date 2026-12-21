@@ -38,6 +38,7 @@ The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top
 This replaces the earlier wording ("while its pages stay routable"), which D1 of the archived `page-topology-cleanup` change superseded when it deleted the agenda routes.
 
 #### Scenario: Besluitvorming nav entries are gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheBesluitvormingEntriesAreGone (phpunit)
 
 - GIVEN the user opens the dossiq app
 - WHEN the sidebar navigation renders
