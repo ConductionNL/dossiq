@@ -182,25 +182,18 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 			return 'the case schema is not configured';
 		}
 
-		return $this->storeOf(objectService: $objectService, register: $register, caseSchema: $caseSchema);
+		return $this->storeOf(where: ['objectService' => $objectService, 'register' => $register, 'caseSchema' => $caseSchema]);
 	}//end caseStore()
 
 	/**
 	 * The store over the configured register and schemas.
 	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $register      The register.
-	 * @param string $caseSchema    The case schema.
+	 * @param array{objectService: object, register: string, caseSchema: string} $where OpenRegister's ObjectService, the register and the case schema.
 	 *
 	 * @return CaseTeamStore The store.
 	 */
-	private function storeOf(object $objectService, string $register, string $caseSchema): CaseTeamStore {
-		return new CaseTeamStore(
-			objectService: $objectService,
-			register: $register,
-			caseSchema: $caseSchema,
-			roleSchema: $this->settingsService->getConfigValue(key: 'organisatie_rol_schema')
-		);
+	private function storeOf(array $where): CaseTeamStore {
+		return new CaseTeamStore(...$where, roleSchema: $this->settingsService->getConfigValue(key: 'organisatie_rol_schema'));
 	}//end storeOf()
 
 	/**
@@ -249,7 +242,7 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 			return;
 		}
 
-		$reference = $this->referenceOf(sort: $sort, case: $case, value: $value);
+		$reference = $this->referenceOf(sort: $sort, case: $case);
 		$this->place(sort: $sort, reference: $reference);
 	}//end sortOne()
 
@@ -274,13 +267,14 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 	/**
 	 * The case and the role its stored reference names.
 	 *
-	 * @param CaseTeamSort         $sort  The run.
-	 * @param array<string, mixed> $case  The stored case.
-	 * @param string               $value The stored team reference.
+	 * @param CaseTeamSort         $sort The run.
+	 * @param array<string, mixed> $case The stored case.
 	 *
 	 * @return CaseTeamReference The reference.
 	 */
-	private function referenceOf(CaseTeamSort $sort, array $case, string $value): CaseTeamReference {
+	private function referenceOf(CaseTeamSort $sort, array $case): CaseTeamReference {
+		$value = $this->referenceId(value: ($case[self::FIELD] ?? ''));
+
 		return new CaseTeamReference(
 			caseId: $this->referenceId(value: ($case['id'] ?? ($case['uuid'] ?? ($case['@self'] ?? '')))),
 			case: $case,
@@ -455,7 +449,7 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 		$offset = 0;
 		$previous = null;
 		while (true) {
-			$rows = $this->pageRows(store: $store, schema: $schema, offset: $offset);
+			$rows = $this->pageRows(store: $store, page: ['schema' => $schema, 'offset' => $offset]);
 
 			$signature = md5((string)json_encode($rows));
 			if ($rows === [] || $signature === $previous) {
@@ -478,18 +472,17 @@ class CaseTeamMigration implements CaseTeamMigrationInterface {
 	/**
 	 * One page of a schema, read without the caller's scope.
 	 *
-	 * @param CaseTeamStore $store  OpenRegister's ObjectService and the register.
-	 * @param string        $schema The schema.
-	 * @param int           $offset The first row.
+	 * @param CaseTeamStore                       $store OpenRegister's ObjectService and the register.
+	 * @param array{schema: string, offset: int} $page  The schema, and its first row.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
-	private function pageRows(CaseTeamStore $store, string $schema, int $offset): array {
+	private function pageRows(CaseTeamStore $store, array $page): array {
 		return $this->searchObjectsAsArraysUnscoped(
 			objectService: $store->objectService,
 			register: $store->register,
-			schema: $schema,
-			filters: ['_limit' => self::PAGE, '_offset' => $offset],
+			schema: $page['schema'],
+			filters: ['_limit' => self::PAGE, '_offset' => $page['offset']],
 		);
 	}//end pageRows()
 

@@ -311,7 +311,7 @@ final class AskPersonExchange {
             task: $this->buildTask(caseId: $caseId, assignee: $assignee, run: $run)
         );
 
-        $this->rememberTask(run: $run, taskId: $taskId, assignee: $assignee);
+        $this->rememberTask(run: $run, created: ['taskId' => $taskId, 'assignee' => $assignee]);
 
         $this->logger->info(
             'Dossiq askPerson: created task ' . $taskId . ' and suspended the run',
@@ -323,18 +323,17 @@ final class AskPersonExchange {
     /**
      * Record in the node's resume slot which task this run waits on.
      *
-     * @param AskPersonRun $run      The step configuration and this node's resume slot.
-     * @param string       $taskId   The created task's id.
-     * @param string       $assignee The RENDERED assignee.
+     * @param AskPersonRun                             $run     The step configuration and this node's resume slot.
+     * @param array{taskId: string, assignee: string} $created The created task's id, and the RENDERED assignee.
      *
      * @return void
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
      */
-    private function rememberTask(AskPersonRun $run, string $taskId, string $assignee): void {
+    private function rememberTask(AskPersonRun $run, array $created): void {
         $run->resume->merge(
             values: [
-                'taskId'   => $taskId,
+                'taskId'   => $created['taskId'],
                 'askedAt'  => (new DateTime())->format('c'),
                 'question' => trim((string) ($run->config['question'] ?? '')),
                 // Read back by OpenRegister's resume guard, which refuses a
@@ -342,7 +341,7 @@ final class AskPersonExchange {
                 // RENDERED name, never the raw template: the guard compares
                 // this against real uids and group ids, so a stored literal
                 // "{{ case.assignee }}" would refuse every real user.
-                'assignee' => $assignee,
+                'assignee' => $created['assignee'],
             ]
         );
 
@@ -397,12 +396,12 @@ final class AskPersonExchange {
         $signal    = $this->signalOf(run: $run);
         $recovered = ($signal === []);
         if ($recovered === true) {
-            $this->logRecovered(task: $task, taskId: $taskId, run: $run);
+            $this->logRecovered(answered: ['task' => $task, 'taskId' => $taskId], run: $run);
         }
 
         return array_merge(
             $signal,
-            $this->completionFields(task: $task, taskId: $taskId, run: $run),
+            $this->completionFields(answered: ['task' => $task, 'taskId' => $taskId], run: $run),
             ['recovered' => $recovered]
         );
 
@@ -411,21 +410,20 @@ final class AskPersonExchange {
     /**
      * The fields the row decides: status, task, node and completion date.
      *
-     * @param array        $task   The terminal task.
-     * @param string       $taskId The task id held in the slot.
-     * @param AskPersonRun $run    The resume slot.
+     * @param array{task: array, taskId: string} $answered The terminal task, and the task id held in the slot.
+     * @param AskPersonRun                       $run      The resume slot.
      *
      * @return array The fields.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
      */
-    private function completionFields(array $task, string $taskId, AskPersonRun $run): array {
+    private function completionFields(array $answered, AskPersonRun $run): array {
         return [
             'decision'      => self::STATUS_COMPLETED,
             'status'        => self::STATUS_COMPLETED,
-            'taskId'        => $taskId,
+            'taskId'        => $answered['taskId'],
             'node'          => $run->resume->nodeId(),
-            'completedDate' => (string) ($task['completedDate'] ?? ''),
+            'completedDate' => (string) ($answered['task']['completedDate'] ?? ''),
         ];
 
     }//end completionFields()
@@ -452,19 +450,18 @@ final class AskPersonExchange {
     /**
      * Log that a heartbeat, not the completion signal, delivered the answer.
      *
-     * @param array        $task   The terminal task.
-     * @param string       $taskId The task id held in the slot.
-     * @param AskPersonRun $run    The resume slot.
+     * @param array{task: array, taskId: string} $answered The terminal task, and the task id held in the slot.
+     * @param AskPersonRun                       $run      The resume slot.
      *
      * @return void
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
      */
-    private function logRecovered(array $task, string $taskId, AskPersonRun $run): void {
+    private function logRecovered(array $answered, AskPersonRun $run): void {
         $this->logger->info(
-            'Dossiq askPerson: a heartbeat delivered the answer to task ' . $taskId
+            'Dossiq askPerson: a heartbeat delivered the answer to task ' . $answered['taskId']
                 . '; its completion signal never reached the run',
-            ['node' => $run->resume->nodeId(), 'case' => (string) ($task['case'] ?? '')]
+            ['node' => $run->resume->nodeId(), 'case' => (string) ($answered['task']['case'] ?? '')]
         );
 
     }//end logRecovered()

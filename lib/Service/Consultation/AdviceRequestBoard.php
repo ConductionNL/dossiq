@@ -298,9 +298,9 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			}
 
 			$body    = $row['adviceAuthority'];
-			$overdue = self::overdueCount(waiting: $waiting, body: $body, today: $window['today']);
+			$overdue = self::overdueCount(waiting: $waiting, of: ['body' => $body, 'today' => $window['today']]);
 
-			$signals[] = self::signalRow(row: $row, overdue: $overdue, previous: ($before[$body] ?? null));
+			$signals[] = self::signalRow(row: $row + ['overdue' => $overdue, 'previous' => ($before[$body] ?? null)]);
 		}//end foreach
 
 		return $signals;
@@ -309,16 +309,17 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	/**
 	 * One flagged body's signal.
 	 *
-	 * @param array<string, mixed> $row      The body's figures.
-	 * @param int                  $overdue  Its overdue requests.
-	 * @param mixed                $previous Its average response days in the window before, or null.
+	 * @param array<string, mixed> $row The body's figures, with its overdue requests (`overdue`) and its average response days
+	 *                                  in the window before, or null (`previous`).
 	 *
 	 * @return array<string, mixed> The signal row.
 	 */
-	private static function signalRow(array $row, int $overdue, mixed $previous): array {
+	private static function signalRow(array $row): array {
+		$previous = $row['previous'];
+
 		return [
 			'adviceAuthority'     => $row['adviceAuthority'],
-			'overdue'             => $overdue,
+			'overdue'             => $row['overdue'],
 			'averageDays'         => $row['averageDays'],
 			'previousAverageDays' => ($previous ?? '–'),
 			'rising'              => ($row['averageDays'] !== null && $previous !== null && $row['averageDays'] > $previous),
@@ -348,13 +349,14 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	/**
 	 * How many waiting requests of an advisory body are past their latest response date.
 	 *
-	 * @param array<int, array<string, mixed>> $waiting The waiting requests.
-	 * @param string                           $body    The advisory body.
-	 * @param string                           $today   Today, Y-m-d.
+	 * @param array<int, array<string, mixed>>  $waiting The waiting requests.
+	 * @param array{body: string, today: string} $of      The advisory body, and today (Y-m-d).
 	 *
 	 * @return int The overdue count.
 	 */
-	private static function overdueCount(array $waiting, string $body, string $today): int {
+	private static function overdueCount(array $waiting, array $of): int {
+		['body' => $body, 'today' => $today] = $of;
+
 		return count(
 			array_filter(
 				$waiting,

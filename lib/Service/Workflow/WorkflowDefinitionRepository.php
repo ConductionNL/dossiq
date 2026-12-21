@@ -338,7 +338,7 @@ class WorkflowDefinitionRepository {
 		}
 
 		try {
-			$written = $this->writeDefinition(context: $context, payload: $payload, uuid: $uuid);
+			$written = $this->writeDefinition(context: $context, update: ['uuid' => $uuid, 'payload' => $payload]);
 		} catch (\Throwable $e) {
 			$failure = ['app' => AppIdentity::APP_ID, 'uuid' => $uuid, 'exception' => $e->getMessage()];
 			$this->logger->error('Dossiq: failed to save workflow definition', $failure);
@@ -351,56 +351,54 @@ class WorkflowDefinitionRepository {
 	/**
 	 * Create the definition, or update it when a uuid is given.
 	 *
-	 * @param array{objectService: object, register: string, schema: string} $context The store context.
-	 * @param array<string, mixed> $payload The definition's properties.
-	 * @param string|null          $uuid    The row to update, or null to create.
+	 * @param array{objectService: object, register: string, schema: string}  $context The store context.
+	 * @param array{uuid: string|null, payload: array<string, mixed>} $update  The row to update (null uuid creates), and the properties.
 	 *
 	 * @return mixed What the object service wrote, or null when the stored row is unreadable.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
-	private function writeDefinition(array $context, array $payload, ?string $uuid): mixed {
-		if ($uuid === null) {
-			return $this->createDefinition(context: $context, payload: $payload);
+	private function writeDefinition(array $context, array $update): mixed {
+		if ($update['uuid'] === null) {
+			return $this->createDefinition(context: $context, payload: $update['payload']);
 		}
 
-		return $this->updateDefinition(context: $context, update: ['uuid' => $uuid, 'payload' => $payload]);
+		return $this->updateDefinition(context: $context, update: $update);
 	}//end writeDefinition()
 
 	/**
 	 * Save a merged row under its uuid.
 	 *
 	 * @param array{objectService: object, register: string, schema: string} $context The store context.
-	 * @param array<string, mixed> $merged The full object to store.
-	 * @param string               $uuid   The row's uuid.
+	 * @param array{uuid: string, payload: array<string, mixed>}             $write   The row's uuid, and the full object to store.
 	 *
 	 * @return mixed What the object service wrote.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
-	private function saveMerged(array $context, array $merged, string $uuid): mixed {
-		$target = new ObjectFindTarget(register: $context['register'], schema: $context['schema']);
+	private function saveMerged(array $context, array $write): mixed {
+		$target  = new ObjectFindTarget(register: $context['register'], schema: $context['schema']);
+		$options = new ObjectSaveOptions(target: $target, uuid: $write['uuid']);
 
-		return $context['objectService']->saveObject(object: $merged, options: new ObjectSaveOptions(target: $target, uuid: $uuid));
+		return $context['objectService']->saveObject(object: $write['payload'], options: $options);
 	}//end saveMerged()
 
 	/**
 	 * The rows of the context's schema that belong to one case type.
 	 *
-	 * @param array{objectService: object, register: string, schema: string} $context    The store context.
-	 * @param string                                                          $caseTypeId The caseType UUID.
-	 * @param int                                                             $limit      The most rows to read.
+	 * @param array{objectService: object, register: string, schema: string} $context The store context.
+	 * @param array{caseType: string, _limit: int}                           $filters The caseType UUID and the most rows to read.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
-	private function searchByCaseType(array $context, string $caseTypeId, int $limit): array {
+	private function searchByCaseType(array $context, array $filters): array {
 		return $this->searchObjectsAsArrays(
 			objectService: $context['objectService'],
 			register: $context['register'],
 			schema: $context['schema'],
-			filters: ['caseType' => $caseTypeId, '_limit' => $limit],
+			filters: $filters,
 		);
 	}//end searchByCaseType()
 
@@ -442,20 +440,19 @@ class WorkflowDefinitionRepository {
 	/**
 	 * The case type as stored, with the definition pinned on it.
 	 *
-	 * @param array{objectService: object, register: string, schema: string}|null $context      The store context.
-	 * @param string                                                               $caseTypeId   The caseType UUID.
-	 * @param string                                                               $definitionId The definition UUID to pin.
+	 * @param array{objectService: object, register: string, schema: string}|null $context The store context.
+	 * @param array{uuid: string, payload: array<string, mixed>}                  $pin     The caseType UUID, and the pin to merge on it.
 	 *
 	 * @return array<string, mixed>|null The full object to store, or null when the store or the row is unreadable.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
 	 */
-	private function pinnedRow(?array $context, string $caseTypeId, string $definitionId): ?array {
+	private function pinnedRow(?array $context, array $pin): ?array {
 		if ($context === null) {
 			return null;
 		}
 
-		return $this->mergeOntoStored(context: $context, uuid: $caseTypeId, payload: ['workflowDefinition' => $definitionId]);
+		return $this->mergeOntoStored(context: $context, uuid: $pin['uuid'], payload: $pin['payload']);
 	}//end pinnedRow()
 
 	/**
@@ -480,7 +477,7 @@ class WorkflowDefinitionRepository {
 			return null;
 		}
 
-		return $this->saveMerged(context: $context, merged: $merged, uuid: $uuid);
+		return $this->saveMerged(context: $context, write: ['uuid' => $uuid, 'payload' => $merged]);
 	}//end updateDefinition()
 
 	/**
@@ -581,13 +578,14 @@ class WorkflowDefinitionRepository {
 	 */
 	public function pinWorkflowDefinition(string $caseTypeId, string $definitionId): void {
 		$context = $this->context(schemaKey: self::SCHEMA_CASE_TYPE);
-		$merged = $this->pinnedRow(context: $context, caseTypeId: $caseTypeId, definitionId: $definitionId);
+		$pin    = ['uuid' => $caseTypeId, 'payload' => ['workflowDefinition' => $definitionId]];
+		$merged = $this->pinnedRow(context: $context, pin: $pin);
 		if ($merged === null) {
 			return;
 		}
 
 		try {
-			$this->saveMerged(context: $context, merged: $merged, uuid: $caseTypeId);
+			$this->saveMerged(context: $context, write: ['uuid' => $caseTypeId, 'payload' => $merged]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Dossiq: failed to pin caseType.workflowDefinition', ['app' => AppIdentity::APP_ID, 'exception' => $e->getMessage()]);
 		}
@@ -623,7 +621,7 @@ class WorkflowDefinitionRepository {
 		}
 
 		try {
-			$rows = $this->searchByCaseType(context: $context, caseTypeId: $caseTypeId, limit: 500);
+			$rows = $this->searchByCaseType(context: $context, filters: ['caseType' => $caseTypeId, '_limit' => 500]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Dossiq: failed to list statusTypes for caseType', ['app' => AppIdentity::APP_ID, 'exception' => $e->getMessage()]);
 			return [];
@@ -651,7 +649,7 @@ class WorkflowDefinitionRepository {
 		}
 
 		try {
-			$results = $this->searchByCaseType(context: $context, caseTypeId: $caseTypeId, limit: 1);
+			$results = $this->searchByCaseType(context: $context, filters: ['caseType' => $caseTypeId, '_limit' => 1]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Dossiq: failed to count open cases for caseType', ['app' => AppIdentity::APP_ID, 'exception' => $e->getMessage()]);
 			return true;

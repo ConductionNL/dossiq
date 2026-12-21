@@ -127,7 +127,7 @@ class TermRoleNotice {
 			return false;
 		}
 
-		$this->notifyAll(users: $users, caseId: $caseId, deadline: (string)($case['deadline'] ?? ''));
+		$this->notifyAll(users: $users, overdue: ['caseId' => $caseId, 'deadline' => (string)($case['deadline'] ?? '')]);
 		$this->record(case: $case, users: $users, roleName: $roleName);
 
 		return true;
@@ -185,17 +185,16 @@ class TermRoleNotice {
 	/**
 	 * Tell every holder of the role that the case is overdue.
 	 *
-	 * @param array<int, string> $users    The holders' user ids.
-	 * @param string             $caseId   The case uuid.
-	 * @param string             $deadline The deadline that passed.
+	 * @param array<int, string>                      $users   The holders' user ids.
+	 * @param array{caseId: string, deadline: string} $overdue The case uuid, and the deadline that passed.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md
 	 */
-	private function notifyAll(array $users, string $caseId, string $deadline): void {
+	private function notifyAll(array $users, array $overdue): void {
 		foreach ($users as $user) {
-			$this->send(userId: $user, caseId: $caseId, deadline: $deadline);
+			$this->send(...$overdue, userId: $user);
 		}
 	}//end notifyAll()
 
@@ -231,7 +230,7 @@ class TermRoleNotice {
 		$types = $this->typesOf(roles: $roles);
 		$held = array_filter(
 			$roles,
-			fn (array $role): bool => $this->heldByUser(role: $role, type: $types[(string)($role['roleType'] ?? '')], genericRole: $genericRole)
+			fn (array $role): bool => $this->heldByUser(role: $role, wanted: ['types' => $types, 'genericRole' => $genericRole])
 		);
 		$users = array_unique(array_map(static fn (array $role): string => (string)($role['participant'] ?? ''), $held));
 
@@ -241,14 +240,14 @@ class TermRoleNotice {
 	/**
 	 * Whether a role row is of the generic kind and held by a Nextcloud user.
 	 *
-	 * @param array<string, mixed> $role        The role row.
-	 * @param array<string, mixed> $type        Its role type.
-	 * @param string               $genericRole The generic role kind.
+	 * @param array<string, mixed>                                                     $role   The role row.
+	 * @param array{types: array<string, array<string, mixed>>, genericRole: string} $wanted The role types by id, and the generic role kind.
 	 *
 	 * @return bool
 	 */
-	private function heldByUser(array $role, array $type, string $genericRole): bool {
-		return (string)($type['genericRole'] ?? '') === $genericRole
+	private function heldByUser(array $role, array $wanted): bool {
+		$type = $wanted['types'][(string)($role['roleType'] ?? '')];
+		return (string)($type['genericRole'] ?? '') === $wanted['genericRole']
 			&& $this->isUser(participant: (string)($role['participant'] ?? '')) === true;
 	}//end heldByUser()
 

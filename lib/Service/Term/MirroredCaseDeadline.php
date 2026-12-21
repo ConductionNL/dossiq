@@ -87,10 +87,11 @@ final class MirroredCaseDeadline {
 			return false;
 		}
 
+		$write = ['caseId' => $caseId, 'deadline' => $deadline];
 		try {
-			$this->patchDeadline(store: $store, caseId: $caseId, deadline: $deadline);
+			$this->patchDeadline(store: $store, write: $write);
 		} catch (Throwable $e) {
-			return $this->lagging(caseId: $caseId, deadline: $deadline, error: $e);
+			return $this->lagging(write: $write, error: $e);
 		}
 
 		return true;
@@ -99,22 +100,21 @@ final class MirroredCaseDeadline {
 	/**
 	 * Patch the statutory end date onto the case.
 	 *
-	 * @param array{0: object, 1: string, 2: string} $store    The object service, register and case schema.
-	 * @param string                                 $caseId   The case uuid.
-	 * @param string                                 $deadline The `Y-m-d` date.
+	 * @param array{0: object, 1: string, 2: string}  $store The object service, register and case schema.
+	 * @param array{caseId: string, deadline: string} $write The case uuid, and the `Y-m-d` date.
 	 *
 	 * @return void
 	 *
 	 * @throws Throwable When the write fails.
 	 */
-	private function patchDeadline(array $store, string $caseId, string $deadline): void {
+	private function patchDeadline(array $store, array $write): void {
 		[$objectService, $register, $schema] = $store;
 		$this->patchObjectAsArray(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
-			id: $caseId,
-			changes: [CaseDeadlineMirrorInterface::FIELD => $deadline]
+			id: $write['caseId'],
+			changes: [CaseDeadlineMirrorInterface::FIELD => $write['deadline']]
 		);
 	}//end patchDeadline()
 
@@ -125,16 +125,15 @@ final class MirroredCaseDeadline {
 	 * is repaired on its next save by the listener and by the repair step, so
 	 * this is a warning rather than a failure of the act a handler just took.
 	 *
-	 * @param string    $caseId   The case uuid.
-	 * @param string    $deadline The `Y-m-d` date.
-	 * @param Throwable $error    Why the write failed.
+	 * @param array{caseId: string, deadline: string} $write The case uuid, and the `Y-m-d` date.
+	 * @param Throwable                               $error Why the write failed.
 	 *
 	 * @return false
 	 */
-	private function lagging(string $caseId, string $deadline, Throwable $error): bool {
+	private function lagging(array $write, Throwable $error): bool {
 		$this->logger->warning(
 			'Dossiq termijn: the case deadline could not follow its statutory term',
-			['case' => $caseId, 'deadline' => $deadline, 'error' => $error->getMessage()]
+			['case' => $write['caseId'], 'deadline' => $write['deadline'], 'error' => $error->getMessage()]
 		);
 
 		return false;

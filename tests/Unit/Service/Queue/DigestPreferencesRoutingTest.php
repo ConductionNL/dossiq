@@ -123,6 +123,27 @@ class DigestPreferencesRoutingTest extends TestCase {
 	}//end testTheLocalValueAnswersWhenNothingRoutes()
 
 	/**
+	 * A routed value whose deciding layer cannot be named keeps the local source and scope.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 */
+	public function testARoutedValueWithoutADecidingLayerKeepsTheLocalSource(): void {
+		$routing = $this->createMock(originalClassName: NotificationRouting::class);
+		$routing->method('digestEnabledFor')->willReturn(false);
+		$routing->method('digestDecidedBy')->willReturn(null);
+		$userConfig = $this->createMock(originalClassName: IUserConfig::class);
+		$userConfig->method('getValueBool')->willReturn(true);
+		$userConfig->method('getValueInt')->willReturn(8);
+
+		$read = (new DigestPreferences(userConfig: $userConfig, routing: $routing, logger: new NullLogger()))->forUser(userId: 'alice');
+
+		$this->assertFalse(condition: $read['enabled']);
+		$this->assertSame(expected: ['dossiq', 'global'], actual: [$read['source'], $read['scope']]);
+	}//end testARoutedValueWithoutADecidingLayerKeepsTheLocalSource()
+
+	/**
 	 * The deciding layer travels with the value.
 	 *
 	 * @return void
