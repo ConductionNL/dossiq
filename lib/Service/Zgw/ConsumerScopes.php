@@ -64,7 +64,7 @@ class ConsumerScopes {
 		try {
 			// H2: Fail closed — no mapper, a malformed JWT, no client_id/iss or no matching
 			// consumer all deny, never grant.
-			return $this->grants(authConfig: $this->authConfig(request: $request), component: $component, scope: $scope);
+			return $this->grants(authConfig: $this->authConfig(request: $request), wanted: ['component' => $component, 'scope' => $scope]);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Could not check consumer scope: ' . $e->getMessage()
@@ -103,21 +103,20 @@ class ConsumerScopes {
 	/**
 	 * Whether one of the consumer's autorisaties for the component lists the scope.
 	 *
-	 * @param array|null $authConfig The consumer's authorisation configuration, null when none matches
-	 * @param string     $component  The ZGW component
-	 * @param string     $scope      The required scope
+	 * @param array|null           $authConfig The consumer's authorisation configuration, null when none matches
+	 * @param array<string, string> $wanted     The ZGW `component` and the required `scope`
 	 *
 	 * @return bool True when a scope entry of the component holds the scope
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function grants(?array $authConfig, string $component, string $scope): bool {
+	private function grants(?array $authConfig, array $wanted): bool {
 		if (($authConfig['superuser'] ?? false) === true) {
 			return true;
 		}
 
-		foreach ($this->entriesOf(authConfig: ($authConfig ?? []), component: $component) as $auth) {
-			if (in_array($scope, $auth['scopes'] ?? [], true) === true) {
+		foreach ($this->entriesOf(authConfig: ($authConfig ?? []), component: $wanted['component']) as $auth) {
+			if (in_array($wanted['scope'], $auth['scopes'] ?? [], true) === true) {
 				return true;
 			}
 		}
