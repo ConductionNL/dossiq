@@ -188,7 +188,8 @@ class RoleGenericRoleStampListener implements IEventListener {
 		} catch (DoesNotExistException) {
 			return null;
 		} catch (Throwable $e) {
-			return $this->unreadable(roleTypeId: $ids[0], error: $e);
+			$this->unreadable(roleTypeId: $ids[0], error: $e);
+			return null;
 		}
 	}//end readRoleType()
 
@@ -198,15 +199,13 @@ class RoleGenericRoleStampListener implements IEventListener {
 	 * @param string    $roleTypeId The role type uuid.
 	 * @param Throwable $error      Why it could not be read.
 	 *
-	 * @return array<string, mixed>|null Always null.
+	 * @return void
 	 */
-	private function unreadable(string $roleTypeId, Throwable $error): ?array {
+	private function unreadable(string $roleTypeId, Throwable $error): void {
 		$this->logger->warning(
 			'Dossiq: the role type of a role row could not be read, the row carries no generic role',
 			['roleType' => $roleTypeId, 'exception' => $error->getMessage()]
 		);
-
-		return null;
 	}//end unreadable()
 
 	/**

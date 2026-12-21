@@ -529,7 +529,7 @@ class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 	 * @param array<string, mixed> $caseType The Woo request case type.
 	 * @param array<string, mixed> $request  See {@see self::writeCase()}.
 	 *
-	 * @return array<string, mixed> The properties, empty when none apply.
+	 * @return array<int, array<string, string>> The properties, empty when none apply.
 	 */
 	private function requesterProperties(IntakeRegister $target, array $caseType, array $request): array {
 		return (new DisclosureRequesterProperties(
