@@ -196,5 +196,9 @@ class DeclaredLifecycleMovesTest extends TestCase {
 		$this->assertSame(expected: ['b-9'], actual: $port->asked);
 		$this->assertSame(expected: 1, actual: $scope->runs);
 		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'));
+
+		// The port plus the contract alone (no pre-contract static class) is enough to ask.
+		eval('namespace OCA\\OpenRegister\\Kernel\\Contracts; interface LifecycleActionsInterface {}');
+		$this->assertTrue(condition: (new \ReflectionMethod($moves, 'portAvailable'))->invoke($moves));
 	}//end testActionsAskThePortInsideTheScopeContract()
 }//end class
