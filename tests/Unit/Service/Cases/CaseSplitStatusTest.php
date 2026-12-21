@@ -139,6 +139,9 @@ class CaseSplitStatusTest extends TestCase {
 			 */
 			public bool $mayDeleteCases = true;
 
+			/** @var array<int, string> The register of every delete, in order. */
+			public array $deletedFrom = [];
+
 			/**
 			 * Remove one row, refusing a case when the handler may not.
 			 *
@@ -152,6 +155,7 @@ class CaseSplitStatusTest extends TestCase {
 				$register = $deletion->target->register ?? '';
 				$schema = $deletion->target->schema ?? '';
 				$uuid = $deletion->uuid ?? '';
+				$this->deletedFrom[] = (string)$register;
 				if ($schema === 'case' && $this->mayDeleteCases === false) {
 					throw new RuntimeException("User 'jan' does not have permission to 'delete' objects in schema 'case'");
 				}
@@ -365,6 +369,8 @@ class CaseSplitStatusTest extends TestCase {
 		self::assertSame(expected: CaseSplitExecutor::UNWRITABLE, actual: $refused->getRule());
 		self::assertStringContainsString(needle: 'removed again', haystack: $refused->getSentence());
 		$this->assertNothingLeftBehind();
+		self::assertNotSame(expected: [], actual: $this->register->deletedFrom);
+		self::assertSame(expected: ['dossiq'], actual: array_values(array_unique($this->register->deletedFrom)));
 	}//end testAMoveThatCannotBeRecordedRemovesTheSecondCase()
 
 	/**

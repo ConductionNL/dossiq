@@ -292,7 +292,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
 			$order = (int)($row['order'] ?? 0);
 			$hasRole = ($id !== '' && strtolower(trim((string)($row['role'] ?? ''))) === $wanted);
-			if ($hasRole === true && ($bestOrder === null || $order < $bestOrder)) {
+			if ($hasRole === true && $order < ($bestOrder ?? PHP_INT_MAX)) {
 				$best = $id;
 				$bestOrder = $order;
 			}

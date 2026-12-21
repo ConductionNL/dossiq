@@ -256,13 +256,10 @@ class CorrespondentWriter {
 				continue;
 			}
 
-			$identifier = $this->rules->identifierOf(party: $party);
-			if ($identifier !== '' && in_array($identifier, $found, true) === false) {
-				$found[] = $identifier;
-			}
+			$found[] = $this->rules->identifierOf(party: $party);
 		}
 
-		return $found;
+		return array_values(array_unique(array_diff($found, [''])));
 	}//end partiesInRole()
 
 	/**

@@ -88,7 +88,8 @@ class SensitiveAnswerCheck {
 	 */
 	private static function holdsAnswer(?array $case, string $name): bool {
 		foreach ((array)($case['sensitiveProperties'] ?? []) as $entry) {
-			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $name && trim((string)($entry['value'] ?? '')) !== '') {
+			$entry = (array)$entry;
+			if ((string)($entry['name'] ?? '') === $name && trim((string)($entry['value'] ?? '')) !== '') {
 				return true;
 			}
 		}
