@@ -685,6 +685,7 @@ declaration. The existing `role` values SHALL keep working unchanged.
 - **AND** the other two counts SHALL be reported separately
 
 #### Scenario: The shipped flow keeps reading role
+@e2e exclude covered by tests/Unit/Service/Status/StatusWaitingOnTest.php::testRoleIsUntouchedByTheNewDeclaration (phpunit)
 
 - **GIVEN** a status whose `role` is `pending-info`
 - **WHEN** the shipped flow reads it
@@ -907,6 +908,7 @@ The engine SHALL offer a guard kind `documentAssessment`. With `require: gathere
 The Woo request case type SHALL name a shipped flow as its default route. In that flow, assessing documents SHALL need gathered documents. Redaction and the decision stage SHALL need every gathered document assessed. Publication SHALL be withheld until the decision is made. Closing from Publicatie SHALL be withheld until the decision is published. The resident's withdrawal SHALL have a direct move from every status it is open in.
 
 #### Scenario: The 13 October walk is refused
+@e2e exclude covered by tests/Unit/Settings/WooFlowGuardsTest.php::testAssessingWaitsForGatheredDocuments, tests/Unit/Settings/WooFlowGuardsTest.php::testNoDocumentsIsNotEveryDocumentAssessed, tests/Unit/Settings/WooFlowGuardsTest.php::testPublicationWaitsForTheDecision and tests/Unit/Settings/WooFlowGuardsTest.php::testClosingWaitsForThePublication (phpunit)
 
 - **GIVEN** a new Woo request with no documents and no decision
 - **WHEN** the coordinator tries to take it to Publicatie

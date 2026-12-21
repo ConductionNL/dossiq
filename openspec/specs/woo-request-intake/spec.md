@@ -52,6 +52,7 @@ windows open in its first two statuses. Implements hydra `openspec/changes/woo-c
 pipelinq alike" (the case "shows under Mijn zaken with its legal deadline").
 
 #### Scenario: A fresh install has a Woo request case type
+@e2e exclude covered by tests/Unit/Settings/WooVerzoekSeedTest.php::testTheCaseTypeIsSeededUnderTheIdTheIntakeOpens, tests/Unit/Settings/WooVerzoekSeedTest.php::testEightStatusesFromOntvangstToAfgehandeld and tests/Unit/Settings/WooVerzoekSeedTest.php::testFourResultTypes (phpunit)
 - **GIVEN** dossiq installed with its register imported
 - **WHEN** an admin opens the case types
 - **THEN** "Woo-verzoek" MUST be listed with eight statuses and four result types

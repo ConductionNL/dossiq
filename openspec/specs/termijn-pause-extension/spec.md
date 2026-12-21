@@ -379,6 +379,7 @@ rolled date. The rolled date SHALL reach the case's `deadline` (REQ-OTE-01), as
 the new end of a pause and of a resume does.
 
 #### Scenario: A Sunday sent to termijn#verleng lands on Monday
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASundayEndDateIsRolledToMonday and tests/Unit/Listener/TermInstanceMovesCaseDeadlineListenerTest.php::testACreatedOrUpdatedTermInstanceIsFollowedByItsCase (phpunit)
 
 - **GIVEN** a running term instance with `endDateCurrent` 2026-11-02
 - **WHEN** POST `/api/termijn/instances/{id}/verleng` is called with `newEinddatum` 2026-11-15, a Sunday, and a rationale

@@ -175,6 +175,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the term's event list MUST hold a `verleng` event with that reason
 
 #### Scenario: Only one extension allowed
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASecondExtensionOfACaseTermIsAConflict (phpunit)
 
 - **GIVEN** a WOO case that has already been extended once
 - **WHEN** the case worker extends again
