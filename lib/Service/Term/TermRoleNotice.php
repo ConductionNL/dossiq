@@ -122,8 +122,7 @@ class TermRoleNotice {
 			return false;
 		}
 
-		$type = ($this->findInConfiguredSchema(schemaKey: 'case_type_schema', id: (string)($case['caseType'] ?? '')) ?? []);
-		$genericRole = self::declaredRole(caseType: $type);
+		$genericRole = $this->escalationRole(case: $case);
 		if ($genericRole === '') {
 			return false;
 		}
@@ -135,14 +134,43 @@ class TermRoleNotice {
 			return false;
 		}
 
-		foreach ($users as $user) {
-			$this->send(userId: $user, caseId: $caseId, deadline: (string)($case['deadline'] ?? ''));
-		}
-
+		$this->notifyAll(users: $users, caseId: $caseId, deadline: (string)($case['deadline'] ?? ''));
 		$this->record(case: $case, users: $users, roleName: $roleName);
 
 		return true;
 	}//end escalate()
+
+	/**
+	 * The generic role the case's type escalates an overdue case to.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return string The role, or '' when the case type declares none.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md
+	 */
+	private function escalationRole(array $case): string {
+		$type = ($this->findInConfiguredSchema(schemaKey: 'case_type_schema', id: (string)($case['caseType'] ?? '')) ?? []);
+
+		return self::declaredRole(caseType: $type);
+	}//end escalationRole()
+
+	/**
+	 * Tell every holder of the role that the case is overdue.
+	 *
+	 * @param array<int, string> $users    The holders' user ids.
+	 * @param string             $caseId   The case uuid.
+	 * @param string             $deadline The deadline that passed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md
+	 */
+	private function notifyAll(array $users, string $caseId, string $deadline): void {
+		foreach ($users as $user) {
+			$this->send(userId: $user, caseId: $caseId, deadline: $deadline);
+		}
+	}//end notifyAll()
 
 	/**
 	 * The generic role a case type escalates an overdue case to, or ''.
