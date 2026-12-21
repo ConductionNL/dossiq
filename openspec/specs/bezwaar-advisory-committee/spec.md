@@ -332,6 +332,7 @@ A single-object save MUST NOT move an advice request into `advice-issued` or `in
 - **AND** no advice request is saved
 
 #### Scenario: the committee issues its advice after deliberation
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACommitteeMemberIssuesTheAdvice (phpunit)
 - **GIVEN** an advice request in `in-deliberation` with the required advice fields
 - **WHEN** `transitionAdviceStatus()` moves it to `advice-issued`
 - **THEN** the write is saved
