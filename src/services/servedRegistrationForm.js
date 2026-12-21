@@ -197,7 +197,7 @@ export function withServedForm(candidate, form) {
 function writePresets(written, presets) {
 	for (const preset of Array.isArray(presets) ? presets : []) {
 		const key = nameOf(preset, 'field')
-		if (key !== '' && presetFills(written, key, preset.value)) {
+		if (key !== '' && presetFills(written, { key, value: preset.value })) {
 			written[key] = preset.value
 		}
 	}
@@ -207,11 +207,12 @@ function writePresets(written, presets) {
  * Whether a preset value may fill a still-empty field.
  *
  * @param {object} written The candidate being written.
- * @param {string} key The case field.
- * @param {unknown} value The preset's value.
+ * @param {object} preset The preset to apply.
+ * @param {string} preset.key The case field.
+ * @param {unknown} preset.value The preset's value.
  * @return {boolean} True when the field is empty and the value is answered and fits.
  */
-function presetFills(written, key, value) {
+function presetFills(written, { key, value }) {
 	return isAnswered(value) && !isAnswered(written[key]) && fits(key, value)
 }
 
@@ -296,7 +297,10 @@ export function servedFormLayout(form) {
 		if (key === '' || key.includes('.') || Object.hasOwn(layout, key)) {
 			return
 		}
-		layout[key] = overrideOf(field, sections, Object.keys(layout).length)
+		layout[key] = overrideOf(field, {
+			sections,
+			index: Object.keys(layout).length,
+		})
 	})
 	return Object.keys(layout).length > 0 ? layout : null
 }
@@ -306,11 +310,12 @@ export function servedFormLayout(form) {
  * known section, that section's label.
  *
  * @param {object} field The served field.
- * @param {Map<string, string>} sections The section label per section name.
- * @param {number} index How many fields were placed before this one.
+ * @param {object} placement Where the field sits.
+ * @param {Map<string, string>} placement.sections The section label per section name.
+ * @param {number} placement.index How many fields were placed before this one.
  * @return {{order: number, section?: string}} The override.
  */
-function overrideOf(field, sections, index) {
+function overrideOf(field, { sections, index }) {
 	const override = { order: SERVED_ORDER_FROM + index }
 	const section =
 		typeof field.section === 'string' ? sections.get(field.section) : undefined
