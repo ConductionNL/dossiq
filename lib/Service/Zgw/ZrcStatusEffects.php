@@ -115,9 +115,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 
 			return $this->usageRights->firstUnsetRefusal(caseUuid: $caseUuid);
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'zrc-007q: Could not check indicatieGebruiksrecht: ' . $e->getMessage()
-			);
+			$this->logger->debug('zrc-007q: Could not check indicatieGebruiksrecht: ' . $e->getMessage());
 		}
 
 		return null;
