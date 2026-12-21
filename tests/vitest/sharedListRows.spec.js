@@ -10,6 +10,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
 	FOLDER_LISTS,
+	installListSharing,
 	readSharedListRows,
 	sharingOf,
 } from '../../src/services/sharedListRows.js'
@@ -39,6 +40,19 @@ function fakeLibrary() {
 	}
 }
 
+/**
+ * Hand the library in, then read the way the page does.
+ *
+ * @param {string} type The registered object type.
+ * @param {Function} read Reads the rows the caller's own way.
+ * @param {object} lib The library module to hand in.
+ * @return {Promise<Array>} The rows.
+ */
+function readWith(type, read, lib) {
+	installListSharing(lib)
+	return readSharedListRows(type, read)
+}
+
 const ROWS = [{ id: 'ct-1', title: 'Objection' }]
 
 describe('readSharedListRows', () => {
@@ -50,16 +64,14 @@ describe('readSharedListRows', () => {
 		const lib = fakeLibrary()
 		lib.shareFolderRows('dossiq', 'caseType', Promise.resolve(ROWS))
 		const read = vi.fn()
-		await expect(readSharedListRows('caseType', read, lib)).resolves.toEqual(
-			ROWS,
-		)
+		await expect(readWith('caseType', read, lib)).resolves.toEqual(ROWS)
 		expect(read).not.toHaveBeenCalled()
 	})
 
 	it('reads its own way and shares that read while it runs', async () => {
 		const lib = fakeLibrary()
 		const read = vi.fn(() => Promise.resolve(ROWS))
-		const rows = readSharedListRows('caseType', read, lib)
+		const rows = readWith('caseType', read, lib)
 		expect(read).toHaveBeenCalledTimes(1)
 		expect(lib.shareFolderRows).toHaveBeenCalledWith(
 			'dossiq',
@@ -76,16 +88,14 @@ describe('readSharedListRows', () => {
 		const lib = fakeLibrary()
 		lib.shareFolderRows('dossiq', 'caseType', Promise.reject(new Error('down')))
 		const read = vi.fn(() => Promise.resolve(ROWS))
-		await expect(readSharedListRows('caseType', read, lib)).resolves.toEqual(
-			ROWS,
-		)
+		await expect(readWith('caseType', read, lib)).resolves.toEqual(ROWS)
 		expect(read).toHaveBeenCalledTimes(1)
 	})
 
 	it('does not share a type no folder pane lists', async () => {
 		const lib = fakeLibrary()
 		const read = vi.fn(() => Promise.resolve([{ id: 's-1' }]))
-		await readSharedListRows('statusType', read, lib)
+		await readWith('statusType', read, lib)
 		expect(lib.folderRowsInFlight).not.toHaveBeenCalled()
 		expect(lib.shareFolderRows).not.toHaveBeenCalled()
 	})
@@ -93,15 +103,13 @@ describe('readSharedListRows', () => {
 	it('reads its own way on a library release without the helpers', async () => {
 		const read = vi.fn(() => Promise.resolve(ROWS))
 		expect(sharingOf({})).toBeNull()
-		await expect(readSharedListRows('caseType', read, {})).resolves.toEqual(ROWS)
+		await expect(readWith('caseType', read, {})).resolves.toEqual(ROWS)
 		expect(read).toHaveBeenCalledTimes(1)
 	})
 })
 
 describe('installListSharing', () => {
 	it('uses the handed-in library by default', async () => {
-		const { installListSharing } =
-			await import('../../src/services/sharedListRows.js')
 		const lib = fakeLibrary()
 		expect(installListSharing(lib)).toBe(true)
 		const read = vi.fn(() => Promise.resolve(ROWS))
