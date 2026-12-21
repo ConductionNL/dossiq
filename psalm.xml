@@ -54,6 +54,9 @@
         <!-- OpenRegister's example-set install input, which ExampleSetLoader
              builds by FQN behind a class_exists() guard. -->
         <file name="tests/Stubs/OpenRegister/Kernel/Contracts/ExampleSetInstallInput.php" />
+        <!-- OpenRegister's app configuration import value, which
+             OpenRegisterAppImport builds by FQN behind a class_exists() guard. -->
+        <file name="tests/Stubs/OpenRegister/Kernel/Contracts/Value/AppImport.php" />
         <!-- OpenRegister's user share grant, which EditShare builds by FQN. -->
         <file name="tests/Stubs/OpenRegister/Files/Service/File/UserShareGrant.php" />
         <file name="tests/Stubs/OpenRegister/Event/DecisionVisibilityRequestedEvent.php" />
@@ -195,7 +198,6 @@
             <errorLevel type="suppress">
                 <!-- OpenRegister cross-app classes (loaded dynamically) -->
                 <referencedClass name="OCA\OpenRegister\Event\ObjectCreatingEvent"/>
-                <referencedClass name="OCA\OpenRegister\Kernel\Contracts\Value\AppImport"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectCreatedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatingEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatedEvent"/>
