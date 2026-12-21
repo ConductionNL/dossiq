@@ -60,7 +60,7 @@ class ConcludedDecisionRecord {
 	 * Resolve the owning case UUID and any existing besluitRef for a decision.
 	 *
 	 * @param array{0: object, 1: string, 2: string} $store The OpenRegister ObjectService, the subject register and the
-	 *                                                       subject schema (numeric IDs or slugs, may be empty).
+	 *                                                      subject schema (numeric IDs or slugs, may be empty).
 	 * @param array{decisionId: string, subjectId: string, externalRef: string} $refs The decidesk decisionId stored on the
 	 *        record as `decisionRef`, the subject id from the event, and the external reference (often the case/subject UUID).
 	 *
