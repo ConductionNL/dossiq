@@ -221,6 +221,18 @@ class TransitionPreconditions {
 		// runs, asked of one condition instead of a list. One evaluator rather
 		// than two is what stops "the file is complete" meaning two things on
 		// the same case.
+		return $this->unmetReason(dependency: $dependency, case: $case);
+	}//end reasonFor()
+
+	/**
+	 * The first unmet condition of a field or document dependency, as the derived-status evaluator words it; '' when it is met.
+	 *
+	 * @param array<string, mixed> $dependency The declared dependency.
+	 * @param array<string, mixed> $case       The case.
+	 *
+	 * @return string
+	 */
+	private function unmetReason(array $dependency, array $case): string {
 		$verdict = $this->evaluator->evaluate(
 			statusType: ['derivedWhen' => [$dependency]],
 			case: $case,
@@ -230,7 +242,7 @@ class TransitionPreconditions {
 		}
 
 		return (string)($verdict['unmet'][0] ?? '');
-	}//end reasonFor()
+	}//end unmetReason()
 
 	/**
 	 * Why an open obligation is in the way.
@@ -248,11 +260,8 @@ class TransitionPreconditions {
 		}
 
 		$wanted = trim((string)($dependency['obligationKind'] ?? ''));
-		foreach ($this->obligations->blocking(
-			caseId: $destination->caseId,
-			statusId: $destination->toStatus,
-			isClosing: $destination->toIsClosing,
-		) as $obligation) {
+		$blocking = $this->obligations->blocking(caseId: $destination->caseId, statusId: $destination->toStatus, isClosing: $destination->toIsClosing);
+		foreach ($blocking as $obligation) {
 			if ($this->isOtherKind(obligation: $obligation, wanted: $wanted) === true) {
 				continue;
 			}

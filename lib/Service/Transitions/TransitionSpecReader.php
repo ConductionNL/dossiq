@@ -131,16 +131,7 @@ class TransitionSpecReader {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function extractGuards(array $transition): array {
-		$guards = $transition['guards'] ?? [];
-		if (is_array($guards) === false) {
-			$guards = [];
-		}
-
-		// Promote allowedRoles[] on the transition itself into a roleGuard entry.
-		$allowedRoles = $transition['allowedRoles'] ?? null;
-		if (is_array($allowedRoles) === true && count($allowedRoles) > 0) {
-			$guards[] = ['type' => 'roleGuard', 'allowedRoles' => $allowedRoles];
-		}
+		$guards = self::declaredGuards(transition: $transition);
 
 		$list = [];
 		foreach ($guards as $guard) {
@@ -151,6 +142,27 @@ class TransitionSpecReader {
 
 		return $list;
 	}//end extractGuards()
+
+	/**
+	 * The transition's guards as declared, with allowedRoles[] on the transition itself promoted into a roleGuard entry.
+	 *
+	 * @param array<string, mixed> $transition The transition definition.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private static function declaredGuards(array $transition): array {
+		$guards = $transition['guards'] ?? [];
+		if (is_array($guards) === false) {
+			$guards = [];
+		}
+
+		$allowedRoles = $transition['allowedRoles'] ?? null;
+		if (is_array($allowedRoles) === true && count($allowedRoles) > 0) {
+			$guards[] = ['type' => 'roleGuard', 'allowedRoles' => $allowedRoles];
+		}
+
+		return $guards;
+	}//end declaredGuards()
 
 	/**
 	 * Translate one guard entry into the spelling the evaluators read.

@@ -109,13 +109,23 @@ class RoleGuard implements GuardEvaluatorInterface {
 			return new GuardResult(passed: true, details: ['matchedRole' => $groupRole, 'via' => 'group']);
 		}
 
-		// Role mismatch — silent so the UI hides the transition entirely.
+		return $this->silentRefusal(allowed: $allowed);
+	}//end roleResult()
+
+	/**
+	 * A role mismatch, silent so the UI hides the transition entirely.
+	 *
+	 * @param array<mixed> $allowed The roles the transition allows.
+	 *
+	 * @return GuardResult
+	 */
+	private function silentRefusal(array $allowed): GuardResult {
 		return new GuardResult(
 			passed: false,
 			failureMessage: $this->l10n->t('Insufficient permissions'),
 			details: ['silent' => true, 'allowedRoles' => array_values($allowed)],
 		);
-	}//end roleResult()
+	}//end silentRefusal()
 
 	/**
 	 * Find an allowed role assigned to the user directly on the case.

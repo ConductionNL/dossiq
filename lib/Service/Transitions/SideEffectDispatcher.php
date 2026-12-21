@@ -227,11 +227,7 @@ class SideEffectDispatcher {
 		$type = (string)($action['type'] ?? '');
 		$handler = $this->registry->getHandler(type: $type);
 		if ($handler === null) {
-			$this->logger->warning(
-				'SideEffectDispatcher: unknown action type',
-				['type' => $type, 'context' => $transitioned->transitionContext],
-			);
-			return ['type' => $type, 'ok' => false, 'error' => 'unknown_action_type'];
+			return $this->unknownType(type: $type, transitioned: $transitioned);
 		}
 
 		$result = $handler->handle(actionConfig: $action, case: $transitioned->case, transitionContext: $transitioned->transitionContext);
@@ -242,4 +238,20 @@ class SideEffectDispatcher {
 
 		return $entry;
 	}//end viaHandler()
+
+	/**
+	 * Log an action type no handler is registered for, and answer it as failed.
+	 *
+	 * @param string           $type         The action type.
+	 * @param TransitionedCase $transitioned The case and its transition context.
+	 *
+	 * @return array{type: string, ok: bool, error: string}
+	 */
+	private function unknownType(string $type, TransitionedCase $transitioned): array {
+		$this->logger->warning(
+			'SideEffectDispatcher: unknown action type',
+			['type' => $type, 'context' => $transitioned->transitionContext],
+		);
+		return ['type' => $type, 'ok' => false, 'error' => 'unknown_action_type'];
+	}//end unknownType()
 }//end class

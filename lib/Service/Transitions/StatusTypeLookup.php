@@ -131,13 +131,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 			return false;
 		}
 
-		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
-		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
-		if (is_array($name) === false) {
-			$name = [$name];
-		}
-
-		foreach ($name as $value) {
+		foreach ($this->namesOf(statusTypeId: $statusTypeId) as $value) {
 			if (is_string($value) === true && trim($value) === $wanted) {
 				return true;
 			}
@@ -145,6 +139,23 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 
 		return false;
 	}//end isNameOf()
+
+	/**
+	 * The stored name (or title) of a status type, as a list.
+	 *
+	 * @param string $statusTypeId The status type id.
+	 *
+	 * @return array<mixed>
+	 */
+	private function namesOf(string $statusTypeId): array {
+		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
+		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
+		if (is_array($name) === false) {
+			$name = [$name];
+		}
+
+		return $name;
+	}//end namesOf()
 
 	/**
 	 * The words a status is announced in, or '' when it is not announced.

@@ -46,11 +46,15 @@ class OfferedTransitionsFilterTest extends TestCase {
 		$hiddenEval = [['type' => 'role', 'passed' => false, 'details' => ['silent' => true]]];
 		$openEval = [['type' => 'role', 'passed' => true]];
 
+		$askedFor = [];
 		$guards = $this->createMock(GuardRegistry::class);
 		$guards->expects($this->exactly(2))
 			->method('evaluateAll')
 			->willReturnCallback(
-				static fn (array $guards): array => ($guards === [['type' => 'role', 'id' => 't-hidden']] ? $hiddenEval : $openEval)
+				static function (array $guards, array $case, string $userId) use (&$askedFor, $hiddenEval, $openEval): array {
+					$askedFor[] = [(string)($case['caseType'] ?? ''), $userId];
+					return ($guards === [['type' => 'role', 'id' => 't-hidden']] ? $hiddenEval : $openEval);
+				}
 			);
 		$guards->method('knows')->willReturn(false);
 
@@ -85,5 +89,7 @@ class OfferedTransitionsFilterTest extends TestCase {
 		$this->assertCount(1, $result['transitions']);
 		$this->assertSame('t-open', $result['transitions'][0]['id']);
 		$this->assertTrue($result['transitions'][0]['guardsPassed']);
+		// Every guard is asked about this case, for the user who asked.
+		$this->assertSame([['ct-1', 'pieter'], ['ct-1', 'pieter']], $askedFor);
 	}//end testMalformedAndRoleHiddenTransitionsAreDropped()
 }//end class

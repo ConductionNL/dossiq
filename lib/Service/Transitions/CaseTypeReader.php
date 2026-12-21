@@ -298,20 +298,35 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 			return [];
 		}
 
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: $schemaKey);
-		if ($register === '' || $schema === '') {
+		$options = $this->findOptions(schemaKey: $schemaKey, view: $view);
+		if ($options === null) {
 			return [];
 		}
 
 		try {
-			$options = new ObjectFindOptions(register: $register, schema: $schema, render: $view === self::VIEW_RENDERED);
-
 			return $this->toArray(value: $objectService->find($id, $options));
 		} catch (\Throwable $e) {
 			return [];
 		}
 	}//end findRow()
+
+	/**
+	 * The find options for a configured schema; null when the register or the schema is not configured.
+	 *
+	 * @param string $schemaKey The config key that holds the schema.
+	 * @param string $view      VIEW_RENDERED or VIEW_STORED.
+	 *
+	 * @return ObjectFindOptions|null
+	 */
+	private function findOptions(string $schemaKey, string $view): ?ObjectFindOptions {
+		$register = $this->settingsService->getConfigValue(key: 'register');
+		$schema = $this->settingsService->getConfigValue(key: $schemaKey);
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema, render: $view === self::VIEW_RENDERED);
+	}//end findOptions()
 
 	/**
 	 * Coerce an ObjectService result to an array.
