@@ -23,6 +23,7 @@ its owner, administrators, its owning group and its grantees. A case type withou
 behave as before: nothing reconciled, every record changeable as before.
 
 #### Scenario: An undeclared case type is untouched
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testACaseTypeThatDeclaresNothingIsLeftAlone (phpunit)
 - **GIVEN** a case type without `reviewerAccess`
 - **WHEN** its case is reconciled
 - **THEN** the answer SHALL be `not-declared` and no grant SHALL be written
@@ -100,11 +101,13 @@ reaches the records that already exist. A second run SHALL grant and revoke noth
 - **THEN** `a.smit` SHALL hold read and update on the record of batch 2, `j.devries` read only, and nobody delete or share
 
 #### Scenario: A grant that is too narrow is replaced
+@e2e exclude covered by tests/Unit/Service/Access/ObjectReadGrantsTest.php::testAGrantWithOtherPermissionsThanDueIsGrantedAgain (phpunit)
 - **GIVEN** a record on which `a.smit` holds a read grant and the entry now says `reviewersMay: update`
 - **WHEN** the case is reconciled
 - **THEN** the read grant SHALL be revoked and `a.smit` SHALL be granted read and update
 
 #### Scenario: An unknown value grants read only
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAnUnknownValueGrantsReadOnly (phpunit)
 - **GIVEN** an entry with `assigneeMay: write`
 - **WHEN** the case is reconciled
 - **THEN** the assignee SHALL hold a read grant only
@@ -168,6 +171,7 @@ SHALL answer true only for a member of the staff group or an administrator, and 
 a person as a reviewer SHALL ask it first and refuse with a sentence that names the group.
 
 #### Scenario: A supervisor outside the staff group
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testOnlyStaffAndAdministratorsCanBeNamedAsReaders (phpunit)
 - **GIVEN** a member of `dossiq-coordinators` who is no member of `dossiq-medewerkers` and no administrator
 - **WHEN** `isAdmittedReader` is asked about them
 - **THEN** the answer SHALL be false

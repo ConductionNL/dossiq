@@ -128,6 +128,7 @@ The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day f
 - THEN the case is opened and keeps the period as 2026-01-01 to 2026-10-13
 
 #### Scenario: A resident's requester kind arrives as the word she read
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testTheRequestersDutchWordIsKeptAsItsValue (phpunit)
 - GIVEN the request says she asks as "Inwoner"
 - WHEN it is opened
 - THEN the case keeps `burger`
@@ -185,6 +186,7 @@ A Woo request that carries a requester name SHALL write that name as the case's 
 - **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
 
 #### Scenario: A request without a name names nobody
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheCaseNamesWhoAsked (phpunit)
 - **GIVEN** a request converted from a phone call without a requester name
 - **WHEN** the case is written
 - **THEN** it carries no `initiatorDisplayName`
