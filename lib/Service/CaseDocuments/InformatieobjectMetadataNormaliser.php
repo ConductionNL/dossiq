@@ -64,6 +64,20 @@ class InformatieobjectMetadataNormaliser {
 	public const KEYWORD_MAX_LENGTH = 64;
 
 	/**
+	 * The metadata fields an edit may change.
+	 *
+	 * @var list<string>
+	 */
+	private const EDITABLE_FIELDS = [
+		'title',
+		'description',
+		'informatieobjecttype',
+		'vertrouwelijkheidaanduiding',
+		'direction',
+		'keywords',
+	];
+
+	/**
 	 * Coerce a submitted direction onto the schema's enum.
 	 *
 	 * @param mixed $value The submitted direction.
@@ -104,11 +118,7 @@ class InformatieobjectMetadataNormaliser {
 
 		$keywords = [];
 		foreach ($value as $entry) {
-			if (is_string($entry) === false && is_numeric($entry) === false) {
-				continue;
-			}
-
-			$keyword = mb_substr(trim((string)$entry), 0, self::KEYWORD_MAX_LENGTH);
+			$keyword = self::keywordOf(entry: $entry);
 			if ($keyword !== '' && in_array($keyword, $keywords, true) === false) {
 				$keywords[] = $keyword;
 			}
@@ -116,6 +126,23 @@ class InformatieobjectMetadataNormaliser {
 
 		return $keywords;
 	}//end keywords()
+
+	/**
+	 * One submitted keyword, trimmed and cut to the maximum length; '' when it is not text or a number.
+	 *
+	 * @param mixed $entry The submitted entry.
+	 *
+	 * @return string The keyword, or ''.
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md
+	 */
+	private static function keywordOf(mixed $entry): string {
+		if (is_string($entry) === false && is_numeric($entry) === false) {
+			return '';
+		}
+
+		return mb_substr(trim((string)$entry), 0, self::KEYWORD_MAX_LENGTH);
+	}//end keywordOf()
 
 	/**
 	 * The editable metadata fields present in the request, normalised.
@@ -128,16 +155,8 @@ class InformatieobjectMetadataNormaliser {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function editableFields(array $metadata): array {
-		$allowed = [
-			'title',
-			'description',
-			'informatieobjecttype',
-			'vertrouwelijkheidaanduiding',
-			'direction',
-			'keywords',
-		];
 		$updateData = [];
-		foreach ($allowed as $field) {
+		foreach (self::EDITABLE_FIELDS as $field) {
 			if (array_key_exists($field, $metadata) === false) {
 				continue;
 			}

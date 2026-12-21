@@ -72,9 +72,19 @@ class FileDocumentLookup implements FileDocumentLookupInterface {
 			schema: $schema,
 			filters: ['fileId' => $fileId, '_limit' => 1],
 		);
-		$row = (array)($rows[0] ?? []);
+		return self::idOf(row: (array)($rows[0] ?? []));
+	}//end recordIdOfFile()
+
+	/**
+	 * A row's id, read from `id`, `uuid` or `@self.id`, in that order.
+	 *
+	 * @param array<string, mixed> $row The row; [] when there was none.
+	 *
+	 * @return string The id, or ''.
+	 */
+	private static function idOf(array $row): string {
 		$self = (array)($row['@self'] ?? []);
 
 		return trim((string)($row['id'] ?? ($row['uuid'] ?? ($self['id'] ?? ''))));
-	}//end recordIdOfFile()
+	}//end idOf()
 }//end class
