@@ -350,6 +350,22 @@ class SessionServiceTest extends TestCase {
 	}//end testAPlannedSessionCarriesItsKeyAndFitsTheSchema()
 
 	/**
+	 * A planned session keeps the recording consent it was planned with, and
+	 * reads "not requested" when none was given.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-session-with-parties-and-minutes/spec.md
+	 */
+	public function testAPlannedSessionKeepsItsRecordingConsent(): void {
+		$asked = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']], payload: ['recordingConsent' => 'granted']);
+		$plain = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-21T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']]);
+
+		self::assertSame('granted', $this->store->row(schema: 'hearingSession', uuid: $asked['id'])['recordingConsent']);
+		self::assertSame('not_requested', $this->store->row(schema: 'hearingSession', uuid: $plain['id'])['recordingConsent']);
+	}//end testAPlannedSessionKeepsItsRecordingConsent()
+
+	/**
 	 * A session planned inside the floor, or with a role not declared, is refused and nothing is stored.
 	 *
 	 * @return void

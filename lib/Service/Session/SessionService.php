@@ -306,25 +306,19 @@ class SessionService implements SessionServiceInterface {
 	private function plannedRecord(SessionWrite $write): array {
 		$rules = $write->definition->rules();
 		$deadline = $rules->inspectionDeadline(scheduled: $write->scheduled);
-		$available = $write->now->setTime(0, 0, 0);
-		if ($available > $deadline) {
-			$available = $deadline;
-		}
+		// Inspection opens today, or on the deadline when that is already past.
+		$available = min($write->now->setTime(0, 0, 0), $deadline);
 
-		return array_merge(
-			$write->payload,
-			$this->sessionHead(write: $write),
-			[
-				'scheduledDate'           => $write->scheduled->format(DATE_ATOM),
-				'chairperson'             => $write->chairpersonId,
-				'invitees'                => $rules->stampInvitees(invitees: $write->invitees, when: $write->now),
-				'inspectionAvailableFrom' => $available->format('Y-m-d'),
-				'inspectionDeadline'      => $deadline->format('Y-m-d'),
-				'status'                  => $write->definition->status(step: 'planned'),
-				'hearingWaived'           => false,
-				'recordingConsent'        => ($write->payload['recordingConsent'] ?? 'not_requested'),
-			]
-		);
+		return array_merge($write->payload, $this->sessionHead(write: $write), [
+			'scheduledDate'           => $write->scheduled->format(DATE_ATOM),
+			'chairperson'             => $write->chairpersonId,
+			'invitees'                => $rules->stampInvitees(invitees: $write->invitees, when: $write->now),
+			'inspectionAvailableFrom' => $available->format('Y-m-d'),
+			'inspectionDeadline'      => $deadline->format('Y-m-d'),
+			'status'                  => $write->definition->status(step: 'planned'),
+			'hearingWaived'           => false,
+			'recordingConsent'        => ($write->payload['recordingConsent'] ?? 'not_requested'),
+		]);
 	}//end plannedRecord()
 
 	/**
@@ -336,20 +330,16 @@ class SessionService implements SessionServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function waivedRecord(SessionWrite $write, string $reason): array {
-		return array_merge(
-			$write->payload,
-			$this->sessionHead(write: $write),
-			[
-				'scheduledDate'           => $write->now->format(DATE_ATOM),
-				'chairperson'             => $write->chairpersonId,
-				'invitees'                => ($write->payload['invitees'] ?? []),
-				'inspectionAvailableFrom' => $write->now->format('Y-m-d'),
-				'inspectionDeadline'      => $write->now->format('Y-m-d'),
-				'status'                  => $write->definition->status(step: 'waived'),
-				'hearingWaived'           => true,
-				'waiverReason'            => $reason,
-			]
-		);
+		return array_merge($write->payload, $this->sessionHead(write: $write), [
+			'scheduledDate'           => $write->now->format(DATE_ATOM),
+			'chairperson'             => $write->chairpersonId,
+			'invitees'                => ($write->payload['invitees'] ?? []),
+			'inspectionAvailableFrom' => $write->now->format('Y-m-d'),
+			'inspectionDeadline'      => $write->now->format('Y-m-d'),
+			'status'                  => $write->definition->status(step: 'waived'),
+			'hearingWaived'           => true,
+			'waiverReason'            => $reason,
+		]);
 	}//end waivedRecord()
 
 	/**
@@ -401,13 +391,7 @@ class SessionService implements SessionServiceInterface {
 		$session->definition->rules()->assertAttendance(entries: $entries, closed: $this->timeFactory->now() > $freezeAt);
 		$merged = array_merge((array) ($session->current['attendance'] ?? []), $entries);
 
-		return $this->patch(
-			session: $session,
-			changes: [
-				'attendance'         => $merged,
-				'attendanceFrozenAt' => $freezeAt->format(DATE_ATOM),
-			]
-		);
+		return $this->patch(session: $session, changes: ['attendance' => $merged, 'attendanceFrozenAt' => $freezeAt->format(DATE_ATOM)]);
 	}//end recordAttendance()
 
 	/**
@@ -616,14 +600,10 @@ class SessionService implements SessionServiceInterface {
 	 */
 	private function save(SessionWrite $write, array $record): array {
 		try {
+			$schema = $this->reads()->schemaKey(key: 'hearing_session_schema');
 			return $this->createThenMove(
 				objectService: $write->objectService,
-				write: [
-					'register' => $write->register,
-					'schema'   => $this->reads()->schemaKey(key: 'hearing_session_schema'),
-					'object'   => $record,
-					'field'    => 'status',
-				]
+				write: ['register' => $write->register, 'schema' => $schema, 'object' => $record, 'field' => 'status']
 			);
 		} catch (Throwable $e) {
 			$this->followUps?->saveRefused(caseId: $write->caseId, error: $e);
