@@ -380,21 +380,20 @@ class CaseSplitStore {
 	/**
 	 * Save one stored row on a schema of the register, updating it when a uuid is given.
 	 *
-	 * @param array<string, mixed> $payload   The row, without its ids.
-	 * @param string               $schemaKey The schema's key.
-	 * @param string|null          $uuid      The row to update, or null to create one.
+	 * @param array<string, mixed>          $payload The row, without its ids.
+	 * @param array{schema: string, uuid?: string|null} $at The schema's key, and the row to update (none creates one).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function writeRow(array $payload, string $schemaKey, ?string $uuid=null): void {
+	public function writeRow(array $payload, array $at): void {
 		[$objectService, $register] = $this->context();
 		$objectService->saveObject(
 			object: $payload,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $this->schema(key: $schemaKey)),
-				uuid: $uuid
+				target: new ObjectFindTarget(register: $register, schema: $this->schema(key: $at['schema'])),
+				uuid: ($at['uuid'] ?? null)
 			)
 		);
 	}//end writeRow()
