@@ -88,7 +88,7 @@ class FirstResponseOnSend {
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	public function recordIfFirst(string $caseId, array $caseData, string $recipient, ?DateTimeImmutable $sent = null): ?array {
-		if (trim((string)($caseData['firstResponseAt'] ?? '')) !== '' || $this->isToTheRequester(caseData: $caseData, recipient: $recipient) === false) {
+		if ($this->isFirstToTheRequester(caseData: $caseData, recipient: $recipient) === false) {
 			return null;
 		}
 
@@ -98,13 +98,40 @@ class FirstResponseOnSend {
 			return null;
 		}
 
+		return $this->recordDue(caseId: $caseId, due: $this->dueFrom(start: $start, term: $term), term: $term, sent: $sent);
+	}//end recordIfFirst()
+
+	/**
+	 * Record the first response against its due moment.
+	 *
+	 * @param string                                 $caseId The case.
+	 * @param DateTimeImmutable                      $due    When the first response was due.
+	 * @param array{days: int, countingMode: string} $term   The first-response term.
+	 * @param DateTimeImmutable|null                 $sent   When it went out; now when not given.
+	 *
+	 * @return array{status: string, overrunDays: int}|null What was recorded, or null.
+	 */
+	private function recordDue(string $caseId, DateTimeImmutable $due, array $term, ?DateTimeImmutable $sent): ?array {
 		return $this->outcomes->record(
 			caseId: $caseId,
-			due: $this->dueFrom(start: $start, term: $term),
+			due: $due,
 			sent: ($sent ?? new DateTimeImmutable()),
 			countingMode: $term['countingMode'],
 		);
-	}//end recordIfFirst()
+	}//end recordDue()
+
+	/**
+	 * Whether the case has no first response yet and the mail went to the requester.
+	 *
+	 * @param array<string, mixed> $caseData  The case.
+	 * @param string               $recipient The address the mail went to.
+	 *
+	 * @return bool
+	 */
+	private function isFirstToTheRequester(array $caseData, string $recipient): bool {
+		return trim((string)($caseData['firstResponseAt'] ?? '')) === ''
+			&& $this->isToTheRequester(caseData: $caseData, recipient: $recipient) === true;
+	}//end isFirstToTheRequester()
 
 	/**
 	 * Whether the mail went to one of the requester's addresses on the case.
@@ -133,13 +160,9 @@ class FirstResponseOnSend {
 	 * @return array{days: int, countingMode: string}|null The term, or null when none is declared.
 	 */
 	private function termOf(array $caseData): ?array {
-		$caseType = trim((string)($caseData['caseType'] ?? ''));
-		if ($caseType === '') {
+		$caseType = $this->caseTypeSlugOf(caseData: $caseData);
+		if ($caseType === null) {
 			return null;
-		}
-
-		if ($this->slugs !== null) {
-			$caseType = $this->slugs->toSlug(reference: $caseType);
 		}
 
 		$resolved = $this->terms->resolve(caseType: $caseType, context: $caseData, kind: TermKind::FIRST_RESPONSE);
@@ -148,13 +171,43 @@ class FirstResponseOnSend {
 			return null;
 		}
 
-		$mode = (string)($resolved['definition']['countingMode'] ?? WorkingDayRoll::MODE_CALENDAR_DAYS);
-		if ($mode !== WorkingDayRoll::MODE_WORKING_DAYS) {
-			$mode = WorkingDayRoll::MODE_CALENDAR_DAYS;
+		return ['days' => $days, 'countingMode' => self::countingModeOf(definition: (array)($resolved['definition'] ?? []))];
+	}//end termOf()
+
+	/**
+	 * The case's case type as a slug, or null when the case names none.
+	 *
+	 * @param array<string, mixed> $caseData The case.
+	 *
+	 * @return string|null
+	 */
+	private function caseTypeSlugOf(array $caseData): ?string {
+		$caseType = trim((string)($caseData['caseType'] ?? ''));
+		if ($caseType === '') {
+			return null;
 		}
 
-		return ['days' => $days, 'countingMode' => $mode];
-	}//end termOf()
+		if ($this->slugs === null) {
+			return $caseType;
+		}
+
+		return $this->slugs->toSlug(reference: $caseType);
+	}//end caseTypeSlugOf()
+
+	/**
+	 * The counting mode a term definition declares: working days, else calendar days.
+	 *
+	 * @param array<string, mixed> $definition The term definition.
+	 *
+	 * @return string
+	 */
+	private static function countingModeOf(array $definition): string {
+		if ((string)($definition['countingMode'] ?? '') === WorkingDayRoll::MODE_WORKING_DAYS) {
+			return WorkingDayRoll::MODE_WORKING_DAYS;
+		}
+
+		return WorkingDayRoll::MODE_CALENDAR_DAYS;
+	}//end countingModeOf()
 
 	/**
 	 * The moment the term counts from: the case's start date.

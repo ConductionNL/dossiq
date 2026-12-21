@@ -159,14 +159,27 @@ class CaseTypeTerm implements CaseTypeTermInterface {
 			baseOf: $this->countedEndOf(definition: $definition),
 		);
 
+		$this->logExtension(caseType: $caseType, caseId: $caseId, extended: $extended);
+
+		return self::extensionAnswer(caseId: $caseId, reason: $reason, extended: $extended);
+	}//end extendTermOfCase()
+
+	/**
+	 * Log the new end date an extension gave the case.
+	 *
+	 * @param string               $caseType The zaaktype slug.
+	 * @param string               $caseId   The case.
+	 * @param array<string, mixed> $extended What the term engine answered.
+	 *
+	 * @return void
+	 */
+	private function logExtension(string $caseType, string $caseId, array $extended): void {
 		$deadline = (string)($extended['instance']['endDateCurrent'] ?? '');
 		$this->logger->info(
 			'Statutory term of '.$caseType.' case '.$caseId.' extended to '.$deadline,
 			['app' => AppIdentity::APP_ID],
 		);
-
-		return self::extensionAnswer(caseId: $caseId, reason: $reason, extended: $extended);
-	}//end extendTermOfCase()
+	}//end logExtension()
 
 	/**
 	 * What an extension answers: the old and new deadline, the reason, the count and the notice.

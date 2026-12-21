@@ -114,34 +114,45 @@ class TermResolution implements TermResolutionInterface {
 	 */
 	#[Override]
 	public function resolve(string $caseType, array $context, string $kind = TermKind::STATUTORY): ?array {
-		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
-		if ($candidates === []) {
-			$candidates = $this->inherited(caseTypeId: trim((string)($context['caseTypeId'] ?? '')), kind: $kind);
-		}
-
-		// A definition whose case condition does not hold is no candidate at
-		// all; one whose condition holds is tried before the rest (D1).
-		$candidates = (new TermCaseCondition())->holdingFor(candidates: $candidates, context: $context);
+		$candidates = $this->candidatesFor(caseType: $caseType, context: $context, kind: $kind);
 		if ($candidates === []) {
 			return null;
 		}
 
-		$chosen = $this->chosenByCondition(candidates: $candidates, context: $context);
-		if ($chosen !== null) {
-			return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
-		}
-
-		// The case type's own term is the fallback: the one declaration that
-		// names no organisation, service or priority. A definition that names
-		// one and did not match is NOT a fallback, because falling back to
-		// somebody else's agreed norm is worse than having none.
-		$chosen = self::choose(candidates: $candidates, context: $context, pick: $this->pickOf(context: $context));
+		// The case type's own term is the fallback after a definition chosen by
+		// its case condition: the one declaration that names no organisation,
+		// service or priority. A definition that names one and did not match is
+		// NOT a fallback, because falling back to somebody else's agreed norm is
+		// worse than having none.
+		$chosen = ($this->chosenByCondition(candidates: $candidates, context: $context)
+			?? self::choose(candidates: $candidates, context: $context, pick: $this->pickOf(context: $context)));
 		if ($chosen === null) {
 			return null;
 		}
 
 		return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
 	}//end resolve()
+
+	/**
+	 * The definitions of the kind the case type declares, else inherits, whose case condition holds.
+	 *
+	 * A definition whose case condition does not hold is no candidate at all;
+	 * one whose condition holds is tried before the rest (D1).
+	 *
+	 * @param string               $caseType The zaaktype slug.
+	 * @param array<string, mixed> $context  The case's own values.
+	 * @param string               $kind     The term kind.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function candidatesFor(string $caseType, array $context, string $kind): array {
+		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
+		if ($candidates === []) {
+			$candidates = $this->inherited(caseTypeId: trim((string)($context['caseTypeId'] ?? '')), kind: $kind);
+		}
+
+		return (new TermCaseCondition())->holdingFor(candidates: $candidates, context: $context);
+	}//end candidatesFor()
 
 	/**
 	 * The definition chosen among the candidates whose case condition holds, marked as chosen by that condition.
@@ -394,6 +405,25 @@ class TermResolution implements TermResolutionInterface {
 	 * @return array{definition: array<string, mixed>, resolvedFrom: string, snapshot: array<string, mixed>}
 	 */
 	private function answer(array $chosen, TermAsk $ask): array {
+		$snapshot = self::snapshotOf(chosen: $chosen, ask: $ask);
+		$snapshot['resolvedAt'] = (new DateTimeImmutable())->format('Y-m-d\\TH:i:sP');
+
+		return [
+			'definition' => $chosen['definition'],
+			'resolvedFrom' => $chosen['resolvedFrom'],
+			'snapshot' => $snapshot,
+		];
+	}//end answer()
+
+	/**
+	 * What explains a resolution later: the ask, the chosen definition and the condition that chose it.
+	 *
+	 * @param array{definition: array<string, mixed>, resolvedFrom: string} $chosen The definition and the rule that chose it.
+	 * @param TermAsk                                                         $ask    The zaaktype and the case's own values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function snapshotOf(array $chosen, TermAsk $ask): array {
 		$snapshot = [
 			'caseType' => $ask->caseType,
 			'organisation' => trim((string)($ask->context['organisation'] ?? '')),
@@ -408,12 +438,6 @@ class TermResolution implements TermResolutionInterface {
 			$snapshot['whenCase'] = $condition;
 		}
 
-		$snapshot['resolvedAt'] = (new DateTimeImmutable())->format('Y-m-d\\TH:i:sP');
-
-		return [
-			'definition' => $chosen['definition'],
-			'resolvedFrom' => $chosen['resolvedFrom'],
-			'snapshot' => $snapshot,
-		];
-	}//end answer()
+		return $snapshot;
+	}//end snapshotOf()
 }//end class

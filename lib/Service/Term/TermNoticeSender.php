@@ -402,21 +402,33 @@ class TermNoticeSender {
 	 * @throws NoticeNotSentException When there is no sender or the transport took nothing.
 	 */
 	private function deliver(TermNoticeRun $run, ?array $unsubscribe): void {
-		$notice = $run->notice;
 		try {
-			$sender = $this->outbound->senderFor(caseData: $notice->case, kind: MailTransportPolicy::KIND_NOTICE);
-			$this->outbound->send(
-				sender: $sender,
-				to: $notice->address(),
-				subject: $notice->subject,
-				body: nl2br(htmlspecialchars($notice->body, ENT_QUOTES)),
-				unsubscribe: $unsubscribe,
-				plain: $notice->body,
-			);
+			$this->mailNotice(notice: $run->notice, unsubscribe: $unsubscribe);
 		} catch (RefusedException $e) {
 			$this->refuseTransport(run: $run, refusal: $e);
 		}
 	}//end deliver()
+
+	/**
+	 * Send the notice through the case's notice sender, as HTML and plain text.
+	 *
+	 * @param TermNotice               $notice      The notice.
+	 * @param array<string,mixed>|null $unsubscribe integriq's link material, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When there is no sender or the transport took nothing.
+	 */
+	private function mailNotice(TermNotice $notice, ?array $unsubscribe): void {
+		$this->outbound->send(
+			sender: $this->outbound->senderFor(caseData: $notice->case, kind: MailTransportPolicy::KIND_NOTICE),
+			to: $notice->address(),
+			subject: $notice->subject,
+			body: nl2br(htmlspecialchars($notice->body, ENT_QUOTES)),
+			unsubscribe: $unsubscribe,
+			plain: $notice->body,
+		);
+	}//end mailNotice()
 
 	/**
 	 * Give the claim back for a notice the outbound mail refused, and say why.
