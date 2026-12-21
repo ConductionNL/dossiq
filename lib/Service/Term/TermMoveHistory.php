@@ -97,7 +97,7 @@ class TermMoveHistory {
 	 */
 	public function movesFor(array $instance): array {
 		$timerId = trim((string)($instance['engineTimerId'] ?? ''));
-		$engine = ($timerId === '') ? null : $this->historyEngine();
+		$engine = $this->historyEngine(timerId: $timerId);
 		if ($engine === null) {
 			return [];
 		}
@@ -135,11 +135,17 @@ class TermMoveHistory {
 	/**
 	 * The engine's timer service when it can answer a history, else null.
 	 *
+	 * @param string $timerId The engine timer; blank means there is nothing to read.
+	 *
 	 * @return object|null The timer service.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
-	private function historyEngine(): ?object {
+	private function historyEngine(string $timerId): ?object {
+		if ($timerId === '') {
+			return null;
+		}
+
 		$engine = $this->settings->getOpenRegisterClass(self::ENGINE_TIMERS);
 		if ($engine === null || method_exists($engine, 'history') === false) {
 			return null;
