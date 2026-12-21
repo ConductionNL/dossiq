@@ -171,6 +171,10 @@ class TenantAuditTrailServiceTest extends TestCase {
 		$this->assertSame('case.create', $entry['action']);
 		$this->assertSame('alice', $entry['actor']);
 		$this->assertSame('tenant-uuid-1', $entry['tenantId']);
+		$this->assertSame('case_handler', $entry['role']);
+		$this->assertSame('case-uuid-1', $entry['resource']);
+		$this->assertSame('127.0.0.1', $entry['ip']);
+		$this->assertSame('TestAgent/1.0', $entry['ua']);
 		$this->assertNotSame('', $entry['ts']);
 		$this->assertSame([], $entry['bio']);
 	}
