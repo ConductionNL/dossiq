@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 use OCA\Dossiq\Portal\PortalCaseReaders;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Portal\PortalReportFacts;
+use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -60,18 +61,34 @@ class PortalReportFactsTest extends TestCase {
 	private const REPORT = 'report-1';
 
 	/**
+	 * The register searches the service made, as [register, schema, filters].
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $searches = [];
+
+	/**
+	 * The case type reads the service made, as [id, register, schema].
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $reads = [];
+
+	/**
 	 * The service over a register holding one case for the report, of a case
 	 * type that declares `$fields`.
 	 *
 	 * @param array<int, string>|null $fields The declared reporterFields, or null for none.
 	 * @param string                  $status The case's status.
+	 * @param string                  $caseRef The report reference the stored case carries.
 	 *
 	 * @return PortalReportFacts
 	 */
-	private function service(?array $fields, string $status = 's2'): PortalReportFacts {
+	private function service(?array $fields, string $status = 's2', string $caseRef = self::REPORT): PortalReportFacts {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
-		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args) use ($status): array {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(function (...$args) use ($status, $caseRef): array {
+			$this->searches[] = $args;
 			$query = json_encode($args);
 			if (str_contains((string)$query, 'statusType') === true) {
 				return [
@@ -84,9 +101,10 @@ class PortalReportFactsTest extends TestCase {
 				return [];
 			}
 
-			return [['id' => 'case-1', 'caseType' => 'ct-1', 'status' => $status, 'deadline' => '2026-12-30', 'title' => 'Melding', 'portalReportRef' => self::REPORT]];
+			return [['id' => 'case-1', 'caseType' => 'ct-1', 'status' => $status, 'deadline' => '2026-12-30', 'title' => 'Melding', 'portalReportRef' => $caseRef]];
 		});
 		$objects->method('find')->willReturnCallback(function ($id, ?ObjectFindOptions $options = null) use ($fields) {
+			$this->reads[] = [$id, $options?->register, $options?->schema];
 			if ($id !== 'ct-1') {
 				return null;
 			}
@@ -154,6 +172,29 @@ class PortalReportFactsTest extends TestCase {
 		$this->assertSame([], $this->service(['status'])->forReport('another-report'));
 		$this->assertSame([], $this->service(['status'])->forReport(''));
 	}//end testNothingIsAnsweredUndeclaredOrWithoutACase()
+
+	/**
+	 * A stored case that carries another report's reference is not this report's case.
+	 *
+	 * @return void
+	 */
+	public function testACaseOfAnotherReportIsNotAnswered(): void {
+		$this->assertSame([], $this->service(['status'], caseRef: 'another-report')->forReport(self::REPORT));
+	}//end testACaseOfAnotherReportIsNotAnswered()
+
+	/**
+	 * The case is looked up once, in the dossiq register, and its case type is read from the case type schema.
+	 *
+	 * @return void
+	 */
+	public function testTheLookupsAreBoundedAndScopedToTheRegister(): void {
+		$this->service(['status', 'deadline'])->forReport(self::REPORT);
+
+		$this->assertSame(['dossiq', 'case'], [$this->searches[0][0]->register, $this->searches[0][0]->schema]);
+		$this->assertSame([PortalReportCase::REPORT_REF => self::REPORT, '_limit' => 1], $this->searches[0][1]);
+		$this->assertSame(['dossiq'], array_values(array_unique(array_map(static fn (array $call): string => $call[0]->register, $this->searches))));
+		$this->assertSame(['ct-1', 'dossiq', 'caseType'], $this->reads[0]);
+	}//end testTheLookupsAreBoundedAndScopedToTheRegister()
 
 	/**
 	 * The citizen contribution names the method portaliq calls, and it answers through the reader.
