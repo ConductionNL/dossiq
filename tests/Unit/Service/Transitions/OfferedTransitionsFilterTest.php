@@ -92,4 +92,41 @@ class OfferedTransitionsFilterTest extends TestCase {
 		// Every guard is asked about this case, for the user who asked.
 		$this->assertSame([['ct-1', 'pieter'], ['ct-1', 'pieter']], $askedFor);
 	}//end testMalformedAndRoleHiddenTransitionsAreDropped()
+
+	/**
+	 * A transition with a failed guard is offered as blocked, naming only the guard that failed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedGuardIsOfferedAsBlocked(): void {
+		$failedGuard = ['type' => 'requiredField', 'passed' => false, 'failureMessage' => 'Vul het bedrag in'];
+		$guards = $this->createMock(GuardRegistry::class);
+		$guards->method('evaluateAll')->willReturn([['type' => 'role', 'passed' => true], $failedGuard]);
+		$guards->method('knows')->willReturn(false);
+
+		$spec = $this->createMock(TransitionSpecReader::class);
+		$spec->method('guardsWithImplicit')->willReturn([]);
+		$spec->method('isRoleHidden')->willReturn(false);
+
+		$statuses = $this->createMock(StatusDeclarations::class);
+		$statuses->method('isDerivedStatus')->willReturn(false);
+		$statuses->method('nameOf')->willReturn('Besluit');
+
+		$moves = $this->createMock(TransitionDeclarations::class);
+		$moves->method('withheldReasons')->willReturn([]);
+		$moves->method('explanationOf')->willReturn('');
+		$moves->method('closingChoice')->willReturn([]);
+
+		$offer = new OfferedTransitions(guardRegistry: $guards, specReader: $spec, statuses: $statuses, moves: $moves);
+		$result = $offer->from(
+			transitions: [['id' => 't-1', 'label' => 'Besluit', 'fromStatus' => 'st-2', 'toStatus' => 'st-3']],
+			case: ['caseType' => 'ct-1'],
+			currentId: 'st-2',
+			userId: 'pieter',
+		);
+
+		$this->assertCount(1, $result['transitions']);
+		$this->assertFalse($result['transitions'][0]['guardsPassed']);
+		$this->assertSame([$failedGuard], $result['transitions'][0]['failedGuards']);
+	}//end testAFailedGuardIsOfferedAsBlocked()
 }//end class
