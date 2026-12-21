@@ -47,6 +47,17 @@ export async function openNewCaseDialog(context) {
 }
 
 /**
+ * The question definitions of a case type, in the shape the dialog preloads.
+ *
+ * @param {string} caseType The case type the form opens on.
+ * @param {Array<object>} definitions The question definitions read for it.
+ * @return {object} The preloaded definitions.
+ */
+function preloadedCaseType(caseType, definitions) {
+	return { caseType: { value: caseType, records: definitions } }
+}
+
+/**
  * The New case action, filled from the mail, with the case type's questions
  * it read on the way.
  *
@@ -62,10 +73,13 @@ async function formFromMail(context, action) {
 	})
 	// The questions were read for the case type the form opens on: the
 	// dialog shows them instead of reading them a second time.
-	return Object.assign(
-		opened,
-		preloadedQuestions(context?.initialData?.caseType, definitions),
-	)
+	if (definitions) {
+		opened.preloadedDefinitions = preloadedCaseType(
+			context?.initialData?.caseType,
+			definitions,
+		)
+	}
+	return opened
 }
 
 /**
@@ -88,23 +102,6 @@ async function readFormInputs(context, action) {
 		prefetchReferencedObject(store, action.register, 'caseType', caseType),
 	])
 	return read
-}
-
-/**
- * The part of the action that hands the dialog the questions already read.
- *
- * @param {string} caseType The case type the form opens on.
- * @param {object|undefined} definitions The questions read, when there were any.
- * @return {object} `{ preloadedDefinitions }`, or nothing when no questions were read.
- */
-function preloadedQuestions(caseType, definitions) {
-	return definitions
-		? {
-				preloadedDefinitions: {
-					caseType: { value: caseType, records: definitions },
-				},
-			}
-		: {}
 }
 
 /**

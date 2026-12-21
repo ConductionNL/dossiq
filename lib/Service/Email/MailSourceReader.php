@@ -68,8 +68,7 @@ final class MailSourceReader {
 		}
 
 		return self::readThroughClient(
-			manager: $manager,
-			client: $factory->getClient($account),
+			connection: ['manager' => $manager, 'client' => $factory->getClient($account)],
 			message: [$account, $mailbox, $uid]
 		);
 	}//end read()
@@ -77,9 +76,8 @@ final class MailSourceReader {
 	/**
 	 * Read the source through an IMAP client Mail 5 opened, and log the client out whatever happens.
 	 *
-	 * @param object                       $manager The Mail message manager.
-	 * @param object                       $client  The IMAP client.
-	 * @param array{object, string, int}   $message The account, the folder and the message uid.
+	 * @param array{manager: object, client: object} $connection The Mail message manager and the IMAP client.
+	 * @param array{object, string, int}             $message    The account, the folder and the message uid.
 	 *
 	 * @return mixed What getSource() answered.
 	 *
@@ -87,7 +85,8 @@ final class MailSourceReader {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	private static function readThroughClient(object $manager, object $client, array $message): mixed {
+	private static function readThroughClient(array $connection, array $message): mixed {
+		['manager' => $manager, 'client' => $client] = $connection;
 		[$account, $mailbox, $uid] = $message;
 		try {
 			return $manager->getSource($client, $account, $mailbox, $uid);

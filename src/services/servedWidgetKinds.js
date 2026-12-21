@@ -220,41 +220,26 @@ function placedAs(own, key) {
  */
 function builtWidget(source, key) {
 	const { kind, config, template } = source
-	const definition = { id: key, type: kind.type, content: builtContent(source) }
-	const named = firstText([config.title, config.label, template?.title])
-	if (named !== '') {
-		definition.title = named
-	}
-	return definition
-}
-
-/**
- * The content of a built widget: the kind's base, then the served config.
- *
- * @param {{kind: object, config: object, template: object|null}} source The kind, the config and the kind's template.
- * @return {object} The content.
- */
-function builtContent(source) {
-	const { kind, config, template } = source
-	const { field, ...rest } = config
-	delete rest.title
+	const { title, field, ...rest } = config
 	delete rest.widget
-	return {
+	const content = {
 		...baseContent(kind, template),
 		...(kind.content || {}),
 		...fieldBinding(kind.type, field, config),
 		...rest,
 	}
+	const named = firstText(title, config.label, template?.title)
+	return { id: key, type: kind.type, content, ...(named ? { title: named } : {}) }
 }
 
 /**
- * The first of these values that is a non-empty text, or the empty string.
+ * The first of the values that is a non-empty string.
  *
- * @param {Array<unknown>} values The candidates, in order.
- * @return {string} The text.
+ * @param {...unknown} texts The candidates, in order.
+ * @return {string|undefined} The first text, or undefined.
  */
-function firstText(values) {
-	return values.find((text) => typeof text === 'string' && text !== '') ?? ''
+function firstText(...texts) {
+	return texts.find((text) => typeof text === 'string' && text !== '')
 }
 
 /**

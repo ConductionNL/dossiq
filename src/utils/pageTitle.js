@@ -72,7 +72,7 @@ function manifestPages(manifest) {
  */
 export function menuEntryForCaseType(menu, pageId, caseType) {
 	for (const entry of Array.isArray(menu) ? menu : []) {
-		const found = opensCaseType(entry, pageId, caseType)
+		const found = opensCaseType(entry, { pageId, caseType })
 			? entry
 			: menuEntryForCaseType(entry?.children, pageId, caseType)
 		if (found) {
@@ -86,15 +86,14 @@ export function menuEntryForCaseType(menu, pageId, caseType) {
  * Whether a menu entry opens the given page narrowed to the given case type.
  *
  * @param {object} entry    The menu entry.
- * @param {string} pageId   The page id.
- * @param {string} caseType The case type id.
+ * @param {{pageId: string, caseType: string}} target The page id and the case type id.
  * @return {boolean} True when the entry opens that list.
  * @spec openspec/specs/page-titles/spec.md
  */
-function opensCaseType(entry, pageId, caseType) {
+function opensCaseType(entry, target) {
+	const { pageId, caseType } = target
 	return (
-		entry?.route === pageId
-		&& String(entry?.query?.caseType ?? '') === caseType
+		entry?.route === pageId && String(entry?.query?.caseType ?? '') === caseType
 	)
 }
 
@@ -116,14 +115,13 @@ export const FILTERED_CASES_TITLE = 'Cases of one case type'
  * that opens it, else the plain "narrowed" name.
  *
  * @param {Array<object>} menu The current menu.
- * @param {string} pageId     The page id.
- * @param {string} caseType   The case type id.
+ * @param {{pageId: string, caseType: string}} target The page id and the case type id.
  * @return {string} The untranslated name.
  * @spec openspec/specs/page-titles/spec.md
  */
-function caseTypeName(menu, pageId, caseType) {
+function caseTypeName(menu, target) {
 	return (
-		textOf(menuEntryForCaseType(menu, pageId, caseType)?.label)
+		textOf(menuEntryForCaseType(menu, target.pageId, target.caseType)?.label)
 		|| FILTERED_CASES_TITLE
 	)
 }
@@ -144,7 +142,8 @@ function nameFor(page, route, menu, translate) {
 		return ''
 	}
 	const caseType = String(route?.query?.caseType ?? '').trim()
-	const name = caseType === '' ? raw : caseTypeName(menu, page.id, caseType)
+	const name =
+		caseType === '' ? raw : caseTypeName(menu, { pageId: page.id, caseType })
 	return String(translate(name) || name).trim()
 }
 

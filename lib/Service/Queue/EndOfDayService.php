@@ -225,22 +225,27 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$recordedCount = count($recorded);
 
 		return [
-			self::figure(label: $this->l10n->t('Opened'), value: $opened, note: $this->l10n->t('%1$s cases, %2$s tasks', [$cases, ($opened - $cases)])),
-			self::figure(label: $this->l10n->t('Notes recorded'), value: $recordedCount, note: $this->l10n->t('of the %s', [$opened])),
+			self::figure(
+				label: $this->l10n->t('Opened'),
+				reading: ['value' => $opened, 'note' => $this->l10n->t('%1$s cases, %2$s tasks', [$cases, ($opened - $cases)])]
+			),
+			self::figure(
+				label: $this->l10n->t('Notes recorded'),
+				reading: ['value' => $recordedCount, 'note' => $this->l10n->t('of the %s', [$opened])]
+			),
 		];
 	}//end figures()
 
 	/**
 	 * One figure of the day.
 	 *
-	 * @param string  $label What it counts.
-	 * @param integer $value The count.
-	 * @param string  $note  The line under it.
+	 * @param string                         $label   What it counts.
+	 * @param array{value: int, note: string} $reading The count and the line under it.
 	 *
 	 * @return array{label: string, value: int, note: string} The figure.
 	 */
-	private static function figure(string $label, int $value, string $note): array {
-		return ['label' => $label, 'value' => $value, 'note' => $note];
+	private static function figure(string $label, array $reading): array {
+		return ['label' => $label, 'value' => $reading['value'], 'note' => $reading['note']];
 	}//end figure()
 
 	/**

@@ -200,7 +200,7 @@ class SideEffectDispatcher {
 		}
 
 		try {
-			self::runNode(node: $node, action: $action, transitioned: $transitioned);
+			self::runNode(step: ['node' => $node, 'action' => $action], transitioned: $transitioned);
 		} catch (Throwable $e) {
 			return self::failedRow(type: $type, failure: $e);
 		}
@@ -211,13 +211,13 @@ class SideEffectDispatcher {
 	/**
 	 * Run one OpenRegister node on the moved case.
 	 *
-	 * @param IFlowNode            $node         The node from the catalogue.
-	 * @param array<string, mixed> $action       The action declaration, the node's config.
-	 * @param TransitionedCase     $transitioned The case and its transition context.
+	 * @param array{node: IFlowNode, action: array<string, mixed>} $step The node from the catalogue and the action declaration, the node's config.
+	 * @param TransitionedCase                                     $transitioned The case and its transition context.
 	 *
 	 * @return void
 	 */
-	private static function runNode(IFlowNode $node, array $action, TransitionedCase $transitioned): void {
+	private static function runNode(array $step, TransitionedCase $transitioned): void {
+		['node' => $node, 'action' => $action] = $step;
 		(new FlowNodeInvoker())->execute(
 			node: $node,
 			call: new FlowNodeCall(items: [['json' => $transitioned->case]], config: $action, context: $transitioned->transitionContext)

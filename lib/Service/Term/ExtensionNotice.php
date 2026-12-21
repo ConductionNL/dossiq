@@ -163,7 +163,7 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 		}
 
 		try {
-			$row = $this->readAsSystem(objectService: $objectService, register: $register, schema: $schema, caseId: $caseId);
+			$row = $this->readAsSystem(objectService: $objectService, where: ['register' => $register, 'schema' => $schema, 'caseId' => $caseId]);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: the case behind an extension notice could not be read', ['case' => $caseId]);
 			$row = null;
@@ -176,15 +176,14 @@ class ExtensionNotice implements ExtensionNoticeInterface {
 	 * Read the case row as the system when that is available.
 	 *
 	 * @param object $objectService OpenRegister's object service.
-	 * @param string $register      The register.
-	 * @param string $schema        The case schema.
-	 * @param string $caseId        The case UUID.
+	 * @param array{register: string, schema: string, caseId: string} $where The register, the case schema and the case UUID.
 	 *
 	 * @return mixed The case row, or null when not found.
 	 *
 	 * @throws Throwable When the read fails.
 	 */
-	private function readAsSystem(object $objectService, string $register, string $schema, string $caseId): mixed {
+	private function readAsSystem(object $objectService, array $where): mixed {
+		['register' => $register, 'schema' => $schema, 'caseId' => $caseId] = $where;
 		return $this->runAsSystemIfAvailable(
 			objectService: $objectService,
 			operation: fn (): ?array => $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId)

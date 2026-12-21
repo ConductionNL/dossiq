@@ -113,25 +113,32 @@ function saveAnonymisedCsv(cases) {
 		showError(t('dossiq', 'None of the selected cases could be exported'))
 		return false
 	}
-	saveFile(csv, `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`)
-	announceExported(cases.length)
+	saveFile(csv, anonymisedFileName())
+	showSuccess(exportedMessage(cases.length))
 	return true
 }
 
 /**
- * Say how many cases were exported.
+ * The dated file name of the anonymised export.
  *
- * @param {number} count How many cases the file holds.
- * @return {void}
+ * @return {string} The file name.
  */
-function announceExported(count) {
-	showSuccess(
-		n(
-			'dossiq',
-			'Exported %n case anonymised',
-			'Exported %n cases anonymised',
-			count,
-		),
+function anonymisedFileName() {
+	return `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`
+}
+
+/**
+ * The success message naming how many cases were exported.
+ *
+ * @param {number} count The number of cases saved.
+ * @return {string} The message.
+ */
+function exportedMessage(count) {
+	return n(
+		'dossiq',
+		'Exported %n case anonymised',
+		'Exported %n cases anonymised',
+		count,
 	)
 }
 

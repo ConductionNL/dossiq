@@ -44,17 +44,14 @@ export function failureReason(run) {
  * @return {string} The trimmed reason.
  */
 function failedStepReason(entry) {
-	return entry?.status === 'failed'
-		? trimmedText(
-				[entry.error, entry.reason, entry.message].find(
-					(value) => value !== null && value !== undefined,
-				),
-			)
-		: ''
+	if (entry?.status !== 'failed') {
+		return ''
+	}
+	return trimmedText(entry.error ?? entry.reason ?? entry.message)
 }
 
 /**
- * The text trimmed, or the empty string for anything that is not text.
+ * A value as trimmed text: the empty string when it is not a string.
  *
  * @param {unknown} value The value.
  * @return {string} The trimmed text.

@@ -262,19 +262,19 @@ class EndOfDayRowMeta {
 			filters: ['_ids' => array_values($wanted), '_limit' => count($wanted)]
 		);
 
-		return $this->keepWanted(schema: $schema, rows: $rows, wanted: $wanted);
+		return $this->keepWanted(schema: $schema, answer: ['rows' => $rows, 'wanted' => $wanted]);
 	}//end readAhead()
 
 	/**
 	 * Keep the rows a search answered that were asked for, for objectData().
 	 *
 	 * @param string                           $schema The schema.
-	 * @param array<int, array<string, mixed>> $rows   The rows the search answered.
-	 * @param array<string, string>            $wanted The ids asked for, keyed by themselves.
+	 * @param array{rows: array<int, array<string, mixed>>, wanted: array<string, string>} $answer The rows answered and the ids asked for.
 	 *
 	 * @return array<int, array<string, mixed>> The rows kept.
 	 */
-	private function keepWanted(string $schema, array $rows, array $wanted): array {
+	private function keepWanted(string $schema, array $answer): array {
+		['rows' => $rows, 'wanted' => $wanted] = $answer;
 		$found = [];
 		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));

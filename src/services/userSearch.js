@@ -27,11 +27,43 @@ export async function searchUsers(term) {
 }
 
 /**
- * The query a sharee search sends.
+ * The sharees of one type whose name or id matches what was typed.
  *
- * @param {string} search What was typed, trimmed.
+ * @param {string} term What was typed.
+ * @param {{shareType: number, key: string}} share The sharee type asked for and the key the answer lists them under (`users` or `groups`).
+ * @return {Promise<Array<{id: string, label: string}>>} The sharees; none for a short term or a failed search.
+ */
+async function searchSharees(term, share) {
+	const { shareType } = share
+	const search = String(term ?? '').trim()
+	if (search.length < 2) {
+		return []
+	}
+	try {
+		const { data } = await axios.get(shareesUrl(), {
+			params: shareeParams(search, shareType),
+		})
+		return shareesOf(data?.ocs?.data ?? {}, share)
+	} catch {
+		return []
+	}
+}
+
+/**
+ * The OCS address of the sharee search.
+ *
+ * @return {string} The URL.
+ */
+function shareesUrl() {
+	return generateOcsUrl('apps/files_sharing/api/v1/sharees')
+}
+
+/**
+ * The query of a sharee search for files.
+ *
+ * @param {string} search The trimmed term.
  * @param {number} shareType The sharee type asked for.
- * @return {object} The request parameters.
+ * @return {object} The request params.
  */
 function shareeParams(search, shareType) {
 	return {
@@ -44,37 +76,14 @@ function shareeParams(search, shareType) {
 }
 
 /**
- * The sharees of one type whose name or id matches what was typed.
- *
- * @param {string} term What was typed.
- * @param {{shareType: number, key: string}} kind The sharee type asked for and the key (`users` or `groups`) the answer lists them under.
- * @return {Promise<Array<{id: string, label: string}>>} The sharees; none for a short term or a failed search.
- */
-async function searchSharees(term, kind) {
-	const search = String(term ?? '').trim()
-	if (search.length < 2) {
-		return []
-	}
-	try {
-		const { data } = await axios.get(
-			generateOcsUrl('apps/files_sharing/api/v1/sharees'),
-			{ params: shareeParams(search, kind.shareType) },
-		)
-		return shareesOf(data?.ocs?.data ?? {}, kind)
-	} catch {
-		return []
-	}
-}
-
-/**
  * The sharees of one type in a sharee answer, exact matches first.
  *
  * @param {object} result The answer's `ocs.data`.
- * @param {{shareType: number, key: string}} kind The sharee type asked for and the key the answer lists them under.
+ * @param {{shareType: number, key: string}} share The sharee type asked for and the key the answer lists them under.
  * @return {Array<{id: string, label: string}>} The sharees with a type and an id.
  */
-function shareesOf(result, kind) {
-	const { shareType, key } = kind
+function shareesOf(result, share) {
+	const { shareType, key } = share
 	return [...(result.exact?.[key] ?? []), ...(result[key] ?? [])]
 		.filter(
 			(entry) =>

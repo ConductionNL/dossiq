@@ -200,7 +200,7 @@ function placeholderRoot(name, context) {
 /**
  * A new transition with fresh id and defaults for what data leaves out.
  *
- * @param {{fromStatus: string, toStatus: string}} ends UUIDs of the source and target status
+ * @param {{fromStatus: string, toStatus: string}} ends UUIDs of the source and the target status
  * @param {object} data Optional transition properties
  * @return {object} The transition
  */
@@ -248,11 +248,11 @@ function lacking(names, idByName) {
  * target lacks is as broken as a missing status).
  *
  * @param {object} importData The imported JSON data
- * @param {{statusTypes: Array<object>, roleTypes: Array<object>, docTypes: Array<object>|undefined}} target Status, role and document types of the target
+ * @param {{statusTypes: Array<object>, roleTypes: Array<object>, docTypes: Array<object>|undefined}} targetTypes Status, role and document types of the target
  * @return {object|null} {statusTypes, roleTypes, documentTypes} names, or null when none are missing
  */
-function missingTypesOf(importData, target) {
-	const { statusTypes, roleTypes, docTypes } = target
+function missingTypesOf(importData, targetTypes) {
+	const { statusTypes, roleTypes, docTypes } = targetTypes
 	const manifest = importData.manifest
 	const missing = {
 		statusTypes: lacking(manifest?.statusTypes, idsByName(statusTypes)),
@@ -270,11 +270,11 @@ function missingTypesOf(importData, target) {
  * The imported steps with fresh ids and the names mapped back to UUIDs.
  *
  * @param {Array<object>|undefined} steps The imported steps
- * @param {{status: object, role: object}} nameMaps Status id and role id per name
+ * @param {{statusNameMap: object, roleNameMap: object}} nameMaps Status id and role id per name
  * @return {Array<object>} The steps to store
  */
 function importedSteps(steps, nameMaps) {
-	const { status: statusNameMap, role: roleNameMap } = nameMaps
+	const { statusNameMap, roleNameMap } = nameMaps
 	return (steps || []).map((s) => ({
 		...s,
 		id: generateUUID(),
@@ -289,11 +289,11 @@ function importedSteps(steps, nameMaps) {
  * The imported transitions with fresh ids and the names mapped back to UUIDs.
  *
  * @param {Array<object>|undefined} transitions The imported transitions
- * @param {{status: object, role: object}} nameMaps Status id and role id per name
+ * @param {{statusNameMap: object, roleNameMap: object}} nameMaps Status id and role id per name
  * @return {Array<object>} The transitions to store
  */
 function importedTransitions(transitions, nameMaps) {
-	const { status: statusNameMap, role: roleNameMap } = nameMaps
+	const { statusNameMap, roleNameMap } = nameMaps
 	return (transitions || []).map((t) => ({
 		...t,
 		id: generateUUID(),
@@ -1311,7 +1311,7 @@ export const useWorkflowStore = defineStore('workflow', {
 
 			const statusNameMap = idsByName(statusTypes)
 			const roleNameMap = idsByName(roleTypes)
-			const nameMaps = { status: statusNameMap, role: roleNameMap }
+			const nameMaps = { statusNameMap, roleNameMap }
 			const steps = importedSteps(importData.steps, nameMaps)
 			const transitions = importedTransitions(importData.transitions, nameMaps)
 
