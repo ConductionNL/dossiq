@@ -91,6 +91,20 @@ class RoleRowPartyLink {
 			return false;
 		}
 
+		return $this->linkLogged(service: $service, request: $request);
+	}//end link()
+
+	/**
+	 * Link the party on its case; a link that fails is logged and reads as none made.
+	 *
+	 * @param object                                                         $service OpenRegister's party role service.
+	 * @param array{case: string, party: string, role: string, note: string} $request The link asked for.
+	 *
+	 * @return bool True when a link was made.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
+	 */
+	private function linkLogged(object $service, array $request): bool {
 		try {
 			return $this->linkOn(service: $service, request: $request);
 		} catch (Throwable $e) {
@@ -100,7 +114,7 @@ class RoleRowPartyLink {
 			);
 			return false;
 		}
-	}//end link()
+	}//end linkLogged()
 
 	/**
 	 * Link the party on its case, when the case is there and does not link it yet.
