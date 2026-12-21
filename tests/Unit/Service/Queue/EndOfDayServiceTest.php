@@ -324,6 +324,23 @@ class EndOfDayServiceTest extends TestCase {
 	}//end testSortsTheDayIntoOpenAndRecorded()
 
 	/**
+	 * A row's title opens the item's own route, also when that route names
+	 * another id than the subject; the notes stay on the subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	public function testARowOpensTheRouteOfItsItem(): void {
+		$item = $this->item(type: 'case', id: 'c1');
+		$item['route'] = ['name' => 'CaseDetail', 'params' => ['id' => 'shown-case']];
+		$day = $this->service(items: [$item], lastSeen: ['c1' => '2026-10-20T08:15:00+00:00'], notes: [])->dayFor(userId: 'pieter', now: $this->now());
+
+		$this->assertSame(expected: 'shown-case', actual: $day['open'][0]['routeId']);
+		$this->assertSame(expected: '/apps/openregister/api/objects/dossiq/case/c1/notes', actual: $day['open'][0]['notesUrl']);
+	}//end testARowOpensTheRouteOfItsItem()
+
+	/**
 	 * "Opened today" is the reader's read state, not the object's own update:
 	 * an object changed today that the reader last saw yesterday is not listed.
 	 *

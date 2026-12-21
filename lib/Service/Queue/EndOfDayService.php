@@ -32,7 +32,6 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\EndOfDayServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -50,14 +49,6 @@ use Override;
  */
 class EndOfDayService implements EndOfDayServiceInterface {
 
-	private const READ_STATE = 'OCA\\OpenRegister\\Service\\Interaction\\ReadStateService';
-
-	/**
-	 * The read states by object uuid: a task is no register object, so its
-	 * read state is asked for by its engine uuid.
-	 */
-	private const READ_STATES = 'OCA\\OpenRegister\\Db\\ObjectReadStateMapper';
-
 	private const NOTES = 'OCA\\OpenRegister\\Files\\Service\\NoteService';
 
 	/**
@@ -66,14 +57,16 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	private const TIMELINE = 'OCA\\OpenRegister\\Notifications\\Service\\Timeline\\TimelineWriteService';
 
 	/**
-	 * A case id that is its uuid, so its read state can be asked for without the case.
-	 */
-	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
-	/**
 	 * How many items "First thing tomorrow" lists.
 	 */
 	private const TOMORROW_LIMIT = 2;
+
+	/**
+	 * The reader's read states, which say what was opened today.
+	 *
+	 * @var EndOfDayReadStates
+	 */
+	private readonly EndOfDayReadStates $readStates;
 
 	/**
 	 * Constructor.
@@ -93,6 +86,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		private readonly EngineTaskGateway $tasks,
 		private readonly EndOfDayRowMeta $rowMeta,
 	) {
+		$this->readStates = new EndOfDayReadStates(settings: $settings, tasks: $tasks, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -114,16 +108,30 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$day = new ReaderDay(userId: $userId, today: $now->format('Y-m-d'), zone: $now->getTimezone());
 		[$open, $recorded, $untouched] = $this->partitionByToday(candidates: $candidates, day: $day);
 
-		return [
-			'open' => $open,
-			'recorded' => $recorded,
-			'tomorrow' => $this->tomorrowFirst(rows: $untouched, now: $now),
-			'opened' => (count($open) + count($recorded)),
-			'figures' => $this->figures(open: $open, recorded: $recorded),
+		return $this->dayLists(open: $open, recorded: $recorded, tomorrow: $this->tomorrowFirst(rows: $untouched, now: $now)) + [
 			'unavailable' => $queue['unavailable'],
 			'unavailableText' => $this->unavailableText(unavailable: $queue['unavailable']),
 		];
 	}//end dayFor()
+
+	/**
+	 * The day's lists with their count and figures.
+	 *
+	 * @param array<int, array<string, mixed>> $open     The rows opened today.
+	 * @param array<int, array<string, mixed>> $recorded The rows a note was recorded on today.
+	 * @param array<int, array<string, mixed>> $tomorrow The rows to start with tomorrow.
+	 *
+	 * @return array<string, mixed> `open`, `recorded`, `tomorrow`, `opened` and `figures`.
+	 */
+	private function dayLists(array $open, array $recorded, array $tomorrow): array {
+		return [
+			'open' => $open,
+			'recorded' => $recorded,
+			'tomorrow' => $tomorrow,
+			'opened' => (count($open) + count($recorded)),
+			'figures' => $this->figures(open: $open, recorded: $recorded),
+		];
+	}//end dayLists()
 
 	/**
 	 * The queue items that are cases or tasks.
@@ -159,7 +167,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$touched = [];
 		foreach ($candidates as $item) {
 			$note = $this->noteOfToday(item: $item, day: $day);
-			if ($note !== null || $this->openedToday(item: $item, day: $day) === true) {
+			if ($note !== null || $this->readStates->openedToday(item: $item, day: $day) === true) {
 				$touched[] = [$item, $note];
 				continue;
 			}
@@ -217,18 +225,23 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$recordedCount = count($recorded);
 
 		return [
-			[
-				'label' => $this->l10n->t('Opened'),
-				'value' => $opened,
-				'note' => $this->l10n->t('%1$s cases, %2$s tasks', [$cases, ($opened - $cases)]),
-			],
-			[
-				'label' => $this->l10n->t('Notes recorded'),
-				'value' => $recordedCount,
-				'note' => $this->l10n->t('of the %s', [$opened]),
-			],
+			self::figure(label: $this->l10n->t('Opened'), value: $opened, note: $this->l10n->t('%1$s cases, %2$s tasks', [$cases, ($opened - $cases)])),
+			self::figure(label: $this->l10n->t('Notes recorded'), value: $recordedCount, note: $this->l10n->t('of the %s', [$opened])),
 		];
 	}//end figures()
+
+	/**
+	 * One figure of the day.
+	 *
+	 * @param string  $label What it counts.
+	 * @param integer $value The count.
+	 * @param string  $note  The line under it.
+	 *
+	 * @return array{label: string, value: int, note: string} The figure.
+	 */
+	private static function figure(string $label, int $value, string $note): array {
+		return ['label' => $label, 'value' => $value, 'note' => $note];
+	}//end figure()
 
 	/**
 	 * A queue item as a row of the page's lists: the fields the record lists
@@ -241,7 +254,6 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	private function rowOf(array $item): array {
 		$type = (string)$item['subjectType'];
 		$id = (string)($item['subjectId'] ?? '');
-		$route = ($item['route'] ?? []);
 		[$kind, $notesUrl] = $this->kindAndNotesUrl(type: $type, id: $id);
 
 		return [
@@ -251,11 +263,23 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			'kindLabel' => $kind,
 			'title' => (string)($item['title'] ?? ''),
 			'dueAt' => ($item['dueAt'] ?? null),
+		] + self::routeOf(route: ($item['route'] ?? []), id: $id) + ['notesUrl' => $notesUrl];
+	}//end rowOf()
+
+	/**
+	 * The route a row's title opens: the route's name and the id it opens.
+	 *
+	 * @param mixed  $route The queue item's route.
+	 * @param string $id    The subject id, the route id when the route names none.
+	 *
+	 * @return array{routeName: string, routeId: string} The route fields.
+	 */
+	private static function routeOf(mixed $route, string $id): array {
+		return [
 			'routeName' => (string)($route['name'] ?? ''),
 			'routeId' => (string)($route['params']['id'] ?? $id),
-			'notesUrl' => $notesUrl,
 		];
-	}//end rowOf()
+	}//end routeOf()
 
 	/**
 	 * The kind label of a row and the notes endpoint of its subject, a case or a task.
@@ -277,76 +301,6 @@ class EndOfDayService implements EndOfDayServiceInterface {
 
 		return [$this->l10n->t('Case'), $notesUrl];
 	}//end kindAndNotesUrl()
-
-	/**
-	 * Whether OpenRegister's read state says the reader opened this item today.
-	 *
-	 * @param array<string, mixed> $item The queue item.
-	 * @param ReaderDay            $day  The reader, and today in their zone.
-	 *
-	 * @return bool
-	 */
-	private function openedToday(array $item, ReaderDay $day): bool {
-		try {
-			$state = $this->readStateOf(item: $item, userId: $day->userId);
-		} catch (Throwable $e) {
-			// The read state is the register's to answer; an item it cannot
-			// answer for has not been opened, as far as anyone can tell.
-			$this->logger->debug('Dossiq: no read state for an end-of-day candidate: ' . $e->getMessage());
-			return false;
-		}
-
-		$seen = '';
-		if (is_object($state) === true && method_exists($state, 'jsonSerialize') === true) {
-			$seen = (string)($state->jsonSerialize()['lastSeenAt'] ?? '');
-		}
-
-		return $day->includes(moment: $seen);
-	}//end openedToday()
-
-	/**
-	 * The reader's read state of a queue item, or null: a case named by its
-	 * uuid by that uuid, another case through its register object, a task's
-	 * through the task engine by the task's uuid.
-	 *
-	 * @param array<string, mixed> $item   The queue item.
-	 * @param string               $userId The reader.
-	 *
-	 * @return object|null The read state.
-	 *
-	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
-	 */
-	private function readStateOf(array $item, string $userId): ?object {
-		$subjectId = (string)$item['subjectId'];
-		if ($item['subjectType'] === 'case' && preg_match(self::UUID, $subjectId) === 1) {
-			// The case came from the reader's own queue, which the register
-			// already searched with the reader's rights, and the read state
-			// is the reader's own row by the case's uuid: rendering the whole
-			// case only to learn that uuid cost ~3 ms per row.
-			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
-
-			return $states?->findOne(userId: $userId, objectUuid: $subjectId);
-		}
-
-		if ($item['subjectType'] === 'task') {
-			$task = $this->tasks->find(taskId: (string)$item['subjectId']);
-			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
-			if ($task === null || $states === null) {
-				return null;
-			}
-
-			return $states->findOne(userId: $userId, objectUuid: (string)$task['id']);
-		}
-
-		$objectService = $this->settings->getObjectService();
-		$readState = $this->settings->getOpenRegisterClass(class: self::READ_STATE);
-		if ($objectService === null || $readState === null) {
-			return null;
-		}
-
-		$object = $objectService->find((string)$item['subjectId'], new ObjectFindOptions(register: $this->register(), schema: $this->caseSchema()));
-		return $readState->readStateFor(object: $object, userId: $userId);
-	}//end readStateOf()
 
 	/**
 	 * The reader's latest note of today on this item, as the fields the
@@ -374,13 +328,25 @@ class EndOfDayService implements EndOfDayServiceInterface {
 
 		$latest = $this->latestNoteOfToday(list: (array)$list, day: $day);
 
+		return self::noteFields(latest: $latest, day: $day);
+	}//end noteOfToday()
+
+	/**
+	 * A note as the fields the "Recorded today" list shows, or null when there is none.
+	 *
+	 * @param mixed     $latest The note, or null.
+	 * @param ReaderDay $day    The reader, and today in their zone.
+	 *
+	 * @return array{note: string, recordedAt: string, recordedTime: string}|null
+	 */
+	private static function noteFields(mixed $latest, ReaderDay $day): ?array {
 		if ($latest === null) {
 			return null;
 		}
 
 		$time = (new DateTimeImmutable((string)$latest['createdAt']))->setTimezone($day->zone)->format('H:i');
 		return ['note' => (string)($latest['message'] ?? ''), 'recordedAt' => (string)$latest['createdAt'], 'recordedTime' => $time];
-	}//end noteOfToday()
+	}//end noteFields()
 
 	/**
 	 * The reader's latest note of today among an item's notes, or null.

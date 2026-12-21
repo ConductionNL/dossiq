@@ -85,17 +85,29 @@ class DailyDigestComposer implements DailyDigestComposerInterface {
 			return null;
 		}
 
+		$counts = self::counts(items: $items, unavailable: $queue['unavailable']);
+
+		return ['person' => $userId, 'day' => $now->format('Y-m-d')] + $counts;
+	}//end compose()
+
+	/**
+	 * What the digest counts and names: the items waiting, the late ones, the named ones, the sources that did not answer.
+	 *
+	 * @param array<int, array<string, mixed>> $items       The queue items.
+	 * @param array<int|string, mixed>         $unavailable The sources that could not be read.
+	 *
+	 * @return array{waiting: int, late: int, named: list<array<string, string>>, unavailableSources: int} The counts.
+	 */
+	private static function counts(array $items, array $unavailable): array {
 		$late = array_filter($items, static fn (array $item): bool => (($item['deadlineTier'] ?? '') === 'overdue'));
 
 		return [
-			'person' => $userId,
-			'day' => $now->format('Y-m-d'),
 			'waiting' => count($items),
 			'late' => count($late),
 			'named' => self::namedItems(items: $items),
-			'unavailableSources' => count($queue['unavailable']),
+			'unavailableSources' => count($unavailable),
 		];
-	}//end compose()
+	}//end counts()
 
 	/**
 	 * The first items of the queue as the digest names them.

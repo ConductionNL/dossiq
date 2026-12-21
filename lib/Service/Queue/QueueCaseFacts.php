@@ -114,15 +114,9 @@ class QueueCaseFacts {
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	public function lastActivityOf(array $case): ?string {
-		$latest = null;
-		foreach ($this->activityMoments(case: $case) as $moment) {
-			if ($latest === null || $moment > $latest) {
-				$latest = $moment;
-			}
-		}
-
-		if ($latest !== null) {
-			return $latest->format('Y-m-d');
+		$moments = $this->activityMoments(case: $case);
+		if ($moments !== []) {
+			return max($moments)->format('Y-m-d');
 		}
 
 		$startDate = (string)($case['startDate'] ?? '');
@@ -146,20 +140,23 @@ class QueueCaseFacts {
 			$candidates[] = ($entry['at'] ?? null);
 		}
 
-		$moments = [];
-		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === false || $candidate === '') {
-				continue;
-			}
+		return array_values(array_filter(array_map(fn (mixed $candidate): ?DateTimeImmutable => $this->momentOf(candidate: $candidate), $candidates)));
+	}//end activityMoments()
 
-			$moment = $this->dates->tryParse($candidate);
-			if ($moment !== null) {
-				$moments[] = $moment;
-			}
+	/**
+	 * One recorded moment, parsed; null when it is no date string.
+	 *
+	 * @param mixed $candidate The recorded value.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private function momentOf(mixed $candidate): ?DateTimeImmutable {
+		if (is_string($candidate) === false || $candidate === '') {
+			return null;
 		}
 
-		return $moments;
-	}//end activityMoments()
+		return $this->dates->tryParse($candidate);
+	}//end momentOf()
 
 	/**
 	 * The case type id a case row names, whether as a uuid or an object.
@@ -247,12 +244,7 @@ class QueueCaseFacts {
 	 */
 	private function withThresholdsOf(UrgencyProfile $profile, array $caseType): UrgencyProfile {
 		try {
-			$row = $this->caseTypes->row(
-				objectService: $caseType['objectService'],
-				register: $caseType['register'],
-				schema: $caseType['schema'],
-				id: $caseType['id']
-			);
+			$row = $this->caseTypeRow(caseType: $caseType);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'WorkQueue: case type read failed, scoring with the instance thresholds',
@@ -261,6 +253,18 @@ class QueueCaseFacts {
 			return $profile;
 		}
 
+		return self::thresholdsFrom(profile: $profile, row: $row);
+	}//end withThresholdsOf()
+
+	/**
+	 * The profile with the thresholds a case type row carries; the profile as it is when there is no row.
+	 *
+	 * @param UrgencyProfile            $profile The instance profile.
+	 * @param array<string, mixed>|null $row     The case type row.
+	 *
+	 * @return UrgencyProfile The profile for that type.
+	 */
+	private static function thresholdsFrom(UrgencyProfile $profile, ?array $row): UrgencyProfile {
 		if ($row === null) {
 			return $profile;
 		}
@@ -269,7 +273,24 @@ class QueueCaseFacts {
 			criticalDays: ($row['queueCriticalDays'] ?? null),
 			warningDays: ($row['queueWarningDays'] ?? null)
 		);
-	}//end withThresholdsOf()
+	}//end thresholdsFrom()
+
+	/**
+	 * The stored row of a case type.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, id: string} $caseType Where the case type is
+	 *                                                                                          stored, and its id.
+	 *
+	 * @return array<string, mixed>|null The row, or null when there is none.
+	 */
+	private function caseTypeRow(array $caseType): ?array {
+		return $this->caseTypes->row(
+			objectService: $caseType['objectService'],
+			register: $caseType['register'],
+			schema: $caseType['schema'],
+			id: $caseType['id']
+		);
+	}//end caseTypeRow()
 
 	/**
 	 * Resolve a case's nearest active termijn deadline, falling back to the
@@ -321,12 +342,7 @@ class QueueCaseFacts {
 		}
 
 		try {
-			$instances = $this->searchObjectsAsArrays(
-				objectService: $location[0],
-				register: $location[1],
-				schema: $termSchema,
-				filters: ['case' => $caseId]
-			);
+			$instances = $this->termInstances(location: $location, termSchema: $termSchema, filters: ['case' => $caseId]);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -388,29 +404,54 @@ class QueueCaseFacts {
 	 */
 	private function primeTermChunk(array $location, string $termSchema, array $caseIds): void {
 		try {
-			$instances = $this->searchObjectsAsArrays(
-				objectService: $location[0],
-				register: $location[1],
-				schema: $termSchema,
+			$instances = $this->termInstances(
+				location: $location,
+				termSchema: $termSchema,
 				filters: ['case' => $caseIds, '_limit' => self::TERM_BATCH_LIMIT]
 			);
 		} catch (\Throwable $e) {
 			return;
 		}
 
+		$this->primeFrom(instances: $instances, caseIds: $caseIds);
+	}//end primeTermChunk()
+
+	/**
+	 * Prime the open term ends a batch answered, or nothing when it filled its page or answered a case it was not asked.
+	 *
+	 * @param array<int, array<string, mixed>> $instances The batch's term instances.
+	 * @param array<int, string>               $caseIds   The batch's case ids.
+	 *
+	 * @return void
+	 */
+	private function primeFrom(array $instances, array $caseIds): void {
 		if (count($instances) >= self::TERM_BATCH_LIMIT) {
 			return;
 		}
 
 		$byCase = self::byCase(instances: $instances, caseIds: $caseIds);
-		if ($byCase === null) {
-			return;
-		}
-
-		foreach ($byCase as $caseId => $caseInstances) {
+		foreach (($byCase ?? []) as $caseId => $caseInstances) {
 			$this->primedTermDeadlines[(string)$caseId] = $this->nearestOpenEnd(instances: $caseInstances);
 		}
-	}//end primeTermChunk()
+	}//end primeFrom()
+
+	/**
+	 * The term instances stored under a filter.
+	 *
+	 * @param array{0: object, 1: string} $location   OpenRegister ObjectService and the register slug/id.
+	 * @param string                      $termSchema The term instance schema.
+	 * @param array<string, mixed>        $filters    The search filters.
+	 *
+	 * @return array<int, array<string, mixed>> The instances.
+	 */
+	private function termInstances(array $location, string $termSchema, array $filters): array {
+		return $this->searchObjectsAsArrays(
+			objectService: $location[0],
+			register: $location[1],
+			schema: $termSchema,
+			filters: $filters
+		);
+	}//end termInstances()
 
 	/**
 	 * The term instances grouped by the case they belong to.

@@ -178,6 +178,18 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 			return null;
 		}
 
+		return $this->caseItem(row: $row, id: $id);
+	}//end itemFor()
+
+	/**
+	 * The queue item of a case the person coordinates.
+	 *
+	 * @param array<string, mixed> $row The case row.
+	 * @param string               $id  The case id.
+	 *
+	 * @return QueueItem The item.
+	 */
+	private function caseItem(array $row, string $id): QueueItem {
 		return new QueueItem(
 			source: $this->name(),
 			subjectType: 'case',
@@ -188,7 +200,7 @@ class CoordinatorSeatSource extends RegisterBackedSource {
 			coveredFor: null,
 			route: ['name' => 'CaseDetail', 'params' => ['id' => $id]]
 		);
-	}//end itemFor()
+	}//end caseItem()
 
 	/**
 	 * Whether the case's assignee is the person.
