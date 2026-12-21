@@ -271,7 +271,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 		}
 
 		$changes = $this->values(values: $spec['values'], inputs: $run->inputs);
-		foreach ($this->dependentIds(run: $run, schemaKey: $schemaKey, field: $field) as $id) {
+		foreach ($this->dependentIds(run: $run, where: ['schema' => $schemaKey, 'field' => $field]) as $id) {
 			$this->write(schemaKey: $schemaKey, written: ['id' => $id, 'changes' => $changes]);
 		}
 	}//end setDependents()
@@ -279,18 +279,17 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	/**
 	 * The ids of the objects whose field references the target of the run.
 	 *
-	 * @param CascadeRun $run       The cascade run.
-	 * @param string     $schemaKey The schema of the dependents.
-	 * @param string     $field     The field that references the target.
+	 * @param CascadeRun            $run        The cascade run.
+	 * @param array<string, string> $where      The `schema` of the dependents and the `field` that references the target.
 	 *
 	 * @return array<int, string> The non-empty ids.
 	 */
-	private function dependentIds(CascadeRun $run, string $schemaKey, string $field): array {
+	private function dependentIds(CascadeRun $run, array $where): array {
 		$dependents = $this->searchObjectsAsArrays(
 			objectService: $this->objectService(),
 			register: $this->settingsService->getConfigValue(key: 'register'),
-			schema: $this->schema(key: $schemaKey),
-			filters: [$field => $run->targetId]
+			schema: $this->schema(key: $where['schema']),
+			filters: [$where['field'] => $run->targetId]
 		);
 		$ids = array_map(
 			fn(array $dependent): string => $this->text(value: ($dependent['@self']['id'] ?? ($dependent['id'] ?? ''))),
