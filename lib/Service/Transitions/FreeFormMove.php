@@ -165,15 +165,31 @@ class FreeFormMove {
 	 * @return array<string, mixed> The move's outcome.
 	 */
 	private function moveAndRecord(string $caseId, array $move, array $ending): array {
-		$toStatusId = (string)$move['toStatus'];
+		$case = $this->movedOffTheEdges(caseId: $caseId, move: $move, ending: $ending);
+
+		$announced = $this->notes?->takeOutcome(caseId: $caseId);
+		if ($announced === null) {
+			$announced = $this->recordedHere(caseId: $caseId, move: $move, case: $case);
+		}
+
+		return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: $announced);
+	}//end moveAndRecord()
+
+	/**
+	 * Move the case off the edges with the move handed to the listener; a refused move puts the case back.
+	 *
+	 * @param string                                                     $caseId Case UUID
+	 * @param array<string, mixed>                                       $move   The free-form move as recorded
+	 * @param array{written: array<string, mixed>, before: array<string, mixed>} $ending The case as saved before the move, and as loaded
+	 *
+	 * @return array<string, mixed> The case as OpenRegister moved it.
+	 */
+	private function movedOffTheEdges(string $caseId, array $move, array $ending): array {
 		$this->notes?->keepMove(caseId: $caseId, move: $move);
 		$moved = false;
+		$reason = 'Free-form status change by administrator '.(string)$move['actor'];
 		try {
-			$case = $this->moves->moveOffTheEdges(
-				caseId: $caseId,
-				toStatus: $toStatusId,
-				reason: 'Free-form status change by administrator '.(string)$move['actor'],
-			);
+			$case = $this->moves->moveOffTheEdges(caseId: $caseId, toStatus: (string)$move['toStatus'], reason: $reason);
 			$moved = true;
 		} finally {
 			$this->notes?->takeMove(caseId: $caseId);
@@ -183,11 +199,20 @@ class FreeFormMove {
 			}
 		}
 
-		$announced = $this->notes?->takeOutcome(caseId: $caseId);
-		if ($announced !== null) {
-			return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: $announced);
-		}
+		return $case;
+	}//end movedOffTheEdges()
 
+	/**
+	 * Record a move nobody announced and run its status checklist.
+	 *
+	 * @param string               $caseId Case UUID
+	 * @param array<string, mixed> $move   The free-form move as recorded
+	 * @param array<string, mixed> $case   The case as OpenRegister moved it
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<int, array<string, mixed>>} The status record and the dispatched actions.
+	 */
+	private function recordedHere(string $caseId, array $move, array $case): array {
+		$toStatusId = (string)$move['toStatus'];
 		$this->declarations->retime(caseId: $caseId, toStatus: $toStatusId);
 
 		$record = $this->ledger->record(caseId: $caseId, move: $move);
@@ -198,8 +223,8 @@ class FreeFormMove {
 			record: $record,
 		);
 
-		return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: [$record, $dispatched]);
-	}//end moveAndRecord()
+		return [$record, $dispatched];
+	}//end recordedHere()
 
 	/**
 	 * Put a case back after OpenRegister refused the free-form move.
