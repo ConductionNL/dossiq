@@ -119,15 +119,7 @@ final class DossierRecords {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function link(string $caseId, string $infoObjectId): array {
-		[$objectService, $register] = $this->context();
-		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
-
-		$existing = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $joinSchema,
-			filters: ['case' => $caseId, 'informatieobject' => $infoObjectId, '_limit' => 1],
-		);
+		$existing = $this->joinsOf(caseId: $caseId, infoObjectId: $infoObjectId, limit: 1);
 
 		if (empty($existing) === false) {
 			return [
@@ -140,6 +132,29 @@ final class DossierRecords {
 
 		return $this->createJoin(caseId: $caseId, infoObjectId: $infoObjectId);
 	}//end link()
+
+	/**
+	 * The join records between one case and one informatieobject.
+	 *
+	 * @param string $caseId       The case (zaak) UUID.
+	 * @param string $infoObjectId The informatieobject UUID.
+	 * @param int    $limit        How many joins to read at most.
+	 *
+	 * @return array<int, array<string, mixed>> The joins.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
+	 */
+	private function joinsOf(string $caseId, string $infoObjectId, int $limit): array {
+		[$objectService, $register] = $this->context();
+		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $joinSchema,
+			filters: ['case' => $caseId, 'informatieobject' => $infoObjectId, '_limit' => $limit],
+		);
+	}//end joinsOf()
 
 	/**
 	 * Unlink an informatieobject from a case: only the join records are deleted.
@@ -158,12 +173,7 @@ final class DossierRecords {
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 
-		$joins = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $joinSchema,
-			filters: ['case' => $caseId, 'informatieobject' => $infoObjectId, '_limit' => 100],
-		);
+		$joins = $this->joinsOf(caseId: $caseId, infoObjectId: $infoObjectId, limit: 100);
 
 		$removed = false;
 		foreach ($joins as $join) {
@@ -201,17 +211,10 @@ final class DossierRecords {
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 		$store = new InformatieobjectStore(
-			objectService: $objectService,
-			register: $register,
-			infoSchema: $this->settingsService->getConfigValue('dossier_informatieobject_schema'),
+			objectService: $objectService, register: $register, infoSchema: $this->settingsService->getConfigValue('dossier_informatieobject_schema'),
 		);
 
-		$joins = $this->rowsOf(
-			store: $store,
-			schema: $joinSchema,
-			filters: ['case' => $caseId, '_limit' => 500],
-			scope: $scope,
-		);
+		$joins = $this->rowsOf(store: $store, schema: $joinSchema, filters: ['case' => $caseId, '_limit' => 500], scope: $scope);
 
 		return $this->joinedDocuments(store: $store, joins: $joins, scope: $scope);
 	}//end documentsOf()
@@ -250,14 +253,8 @@ final class DossierRecords {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
 	private function joinedDocuments(InformatieobjectStore $store, array $joins, array $scope): array {
-		$ids = [];
-		foreach ($joins as $join) {
-			$infoId = (string)($join['informatieobject'] ?? '');
-			if ($infoId !== '') {
-				$ids[] = $infoId;
-			}
-		}
-
+		$all = array_map(static fn ($join): string => (string)($join['informatieobject'] ?? ''), $joins);
+		$ids = array_values(array_filter($all, static fn (string $id): bool => $id !== ''));
 		if ($ids === []) {
 			return [];
 		}
@@ -267,26 +264,14 @@ final class DossierRecords {
 		// documents costs one OpenRegister read instead of twenty (making a
 		// starting document read the dossier for its file name: ~110 ms of
 		// that request). The same access rules apply as to a single find.
-		$byId = [];
-		$rows = $this->rowsOf(
-			store: $store,
-			schema: $store->infoSchema,
-			filters: ['_ids' => array_values(array_unique($ids)), '_limit' => count(array_unique($ids))],
-			scope: $scope,
-		);
-		foreach ($rows as $row) {
-			$byId[(string)($row['id'] ?? '')] = $row;
-		}
+		$unique = array_values(array_unique($ids));
+		$rows = $this->rowsOf(store: $store, schema: $store->infoSchema, filters: ['_ids' => $unique, '_limit' => count($unique)], scope: $scope);
+		$byId = array_column($rows, null, 'id');
 
 		// In the order of the joins, as before.
-		$documents = [];
-		foreach ($ids as $infoId) {
-			if (isset($byId[$infoId]) === true) {
-				$documents[] = $byId[$infoId];
-			}
-		}
+		$documents = array_map(static fn (string $id): ?array => ($byId[$id] ?? null), $ids);
 
-		return $documents;
+		return array_values(array_filter($documents, static fn (?array $document): bool => $document !== null));
 	}//end joinedDocuments()
 
 	/**
@@ -352,12 +337,7 @@ final class DossierRecords {
 			return 'intern';
 		}
 
-		$record = $this->findObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $typeSchema,
-			id: $type,
-		);
+		$record = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $typeSchema, id: $type);
 
 		$level = (string)($record['vertrouwelijkheidaanduiding'] ?? '');
 		if ((new DeclaredClassificationLevels())->has(level: $level) === true) {
@@ -428,13 +408,9 @@ final class DossierRecords {
 			schema: $store->infoSchema,
 		);
 
-		foreach ((array)($verdict->errors ?? []) as $error) {
-			if (is_array($error) === true && ($error['rule'] ?? '') === self::FLOOR_RULE) {
-				return true;
-			}
-		}
+		$floorRule = static fn ($error): bool => (is_array($error) === true && ($error['rule'] ?? '') === self::FLOOR_RULE);
 
-		return false;
+		return array_filter((array)($verdict->errors ?? []), $floorRule) !== [];
 	}//end belowTypeFloor()
 
 	/**
@@ -449,25 +425,13 @@ final class DossierRecords {
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 
-		$join = [
-			'case' => $caseId,
-			'informatieobject' => $infoObjectId,
-			'natureRelationshipDisplay' => 'Hoort at omgekeerd',
-			'registrationDate' => date('Y-m-d\TH:i:s\Z'),
-		];
-
+		$summary = ['case' => $caseId, 'informatieobject' => $infoObjectId];
 		$saved = $objectService->saveObject(
-			object: $join,
+			object: $summary + ['natureRelationshipDisplay' => 'Hoort at omgekeerd', 'registrationDate' => date('Y-m-d\TH:i:s\Z')],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $joinSchema))
 		);
-		$joinId = $this->savedUuid(saved: $saved);
 
-		return [
-			'id' => $joinId,
-			'case' => $caseId,
-			'informatieobject' => $infoObjectId,
-			'duplicated' => false,
-		];
+		return ['id' => $this->savedUuid(saved: $saved)] + $summary + ['duplicated' => false];
 	}//end createJoin()
 
 	/**
