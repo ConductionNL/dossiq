@@ -124,6 +124,7 @@ class AdviceRequestBoardTest extends TestCase {
 			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-01'],
 			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-02'],
 			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-20'],
+			['adviceAuthority' => 'Welstandscommissie', 'latestResponseDate' => '2026-12-08'],
 			['adviceAuthority' => 'Brandweer', 'latestResponseDate' => '2026-12-01'],
 		];
 		$requests = [
