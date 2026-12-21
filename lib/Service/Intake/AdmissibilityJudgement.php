@@ -289,12 +289,7 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 		$case = $this->caseOf(caseId: $caseId);
 		$declaration = $this->declaredOn(case: $case);
 
-		$record = [
-			'verdict' => $verdict,
-			'judgedBy' => $judgement['judgedBy'],
-			'judgedOn' => (new DateTimeImmutable())->format('c'),
-			'reason' => $judgement['reason'],
-		];
+		$record = $this->recordOf(judgement: $judgement);
 
 		// 🔴 THE VERDICT IS WRITTEN BEFORE THE CLOSE, AND THAT ORDER MATTERS.
 		// The close can be refused: a case missing its required data is refused
@@ -387,19 +382,50 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 
 		$told = $this->tellApplicant(judgement: $judgement);
 
+		return $this->closedAnswer(record: $record, closed: $closed, told: $told, moment: $declaration['moment']);
+	}//end closeInadmissible()
+
+	/**
+	 * The answer after a close: what was recorded, what the close did, what happened to the message.
+	 *
+	 * What happened to the message is reported rather than assumed, so a
+	 * surface can say "and the applicant was not told, because the case
+	 * carries no address" instead of leaving it to be discovered.
+	 *
+	 * @param array<string, mixed> $record The recorded verdict.
+	 * @param mixed                $closed What the close did.
+	 * @param array<string, mixed> $told   What happened to the message.
+	 * @param string               $moment The declared moment.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function closedAnswer(array $record, mixed $closed, array $told, string $moment): array {
 		return [
 			'verdict' => $record['verdict'],
 			'record' => $record,
 			'closed' => true,
 			'close' => $closed,
-			// What happened to the message, reported rather than assumed, so a
-			// surface can say "and the applicant was not told, because the case
-			// carries no address" instead of leaving it to be discovered.
 			'applicantTold' => $told['sent'],
 			'applicantMessage' => $told,
-			'moment' => $declaration['moment'],
+			'moment' => $moment,
 		];
-	}//end closeInadmissible()
+	}//end closedAnswer()
+
+	/**
+	 * The verdict as it is written on the case.
+	 *
+	 * @param array{verdict: string, reason: string, judgedBy: string} $judgement The trimmed verdict and reason, and the worker.
+	 *
+	 * @return array<string, string> The record.
+	 */
+	private function recordOf(array $judgement): array {
+		return [
+			'verdict' => $judgement['verdict'],
+			'judgedBy' => $judgement['judgedBy'],
+			'judgedOn' => (new DateTimeImmutable())->format('c'),
+			'reason' => $judgement['reason'],
+		];
+	}//end recordOf()
 
 	/**
 	 * Refuse to close when the case type names no result for an inadmissible aanvraag.
