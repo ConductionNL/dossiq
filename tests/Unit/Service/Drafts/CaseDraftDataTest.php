@@ -100,6 +100,24 @@ class CaseDraftDataTest extends TestCase {
 		self::assertSame('partly', $data['outcome']);
 	}//end testFieldsListsAndSummariesAreBuilt()
 
+	/**
+	 * Three related records, built twice in a different stored order, carry the
+	 * same number both times, in `sortBy` order.
+	 *
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
+	 */
+	public function testRowsAreNumberedStably(): void {
+		$rows = [['ref' => 'c', 'state' => 'yes'], ['ref' => 'a', 'state' => 'no'], ['ref' => 'b', 'state' => 'yes']];
+		$numbers = [];
+		foreach ([$rows, array_reverse($rows)] as $stored) {
+			$data = (new CaseDraftData())->build(declaration: $this->declaration(), case: ['identifier' => 'Z-1'], related: $this->related(rows: $stored));
+			$numbers[] = array_column($data['items'], 'number', 'ref');
+		}
+
+		self::assertSame(['a' => 1, 'b' => 2, 'c' => 3], $numbers[0]);
+		self::assertSame($numbers[0], $numbers[1]);
+	}//end testRowsAreNumberedStably()
+
 	public function testASummaryAnswersTheSharedValueOrEmpty(): void {
 		$builder = new CaseDraftData();
 		$case = ['identifier' => 'Z-1'];

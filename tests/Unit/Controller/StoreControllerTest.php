@@ -48,6 +48,9 @@ use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -755,4 +758,20 @@ class StoreControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'cards' => []], $response->getData());
 	}//end testAFailedSearchReportsTheRegistryUnreachable()
+
+	/**
+	 * Install is guarded by the administrator setting, never opened to any signed-in user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossiq-store-surface/spec.md#requirement-req-dss-005-browsing-is-authenticated-installing-is-administrative
+	 */
+	public function testInstallIsAdminGuarded(): void {
+		$install = new \ReflectionMethod(StoreController::class, 'install');
+		$attributes = array_map(static fn (\ReflectionAttribute $a): string => $a->getName(), $install->getAttributes());
+
+		$this->assertContains(AuthorizedAdminSetting::class, $attributes);
+		$this->assertNotContains(NoAdminRequired::class, $attributes);
+		$this->assertNotContains(PublicPage::class, $attributes);
+	}//end testInstallIsAdminGuarded()
 }//end class
