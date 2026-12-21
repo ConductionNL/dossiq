@@ -117,6 +117,20 @@ class DossierRecordsTest extends TestCase {
 	}//end testUnlinkingRemovesTheJoinsOnly()
 
 	/**
+	 * Unlinking reads every join of the pair, not only the first one found.
+	 *
+	 * @return void
+	 */
+	public function testUnlinkingRemovesEveryJoinOfThePair(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'zio', uuid: 'j-2', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'zio', uuid: 'j-3', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+
+		$this->assertTrue(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
+		$this->assertSame(expected: [], actual: $this->register->all('zio'));
+	}//end testUnlinkingRemovesEveryJoinOfThePair()
+
+	/**
 	 * A join row without an id cannot be deleted, so unlinking it removes nothing.
 	 *
 	 * @return void
