@@ -502,6 +502,7 @@ test.describe('decision outcomes on the case', () => {
 	}
 
 	// @spec openspec/specs/beschikking-generatie/spec.md#a-besluit-carries-its-bezwaarclausule
+	// @e2e beschikking-generatie::a-besluit-carries-its-bezwaarclausule
 	test('a besluit prints the bezwaarclausule its case type declares', async ({
 		request,
 	}) => {
@@ -519,6 +520,7 @@ test.describe('decision outcomes on the case', () => {
 	})
 
 	// @spec openspec/specs/beschikking-generatie/spec.md#a-change-in-the-law-is-one-configuration-change
+	// @e2e beschikking-generatie::a-change-in-the-law-is-one-configuration-change
 	test('two case types on one template print their own terms', async ({
 		request,
 	}) => {
@@ -587,6 +589,7 @@ test.describe('decision outcomes on the case', () => {
 	})
 
 	// @spec openspec/specs/beschikking-generatie/spec.md#is-this-still-open-to-bezwaar
+	// @e2e beschikking-generatie::is-this-still-open-to-bezwaar
 	test('a remedy term sent fifty days ago on 42 days reads as expired', async ({
 		request,
 	}) => {

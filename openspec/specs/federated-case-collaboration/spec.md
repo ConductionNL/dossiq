@@ -178,6 +178,7 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **AND** no duplicate `custodyAuditTrail` entry SHALL be appended
 
 #### Scenario: Local transfer accept/reject requires case access (pre-existing gap fix)
+@e2e exclude covered by tests/Unit/Controller/CaseSharingControllerFederationTest.php::testHandleTransferDeniesAUserWithoutCaseAccess and ::testHandleTransferDeniesARejectFromAUserWithoutCaseAccess (phpunit)
 
 - **GIVEN** a pending transfer for a case the caller cannot access
 - **WHEN** the caller calls the local (session-authenticated) accept/reject endpoint
