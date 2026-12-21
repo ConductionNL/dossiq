@@ -284,13 +284,24 @@ class CaseRelationController extends Controller {
 			notes: $this->notesParam(),
 		);
 
+		return $this->relationAnswer(result: $result, okStatus: Http::STATUS_CREATED);
+	}//end addRelation()
+
+	/**
+	 * The answer for a relation service result: its refusal status, or the status of the success.
+	 *
+	 * @param array<string, mixed> $result   The service result, with `ok` and, on a refusal, a `reason`.
+	 * @param int                  $okStatus The HTTP status of a success.
+	 *
+	 * @return JSONResponse
+	 */
+	private function relationAnswer(array $result, int $okStatus): JSONResponse {
 		if ($result['ok'] === false) {
-			$status = self::REASON_STATUS[$result['reason'] ?? ''] ?? Http::STATUS_BAD_REQUEST;
-			return new JSONResponse($result, $status);
+			return new JSONResponse($result, (self::REASON_STATUS[$result['reason'] ?? ''] ?? Http::STATUS_BAD_REQUEST));
 		}
 
-		return new JSONResponse($result, Http::STATUS_CREATED);
-	}//end addRelation()
+		return new JSONResponse($result, $okStatus);
+	}//end relationAnswer()
 
 	/**
 	 * The relation's notes as a string, or null when none were sent.
@@ -354,12 +365,7 @@ class CaseRelationController extends Controller {
 			natureRelationship: $relation['natureRelationship'],
 		);
 
-		if ($result['ok'] === false) {
-			$status = self::REASON_STATUS[$result['reason'] ?? ''] ?? Http::STATUS_BAD_REQUEST;
-			return new JSONResponse($result, $status);
-		}
-
-		return new JSONResponse($result);
+		return $this->relationAnswer(result: $result, okStatus: Http::STATUS_OK);
 	}//end removeReadable()
 
 	/**
