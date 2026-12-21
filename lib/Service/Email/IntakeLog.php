@@ -398,7 +398,7 @@ class IntakeLog implements IntakeLogInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::MAIL_IN,
 			message: $this->timelineText(subject: $subject),
-			fields: self::timelineFields(message: $message, subject: $subject, placed: $placed),
+			fields: self::timelineFields(message: $message, facts: ['subject' => $subject, 'placed' => $placed]),
 			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end recordOnTimeline()
@@ -425,14 +425,14 @@ class IntakeLog implements IntakeLogInterface {
 	 * The fields of a received message's timeline entry.
 	 *
 	 * @param InboundMessage $message The inbound message.
-	 * @param string         $subject The subject, cut to 255 characters.
-	 * @param array{outcome: string, caseId: string, entryId: string} $placed Where the message went.
+	 * @param array{subject: string, placed: array{outcome: string, caseId: string, entryId: string}} $facts Subject and where it went.
 	 *
 	 * @return array<string, string> The fields.
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
-	private static function timelineFields(InboundMessage $message, string $subject, array $placed): array {
+	private static function timelineFields(InboundMessage $message, array $facts): array {
+		['subject' => $subject, 'placed' => $placed] = $facts;
 		return [
 			'sender' => $message->senderAddress(),
 			'subject' => $subject,
