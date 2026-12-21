@@ -426,6 +426,7 @@ desk over an outage, and the statutory term keeps running either way.
 - **AND** a fourth case SHALL then be accepted
 
 #### Scenario: a transition authored before the capacity is still bound
+@e2e exclude covered by tests/Unit/Service/Transitions/CapacityGuardTest.php::testATransitionAuthoredBeforeTheCapacityIsStillBound (phpunit)
 @e2e tests/e2e/status-capacity-limit.spec.ts
 
 - **GIVEN** a transition into the status defined before `capacity` was set on it
@@ -618,6 +619,7 @@ asked instead.
 - **AND** the refusal SHALL name the act and its date
 
 #### Scenario: A colleague may approve it
+@e2e exclude covered by tests/Unit/Service/Obligations/FourEyesTransitionTest.php::testAColleagueMayApproveIt (phpunit)
 @e2e tests/e2e/what-a-transition-declares.spec.ts
 
 - **GIVEN** the same case
@@ -641,6 +643,7 @@ status that declares no conditions SHALL keep being reached by a chosen
 transition, as it is today.
 
 #### Scenario: The case becomes complete when the file is complete
+@e2e exclude covered by tests/Unit/Service/Status/DerivedStatusTest.php::testTheCaseMovesWhenEveryConditionHolds (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a case type whose status Complete declares the intake form and four documents
@@ -671,6 +674,7 @@ party SHALL be distinct values. Queue and team counts SHALL be built on that
 declaration. The existing `role` values SHALL keep working unchanged.
 
 #### Scenario: Two waiting statuses are told apart
+@e2e exclude covered by tests/Unit/Service/Status/StatusWaitingOnTest.php::testWaitingOnTheApplicantIsNotWaitingOnAThirdParty (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a status Waiting for the applicant and a status Waiting for advice
@@ -678,6 +682,7 @@ declaration. The existing `role` values SHALL keep working unchanged.
 - **THEN** the first SHALL declare the applicant and the second a third party
 
 #### Scenario: A team sees what is theirs to move
+@e2e exclude covered by tests/Unit/Service/Status/WorkQueueWaitingCountTest.php::testTheQueueIsCountedByWhoIsWaitedOn (phpunit)
 @e2e tests/e2e/what-a-status-declares.spec.ts
 
 - **GIVEN** a queue of forty cases, twelve waiting on the applicant and six on a third party

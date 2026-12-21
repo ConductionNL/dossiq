@@ -14,6 +14,7 @@ Produces termijn and dwangsom reporting for management and audit, including a qu
 The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annual dwangsom audit report for the jaarrekening, and SHALL expose an aggregated dashboard KPI endpoint.
 
 #### Scenario: Quarterly KPI report per zaaktype
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and tests/Unit/Service/DeadlineReportingServiceTest.php::testCsvExportShape (phpunit)
 
 - **GIVEN** an afdelingshoofd requests the kwartaalrapport for a period
 - **WHEN** the report is generated
@@ -36,6 +37,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
 
 #### Scenario: Quarterly report for one department
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit (phpunit)
 
 - **GIVEN** the case type Omgevingsvergunning names `Vergunningen` as its responsible unit, and Woo-verzoek names none
 - **WHEN** the kwartaalrapport is asked for department `Vergunningen`
@@ -78,6 +80,7 @@ object store and SHALL NOT be a stored report or a nightly job. It SHALL
 NOT be computed from closed cases.
 
 #### Scenario: a teamleider sees the age of what is still standing
+@e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testAnAgePerStatusOverTheOpenCases (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** open cases sitting in three statuses

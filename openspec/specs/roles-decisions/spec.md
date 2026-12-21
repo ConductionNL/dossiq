@@ -658,6 +658,7 @@ The system MUST validate role assignments.
 The system MUST validate role assignments to ensure data integrity.
 
 #### Scenario: Participant is required
+@e2e exclude covered by tests/Unit/Settings/RoleRequiredFieldsTest.php::testARoleWithoutAParticipantIsRefused (phpunit)
 
 - GIVEN the user is creating a new role on a case
 - WHEN the user submits without selecting a participant
@@ -665,6 +666,7 @@ The system MUST validate role assignments to ensure data integrity.
 - AND the error message MUST indicate that `participant` is required
 
 #### Scenario: Role type is required
+@e2e exclude covered by tests/Unit/Settings/RoleRequiredFieldsTest.php::testARoleWithoutARoleTypeIsRefused (phpunit)
 
 - GIVEN the user is creating a new role on a case
 - WHEN the user submits without selecting a role type
@@ -672,6 +674,7 @@ The system MUST validate role assignments to ensure data integrity.
 - AND the error message MUST indicate that `roleType` is required
 
 #### Scenario: Case reference is required
+@e2e exclude covered by tests/Unit/Settings/RoleRequiredFieldsTest.php::testARoleWithoutACaseIsRefused (phpunit)
 
 - GIVEN the user is creating a new role
 - WHEN the user submits without a case reference
