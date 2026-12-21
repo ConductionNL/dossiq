@@ -17,6 +17,7 @@ arguments: a literal percent sign is written `%%`.
 - **THEN** the report answers with the trend instead of "Report generation failed"
 
 #### Scenario: Doorlooptijd CSV
+@e2e exclude covered by tests/Unit/Controller/DoorlooptijdControllerContractTest.php::testTheDutchCsvHeaderEndsWithTheNormPercentage (phpunit)
 
 - **WHEN** the reader downloads the processing-time CSV
 - **THEN** the last header reads "Binnen de norm (%)"
