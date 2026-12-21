@@ -163,17 +163,30 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 			$total += max(0, (int)($case['firstResponseOverrunDays'] ?? 0));
 		}
 
-		$average = 0.0;
-		if ($missed !== 0) {
-			$average = round(($total / $missed), 2);
-		}
-
 		return [
 			'missed' => $missed,
 			'met' => $met,
-			'averageOverrunDays' => $average,
+			'averageOverrunDays' => self::averageOf(total: $total, count: $missed),
 		];
 	}//end report()
+
+	/**
+	 * The average overrun in days, to two decimals; 0 when nothing was missed.
+	 *
+	 * @param int $total The summed overrun days.
+	 * @param int $count The number of missed first responses.
+	 *
+	 * @return float The average.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 */
+	private static function averageOf(int $total, int $count): float {
+		if ($count === 0) {
+			return 0.0;
+		}
+
+		return round(($total / $count), 2);
+	}//end averageOf()
 
 	/**
 	 * The cases that carry an outcome at all.

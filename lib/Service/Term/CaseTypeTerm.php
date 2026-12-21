@@ -159,12 +159,29 @@ class CaseTypeTerm implements CaseTypeTermInterface {
 			baseOf: $this->countedEndOf(definition: $definition),
 		);
 
-		$term     = $extended['instance'];
-		$deadline = (string)($term['endDateCurrent'] ?? '');
+		$deadline = (string)($extended['instance']['endDateCurrent'] ?? '');
 		$this->logger->info(
 			'Statutory term of '.$caseType.' case '.$caseId.' extended to '.$deadline,
 			['app' => AppIdentity::APP_ID],
 		);
+
+		return self::extensionAnswer(caseId: $caseId, reason: $reason, extended: $extended);
+	}//end extendTermOfCase()
+
+	/**
+	 * What an extension answers: the old and new deadline, the reason, the count and the notice.
+	 *
+	 * @param string               $caseId   The case uuid.
+	 * @param string               $reason   The reason given.
+	 * @param array<string, mixed> $extended The term engine's answer: `instance`, `previous` and an optional `notice`.
+	 *
+	 * @return array<string, mixed> The answer.
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
+	 */
+	private static function extensionAnswer(string $caseId, string $reason, array $extended): array {
+		$term     = $extended['instance'];
+		$deadline = (string)($term['endDateCurrent'] ?? '');
 
 		return [
 			'caseId'             => $caseId,
@@ -176,7 +193,7 @@ class CaseTypeTerm implements CaseTypeTermInterface {
 			'extensionCount'     => (int)($term['countExtensions'] ?? 0),
 			'termInstanceId'     => (string)($term['id'] ?? ''),
 		] + (array)($extended['notice'] ?? []);
-	}//end extendTermOfCase()
+	}//end extensionAnswer()
 
 	/**
 	 * Refuse an extension without a reason.

@@ -134,21 +134,31 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 		$register = $this->settingsService->getConfigValue('register');
 		$schema = $this->settingsService->getConfigValue('case_schema');
 
-		$caseObj = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
-		if ($caseObj === null) {
-			return [];
-		}
-
-		if (is_object($caseObj) === true && method_exists($caseObj, 'jsonSerialize') === true) {
-			$caseObj = $caseObj->jsonSerialize();
-		}
-
-		if (is_array($caseObj) === false) {
-			return [];
-		}
-
-		return $caseObj;
+		return self::recordArray(
+			found: $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema))
+		);
 	}//end loadCaseRecord()
+
+	/**
+	 * The found case as an array: serialised when it is an entity, [] when there is none.
+	 *
+	 * @param mixed $found What the object service found.
+	 *
+	 * @return array<string, mixed> The case record.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private static function recordArray(mixed $found): array {
+		if (is_object($found) === true && method_exists($found, 'jsonSerialize') === true) {
+			$found = $found->jsonSerialize();
+		}
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return $found;
+	}//end recordArray()
 
 	/**
 	 * Project a raw case object onto the template variable names.

@@ -154,15 +154,7 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 		$start = $this->startOf(startsAt: $item['startsAt']);
 		$minutes = $this->minutesFor(template: $item['template']);
 		$ics = $this->eventIcs(title: $title, span: [$start, $start->setTimestamp($start->getTimestamp() + ($minutes * 60))]);
-		$uid = $this->uidOf(ics: $ics);
-		if ($uid === '') {
-			throw new RuntimeException($this->l10n->t('The planned item could not be written.'));
-		}
-
-		$calendarUri = $this->write(userId: $userId, event: ['uid' => $uid, 'ics' => $ics]);
-		if ($calendarUri === null) {
-			throw new RuntimeException($this->l10n->t('You have no calendar this item can be written to.'));
-		}
+		[$uid, $calendarUri] = $this->writeEvent(userId: $userId, ics: $ics);
 
 		// The item lives in the person's own calendar, so it is removed there:
 		// in the Calendar app or with a CalDAV DELETE on this path.
@@ -174,6 +166,32 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 			'davPath' => 'calendars/' . $userId . '/' . $calendarUri . '/' . $uid . '.ics',
 		];
 	}//end planned()
+
+	/**
+	 * Write the event to the person's calendar and answer its uid and calendar.
+	 *
+	 * @param string $userId The person.
+	 * @param string $ics    The event.
+	 *
+	 * @return array{0: string, 1: string} The event's uid and the calendar uri.
+	 *
+	 * @throws RuntimeException When the event has no uid or no calendar takes it.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private function writeEvent(string $userId, string $ics): array {
+		$uid = $this->uidOf(ics: $ics);
+		if ($uid === '') {
+			throw new RuntimeException($this->l10n->t('The planned item could not be written.'));
+		}
+
+		$calendarUri = $this->write(userId: $userId, event: ['uid' => $uid, 'ics' => $ics]);
+		if ($calendarUri === null) {
+			throw new RuntimeException($this->l10n->t('You have no calendar this item can be written to.'));
+		}
+
+		return [$uid, $calendarUri];
+	}//end writeEvent()
 
 	/**
 	 * The moment a planned item starts.

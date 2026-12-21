@@ -123,17 +123,11 @@ class MentionSource implements QueueSource {
 				continue;
 			}
 
-			$actor = trim((string)($row['actor'] ?? ''));
-			$title = $this->l10n->t('You were mentioned in a note');
-			if ($actor !== '') {
-				$title = $this->l10n->t('%s mentioned you in a note', [$actor]);
-			}
-
 			$items[] = new QueueItem(
 				source: $this->name(),
 				subjectType: 'mention',
 				subjectId: $subjectId,
-				title: $title,
+				title: $this->titleFor(actor: trim((string)($row['actor'] ?? ''))),
 				priority: '',
 				dueAt: null,
 				coveredFor: null,
@@ -143,4 +137,21 @@ class MentionSource implements QueueSource {
 
 		return $items;
 	}//end itemsFor()
+
+	/**
+	 * The queue line of a mention: who mentioned the reader, when known.
+	 *
+	 * @param string $actor The display name of who wrote the note, or ''.
+	 *
+	 * @return string The title.
+	 *
+	 * @spec openspec/specs/my-work/spec.md
+	 */
+	private function titleFor(string $actor): string {
+		if ($actor === '') {
+			return $this->l10n->t('You were mentioned in a note');
+		}
+
+		return $this->l10n->t('%s mentioned you in a note', [$actor]);
+	}//end titleFor()
 }//end class

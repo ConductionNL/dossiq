@@ -127,13 +127,7 @@ class TermDashboardFigures {
 	private function running(array $rows, DateTimeImmutable $today): array {
 		$todayDate = $today->format('Y-m-d');
 		$weekEnd = $today->modify('+7 days')->format('Y-m-d');
-		$running = array_values(
-			array_filter(
-				$rows,
-				static fn (array $row): bool => in_array((string)($row['status'] ?? ''), self::RUNNING, true)
-			)
-		);
-
+		$running = self::runningRows(rows: $rows);
 		$ends = array_filter(array_map(static fn (array $row): string => substr((string)($row['endDateCurrent'] ?? ''), 0, 10), $running));
 		$overdue = count(array_filter($ends, static fn (string $end): bool => $end < $todayDate));
 		$weekEnds = array_filter($ends, static fn (string $end): bool => $end >= $todayDate && $end <= $weekEnd);
@@ -149,6 +143,24 @@ class TermDashboardFigures {
 			'overdueCount' => $overdue,
 		];
 	}//end running()
+
+	/**
+	 * The term instances that are running.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The term instances.
+	 *
+	 * @return array<int, array<string, mixed>> The running ones, reindexed.
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	private static function runningRows(array $rows): array {
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (array $row): bool => in_array((string)($row['status'] ?? ''), self::RUNNING, true)
+			)
+		);
+	}//end runningRows()
 
 	/**
 	 * The case type most of the given terms belong to, as "2 at Woo-verzoek";

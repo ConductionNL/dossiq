@@ -126,16 +126,9 @@ class TermResolution implements TermResolutionInterface {
 			return null;
 		}
 
-		$conditioned = (new TermCaseCondition())->conditioned(candidates: $candidates);
-		if ($conditioned !== []) {
-			$chosen = self::choose(candidates: $conditioned, context: $context, pick: $this->pickOf(context: $context));
-			if ($chosen !== null) {
-				if ($chosen['resolvedFrom'] === self::FALLBACK) {
-					$chosen['resolvedFrom'] = self::CONDITION;
-				}
-
-				return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
-			}
+		$chosen = $this->chosenByCondition(candidates: $candidates, context: $context);
+		if ($chosen !== null) {
+			return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
 		}
 
 		// The case type's own term is the fallback: the one declaration that
@@ -149,6 +142,30 @@ class TermResolution implements TermResolutionInterface {
 
 		return $this->answer(chosen: $chosen, ask: new TermAsk(caseType: $caseType, context: $context));
 	}//end resolve()
+
+	/**
+	 * The definition chosen among the candidates whose case condition holds, marked as chosen by that condition.
+	 *
+	 * @param array<int, array<string, mixed>> $candidates The definitions whose condition holds or that name none.
+	 * @param array<string, mixed>             $context    The case's own values.
+	 *
+	 * @return array{definition: array<string, mixed>, resolvedFrom: string}|null The choice, or null when no conditioned one fits.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-resolves-from-the-organisation-the-service-and-the-priority-req-tcf-02
+	 */
+	private function chosenByCondition(array $candidates, array $context): ?array {
+		$conditioned = (new TermCaseCondition())->conditioned(candidates: $candidates);
+		if ($conditioned === []) {
+			return null;
+		}
+
+		$chosen = self::choose(candidates: $conditioned, context: $context, pick: $this->pickOf(context: $context));
+		if ($chosen !== null && $chosen['resolvedFrom'] === self::FALLBACK) {
+			$chosen['resolvedFrom'] = self::CONDITION;
+		}
+
+		return $chosen;
+	}//end chosenByCondition()
 
 	/**
 	 * The definition chosen from a set of candidates: by scope, by the case type's pick, else the general one.

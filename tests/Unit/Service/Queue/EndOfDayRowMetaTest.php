@@ -204,6 +204,25 @@ class EndOfDayRowMetaTest extends TestCase {
 	}//end testPrimedRowsReadTheirCasesAndStatusesInTwoSearches()
 
 	/**
+	 * A second prime does not search again for objects the first one read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	public function testASecondPrimeSearchesNothingAlreadyRead(): void {
+		$c1 = '11111111-1111-4111-8111-111111111111';
+		$s1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		$meta = $this->meta(objects: [$c1 => ['identifier' => '2026-0001', 'status' => $s1], $s1 => ['name' => 'Open']]);
+		$items = [['subjectType' => 'case', 'subjectId' => $c1]];
+
+		$meta->prime(items: $items);
+		$meta->prime(items: $items);
+
+		$this->assertSame(expected: [[$c1], [$s1]], actual: $this->searches);
+	}//end testASecondPrimeSearchesNothingAlreadyRead()
+
+	/**
 	 * Rows naming no uuid prime nothing: no search is sent for an empty list.
 	 *
 	 * @return void

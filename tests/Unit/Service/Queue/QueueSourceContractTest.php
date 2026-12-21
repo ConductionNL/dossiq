@@ -383,6 +383,38 @@ class QueueSourceContractTest extends TestCase {
 	}
 
 	/**
+	 * Grouped by source, a group carries its source's label and what takes an item off.
+	 *
+	 * @return void
+	 */
+	public function testASourceGroupSaysWhatClosesIt(): void {
+		$queue = $this->queueOf([
+			new FakeQueueSource('tasks', [$this->item('tasks', 'a', '2026-12-01')]),
+		])->forPerson(userId: 'alice', now: new DateTimeImmutable('2026-09-15'));
+
+		self::assertSame('tasks', $queue['groups'][0]['key']);
+		self::assertSame('Label for tasks', $queue['groups'][0]['label']);
+		self::assertSame('It leaves when the work behind it is done.', $queue['groups'][0]['closesWhen']);
+	}
+
+	/**
+	 * Two equally pressing items keep their places between reads: the id decides.
+	 *
+	 * @return void
+	 */
+	public function testEquallyPressingItemsAreOrderedById(): void {
+		$queue = $this->queueOf([
+			new FakeQueueSource('tasks', [
+				$this->item('tasks', 'b', '2026-12-01'),
+				$this->item('tasks', 'c', '2026-12-01'),
+				$this->item('tasks', 'a', '2026-12-01'),
+			]),
+		])->forPerson(userId: 'alice', now: new DateTimeImmutable('2026-09-15'));
+
+		self::assertSame(['tasks:case:a', 'tasks:case:b', 'tasks:case:c'], array_column($queue['items'], 'id'));
+	}
+
+	/**
 	 * An item's id is the same on every read, so a reader keeps their place.
 	 *
 	 * @return void

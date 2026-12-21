@@ -356,26 +356,41 @@ class MailMessageSource implements MailMessageSourceInterface {
 		}
 
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('name')
-				->from('mail_mailboxes')
-				->where($qb->expr()->eq('account_id', $qb->createNamedParameter($accountId, IQueryBuilder::PARAM_INT)))
-				->orderBy('name', 'ASC');
-
-			$result = $qb->executeQuery();
-			$names = [];
-			while (($row = $result->fetch()) !== false) {
-				$names[] = (string) ($row['name'] ?? '');
-			}
-
-			$result->closeCursor();
+			$names = $this->mailboxNames(accountId: $accountId);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: listing Mail folders failed: ' . $e->getMessage());
 			return [];
-		}//end try
+		}
 
 		return array_values(array_filter($names));
 	}//end mailboxesOf()
+
+	/**
+	 * The names of the account's Mail folders, in name order.
+	 *
+	 * @param int $accountId The Mail account id.
+	 *
+	 * @return list<string> The names, '' for a folder without one.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function mailboxNames(int $accountId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('name')
+			->from('mail_mailboxes')
+			->where($qb->expr()->eq('account_id', $qb->createNamedParameter($accountId, IQueryBuilder::PARAM_INT)))
+			->orderBy('name', 'ASC');
+
+		$result = $qb->executeQuery();
+		$names = [];
+		while (($row = $result->fetch()) !== false) {
+			$names[] = (string) ($row['name'] ?? '');
+		}
+
+		$result->closeCursor();
+
+		return $names;
+	}//end mailboxNames()
 
 	/**
 	 * The messages waiting in one folder of one account, oldest first.

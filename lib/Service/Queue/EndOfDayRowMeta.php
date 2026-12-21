@@ -224,13 +224,7 @@ class EndOfDayRowMeta {
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
 	 */
 	private function readAhead(object $objectService, string $schema, array $ids): array {
-		$wanted = [];
-		foreach ($ids as $id) {
-			if (preg_match(self::UUID, $id) === 1 && isset($this->read[$schema . '/' . $id]) === false) {
-				$wanted[$id] = $id;
-			}
-		}
-
+		$wanted = $this->unreadUuids(schema: $schema, ids: $ids);
 		if ($wanted === []) {
 			return [];
 		}
@@ -254,6 +248,27 @@ class EndOfDayRowMeta {
 
 		return $found;
 	}//end readAhead()
+
+	/**
+	 * The ids that are uuids and not read yet under this schema, keyed by themselves.
+	 *
+	 * @param string             $schema The schema.
+	 * @param array<int, string> $ids    The ids.
+	 *
+	 * @return array<string, string> The ids to read.
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	private function unreadUuids(string $schema, array $ids): array {
+		$wanted = [];
+		foreach ($ids as $id) {
+			if (preg_match(self::UUID, $id) === 1 && isset($this->read[$schema . '/' . $id]) === false) {
+				$wanted[$id] = $id;
+			}
+		}
+
+		return $wanted;
+	}//end unreadUuids()
 
 	/**
 	 * The uuid of the case a task is on, '' when the engine does not say.

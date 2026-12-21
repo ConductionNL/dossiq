@@ -113,6 +113,19 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 			);
 		}
 
+		return $this->senderVerdict(message: $message);
+	}//end decide()
+
+	/**
+	 * Reject a message whose sender is this instance's own from-address.
+	 *
+	 * @param InboundMessage $message The inbound message.
+	 *
+	 * @return FilterVerdict The verdict.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function senderVerdict(InboundMessage $message): FilterVerdict {
 		$ourAddress = strtolower(trim(
 			$this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', '')
 		));
@@ -129,5 +142,5 @@ class OwnNotificationLoopFilter implements InboundMailFilter {
 		}
 
 		return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
-	}//end decide()
+	}//end senderVerdict()
 }//end class

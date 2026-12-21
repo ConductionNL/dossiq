@@ -487,23 +487,37 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 			return '';
 		}
 
-		$threadingResult = ($results['threading'] ?? AuthenticationVerdict::UNKNOWN['threading']);
-		if ($this->checks->threading->allowsSubjectTagLink(threadingResult: $threadingResult) === false) {
-			$this->logger->warning(
-				'Dossiq: a message naming case {identifier} claims a reply this account never sent, '
-					. 'so the subject tag was not honoured',
-				['identifier' => $identifier, 'sender' => $message->senderAddress()]
-			);
+		if ($this->honoursSubjectTag(message: $message, results: $results, identifier: $identifier) === false) {
 			return '';
 		}
 
-		$caseId = $this->filing->cases->findCaseIdByIdentifier($identifier);
-		if ($caseId === null) {
-			return '';
-		}
-
-		return $caseId;
+		return ($this->filing->cases->findCaseIdByIdentifier($identifier) ?? '');
 	}//end matchedCaseId()
+
+	/**
+	 * Whether the threading check lets the subject's case tag link the message; logs a refusal.
+	 *
+	 * @param InboundMessage       $message    The inbound message.
+	 * @param array<string, string> $results    The four authentication results.
+	 * @param string               $identifier The case number the subject names.
+	 *
+	 * @return bool False when the message claims a reply this account never sent.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function honoursSubjectTag(InboundMessage $message, array $results, string $identifier): bool {
+		$threadingResult = ($results['threading'] ?? AuthenticationVerdict::UNKNOWN['threading']);
+		if ($this->checks->threading->allowsSubjectTagLink(threadingResult: $threadingResult) === true) {
+			return true;
+		}
+
+		$this->logger->warning(
+			'Dossiq: a message naming case {identifier} claims a reply this account never sent, '
+				. 'so the subject tag was not honoured',
+			['identifier' => $identifier, 'sender' => $message->senderAddress()]
+		);
+		return false;
+	}//end honoursSubjectTag()
 
 	/**
 	 * The bare case identifier inside a subject tag.

@@ -166,13 +166,8 @@ class IntakeLog implements IntakeLogInterface {
 			return '';
 		}
 
-		$payload = $this->messageFields(message: $message)
-			+ $this->verdictFields(verdict: $placed['verdict'], results: $placed['results'])
-			+ ['outcome' => $outcome, 'reason' => $placed['reason'], 'case' => $caseId]
-			+ $this->originalFields(message: $message);
-
 		$entryId = $this->saveEntry(
-			write: $target + ['object' => $payload],
+			write: $target + ['object' => $this->entryPayload(message: $message, placed: $placed)],
 			failure: ['Dossiq: writing an intake log entry failed', ['messageId' => $message->messageId]]
 		);
 		if ($entryId === null) {
@@ -183,6 +178,23 @@ class IntakeLog implements IntakeLogInterface {
 
 		return $entryId;
 	}//end recordMessage()
+
+	/**
+	 * The intake log entry of a processed message: the message, the verdict, where it went and the original.
+	 *
+	 * @param InboundMessage       $message The message.
+	 * @param array<string, mixed> $placed  What became of it.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function entryPayload(InboundMessage $message, array $placed): array {
+		return $this->messageFields(message: $message)
+			+ $this->verdictFields(verdict: $placed['verdict'], results: $placed['results'])
+			+ ['outcome' => $placed['outcome'], 'reason' => $placed['reason'], 'case' => $placed['caseId']]
+			+ $this->originalFields(message: $message);
+	}//end entryPayload()
 
 	/**
 	 * Record a message that arrived on a channel rather than in the mailbox.
@@ -368,24 +380,52 @@ class IntakeLog implements IntakeLogInterface {
 		}
 
 		$subject = mb_substr($message->subject, 0, 255);
-		$text = trim($subject);
-		if ($text === '') {
-			$text = 'Bericht ontvangen zonder onderwerp';
-		}
-
 		$this->timeline->record(
 			caseId: $caseId,
 			kind: TimelineKinds::MAIL_IN,
-			message: $text,
-			fields: [
-				'sender' => $message->senderAddress(),
-				'subject' => $subject,
-				'outcome' => $placed['outcome'],
-				'intakeEntryId' => $placed['entryId'],
-			],
+			message: $this->timelineText(subject: $subject),
+			fields: self::timelineFields(message: $message, subject: $subject, placed: $placed),
 			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end recordOnTimeline()
+
+	/**
+	 * The timeline line of a received message: its subject, or a fixed line when it has none.
+	 *
+	 * @param string $subject The subject, cut to 255 characters.
+	 *
+	 * @return string The line.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private function timelineText(string $subject): string {
+		$text = trim($subject);
+		if ($text === '') {
+			return 'Bericht ontvangen zonder onderwerp';
+		}
+
+		return $text;
+	}//end timelineText()
+
+	/**
+	 * The fields of a received message's timeline entry.
+	 *
+	 * @param InboundMessage $message The inbound message.
+	 * @param string         $subject The subject, cut to 255 characters.
+	 * @param array{outcome: string, caseId: string, entryId: string} $placed Where the message went.
+	 *
+	 * @return array<string, string> The fields.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 */
+	private static function timelineFields(InboundMessage $message, string $subject, array $placed): array {
+		return [
+			'sender' => $message->senderAddress(),
+			'subject' => $subject,
+			'outcome' => $placed['outcome'],
+			'intakeEntryId' => $placed['entryId'],
+		];
+	}//end timelineFields()
 
 	/**
 	 * Write a few fields onto an entry that already exists.

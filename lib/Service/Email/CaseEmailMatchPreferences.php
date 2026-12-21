@@ -242,6 +242,19 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 			return $empty;
 		}
 
+		return self::statusOf(decoded: $decoded);
+	}//end getStatus()
+
+	/**
+	 * The stored status with every field typed; an absent time or error reads null.
+	 *
+	 * @param array<array-key, mixed> $decoded The decoded status preference.
+	 *
+	 * @return array{lastRunAt: ?string, linked: int, scanned: int, error: ?string} The status.
+	 *
+	 * @spec openspec/specs/email-case-matching/spec.md
+	 */
+	private static function statusOf(array $decoded): array {
 		$lastRunAt = null;
 		if (isset($decoded['lastRunAt']) === true) {
 			$lastRunAt = (string)$decoded['lastRunAt'];
@@ -258,7 +271,7 @@ class CaseEmailMatchPreferences implements CaseEmailMatchPreferencesInterface {
 			'scanned' => (int)($decoded['scanned'] ?? 0),
 			'error' => $error,
 		];
-	}//end getStatus()
+	}//end statusOf()
 
 	/**
 	 * Record the outcome of a user's run.

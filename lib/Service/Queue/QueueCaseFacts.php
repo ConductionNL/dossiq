@@ -402,20 +402,40 @@ class QueueCaseFacts {
 			return;
 		}
 
-		$byCase = array_fill_keys($caseIds, []);
-		foreach ($instances as $instance) {
-			$case = ($instance['case'] ?? null);
-			if (is_string($case) === false || array_key_exists($case, $byCase) === false) {
-				return;
-			}
-
-			$byCase[$case][] = $instance;
+		$byCase = self::byCase(instances: $instances, caseIds: $caseIds);
+		if ($byCase === null) {
+			return;
 		}
 
 		foreach ($byCase as $caseId => $caseInstances) {
 			$this->primedTermDeadlines[(string)$caseId] = $this->nearestOpenEnd(instances: $caseInstances);
 		}
 	}//end primeTermChunk()
+
+	/**
+	 * The term instances grouped by the case they belong to.
+	 *
+	 * @param array<int, array<string, mixed>> $instances The batch's term instances.
+	 * @param array<int, string>               $caseIds   The batch's case ids.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>>|null The groups, every asked case included,
+	 *                                                               or null when a row names a case not asked for.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-the-urgency-score-reads-every-open-term-req-ote-06
+	 */
+	private static function byCase(array $instances, array $caseIds): ?array {
+		$byCase = array_fill_keys($caseIds, []);
+		foreach ($instances as $instance) {
+			$case = ($instance['case'] ?? null);
+			if (is_string($case) === false || array_key_exists($case, $byCase) === false) {
+				return null;
+			}
+
+			$byCase[$case][] = $instance;
+		}
+
+		return $byCase;
+	}//end byCase()
 
 	/**
 	 * The nearest `endDateCurrent` among the open term instances.

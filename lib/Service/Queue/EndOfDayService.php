@@ -155,8 +155,6 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
 	 */
 	private function partitionByToday(array $candidates, ReaderDay $day): array {
-		$open = [];
-		$recorded = [];
 		$untouched = [];
 		$touched = [];
 		foreach ($candidates as $item) {
@@ -169,6 +167,24 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			$untouched[] = $this->rowOf(item: $item);
 		}
 
+		[$open, $recorded] = $this->touchedRows(touched: $touched);
+		usort($recorded, static fn (array $left, array $right): int => strcmp((string)$right['recordedAt'], (string)$left['recordedAt']));
+
+		return [$open, $recorded, $untouched];
+	}//end partitionByToday()
+
+	/**
+	 * The rows of the items the reader touched today: still open, or with today's note recorded.
+	 *
+	 * @param array<int, array{0: array<string, mixed>, 1: array<string, string>|null}> $touched Each item with today's note, or null.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>} The open and the recorded rows.
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	private function touchedRows(array $touched): array {
+		$open = [];
+		$recorded = [];
 		// The rows that show a meta line read their cases and statuses together.
 		$this->rowMeta->prime(items: array_column($touched, 0));
 		foreach ($touched as [$item, $note]) {
@@ -182,10 +198,8 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			$open[] = $row + ['meta' => $this->rowMeta->openLine(facts: $facts)];
 		}
 
-		usort($recorded, static fn (array $left, array $right): int => strcmp((string)$right['recordedAt'], (string)$left['recordedAt']));
-
-		return [$open, $recorded, $untouched];
-	}//end partitionByToday()
+		return [$open, $recorded];
+	}//end touchedRows()
 
 	/**
 	 * The day's two figures: what was opened, and how many notes were recorded.
@@ -228,13 +242,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$type = (string)$item['subjectType'];
 		$id = (string)($item['subjectId'] ?? '');
 		$route = ($item['route'] ?? []);
-		$kind = $this->l10n->t('Case');
-		$notesUrl = '/apps/openregister/api/objects/' . rawurlencode($this->register()) . '/'
-			. rawurlencode($this->caseSchema()) . '/' . rawurlencode($id) . '/notes';
-		if ($type === 'task') {
-			$kind = $this->l10n->t('Task');
-			$notesUrl = '/apps/openregister/api/flow-tasks/' . rawurlencode($id) . '/notes';
-		}
+		[$kind, $notesUrl] = $this->kindAndNotesUrl(type: $type, id: $id);
 
 		return [
 			'id' => (string)($item['id'] ?? ($type . ':' . $id)),
@@ -248,6 +256,27 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			'notesUrl' => $notesUrl,
 		];
 	}//end rowOf()
+
+	/**
+	 * The kind label of a row and the notes endpoint of its subject, a case or a task.
+	 *
+	 * @param string $type The subject type.
+	 * @param string $id   The subject id.
+	 *
+	 * @return array{0: string, 1: string} The label and the notes url.
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	private function kindAndNotesUrl(string $type, string $id): array {
+		if ($type === 'task') {
+			return [$this->l10n->t('Task'), '/apps/openregister/api/flow-tasks/' . rawurlencode($id) . '/notes'];
+		}
+
+		$notesUrl = '/apps/openregister/api/objects/' . rawurlencode($this->register()) . '/'
+			. rawurlencode($this->caseSchema()) . '/' . rawurlencode($id) . '/notes';
+
+		return [$this->l10n->t('Case'), $notesUrl];
+	}//end kindAndNotesUrl()
 
 	/**
 	 * Whether OpenRegister's read state says the reader opened this item today.
