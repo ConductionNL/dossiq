@@ -250,23 +250,28 @@ export function applyServedWidgets(config, layout, tabsWidget) {
 	if (added.size === 0) {
 		return config
 	}
-	return {
-		...config,
-		widgets: widgets.map((widget) =>
-			added.has(widget)
-				? {
-						...widget,
-						content: {
-							...widget.content,
-							sections: [
-								...widget.content.sections,
-								...added.get(widget),
-							],
-						},
-					}
-				: widget,
-		),
-	}
+	return { ...config, widgets: withSectionsAppended(widgets, added) }
+}
+
+/**
+ * The widgets with the added sections appended to the body widget that takes them.
+ *
+ * @param {object[]} widgets The page's widgets.
+ * @param {Map<object, object[]>} added The sections to append, by body widget.
+ * @return {object[]} The widgets; one that takes nothing stays the same object.
+ */
+function withSectionsAppended(widgets, added) {
+	return widgets.map((widget) =>
+		added.has(widget)
+			? {
+					...widget,
+					content: {
+						...widget.content,
+						sections: [...widget.content.sections, ...added.get(widget)],
+					},
+				}
+			: widget,
+	)
 }
 
 /**
