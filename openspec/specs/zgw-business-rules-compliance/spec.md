@@ -229,6 +229,7 @@ This holds for drc-003 (a relation is new), drc-004 (the ZaakInformatieObject or
 A rule SHALL NOT answer a finding it did not make. A duplicate search that failed is not a duplicate.
 
 #### Scenario: The counterpart lookup of drc-004 fails
+@e2e exclude covered by tests/Unit/Service/Zgw/DrcObjectLinkRulesTest.php::testAFoundCounterpartPassesAndAFailedLookupRefuses (phpunit)
 - **GIVEN** an objectinformatieobject for a case and a document
 - **WHEN** the search for the ZaakInformatieObject throws
 - **THEN** the create is refused with 503 and code `check-not-completed`
@@ -242,7 +243,7 @@ A rule SHALL NOT answer a finding it did not make. A duplicate search that faile
 - **THEN** the create is refused with 400 and code `inconsistent-relation`
 
 #### Scenario: The relation search of a document delete fails
-@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testDestroyPassesWithoutARelationAndRefusesWhenTheSearchFails (phpunit)
+@e2e exclude covered by tests/Unit/Service/ZgwDrcRulesServiceTest.php::testDestroyPassesWithoutARelationAndRefusesWhenTheSearchFails and tests/Unit/Controller/DrcEioLifecycleTest.php::testDocumentWhoseRelationsCannotBeReadIsNotDeleted (phpunit)
 - **GIVEN** a document
 - **WHEN** a search for the relations that point at it throws
 - **THEN** the delete is refused with 503 and code `check-not-completed`
@@ -285,18 +286,21 @@ This holds for the identification uniqueness check (a duplicate nobody could sea
 An object the store does not hold, or does not show the caller, SHALL still read as none, as before. A lookup with nothing to read in, because the request has no store or the setting that names its schema is empty, SHALL still be skipped: an instance without a decision register cannot hold a decision either.
 
 #### Scenario: The uniqueness search fails
+@e2e exclude covered by tests/Unit/Service/ZgwRulesBaseUniquenessTest.php::testNothingToCheckIsUniqueAndAFailedSearchIsNot and tests/Unit/Service/ZgwBusinessRulesServiceLookupFailureTest.php::testARuleWhoseReadFailedRefusesTheWrite (phpunit)
 - **GIVEN** a zaak with an identificatie and a bronorganisatie
 - **WHEN** the search for another zaak with that identificatie throws
 - **THEN** the create is refused with 503 and code `check-not-completed`
 - **AND** the answer does not say the identificatie is taken
 
 #### Scenario: A referenced type cannot be read
+@e2e exclude covered by tests/Unit/Service/Zgw/ZgwRuleLookupsTest.php::testAnObjectByUuidAndSchemaKey and tests/Unit/Service/ZgwBusinessRulesServiceLookupFailureTest.php::testARuleWhoseReadFailedRefusesTheWrite (phpunit)
 - **GIVEN** a write that refers to a zaaktype
 - **WHEN** reading that zaaktype throws for another reason than "not found" or "not allowed"
 - **THEN** the write is refused with 503 and code `check-not-completed`
 - **AND** the log names the rule and the zaaktype
 
 #### Scenario: The referenced type does not exist
+@e2e exclude covered by tests/Unit/Service/Zgw/ZgwRuleLookupsTest.php::testAnObjectByUuidAndSchemaKey and tests/Unit/Service/ZgwBusinessRulesServiceLookupFailureTest.php::testRulesThatCouldReadDecideAsBefore (phpunit)
 - **GIVEN** a write that refers to a zaaktype the store does not hold
 - **WHEN** the read answers "not found"
 - **THEN** the rule decides as before, on a type that is not there
