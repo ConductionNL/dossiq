@@ -362,6 +362,7 @@ platform's, read and restored through the Nextcloud Files versions API.
 - **AND** restoring the oldest SHALL make it the current file in the folder
 
 #### Scenario: The panel reads the file the browser clicked, not a row it was never given
+@e2e exclude a component rule with no state of its own to reach in a browser; covered by tests/vitest/versionHistoryPanel.spec.js ('prefers the fileId prop over a row that names another file', 'reads the versions of the fileId the files browser clicked', 'reads the document off row.informatieobject, through the case route') (vitest)
 
 - **GIVEN** the panel is opened with a file id and with a row naming another file
 - **WHEN** it reads the version history
@@ -369,6 +370,7 @@ platform's, read and restored through the Nextcloud Files versions API.
 - **AND** the row SHALL be used only when no file id arrived
 
 #### Scenario: A panel handed no file refuses instead of showing an empty list
+@e2e exclude a state no browser path reaches (every caller hands a file); covered by tests/vitest/versionHistoryPanel.spec.js ('refuses by name when it is handed neither a file id nor a row') (vitest)
 
 - **GIVEN** the panel is opened with neither a file id nor a document row
 - **WHEN** it renders
@@ -435,6 +437,7 @@ without one. The check SHALL assert how many entries it examined, so a run
 that matched nothing cannot report success.
 
 #### Scenario: Retiring a tab that owned a dialog turns the suite red
+@e2e exclude a property of the test suite, not of a screen; covered by tests/vitest/registryOrphans.spec.js ('names every registered modal from at least one manifest action', which fails naming the orphan, and 'opens the two dialogs the retired Documents tab left behind') (vitest)
 
 - **GIVEN** a registered modal opened only by one tab's row actions
 - **WHEN** that tab is removed from the manifest and the entry is left behind
@@ -718,11 +721,13 @@ The Files tab on a case SHALL offer, next to the name, the columns board DqCaseD
 A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surfaces page SHALL dispatch it beside the Files app's additional-scripts event, and the bundle SHALL fetch that page when a files browser mounts on an object's page (nextcloud-vue's CnFilesBrowser emits `cn:files:surfaces-needed`; the bundle answers with `cn:files:surfaces-loaded` once the scripts ran), not on every object page it opens. A file opened before the Viewer has loaded SHALL open through the library's fallback (in-page preview, a new tab or the Files app).
 
 #### Scenario: A list page carries no viewer scripts
+@e2e exclude covered by tests/Unit/Controller/DashboardControllerFilesSurfacesTest.php::testThePageDispatchesNoLoadEvent and ::testThePageHasNoEventsAndTheFilesPageTheAdditionalScriptsAndTheViewer (phpunit)
 - **GIVEN** the Cases list
 - **WHEN** it loads
 - **THEN** the page SHALL NOT carry the viewer, text viewer or PDF viewer scripts
 
 #### Scenario: A case page loads the files surfaces when its Files tab opens
+@e2e exclude a network-timing rule; covered by tests/vitest/filesSurfaces.spec.js ('loads nothing until a files browser asks', 'loads when a files browser asks, then tells the browsers', 'fetches the bare page once however often it is asked') (vitest)
 - **GIVEN** a case's page whose files sit in its Files tab
 - **WHEN** the page loads
 - **THEN** the bundle SHALL NOT fetch the files surfaces

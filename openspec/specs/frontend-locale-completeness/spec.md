@@ -138,12 +138,14 @@ A refusal's `message` SHALL be its sentence translated through the reader's tran
 browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 
 #### Scenario: A server string stays translated
+@e2e exclude a build output, no screen of its own; covered by tests/vitest/backendCatalogueSlice.spec.js ('carries every backend key that has a Dutch value, as the source has it', 'keeps a backend key with a translation and drops the rest') (vitest)
 
 - **GIVEN** a string PHP translates, with a Dutch value in `l10n/source/nl.json`
 - **WHEN** `npm run l10n:build` runs
 - **THEN** `l10n/nl.json` carries that key with the Dutch value
 
 #### Scenario: A frontend-only string leaves the server file
+@e2e exclude a build output, no screen of its own; covered by tests/vitest/backendCatalogueSlice.spec.js ('leaves a frontend-only string to the browser catalogue') (vitest)
 
 - **GIVEN** a string only the browser translates
 - **WHEN** `npm run l10n:build` runs
