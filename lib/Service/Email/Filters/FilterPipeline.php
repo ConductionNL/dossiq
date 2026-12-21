@@ -72,20 +72,27 @@ class FilterPipeline implements FilterPipelineInterface {
 		array $filters = [],
 	) {
 		$this->ordered = $filters;
-		usort(
-			$this->ordered,
-			static function (InboundMailFilter $left, InboundMailFilter $right): int {
-				$byOrder = ($left->order() <=> $right->order());
-				if ($byOrder !== 0) {
-					return $byOrder;
-				}
-
-				// Two filters claiming the same slot is a configuration mistake,
-				// not a reason to be non-deterministic about it.
-				return strcmp($left->name(), $right->name());
-			}
-		);
+		usort($this->ordered, static fn (InboundMailFilter $left, InboundMailFilter $right): int => self::compare(left: $left, right: $right));
 	}//end __construct()
+
+	/**
+	 * The run order of two filters: by their declared order, then by name.
+	 *
+	 * @param InboundMailFilter $left  One filter.
+	 * @param InboundMailFilter $right The other.
+	 *
+	 * @return integer Below zero when the left one runs first.
+	 */
+	private static function compare(InboundMailFilter $left, InboundMailFilter $right): int {
+		$byOrder = ($left->order() <=> $right->order());
+		if ($byOrder !== 0) {
+			return $byOrder;
+		}
+
+		// Two filters claiming the same slot is a configuration mistake,
+		// not a reason to be non-deterministic about it.
+		return strcmp($left->name(), $right->name());
+	}//end compare()
 
 	/**
 	 * The filters in the order they run, by name.
@@ -126,24 +133,29 @@ class FilterPipeline implements FilterPipelineInterface {
 			try {
 				$verdict = $filter->decide(message: $message);
 			} catch (Throwable $e) {
-				$this->logger->error(
-					'Dossiq: the {filter} intake filter threw, so it decided nothing',
-					['filter' => $filter->name(), 'error' => $e->getMessage()]
-				);
+				$context = ['filter' => $filter->name(), 'error' => $e->getMessage()];
+				$this->logger->error('Dossiq: the {filter} intake filter threw, so it decided nothing', $context);
 				continue;
 			}
 
-			if ($verdict->isDecisive() === false) {
-				continue;
+			if ($verdict->isDecisive() === true) {
+				return $verdict;
 			}
-
-			return $verdict;
 		}//end foreach
 
+		return self::defaultVerdict();
+	}//end run()
+
+	/**
+	 * The written-down default when no filter decides: accept.
+	 *
+	 * @return FilterVerdict The verdict.
+	 */
+	private static function defaultVerdict(): FilterVerdict {
 		return new FilterVerdict(
 			outcome: FilterOutcome::DEFAULT_OUTCOME,
 			filterName: '',
 			reason: 'No filter objected, and the declared default is to accept.'
 		);
-	}//end run()
+	}//end defaultVerdict()
 }//end class

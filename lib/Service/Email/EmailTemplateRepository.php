@@ -107,17 +107,7 @@ class EmailTemplateRepository implements EmailTemplateRepositoryInterface {
 	 */
 	#[Override]
 	public function saveTemplate(array $payload): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('ObjectService unavailable');
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('email_template_schema');
-		if (empty($register) === true || empty($schema) === true) {
-			throw new RuntimeException('emailTemplate schema is not configured');
-		}
-
+		[$objectService, $register, $schema] = $this->templateTarget();
 		$saved = $objectService->saveObject(
 			object: $payload,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
@@ -130,6 +120,28 @@ class EmailTemplateRepository implements EmailTemplateRepositoryInterface {
 
 		return $saved;
 	}//end saveTemplate()
+
+	/**
+	 * Where templates are stored: the object service, the register and the template schema.
+	 *
+	 * @return array{0: object, 1: string, 2: string} The target.
+	 *
+	 * @throws RuntimeException When the object service is unavailable or the schema is not configured.
+	 */
+	private function templateTarget(): array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('ObjectService unavailable');
+		}
+
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('email_template_schema');
+		if (empty($register) === true || empty($schema) === true) {
+			throw new RuntimeException('emailTemplate schema is not configured');
+		}
+
+		return [$objectService, $register, $schema];
+	}//end templateTarget()
 
 	/**
 	 * Load a template by id/slug.
@@ -173,17 +185,12 @@ class EmailTemplateRepository implements EmailTemplateRepositoryInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function findIn(string $configKey, string $id): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
+		$target = $this->configuredTarget(configKey: $configKey);
+		if ($target === null) {
 			return null;
 		}
 
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue($configKey);
-		if (empty($register) === true || empty($schema) === true) {
-			return null;
-		}
-
+		[$objectService, $register, $schema] = $target;
 		try {
 			$obj = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (\Throwable) {
@@ -192,6 +199,24 @@ class EmailTemplateRepository implements EmailTemplateRepositoryInterface {
 
 		return $this->toArrayOrNull(value: $obj);
 	}//end findIn()
+
+	/**
+	 * The object service, the register and the schema behind a config key, or null when any is missing.
+	 *
+	 * @param string $configKey The settings key naming the schema.
+	 *
+	 * @return array{0: object, 1: string, 2: string}|null The target.
+	 */
+	private function configuredTarget(string $configKey): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue($configKey);
+		if ($objectService === null || empty($register) === true || empty($schema) === true) {
+			return null;
+		}
+
+		return [$objectService, $register, $schema];
+	}//end configuredTarget()
 
 	/**
 	 * Collapse OpenRegister's entity-or-array return shape into a plain array.
