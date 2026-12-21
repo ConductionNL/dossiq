@@ -53,6 +53,8 @@ function typeLabels() {
  *
  * @param {object} field The field.
  * @return {string} The kind, or '' for a field without a type.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldKind(field) {
 	const row = rowOf(field)
@@ -147,6 +149,8 @@ function hasText(value) {
  *
  * @param {object} field The field.
  * @return {string} The words.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldFill(field) {
 	const row = rowOf(field)
@@ -164,6 +168,8 @@ export function fieldFill(field) {
  *
  * @param {object} field The field.
  * @return {string} The words.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldTitle(field) {
 	const row = rowOf(field)
@@ -190,6 +196,8 @@ function inheritedWords(parentTitle) {
  *
  * @param {object} field The field.
  * @return {string} The words.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldOrigin(field) {
 	const row = rowOf(field)
@@ -223,6 +231,8 @@ export function fieldInCaseList(field, caseType) {
  * @param {object} field The field.
  * @param {object|null} caseType The case type the page shows.
  * @return {boolean} Whether `x-index.columns` names the field.
+ *
+ * @spec openspec/specs/case-types/spec.md
  */
 export function fieldShownInCaseList(field, caseType) {
 	const name = rowOf(field).name

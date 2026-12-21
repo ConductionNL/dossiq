@@ -109,19 +109,19 @@ class MandateCopyToDecidiq {
 			return ['status' => 'blocked', 'message' => 'Could not read the mandate matrix or decidiq\'s delegations: ' . $e->getMessage()] + $summary;
 		}
 
-		return $this->copiedPairs(rows: $rows, run: ['write' => $write, 'today' => $today], summary: $summary);
+		return $this->copiedPairs(rows: $rows, run: ['write' => $write, 'today' => $today, 'summary' => $summary]);
 	}//end copy()
 
 	/**
 	 * Copy every pair the rows hold and tally each outcome on the summary.
 	 *
-	 * @param array<string, mixed>              $rows    The matrix rows and decidiq's delegations.
-	 * @param array{write: bool, today: string} $run     Whether to write, and today.
-	 * @param array<string, mixed>              $summary The summary so far.
+	 * @param array<string, mixed>                                            $rows The matrix rows and decidiq's delegations.
+	 * @param array{write: bool, today: string, summary: array<string, mixed>} $run  Whether to write, today, and the summary so far.
 	 *
 	 * @return array<string, mixed> The summary.
 	 */
-	private function copiedPairs(array $rows, array $run, array $summary): array {
+	private function copiedPairs(array $rows, array $run): array {
+		$summary = $run['summary'];
 		foreach ($this->pairs(rows: $rows) as $pair) {
 			$summary = $this->tally(summary: $summary, outcome: $this->copyPair(pair: $pair, rows: $rows, write: $run['write'], today: $run['today']));
 		}
@@ -314,27 +314,27 @@ class MandateCopyToDecidiq {
 	 * @return array<string, mixed>|string
 	 */
 	private function projectPair(array $pair, array $rows, string $today): array|string {
-		$decision = ($rows['decisionIndex'][(string)($pair['mandate']['mandateDecision'] ?? '')] ?? []);
-		$stop     = $this->stopBeforeProjecting(pair: $pair, rows: $rows, decision: $decision);
+		$pair['decision'] = ($rows['decisionIndex'][(string)($pair['mandate']['mandateDecision'] ?? '')] ?? []);
+		$pair['today']    = $today;
+		$stop = $this->stopBeforeProjecting(pair: $pair, rows: $rows);
 		if ($stop !== null) {
 			return $stop;
 		}
 
-		return $this->projected(pair: $pair, rows: $rows, decision: $decision, today: $today);
+		return $this->projected(pair: $pair, rows: $rows);
 	}//end projectPair()
 
 	/**
 	 * The outcome that stops a pair before it is projected: refused, nobody assigned, or already copied; null to go on.
 	 *
-	 * @param array{mandate: array<string, mixed>, assignment: array<string, mixed>|null} $pair     The pair.
-	 * @param array<string, mixed>                                                        $rows     The rows read.
-	 * @param array<string, mixed>                                                        $decision The mandate decision.
+	 * @param array<string, mixed> $pair The pair: mandate, assignment (or null), its mandate decision and today.
+	 * @param array<string, mixed> $rows The rows read.
 	 *
 	 * @return string|null
 	 */
-	private function stopBeforeProjecting(array $pair, array $rows, array $decision): ?string {
+	private function stopBeforeProjecting(array $pair, array $rows): ?string {
 		$mandate = $pair['mandate'];
-		$refusal = $this->projection->refusal(decision: $decision, mandate: $mandate);
+		$refusal = $this->projection->refusal(decision: $pair['decision'], mandate: $mandate);
 		if ($refusal !== null) {
 			return 'skip:' . $refusal;
 		}
@@ -354,21 +354,19 @@ class MandateCopyToDecidiq {
 	/**
 	 * The delegation a pair projects to, or 'skip:<reason>' when the projection skips it.
 	 *
-	 * @param array{mandate: array<string, mixed>, assignment: array<string, mixed>|null} $pair     The pair, with its assignment.
-	 * @param array<string, mixed>                                                        $rows     The rows read.
-	 * @param array<string, mixed>                                                        $decision The mandate decision.
-	 * @param string                                                                      $today    Today, Y-m-d.
+	 * @param array<string, mixed> $pair The pair: mandate, assignment (or null), its mandate decision and today (Y-m-d).
+	 * @param array<string, mixed> $rows The rows read.
 	 *
 	 * @return array<string, mixed>|string
 	 */
-	private function projected(array $pair, array $rows, array $decision, string $today): array|string {
+	private function projected(array $pair, array $rows): array|string {
 		$source    = [
-			'decision'   => $decision,
+			'decision'   => $pair['decision'],
 			'mandate'    => $pair['mandate'],
 			'role'       => ($rows['roleIndex'][(string)($pair['mandate']['mandateeRole'] ?? '')] ?? []),
 			'assignment' => $pair['assignment'],
 		];
-		$projected = $this->projection->project(source: $source, today: $today);
+		$projected = $this->projection->project(source: $source, today: $pair['today']);
 		if (isset($projected['skip']) === true) {
 			return 'skip:' . $projected['skip'];
 		}

@@ -16,6 +16,8 @@
  * @param {object} failure An axios error, or a response body already unpacked.
  * @param {string} fallback What to say when the server said nothing usable.
  * @return {string} One sentence.
+ *
+ * @spec openspec/specs/case-management/spec.md
  */
 export function serverSentence(failure, fallback) {
 	// An Error's own message ("Network Error") is never the server's sentence.

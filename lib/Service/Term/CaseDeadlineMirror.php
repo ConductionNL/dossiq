@@ -470,7 +470,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @return bool True when nothing needs reading or writing.
 	 */
 	private function createdAgrees(?array $created, ?string $deadline): bool {
-		return $created !== null && $deadline !== null && $this->terms->agrees(case: $created, deadline: $deadline) === true;
+		return $created !== null && $deadline !== null && $this->terms->agrees($created, $deadline) === true;
 	}//end createdAgrees()
 
 	/**

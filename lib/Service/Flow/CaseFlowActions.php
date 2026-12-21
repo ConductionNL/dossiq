@@ -415,9 +415,9 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	/**
 	 * One row of the planned list.
 	 *
-	 * @param string               $flowId      The flow uuid.
-	 * @param array<string, mixed> $marker      The planned-follow-up marker.
-	 * @param array<string, mixed> $occurrences What the ledger says has happened.
+	 * @param string                                       $flowId      The flow uuid.
+	 * @param array<string, mixed>                         $marker      The planned-follow-up marker.
+	 * @param array<int, array{id: string, title: string}> $occurrences What the ledger says has happened.
 	 *
 	 * @return array<string, mixed> The row.
 	 */

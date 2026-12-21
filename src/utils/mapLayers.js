@@ -25,6 +25,8 @@ export function arcgisTileUrl(url) {
  * @param {object} layer The layer record: `{ type, url, layerName, opacity, attribution }`.
  * @return {object|null} `{ type, url, options }`, or null for a layer without a URL,
  *     a WMS or WFS layer without a layer name, or a type the map does not know.
+ *
+ * @spec openspec/specs/gis-integration/spec.md
  */
 export function mapLayerDefinition(layer) {
 	const url = trimmedString(layer?.url)

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\QueryRefusal;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ProcessingTimeReportServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
@@ -146,36 +147,24 @@ class ProcessingTimeReportController extends Controller {
 	 * @return JSONResponse|null The refusal, or null.
 	 */
 	private function badRequest(array $query): ?JSONResponse {
-		$message = $this->queryProblem(query: $query);
-		if ($message === null) {
-			return null;
-		}
-
-		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
+		return (new QueryRefusal())->firstFailed(checks: $this->queryChecks(query: $query));
 	}//end badRequest()
 
 	/**
-	 * The first thing wrong with a query, or null when it reads.
+	 * The checks a query must pass, each message with whether it passes.
 	 *
 	 * @param array{period: mixed, caseType: mixed, view: mixed, threshold: mixed} $query The query as it arrived.
 	 *
-	 * @return string|null The message of the first failed check, or null.
+	 * @return array<string, bool> Each check's message, and whether the query passes it, in order.
 	 */
-	private function queryProblem(array $query): ?string {
-		$checks = [
+	private function queryChecks(array $query): array {
+		return [
 			'period must be one of '.implode(', ', ReportPeriodInterface::PRESETS) => $this->periods->isPreset(preset: $query['period']),
 			'caseType must be a string' => ($query['caseType'] === null || is_string($query['caseType']) === true),
 			'view must be one of '.implode(', ', ProcessingTimeReportServiceInterface::VIEWS) => $this->isKnownView(view: $query['view']),
 			'threshold must be a number from 0 to 1' => self::isFraction(value: $query['threshold']),
 		];
-		foreach ($checks as $message => $reads) {
-			if ($reads === false) {
-				return $message;
-			}
-		}
-
-		return null;
-	}//end queryProblem()
+	}//end queryChecks()
 
 	/**
 	 * Whether a value is a number from 0 to 1.

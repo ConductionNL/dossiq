@@ -145,12 +145,20 @@ final class InboundMailIntakeTest extends TestCase {
 	private array $recorded = [];
 
 	/**
+	 * The case each recorded log line names, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $recordedCases = [];
+
+	/**
 	 * Build the collaborators with the defaults of a quiet, healthy instance.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->recorded = [];
+		$this->recordedCases = [];
 
 		$this->gateway = $this->createMock(MailGatewayInterface::class);
 		$this->gateway->method('source')->willReturn('');
@@ -186,6 +194,7 @@ final class InboundMailIntakeTest extends TestCase {
 				string $caseId = '',
 			): string {
 				$this->recorded[] = $outcome;
+				$this->recordedCases[] = $caseId;
 
 				return 'entry-' . count($this->recorded);
 			}
@@ -342,6 +351,7 @@ final class InboundMailIntakeTest extends TestCase {
 		$outcome = $this->intake()->process(message: $this->message(subject: 'Re: [ZAAK-2026-000142] bezwaar'));
 
 		self::assertSame(IntakeLog::OUTCOME_CASE, $outcome);
+		self::assertSame(['case-142'], $this->recordedCases, 'The log line names the case the message was filed on.');
 	}//end testAGenuineReplyReachesTheCaseItsSubjectNames()
 
 	/**

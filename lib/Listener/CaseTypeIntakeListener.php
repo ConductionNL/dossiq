@@ -131,7 +131,7 @@ class CaseTypeIntakeListener implements IEventListener {
 		$objectService = $this->settingsService->getObjectService();
 		$register      = (string)$this->settingsService->getConfigValue('register');
 		if ($objectService === null || $register === '') {
-			return static fn (array $_answers): array => [];
+			return static fn (): array => [];
 		}
 
 		$source = ['objectService' => $objectService, 'register' => $register, 'caseTypeId' => $caseTypeId];

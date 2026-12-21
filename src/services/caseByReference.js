@@ -17,6 +17,8 @@ import { generateUrl } from '@nextcloud/router'
  * @param {string} reference The earlier reference, such as the moved record's id.
  * @param {string} [sourceSchema] The schema the record is kept in, to read its `migratedTo`.
  * @return {Promise<string>} The case id, or '' when neither answers or the lookups failed.
+ *
+ * @spec openspec/specs/dossiq-sociaal-domein-participatiewet/spec.md
  */
 export async function caseIdByReference(reference, sourceSchema = '') {
 	if (!reference) {

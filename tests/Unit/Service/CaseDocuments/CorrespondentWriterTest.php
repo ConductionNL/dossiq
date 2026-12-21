@@ -413,6 +413,43 @@ class CorrespondentWriterTest extends TestCase {
 	}//end testTheFirstRoleThatAnswersWinsAndTheRolesAreNotMerged()
 
 	/**
+	 * A party linked twice in the same role is addressed once, in the order
+	 * first linked, and a link without an identifier is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
+	 */
+	public function testAPartyLinkedTwiceInOneRoleIsAddressedOnce(): void {
+		$people = $this->createMock(originalClassName: PersonLinkReader::class);
+		$people->method('peopleOn')->willReturn([
+			['partyUuid' => 'party-council', 'role' => 'geadresseerde'],
+			['role' => 'geadresseerde'],
+			['partyUuid' => 'party-board', 'role' => 'geadresseerde'],
+			['partyUuid' => 'party-council', 'role' => 'geadresseerde'],
+		]);
+
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (self::CONFIG[$key] ?? $default)
+		);
+
+		$writer = new CorrespondentWriter(
+			rules: new DocumentCorrespondents(),
+			people: $people,
+			settingsService: $settings,
+			store: new DocumentRecordStore(settingsService: $settings),
+			labels: new DocumentListingLabels(settingsService: $settings),
+		);
+
+		$this->assertSame(
+			expected: ['party-council', 'party-board'],
+			actual: $writer->addressedParties(caseId: 'case-1', roles: ['geadresseerde']),
+		);
+	}//end testAPartyLinkedTwiceInOneRoleIsAddressedOnce()
+
+	/**
 	 * A writer whose parties reader must never be asked, over the given settings.
 	 *
 	 * @param SettingsService&MockObject $settings The settings.
