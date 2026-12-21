@@ -179,6 +179,55 @@ class DeadlineReportingServiceTest extends TestCase {
 	}//end testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals()
 
 	/**
+	 * Two notices of default on one term count twice; two amounts from the
+	 * same notice count it once, and both amounts add to the penalty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testEachDistinctNoticeOnATermCountsOnce(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'termijn_instance_schema' => 'deadlineInstance',
+				'case_type_schema' => 'caseType',
+				'case_schema' => 'case',
+				'accruing_amount_schema' => 'penaltyPaymentCalculation',
+				default => '',
+			},
+		);
+		foreach ([['pp-a', 'nd-a', 100], ['pp-b', 'nd-b', 200], ['pp-c', 'nd-b', 300]] as [$id, $notice, $cents]) {
+			$this->objects->seed(
+				'penaltyPaymentCalculation',
+				['id' => $id, 'deadlineInstance' => 'ti-q2-4', 'noticeOfDefault' => $notice, 'cumulativeAmount' => $cents]
+			);
+		}
+
+		$row = (new DeadlineReportingService(settingsService: $settings))->generateQuarterlyReport(period: '2026-Q2')['perType']['omgevingsvergunning-regulier'];
+
+		self::assertSame(expected: 2, actual: $row['noticesOfDefault']);
+		self::assertSame(expected: 600, actual: $row['penaltyTotalCents']);
+	}//end testEachDistinctNoticeOnATermCountsOnce()
+
+	/**
+	 * The report's metadata says how many term instances it read: every one
+	 * in the quarter, each counted under one case type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-reporting/spec.md
+	 */
+	public function testTheReportSaysHowManyTermsItRead(): void {
+		$report = $this->service->generateQuarterlyReport(period: '2026-Q2');
+
+		self::assertGreaterThan(expected: 0, actual: $report['metadata']['rowsScanned']);
+		self::assertSame(expected: array_sum(array_column($report['perType'], 'total')), actual: $report['metadata']['rowsScanned']);
+	}//end testTheReportSaysHowManyTermsItRead()
+
+	/**
 	 * A term naming its own notice of default counts it, with no accruing amounts configured.
 	 *
 	 * @return void
