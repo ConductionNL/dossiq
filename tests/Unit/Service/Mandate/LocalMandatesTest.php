@@ -123,6 +123,41 @@ class LocalMandatesTest extends TestCase {
 	}//end testHeldByAndHoldersOf()
 
 	/**
+	 * heldBy answers each mandate whole, in the shape decidiq answers it.
+	 *
+	 * @return void
+	 */
+	public function testHeldByAnswersTheWholeMandate(): void {
+		self::assertSame(
+			[[
+				'allocation'    => 'dossiq:mandate/m2/assignment/a2',
+				'acts'          => ['subsidy-decision', 'woo-decision'],
+				'ceilingCents'  => null,
+				'validTo'       => '2099-12-31',
+				'delegateGroup' => null,
+			]],
+			$this->local($this->matrix())->heldBy(actor: 'bram')
+		);
+	}//end testHeldByAnswersTheWholeMandate()
+
+	/**
+	 * A mandate that ends today still holds today; one that starts today holds already.
+	 *
+	 * @return void
+	 */
+	public function testAMandateHoldsOnItsFirstAndLastDay(): void {
+		$today = date('Y-m-d');
+		$local = $this->local(
+			[
+				['delegateUser' => 'eva', 'acts' => ['woo-decision'], 'validFrom' => '2020-01-01', 'validTo' => $today, 'migratedFromObject' => 'm5'],
+				['delegateUser' => 'eva', 'acts' => ['subsidy-decision'], 'validFrom' => $today, 'migratedFromObject' => 'm6'],
+			]
+		);
+
+		self::assertSame(['m5', 'm6'], array_column($local->heldBy(actor: 'eva'), 'allocation'));
+	}//end testAMandateHoldsOnItsFirstAndLastDay()
+
+	/**
 	 * An unreadable matrix answers null, so callers keep refusing.
 	 *
 	 * @return void

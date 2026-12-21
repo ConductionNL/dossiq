@@ -95,19 +95,33 @@ final class MandateDelegationProjection {
 			return 'the mandate is not active';
 		}
 
-		$terms = (array)($mandate['terms'] ?? []);
-		foreach (self::NARROWING_TERMS as $term) {
-			if (empty($terms[$term]) === false) {
-				return 'narrowed by case type or confidentiality, which a decidiq delegation cannot express';
-			}
+		if (self::isNarrowed(terms: (array)($mandate['terms'] ?? [])) === true) {
+			return 'narrowed by case type or confidentiality, which a decidiq delegation cannot express';
 		}
 
-		if ($this->acts(terms: $terms) === []) {
+		if ($this->acts(terms: (array)($mandate['terms'] ?? [])) === []) {
 			return 'no decision types, so it would cover no act';
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether the terms narrow the mandate by case type or confidentiality.
+	 *
+	 * @param array<mixed> $terms The mandate's terms.
+	 *
+	 * @return bool
+	 */
+	private static function isNarrowed(array $terms): bool {
+		foreach (self::NARROWING_TERMS as $term) {
+			if (empty($terms[$term]) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isNarrowed()
 
 	/**
 	 * The delegation for one assignment of the mandate's role, or a reason it has none.
@@ -148,22 +162,8 @@ final class MandateDelegationProjection {
 	 * @return array<string, mixed>
 	 */
 	private function delegation(array $source, string $account, array $window): array {
-		$decision = $source['decision'];
-		$mandate  = $source['mandate'];
-		$terms    = (array)($mandate['terms'] ?? []);
-		$row      = [
-			'type'                  => (self::TYPE_MAP[(string)($mandate['competenceType'] ?? '')] ?? 'mandate'),
-			'delegatingDescription' => $this->firstFilled(values: [$decision['decisionName'] ?? null, $decision['decisionNumber'] ?? null]),
-			'delegateRole'          => (string)($source['role']['roleName'] ?? ''),
-			'delegateUser'          => $account,
-			'subject'               => $this->firstFilled(values: [$mandate['description'] ?? null, $mandate['mandateNumber'] ?? null]),
-			'acts'                  => $this->acts(terms: $terms),
-			'subMandatePermitted'   => (($terms['subdelegatie'] ?? false) === true),
-			'decision'              => $this->firstFilled(values: [$decision['decideskUuid'] ?? null, $decision['id'] ?? null]),
-			'validFrom'             => $window['validFrom'],
-			'status'                => 'effective',
-			'migratedFromObject'    => $this->key(mandateId: (string)($mandate['id'] ?? ''), assignmentId: (string)($source['assignment']['id'] ?? '')),
-		];
+		$terms    = (array)($source['mandate']['terms'] ?? []);
+		$row      = $this->whoDelegates(source: $source, account: $account) + $this->whatIsGranted(source: $source, window: $window);
 
 		if (is_numeric($terms['plafondCents'] ?? null) === true) {
 			$row['financialCeiling'] = ((int)$terms['plafondCents'] / 100);
@@ -173,13 +173,55 @@ final class MandateDelegationProjection {
 			$row['validTo'] = $window['validTo'];
 		}
 
-		$basis = $this->firstFilled(values: [$mandate['legalBasis'] ?? null, $decision['legalBasis'] ?? null]);
+		$basis = $this->firstFilled(values: [$source['mandate']['legalBasis'] ?? null, $source['decision']['legalBasis'] ?? null]);
 		if ($basis !== '') {
 			$row['statutoryBasis'] = [$basis];
 		}
 
 		return $row;
 	}//end delegation()
+
+	/**
+	 * The part of the delegation row that says who delegates what to whom.
+	 *
+	 * @param array<string, array<string, mixed>> $source  The rows: decision, mandate, role, assignment.
+	 * @param string                              $account The Nextcloud account that holds it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function whoDelegates(array $source, string $account): array {
+		$decision = $source['decision'];
+		$mandate  = $source['mandate'];
+		return [
+			'type'                  => (self::TYPE_MAP[(string)($mandate['competenceType'] ?? '')] ?? 'mandate'),
+			'delegatingDescription' => $this->firstFilled(values: [$decision['decisionName'] ?? null, $decision['decisionNumber'] ?? null]),
+			'delegateRole'          => (string)($source['role']['roleName'] ?? ''),
+			'delegateUser'          => $account,
+			'subject'               => $this->firstFilled(values: [$mandate['description'] ?? null, $mandate['mandateNumber'] ?? null]),
+		];
+	}//end whoDelegates()
+
+	/**
+	 * The part of the delegation row that says what is granted, from when, and where it came from.
+	 *
+	 * @param array<string, array<string, mixed>>            $source The rows: decision, mandate, role, assignment.
+	 * @param array{validFrom: string, validTo: string|null} $window The intersected window.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function whatIsGranted(array $source, array $window): array {
+		$decision = $source['decision'];
+		$mandate  = $source['mandate'];
+		$terms    = (array)($mandate['terms'] ?? []);
+		return [
+			'acts'                => $this->acts(terms: $terms),
+			'subMandatePermitted' => (($terms['subdelegatie'] ?? false) === true),
+			'decision'            => $this->firstFilled(values: [$decision['decideskUuid'] ?? null, $decision['id'] ?? null]),
+			'validFrom'           => $window['validFrom'],
+			'status'              => 'effective',
+			'migratedFromObject'  => $this->key(mandateId: (string)($mandate['id'] ?? ''), assignmentId: (string)($source['assignment']['id'] ?? '')),
+		];
+	}//end whatIsGranted()
 
 	/**
 	 * The intersection of the rows' windows, or null when it is empty.

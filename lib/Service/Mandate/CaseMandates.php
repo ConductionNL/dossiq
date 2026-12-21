@@ -91,6 +91,18 @@ class CaseMandates {
 			$act = $this->acts->actFor(decision: ['caseId' => $caseId, 'decisionType' => $decisionType]);
 		}
 
+		return self::coveringAct(held: $held, act: $act);
+	}//end heldFor()
+
+	/**
+	 * The held mandates that cover the act (all of them when no act is asked), each marked unilateral.
+	 *
+	 * @param array<int, array<string, mixed>> $held The mandates the user holds.
+	 * @param string                           $act  The act, or '' for every act.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function coveringAct(array $held, string $act): array {
 		$rows = [];
 		foreach ($held as $authority) {
 			if ($act !== '' && in_array($act, (array)($authority['acts'] ?? []), true) === false) {
@@ -101,7 +113,7 @@ class CaseMandates {
 		}
 
 		return $rows;
-	}//end heldFor()
+	}//end coveringAct()
 
 	/**
 	 * Open a user task on the case for the people who hold the act the requester could not perform.

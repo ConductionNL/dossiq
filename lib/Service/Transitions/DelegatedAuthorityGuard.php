@@ -140,14 +140,27 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 			return $refusal;
 		}
 
+		return $this->ask(actor: $actor, asked: $this->askedOf(config: $config, case: $case, act: $act));
+	}//end askForActor()
+
+	/**
+	 * The act and the amount the mandate is asked about, in euros and in cents.
+	 *
+	 * @param array<string, mixed> $config The guard config.
+	 * @param array<string, mixed> $case   The case.
+	 * @param string               $act    The act.
+	 *
+	 * @return array{act: string, amount: float|null, amountCents: int|null}
+	 */
+	private function askedOf(array $config, array $case, string $act): array {
 		$cents = $this->amountCents(config: $config, case: $case);
 		$asked = ['act' => $act, 'amount' => $this->amountOf(config: $config, case: $case), 'amountCents' => null];
 		if ($cents !== null) {
 			$asked['amountCents'] = (int)$cents;
 		}
 
-		return $this->ask(actor: $actor, asked: $asked);
-	}//end askForActor()
+		return $asked;
+	}//end askedOf()
 
 	/**
 	 * The act to check the mandate for: the configured one, else the one the
@@ -244,11 +257,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 */
 	private function ask(string $actor, array $asked): GuardResult {
 		['act' => $act, 'amount' => $amount] = $asked;
-		$check = FleetAppId::getService(
-			container: $this->container,
-			canonical: 'decidiq',
-			relative: 'Service\\DelegatedAuthorityCheck'
-		);
+		$check = $this->decidiqCheck();
 		if ($check === null) {
 			return $this->askLocal(actor: $actor, asked: $asked);
 		}
@@ -261,6 +270,19 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 
 		return $this->verdictOf(answer: $answer, use: ['actor' => $actor, 'act' => $act, 'amountCents' => ($asked['amountCents'] ?? null)]);
 	}//end ask()
+
+	/**
+	 * Decidiq's delegated-authority check, or null when decidiq is not installed.
+	 *
+	 * @return mixed
+	 */
+	private function decidiqCheck(): mixed {
+		return FleetAppId::getService(
+			container: $this->container,
+			canonical: 'decidiq',
+			relative: 'Service\\DelegatedAuthorityCheck'
+		);
+	}//end decidiqCheck()
 
 	/**
 	 * Ask the local matrix when decidiq is not installed; refuse when it cannot answer either.

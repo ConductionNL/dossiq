@@ -127,11 +127,9 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 		// The engine, not a register schema. Its own reachability check
 		// names the reason, including the namespace-rename case a
 		// duck-typed lookup would otherwise hide.
-		$unavailable = $this->engineTasks->unavailableReason();
-		if ($unavailable !== '') {
-			$this->logger->error('CreateTaskHandler: the task engine is unavailable', ['reason' => $unavailable]);
-
-			return new ActionResult(succeeded: false, error: 'storage_unavailable');
+		$refused = $this->engineRefusal();
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$caseId = $this->assignees->caseId(case: $action->case);
@@ -147,6 +145,22 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 
 		return $this->mirror(action: $action, task: $task);
 	}//end create()
+
+	/**
+	 * The refusal when the task engine is unavailable, logged with its reason; null when it is reachable.
+	 *
+	 * @return ActionResult|null
+	 */
+	private function engineRefusal(): ?ActionResult {
+		$unavailable = $this->engineTasks->unavailableReason();
+		if ($unavailable === '') {
+			return null;
+		}
+
+		$this->logger->error('CreateTaskHandler: the task engine is unavailable', ['reason' => $unavailable]);
+
+		return new ActionResult(succeeded: false, error: 'storage_unavailable');
+	}//end engineRefusal()
 
 	/**
 	 * The task the action declares, on its case.
@@ -388,6 +402,18 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 			$task['dueDate'] = $due;
 		}
 
+		return self::withCandidates(task: $task, declaration: $declaration);
+	}//end declared()
+
+	/**
+	 * The task with the candidate groups and users and the metadata its declaration names.
+	 *
+	 * @param array<string, mixed> $task        The task.
+	 * @param array<string, mixed> $declaration The task declaration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withCandidates(array $task, array $declaration): array {
 		foreach (['candidateGroups', 'candidateUsers'] as $key) {
 			$candidates = ($declaration[$key] ?? []);
 			if (is_array($candidates) === true && $candidates !== []) {
@@ -401,7 +427,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 		}
 
 		return $task;
-	}//end declared()
+	}//end withCandidates()
 
 	/**
 	 * The form, the effects and the completion action, in the shapes their readers expect.

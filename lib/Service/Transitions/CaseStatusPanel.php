@@ -76,17 +76,9 @@ class CaseStatusPanel {
 			return $result;
 		}
 
-		$sorted = $this->declarations->offered(
-			transitions: $transitions,
-			case: $case,
-			currentId: $currentId,
-			userId: $userId,
-		);
+		$sorted = $this->declarations->offered(transitions: $transitions, case: $case, currentId: $currentId, userId: $userId);
 
-		$result['transitions'] = $sorted['transitions'];
-		$result['withheld'] = $sorted['withheld'];
-
-		return $result;
+		return array_merge($result, ['transitions' => $sorted['transitions'], 'withheld' => $sorted['withheld']]);
 	}//end getAvailableTransitions()
 
 	/**

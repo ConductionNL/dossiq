@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\Transitions;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeInvoker;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\IFlowNode;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -92,37 +93,74 @@ class WriteObjectHandler implements ActionHandlerInterface {
 		try {
 			$registry = $this->registry();
 		} catch (Throwable $e) {
-			$this->logger->warning('WriteObjectHandler: OpenRegister node catalogue unavailable', ['error' => $e->getMessage()]);
-			return new ActionResult(succeeded: false, error: 'write_object_needs_openregister');
+			return $this->needsOpenRegister(failure: $e);
 		}
 
 		$config = $actionConfig;
 		unset($config['type']);
 
 		try {
-			$items = (new FlowNodeInvoker())->execute(
-				node: $registry->get(type: self::NODE),
-				call: new FlowNodeCall(
-					items: [['json' => self::withAnswers(case: $case)]],
-					config: $config,
-					context: self::runContext(context: $transitionContext)
-				)
-			);
+			$items = self::written(node: $registry->get(type: self::NODE), config: $config, case: $case, transitionContext: $transitionContext);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'WriteObjectHandler: the object was not written',
-				['case' => (string)($case['id'] ?? ''), 'error' => $e->getMessage()]
-			);
-			$message = $e->getMessage();
-			if ($message === '') {
-				$message = 'write_object_failed';
-			}
-
-			return new ActionResult(succeeded: false, error: $message);
-		}//end try
+			return $this->notWritten(case: $case, failure: $e);
+		}
 
 		return new ActionResult(succeeded: true, data: ['written' => count($items)]);
 	}//end handle()
+
+	/**
+	 * Log that OpenRegister's node catalogue is unavailable and answer that the write needs it.
+	 *
+	 * @param Throwable $failure Why the catalogue could not be had.
+	 *
+	 * @return ActionResult
+	 */
+	private function needsOpenRegister(Throwable $failure): ActionResult {
+		$this->logger->warning('WriteObjectHandler: OpenRegister node catalogue unavailable', ['error' => $failure->getMessage()]);
+		return new ActionResult(succeeded: false, error: 'write_object_needs_openregister');
+	}//end needsOpenRegister()
+
+	/**
+	 * Run the write-object node on the case, with its answers.
+	 *
+	 * @param IFlowNode            $node              The write-object node.
+	 * @param array<string, mixed> $config            The action config without its type.
+	 * @param array<string, mixed> $case              The case.
+	 * @param array<string, mixed> $transitionContext Transition context.
+	 *
+	 * @return array<int|string, mixed> The node's output items.
+	 */
+	private static function written(IFlowNode $node, array $config, array $case, array $transitionContext): array {
+		return (new FlowNodeInvoker())->execute(
+			node: $node,
+			call: new FlowNodeCall(
+				items: [['json' => self::withAnswers(case: $case)]],
+				config: $config,
+				context: self::runContext(context: $transitionContext)
+			)
+		);
+	}//end written()
+
+	/**
+	 * Log an object that was not written and answer the node's reason, or `write_object_failed` when it gave none.
+	 *
+	 * @param array<string, mixed> $case    The case.
+	 * @param Throwable            $failure What the node threw.
+	 *
+	 * @return ActionResult
+	 */
+	private function notWritten(array $case, Throwable $failure): ActionResult {
+		$this->logger->warning(
+			'WriteObjectHandler: the object was not written',
+			['case' => (string)($case['id'] ?? ''), 'error' => $failure->getMessage()]
+		);
+		$message = $failure->getMessage();
+		if ($message === '') {
+			$message = 'write_object_failed';
+		}
+
+		return new ActionResult(succeeded: false, error: $message);
+	}//end notWritten()
 
 	/**
 	 * The case with its answers as a map from name to value under `answers`.

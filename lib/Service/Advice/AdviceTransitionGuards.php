@@ -127,10 +127,7 @@ class AdviceTransitionGuards {
 	public function guardPanel(array $request): void {
 		$panel = $this->requirePanelMembers(panel: (array)($request['current']['panel'] ?? []));
 
-		$independence = $this->independence->check(
-			objectionId: $this->objectionIdOf(request: $request['current']),
-			panel: $panel,
-		);
+		$independence = $this->independence->check(objectionId: $this->objectionIdOf(request: $request['current']), panel: $panel);
 
 		if ($independence['ok'] !== false) {
 			return;
@@ -141,6 +138,24 @@ class AdviceTransitionGuards {
 
 		// Recorded before raising, and refused whether or not the entry is
 		// written; an unwritten entry goes to the error log in full.
+		$this->recordPanelRefusal(request: $request, event: $event, independence: $independence);
+
+		throw new GuardFailedException(
+			failedGuards: [],
+			message: $message . $independence['reason']
+		);
+	}//end guardPanel()
+
+	/**
+	 * Record on the request's trail that its panel was refused, and why.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, id: string, current: array<string, mixed>} $request      The stored request.
+	 * @param string $event The refusal event.
+	 * @param array<string, mixed> $independence The independence check's answer.
+	 *
+	 * @return void
+	 */
+	private function recordPanelRefusal(array $request, string $event, array $independence): void {
 		$this->auditTrail->recordRefusal(
 			register: $request['register'],
 			schema: $request['schema'],
@@ -151,12 +166,7 @@ class AdviceTransitionGuards {
 				'reason' => $independence['reason'],
 			],
 		);
-
-		throw new GuardFailedException(
-			failedGuards: [],
-			message: $message . $independence['reason']
-		);
-	}//end guardPanel()
+	}//end recordPanelRefusal()
 
 	/**
 	 * Validate the structured advice content (REQ-BAC-4) and raise the
@@ -180,17 +190,7 @@ class AdviceTransitionGuards {
 		$this->requireAdviceFields(advice: $merged);
 
 		try {
-			return $this->adviceDelegation->raiseAdviceDecision(
-				subjectSchema: 'bacAdviceRequest',
-				subjectId: $request['id'],
-				payload: [
-					'subjectRegister' => $request['register'],
-					'externalReference' => $this->externalReferenceFor(request: $request['current'], requestId: $request['id']),
-					'subjectLabel' => (string)($merged['conclusion'] ?? 'BAC-advies'),
-					'adviceType' => (string)($merged['recommendation'] ?? ''),
-					'question' => (string)($merged['conclusion'] ?? ''),
-				],
-			);
+			return $this->raisedAdviceDecision(request: $request, merged: $merged);
 		} catch (RuntimeException $e) {
 			$this->logger->error(
 				'Dossiq BAC: decidesk advice Decision raise failed — failing closed: '
@@ -199,6 +199,30 @@ class AdviceTransitionGuards {
 			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
 		}//end try
 	}//end issueAdviceDecision()
+
+	/**
+	 * Ask decidesk to raise the advice decision for the request.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, id: string, current: array<string, mixed>} $request The stored request.
+	 * @param array<string, mixed> $merged The request with the caller's patch merged on.
+	 *
+	 * @return string The decidesk Decision reference
+	 *
+	 * @throws RuntimeException When the decision service is unavailable
+	 */
+	private function raisedAdviceDecision(array $request, array $merged): string {
+		return $this->adviceDelegation->raiseAdviceDecision(
+			subjectSchema: 'bacAdviceRequest',
+			subjectId: $request['id'],
+			payload: [
+				'subjectRegister' => $request['register'],
+				'externalReference' => $this->externalReferenceFor(request: $request['current'], requestId: $request['id']),
+				'subjectLabel' => (string)($merged['conclusion'] ?? 'BAC-advies'),
+				'adviceType' => (string)($merged['recommendation'] ?? ''),
+				'question' => (string)($merged['conclusion'] ?? ''),
+			],
+		);
+	}//end raisedAdviceDecision()
 
 	/**
 	 * The structured advice must carry every required field.
