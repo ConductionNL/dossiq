@@ -55,29 +55,56 @@ export async function openNewCaseDialog(context) {
  * @return {Promise<object>} The action to open.
  */
 async function formFromMail(context, action) {
-	// The case type's questions, the form's schema and the case type itself
-	// are read side by side: the dialog's own open reads the schema from the
-	// store and names the case type from the store's copy, so it no longer
-	// waits for the questions first or reads the case type again.
-	const caseType = context?.initialData?.caseType
-	const store = useObjectStore(pinia)
-	const [{ answers, definitions }] = await Promise.all([
-		readMailQuestions(caseType, context?.mail?.values),
-		prefetchFormSchema(store, action),
-		prefetchReferencedObject(store, action.register, 'caseType', caseType),
-	])
+	const { answers, definitions } = await readFormInputs(context, action)
 	const opened = actionFromMail(action, {
 		...(context?.initialData || {}),
 		...answers,
 	})
 	// The questions were read for the case type the form opens on: the
 	// dialog shows them instead of reading them a second time.
-	if (definitions) {
-		opened.preloadedDefinitions = {
-			caseType: { value: caseType, records: definitions },
-		}
-	}
-	return opened
+	return Object.assign(
+		opened,
+		preloadedQuestions(context?.initialData?.caseType, definitions),
+	)
+}
+
+/**
+ * Read the case type's questions, the form's schema and the case type itself side by side.
+ *
+ * The dialog's own open reads the schema from the store and names the case
+ * type from the store's copy, so it no longer waits for the questions first
+ * or reads the case type again.
+ *
+ * @param {{initialData: object, mail: {values: object}}} context What the Mail panel passes.
+ * @param {object} action The New case action.
+ * @return {Promise<{answers: object, definitions: object|undefined}>} What the questions read.
+ */
+async function readFormInputs(context, action) {
+	const caseType = context?.initialData?.caseType
+	const store = useObjectStore(pinia)
+	const [read] = await Promise.all([
+		readMailQuestions(caseType, context?.mail?.values),
+		prefetchFormSchema(store, action),
+		prefetchReferencedObject(store, action.register, 'caseType', caseType),
+	])
+	return read
+}
+
+/**
+ * The part of the action that hands the dialog the questions already read.
+ *
+ * @param {string} caseType The case type the form opens on.
+ * @param {object|undefined} definitions The questions read, when there were any.
+ * @return {object} `{ preloadedDefinitions }`, or nothing when no questions were read.
+ */
+function preloadedQuestions(caseType, definitions) {
+	return definitions
+		? {
+				preloadedDefinitions: {
+					caseType: { value: caseType, records: definitions },
+				},
+			}
+		: {}
 }
 
 /**
