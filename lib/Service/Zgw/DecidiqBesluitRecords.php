@@ -233,14 +233,8 @@ class DecidiqBesluitRecords {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function page(array $filters, int $offset, int $limit): array {
-		$params = array_merge(
-			$this->asDecisionFilters(filters: $filters),
-			[
-				'decisionType' => DecidiqDecisionStore::DECISION_TYPE,
-				'_limit' => max(1, $limit),
-				'_offset' => $offset,
-			]
-		);
+		$paging = ['decisionType' => DecidiqDecisionStore::DECISION_TYPE, '_limit' => max(1, $limit), '_offset' => $offset];
+		$params = array_merge($this->asDecisionFilters(filters: $filters), $paging);
 		$result = $this->search(params: $params);
 
 		$results = [];
@@ -343,19 +337,32 @@ class DecidiqBesluitRecords {
 		$offset  = 0;
 		do {
 			$rows = $this->migratedPage(offset: $offset);
-			foreach ($rows as $decision) {
-				$source = $this->sourceOf(decision: $decision);
-				if ($source !== null) {
-					$sources[] = $source;
-				}
-			}
-
+			$sources = array_merge($sources, $this->sourcesOf(decisions: $rows));
 			$offset += self::SOURCE_PAGE;
 			$full     = (count($rows) === self::SOURCE_PAGE);
 		} while ($full === true);
 
 		return array_values(array_unique($sources));
 	}//end migratedSources()
+
+	/**
+	 * The local UUIDs the migrated decisions of one page came from.
+	 *
+	 * @param array $decisions The decisions of the page
+	 *
+	 * @return array The sources, without the decisions that name none
+	 */
+	private function sourcesOf(array $decisions): array {
+		$sources = [];
+		foreach ($decisions as $decision) {
+			$source = $this->sourceOf(decision: $decision);
+			if ($source !== null) {
+				$sources[] = $source;
+			}
+		}
+
+		return $sources;
+	}//end sourcesOf()
 
 	/**
 	 * One page of the decisions stamped as migrated from the local store.
