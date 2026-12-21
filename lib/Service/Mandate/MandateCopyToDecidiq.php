@@ -109,12 +109,25 @@ class MandateCopyToDecidiq {
 			return ['status' => 'blocked', 'message' => 'Could not read the mandate matrix or decidiq\'s delegations: ' . $e->getMessage()] + $summary;
 		}
 
+		return $this->copiedPairs(rows: $rows, run: ['write' => $write, 'today' => $today], summary: $summary);
+	}//end copy()
+
+	/**
+	 * Copy every pair the rows hold and tally each outcome on the summary.
+	 *
+	 * @param array<string, mixed>              $rows    The matrix rows and decidiq's delegations.
+	 * @param array{write: bool, today: string} $run     Whether to write, and today.
+	 * @param array<string, mixed>              $summary The summary so far.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private function copiedPairs(array $rows, array $run, array $summary): array {
 		foreach ($this->pairs(rows: $rows) as $pair) {
-			$summary = $this->tally(summary: $summary, outcome: $this->copyPair(pair: $pair, rows: $rows, write: $write, today: $today));
+			$summary = $this->tally(summary: $summary, outcome: $this->copyPair(pair: $pair, rows: $rows, write: $run['write'], today: $run['today']));
 		}
 
 		return $summary;
-	}//end copy()
+	}//end copiedPairs()
 
 	/**
 	 * The delegations the local matrix grants today, as decidiq would hold them; null when it cannot be read.
@@ -329,15 +342,7 @@ class MandateCopyToDecidiq {
 	 */
 	private function save(object $objectService, array $delegation): bool {
 		try {
-			$saved = $this->runAsSystemIfAvailable(
-				objectService: $objectService,
-				operation: fn (): ?array => $this->saveObjectAsArray(
-					objectService: $objectService,
-					register: self::TARGET_REGISTER,
-					schema: self::TARGET_SCHEMA,
-					object: $delegation
-				)
-			);
+			$saved = $this->savedAsSystem(objectService: $objectService, delegation: $delegation);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: could not copy a mandate to decidiq', ['key' => $delegation['migratedFromObject'], 'exception' => $e->getMessage()]);
 			return false;
@@ -345,6 +350,26 @@ class MandateCopyToDecidiq {
 
 		return $saved !== null;
 	}//end save()
+
+	/**
+	 * Save the delegation in decidiq's register, as the system where OpenRegister allows it.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService.
+	 * @param array<string, mixed> $delegation    The delegation to save.
+	 *
+	 * @return mixed The saved delegation, or null.
+	 */
+	private function savedAsSystem(object $objectService, array $delegation): mixed {
+		return $this->runAsSystemIfAvailable(
+			objectService: $objectService,
+			operation: fn (): ?array => $this->saveObjectAsArray(
+				objectService: $objectService,
+				register: self::TARGET_REGISTER,
+				schema: self::TARGET_SCHEMA,
+				object: $delegation
+			)
+		);
+	}//end savedAsSystem()
 
 	/**
 	 * Count one outcome into the summary.

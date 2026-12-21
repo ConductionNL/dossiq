@@ -112,17 +112,25 @@ class LocalMandates {
 			return null;
 		}
 
-		return array_map(
-			fn (array $delegation): array => [
-				'allocation'    => (string)($delegation['migratedFromObject'] ?? ''),
-				'acts'          => array_values((array)($delegation['acts'] ?? [])),
-				'ceilingCents'  => $this->ceilingCents(delegation: $delegation),
-				'validTo'       => ($delegation['validTo'] ?? null),
-				'delegateGroup' => null,
-			],
-			$held
-		);
+		return array_map(fn (array $delegation): array => $this->heldEntry(delegation: $delegation), $held);
 	}//end heldBy()
+
+	/**
+	 * One held mandate, in the shape decidiq answers it.
+	 *
+	 * @param array<string, mixed> $delegation The local delegation.
+	 *
+	 * @return array{allocation: string, acts: array<int, mixed>, ceilingCents: mixed, validTo: mixed, delegateGroup: null}
+	 */
+	private function heldEntry(array $delegation): array {
+		return [
+			'allocation'    => (string)($delegation['migratedFromObject'] ?? ''),
+			'acts'          => array_values((array)($delegation['acts'] ?? [])),
+			'ceilingCents'  => $this->ceilingCents(delegation: $delegation),
+			'validTo'       => ($delegation['validTo'] ?? null),
+			'delegateGroup' => null,
+		];
+	}//end heldEntry()
 
 	/**
 	 * The accounts that may perform the act for the amount; null when the matrix cannot be read.
@@ -193,14 +201,26 @@ class LocalMandates {
 			return null;
 		}
 
+		return self::inForce(delegations: $all, today: $today);
+	}//end current()
+
+	/**
+	 * The delegations in force today: started, and not yet ended.
+	 *
+	 * @param array<int, array<string, mixed>> $delegations The local delegations.
+	 * @param string                           $today       Today, Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function inForce(array $delegations, string $today): array {
 		return array_values(
 			array_filter(
-				$all,
+				$delegations,
 				static fn (array $delegation): bool => (string)($delegation['validFrom'] ?? '') <= $today
 					&& (($delegation['validTo'] ?? null) === null || (string)$delegation['validTo'] >= $today)
 			)
 		);
-	}//end current()
+	}//end inForce()
 
 	/**
 	 * Whether the delegation's ceiling covers the amount; no amount or no ceiling always does.

@@ -234,11 +234,7 @@ class DecidiqMandates {
 			return null;
 		}
 
-		if (is_array($rows) === false) {
-			return null;
-		}
-
-		return array_values($rows);
+		return self::listOrNull(answer: $rows);
 	}//end usesOf()
 
 	/**
@@ -291,12 +287,38 @@ class DecidiqMandates {
 			return null;
 		}
 
+		return self::arrayOrNull(answer: $answer);
+	}//end call()
+
+	/**
+	 * The answer when it is an array, null otherwise.
+	 *
+	 * @param mixed $answer What decidiq answered.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private static function arrayOrNull(mixed $answer): ?array {
 		if (is_array($answer) === false) {
 			return null;
 		}
 
 		return $answer;
-	}//end call()
+	}//end arrayOrNull()
+
+	/**
+	 * The answer as a list when it is an array, null otherwise.
+	 *
+	 * @param mixed $answer What decidiq answered.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private static function listOrNull(mixed $answer): ?array {
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		return array_values($answer);
+	}//end listOrNull()
 
 	/**
 	 * A decidiq service, or null when decidiq is not installed.
