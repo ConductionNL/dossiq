@@ -114,15 +114,23 @@ function saveAnonymisedCsv(cases) {
 		return false
 	}
 	saveFile(csv, `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`)
-	showSuccess(
-		n(
-			'dossiq',
-			'Exported %n case anonymised',
-			'Exported %n cases anonymised',
-			cases.length,
-		),
-	)
+	showSuccess(exportedNotice(cases.length))
 	return true
+}
+
+/**
+ * The success notice for an export of some cases.
+ *
+ * @param {number} count How many cases were exported.
+ * @return {string} The notice.
+ */
+function exportedNotice(count) {
+	return n(
+		'dossiq',
+		'Exported %n case anonymised',
+		'Exported %n cases anonymised',
+		count,
+	)
 }
 
 /**

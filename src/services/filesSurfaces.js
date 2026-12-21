@@ -103,11 +103,7 @@ function addStylesheets(parsed, doc) {
  * @return {Array<Promise<Event>>} One promise per added script, settled once it loaded or failed.
  */
 function addScripts(parsed, doc) {
-	const srcs = new Set(
-		[...doc.querySelectorAll('script[src]')].map((script) =>
-			script.getAttribute('src'),
-		),
-	)
+	const srcs = scriptSrcs(doc)
 	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
 	const loads = []
 	for (const script of parsed.querySelectorAll('script[src]')) {
@@ -119,6 +115,20 @@ function addScripts(parsed, doc) {
 		loads.push(appendScript(doc, src, script.getAttribute('type'), nonce))
 	}
 	return loads
+}
+
+/**
+ * The src of every script the page already has.
+ *
+ * @param {Document} doc The page.
+ * @return {Set<string>} The srcs.
+ */
+function scriptSrcs(doc) {
+	return new Set(
+		[...doc.querySelectorAll('script[src]')].map((script) =>
+			script.getAttribute('src'),
+		),
+	)
 }
 
 /**
