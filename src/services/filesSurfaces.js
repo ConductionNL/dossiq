@@ -133,20 +133,6 @@ function addScripts(parsed, doc) {
 }
 
 /**
- * The src of every script the page already has.
- *
- * @param {Document} doc The page.
- * @return {Set<string>} The srcs.
- */
-function scriptSrcs(doc) {
-	return new Set(
-		[...doc.querySelectorAll('script[src]')].map((script) =>
-			script.getAttribute('src'),
-		),
-	)
-}
-
-/**
  * Append one non-async script to the head and wait for it.
  *
  * @param {Document} doc The page to add to.
