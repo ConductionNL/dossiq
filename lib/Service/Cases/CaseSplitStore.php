@@ -40,6 +40,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
 use Throwable;
 
@@ -214,26 +215,69 @@ class CaseSplitStore {
 	private function discardCase(string $caseId): bool {
 		try {
 			[$objectService, $register] = $this->context();
-			$recordSchema = $this->schema(key: 'status_record_schema');
-			$records = $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $register,
-				schema: $recordSchema,
-				filters: ['case' => $caseId],
-			);
-			foreach ($records as $record) {
-				$objectService->deleteObject(
-					new ObjectDeletion(uuid: $this->uuidOf(row: $record), target: new ObjectFindTarget(register: $register, schema: $recordSchema))
-				);
-			}
+			$this->deleteStatusRecords(objectService: $objectService, register: $register, caseId: $caseId);
 
-			return ($objectService->deleteObject(
-				new ObjectDeletion(uuid: $caseId, target: new ObjectFindTarget(register: $register, schema: $this->schema(key: 'case_schema')))
-			) !== false);
+			return ($this->deleteRow(objectService: $objectService, target: ['case_schema', $caseId], register: $register) !== false);
 		} catch (Throwable) {
 			return false;
 		}
 	}//end discardCase()
+
+	/**
+	 * Delete every status record written for a case.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $register      The register.
+	 * @param string $caseId        The case.
+	 *
+	 * @return void
+	 */
+	private function deleteStatusRecords(object $objectService, string $register, string $caseId): void {
+		$schemaKey = 'status_record_schema';
+		$records = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: $schemaKey),
+			filters: ['case' => $caseId],
+		);
+		foreach ($records as $record) {
+			$this->deleteRow(objectService: $objectService, target: [$schemaKey, $this->uuidOf(row: $record)], register: $register);
+		}
+	}//end deleteStatusRecords()
+
+	/**
+	 * Delete one stored row.
+	 *
+	 * @param object                $objectService OpenRegister's object service.
+	 * @param array{0: string, 1: string} $target  The schema key and the uuid of the row.
+	 * @param string                $register      The register.
+	 *
+	 * @return mixed What the object service answered.
+	 */
+	private function deleteRow(object $objectService, array $target, string $register): mixed {
+		[$schemaKey, $uuid] = $target;
+		$where = new ObjectFindTarget(register: $register, schema: $this->schema(key: $schemaKey));
+
+		return $objectService->deleteObject(new ObjectDeletion(uuid: $uuid, target: $where));
+	}//end deleteRow()
+
+	/**
+	 * Save a case row under its own uuid.
+	 *
+	 * @param array<string, mixed> $case The case as stored.
+	 *
+	 * @return void
+	 */
+	private function saveCaseRow(array $case): void {
+		[$objectService, $register] = $this->context();
+		$this->saveObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: 'case_schema'),
+			object: $case,
+			uuid: $this->uuidOf(row: $case),
+		);
+	}//end saveCaseRow()
 
 	/**
 	 * Title a case a failed split opened and could not remove, so a handler finds it.
@@ -247,14 +291,7 @@ class CaseSplitStore {
 	private function markFailedSplit(array $case): bool {
 		$case['title'] = 'Failed split: ' . (string)($case['title'] ?? '');
 		try {
-			[$objectService, $register] = $this->context();
-			$this->saveObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->schema(key: 'case_schema'),
-				object: $case,
-				uuid: $this->uuidOf(row: $case),
-			);
+			$this->saveCaseRow(case: $case);
 
 			return true;
 		} catch (Throwable) {
@@ -280,4 +317,105 @@ class CaseSplitStore {
 			sentence: 'We could not read that case, so it was not split.',
 		);
 	}//end requireCase()
+
+	/**
+	 * The stored rows of one part of a case.
+	 *
+	 * @param array<string, string> $source The part's schema key and the key that names its case.
+	 * @param string                $caseId The case being split.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function rowsOfPart(array $source, string $caseId): array {
+		[$objectService, $register] = $this->context();
+
+		return $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: $source['schema']),
+			filters: [$source['key'] => $caseId, '_limit' => CaseSplitExecutor::PAGE_SIZE],
+		);
+	}//end rowsOfPart()
+
+	/**
+	 * Read one case type.
+	 *
+	 * @param string $caseTypeId The case type's id.
+	 *
+	 * @return array<string, mixed>|null The case type.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function caseType(string $caseTypeId): ?array {
+		[$objectService, $register] = $this->context();
+
+		return $this->findObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: 'case_type_schema'),
+			id: $caseTypeId,
+		);
+	}//end caseType()
+
+	/**
+	 * Save a case row.
+	 *
+	 * @param array<string, string> $payload The case.
+	 *
+	 * @return array<string, mixed>|null The stored case.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function writeCase(array $payload): ?array {
+		[$objectService, $register] = $this->context();
+
+		return $this->saveObjectAsArray(
+			objectService: $objectService,
+			register: $register,
+			schema: $this->schema(key: 'case_schema'),
+			object: $payload,
+		);
+	}//end writeCase()
+
+	/**
+	 * Save one stored row on a schema of the register, updating it when a uuid is given.
+	 *
+	 * @param array<string, mixed> $payload   The row, without its ids.
+	 * @param string               $schemaKey The schema's key.
+	 * @param string|null          $uuid      The row to update, or null to create one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function writeRow(array $payload, string $schemaKey, ?string $uuid=null): void {
+		[$objectService, $register] = $this->context();
+		$objectService->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $this->schema(key: $schemaKey)),
+				uuid: $uuid
+			)
+		);
+	}//end writeRow()
+
+	/**
+	 * The recorded move that enters the original's status on the second case.
+	 *
+	 * @param array<string, mixed> $move   The case being split (`source`) and who split it (`actor`).
+	 * @param string               $status The status the original held.
+	 *
+	 * @return array<string, string> The move.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function statusMove(array $move, string $status): array {
+		$source = $move['source'];
+		$origin = trim((string)($source['identifier'] ?? $this->uuidOf(row: $source)));
+
+		return ['toStatus' => $status, 'label' => 'Split from ' . $origin, 'actor' => (string)$move['actor']];
+	}//end statusMove()
+
 }//end class

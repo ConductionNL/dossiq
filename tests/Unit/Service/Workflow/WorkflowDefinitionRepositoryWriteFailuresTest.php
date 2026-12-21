@@ -41,6 +41,13 @@ class WorkflowDefinitionRepositoryWriteFailuresTest extends TestCase {
 	private array $errors = [];
 
 	/**
+	 * Contexts logged with the error messages, in order.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $contexts = [];
+
+	/**
 	 * A fake ObjectService.
 	 *
 	 * @param mixed $stored What `find()` answers with.
@@ -74,6 +81,10 @@ class WorkflowDefinitionRepositoryWriteFailuresTest extends TestCase {
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
 				$register = $options?->register;
 				$schema = $options?->schema;
+				if ($this->stored instanceof \Throwable) {
+					throw $this->stored;
+				}
+
 				return $this->stored;
 			}
 
@@ -126,8 +137,9 @@ class WorkflowDefinitionRepositoryWriteFailuresTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
-			function (string $message): void {
+			function (string $message, array $context=[]): void {
 				$this->errors[] = $message;
+				$this->contexts[] = $context;
 			}
 		);
 
@@ -252,6 +264,37 @@ class WorkflowDefinitionRepositoryWriteFailuresTest extends TestCase {
 
 		$this->assertSame([], $this->errors);
 	}
+
+	/**
+	 * A read that throws is refused with the row, and the failure, in the log.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingReadIsRefusedWithItsFailure(): void {
+		$objectService = $this->objectService(new \RuntimeException('store down'));
+
+		$saved = $this->repository($objectService)->save(payload: ['isActive' => true], uuid: 'def-1');
+
+		$this->assertNull($saved);
+		$this->assertSame([], $objectService->written);
+		$this->assertSame(['Dossiq: refusing to update a row that cannot be read'], $this->errors);
+		$this->assertSame('def-1', $this->contexts[0]['uuid']);
+		$this->assertSame('store down', $this->contexts[0]['exception']);
+	}//end testAThrowingReadIsRefusedWithItsFailure()
+
+	/**
+	 * A row that merely cannot be coerced is logged without a failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUncoercibleRowIsLoggedWithoutAFailure(): void {
+		$objectService = $this->objectService('not a row');
+
+		$this->repository($objectService)->save(payload: ['isActive' => true], uuid: 'def-1');
+
+		$this->assertSame('def-1', $this->contexts[0]['uuid']);
+		$this->assertArrayNotHasKey('exception', $this->contexts[0]);
+	}//end testAnUncoercibleRowIsLoggedWithoutAFailure()
 
 	/**
 	 * An unreadable case type is not pinned.
