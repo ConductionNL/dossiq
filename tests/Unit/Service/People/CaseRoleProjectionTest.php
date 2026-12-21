@@ -387,8 +387,11 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIncompleteLinkIsIgnored(): void {
-		$this->assertSame(expected: '', actual: $this->projection->project(link: ['contactUid' => 'user:jan']));
-		$this->assertSame(expected: '', actual: $this->projection->project(link: ['objectUuid' => 'case-1']));
+		// The case and the role type exist, so only the missing part stops the write.
+		$this->seed();
+
+		$this->assertSame(expected: '', actual: $this->projection->project(link: ['contactUid' => 'user:jan', 'role' => 'rt-1']));
+		$this->assertSame(expected: '', actual: $this->projection->project(link: ['objectUuid' => 'case-1', 'role' => 'rt-1']));
 		$this->assertFalse(condition: $this->projection->retire(link: []));
 		$this->assertSame(expected: [], actual: $this->objects->saves);
 	}//end testAnIncompleteLinkIsIgnored()
@@ -551,6 +554,8 @@ class CaseRoleProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUuidAndAnEmptyRowFindNothing(): void {
+		// The role type exists, so only the empty case row stops the write.
+		$this->seed();
 		// A case that answers an empty row is not a case.
 		$this->objects->rows['case-1'] = ['@schema' => 'case'];
 
