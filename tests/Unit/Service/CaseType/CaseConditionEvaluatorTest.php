@@ -75,11 +75,12 @@ class CaseConditionEvaluatorTest extends TestCase {
 	 */
 	public function testTheCaseIsReadUnderJsonAndTheAnswerIsABool(): void {
 		// A stand-in for OpenRegister's FlowExpression, declared in this process only.
+		// isTrue() is an instance method there, so it is one here too.
 		eval(
 			'namespace OCA\OpenRegister\Service\Flow;'
 			. 'class FlowExpression {'
 			. ' public static array $calls = [];'
-			. ' public static function isTrue(array $logic, array $data): mixed {'
+			. ' public function isTrue(array $logic, array $data): mixed {'
 			. '  self::$calls[] = [$logic, $data];'
 			. '  return ($data["json"]["bouwkosten"] ?? 0) > 100000 ? 1 : 0;'
 			. ' }'

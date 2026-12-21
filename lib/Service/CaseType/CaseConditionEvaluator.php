@@ -56,6 +56,10 @@ class CaseConditionEvaluator {
 			return null;
 		}
 
-		return (bool)call_user_func([self::EXPRESSIONS, 'isTrue'], $condition, ['json' => $case]);
+		// An instance call: OpenRegister's isTrue() is an instance method, and an
+		// instance call also reaches a static one.
+		$expressions = self::EXPRESSIONS;
+
+		return (bool)(new $expressions())->isTrue($condition, ['json' => $case]);
 	}//end holds()
 }//end class
