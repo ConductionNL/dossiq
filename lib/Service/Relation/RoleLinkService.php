@@ -89,10 +89,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 */
 	#[Override]
 	public function rolesFor(string $caseId): array {
-		$location = new RoleLinkRegister(
-			objectService: $this->reads()->objectService(),
-			register: $this->settingsService->getConfigValue(key: 'register'),
-		);
+		$location = $this->registerLocation();
 		$roles    = $this->definitionsFor(location: $location, caseId: $caseId);
 
 		$answer  = [];
@@ -178,10 +175,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @throws RuntimeException When the register cannot be reached or a write is refused.
 	 */
 	private function linkAs(RoleLinkRequest $request, string $role): array {
-		$location = new RoleLinkRegister(
-			objectService: $this->reads()->objectService(),
-			register: $this->settingsService->getConfigValue(key: 'register'),
-		);
+		$location = $this->registerLocation();
 		$roles    = $this->definitionsFor(location: $location, caseId: $request->caseId);
 		if (isset($roles[$role]) === false) {
 			throw new InvalidArgumentException("This case type declares no relation role '$role'.");
@@ -266,17 +260,11 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resolveLinkedCase(RoleLinkScope $scope, string $targetId): string {
-		$location = $scope->location;
 		$definition = $scope->definition;
-		$schemaKey = 'case_schema';
-		if ($definition->target === RoleLinkDefinition::TARGET_OBJECT) {
-			$schemaKey = $definition->targetSchema;
-		}
-
-		$target = $this->findObjectAsArray(
-			objectService: $location->objectService,
-			register: $location->register,
-			schema: $this->reads()->schemaKey(key: $schemaKey),
+		$target     = $this->findObjectAsArray(
+			objectService: $scope->location->objectService,
+			register: $scope->location->register,
+			schema: $this->reads()->schemaKey(key: $this->targetSchemaKey(definition: $definition)),
 			id: $targetId
 		);
 		if ($target === null) {
@@ -410,13 +398,52 @@ class RoleLinkService implements RoleLinkServiceInterface {
 			) !== [];
 		}
 
+		return $this->hasRelationOfNature(caseId: $caseId, nature: $definition->natureRelationship);
+	}//end isLinked()
+
+	/**
+	 * Where the register's objects are read and written.
+	 *
+	 * @return RoleLinkRegister The object service and the configured register.
+	 */
+	private function registerLocation(): RoleLinkRegister {
+		return new RoleLinkRegister(
+			objectService: $this->reads()->objectService(),
+			register: $this->settingsService->getConfigValue(key: 'register'),
+		);
+	}//end registerLocation()
+
+	/**
+	 * The settings key of the schema a role's target is read from.
+	 *
+	 * @param RoleLinkDefinition $definition The role.
+	 *
+	 * @return string The settings key.
+	 */
+	private function targetSchemaKey(RoleLinkDefinition $definition): string {
+		if ($definition->target === RoleLinkDefinition::TARGET_OBJECT) {
+			return $definition->targetSchema;
+		}
+
+		return 'case_schema';
+	}//end targetSchemaKey()
+
+	/**
+	 * Whether the case has a relation of this nature.
+	 *
+	 * @param string $caseId The case.
+	 * @param string $nature The relation nature.
+	 *
+	 * @return bool True when one exists.
+	 */
+	private function hasRelationOfNature(string $caseId, string $nature): bool {
 		foreach ($this->relations->listRelations(caseId: $caseId) as $relation) {
-			if (($relation['aardRelatie'] ?? '') === $definition->natureRelationship) {
+			if (($relation['aardRelatie'] ?? '') === $nature) {
 				return true;
 			}
 		}
 
 		return false;
-	}//end isLinked()
+	}//end hasRelationOfNature()
 
 }//end class
