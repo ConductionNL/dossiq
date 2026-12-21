@@ -161,10 +161,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		$moment = $this->moment(candidate: $move->movedAt);
 		$previous = $this->openHoldingFor(caseId: $caseId);
 		$sequence = $this->sequenceAfter(previous: $previous);
-		$writeScope = self::SCOPE_SCOPED;
-		if ($move->pastWriteRules === true) {
-			$writeScope = self::SCOPE_UNSCOPED;
-		}
+		$writeScope = $this->scopeOf(move: $move);
 
 		$opened = $this->write(holding: $move->openHolding(from: $moment, sequence: $sequence), uuid: null, writeScope: $writeScope);
 
@@ -176,6 +173,40 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 
 		return $opened;
 	}//end moveCase()
+
+	/**
+	 * Whether a move writes past the caller's write rules.
+	 *
+	 * @param CustodyMove $move The change of hands.
+	 *
+	 * @return string SCOPE_UNSCOPED or SCOPE_SCOPED.
+	 */
+	private function scopeOf(CustodyMove $move): string {
+		if ($move->pastWriteRules === true) {
+			return self::SCOPE_UNSCOPED;
+		}
+
+		return self::SCOPE_SCOPED;
+	}//end scopeOf()
+
+	/**
+	 * A holding as it is when it is closed.
+	 *
+	 * A case registered without a team opened a holding with no unit, read back
+	 * as null; the close writes it as the empty unit it is, not as a null.
+	 *
+	 * @param array<string, mixed> $holding  The holding as it was read.
+	 * @param string               $closedAt The closing moment in ISO 8601.
+	 *
+	 * @return array<string, mixed> The closed holding.
+	 */
+	private function closedHolding(array $holding, string $closedAt): array {
+		$holding['until'] = $closedAt;
+		$holding['open'] = false;
+		$holding['organisationUnit'] = trim((string)($holding['organisationUnit'] ?? ''));
+
+		return $holding;
+	}//end closedHolding()
 
 	/**
 	 * The trimmed case id of a move, refusing a move that names no case.
@@ -370,12 +401,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			failure: 'Dossiq custody: the chain could not be read',
 		);
 
-		usort(
-			$rows,
-			static function (array $left, array $right): int {
-				return ((int)($left['sequence'] ?? 0) <=> (int)($right['sequence'] ?? 0));
-			},
-		);
+		usort($rows, static fn (array $left, array $right): int => ((int)($left['sequence'] ?? 0) <=> (int)($right['sequence'] ?? 0)));
 
 		return $rows;
 	}//end holdings()
@@ -392,19 +418,12 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	private function close(array $holding, string $closedAt, string $writeScope = self::SCOPE_SCOPED): void {
 		$uuid = trim((string)($holding['id'] ?? ($holding['uuid'] ?? '')));
 		if ($uuid === '') {
-			$this->logger->error(
-				'Dossiq custody: a holding without an id could not be closed',
-				['caseId' => ($holding['caseId'] ?? '')],
-			);
+			$this->logger->error('Dossiq custody: a holding without an id could not be closed', ['caseId' => ($holding['caseId'] ?? '')]);
 
 			return;
 		}
 
-		$holding['until'] = $closedAt;
-		$holding['open'] = false;
-		// A case registered without a team opened a holding with no unit, read back
-		// as null; the close writes it as the empty unit it is, not as a null.
-		$holding['organisationUnit'] = trim((string)($holding['organisationUnit'] ?? ''));
+		$holding = $this->closedHolding(holding: $holding, closedAt: $closedAt);
 
 		try {
 			$this->write(holding: $holding, uuid: $uuid, writeScope: $writeScope);
@@ -412,10 +431,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			// The next holding is already open, so the case is held by
 			// somebody. Two open holdings is the recoverable half of the pair;
 			// see the note on move().
-			$this->logger->error(
-				'Dossiq custody: the previous holding stayed open',
-				['caseId' => ($holding['caseId'] ?? ''), 'holding' => $uuid],
-			);
+			$this->logger->error('Dossiq custody: the previous holding stayed open', ['caseId' => ($holding['caseId'] ?? ''), 'holding' => $uuid]);
 		}
 	}//end close()
 
@@ -460,16 +476,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 
 		return $this->stored(
 			holding: $holding,
-			save: function (array $clean): ?array {
-				[$objectService, $register] = $this->dossierRegister()->context();
-
-				return $this->saveObjectAsArrayUnscoped(
-					objectService: $objectService,
-					register: $register,
-					schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
-					object: $clean,
-				);
-			}
+			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: null, writeScope: self::SCOPE_UNSCOPED)
 		);
 	}//end writeOpening()
 
@@ -513,23 +520,13 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	private function saveHolding(array $holding, ?string $uuid, string $writeScope = self::SCOPE_SCOPED): ?array {
 		[$objectService, $register] = $this->dossierRegister()->context();
 
+		$schema = $this->dossierRegister()->schema(key: 'case_custody_schema');
+		$arguments = ['objectService' => $objectService, 'register' => $register, 'schema' => $schema, 'object' => $holding, 'uuid' => $uuid];
 		if ($writeScope === self::SCOPE_UNSCOPED) {
-			return $this->saveObjectAsArrayUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
-				object: $holding,
-				uuid: $uuid,
-			);
+			return $this->saveObjectAsArrayUnscoped(...$arguments);
 		}
 
-		return $this->saveObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
-			object: $holding,
-			uuid: $uuid,
-		);
+		return $this->saveObjectAsArray(...$arguments);
 	}//end saveHolding()
 
 	/**
