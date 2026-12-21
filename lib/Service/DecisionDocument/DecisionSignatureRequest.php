@@ -98,8 +98,8 @@ class DecisionSignatureRequest {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$this->assertRequestable(decisionId: $decisionId, decision: $decision);
 
-		$answer = $this->askForSignature(decisionId: $decisionId, decision: $decision, signatory: $signatory);
-		$decision['signing'] = $this->requestedState(answer: $answer, tspProvider: $tspProvider, signatory: $signatory);
+		$answer = $this->askForSignature(decision: $decision, ids: ['decisionId' => $decisionId, 'signatory' => $signatory]);
+		$decision['signing'] = $this->requestedState(answer: $answer, signer: ['tspProvider' => $tspProvider, 'signatory' => $signatory]);
 
 		return $this->repository->save(decision: $decision);
 	}//end request()
@@ -135,9 +135,8 @@ class DecisionSignatureRequest {
 	/**
 	 * Ask filinq to put the decision's document up for signing.
 	 *
-	 * @param string               $decisionId The decision.
-	 * @param array<string, mixed> $decision   The stored decision.
-	 * @param string               $signatory  The user who signs.
+	 * @param array<string, mixed>                    $decision The stored decision.
+	 * @param array{decisionId: string, signatory: string} $ids     The decision and the user who signs.
 	 *
 	 * @return array<string, mixed> filinq's answer, always a taken request.
 	 *
@@ -145,7 +144,8 @@ class DecisionSignatureRequest {
 	 *
 	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
-	private function askForSignature(string $decisionId, array $decision, string $signatory): array {
+	private function askForSignature(array $decision, array $ids): array {
+		['decisionId' => $decisionId, 'signatory' => $signatory] = $ids;
 		$answer = $this->signingRequester->request(
 			subjectId: $decisionId,
 			subjectLabel: (string)($decision['reference'] ?? $decisionId),
@@ -162,15 +162,15 @@ class DecisionSignatureRequest {
 	/**
 	 * The signing state a taken request leaves on the decision.
 	 *
-	 * @param array<string, mixed> $answer      filinq's answer.
-	 * @param string               $tspProvider The trust service provider.
-	 * @param string               $signatory   The user who signs.
+	 * @param array<string, mixed>                          $answer filinq's answer.
+	 * @param array{tspProvider: string, signatory: string} $signer The trust service provider and the user who signs.
 	 *
 	 * @return array<string, string> The signing state.
 	 *
 	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
-	private function requestedState(array $answer, string $tspProvider, string $signatory): array {
+	private function requestedState(array $answer, array $signer): array {
+		['tspProvider' => $tspProvider, 'signatory' => $signatory] = $signer;
 		return [
 			'state' => self::REQUESTED,
 			'requestId' => $answer['requestId'],

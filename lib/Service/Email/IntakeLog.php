@@ -169,19 +169,19 @@ class IntakeLog implements IntakeLogInterface {
 			return '';
 		}
 
-		return $this->storeMessage(message: $message, placed: $placed, target: $target);
+		return $this->storeMessage(message: $message, where: ['placed' => $placed, 'target' => $target]);
 	}//end recordMessage()
 
 	/**
 	 * Store the entry of a processed message and note it on the case's timeline.
 	 *
 	 * @param InboundMessage       $message The message.
-	 * @param array<string, mixed> $placed  What became of it.
-	 * @param array<string, mixed> $target  Where the log is stored.
+	 * @param array{placed: array<string, mixed>, target: array<string, mixed>} $where What became of it and where the log is stored.
 	 *
 	 * @return string The entry id, or '' when nothing was stored.
 	 */
-	private function storeMessage(InboundMessage $message, array $placed, array $target): string {
+	private function storeMessage(InboundMessage $message, array $where): string {
+		['placed' => $placed, 'target' => $target] = $where;
 		$entryId = $this->saveEntry(
 			write: $target + ['object' => $this->entryPayload(message: $message, placed: $placed)],
 			failure: ['Dossiq: writing an intake log entry failed', ['messageId' => $message->messageId]]
