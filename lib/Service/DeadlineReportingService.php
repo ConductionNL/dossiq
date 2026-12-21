@@ -256,22 +256,22 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 			return [];
 		}
 
-		return [$this->quarterRow(period: $period, met: $met, decided: $decided)];
+		return [$this->quarterRow(period: $period, counts: ['met' => $met, 'decided' => $decided])];
 	}//end quarterSummary()
 
 	/**
 	 * The quarter's summary row: decided terms, those within term, and the share.
 	 *
-	 * @param string $period  The quarter, YYYY-Qn.
-	 * @param int    $met     The decided terms met.
-	 * @param int    $decided The decided terms, more than zero.
+	 * @param string           $period The quarter, YYYY-Qn.
+	 * @param array<string, int> $counts The `met` decided terms and the `decided` terms, more than zero.
 	 *
 	 * @return array<string, int|string> The row.
 	 *
 	 * @spec openspec/specs/termijnen-week-and-footnote/spec.md#requirement-the-quarterly-report-summarises-the-decided-terms
 	 */
-	private function quarterRow(string $period, int $met, int $decided): array {
+	private function quarterRow(string $period, array $counts): array {
 		[$year, $quarter] = explode('-Q', $period);
+		['met' => $met, 'decided' => $decided] = $counts;
 		return [
 			'period' => $period,
 			'quarter' => (int)$quarter,
@@ -370,7 +370,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 				continue;
 			}
 
-			self::addAccrual(byInstance: $byInstance, instance: $instance, row: $row);
+			self::addAccrual(byInstance: $byInstance, row: $row);
 		}
 
 		return $byInstance;
@@ -380,14 +380,14 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * Add one accruing amount to its instance: the notice it started from and its cents.
 	 *
 	 * @param array<string, array{notices: array<string, true>, cents: int}> $byInstance Per instance id, by reference.
-	 * @param string                                                          $instance   The instance id.
-	 * @param array<string, mixed>                                            $row        The accruing amount.
+	 * @param array<string, mixed>                                            $row        The accruing amount, naming its `deadlineInstance`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
-	private static function addAccrual(array &$byInstance, string $instance, array $row): void {
+	private static function addAccrual(array &$byInstance, array $row): void {
+		$instance = (string)($row['deadlineInstance'] ?? '');
 		$byInstance[$instance] ??= ['notices' => [], 'cents' => 0];
 		$notice = (string)($row['noticeOfDefault'] ?? '');
 		if ($notice !== '') {
