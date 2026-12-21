@@ -143,6 +143,7 @@ Case type SHALL have the first row to itself, and Title and Requester SHALL shar
 A property definition a shipped case type declares as `object` or `json` SHALL NOT be asked on the New case form: it SHALL carry `hideOnCreate` and SHALL NOT be required there, so no handler is asked to type JSON (dossiq#5328). The social domain case types ask the special categories through the case's own `gdprClassification` and refuse a case without them (`requiresSpecialCategory`).
 
 #### Scenario: Case type stands alone on the first row
+@e2e exclude a form declaration read; covered by tests/vitest/newCaseFormRows.spec.js ('gives Case type the first row to itself', 'puts Title on the left and Requester on the right of the second row') (vitest)
 
 - **GIVEN** a handler opens the New case dialog
 - **THEN** Case type SHALL be the only field on the first row

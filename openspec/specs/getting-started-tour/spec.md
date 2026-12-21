@@ -37,6 +37,7 @@ instance does not hold, SHALL name a page the way the page names itself, and
 SHALL describe the list it points at as that list describes itself.
 
 #### Scenario: The case types step names no count
+@e2e exclude a text property of the tour declaration; covered by tests/vitest/tourTellsTheTruth.spec.js ('states no count of case types in the case types step') (vitest)
 - **WHEN** the tour reaches the case types step
 - **THEN** its text names no number of case types
 

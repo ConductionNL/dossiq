@@ -11,6 +11,7 @@ The Cases page SHALL name the `waitingOnApplicant` filter "Status: wacht op inwo
 "Behandelaar" for a Dutch reader, on the Active line, under a saved view and in the edit dialog's criteria.
 
 #### Scenario: Wacht op inwoner
+@e2e exclude a label declaration read; covered by tests/vitest/filterLabelsChips.spec.js ('reads Status: wacht op inwoner for waitingOnApplicant') (vitest)
 - GIVEN the saved view "Wacht op inwoner" (waitingOnApplicant true)
 - THEN its criteria read "Status wacht op inwoner"
 

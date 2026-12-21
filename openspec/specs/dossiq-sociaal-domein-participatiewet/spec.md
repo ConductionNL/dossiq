@@ -215,6 +215,7 @@ or the view when no case carries it or the lookup fails.
 - **THEN** the case page of `case-9` SHALL open
 
 #### Scenario: The old list address opens the view
+@e2e exclude a router redirect; covered by tests/vitest/reIntegrationAddresses.spec.js ('opens the re-integration view for the old list') (vitest)
 - **WHEN** a user opens `/settings/re-integratietrajecten`
 - **THEN** the Cases list SHALL open on the view `re-integration-pathways`
 
