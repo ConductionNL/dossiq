@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
+use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\Dossiq\Service\Transitions\ActingUser;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
@@ -84,11 +85,12 @@ class FreeFormMoveRefusalTest extends TestCase {
 	/**
 	 * Build the move over doubles; OpenRegister refuses every move off the edges.
 	 *
-	 * @param bool $removeFails Whether removing the written result fails.
+	 * @param bool               $removeFails Whether removing the written result fails.
+	 * @param CaseMoveNotes|null $notes       The notes the move is handed to the listener through.
 	 *
 	 * @return FreeFormMove
 	 */
-	private function move(bool $removeFails = false): FreeFormMove {
+	private function move(bool $removeFails = false, ?CaseMoveNotes $notes = null): FreeFormMove {
 		$authorizer = $this->createMock(originalClassName: TransitionAuthorizer::class);
 		$authorizer->method('isAdmin')->willReturn(true);
 
@@ -143,6 +145,7 @@ class FreeFormMoveRefusalTest extends TestCase {
 			moves: $moves,
 			actingUser: $actingUser,
 			logger: $logger,
+			notes: $notes,
 			results: $results,
 		);
 	}//end move()
@@ -184,6 +187,31 @@ class FreeFormMoveRefusalTest extends TestCase {
 		self::assertSame(expected: 'van de listener', actual: $restored['note']);
 		self::assertSame(expected: ['result-9'], actual: $this->removed);
 	}//end testARefusedCloseIsPutBack()
+
+	/**
+	 * The listener is handed the move as recorded: from the case's status, to the target, by the administrator.
+	 *
+	 * @return void
+	 */
+	public function testTheListenerIsHandedTheMoveFromTheCasesStatus(): void {
+		$kept  = [];
+		$notes = $this->createMock(originalClassName: CaseMoveNotes::class);
+		$notes->method('keepMove')->willReturnCallback(
+			static function (string $caseId, array $move) use (&$kept): void {
+				$kept[] = [$caseId, $move];
+			}
+		);
+
+		$this->refusedClose(move: $this->move(notes: $notes));
+
+		self::assertCount(expectedCount: 1, haystack: $kept);
+		[$caseId, $move] = $kept[0];
+		self::assertSame(expected: 'case-1', actual: $caseId);
+		self::assertSame(expected: 'st-open', actual: $move['fromStatus']);
+		self::assertSame(expected: 'st-closed', actual: $move['toStatus']);
+		self::assertSame(expected: 'admin', actual: $move['actor']);
+		self::assertNull(actual: $move['comment']);
+	}//end testTheListenerIsHandedTheMoveFromTheCasesStatus()
 
 	/**
 	 * A result that cannot be removed is logged, and the caller still hears the refusal.
