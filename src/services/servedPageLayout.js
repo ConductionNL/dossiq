@@ -253,19 +253,25 @@ export function applyServedWidgets(config, layout, tabsWidget) {
 	return {
 		...config,
 		widgets: widgets.map((widget) =>
-			added.has(widget)
-				? {
-						...widget,
-						content: {
-							...widget.content,
-							sections: [
-								...widget.content.sections,
-								...added.get(widget),
-							],
-						},
-					}
-				: widget,
+			added.has(widget) ? withSections(widget, added.get(widget)) : widget,
 		),
+	}
+}
+
+/**
+ * A `sections` body widget with more sections appended.
+ *
+ * @param {object} widget The body widget.
+ * @param {object[]} sections The sections to append.
+ * @return {object} The widget with its sections extended.
+ */
+function withSections(widget, sections) {
+	return {
+		...widget,
+		content: {
+			...widget.content,
+			sections: [...widget.content.sections, ...sections],
+		},
 	}
 }
 

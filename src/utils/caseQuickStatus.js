@@ -106,10 +106,18 @@ function quickStatusChoice(transition, statusId) {
 		allowed,
 		reason: allowed ? '' : blockedReason(transition),
 		closesCase: transition.closesCase === true,
-		resultTypes: Array.isArray(transition.resultTypes)
-			? transition.resultTypes
-			: [],
+		resultTypes: resultTypesOf(transition),
 	}
+}
+
+/**
+ * The result types a transition can end the case with.
+ *
+ * @param {object} transition The transition.
+ * @return {Array<object>} The result types, none when it names none.
+ */
+function resultTypesOf(transition) {
+	return Array.isArray(transition.resultTypes) ? transition.resultTypes : []
 }
 
 /**
