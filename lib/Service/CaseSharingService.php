@@ -525,13 +525,13 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	#[Override]
 	public function getCaseIdForShare(string $shareId): ?string {
 		$store = $this->configuredStore();
-		if ($store === null) {
-			return null;
-		}
-
 		try {
-			$shareData = $store->read(shareId: $shareId);
-			return isset($shareData['caseId']) === true ? (string)$shareData['caseId'] : null;
+			$shareData = ($store?->read(shareId: $shareId) ?? []);
+			if (isset($shareData['caseId']) === true) {
+				return (string)$shareData['caseId'];
+			}
+
+			return null;
 		} catch (\Throwable $e) {
 			$this->logger->debug('CaseSharingService: getCaseIdForShare failed', ['shareId' => $shareId, 'exception' => $e->getMessage()]);
 			return null;

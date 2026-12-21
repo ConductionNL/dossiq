@@ -193,49 +193,27 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		return match ($name) {
 			'sla' => $this->slaBlock(context: $context),
 			'distribution' => $this->distributionBlock(context: $context),
-			'trend' => $this->trendBlock(context: $context),
+			'trend' => [
+				'trend' => $this->steps->calculator->monthlyTrend(
+					completed: $context['completed'],
+					types: $context['types'],
+					months: $context['months'],
+					today: $context['today'],
+				),
+			],
 			'throughput' => ['throughput' => $this->steps->calculator->weeklyThroughput(completed: $context['inPeriod'])],
-			'atRisk' => $this->atRiskBlock(context: $context),
+			'atRisk' => ['atRisk' => $this->labelAtRisk(rows: $this->steps->rows->atRisk(
+				open: $context['open'],
+				types: $context['types'],
+				threshold: $context['threshold'],
+				today: $context['today'],
+			))],
 			default => ['breakdown' => $this->labelBreakdown(rows: $this->steps->rows->performance(
 				completed: $context['inPeriod'],
 				types: $context['types'],
 			))],
 		};
 	}//end block()
-
-	/**
-	 * The trend block: completed cases per month over the period's months.
-	 *
-	 * @param array<string, mixed> $context The shared report context.
-	 *
-	 * @return array<string, mixed> `{trend}`.
-	 */
-	private function trendBlock(array $context): array {
-		return [
-			'trend' => $this->steps->calculator->monthlyTrend(
-				completed: $context['completed'],
-				types: $context['types'],
-				months: $context['months'],
-				today: $context['today'],
-			),
-		];
-	}//end trendBlock()
-
-	/**
-	 * The at-risk block: open cases near or past their target, labelled.
-	 *
-	 * @param array<string, mixed> $context The shared report context.
-	 *
-	 * @return array<string, mixed> `{atRisk}`.
-	 */
-	private function atRiskBlock(array $context): array {
-		return ['atRisk' => $this->labelAtRisk(rows: $this->steps->rows->atRisk(
-			open: $context['open'],
-			types: $context['types'],
-			threshold: $context['threshold'],
-			today: $context['today'],
-		))];
-	}//end atRiskBlock()
 
 	/**
 	 * The compliance block: per-type rows that hold a completed record.
@@ -259,15 +237,16 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 */
 	private function distributionBlock(array $context): array {
 		$histogram = $this->steps->calculator->distribution(completed: $context['inPeriod'], types: $context['types']);
-		$bins      = (array_sum(array_column($histogram['bins'], 'count')) === 0) ? [] : $histogram['bins'];
+		$bins      = $histogram['bins'];
+		if (array_sum(array_column($bins, 'count')) === 0) {
+			$bins = [];
+		}
 
 		$target = null;
-		if ($histogram['slaTargetDays'] !== null) {
-			$target = [
-				'days'  => $histogram['slaTargetDays'],
-				'bin'   => $histogram['targetBin'],
-				'label' => str_replace('{days}', (string)$histogram['slaTargetDays'], $this->l10n->t('SLA Target: {days}d')),
-			];
+		$days   = $histogram['slaTargetDays'];
+		if ($days !== null) {
+			$label  = str_replace('{days}', (string)$days, $this->l10n->t('SLA Target: {days}d'));
+			$target = ['days' => $days, 'bin' => $histogram['targetBin'], 'label' => $label];
 		}
 
 		return ['distribution' => $bins, 'distributionTarget' => $target];

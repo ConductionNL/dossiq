@@ -328,29 +328,14 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 
 		return array_filter(
 			$rows,
-			static fn (array $row, int $index): bool => self::unitOf(row: $row, type: ($types[$index] ?? [])) === $department,
+			static function (array $row, int $index) use ($department, $types): bool {
+				// The row's own department, else its case type's.
+				$units = array_filter([(string)($row['department'] ?? ''), (string)($types[$index]['department'] ?? '')], 'strlen');
+				return (array_values($units)[0] ?? '') === $department;
+			},
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end inDepartment()
-
-	/**
-	 * The department a term instance belongs to: its own, else its case type's.
-	 *
-	 * @param array<string, mixed> $row  The deadline instance.
-	 * @param array<string, mixed> $type The resolved case type of the row.
-	 *
-	 * @return string The department, or ''.
-	 *
-	 * @spec openspec/specs/termijn-reporting/spec.md
-	 */
-	private static function unitOf(array $row, array $type): string {
-		$unit = (string)($row['department'] ?? '');
-		if ($unit === '') {
-			$unit = (string)($type['department'] ?? '');
-		}
-
-		return $unit;
-	}//end unitOf()
 
 	/**
 	 * A per-case-type tally with nothing counted yet.

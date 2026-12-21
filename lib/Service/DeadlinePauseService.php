@@ -343,30 +343,21 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		}
 
 		return array_map(
-			static fn (array $reason): array => self::offeredReason(reason: $reason),
+			static function (array $reason): array {
+				$offered = [
+					'key' => (string)$reason['key'],
+					'name' => (string)$reason['name'],
+					'legalBasis' => (string)$reason['legalBasis'],
+				];
+				if (is_int($reason['defaultDays'] ?? null) === true) {
+					$offered['defaultDays'] = $reason['defaultDays'];
+				}
+
+				return $offered;
+			},
 			$this->reasons->forCase(caseId: $caseId)
 		);
 	}//end offeredReasons()
-
-	/**
-	 * One declared pause reason as the dialog offers it.
-	 *
-	 * @param array<string, mixed> $reason The declared reason.
-	 *
-	 * @return array<string, mixed> Key, name, legal basis and, when declared, the default days.
-	 */
-	private static function offeredReason(array $reason): array {
-		$offered = [
-			'key' => (string)$reason['key'],
-			'name' => (string)$reason['name'],
-			'legalBasis' => (string)$reason['legalBasis'],
-		];
-		if (is_int($reason['defaultDays'] ?? null) === true) {
-			$offered['defaultDays'] = $reason['defaultDays'];
-		}
-
-		return $offered;
-	}//end offeredReason()
 
 	/**
 	 * The rationale a suspension from the case page is registered with.
@@ -457,20 +448,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			);
 		}
 
-		self::assertWithinMaximum(maximum: (int)$declared['maxSuspensionDays'], durationDays: $durationDays);
-	}//end assertSuspensionAllowed()
-
-	/**
-	 * Refuse a suspension longer than the case type's declared maximum (0: none).
-	 *
-	 * @param int $maximum      The declared maximum in days.
-	 * @param int $durationDays The asked duration.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When the duration exceeds the maximum.
-	 */
-	private static function assertWithinMaximum(int $maximum, int $durationDays): void {
+		$maximum = (int)$declared['maxSuspensionDays'];
 		if ($maximum > 0 && $durationDays > $maximum) {
 			throw new RefusedException(
 				rule: 'suspension-beyond-declared-maximum',
@@ -479,7 +457,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 				status: RefusedException::STATUS_UNPROCESSABLE,
 			);
 		}
-	}//end assertWithinMaximum()
+	}//end assertSuspensionAllowed()
 
 	/**
 	 * The declared reason this pause is registered under.
@@ -519,24 +497,13 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			}
 		}//end foreach
 
-		throw self::undeclaredReason(wanted: $wanted);
-	}//end resolveReason()
-
-	/**
-	 * The refusal for a pause reason the case type does not declare.
-	 *
-	 * @param string $wanted The reason key asked for.
-	 *
-	 * @return RefusedException The refusal to throw.
-	 */
-	private static function undeclaredReason(string $wanted): RefusedException {
-		return new RefusedException(
+		throw new RefusedException(
 			rule: 'pause-reason-not-declared',
 			sentence: 'This case type does not have a pause reason called ' . $wanted
 				. '. Pick one of the reasons it declares.',
 			status: RefusedException::STATUS_UNPROCESSABLE,
 		);
-	}//end undeclaredReason()
+	}//end resolveReason()
 
 	/**
 	 * The rung offsets the reminders for this pause fire on.
