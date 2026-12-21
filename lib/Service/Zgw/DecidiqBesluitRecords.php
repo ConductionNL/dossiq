@@ -412,10 +412,8 @@ class DecidiqBesluitRecords {
 			return null;
 		}
 
-		$found = $this->objects()->find(
-			$uuid,
-			new ObjectFindOptions(register: self::REGISTER, schema: $this->schemaId())
-		);
+		$options = new ObjectFindOptions(register: self::REGISTER, schema: $this->schemaId());
+		$found = $this->objects()->find($uuid, $options);
 		if ($found === null) {
 			return null;
 		}
