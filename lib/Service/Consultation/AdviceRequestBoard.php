@@ -90,34 +90,38 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 		$today  = (new DateTimeImmutable('today'))->format('Y-m-d');
 		$answer = self::teamFigures(waiting: $waiting, teams: $this->teams->teamsOf(user: $user), today: $today);
 
-		$answer['coordinator']   = $coordinator;
-		$answer['bodies']        = [];
-		$answer['bottlenecks']   = [];
-		$answer['hasBottleneck'] = false;
+		$answer['coordinator'] = $coordinator;
+		$figures = ['bodies' => [], 'bottlenecks' => [], 'hasBottleneck' => false];
 		if ($coordinator === true) {
-			$days   = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
-			$twice  = ($this->tasks?->recent(days: 2 * $days) ?? $this->repository->getRecentConsultations(days: 2 * $days));
-			$since  = (new DateTimeImmutable($today))->modify('-' . $days . ' days')->format('Y-m-d');
-			$recent = array_values(
-				array_filter($twice, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) >= $since)
-			);
+			$figures = $this->coordinatorFigures(waiting: $waiting, today: $today);
+		}
 
-			$answer['bodies']        = self::bodyFigures(
-				report: $this->terms->bottlenecks(consultations: $recent),
-				recent: $recent,
-				today: $today
-			);
-			$answer['bottlenecks']   = self::bottleneckSignals(
-				bodies: $answer['bodies'],
-				waiting: $waiting,
-				requests: $twice,
-				window: ['today' => $today, 'since' => $since]
-			);
-			$answer['hasBottleneck'] = ($answer['bottlenecks'] !== []);
-		}//end if
-
-		return $answer;
+		return ($answer + $figures);
 	}//end board()
+
+	/**
+	 * The coordinator's per-body figures and bottleneck signals over the bottleneck window.
+	 *
+	 * @param array<int, array<string, mixed>> $waiting The waiting requests the reader may read.
+	 * @param string                           $today   Today as Y-m-d.
+	 *
+	 * @return array<string, mixed> `bodies`, `bottlenecks` and `hasBottleneck`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
+	 */
+	private function coordinatorFigures(array $waiting, string $today): array {
+		$days   = ConsultationTerms::BOTTLENECK_WINDOW_DAYS;
+		$twice  = ($this->tasks?->recent(days: 2 * $days) ?? $this->repository->getRecentConsultations(days: 2 * $days));
+		$since  = (new DateTimeImmutable($today))->modify('-' . $days . ' days')->format('Y-m-d');
+		$recent = array_values(
+			array_filter($twice, static fn (array $request): bool => substr((string)($request['createdAt'] ?? ''), 0, 10) >= $since)
+		);
+
+		$bodies      = self::bodyFigures(report: $this->terms->bottlenecks(consultations: $recent), recent: $recent, today: $today);
+		$bottlenecks = self::bottleneckSignals(bodies: $bodies, waiting: $waiting, requests: $twice, window: ['today' => $today, 'since' => $since]);
+
+		return ['bodies' => $bodies, 'bottlenecks' => $bottlenecks, 'hasBottleneck' => ($bottlenecks !== [])];
+	}//end coordinatorFigures()
 
 	/**
 	 * The department advice inbox: one page of the reader's teams' open advice requests.
@@ -210,12 +214,8 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
 	 */
 	public static function teamRows(array $waiting, array $teams, string $today): array {
-		$groupIds = [];
-		$names    = [];
-		foreach ($teams as $team) {
-			$groupIds = array_merge($groupIds, [$team['groupId']], ($team['groupIds'] ?? []));
-			$names[]  = mb_strtolower(trim($team['name']));
-		}
+		$groupIds = array_merge(...array_map(static fn (array $team): array => array_merge([$team['groupId']], ($team['groupIds'] ?? [])), $teams));
+		$names    = array_map(static fn (array $team): string => mb_strtolower(trim($team['name'])), $teams);
 
 		$mine = array_values(
 			array_filter(
@@ -225,21 +225,30 @@ class AdviceRequestBoard implements AdviceRequestBoardInterface {
 			)
 		);
 
-		usort(
-			$mine,
-			static function (array $first, array $second): int {
-				$one = (string)($first['latestResponseDate'] ?? '');
-				$two = (string)($second['latestResponseDate'] ?? '');
-				if ($one === '' || $two === '') {
-					return (($one === '') <=> ($two === ''));
-				}
-
-				return strcmp($one, $two);
-			}
-		);
+		usort($mine, self::byLatestResponse(...));
 
 		return array_map(static fn (array $request): array => self::row(request: $request, today: $today), $mine);
 	}//end teamRows()
+
+	/**
+	 * Orders two requests by latest response date, the ones without a date last.
+	 *
+	 * @param array<string, mixed> $first  One request.
+	 * @param array<string, mixed> $second Another request.
+	 *
+	 * @return int The comparison.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	private static function byLatestResponse(array $first, array $second): int {
+		$one = (string)($first['latestResponseDate'] ?? '');
+		$two = (string)($second['latestResponseDate'] ?? '');
+		if ($one === '' || $two === '') {
+			return (($one === '') <=> ($two === ''));
+		}
+
+		return strcmp($one, $two);
+	}//end byLatestResponse()
 
 	/**
 	 * Per advisory body: the bottleneck row with the average response time and the on-time share added.
