@@ -114,15 +114,25 @@ function saveAnonymisedCsv(cases) {
 		return false
 	}
 	saveFile(csv, `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`)
+	announceExported(cases.length)
+	return true
+}
+
+/**
+ * Say how many cases were exported.
+ *
+ * @param {number} count How many cases the file holds.
+ * @return {void}
+ */
+function announceExported(count) {
 	showSuccess(
 		n(
 			'dossiq',
 			'Exported %n case anonymised',
 			'Exported %n cases anonymised',
-			cases.length,
+			count,
 		),
 	)
-	return true
 }
 
 /**

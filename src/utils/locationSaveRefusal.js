@@ -22,17 +22,27 @@ function unknownAddressNotice(id) {
 	return dialogNotice(
 		'error',
 		t('dossiq', 'Save refused: this address is not in the BAG'),
-		id === ''
-			? t(
-					'dossiq',
-					'The address was not found. Choose an address from the list or check the house number.',
-				)
-			: t(
-					'dossiq',
-					'Address designation {id} was not found. Choose an address from the list or check the house number.',
-					{ id },
-				),
+		unknownAddressText(id),
 	)
+}
+
+/**
+ * The explanation for an unknown address, naming it when we have its id.
+ *
+ * @param {string} id The address designation, or ''.
+ * @return {string} The text.
+ */
+function unknownAddressText(id) {
+	return id === ''
+		? t(
+				'dossiq',
+				'The address was not found. Choose an address from the list or check the house number.',
+			)
+		: t(
+				'dossiq',
+				'Address designation {id} was not found. Choose an address from the list or check the house number.',
+				{ id },
+			)
 }
 
 /**
