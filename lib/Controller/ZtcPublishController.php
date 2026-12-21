@@ -158,7 +158,7 @@ class ZtcPublishController extends ZgwController {
 			return $this->refusalResponse(refusal: $refusal);
 		}
 
-		$object = $this->savePublished(uuid: $uuid, mappingConfig: $mappingConfig, storedData: $storedData);
+		$object = $this->savePublished(storedData: $storedData, options: $this->publishOptions(uuid: $uuid, mappingConfig: $mappingConfig));
 		return $this->mapPublished(resource: $resource, mappingConfig: $mappingConfig, objectData: $this->objectToArray(row: $object));
 	}//end published()
 
@@ -201,26 +201,34 @@ class ZtcPublishController extends ZgwController {
 	/**
 	 * Save the stored type as published.
 	 *
-	 * @param string $uuid          The resource UUID.
-	 * @param array  $mappingConfig The resource mapping configuration.
-	 * @param array  $storedData    The stored type.
+	 * @param array             $storedData The stored type.
+	 * @param ObjectSaveOptions $options    Where and under which UUID to save.
 	 *
 	 * @return mixed The saved object.
 	 *
 	 * @throws \Throwable When the type cannot be saved.
 	 */
-	private function savePublished(string $uuid, array $mappingConfig, array $storedData): mixed {
+	private function savePublished(array $storedData, ObjectSaveOptions $options): mixed {
 		return $this->openRegister->objectService()->saveObject(
 			object: $this->publishedCopy(existingData: $storedData),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $mappingConfig['sourceRegister'],
-						schema: $mappingConfig['sourceSchema']
-					),
-				uuid: $uuid
-			)
+			options: $options
 		);
 	}//end savePublished()
+
+	/**
+	 * The save options that target the resource's source register and schema.
+	 *
+	 * @param string $uuid          The resource UUID.
+	 * @param array  $mappingConfig The resource mapping configuration.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function publishOptions(string $uuid, array $mappingConfig): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $mappingConfig['sourceRegister'], schema: $mappingConfig['sourceSchema']),
+			uuid: $uuid
+		);
+	}//end publishOptions()
 
 	/**
 	 * Apply the outbound mapping to the published type.
