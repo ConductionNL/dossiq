@@ -342,7 +342,7 @@ class QueueCaseFacts {
 		}
 
 		try {
-			$instances = $this->termInstances(location: $location, termSchema: $termSchema, filters: ['case' => $caseId]);
+			$instances = $this->termInstances(location: [$location[0], $location[1], $termSchema], filters: ['case' => $caseId]);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -405,8 +405,7 @@ class QueueCaseFacts {
 	private function primeTermChunk(array $location, string $termSchema, array $caseIds): void {
 		try {
 			$instances = $this->termInstances(
-				location: $location,
-				termSchema: $termSchema,
+				location: [$location[0], $location[1], $termSchema],
 				filters: ['case' => $caseIds, '_limit' => self::TERM_BATCH_LIMIT]
 			);
 		} catch (\Throwable $e) {
@@ -438,17 +437,16 @@ class QueueCaseFacts {
 	/**
 	 * The term instances stored under a filter.
 	 *
-	 * @param array{0: object, 1: string} $location   OpenRegister ObjectService and the register slug/id.
-	 * @param string                      $termSchema The term instance schema.
-	 * @param array<string, mixed>        $filters    The search filters.
+	 * @param array{0: object, 1: string, 2: string} $location OpenRegister ObjectService, the register slug/id and the term instance schema.
+	 * @param array<string, mixed>                   $filters  The search filters.
 	 *
 	 * @return array<int, array<string, mixed>> The instances.
 	 */
-	private function termInstances(array $location, string $termSchema, array $filters): array {
+	private function termInstances(array $location, array $filters): array {
 		return $this->searchObjectsAsArrays(
 			objectService: $location[0],
 			register: $location[1],
-			schema: $termSchema,
+			schema: $location[2],
 			filters: $filters
 		);
 	}//end termInstances()

@@ -108,7 +108,9 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$day = new ReaderDay(userId: $userId, today: $now->format('Y-m-d'), zone: $now->getTimezone());
 		[$open, $recorded, $untouched] = $this->partitionByToday(candidates: $candidates, day: $day);
 
-		return $this->dayLists(open: $open, recorded: $recorded, tomorrow: $this->tomorrowFirst(rows: $untouched, now: $now)) + [
+		$lists = ['open' => $open, 'recorded' => $recorded, 'tomorrow' => $this->tomorrowFirst(rows: $untouched, now: $now)];
+
+		return $this->dayLists(lists: $lists) + [
 			'unavailable' => $queue['unavailable'],
 			'unavailableText' => $this->unavailableText(unavailable: $queue['unavailable']),
 		];
@@ -117,19 +119,14 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	/**
 	 * The day's lists with their count and figures.
 	 *
-	 * @param array<int, array<string, mixed>> $open     The rows opened today.
-	 * @param array<int, array<string, mixed>> $recorded The rows a note was recorded on today.
-	 * @param array<int, array<string, mixed>> $tomorrow The rows to start with tomorrow.
+	 * @param array<string, array<int, array<string, mixed>>> $lists The rows opened today (open), noted today (recorded), for tomorrow (tomorrow).
 	 *
 	 * @return array<string, mixed> `open`, `recorded`, `tomorrow`, `opened` and `figures`.
 	 */
-	private function dayLists(array $open, array $recorded, array $tomorrow): array {
-		return [
-			'open' => $open,
-			'recorded' => $recorded,
-			'tomorrow' => $tomorrow,
-			'opened' => (count($open) + count($recorded)),
-			'figures' => $this->figures(open: $open, recorded: $recorded),
+	private function dayLists(array $lists): array {
+		return $lists + [
+			'opened' => (count($lists['open']) + count($lists['recorded'])),
+			'figures' => $this->figures(open: $lists['open'], recorded: $lists['recorded']),
 		];
 	}//end dayLists()
 

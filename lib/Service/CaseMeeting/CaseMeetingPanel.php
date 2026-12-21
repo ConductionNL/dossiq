@@ -162,7 +162,7 @@ class CaseMeetingPanel {
 		}
 
 		$participants = self::participantsOf(meeting: $meeting);
-		$panel['meeting'][] = self::meetingRow(meeting: $meeting, participants: $participants, l10n: $l10n);
+		$panel['meeting'][] = self::meetingRow(meeting: $meeting, participantsLine: self::participantsLine(participants: $participants, l10n: $l10n));
 		$panel = array_merge($panel, self::externalParties(participants: $participants, l10n: $l10n, consents: $consents));
 
 		$minutes = trim((string)($meeting['minutes'] ?? ''));
@@ -192,16 +192,15 @@ class CaseMeetingPanel {
 	 * The meeting entry of the panel.
 	 *
 	 * @param array<string, mixed> $meeting      The meeting.
-	 * @param array<int, mixed>    $participants Its participants.
-	 * @param IL10N                $l10n         The translator.
+	 * @param string               $participantsLine Its participants, as one line.
 	 *
 	 * @return array<string, string> The entry.
 	 */
-	private static function meetingRow(array $meeting, array $participants, IL10N $l10n): array {
+	private static function meetingRow(array $meeting, string $participantsLine): array {
 		return [
 			'id'               => (string)($meeting['id'] ?? ''),
 			'consultationDate' => self::when(meeting: $meeting),
-			'participantsLine' => self::participantsLine(participants: $participants, l10n: $l10n),
+			'participantsLine' => $participantsLine,
 		];
 	}//end meetingRow()
 
