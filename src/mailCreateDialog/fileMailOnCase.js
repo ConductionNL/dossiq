@@ -48,7 +48,7 @@ export function caseTarget(context, created) {
 	const register = context?.register?.id ?? self.register
 	const schema = context?.schema?.id ?? self.schema
 	const id = caseIdOf(created, self)
-	return isComplete(register, schema, id)
+	return isComplete({ register, schema, id })
 		? { register: String(register), schema: String(schema), id: String(id) }
 		: null
 }
@@ -67,12 +67,13 @@ function caseIdOf(created, self) {
 /**
  * Whether the register, schema and case id are all present.
  *
- * @param {string|number|null|undefined} register The register reference.
- * @param {string|number|null|undefined} schema The schema reference.
- * @param {string|number|null|undefined} id The case id.
+ * @param {object} refs The references to check.
+ * @param {string|number|null|undefined} refs.register The register reference.
+ * @param {string|number|null|undefined} refs.schema The schema reference.
+ * @param {string|number|null|undefined} refs.id The case id.
  * @return {boolean}
  */
-function isComplete(register, schema, id) {
+function isComplete({ register, schema, id }) {
 	return !isAbsent(register) && !isAbsent(schema) && Boolean(id)
 }
 
