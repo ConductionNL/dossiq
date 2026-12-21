@@ -122,26 +122,51 @@ class ConcludedDecisionRecord {
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
 	 */
 	private function decisionRecord(array $store, string $decisionId): mixed {
-		[$objectService, $register, $schema] = $store;
 		$record = null;
-		if ($register !== '' && $schema !== '' && $decisionId !== '') {
+		if ($store[1] !== '' && $store[2] !== '' && $decisionId !== '') {
 			try {
-				$matches = $this->searchObjectsAsArrays(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					filters: ['decisionRef' => $decisionId]
-				);
-				$record = ($matches[0] ?? null);
+				$record = $this->firstByDecisionRef(store: $store, decisionId: $decisionId);
 			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Dossiq DecisionConcludedListener: decisionRef lookup failed: ' . $e->getMessage()
-				);
+				$this->logLookupFailed(error: $e->getMessage());
 			}
 		}
 
 		return $record;
 	}//end decisionRecord()
+
+	/**
+	 * The first record whose `decisionRef` is this decision, or null.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store      The ObjectService, the register and the schema.
+	 * @param string                                 $decisionId The decidesk decisionId.
+	 *
+	 * @return mixed The first match, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
+	 */
+	private function firstByDecisionRef(array $store, string $decisionId): mixed {
+		$matches = $this->searchObjectsAsArrays(
+			objectService: $store[0],
+			register: $store[1],
+			schema: $store[2],
+			filters: ['decisionRef' => $decisionId]
+		);
+
+		return ($matches[0] ?? null);
+	}//end firstByDecisionRef()
+
+	/**
+	 * Log that the decisionRef lookup failed.
+	 *
+	 * @param string $error The failure message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
+	 */
+	private function logLookupFailed(string $error): void {
+		$this->logger->warning('Dossiq DecisionConcludedListener: decisionRef lookup failed: ' . $error);
+	}//end logLookupFailed()
 
 	/**
 	 * Mirror an Awb art. 7:13 lid 7 council deviation onto the linked BAC

@@ -130,29 +130,64 @@ final class AskPersonExchange {
      * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function run(FlowNodeCall $call): array {
-        $items = $call->items;
-        $config = $call->config;
-        $context = $call->context;
-
-        $resume = $this->resumeSlot(context: $context);
-        $run    = new AskPersonRun(items: $items, config: $config, context: $context, resume: $resume);
-
-        $taskId = trim((string) $resume->get(key: 'taskId', default: ''));
+        $run    = $this->startRun(call: $call);
+        $taskId = trim((string) $run->resume->get(key: 'taskId', default: ''));
         if ($taskId === '') {
             $this->createTask(run: $run);
 
-            throw $this->suspension(config: $config);
+            throw $this->suspension(config: $run->config);
         }
 
+        return $this->answerCompleted(run: $run, taskId: $taskId);
+
+    }//end run()
+
+    /**
+     * The run's items, configuration, context and this node's resume slot.
+     *
+     * @param FlowNodeCall $call The call this node was given.
+     *
+     * @return AskPersonRun The run.
+     *
+     * @throws RuntimeException When the node has no resume slot.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function startRun(FlowNodeCall $call): AskPersonRun {
+        $resume = $this->resumeSlot(context: $call->context);
+
+        return new AskPersonRun(
+            items: $call->items,
+            config: $call->config,
+            context: $call->context,
+            resume: $resume
+        );
+
+    }//end startRun()
+
+    /**
+     * Read the awaited task and, once completed, route its answer onto the items.
+     *
+     * @param AskPersonRun $run    The run.
+     * @param string       $taskId The task id held in the slot.
+     *
+     * @return array The items, each carrying the answer.
+     *
+     * @throws FlowSuspension While the task is outstanding.
+     * @throws RuntimeException When the task is gone or ended without an answer.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function answerCompleted(AskPersonRun $run, string $taskId): array {
         $task = $this->readTask(taskId: $taskId, run: $run);
-        $this->assertCompleted(task: $task, taskId: $taskId, config: $config);
+        $this->assertCompleted(task: $task, taskId: $taskId, config: $run->config);
 
         return $this->placeAnswer(
             run: $run,
             answer: $this->answerFor(task: $task, taskId: $taskId, run: $run)
         );
 
-    }//end run()
+    }//end answerCompleted()
 
     /**
      * This node's resume slot from the run context.
@@ -205,13 +240,27 @@ final class AskPersonExchange {
         if ($task === null) {
             // The row this run was waiting on is gone. Waiting further would
             // wait forever; carrying on would invent an answer.
-            throw new RuntimeException(
-                sprintf('Task %s, which dossiq.askPerson was waiting on, no longer exists.', $taskId)
-            );
+            throw $this->taskGone(taskId: $taskId);
         }
 
         return $task;
     }//end readTask()
+
+    /**
+     * The refusal for a task the run was waiting on that no longer exists.
+     *
+     * @param string $taskId The task id.
+     *
+     * @return RuntimeException The refusal.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function taskGone(string $taskId): RuntimeException {
+        return new RuntimeException(
+            sprintf('Task %s, which dossiq.askPerson was waiting on, no longer exists.', $taskId)
+        );
+
+    }//end taskGone()
 
     /**
      * Suspend while the task is open, refuse when it ended without an answer.
@@ -262,6 +311,27 @@ final class AskPersonExchange {
             task: $this->buildTask(caseId: $caseId, assignee: $assignee, run: $run)
         );
 
+        $this->rememberTask(run: $run, taskId: $taskId, assignee: $assignee);
+
+        $this->logger->info(
+            'Dossiq askPerson: created task ' . $taskId . ' and suspended the run',
+            ['case' => $caseId, 'node' => $run->resume->nodeId()]
+        );
+
+    }//end createTask()
+
+    /**
+     * Record in the node's resume slot which task this run waits on.
+     *
+     * @param AskPersonRun $run      The step configuration and this node's resume slot.
+     * @param string       $taskId   The created task's id.
+     * @param string       $assignee The RENDERED assignee.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function rememberTask(AskPersonRun $run, string $taskId, string $assignee): void {
         $run->resume->merge(
             values: [
                 'taskId'   => $taskId,
@@ -276,12 +346,7 @@ final class AskPersonExchange {
             ]
         );
 
-        $this->logger->info(
-            'Dossiq askPerson: created task ' . $taskId . ' and suspended the run',
-            ['case' => $caseId, 'node' => $run->resume->nodeId()]
-        );
-
-    }//end createTask()
+    }//end rememberTask()
 
 
     /**
@@ -329,33 +394,80 @@ final class AskPersonExchange {
      * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function answerFor(array $task, string $taskId, AskPersonRun $run): array {
-        $signal = ($run->context[FlowRunService::SIGNAL_CONTEXT_KEY] ?? null);
-        if (is_array($signal) === false) {
-            $signal = [];
-        }
-
+        $signal    = $this->signalOf(run: $run);
         $recovered = ($signal === []);
         if ($recovered === true) {
-            $this->logger->info(
-                'Dossiq askPerson: a heartbeat delivered the answer to task ' . $taskId
-                    . '; its completion signal never reached the run',
-                ['node' => $run->resume->nodeId(), 'case' => (string) ($task['case'] ?? '')]
-            );
+            $this->logRecovered(task: $task, taskId: $taskId, run: $run);
         }
 
         return array_merge(
             $signal,
-            [
-                'decision'      => self::STATUS_COMPLETED,
-                'status'        => self::STATUS_COMPLETED,
-                'taskId'        => $taskId,
-                'node'          => $run->resume->nodeId(),
-                'completedDate' => (string) ($task['completedDate'] ?? ''),
-                'recovered'     => $recovered,
-            ]
+            $this->completionFields(task: $task, taskId: $taskId, run: $run),
+            ['recovered' => $recovered]
         );
 
     }//end answerFor()
+
+    /**
+     * The fields the row decides: status, task, node and completion date.
+     *
+     * @param array        $task   The terminal task.
+     * @param string       $taskId The task id held in the slot.
+     * @param AskPersonRun $run    The resume slot.
+     *
+     * @return array The fields.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function completionFields(array $task, string $taskId, AskPersonRun $run): array {
+        return [
+            'decision'      => self::STATUS_COMPLETED,
+            'status'        => self::STATUS_COMPLETED,
+            'taskId'        => $taskId,
+            'node'          => $run->resume->nodeId(),
+            'completedDate' => (string) ($task['completedDate'] ?? ''),
+        ];
+
+    }//end completionFields()
+
+    /**
+     * The completion signal the wake carried, empty on the heartbeat path.
+     *
+     * @param AskPersonRun $run The run context.
+     *
+     * @return array The signal payload.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function signalOf(AskPersonRun $run): array {
+        $signal = ($run->context[FlowRunService::SIGNAL_CONTEXT_KEY] ?? null);
+        if (is_array($signal) === false) {
+            return [];
+        }
+
+        return $signal;
+
+    }//end signalOf()
+
+    /**
+     * Log that a heartbeat, not the completion signal, delivered the answer.
+     *
+     * @param array        $task   The terminal task.
+     * @param string       $taskId The task id held in the slot.
+     * @param AskPersonRun $run    The resume slot.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function logRecovered(array $task, string $taskId, AskPersonRun $run): void {
+        $this->logger->info(
+            'Dossiq askPerson: a heartbeat delivered the answer to task ' . $taskId
+                . '; its completion signal never reached the run',
+            ['node' => $run->resume->nodeId(), 'case' => (string) ($task['case'] ?? '')]
+        );
+
+    }//end logRecovered()
 
 
     /**
@@ -481,21 +593,34 @@ final class AskPersonExchange {
      * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function renderedAssignee(array $config, array $items): string {
-        $case  = [];
-        $first = ($items[0] ?? null);
-        if (is_array($first) === true) {
-            $case = (array) ($first['json'] ?? []);
-        }
-
         $primary  = trim((string) ($config['assignee'] ?? ''));
         $fallback = trim((string) ($config['assigneeFallback'] ?? ''));
 
-        $resolved = $this->assignees->resolve(primary: $primary, fallback: $fallback, case: $case);
+        $resolved = $this->assignees->resolve(
+            primary: $primary,
+            fallback: $fallback,
+            case: $this->firstCase(items: $items)
+        );
         if ($resolved !== '') {
             return $resolved;
         }
 
-        throw new RuntimeException(
+        throw $this->unresolvedAssignee(primary: $primary, fallback: $fallback);
+
+    }//end renderedAssignee()
+
+    /**
+     * The refusal for an assignee that resolves to no principal.
+     *
+     * @param string $primary  The configured assignee.
+     * @param string $fallback The configured fallback.
+     *
+     * @return RuntimeException The refusal.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function unresolvedAssignee(string $primary, string $fallback): RuntimeException {
+        return new RuntimeException(
             sprintf(
                 'dossiq.askPerson could not resolve the assignee "%s" against the case, and %s',
                 $primary,
@@ -503,7 +628,26 @@ final class AskPersonExchange {
             )
         );
 
-    }//end renderedAssignee()
+    }//end unresolvedAssignee()
+
+    /**
+     * The case object the first item carries, empty when it carries none.
+     *
+     * @param array $items The flow items.
+     *
+     * @return array The case.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function firstCase(array $items): array {
+        $first = ($items[0] ?? null);
+        if (is_array($first) === true) {
+            return (array) ($first['json'] ?? []);
+        }
+
+        return [];
+
+    }//end firstCase()
 
 
 
@@ -537,14 +681,28 @@ final class AskPersonExchange {
             'flowNode'    => $resume->nodeId(),
         ];
 
-        $due = trim((string) ($config['dueInDays'] ?? ''));
-        if ($due !== '' && ctype_digit($due) === true) {
-            $task['dueDate'] = (new DateTime())->modify('+' . $due . ' days')->format('c');
-        }
-
-        return $task;
+        return array_merge($task, $this->dueDateOf(config: $config));
 
     }//end buildTask()
+
+    /**
+     * The due date the step configures, as a task field; empty when none.
+     *
+     * @param array $config The step configuration.
+     *
+     * @return array The `dueDate` field, or nothing.
+     *
+     * @spec openspec/specs/case-flow-human-steps/spec.md
+     */
+    private function dueDateOf(array $config): array {
+        $due = trim((string) ($config['dueInDays'] ?? ''));
+        if ($due === '' || ctype_digit($due) === false) {
+            return [];
+        }
+
+        return ['dueDate' => (new DateTime())->modify('+' . $due . ' days')->format('c')];
+
+    }//end dueDateOf()
 
 
     /**
