@@ -98,13 +98,10 @@ class JointFilingDeclarations {
 			return null;
 		}
 
-		$filing = [
+		$filing = ([
 			'caseType' => (new ReferenceId())->idOf(value: $row),
 			'identifier' => self::trimmed(value: ($row['identifier'] ?? null)),
-		];
-		foreach (self::WORDS as $word) {
-			$filing[$word] = self::trimmed(value: ($declared[$word] ?? null));
-		}
+		] + $this->filingWords(declared: $declared));
 
 		if ($filing['caseType'] === '' || $filing['label'] === '') {
 			return null;
@@ -112,6 +109,22 @@ class JointFilingDeclarations {
 
 		return $filing;
 	}//end filingOf()
+
+	/**
+	 * The declared words of a filing, each trimmed, in the declared order.
+	 *
+	 * @param array<string, mixed> $declared The declaration.
+	 *
+	 * @return array<string, string>
+	 */
+	private function filingWords(array $declared): array {
+		$words = [];
+		foreach (self::WORDS as $word) {
+			$words[$word] = self::trimmed(value: ($declared[$word] ?? null));
+		}
+
+		return $words;
+	}//end filingWords()
 
 	/**
 	 * Text trimmed; anything else reads as ''.

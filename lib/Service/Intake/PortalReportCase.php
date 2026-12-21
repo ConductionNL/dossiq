@@ -230,16 +230,15 @@ class PortalReportCase {
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function caseFor(array $report, array $caseType): array {
-		$received = (string)($report['receivedAt'] ?? '');
-		$date     = date_create_immutable($received);
-		$case     = [
+		$case = [
 			'caseType' => (string)($caseType['id'] ?? ''),
 			'title' => trim((string)($caseType['title'] ?? 'Melding')),
 			self::REPORT_REF => trim((string)($report['id'] ?? '')),
 		];
 
-		if ($received !== '' && $date !== false) {
-			$case['startDate'] = $date->format('Y-m-d');
+		$startDate = $this->startDateOf(received: (string)($report['receivedAt'] ?? ''));
+		if ($startDate !== '') {
+			$case['startDate'] = $startDate;
 		}
 
 		$handlerGroup = trim((string)($caseType[self::DECLARATION]['handlerGroup'] ?? ''));
@@ -249,6 +248,22 @@ class PortalReportCase {
 
 		return $case;
 	}//end caseFor()
+
+	/**
+	 * The calendar date a report was received, or '' when it has none that reads.
+	 *
+	 * @param string $received The received timestamp.
+	 *
+	 * @return string Y-m-d, or ''.
+	 */
+	private function startDateOf(string $received): string {
+		$date = date_create_immutable($received);
+		if ($received === '' || $date === false) {
+			return '';
+		}
+
+		return $date->format('Y-m-d');
+	}//end startDateOf()
 
 	/**
 	 * The case already opened for this report, or ''.
@@ -272,6 +287,18 @@ class PortalReportCase {
 			return '';
 		}
 
+		return $this->caseIdFor(rows: $rows, reportId: $reportId);
+	}//end existingCase()
+
+	/**
+	 * The id of the row that carries this report's reference, or ''.
+	 *
+	 * @param iterable<mixed> $rows     The rows found.
+	 * @param string          $reportId The report.
+	 *
+	 * @return string
+	 */
+	private function caseIdFor(iterable $rows, string $reportId): string {
 		foreach ($rows as $row) {
 			if ((string)($row[self::REPORT_REF] ?? '') === $reportId) {
 				return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
@@ -279,5 +306,5 @@ class PortalReportCase {
 		}
 
 		return '';
-	}//end existingCase()
+	}//end caseIdFor()
 }//end class
