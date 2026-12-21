@@ -245,7 +245,7 @@ function lookupRelatedName(type, uuid) {
 	if (store === null) {
 		return uuid
 	}
-	const label = knownLabel(store, type, uuid)
+	const label = knownLabel(store, { type, uuid })
 	if (label) {
 		return label
 	}
@@ -308,11 +308,11 @@ function settleSingleRead(type, uuid, label) {
  * The label of a related object the store or the fetched cache already holds.
  *
  * @param {object} store The object store.
- * @param {string} type Registered object type.
- * @param {string} uuid The related object's UUID.
+ * @param {{type: string, uuid: string}} related The registered object type and the related object's UUID.
  * @return {string|undefined} The label, when known.
  */
-function knownLabel(store, type, uuid) {
+function knownLabel(store, related) {
+	const { type, uuid } = related
 	return (
 		collectionLabel(store.collections[type], uuid) || relatedLabels[type]?.[uuid]
 	)

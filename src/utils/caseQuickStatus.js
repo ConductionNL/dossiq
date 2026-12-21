@@ -56,7 +56,7 @@ export function quickStatusChoices(offered, currentStatusId = '') {
 	const seen = new Set()
 	for (const transition of Array.isArray(offered) ? offered : []) {
 		const statusId = String(transition?.toStatus ?? '')
-		if (isSkippedStatus(statusId, current, seen)) {
+		if (isSkippedStatus(statusId, { current, seen })) {
 			continue
 		}
 		seen.add(statusId)
@@ -69,11 +69,11 @@ export function quickStatusChoices(offered, currentStatusId = '') {
  * Whether a destination is left off the list: empty, the current status, or already offered.
  *
  * @param {string} statusId The destination status id.
- * @param {string} current The current status id.
- * @param {Set<string>} seen The destinations already on the list.
+ * @param {{current: string, seen: Set<string>}} list The current status id and the destinations already on the list.
  * @return {boolean} True when the destination is skipped.
  */
-function isSkippedStatus(statusId, current, seen) {
+function isSkippedStatus(statusId, list) {
+	const { current, seen } = list
 	return statusId === '' || statusId === current || seen.has(statusId)
 }
 
