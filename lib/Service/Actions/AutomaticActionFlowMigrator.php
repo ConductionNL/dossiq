@@ -228,9 +228,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 
 		return $this->writeFlow(
 			flowService: $run->flowService,
-			document: $this->flowDocument(projected: $projected),
-			marker: $projected->marker,
-			uuid: $uuid,
+			write: ['document' => $this->flowDocument(projected: $projected), 'marker' => $projected->marker, 'uuid' => $uuid]
 		);
 	}//end writeProjection()
 

@@ -169,7 +169,6 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
 	 */
 	private function migrateOne(array $template, FlowMigrationPass $pass): array {
-		$existing = $pass->existing;
 		$id = (string)($template['id'] ?? ($template['@self']['id'] ?? ''));
 		$marker = (self::MARKER_PREFIX . $id);
 
@@ -185,22 +184,51 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 			return ['outcome' => 'skipped', 'marker' => $marker, 'detail' => 'no usable transitions'];
 		}
 
+		return $this->projectGraph(projection: ['template' => $template, 'graph' => $graph, 'marker' => $marker], pass: $pass);
+	}//end migrateOne()
+
+	/**
+	 * Write the projected flow, or report what a dry run would have done.
+	 *
+	 * @param array{template: array<string, mixed>, graph: array<string, mixed>, marker: string} $projection The template, graph and marker.
+	 * @param FlowMigrationPass $pass The flow service, existing flows and dry-run flag.
+	 *
+	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
+	 */
+	private function projectGraph(array $projection, FlowMigrationPass $pass): array {
+		$marker = $projection['marker'];
+		$uuid = ($pass->existing[$marker] ?? null);
 		if ($pass->dryRun === true) {
-			return [
-				'outcome' => $this->outcomeFor(uuid: ($existing[$marker] ?? null)),
-				'marker' => $marker,
-				'detail' => sprintf('%d node(s), %d edge(s)', count($graph['nodes']), count($graph['edges'])),
-			];
+			return $this->dryRunRow(projection: $projection, uuid: $uuid);
 		}
 
 		return $this->writeFlow(
 			flowService: $pass->flowService,
-			document: $this->flowDocument(template: $template, graph: $graph, marker: $marker),
-			marker: $marker,
-			uuid: ($existing[$marker] ?? null),
+			write: [
+				'document' => $this->flowDocument(template: $projection['template'], graph: $projection['graph'], marker: $marker),
+				'marker' => $marker,
+				'uuid' => $uuid,
+			]
 		);
+	}//end projectGraph()
 
-	}//end migrateOne()
+	/**
+	 * The row a dry run reports for a template it would have written.
+	 *
+	 * @param array{template: array<string, mixed>, graph: array<string, mixed>, marker: string} $projection The template, graph and marker.
+	 * @param string|null $uuid The existing flow uuid, or null when it would be created.
+	 *
+	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
+	 */
+	private function dryRunRow(array $projection, ?string $uuid): array {
+		$graph = $projection['graph'];
+
+		return [
+			'outcome' => $this->outcomeFor(uuid: $uuid),
+			'marker' => $projection['marker'],
+			'detail' => sprintf('%d node(s), %d edge(s)', count($graph['nodes']), count($graph['edges'])),
+		];
+	}//end dryRunRow()
 
 	/**
 	 * Build the flow's nodes and edges from the template's state machine.

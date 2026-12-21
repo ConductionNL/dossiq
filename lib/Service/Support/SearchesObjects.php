@@ -530,16 +530,9 @@ trait SearchesObjects {
 		string $id,
 		array $changes,
 	): ?array {
+		$request = ['id' => $id, 'changes' => $changes, 'register' => $register, 'schema' => $schema];
 		if (method_exists($objectService, 'patchObject') === true) {
-			return $this->objectToArrayOrNull(
-				value: $objectService->patchObject(
-					new ObjectPatch(
-						objectId: $id,
-						data: $changes,
-						target: new ObjectFindTarget(register: $register, schema: $schema)
-					)
-				)
-			);
+			return $this->patchThroughObjectService(objectService: $objectService, request: $request);
 		}
 
 		if (method_exists($objectService, 'find') === false) {
@@ -548,11 +541,62 @@ trait SearchesObjects {
 			throw new RuntimeException('object_service_cannot_write_partially');
 		}
 
+		return $this->patchByReadAndSave(objectService: $objectService, request: $request);
+	}//end patchObjectAsArray()
+
+	/**
+	 * Patch through the object service's own patchObject() seam.
+	 *
+	 * @param object                                                                              $objectService The OpenRegister object service.
+	 * @param array{id: string, changes: array<string, mixed>, register: int|string, schema: int|string} $request       What to patch.
+	 *
+	 * @return array<string, mixed>|null The stored object, or null if it cannot be represented as one.
+	 */
+	private function patchThroughObjectService(object $objectService, array $request): ?array {
+		$target = new ObjectFindTarget(register: $request['register'], schema: $request['schema']);
+		$patch = new ObjectPatch(objectId: $request['id'], data: $request['changes'], target: $target);
+
+		return $this->objectToArrayOrNull(value: $objectService->patchObject($patch));
+	}//end patchThroughObjectService()
+
+	/**
+	 * Read the stored object, merge the changes on top and save it whole.
+	 *
+	 * @param object                                                                              $objectService The OpenRegister object service.
+	 * @param array{id: string, changes: array<string, mixed>, register: int|string, schema: int|string} $request       What to patch.
+	 *
+	 * @return array<string, mixed>|null The stored object, or null if it cannot be represented as one.
+	 *
+	 * @throws RuntimeException When the object cannot be read.
+	 */
+	private function patchByReadAndSave(object $objectService, array $request): ?array {
+		$stored = $this->storedForPartialWrite(objectService: $objectService, request: $request);
+
+		return $this->saveObjectAsArray(
+			objectService: $objectService,
+			register: $request['register'],
+			schema: $request['schema'],
+			object: array_merge($stored, $request['changes']),
+			uuid: $request['id']
+		);
+	}//end patchByReadAndSave()
+
+	/**
+	 * Read the object a partial write targets, without its `@self` block and id.
+	 *
+	 * @param object                                                                              $objectService The OpenRegister object service.
+	 * @param array{id: string, changes: array<string, mixed>, register: int|string, schema: int|string} $request       What to patch.
+	 *
+	 * @return array<string, mixed> The stored fields.
+	 *
+	 * @throws RuntimeException When the object is not there.
+	 */
+	private function storedForPartialWrite(object $objectService, array $request): array {
 		$stored = $this->findObjectAsArray(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			id: $id
+			register: $request['register'],
+			schema: $request['schema'],
+			id: $request['id']
 		);
 		if ($stored === null) {
 			throw new RuntimeException('object_not_found_for_partial_write');
@@ -560,14 +604,8 @@ trait SearchesObjects {
 
 		unset($stored['@self'], $stored['id']);
 
-		return $this->saveObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			object: array_merge($stored, $changes),
-			uuid: $id
-		);
-	}//end patchObjectAsArray()
+		return $stored;
+	}//end storedForPartialWrite()
 
 	/**
 	 * Coerce an ObjectService write result to an array.
