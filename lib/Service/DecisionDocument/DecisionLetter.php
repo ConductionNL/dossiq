@@ -276,7 +276,7 @@ class DecisionLetter implements DecisionLetterInterface {
 
 		$documents = [];
 		foreach ($this->search(schemaKey: 'dossier_zaakinformatieobject_schema', filters: ['case' => $caseId, '_limit' => 500]) as $join) {
-			$document = $this->documentOfJoin(join: $join, objectService: $objectService, register: $register, schema: $infoSchema);
+			$document = $this->documentOfJoin(join: $join, store: ['objectService' => $objectService, 'register' => $register, 'schema' => $infoSchema]);
 			if ($document !== null) {
 				$documents[] = $document;
 			}
@@ -289,13 +289,12 @@ class DecisionLetter implements DecisionLetterInterface {
 	 * The document a zaakinformatieobject join points at, with its id filled in.
 	 *
 	 * @param array<string, mixed> $join          The join.
-	 * @param object               $objectService The object service.
-	 * @param string               $register      The register.
-	 * @param string               $schema        The informatieobject schema.
+	 * @param array{objectService: object, register: string, schema: string} $store The object service, the register and the informatieobject schema.
 	 *
 	 * @return array<string, mixed>|null The document, or null when the join names none or it is gone.
 	 */
-	private function documentOfJoin(array $join, object $objectService, string $register, string $schema): ?array {
+	private function documentOfJoin(array $join, array $store): ?array {
+		['objectService' => $objectService, 'register' => $register, 'schema' => $schema] = $store;
 		$infoId = (string)($join['informatieobject'] ?? '');
 		if ($infoId === '') {
 			return null;

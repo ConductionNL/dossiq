@@ -243,7 +243,7 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 			return ['status' => 422, 'body' => ['error' => 'invalid', 'message' => implode(' ', $violations)]];
 		}
 
-		$completion = $this->completion(answers: $answers, snapshot: $snapshot, payload: $payload);
+		$completion = $this->completion(answers: $answers, source: ['snapshot' => $snapshot, 'payload' => $payload]);
 		try {
 			$completed = $portal->complete(subject: $subject, uuid: (string)$task['uuid'], completion: $completion, viaApp: self::APP);
 		} catch (Throwable $e) {
@@ -298,12 +298,12 @@ class ExternalInspectionRunService implements ExternalInspectionRunInterface {
 	 * submit writes too (InspectionRunService), so both read back alike.
 	 *
 	 * @param array<int, array<string, mixed>> $answers  The checked answers.
-	 * @param array<string, mixed>             $snapshot The frozen template.
-	 * @param array<string, mixed>             $payload  The answers and remarks.
+	 * @param array{snapshot: array<string, mixed>, payload: array<string, mixed>} $source The frozen template and the answers and remarks.
 	 *
 	 * @return object The completion.
 	 */
-	private function completion(array $answers, array $snapshot, array $payload): object {
+	private function completion(array $answers, array $source): object {
+		['snapshot' => $snapshot, 'payload' => $payload] = $source;
 		$completionClass = self::COMPLETION;
 		return new $completionClass(
 			// @phpstan-ignore argument.type (a list of answers, stored as given)
