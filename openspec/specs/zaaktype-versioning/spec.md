@@ -215,6 +215,7 @@ entry for the rebind.
 - **AND** the response SHALL carry the engine's reason
 
 #### Scenario: The preview shows what is dropped, ported and required
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testThePreviewReadsTheListShapeAndGroupsTheImpact (phpunit)
 
 - **GIVEN** a case answering `boomsoort` = eik and `oppervlakte` = 120, rebound onto a type with `oppervlakte` as a number and `bouwjaar` required at Toetsing
 - **WHEN** the coordinator picks the type and Toetsing
@@ -384,7 +385,7 @@ into one. The literal "Array" SHALL never be shown.
   "In behandeling" and "Afgehandeld"
 
 #### Scenario: The reader's language wins
-@e2e exclude covered by tests/Unit/Service/Support/LanguageMapTextTest.php::testTheReadersLanguageWins and tests/Unit/Service/Support/LanguageMapTextTest.php::testDutchThenTheFirstText, the one reading the dialogs receive (phpunit)
+@e2e exclude covered by tests/Unit/Service/Support/LanguageMapTextTest.php::testTheReadersLanguageWins and tests/Unit/Service/Support/LanguageMapTextTest.php::testDutchThenTheFirstText, the one reading the dialogs receive, and tests/Unit/Service/CaseRebindServiceTest.php::testLanguageMapsReadAsTextInTheReadersLanguage over the rebind dialog's options and preview (phpunit)
 
 - GIVEN a target case type titled `{"nl": "Omgevingsvergunning", "en": "Environmental permit"}`
 - WHEN a coordinator whose language is English opens the dialog
@@ -392,7 +393,7 @@ into one. The literal "Array" SHALL never be shown.
 - AND for a coordinator whose language is Dutch it reads "Omgevingsvergunning"
 
 #### Scenario: A map without the reader's language falls back
-@e2e exclude covered by tests/Unit/Service/Support/LanguageMapTextTest.php::testDutchThenTheFirstText (phpunit)
+@e2e exclude covered by tests/Unit/Service/CaseRebindServiceTest.php::testLanguageMapsReadAsTextInTheReadersLanguage (a status stored as {"de": "In Bearbeitung"} reads so for an English and a Dutch reader) and tests/Unit/Service/Support/LanguageMapTextTest.php::testDutchThenTheFirstText (phpunit)
 
 - GIVEN a status stored as `{"de": "In Bearbeitung"}` only
 - WHEN an English or Dutch reader previews the rebind
