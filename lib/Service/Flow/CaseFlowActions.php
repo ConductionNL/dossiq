@@ -408,17 +408,29 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 		}
 
 		$flowId = (string)$flow->getUuid();
-		return [
-			'id' => $flowId,
-			'title' => $marker['title'],
-			'date' => $marker['date'],
-			'caseType' => $marker['caseType'],
-			'recurrence' => $marker['recurrence'],
-			'until' => $marker['until'],
-			'count' => $marker['count'],
-			'occurrences' => $this->ledger->occurrencesOf(flowId: $flowId, single: $single),
-		];
+
+		return $this->rowOf(flowId: $flowId, marker: $marker, occurrences: $this->ledger->occurrencesOf(flowId: $flowId, single: $single));
 	}//end plannedRow()
+
+	/**
+	 * One row of the planned list.
+	 *
+	 * @param string               $flowId      The flow uuid.
+	 * @param array<string, mixed> $marker      The planned-follow-up marker.
+	 * @param array<string, mixed> $occurrences What the ledger says has happened.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function rowOf(string $flowId, array $marker, array $occurrences): array {
+		$row = ['id' => $flowId];
+		foreach (['title', 'date', 'caseType', 'recurrence', 'until', 'count'] as $key) {
+			$row[$key] = $marker[$key];
+		}
+
+		$row['occurrences'] = $occurrences;
+
+		return $row;
+	}//end rowOf()
 
 	/**
 	 * The planned-follow-up marker of an enabled flow of this case, or null.
