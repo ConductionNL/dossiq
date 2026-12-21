@@ -54,6 +54,11 @@ use OCP\IUserSession;
  */
 class CaseAccessLinkController extends Controller {
 	/**
+	 * The refusal sentence when the link could not be changed.
+	 */
+	private const LINK_NOT_CHANGED = 'Could not change the link. Only the colleague who created it can.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object
@@ -86,14 +91,11 @@ class CaseAccessLinkController extends Controller {
 	public function index(string $caseId): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['success' => false, 'error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->caseSharingService->canUserAccessCase($caseId, $user->getUID()) === false) {
-			return new JSONResponse(
-				['success' => false, 'error' => 'Access denied: you are not assigned to this case'],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->refusal(error: 'Access denied: you are not assigned to this case', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return new JSONResponse(['results' => $this->linkShares->listForCase(caseId: $caseId)]);
@@ -123,10 +125,7 @@ class CaseAccessLinkController extends Controller {
 		);
 
 		if ($updated === null) {
-			return new JSONResponse(
-				['success' => false, 'error' => 'Could not change the link. Only the colleague who created it can.'],
-				Http::STATUS_BAD_GATEWAY
-			);
+			return $this->refusal(error: self::LINK_NOT_CHANGED, status: Http::STATUS_BAD_GATEWAY);
 		}
 
 		return new JSONResponse(['success' => true, 'link' => $updated]);
@@ -220,23 +219,34 @@ class CaseAccessLinkController extends Controller {
 	private function guard(string $linkId): JSONResponse|string {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['success' => false, 'error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+			return $this->refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		$caseId = (string)$this->request->getParam('caseId', '');
 		if ($caseId === '') {
-			return new JSONResponse(['success' => false, 'error' => 'caseId is required'], Http::STATUS_BAD_REQUEST);
+			return $this->refusal(error: 'caseId is required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		if ($this->caseSharingService->canUserAccessCase($caseId, $user->getUID()) === false
 			|| $this->linkShares->belongsToCase((int)$linkId, $caseId) === false
 		) {
-			return new JSONResponse(
-				['success' => false, 'error' => 'Access denied: you are not assigned to this case'],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->refusal(error: 'Access denied: you are not assigned to this case', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return $user->getUID();
 	}//end guard()
+
+	/**
+	 * A refusal response in the controller's shape.
+	 *
+	 * @param string $error  The sentence the caller sees.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
+	 */
+	private function refusal(string $error, int $status): JSONResponse {
+		return new JSONResponse(['success' => false, 'error' => $error], $status);
+	}//end refusal()
 }//end class
