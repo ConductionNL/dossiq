@@ -52,6 +52,7 @@ Dossiq SHALL register no cloud federation provider of its own.
   OpenRegister accepts it because the schema declares itself federatable
 
 #### Scenario: the live case cannot be federated
+@e2e exclude covered by tests/Unit/Settings/CaseShareFederatableDeclarationTest.php::testOnlyTheSnapshotIsFederatable (phpunit)
 
 - **GIVEN** a share request for an object of the `case` schema
 - **WHEN** OpenRegister checks it
