@@ -52,7 +52,10 @@ describe('the line under a held conversation', () => {
 
 	it('falls back to the default locale for a tag Intl refuses', () => {
 		const fallback = conversationWhen(record, { now, locale: 'not a tag!' })
-		const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(record.startedAt))
+		const day = new Intl.DateTimeFormat(undefined, {
+			day: 'numeric',
+			month: 'short',
+		}).format(new Date(record.startedAt))
 		expect(fallback.startsWith(day.replace(/\.$/, '') + ',')).toBe(true)
 		expect(fallback).toContain('10:42')
 	})
