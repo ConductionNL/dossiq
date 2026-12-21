@@ -34,6 +34,7 @@ values a caller supplies for those fields. A role the case type does not declare
 MUST be refused. Linking the same pair twice MUST NOT write a second relation.
 
 #### Scenario: A case is linked to the case of the object it names
+@e2e exclude covered by tests/Unit/Service/Relation/RoleLinkServiceTest.php::testTheCaseOfTheNamedObjectIsLinkedAndTheRecordOpened (phpunit)
 - **GIVEN** a fixture case type with role `reviews` on `decision_schema`, record schema `review_schema`
 - **AND** decision D belonging to case P
 - **WHEN** case C is linked with role `reviews` to D, the payload naming another case and another actor

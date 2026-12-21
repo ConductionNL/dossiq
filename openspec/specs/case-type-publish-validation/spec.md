@@ -122,6 +122,7 @@ MUST be refused the same way.
 - **AND** SHALL say it starts from a status this case type does not have
 
 #### Scenario: a sound lifecycle publishes
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testASoundLifecycleProducesNoFinding (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type whose moves run from its initial status to a final one

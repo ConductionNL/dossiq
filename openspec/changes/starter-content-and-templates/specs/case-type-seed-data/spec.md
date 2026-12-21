@@ -58,6 +58,7 @@ accepted.
 - **AND** the newer version SHALL be offered for adoption
 
 #### Scenario: an untouched shipped object takes the new version
+@e2e exclude covered by tests/Unit/Service/SeedDataOriginTest.php::testAnUntouchedObjectTakesTheNewerVersion (phpunit)
 @e2e tests/e2e/starter-content-and-templates.spec.ts
 
 - **GIVEN** a shipped case type nobody edited

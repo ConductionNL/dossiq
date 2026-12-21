@@ -179,6 +179,7 @@ stand in for a goal or an intervention.
 - **AND** one goal SHALL be able to carry two of the interventions
 
 #### Scenario: An overdue intervention is visible as overdue
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/InterventionProviderTest.php::testAnOpenInterventionPastItsTargetDateIsOverdue (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** an intervention whose target date has passed and which is not complete
