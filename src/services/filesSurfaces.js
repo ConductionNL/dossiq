@@ -126,13 +126,8 @@ function addScripts(parsed, doc) {
 			continue
 		}
 		srcs.add(src)
-		loads.push(
-			appendScript(doc, {
-				src,
-				type: script.getAttribute('type'),
-				nonce,
-			}),
-		)
+		const type = script.getAttribute('type')
+		loads.push(appendScript(doc, { src, type, nonce }))
 	}
 	return loads
 }

@@ -260,15 +260,7 @@ export default {
 		 */
 		async postRecord() {
 			try {
-				await axios.post(
-					generateUrl(
-						`/apps/openregister/api/objects/dossiq/${this.schema}`,
-					),
-					recordFromValues(this.values, {
-						steps: this.steps,
-						caseId: this.targetCaseId,
-					}),
-				)
+				await axios.post(this.recordUrl(), this.recordBody())
 				return null
 			} catch (error) {
 				return (
@@ -276,6 +268,29 @@ export default {
 					|| t('dossiq', 'This could not be saved.')
 				)
 			}
+		},
+
+		/**
+		 * The address the record is written to.
+		 *
+		 * @return {string} The URL.
+		 */
+		recordUrl() {
+			return generateUrl(
+				`/apps/openregister/api/objects/dossiq/${this.schema}`,
+			)
+		},
+
+		/**
+		 * The record the steps' values make.
+		 *
+		 * @return {object} The body to post.
+		 */
+		recordBody() {
+			return recordFromValues(this.values, {
+				steps: this.steps,
+				caseId: this.targetCaseId,
+			})
 		},
 
 		/**

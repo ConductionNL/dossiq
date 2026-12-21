@@ -688,14 +688,22 @@ function withActionVerdict(entry, action, objectActions) {
  * @return {{label: string, explainer: string}} The label and the explainer.
  */
 function offeredTexts(entry, offered) {
-	const sameLabel = entry.label === entry.id
+	const label = entry.label === entry.id ? offeredText(offered?.label) : ''
+	const explainer = entry.explainer === '' ? offeredText(offered?.description) : ''
 	return {
-		label: sameLabel && offered?.label ? String(offered.label) : entry.label,
-		explainer:
-			entry.explainer === '' && offered?.description
-				? String(offered.description)
-				: entry.explainer,
+		label: label || entry.label,
+		explainer: explainer || entry.explainer,
 	}
+}
+
+/**
+ * An OpenRegister text as a string, the empty string when it has none.
+ *
+ * @param {unknown} value The label or description of the action's row.
+ * @return {string} The text.
+ */
+function offeredText(value) {
+	return value ? String(value) : ''
 }
 
 /**
