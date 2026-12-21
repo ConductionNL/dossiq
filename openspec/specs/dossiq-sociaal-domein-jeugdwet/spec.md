@@ -323,6 +323,7 @@ Saving an intervention that names a `goal` SHALL be refused with 404 before anyt
 there, belongs to another plan, or belongs to a case rather than to this plan. The goal written is the goal checked.
 
 #### Scenario: Another plan's goal
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveInterventionRefusesAGoalOfAnotherPlan (phpunit)
 
 - **GIVEN** a user who may change cases A and B
 - **WHEN** they save an intervention on case A's plan naming a goal of case B's plan

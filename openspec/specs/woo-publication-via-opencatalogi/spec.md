@@ -243,6 +243,7 @@ MUST pass its arguments by name.
 - **AND** it MUST return the stored object as an associative array carrying the object's `id`
 
 #### Scenario: Creating a linked document saves an object instead of posting a URL
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testAttachDocumentSavesAgainstTheDocumentSchema (phpunit)
 
 - **GIVEN** a publication id
 - **WHEN** `OpenCatalogiApiClient::attachDocument()` is called with a document payload
@@ -291,6 +292,7 @@ spurious read entry into the audit trail, and MUST leave `_rbac` and
 - **THEN** the object saved back MUST carry `status: "withdrawn"`
 
 #### Scenario: The merged object is saved under the same uuid
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testUpdatePublicationMergesOverTheStoredObject (phpunit)
 
 - **GIVEN** an existing publication with uuid `pub-001`
 - **WHEN** `updatePublication()` is called for `pub-001`
@@ -331,6 +333,7 @@ unchanged.
 - **THEN** it MUST throw `RuntimeException` with message `opencatalogi_api_error`
 
 #### Scenario: OpenRegister being unavailable is reported as the existing domain error
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testAnUnavailableObjectServiceSurfacesAsTheDomainError (phpunit)
 
 - **GIVEN** `SettingsService::getObjectService()` returns null
 - **WHEN** `createPublication()` is called
@@ -354,6 +357,7 @@ so discovery never gates publication.
 - **THEN** it MUST return that catalog
 
 #### Scenario: A discovery transport failure returns null rather than throwing
+@e2e exclude covered by tests/Unit/Service/Publication/OpenCatalogiApiClientTest.php::testResolveCatalogSwallowsTransportFailure (phpunit)
 
 - **GIVEN** the HTTP client throws
 - **WHEN** `resolveCatalog()` is called
@@ -601,6 +605,7 @@ SHALL be recorded, the publication SHALL stand, and `withheldRecord` SHALL answe
 `{status: 'not-recorded', reason: 'opencatalogi-too-old'}`.
 
 #### Scenario: No opencatalogi, nothing recorded
+@e2e exclude covered by tests/Unit/Service/WooPublicationServiceTest.php::testWithoutOpencatalogiRecordIsNeverCalled (phpunit)
 - **GIVEN** opencatalogi is not installed
 - **WHEN** the handler publishes a decided Woo case with withheld documents
 - **THEN** the answer SHALL be `opencatalogi_not_installed` and no record call SHALL be made

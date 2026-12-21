@@ -1085,12 +1085,14 @@ when both are empty SHALL the task be unassigned. An action with
 - **AND** it SHALL appear under Mine on Tasks
 
 #### Scenario: The team gets the task when there is no handler
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testTheCasesTeamIsCarriedOntoTheTask (phpunit)
 
 - **GIVEN** a case with no assignee and team Permits
 - **WHEN** a task is created without an authored assignee
 - **THEN** the task SHALL carry team Permits as its assignee group
 
 #### Scenario: An action opts out
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testAnActionCanOptOutWithNone (phpunit)
 
 - **GIVEN** an action with `assignee: "none"` on an assigned case
 - **WHEN** the task is created

@@ -40,12 +40,14 @@ MUST be configurable via the dossiq admin settings UI.
 - **AND** a burger notification SHALL be triggered
 
 #### Scenario: Unknown referentie is rejected
+@e2e exclude covered by tests/Unit/Controller/PayoutCallbackGoldenTest.php::testCallbackAcrossWorlds and tests/Unit/Service/Money/PayoutServiceTest.php::testHandleCallbackRejectsUnknownReferentie (phpunit)
 
 - **GIVEN** a callback arrives with a `referentie` that matches no `DwangsomUitbetaling`
 - **WHEN** the callback is processed
 - **THEN** the system SHALL respond with HTTP 404
 
 #### Scenario: Missing or incorrect signature is rejected (existing, preserved)
+@e2e exclude covered by tests/Unit/Controller/PayoutCallbackControllerTest.php::testCallbackRejectsInvalidSignature (phpunit)
 
 - **GIVEN** the callback endpoint has a `dwangsom_callback_secret` configured
 - **WHEN** a request arrives whose `X-Procest-Signature` header does not match the HMAC-SHA256 of
