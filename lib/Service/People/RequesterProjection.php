@@ -89,6 +89,25 @@ class RequesterProjection implements RequesterProjectionInterface {
 			return [];
 		}
 
+		$match = $this->firstMatch(source: $source, uuid: $uuid);
+		if ($match === null) {
+			return [];
+		}
+
+		return $this->shape(type: $match[0], row: $match[1]);
+	}//end forRequester()
+
+	/**
+	 * The first set holding the requester, as its type and row; a set that cannot be read is skipped.
+	 *
+	 * @param array{0: object, 1: mixed}  $source The object service and register.
+	 * @param string                      $uuid   The requester uuid.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>}|null Null when no set holds it.
+	 *
+	 * @spec openspec/specs/initiator-display/spec.md
+	 */
+	private function firstMatch(array $source, string $uuid): ?array {
 		[$objectService, $register] = $source;
 		foreach (self::SETS as $schema => $type) {
 			try {
@@ -98,12 +117,12 @@ class RequesterProjection implements RequesterProjectionInterface {
 			}
 
 			if (is_array($rows[0] ?? null) === true) {
-				return $this->shape(type: $type, row: $rows[0]);
+				return [$type, $rows[0]];
 			}
 		}
 
-		return [];
-	}//end forRequester()
+		return null;
+	}//end firstMatch()
 
 	/**
 	 * The object service and register, when both are in hand and the uuid is not blank.
