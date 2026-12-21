@@ -242,10 +242,8 @@ class DecidiqDecisionStore {
 			throw new RuntimeException('OpenRegister is not available to read the besluit back.');
 		}
 
-		$found = $objectService->find(
-			$decisionId,
-			new ObjectFindOptions(register: self::REGISTER, schema: $this->settings->decidiqDecisionSchemaId())
-		);
+		$options = new ObjectFindOptions(register: self::REGISTER, schema: $this->settings->decidiqDecisionSchemaId());
+		$found = $objectService->find($decisionId, $options);
 		if ($found === null) {
 			throw new RuntimeException('decidiq answered with a decision that cannot be read back.');
 		}
