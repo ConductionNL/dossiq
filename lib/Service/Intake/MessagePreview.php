@@ -107,18 +107,7 @@ class MessagePreview {
 		}
 
 		if (str_starts_with($type, 'multipart/') === true) {
-			if ($depth >= self::MAX_DEPTH) {
-				return $found;
-			}
-
-			foreach ($this->children(body: $part['body'], type: $part['headers']['content-type']) as $child) {
-				[$headers, $body] = $this->split(part: $child);
-				$inner = $this->walk(part: ['headers' => $headers, 'body' => $body], depth: ($depth + 1));
-				$found['texts'] = array_merge($found['texts'], $inner['texts']);
-				$found['attachments'] = array_merge($found['attachments'], $inner['attachments']);
-			}
-
-			return $found;
+			return $this->walkChildren(part: $part, depth: $depth);
 		}
 
 		if (str_starts_with($type, 'text/plain') === true) {
@@ -127,6 +116,31 @@ class MessagePreview {
 
 		return $found;
 	}//end walk()
+
+	/**
+	 * The texts and attachment names of a multipart part's children, walked
+	 * one level deeper; nothing past MAX_DEPTH.
+	 *
+	 * @param array{headers: array<string, string>, body: string} $part  The multipart part.
+	 * @param int                                                 $depth Its depth.
+	 *
+	 * @return array{texts: array<int, string>, attachments: array<int, string>}
+	 */
+	private function walkChildren(array $part, int $depth): array {
+		$found = ['texts' => [], 'attachments' => []];
+		if ($depth >= self::MAX_DEPTH) {
+			return $found;
+		}
+
+		foreach ($this->children(body: $part['body'], type: $part['headers']['content-type']) as $child) {
+			[$headers, $body] = $this->split(part: $child);
+			$inner = $this->walk(part: ['headers' => $headers, 'body' => $body], depth: ($depth + 1));
+			$found['texts'] = array_merge($found['texts'], $inner['texts']);
+			$found['attachments'] = array_merge($found['attachments'], $inner['attachments']);
+		}
+
+		return $found;
+	}//end walkChildren()
 
 	/**
 	 * Split a part into its headers (lower-case names, folded lines joined) and its body.
