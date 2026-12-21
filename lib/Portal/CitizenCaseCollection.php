@@ -87,6 +87,15 @@ final class CitizenCaseCollection {
 	 * @return array<string, mixed> The keys.
 	 */
 	private function caseDetailKeys(): array {
+		return array_merge($this->caseIdentityKeys(), $this->caseProjectionKeys(), $this->caseDetailPaneKeys());
+	}//end caseDetailKeys()
+
+	/**
+	 * Which collection this is: its id, register, schema, scope and label.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function caseIdentityKeys(): array {
 		return [
 			'id' => 'mijnZaken',
 			'register' => PortalContributionProvider::REGISTER,
@@ -95,6 +104,16 @@ final class CitizenCaseCollection {
 			'label' => 'Mijn zaken',
 			'listable' => true,
 			'minTrust' => 'low',
+		];
+	}//end caseIdentityKeys()
+
+	/**
+	 * The projected fields and the columns the resident reads.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function caseProjectionKeys(): array {
+		return [
 			// The branch and the party ride along for portaliq's branch and
 			// mandate filters only: they are not on CITIZEN_CASE_FIELDS, so the
 			// acknowledgement never quotes them.
@@ -108,6 +127,16 @@ final class CitizenCaseCollection {
 			// `status` stay in the projection because the portal tells
 			// cases and statuses apart by them; they are simply not shown.
 			'columns' => PortalContributionProvider::CITIZEN_CASE_COLUMNS,
+		];
+	}//end caseProjectionKeys()
+
+	/**
+	 * The detail pane: its layout, fields, actions, the turn's words and what happened on the case.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function caseDetailPaneKeys(): array {
+		return [
 			'detail' => [
 				'layout' => 'card',
 				'fields' => PortalContributionProvider::CITIZEN_CASE_DETAIL_FIELDS,
@@ -131,7 +160,7 @@ final class CitizenCaseCollection {
 				'portalTurn' => self::TURN_WORDS,
 			],
 		];
-	}//end caseDetailKeys()
+	}//end caseDetailPaneKeys()
 
 	/**
 	 * The blocks a resident's case page shows under its fields: what happened,
