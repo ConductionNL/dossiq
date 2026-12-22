@@ -42,7 +42,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Service\Term\CaseTermSources;
@@ -157,12 +156,14 @@ class CaseTermsService implements CaseTermsServiceInterface {
 		);
 
 		return $this->bindLeadTime(
-			caseId: $binding->caseId,
-			kind: TermKind::PLANNED,
-			days: $plannedClock['days'],
-			start: $binding->start,
-			extra: array_merge($plannedExtra, $plannedClock['extra']),
-			mode: $plannedClock['mode'],
+			clock: new LeadTimeClock(
+				caseId: $binding->caseId,
+				kind: TermKind::PLANNED,
+				days: $plannedClock['days'],
+				start: $binding->start,
+				extra: array_merge($plannedExtra, $plannedClock['extra']),
+				mode: $plannedClock['mode'],
+			)
 		);
 	}//end bindPlanned()
 
@@ -175,11 +176,13 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 */
 	private function bindInternalTarget(CaseTermBinding $binding): ?array {
 		return $this->bindLeadTime(
-			caseId: $binding->caseId,
-			kind: TermKind::INTERNAL,
-			days: $binding->declared['internalTargetDays'],
-			start: $binding->start,
-			mode: WorkingDayRoll::MODE_WORKING_DAYS,
+			clock: new LeadTimeClock(
+				caseId: $binding->caseId,
+				kind: TermKind::INTERNAL,
+				days: $binding->declared['internalTargetDays'],
+				start: $binding->start,
+				mode: WorkingDayRoll::MODE_WORKING_DAYS,
+			)
 		);
 	}//end bindInternalTarget()
 
@@ -283,37 +286,23 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	/**
 	 * Bind one lead-time clock, on the administered calendar.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $kind The kind this clock carries.
-	 * @param int $days The declared lead time in days, 0 when undeclared.
-	 * @param DateTimeImmutable $start When it starts.
-	 * @param array<string, mixed> $extra Extra fields to write on the instance.
-	 * @param string $mode Which days it counts: `calendarDays` (the default, what a phase
-	 *        term and a remedy declare) or `workingDays` (the planned end and the internal
-	 *        target, whose schema says so).
+	 * @param LeadTimeClock $clock The case, the kind, the days, the start and how they count.
 	 *
 	 * @return array<string, mixed>|null The instance, or null when nothing is declared.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function bindLeadTime(
-		string $caseId,
-		string $kind,
-		int $days,
-		DateTimeImmutable $start,
-		array $extra = [],
-		string $mode = WorkingDayRoll::MODE_CALENDAR_DAYS,
-	): ?array {
-		if ($days <= 0 || (new TermKind())->isKnown($kind) === false) {
+	public function bindLeadTime(LeadTimeClock $clock): ?array {
+		if ($clock->days <= 0 || (new TermKind())->isKnown($clock->kind) === false) {
 			return null;
 		}
 
-		$end = $this->endAfter(start: $start, days: $days, mode: $mode);
+		$end = $this->endAfter(start: $clock->start, days: $clock->days, mode: $clock->mode);
 
-		$clock = ['case' => $caseId, 'kind' => $kind, 'start' => $start, 'end' => $end];
+		$running = ['case' => $clock->caseId, 'kind' => $clock->kind, 'start' => $clock->start, 'end' => $end];
 
-		return $this->sources->termService->saveTermInstance(instance: array_merge($this->runningInstance(clock: $clock), $extra));
+		return $this->sources->termService->saveTermInstance(instance: array_merge($this->runningInstance(clock: $running), $clock->extra));
 	}//end bindLeadTime()
 
 	/**
@@ -343,7 +332,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 		// roll counts calendar days and says so in the log.
 		$days = max(0, $days);
 		$raw = $this->calendar?->endAfterOrCalendarDays(start: $start, days: $days, mode: $mode)
-			?? $start->add(new DateInterval('P' . $days . 'D'));
+			?? $start->modify('+' . $days . ' days');
 
 		return $this->sources->timers->rollTermEndFor(date: $raw)->format('Y-m-d');
 	}//end endAfter()
