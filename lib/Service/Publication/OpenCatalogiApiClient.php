@@ -216,17 +216,14 @@ class OpenCatalogiApiClient {
 	 * @param string $objectId The object id to attach the file to.
 	 * @param string $fileName The file name.
 	 * @param string $base64Content The base64-encoded file content.
-	 * @param string $mimeType The file MIME type (accepted, not used — see above).
 	 *
 	 * @return array<string, mixed> The stored file's metadata.
 	 *
 	 * @throws RuntimeException 'opencatalogi_api_error' on any attach failure.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) mimeType is call-shape compatibility — see the docblock.
-	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
-	public function attachFile(string $objectId, string $fileName, string $base64Content, string $mimeType): array {
+	public function attachFile(string $objectId, string $fileName, string $base64Content): array {
 		$fileService = $this->availableFileService(objectId: $objectId);
 
 		$attachment = new FileAttachment(objectId: $objectId, fileName: $fileName, base64Content: $base64Content);

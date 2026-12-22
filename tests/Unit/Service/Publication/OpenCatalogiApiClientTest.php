@@ -541,7 +541,6 @@ class OpenCatalogiApiClientTest extends TestCase {
 			'doc-001',
 			'besluit.pdf',
 			base64_encode('content'),
-			'application/pdf',
 		);
 
 		$this->assertCount(1, $this->fileService->addCalls);
@@ -620,7 +619,7 @@ class OpenCatalogiApiClientTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('opencatalogi_api_error');
-		$client->attachFile('doc-001', 'a.pdf', base64_encode('x'), 'application/pdf');
+		$client->attachFile('doc-001', 'a.pdf', base64_encode('x'));
 	}//end testAnUnavailableFileServiceSurfacesAsTheDomainError()
 
 	/**
@@ -637,7 +636,7 @@ class OpenCatalogiApiClientTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('opencatalogi_api_error');
-		$client->attachFile('doc-001', 'a.pdf', base64_encode('x'), 'application/pdf');
+		$client->attachFile('doc-001', 'a.pdf', base64_encode('x'));
 	}//end testAFailedFileAttachSurfacesAsTheDomainError()
 
 	/**

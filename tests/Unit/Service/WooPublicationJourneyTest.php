@@ -178,7 +178,6 @@ class WooPublicationJourneyTest extends TestCase {
 			'pub-1',
 			'nota.pdf',
 			base64_encode('pdf'),
-			'application/pdf',
 		);
 
 		$result = $this->service->publish(self::CASE);

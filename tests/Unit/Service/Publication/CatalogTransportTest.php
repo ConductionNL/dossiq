@@ -86,7 +86,6 @@ class CatalogTransportTest extends TestCase {
 			'pub-1',
 			'a.pdf',
 			'Ynl0ZXM=',
-			'application/pdf'
 		)->willReturn([]);
 
 		$delivered = $this->transport->deliver(
@@ -178,7 +177,6 @@ class CatalogTransportTest extends TestCase {
 			$expected,
 			'a.pdf',
 			'Ynl0ZXM=',
-			'application/octet-stream'
 		)->willReturn([]);
 
 		$delivered = $this->transport->deliver(
@@ -222,8 +220,8 @@ class CatalogTransportTest extends TestCase {
 
 		$attached = [];
 		$this->api->method('attachFile')->willReturnCallback(
-			static function (string $objectId, string $fileName, string $base64Content, string $mimeType) use (&$attached): array {
-				$attached[] = [$fileName, $mimeType];
+			static function (string $objectId, string $fileName, string $base64Content) use (&$attached): array {
+				$attached[] = $fileName;
 				return [];
 			}
 		);
@@ -244,11 +242,7 @@ class CatalogTransportTest extends TestCase {
 		);
 
 		self::assertSame(
-			[
-				['besluit.pdf', 'application/pdf'],
-				['Bijlage zonder bestandsnaam', 'application/octet-stream'],
-				['document', 'application/octet-stream'],
-			],
+			['besluit.pdf', 'Bijlage zonder bestandsnaam', 'document'],
 			$attached
 		);
 	}//end testAFileIsNamedByTheDocumentAndFallsBackToItsTitle()
