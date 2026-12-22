@@ -21,11 +21,13 @@ compare bundle is absent, or filinq refuses the call, the dialog SHALL say the c
 filinq and SHALL offer both files as links. It SHALL NOT render a view that looks like a comparison.
 
 #### Scenario: Side by side with filinq
+@e2e exclude covered by tests/vitest/documentCompare.spec.js ('testItPassesBothFilesToTheViewer') (vitest)
 - **GIVEN** filinq installed and a file set item whose delivered file is a redaction of its original
 - **WHEN** the officer opens Compare on that item
 - **THEN** the original SHALL be on one side and the delivered file on the other
 
 #### Scenario: Without filinq the action says so
+@e2e exclude covered by tests/vitest/documentCompare.spec.js ('testWithoutTheViewerItSaysSo') (vitest)
 - **GIVEN** filinq is not installed
 - **WHEN** the officer opens Compare
 - **THEN** the dialog SHALL say the compare view needs filinq and SHALL offer the two files as separate links

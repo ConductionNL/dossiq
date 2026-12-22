@@ -11,6 +11,7 @@ The LHS advice matrix SHALL label behaviour rows with their number (1 to 4) and 
 (A onward), followed by the word.
 
 #### Scenario: DqEnforcement matrix row and column labels
+@e2e exclude a matrix declaration read; covered by tests/vitest/lhsAdviceMatrix.spec.js ('numbers behaviour and consequence as DqEnforcement does') (vitest)
 
 - **WHEN** a handler opens an LHS advice
 - **THEN** the rows read "Gedrag 1: welwillend" to "Gedrag 4: crimineel" and the columns "Gevolg A: gering",
@@ -42,6 +43,7 @@ An LHS recommendation's severity SHALL offer gering, aanzienlijk, ernstig and ze
 advice matrix SHALL label the fourth column "Gevolg D: zeer ernstig".
 
 #### Scenario: DqEnforcement zeer ernstig column
+@e2e exclude a matrix declaration read; covered by tests/vitest/lhsAdviceMatrix.spec.js ('numbers behaviour and consequence as DqEnforcement does') (vitest)
 
 - **WHEN** a matrix holds the zeer_ernstig column
 - **THEN** the advice page draws it as "Gevolg D: zeer ernstig"
@@ -52,6 +54,7 @@ The LHS advice matrix SHALL give its row labels a 170px column, and its notice S
 mid-sentence.
 
 #### Scenario: DqEnforcement notice and label column width
+@e2e exclude a matrix declaration read; covered by tests/vitest/lhsAdviceMatrix.spec.js ('says the advice under the matrix in the board words (DqEnforcement)', "gives the row labels the board's 170px column (DqEnforcement)") (vitest)
 
 - **WHEN** a handler opens an advice of last onder dwangsom
 - **THEN** the notice reads "Advies: last onder dwangsom" and the cells start after a 170px label column

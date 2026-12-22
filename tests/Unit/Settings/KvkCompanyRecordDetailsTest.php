@@ -130,4 +130,51 @@ class KvkCompanyRecordDetailsTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * The seed writes the company's phone number, and kvkCompany declares it as a string, so a read returns it.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedWritesTheCompanysPhoneNumber(): void {
+		$data       = $this->goudenKorst();
+		$properties = $this->companyProperties();
+
+		self::assertSame(expected: '033 123 45 67 (voorbeeldnummer)', actual: $data['contactDetails']['phone']);
+		self::assertSame(expected: 'string', actual: $properties['contactDetails']['properties']['phone']['type']);
+		self::assertSame(expected: 'date-time', actual: $properties['lastChangedAt']['format']);
+	}
+
+	/**
+	 * A record with only its number, trade name and legal form validates: none of the added facts is required.
+	 *
+	 * @spec openspec/specs/kvk-register/spec.md#requirement-a-company-record-says-when-the-register-last-changed-it
+	 *
+	 * @return void
+	 */
+	public function testARecordWithOnlyItsIdentityValidates(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/register.d/25-brp-kvk.json'), true);
+		$required = null;
+		$stack    = [$register];
+		while ($stack !== [] && $required === null) {
+			$node = array_pop($stack);
+			if (is_array($node) === false) {
+				continue;
+			}
+
+			if (($node['slug'] ?? null) === 'kvkCompany' && isset($node['properties']) === true) {
+				$required = ($node['required'] ?? []);
+				continue;
+			}
+
+			foreach ($node as $child) {
+				$stack[] = $child;
+			}
+		}
+
+		self::assertIsArray(actual: $required);
+		self::assertSame(expected: [], actual: array_values(array_diff($required, ['kvkNumber', 'tradeName', 'legalForm'])));
+		self::assertNotContains(needle: 'lastChangedAt', haystack: $required);
+		self::assertNotContains(needle: 'contactDetails', haystack: $required);
+	}
 }

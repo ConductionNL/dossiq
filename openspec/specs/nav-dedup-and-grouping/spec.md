@@ -19,6 +19,7 @@ The `WorkGroup` container is labelled "My work"; its case-list child `MyWork` SH
 the leaves SHALL be unchanged. (ADR-012 deduplication; ADR-037 the labels live in `src/manifest.json#menu`.)
 
 #### Scenario: The My work group has no child labelled "My work"
+@e2e exclude the menu the layout files build, with no user action of its own; covered by tests/vitest/navDedupAndGrouping.spec.js::has no child labelled My work, and names its two case lists apart (vitest)
 
 - **GIVEN** the full structure (`menu_structure` = `full`) after `applyMenuRelocations` runs
 - **WHEN** a behandelaar opens the "My work" group in the left nav
@@ -34,6 +35,7 @@ SHALL stay in `src/menu-layout.json#removals` with its waiver in `removalsReplac
 "Substitutions & reassignment" SHALL render.
 
 #### Scenario: No substitution entry appears in the nav
+@e2e exclude the menu the layout files build, with no user action of its own; covered by tests/vitest/navDedupAndGrouping.spec.js::the %s structure renders none (vitest)
 
 - **GIVEN** the merged navigation in either structure
 - **WHEN** a user scans the navigation
@@ -53,6 +55,7 @@ applied by the existing `applyMenuRelocations` engine; each relocated leaf's rou
 be unchanged.
 
 #### Scenario: Work surfaces render under the My work group
+@e2e exclude the menu the layout files build, with no user action of its own; covered by tests/vitest/navDedupAndGrouping.spec.js::holds the eight work surfaces, none of them top-level, each on its own route (vitest)
 
 - **GIVEN** the full structure and the merged navigation after `applyMenuRelocations` runs
 - **WHEN** the left nav is rendered
@@ -75,6 +78,7 @@ The Reports page carries a card per report routing straight at its page, so the 
 `TermijnDashboard` and `ProcessMiningDashboard` pages SHALL stay declared and routable (ADR-112).
 
 #### Scenario: Reports is one page of cards
+@e2e exclude the menu the layout files build, with no user action of its own; covered by tests/vitest/navDedupAndGrouping.spec.js::the %s structure offers Reports in the settings foldout only (vitest)
 
 - **GIVEN** either structure
 - **WHEN** a team lead looks for a report

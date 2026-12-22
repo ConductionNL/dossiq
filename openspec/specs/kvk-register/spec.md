@@ -66,12 +66,14 @@ one of the SBI codes the case type lists in `items.enum`. Both fields are config
 package; no class, schema or route is named after the Handelsregister.
 
 #### Scenario: A clerk adds a second trade name
+@e2e exclude a declaration read; covered by tests/Unit/Settings/KvkRegistrationCaseTypeFieldsTest.php::testTheCaseKeepsEveryTradeNameInOrder (phpunit)
 
 - GIVEN registration case HR-2026-0412 of case type `kvk-inschrijving-eenmanszaak`
 - WHEN the clerk edits the case and enters "Bakkerij De Gouden Korst" and "De Gouden Korst Banket" under Handelsnamen
 - THEN the case answers `handelsnamen` with both names, in that order
 
 #### Scenario: SBI codes come from the code list
+@e2e exclude a declaration read; covered by tests/Unit/Settings/KvkRegistrationCaseTypeFieldsTest.php::testTheSbiCodesComeFromTheCodeList (phpunit)
 
 - GIVEN the same case
 - WHEN the clerk picks "10711 Brood- en banketbakkerijen" and "47241 Winkels in brood en banketbakkerswerk" under Activiteiten (SBI)
@@ -87,10 +89,12 @@ reportedOn, caseReference), and on its items `activityCodes[].kind`, `activityCo
 optional; a record without them MUST save and read as before.
 
 #### Scenario: The seed writes the company's contact details
+@e2e exclude covered by tests/Unit/Settings/KvkCompanyRecordDetailsTest.php::testTheSeedWritesTheCompanysPhoneNumber (phpunit)
 - **WHEN** a client patches Bakkerij De Gouden Korst with `contactDetails.phone` "033 123 45 67 (voorbeeldnummer)"
 - **THEN** reading the record returns that phone number instead of dropping the property
 
 #### Scenario: A record without the new fields
+@e2e exclude covered by tests/Unit/Settings/KvkCompanyRecordDetailsTest.php::testARecordWithOnlyItsIdentityValidates (phpunit)
 - **WHEN** an example set writes a company with only kvkNumber, tradeName and legalForm
 - **THEN** it saves without a validation error
 
@@ -99,9 +103,11 @@ optional; a record without them MUST save and read as before.
 The kvkCompany schema SHALL declare `lastChangedAt` (date-time), the moment the register last changed the entry. It MUST be optional.
 
 #### Scenario: Gouden Korst changed this morning
+@e2e exclude covered by tests/Unit/Settings/KvkCompanyRecordDetailsTest.php::testTheRecordWritesTheBoardFacts (phpunit)
 - **WHEN** the seed writes Bakkerij De Gouden Korst with lastChangedAt today 09:14
 - **THEN** reading the record answers lastChangedAt with that moment
 
 #### Scenario: A record without it
+@e2e exclude covered by tests/Unit/Settings/KvkCompanyRecordDetailsTest.php::testARecordWithOnlyItsIdentityValidates (phpunit)
 - **WHEN** a company record has no lastChangedAt
 - **THEN** it still validates

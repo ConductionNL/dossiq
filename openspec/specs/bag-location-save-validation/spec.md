@@ -148,6 +148,7 @@ schema the register declares (`case-location`) SHALL back `location_schema`, so 
 `GET /api/locations/bag-check` SHALL answer a signed-in user with `{ state, reason }`: `off` when `integration.bag.check` is not `on`; `on` when it is and integriq can read the BAG; `unavailable` with the reason (`integriq-not-installed`, `integriq-has-no-bag-read`) when it is on and integriq cannot. It SHALL ask the BAG nothing. The Add location dialog (board DqCaseLocation) SHALL show, before saving: a "Checked through integriq" badge on the BAG card when the check is on and a BAG address is chosen; the pill "BAG check: on" with "A saved location carries checked or not checked." while the check is on; and, when the check is unavailable, the warning that the check itself could not run, with saving a BAG address held back. The BAG card SHALL show the year built (the WOZ object's `bouwjaar`, else the PDOK result's). When the address search is down the dialog SHALL replace the BAG hint and the register cards with the pill "BAG check: not run" and its two lines, and offer an optional description that is saved on the `case-location`.
 
 #### Scenario: The check is on
+@e2e exclude needs integriq with its BAG read; covered by tests/vitest/caseLocationDialog.spec.js ('says the address is checked through integriq when the check is on (dossiq#6055)') (vitest)
 
 - **GIVEN** `integration.bag.check` is `on` and integriq is installed with its BAG read
 - **WHEN** a handler opens Add location and picks a BAG address
@@ -160,6 +161,7 @@ schema the register declares (`case-location`) SHALL back `location_schema`, so 
 - **THEN** the dialog says the check itself could not run before saving, and Save location stays disabled
 
 #### Scenario: The address search is down (dossiq#6054)
+@e2e exclude a PDOK outage no browser run can force; covered by tests/vitest/caseLocationDialog.spec.js ('swaps the BAG hint and the register cards for a note on the BAG check when the search is down (dossiq#6054)', 'saves the description typed with a manual address (dossiq#6054)') (vitest)
 
 - **GIVEN** the PDOK search answers 503
 - **WHEN** the handler types "Molenweg 4" and a description "Tree in the back garden"

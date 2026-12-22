@@ -55,6 +55,7 @@ use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\GuardRegistry;
 use OCA\Dossiq\Service\Transitions\SideEffectDispatcher;
 use OCA\Dossiq\Service\Transitions\StatusChecklist;
@@ -149,6 +150,27 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 	private ComposedCaseMoves $service;
 
 	/**
+	 * What the guard registry reports for the transition's guards.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $guardResults = [];
+
+	/**
+	 * The guards frozen onto the seeded transition.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $transitionGuards = [];
+
+	/**
+	 * The fake OpenRegister the service moves through.
+	 *
+	 * @var \OCA\Dossiq\Tests\Support\FakeOpenRegisterMoves
+	 */
+	private $openRegister;
+
+	/**
 	 * Wire the engine onto a case with one gated, action-carrying transition.
 	 *
 	 * The transition moves between two NON-FINAL statuses on purpose: that is
@@ -158,6 +180,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
+		$this->openRegister = $this->fakeOpenRegister();
 		$this->store = $this->createMock(CaseStatusStore::class);
 		$this->dispatcher = $this->createMock(SideEffectDispatcher::class);
 
@@ -180,7 +203,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 				'label' => 'Start behandeling',
 				'fromStatus' => 'st-received',
 				'toStatus' => 'st-progress',
-				'guards' => [],
+				'guards' => $this->transitionGuards,
 				// Frozen onto the transition at publish time by
 				// WorkflowDefinitionService, from roleType.ncGroupId.
 				'authorization' => [self::GATED_GROUP],
@@ -192,7 +215,9 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 		);
 
 		$guardRegistry = $this->createMock(GuardRegistry::class);
-		$guardRegistry->method('evaluateAll')->willReturn([]);
+		$guardRegistry->method('evaluateAll')->willReturnCallback(
+			fn (): array => $this->guardResults
+		);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
@@ -321,4 +346,48 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 		$this->assertSame('ok', $result['status']);
 		$this->assertCount(2, $result['dispatchedActions']);
 	}//end testMemberMovesTheCaseAndItsActionsAreDispatched()
+
+	/**
+	 * A required checklist item still open refuses the move on the server too.
+	 *
+	 * Withholding the stage in the browser is a courtesy; the rule is that a
+	 * transition posted straight to the API is refused with the failed
+	 * `statusChecklist` guard, and the case never leaves its status: no save,
+	 * no move handed to OpenRegister, no action dispatched.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md#scenario-the-guard-fails-server-side-too
+	 *
+	 * @return void
+	 */
+	public function testAnOpenRequiredChecklistItemRefusesThePostedTransition(): void {
+		$this->transitionGuards = [['type' => 'statusChecklist']];
+		$this->guardResults = [
+			[
+				'type' => 'statusChecklist',
+				'passed' => false,
+				'failureMessage' => 'Finish the required tasks first.',
+			],
+		];
+		$this->setUp();
+
+		$this->store->expects($this->never())->method('saveCase');
+		$this->dispatcher->expects($this->never())->method('dispatch');
+
+		try {
+			$this->service->execute(
+				caseId: 'case-1',
+				transitionId: 't1',
+				comment: null,
+				userId: self::MEMBER,
+			);
+			$this->fail('The transition was not refused.');
+		} catch (GuardFailedException $refused) {
+			$failed = $refused->getFailedGuards();
+			$this->assertCount(1, $failed);
+			$this->assertSame('statusChecklist', $failed[0]['type']);
+			$this->assertSame('Finish the required tasks first.', $failed[0]['failureMessage']);
+		}
+
+		$this->assertSame([], $this->openRegister->calls, 'The case was handed to OpenRegister to move.');
+	}//end testAnOpenRequiredChecklistItemRefusesThePostedTransition()
 }//end class

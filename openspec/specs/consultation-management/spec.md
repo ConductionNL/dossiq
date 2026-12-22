@@ -63,6 +63,7 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 - THEN the service SHALL throw `\RuntimeException('Invalid status: <value>')` before contacting OpenRegister
 
 #### Scenario: Closure stamps closedAt
+@e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testClosingStampsAndBlockingStatusSettlesNothing (the closing status is stored as `closed`) (phpunit)
 
 - WHEN `updateStatus` transitions to `afgesloten`
 - THEN the update payload SHALL include `closedAt = date('Y-m-d\TH:i:s')` and the persisted object SHALL carry both `status` and `closedAt`
@@ -378,6 +379,7 @@ Departments and external advisory bodies that can receive consultations MUST be 
 - **AND** the advisory body MUST be stored as an OpenRegister object
 
 #### Scenario: Search advisory bodies by specialization
+@e2e exclude covered by tests/Unit/Service/AdvisoryBodyServiceTest.php::testSearchBySpecializationRanksMatchingFirst (phpunit)
 - **GIVEN** 15 advisory bodies are configured, 3 of which have specialization "brandveiligheid"
 - **WHEN** a case worker creates a consultation and searches for "brand"
 - **THEN** the search results MUST show the 3 brandveiligheid-specialized bodies first
@@ -470,6 +472,7 @@ current behaviour.
 `GET /api/consultations/due-soon` SHALL list the open and in-handling advice requests whose deadline is today or within `consultation_warning_offset_days` (5 when unset), with the offset it used.
 
 #### Scenario: Offset 5
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationTermsTest.php::testDueSoonIsWithinTheWarningOffset (phpunit)
 - GIVEN today is 2026-10-24 and deadlines 2026-10-26, 2026-10-30 and 2026-10-20
 - THEN only the 2026-10-26 request is listed
 
@@ -487,6 +490,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 `GET /api/consultations/bottlenecks` SHALL give per advisory body, over requests created in the last 30 days, the total, the late ones (deadline passed while not answered, or answered after it), the late share, and `flagged` when the share is above `consultation_bottleneck_threshold` (0.2 when unset).
 
 #### Scenario: Three of ten late
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationTermsTest.php::testBottlenecksFlagBodiesAboveTheThreshold (phpunit)
 - GIVEN an advisory body with 10 requests in 30 days, 3 late, threshold 0.2
 - THEN it is flagged with share 0.3
 
@@ -522,12 +526,14 @@ A case type SHALL hold the advice types its cases know (`caseType.adviceTypes`):
 - **AND** no Welstandstoets consultation
 
 #### Scenario: placing twice places once
+@e2e exclude covered by tests/Unit/Service/Consultation/MandatoryAdviceRequestsTest.php::testATypeAlreadyOnTheCaseIsNotPlacedAgain (phpunit)
 
 - **GIVEN** a received case that already carries a Brandveiligheid consultation
 - **WHEN** the placing runs again
 - **THEN** no second Brandveiligheid consultation is placed
 
 #### Scenario: a draft is not received
+@e2e exclude covered by tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels (MandatoryAdviceOnReceiptListener: a draft never sent queues no advice job, a sent draft queues one) (phpunit)
 
 - **GIVEN** a case of the type saved as a draft
 - **WHEN** it is saved

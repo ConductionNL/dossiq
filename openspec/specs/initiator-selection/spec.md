@@ -133,6 +133,7 @@ SHALL declare `implements: ["https://openregister.app/ns#Requester"]`.
 The new case form's requester switch SHALL offer Person, Organisation and Contact. A picked contact SHALL be stored as a contact reference (`initiatorType` contact, `initiatorSourceId`, `initiatorDisplayName`), with `requester` pointing at the party that holds its address when OpenRegister knows one, and left out otherwise; Ruben, 5 Nov.
 
 #### Scenario: A contact with no party
+@e2e exclude covered by tests/vitest/initiatorSearch.spec.js ('records a contact unchanged when no party holds the address') (vitest)
 
 - **WHEN** a handler picks a contact whose address no party holds
 - **THEN** the case SHALL be saved with the contact's projection and no `requester`

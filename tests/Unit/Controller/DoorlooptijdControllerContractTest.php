@@ -160,6 +160,45 @@ class DoorlooptijdControllerContractTest extends TestCase {
 	}//end testMetricsDownloadsTheMonthlyFiguresAsCsv()
 
 	/**
+	 * A Dutch reader's CSV ends its header with "Binnen de norm (%)".
+	 *
+	 * The text is translated without parameters and then formatted, so the
+	 * percent sign is written `%%` in the catalogue; a bare one would make the
+	 * download fail instead of printing the header.
+	 *
+	 * @spec openspec/specs/translated-percent-sign/spec.md#scenario-doorlooptijd-csv
+	 *
+	 * @return void
+	 */
+	public function testTheDutchCsvHeaderEndsWithTheNormPercentage(): void {
+		$raw = file_get_contents(dirname(__DIR__, 3) . '/l10n/source/nl.json');
+		$this->assertIsString($raw);
+		$dutch = json_decode($raw, true, 512, JSON_THROW_ON_ERROR)['translations'];
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters = []): string => vsprintf(($dutch[$text] ?? $text), $parameters)
+		);
+		$controller = new DoorlooptijdController(
+			request: $this->request,
+			leadTimeService: $this->leadTimeService,
+			userSession: $this->userSession,
+			audience: $this->audience,
+			l10n: $l10n,
+		);
+
+		$this->signIn();
+		$this->withQuery(['format' => 'csv', 'period' => '3m']);
+		$this->leadTimeService->method('getMonthlyRows')->willReturn([]);
+
+		$response = $controller->metrics();
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$header = explode("\r\n", $response->render())[0];
+		$this->assertStringEndsWith(',"Binnen de norm (%)"', $header);
+	}//end testTheDutchCsvHeaderEndsWithTheNormPercentage()
+
+	/**
 	 * A format the endpoint does not speak is refused, not answered as JSON.
 	 *
 	 * @spec openspec/specs/doorlooptijd-csv/spec.md#requirement-the-processing-time-figures-download-as-csv

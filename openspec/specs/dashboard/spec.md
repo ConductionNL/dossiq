@@ -1087,6 +1087,7 @@ rebuild from the schema, and a wrong filter arrives as a blank card rather
 than a refusal.
 
 #### Scenario: An administrator adds a list they did not have to configure
+@e2e exclude covered by tests/vitest/declarationsReachTheLibrary.spec.js::offers the two preset lists through the library that reads them (vitest)
 
 - **GIVEN** an administrator on the Dashboard in buildiq edit mode
 - **WHEN** they open "Add widget" under the buildiq button
@@ -1268,6 +1269,7 @@ A reader arranging a dashboard SHALL be able to add a KPI as a gauge that shows 
 Rows: `10.1` (dossiq matrix).
 
 #### Scenario: A gauge against its target
+@e2e exclude covered by tests/vitest/kpiTargetGauge.spec.js ('shows 80 against 90 and reads "80% of target 90%"') (vitest)
 - **GIVEN** a KPI of 80 percent on time against a target of 90
 - **WHEN** a reader adds it as a gauge
 - **THEN** the gauge shows 80 against 90 and reads "80% of target 90%"
