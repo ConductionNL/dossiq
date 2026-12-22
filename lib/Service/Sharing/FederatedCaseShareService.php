@@ -94,37 +94,29 @@ class FederatedCaseShareService {
 	 * Fails closed (returns an error, writes nothing) when the OR
 	 * federation leaf is unavailable.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $remoteCloudId The federated target (slug@host)
-	 * @param array<string> $sharedFields Requested case field names
-	 * @param array<string> $sharedDocuments Requested document references
-	 * @param string $permissionLevel Permission level slug (informational; the OR grant is always 'read')
-	 * @param string $createdBy User ID of the share creator
+	 * @param array<string, mixed> $share The share asked for: caseId (the UUID of the case to share),
+	 *                                    remoteCloudId (the federated target, slug@host), sharedFields
+	 *                                    (requested case field names), sharedDocuments (requested document
+	 *                                    references), permissionLevel (informational; the OR grant is always
+	 *                                    'read') and createdBy (the user ID of the share creator).
 	 *
 	 * @return array The created federated share data, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
 	 */
-	public function createFederatedShare(
-		string $caseId,
-		string $remoteCloudId,
-		array $sharedFields,
-		array $sharedDocuments,
-		string $permissionLevel,
-		string $createdBy,
-	): array {
-		$setup = $this->shareSetup(sharedFields: $sharedFields);
+	public function createFederatedShare(array $share): array {
+		$setup = $this->shareSetup(sharedFields: $share['sharedFields']);
 		if (isset($setup['error']) === true) {
 			return $setup;
 		}
 
 		$request = new FederatedShareRequest(
-			caseId: $caseId,
-			remoteCloudId: $remoteCloudId,
-			sharedFields: $sharedFields,
-			sharedDocuments: $sharedDocuments,
-			permissionLevel: $permissionLevel,
-			createdBy: $createdBy,
+			caseId: $share['caseId'],
+			remoteCloudId: $share['remoteCloudId'],
+			sharedFields: $share['sharedFields'],
+			sharedDocuments: $share['sharedDocuments'],
+			permissionLevel: $share['permissionLevel'],
+			createdBy: $share['createdBy'],
 		);
 
 		return $this->shareThrough(setup: $setup, request: $request);

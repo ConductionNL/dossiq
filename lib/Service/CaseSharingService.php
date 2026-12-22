@@ -615,12 +615,11 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * of the case shared with a remote org over OpenRegister's OCM
 	 * federation leaf.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $remoteCloudId The federated target (slug@host)
-	 * @param array<string> $sharedFields Requested case field names
-	 * @param array<string> $sharedDocuments Requested document references
-	 * @param string $permissionLevel Permission level slug (informational; the OR grant is always 'read')
-	 * @param string $createdBy User ID of the share creator
+	 * @param array<string, mixed> $share The share asked for: caseId (the UUID of the case to share),
+	 *                                    remoteCloudId (the federated target, slug@host), sharedFields
+	 *                                    (requested case field names), sharedDocuments (requested document
+	 *                                    references), permissionLevel (informational; the OR grant is always
+	 *                                    'read') and createdBy (the user ID of the share creator).
 	 *
 	 * @return array The created federated share data, or an error array
 	 *
@@ -628,29 +627,15 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
 	#[Override]
-	public function createFederatedShare(
-		string $caseId,
-		string $remoteCloudId,
-		array $sharedFields,
-		array $sharedDocuments,
-		string $permissionLevel,
-		string $createdBy,
-	): array {
+	public function createFederatedShare(array $share): array {
 		// A case type that requires consent for sharing lets the case reach
 		// another organisation only when a valid consent names that receiver.
-		$verdict = $this->consent->assessSharing(caseId: $caseId, party: $remoteCloudId);
+		$verdict = $this->consent->assessSharing(caseId: $share['caseId'], party: $share['remoteCloudId']);
 		if ($verdict['allowed'] === false) {
 			return ['error' => $verdict['sentence'], 'rule' => $verdict['rule']];
 		}
 
-		return $this->federatedShares->createFederatedShare(
-			caseId: $caseId,
-			remoteCloudId: $remoteCloudId,
-			sharedFields: $sharedFields,
-			sharedDocuments: $sharedDocuments,
-			permissionLevel: $permissionLevel,
-			createdBy: $createdBy
-		);
+		return $this->federatedShares->createFederatedShare(share: $share);
 	}//end createFederatedShare()
 
 	/**

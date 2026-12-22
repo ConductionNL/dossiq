@@ -153,12 +153,14 @@ class CaseFederationController extends Controller {
 	 */
 	private function sharedFor(array $wanted, string $userId): array {
 		return $this->caseSharingService->createFederatedShare(
-			$wanted['caseId'],
-			$wanted['remoteCloudId'],
-			$wanted['sharedFields'],
-			$wanted['sharedDocuments'],
-			$wanted['permissionLevel'],
-			$userId,
+			share: [
+				'caseId' => $wanted['caseId'],
+				'remoteCloudId' => $wanted['remoteCloudId'],
+				'sharedFields' => $wanted['sharedFields'],
+				'sharedDocuments' => $wanted['sharedDocuments'],
+				'permissionLevel' => $wanted['permissionLevel'],
+				'createdBy' => $userId,
+			],
 		);
 	}//end sharedFor()
 
