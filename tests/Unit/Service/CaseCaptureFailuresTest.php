@@ -93,7 +93,7 @@ class CaseCaptureFailuresTest extends TestCase {
 	public function testWithoutOpenRegisterTheCaptureIsNotStored(): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenRegister is not available');
-		$this->service(null)->attachCapture('case-1', 'memo.webm', 'audio/webm', 'bytes');
+		$this->service(null)->attachCapture(CaptureFiling::of('case-1', 'memo.webm', 'audio/webm', 'bytes'));
 	}//end testWithoutOpenRegisterTheCaptureIsNotStored()
 
 	/**
@@ -106,7 +106,7 @@ class CaseCaptureFailuresTest extends TestCase {
 		$service = $this->service([null], $saved);
 
 		try {
-			$service->attachCapture('case-1', 'memo.webm', 'audio/webm', 'bytes');
+			$service->attachCapture(CaptureFiling::of('case-1', 'memo.webm', 'audio/webm', 'bytes'));
 			$this->fail('a capture that was not stored answered ok');
 		} catch (RuntimeException $e) {
 			$this->assertSame('The capture could not be stored', $e->getMessage());
@@ -125,7 +125,7 @@ class CaseCaptureFailuresTest extends TestCase {
 		$service = $this->service([['uuid' => 'doc-1'], 'not a row'], $saved);
 
 		try {
-			$service->attachCapture('case-1', 'foto.jpg', 'image/jpeg', 'bytes', 'task-7', 'anna');
+			$service->attachCapture(CaptureFiling::of('case-1', 'foto.jpg', 'image/jpeg', 'bytes', 'task-7', 'anna'));
 			$this->fail('a capture that was not filed answered ok');
 		} catch (RuntimeException $e) {
 			$this->assertSame('The capture could not be filed on the case', $e->getMessage());

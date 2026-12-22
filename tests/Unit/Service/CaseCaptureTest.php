@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Conversation\CaptureFiling;
 use OCA\Dossiq\Service\Conversation\CaseCaptureService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -119,12 +120,12 @@ class CaseCaptureTest extends TestCase {
 			}
 		);
 
-		$result = (new CaseCaptureService(settingsService: $settings))->attachCapture(
+		$result = (new CaseCaptureService(settingsService: $settings))->attachCapture(CaptureFiling::of(
 			caseId: 'case-2',
 			fileName: 'foto.png',
 			mimeType: 'image/png',
 			content: 'Ynl0ZXM=',
-		);
+		));
 
 		$this->assertSame('https://nc.example/index.php/apps/openregister/api/objects/1/2/generated-1', $result['document']['document']);
 	}//end testTheLinkIsTheStoredDocumentsUri()
@@ -137,14 +138,14 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAVoiceNoteBecomesACaseDocument(): void {
-		$result = $this->service->attachCapture(
+		$result = $this->service->attachCapture(CaptureFiling::of(
 			caseId: 'case-1',
 			fileName: 'constatering.ogg',
 			mimeType: 'audio/ogg',
 			content: base64_encode('bytes'),
 			taskId: null,
 			author: 'inspecteur',
-		);
+		));
 
 		$this->assertTrue($result['ok']);
 		$this->assertSame('case-1', $result['document']['case']);
@@ -161,13 +162,13 @@ class CaseCaptureTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothRecordsCarryEveryFieldAndTheLink(): void {
-		$result = $this->service->attachCapture(
+		$result = $this->service->attachCapture(CaptureFiling::of(
 			caseId: 'case-9',
 			fileName: 'foto.jpg',
 			mimeType: 'image/jpeg',
 			content: 'Ynl0ZXM=',
 			taskId: 'task-1',
-		);
+		));
 
 		$documents = $this->register->all(schema: 'document');
 		$document = reset($documents);
@@ -194,7 +195,7 @@ class CaseCaptureTest extends TestCase {
 		$service = new CaseCaptureService(settingsService: $settings);
 
 		try {
-			$service->attachCapture(caseId: 'case-1', fileName: 'a.ogg', mimeType: 'audio/ogg', content: 'eA==');
+			$service->attachCapture(CaptureFiling::of(caseId: 'case-1', fileName: 'a.ogg', mimeType: 'audio/ogg', content: 'eA=='));
 			$this->fail('An unconfigured store must refuse.');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('Document schema not configured', $e->getMessage());
@@ -211,14 +212,14 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaptureOnATaskFollowsTheTaskOntoTheCase(): void {
-		$result = $this->service->attachCapture(
+		$result = $this->service->attachCapture(CaptureFiling::of(
 			caseId: 'case-1',
 			fileName: 'scherm.webm',
 			mimeType: 'video/webm',
 			content: base64_encode('bytes'),
 			taskId: 'task-3',
 			author: 'anna',
-		);
+		));
 
 		$this->assertTrue($result['ok']);
 		$this->assertSame('case-1', $result['document']['case']);
@@ -233,12 +234,12 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPdfIsNotACapture(): void {
-		$result = $this->service->attachCapture(
+		$result = $this->service->attachCapture(CaptureFiling::of(
 			caseId: 'case-1',
 			fileName: 'brief.pdf',
 			mimeType: 'application/pdf',
 			content: base64_encode('bytes'),
-		);
+		));
 
 		$this->assertFalse($result['ok']);
 		$this->assertSame(CaseCaptureService::REASON_NOT_A_CAPTURE, $result['reason']);
@@ -253,12 +254,12 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEmptyCaptureIsRefused(): void {
-		$result = $this->service->attachCapture(
+		$result = $this->service->attachCapture(CaptureFiling::of(
 			caseId: 'case-1',
 			fileName: 'leeg.ogg',
 			mimeType: 'audio/ogg',
 			content: '',
-		);
+		));
 
 		$this->assertFalse($result['ok']);
 		$this->assertSame(CaseCaptureService::REASON_EMPTY, $result['reason']);
