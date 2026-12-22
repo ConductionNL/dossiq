@@ -470,11 +470,13 @@ class PauseChaseService implements PauseChaseServiceInterface {
 			caseId: $step->caseId,
 			kind: TimelineKinds::TERM_EVENT,
 			message: $step->sentence,
-			fields: [
-				'event' => $step->event,
-				'term' => (string)$step->reason['name'],
-				'dueAt' => (string)($step->instance['pauseDeadline'] ?? ''),
-				'termijnId' => $step->instanceId,
+			options: [
+				'fields' => [
+					'event' => $step->event,
+					'term' => (string)$step->reason['name'],
+					'dueAt' => (string)($step->instance['pauseDeadline'] ?? ''),
+					'termijnId' => $step->instanceId,
+				],
 			],
 		);
 	}//end recordStep()

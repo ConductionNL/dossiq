@@ -99,10 +99,10 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 					'case-1',
 					'mail-uitgaand',
 					'Uw aanvraag',
-					['recipient' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'documentId' => 'msg-7', 'delivery' => 'sent', 'sender' => 'zaken@gemeente.test'],
-					'public',
-					[],
-					[],
+					[
+						'fields' => ['recipient' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'documentId' => 'msg-7', 'delivery' => 'sent', 'sender' => 'zaken@gemeente.test'],
+						'visibility' => 'public',
+					],
 				],
 			],
 			$this->calls
@@ -118,7 +118,7 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 		$id = $this->service('msg-8')->recordSentEmail('case-1', 'z@g.test', 'a@e.test', 'S', 'B', 'queued');
 
 		$this->assertSame('msg-8', $id);
-		$this->assertSame('queued', $this->calls[1][4]['delivery']);
-		$this->assertSame('msg-8', $this->calls[1][4]['documentId']);
+		$this->assertSame('queued', $this->calls[1][4]['fields']['delivery']);
+		$this->assertSame('msg-8', $this->calls[1][4]['fields']['documentId']);
 	}//end testANamedDelivery()
 }//end class

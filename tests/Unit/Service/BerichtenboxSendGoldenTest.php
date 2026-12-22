@@ -151,7 +151,9 @@ class BerichtenboxSendGoldenTest extends TestCase {
 
 		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = 'internal'): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? 'internal';
 				$this->log[] = ['timeline' => compact('caseId', 'kind', 'message', 'fields', 'visibility')];
 				return 'entry-1';
 			}

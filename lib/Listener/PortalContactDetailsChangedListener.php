@@ -339,8 +339,10 @@ class PortalContactDetailsChangedListener implements IEventListener {
 			caseId: $note['caseId'],
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
 			message: $note['message'],
-			fields: ['act' => 'contact-channel', 'channel' => $note['channel']],
-			visibility: CaseTimelineInterface::INTERNAL,
+			options: [
+				'fields' => ['act' => 'contact-channel', 'channel' => $note['channel']],
+				'visibility' => CaseTimelineInterface::INTERNAL,
+			],
 		);
 	}//end tell()
 }//end class

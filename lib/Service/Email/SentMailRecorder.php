@@ -125,14 +125,16 @@ final class SentMailRecorder {
 			caseId: $mail->caseId,
 			kind: TimelineKinds::MAIL_OUT,
 			message: $mail->subject,
-			fields: [
-				'recipient' => $mail->to,
-				'subject' => $mail->subject,
-				'documentId' => $messageId,
-				'delivery' => $mail->delivery,
-				'sender' => $mail->fromAddress,
+			options: [
+				'fields' => [
+					'recipient' => $mail->to,
+					'subject' => $mail->subject,
+					'documentId' => $messageId,
+					'delivery' => $mail->delivery,
+					'sender' => $mail->fromAddress,
+				],
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
 			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
 		);
 	}//end recordMailOut()
 }//end class

@@ -60,7 +60,8 @@ class DataSubjectRequestCaseEdgesTest extends TestCase {
 		$this->cases = $this->createMock(CaseStatusStore::class);
 		$this->timeline = $this->createMock(CaseTimeline::class);
 		$this->timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = []): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
 				$this->recorded[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields];
 				return 't1';
 			}

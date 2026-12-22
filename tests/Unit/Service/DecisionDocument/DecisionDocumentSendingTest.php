@@ -167,7 +167,7 @@ class DecisionDocumentSendingTest extends TestCase {
 		$this->remedy->expects($this->never())->method('bindTerm');
 		$this->stateMachine->expects($this->never())->method('logTransition');
 		$this->timeline->expects($this->once())->method('record')
-			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->anything(), CaseTimeline::INTERNAL);
+			->with('case-9', $this->anything(), 'Beschikking niet verzonden', $this->callback(static fn (array $options): bool => ($options['visibility'] ?? null) === CaseTimeline::INTERNAL));
 
 		$this->expectException(exception: RefusedException::class);
 		$this->sending()->send(decisionId: 'b-1', actor: 'anna');

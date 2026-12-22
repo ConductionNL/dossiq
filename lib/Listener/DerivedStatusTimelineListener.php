@@ -193,15 +193,17 @@ class DerivedStatusTimelineListener implements IEventListener {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::STATUS_CHANGE,
 			message: $message,
-			fields: [
-				'from' => $staged['from'],
-				'to' => $staged['to'],
-				'actor' => '',
-				'explanation' => '',
-				'label' => 'Afgeleide status',
-				'statusRecordId' => '',
+			options: [
+				'fields' => [
+					'from' => $staged['from'],
+					'to' => $staged['to'],
+					'actor' => '',
+					'explanation' => '',
+					'label' => 'Afgeleide status',
+					'statusRecordId' => '',
+				],
+				'visibility' => $visibility,
 			],
-			visibility: $visibility,
 		);
 	}//end recordMove()
 

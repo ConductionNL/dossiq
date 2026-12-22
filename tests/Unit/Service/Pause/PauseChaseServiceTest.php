@@ -249,7 +249,7 @@ class PauseChaseServiceTest extends TestCase {
 				TimelineKinds::TERM_EVENT,
 				$this->stringContains('Reminder 1 of 2'),
 				$this->callback(
-					static fn (array $fields): bool => $fields['event'] === PauseChaseService::EVENT_CHASED
+					static fn (array $options): bool => ($options['fields']['event'] ?? null) === PauseChaseService::EVENT_CHASED
 				)
 			)
 			->willReturn('entry-1');
@@ -392,7 +392,7 @@ class PauseChaseServiceTest extends TestCase {
 				TimelineKinds::TERM_EVENT,
 				$this->stringContains('No reply after 2 reminders'),
 				$this->callback(
-					static fn (array $fields): bool => $fields['event'] === PauseChaseService::EVENT_ESCALATED
+					static fn (array $options): bool => ($options['fields']['event'] ?? null) === PauseChaseService::EVENT_ESCALATED
 				)
 			)
 			->willReturn('entry-2');
@@ -457,7 +457,8 @@ class PauseChaseServiceTest extends TestCase {
 	public function testTheReminderAndTheEscalationRecordTheirWholeStep(): void {
 		$timeline = [];
 		$this->timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields) use (&$timeline): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$timeline): string {
+				$fields = $options['fields'] ?? [];
 				$timeline[] = [$caseId, $kind, $message, $fields];
 				return 'entry';
 			}

@@ -116,7 +116,9 @@ class CooperationRequestActions {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::MESSAGE,
 			message: 'Collaboration requested through the DSO from ' . $requested,
-			fields: ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => $requested],
+			options: [
+				'fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Collaboration requested', 'counterpart' => $requested],
+			],
 		);
 
 		return $started;

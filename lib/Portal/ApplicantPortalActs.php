@@ -209,12 +209,14 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			caseId: $write->caseId,
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
 			message: $message,
-			fields: [
-				'act' => $act,
-				'fields' => $touched,
-				'occurredAt' => $write->occurredAt,
+			options: [
+				'fields' => [
+					'act' => $act,
+					'fields' => $touched,
+					'occurredAt' => $write->occurredAt,
+				],
+				'visibility' => CaseTimelineInterface::INTERNAL,
 			],
-			visibility: CaseTimelineInterface::INTERNAL,
 		);
 	}//end recordOnTimeline()
 
@@ -245,8 +247,10 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			caseId: $write->caseId,
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
 			message: 'Namens ' . $label . ': ' . self::ACTING_FOR_ACTS[$act],
-			fields: ['act' => $act, 'actingFor' => $party, 'occurredAt' => $write->occurredAt],
-			visibility: CaseTimelineInterface::PUBLIC_ENTRY,
+			options: [
+				'fields' => ['act' => $act, 'actingFor' => $party, 'occurredAt' => $write->occurredAt],
+				'visibility' => CaseTimelineInterface::PUBLIC_ENTRY,
+			],
 		);
 	}//end tellTheRepresented()
 
@@ -273,13 +277,15 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::APPLICANT_RESPONSE,
 			message: 'The applicant withdrew the request in the portal',
-			fields: [
-				'act' => self::ACT_WITHDRAWAL,
-				'status' => $status,
-				'reason' => $reason,
-				'occurredAt' => $occurredAt,
+			options: [
+				'fields' => [
+					'act' => self::ACT_WITHDRAWAL,
+					'status' => $status,
+					'reason' => $reason,
+					'occurredAt' => $occurredAt,
+				],
+				'visibility' => CaseTimelineInterface::INTERNAL,
 			],
-			visibility: CaseTimelineInterface::INTERNAL,
 		);
 
 		$this->notifyAssignee(
