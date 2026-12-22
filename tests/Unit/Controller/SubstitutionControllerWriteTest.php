@@ -173,7 +173,7 @@ class SubstitutionControllerWriteTest extends TestCase {
 		$this->params = ['substitute' => 'bas', 'startDate' => '2026-12-01', 'endDate' => '2026-12-14'];
 		$this->substitutions->expects($this->once())
 			->method('create')
-			->with('anna', 'bas', '2026-12-01', '2026-12-14', 'all', [], 'verlof', 'anna', '')
+			->with($this->callback(static fn(object $r): bool => $r->absentee === 'anna' && $r->substitute === 'bas' && $r->startDate === '2026-12-01' && $r->endDate === '2026-12-14' && $r->scope === 'all' && $r->scopeRefs === [] && $r->reason === 'verlof' && $r->createdBy === 'anna' && $r->comment === ''))
 			->willReturn(['id' => 's9', 'absentee' => 'anna']);
 
 		$response = $this->controllerFor('anna')->create();
@@ -186,7 +186,7 @@ class SubstitutionControllerWriteTest extends TestCase {
 	public function testOnlyACoordinatorRegistersAnotherUsersAbsence(): void {
 		$this->params = ['absentee' => 'carla', 'substitute' => 'bas'];
 		$this->substitutions->expects($this->once())->method('create')
-			->with('carla', 'bas', '', '', 'all', [], 'verlof', 'coordinator', '')
+			->with($this->callback(static fn(object $r): bool => $r->absentee === 'carla' && $r->substitute === 'bas' && $r->startDate === '' && $r->endDate === '' && $r->scope === 'all' && $r->scopeRefs === [] && $r->reason === 'verlof' && $r->createdBy === 'coordinator' && $r->comment === ''))
 			->willReturn(['id' => 's10']);
 
 		$refused = $this->controllerFor('anna')->create();

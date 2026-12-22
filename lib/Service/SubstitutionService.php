@@ -89,15 +89,7 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 * overlapping full-scope substitution for the same absentee. A disjoint
 	 * scope for the same period is accepted.
 	 *
-	 * @param string $absentee Handler being covered (user id).
-	 * @param string $substitute Waarnemer (user id).
-	 * @param string $startDate Inclusive start (Y-m-d).
-	 * @param string $endDate Inclusive end (Y-m-d), required.
-	 * @param string $scope One of all|caseTypes|cases.
-	 * @param array<int, string> $scopeRefs caseType/case UUIDs when narrowed.
-	 * @param string $reason One of verlof|ziekte|anders.
-	 * @param string $createdBy Creating user id (self or coordinator).
-	 * @param string $comment Optional free-text comment.
+	 * @param SubstitutionRequest $request The substitution to create: absentee, substitute, period, scope, reason, creator and comment.
 	 *
 	 * @return array<string, mixed> The created substitution object.
 	 *
@@ -107,27 +99,9 @@ class SubstitutionService implements SubstitutionServiceInterface {
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	#[Override]
-	public function create(
-		string $absentee,
-		string $substitute,
-		string $startDate,
-		string $endDate,
-		string $scope = 'all',
-		array $scopeRefs = [],
-		string $reason = 'verlof',
-		string $createdBy = '',
-		string $comment = '',
-	): array {
-		$request = new SubstitutionRequest();
-		$request->absentee = trim($absentee);
-		$request->substitute = trim($substitute);
-		$request->startDate = $startDate;
-		$request->endDate = $endDate;
-		$request->scope = $scope;
-		$request->scopeRefs = $scopeRefs;
-		$request->reason = $reason;
-		$request->createdBy = $createdBy;
-		$request->comment = $comment;
+	public function create(SubstitutionRequest $request): array {
+		$request->absentee = trim($request->absentee);
+		$request->substitute = trim($request->substitute);
 
 		$row = $this->substitutionRow(request: $request, period: $this->validatedPeriod(request: $request));
 		$saved = $this->saveSubstitution(row: $row);
