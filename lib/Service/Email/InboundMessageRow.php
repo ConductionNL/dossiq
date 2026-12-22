@@ -54,13 +54,15 @@ final class InboundMessageRow {
 			accountId: (int)($row['accountId'] ?? $accountId),
 			mailbox: (string)($row['mailbox'] ?? $mailbox),
 			uid: (int)($row['uid'] ?? 0),
-			messageId: (string)($row['messageId'] ?? ($row['mailMessageId'] ?? '')),
-			subject: (string)($row['subject'] ?? ''),
-			from: (string)($row['from'] ?? ''),
-			to: (string)($row['to'] ?? ''),
-			sentAt: (string)($row['sentAt'] ?? ''),
-			headers: $this->headers(row: $row),
-			source: (string)($row['source'] ?? ''),
+			fields: [
+				'messageId' => (string)($row['messageId'] ?? ($row['mailMessageId'] ?? '')),
+				'subject' => (string)($row['subject'] ?? ''),
+				'from' => (string)($row['from'] ?? ''),
+				'to' => (string)($row['to'] ?? ''),
+				'sentAt' => (string)($row['sentAt'] ?? ''),
+				'headers' => $this->headers(row: $row),
+				'source' => (string)($row['source'] ?? ''),
+			],
 		);
 	}//end message()
 
