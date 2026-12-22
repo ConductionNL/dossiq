@@ -37,6 +37,7 @@ or render it for that user. Its item reads SHALL answer an empty list for that u
 An administrator SHALL be held to the same audience.
 
 #### Scenario: launchpad's widget picker
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** the stalled cases widget is declared for `["vergunningen"]`
 - **AND** user "an" is not in that group
@@ -44,6 +45,7 @@ An administrator SHALL be held to the same audience.
 - **THEN** the stalled cases widget is not offered
 
 #### Scenario: A placement made before the declaration
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** a shared launchpad dashboard that already holds the stalled cases widget
 - **AND** the widget is then declared for `["vergunningen"]`
@@ -77,6 +79,7 @@ The admin settings SHALL list every contributed dashboard widget with its title 
 administrator change the groups. Saving SHALL be refused for a non-administrator on the server.
 
 #### Scenario: Narrowing a widget
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testSaveStoresTheShippedWidgetsOnly and tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** an administrator on the dossiq admin settings
 - **WHEN** they set the deadline alerts widget to `["vergunningen", "toezicht"]` and save
