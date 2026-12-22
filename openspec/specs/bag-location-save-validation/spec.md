@@ -43,6 +43,7 @@ A payload that fails either check SHALL be rejected pre-persist (`stopPropagatio
 - **THEN** `LocationBagValidationListener` MUST call `stopPropagation()`
 
 #### Scenario: source=bag with a well-formed nummeraanduidingId and a dormant adapter is accepted
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOffSavesAndMarksNotChecked (phpunit)
 
 - **GIVEN** a `location` payload `{source: 'bag', nummeraanduidingId: '0363200000123456'}`
 - **AND** the BAG check is switched off (`integration.bag.check` is not `on`, the default)
@@ -91,6 +92,7 @@ the location SHALL be saved with `bagCheck` set to `not-checked`.
 - **THEN** the save SHALL be refused with a message saying the address could not be checked in the BAG
 
 #### Scenario: Integriq too old or absent is named in the refusal
+@e2e exclude covered by tests/Unit/Listener/LocationBagValidationListenerTest.php::testCheckOnWithoutAnAnswerIsRefusedNotPassed (phpunit)
 
 - **GIVEN** `integration.bag.check` is `on`
 - **AND** integriq is installed in a version without the BAG read, or is not installed
@@ -155,6 +157,7 @@ schema the register declares (`case-location`) SHALL back `location_schema`, so 
 - **THEN** the BAG card carries "Checked through integriq" and the pill reads "BAG check: on"
 
 #### Scenario: The check cannot run
+@e2e exclude covered by tests/vitest/caseLocationDialog.spec.js::says before saving that the check cannot run, and holds a BAG address back (dossiq#6055) (vitest)
 
 - **GIVEN** `integration.bag.check` is `on` and integriq is not installed
 - **WHEN** a handler picks a BAG address
