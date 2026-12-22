@@ -104,7 +104,11 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function create(string $resource): JSONResponse {
-		return $this->requireWriteScope() ?? $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
+		return $this->requireWriteScope() ?? $this->zgwService->resources()->create(
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+			null,
+			true
+		);
 	}//end create()
 
 	/**
@@ -143,10 +147,7 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->resources()->update(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			false,
 			null,
 			null,
@@ -171,10 +172,7 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->resources()->update(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			true,
 			null,
 			null,
@@ -199,10 +197,7 @@ class NrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function destroy(string $resource, string $uuid): JSONResponse {
 		return $this->requireWriteScope() ?? $this->zgwService->resources()->destroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			null,
 			null,
 			true

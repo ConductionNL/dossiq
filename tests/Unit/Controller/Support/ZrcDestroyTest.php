@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
@@ -97,7 +98,7 @@ final class ZrcDestroyTest extends TestCase {
 		$this->links->method('getZioDataForOioSync')->with('zio-1')->willReturn(['zaakUrl' => 'z-url', 'ioUrl' => 'io-url']);
 		$gone = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$this->resourcesOf($this->zgw)->expects($this->once())->method('destroy')
-			->with($this->anything(), 'zaken', 'zaakinformatieobjecten', 'zio-1', null, null, true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'zaken' && $r->resource === 'zaakinformatieobjecten' && $r->uuid === 'zio-1'), null, null, true)
 			->willReturn($gone);
 		$this->links->expects($this->once())->method('syncDeleteObjectInformatieObject')->with('z-url', 'io-url');
 

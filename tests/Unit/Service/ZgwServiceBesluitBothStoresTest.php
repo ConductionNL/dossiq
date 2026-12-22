@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -219,7 +220,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
 		$request = $this->request(uuid: $uuid, params: $params);
 
-		return $service->resources()->update($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
+		return $service->resources()->update(new ResourceRoute(request: $request, api: 'besluiten', resource: 'besluiten', uuid: $uuid), $partial, null, null, true);
 	}//end update()
 
 	/**
@@ -231,7 +232,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return int The status
 	 */
 	private function destroy(ZgwService $service, string $uuid): int {
-		return $service->resources()->destroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
+		return $service->resources()->destroy(new ResourceRoute(request: $this->request(uuid: $uuid), api: 'besluiten', resource: 'besluiten', uuid: $uuid), null, null, true)->getStatus();
 	}//end destroy()
 
 	/**

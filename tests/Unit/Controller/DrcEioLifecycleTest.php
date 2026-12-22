@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -176,8 +177,8 @@ class DrcEioLifecycleTest extends TestCase {
 				: null
 		);
 		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
-			function ($request, string $api, string $resource, string $uuid) use ($destroyStatus): JSONResponse {
-				$this->seen['destroyed'][] = $resource.':'.$uuid;
+			function (ResourceRoute $route) use ($destroyStatus): JSONResponse {
+				$this->seen['destroyed'][] = $route->resource.':'.$route->uuid;
 				return new JSONResponse(data: [], statusCode: $destroyStatus);
 			}
 		);

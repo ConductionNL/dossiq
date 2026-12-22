@@ -25,6 +25,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -143,7 +144,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 			ZgwService::class
 		)();
 
-		$response = $service->resources()->create($request, 'besluiten', $resource, caseClosed: null, hasForceer: true);
+		$response = $service->resources()->create(new ResourceRoute(request: $request, api: 'besluiten', resource: $resource), caseClosed: null, hasForceer: true);
 
 		return [$response->getStatus(), $response->getData()];
 	}//end create()
