@@ -966,6 +966,7 @@ and SHALL NOT render it as an empty box.
 - **THEN** no placeholder SHALL be shown where it would have been
 
 #### Scenario: asking for it directly still refuses
+@e2e exclude covered by tests/Unit/Controller/DashboardEndpointsControllerTest.php::testEndingFirstRefusesOutsideTheAudience (phpunit)
 
 - **GIVEN** a reader holding none of a widget's roles
 - **WHEN** they call the widget's data endpoint directly
