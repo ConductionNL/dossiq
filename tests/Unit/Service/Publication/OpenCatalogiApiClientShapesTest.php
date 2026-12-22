@@ -469,7 +469,7 @@ class OpenCatalogiApiClientShapesTest extends TestCase {
 			fileService: new OpenCatalogiShapesFileServiceDouble(formatted: null),
 		);
 
-		$this->assertSame([], $client->attachFile('p', 'd', 'doc-1', 'a.pdf', base64_encode('x'), 'application/pdf'));
+		$this->assertSame([], $client->attachFile('doc-1', 'a.pdf', base64_encode('x')));
 	}//end testAttachFileAnswersEmptyWhenTheFormatIsNotAnArray()
 
 	/**
