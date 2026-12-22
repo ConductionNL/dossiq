@@ -92,6 +92,24 @@ class CallbackServiceTest extends TestCase {
 	}//end testApplyAttemptMissedSchedulesRetry()
 
 	/**
+	 * A missed attempt at 14:30 is retried 30 minutes later, backing off per attempt made.
+	 *
+	 * @return void
+	 */
+	public function testAMissedAttemptIsRetriedAfterThePlannedBackoff(): void {
+		$now = new \DateTimeImmutable('2026-05-21T14:30:00+00:00');
+
+		$first = $this->service->applyAttempt(['attemptCount' => 0, 'status' => 'scheduled'], false, $now);
+		$this->assertSame('attempted', $first['status']);
+		$this->assertSame(1, $first['attemptCount']);
+		$this->assertSame('2026-05-21T15:00:00+00:00', $first['nextAttemptAt']);
+
+		$second = $this->service->applyAttempt($first, false, $now);
+		$this->assertSame('attempted', $second['status']);
+		$this->assertSame('2026-05-21T15:30:00+00:00', $second['nextAttemptAt']);
+	}//end testAMissedAttemptIsRetriedAfterThePlannedBackoff()
+
+	/**
 	 * A successful attempt completes the callback.
 	 *
 	 * @return void
