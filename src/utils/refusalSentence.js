@@ -18,3 +18,16 @@ export function refusalSentence(err) {
 	const refusal = String(err?.response?.data?.message ?? '')
 	return refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.')
 }
+
+/**
+ * The message a refused call carries (`message`, else `error`), else the fallback.
+ *
+ * @param {Error} e The axios error.
+ * @param {string} fallback What to say when the server said nothing.
+ * @return {string}
+ *
+ * @spec exclude shared message helper, no behaviour of its own
+ */
+export function refusalOf(e, fallback) {
+	return e?.response?.data?.message || e?.response?.data?.error || fallback
+}
