@@ -102,7 +102,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
-import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
+import { caseTypeReader } from '../../mixins/caseTypeWidget.js'
 import {
 	decisionRowsFrom,
 	engineOptions,
@@ -119,12 +119,10 @@ export default {
 
 	components: { NcButton, NcLoadingIcon, NcSelect, NcTextField },
 
-	mixins: [caseTypeWidget],
+	mixins: [caseTypeReader],
 
 	data() {
 		return {
-			loading: true,
-			failed: false,
 			caseType: {},
 			rows: [],
 			engines: null,
@@ -132,16 +130,6 @@ export default {
 			error: '',
 			savedNote: '',
 		}
-	},
-
-	watch: {
-		caseTypeId: {
-			immediate: true,
-			/** @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01 */
-			handler() {
-				this.load()
-			},
-		},
 	},
 
 	methods: {
@@ -153,26 +141,14 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
-		async load() {
-			if (this.caseTypeId === '') {
-				this.loading = false
-				return
-			}
-			this.loading = true
-			this.failed = false
-			try {
-				const [caseType, engines] = await Promise.all([
-					readCaseType(this.caseTypeId),
-					fetchEngines(),
-				])
-				this.caseType = caseType
-				this.rows = decisionRowsFrom(caseType)
-				this.engines = engines
-			} catch {
-				this.failed = true
-			} finally {
-				this.loading = false
-			}
+		async read() {
+			const [caseType, engines] = await Promise.all([
+				readCaseType(this.caseTypeId),
+				fetchEngines(),
+			])
+			this.caseType = caseType
+			this.rows = decisionRowsFrom(caseType)
+			this.engines = engines
 		},
 
 		/**
