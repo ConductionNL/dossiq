@@ -46,6 +46,7 @@ the next requirement.
 
 
 #### Scenario: Non-flagged schema absent from search
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testADecisionTypeIsNotIndexed (phpunit)
 
 - **GIVEN** a `decisionType` config object exists
 - **WHEN** a user searches for its title
@@ -53,6 +54,7 @@ the next requirement.
 
 
 #### Scenario: A schema flagged out stays out
+@e2e exclude covered by tests/Unit/Settings/CaseSearchDeclarationsTest.php::testADecisionTypeIsNotIndexed and ::testAnAuditLogIsNotIndexed (phpunit)
 
 - **GIVEN** a schema flagged `searchable: false` in the register definition
 - **WHEN** a user searches for the title of one of its objects
@@ -109,6 +111,7 @@ visible in the search itself.
 - **THEN** a result SHALL carry the resource url `/apps/dossiq/organisations/<id>` for that row
 
 #### Scenario: Every deep link names a real route
+@e2e exclude a manifest declaration read; covered by tests/vitest/searchableSchemas.spec.js ('opens every deep link on a manifest route, filling only uuid or a property of its schema') (vitest)
 
 - **GIVEN** the manifest at HEAD
 - **WHEN** each `deepLinks[].urlTemplate` is compared against `pages[].route`
@@ -439,6 +442,7 @@ answer, the panel SHALL say so rather than show an empty table.
 - **AND** it SHALL name the occ command that rebuilds them
 
 #### Scenario: openregister does not answer
+@e2e exclude covered by tests/vitest/searchIndexFactsStatus.spec.js ('says OpenRegister does not answer when the read fails') (vitest)
 
 - **GIVEN** openregister refuses the status request
 - **WHEN** the panel loads

@@ -87,6 +87,28 @@ final class PenaltyPaymentCalculationSchemaTest extends TestCase {
 	}//end testTheAmountIsGraduatedOverRateBandsUntilStopped()
 
 	/**
+	 * Five whole days over the declared default bands accrue 5 x 2300 = 11500.
+	 *
+	 * @return void
+	 */
+	public function testFiveDaysAtTheAwbBandsAccrueElevenThousandFiveHundred(): void {
+		$calcs  = self::schema(file: 'register.d/60-termijnbewaking.json')['configuration']['x-openregister-calculations'];
+		$bands  = $calcs['cumulativeAmount']['expression']['graduated'][1]['coalesce'][1]['lit'];
+		$ceil   = $calcs['cumulativeAmount']['expression']['graduated'][2]['coalesce'][1];
+		$days   = 5;
+		$amount = 0;
+		$from   = 0;
+		foreach ($bands as $band) {
+			$upTo    = ($band['upTo'] ?? PHP_INT_MAX);
+			$inBand  = max(0, (min($days, $upTo) - $from));
+			$amount += ($inBand * $band['rate']);
+			$from    = min($upTo, PHP_INT_MAX);
+		}
+
+		self::assertSame(expected: 11500, actual: min($amount, $ceil));
+	}//end testFiveDaysAtTheAwbBandsAccrueElevenThousandFiveHundred()
+
+	/**
 	 * A deviating row with its flat band and a stopped row fit the merged
 	 * schema, validated the way OpenRegister validates on save.
 	 *

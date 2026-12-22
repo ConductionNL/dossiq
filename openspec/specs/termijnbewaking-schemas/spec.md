@@ -61,6 +61,7 @@ agree at day granularity.
 - **AND** the armed timer SHALL carry `unit: businessDays`
 
 #### Scenario: A calendar-day term is unchanged
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testCreateTermijnInstanceForOmgevingsvergunningHas56DayDeadline (phpunit)
 
 - **GIVEN** a definition without `countingMode` of 56 days
 - **WHEN** the instance is created
@@ -211,6 +212,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the regime's validity rules SHALL be unchanged
 
 #### Scenario: A pause credit lands on a holiday
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAPauseCreditLandingOnTweedeKerstdagRollsToTheNextOrdinaryDay and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAnUnusedRemainderAlsoLandsOnAWorkingDay (phpunit)
 
 - **GIVEN** a suspension whose credited days put `endDateCurrent` on Second Christmas Day
 - **WHEN** the pause is resolved
@@ -291,6 +293,7 @@ counting mode. A flag alone SHALL NOT stand in for the size.
 - **THEN** it SHALL be the case type's declared `acknowledgementTerm`, materialised on the case
 
 #### Scenario: The overrun is reportable
+@e2e exclude covered by tests/Unit/Service/Term/FirstResponseOutcomeTest.php::testTheOverrunIsReportedFromTheStoredNumbers (phpunit)
 
 - **GIVEN** eleven missed first responses across a quarter
 - **WHEN** the overrun is reported per case type
@@ -381,6 +384,7 @@ extension of 42 days, Ow 16.64), so a case of that type filed through the new ca
 form starts a statutory term.
 
 #### Scenario: A new Omgevingsvergunning case gets a term
+@e2e exclude covered by tests/Unit/Repair/ShippedDeadlineDefinitionCoverageTest.php::testTheRegistersOmgevingsvergunningHasATermijnDefinitie (phpunit)
 
 - **GIVEN** the shipped seeds
 - **WHEN** a case of type `omgevingsvergunning` is created
@@ -445,6 +449,7 @@ counting their declarations name.
 - **AND** not on Thursday 2026-12-24, which counting calendar days gives
 
 #### Scenario: The work queue skips an administered closure day
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testTheAdministeredCalendarCountsTheBusinessDays (phpunit)
 
 - **GIVEN** today is Friday 2027-04-23, the calendar closes on Tuesday 2027-04-27, and a case is due on Wednesday 2027-04-28
 - **WHEN** the work queue scores it

@@ -143,6 +143,7 @@ Case type SHALL have the first row to itself, and Title and Requester SHALL shar
 A property definition a shipped case type declares as `object` or `json` SHALL NOT be asked on the New case form: it SHALL carry `hideOnCreate` and SHALL NOT be required there, so no handler is asked to type JSON (dossiq#5328). The social domain case types ask the special categories through the case's own `gdprClassification` and refuse a case without them (`requiresSpecialCategory`).
 
 #### Scenario: Case type stands alone on the first row
+@e2e exclude a form declaration read; covered by tests/vitest/newCaseFormRows.spec.js ('gives Case type the first row to itself', 'puts Title on the left and Requester on the right of the second row') (vitest)
 
 - **GIVEN** a handler opens the New case dialog
 - **THEN** Case type SHALL be the only field on the first row
@@ -213,6 +214,7 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **THEN** nothing MUST be created or connected
 
 #### Scenario: The case section reads in the reader's language
+@e2e exclude covered by tests/vitest/mailCreateDialog.spec.js ("titles it through core's t(), so a Dutch Mail page reads Zaak") (vitest)
 - **GIVEN** a person whose Nextcloud language is Dutch, on Mail's page with dossiq installed
 - **WHEN** the person opens OpenRegister's panel on a mail
 - **THEN** the case section MUST be titled "Zaak", not the case schema's stored English title

@@ -65,6 +65,7 @@ The widget id MUST remain `case-kpis-hours`, and the `layout` entry naming it
 MUST be unchanged.
 
 #### Scenario: The layout entry still resolves
+@e2e exclude a manifest layout read with no user action; covered by tests/vitest/hoursLeafManifest.spec.js::keeps the hours widget its identity and its cell (vitest)
 
 - **WHEN** the `CaseDetail` layout is read after this change
 - **THEN** the entry with `widgetId: "case-kpis-hours"` SHALL resolve to the

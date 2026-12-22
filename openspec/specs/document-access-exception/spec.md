@@ -52,6 +52,7 @@ change a case the document is on (the case's handler and administrators). The co
 to all of them. A document without an exception is decided as before.
 
 #### Scenario: a reader of the case who is not listed
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRawAccessTest.php::testTheRegisterLetsStaffReadOnlyDocumentsWithoutAnExceptionAndListedReadersTheRest, tests/Unit/Service/CaseDocuments/DocumentAccessExceptionRuleTest.php::testOpenRegisterIsToldToAdmitTheHandlerAndNobodyElse and tests/Unit/Service/CaseDocuments/DocumentAccessExceptionPathsTest.php::testDetailAndDownloadAnswer404ForAReaderWhoIsNotListed (phpunit)
 - GIVEN the exception names pieter and woo-team, and Anna reads the case but is in neither and is not its handler
 - THEN Anna may not read the document
 

@@ -125,6 +125,7 @@ class DecisionMovesTest extends TestCase {
 		$this->assertFalse($this->moves('sent', 'draft'));
 		$this->assertFalse($this->moves('archived', 'sent'));
 		$this->assertFalse($this->moves('signed', 'draft'));
+		$this->assertFalse($this->moves('signed', 'archived'));
 		$this->assertFalse($this->moves('unknown', 'draft'));
 	}//end testInvalidTransitionsRejected()
 

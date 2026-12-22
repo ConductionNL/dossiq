@@ -411,6 +411,31 @@ class CaseVersionMoveTest extends TestCase {
 	}//end testTheRefusalSentenceNamesTheStatus()
 
 	/**
+	 * A refused move leaves the case on the version it was on.
+	 *
+	 * The refusal is only half the promise: nothing may have been written
+	 * before it, so the case still names version 1 and its own status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md#a-status-the-target-version-dropped-refuses-the-move
+	 */
+	public function testARefusedMoveLeavesTheCaseOnItsVersion(): void {
+		$this->store['case-1']['data']['status'] = 's1-b';
+
+		try {
+			$this->service()->move(caseId: 'case-1', targetCaseTypeId: 'ct-2', reason: 'Correctie', actorUid: 'ruben');
+			self::fail(message: 'the move was not refused');
+		} catch (RefusedException $e) {
+			self::assertStringContainsString(needle: 'Ingetrokken', haystack: $e->getSentence());
+		}
+
+		self::assertSame(expected: [], actual: $this->writes);
+		self::assertSame(expected: 'ct-1', actual: $this->store['case-1']['data']['caseType']);
+		self::assertSame(expected: 's1-b', actual: $this->store['case-1']['data']['status']);
+	}//end testARefusedMoveLeavesTheCaseOnItsVersion()
+
+	/**
 	 * The move writes the case type, the status and the workflow pin.
 	 *
 	 * @return void
