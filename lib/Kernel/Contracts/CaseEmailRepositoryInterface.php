@@ -49,23 +49,12 @@ interface CaseEmailRepositoryInterface {
 	/**
 	 * Record a received email.
 	 *
-	 * @param string $caseId Case UUID
-	 * @param string $from Sender
-	 * @param string $recipient Recipient (the mailbox the message arrived on)
-	 * @param string $subject Subject
-	 * @param string $body Body
-	 * @param string $inReplyTo Threading header
+	 * @param array<string, string> $email The mail: `caseId` (case UUID), `from` (sender), `recipient` (the mailbox
+	 *                                     the message arrived on), `subject`, `body` and `inReplyTo` (threading header).
 	 *
 	 * @return string The recorded message ID
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function recordReceivedEmail(
-		string $caseId,
-		string $from,
-		string $recipient,
-		string $subject,
-		string $body,
-		string $inReplyTo,
-	): string;
+	public function recordReceivedEmail(array $email): string;
 }//end interface

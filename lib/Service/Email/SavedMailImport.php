@@ -243,12 +243,14 @@ class SavedMailImport implements SavedMailImportInterface {
 		['file' => $file, 'parsed' => $parsed] = $source;
 		[$title, $from] = $header;
 		$this->cases->recordReceivedEmail(
-			caseId: $file->caseId,
-			from: $from,
-			recipient: $this->firstRecipient(parsed: $parsed),
-			subject: $title,
-			body: $this->stringFrom(parsed: $parsed, method: 'getBodyText'),
-			inReplyTo: ''
+			email: [
+				'caseId' => $file->caseId,
+				'from' => $from,
+				'recipient' => $this->firstRecipient(parsed: $parsed),
+				'subject' => $title,
+				'body' => $this->stringFrom(parsed: $parsed, method: 'getBodyText'),
+				'inReplyTo' => '',
+			]
 		);
 	}//end recordOnCase()
 

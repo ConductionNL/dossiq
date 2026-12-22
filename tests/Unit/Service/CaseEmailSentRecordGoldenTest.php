@@ -60,8 +60,8 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 	private function service(mixed $messageId): CaseEmailService {
 		$repository = $this->createMock(CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
-			function (...$args) use ($messageId) {
-				$this->calls[] = ['document', ...$args];
+			function (array $mail) use ($messageId) {
+				$this->calls[] = ['document', ...array_values($mail)];
 				return $messageId;
 			}
 		);

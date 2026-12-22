@@ -163,11 +163,13 @@ final class TermRungActions {
 
 		$this->termService->updateTermijnInstance($fire->instanceId, ['status' => 'exceeded']);
 		$this->termService->recordEvent(
-			termInstanceId: $fire->instanceId,
-			type: 'exceeded',
-			basis: 'Awb 6:7',
-			rationale: 'Rechtsmiddeltermijn verstreken',
-			daysImpact: 0,
+			event: [
+				'termInstanceId' => $fire->instanceId,
+				'type' => 'exceeded',
+				'basis' => 'Awb 6:7',
+				'rationale' => 'Rechtsmiddeltermijn verstreken',
+				'daysImpact' => 0,
+			]
 		);
 	}//end handleRemedyRung()
 
@@ -195,11 +197,13 @@ final class TermRungActions {
 		if ($bucket === 0 && (string)($instance['status'] ?? '') !== 'exceeded') {
 			$this->termService->updateTermijnInstance($instanceId, ['status' => 'exceeded']);
 			$this->termService->recordEvent(
-				termInstanceId: $instanceId,
-				type: 'exceeded',
-				basis: 'AWB 4:13',
-				rationale: 'Termijn overschreden zonder beschikking',
-				daysImpact: 0,
+				event: [
+					'termInstanceId' => $instanceId,
+					'type' => 'exceeded',
+					'basis' => 'AWB 4:13',
+					'rationale' => 'Termijn overschreden zonder beschikking',
+					'daysImpact' => 0,
+				]
 			);
 			$instance['status'] = 'exceeded';
 		}
@@ -266,11 +270,13 @@ final class TermRungActions {
 		}
 
 		$this->termService->recordEvent(
-			termInstanceId: $instanceId,
-			type: 'pause-expired',
-			basis: 'AWB 4:5',
-			rationale: 'Pauzetermijn verlopen zonder aanvulling',
-			daysImpact: 0,
+			event: [
+				'termInstanceId' => $instanceId,
+				'type' => 'pause-expired',
+				'basis' => 'AWB 4:5',
+				'rationale' => 'Pauzetermijn verlopen zonder aanvulling',
+				'daysImpact' => 0,
+			]
 		);
 
 		$caseId = trim((string)($instance['case'] ?? ''));

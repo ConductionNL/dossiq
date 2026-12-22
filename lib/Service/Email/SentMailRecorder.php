@@ -97,11 +97,13 @@ final class SentMailRecorder {
 	 */
 	private function recordDocument(SentCaseMail $mail): string {
 		return (string)$this->repository->recordSentEmail(
-			caseId: $mail->caseId,
-			fromAddress: $mail->fromAddress,
-			to: $mail->to,
-			subject: $mail->subject,
-			body: $mail->body,
+			mail: [
+				'caseId' => $mail->caseId,
+				'fromAddress' => $mail->fromAddress,
+				'to' => $mail->to,
+				'subject' => $mail->subject,
+				'body' => $mail->body,
+			]
 		);
 	}//end recordDocument()
 

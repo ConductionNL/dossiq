@@ -278,11 +278,13 @@ class TermCarryOver {
 
 		for ($i = 0; $i < $carried->extensions; $i++) {
 			$this->terms->recordEvent(
-				termInstanceId: $instanceId,
-				type: 'verdaging',
-				basis: (string)($carried->definitie['legalBasis'] ?? ''),
-				rationale: $reason,
-				daysImpact: $carried->days,
+				event: [
+					'termInstanceId' => $instanceId,
+					'type' => 'verdaging',
+					'basis' => (string)($carried->definitie['legalBasis'] ?? ''),
+					'rationale' => $reason,
+					'daysImpact' => $carried->days,
+				]
 			);
 		}
 	}//end recordExtensions()

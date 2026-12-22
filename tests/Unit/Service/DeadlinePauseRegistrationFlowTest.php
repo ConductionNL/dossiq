@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
@@ -224,7 +225,8 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 			}
 		);
 		$store->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = ''): ?array {
+			function (array $event): ?array {
+				[$instanceId, $type, $basis, $rationale, $daysImpact, $moment, $documentLink] = TermEventArgs::list(event: $event);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $documentLink, $moment];
 				return null;
 			}

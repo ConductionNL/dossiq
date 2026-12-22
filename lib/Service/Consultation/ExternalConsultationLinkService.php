@@ -127,16 +127,18 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 		$body = $invite['body'];
 
 		return $this->shares->createTokenShare(
-			caseId: $invite['caseId'],
-			label: $body,
-			createdBy: $minter['userId'],
-			expiresAt: $this->deadlineOf(consultation: $invite['consultation']),
-			capabilities: ['read', 'comment'],
-			password: $minter['password'],
-			sharedDocuments: [],
-			extra: [
-				'advisoryBody' => $body,
-				'consultationId' => $invite['consultationId'],
+			request: [
+				'caseId' => $invite['caseId'],
+				'label' => $body,
+				'createdBy' => $minter['userId'],
+				'expiresAt' => $this->deadlineOf(consultation: $invite['consultation']),
+				'capabilities' => ['read', 'comment'],
+				'password' => $minter['password'],
+				'sharedDocuments' => [],
+				'extra' => [
+					'advisoryBody' => $body,
+					'consultationId' => $invite['consultationId'],
+				],
 			]
 		);
 	}//end mintedLink()

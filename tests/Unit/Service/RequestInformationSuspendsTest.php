@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -94,17 +95,8 @@ class RequestInformationSuspendsTest extends TestCase {
 			fn (string $caseId): array => $this->instances
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (
-				string $instanceId,
-				string $type,
-				string $basis,
-				string $rationale,
-				int $daysImpact,
-				?DateTimeImmutable $moment = null,
-				string $documentLink = '',
-				string $actor = 'system',
-				array $items = [],
-			): array {
+			function (array $recorded): array {
+				[$instanceId, $type, $basis, , $daysImpact, $moment, , , $items] = TermEventArgs::list(event: $recorded);
 				$event = [
 					'deadlineInstance' => $instanceId,
 					'type' => $type,

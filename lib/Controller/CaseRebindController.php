@@ -196,14 +196,16 @@ class CaseRebindController extends Controller {
 		try {
 			return new JSONResponse(
 				$this->rebind->rebind(
-					caseId: $caseId,
-					targetCaseTypeId: trim((string)$this->request->getParam('target', '')),
-					targetStatusId: trim((string)$this->request->getParam('status', '')),
-					reason: (string)$this->request->getParam('reason', ''),
-					properties: $this->arrayParam(name: 'properties'),
-					actorUid: $user->getUID(),
-					remap: $this->arrayParam(name: 'remap'),
-					confirmDropped: array_values($this->arrayParam(name: 'confirmDropped')),
+					request: [
+						'caseId' => $caseId,
+						'targetCaseTypeId' => trim((string)$this->request->getParam('target', '')),
+						'targetStatusId' => trim((string)$this->request->getParam('status', '')),
+						'reason' => (string)$this->request->getParam('reason', ''),
+						'properties' => $this->arrayParam(name: 'properties'),
+						'actorUid' => $user->getUID(),
+						'remap' => $this->arrayParam(name: 'remap'),
+						'confirmDropped' => array_values($this->arrayParam(name: 'confirmDropped')),
+					]
 				)
 			);
 		} catch (RefusedException $e) {

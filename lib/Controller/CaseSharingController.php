@@ -143,13 +143,15 @@ class CaseSharingController extends Controller {
 	 */
 	private function tokenShare(mixed $caseId, IUser $user): JSONResponse {
 		$share = $this->caseSharingService->createTokenShare(
-			caseId: $caseId,
-			label: (string)$this->request->getParam('label', ''),
-			createdBy: $user->getUID(),
-			expiresAt: $this->request->getParam('expiresAt'),
-			capabilities: $this->asList(value: $this->request->getParam('capabilities'), fallback: CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES),
-			password: $this->optionalText(value: $this->request->getParam('password')),
-			sharedDocuments: $this->asList(value: $this->request->getParam('sharedDocuments'), fallback: []),
+			request: [
+				'caseId' => $caseId,
+				'label' => (string)$this->request->getParam('label', ''),
+				'createdBy' => $user->getUID(),
+				'expiresAt' => $this->request->getParam('expiresAt'),
+				'capabilities' => $this->asList(value: $this->request->getParam('capabilities'), fallback: CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES),
+				'password' => $this->optionalText(value: $this->request->getParam('password')),
+				'sharedDocuments' => $this->asList(value: $this->request->getParam('sharedDocuments'), fallback: []),
+			]
 		);
 
 		if (isset($share['error']) === true) {

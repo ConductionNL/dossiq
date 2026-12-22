@@ -55,8 +55,8 @@ final class SentMailRecorderTest extends TestCase {
 	private function recorder(mixed $messageId): SentMailRecorder {
 		$repository = $this->createMock(originalClassName: CaseEmailRepository::class);
 		$repository->method('recordSentEmail')->willReturnCallback(
-			function (...$args) use ($messageId) {
-				$this->calls[] = ['document', ...$args];
+			function (array $mail) use ($messageId) {
+				$this->calls[] = ['document', ...array_values($mail)];
 				return $messageId;
 			}
 		);

@@ -699,12 +699,14 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 */
 	private function linkToCase(ReceivedEmail $email, string $caseId): array {
 		$messageId = $this->repository->recordReceivedEmail(
-			caseId: $caseId,
-			from: $email->from,
-			recipient: $email->to,
-			subject: $email->subject,
-			body: $email->body,
-			inReplyTo: $email->inReplyTo,
+			email: [
+				'caseId' => $caseId,
+				'from' => $email->from,
+				'recipient' => $email->to,
+				'subject' => $email->subject,
+				'body' => $email->body,
+				'inReplyTo' => $email->inReplyTo,
+			]
 		);
 
 		$this->logger->info(

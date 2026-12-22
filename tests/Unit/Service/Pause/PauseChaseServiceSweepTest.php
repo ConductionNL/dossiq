@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\Pause\ChaseSchedule;
 use OCA\Dossiq\Service\Pause\PauseChaseService;
@@ -173,7 +174,8 @@ class PauseChaseServiceSweepTest extends TestCase {
 			static fn (string $id, array $patch): array => ['id' => $id] + $patch
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis, string $rationale): array {
+			function (array $event): array {
+				[$termInstanceId, $type, $basis, $rationale] = TermEventArgs::list(event: $event);
 				$this->events[] = [$termInstanceId, $type, $basis, $rationale];
 				return ['type' => $type];
 			}
