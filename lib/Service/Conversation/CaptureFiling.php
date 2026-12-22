@@ -114,7 +114,7 @@ final class CaptureFiling {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public static function of(
+	public static function create(
 		string $caseId,
 		string $fileName,
 		string $mimeType = '',
@@ -129,5 +129,5 @@ final class CaptureFiling {
 		$filing->author = $author;
 
 		return $filing;
-	}//end of()
+	}//end create()
 }//end class

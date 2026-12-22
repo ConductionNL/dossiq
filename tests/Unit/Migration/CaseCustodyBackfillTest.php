@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Tests\Unit\Migration;
 
 use OCA\Dossiq\Repair\BackfillCaseCustody;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
@@ -219,14 +220,14 @@ class CaseCustodyBackfillTest extends TestCase {
 			reason: 'Registered',
 			movedBy: 'jan',
 		);
-		$chain->move(
+		$chain->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'toezicht',
 			handler: 'sofie',
 			reason: 'Handhaving',
 			movedBy: 'jan',
 			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		));
 
 		$this->step()->run($this->createMock(originalClassName: IOutput::class));
 

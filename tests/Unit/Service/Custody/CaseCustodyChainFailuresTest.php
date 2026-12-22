@@ -18,6 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Custody;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -161,14 +162,14 @@ class CaseCustodyChainFailuresTest extends TestCase {
 	 * @return array The opened holding.
 	 */
 	private function move(string $movedAt='2026-04-12T14:30:00+02:00'): array {
-		return $this->chain()->move(
+		return $this->chain()->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'toezicht',
 			handler: 'sofie',
 			reason: 'Handhaving',
 			movedBy: 'jan',
 			movedAt: $movedAt,
-		);
+		));
 	}//end move()
 
 	/**

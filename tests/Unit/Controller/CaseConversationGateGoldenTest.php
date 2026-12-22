@@ -178,7 +178,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 		$this->signIn();
 		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->conversations->expects(self::once())->method('startConversation')->with('c-1', null, 'sanne')->willReturn(['ok' => true]);
-		$this->captures->expects(self::once())->method('attachCapture')->with(CaptureFiling::of('c-1', '', '', '', null, 'sanne'))->willReturn(['ok' => true]);
+		$this->captures->expects(self::once())->method('attachCapture')->with(CaptureFiling::create('c-1', '', '', '', null, 'sanne'))->willReturn(['ok' => true]);
 		$this->major->expects(self::once())->method('declareMajor')->with('c-1', 'sanne')->willReturn(['ok' => true]);
 
 		foreach (['start', 'capture', 'declareMajor'] as $endpoint) {

@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -92,22 +93,22 @@ class CaseCustodyQueryTest extends TestCase {
 			reason: 'Registered',
 			movedBy: 'jan',
 		);
-		$chain->move(
+		$chain->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'toezicht',
 			handler: 'sofie',
 			reason: 'Handhaving',
 			movedBy: 'jan',
 			movedAt: '2026-03-10T10:00:00+01:00',
-		);
-		$chain->move(
+		));
+		$chain->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'juridisch',
 			handler: '',
 			reason: 'Bezwaar',
 			movedBy: 'sofie',
 			movedAt: '2026-06-01T10:00:00+02:00',
-		);
+		));
 	}//end setUp()
 
 	/**
@@ -198,14 +199,14 @@ class CaseCustodyQueryTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function testAUnitsHoldingsAreOldestFirstAndAnUnreadableRegisterIsEmpty(): void {
-		$this->chain()->move(
+		$this->chain()->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'toezicht',
 			handler: '',
 			reason: 'Terug',
 			movedBy: 'sofie',
 			movedAt: '2026-08-03T10:00:00+02:00',
-		);
+		));
 		$year = $this->query()->heldBy(organisationUnit: ' toezicht ', from: '2026-01-01', to: '2026-12-31');
 		self::assertSame(['Handhaving', 'Terug'], array_column($year, 'reason'));
 		self::assertSame([], $this->query()->heldBy(organisationUnit: 'toezicht', from: 'not a date', to: '2026-12-31'));

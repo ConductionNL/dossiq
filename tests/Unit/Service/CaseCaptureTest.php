@@ -120,7 +120,7 @@ class CaseCaptureTest extends TestCase {
 			}
 		);
 
-		$result = (new CaseCaptureService(settingsService: $settings))->attachCapture(CaptureFiling::of(
+		$result = (new CaseCaptureService(settingsService: $settings))->attachCapture(CaptureFiling::create(
 			caseId: 'case-2',
 			fileName: 'foto.png',
 			mimeType: 'image/png',
@@ -138,7 +138,7 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAVoiceNoteBecomesACaseDocument(): void {
-		$result = $this->service->attachCapture(CaptureFiling::of(
+		$result = $this->service->attachCapture(CaptureFiling::create(
 			caseId: 'case-1',
 			fileName: 'constatering.ogg',
 			mimeType: 'audio/ogg',
@@ -162,7 +162,7 @@ class CaseCaptureTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothRecordsCarryEveryFieldAndTheLink(): void {
-		$result = $this->service->attachCapture(CaptureFiling::of(
+		$result = $this->service->attachCapture(CaptureFiling::create(
 			caseId: 'case-9',
 			fileName: 'foto.jpg',
 			mimeType: 'image/jpeg',
@@ -195,7 +195,7 @@ class CaseCaptureTest extends TestCase {
 		$service = new CaseCaptureService(settingsService: $settings);
 
 		try {
-			$service->attachCapture(CaptureFiling::of(caseId: 'case-1', fileName: 'a.ogg', mimeType: 'audio/ogg', content: 'eA=='));
+			$service->attachCapture(CaptureFiling::create(caseId: 'case-1', fileName: 'a.ogg', mimeType: 'audio/ogg', content: 'eA=='));
 			$this->fail('An unconfigured store must refuse.');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('Document schema not configured', $e->getMessage());
@@ -212,7 +212,7 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaptureOnATaskFollowsTheTaskOntoTheCase(): void {
-		$result = $this->service->attachCapture(CaptureFiling::of(
+		$result = $this->service->attachCapture(CaptureFiling::create(
 			caseId: 'case-1',
 			fileName: 'scherm.webm',
 			mimeType: 'video/webm',
@@ -234,7 +234,7 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPdfIsNotACapture(): void {
-		$result = $this->service->attachCapture(CaptureFiling::of(
+		$result = $this->service->attachCapture(CaptureFiling::create(
 			caseId: 'case-1',
 			fileName: 'brief.pdf',
 			mimeType: 'application/pdf',
@@ -254,7 +254,7 @@ class CaseCaptureTest extends TestCase {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEmptyCaptureIsRefused(): void {
-		$result = $this->service->attachCapture(CaptureFiling::of(
+		$result = $this->service->attachCapture(CaptureFiling::create(
 			caseId: 'case-1',
 			fileName: 'leeg.ogg',
 			mimeType: 'audio/ogg',

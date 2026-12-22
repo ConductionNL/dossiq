@@ -208,7 +208,7 @@ class CaseConversationController extends Controller {
 
 		return $this->answer(
 			result: $this->captures->attachCapture(
-				capture: CaptureFiling::of(
+				capture: CaptureFiling::create(
 					caseId: $caseId,
 					fileName: $fileName,
 					mimeType: $mimeType,

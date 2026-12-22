@@ -30,6 +30,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCA\Dossiq\Service\CaseTransfer\TransferStore;
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Transfer\FederatedIdempotency;
 use OCA\Dossiq\Service\Transfer\InternalHandover;
@@ -485,13 +486,13 @@ class CaseTransferService implements CaseTransferServiceInterface {
 		}
 
 		try {
-			$this->custody->move(
+			$this->custody->move(CustodyMove::create(
 				caseId: (string)($transferData['caseId'] ?? ''),
 				organisationUnit: (string)($transferData['targetOrganization'] ?? ''),
 				handler: '',
 				reason: (string)($transferData['reason'] ?? ''),
 				movedBy: $outcome['actor'],
-			);
+			));
 		} catch (RefusedException $e) {
 			return ['error' => $e->getSentence(), 'rule' => $e->getRule()];
 		}
@@ -699,13 +700,13 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * @return void
 	 */
 	private function openTeamHolding(array $handover): void {
-		$this->custody->move(
+		$this->custody->move(CustodyMove::create(
 			caseId: $handover['caseId'],
 			organisationUnit: $handover['targetTeam'],
 			handler: '',
 			reason: $handover['reason'],
 			movedBy: $handover['initiatedBy'],
-		);
+		));
 	}//end openTeamHolding()
 
 	/**
