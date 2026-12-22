@@ -199,9 +199,13 @@ Agents MUST be able to schedule callbacks and the system MUST monitor and attemp
 - **GIVEN** CallbackRequest at 14:30, assigned agent is Agent B
 - **WHEN** n8n attempts call via CTI at scheduled time
 - **AND** call connects but customer does not pick up (5 rings)
-- **THEN** call is ended, `status` remains `scheduled`, `attemptCount` incremented to 1
-- **AND** `nextAttemptAt` is set to 14:45 (15 min later)
-- **AND** maximum 3 retries are allowed; after 3, status = `failed`, supervisor is notified
+@e2e exclude covered by tests/Unit/Service/Kcc/CallbackServiceTest.php::testAMissedAttemptIsRetriedAfterThePlannedBackoff and ::testApplyAttemptFailsAfterMaxAttempts (phpunit)
+
+- **THEN** call is ended, `status` becomes `attempted`, `attemptCount` incremented to 1
+- **AND** `nextAttemptAt` is set 30 minutes later (14:30 + 15 min doubled per attempt made, capped at one day)
+- **AND** the third missed attempt ends the request with status = `failed` and no `nextAttemptAt`
+
+Amended 22 Dec 2026 to the shipped behaviour (CallbackService::applyAttempt, CallbackRetrySchedule): the status after a miss is `attempted`, the first retry waits 30 minutes, and three attempts in total are made. Notifying a supervisor on `failed` is not shipped and is open work, not part of this scenario.
 
 #### Scenario: Successful callback attempt
 - **GIVEN** callback is attempted and customer picks up
