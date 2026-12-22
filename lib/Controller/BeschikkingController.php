@@ -495,7 +495,7 @@ class BeschikkingController extends Controller {
 		return match ($code) {
 			'not_found' => 'Beschikking not found',
 			'mandaat_insufficient' => 'Insufficient mandaat for this decision',
-			'immutable' => 'Beschikking is immutable in its current status',
+			'immutable' => 'Beschikking is immutable in its current status; start a correction (a wijzigingsbeschikking) instead',
 			'invalid_transition' => 'Transition not allowed from the current status',
 			'zaakId_required' => 'zaakId is required',
 			'signing_unavailable' => 'Signing is not available: filinq must be installed, and its signing provider must offer the configured signature level',
