@@ -128,10 +128,12 @@ class RequestInformationSuspendsTest extends TestCase {
 			->willReturn(['id' => 't1', 'status' => 'paused']);
 
 		$result = $this->service()->ask(
-			caseId: 'c1',
-			items: ['Bankafschrift', 'Bouwtekening'],
-			recipient: 'burger1',
-			durationDays: 14,
+			request: [
+				'caseId' => 'c1',
+				'items' => ['Bankafschrift', 'Bouwtekening'],
+				'recipient' => 'burger1',
+				'durationDays' => 14,
+			],
 		);
 
 		self::assertTrue($result['sent']);
@@ -157,10 +159,12 @@ class RequestInformationSuspendsTest extends TestCase {
 		$this->pause->expects(self::never())->method('registerPauze');
 
 		$result = $this->service()->ask(
-			caseId: 'c1',
-			items: ['Bankafschrift'],
-			recipient: 'burger1',
-			durationDays: 14,
+			request: [
+				'caseId' => 'c1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'burger1',
+				'durationDays' => 14,
+			],
 		);
 
 		self::assertFalse($result['sent']);
@@ -189,7 +193,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		);
 		$this->pause->expects(self::never())->method('registerPauze');
 
-		$result = $this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: '', durationDays: 14);
+		$result = $this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => '', 'durationDays' => 14]);
 
 		self::assertFalse($result['sent']);
 		self::assertFalse($result['suspended'], 'the term keeps running');
@@ -208,7 +212,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		$this->notifications->method('sendTermijnNotification')
 			->willThrowException(new RuntimeException('the transport is unreachable'));
 
-		$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14]);
 
 		self::assertCount(1, $this->events);
 		self::assertSame(InformationRequestService::EVENT_FAILED, $this->events[0]['type']);
@@ -253,7 +257,7 @@ class RequestInformationSuspendsTest extends TestCase {
 
 		$this->expectException(RefusedException::class);
 
-		$this->service()->ask(caseId: 'c1', items: ['', '   '], recipient: 'burger1', durationDays: 14);
+		$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['', '   '], 'recipient' => 'burger1', 'durationDays' => 14]);
 	}//end testARequestNamingNothingIsRefused()
 
 	/**
@@ -265,7 +269,7 @@ class RequestInformationSuspendsTest extends TestCase {
 		$this->instances = [];
 
 		try {
-			$this->service()->ask(caseId: 'c1', items: ['Bankafschrift'], recipient: 'burger1', durationDays: 14);
+			$this->service()->ask(request: ['caseId' => 'c1', 'items' => ['Bankafschrift'], 'recipient' => 'burger1', 'durationDays' => 14]);
 			self::fail('A case with no running term cannot be suspended.');
 		} catch (RefusedException $refusal) {
 			self::assertSame('no-running-term-to-suspend', $refusal->getRule());
