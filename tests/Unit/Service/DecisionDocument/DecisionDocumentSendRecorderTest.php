@@ -55,8 +55,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 			'case-1',
 			'beschikking-verzonden',
 			'Beschikking verzonden',
-			['channel' => 'mijnoverheid', 'sentOn' => '2026-11-12', 'decisionType' => 'toekenning', 'reference' => 'B-42', 'beschikkingId' => 'dec-1'],
-			'public'
+			['fields' => ['channel' => 'mijnoverheid', 'sentOn' => '2026-11-12', 'decisionType' => 'toekenning', 'reference' => 'B-42', 'beschikkingId' => 'dec-1'], 'visibility' => 'public'],
 		);
 
 		(new DecisionDocumentSendRecorder(timeline: $this->timeline))->delivered(
@@ -76,8 +75,7 @@ class DecisionDocumentSendRecorderTest extends TestCase {
 			'case-1',
 			'beschikking-verzonden',
 			'Beschikking niet verzonden',
-			['reasonCode' => 'transport-down', 'reason' => 'The post service did not answer.', 'channelsTried' => 2, 'reference' => 'B-42', 'beschikkingId' => 'dec-1'],
-			'internal'
+			['fields' => ['reasonCode' => 'transport-down', 'reason' => 'The post service did not answer.', 'channelsTried' => 2, 'reference' => 'B-42', 'beschikkingId' => 'dec-1'], 'visibility' => 'internal'],
 		);
 
 		$refusal = (new DecisionDocumentSendRecorder(timeline: $this->timeline))->notSent(

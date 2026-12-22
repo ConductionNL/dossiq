@@ -248,11 +248,13 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	private function recordOnCase(CaseMailSend $send): string {
 		return $this->recordSentEmail(
 			caseId: $send->caseId,
-			fromAddress: $send->fromAddress,
-			to: $send->recipient,
-			subject: $send->subject,
-			body: $send->body,
-			delivery: $send->state,
+			sent: [
+				'fromAddress' => $send->fromAddress,
+				'to' => $send->recipient,
+				'subject' => $send->subject,
+				'body' => $send->body,
+				'delivery' => $send->state,
+			],
 		);
 	}//end recordOnCase()
 
@@ -288,12 +290,10 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * about a dossiq case ({@see \OCA\Dossiq\Listener\FlowEmailSentListener}),
 	 * so the case reads the same whichever way the mail left.
 	 *
-	 * @param string $caseId      The case UUID.
-	 * @param string $fromAddress The envelope sender, or empty when it is not known here.
-	 * @param string $to          The recipient.
-	 * @param string $subject     The subject, as sent.
-	 * @param string $body        The body, as sent.
-	 * @param string $delivery    What became of it: an OutboundState value (sent, sent-not-filed or queued).
+	 * @param string               $caseId The case UUID.
+	 * @param array<string, mixed> $sent   The mail as sent: fromAddress (the envelope sender, or empty when it is
+	 *                                     not known here), to, subject, body, and optionally delivery (what became
+	 *                                     of it: an OutboundState value, sent by default, sent-not-filed or queued).
 	 *
 	 * @return string The stored message id.
 	 *
@@ -301,17 +301,16 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function recordSentEmail(
-		string $caseId,
-		string $fromAddress,
-		string $to,
-		string $subject,
-		string $body,
-		string $delivery = 'sent',
-	): string {
+	public function recordSentEmail(string $caseId, array $sent): string {
 		return $this->recorder->record(
 			caseId: $caseId,
-			sent: ['fromAddress' => $fromAddress, 'to' => $to, 'subject' => $subject, 'body' => $body, 'delivery' => $delivery],
+			sent: [
+				'fromAddress' => $sent['fromAddress'],
+				'to' => $sent['to'],
+				'subject' => $sent['subject'],
+				'body' => $sent['body'],
+				'delivery' => ($sent['delivery'] ?? 'sent'),
+			],
 		);
 	}//end recordSentEmail()
 

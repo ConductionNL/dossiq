@@ -85,10 +85,11 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->calls[] = compact('caseId', 'kind', 'message', 'fields', 'visibility', 'relatedCaseIds');
 
 				return 'entry-1';

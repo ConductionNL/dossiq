@@ -94,7 +94,9 @@ class FlowEmailSentListenerTest extends TestCase {
 
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = ''): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$this->lines[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 
 				return 'line-1';

@@ -99,11 +99,13 @@ class SessionFollowUps {
 			caseId: $write->caseId,
 			kind: TimelineKindsInterface::SESSION,
 			message: $write->definition->label . ' planned for ' . $write->scheduled->format('Y-m-d H:i'),
-			fields: [
-				'act'           => 'planned',
-				'sessionId'     => (string)($session['id'] ?? ($session['@self']['id'] ?? '')),
-				'sessionKey'    => $write->definition->key,
-				'scheduledDate' => $write->scheduled->format(DATE_ATOM),
+			options: [
+				'fields' => [
+					'act'           => 'planned',
+					'sessionId'     => (string)($session['id'] ?? ($session['@self']['id'] ?? '')),
+					'sessionKey'    => $write->definition->key,
+					'scheduledDate' => $write->scheduled->format(DATE_ATOM),
+				],
 			],
 		);
 	}//end recordPlanned()

@@ -121,8 +121,12 @@ class ApplicantMessageTest extends TestCase {
 			'case-1',
 			TimelineKinds::PORTAL_MESSAGE,
 			'Bericht aan de aanvrager verzonden',
-			self::callback(static fn (array $fields): bool => $fields['moment'] === 'case-decided' && $fields['template'] === 'niet-ontvankelijk' && $fields['sentAt'] !== ''),
-			CaseTimeline::PUBLIC_ENTRY
+			self::callback(
+				static fn (array $options): bool => ($options['fields']['moment'] ?? null) === 'case-decided'
+					&& ($options['fields']['template'] ?? null) === 'niet-ontvankelijk'
+					&& ($options['fields']['sentAt'] ?? '') !== ''
+					&& ($options['visibility'] ?? null) === CaseTimeline::PUBLIC_ENTRY
+			)
 		)->willReturn('entry-1');
 		$messages = $this->messages($notifications, $timeline);
 

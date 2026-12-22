@@ -576,13 +576,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "a@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "a@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -1192,13 +1194,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "a@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "a@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -1505,13 +1509,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "decl@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "decl@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -1818,13 +1824,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -2136,13 +2144,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "burger@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "burger@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -2459,13 +2469,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "subj-1",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "subj-1",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -2772,13 +2784,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -3085,13 +3099,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -3398,13 +3414,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -3620,13 +3638,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -3911,13 +3931,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -4224,13 +4246,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -4537,13 +4561,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -4895,13 +4921,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "s1"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "s1"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -5193,13 +5221,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "email",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "s1"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "email",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "s1"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -5546,13 +5576,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "s1"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "s1"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -5904,13 +5936,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": ""
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": ""
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -6209,13 +6243,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": ""
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": ""
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -6522,13 +6558,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -6821,13 +6859,15 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging verzonden",
-                    "fields": {
-                        "channel": "portal",
-                        "recipient": "c@example.nl",
-                        "template": "ontvangstbevestiging",
-                        "sentAt": "2026-11-01T10:00:00+00:00"
-                    },
-                    "visibility": "public"
+                    "options": {
+                        "fields": {
+                            "channel": "portal",
+                            "recipient": "c@example.nl",
+                            "template": "ontvangstbevestiging",
+                            "sentAt": "2026-11-01T10:00:00+00:00"
+                        },
+                        "visibility": "public"
+                    }
                 }
             ]
         ],
@@ -7078,11 +7118,13 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging niet verzonden",
-                    "fields": {
-                        "template": "ontvangstbevestiging",
-                        "reasonCode": "no-channel",
-                        "reason": "The notice was not sent.",
-                        "channelsTried": 0
+                    "options": {
+                        "fields": {
+                            "template": "ontvangstbevestiging",
+                            "reasonCode": "no-channel",
+                            "reason": "The notice was not sent.",
+                            "channelsTried": 0
+                        }
                     }
                 }
             ]
@@ -7317,11 +7359,13 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging niet verzonden",
-                    "fields": {
-                        "template": "ontvangstbevestiging",
-                        "reasonCode": "transport-failed",
-                        "reason": "all transports refused",
-                        "channelsTried": 2
+                    "options": {
+                        "fields": {
+                            "template": "ontvangstbevestiging",
+                            "reasonCode": "transport-failed",
+                            "reason": "all transports refused",
+                            "channelsTried": 2
+                        }
                     }
                 }
             ]
@@ -7556,11 +7600,13 @@
                     "caseId": "case-1",
                     "kind": "ontvangstbevestiging",
                     "message": "Ontvangstbevestiging niet verzonden",
-                    "fields": {
-                        "template": "ontvangstbevestiging",
-                        "reasonCode": "other",
-                        "reason": "The notice was not sent.",
-                        "channelsTried": 0
+                    "options": {
+                        "fields": {
+                            "template": "ontvangstbevestiging",
+                            "reasonCode": "other",
+                            "reason": "The notice was not sent.",
+                            "channelsTried": 0
+                        }
                     }
                 }
             ]

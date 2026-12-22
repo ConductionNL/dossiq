@@ -145,7 +145,9 @@ class IntakeLogGoldenTest extends TestCase {
 		$timeline = [];
 		$caseTimeline = $this->createMock(CaseTimeline::class);
 		$caseTimeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = '') use (&$timeline): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$timeline): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? '';
 				$timeline[] = ['caseId' => $caseId, 'kind' => $kind, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 't1';
 			}

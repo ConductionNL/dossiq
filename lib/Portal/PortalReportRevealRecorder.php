@@ -90,10 +90,12 @@ class PortalReportRevealRecorder {
 			caseId: $target['caseId'],
 			kind: TimelineKindsInterface::REPORTER_REVEALED,
 			message: $reveal->message(),
-			fields: $reveal->fields(),
-			visibility: CaseTimelineInterface::INTERNAL,
-			relatedCaseIds: [],
-			audienceGroups: [$target['custodianGroup']]
+			options: [
+				'fields' => $reveal->fields(),
+				'visibility' => CaseTimelineInterface::INTERNAL,
+				'relatedCaseIds' => [],
+				'audienceGroups' => [$target['custodianGroup']],
+			],
 		);
 	}//end record()
 

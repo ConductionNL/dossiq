@@ -370,8 +370,10 @@ class IntakeLog implements IntakeLogInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::MAIL_IN,
 			message: $this->timelineText(subject: $subject),
-			fields: self::timelineFields(message: $message, facts: ['subject' => $subject, 'placed' => $placed]),
-			visibility: CaseTimeline::INTERNAL,
+			options: [
+				'fields' => self::timelineFields(message: $message, facts: ['subject' => $subject, 'placed' => $placed]),
+				'visibility' => CaseTimeline::INTERNAL,
+			],
 		);
 	}//end recordOnTimeline()
 

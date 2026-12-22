@@ -88,7 +88,10 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRecordTheLineAndTheId(): void {
-		$id = $this->service('msg-7')->recordSentEmail('case-1', 'zaken@gemeente.test', 'anna@example.test', 'Uw aanvraag', 'Tekst');
+		$id = $this->service('msg-7')->recordSentEmail(
+			'case-1',
+			['fromAddress' => 'zaken@gemeente.test', 'to' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'body' => 'Tekst']
+		);
 
 		$this->assertSame('msg-7', $id);
 		$this->assertSame(
@@ -99,10 +102,10 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 					'case-1',
 					'mail-uitgaand',
 					'Uw aanvraag',
-					['recipient' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'documentId' => 'msg-7', 'delivery' => 'sent', 'sender' => 'zaken@gemeente.test'],
-					'public',
-					[],
-					[],
+					[
+						'fields' => ['recipient' => 'anna@example.test', 'subject' => 'Uw aanvraag', 'documentId' => 'msg-7', 'delivery' => 'sent', 'sender' => 'zaken@gemeente.test'],
+						'visibility' => 'public',
+					],
 				],
 			],
 			$this->calls
@@ -115,10 +118,13 @@ class CaseEmailSentRecordGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testANamedDelivery(): void {
-		$id = $this->service('msg-8')->recordSentEmail('case-1', 'z@g.test', 'a@e.test', 'S', 'B', 'queued');
+		$id = $this->service('msg-8')->recordSentEmail(
+			'case-1',
+			['fromAddress' => 'z@g.test', 'to' => 'a@e.test', 'subject' => 'S', 'body' => 'B', 'delivery' => 'queued']
+		);
 
 		$this->assertSame('msg-8', $id);
-		$this->assertSame('queued', $this->calls[1][4]['delivery']);
-		$this->assertSame('msg-8', $this->calls[1][4]['documentId']);
+		$this->assertSame('queued', $this->calls[1][4]['fields']['delivery']);
+		$this->assertSame('msg-8', $this->calls[1][4]['fields']['documentId']);
 	}//end testANamedDelivery()
 }//end class

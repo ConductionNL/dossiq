@@ -223,7 +223,9 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 
 		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			function (string $caseId, string $kind, string $message, array $fields = [], string $visibility = 'internal'): string {
+			function (string $caseId, string $kind, string $message, array $options = []): string {
+				$fields = $options['fields'] ?? [];
+				$visibility = $options['visibility'] ?? 'internal';
 				$this->entries[] = ['caseId' => $caseId, 'message' => $message, 'fields' => $fields, 'visibility' => $visibility];
 				return 'entry';
 			}

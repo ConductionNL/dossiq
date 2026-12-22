@@ -111,13 +111,15 @@ class BerichtenboxController extends Controller {
 	 */
 	private function dispatch(mixed $caseId, string $category): JSONResponse {
 		$result = $this->berichtenboxService->sendMessage(
-			$caseId,
-			$this->request->getParam('bsn', ''),
-			$this->request->getParam('subject', ''),
-			$this->request->getParam('body', ''),
-			$this->request->getParam('berichtTypeCode', ''),
-			$this->request->getParam('attachmentFileId'),
-			$category
+			[
+				'caseId' => $caseId,
+				'bsn' => $this->request->getParam('bsn', ''),
+				'subject' => $this->request->getParam('subject', ''),
+				'body' => $this->request->getParam('body', ''),
+				'typeCode' => $this->request->getParam('berichtTypeCode', ''),
+				'attachmentFileId' => $this->request->getParam('attachmentFileId'),
+				'category' => $category,
+			]
 		);
 
 		if (isset($result['error']) === true) {

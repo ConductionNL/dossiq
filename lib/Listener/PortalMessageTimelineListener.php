@@ -169,12 +169,14 @@ class PortalMessageTimelineListener implements IEventListener {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::PORTAL_MESSAGE,
 			message: $subject,
-			fields: [
-				'subject' => $subject,
-				'messageId' => $this->identifier(payload: $payload),
-				'status' => 'sent',
+			options: [
+				'fields' => [
+					'subject' => $subject,
+					'messageId' => $this->identifier(payload: $payload),
+					'status' => 'sent',
+				],
+				'visibility' => CaseTimelineInterface::PUBLIC_ENTRY,
 			],
-			visibility: CaseTimelineInterface::PUBLIC_ENTRY,
 		);
 	}//end recordAnswer()
 
@@ -193,13 +195,15 @@ class PortalMessageTimelineListener implements IEventListener {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::PORTAL_MESSAGE_IN,
 			message: $subject,
-			fields: [
-				'subject' => $subject,
-				'messageId' => $this->identifier(payload: $payload),
-				'sender' => (string)($payload['senderName'] ?? ''),
-				'sentAt' => (string)($payload['sentAt'] ?? ''),
+			options: [
+				'fields' => [
+					'subject' => $subject,
+					'messageId' => $this->identifier(payload: $payload),
+					'sender' => (string)($payload['senderName'] ?? ''),
+					'sentAt' => (string)($payload['sentAt'] ?? ''),
+				],
+				'visibility' => CaseTimelineInterface::INTERNAL,
 			],
-			visibility: CaseTimelineInterface::INTERNAL,
 		);
 	}//end recordQuestion()
 

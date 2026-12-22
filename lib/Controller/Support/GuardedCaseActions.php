@@ -194,7 +194,9 @@ class GuardedCaseActions {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::MESSAGE,
 			message: $message,
-			fields: ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => $target],
+			options: [
+				'fields' => ['direction' => 'outbound', 'channel' => 'dso', 'subject' => 'Forwarded to another competent authority', 'counterpart' => $target],
+			],
 		);
 	}//end forward()
 }//end class

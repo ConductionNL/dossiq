@@ -133,12 +133,14 @@ class BerichtenboxJournal {
 			caseId: $caseId,
 			kind: TimelineKinds::PORTAL_MESSAGE,
 			message: $sentence,
-			fields: [
-				'subject' => $subject,
-				'messageId' => (string)($result['messageId'] ?? ''),
-				'status' => (string)($sent['messageData']['status']),
+			options: [
+				'fields' => [
+					'subject' => $subject,
+					'messageId' => (string)($result['messageId'] ?? ''),
+					'status' => (string)($sent['messageData']['status']),
+				],
+				'visibility' => $visibility,
 			],
-			visibility: $visibility,
 		);
 	}//end recordSendOnCase()
 
@@ -185,15 +187,17 @@ class BerichtenboxJournal {
 			caseId: (string)$data['caseId'],
 			kind: TimelineKinds::PORTAL_MESSAGE,
 			message: $this->statusSentence(subject: (string)($data['subject'] ?? ''), outcome: ['status' => $status, 'lastError' => $outcome['lastError']]),
-			fields: [
-				'subject' => (string)($data['subject'] ?? ''),
-				'messageId' => $outcome['messageId'],
-				'status' => $status,
+			options: [
+				'fields' => [
+					'subject' => (string)($data['subject'] ?? ''),
+					'messageId' => $outcome['messageId'],
+					'status' => $status,
+				],
+				// INTERNAL: a delivery receipt is about our sending, not about what
+				// the citizen was told, and the portal already shows them the
+				// message itself.
+				'visibility' => CaseTimeline::INTERNAL,
 			],
-			// INTERNAL: a delivery receipt is about our sending, not about what
-			// the citizen was told, and the portal already shows them the
-			// message itself.
-			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end recordStatusOnCase()
 

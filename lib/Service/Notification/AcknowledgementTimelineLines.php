@@ -74,13 +74,15 @@ final class AcknowledgementTimelineLines {
 			caseId: $caseId,
 			kind: TimelineKinds::ACKNOWLEDGEMENT,
 			message: 'Ontvangstbevestiging verzonden',
-			fields: [
-				'channel' => (string)$met['channel'],
-				'recipient' => (string)$met['recipient'],
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'sentAt' => $met['sentAt'],
+			options: [
+				'fields' => [
+					'channel' => (string)$met['channel'],
+					'recipient' => (string)$met['recipient'],
+					'template' => CaseTypeAcknowledgement::TEMPLATE,
+					'sentAt' => $met['sentAt'],
+				],
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
 			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
 		);
 	}//end sent()
 
@@ -104,14 +106,18 @@ final class AcknowledgementTimelineLines {
 		$code = $notice->getReasonCode();
 
 		$this->timeline->record(
-			caseId: $caseId, kind: TimelineKinds::ACKNOWLEDGEMENT, message: 'Ontvangstbevestiging niet verzonden',
-			fields: [
-				'template' => CaseTypeAcknowledgement::TEMPLATE,
-				'reasonCode' => $code,
-				'reason' => $notice->getMessage(),
-				'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
+			caseId: $caseId,
+			kind: TimelineKinds::ACKNOWLEDGEMENT,
+			message: 'Ontvangstbevestiging niet verzonden',
+			options: [
+				'fields' => [
+					'template' => CaseTypeAcknowledgement::TEMPLATE,
+					'reasonCode' => $code,
+					'reason' => $notice->getMessage(),
+					'channelsTried' => count((array)($delivery['channelsTried'] ?? [])),
+				],
+				'visibility' => CaseTimeline::INTERNAL,
 			],
-			visibility: CaseTimeline::INTERNAL,
 		);
 	}//end notSent()
 }//end class

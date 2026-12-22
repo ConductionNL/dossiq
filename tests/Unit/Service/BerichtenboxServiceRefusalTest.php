@@ -96,10 +96,11 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$this->recorded = [
 					'caseId' => $caseId,
 					'message' => $message,
@@ -212,7 +213,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 			['messageId' => 'dp-4711', 'status' => 'sent', 'sentAt' => '2026-09-18T12:00:00+00:00']
 		);
 
-		$result = $this->service()->sendMessage('case-1', '123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->service()->sendMessage(['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']);
 
 		$this->assertSame('sent', $this->saved['status']);
 		$this->assertSame('dp-4711', $this->saved['externalMessageId']);
@@ -235,7 +236,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 			]
 		);
 
-		$result = $this->service()->sendMessage('case-1', '123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$result = $this->service()->sendMessage(['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']);
 
 		// WHAT IS STORED, not merely that something was: a status of `sent` or
 		// an external id here is the whole defect this test exists for.
@@ -262,7 +263,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 			['status' => 'refused', 'refused' => true, 'error' => 'Integriq is not installed.']
 		);
 
-		$this->service()->sendMessage('case-1', '123456782', 'Besluit', 'De tekst', 'BESLUIT');
+		$this->service()->sendMessage(['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT']);
 
 		$this->assertSame(CaseTimeline::INTERNAL, $this->recorded['visibility']);
 		$this->assertStringContainsString('Integriq is not installed.', $this->recorded['message']);
@@ -281,7 +282,9 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 			->with('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['attachment' => null, 'category' => 'besluit', 'caseRef' => 'case-1'])
 			->willReturn(['messageId' => 'dp-1', 'status' => 'sent']);
 
-		$this->service()->sendMessage('case-1', '123456782', 'Besluit', 'De tekst', 'BESLUIT', null, 'besluit');
+		$this->service()->sendMessage(
+			['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => 'Besluit', 'body' => 'De tekst', 'typeCode' => 'BESLUIT', 'attachmentFileId' => null, 'category' => 'besluit']
+		);
 	}//end testTheCategoryAndTheCaseReachTheAdapter()
 
 	/**
@@ -296,7 +299,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 			['status' => 'refused', 'refused' => true, 'code' => 'opted-out', 'error' => 'Nothing was sent.']
 		);
 
-		$result = $this->service()->sendMessage('case-1', '123456782', 'Stand', 'De tekst', 'INFO');
+		$result = $this->service()->sendMessage(['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => 'Stand', 'body' => 'De tekst', 'typeCode' => 'INFO']);
 
 		$this->assertSame('opted-out', $result['code']);
 	}//end testARefusalCodeReachesTheCaller()
