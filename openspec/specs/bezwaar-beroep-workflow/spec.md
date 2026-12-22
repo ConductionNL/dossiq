@@ -175,6 +175,7 @@ the derived effective date.
   MUST be recalculated to `2026-06-24` (13 May + 6 weeks)
 
 #### Scenario: Opschorting pauses the deadline counter
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAFullLengthPauseMovesTheDeadlineByTheSuspendedDays (phpunit)
 
 - **GIVEN** a bezwaar case with deadline 2026-06-10 and opschorting
   registered from 2026-05-05 to 2026-05-19 (14 days)
