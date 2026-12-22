@@ -176,7 +176,7 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 		}
 
 		try {
-			return $this->withBesluittypeUrls(data: $data, target: $target, mappingConfig: $mappingConfig);
+			return $this->withBesluittypeUrls(data: $data, source: ['target' => $target, 'mappingConfig' => $mappingConfig]);
 		} catch (\Throwable $e) {
 			// Proceed without enrichment.
 			return $data;
@@ -186,15 +186,16 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	/**
 	 * The besluittype with its informatieobjecttypen and zaaktypen URLs read from the stored object.
 	 *
-	 * @param array                $data          The besluittype data
-	 * @param ZtcEnrichmentTarget  $target        The object store, uuid and base URL
-	 * @param array<string, mixed> $mappingConfig The besluittypen mapping
+	 * @param array                $data   The besluittype data
+	 * @param array<string, mixed> $source The stored object's `target` (ZtcEnrichmentTarget: store, uuid, base URL) and the besluittypen `mappingConfig`
 	 *
 	 * @return array The data with the lists the stored object holds
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function withBesluittypeUrls(array $data, ZtcEnrichmentTarget $target, array $mappingConfig): array {
+	private function withBesluittypeUrls(array $data, array $source): array {
+		$target = $source['target'];
+		$mappingConfig = $source['mappingConfig'];
 		$objectData = $this->lookup->findIn(objectService: $target->objectService, mapping: $mappingConfig, id: $target->uuid);
 
 		$iotUrls = $this->uuidUrls->urls(stored: $objectData['documentTypes'] ?? '', prefix: $target->baseUrl.'/informatieobjecttypen/');
