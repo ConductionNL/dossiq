@@ -290,14 +290,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 			$this->records->syncPermitApplicationStatus(change: $change);
 		}
 
-		$this->steps->notifier->dispatchStatusChanged(
-			requestRef: $change['requestRef'],
-			oldStatus: $change['oldStatus'],
-			newStatus: $change['newStatus'],
-			besluitdatum: $change['besluitdatum'],
-			notes: $change['notes'],
-			userId: $change['userId'],
-		);
+		$this->steps->notifier->dispatchStatusChanged(change: $change);
 	}//end announce()
 
 	/**

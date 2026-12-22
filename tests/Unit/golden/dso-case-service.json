@@ -75,12 +75,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -157,12 +159,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": null,
-                    "notes": null,
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": null,
+                        "notes": null,
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -241,12 +245,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": null,
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": null,
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -326,12 +332,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": null,
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": null,
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -413,12 +421,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -500,12 +510,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -587,12 +599,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -646,12 +660,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -720,12 +736,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -786,12 +804,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -873,12 +893,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -1101,12 +1123,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
@@ -1188,12 +1212,14 @@
             [
                 "DsoStatusChangeNotifier::dispatchStatusChanged",
                 {
-                    "requestRef": "va-1",
-                    "oldStatus": "in_behandeling",
-                    "newStatus": "verleend",
-                    "besluitdatum": "2026-02-03",
-                    "notes": "Besloten",
-                    "userId": "anna"
+                    "change": {
+                        "requestRef": "va-1",
+                        "oldStatus": "in_behandeling",
+                        "newStatus": "verleend",
+                        "besluitdatum": "2026-02-03",
+                        "notes": "Besloten",
+                        "userId": "anna"
+                    }
                 }
             ]
         ],
