@@ -176,15 +176,17 @@ class SubstitutionController extends Controller {
 	 */
 	private function createSubstitution(string $absentee, string $actorId): JSONResponse {
 		$created = $this->substitutionService->create(
-			absentee: $absentee,
-			substitute: (string)$this->request->getParam('substitute', ''),
-			startDate: (string)$this->request->getParam('startDate', ''),
-			endDate: (string)$this->request->getParam('endDate', ''),
-			scope: (string)$this->request->getParam('scope', 'all'),
-			scopeRefs: (array)$this->request->getParam('scopeRefs', []),
-			reason: (string)$this->request->getParam('reason', 'verlof'),
-			createdBy: $actorId,
-			comment: (string)$this->request->getParam('comment', '')
+			fields: [
+				'absentee' => $absentee,
+				'substitute' => (string)$this->request->getParam('substitute', ''),
+				'startDate' => (string)$this->request->getParam('startDate', ''),
+				'endDate' => (string)$this->request->getParam('endDate', ''),
+				'scope' => (string)$this->request->getParam('scope', 'all'),
+				'scopeRefs' => (array)$this->request->getParam('scopeRefs', []),
+				'reason' => (string)$this->request->getParam('reason', 'verlof'),
+				'createdBy' => $actorId,
+				'comment' => (string)$this->request->getParam('comment', ''),
+			]
 		);
 		return new JSONResponse($created, Http::STATUS_CREATED);
 	}//end createSubstitution()
