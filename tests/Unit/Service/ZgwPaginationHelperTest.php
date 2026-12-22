@@ -57,8 +57,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '1'], ['id' => '2']],
 			totalCount: 2,
-			page: 1,
-			pageSize: 10,
+			window: ['page' => 1, 'pageSize' => 10],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -79,8 +78,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '1']],
 			totalCount: 25,
-			page: 1,
-			pageSize: 10,
+			window: ['page' => 1, 'pageSize' => 10],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -101,8 +99,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '5']],
 			totalCount: 30,
-			page: 2,
-			pageSize: 10,
+			window: ['page' => 2, 'pageSize' => 10],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -124,8 +121,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '10']],
 			totalCount: 30,
-			page: 3,
-			pageSize: 10,
+			window: ['page' => 3, 'pageSize' => 10],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -146,8 +142,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [],
 			totalCount: 20,
-			page: 1,
-			pageSize: 10,
+			window: ['page' => 1, 'pageSize' => 10],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: [
 				'status' => 'open',
@@ -174,8 +169,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [],
 			totalCount: 0,
-			page: 1,
-			pageSize: 10,
+			window: ['page' => 1, 'pageSize' => 10],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
@@ -196,8 +190,7 @@ class ZgwPaginationHelperTest extends TestCase {
 		$result = $this->helper->wrapResults(
 			mappedObjects: [['id' => '1']],
 			totalCount: 5,
-			page: 1,
-			pageSize: 0,
+			window: ['page' => 1, 'pageSize' => 0],
 			baseUrl: 'http://example.com/api/zaken',
 			queryParams: []
 		);
