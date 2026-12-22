@@ -146,6 +146,7 @@ allowlisted flag gains a reader without its entry being removed.
 - **THEN** the structural test SHALL pass
 
 #### Scenario: a control nobody reads fails the build
+@e2e exclude covered by tests/Unit/Architecture/DeclaredDisplayFlagHasReaderTest.php::testAControlNobodyReadsIsFound (phpunit)
 
 - **GIVEN** a new display flag on a schema
 - **WHEN** nothing reads it, nothing is calculated from it, and it is not allowlisted
@@ -153,6 +154,7 @@ allowlisted flag gains a reader without its entry being removed.
 - **AND** it SHALL name the flag and the schema
 
 #### Scenario: an allowlisted flag that gained a reader is caught
+@e2e exclude covered by tests/Unit/Architecture/DeclaredDisplayFlagHasReaderTest.php::testNoAllowlistEntrySurvivesItsReader (phpunit)
 
 - **GIVEN** an allowlisted flag
 - **WHEN** a reader is added and the entry is left

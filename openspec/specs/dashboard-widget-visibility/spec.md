@@ -52,6 +52,7 @@ An administrator SHALL be held to the same audience.
 - **AND** a member of `vergunningen` still sees it
 
 #### Scenario: A direct item read
+@e2e exclude covered by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testAUserOutsideTheAudienceGetsNoItems (phpunit)
 
 - **GIVEN** user "an" is outside the widget's audience
 - **WHEN** "an" calls the widget's items endpoint of the Nextcloud dashboard API
@@ -63,6 +64,7 @@ A widget's items SHALL still be read through OpenRegister as the user, so a user
 cases the case rights let them read. The audience SHALL NOT grant access to any case.
 
 #### Scenario: In the audience, without case rights
+@e2e exclude covered by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testAUserInsideTheAudienceReadsTheQueueAsThemselves (phpunit)
 
 - **GIVEN** user "bo" is in the widget's audience
 - **AND** "bo" may read no case of type "Omgevingsvergunning"

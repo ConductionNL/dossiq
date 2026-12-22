@@ -20,6 +20,7 @@ recorded transition, the case's `endDate` (closed case, final status), or
 the computation time (open case, current status).
 
 #### Scenario: A closed case's dwell interval ends at the next transition
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testIntermediateVisitExitsAtTheNextRecord (phpunit)
 - **GIVEN** a case with `statusRecord` rows entering `intake` at
   `2026-06-01T09:00:00Z` and `review` at `2026-06-02T09:00:00Z`, and
   `endDate: "2026-06-05T09:00:00Z"`
@@ -28,12 +29,14 @@ the computation time (open case, current status).
   record, not the case's `endDate`)
 
 #### Scenario: A closed case's final status dwell interval ends at endDate
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testIntermediateVisitExitsAtTheNextRecord (phpunit)
 - **GIVEN** the same case as above
 - **WHEN** `computeDwellIntervals()` is called
 - **THEN** the `review` interval (the case's last recorded status) MUST be
   `72.0` hours — bounded by `endDate`, not "now"
 
 #### Scenario: An open case's current status dwell interval ends at "now"
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testOpenCaseFinalVisitRunsToNow (phpunit)
 - **GIVEN** a case with one `statusRecord` entering `intake` at
   `2026-06-01T09:00:00Z`, `endDate: null`, and computation time
   `2026-06-03T09:00:00Z`
@@ -41,6 +44,7 @@ the computation time (open case, current status).
 - **THEN** the `intake` interval MUST be `48.0` hours
 
 #### Scenario: Two records with an identical timestamp yield a zero-hour interval
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testIdenticalTimestampsYieldAZeroHourInterval (phpunit)
 - **GIVEN** a case whose `statusRecord` rows for `intake` and `review` share
   the exact same timestamp
 - **WHEN** `computeDwellIntervals()` is called
@@ -54,6 +58,7 @@ the computation time (open case, current status).
 - **AND** the call MUST NOT raise an error
 
 #### Scenario: Dwell intervals outside the requested period are excluded
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testVisitsEnteredOutsideTheWindowAreExcluded (phpunit)
 - **GIVEN** a case with a `statusRecord` entering `intake` on `2026-05-01`
   (before the requested period) and `review` on `2026-06-15` (inside it)
 - **WHEN** `computeDwellIntervals()` is called with period
@@ -115,6 +120,7 @@ The system MUST report the count of cases closed (by `endDate`) per ISO
 week within the requested period, including weeks with zero closures.
 
 #### Scenario: Cases closed in the same ISO week are summed into one bucket
+@e2e exclude covered by tests/Unit/Service/ProcessMining/ThroughputTrendCalculatorTest.php::testClosuresAreCountedIntoTheirIsoWeek and tests/Unit/Service/ProcessMining/ThroughputTrendCalculatorTest.php::testUnusableEndDatesAreSkipped (phpunit)
 - **GIVEN** three cases closed within period `[2026-06-01, 2026-06-14]` (two
   in the same ISO week, one in the next) and one open case (`endDate: null`)
 - **WHEN** `computeThroughputTrend()` is called
@@ -127,6 +133,7 @@ ranking, transition matrix, and rework percent independently per case type;
 an optional `caseType` filter MUST restrict the report to that one case type.
 
 #### Scenario: The report is grouped per case type by default
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTheReportIsGroupedPerCaseTypeByDefault (phpunit)
 - **GIVEN** cases of two different case types, each with recorded
   `statusRecord` history
 - **WHEN** `ProcessMiningService::getReport([])` is called with no
@@ -135,6 +142,7 @@ an optional `caseType` filter MUST restrict the report to that one case type.
   type present in the case population
 
 #### Scenario: A caseType filter restricts the report to one case type
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testGetReportFiltersByCaseType (phpunit)
 - **GIVEN** cases of case types `ct-1` and `ct-2`
 - **WHEN** `getReport(['caseType' => 'ct-1'])` is called
 - **THEN** the response `caseTypes` array MUST contain exactly one entry,
@@ -153,6 +161,7 @@ naming who the page is for, and the page MUST show that sentence instead of an
 empty page (procesanalyse-access, decided 6 Dec 2026).
 
 #### Scenario: An unauthenticated request is rejected
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportReturns401WhenUnauthenticated (phpunit)
 - **GIVEN** no active user session
 - **WHEN** `GET /api/reports/process-mining` is called
 - **THEN** the response MUST be `401 Unauthorized`
@@ -181,6 +190,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `200 OK`
 
 #### Scenario: A refused reader is told who the page is for
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testARefusalSaysWhoTheReportIsFor (phpunit)
 - **GIVEN** an authenticated user outside the four roles
 - **WHEN** they open the Procesanalyse page
 - **THEN** the reports MUST answer `403` with `Process analysis covers every

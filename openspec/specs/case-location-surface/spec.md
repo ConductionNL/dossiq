@@ -23,6 +23,7 @@ a page, not data.
 - **AND** `config.mapConfig` still declares the geo field and popup field
 
 #### Scenario: The standalone locations page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheStandaloneLocationsPageIsGone (phpunit)
 
 - **GIVEN** the manifest
 - **THEN** no `Locations` page, no `LocationDetail` route, and no locations menu entry exist

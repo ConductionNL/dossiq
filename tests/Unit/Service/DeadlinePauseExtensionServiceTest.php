@@ -196,6 +196,19 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 		$resumed = $this->pauseService->resumeAfterPauze($id, $aanvulling);
 		self::assertSame('lopend', $resumed['status']);
 		self::assertSame('2026-07-31', $resumed['endDateCurrent']);
+
+		$resumes = [];
+		foreach (($this->objects->store['termijnGebeurtenis'] ?? []) as $event) {
+			if (($event['type'] ?? '') === 'hervat') {
+				$resumes[] = array_intersect_key($event, array_flip(['deadlineInstance', 'type', 'basis', 'daysImpact']));
+			}
+		}
+
+		self::assertSame(
+			[['deadlineInstance' => $id, 'type' => 'hervat', 'basis' => 'AWB 4:15', 'daysImpact' => -10]],
+			$resumes,
+			'One resume event is recorded, taking off only the unused pause days.'
+		);
 	}
 
 	/**

@@ -59,12 +59,14 @@ The persisted appointment SHALL live in the configured `register` + `appointment
 - **AND** SHALL contain `status: 'scheduled'`
 
 #### Scenario: OpenRegister unavailable returns structured error
+@e2e exclude covered by tests/Unit/Service/AppointmentServiceTest.php::testWithoutOpenRegisterNothingIsStored (phpunit)
 - **GIVEN** `SettingsService::getObjectService()` returns null
 - **WHEN** `bookAppointment('uuid-case', $data)` is invoked
 - **THEN** the result SHALL be `['error' => 'OpenRegister is not available']`
 - **AND** the backend's `bookAppointment` SHALL NOT have been called
 
 #### Scenario: Token lookup returns null when token unknown
+@e2e exclude covered by tests/Unit/Service/AppointmentServiceTest.php::testAnAppointmentIsFoundByItsToken (phpunit)
 - **WHEN** `getAppointmentByToken('not-a-real-token')` is invoked
 - **THEN** the method SHALL return `null` (NOT throw)
 
@@ -82,11 +84,13 @@ The persisted appointment SHALL live in the configured `register` + `appointment
 - `timeslots()` — proxy to `AppointmentService::getTimeslots` so the UI can render the picker.
 
 #### Scenario: Cancel returns the updated appointment record
+@e2e exclude covered by tests/Unit/Controller/AppointmentControllerContractTest.php::testCancelReturnsTheCancelledAppointmentForAClearedCaller (phpunit)
 - **GIVEN** a scheduled appointment `appt-uuid-1`
 - **WHEN** an authenticated handler calls `cancel('appt-uuid-1')`
 - **THEN** the response SHALL be a JSONResponse containing the appointment record with `status: 'cancelled'`
 
 #### Scenario: noShow does not touch the external backend
+@e2e exclude covered by tests/Unit/Service/AppointmentServiceTest.php::testANoShowIsStored and tests/Unit/Controller/AppointmentControllerContractTest.php::testNoShowMarksANoShowRatherThanCancelling (phpunit)
 - **WHEN** `noShow('appt-uuid-1')` is invoked
 - **THEN** the persisted status SHALL flip to `noShow` (or equivalent)
 - **AND** no outbound backend cancel/reschedule call SHALL be issued
@@ -100,11 +104,13 @@ The persisted appointment SHALL live in the configured `register` + `appointment
 The controller SHALL NEVER expose the persisted appointment UUID, caseId, or backend externalId in either response — only the citizen-facing fields.
 
 #### Scenario: Unknown token returns 404
+@e2e exclude covered by tests/Unit/Controller/PublicAppointmentControllerContractTest.php::testViewReturns404ForATokenThatResolvesToNothing (phpunit)
 - **WHEN** `view('not-a-real-token')` is invoked
 - **THEN** the response SHALL have status 404 (or an equivalent error envelope)
 - **AND** SHALL NOT leak appointment data
 
 #### Scenario: Valid token returns citizen-safe fields
+@e2e exclude covered by tests/Unit/Controller/PublicAppointmentControllerContractTest.php::testViewDisclosesOnlyTheFiveWhitelistedFieldsToAnAnonymousCaller (phpunit)
 - **GIVEN** an appointment with `cancelToken = 'abc...32hex'` and `caseId = 'uuid-1'`
 - **WHEN** `view('abc...32hex')` is invoked
 - **THEN** the response SHALL contain the appointment date, time, location, and status

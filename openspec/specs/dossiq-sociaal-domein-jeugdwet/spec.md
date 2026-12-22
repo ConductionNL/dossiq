@@ -155,6 +155,7 @@ Jeugdwet cases may generate subject-access requests from both the child and pare
 The implementation chain MUST load three realistic Jeugdwet seed cases (OpenRegister-backed) so testers can explore the zaaktype.
 
 #### Scenario: Three representative Jeugdwet cases are seeded
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinSeedCasesTest.php::testThreeRepresentativeJeugdwetCasesAreSeeded (phpunit)
 - **GIVEN** the Jeugdwet register patch is applied with seed data
 - **WHEN** a tester lists Jeugdwet cases
 - **THEN** a post-divorce behavioral case (`zaak-2026-jeugd-00921`, age 9, gezin-04472, ambulante jeugdhulp, status `ondersteuning-loopt`, jeugdteam-noord, AVG gezinssituatie + medisch, 20-jaar bewaartermijn) is present
@@ -178,6 +179,7 @@ stand in for a goal or an intervention.
 - **AND** one goal SHALL be able to carry two of the interventions
 
 #### Scenario: An overdue intervention is visible as overdue
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/InterventionProviderTest.php::testAnOpenInterventionPastItsTargetDateIsOverdue (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** an intervention whose target date has passed and which is not complete
@@ -220,6 +222,7 @@ and what changed. A plan whose review date has passed SHALL be visible as
 due for review.
 
 #### Scenario: A stale plan says it is stale
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CasePlanReviewTest.php::testAPlanPastItsReviewDateIsDue (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a plan whose review date passed last month
@@ -289,6 +292,7 @@ that the caller may change the case the plan (or the goal) belongs to. A write t
 intervention by id SHALL also need the right to change that record's case. A plan without a case SHALL NOT be written.
 
 #### Scenario: A caller who may not change the case writes a family plan
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveGoalIsRefusedWithoutTheRightToChangeTheCase and ::testCloseGoalIsRefusedWithoutTheRightToChangeTheCase and ::testInterventionAndReviewAreRefusedWithoutTheRightToChangeTheCase (phpunit)
 
 - **GIVEN** a family plan of case A and a signed-in user who may not change case A
 - **WHEN** they `POST /api/family-plans/{planId}/goals`, `/interventions` or `/reviews`, or close one of its goals
@@ -296,6 +300,7 @@ intervention by id SHALL also need the right to change that record's case. A pla
 - **AND** nothing is written
 
 #### Scenario: Another family's goal named by id
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveGoalCannotRewriteAGoalOfAnotherCase (phpunit)
 
 - **GIVEN** a user who may change case A but not case B
 - **WHEN** they save a goal on case A's plan with the `id` of a goal on case B's plan
@@ -320,6 +325,7 @@ Saving an intervention that names a `goal` SHALL be refused with 404 before anyt
 there, belongs to another plan, or belongs to a case rather than to this plan. The goal written is the goal checked.
 
 #### Scenario: Another plan's goal
+@e2e exclude covered by tests/Unit/Controller/SociaalDomeinPlanWriteAccessTest.php::testSaveInterventionRefusesAGoalOfAnotherPlan (phpunit)
 
 - **GIVEN** a user who may change cases A and B
 - **WHEN** they save an intervention on case A's plan naming a goal of case B's plan

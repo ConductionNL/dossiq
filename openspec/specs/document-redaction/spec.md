@@ -11,6 +11,7 @@ For a document assessed as partly public, the system SHALL detect the passages t
 
 
 #### Scenario: Filinq and Hermiq both find a name
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testDetectMergesFilinqAndHermiqAndStoresAnUncheckedList (phpunit)
 
 - **GIVEN** a partly public document whose file filinq detects "Sanne de Vries" (PERSON) in, and whose text Hermiq marks "P. Jansen" as a name
 - **WHEN** the officer opens the redaction of that document

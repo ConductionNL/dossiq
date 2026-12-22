@@ -18,6 +18,7 @@ The timer SHALL NOT carry an enforcing outcome: reaching the beslistermijn never
 case.
 
 #### Scenario: Creating a termijn arms a timer
+@e2e exclude covered by tests/Unit/Service/TermTimerServiceTest.php::testArmBeslistermijnMapsTheTermOntoTheEngine (56 calendarDays SLA, anchored per REQ-OTE-05 at the day after the start) and tests/Unit/Service/TermServiceCoverageTest.php::testAStartArmsTheEngineTimerAndStoresTheInstanceOnce (engineTimerId stored) (phpunit)
 
 - **GIVEN** a zaaktype with an active TermijnDefinitie of 56 days
 - **WHEN** a TermijnInstance is created for a case
@@ -25,6 +26,7 @@ case.
 - **AND** the instance MUST carry the timer uuid as `engineTimerId`
 
 #### Scenario: Completing the term cancels its timers
+@e2e exclude covered by tests/Unit/Service/TermServiceCoverageTest.php::testACompletionKeepsItsOwnReason and tests/Unit/Service/TermTimerServiceTest.php::testCancelForInstanceCancelsBySubject (phpunit)
 
 - **GIVEN** an instance with an armed beslistermijn timer
 - **WHEN** the term is marked completed
@@ -113,6 +115,7 @@ allowlist SHALL shrink to empty as phases 2 to 4 land.
 - **THEN** `DailyDeadlineScanJob` MUST NOT exist and MUST NOT be registered in info.xml
 
 #### Scenario: A new threshold-computing job is refused
+@e2e exclude covered by tests/Unit/Architecture/TimedJobDeadlineThresholdTest.php::testTimedJobsDoNotComputeDeadlineThresholds, whose failure names the job and says to arm a FlowTimer (phpunit)
 
 - **GIVEN** a TimedJob source containing deadline-threshold computation and no allowlist entry
 - **WHEN** the structural test runs
@@ -139,6 +142,7 @@ knows no procedure and no case type.
 - **AND** `between()` for the same two moments MUST answer 3
 
 #### Scenario: A new ad hoc day count is refused
+@e2e exclude covered by tests/Unit/Architecture/DayCountIsTheOnlyDiffTest.php::testOnlyDayCountCallsDiffUnlessAllowlisted and tests/Unit/Architecture/DayCountIsTheOnlyDiffTest.php::testTheScanSeesACallAndIgnoresAComment (phpunit)
 
 - **GIVEN** a file under `lib/` that calls `->diff(` and is not on the allowlist
 - **WHEN** the structural test runs
@@ -181,12 +185,14 @@ terminal instances, and SHALL NOT cause duplicate escalations: catch-up rung fir
 by the `notificatiesVerstuurd` dedup.
 
 #### Scenario: A verlengd instance arms at its current deadline
+@e2e exclude covered by tests/Unit/Service/TermTimerServiceTest.php::testArmSpansTheCurrentDeadlineForInFlightInstances (phpunit)
 
 - **GIVEN** an in-flight instance extended to a later `endDateCurrent`
 - **WHEN** the repair step runs
 - **THEN** the armed timer's SLA MUST span start to the CURRENT deadline
 
 #### Scenario: Running the step twice arms nothing new
+@e2e exclude covered by tests/Unit/Repair/ArmTermijnEngineTimersTest.php::testSecondRunArmsNothing (phpunit)
 
 - **GIVEN** instances already carrying `engineTimerId`
 - **WHEN** the repair step runs again

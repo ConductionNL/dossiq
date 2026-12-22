@@ -133,6 +133,7 @@ Every read-action on a WMO zaak with medische gegevens MUST be logged immutably 
 The implementation chain MUST load three realistic WMO seed cases (OpenRegister-backed) so testers can immediately explore the zaaktype.
 
 #### Scenario: Three representative WMO cases are seeded
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinSeedCasesTest.php::testThreeRepresentativeWmoCasesAreSeeded (phpunit)
 - **GIVEN** the WMO register patch is applied with seed data
 - **WHEN** a tester lists WMO cases
 - **THEN** a post-surgical temporary-support case (`zaak-2026-wmo-04832`, 75-plus, huishoudelijke-hulp 4u/wk/12mnd, status `beschikking-verleend`, AVG medisch, 15-jaar bewaartermijn) is present

@@ -681,6 +681,7 @@ in the metadata dialog beside the type. The Documents tab SHALL render it as
 a column.
 
 #### Scenario: Direction chosen on upload
+@e2e exclude covered by tests/Unit/Service/CaseDocumentsServiceTest.php::testUploadStoresTheChosenDirection (phpunit)
 @e2e tests/e2e/case-documents.spec.ts
 
 - **GIVEN** an open case on the Documents tab
