@@ -268,6 +268,7 @@ This is NOT a second delivery mechanism. `DecisionConcludedEvent` remains how a
 conclusion arrives; this is what a consumer consults when it did not.
 
 #### Scenario: The read seam is not installed
+@e2e exclude covered by tests/Unit/Service/ContractDecisionDelegationServiceCoverageTest.php::testAReadWithoutTheReadSeamIsUnreadable (phpunit)
 
 - **GIVEN** an instance where decidiq's `DecisionStateRequestedEvent` class does not exist
 - **WHEN** the delegation service is asked for a decision's state
