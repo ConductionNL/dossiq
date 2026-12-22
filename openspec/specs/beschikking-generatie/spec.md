@@ -202,6 +202,7 @@ also told what to do instead.
 **Feature tier**: V1
 
 #### Scenario: Substantive edit is rejected after ondertekend
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testUpdateImmutableConflict (phpunit)
 
 - **GIVEN** a beschikking with status `signed`
 - **WHEN** an attempt is made to modify `rationale` or `decision`

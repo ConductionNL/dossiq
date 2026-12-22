@@ -363,9 +363,11 @@ class BeschikkingControllerTest extends TestCase {
 	}//end testAkkoordMandaatForbidden()
 
 	/**
-	 * Editing an immutable beschikking maps to 409.
+	 * Editing an immutable beschikking maps to 409 and says a correction must be started.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-niet-wijzigbare-beschikking-na-ondertekening-req-bes-008
 	 */
 	public function testUpdateImmutableConflict(): void {
 		$this->authenticate();
@@ -375,6 +377,8 @@ class BeschikkingControllerTest extends TestCase {
 		$response = $this->controller->update('besch-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertStringContainsString('start a correction', $response->getData()['error']);
+		$this->assertStringContainsString('wijzigingsbeschikking', $response->getData()['error']);
 	}//end testUpdateImmutableConflict()
 
 	/**
