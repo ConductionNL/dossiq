@@ -46,13 +46,15 @@ final class CaseLinkShareRecordTest extends TestCase {
 	public function testTheRecordOfAMintedLink(): void {
 		$record = (new CaseLinkShareRecord())->forMinted(
 			share: new MintedShare(
-				caseId: 'case-1',
-				label: 'Aanvrager',
-				createdBy: 'ann',
-				link: ['id' => '7', 'uuid' => 'link-7', 'url' => 'https://nc.example/l/A', 'expiresAt' => '2026-12-31'],
-				capabilities: ['read', 'comment'],
-				documents: [['fileId' => 3, 'linkId' => 8]],
-				extra: ['recipientEmail' => 'a@example.org', 'status' => 'overridden', 'caseId' => 'other'],
+				fields: [
+					'caseId' => 'case-1',
+					'label' => 'Aanvrager',
+					'createdBy' => 'ann',
+					'link' => ['id' => '7', 'uuid' => 'link-7', 'url' => 'https://nc.example/l/A', 'expiresAt' => '2026-12-31'],
+					'capabilities' => ['read', 'comment'],
+					'documents' => [['fileId' => 3, 'linkId' => 8]],
+					'extra' => ['recipientEmail' => 'a@example.org', 'status' => 'overridden', 'caseId' => 'other'],
+				]
 			)
 		);
 
@@ -83,7 +85,7 @@ final class CaseLinkShareRecordTest extends TestCase {
 	 */
 	public function testAReadOnlyLinkIsViewOnly(): void {
 		$record = (new CaseLinkShareRecord())->forMinted(
-			share: new MintedShare(caseId: 'case-1', label: '', createdBy: 'ann', link: [], capabilities: ['read'], documents: [], extra: [])
+			share: new MintedShare(fields: ['caseId' => 'case-1', 'label' => '', 'createdBy' => 'ann', 'link' => [], 'capabilities' => ['read'], 'documents' => [], 'extra' => []])
 		);
 
 		$this->assertSame(expected: 'bekijken', actual: $record['permissionLevel']);
