@@ -150,6 +150,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **AND** it SHALL NOT carry an amount received
 
 #### Scenario: an unrefreshable projection is stale, not paid
+@e2e exclude covered by tests/Unit/Service/Money/CasePaymentReaderTest.php::testALeafThatThrowsIsStale and ::testAFailingAppReadIsStale (phpunit)
 
 - **GIVEN** a case whose payment state cannot be refreshed from shillinq
 - **WHEN** a handler opens it

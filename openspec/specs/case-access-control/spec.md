@@ -365,6 +365,7 @@ another group, that restriction stays. `ProvisionAssignedGroups` SHALL
 provision `dossiq-medewerkers`.
 
 #### Scenario: Every dossiq schema is closed to an unlisted user
+@e2e exclude covered by tests/Unit/Settings/RegisterAccessDeclaredTest.php::testNoSchemaOpensAVerbToEverybody, ::testTheRegisterIsClosedToEverybodyButItsStaff and ::testTheBackgroundAccountKeepsItsWrites (phpunit)
 - **GIVEN** the fragment-merged dossiq register
 - **WHEN** every schema's effective block is read, its own or the register's
 - **THEN** none SHALL grant an action to `authenticated` or `public`
