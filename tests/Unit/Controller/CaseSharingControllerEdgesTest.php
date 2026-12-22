@@ -257,7 +257,7 @@ class CaseSharingControllerEdgesTest extends TestCase {
 			'remoteCloudId' => 'bob@remote.example',
 		];
 		$this->transfers->expects($this->once())->method('initiateTransfer')
-			->with('case-1', 'org-a', 'org-b', 'verhuisd', '2026-12-01', 'alice', 'bob@remote.example')
+			->with(['caseId' => 'case-1', 'sourceOrganization' => 'org-a', 'targetOrganization' => 'org-b', 'reason' => 'verhuisd', 'requestedDate' => '2026-12-01', 'initiatedBy' => 'alice', 'remoteCloudId' => 'bob@remote.example'])
 			->willReturn(['error' => 'remote unreachable']);
 
 		$response = $this->controller->initiateTransfer();
