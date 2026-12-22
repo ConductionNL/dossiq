@@ -90,7 +90,7 @@ class BerichtenboxSendGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSendingMatchesTheRecording(array $letter, array $result, ?bool $installed): void {
-		$answer = $this->service(result: $result, installed: $installed)->sendMessage(...$letter);
+		$answer = $this->service(result: $result, installed: $installed)->sendMessage($letter);
 
 		$name = trim(strtolower((string)preg_replace('/[^a-z]+/i', '-', $this->dataName())), '-');
 		$this->assertMatchesGolden(name: 'berichtenbox-send/' . $name, value: ['calls' => $this->log, 'answer' => $answer]);

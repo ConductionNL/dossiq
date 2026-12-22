@@ -413,8 +413,8 @@ class BeschikkingServiceTest extends TestCase {
 		$this->postAnswer = ['externalMessageId' => 'mijnoverheid-msg-1', 'sentAt' => '2026-10-10T09:00:00+02:00'];
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->method('sendMessage')->willReturnCallback(
-			function (string $caseId, string $bsn, string $subject, string $body, string $typeCode, ?string $attachmentFileId = null, string $category = 'case-update'): array {
-				$this->posted[] = compact('caseId', 'bsn', 'subject', 'body', 'typeCode', 'category');
+			function (array $letter): array {
+				$this->posted[] = array_intersect_key($letter, array_flip(['caseId', 'bsn', 'subject', 'body', 'typeCode', 'category']));
 
 				return $this->postAnswer;
 			}

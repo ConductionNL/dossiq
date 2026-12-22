@@ -240,8 +240,8 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 		$categories = [];
 		$post = $this->createMock(BerichtenboxService::class);
 		$post->method('sendMessage')->willReturnCallback(
-			static function (string $caseId, string $bsn, string $subject, string $body, string $typeCode, ?string $attachmentFileId = null, string $category = 'case-update') use (&$categories): array {
-				$categories[] = [$typeCode, $category, $bsn];
+			static function (array $letter) use (&$categories): array {
+				$categories[] = [$letter['typeCode'], $letter['category'], $letter['bsn']];
 
 				return ['externalMessageId' => 'ext-1', 'sentAt' => '2026-09-01T10:00:00+00:00'];
 			}
