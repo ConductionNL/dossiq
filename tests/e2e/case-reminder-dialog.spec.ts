@@ -58,13 +58,24 @@ async function remind(page: Page, fields: { title: string, date: string, assigne
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 	await dialog.getByRole('textbox', { name: /^(What to remind about|Waaraan herinneren)/ }).fill(fields.title)
+	// The picker takes a day from its calendar; typed text is not parsed.
 	const date = dialog.getByTestId('case-remind-date').locator('input').first()
 	await date.click()
-	await date.fill(fields.date)
-	await date.press('Enter')
+	const calendar = page.locator('.dp__menu').first()
+	await expect(calendar).toBeVisible({ timeout: 10_000 })
 	const [year, month, day] = fields.date.split('-').map(Number)
+	const monthName = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })
+	for (let step = 0; step < 12; step++) {
+		const showing = await calendar.getByRole('button', { name: /Open months overlay/ }).textContent()
+		const showingYear = await calendar.getByRole('button', { name: /Open years overlay/ }).textContent()
+		if ((showing ?? '').trim() === monthName && (showingYear ?? '').trim() === String(year)) {
+			break
+		}
+		await calendar.getByRole('button', { name: 'Next month' }).click()
+	}
+	await calendar.locator(`[data-test-id="dp-${fields.date}"]`).first().click()
 	const shown = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-	await expect(date, 'the picker holds the day that was typed').toHaveValue(shown)
+	await expect(date, 'the picker holds the day that was picked').toHaveValue(shown)
 	await dialog.getByRole('textbox', { name: /^(Colleague|Collega)/ }).fill(fields.assignee)
 
 	await dialog.getByTestId('case-remind-confirm').click()
@@ -75,6 +86,7 @@ test.describe('REQ-TASK-020 a reminder set from the case', () => {
 	test.setTimeout(240_000)
 
 	let caseId = ''
+	let closeCaseId = ''
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const admin = await provisioningContext(playwright, String(baseURL))
@@ -94,7 +106,10 @@ test.describe('REQ-TASK-020 a reminder set from the case', () => {
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
-		const open = await listFlowTasks(api, { objectUuid: caseId, scope: 'all' })
+		const open = [
+			...await listFlowTasks(api, { objectUuid: caseId, scope: 'all' }),
+			...(closeCaseId ? await listFlowTasks(api, { objectUuid: closeCaseId, scope: 'all' }) : []),
+		]
 		for (const row of open) {
 			await api.delete(`/index.php/apps/openregister/api/flow-tasks/${row.uuid}`, {
 				headers: { requesttoken: token },
@@ -129,6 +144,12 @@ test.describe('REQ-TASK-020 a reminder set from the case', () => {
 		await login(theirs, COLLEAGUE, COLLEAGUE_PASS)
 		await theirs.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
 		await dismissSupportDialog(theirs)
+		// A first sign-in shows Nextcloud's welcome wizard over the page.
+		const welcome = theirs.getByRole('dialog').filter({ hasText: /collaboration platform that puts you in control/i })
+		if (await welcome.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true).catch(() => false)) {
+			await theirs.keyboard.press('Escape')
+			await expect(welcome).toBeHidden({ timeout: 10_000 })
+		}
 		// Tasks opens on this month's deadlines; the 3rd of next month is
 		// outside that chip, so it is cleared first.
 		const clearAll = theirs.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
@@ -151,19 +172,31 @@ test.describe('REQ-TASK-020 a reminder set from the case', () => {
 	})
 
 	// @e2e task-management::a-reminder-is-closed-like-a-task
-	test('a reminder completed on the case leaves its open tasks', async ({ page }) => {
+	test('a reminder completed on the case leaves its open tasks', async ({ page, playwright, baseURL }) => {
 		const title = `${RUN_PREFIX} Check the plans`
 
-		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		// A case of its own, so the reminder is the case's only open task and
+		// is the one the pane puts in focus.
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+		const caseType = await ensureCaseType(api, token)
+		const ownCase = objectId(await seedCase(api, token, {
+			title: `${RUN_PREFIX} close a reminder`,
+			caseType: caseType.id,
+		}))
+		closeCaseId = ownCase
+		await api.dispose()
+
+		await page.goto(`/index.php/apps/dossiq/cases/${ownCase}`, PAGE_LOAD)
 		await remind(page, { title, date: theThird(), assignee: 'admin' })
 
 		const panel = await openCasePanel(page, 'tasks')
-		const reminder = panel.getByText(title)
-		await expect(reminder).toBeVisible({ timeout: 30_000 })
+		const focus = panel.getByTestId('cn-tasks-widget-work-title')
+		await expect(focus, 'the reminder is the open task on the case').toHaveText(title, { timeout: 30_000 })
 
-		const row = panel.locator('[data-testid^="cn-tasks-widget-"]').filter({ hasText: title }).first()
-		await row.locator('[data-testid^="cn-tasks-widget-complete"]').first().click()
+		await panel.getByTestId('cn-tasks-widget-work-complete').click()
 
-		await expect(reminder, 'the completed reminder leaves the open tasks').toHaveCount(0, { timeout: 30_000 })
+		await expect(panel.getByText(title), 'the completed reminder leaves the open tasks').toHaveCount(0, { timeout: 30_000 })
+		await expect(panel.getByTestId('cn-tasks-widget-empty'), 'the case has no open task left').toBeVisible({ timeout: 30_000 })
 	})
 })
