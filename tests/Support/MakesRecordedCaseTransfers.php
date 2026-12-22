@@ -127,6 +127,12 @@ trait MakesRecordedCaseTransfers {
 					$shown = [];
 					foreach ($args as $index => $value) {
 						$named[$names[$index]] = $value;
+						if ($value instanceof \OCA\Dossiq\Service\Custody\CustodyMove) {
+							// A move is shown as its six fields, the way the golden records have always read.
+							$shown = array_merge($shown, array_diff_key(get_object_vars($value), ['pastWriteRules' => true]));
+							continue;
+						}
+
 						$shown[$names[$index]] = is_object($value) ? ('<' . get_class($value) . '>') : $value;
 					}
 

@@ -189,7 +189,7 @@ class DecidiqMandates {
 	 */
 	public function recordUse(string $actor, string $act, string $caseId, ?int $amountCents=null): bool {
 		$log  = $this->service(relative: 'Service\\AuthorityUseLog');
-		$use  = $this->authorityUse(actor: $actor, act: $act, caseId: $caseId, amountCents: $amountCents);
+		$use  = $this->authorityUse(use: ['actor' => $actor, 'act' => $act, 'caseId' => $caseId, 'amountCents' => $amountCents]);
 		if ($log === null || $use === null) {
 			return false;
 		}
@@ -207,17 +207,15 @@ class DecidiqMandates {
 	/**
 	 * Decidiq's AuthorityUse for this use of a mandate; null when decidiq ships no such class.
 	 *
-	 * @param string   $actor       The account that used the mandate.
-	 * @param string   $act         The act.
-	 * @param string   $caseId      The case the act was on.
-	 * @param int|null $amountCents The amount in cents, when there is one.
+	 * @param array<string, mixed> $use The use: actor, act, caseId and amountCents.
 	 *
 	 * @return object|null
 	 */
-	private function authorityUse(string $actor, string $act, string $caseId, ?int $amountCents): ?object {
+	private function authorityUse(array $use): ?object {
 		foreach (FleetAppId::classCandidates(canonical: 'decidiq', relative: 'Service\\AuthorityUse') as $class) {
 			if (class_exists($class) === true) {
-				return new $class(actor: $actor, act: $act, subject: $caseId, amount: $this->euro(cents: $amountCents), subjectApp: 'dossiq');
+				$amount = $this->euro(cents: $use['amountCents']);
+				return new $class(actor: $use['actor'], act: $use['act'], subject: $use['caseId'], amount: $amount, subjectApp: 'dossiq');
 			}
 		}
 

@@ -149,7 +149,7 @@ class DecisionDocumentGuardsTest extends TestCase {
 
 		$this->assertSame(
 			['case-r', 'b-1', ['decisionRef' => 'd-1', 'caseRef' => 'case-r', 'besluitRef' => 'b-1']],
-			$this->record()->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], 'd-1', ['subjectId' => 'subject-1', 'externalRef' => 'ext-1'])
+			$this->record()->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1'])
 		);
 	}//end testAFoundRecordNamesTheCaseAndBesluit()
 
@@ -166,8 +166,8 @@ class DecisionDocumentGuardsTest extends TestCase {
 		$objects = $this->searching(rows: null);
 		$record = $this->record(logger: $logger);
 
-		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], 'd-1', ['subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
-		$this->assertSame(['subject-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], 'd-1', ['subjectId' => 'subject-1', 'externalRef' => '']));
+		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
+		$this->assertSame(['subject-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => '']));
 	}//end testAFailedLookupFallsBackToTheReferences()
 
 	/**
@@ -179,8 +179,8 @@ class DecisionDocumentGuardsTest extends TestCase {
 		$objects = $this->searching(rows: [['caseRef' => 'case-r']]);
 		$record = $this->record();
 
-		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', ''], 'd-1', ['subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
-		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], '', ['subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
+		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', ''], ['decisionId' => 'd-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
+		$this->assertSame(['ext-1', '', null], $record->resolveCaseAndDecision([$objects, 'dossiq', 'decisionRecord'], ['decisionId' => '', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']));
 		$this->assertSame(0, $objects->searches);
 	}//end testNothingIsLookedUpWithoutASchemaOrDecision()
 

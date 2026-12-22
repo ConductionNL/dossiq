@@ -136,22 +136,24 @@ class OpenIncidentSource implements QueueSource {
 	 */
 	private function itemOf(array $incident): QueueItem {
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'incident',
-			subjectId: trim((string)($incident['id'] ?? ($incident['uuid'] ?? ''))),
-			title: $this->titleOf(incident: $incident),
-			priority: '',
-			// THE EVENT DATE, NOT THE RECORDING MOMENT. A report from three
-			// weeks ago is older work than one filed this morning, and a
-			// queue ordered on when somebody typed it up says the opposite.
-			dueAt: $this->dayOf(value: (string)($incident['eventDate'] ?? '')),
-			coveredFor: null,
-			// The route goes to the CASE. There is no incident page, and
-			// what a person needs in order to work a report is the case it
-			// sits in: the address, the history and the other reports on it.
-			route: $this->routeOf(incident: $incident),
-			waiting: [],
-			subject: $incident
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'incident',
+				'subjectId' => trim((string)($incident['id'] ?? ($incident['uuid'] ?? ''))),
+				'title' => $this->titleOf(incident: $incident),
+				'priority' => '',
+				// THE EVENT DATE, NOT THE RECORDING MOMENT. A report from three
+				// weeks ago is older work than one filed this morning, and a
+				// queue ordered on when somebody typed it up says the opposite.
+				'dueAt' => $this->dayOf(value: (string)($incident['eventDate'] ?? '')),
+				'coveredFor' => null,
+				// The route goes to the CASE. There is no incident page, and
+				// what a person needs in order to work a report is the case it
+				// sits in: the address, the history and the other reports on it.
+				'route' => $this->routeOf(incident: $incident),
+				'waiting' => [],
+				'subject' => $incident,
+			]
 		);
 	}//end itemOf()
 

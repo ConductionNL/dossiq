@@ -398,6 +398,7 @@ An act on a case that writes to a register the handler holds no rights on (publi
 - **AND** the case SHALL read published
 
 #### Scenario: Somebody else is refused
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testANonHandlerIsRefusedPublicationWithA403 (phpunit)
 - **GIVEN** the same case, and a team member who has not claimed it
 - **WHEN** they post the publish
 - **THEN** the answer SHALL be 403 with "Pak deze zaak eerst op: alleen de behandelaar kan dit doen."
@@ -408,6 +409,7 @@ An act on a case that writes to a register the handler holds no rights on (publi
 dossiq's per-case read check SHALL let a member of one of the handling teams of the case's case type (`handling.defaultGroup` and `handling.teams`) read the case, as OpenRegister does under REQ-ACC-10. The case's own `assignedGroup` SHALL NOT grant. Acting on the case SHALL stay with its handler: the acts read SHALL answer such a reader with every act refused and the reason "Claim this case first: only its handler acts on it.", and every act SHALL be refused with 403.
 
 #### Scenario: A team member opens an unclaimed case of their team
+@e2e exclude covered by tests/Unit/Controller/CaseActsControllerContractTest.php::testAReaderWhoIsNotTheHandlerSeesEveryActRefused (phpunit)
 - **GIVEN** a case type whose handling team is `behandelaars`
 - **AND** an unclaimed case of that type
 - **WHEN** a member of `behandelaars` opens it

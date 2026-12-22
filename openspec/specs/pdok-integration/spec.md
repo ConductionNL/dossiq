@@ -124,20 +124,24 @@ The system MUST support displaying relevant BAG (building registry) information 
 The service SHALL respect optional OpenConnector routing (analogous to `PdokBagService` — IAppConfig source key `pdok_locatieserver_source` when non-empty) and SHALL cache results per `(method, query/id/coords, fq, rows)` tuple.
 
 #### Scenario: suggest forwards rows + fq
+@e2e exclude covered by tests/Unit/Service/Pdok/PdokRequestShapesTest.php::testEveryFilterQueryIsSentAsItsOwnFq (phpunit)
 - **GIVEN** a caller invokes `suggest('Damrak', ['type:adres'], 5)`
 - **WHEN** the request reaches the Locatieserver
 - **THEN** the query SHALL include `rows=5` and the filter query `fq=type:adres`
 
 #### Scenario: reverse returns nearest address for WGS84 coords
+@e2e exclude covered by tests/Unit/Service/Pdok/PdokLocatieserverServiceTest.php::testReverseAsksForLatAndLon (phpunit)
 - **GIVEN** coordinates `(52.3676, 4.9041)` (Amsterdam centrum)
 - **WHEN** `reverse(52.3676, 4.9041)` is called
 - **THEN** the response SHALL contain at least one address with `weergavenaam` set
 
 #### Scenario: health returns a status string
+@e2e exclude covered by tests/Unit/Service/Pdok/PdokRequestShapesTest.php::testAHealthyServiceReportsOk and tests/Unit/Service/Pdok/PdokOutageBreakerTest.php::testThreeServerErrorsInAMinuteDegradeTheService (phpunit)
 - **WHEN** `health()` is called
 - **THEN** the response SHALL be a non-empty string describing the endpoint status (`"ok"`, `"degraded"`, etc.)
 
 #### Scenario: Sustained 5xx flips into 5-minute degraded mode
+@e2e exclude covered by tests/Unit/Service/Pdok/PdokOutageBreakerTest.php::testThreeServerErrorsInAMinuteDegradeTheService and tests/Unit/Service/Pdok/PdokOutageBreakerTest.php::testADegradedServiceSuggestsNothingWithoutCalling (phpunit)
 - **GIVEN** 3 consecutive 5xx responses from Locatieserver within 60 seconds
 - **WHEN** `suggest()` is invoked during the next 5 minutes
 - **THEN** the service SHALL short-circuit and return an empty array

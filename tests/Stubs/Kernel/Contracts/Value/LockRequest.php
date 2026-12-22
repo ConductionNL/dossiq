@@ -57,6 +57,7 @@ final class LockRequest {
 		public readonly ?string $process=null,
 		public readonly ?int $duration=null,
 		LockRunStep $runStep=new LockRunStep(runUuid: null, nodeId: null),
+		public readonly bool $advisory=false,
 	) {
 		$this->runUuid = $runStep->runUuid;
 		$this->nodeId = $runStep->nodeId;

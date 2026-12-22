@@ -56,6 +56,7 @@ A handler MUST be able to mark a case mail as a besluit. A besluit mail MUST be 
 A `case-update` mail MUST carry integriq's unsubscribe link in its body. It MUST carry `List-Unsubscribe` and `List-Unsubscribe-Post` when the mailer exposes headers. dossiq MUST NOT mint its own token.
 
 #### Scenario: The link is in the body
+@e2e exclude covered by tests/Unit/Service/CaseEmailServiceTest.php::testACaseUpdateCarriesTheLinkInTheBody (phpunit)
 
 - **GIVEN** a recipient with no opt-out
 - **WHEN** a handler sends a `case-update` mail

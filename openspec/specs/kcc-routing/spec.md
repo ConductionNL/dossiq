@@ -166,6 +166,7 @@ from on its date. Sleeping SHALL apply to items not yet accepted as cases
 and SHALL NOT suspend any statutory term.
 
 #### Scenario: nothing happens until 1 March
+@e2e exclude covered by tests/Unit/Service/TriageSleepTest.php::testAnItemSleepsUntilADateWithItsReason and ::testASleepingItemLeavesTheQueue (phpunit)
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts
 
 - **GIVEN** a triage item
@@ -174,6 +175,7 @@ and SHALL NOT suspend any statutory term.
 - **AND** the reason and the date SHALL be recorded
 
 #### Scenario: it returns to the queue, not to a person
+@e2e exclude covered by tests/Unit/Service/TriageSleepTest.php::testAnItemReturnsToTheQueueUnassigned (phpunit)
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts
 
 - **GIVEN** an item slept until yesterday by someone who has since left
@@ -200,6 +202,7 @@ named relation type exists, the relation SHALL use the existing
 related-cases link and the limitation SHALL be recorded on the form.
 
 #### Scenario: one melding opens a handhaving case and an onderhoud case
+@e2e exclude covered by tests/Unit/Service/IntakeFanOutTest.php::testOneSubmissionOpensACaseInEachDeclaredDepartment and ::testEachCaseCarriesOnlyItsOwnDepartment (phpunit)
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts
 
 - **GIVEN** an intake form declaring two destinations in two departments

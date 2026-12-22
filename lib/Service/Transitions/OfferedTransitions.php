@@ -250,7 +250,7 @@ class OfferedTransitions {
 	private function offeredEntry(array $transition, array $evaluated): array {
 		$toStatus = (string)($transition['toStatus'] ?? '');
 		$toStatusName = $this->statuses->nameOf(statusTypeId: $toStatus);
-		$label = $this->labelOf(transition: $transition, toStatus: $toStatus, toStatusName: $toStatusName);
+		$label = $this->labelOf(transition: $transition, toStatusName: $toStatusName);
 
 		return [
 			'id' => (string)($transition['id'] ?? ''),
@@ -283,12 +283,12 @@ class OfferedTransitions {
 	 * was written, reads as that name in the reader's language.
 	 *
 	 * @param array<string, mixed> $transition   The transition.
-	 * @param string               $toStatus     The destination status id.
 	 * @param string               $toStatusName The destination's name for the reader.
 	 *
 	 * @return string
 	 */
-	private function labelOf(array $transition, string $toStatus, string $toStatusName): string {
+	private function labelOf(array $transition, string $toStatusName): string {
+		$toStatus = (string)($transition['toStatus'] ?? '');
 		if ($toStatusName !== '' && $this->isOnlyTheStatusName(transition: $transition, toStatus: $toStatus) === true) {
 			return $toStatusName;
 		}

@@ -77,6 +77,7 @@ change; dossiq MUST NOT proxy or redirect (the app may be installed without
 decidesk, and a half-alive feed is worse than a documented move).
 
 #### Scenario: dossiq feed routes are gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheOriFeedRoutesAreGone (phpunit)
 
 - GIVEN the new dossiq version
 - WHEN an anonymous client requests `/apps/dossiq/feed/ori/vergaderingen.rss`

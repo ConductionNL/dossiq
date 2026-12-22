@@ -71,10 +71,12 @@ class ConfiguredAdapterTest extends TestCase {
 
 		return (new ConfiguredAdapter())->resolve(
 			container: $container,
-			configKey: 'some_adapter_key',
-			interface: BerichtenboxAdapterInterface::class,
-			mockClass: MockAdapter::class,
-			fallbackReason: 'no adapter configured',
+			seam: [
+				'configKey' => 'some_adapter_key',
+				'interface' => BerichtenboxAdapterInterface::class,
+				'mockClass' => MockAdapter::class,
+				'fallbackReason' => 'no adapter configured',
+			],
 		);
 	}//end resolve()
 

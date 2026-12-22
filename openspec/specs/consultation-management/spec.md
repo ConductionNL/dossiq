@@ -432,6 +432,7 @@ current behaviour.
 - **AND** recording the inspection SHALL release them
 
 #### Scenario: The advice request behaves as it does today
+@e2e exclude covered by tests/Unit/Service/Obligations/ObligationReleaseTest.php::testTheAdviceRequestBlocksExactlyAsItDidBefore (phpunit)
 
 - **GIVEN** a case with an advice request
 - **WHEN** the request is placed, chased and answered
@@ -494,6 +495,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 `GET /api/consultations/due-soon` and `GET /api/consultations/overdue` SHALL keep only the advice requests whose parent case the caller may read, by the case pages' own check (`CaseAccessGuard::hasCaseReadAccess`), asked of each request before the list is built. The configured background service account, in its group `dossiq-background-service`, SHALL see every request: it is the account the scheduled consultation workflows call as. A request without a case SHALL never be listed.
 
 #### Scenario: A reader without access
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationListAccessTest.php::testAReaderWithoutCaseAccessSeesNoRequest (phpunit)
 - GIVEN a user who may read neither case of two advice requests
 - WHEN they ask for the due-soon list
 - THEN the list is empty
@@ -503,6 +505,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 `GET /api/consultations/bottlenecks` aggregates across every case and SHALL answer only administrators, members of `dossiq-coordinators` and the background service account; any other signed-in user SHALL get 403 before the report is computed, an anonymous caller 401.
 
 #### Scenario: A plain user
+@e2e exclude covered by tests/Unit/Service/Consultation/ConsultationListAccessTest.php::testTheBottleneckReportIsForCoordinators (phpunit)
 - GIVEN a signed-in user outside those groups
 - THEN the report answers 403
 
@@ -511,6 +514,7 @@ When `consultation_external_response_url` is an https address, inviting an exter
 A case type SHALL hold the advice types its cases know (`caseType.adviceTypes`): for each, a name, whether it is mandatory, a default advisor from the advisory body registry and a default term. When a case of the type is received (created as anything but a draft, or a draft sent), the system SHALL place one mandatory consultation for each mandatory advice type that the case does not carry yet. The consultation goes to the default advisor and is due after the default term, or after the instance's default advice term when the type names none. Placing SHALL run off the request, so that a failure to place does not stop the case being received, and running it twice SHALL NOT place a second request of the same type. An optional advice type SHALL place nothing.
 
 #### Scenario: a mandatory advice is placed on receipt
+@e2e exclude covered by tests/Unit/Service/Consultation/MandatoryAdviceRequestsTest.php::testOnlyTheMandatoryTypeIsPlaced (phpunit)
 
 - **GIVEN** case type Omgevingsvergunning with advice types Brandveiligheid (mandatory, Brandweer, 4 weeks) and Welstandstoets (optional)
 - **WHEN** a case of the type is received on 7 December 2026

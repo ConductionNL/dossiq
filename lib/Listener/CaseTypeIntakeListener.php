@@ -51,23 +51,35 @@ use Override;
 class CaseTypeIntakeListener implements IEventListener {
 
 	/**
+	 * CaseTypeIntake helper this class owns.
+	 *
+	 * @var CaseTypeIntake
+	 */
+	private readonly CaseTypeIntake $intake;
+
+	/**
+	 * ReceiptMoment helper this class owns.
+	 *
+	 * @var ReceiptMoment
+	 */
+	private readonly ReceiptMoment $receipt;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface  $settingsService  The case schema, the register and the object service.
 	 * @param CaseTypeResolverInterface $caseTypeResolver The effective case type.
 	 * @param LoggerInterface           $logger           Says when a case could not be read.
 	 * @param CollectionLinkQueue|null  $linkQueue        Links the case to the dossier once it exists.
-	 * @param CaseTypeIntake            $intake           What the intake changes.
-	 * @param ReceiptMoment             $receipt          Tells a received case from a draft.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTypeResolverInterface $caseTypeResolver,
 		private readonly LoggerInterface $logger,
 		private readonly ?CollectionLinkQueue $linkQueue = null,
-		private readonly CaseTypeIntake $intake = new CaseTypeIntake(),
-		private readonly ReceiptMoment $receipt = new ReceiptMoment(),
 	) {
+		$this->intake = new CaseTypeIntake();
+		$this->receipt = new ReceiptMoment();
 	}//end __construct()
 
 	/**

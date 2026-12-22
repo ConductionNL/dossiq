@@ -166,10 +166,10 @@ class ZgwResourceOperationsTest extends TestCase {
 		$ops = $this->operations(objectService: null);
 
 		$this->assertSame($unavailable, $ops->index($this->request, 'zaken', 'zaken'));
-		$this->assertSame($unavailable, $ops->create($this->request, 'zaken', 'zaken', null, false));
+		$this->assertSame($unavailable, $ops->create(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken'), null, false));
 		$this->assertSame($unavailable, $ops->show($this->request, 'zaken', 'zaken', 'u-1'));
-		$this->assertSame($unavailable, $ops->update($this->request, 'zaken', 'zaken', 'u-1', false, null, null, false));
-		$this->assertSame($unavailable, $ops->destroy($this->request, 'zaken', 'zaken', 'u-1', null, null, false));
+		$this->assertSame($unavailable, $ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), false, null, null, false));
+		$this->assertSame($unavailable, $ops->destroy(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), null, null, false));
 	}//end testWithoutOpenRegisterEveryOperationIsUnavailable()
 
 	/**
@@ -185,7 +185,7 @@ class ZgwResourceOperationsTest extends TestCase {
 		$ops = $this->operations();
 
 		$this->assertSame($notFound, $ops->index($this->request, 'zaken', 'rollen'));
-		$this->assertSame($notFound, $ops->create($this->request, 'zaken', 'rollen', null, false));
+		$this->assertSame($notFound, $ops->create(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'rollen'), null, false));
 		$this->assertSame($notFound, $ops->show($this->request, 'zaken', 'rollen', 'u-1'));
 	}//end testAnUnknownMappingIsRefused()
 
@@ -260,10 +260,10 @@ class ZgwResourceOperationsTest extends TestCase {
 		);
 		$this->parts->method('writer')->willReturn($writer);
 
-		$answer = $this->operations(besluitStore: $receiving)->create($this->request, 'besluiten', 'besluiten', true, true, false);
-		$this->operations(besluitStore: $receiving)->create($this->request, 'zaken', 'zaken', null, false);
-		$this->operations(besluitStore: $closed)->create($this->request, 'besluiten', 'besluiten', null, false);
-		$this->operations()->create($this->request, 'besluiten', 'besluiten', null, false);
+		$answer = $this->operations(besluitStore: $receiving)->create(new ResourceRoute(request: $this->request, api: 'besluiten', resource: 'besluiten'), true, true, false);
+		$this->operations(besluitStore: $receiving)->create(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken'), null, false);
+		$this->operations(besluitStore: $closed)->create(new ResourceRoute(request: $this->request, api: 'besluiten', resource: 'besluiten'), null, false);
+		$this->operations()->create(new ResourceRoute(request: $this->request, api: 'besluiten', resource: 'besluiten'), null, false);
 
 		$this->assertSame(201, $answer->getStatus());
 		$this->assertSame(
@@ -343,8 +343,8 @@ class ZgwResourceOperationsTest extends TestCase {
 		$this->parts->method('writer')->willReturn($writer);
 		$ops = $this->operations();
 
-		$ops->update($this->request, 'zaken', 'zaken', 'u-body', true, true, false, true);
-		$ops->update($this->request, 'zaken', 'zaken', 'u-body', false, null, null, false);
+		$ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-body'), true, true, false, true);
+		$ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-body'), false, null, null, false);
 
 		$this->assertSame(
 			[
@@ -378,8 +378,8 @@ class ZgwResourceOperationsTest extends TestCase {
 		$this->parts->expects($this->never())->method('destroyer');
 		$ops = $this->operations();
 
-		$this->assertSame($missing, $ops->update($this->request, 'zaken', 'zaken', 'u-1', false, null, null, false));
-		$this->assertSame($missing, $ops->destroy($this->request, 'zaken', 'zaken', 'u-1', null, null, false));
+		$this->assertSame($missing, $ops->update(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), false, null, null, false));
+		$this->assertSame($missing, $ops->destroy(new ResourceRoute(request: $this->request, api: 'zaken', resource: 'zaken', uuid: 'u-1'), null, null, false));
 		$this->assertSame(['ZGW update', 'ZGW delete'], $operations);
 	}//end testAnUnreadableObjectIsNotWritten()
 
@@ -407,6 +407,6 @@ class ZgwResourceOperationsTest extends TestCase {
 		);
 		$this->parts->method('destroyer')->willReturn($destroyer);
 
-		$this->assertSame($deleted, $this->operations(besluitRecords: $records)->destroy($this->request, 'besluiten', 'besluiten', 'u-3', false, true, true));
+		$this->assertSame($deleted, $this->operations(besluitRecords: $records)->destroy(new ResourceRoute(request: $this->request, api: 'besluiten', resource: 'besluiten', uuid: 'u-3'), false, true, true));
 	}//end testDestroyDeletesTheStoredObject()
 }//end class

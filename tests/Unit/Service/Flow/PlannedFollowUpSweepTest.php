@@ -217,13 +217,15 @@ class PlannedFollowUpSweepTest extends TestCase {
 	 */
 	private function document(string $recurrence, int $count = 0): array {
 		return (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle Kerkstraat 12',
-			uid: 'behandelaar',
-			recurrence: $recurrence,
-			count: $count
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle Kerkstraat 12',
+				'uid' => 'behandelaar',
+				'recurrence' => $recurrence,
+				'count' => $count,
+			]
 		);
 	}//end document()
 

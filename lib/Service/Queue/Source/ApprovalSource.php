@@ -154,14 +154,16 @@ class ApprovalSource extends RegisterBackedSource {
 		$route = $this->waitingRows()->routeOf(case: $case, caseRoute: $caseRoute);
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'advice',
-			subjectId: $id,
-			title: (string)($row['subject'] ?? $id),
-			priority: '',
-			dueAt: $this->dateOf(row: $row, key: 'deadline'),
-			coveredFor: null,
-			route: $route
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'advice',
+				'subjectId' => $id,
+				'title' => (string)($row['subject'] ?? $id),
+				'priority' => '',
+				'dueAt' => $this->dateOf(row: $row, key: 'deadline'),
+				'coveredFor' => null,
+				'route' => $route,
+			]
 		);
 	}//end itemOf()
 }//end class

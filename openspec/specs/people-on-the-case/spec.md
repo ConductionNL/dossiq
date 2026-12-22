@@ -18,6 +18,7 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** the Parties section of the People tab MUST show the person
 
 #### Scenario: REQ-POC-001b Unlinking removes the record it wrote
+@e2e exclude covered by tests/Unit/Service/People/CaseRoleProjectionTest.php::testUnlinkingRemovesTheRecordAndClearsTheInitiator and tests/Unit/Service/People/CaseRoleProjectionTest.php::testUnlinkingSomebodyElseLeavesTheInitiatorAlone (phpunit)
 - **GIVEN** the link above
 - **WHEN** the link is removed
 - **THEN** the `role` record MUST be gone
@@ -122,6 +123,7 @@ coordinator.
 - **THEN** those four SHALL be found
 
 #### Scenario: a handover keeps the seats it can
+@e2e exclude covered by tests/Unit/Service/InternalCaseHandoverTest.php::testAHandoverEmptiesASeatTheReceivingTeamCannotFill and ::testAHandoverKeepsASeatTheReceivingTeamShares (phpunit)
 
 - **GIVEN** a case with a handler and a coordinator
 - **WHEN** it is handed to another team
@@ -137,6 +139,7 @@ the rule. A case type that does not declare it SHALL never ask for a
 coordinator.
 
 #### Scenario: the Awb answer is signed by the second seat
+@e2e exclude covered by tests/Unit/Service/CoordinatorRequiredBeforeSigningTest.php::testAnEmptySeatRefusesTheSigning (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a case type requiring a coordinator before signing, and an empty seat
@@ -178,6 +181,7 @@ started by an administrator naming the person.
 - **AND** the act SHALL be recorded with who ran it
 
 #### Scenario: it is previewed before it runs
+@e2e exclude covered by tests/Unit/Service/LeaverHandoverTest.php::testThePreviewNamesWhatWillMoveAndMovesNothing (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** an administrator starting a leaver handover

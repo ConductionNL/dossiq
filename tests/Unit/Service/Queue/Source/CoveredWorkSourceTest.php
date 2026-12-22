@@ -114,7 +114,7 @@ class CoveredWorkSourceTest extends TestCase {
 		$items  = $source->itemsFor(userId: 'alice');
 
 		$this->assertSame(expected: ['bob', null], actual: [$items[0]->coveredForName(), $items[0]->coveredUntil()]);
-		$own = (new \OCA\Dossiq\Service\Queue\QueueItem(source: 'cases', subjectType: 'case', subjectId: 'c', title: 'Own'))
+		$own = (new \OCA\Dossiq\Service\Queue\QueueItem(fields: ['source' => 'cases', 'subjectType' => 'case', 'subjectId' => 'c', 'title' => 'Own']))
 			->withCover(name: 'X', until: '2026-11-02')
 			->jsonSerialize();
 		$this->assertArrayNotHasKey(key: 'coveredForName', array: $own);

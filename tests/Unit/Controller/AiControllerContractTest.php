@@ -423,13 +423,15 @@ class AiControllerContractTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'routing',
-				'rejected',
-				['team' => 'vergunningen'],
-				['team' => 'handhaving'],
-				'Betreft een handhavingsverzoek.',
-				'alice'
+				[
+					'caseId' => 'case-1',
+					'type' => 'routing',
+					'userAction' => 'rejected',
+					'suggestion' => ['team' => 'vergunningen'],
+					'actualValue' => ['team' => 'handhaving'],
+					'reason' => 'Betreft een handhavingsverzoek.',
+					'userId' => 'alice',
+				]
 			)
 			->willReturn($written);
 
@@ -453,7 +455,17 @@ class AiControllerContractTest extends TestCase {
 
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
-			->with('case-1', 'routing', 'accepted', [], null, null, 'alice')
+			->with(
+				[
+					'caseId' => 'case-1',
+					'type' => 'routing',
+					'userAction' => 'accepted',
+					'suggestion' => [],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'alice',
+				]
+			)
 			->willReturn(['id' => 'audit-2']);
 
 		$response = $this->controller->recordAction();
@@ -501,13 +513,15 @@ class AiControllerContractTest extends TestCase {
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(
-				'case-1',
-				'qa',
-				'ignored',
-				['text' => 'Het besluit valt binnen de termijn.'],
-				null,
-				null,
-				'alice',
+				[
+					'caseId' => 'case-1',
+					'type' => 'qa',
+					'userAction' => 'ignored',
+					'suggestion' => ['text' => 'Het besluit valt binnen de termijn.'],
+					'actualValue' => null,
+					'reason' => null,
+					'userId' => 'alice',
+				],
 				$this->callback(
 					static fn (array $context): bool => $context['unusedBecause'] === 'superseded'
 						&& $context['prompt'] === 'Valt het besluit binnen de termijn?'

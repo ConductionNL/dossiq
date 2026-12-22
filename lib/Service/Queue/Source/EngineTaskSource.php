@@ -182,14 +182,16 @@ class EngineTaskSource implements QueueSource {
 		$due = $this->dueOf(row: $row);
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'task',
-			subjectId: $id,
-			title: (string)($row['title'] ?? ($row['name'] ?? $id)),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $due,
-			coveredFor: null,
-			route: ['name' => 'TaskDetail', 'params' => ['id' => $id]]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'task',
+				'subjectId' => $id,
+				'title' => (string)($row['title'] ?? ($row['name'] ?? $id)),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $due,
+				'coveredFor' => null,
+				'route' => ['name' => 'TaskDetail', 'params' => ['id' => $id]],
+			]
 		);
 	}//end taskItem()
 

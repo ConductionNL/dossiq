@@ -135,6 +135,7 @@ run.
 - **THEN** no user's mail SHALL be scanned and no links SHALL be created
 
 #### Scenario: User opt-in is individual
+@e2e exclude covered by tests/Unit/BackgroundJob/CaseEmailMatchJobTest.php::testOnlyOptedInUsersAreRun (phpunit)
 
 - **GIVEN** the instance toggle is on, user A has matching enabled and user B has not
 - **WHEN** the matching job runs

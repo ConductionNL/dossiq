@@ -44,6 +44,7 @@ inspection, each invitee's `invitedAt`, and the declared planned status.
 - **THEN** planning MUST be refused and no session stored
 
 #### Scenario: A planned hearing fits the session schema
+@e2e exclude covered by tests/Unit/Service/Session/SessionServiceTest.php::testAPlannedSessionCarriesItsKeyAndFitsTheSchema (phpunit)
 - **GIVEN** a session `hearing` planned 9 days ahead with one applicant
 - **WHEN** it is stored
 - **THEN** it MUST carry `sessionKey: hearing` and the inspection deadline 7 days before the start, and validate against `hearingSession`

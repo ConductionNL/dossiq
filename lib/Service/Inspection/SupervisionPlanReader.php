@@ -99,7 +99,7 @@ class SupervisionPlanReader {
 		}
 
 		try {
-			return $this->readPlan(store: $store, id: $id, withInspections: $withInspections);
+			return $this->readPlan(store: $store, ask: ['id' => $id, 'withInspections' => $withInspections]);
 		} catch (Throwable $e) {
 			$this->logger->error('dossiq: the supervision plan could not be read', ['exception' => $e, 'plan' => $id]);
 			return ['status' => self::BROKEN];
@@ -125,15 +125,16 @@ class SupervisionPlanReader {
 	/**
 	 * Read the plan, its categories and, when asked, its inspections.
 	 *
-	 * @param array{objectService: object, register: string, schemas: array<string, string>} $store           Where the records live.
-	 * @param string                                                                       $id              The plan id.
-	 * @param bool                                                                         $withInspections Whether to read the inspections.
+	 * @param array{objectService: object, register: string, schemas: array<string, string>} $store Where the records live.
+	 * @param array{id: string, withInspections: bool}                                      $ask   The plan id and whether to read the inspections.
 	 *
 	 * @return array<string, mixed> FOUND with the records, or NOT_FOUND.
 	 *
 	 * @throws Throwable When a read fails.
 	 */
-	private function readPlan(array $store, string $id, bool $withInspections): array {
+	private function readPlan(array $store, array $ask): array {
+		$id = $ask['id'];
+		$withInspections = $ask['withInspections'];
 		$plan = $this->planOf(store: $store, id: $id);
 		if ($plan === null) {
 			return ['status' => self::NOT_FOUND];

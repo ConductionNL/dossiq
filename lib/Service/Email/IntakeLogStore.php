@@ -109,20 +109,19 @@ class IntakeLogStore {
 	 * Patch one entry of the log.
 	 *
 	 * @param array<string, mixed> $target  Where the log is stored.
-	 * @param string               $entryId The entry id.
-	 * @param array<string, mixed> $changes The fields to change.
+	 * @param array<string, mixed> $patch  The `entryId` and the `changes`, the fields to change.
 	 *
 	 * @return array<string, mixed>|null The patched entry.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public function patchIn(array $target, string $entryId, array $changes): ?array {
+	public function patchIn(array $target, array $patch): ?array {
 		return $this->patchObjectAsArray(
 			objectService: $target['objectService'],
 			register: $target['register'],
 			schema: $target['schema'],
-			id: $entryId,
-			changes: $changes
+			id: $patch['entryId'],
+			changes: $patch['changes']
 		);
 	}//end patchIn()
 

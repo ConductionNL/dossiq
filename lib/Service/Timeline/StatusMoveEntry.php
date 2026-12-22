@@ -80,34 +80,33 @@ class StatusMoveEntry {
 	 * names for the sentence while `from` and `to` keep the ids a consumer can
 	 * filter on.
 	 *
-	 * @param string               $caseId     The case that moved.
-	 * @param string               $toStatus   The statusType it moved into.
-	 * @param string               $fromStatus The statusType it left, '' on a first status.
-	 * @param string               $label      The transition's own label.
-	 * @param string|null          $comment    What the mover said about it.
-	 * @param array<string, mixed> $record     The statusRecord just written.
-	 * @param string               $actor      Who the caller says made the move, '' when it did not say.
+	 * @param array<string, mixed> $move   The move: `caseId` (the case that moved), `toStatus` (the statusType it
+	 *                                     moved into), `fromStatus` (the one it left, '' on a first status), `label`
+	 *                                     (the transition's own label), `comment` (what the mover said, or null) and,
+	 *                                     optionally, `actor` (who the caller says made the move, '' when unsaid).
+	 * @param array<string, mixed> $record The statusRecord just written.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
 	 */
-	public function record(
-		string $caseId,
-		string $toStatus,
-		string $fromStatus,
-		string $label,
-		?string $comment,
-		array $record,
-		string $actor = '',
-	): void {
+	public function record(array $move, array $record): void {
+		$caseId = (string) ($move['caseId'] ?? '');
+		$toStatus = (string) ($move['toStatus'] ?? '');
 		if ($caseId === '' || $toStatus === '') {
 			return;
 		}
 
 		$this->recordMove(
 			caseId: $caseId,
-			move: ['to' => $toStatus, 'from' => $fromStatus, 'label' => $label, 'comment' => $comment, 'record' => $record, 'actor' => $actor]
+			move: [
+				'to' => $toStatus,
+				'from' => (string) ($move['fromStatus'] ?? ''),
+				'label' => (string) ($move['label'] ?? ''),
+				'comment' => ($move['comment'] ?? null),
+				'record' => $record,
+				'actor' => (string) ($move['actor'] ?? ''),
+			]
 		);
 	}//end record()
 

@@ -358,13 +358,15 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	public function store(array $record): array {
 		$link  = $record['link'];
 		$share = new MintedShare(
-			caseId: $record['caseId'],
-			label: $record['label'],
-			createdBy: $record['createdBy'],
-			link: $link,
-			capabilities: (array)($link['capabilities'] ?? []),
-			documents: $record['documents'],
-			extra: $record['extra']
+			fields: [
+				'caseId' => $record['caseId'],
+				'label' => $record['label'],
+				'createdBy' => $record['createdBy'],
+				'link' => $link,
+				'capabilities' => (array)($link['capabilities'] ?? []),
+				'documents' => $record['documents'],
+				'extra' => $record['extra'],
+			]
 		);
 
 		return $this->storeShare(share: $share);

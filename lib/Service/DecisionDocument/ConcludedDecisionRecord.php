@@ -59,19 +59,19 @@ class ConcludedDecisionRecord {
 	/**
 	 * Resolve the owning case UUID and any existing besluitRef for a decision.
 	 *
-	 * @param array{0: object, 1: string, 2: string} $store The OpenRegister ObjectService, the subject register and
-	 *                                                     the subject schema (numeric IDs or slugs, may be empty).
-	 * @param string $decisionId The decidesk decisionId stored on the record as `decisionRef`.
-	 * @param array{subjectId: string, externalRef: string} $refs The subject id and the external reference (often the case/subject UUID) from the event.
+	 * @param array{0: object, 1: string, 2: string} $store The OpenRegister ObjectService, the subject register and the
+	 *                                                      subject schema (numeric IDs or slugs, may be empty).
+	 * @param array{decisionId: string, subjectId: string, externalRef: string} $refs The decidesk decisionId stored on the
+	 *        record as `decisionRef`, the subject id from the event, and the external reference (often the case/subject UUID).
 	 *
 	 * @return array{0:string,1:string,2:array<string,mixed>|null} [caseId, besluitId, decisionRecord].
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
 	 */
-	public function resolveCaseAndDecision(array $store, string $decisionId, array $refs): array {
+	public function resolveCaseAndDecision(array $store, array $refs): array {
 		return $this->caseAndDecisionOf(
-			record: $this->decisionRecord(store: $store, decisionId: $decisionId),
-			refs: $refs
+			record: $this->decisionRecord(store: $store, decisionId: $refs['decisionId']),
+			refs: ['subjectId' => $refs['subjectId'], 'externalRef' => $refs['externalRef']]
 		);
 	}//end resolveCaseAndDecision()
 

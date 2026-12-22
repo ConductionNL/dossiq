@@ -130,8 +130,10 @@ class FilterPipelineOrderTest extends TestCase {
 			accountId: 3,
 			mailbox: 'INBOX',
 			uid: 11,
-			subject: 'Aanvraag',
-			from: 'aanvrager@voorbeeld.nl',
+			fields: [
+				'subject' => 'Aanvraag',
+				'from' => 'aanvrager@voorbeeld.nl',
+			],
 		);
 	}//end message()
 

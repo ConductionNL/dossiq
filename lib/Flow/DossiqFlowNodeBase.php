@@ -188,16 +188,10 @@ abstract class DossiqFlowNodeBase implements ICallFlowNode {
     private function withResult(array $item, FlowNodeCall $call): array {
         $outKey = (string) ($call->config['output'] ?? 'actionResult');
         $case   = (array) ($item['json'] ?? []);
-        $result = $this->handler()->handle(
-            actionConfig: $call->config,
-            case: $case,
-            transitionContext: $call->context
-        );
+        $result = $this->handler()->handle(actionConfig: $call->config, case: $case, transitionContext: $call->context);
 
         if ($result->succeeded === false) {
-            throw new UnexpectedValueException(
-                (string) ($result->error ?? $this->l10n->t('The action did not complete.'))
-            );
+            throw new UnexpectedValueException((string) ($result->error ?? $this->l10n->t('The action did not complete.')));
         }
 
         // The handler's own case writes travel with the item, so the NEXT

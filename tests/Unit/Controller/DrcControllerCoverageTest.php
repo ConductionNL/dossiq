@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
@@ -448,10 +449,10 @@ class DrcControllerCoverageTest extends TestCase {
 		$created = new JSONResponse(data: ['url' => 'x'], statusCode: Http::STATUS_CREATED);
 		$updated = new JSONResponse(data: ['url' => 'y']);
 		$this->resourcesOf($zgw)->expects($this->once())->method('create')
-			->with($this->isInstanceOf(className: IRequest::class), 'documenten', 'objectinformatieobjecten')
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'objectinformatieobjecten'))
 			->willReturn($created);
 		$this->resourcesOf($zgw)->expects($this->once())->method('update')
-			->with($this->isInstanceOf(className: IRequest::class), 'documenten', 'verzendingen', self::UUID, false)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'verzendingen' && $r->uuid === self::UUID), false)
 			->willReturn($updated);
 		$controller = $this->controller(zgw: $zgw);
 
@@ -485,7 +486,7 @@ class DrcControllerCoverageTest extends TestCase {
 			statusCode: Http::STATUS_CREATED
 		);
 		$this->resourcesOf($zgw)->expects($this->once())->method('create')
-			->with($this->isInstanceOf(className: IRequest::class), 'documenten', 'gebruiksrechten')
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'gebruiksrechten'))
 			->willReturn($created);
 
 		$this->assertSame(expected: $created, actual: $this->controller(zgw: $zgw)->create(resource: 'gebruiksrechten'));
@@ -605,7 +606,7 @@ class DrcControllerCoverageTest extends TestCase {
 		);
 		$deleted = new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 		$this->resourcesOf($zgw)->expects($this->once())->method('destroy')
-			->with($this->isInstanceOf(className: IRequest::class), 'documenten', 'gebruiksrechten', self::GR_UUID)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'gebruiksrechten' && $r->uuid === self::GR_UUID))
 			->willReturn($deleted);
 
 		$this->assertSame(expected: $deleted, actual: $this->controller(zgw: $zgw)->destroy(resource: 'gebruiksrechten', uuid: self::GR_UUID));
@@ -716,7 +717,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->zgw(objects: null);
 		$deleted = new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 		$this->resourcesOf($zgw)->expects($this->once())->method('destroy')
-			->with($this->isInstanceOf(className: IRequest::class), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'documenten' && $r->resource === 'enkelvoudiginformatieobjecten' && $r->uuid === self::UUID))
 			->willReturn($deleted);
 		$this->docs->expects($this->never())->method($this->anything());
 

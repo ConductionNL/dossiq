@@ -14,6 +14,7 @@ Manages hersteltermijn pauses and statutory extensions on a running TermijnInsta
 The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves the original deadline window, resuming with only the unconsumed pause days added back.
 
 #### Scenario: Pauze registration extends the deadline
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseRegistrationFlowTest.php::testAPauseWithoutTheEngineWritesThePatchAndTheEvent (phpunit)
 
 - **GIVEN** a `TermijnInstance` is running with `einddatumActueel` = 2026-07-27
 - **WHEN** the handler registers a hersteltermijn-verzoek with `duurDagen` = 14
@@ -22,6 +23,7 @@ The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves th
 - **AND** a `TermijnGebeurtenis` of type `pauze` SHALL be recorded with `dagenImpact` = +14
 
 #### Scenario: Resume consumes only elapsed pause days
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testResumeConsumesElapsedDays (phpunit)
 
 - **GIVEN** a 14-day pauze was registered and the burger responds with aanvulling after 8 days
 - **WHEN** the handler registers the aanvulling-ontvangst
@@ -41,6 +43,7 @@ The system SHALL allow exactly one motivated extension and SHALL block a second 
 - **AND** a verlengingsbrief notification trigger SHALL be emitted
 
 #### Scenario: Second extension is blocked
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testSecondExtensionBlockedByCeiling and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testEachExtensionRecordsItsEventAndTheEndAsAsked (phpunit)
 
 - **GIVEN** a `TermijnInstance` already has `aantalVerlengingen` = 1
 - **WHEN** the handler attempts a second extension
@@ -61,6 +64,7 @@ instance. After the last reminder in the budget the silence SHALL be escalated
 once, naming the escalation target the case type declared.
 
 #### Scenario: The applicant is chased on schedule
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheFirstReminderIsSentRecordedAndCounted (phpunit)
 
 - **GIVEN** a case paused for 14 days under a reason with interval 5 and budget 2
 - **WHEN** the first reminder falls due
@@ -69,6 +73,7 @@ once, naming the escalation target the case type declared.
 - **AND** the count on the instance SHALL read one
 
 #### Scenario: The same reminder is never sent twice
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testASecondTriggerOnAStaleRowSendsNothing (phpunit)
 
 - **GIVEN** a pause whose first reminder has already gone out
 - **WHEN** a second trigger arrives carrying the row as it was before
@@ -260,6 +265,8 @@ SHALL NOT be read only by the ZGW mapping.
 - **AND** the refusal SHALL name the maximum
 
 #### Scenario: a case type that allows neither refuses both
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseLimitTest.php::testACaseTypeThatAllowsNoSuspensionRefuses (phpunit)
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testACaseTypeThatAllowsNoExtensionRefuses (phpunit)
 
 - **GIVEN** a case type with `suspensionAllowed` and `extensionAllowed` false
 - **WHEN** either is attempted
@@ -379,6 +386,7 @@ rolled date. The rolled date SHALL reach the case's `deadline` (REQ-OTE-01), as
 the new end of a pause and of a resume does.
 
 #### Scenario: A Sunday sent to termijn#verleng lands on Monday
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASundayEndDateIsRolledToMonday and tests/Unit/Listener/TermInstanceMovesCaseDeadlineListenerTest.php::testACreatedOrUpdatedTermInstanceIsFollowedByItsCase (phpunit)
 
 - **GIVEN** a running term instance with `endDateCurrent` 2026-11-02
 - **WHEN** POST `/api/termijn/instances/{id}/verleng` is called with `newEinddatum` 2026-11-15, a Sunday, and a rationale

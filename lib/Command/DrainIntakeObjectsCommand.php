@@ -225,9 +225,7 @@ class DrainIntakeObjectsCommand extends Command {
 		return $this->drain->drain(
 			sources: $sources,
 			plan: self::PLAN,
-			existing: $calls->existingCase(),
-			submit: $calls->submitter(),
-			markSource: $calls->sourceMarker(),
+			calls: ['existing' => $calls->existingCase(), 'submit' => $calls->submitter(), 'markSource' => $calls->sourceMarker()],
 			apply: $apply
 		);
 	}//end drained()

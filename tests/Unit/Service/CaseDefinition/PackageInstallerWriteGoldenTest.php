@@ -215,7 +215,7 @@ class PackageInstallerWriteGoldenTest extends TestCase {
 				behaviour: [
 					'isPackageCurrent' => false,
 					'ledgerAvailable' => ($world['ledger'] ?? true),
-					'stamp' => static fn (mixed ...$named): bool => in_array($named['targetObject'], ($world['stampFails'] ?? []), true) === false,
+					'stamp' => static fn (mixed ...$named): bool => in_array($named['row']['targetObject'], ($world['stampFails'] ?? []), true) === false,
 					'stateOf' => static fn (mixed ...$named): array => ['set' => ($world['stateSets'][$named['targetObject']] ?? 'other')],
 					'recordPackage' => ($world['recordPackage'] ?? true),
 					'refreshRows' => ($world['refresh'] ?? ['refreshed' => ['h1'], 'kept' => ['h2', 'h3']]),

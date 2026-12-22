@@ -461,6 +461,7 @@ end date among its term instances that are `lopend`, `verlengd`, `paused` or
 now. Only when the case has none SHALL it read the case's `deadline`.
 
 #### Scenario: A paused term keeps its case in the queue
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testComputeQueueReadsAPausedTerm (phpunit)
 
 - **GIVEN** a case whose only statutory term is `paused`, ending in 4 working days
 - **WHEN** the work queue is computed

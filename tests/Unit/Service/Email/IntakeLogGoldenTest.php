@@ -170,12 +170,14 @@ class IntakeLogGoldenTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 42,
-			messageId: '<m1@b.nl>',
-			subject: $subject,
-			from: 'Anna <a@b.nl>',
-			to: 'Gemeente <post@gemeente.nl>',
-			sentAt: '2026-03-01T10:00:00+00:00',
-			source: $source,
+			fields: [
+				'messageId' => '<m1@b.nl>',
+				'subject' => $subject,
+				'from' => 'Anna <a@b.nl>',
+				'to' => 'Gemeente <post@gemeente.nl>',
+				'sentAt' => '2026-03-01T10:00:00+00:00',
+				'source' => $source,
+			],
 		);
 	}//end message()
 

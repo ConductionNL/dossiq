@@ -227,9 +227,7 @@ class ZtcController extends ZgwController {
 
 		$resources = $this->zgwService->resources();
 		$response = $resources->create(
-			$this->request,
-			self::ZGW_API,
-			$resource,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
 			caseClosed: null,
 			hasForceer: true,
 			parentCaseTypeDraft: $parentCaseTypeDraft
@@ -417,10 +415,7 @@ class ZtcController extends ZgwController {
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
 		$response = $this->zgwService->resources()->update(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			$isPatch,
 			$parentZtDraft,
 			null,
@@ -456,10 +451,7 @@ class ZtcController extends ZgwController {
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
 		return $this->zgwService->resources()->destroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			$parentZtDraft,
 			null,
 			true

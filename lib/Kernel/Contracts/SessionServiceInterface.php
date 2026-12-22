@@ -55,8 +55,7 @@ interface SessionServiceInterface {
 	 * @param string               $sessionKey    The `sessions[]` entry.
 	 * @param string               $scheduledDate ISO-8601 start.
 	 * @param string               $chairpersonId Who chairs the session.
-	 * @param array<int, mixed>    $invitees      The invited parties, each {role, name?, channel?}.
-	 * @param array<string, mixed> $payload       Extra fields (location, videoCallUrl, members, ...).
+	 * @param array<string, mixed> $plan          The `invitees` (each {role, name?, channel?}) and extra fields (location, videoCallUrl, ...).
 	 *
 	 * @return array<string, mixed> The stored session.
 	 *
@@ -70,8 +69,7 @@ interface SessionServiceInterface {
 		string $sessionKey,
 		string $scheduledDate,
 		string $chairpersonId,
-		array $invitees,
-		array $payload = [],
+		array $plan,
 	): array;
 
 	/**

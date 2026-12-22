@@ -122,13 +122,12 @@ class OutboundCaseMail {
 	/**
 	 * Send one message from a sender senderFor() answered.
 	 *
-	 * @param array<string, mixed>     $sender      From senderFor().
-	 * @param string                   $to          The recipient.
-	 * @param string                   $subject     The subject.
-	 * @param string                   $body        The HTML body as written.
-	 * @param array<string,mixed>|null $unsubscribe integriq's link material, or null for an exempt mail.
-	 * @param array<int, string>       $attachments Paths in the sending user's own files.
-	 * @param string|null              $plain       The plain body as written, when the mail has one; else the HTML without tags.
+	 * @param array<string, mixed> $sender From senderFor().
+	 * @param array<string, mixed> $mail   The mail: `to` (the recipient), `subject`, `body` (the HTML body as
+	 *                                     written), `unsubscribe` (integriq's link material, or null for an exempt
+	 *                                     mail) and, optionally, `attachments` (paths in the sending user's own
+	 *                                     files) and `plain` (the plain body as written, when the mail has one;
+	 *                                     else the HTML without tags).
 	 *
 	 * @return array{state: string, outboxId: int|null} SENT, SENT_NOT_FILED or QUEUED.
 	 *
@@ -136,16 +135,8 @@ class OutboundCaseMail {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 */
-	public function send(
-		array $sender,
-		string $to,
-		string $subject,
-		string $body,
-		?array $unsubscribe,
-		array $attachments = [],
-		?string $plain = null,
-	): array {
-		$mail = ['to' => $to, 'subject' => $subject, 'body' => $body, 'unsubscribe' => $unsubscribe, 'attachments' => $attachments, 'plain' => $plain];
+	public function send(array $sender, array $mail): array {
+		$mail += ['unsubscribe' => null, 'attachments' => [], 'plain' => null];
 		if ($sender['transport'] === MailTransportPolicy::TRANSPORT_MAIL_ACCOUNT) {
 			return $this->viaAccount(sender: $sender, mail: $mail);
 		}

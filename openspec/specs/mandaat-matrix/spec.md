@@ -65,6 +65,7 @@ verdict `{authorized, mandaatId?, reden?}`, resolving the user's current role an
 applicable mandate's conditions.
 
 #### Scenario: Authorized when role holds mandate and conditions pass
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testAuthorizedWhenRoleHoldsAndUnderPlafond (phpunit)
 
 - GIVEN a zaak of zaaktype "Omgevingsvergunning" with bouwsom €75.000
 - AND a user with role "Senior Vergunningverlener" which holds mandate M.3.1.2 (plafond €100.000)
@@ -82,6 +83,7 @@ applicable mandate's conditions.
 - THEN the service SHALL return `{authorized: false, mandaatId: null, reden: "niet_bevoegd"}`
 
 #### Scenario: Denied when plafond is exceeded
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testPlafondOverschreden (phpunit)
 
 - GIVEN a user with role "Vergunningverlener" holding M.3.1.1 (plafond €50.000)
 - AND a zaak with bouwsom €250.000
@@ -95,6 +97,7 @@ date, granting the substitute the authority of the role they are covering when s
 permit.
 
 #### Scenario: Waarnemer authorized during active coverage period
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAWaarnemerIsAuthorizedOnlyInsideTheCoveragePeriod (phpunit)
 
 - GIVEN a MedewerkerRolToewijzing where Hoofd Stadsbeheer is waarnemer for role "Hoofd VTH" from
   2026-06-15 to 2026-06-30
@@ -172,6 +175,7 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND the initiator SHALL be notified with the rejection reason
 
 #### Scenario: Approval endpoint rejects an unauthorized approver
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnApproverOtherThanTheRoutedHolderChangesNothing (phpunit)
 
 - GIVEN an open escalation routed to a specific mandaathouder
 - WHEN a different authenticated user who does not hold the required mandate calls approve
@@ -195,6 +199,7 @@ The `DecideskImportService` SHALL fetch a besluit and its attached mandate table
 parse the table, and create concept `MandateringsBesluit` + `Mandaat` records.
 
 #### Scenario: Import creates concept records from the besluit table
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnImportCreatesConceptRecordsThatReferenceTheBesluit (phpunit)
 
 - GIVEN a collegebesluit "Algemene mandaatregeling gemeente 2026" in decidesk with an Excel mandate table
 - WHEN a juridisch medewerker calls `POST /api/mandate/import` with `{decidesk_uuid}`
@@ -209,6 +214,7 @@ The import SHALL validate that every referenced role exists and SHALL present a 
 REMOVED/UNCHANGED diff against the prior mandateringsbesluit.
 
 #### Scenario: Missing role aborts with an error
+@e2e exclude covered by tests/Unit/Service/MandaatImportServiceTest.php::testImportFailsOnUnknownRole (phpunit)
 
 - GIVEN an import where a row references role "Wethouder RO" not present in OrganisatieRol
 - WHEN the import is parsed
@@ -282,6 +288,7 @@ decision, snapshotting role, mandate, and conditions, and SHALL reject mutation 
 - THEN the system SHALL respond 403 Forbidden and the record SHALL remain unchanged
 
 #### Scenario: Audit trail queryable per zaak
+@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testTheAuditTrailOfAZaakKeepsItsSnapshots (phpunit)
 
 - GIVEN a zaak with multiple logged decisions
 - WHEN `getDecisionAuditTrail(zaakId)` is called
@@ -339,6 +346,7 @@ check. No burgerservicenummer SHALL be logged, and numbers SHALL be compared as 
 - AND an escalation to a different role holder SHALL be triggered
 
 #### Scenario: Without integriq the relation step says so
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testARelationStepThatCannotRunSaysNotAvailable and tests/Unit/Service/MandaatCheckServiceTest.php::testARelationStepThatCouldNotRunTravelsWithTheVerdict (phpunit)
 
 - GIVEN an instance without integriq, or with a BRP source that does not allow relation fields
 - WHEN the user attempts a decision on a zaak with a natural-person applicant
@@ -347,6 +355,7 @@ check. No burgerservicenummer SHALL be logged, and numbers SHALL be compared as 
 - AND no request SHALL be made to the population register
 
 #### Scenario: A registry that does not answer blocks
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testARelationReadThatGetsNoAnswerBlocks and ::testARelationReadThatThrowsBlocks (phpunit)
 
 - GIVEN integriq's BRP source allows relation fields
 - AND the registry refuses, fails or answers without the person

@@ -248,8 +248,7 @@ class DecisionConcludedListener implements IEventListener {
 				$this->readString(event: $run->event, getter: 'getSubjectRegister'),
 				$this->readString(event: $run->event, getter: 'getSubjectSchema'),
 			],
-			decisionId: $run->decisionId,
-			refs: ['subjectId' => $run->subjectId, 'externalRef' => $run->externalRef]
+			refs: ['decisionId' => $run->decisionId, 'subjectId' => $run->subjectId, 'externalRef' => $run->externalRef]
 		);
 		$run->caseId = $caseId;
 		$run->besluitId = $besluitId;

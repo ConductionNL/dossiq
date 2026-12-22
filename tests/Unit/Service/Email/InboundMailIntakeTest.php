@@ -248,10 +248,12 @@ final class InboundMailIntakeTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: $uid,
-			messageId: '<' . $uid . '@voorbeeld.nl>',
-			subject: $subject,
-			from: 'aanvrager@voorbeeld.nl',
-			to: 'postbus@gemeente.nl',
+			fields: [
+				'messageId' => '<' . $uid . '@voorbeeld.nl>',
+				'subject' => $subject,
+				'from' => 'aanvrager@voorbeeld.nl',
+				'to' => 'postbus@gemeente.nl',
+			],
 		);
 	}//end message()
 

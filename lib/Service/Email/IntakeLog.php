@@ -459,7 +459,7 @@ class IntakeLog implements IntakeLogInterface {
 		}
 
 		try {
-			$patched = $this->store->patchIn(target: $target, entryId: $entryId, changes: $changes);
+			$patched = $this->store->patchIn(target: $target, patch: ['entryId' => $entryId, 'changes' => $changes]);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: amending an intake log entry failed', ['entry' => $entryId, 'error' => $e->getMessage()]);
 			return false;
