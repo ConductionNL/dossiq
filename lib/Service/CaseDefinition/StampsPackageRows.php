@@ -62,12 +62,14 @@ trait StampsPackageRows {
 	private function record(PackageInstallRun $run, array $written): bool {
 		foreach ($written as $row) {
 			$stamped = $this->ledger->stamp(
-				set: $run->id,
-				targetSchema: (string)$row['schema'],
-				targetObject: (string)$row['id'],
-				object: (array)$row['row'],
-				version: $run->version,
-				objectsKey: (string)($row['schemaKey'] ?? ''),
+				row: [
+					'set' => $run->id,
+					'targetSchema' => (string)$row['schema'],
+					'targetObject' => (string)$row['id'],
+					'object' => (array)$row['row'],
+					'version' => $run->version,
+					'objectsKey' => (string)($row['schemaKey'] ?? ''),
+				]
 			);
 			if ($stamped === false) {
 				return false;

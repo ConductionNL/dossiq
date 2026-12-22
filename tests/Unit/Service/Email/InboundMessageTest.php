@@ -64,28 +64,35 @@ class InboundMessageTest extends TestCase {
 	}//end testTheRowsOwnAccountAndMailboxWinAndMessageIdIsPreferred()
 
 	public function testHasHeaderSeparatesPresentAndEmptyFromAbsent(): void {
-		$message = new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 1, headers: ['auto-submitted' => '']);
+		$message = new InboundMessage(accountId: 1, mailbox: 'INBOX', uid: 1, fields: ['headers' => ['auto-submitted' => '']]);
 
 		self::assertTrue($message->hasHeader(name: 'Auto-Submitted'));
 		self::assertFalse($message->hasHeader(name: 'List-Id'));
 	}//end testHasHeaderSeparatesPresentAndEmptyFromAbsent()
 
 	public function testTheSenderAddressIsTheBracketedPartLowerCased(): void {
-		self::assertSame('jan@example.com', (new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, from: '"Jan, de Vries" <Jan@Example.COM>'))->senderAddress());
+		self::assertSame('jan@example.com', (new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, fields: ['from' => '"Jan, de Vries" <Jan@Example.COM>']))->senderAddress());
 		self::assertSame(expected: 'jan@example.com', actual: (new MailAddress())->bare(value: '  JAN@example.com '));
 	}//end testTheSenderAddressIsTheBracketedPartLowerCased()
 
 	public function testReferencedIdsComeFromInReplyToAndReferencesDeduplicated(): void {
-		$message = new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, headers: [
+		$message = new InboundMessage(
+			accountId: 1,
+			mailbox: 'I',
+			uid: 1,
+			fields: [
+				'headers' => [
 			'in-reply-to' => '<b@x>',
 			'references' => "<a@x>\n <b@x> <c@x>",
-		]);
+		],
+			],
+		);
 
 		self::assertSame(['b@x', 'a@x', 'c@x'], $message->referencedMessageIds());
 	}//end testReferencedIdsComeFromInReplyToAndReferencesDeduplicated()
 
 	public function testBareReferencedIdsStillCountAndNoneMeansEmpty(): void {
-		$bare = new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, headers: ['references' => 'a@x  b@x a@x']);
+		$bare = new InboundMessage(accountId: 1, mailbox: 'I', uid: 1, fields: ['headers' => ['references' => 'a@x  b@x a@x']]);
 		self::assertSame(['a@x', 'b@x'], $bare->referencedMessageIds());
 
 		self::assertSame([], (new InboundMessage(accountId: 1, mailbox: 'I', uid: 1))->referencedMessageIds());
@@ -93,7 +100,7 @@ class InboundMessageTest extends TestCase {
 
 	public function testWithSourceParsesFoldedRepeatedHeadersButKeepsKnownOnes(): void {
 		$source = "Subject: Hallo\r\nX-Mailer: Mass\r\n  Mail 3\r\nReceived: one\r\nReceived: two\r\nX-Spam-Flag: YES\r\n: no name\r\nbroken line\r\n\r\nX-Body: not a header\r\n";
-		$message = new InboundMessage(accountId: 1, mailbox: 'I', uid: 5, subject: 'Hallo', headers: ['x-spam-flag' => 'NO']);
+		$message = new InboundMessage(accountId: 1, mailbox: 'I', uid: 5, fields: ['subject' => 'Hallo', 'headers' => ['x-spam-flag' => 'NO']]);
 
 		$enriched = $message->withSource(source: $source);
 
@@ -118,7 +125,7 @@ class InboundMessageTest extends TestCase {
 	 */
 	public function testWithSourceNamesSenderAndRecipientARowLeftEmpty(): void {
 		$source  = "From: Ahmed Bakker <Ahmed.Bakker@Example.org>\r\nTo: Cases Zuiddrecht <zaken@zuiddrecht.example>\r\nSubject: Hi\r\n\r\nBody\r\n";
-		$message = new InboundMessage(accountId: 2, mailbox: 'INBOX', uid: 1, subject: 'Hi');
+		$message = new InboundMessage(accountId: 2, mailbox: 'INBOX', uid: 1, fields: ['subject' => 'Hi']);
 
 		$enriched = $message->withSource(source: $source);
 
@@ -134,7 +141,7 @@ class InboundMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithSourceKeepsTheRowsOwnSenderAndRecipient(): void {
-		$message = new InboundMessage(accountId: 2, mailbox: 'INBOX', uid: 1, from: 'row@x.example', to: 'box@x.example');
+		$message = new InboundMessage(accountId: 2, mailbox: 'INBOX', uid: 1, fields: ['from' => 'row@x.example', 'to' => 'box@x.example']);
 
 		$enriched = $message->withSource(source: "From: other@y.example\r\nTo: else@y.example\r\n\r\n");
 
@@ -143,7 +150,7 @@ class InboundMessageTest extends TestCase {
 	}//end testWithSourceKeepsTheRowsOwnSenderAndRecipient()
 
 	public function testToArrayCarriesTheMessageIdUnderBothNames(): void {
-		$message = new InboundMessage(accountId: 2, mailbox: 'INBOX', uid: 3, messageId: 'm@id', subject: 's', from: 'f', to: 't', sentAt: '2026-01-01');
+		$message = new InboundMessage(accountId: 2, mailbox: 'INBOX', uid: 3, fields: ['messageId' => 'm@id', 'subject' => 's', 'from' => 'f', 'to' => 't', 'sentAt' => '2026-01-01']);
 
 		self::assertSame(
 			['accountId' => 2, 'mailbox' => 'INBOX', 'uid' => 3, 'messageId' => 'm@id', 'mailMessageId' => 'm@id', 'subject' => 's', 'from' => 'f', 'to' => 't', 'sentAt' => '2026-01-01'],

@@ -105,6 +105,7 @@ A move whose `toStatus` names a status this case type does not declare
 MUST be refused the same way.
 
 #### Scenario: a wildcard move is refused by name
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testAWildcardMoveIsNamedAsUnfireable (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type whose template holds a move with `fromStatus` `*`
@@ -114,6 +115,7 @@ MUST be refused the same way.
 - **AND** the case type SHALL stay a draft
 
 #### Scenario: a move from a status of another case type is refused by name
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testAMoveFromAForeignStatusIsNamed (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type whose template holds a move starting from a status it does not declare
@@ -122,6 +124,7 @@ MUST be refused the same way.
 - **AND** SHALL say it starts from a status this case type does not have
 
 #### Scenario: a sound lifecycle publishes
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testASoundLifecycleProducesNoFinding (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type whose moves run from its initial status to a final one
@@ -142,6 +145,7 @@ previous requirement is broken MUST NOT be reported a second time. One
 root cause produces one finding.
 
 #### Scenario: an orphaned status is refused by name
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testAnOrphanStatusIsNamed (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type declaring three statuses and one move that skips the middle one
@@ -150,6 +154,7 @@ root cause produces one finding.
 - **AND** the finding SHALL name the status nothing leads to
 
 #### Scenario: one broken move produces one finding
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testABrokenMoveIsNotAlsoReportedAsAnOrphan (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type whose only way into a status is a move nothing can fire
@@ -179,6 +184,7 @@ workflow template is absent or holds no moves. Those case types drive
 their lifecycle from statuses alone and are the majority.
 
 #### Scenario: a case type with no workflow template still publishes
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeReachabilityTest.php::testACaseTypeWithNoMovesIsNotRefused (phpunit)
 @e2e tests/e2e/publishing-refuses-an-unreachable-lifecycle.spec.ts
 
 - **GIVEN** a draft case type with statuses and no workflow template

@@ -285,10 +285,10 @@ class CaseActionsControllerTest extends TestCase {
 		$this->guard->method('allowsHandle')->willReturn(true);
 		$seen = '';
 		$this->flowActions->method('plan')->willReturnCallback(
-			function (string $caseId, string $caseTypeId, string $date, string $title, string $uid) use (&$seen): array {
-				$seen = $uid;
+			function (array $request) use (&$seen): array {
+				$seen = $request['uid'];
 
-				return ['id' => 'flow-1', 'title' => $title, 'date' => $date, 'caseType' => $caseTypeId];
+				return ['id' => 'flow-1', 'title' => $request['title'], 'date' => $request['date'], 'caseType' => $request['caseTypeId']];
 			}
 		);
 

@@ -228,8 +228,6 @@ class CatalogTransport {
 
 		$title = (string)($document['title'] ?? $document['fileName'] ?? 'document');
 		$this->apiClient->attachFile(
-			register: $target['register'],
-			schema: $target['schema'],
 			objectId: $target['id'],
 			fileName: (string)($document['fileName'] ?? $title),
 			base64Content: (string)$content,

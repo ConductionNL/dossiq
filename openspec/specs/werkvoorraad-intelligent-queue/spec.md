@@ -25,6 +25,7 @@ ITIL `urgency` field of a case.
 @e2e exclude A pure function with no browser surface; asserted by tests/Unit/Service/WorkQueueServiceTest.php.
 
 #### Scenario: No deadline
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testNoDeadlineScoresNormalTierWithNullDays (phpunit)
 - GIVEN an item with no resolvable deadline
 - WHEN it is scored
 - THEN its deadline tier MUST be `normal` and `daysUntilDeadline` MUST be `null`
@@ -57,12 +58,14 @@ ITIL `urgency` field of a case.
 - THEN their deadline tiers MUST be `critical`, `warning`, `warning` and `normal`
 
 #### Scenario: Priority increases score within a tier
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testHigherPriorityScoresHigherWithinSameTier (phpunit)
 - GIVEN two items in the same deadline tier, one `priority: urgent` and one
   `priority: low`, and a priority weight above 0
 - WHEN both are scored
 - THEN the `urgent` item's score MUST be strictly higher
 
 #### Scenario: A weight of zero switches its part off
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testZeroWeightsSwitchTheirPartsOff (phpunit)
 - GIVEN the priority weight is 0 and the idle weight is 0
 - WHEN two items with the same deadline but different priority and idle days are scored
 - THEN their scores MUST be equal
@@ -132,6 +135,7 @@ callers MUST receive 401.
 case data; not assertable without seeded fixtures.
 
 #### Scenario: Coordinator sees per-handler counts
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadReturns200ForCoordinator and tests/Unit/Service/WorkQueueServiceTest.php::testComputeWorkloadCountsOpenCasesPerHandler (phpunit)
 - GIVEN an admin-group user, and open cases distributed across 3 handlers
 - WHEN the admin calls `GET /api/work-queue/workload`
 - THEN the response MUST list each handler with their open-case count
@@ -145,6 +149,7 @@ case data; not assertable without seeded fixtures.
 - AND a team-A member without open cases MUST be listed with 0
 
 #### Scenario: Non-coordinator is denied
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testWorkloadReturns403ForNonCoordinator (phpunit)
 - GIVEN an authenticated non-admin user
 - WHEN they call `GET /api/work-queue/workload`
 - THEN the system MUST respond 403
@@ -166,6 +171,7 @@ deadline.
 - THEN the list MUST be in the order of the work-queue score, highest first
 
 #### Scenario: Urgency does not follow the deadline alone
+@e2e exclude covered by tests/Unit/Service/Queue/UrgencyScorerTest.php::testUrgencyDoesNotFollowTheDeadlineAlone, the score QueueOrdering::order sorts by (phpunit)
 
 - GIVEN two of Jan's cases in the `warning` tier, an urgent one due in 6
   working days and a low one due in 5

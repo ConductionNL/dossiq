@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
@@ -87,7 +88,7 @@ final class ZrcUpdateTest extends TestCase {
 	public function testAPatchReachesTheHandlerWithTheClosedState(): void {
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: Http::STATUS_OK);
 		$this->resourcesOf($this->zgw)->expects($this->once())->method('update')
-			->with($this->anything(), 'zaken', 'rollen', 'r-1', true, null, null, true)
+			->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'zaken' && $r->resource === 'rollen' && $r->uuid === 'r-1'), true, null, null, true)
 			->willReturn($answer);
 		$this->related->expects($this->never())->method('applyInboundRelevanteAndereCases');
 

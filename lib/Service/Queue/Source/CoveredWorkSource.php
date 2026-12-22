@@ -198,7 +198,7 @@ class CoveredWorkSource implements QueueSource {
 			return null;
 		}
 
-		$item = $this->coveredItem(row: $row, subjectType: $subjectType, subject: ['id' => $id, 'absentee' => $absentee]);
+		$item = $this->coveredItem(row: $row, subject: ['type' => $subjectType, 'id' => $id, 'absentee' => $absentee]);
 
 		return $item->withCover(name: $this->displayNameOf(userId: $absentee), until: $this->untilOf(row: $row));
 	}//end itemOf()
@@ -206,24 +206,26 @@ class CoveredWorkSource implements QueueSource {
 	/**
 	 * The queue item of a row covered for an absentee, before the cover is named.
 	 *
-	 * @param array<string, mixed>                  $row         The row.
-	 * @param string                                $subjectType What the item points at, one of SUBJECTS' keys.
-	 * @param array{id: string, absentee: string}   $subject     The row's id and the absentee it is covered for.
+	 * @param array<string, mixed>                            $row     The row.
+	 * @param array{type: string, id: string, absentee: string} $subject The SUBJECTS key the item points at, the row's id and the absentee.
 	 *
 	 * @return QueueItem The item.
 	 */
-	private function coveredItem(array $row, string $subjectType, array $subject): QueueItem {
-		$id = $subject['id'];
+	private function coveredItem(array $row, array $subject): QueueItem {
+		$id          = $subject['id'];
+		$subjectType = $subject['type'];
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: $subjectType,
-			subjectId: $id,
-			title: (string)($row['title'] ?? $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']),
-			coveredFor: $subject['absentee'],
-			route: ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => $subjectType,
+				'subjectId' => $id,
+				'title' => (string)($row['title'] ?? $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']),
+				'coveredFor' => $subject['absentee'],
+				'route' => ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]],
+			]
 		);
 	}//end coveredItem()
 

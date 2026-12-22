@@ -23,6 +23,7 @@ its owner, administrators, its owning group and its grantees. A case type withou
 behave as before: nothing reconciled, every record changeable as before.
 
 #### Scenario: An undeclared case type is untouched
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testACaseTypeThatDeclaresNothingIsLeftAlone (phpunit)
 - **GIVEN** a case type without `reviewerAccess`
 - **WHEN** its case is reconciled
 - **THEN** the answer SHALL be `not-declared` and no grant SHALL be written
@@ -69,11 +70,13 @@ SHALL ask it per record, so narrowing a rule and reconciling revokes the grants 
 - **THEN** batch 1 SHALL be read by `j.devries` and `p.bakker`, batch 2 by `j.devries` and `a.smit`, and neither reviewer SHALL hold a grant on the other's batch
 
 #### Scenario: A record for the assignee only
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testARecordSharedWithTheAssigneeOnlyReachesNoReviewer (phpunit)
 - **GIVEN** the same case and a record declared `readers: assignee`
 - **WHEN** the case is reconciled
 - **THEN** only `j.devries` SHALL hold a read grant on it, and a grant a reviewer held before SHALL be revoked
 
 #### Scenario: A record that belongs to a batch
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testARecordOfABatchIsReadByThatBatchsReviewer (phpunit)
 - **GIVEN** a record declared `readers: own`, `reviewerRowField: batch`, one row naming batch 2 and one naming no batch
 - **WHEN** the case is reconciled
 - **THEN** the first SHALL be read by `j.devries` and `a.smit`, the second by `j.devries` alone
@@ -98,11 +101,13 @@ reaches the records that already exist. A second run SHALL grant and revoke noth
 - **THEN** `a.smit` SHALL hold read and update on the record of batch 2, `j.devries` read only, and nobody delete or share
 
 #### Scenario: A grant that is too narrow is replaced
+@e2e exclude covered by tests/Unit/Service/Access/ObjectReadGrantsTest.php::testAGrantWithOtherPermissionsThanDueIsGrantedAgain (phpunit)
 - **GIVEN** a record on which `a.smit` holds a read grant and the entry now says `reviewersMay: update`
 - **WHEN** the case is reconciled
 - **THEN** the read grant SHALL be revoked and `a.smit` SHALL be granted read and update
 
 #### Scenario: An unknown value grants read only
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAnUnknownValueGrantsReadOnly (phpunit)
 - **GIVEN** an entry with `assigneeMay: write`
 - **WHEN** the case is reconciled
 - **THEN** the assignee SHALL hold a read grant only
@@ -137,6 +142,7 @@ answered as `failed`, SHALL NOT undo the write, and SHALL leave the record witho
 - **THEN** the answer SHALL be the refusal `review-pages-unseen`
 
 #### Scenario: A reconcile that cannot run keeps the write
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testAReconcileThatCannotRunAfterAWriteIsAnsweredAsFailedAndKeepsTheWrite (phpunit)
 - **GIVEN** a writer that stored two records and a sharing service that throws
 - **WHEN** it calls `reconcileAfterCreate()`
 - **THEN** the answer SHALL be `{status: failed, refused: 2}` and no exception SHALL reach the writer
@@ -165,6 +171,7 @@ SHALL answer true only for a member of the staff group or an administrator, and 
 a person as a reviewer SHALL ask it first and refuse with a sentence that names the group.
 
 #### Scenario: A supervisor outside the staff group
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testOnlyStaffAndAdministratorsCanBeNamedAsReaders (phpunit)
 - **GIVEN** a member of `dossiq-coordinators` who is no member of `dossiq-medewerkers` and no administrator
 - **WHEN** `isAdmittedReader` is asked about them
 - **THEN** the answer SHALL be false
@@ -193,6 +200,7 @@ finish. Its `status` SHALL be `incomplete`, never `reconciled`, when a case is i
 case type in `unfinished`.
 
 #### Scenario: A non-administrator
+@e2e exclude covered by tests/Unit/Controller/CaseReviewerAccessControllerTest.php::testANonAdminIsRefusedAndNothingRuns (phpunit)
 - **WHEN** a coordinator who is no administrator posts to the route
 - **THEN** the answer SHALL be 403 and nothing SHALL be reconciled
 
@@ -236,26 +244,31 @@ output and as an error in the log, with the counts, up to twenty case ids and th
 REQ-CRA-004.
 
 #### Scenario: A review made by an earlier upgrade
+@e2e exclude covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testTheRegisteredStepGivesAnExistingReviewItsGrantsWithNobodySignedIn (phpunit)
 - **GIVEN** a case with assignee `j.devries`, a batch of `p.bakker` and a review in that batch with no owner and no grant
 - **WHEN** the instance is upgraded with nobody signed in
 - **THEN** `j.devries` and `p.bakker` SHALL read and update the review, and the output SHALL say the counts and the service account it ran as
 - **AND** nobody SHALL be signed in afterwards, and the service account SHALL still not read the review
 
 #### Scenario: No usable service account, while an administrator exists
+@e2e exclude covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testWithoutAUsableServiceAccountTheRegisteredStepRefusesToBorrowAnAdministrator (phpunit)
 - **GIVEN** an enabled administrator `root`, and a background service account that is not chosen, disabled or not in its group
 - **WHEN** the instance is upgraded with nobody signed in
 - **THEN** no grant SHALL be written, nobody SHALL be signed in at any point, and the output SHALL be a warning that no administrator account is used instead
 
 #### Scenario: The upgrade runs twice
+@e2e exclude covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testRunningTheRegisteredStepTwiceChangesNothingTheSecondTime (phpunit)
 - **WHEN** the step runs a second time
 - **THEN** it SHALL add and revoke no grant
 
 #### Scenario: A case that could not be reconciled
+@e2e exclude covered by tests/Unit/Service/Access/CaseRecordGrantsBackfillTest.php::testACaseThatThrowsIsNamedAndTheWalkGoesOn and tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testAnUnfinishedRunIsAWarningAndAnErrorNeverASuccess (phpunit)
 - **GIVEN** a case whose reconcile throws
 - **WHEN** the step runs
 - **THEN** the other cases SHALL still be reconciled, and the output SHALL be a warning that names the case, never a success
 
 #### Scenario: The case types could not be read
+@e2e exclude covered by tests/Unit/Service/Access/CaseRecordGrantsBackfillTest.php::testACaseTypeReadThatFailsIsNotARunOverNoCases and tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php::testAWalkThatThrowsDoesNotStopTheUpgradeAndIsNotASuccess (phpunit)
 - **GIVEN** a store that fails the read of the case types
 - **WHEN** the step runs
 - **THEN** the output SHALL be a warning that the reconcile did not finish, never "0 cases reconciled", and the session SHALL be put back
@@ -319,6 +332,7 @@ OpenRegister's answer as it was. A read that throws SHALL refuse.
 - **THEN** dossiq SHALL allow it
 
 #### Scenario: A document on no guarded case
+@e2e exclude covered by tests/Unit/Service/Access/CaseDecisionAccessTest.php::testADocumentOnNoGuardedCaseHasNoOpinion (phpunit)
 - **GIVEN** a document linked to no case, or only to cases whose case type declares no reviewer access
 - **THEN** dossiq SHALL leave OpenRegister's answer unchanged
 
@@ -332,6 +346,7 @@ every such case (a member of its case type's supervising group, or an administra
 dossiq SHALL not answer, so the decision stays hidden. A read that throws SHALL leave it hidden.
 
 #### Scenario: A case-type supervisor outside the schema's groups sees the hidden decision
+@e2e exclude covered by tests/Unit/Listener/CaseDecisionAccessListenerTest.php::testASupervisorOfTheCaseSeesTheHiddenDecision (phpunit)
 - **GIVEN** `hideOthers` on, a document linked to a case whose case type names supervising group `woo-coordinators`, which the document schema does not name, and a redaction decided by `j.devries`
 - **WHEN** a member of `woo-coordinators` reads the document's detections
 - **THEN** dossiq SHALL allow it and the decision, its ground and its verdict are shown

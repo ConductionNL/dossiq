@@ -49,6 +49,7 @@ Dossiq MUST ship an on-request package `organisatie-onboarding` whose case type 
 delivery and acceptance, shows step progress, and declares its header buttons as configuration.
 
 #### Scenario: The intake is completed from the header
+@e2e exclude covered by tests/Unit/Settings/OrganisationOnboardingPackageTest.php::testIntakeAfrondenMovesTheCaseIntoSetUp (phpunit)
 
 - GIVEN a case of type `organisatie-onboarding` in status In behandeling (phase Intake)
 - WHEN the handler clicks "Intake afronden"

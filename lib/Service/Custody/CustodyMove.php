@@ -110,4 +110,37 @@ final class CustodyMove {
 			'sequence' => $sequence,
 		];
 	}//end openHolding()
+
+	/**
+	 * A move with every field the caller knows.
+	 *
+	 * @param string $caseId           The case that is moving.
+	 * @param string $organisationUnit The unit taking the case.
+	 * @param string $handler          The person on the seat, or an empty string when nobody is named.
+	 * @param string $reason           Why the case is moving.
+	 * @param string $movedBy          Who made the move.
+	 * @param string $movedAt          The moment of the move in ISO 8601, or an empty string for now.
+	 *
+	 * @return self The move.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
+	 */
+	public static function create(
+		string $caseId,
+		string $organisationUnit,
+		string $handler,
+		string $reason,
+		string $movedBy,
+		string $movedAt = '',
+	): self {
+		$move = new self();
+		$move->caseId = $caseId;
+		$move->organisationUnit = $organisationUnit;
+		$move->handler = $handler;
+		$move->reason = $reason;
+		$move->movedBy = $movedBy;
+		$move->movedAt = $movedAt;
+
+		return $move;
+	}//end create()
 }//end class

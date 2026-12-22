@@ -54,6 +54,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
@@ -319,17 +320,14 @@ class DrcControllerContractTest extends TestCase {
 			->method('update')
 			->willReturnCallback(
 				static function (
-					IRequest $request,
-					string $zgwApi,
-					string $resource,
-					string $uuid,
+					ResourceRoute $route,
 					bool $partial = false,
 					mixed ...$rest,
 				) use (&$seen, $expected): JSONResponse {
 					$seen = [
-						'zgwApi' => $zgwApi,
-						'resource' => $resource,
-						'uuid' => $uuid,
+						'zgwApi' => $route->api,
+						'resource' => $route->resource,
+						'uuid' => $route->uuid,
 						'partial' => $partial,
 					];
 					return $expected;

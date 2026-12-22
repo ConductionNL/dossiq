@@ -84,6 +84,7 @@ The simple case page's Zaakplan card SHALL carry its line about the plan as the 
 row, and no line under the title.
 
 #### Scenario: Zaakplan on a Woo case
+@e2e exclude a card declaration read; covered by tests/vitest/casePlanNoteBesideTitle.spec.js ('sits beside the title, translated', 'draws no line under the title') (vitest)
 - **GIVEN** a case with an adaptive plan, opened on the simple case page
 - **THEN** the Zaakplan title row ends with "Mijlpalen en onderdelen van deze zaak"
 - **AND** the first plan row follows the title row
@@ -149,6 +150,7 @@ which asks the meeting's date and agenda and files the meeting on this case.
 Melding Jeugdwet SHALL list it as its quick action, above the case.
 
 #### Scenario: Overleg plannen on the Oosthaven case
+@e2e exclude a header action declaration read; covered by tests/vitest/socialSideCardsBoard.spec.js ('puts "Overleg plannen" above a Melding Jeugdwet case, filing the meeting on the case') (vitest)
 - GIVEN the Melding Jeugdwet case of the Oosthaven family
 - WHEN the case page opens
 - THEN "Overleg plannen" stands above the case and opens a form for the date and agenda of a meeting on this case

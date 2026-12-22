@@ -60,6 +60,24 @@ final class RecordEntryCommand {
 	}//end __construct()
 
 	/**
+	 * The entry that records this entry's change did not happen.
+	 *
+	 * @param string $error Why the change failed.
+	 *
+	 * @return self
+	 */
+	public function notApplied(string $error): self {
+		return new self(
+			register: $this->register,
+			schema: $this->schema,
+			objectUuid: $this->objectUuid,
+			event: $this->event.'-not-applied',
+			payload: $this->payload + ['error' => $error],
+			tag: $this->tag,
+		);
+	}//end notApplied()
+
+	/**
 	 * The deletion of the record this entry describes, in its register and schema.
 	 *
 	 * @return ObjectDeletion

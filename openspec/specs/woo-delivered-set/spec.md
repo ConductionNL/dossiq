@@ -111,6 +111,7 @@ separately. It SHALL NOT render a view that looks like a comparison.
 - **THEN** the original SHALL be on one side and the redacted rendition on the other, on the same page number
 
 #### Scenario: Without filinq the action says so
+@e2e exclude covered by tests/vitest/documentCompare.spec.js ('testWithoutTheViewerItSaysSo') (vitest)
 - **GIVEN** filinq is not installed
 - **WHEN** the officer opens Compare
 - **THEN** the dialog SHALL say the compare view needs filinq and SHALL offer the two files as separate links

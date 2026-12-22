@@ -189,9 +189,11 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			$letter['subject'],
 			$letter['body'],
 			$letter['typeCode'],
-			$attachmentContent,
-			$letter['category'],
-			$letter['caseId']
+			[
+				'attachment' => $attachmentContent,
+				'category' => $letter['category'],
+				'caseRef' => $letter['caseId'],
+			]
 		);
 	}//end sendThroughAdapter()
 

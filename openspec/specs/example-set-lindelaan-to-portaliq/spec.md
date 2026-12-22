@@ -12,5 +12,6 @@ at one; that case and its contact moments, documents, tasks, advice and term SHA
 keep the Woo document type, described "Document bij een Woo-verzoek", a description no other dossiq seed uses.
 
 #### Scenario: the installed set
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtLindelaanIsPortaliqsTest.php::testDossiqWritesNoLindelaanCase (phpunit)
 - **GIVEN** the Zuiddrecht example set installed
 - **THEN** exactly one case is titled "Verlichting fietspad Lindelaan", with Sanne de Vries as its requester

@@ -81,7 +81,7 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 	 * @return array<string, array{0: string, 1: bool, 2: bool, 3: array<string, string>}>
 	 */
 	public static function worlds(): array {
-		$config = ['register' => 'dossiq', 'case_schema' => 'case'];
+		$config = ['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'casetype'];
 
 		return [
 			'silence, every outcome' => ['silence', true, true, $config],
@@ -89,6 +89,8 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 			'silence without a store' => ['silence', true, false, $config],
 			'silence without a register' => ['silence', true, true, ['case_schema' => 'case']],
 			'silence without a case schema' => ['silence', true, true, ['register' => 'dossiq']],
+			'silence when no case type opted in' => ['silence', true, true, ['optIn' => 'none'] + $config],
+			'silence without a case type schema' => ['silence', true, true, ['register' => 'dossiq', 'case_schema' => 'case']],
 			'payment, every outcome' => ['payment', true, true, $config],
 			'payment without the money app' => ['payment', false, true, $config],
 			'payment without a store' => ['payment', true, false, $config],
@@ -123,7 +125,7 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 					return null;
 				}
 
-				return $this->store();
+				return $this->store(optIn: (($config['optIn'] ?? '') !== 'none'));
 			}
 		);
 
@@ -233,17 +235,28 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 	/**
 	 * A store that records every call and refuses to patch c-boom.
 	 *
+	 * The case type schema answers two case types; `ct-silent` opted in to
+	 * auto-close unless `$optIn` is false, `ct-plain` never did.
+	 *
+	 * @param bool $optIn Whether a case type opted in.
+	 *
 	 * @return object
 	 */
-	private function store(): object {
-		return new class ($this, self::cases()) {
+	private function store(bool $optIn = true): object {
+		$types = [
+			['id' => 'ct-silent', 'autoCloseOnSilence' => $optIn],
+			['id' => 'ct-plain', 'autoCloseOnSilence' => 'true'],
+		];
+
+		return new class ($this, self::cases(), $types) {
 			/**
 			 * Constructor.
 			 *
 			 * @param OpenCaseSweepJobsGoldenTest      $test  The test keeping the log.
 			 * @param list<array<string, mixed>>       $cases The open cases.
+			 * @param list<array<string, mixed>>       $types The case types.
 			 */
-			public function __construct(private readonly OpenCaseSweepJobsGoldenTest $test, private readonly array $cases) {
+			public function __construct(private readonly OpenCaseSweepJobsGoldenTest $test, private readonly array $cases, private readonly array $types) {
 			}
 
 			/**
@@ -257,6 +270,10 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 			 */
 			public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
 				$this->test->log[] = ['searchObjectsBySlug' => [$register, $schema, $filters]];
+				if ($schema === 'casetype') {
+					return $this->types;
+				}
+
 				return $this->cases;
 			}
 

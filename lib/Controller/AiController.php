@@ -271,13 +271,15 @@ class AiController extends Controller {
 	 */
 	private function recordedAction(SuggestionActionReport $report, string $caseId, IUser $user): array {
 		return $this->auditService->recordUserAction(
-			caseId: $caseId,
-			type: (string)$this->request->getParam('type', ''),
-			userAction: (string)$this->request->getParam('userAction', ''),
-			suggestion: $report->suggestion(),
-			actualValue: $report->actualValue(),
-			reason: $report->reason(),
-			userId: $user->getUID(),
+			action: [
+				'caseId' => $caseId,
+				'type' => (string)$this->request->getParam('type', ''),
+				'userAction' => (string)$this->request->getParam('userAction', ''),
+				'suggestion' => $report->suggestion(),
+				'actualValue' => $report->actualValue(),
+				'reason' => $report->reason(),
+				'userId' => $user->getUID(),
+			],
 			context: $report->context(),
 		);
 	}//end recordedAction()

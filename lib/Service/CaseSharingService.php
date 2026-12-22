@@ -298,14 +298,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array The stored share plus the link, or an error array.
 	 */
 	private function recordTokenShare(array $share): array {
-		$stored = $this->linkShares->store(
-			caseId: $share['caseId'],
-			label: $share['label'],
-			createdBy: $share['createdBy'],
-			link: $share['link'],
-			documents: $share['documents'],
-			extra: $share['extra']
-		);
+		$stored = $this->linkShares->store(record: $share);
 
 		if (isset($stored['error']) === true) {
 			return $this->withdrawUnrecorded(share: $share, stored: $stored);

@@ -30,6 +30,7 @@ would return 500 on every route in this app rather than only the store's.
 - **AND** it MUST NOT extend any class from the `OCA\OpenRegister` namespace
 
 #### Scenario: No app-local discovery
+@e2e exclude covered by tests/Unit/Architecture/NoAppLocalPlumbingTest.php::testNoFileFetchesTheObjectsApiOverHttp (phpunit)
 
 - **GIVEN** dossiq's `lib/` tree
 - **THEN** no file MUST both name the OpenRegister objects-API path and use an
@@ -82,6 +83,7 @@ accepting data.
 - **AND** the result MUST report that component as installed
 
 #### Scenario: A record component is refused
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testARecordComponentIsRefusedAndNothingIsWritten (phpunit)
 
 - **GIVEN** a marketplace item carrying one `case` component
 - **WHEN** it is installed
@@ -137,6 +139,7 @@ against, which is an administrative act even though browsing is not.
 - **THEN** the response status MUST be 401
 
 #### Scenario: Install is admin-guarded
+@e2e exclude covered by tests/Unit/Controller/StoreControllerTest.php::testInstallIsAdminGuarded (phpunit)
 
 - **GIVEN** `StoreController::install()`
 - **THEN** it MUST declare an administrator authorization attribute

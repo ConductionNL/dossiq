@@ -13,6 +13,7 @@ Defines the canonical OpenRegister object-store API contract for all dossiq Pini
 All call sites that load a list of OR objects of a registered type MUST use `objectStore.fetchCollection(type, params)` with filter parameters in the `_filters[field]=value` query-key shape (not a `filters: {}` object).
 
 #### Scenario: Store action loads objects with filter parameters
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls no phantom fetch, get, create, update, delete or upload method (vitest)
 
 - **GIVEN** a Pinia store action that needs to load a list of OR objects of a registered type
 - **WHEN** the action invokes `objectStore` to fetch the collection
@@ -21,6 +22,7 @@ All call sites that load a list of OR objects of a registered type MUST use `obj
 - **AND** the action MUST NOT call `objectStore.fetch()`, `objectStore.getCollection()`, or phantom fetch methods
 
 #### Scenario: Multiple filters applied in a single query
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::never wraps collection filters in a filters: {} object (vitest)
 
 - **GIVEN** a store action that needs to filter by multiple fields (e.g., case ID and status)
 - **WHEN** the action calls `objectStore.fetchCollection()`
@@ -34,6 +36,7 @@ All call sites that load a list of OR objects of a registered type MUST use `obj
 All call sites that load one OR object by its UUID MUST use `objectStore.fetchObject(type, id)`.
 
 #### Scenario: Store action loads a single object by UUID
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls only canonical methods on the object store (vitest)
 
 - **GIVEN** a Pinia store action that needs to load one OR object by its UUID
 - **WHEN** the action invokes `objectStore` to fetch the object
@@ -54,6 +57,7 @@ All call sites that load one OR object by its UUID MUST use `objectStore.fetchOb
 All call sites that create or update an OR object MUST use `objectStore.saveObject(type, data)` with `data.id` set for updates. Phantom `create(type, data)` and `update(type, id, data)` methods MUST NOT be used.
 
 #### Scenario: Store action creates a new OR object
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls no phantom fetch, get, create, update, delete or upload method (vitest)
 
 - **GIVEN** a Pinia store action that creates a new OR object
 - **WHEN** the action invokes `objectStore` to save the object
@@ -62,6 +66,7 @@ All call sites that create or update an OR object MUST use `objectStore.saveObje
 - **AND** the action MUST NOT call `objectStore.create(type, data)` or phantom create methods
 
 #### Scenario: Store action updates an existing OR object
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls no phantom fetch, get, create, update, delete or upload method (vitest)
 
 - **GIVEN** a Pinia store action that updates an existing OR object identified by UUID
 - **WHEN** the action invokes `objectStore` to save the object
@@ -84,6 +89,7 @@ All call sites that create or update an OR object MUST use `objectStore.saveObje
 All call sites that delete an OR object MUST use `objectStore.deleteObject(type, id)`. Phantom `delete(type, id)` method calls (without the Object suffix) MUST NOT be used.
 
 #### Scenario: Store action deletes an OR object
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls no phantom fetch, get, create, update, delete or upload method (vitest)
 
 - **GIVEN** a Pinia store action that deletes an OR object
 - **WHEN** the action invokes `objectStore` to delete the object
@@ -105,6 +111,7 @@ All call sites that delete an OR object MUST use `objectStore.deleteObject(type,
 All call sites that upload a file attached to an OR object MUST use `objectStore.uploadFiles(type, objectId, formData)`. The file MUST be wrapped in a `FormData` instance, not passed as a raw `File`.
 
 #### Scenario: Store action uploads a file to an OR object
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls only canonical methods on the object store (vitest)
 
 - **GIVEN** a Pinia store action that attaches a file to an OR object
 - **WHEN** the action invokes `objectStore` to upload the file
@@ -140,6 +147,7 @@ Dossiq carries config endpoints (`/apps/dossiq/api/settings`, `/apps/dossiq/api/
 Dossiq's bezwaar, advice, enforcement, gis, inspection, and workflow stores model app-specific business state (deadline calculation, LHS matrix, escalation rules) on top of the library's object store. Their internal OR-object CRUD calls MUST follow the canonical API, but the stores themselves MAY remain plain `defineStore`s.
 
 #### Scenario: A sub-store wraps domain logic on top of OR object CRUD
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls only canonical methods on the object store (vitest)
 
 - **GIVEN** a Pinia sub-store implementing domain logic (e.g., AWB deadline rules, LHS matrix lookup, escalation)
 - **WHEN** the store uses `useObjectStore()` internally for CRUD
@@ -148,6 +156,7 @@ Dossiq's bezwaar, advice, enforcement, gis, inspection, and workflow stores mode
 - **AND** the store's exported actions (the contract with components) MAY remain unchanged
 
 #### Scenario: Verify no phantom methods in business-logic stores
+@e2e exclude code-shape rule with no user action; covered by tests/vitest/canonicalStoreApiShape.spec.js::calls no phantom fetch, get, create, update, delete or upload method (vitest)
 
 - **GIVEN** dossiq stores like `bezwaar.js`, `advice.js`, `enforcement.js`, `inspection.js`
 - **WHEN** these stores are inspected

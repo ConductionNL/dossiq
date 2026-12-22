@@ -128,14 +128,16 @@ class PlannedItemSource implements QueueSource {
 	 */
 	private function itemOf(array $planned): QueueItem {
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'plannedItem',
-			subjectId: (string)$planned['uid'],
-			title: (string)$planned['title'],
-			priority: '',
-			dueAt: $this->dayOf(startsAt: trim((string)$planned['startsAt'])),
-			coveredFor: null,
-			route: ['name' => 'PersonalQueue']
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'plannedItem',
+				'subjectId' => (string)$planned['uid'],
+				'title' => (string)$planned['title'],
+				'priority' => '',
+				'dueAt' => $this->dayOf(startsAt: trim((string)$planned['startsAt'])),
+				'coveredFor' => null,
+				'route' => ['name' => 'PersonalQueue'],
+			]
 		);
 	}//end itemOf()
 

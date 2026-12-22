@@ -25,6 +25,7 @@ that crosses a threshold is split into named steps (guard clauses, one rule per 
 class named by what it does) instead.
 
 #### Scenario: no complexity suppression in lib
+@e2e exclude covered by tests/Unit/Architecture/NoComplexitySuppressionTest.php::testNoComplexitySuppressionInLib and tests/Unit/Architecture/NoComplexitySuppressionTest.php::testTheScanSeesASuppression (phpunit)
 - GIVEN `development`
 - WHEN `lib/` is searched for those three suppressions
 - THEN none is found

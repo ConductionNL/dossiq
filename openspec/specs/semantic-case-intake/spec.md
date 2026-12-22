@@ -188,6 +188,7 @@ case type without a list SHALL answer an empty list.
 - **THEN** the answer is 403 and nothing about the case is read
 
 #### Scenario: No list
+@e2e exclude covered by tests/Unit/Controller/CaseCompletenessControllerTest.php::testACaseTypeWithoutAListAnswersEmpty (phpunit)
 
 - **GIVEN** a case type without `completenessItems`
 - **THEN** the answer is `{ items: [] }` and the card stays hidden

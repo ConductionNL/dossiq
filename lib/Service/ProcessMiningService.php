@@ -72,14 +72,32 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	private readonly CaseStatusRecords $statusRecords;
 
 	/**
+	 * A translatable title or name as one string.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
+	 * The phase matrix and the stuck list the page leads with.
+	 *
+	 * @var PhaseSummary
+	 */
+	private readonly PhaseSummary $phases;
+
+	/**
+	 * Statuses against weeks, shaded by median dwell.
+	 *
+	 * @var DwellHeatmap
+	 */
+	private readonly DwellHeatmap $heatmap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ProcessMiningDataLoader $dataLoader The OpenRegister read path + lookup indexes.
 	 * @param ProcessMiningAnalysers $analysers The dwell, transition and throughput analysers.
 	 * @param CaseDateNormaliser $dates The one date write path.
-	 * @param LanguageMapText $text A translatable title or name as one string.
-	 * @param PhaseSummary $phases The phase matrix and the stuck list the page leads with.
-	 * @param DwellHeatmap $heatmap Statuses against weeks, shaded by median dwell.
 	 *
 	 * @return void
 	 */
@@ -87,11 +105,11 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 		private readonly ProcessMiningDataLoader $dataLoader,
 		private readonly ProcessMiningAnalysers $analysers,
 		private readonly CaseDateNormaliser $dates,
-		private readonly LanguageMapText $text = new LanguageMapText(),
-		private readonly PhaseSummary $phases = new PhaseSummary(),
-		private readonly DwellHeatmap $heatmap = new DwellHeatmap(),
 	) {
 		$this->statusRecords = new CaseStatusRecords(dates: $this->dates);
+		$this->text = new LanguageMapText();
+		$this->phases = new PhaseSummary();
+		$this->heatmap = new DwellHeatmap();
 	}//end __construct()
 
 	/**

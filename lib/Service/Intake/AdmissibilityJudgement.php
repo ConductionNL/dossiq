@@ -404,7 +404,8 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 
 		$told = $this->tellApplicant(judgement: $judgement);
 
-		return $this->closedAnswer(record: $record, closed: $closed, told: $told, moment: $declaration['moment']);
+		$outcome = ['closed' => $closed, 'told' => $told, 'moment' => $declaration['moment']];
+		return $this->closedAnswer(record: $record, outcome: $outcome);
 	}//end closeInadmissible()
 
 	/**
@@ -414,22 +415,22 @@ class AdmissibilityJudgement implements AdmissibilityJudgementInterface {
 	 * surface can say "and the applicant was not told, because the case
 	 * carries no address" instead of leaving it to be discovered.
 	 *
-	 * @param array<string, mixed> $record The recorded verdict.
-	 * @param mixed                $closed What the close did.
-	 * @param array<string, mixed> $told   What happened to the message.
-	 * @param string               $moment The declared moment.
+	 * @param array<string, mixed> $record  The recorded verdict.
+	 * @param array<string, mixed> $outcome What the close did (closed), what happened to the message (told) and the declared moment (moment).
 	 *
 	 * @return array<string, mixed> The answer.
 	 */
-	private function closedAnswer(array $record, mixed $closed, array $told, string $moment): array {
+	private function closedAnswer(array $record, array $outcome): array {
+		$told = $outcome['told'];
+
 		return [
 			'verdict' => $record['verdict'],
 			'record' => $record,
 			'closed' => true,
-			'close' => $closed,
+			'close' => $outcome['closed'],
 			'applicantTold' => $told['sent'],
 			'applicantMessage' => $told,
-			'moment' => $moment,
+			'moment' => $outcome['moment'],
 		];
 	}//end closedAnswer()
 

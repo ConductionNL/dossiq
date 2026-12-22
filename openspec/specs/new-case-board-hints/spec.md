@@ -13,6 +13,7 @@ end date "From the case type's term", under Impact "How much it matters if it go
 the case matters", and no helper line under Title, Requester, Description, Assigned to and Confidentiality.
 
 #### Scenario: DqNewCase
+@e2e exclude a manifest declaration read; covered by tests/vitest/newCaseBoardHints.spec.js ('labels the confirm button Zaak aanmaken', 'opens with the board subtitle, its first sentence matching the board look (dossiq#4074)') (vitest)
 
 - **GIVEN** the Cases page in the simple structure
 - **WHEN** the handler opens New case

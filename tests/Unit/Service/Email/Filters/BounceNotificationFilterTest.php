@@ -54,9 +54,11 @@ class BounceNotificationFilterTest extends TestCase {
 			accountId: 1,
 			mailbox: 'INBOX',
 			uid: 1,
-			subject: $subject,
-			from: $from,
-			headers: $headers,
+			fields: [
+				'subject' => $subject,
+				'from' => $from,
+				'headers' => $headers,
+			],
 		);
 	}//end message()
 

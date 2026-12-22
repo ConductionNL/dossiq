@@ -65,6 +65,7 @@ Dossiq MUST add an optional `intakeFormRef` string property to the `caseType` sc
 - **AND** the service SHALL have written no `startDate` of its own
 
 #### Scenario: Unbound form submission is inert
+@e2e exclude covered by tests/Unit/Service/FormsIntakeServiceTest.php::testAnUnboundFormOpensNothing (phpunit)
 
 - **WHEN** a form whose hash matches no `intakeFormRef` receives a submission
 - **THEN** no case SHALL be created and no error SHALL be logged above info level

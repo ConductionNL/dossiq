@@ -39,12 +39,14 @@ The `kvk` example set SHALL date its cases so that the open cases with a deadlin
 HR-2026-0349, 0409, 0412, 0380, 0399 and 0410, ordered by deadline, with 0349 22 days late.
 
 #### Scenario: Ruud reads Termijnen in gevaar
+@e2e exclude a seed-data property read; covered by tests/vitest/kvkDeadlinesAtRisk.spec.js ('lists the six cases of board kvk/LpTeamLead, by deadline', 'has HR-2026-0349 22 days late') (vitest)
 - GIVEN the kvk set is installed today
 - WHEN Ruud Hofstede opens his team page
 - THEN "Termijnen in gevaar" lists HR-2026-0349, 0409, 0412, 0380, 0399 and 0410
 - AND HR-2026-0349 reads 22 dagen te laat
 
 #### Scenario: Sanne's deadlines this week
+@e2e exclude a seed-data property read; covered by tests/vitest/kvkDeadlinesAtRisk.spec.js ('gives Sanne two deadlines this week', 'has HR-2026-0412 due today through its anchored term (datumIngang plus seven days)') (vitest)
 - GIVEN the kvk set is installed today
 - WHEN Sanne Verhoeven opens her view "Termijn deze week"
 - THEN it holds HR-2026-0412 (today) and HR-2026-0380 (in 3 days)
@@ -88,6 +90,7 @@ kvk/LpTeamLead draws them: Yusuf Demir 9, Sanne Verhoeven 7, Iris Brouwer 6, Pet
 Lotte de Graaf 3, Noor El Idrissi 2, Thomas Akkerman 2, and 4 without an assignee.
 
 #### Scenario: Ruud opens his start page team caseload
+@e2e exclude covered by tests/Unit/Settings/KvkTeamCaseloadTest.php::testTheOpenCasesAreSpreadAsOnTheBoard (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Ruud Hofstede opens the team lead's start page
@@ -134,6 +137,7 @@ the place, or print another line instead, the location SHALL carry that line.
 - AND the last one is titled "Rooster balie zaterdag 5 december"
 
 #### Scenario: Sanne's work instruction session
+@e2e exclude covered by tests/Unit/Settings/KvkAgendaAndCompanyCasesTest.php::testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine (phpunit)
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne's appointment "Werkinstructie UBO-opgave 2.3" is read
@@ -195,6 +199,7 @@ kvkCompany row as requester, `initiatorType` company, `initiatorDisplayName` the
 `initiatorSourceId` its KVK number.
 
 #### Scenario: the teamleider reads the cases at risk
+@e2e exclude a seed-data property read; covered by tests/vitest/kvkDeadlinesAtRisk.spec.js ('lists the six cases of board kvk/LpTeamLead, by deadline', 'names a company and its KVK number on every case at risk (board column Onderneming, KVK-nummer)') (vitest)
 - GIVEN the kvk example set is installed
 - WHEN ruud.hofstede opens Mijn team
 - THEN "Termijnen in gevaar" shows for HR-2026-0412 Bakkerij De Gouden Korst, 90412736

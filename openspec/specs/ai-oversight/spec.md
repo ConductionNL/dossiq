@@ -27,6 +27,7 @@ On the AI oversight tab the side column SHALL show the assistant in a card title
 The AI oversight tab SHALL list hermiq's records about the case and SHALL offer their download only to members of the ai-oversight group, with a line saying so. It SHALL offer no Add.
 
 #### Scenario: an oversight member on the AI oversight tab
+@e2e exclude covered by tests/vitest/aiActivityRowsAndDownload.spec.js::reads the records about this case from hermiq + downloads the records for the AI oversight role only (vitest)
 
 - **GIVEN** a member of ai-oversight who may open the case
 - **WHEN** they open the AI oversight tab

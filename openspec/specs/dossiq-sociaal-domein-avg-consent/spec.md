@@ -144,6 +144,7 @@ SHALL return nothing else: no content, no status, no dates and no case
 number. The content of the other domain's case SHALL stay unreadable.
 
 #### Scenario: A consulent learns that a household is known elsewhere
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testAConsulentLearnsAHouseholdIsKnownElsewhere and ::testNothingLeaksThroughTheProjection (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a person with an open Jeugdwet case and a Wmo consulent looking them up
@@ -167,6 +168,7 @@ to `sociaalDomeinAuditLog` in the same act as the answer. The log SHALL
 answer what was looked up about a person.
 
 #### Scenario: No ground, no answer
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testALookupWithNoGroundIsRefusedBeforeAnythingIsRead (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a consulent who has chosen no ground
@@ -229,6 +231,7 @@ receiving organisation may read, and for how long. The share created by the
 hand-off SHALL carry that scope. A share SHALL NOT be created without one.
 
 #### Scenario: The partner sees only what the consent names
+@e2e exclude covered by tests/Unit/Service/PartnerShareScopeTest.php::testTheShareCarriesTheScopeTheConsentNames and ::testNoShareIsWrittenWithoutAConsent (phpunit)
 @e2e tests/e2e/custody-and-handover-of-a-case.spec.ts
 
 - **GIVEN** a consent granting the receiver the care plan and not the medical history
@@ -248,6 +251,7 @@ When the household endpoint refuses a reader, the household card SHALL show
 the refusal's sentence in the reader's language, not a load error.
 
 #### Scenario: Pieter outside the sensitive group
+@e2e exclude covered by tests/Unit/Controller/Support/HouseholdReaderGateTest.php::testAReaderWithoutSensitiveAccessIsRefusedBeforeTheCaseIsRead (phpunit) + tests/vitest/householdRefusalDutch.spec.js::has Dutch for the sentence the controller answers (vitest)
 - GIVEN a social domain case and a reader outside `dossiq-sensitive`
 - WHEN the Overview shows "Andere zaken van dit huishouden"
 - THEN it reads "Alleen wie met de bijzondere persoonsgegevens van deze zaak werkt, ziet het huishouden."

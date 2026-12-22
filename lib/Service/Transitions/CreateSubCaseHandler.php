@@ -65,7 +65,9 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
-			return $this->created(actionConfig: $actionConfig, case: $case, transitionContext: $transitionContext);
+			$titled = ['title' => ($actionConfig['title'] ?? sprintf('Deelzaak na %s', $transitionContext['transitionLabel'] ?? ''))] + $actionConfig;
+
+			return $this->created(actionConfig: $titled, case: $case);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CreateSubCaseHandler failed',
@@ -85,11 +87,10 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 	 *
 	 * @param array<string, mixed> $actionConfig      Action configuration.
 	 * @param array<string, mixed> $case              The parent case.
-	 * @param array<string, mixed> $transitionContext Transition context.
 	 *
 	 * @return ActionResult
 	 */
-	private function created(array $actionConfig, array $case, array $transitionContext): ActionResult {
+	private function created(array $actionConfig, array $case): ActionResult {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return new ActionResult(succeeded: false, error: 'storage_unavailable');
@@ -100,7 +101,7 @@ class CreateSubCaseHandler implements ActionHandlerInterface, CreateSubCaseHandl
 			return new ActionResult(succeeded: false, error: 'case_schema_not_configured');
 		}
 
-		$subCase = ['title' => (string)($actionConfig['title'] ?? sprintf('Deelzaak na %s', $transitionContext['transitionLabel'] ?? ''))]
+		$subCase = ['title' => (string)$actionConfig['title']]
 			+ $this->subCaseRecord(actionConfig: $actionConfig, case: $case);
 		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $target[0], schema: $target[1]));
 		$created = $objectService->saveObject(object: $subCase, options: $options);

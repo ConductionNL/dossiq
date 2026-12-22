@@ -68,6 +68,7 @@ require `OCA\Dossiq\Lifecycle\TermNotExceededGuard` (the generic term guard, `on
 - AND the bezwaar MUST remain in state `"Ontvangen"`
 
 #### Scenario: Hearing-skip requires the hearing right to be waived
+@e2e exclude covered by tests/Unit/Lifecycle/BezwaarLifecycleTest.php::testHearingSkipGuardBlocksWhenNotWaived (phpunit)
 
 - GIVEN a bezwaar in state `"In behandeling"` with `hearingWaived: false`
 - WHEN a save attempts the `hoorzitting_overslaan` transition

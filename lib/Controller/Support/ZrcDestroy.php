@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
@@ -125,10 +126,7 @@ class ZrcDestroy {
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
 		$response = $this->zgwService->resources()->destroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			new ResourceRoute(request: $this->request, api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			null,
 			$caseClosed,
 			$hasGeforceerd

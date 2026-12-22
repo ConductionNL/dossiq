@@ -66,6 +66,7 @@ When decidiq is unavailable the request SHALL fail closed — the run does not p
 - **AND** the run suspends
 
 #### Scenario: The concluded decision resumes the waiting run
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testAConcludedDecisionResumesTheRunThatAskedForIt (phpunit)
 - **WHEN** decidiq concludes the decision the run is waiting for
 - **THEN** the run resumes at the step that asked
 - **AND** the outcome is available to the steps after it, so the flow can route on it
@@ -309,6 +310,7 @@ The system SHALL NOT raise a second decision on a re-entry, and SHALL NOT
 restamp when the decision was asked.
 
 #### Scenario: A heartbeat delivers a conclusion whose announcement never arrived
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAHeartbeatDeliversAnAnswerWhoseSignalNeverArrived (phpunit)
 
 - **GIVEN** a run suspended on a decision that decidiq has since concluded, whose conclusion never reached the run
 - **WHEN** the heartbeat wakes the run and no signal is in hand
@@ -321,6 +323,7 @@ restamp when the decision was asked.
 - **THEN** the run suspends again on the same ref, no second decision is raised, and the asked-at time is unchanged
 
 #### Scenario: A withdrawn decision fails the step
+@e2e exclude covered by tests/Unit/Flow/AskPersonExchangeTest.php::testAWithdrawnTaskFailsTheStep (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq reports as withdrawn
 - **WHEN** the run next re-enters the step
@@ -350,6 +353,7 @@ holds ONE signal slot, so a flow with two decisions would otherwise have the
 second read the answer given to the first.
 
 #### Scenario: A signal cannot answer for an open decision
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq has not concluded
 - **WHEN** a signal carrying a decision reaches the run

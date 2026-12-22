@@ -17,6 +17,7 @@ dossiq writes no MCP tool code of its own. Per ADR-063 OpenRegister is the singl
 Dossiq MUST declare `x-openregister-mcp` with `enabled: true` on exactly these 12 schemas and on no others: `case`, `caseType`, `statusType`, `statusRecord`, `decision`, `result`, `resultType`, `document`, `caseDocument`, `objectionProceeding`, `deadlineInstance`, `complaint`. (Amended 10 Oct 2026 at build: the draft named `task`, `bezwaar` and `termijnInstance`; `bezwaar` and `termijnInstance` were renamed to `objectionProceeding` and `deadlineInstance` by #849, and the case task moved onto OpenRegister's engine `Task`, which is not a register object and so cannot carry the dialect.) Every other schema owned by Dossiq MUST remain at the dialect default (absent / OFF). The block MUST live inside the schema's `configuration` object, which is where `SchemaDerivedToolProvider::mcpAnnotation()` reads it.
 
 #### Scenario: Only the curated schemas are enabled
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testExactlyTheCuratedSchemasOptIn (phpunit)
 
 - **WHEN** the Dossiq registers are imported into OpenRegister
 - **THEN** exactly 12 Dossiq schemas SHALL carry `configuration["x-openregister-mcp"]["enabled"] === true`
@@ -58,6 +59,7 @@ Each `search.filters` entry MUST name a property that exists on that schema, bec
 - **AND** no `mcp-unknown-filter` / `mcp-filters-not-search` error SHALL be raised
 
 #### Scenario: No identifying property is a filter
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testTheDeclaredSearchFiltersAreExactlyTheSpecifiedSet (phpunit)
 
 - **WHEN** the `case` search filter list is inspected
 - **THEN** it SHALL NOT contain `initiatorSourceId`, `initiatorDisplayName`, `initiatorType`, or `requester`

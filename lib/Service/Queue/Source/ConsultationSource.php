@@ -210,13 +210,15 @@ class ConsultationSource extends RegisterBackedSource {
 	 */
 	private function adviceItemOf(array $row, string $id): QueueItem {
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'task',
-			subjectId: $id,
-			title: (string)$this->textOr(value: (string)($row['title'] ?? ''), fallback: $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $this->textOr(value: (string)($row['dueDate'] ?? ''), fallback: null),
-			route: ['name' => 'TaskDetail', 'params' => ['id' => $id]]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'task',
+				'subjectId' => $id,
+				'title' => (string)$this->textOr(value: (string)($row['title'] ?? ''), fallback: $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->textOr(value: (string)($row['dueDate'] ?? ''), fallback: null),
+				'route' => ['name' => 'TaskDetail', 'params' => ['id' => $id]],
+			]
 		);
 	}//end adviceItemOf()
 
@@ -255,14 +257,16 @@ class ConsultationSource extends RegisterBackedSource {
 		$route = $this->waitingRows()->routeOf(case: $case, caseRoute: ['name' => 'CaseDetail', 'params' => ['id' => $case]]);
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'consultation',
-			subjectId: $id,
-			title: (string)($row['subject'] ?? $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $this->dateOf(row: $row, key: 'latestResponseDate'),
-			coveredFor: null,
-			route: $route
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'consultation',
+				'subjectId' => $id,
+				'title' => (string)($row['subject'] ?? $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->dateOf(row: $row, key: 'latestResponseDate'),
+				'coveredFor' => null,
+				'route' => $route,
+			]
 		);
 	}//end itemOf()
 }//end class

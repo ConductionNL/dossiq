@@ -249,15 +249,17 @@ class MyOpenWorkWidget implements IButtonWidget, IIconWidget, IReloadableWidget,
 		}
 
 		return new QueueItem(
-			source: (string)($item['source'] ?? ''),
-			subjectType: (string)$item['subjectType'],
-			subjectId: (string)$item['subjectId'],
-			title: (string)($item['title'] ?? ''),
-			priority: (string)($item['priority'] ?? ''),
-			dueAt: $dueAt,
-			coveredFor: $coveredFor,
-			route: (array)($item['route'] ?? []),
-			waiting: (array)($item['waiting'] ?? []),
+			fields: [
+				'source' => (string)($item['source'] ?? ''),
+				'subjectType' => (string)$item['subjectType'],
+				'subjectId' => (string)$item['subjectId'],
+				'title' => (string)($item['title'] ?? ''),
+				'priority' => (string)($item['priority'] ?? ''),
+				'dueAt' => $dueAt,
+				'coveredFor' => $coveredFor,
+				'route' => (array)($item['route'] ?? []),
+				'waiting' => (array)($item['waiting'] ?? []),
+			]
 		);
 	}//end queueItem()
 

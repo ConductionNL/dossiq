@@ -108,6 +108,7 @@ The panel check MUST answer unverifiable, never independent, when no object stor
 The panel check of REQ-BAC-2 MUST run on every single-object save that moves an advice request into `in-deliberation`, not only on `transitionAdviceStatus()`. That includes a lifecycle action on the advice request page and a direct OpenRegister API write. It also includes a single-object create of an advice request whose status is `in-deliberation`. The check MUST also run again when a save keeps the status at `in-deliberation` but changes the panel or the objection. The objection is `bezwaar`, or the legacy `objectionProceeding` when `bezwaar` is empty, so the objection backfill does not count as a change. The check MUST read the panel and the objection from the request as it will be saved. A request without an objection MUST count as unverifiable, never as independent. So MUST a request whose contested decision cannot be established: no objection record for the case, an objection without a `contestedDecision`, a `contestedDecision` that does not resolve, or a contested decision that has no recorded author. Every non-empty value of the decision's `decidedBy`, `@self.owner`, `createdBy` and `steller` is a recorded author. A panel member who is any recorded author MUST make the panel not independent. Authors and panel members MUST be compared with surrounding whitespace removed, Unicode spaces such as the non-breaking space included. A panel entry that is not a UID, such as a list or an object, MUST make the panel refused rather than be skipped. An empty or blank value, such as the owner an import without a session user leaves, is not an author, and a blank panel member is not a member. A panel with no member left after that MUST be refused as having no panel. Saves that fire no `ObjectUpdatingEvent` or `ObjectCreatingEvent` (bulk save, import, flow writes) are outside this requirement. The check MUST run before OpenRegister saves the write. A refused check MUST stop the write. An updated request MUST keep its old values, and a created request MUST NOT be saved. The refusal MUST reach the caller as the write's error. The trail entry of the refusal MUST be written before the write is stopped, exactly as `transitionAdviceStatus()` writes it. On a refused create no record exists to carry it, so the full entry MUST go to the error log. A check that fails with an unexpected error MUST stop the write too. A save that leaves the status, the panel and the objection of a request in deliberation as they were MUST NOT run the check, and neither may a move anywhere else than `in-deliberation`. A create in any other status MUST NOT run the check.
 
 #### Scenario: a lifecycle action starts deliberation with a conflicted panel
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testAConflictedPanelDoesNotStartDeliberating (phpunit)
 - **GIVEN** an advice request in `assigned` with panel `["a.bakker", "p.janssen"]`
 - **AND** `p.janssen` decided the contested primair besluit
 - **WHEN** a handler moves the request to `in-deliberation` with the page's lifecycle action
@@ -137,6 +138,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** OpenRegister refuses the write with "Panel must be set before deliberation can start"
 
 #### Scenario: the check fails with an unexpected error
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testACheckThatFailsRefusesTheWrite (phpunit)
 - **GIVEN** an advice request in `assigned` with a panel
 - **AND** the panel check throws an unexpected error
 - **WHEN** a handler moves the request to `in-deliberation`
@@ -144,6 +146,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** the request stays in `assigned`
 
 #### Scenario: other writes are not checked
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testOnlyAMoveIntoDeliberationIsChecked and ::testTheBackfillAndOtherEditsDuringDeliberationAreNotChecked (phpunit)
 - **GIVEN** an advice request already in `in-deliberation`
 - **WHEN** a handler edits its advice text
 - **THEN** the panel check does not run and the write is saved
@@ -157,6 +160,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** the `independence-check-failed` entry naming `p.janssen` is logged in full
 
 #### Scenario: a client creates an advice request in deliberation when independence cannot be verified
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testCreatingIntoDeliberationWithAnUnverifiablePanelIsRefused (phpunit)
 - **GIVEN** a contested primair besluit that cannot be read
 - **WHEN** a client creates an advice request with `status: in-deliberation` and a panel
 - **THEN** OpenRegister refuses the create
@@ -177,6 +181,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** a blank panel member is not matched against the missing author
 
 #### Scenario: every recorded author of the contested decision is a conflict
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testEveryRecordedAuthorIsAConflict (phpunit)
 - **GIVEN** a contested primair besluit whose `decidedBy` is `e.visser` and whose owner is `p.janssen`
 - **WHEN** the panel check runs for a panel with `p.janssen`
 - **THEN** the verdict names `p.janssen` as the conflicting member
@@ -185,6 +190,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the panel is independent
 
 #### Scenario: an empty owner is not an author
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testEveryRecordedAuthorIsAConflict (phpunit)
 - **GIVEN** a contested primair besluit whose `decidedBy` is `e.visser` and whose owner is empty
 - **WHEN** the panel check runs for a panel with a blank member
 - **THEN** the blank member is not matched and the panel is independent
@@ -206,16 +212,19 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** no advice request is saved
 
 #### Scenario: a case without an objection record is unverifiable
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testAnUnestablishedContestedDecisionRefusesThePanel (phpunit)
 - **GIVEN** an advice request whose objection's case has no objection record
 - **WHEN** the panel check runs
 - **THEN** the verdict is unverifiable, with no conflicting member
 
 #### Scenario: an objection without a contested decision is unverifiable
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testAnUnestablishedContestedDecisionRefusesThePanel (phpunit)
 - **GIVEN** an objection record without a `contestedDecision`
 - **WHEN** the panel check runs for an advice request on it
 - **THEN** the verdict is unverifiable, with no conflicting member
 
 #### Scenario: a contested decision that does not resolve is unverifiable
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testAnUnestablishedContestedDecisionRefusesThePanel (phpunit)
 - **GIVEN** an objection whose `contestedDecision` names no stored decision
 - **WHEN** the panel check runs for an advice request on it
 - **THEN** the verdict is unverifiable, with no conflicting member
@@ -229,6 +238,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** no advice request is saved
 
 #### Scenario: a create in another status is not checked
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testCreatingInAnotherStatusOrWithAnIndependentPanelIsSaved (phpunit)
 - **GIVEN** a panel member who decided the contested primair besluit
 - **WHEN** a client creates an advice request in `assigned` with that member on the panel
 - **THEN** the panel check does not run and the request is saved
@@ -288,11 +298,13 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 `POST /api/bezwaar/advice-requests/{id}/transition` with body `{"status": "<target>"}` and any advice fields MUST run `transitionAdviceStatus()` and answer the updated advice request as OpenRegister serialises an object, `@self` included. Only a member of the `bezwaarcommissie` group or an administrator MAY call it. The case's handlers MUST NOT, because Awb art. 7:13 keeps the advisory committee independent of the officials who handled the case. An unauthenticated call MUST get 401, and a refused caller 403 before anything is read or written. A target the lifecycle does not allow, or missing advice fields, MUST get 400 with the reason. A request that does not exist MUST get 404.
 
 #### Scenario: the committee issues the advice through the endpoint
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACommitteeMemberIssuesTheAdvice (phpunit)
 - **GIVEN** an advice request in `in-deliberation` and a member of `bezwaarcommissie`
 - **WHEN** the member posts `{"status": "advice-issued", "conclusion": "gegrond", "recommendation": "herroepen"}`
 - **THEN** the response is 200 with the updated advice request, `@self` included
 
 #### Scenario: a case handler cannot issue the advice
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACaseHandlerOutsideTheCommitteeIsRefused (phpunit)
 - **GIVEN** a handler of the bezwaar case who is not in `bezwaarcommissie`
 - **WHEN** the handler posts a transition
 - **THEN** the response is 403 and the advice request is unchanged
@@ -314,11 +326,13 @@ A single-object save MUST NOT move an advice request into `advice-issued` or `in
 - **AND** the request stays in `assigned`
 
 #### Scenario: a create skips deliberation
+@e2e exclude covered by tests/Unit/Listener/DeliberationStartGuardTest.php::testACreateThatSkipsDeliberationIsRefused (phpunit)
 - **WHEN** a client creates an advice request with `status: advice-issued` or `status: inadmissible`
 - **THEN** OpenRegister refuses the create
 - **AND** no advice request is saved
 
 #### Scenario: the committee issues its advice after deliberation
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testACommitteeMemberIssuesTheAdvice (phpunit)
 - **GIVEN** an advice request in `in-deliberation` with the required advice fields
 - **WHEN** `transitionAdviceStatus()` moves it to `advice-issued`
 - **THEN** the write is saved

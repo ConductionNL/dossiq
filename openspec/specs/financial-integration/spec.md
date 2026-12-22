@@ -40,12 +40,14 @@ MUST be configurable via the dossiq admin settings UI.
 - **AND** a burger notification SHALL be triggered
 
 #### Scenario: Unknown referentie is rejected
+@e2e exclude covered by tests/Unit/Controller/PayoutCallbackGoldenTest.php::testCallbackAcrossWorlds and tests/Unit/Service/Money/PayoutServiceTest.php::testHandleCallbackRejectsUnknownReferentie (phpunit)
 
 - **GIVEN** a callback arrives with a `referentie` that matches no `DwangsomUitbetaling`
 - **WHEN** the callback is processed
 - **THEN** the system SHALL respond with HTTP 404
 
 #### Scenario: Missing or incorrect signature is rejected (existing, preserved)
+@e2e exclude covered by tests/Unit/Controller/PayoutCallbackControllerTest.php::testCallbackRejectsInvalidSignature (phpunit)
 
 - **GIVEN** the callback endpoint has a `dwangsom_callback_secret` configured
 - **WHEN** a request arrives whose `X-Procest-Signature` header does not match the HMAC-SHA256 of
@@ -53,6 +55,7 @@ MUST be configurable via the dossiq admin settings UI.
 - **THEN** the system SHALL respond with HTTP 401 and MUST NOT process the payload
 
 #### Scenario: Unconfigured secret fails closed (NEW)
+@e2e exclude covered by tests/Unit/Controller/PayoutCallbackControllerTest.php::testCallbackRejectsWhenSecretUnconfigured (phpunit)
 
 - **GIVEN** the `dwangsom_callback_secret` app config value has never been set (empty string)
 - **WHEN** any request — signed or unsigned — arrives at the payment-callback endpoint
@@ -147,6 +150,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **AND** it SHALL NOT carry an amount received
 
 #### Scenario: an unrefreshable projection is stale, not paid
+@e2e exclude covered by tests/Unit/Service/Money/CasePaymentReaderTest.php::testALeafThatThrowsIsStale and ::testAFailingAppReadIsStale (phpunit)
 
 - **GIVEN** a case whose payment state cannot be refreshed from shillinq
 - **WHEN** a handler opens it
@@ -154,6 +158,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **AND** it SHALL NOT read paid
 
 #### Scenario: a fee shillinq could not price is not a fee that is owed
+@e2e exclude covered by tests/Unit/Service/Money/CasePaymentReaderTest.php::testAFeeShillinqCouldNotPriceIsStaleNotOutstanding (phpunit)
 
 
 - **GIVEN** a case whose payment request shillinq reports as indeterminate
@@ -162,6 +167,7 @@ and the answer SHALL NOT depend on the order the requests were reported in.
 - **AND** it SHALL NOT read outstanding
 
 #### Scenario: a request this app cannot parse is not a waiver
+@e2e exclude covered by tests/Unit/Service/Money/CasePaymentStateTest.php::testAnUnparseableRequestDoesNotReadAsAWaiver (phpunit)
 
 
 - **GIVEN** a case whose only payment request cannot be parsed
@@ -232,6 +238,7 @@ that is settled.
 - **THEN** it SHALL proceed
 
 #### Scenario: an unreadable state does not open the gate
+@e2e exclude covered by tests/Unit/Service/Transitions/PaymentFirstRuleTest.php::testAnUnreadableStateDoesNotOpenTheGate (phpunit)
 
 - **GIVEN** a case type requiring payment, whose state cannot be read
 - **WHEN** a handler moves the case on

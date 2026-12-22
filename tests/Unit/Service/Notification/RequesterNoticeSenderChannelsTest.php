@@ -21,6 +21,7 @@ use OCA\Dossiq\Service\BerichtenboxService;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Term\TermNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -307,7 +308,8 @@ final class RequesterNoticeSenderChannelsTest extends TestCase {
 	public function testEmailPicksTheFirstValidAddress(): void {
 		$email = $this->createMock(TermNoticeSender::class);
 		$email->expects($this->once())->method('send')
-			->with('extension', 'inst-1', 'verzoeker@example.nl', 'case-1', 'Onderwerp', 'Tekst', 'dedupe-1', $this->anything())
+			->with($this->callback(static fn (TermNotice $n): bool => [$n->template, $n->instanceId, $n->recipient, $n->caseRef, $n->subject, $n->body, $n->dedupeKey]
+				=== ['extension', 'inst-1', 'verzoeker@example.nl', 'case-1', 'Onderwerp', 'Tekst', 'dedupe-1']))
 			->willReturn(['messageId' => 'm-1', 'sentOn' => '2026-09-01', 'duplicate' => true]);
 
 		$result = $this->sender($email, null, [], false)->send(

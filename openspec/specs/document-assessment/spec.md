@@ -145,6 +145,7 @@ server's sentence, SHALL NOT read as decided, and the outstanding list SHALL be 
 - **THEN** the dialog SHALL name that document and SHALL offer nothing to save
 
 #### Scenario: A case without documents is not decided yet
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/AssessedDecisionReadinessTest.php::testACaseWithNothingToDecideOnIsRefused (phpunit) + tests/vitest/assessmentDecisionDialog.coverage.spec.js::says no documents were gathered and offers nothing to save on a case without documents (vitest)
 - **GIVEN** a case with no document under review
 - **AND** the case does not record that its search found nothing (`documentSearchOutcome` `nothing_found` with a `documentSearchNote`)
 - **WHEN** the handler opens the dialog

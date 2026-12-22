@@ -557,6 +557,7 @@ class WorkQueueServiceTest extends TestCase {
 		$items = $this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame('2026-07-20', $items[0]['deadline'], 'A completed term is not open; the paused one decides.');
+		self::assertSame(5, $items[0]['daysUntilDeadline'], 'The days until the deadline are counted to the paused term, not to the case field.');
 	}//end testComputeQueueReadsAPausedTerm()
 
 	/**

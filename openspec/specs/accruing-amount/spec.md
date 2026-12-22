@@ -15,6 +15,7 @@ A daily-accruing amount (the Awb 4:17 penalty) is a stored OpenRegister calculat
 `penaltyPaymentCalculation` SHALL compute `currentDag`, `cumulativeAmount`, `dailyRate` and `plafondBereikt` as materialised calculations under `configuration.x-openregister-calculations`, counting whole days from `startDate` to `stoppedOn` (today while empty), accruing over `rateBands` (the Awb bands 2300/3500/4500 cents at 14 and 28 days when empty), capped at `plafondCalculated`.
 
 #### Scenario: Five days at the Awb bands
+@e2e exclude covered by tests/Unit/Settings/PenaltyPaymentCalculationSchemaTest.php::testFiveDaysAtTheAwbBandsAccrueElevenThousandFiveHundred (phpunit)
 
 - GIVEN a running penalty whose start date was five days ago, without rate bands
 - WHEN OpenRegister materialises it
