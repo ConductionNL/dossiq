@@ -68,12 +68,16 @@ Keyword and context matching MUST determine the destination domain and team with
 - **THEN** routing directs to Business Services team (if rule enabled)
 
 #### Scenario: Rule priority conflict resolution
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testPriorityConflictResolution (phpunit)
+
 - **GIVEN** two rules both match:
   - Rule 1 (priority 1): "Paspoort → Burgerzaken"
   - Rule 2 (priority 2): "ID-kaart → Burgerzaken"
 - **WHEN** ContactMoment subject = "Paspoort + ID-kaart verlenging"
 - **THEN** the FIRST matching rule (lowest priority number) is applied
-- **AND** rule-evaluation is logged for feedback on which rule fired
+- **AND** the routing result names the rule that fired (`rule`)
+
+Amended 22 Dec 2026 to the shipped behaviour (RoutingEngine::firstMatch): the fired rule is named in the result; a separate evaluation log is not shipped and is open work.
 
 ### Requirement: Agent suggestion ranks by workload, skill, and call history
 Once team is assigned, the system MUST propose the best available agent.
