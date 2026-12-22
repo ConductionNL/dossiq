@@ -94,17 +94,15 @@ class RequestInformationSuspendsTest extends TestCase {
 			fn (string $caseId): array => $this->instances
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (
-				string $instanceId,
-				string $type,
-				string $basis,
-				string $rationale,
-				int $daysImpact,
-				?DateTimeImmutable $moment = null,
-				string $documentLink = '',
-				string $actor = 'system',
-				array $items = [],
-			): array {
+			function (string $instanceId, array $event): array {
+				$type = $event['type'];
+				$basis = $event['basis'];
+				$rationale = $event['rationale'];
+				$daysImpact = $event['daysImpact'];
+				$moment = ($event['moment'] ?? null);
+				$documentLink = ($event['documentLink'] ?? '');
+				$actor = ($event['actor'] ?? 'system');
+				$items = ($event['items'] ?? []);
 				$event = [
 					'deadlineInstance' => $instanceId,
 					'type' => $type,

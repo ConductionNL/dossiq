@@ -133,9 +133,10 @@ class PauseChaseServiceTest extends TestCase {
 			}
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, ...$rest): array {
+			function (string $instanceId, array $event): array {
+				$type = $event['type'];
 				$this->events[] = $type;
-				$this->eventCalls[] = array_merge([$instanceId, $type], array_slice($rest, 0, 3));
+				$this->eventCalls[] = [$instanceId, $type, $event['basis'], $event['rationale'], $event['daysImpact']];
 				return ['deadlineInstance' => $instanceId, 'type' => $type];
 			}
 		);

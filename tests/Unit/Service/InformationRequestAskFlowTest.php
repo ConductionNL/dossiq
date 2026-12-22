@@ -186,7 +186,15 @@ class InformationRequestAskFlowTest extends TestCase {
 			[array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1'])]
 		);
 		$termService->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = '', string $actor = 'system', array $items = []): array {
+			function (string $instanceId, array $event): array {
+				$type = $event['type'];
+				$basis = $event['basis'];
+				$rationale = $event['rationale'];
+				$daysImpact = $event['daysImpact'];
+				$moment = ($event['moment'] ?? null);
+				$documentLink = ($event['documentLink'] ?? '');
+				$actor = ($event['actor'] ?? 'system');
+				$items = ($event['items'] ?? []);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $items, $moment];
 				return ['recorded' => $type];
 			}

@@ -408,10 +408,12 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 
 		$this->termService->recordEvent(
 			termInstanceId: $instanceId,
-			type: $type,
-			basis: $run->basis,
-			rationale: $run->rationale,
-			daysImpact: 0,
+			event: [
+				'type' => $type,
+				'basis' => $run->basis,
+				'rationale' => $run->rationale,
+				'daysImpact' => 0,
+			],
 		);
 	}//end recordTermEvent()
 

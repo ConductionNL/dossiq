@@ -419,12 +419,14 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 
 		$this->termService->recordEvent(
 			termInstanceId: $run->termInstanceId,
-			type: 'verleng',
-			basis: $context['basis'],
-			rationale: $run->rationale,
-			daysImpact: $run->daysImpact,
-			documentLink: $run->documentLink,
-			actor: $context['actor'],
+			event: [
+				'type' => 'verleng',
+				'basis' => $context['basis'],
+				'rationale' => $run->rationale,
+				'daysImpact' => $run->daysImpact,
+				'documentLink' => $run->documentLink,
+				'actor' => $context['actor'],
+			],
 		);
 	}//end recordExtension()
 

@@ -56,7 +56,7 @@ class TermCarryOverGoldenTest extends TestCase {
 		);
 		$terms->method('recordEvent')->willReturnCallback(
 			static function (...$args) use (&$calls): ?array {
-				$calls[] = ['event', $args[0], $args[1], $args[2], $args[3], $args[4]];
+				$calls[] = ['event', $args[0], $args[1]['type'], $args[1]['basis'], $args[1]['rationale'], $args[1]['daysImpact']];
 				return null;
 			}
 		);

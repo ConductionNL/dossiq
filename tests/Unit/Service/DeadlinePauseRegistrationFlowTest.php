@@ -224,7 +224,15 @@ class DeadlinePauseRegistrationFlowTest extends TestCase {
 			}
 		);
 		$store->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = ''): ?array {
+			function (string $instanceId, array $event): ?array {
+				$type = $event['type'];
+				$basis = $event['basis'];
+				$rationale = $event['rationale'];
+				$daysImpact = $event['daysImpact'];
+				$moment = ($event['moment'] ?? null);
+				$documentLink = ($event['documentLink'] ?? '');
+				$actor = ($event['actor'] ?? 'system');
+				$items = ($event['items'] ?? []);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $documentLink, $moment];
 				return null;
 			}

@@ -104,7 +104,7 @@ class TermRungActionsCoverageTest extends TestCase {
 		$requests->expects(self::once())->method('expireIfRunOut')->with('case-1')
 			->willThrowException(new RuntimeException('store down'));
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+			->with('ti-1', ['type' => 'pause-expired', 'basis' => 'AWB 4:5', 'rationale' => 'Pauzetermijn verlopen zonder aanvulling', 'daysImpact' => 0]);
 		$this->logger->expects(self::once())->method('warning')->with(
 			'Dossiq: the aanvullingsverzoek behind an expired pause could not be marked expired',
 			['case' => 'case-1', 'instance' => 'ti-1', 'error' => 'store down']

@@ -152,8 +152,8 @@ class TermRearmGoldenTest extends TestCase {
 				['definitie', 'vergunning'],
 				['create', 'case-1', 'vergunning', null],
 				['complete', 't2', null, '', 'Termijn afgesloten bij herbinding naar een ander zaaktype: verkeerd zaaktype'],
-				['event', ['new-2', 'pauze', 'AWB 4:15', '', 5, null, '', 'system', [], []]],
-				['event', ['new-2', 'verdaging', 'AWB 4:14', 'Awb', 14, null, '', 'jan', [], []]],
+				['event', ['new-2', ['type' => 'pauze', 'basis' => 'AWB 4:15', 'rationale' => '', 'daysImpact' => 5, 'moment' => null, 'actor' => 'system']]],
+				['event', ['new-2', ['type' => 'verdaging', 'basis' => 'AWB 4:14', 'rationale' => 'Awb', 'daysImpact' => 14, 'moment' => null, 'actor' => 'jan']]],
 				['update', 'new-2', ['endDateCurrent' => '2026-09-12', 'countExtensions' => 1]],
 			],
 			$this->calls
@@ -177,8 +177,8 @@ class TermRearmGoldenTest extends TestCase {
 			$updates
 		);
 		$events = array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'event'));
-		$this->assertSame(['correctie', 'verdaging', 'verdaging'], array_map(static fn (array $call): string => $call[1][1], $events));
-		$this->assertSame(['AWB 4:14', 'AWB 4:14', 'AWB 4:14'], array_map(static fn (array $call): string => $call[1][2], $events));
+		$this->assertSame(['correctie', 'verdaging', 'verdaging'], array_map(static fn (array $call): string => $call[1][1]['type'], $events));
+		$this->assertSame(['AWB 4:14', 'AWB 4:14', 'AWB 4:14'], array_map(static fn (array $call): string => $call[1][1]['basis'], $events));
 	}//end testTheShiftIsSignedAndAnExtensionOfNoDaysStillCounts()
 
 	public function testFailuresLeaveTheClockAlone(): void {

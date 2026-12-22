@@ -364,10 +364,12 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
 		$service->recordEvent(
 			termInstanceId: 'ti-1',
-			type: 'pause',
-			basis: 'AWB 4:5',
-			rationale: 'Aanvulling gevraagd; termijn opgeschort',
-			daysImpact: 14,
+			event: [
+				'type' => 'pause',
+				'basis' => 'AWB 4:5',
+				'rationale' => 'Aanvulling gevraagd; termijn opgeschort',
+				'daysImpact' => 14,
+			],
 		);
 
 		self::assertSame(1, $this->writes);
@@ -399,10 +401,12 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
 		$event = $service->recordEvent(
 			termInstanceId: 'ti-1',
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: 'Aanvulling ontvangen; termijn hervat',
-			daysImpact: 0,
+			event: [
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => 'Aanvulling ontvangen; termijn hervat',
+				'daysImpact' => 0,
+			],
 		);
 
 		self::assertSame(1, $this->writes);
@@ -485,10 +489,12 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
 		$service->recordEvent(
 			termInstanceId: 'ti-unknown',
-			type: 'exceeded',
-			basis: 'AWB 4:13',
-			rationale: 'Termijn overschreden zonder beschikking',
-			daysImpact: 0,
+			event: [
+				'type' => 'exceeded',
+				'basis' => 'AWB 4:13',
+				'rationale' => 'Termijn overschreden zonder beschikking',
+				'daysImpact' => 0,
+			],
 		);
 
 		self::assertSame(0, $this->writes);

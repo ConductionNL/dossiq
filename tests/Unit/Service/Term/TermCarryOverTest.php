@@ -157,7 +157,12 @@ class TermCarryOverTest extends TestCase {
 			->willReturn('carried-timer');
 		$this->timers->expects(self::never())->method('suspendBeslistermijn');
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('term-1', 'verdaging', 'Basis 1', 'Zienswijzen', 14);
+			->with(
+				'term-1',
+				self::callback(
+					static fn (array $event): bool => $event['type'] === 'verdaging' && $event['basis'] === 'Basis 1' && $event['rationale'] === 'Zienswijzen' && $event['daysImpact'] === 14
+				)
+			);
 
 		$mapped = $this->mapped(open: true, suspended: false, deadline: '2026-04-06', extensions: 1);
 		$mapped['extensionReason'] = 'Zienswijzen';
