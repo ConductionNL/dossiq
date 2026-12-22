@@ -44,6 +44,7 @@ Nothing in this capability names a procedure. Which remedy a case type offers, i
 case type it opens are configuration on the case type.
 
 #### Scenario: A lodged remedy opens its own case
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testAnObjectionOpensItsOwnCase (phpunit)
 - **GIVEN** a decided case whose case type names a remedy case type
 - **WHEN** a remedy received on 2026-12-01 is lodged with grounds and channel `brief`
 - **THEN** a case of the remedy case type SHALL exist, started on 2026-12-01
