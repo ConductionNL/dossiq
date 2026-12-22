@@ -43,6 +43,7 @@ SHALL describe the list it points at as that list describes itself.
 - **THEN** its text names no number of case types
 
 #### Scenario: The last step
+@e2e exclude covered by tests/vitest/tourTellsTheTruth.spec.js::names the dashboard the same way in the last step title and text (vitest)
 - **WHEN** the tour reaches its last step
 - **THEN** title and text both say dashboard, the label of the Dashboard menu item
 
