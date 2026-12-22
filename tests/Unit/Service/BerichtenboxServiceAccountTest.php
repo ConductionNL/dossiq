@@ -107,7 +107,7 @@ class BerichtenboxServiceAccountTest extends TestCase {
 	 */
 	public function testASendWithNobodySignedInRecordsTheLetterAsTheServiceAccount(): void {
 		$this->service()->sendMessage(
-			letter: [
+			[
 				'caseId' => 'case-2',
 				'bsn' => '999993653',
 				'subject' => 'Uw aanvraag',
@@ -129,7 +129,7 @@ class BerichtenboxServiceAccountTest extends TestCase {
 		$this->acting = $this->backgroundUser(uid: 'behandelaar-1');
 
 		$this->service()->sendMessage(
-			letter: [
+			[
 				'caseId' => 'case-2',
 				'bsn' => '999993653',
 				'subject' => 'Uw aanvraag',
@@ -155,7 +155,7 @@ class BerichtenboxServiceAccountTest extends TestCase {
 		$this->configuredAccount = '';
 
 		$sent = $this->service()->sendMessage(
-			letter: [
+			[
 				'caseId' => 'case-2',
 				'bsn' => '999993653',
 				'subject' => 'Uw aanvraag',

@@ -97,11 +97,13 @@ final class SentMailRecorder {
 	 */
 	private function recordDocument(SentCaseMail $mail): string {
 		return (string)$this->repository->recordSentEmail(
-			caseId: $mail->caseId,
-			fromAddress: $mail->fromAddress,
-			to: $mail->to,
-			subject: $mail->subject,
-			body: $mail->body,
+			mail: [
+				'caseId' => $mail->caseId,
+				'fromAddress' => $mail->fromAddress,
+				'to' => $mail->to,
+				'subject' => $mail->subject,
+				'body' => $mail->body,
+			]
 		);
 	}//end recordDocument()
 
@@ -125,14 +127,16 @@ final class SentMailRecorder {
 			caseId: $mail->caseId,
 			kind: TimelineKinds::MAIL_OUT,
 			message: $mail->subject,
-			fields: [
-				'recipient' => $mail->to,
-				'subject' => $mail->subject,
-				'documentId' => $messageId,
-				'delivery' => $mail->delivery,
-				'sender' => $mail->fromAddress,
+			options: [
+				'fields' => [
+					'recipient' => $mail->to,
+					'subject' => $mail->subject,
+					'documentId' => $messageId,
+					'delivery' => $mail->delivery,
+					'sender' => $mail->fromAddress,
+				],
+				'visibility' => CaseTimeline::PUBLIC_ENTRY,
 			],
-			visibility: CaseTimeline::PUBLIC_ENTRY,
 		);
 	}//end recordMailOut()
 }//end class

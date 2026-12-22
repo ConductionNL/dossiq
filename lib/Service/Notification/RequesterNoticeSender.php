@@ -389,7 +389,7 @@ class RequesterNoticeSender {
 	 */
 	private function postNotice(array $case, array $notice): array {
 		return $this->digitalPost->sendMessage(
-			letter: [
+			[
 				'caseId' => (string)($case['id'] ?? ''),
 				'bsn' => trim((string)($case['initiatorSourceId'] ?? '')),
 				'subject' => $notice['subject'],

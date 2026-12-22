@@ -44,15 +44,11 @@ interface SubstitutionServiceInterface {
 	 * overlapping full-scope substitution for the same absentee. A disjoint
 	 * scope for the same period is accepted.
 	 *
-	 * @param string $absentee Handler being covered (user id).
-	 * @param string $substitute Waarnemer (user id).
-	 * @param string $startDate Inclusive start (Y-m-d).
-	 * @param string $endDate Inclusive end (Y-m-d), required.
-	 * @param string $scope One of all|caseTypes|cases.
-	 * @param array<int, string> $scopeRefs caseType/case UUIDs when narrowed.
-	 * @param string $reason One of verlof|ziekte|anders.
-	 * @param string $createdBy Creating user id (self or coordinator).
-	 * @param string $comment Optional free-text comment.
+	 * @param array<string, mixed> $fields The substitution: absentee, substitute, startDate (Y-m-d)
+	 *                                     and endDate (Y-m-d, inclusive) are required; scope
+	 *                                     (all|caseTypes|cases, default all), scopeRefs (caseType/case
+	 *                                     UUIDs when narrowed), reason (verlof|ziekte|anders, default
+	 *                                     verlof), createdBy (creating user id) and comment are optional.
 	 *
 	 * @return array<string, mixed> The created substitution object.
 	 *
@@ -61,17 +57,7 @@ interface SubstitutionServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
-	public function create(
-		string $absentee,
-		string $substitute,
-		string $startDate,
-		string $endDate,
-		string $scope = 'all',
-		array $scopeRefs = [],
-		string $reason = 'verlof',
-		string $createdBy = '',
-		string $comment = '',
-	): array;
+	public function create(array $fields): array;
 
 	/**
 	 * Resolve the substituted open cases and tasks routed to a waarnemer.

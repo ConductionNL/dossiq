@@ -111,7 +111,7 @@ class BerichtenboxController extends Controller {
 	 */
 	private function dispatch(mixed $caseId, string $category): JSONResponse {
 		$result = $this->berichtenboxService->sendMessage(
-			letter: [
+			[
 				'caseId' => $caseId,
 				'bsn' => $this->request->getParam('bsn', ''),
 				'subject' => $this->request->getParam('subject', ''),

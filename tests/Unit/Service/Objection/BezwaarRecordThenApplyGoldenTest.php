@@ -59,18 +59,17 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	 */
 	public function testTheEntryComesFirstAndTheChangesAnswerIsReturned(): void {
 		$seenAtApply = null;
-		$answer = $this->bezwaarAuditTrail()->recordThenApply(
-			'dossiq',
-			'hearingSession',
-			'session-1',
-			'hearing-held',
-			['case' => 'case-1'],
-			StatutoryEntryTags::TAG_SCHEDULED,
-			function () use (&$seenAtApply): string {
+		$answer = $this->bezwaarAuditTrail()->recordThenApply([
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-held',
+				'payload' => ['case' => 'case-1'],
+				'tag' => StatutoryEntryTags::TAG_SCHEDULED,
+			], function () use (&$seenAtApply): string {
 				$seenAtApply = $this->trail->actionsOn('session-1');
 				return 'applied';
-			}
-		);
+			});
 
 		$this->assertSame('applied', $answer);
 		$this->assertSame(['dossiq.bezwaar.hearing-held'], $seenAtApply);
@@ -89,7 +88,14 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	public function testAFailedEntryStopsTheChange(): void {
 		$applied = false;
 		try {
-			$this->bezwaarAuditTrail()->recordThenApply('dossiq', 'hearingSession', 'session-ghost', 'hearing-held', [], '', function () use (&$applied): void {
+			$this->bezwaarAuditTrail()->recordThenApply([
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-ghost',
+				'event' => 'hearing-held',
+				'payload' => [],
+				'tag' => '',
+			], function () use (&$applied): void {
 				$applied = true;
 			});
 			$this->fail('A failed entry must be raised.');
@@ -111,7 +117,14 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	public function testAFailedChangeGetsANotAppliedEntry(): void {
 		$failure = new RuntimeException('store down');
 		try {
-			$this->bezwaarAuditTrail()->recordThenApply('dossiq', 'hearingSession', 'session-1', 'hearing-held', ['case' => 'case-1'], 'awb-art-7:2', static function () use ($failure): void {
+			$this->bezwaarAuditTrail()->recordThenApply([
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-held',
+				'payload' => ['case' => 'case-1'],
+				'tag' => 'awb-art-7:2',
+			], static function () use ($failure): void {
 				throw $failure;
 			});
 			$this->fail('The change failure must be raised.');
@@ -134,7 +147,14 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	public function testAnUnwrittenNotAppliedEntryIsLogged(): void {
 		$failure = new RuntimeException('store down');
 		try {
-			$this->bezwaarAuditTrail()->recordThenApply('dossiq', 'hearingSession', 'session-1', 'hearing-held', [], '', function () use ($failure): void {
+			$this->bezwaarAuditTrail()->recordThenApply([
+				'register' => 'dossiq',
+				'schema' => 'hearingSession',
+				'objectUuid' => 'session-1',
+				'event' => 'hearing-held',
+				'payload' => [],
+				'tag' => '',
+			], function () use ($failure): void {
 				$this->trail->failsAll = true;
 				throw $failure;
 			});

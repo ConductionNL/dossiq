@@ -113,8 +113,12 @@ class StoppingRuleMetTest extends TestCase {
 			'case-x',
 			TimelineKinds::STOPPING_RULE_MET,
 			$this->stringContains('0.8892'),
-			$this->callback(static fn (array $fields): bool => $fields['recallLowerBound'] === 0.8892 && $fields['targetRecall'] === 0.8 && $fields['n'] === 200),
-			CaseTimeline::INTERNAL,
+			$this->callback(
+				static fn (array $options): bool => ($options['fields']['recallLowerBound'] ?? null) === 0.8892
+					&& ($options['fields']['targetRecall'] ?? null) === 0.8
+					&& ($options['fields']['n'] ?? null) === 200
+					&& ($options['visibility'] ?? null) === CaseTimeline::INTERNAL
+			),
 		);
 
 		$at = $met->record(caseId: 'case-x', rule: self::RULE, sample: self::sample(lowerBound: 0.8892, estimate: 0.9615), userId: 'reviewer-a');

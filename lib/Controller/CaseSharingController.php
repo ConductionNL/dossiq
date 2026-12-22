@@ -143,13 +143,15 @@ class CaseSharingController extends Controller {
 	 */
 	private function tokenShare(mixed $caseId, IUser $user): JSONResponse {
 		$share = $this->caseSharingService->createTokenShare(
-			caseId: $caseId,
-			label: (string)$this->request->getParam('label', ''),
-			createdBy: $user->getUID(),
-			expiresAt: $this->request->getParam('expiresAt'),
-			capabilities: $this->asList(value: $this->request->getParam('capabilities'), fallback: CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES),
-			password: $this->optionalText(value: $this->request->getParam('password')),
-			sharedDocuments: $this->asList(value: $this->request->getParam('sharedDocuments'), fallback: []),
+			request: [
+				'caseId' => $caseId,
+				'label' => (string)$this->request->getParam('label', ''),
+				'createdBy' => $user->getUID(),
+				'expiresAt' => $this->request->getParam('expiresAt'),
+				'capabilities' => $this->asList(value: $this->request->getParam('capabilities'), fallback: CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES),
+				'password' => $this->optionalText(value: $this->request->getParam('password')),
+				'sharedDocuments' => $this->asList(value: $this->request->getParam('sharedDocuments'), fallback: []),
+			]
 		);
 
 		if (isset($share['error']) === true) {
@@ -393,13 +395,15 @@ class CaseSharingController extends Controller {
 	 */
 	private function startTransfer(mixed $caseId, IUser $user): JSONResponse {
 		$transfer = $this->caseTransferService->initiateTransfer(
-			$caseId,
-			$this->request->getParam('sourceOrganization', ''),
-			$this->request->getParam('targetOrganization'),
-			$this->request->getParam('reason', ''),
-			$this->request->getParam('requestedDate', date('Y-m-d')),
-			$user->getUID(),
-			$this->nonEmptyOrNull(value: $this->request->getParam('remoteCloudId')),
+			request: [
+				'caseId' => $caseId,
+				'sourceOrganization' => $this->request->getParam('sourceOrganization', ''),
+				'targetOrganization' => $this->request->getParam('targetOrganization'),
+				'reason' => $this->request->getParam('reason', ''),
+				'requestedDate' => $this->request->getParam('requestedDate', date('Y-m-d')),
+				'initiatedBy' => $user->getUID(),
+				'remoteCloudId' => $this->nonEmptyOrNull(value: $this->request->getParam('remoteCloudId')),
+			],
 		);
 
 		if (isset($transfer['error']) === true) {

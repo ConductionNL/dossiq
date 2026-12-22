@@ -74,8 +74,9 @@ interface BerichtenboxServiceInterface {
 	/**
 	 * Send a message to the Berichtenbox.
 	 *
-	 * @param array<string, mixed> $letter The letter: `caseId`, `bsn`, `subject`, `body`, `typeCode` and optionally
-	 *                                     `attachmentFileId` (Nextcloud file ID) and `category` (`case-update` by default, `besluit` or `statutory`).
+	 * @param array<string, mixed> $letter The letter: caseId, bsn, subject, body and typeCode, plus optional
+	 *                                     attachmentFileId (Nextcloud file ID) and category (`case-update` by
+	 *                                     default, `besluit` or `statutory`).
 	 *
 	 * @return array<string, mixed> The stored message record or an error payload.
 	 *

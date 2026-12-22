@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Controller\DeadlineReportingController;
 use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
@@ -191,7 +192,8 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis, string $rationale, int $daysImpact): array {
+			function (array $event): array {
+				[$termInstanceId, $type, $basis, $rationale, $daysImpact] = TermEventArgs::list(event: $event);
 				$event = ['instance' => $termInstanceId, 'type' => $type, 'basis' => $basis, 'rationale' => $rationale, 'daysImpact' => $daysImpact];
 				$this->events[] = $event;
 
@@ -281,10 +283,12 @@ class StatutoryTermParityTest extends TestCase {
 		$this->timers->expects(self::once())->method('suspendBeslistermijn');
 
 		$result = $this->informationRequests()->ask(
-			caseId: self::CASE_ID,
-			items: ['Welke periode bedoelt u?'],
-			recipient: 'verzoeker@example.nl',
-			durationDays: 28,
+			request: [
+				'caseId' => self::CASE_ID,
+				'items' => ['Welke periode bedoelt u?'],
+				'recipient' => 'verzoeker@example.nl',
+				'durationDays' => 28,
+			],
 		);
 
 		self::assertTrue($result['suspended']);
@@ -301,7 +305,7 @@ class StatutoryTermParityTest extends TestCase {
 	public function testAResumePutsTheTermBackOnTheClock(): void {
 		$this->timers->expects(self::once())->method('resumeBeslistermijn');
 		$requests = $this->informationRequests();
-		$requests->ask(caseId: self::CASE_ID, items: ['Welke periode bedoelt u?'], recipient: 'verzoeker@example.nl', durationDays: 28);
+		$requests->ask(request: ['caseId' => self::CASE_ID, 'items' => ['Welke periode bedoelt u?'], 'recipient' => 'verzoeker@example.nl', 'durationDays' => 28]);
 		$asked = new DateTimeImmutable((string)$this->terms['t1']['pauzeStartDatum']);
 
 		$result = $requests->receive(caseId: self::CASE_ID, items: ['Januari tot en met maart'], when: $asked->modify('+7 days'));

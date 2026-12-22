@@ -109,17 +109,11 @@ class InformationRequestService {
 	/**
 	 * Ask the applicant for what is missing, and stop the clock.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param array<int, string> $items What is missing, one line each.
-	 * @param string $recipient Who to send it to.
-	 * @param int $durationDays How long the applicant is given.
-	 * @param string $rationale Why the case cannot be decided yet.
-	 * @param string $pauseReason The declared reason the suspension is registered
-	 *        under. It is what carries the reminder schedule, so an ask that names
-	 *        one gets chased and an ask that names none behaves as it always did.
-	 * @param array<string, mixed> $case The case row, handed to the sender so the
-	 *        letter is offered to the requester's portal inbox, digital post and
-	 *        paper as well as e-mail; [] sends on the case id alone.
+	 * @param array<string, mixed> $request The case (caseId), what is missing (items, one line each), who to send
+	 *        it to (recipient) and the days given (durationDays); optionally the rationale, the declared
+	 *        pauseReason it is registered under (it carries the reminder schedule, so an ask that names one
+	 *        gets chased) and the case row, handed to the sender so the letter is offered to the requester's
+	 *        portal inbox, digital post and paper as well as e-mail; [] sends on the case id alone.
 	 *
 	 * @return array{sent: bool, suspended: bool, instance: array<string, mixed>,
 	 *               record: array<string, mixed>|null, error: string}
@@ -130,23 +124,21 @@ class InformationRequestService {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	public function ask(
-		string $caseId,
-		array $items,
-		string $recipient,
-		int $durationDays,
-		string $rationale = '',
-		string $pauseReason = '',
-		array $case = [],
-	): array {
+	public function ask(array $request): array {
+		$caseId = (string)$request['caseId'];
 		$run = new InformationRequestRun(caseId: $caseId, instance: $this->runningTermFor(caseId: $caseId));
-		$run->items = $this->cleanItems(items: $items);
-		$run->case = $case;
+		$run->items = $this->cleanItems(items: (array)$request['items']);
+		$run->case = (array)($request['case'] ?? []);
 		$this->refuseEmptyRequest(run: $run);
 
 		return $this->sendAndSuspend(
 			run: $run,
-			request: ['recipient' => $recipient, 'days' => max(1, $durationDays), 'rationale' => $rationale, 'pauseReason' => $pauseReason]
+			request: [
+				'recipient' => (string)$request['recipient'],
+				'days' => max(1, (int)$request['durationDays']),
+				'rationale' => (string)($request['rationale'] ?? ''),
+				'pauseReason' => (string)($request['pauseReason'] ?? ''),
+			]
 		);
 	}//end ask()
 
@@ -269,13 +261,15 @@ class InformationRequestService {
 	 */
 	private function recordEvent(InformationRequestRun $run, array $event): ?array {
 		return $this->termService->recordEvent(
-			termInstanceId: $run->instanceId,
-			type: $event['type'],
-			basis: 'Awb 4:5',
-			rationale: $event['rationale'],
-			daysImpact: $event['daysImpact'],
-			moment: $run->moment,
-			items: $run->items,
+			event: [
+				'termInstanceId' => $run->instanceId,
+				'type' => $event['type'],
+				'basis' => 'Awb 4:5',
+				'rationale' => $event['rationale'],
+				'daysImpact' => $event['daysImpact'],
+				'moment' => $run->moment,
+				'items' => $run->items,
+			]
 		);
 	}//end recordEvent()
 
@@ -362,13 +356,15 @@ class InformationRequestService {
 		$resumed = $this->pause->resumeAfterPauze(termInstanceId: $instanceId, aanvullingDatum: $moment);
 
 		$record = $this->termService->recordEvent(
-			termInstanceId: $instanceId,
-			type: self::EVENT_RECEIVED,
-			basis: 'Awb 4:15',
-			rationale: 'Aanvulling ontvangen',
-			daysImpact: 0,
-			moment: $moment,
-			items: $this->cleanItems(items: $arrival['items']),
+			event: [
+				'termInstanceId' => $instanceId,
+				'type' => self::EVENT_RECEIVED,
+				'basis' => 'Awb 4:15',
+				'rationale' => 'Aanvulling ontvangen',
+				'daysImpact' => 0,
+				'moment' => $moment,
+				'items' => $this->cleanItems(items: $arrival['items']),
+			]
 		);
 
 		return ['resumed' => true, 'instance' => $resumed, 'record' => $record];

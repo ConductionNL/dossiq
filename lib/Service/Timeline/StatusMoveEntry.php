@@ -145,8 +145,10 @@ class StatusMoveEntry {
 			caseId: $caseId,
 			kind: TimelineKinds::STATUS_CHANGE,
 			message: $this->sentence(move: ($move + ['via' => $via]), publicLabel: $publicLabel),
-			fields: $fields,
-			visibility: $this->visibility(publicLabel: $publicLabel),
+			options: [
+				'fields' => $fields,
+				'visibility' => $this->visibility(publicLabel: $publicLabel),
+			],
 		);
 	}//end recordMove()
 

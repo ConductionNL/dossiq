@@ -133,40 +133,33 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * Each document named on the share mints its own `file` link, so an
 	 * outsider who needs one report does not receive the dossier.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $label Human-readable label for the link
-	 * @param string $createdBy User ID of the creator
-	 * @param string|null $expiresAt ISO 8601 date the share stops opening
-	 * @param array<int, string> $capabilities What the holder may do
-	 * @param string|null $password An optional password, checked at use
-	 * @param array<int, string> $sharedDocuments File ids to share beside the case
-	 * @param array<string, mixed> $extra Extra fields to record on the share
+	 * @param array<string, mixed> $request The share: `caseId` (the UUID of the case), `label` (human-readable),
+	 *                                      `createdBy` (the creator's user id), and optionally `expiresAt` (ISO 8601
+	 *                                      date the share stops opening), `capabilities` (what the holder may do,
+	 *                                      default DEFAULT_CAPABILITIES), `password` (checked at use),
+	 *                                      `sharedDocuments` (file ids shared beside the case) and `extra` (fields
+	 *                                      recorded on the share).
 	 *
 	 * @return array The stored share plus the link, or an error array.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
 	#[Override]
-	public function createTokenShare(
-		string $caseId,
-		string $label,
-		string $createdBy,
-		?string $expiresAt = null,
-		array $capabilities = CaseAccessLinkService::DEFAULT_CAPABILITIES,
-		?string $password = null,
-		array $sharedDocuments = [],
-		array $extra = [],
-	): array {
+	public function createTokenShare(array $request): array {
 		$share = [
-			'caseId' => $caseId,
-			'label' => $label,
-			'createdBy' => $createdBy,
-			'expiresAt' => $expiresAt,
-			'password' => $password,
-			'extra' => $extra,
+			'caseId' => $request['caseId'],
+			'label' => $request['label'],
+			'createdBy' => $request['createdBy'],
+			'expiresAt' => ($request['expiresAt'] ?? null),
+			'password' => ($request['password'] ?? null),
+			'extra' => ($request['extra'] ?? []),
+		];
+		$grant = [
+			'capabilities' => ($request['capabilities'] ?? CaseAccessLinkService::DEFAULT_CAPABILITIES),
+			'documents' => ($request['sharedDocuments'] ?? []),
 		];
 
-		return $this->mintTokenShare(share: $share, grant: ['capabilities' => $capabilities, 'documents' => $sharedDocuments]);
+		return $this->mintTokenShare(share: $share, grant: $grant);
 	}//end createTokenShare()
 
 	/**
@@ -204,9 +197,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			caseId: $share['caseId'],
 			userId: $share['createdBy'],
 			capabilities: $capabilities,
-			expiresAt: $share['expiresAt'],
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
+			terms: ['expiresAt' => $share['expiresAt'], 'password' => $share['password'], 'label' => $this->linkLabel(share: $share)]
 		);
 	}//end mintCaseLink()
 
@@ -284,9 +275,11 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			caseId: $share['caseId'],
 			fileId: $fileId,
 			userId: $share['createdBy'],
-			expiresAt: ($share['link']['expiresAt'] ?? $share['expiresAt']),
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
+			terms: [
+				'expiresAt' => ($share['link']['expiresAt'] ?? $share['expiresAt']),
+				'password'  => $share['password'],
+				'label'     => $this->linkLabel(share: $share),
+			]
 		);
 	}//end mintDocumentLink()
 
@@ -608,12 +601,11 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * of the case shared with a remote org over OpenRegister's OCM
 	 * federation leaf.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $remoteCloudId The federated target (slug@host)
-	 * @param array<string> $sharedFields Requested case field names
-	 * @param array<string> $sharedDocuments Requested document references
-	 * @param string $permissionLevel Permission level slug (informational; the OR grant is always 'read')
-	 * @param string $createdBy User ID of the share creator
+	 * @param array<string, mixed> $share The share asked for: caseId (the UUID of the case to share),
+	 *                                    remoteCloudId (the federated target, slug@host), sharedFields
+	 *                                    (requested case field names), sharedDocuments (requested document
+	 *                                    references), permissionLevel (informational; the OR grant is always
+	 *                                    'read') and createdBy (the user ID of the share creator).
 	 *
 	 * @return array The created federated share data, or an error array
 	 *
@@ -621,29 +613,15 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
 	#[Override]
-	public function createFederatedShare(
-		string $caseId,
-		string $remoteCloudId,
-		array $sharedFields,
-		array $sharedDocuments,
-		string $permissionLevel,
-		string $createdBy,
-	): array {
+	public function createFederatedShare(array $share): array {
 		// A case type that requires consent for sharing lets the case reach
 		// another organisation only when a valid consent names that receiver.
-		$verdict = $this->consent->assessSharing(caseId: $caseId, party: $remoteCloudId);
+		$verdict = $this->consent->assessSharing(caseId: $share['caseId'], party: $share['remoteCloudId']);
 		if ($verdict['allowed'] === false) {
 			return ['error' => $verdict['sentence'], 'rule' => $verdict['rule']];
 		}
 
-		return $this->federatedShares->createFederatedShare(
-			caseId: $caseId,
-			remoteCloudId: $remoteCloudId,
-			sharedFields: $sharedFields,
-			sharedDocuments: $sharedDocuments,
-			permissionLevel: $permissionLevel,
-			createdBy: $createdBy
-		);
+		return $this->federatedShares->createFederatedShare(share: $share);
 	}//end createFederatedShare()
 
 	/**

@@ -224,12 +224,14 @@ class SavedMailImportTest extends TestCase {
 		$this->cases->expects($this->once())
 			->method('recordReceivedEmail')
 			->with(
-				'case-1',
-				'a.burger@example.nl',
-				'zaken@gemeente.nl',
-				'Bezwaar dakkapel',
-				'De tekst van het bezwaar.',
-				''
+				[
+					'caseId' => 'case-1',
+					'from' => 'a.burger@example.nl',
+					'recipient' => 'zaken@gemeente.nl',
+					'subject' => 'Bezwaar dakkapel',
+					'body' => 'De tekst van het bezwaar.',
+					'inReplyTo' => '',
+				]
 			)
 			->willReturn('msg-1');
 

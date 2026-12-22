@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
@@ -90,7 +91,7 @@ class TermRungActionsTest extends TestCase {
 		$fresh = ['id' => 'ti-1', 'status' => 'exceeded', 'notificatiesVerstuurd' => [7]];
 		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-1', ['status' => 'exceeded']);
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('ti-1', 'exceeded', 'AWB 4:13', 'Termijn overschreden zonder beschikking', 0);
+			->with(TermEventArgs::starting('ti-1', 'exceeded', 'AWB 4:13', 'Termijn overschreden zonder beschikking', 0));
 		$this->terms->method('getTermijnInstance')->with('ti-1')->willReturn($fresh);
 		$this->escalation->expects(self::once())->method('notifyThreshold')->with($fresh, 0);
 
@@ -111,7 +112,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testARemedyTermRunningOutIsMarkedSilently(): void {
 		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-r', ['status' => 'exceeded']);
-		$this->terms->expects(self::once())->method('recordEvent')->with('ti-r', 'exceeded', 'Awb 6:7', 'Rechtsmiddeltermijn verstreken', 0);
+		$this->terms->expects(self::once())->method('recordEvent')->with(TermEventArgs::starting('ti-r', 'exceeded', 'Awb 6:7', 'Rechtsmiddeltermijn verstreken', 0));
 		$this->escalation->expects(self::never())->method('notifyThreshold');
 		$remedy = ['kind' => 'remedy'];
 
@@ -175,7 +176,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testAnExpiredPauseIsRecordedAndResumedAndAFailingResumeIsLogged(): void {
 		$this->terms->expects(self::exactly(count: 2))->method('recordEvent')
-			->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+			->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 
 		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->with('case-1')->willReturn(['title' => ' Dakkapel ', 'assignee' => 'handler-1']);

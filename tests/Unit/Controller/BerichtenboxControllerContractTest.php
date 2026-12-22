@@ -372,17 +372,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 		$this->withParams(['caseId' => 'case-1', 'bsn' => '123456782', 'category' => 'besluit']);
 		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->expects($this->once())->method('sendMessage')
-			->with(
-				[
-					'caseId' => 'case-1',
-					'bsn' => '123456782',
-					'subject' => '',
-					'body' => '',
-					'typeCode' => '',
-					'attachmentFileId' => null,
-					'category' => 'besluit',
-				]
-			)
+			->with(['caseId' => 'case-1', 'bsn' => '123456782', 'subject' => '', 'body' => '', 'typeCode' => '', 'attachmentFileId' => null, 'category' => 'besluit'])
 			->willReturn(['id' => 'msg-1', 'status' => 'sent']);
 
 		$this->assertSame(Http::STATUS_OK, $this->controller->send()->getStatus());

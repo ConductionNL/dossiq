@@ -221,7 +221,8 @@ class TermEventEntry {
 			caseId: $line->caseId,
 			kind: TimelineKinds::TERM_EVENT,
 			message: $line->message,
-			fields: array_merge(
+			options: [
+				'fields' => array_merge(
 				[
 					'event' => $line->event,
 					'term' => (string)($instance['kind'] ?? TermKind::STATUTORY),
@@ -233,7 +234,8 @@ class TermEventEntry {
 				],
 				self::messageKey(message: $line->message, due: $this->dueAt(instance: $instance))
 			),
-			visibility: CaseTimeline::INTERNAL,
+				'visibility' => CaseTimeline::INTERNAL,
+			],
 		);
 	}//end write()
 

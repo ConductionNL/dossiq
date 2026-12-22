@@ -219,12 +219,14 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::DATA_SUBJECT_REQUEST,
 			message: 'The erasure preview was taken: ' . $this->countSentence(counts: $counts),
-			fields: [
-				'act' => 'preview',
-				'previewId' => (string)($preview['uuid'] ?? ''),
-				'erasable' => $this->bucketTotal(counts: $counts, bucket: 'erasable'),
-				'pseudonymised' => $this->bucketTotal(counts: $counts, bucket: 'pseudonymised'),
-				'protected' => count($protected),
+			options: [
+				'fields' => [
+					'act' => 'preview',
+					'previewId' => (string)($preview['uuid'] ?? ''),
+					'erasable' => $this->bucketTotal(counts: $counts, bucket: 'erasable'),
+					'pseudonymised' => $this->bucketTotal(counts: $counts, bucket: 'pseudonymised'),
+					'protected' => count($protected),
+				],
 			],
 		);
 	}//end recordPreview()
@@ -308,11 +310,13 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::DATA_SUBJECT_REQUEST,
 			message: $this->runSentence(outcome: $outcome, withheld: $withheld),
-			fields: [
-				'act' => 'run',
-				'previewId' => self::previewIdOf(case: $case),
-				'withheld' => $withheld,
-				'complete' => (($outcome['complete'] ?? false) === true),
+			options: [
+				'fields' => [
+					'act' => 'run',
+					'previewId' => self::previewIdOf(case: $case),
+					'withheld' => $withheld,
+					'complete' => (($outcome['complete'] ?? false) === true),
+				],
 			],
 		);
 	}//end recordRun()
@@ -376,7 +380,9 @@ class DataSubjectRequestCase implements DataSubjectRequestCaseInterface {
 			caseId: $caseId,
 			kind: TimelineKinds::DATA_SUBJECT_REQUEST,
 			message: 'The subject export was asked for. It is ready when the platform says so.',
-			fields: ['act' => 'export', 'exportId' => (string)($export['uuid'] ?? '')],
+			options: [
+				'fields' => ['act' => 'export', 'exportId' => (string)($export['uuid'] ?? '')],
+			],
 		);
 	}//end recordExport()
 

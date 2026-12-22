@@ -106,10 +106,12 @@ class FlowEmailSentListener implements IEventListener {
 		try {
 			$this->emails->recordSentEmail(
 				caseId: $caseId,
-				fromAddress: $this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''),
-				to: $this->recipientAddress(event: $event),
-				subject: $event->getSubject(),
-				body: $event->getBody(),
+				sent: [
+					'fromAddress' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'email_from_address', ''),
+					'to' => $this->recipientAddress(event: $event),
+					'subject' => $event->getSubject(),
+					'body' => $event->getBody(),
+				],
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

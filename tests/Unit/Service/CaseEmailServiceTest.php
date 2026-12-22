@@ -435,10 +435,11 @@ class CaseEmailServiceTest extends TestCase {
 				string $caseId,
 				string $kind,
 				string $message,
-				array $fields = [],
-				string $visibility = 'internal',
-				array $relatedCaseIds = [],
+					array $options = [],
 			) use (&$seen): string {
+					$fields         = $options['fields'] ?? [];
+					$visibility     = $options['visibility'] ?? 'internal';
+					$relatedCaseIds = $options['relatedCaseIds'] ?? [];
 				$seen = compact('caseId', 'kind', 'fields', 'visibility');
 
 				return 'entry-1';
@@ -663,7 +664,8 @@ class CaseEmailServiceTest extends TestCase {
 		$seen = [];
 		$timeline = $this->createMock(CaseTimeline::class);
 		$timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$seen): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$seen): string {
+				$fields = $options['fields'] ?? [];
 				$seen = $fields;
 
 				return 'entry-1';

@@ -77,8 +77,9 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	/**
 	 * Send a message to the Berichtenbox.
 	 *
-	 * @param array<string, mixed> $letter The letter: `caseId`, `bsn`, `subject`, `body`, `typeCode` and optionally
-	 *                                     `attachmentFileId` (Nextcloud file ID) and `category` (`case-update` by default, `besluit` or `statutory`).
+	 * @param array<string, mixed> $letter The letter: caseId, bsn, subject, body and typeCode, plus optional
+	 *                                     attachmentFileId (Nextcloud file ID) and category (`case-update` by
+	 *                                     default, `besluit` or `statutory`).
 	 *
 	 * @return array<string, mixed> The stored message record or an error payload.
 	 *
@@ -89,13 +90,13 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	public function sendMessage(array $letter): array {
 		return $this->sendAsServiceAccountWhenNobodyIsSignedIn(
 			letter: [
-				'caseId' => (string)($letter['caseId'] ?? ''),
-				'bsn' => (string)($letter['bsn'] ?? ''),
-				'subject' => (string)($letter['subject'] ?? ''),
-				'body' => (string)($letter['body'] ?? ''),
-				'typeCode' => (string)($letter['typeCode'] ?? ''),
-				'attachmentFileId' => $letter['attachmentFileId'] ?? null,
-				'category' => (string)($letter['category'] ?? 'case-update'),
+				'caseId' => $letter['caseId'],
+				'bsn' => $letter['bsn'],
+				'subject' => $letter['subject'],
+				'body' => $letter['body'],
+				'typeCode' => $letter['typeCode'],
+				'attachmentFileId' => ($letter['attachmentFileId'] ?? null),
+				'category' => ($letter['category'] ?? 'case-update'),
 			]
 		);
 	}//end sendMessage()

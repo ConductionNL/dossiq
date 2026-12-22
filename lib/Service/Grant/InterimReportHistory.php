@@ -131,10 +131,12 @@ class InterimReportHistory {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::DOCUMENT,
 			message: $message,
-			fields: [
-				'act'        => $act,
-				'documentId' => $this->idOf(row: $report),
-				'title'      => $this->numberOf(report: $report),
+			options: [
+				'fields' => [
+					'act'        => $act,
+					'documentId' => $this->idOf(row: $report),
+					'title'      => $this->numberOf(report: $report),
+				],
 			],
 		);
 	}//end write()

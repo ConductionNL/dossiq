@@ -105,7 +105,7 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->api = $this->createMock(OpenCatalogiApiClient::class);
 		$this->attached = [];
 		$this->api->method('attachFile')->willReturnCallback(
-			function (string $objectId, string $fileName, string $base64Content, string $mimeType): array {
+			function (string $objectId, string $fileName, string $base64Content): array {
 				$this->attached[] = [$fileName, base64_decode($base64Content)];
 				return ['id' => count($this->attached)];
 			}

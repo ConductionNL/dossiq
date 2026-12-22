@@ -240,7 +240,8 @@ class SessionServiceTest extends TestCase {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
 		$recorded = [];
 		$timeline->method('record')->willReturnCallback(
-			static function (string $caseId, string $kind, string $message, array $fields = []) use (&$recorded): string {
+			static function (string $caseId, string $kind, string $message, array $options = []) use (&$recorded): string {
+				$fields = $options['fields'] ?? [];
 				$recorded[] = [$caseId, $kind, $fields['act'] ?? null, $fields['sessionKey'] ?? null, $fields['sessionId'] ?? null, $message];
 				return 'entry-1';
 			}
