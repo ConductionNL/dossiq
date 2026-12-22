@@ -94,10 +94,12 @@ Once team is assigned, the system MUST propose the best available agent.
 - **AND** agent may click to assign directly or use first suggestion
 
 #### Scenario: No available agent in primary team
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingRuleServiceTest.php::testRouteEscalatesWhenTheTeamHasNobodyAvailable (phpunit)
 - **GIVEN** all Burgerzaken agents are busy/break/offline
+- **AND** the matched routing rule names an `escalationTeam` (e.g., Frontoffice)
 - **WHEN** RoutingEngine searches
-- **THEN** escalation logic routes to fallback team (e.g., frontoffice generalist)
-- **AND** agent receives higher-priority indicator ("Escalated — cover needed")
+- **THEN** the suggested agents MUST come from the escalation team, while `assignedTeam` stays the primary team
+- **AND** the routing answer MUST carry `escalated: true`, so the client can mark the contact as cover. The "Escalated — cover needed" label in the agent's popup is not shipped (amended 22 Dec 2026 to the shipped product); a rule without an escalation team leaves the suggestions empty and `escalated` false
 
 #### Scenario: Routing rules and call plans are read past RBAC, agent rows are not
 @e2e exclude an access-scope rule with no browser gesture; covered by the KCC unit tests of dossiq#9269 and the dossiq-api-flows Newman collection
@@ -212,11 +214,12 @@ Agents MUST be able to schedule callbacks and the system MUST monitor and attemp
 Amended 22 Dec 2026 to the shipped behaviour (CallbackService::applyAttempt, CallbackRetrySchedule): the status after a miss is `attempted`, the first retry waits 30 minutes, and three attempts in total are made. Notifying a supervisor on `failed` is not shipped and is open work, not part of this scenario.
 
 #### Scenario: Successful callback attempt
+@e2e exclude covered by tests/Unit/Service/Kcc/CallbackServiceTest.php::testApplyAttemptSuccessCompletes (phpunit)
 - **GIVEN** callback is attempted and customer picks up
-- **WHEN** agent or IVR interacts with customer for 2 minutes
-- **THEN** call is logged, `status = completed`, `attemptCount = 1`
-- **AND** new ContactMoment is created for the callback call (direction=outbound)
-- **AND** original inbound ContactMoment is linked to callback ContactMoment
+- **WHEN** the attempt is recorded as answered
+- **THEN** `status` MUST become `completed` and `attemptCount` MUST count this attempt
+- **AND** no next attempt is planned (`nextAttemptAt` is null)
+- **AND** the outbound ContactMoment for the callback call, linked to the original inbound one, is not shipped (amended 22 Dec 2026 to the shipped `CallbackService::applyAttempt`)
 
 ### Requirement: Status feedback to originating KCC agent
 When a routed case is picked up or completed, the KCC agent MUST be notified.
