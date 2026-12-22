@@ -39,6 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseReassignmentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionServiceInterface;
 use OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard;
+use OCA\Dossiq\Service\SubstitutionRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -175,17 +176,17 @@ class SubstitutionController extends Controller {
 	 * @throws \Throwable When creating fails.
 	 */
 	private function createSubstitution(string $absentee, string $actorId): JSONResponse {
-		$created = $this->substitutionService->create(
-			absentee: $absentee,
-			substitute: (string)$this->request->getParam('substitute', ''),
-			startDate: (string)$this->request->getParam('startDate', ''),
-			endDate: (string)$this->request->getParam('endDate', ''),
-			scope: (string)$this->request->getParam('scope', 'all'),
-			scopeRefs: (array)$this->request->getParam('scopeRefs', []),
-			reason: (string)$this->request->getParam('reason', 'verlof'),
-			createdBy: $actorId,
-			comment: (string)$this->request->getParam('comment', '')
-		);
+		$request = new SubstitutionRequest();
+		$request->absentee = $absentee;
+		$request->substitute = (string)$this->request->getParam('substitute', '');
+		$request->startDate = (string)$this->request->getParam('startDate', '');
+		$request->endDate = (string)$this->request->getParam('endDate', '');
+		$request->scope = (string)$this->request->getParam('scope', 'all');
+		$request->scopeRefs = (array)$this->request->getParam('scopeRefs', []);
+		$request->reason = (string)$this->request->getParam('reason', 'verlof');
+		$request->createdBy = $actorId;
+		$request->comment = (string)$this->request->getParam('comment', '');
+		$created = $this->substitutionService->create(request: $request);
 		return new JSONResponse($created, Http::STATUS_CREATED);
 	}//end createSubstitution()
 
