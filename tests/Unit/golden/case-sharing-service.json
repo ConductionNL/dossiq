@@ -29,19 +29,17 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
-                        },
-                        "documents": []
-                    }
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [],
+                    "extra": []
                 }
             }
         ]
@@ -76,19 +74,17 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
-                        },
-                        "documents": []
-                    }
+                    "caseId": "case-1",
+                    "label": "",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [],
+                    "extra": []
                 }
             }
         ]
@@ -143,33 +139,31 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": {
-                            "advisoryBody": "Commissie"
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [
+                        {
+                            "fileId": "f-1",
+                            "linkId": 20,
+                            "linkUuid": "file-f-1",
+                            "url": "https://cloud.example/f/f-1"
                         },
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
-                        },
-                        "documents": [
-                            {
-                                "fileId": "f-1",
-                                "linkId": 20,
-                                "linkUuid": "file-f-1",
-                                "url": "https://cloud.example/f/f-1"
-                            },
-                            {
-                                "fileId": "2",
-                                "linkId": 20,
-                                "linkUuid": "file-2",
-                                "url": "https://cloud.example/f/2"
-                            }
-                        ]
+                        {
+                            "fileId": "2",
+                            "linkId": 20,
+                            "linkUuid": "file-2",
+                            "url": "https://cloud.example/f/2"
+                        }
+                    ],
+                    "extra": {
+                        "advisoryBody": "Commissie"
                     }
                 }
             }
@@ -224,31 +218,29 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc"
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc"
+                    },
+                    "documents": [
+                        {
+                            "fileId": "f-1",
+                            "linkId": 20,
+                            "linkUuid": "file-f-1",
+                            "url": "https://cloud.example/f/f-1"
                         },
-                        "documents": [
-                            {
-                                "fileId": "f-1",
-                                "linkId": 20,
-                                "linkUuid": "file-f-1",
-                                "url": "https://cloud.example/f/f-1"
-                            },
-                            {
-                                "fileId": "f-2",
-                                "linkId": 20,
-                                "linkUuid": "file-f-2",
-                                "url": "https://cloud.example/f/f-2"
-                            }
-                        ]
-                    }
+                        {
+                            "fileId": "f-2",
+                            "linkId": 20,
+                            "linkUuid": "file-f-2",
+                            "url": "https://cloud.example/f/f-2"
+                        }
+                    ],
+                    "extra": []
                 }
             }
         ]
@@ -280,16 +272,14 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11
-                        },
-                        "documents": []
-                    }
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11
+                    },
+                    "documents": [],
+                    "extra": []
                 }
             }
         ]
@@ -374,26 +364,24 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
-                        },
-                        "documents": [
-                            {
-                                "fileId": "f-1",
-                                "linkId": 20,
-                                "linkUuid": "file-f-1",
-                                "url": "https://cloud.example/f/f-1"
-                            }
-                        ]
-                    }
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [
+                        {
+                            "fileId": "f-1",
+                            "linkId": 20,
+                            "linkUuid": "file-f-1",
+                            "url": "https://cloud.example/f/f-1"
+                        }
+                    ],
+                    "extra": []
                 }
             }
         ]
@@ -448,32 +436,30 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [
+                        {
+                            "fileId": "f-1",
+                            "linkId": null,
+                            "linkUuid": null,
+                            "url": null
                         },
-                        "documents": [
-                            {
-                                "fileId": "f-1",
-                                "linkId": null,
-                                "linkUuid": null,
-                                "url": null
-                            },
-                            {
-                                "fileId": "f-2",
-                                "linkId": 20,
-                                "linkUuid": "file-f-2",
-                                "url": "https://cloud.example/f/f-2"
-                            }
-                        ]
-                    }
+                        {
+                            "fileId": "f-2",
+                            "linkId": 20,
+                            "linkUuid": "file-f-2",
+                            "url": "https://cloud.example/f/f-2"
+                        }
+                    ],
+                    "extra": []
                 }
             }
         ]
@@ -518,32 +504,30 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [
+                        {
+                            "fileId": "f-1",
+                            "linkId": 20,
+                            "linkUuid": "file-f-1",
+                            "url": "https://cloud.example/f/f-1"
                         },
-                        "documents": [
-                            {
-                                "fileId": "f-1",
-                                "linkId": 20,
-                                "linkUuid": "file-f-1",
-                                "url": "https://cloud.example/f/f-1"
-                            },
-                            {
-                                "fileId": "f-2",
-                                "linkId": 20,
-                                "linkUuid": "file-f-2",
-                                "url": "https://cloud.example/f/f-2"
-                            }
-                        ]
-                    }
+                        {
+                            "fileId": "f-2",
+                            "linkId": 20,
+                            "linkUuid": "file-f-2",
+                            "url": "https://cloud.example/f/f-2"
+                        }
+                    ],
+                    "extra": []
                 }
             },
             {
@@ -626,32 +610,30 @@
             },
             {
                 "CaseLinkShares.store": {
-                    "share": {
-                        "caseId": "case-1",
-                        "label": "For the lawyer",
-                        "createdBy": "alice",
-                        "extra": [],
-                        "link": {
-                            "id": 11,
-                            "uuid": "link-11",
-                            "url": "https://cloud.example/l/abc",
-                            "expiresAt": "2026-12-01"
+                    "caseId": "case-1",
+                    "label": "For the lawyer",
+                    "createdBy": "alice",
+                    "link": {
+                        "id": 11,
+                        "uuid": "link-11",
+                        "url": "https://cloud.example/l/abc",
+                        "expiresAt": "2026-12-01"
+                    },
+                    "documents": [
+                        {
+                            "fileId": "f-1",
+                            "linkId": 20,
+                            "linkUuid": "file-f-1",
+                            "url": "https://cloud.example/f/f-1"
                         },
-                        "documents": [
-                            {
-                                "fileId": "f-1",
-                                "linkId": 20,
-                                "linkUuid": "file-f-1",
-                                "url": "https://cloud.example/f/f-1"
-                            },
-                            {
-                                "fileId": "f-2",
-                                "linkId": 20,
-                                "linkUuid": "file-f-2",
-                                "url": "https://cloud.example/f/f-2"
-                            }
-                        ]
-                    }
+                        {
+                            "fileId": "f-2",
+                            "linkId": 20,
+                            "linkUuid": "file-f-2",
+                            "url": "https://cloud.example/f/f-2"
+                        }
+                    ],
+                    "extra": []
                 }
             },
             {

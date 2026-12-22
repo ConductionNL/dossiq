@@ -369,7 +369,7 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 			]
 		);
 
-		return $this->storeShare(share: $minted);
+		return $this->storeShare(share: $share);
 	}//end store()
 
 	/**
