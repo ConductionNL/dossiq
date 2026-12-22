@@ -14,6 +14,7 @@ The case SHALL NOT declare `x-openregister-archival`, because that annotation al
 sweep, which deletes rows whose term has run out, while a case leaves only through a signed-off destruction list.
 
 #### Scenario: closing a case reaches OpenRegister as an end
+@e2e exclude a declaration read; covered by tests/Unit/Settings/CaseLifecycleFinalDeclarationTest.php::testFinalIsTheStatusRowsIsFinal (phpunit)
 
 - **GIVEN** a case type whose status Afgehandeld has `isFinal` true
 - **WHEN** a handler moves a case to Afgehandeld

@@ -3034,6 +3034,7 @@ register. Each SHALL carry a stable slug, a title, a description and the
 transport it arrives over. Every channel SHALL be created switched off.
 
 #### Scenario: a fresh install
+@e2e exclude covered by tests/Unit/Service/IntakeSourceSeederTest.php::testCatalogueCarriesTheDeclaredChannels (five channels) and tests/Unit/Service/Intake/IntakeSourceSeederSeedTest.php::testAnEmptyRegisterGetsEveryChannelCreated (each created, switched off) (phpunit)
 
 - **GIVEN** an install with the intake-sources register present
 - **WHEN** the repair step runs
@@ -3041,6 +3042,7 @@ transport it arrives over. Every channel SHALL be created switched off.
 - **AND** every one of them SHALL be disabled
 
 #### Scenario: the register is not there yet
+@e2e exclude covered by tests/Unit/Repair/SeedIntakeSourcesTest.php::testAMissingRegisterIsReportedForTheNextUpgrade and tests/Unit/Service/Intake/IntakeSourceSeederSeedTest.php::testAMissingRegisterReportsNotAvailable (phpunit)
 
 - **GIVEN** an install whose OpenRegister has not seeded the intake-sources register
 - **WHEN** the repair step runs
@@ -4168,6 +4170,7 @@ A page an administrator adds to dossiq in buildiq edit mode SHALL get a route on
 - **THEN** that page opens, not the dashboard
 
 #### Scenario: An added admin page keeps its permission
+@e2e exclude covered by tests/vitest/routePermissions.spec.js::routesFromManifest carries every page permission onto its route + permissionGuard redirects an ordinary account away from an admin route (vitest)
 
 - **GIVEN** the added page declares `permission: admin`
 - **WHEN** a handler who is not an administrator opens its address

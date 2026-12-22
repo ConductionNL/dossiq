@@ -139,7 +139,7 @@ class ShareMaintenanceJobGoldenTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'findAll {"filters":{"register":7,"schema":12}}',
+				'findAll {"filters":{"register":7,"schema":12},"limit":500,"offset":0}',
 				'info: Dossiq: Share expiring soon ' . json_encode(['shareId' => 'share-entity', 'expiresAt' => $soon, 'createdBy' => 'bob']),
 			],
 			$this->events

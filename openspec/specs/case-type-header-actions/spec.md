@@ -18,6 +18,7 @@ A case type SHALL be able to declare, in its own configuration, which of the cas
 - **AND** the other header actions SHALL stay under More
 
 #### Scenario: Nothing declared keeps the default row
+@e2e exclude a manifest declaration read; covered by tests/vitest/caseTypeHeaderActions.spec.js ("keeps the page's own row for a case type that declares nothing") (vitest)
 
 - **GIVEN** a case type that declares no `headerActions`
 - **WHEN** the reader opens a case of that type

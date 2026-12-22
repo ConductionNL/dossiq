@@ -251,6 +251,7 @@ When the household endpoint refuses a reader, the household card SHALL show
 the refusal's sentence in the reader's language, not a load error.
 
 #### Scenario: Pieter outside the sensitive group
+@e2e exclude covered by tests/Unit/Controller/Support/HouseholdReaderGateTest.php::testAReaderWithoutSensitiveAccessIsRefusedBeforeTheCaseIsRead (phpunit) + tests/vitest/householdRefusalDutch.spec.js::has Dutch for the sentence the controller answers (vitest)
 - GIVEN a social domain case and a reader outside `dossiq-sensitive`
 - WHEN the Overview shows "Andere zaken van dit huishouden"
 - THEN it reads "Alleen wie met de bijzondere persoonsgegevens van deze zaak werkt, ziet het huishouden."

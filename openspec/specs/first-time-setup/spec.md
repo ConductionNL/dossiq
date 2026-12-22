@@ -195,6 +195,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A call without a body keeps working
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testALoadWithoutABodyLoadsTheStoredDataset (phpunit)
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body

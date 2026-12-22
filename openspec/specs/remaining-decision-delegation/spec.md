@@ -32,6 +32,7 @@ state machine to *make* the decision after this change.
 - **AND** dossiq SHALL NOT author the advice outcome through a dossiq-local advice engine
 
 #### Scenario: Advies/consultatie raises a decidesk advice Decision
+@e2e exclude covered by tests/Unit/Service/ConsultationLifecycleTest.php::testMandatoryRequestPlacesItsObligation and tests/Unit/Service/RemainingDecisionDelegationTest.php::testAdviceSiblingRaisesAdviceDecisionWithItsContext (phpunit)
 
 - **GIVEN** an advice or consultation request and the `decidesk` leaf available
 - **WHEN** `AdviceService::requestAdvice` or `ConsultationService::createConsultation` runs
@@ -160,6 +161,7 @@ authoritative historical record. The step SHALL be idempotent and fail-safe; no 
 data SHALL be dropped by the migration.
 
 #### Scenario: Open undecided case is linked to a decidesk Decision
+@e2e exclude covered by tests/Unit/Repair/LinkInFlightRemainingDecisionsLinkingTest.php::testEachOpenRecordRaisesItsDecisionAndStoresTheReference (phpunit)
 
 - **GIVEN** an open bezwaar/advies/voorstel case with no decision recorded yet
 - **WHEN** the repair step runs

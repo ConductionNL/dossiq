@@ -475,6 +475,7 @@ publication" ("Gepubliceerd: publicatie bekijken"), and MUST NOT offer
 their own check.
 
 #### Scenario: A colleague who does not handle the case does not see the action
+@e2e exclude covered by tests/vitest/wooPublishHeaderBar.spec.js ('hides Publish from a colleague who does not handle the case') (vitest)
 - **GIVEN** a Woo case whose decision is ready, assigned to another handler
 - **WHEN** a user who is not its assignee opens the case page
 - **THEN** the header MUST NOT offer "Publish (Woo)" or "Withdraw publication"

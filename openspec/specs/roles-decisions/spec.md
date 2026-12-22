@@ -565,6 +565,7 @@ The system MUST validate decision data.
 The system MUST validate decision data to ensure consistency and completeness.
 
 #### Scenario: Decision title is required
+@e2e exclude covered by tests/vitest/validationDecisionsInspectionAndRoles.spec.js ('requires a title and an expiry after the effective date') (vitest)
 
 - GIVEN the user is creating a new decision
 - WHEN the user submits without a title
@@ -579,6 +580,7 @@ The system MUST validate decision data to ensure consistency and completeness.
 - AND the error message MUST indicate that `case` is required
 
 #### Scenario: Expiry date must be after effective date
+@e2e exclude covered by tests/vitest/validationDecisionsInspectionAndRoles.spec.js ('requires a title and an expiry after the effective date') (vitest)
 
 - GIVEN the user sets effectiveDate "2026-03-01" and expiryDate "2026-02-01"
 - WHEN the user submits the decision
@@ -658,6 +660,7 @@ The system MUST validate role assignments.
 The system MUST validate role assignments to ensure data integrity.
 
 #### Scenario: Participant is required
+@e2e exclude covered by tests/Unit/Settings/RoleRequiredFieldsTest.php::testARoleWithoutAParticipantIsRefused (phpunit)
 
 - GIVEN the user is creating a new role on a case
 - WHEN the user submits without selecting a participant
@@ -665,6 +668,7 @@ The system MUST validate role assignments to ensure data integrity.
 - AND the error message MUST indicate that `participant` is required
 
 #### Scenario: Role type is required
+@e2e exclude covered by tests/Unit/Settings/RoleRequiredFieldsTest.php::testARoleWithoutARoleTypeIsRefused (phpunit)
 
 - GIVEN the user is creating a new role on a case
 - WHEN the user submits without selecting a role type
@@ -672,6 +676,7 @@ The system MUST validate role assignments to ensure data integrity.
 - AND the error message MUST indicate that `roleType` is required
 
 #### Scenario: Case reference is required
+@e2e exclude covered by tests/Unit/Settings/RoleRequiredFieldsTest.php::testARoleWithoutACaseIsRefused (phpunit)
 
 - GIVEN the user is creating a new role
 - WHEN the user submits without a case reference
@@ -917,6 +922,7 @@ one does, the requester SHALL name that party rather than a second
 record. When none does, the choice SHALL be recorded as it was.
 
 #### Scenario: A contact whose address a party already holds
+@e2e exclude covered by tests/vitest/initiatorSearch.spec.js ('points a contact at the party that already holds its address') (vitest)
 
 - **GIVEN** a party holding the address `jan@example.nl`
 - **WHEN** a handler picks a Nextcloud contact with that address as the requester

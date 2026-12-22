@@ -101,6 +101,7 @@ While a substitution is active (status `active` and today within the period), th
 - **AND** the substitution's status MUST resolve to `ended`
 
 #### Scenario: Revocation takes effect immediately
+@e2e exclude covered by tests/Unit/Service/SubstitutionServiceTest.php::testRevoke and tests/Unit/Service/SubstitutionServiceTest.php::testRevokedNeverActive (phpunit)
 
 - **GIVEN** an active substitution where Marieke covers Jan
 - **WHEN** Jan or a coordinator revokes the substitution
@@ -172,6 +173,7 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 - **AND** closed and archived cases of Jan MUST be untouched
 
 #### Scenario: Filtered partial reassignment
+@e2e exclude covered by tests/Unit/Service/CaseReassignmentServiceTest.php::testAFilteredReleaseTransfersOnlyThatCaseTypeAndItsTasks (phpunit)
 
 - **WHEN** the coordinator restricts the reassignment to the VTH case type before executing
 - **THEN** only Jan's open VTH cases and their tasks are transferred

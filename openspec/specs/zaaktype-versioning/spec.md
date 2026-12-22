@@ -318,6 +318,7 @@ close that version's `validUntil` on the day the new version takes effect. A
 `validUntil` already set SHALL NOT be moved.
 
 #### Scenario: The replaced version stops being open ended
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypeVersionWindowOpenCloseTest.php::testClosePreviousLinksAndClosesOnTheEffectiveDay (phpunit)
 @e2e tests/e2e/case-type-version-chain.spec.ts
 
 - **GIVEN** a published version 1 and a draft version 2
@@ -340,6 +341,7 @@ status by the name the case is currently in. The act SHALL refuse a target that
 is not another version of the case's own case type.
 
 #### Scenario: The preview says where the case lands
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseVersionMoveTest.php::testThePreviewNamesTheLandingStatusAndTheDifferences (phpunit)
 @e2e tests/e2e/case-type-version-chain.spec.ts
 
 - **GIVEN** a case running on version 1 of a case type with a published version 2
@@ -348,6 +350,7 @@ is not another version of the case's own case type.
 - **AND** that status SHALL be version 2's own row, not version 1's
 
 #### Scenario: A status the target version dropped refuses the move
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseVersionMoveTest.php::testARefusedMoveLeavesTheCaseOnItsVersion and tests/Unit/Service/CaseType/CaseVersionMoveTest.php::testAnUnmappableStatusRefusesTheMoveAndNamesIt (phpunit)
 @e2e tests/e2e/case-type-version-chain.spec.ts
 
 - **GIVEN** a case in a status the target version does not carry

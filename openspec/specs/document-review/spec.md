@@ -78,6 +78,7 @@ request (`case-reviewer-access`, REQ-CRA-002).
 - **AND** applying the rules again SHALL leave it in scope
 
 #### Scenario: A rule takes a custodian from the provenance
+@e2e exclude covered by tests/Unit/Review/TriageRulesTest.php::testARuleTakesACustodianFromTheProvenanceAndNeedsTheText (phpunit)
 - **GIVEN** a rule "Mail van de projectleider" with `custodian` "A. de Wit" and `textContains` "fietspad", effect `in-scope`
 - **AND** two unmarked documents whose provenance names custodian "A. de Wit", one whose extracted text mentions the fietspad and one without extracted text
 - **WHEN** the handler applies the rules

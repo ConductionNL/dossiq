@@ -1,0 +1,17 @@
+[
+    {
+        "getInstalledApps": true
+    },
+    {
+        "getObjectService": true
+    },
+    {
+        "getConfigValue": "register"
+    },
+    {
+        "getConfigValue": "case_schema"
+    },
+    {
+        "getConfigValue": "case_type_schema"
+    }
+]

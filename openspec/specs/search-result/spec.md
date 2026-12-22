@@ -15,12 +15,14 @@ Dossiq's own `CaseSearchProvider` SHALL stay registered until OpenRegister's per
 top bar (openregister platform-search-provider 2.1).
 
 #### Scenario: a case found through OpenRegister's search reads as its title and number
+@e2e exclude a declaration read (OpenRegister draws the result); covered by tests/Unit/Settings/SearchResultDeclarationTest.php::testEachSchemaDeclaresItsResult and ::testDossiqClaimsBothSchemas (phpunit)
 
 - **GIVEN** a case titled "Dakkapel Lindenlaan 4" with number 2026-0042
 - **WHEN** a handler searches OpenRegister's objects for "Dakkapel"
 - **THEN** the result is titled "Dakkapel Lindenlaan 4" with subline 2026-0042, and newer cases come first
 
 #### Scenario: a case type found through OpenRegister's search
+@e2e exclude a declaration read (OpenRegister draws the result); covered by tests/Unit/Settings/SearchResultDeclarationTest.php::testEachSchemaDeclaresItsResult (phpunit)
 
 - **GIVEN** a case type "Omgevingsvergunning" with identifier OV-01
 - **WHEN** an administrator searches for "Omgevingsvergunning"

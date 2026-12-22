@@ -11,6 +11,7 @@ The flow page SHALL declare `testSubject` with the case schema of the dossiq reg
 label and the button label "Test with a case" ("Testen met een zaak").
 
 #### Scenario: DqFlow
+@e2e exclude a page declaration read; covered by tests/vitest/flowTestWithACase.spec.js ('tries a flow with a case, named as the board names it') (vitest)
 
 - **GIVEN** the flow page of a case type's flow
 - **THEN** the header offers "Testen met een zaak", which picks a case by its title

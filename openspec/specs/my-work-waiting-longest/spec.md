@@ -12,6 +12,7 @@ waiting case that entered its current status first did so, over the same cases t
 a day or more the caption SHALL be left out.
 
 #### Scenario: Pieter's longest wait
+@e2e exclude a tile declaration read; covered by tests/vitest/waitingLongestCaption.spec.js ('captions the longest wait in days since the status was entered', 'reads the same cases the tile counts', 'reads "langste: {count} dagen" in Dutch') (vitest)
 - **GIVEN** Pieter has four cases waiting on the applicant, the oldest in its status since 9 days ago
 - **WHEN** he opens Mijn werk
 - **THEN** the tile reads 4 with "langste: 9 dagen" under it
