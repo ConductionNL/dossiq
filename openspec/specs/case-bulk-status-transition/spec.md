@@ -29,6 +29,7 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 `POST /api/cases/bulk-transition/preview` SHALL return, per case, whether the transition is available and whether its guards currently pass (with failure reasons), performing no writes.
 
 #### Scenario: Preview reports blockers without writing
+@e2e exclude covered by tests/Unit/BulkAction/TransitionCasesActionTest.php::testAPreviewNamesTheBlockedCaseAndWritesNothing (phpunit)
 
 - **GIVEN** a selection where one case would fail a role guard
 - **WHEN** preview runs

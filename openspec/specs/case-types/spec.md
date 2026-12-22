@@ -2976,6 +2976,7 @@ The Phases and tasks tab of the case type page SHALL show the case type's handli
 - **AND** Falls to reads "Nobody: the group picks it up from the queue"
 
 #### Scenario: a legacy handler is shown
+@e2e exclude covered by tests/Unit/Service/CaseType/CaseTypePhaseCardsTest.php::testTheHandlingBlockKeepsTheLegacyHandler (phpunit)
 
 - **GIVEN** a case type with `defaultAssignee` pieter and no `handling.defaultHandler`
 - **WHEN** `GET /api/case-types/{id}/handling` is called
@@ -3003,6 +3004,7 @@ The Phases and tasks tab SHALL list the reusable steps the case type references,
 - **AND** its pill reads "2 case types"
 
 #### Scenario: an unreadable case type
+@e2e exclude covered by tests/Unit/Controller/CaseTypePhaseCardsControllerTest.php::testTheReadGuardRefusesBeforeReading (phpunit)
 
 - **GIVEN** a case type the caller may not read
 - **WHEN** its reusable steps are asked for

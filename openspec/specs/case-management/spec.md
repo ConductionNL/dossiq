@@ -3436,6 +3436,7 @@ access on the case may accept or refuse, and asking needs read access
 (decision 168). There is no separate action registry for this answer.
 
 #### Scenario: Only someone who may change the case answers the request
+@e2e exclude covered by tests/Unit/Controller/CaseTakeoverControllerTest.php::testWithoutMutationAccessNobodyAnswers (phpunit)
 
 - **GIVEN** a takeover request on a case
 - **WHEN** a user with read access but no mutation access tries to accept it

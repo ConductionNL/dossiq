@@ -324,6 +324,7 @@ The system MUST support recording a result when a case is being completed. Each 
 - AND the case MUST be marked as completed with endDate set
 
 #### Scenario: Choose from predefined result types
+@e2e exclude covered by tests/Unit/Service/Transitions/CaseResultWriterTest.php::testClosingOffersTheDefinedResultTypesAndRequiresOne (phpunit)
 
 - GIVEN case type "Omgevingsvergunning" has 3 result types configured
 - WHEN the user initiates case closure on case #2024-042
@@ -332,6 +333,7 @@ The system MUST support recording a result when a case is being completed. Each 
 - AND free-text result entry MUST NOT be allowed (the result must match a defined result type)
 
 #### Scenario: Attempt to record a result with an invalid result type
+@e2e exclude covered by tests/Unit/Service/Transitions/CaseResultWriterTest.php::testAResultTypeOfAnotherCaseTypeIsRefusedAndSaysWhy (phpunit)
 
 - GIVEN case type "Omgevingsvergunning" has result types: "Vergunning verleend", "Vergunning geweigerd", "Ingetrokken"
 - WHEN the user attempts to record a result with a result type UUID belonging to case type "Klacht behandeling"
