@@ -208,10 +208,12 @@ class MunicipalRoleSetService implements MunicipalRoleSetServiceInterface {
 		}
 
 		$this->shippedRoles->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'roleType',
-			targetObject: $this->shippedRoles->store->idOf(row: $saved),
-			object: $saved,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'roleType',
+				'targetObject' => $this->shippedRoles->store->idOf(row: $saved),
+				'object' => $saved,
+			]
 		);
 		return true;
 	}//end seedRole()
