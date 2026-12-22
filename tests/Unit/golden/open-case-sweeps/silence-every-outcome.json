@@ -12,12 +12,27 @@
         "getConfigValue": "case_schema"
     },
     {
+        "getConfigValue": "case_type_schema"
+    },
+    {
+        "searchObjectsBySlug": [
+            "dossiq",
+            "caseType",
+            {
+                "_limit": 500
+            }
+        ]
+    },
+    {
         "searchObjectsBySlug": [
             "dossiq",
             "case",
             {
                 "isFinalStatus": 0,
                 "isDraft": 0,
+                "caseType": [
+                    "ct-on"
+                ],
                 "_limit": 500
             }
         ]

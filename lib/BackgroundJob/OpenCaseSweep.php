@@ -115,6 +115,59 @@ final class OpenCaseSweep {
 	}//end openCases()
 
 	/**
+	 * The ids of the case types that opted in to closing a silent case, at most `$limit`.
+	 *
+	 * One read of the case types, never of the cases: when nothing opts in, a
+	 * sweep that only serves opted-in types has nothing to look at.
+	 *
+	 * @param string $caseTypeSchema The case type schema, empty when none is configured.
+	 * @param int    $limit          How many case types one sweep reads.
+	 *
+	 * @return list<string> The case type ids.
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	public function autoCloseCaseTypes(string $caseTypeSchema, int $limit): array {
+		if ($caseTypeSchema === '') {
+			return [];
+		}
+
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $this->objectService,
+			register: $this->register,
+			schema: $caseTypeSchema,
+			filters: ['_limit' => $limit],
+		);
+		$ids = [];
+		foreach ($rows as $row) {
+			if (($row['autoCloseOnSilence'] ?? false) === true) {
+				$ids[] = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+			}
+		}
+
+		return array_values(array_filter($ids, static fn (string $id): bool => $id !== ''));
+	}//end autoCloseCaseTypes()
+
+	/**
+	 * The open, non-draft cases of the given case types, at most `$limit` of them.
+	 *
+	 * @param list<string> $caseTypes The case type ids.
+	 * @param int          $limit     How many cases one sweep looks at.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, none without case types.
+	 *
+	 * @spec openspec/specs/case-status-machinery/spec.md
+	 */
+	public function openCasesOfTypes(array $caseTypes, int $limit): array {
+		if ($caseTypes === []) {
+			return [];
+		}
+
+		$filters = ['isFinalStatus' => 0, 'isDraft' => 0, 'caseType' => $caseTypes, '_limit' => $limit];
+		return $this->searchObjectsAsArrays(objectService: $this->objectService, register: $this->register, schema: $this->schema, filters: $filters);
+	}//end openCasesOfTypes()
+
+	/**
 	 * Patch one case inside a system operation when the store offers one.
 	 *
 	 * @param string               $caseId  The case.

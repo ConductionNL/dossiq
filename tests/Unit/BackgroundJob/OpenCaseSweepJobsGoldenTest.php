@@ -82,11 +82,13 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 	 */
 	public static function worlds(): array {
 		$config = ['register' => 'dossiq', 'case_schema' => 'case'];
+		$silence = $config + ['case_type_schema' => 'caseType'];
 
 		return [
-			'silence, every outcome' => ['silence', true, true, $config],
-			'silence without openregister' => ['silence', false, true, $config],
-			'silence without a store' => ['silence', true, false, $config],
+			'silence, every outcome' => ['silence', true, true, $silence],
+			'silence, nothing opts in' => ['silence', true, true, $config],
+			'silence without openregister' => ['silence', false, true, $silence],
+			'silence without a store' => ['silence', true, false, $silence],
 			'silence without a register' => ['silence', true, true, ['case_schema' => 'case']],
 			'silence without a case schema' => ['silence', true, true, ['register' => 'dossiq']],
 			'payment, every outcome' => ['payment', true, true, $config],
@@ -257,6 +259,10 @@ class OpenCaseSweepJobsGoldenTest extends TestCase {
 			 */
 			public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
 				$this->test->log[] = ['searchObjectsBySlug' => [$register, $schema, $filters]];
+				if ($schema === 'caseType') {
+					return [['id' => 'ct-on', 'autoCloseOnSilence' => true], ['id' => 'ct-off']];
+				}
+
 				return $this->cases;
 			}
 

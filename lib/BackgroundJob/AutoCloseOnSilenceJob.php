@@ -232,6 +232,9 @@ class AutoCloseOnSilenceJob extends TimedJob {
 			return [];
 		}
 
-		return $sweep->openCases(limit: self::SWEEP_LIMIT);
+		// Only case types that opted in are swept: without one, no case is read at all.
+		$caseTypes = $sweep->autoCloseCaseTypes(caseTypeSchema: $this->settingsService->getConfigValue('case_type_schema'), limit: self::SWEEP_LIMIT);
+
+		return $sweep->openCasesOfTypes(caseTypes: $caseTypes, limit: self::SWEEP_LIMIT);
 	}//end openCases()
 }//end class
