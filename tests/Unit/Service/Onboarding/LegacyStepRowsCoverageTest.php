@@ -49,7 +49,6 @@ class LegacyStepRowsCoverageTest extends TestCase {
 		$steps->expects($this->once())->method('open')->with(
 			'tenant-a',
 			'contract',
-			'contract',
 			'done',
 			'anna',
 			['onboardingRow' => 'row-1', 'completedBy' => 'piet', 'completedAt' => '2026-11-01']

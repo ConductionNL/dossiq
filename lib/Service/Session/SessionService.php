@@ -108,8 +108,7 @@ class SessionService implements SessionServiceInterface {
 	 * @param string                $sessionKey    The `sessions[]` entry.
 	 * @param string                $scheduledDate ISO-8601 start.
 	 * @param string                $chairpersonId Who chairs the session.
-	 * @param array<int, mixed>     $invitees      The invited parties, each {role, name?, channel?}.
-	 * @param array<string, mixed>  $payload       Extra fields (location, videoCallUrl, members, ...).
+	 * @param array<string, mixed>  $plan          The `invitees` (each {role, name?, channel?}) and extra fields (location, videoCallUrl, ...).
 	 *
 	 * @return array<string, mixed> The stored session.
 	 *
@@ -123,17 +122,22 @@ class SessionService implements SessionServiceInterface {
 		string $sessionKey,
 		string $scheduledDate,
 		string $chairpersonId,
-		array $invitees,
-		array $payload = [],
+		array $plan,
 	): array {
 		if (trim($caseId) === '' || trim($chairpersonId) === '') {
 			throw new InvalidArgumentException('Name the case and who chairs the session.');
 		}
 
+		$invitees = $plan['invitees'] ?? [];
+		unset($plan['invitees']);
+
 		$write = $this->sessionWrite(caseId: $caseId, sessionKey: $sessionKey);
 		$write->chairpersonId = $chairpersonId;
-		$write->payload = $payload;
-		$write->invitees = $invitees;
+		$write->payload = $plan;
+		$write->invitees = [];
+		if (is_array($invitees) === true) {
+			$write->invitees = $invitees;
+		}
 
 		$session = $this->plan(write: $write, scheduledDate: $scheduledDate);
 		$this->followUps?->recordPlanned(write: $write, session: $session);
