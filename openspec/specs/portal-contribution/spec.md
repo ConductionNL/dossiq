@@ -138,6 +138,7 @@ guarded against the citizen's own cases. No such create SHALL accept a case
 reference without a guard.
 
 #### Scenario: A citizen objects to their own case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt (phpunit)
 
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
@@ -151,6 +152,7 @@ reference without a guard.
 - **THEN** `caseId` SHALL be guarded against the citizen's own cases, and the reply SHALL be scoped by who sent it
 
 #### Scenario: A citizen complains about their own case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt (phpunit)
 
 - **GIVEN** the citizen audience's `createKlacht`
 - **WHEN** it is declared
@@ -447,6 +449,7 @@ and assertion.
 - **AND** step 3 MUST list every answer with a link to change the step it came from
 
 #### Scenario: The period and the kinds of document keep their checks
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureRequestFormGoldenTest.php::testABadDateAndTheLaterFieldsRefuseAsBefore (phpunit)
 - **GIVEN** the declared action
 - **WHEN** a resident sends an end date before the start date, a date that does not exist, or a kind of document that is not on the list
 - **THEN** the route MUST refuse the request and name that field
