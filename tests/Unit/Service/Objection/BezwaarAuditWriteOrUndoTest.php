@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
@@ -184,8 +185,8 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 	public function testARefusalAnswersWhetherItsEntryWasWritten(): void {
 		$trail = $this->bezwaarAuditTrail();
 
-		self::assertTrue($trail->recordRefusal(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'audio-upload-denied', payload: []));
-		self::assertFalse($trail->recordRefusal(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-ghost', event: 'audio-upload-denied', payload: []));
+		self::assertTrue($trail->recordRefusal(command: new RecordEntryCommand(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'audio-upload-denied', payload: [], tag: '')));
+		self::assertFalse($trail->recordRefusal(command: new RecordEntryCommand(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-ghost', event: 'audio-upload-denied', payload: [], tag: '')));
 		self::assertSame('Dossiq: entry not written', $this->auditErrors[0][0]);
 		self::assertSame('session-ghost', $this->auditErrors[0][1]['object']);
 	}//end testARefusalAnswersWhetherItsEntryWasWritten()
