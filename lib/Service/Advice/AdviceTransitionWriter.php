@@ -116,16 +116,18 @@ class AdviceTransitionWriter {
 	 */
 	private function signThenApply(array $request, array $update): array {
 		return $this->auditTrail->recordThenApply(
-			register: $request['register'],
-			schema: $request['schema'],
-			objectUuid: $request['id'],
-			event: 'advice-signed-by-chair',
-			payload: [
-				'chair' => $this->auditTrail->resolveActor(),
-				'signatureEvidence' => $update['signatureEvidence'] ?? ($request['current']['signatureEvidence'] ?? null),
-				'conclusion' => $update['conclusion'] ?? ($request['current']['conclusion'] ?? null),
+			entry: [
+				'register' => $request['register'],
+				'schema' => $request['schema'],
+				'objectUuid' => $request['id'],
+				'event' => 'advice-signed-by-chair',
+				'payload' => [
+					'chair' => $this->auditTrail->resolveActor(),
+					'signatureEvidence' => $update['signatureEvidence'] ?? ($request['current']['signatureEvidence'] ?? null),
+					'conclusion' => $update['conclusion'] ?? ($request['current']['conclusion'] ?? null),
+				],
+				'tag' => '',
 			],
-			tag: '',
 			apply: $this->transitionWrite(request: $request, update: $update),
 		);
 	}//end signThenApply()

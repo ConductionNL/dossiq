@@ -184,7 +184,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 				'record' => null,
 				'recordRefusal' => true,
 				'resolveActor' => 'chair-anna',
-				'recordThenApply' => static fn (string $register, string $schema, string $objectUuid, string $event, array $payload, string $tag, callable $apply): mixed => $apply(),
+				'recordThenApply' => static fn (array $entry, callable $apply): mixed => $apply(),
 			]
 		);
 		$independence = $this->double(PanelIndependenceChecker::class, ['check' => ($world['independence'] ?? ['ok' => true, 'member' => null, 'reason' => ''])]);

@@ -65,7 +65,7 @@ class CaseShareActingUserTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['alice'], $this->argument(call: 'CaseAccessLinkService.mintCaseLink', name: 'userId'));
 		$this->assertSame(['alice'], $this->argument(call: 'CaseAccessLinkService.mintFileLink', name: 'userId'));
-		$this->assertSame(['alice'], $this->argument(call: 'CaseLinkShares.store', name: 'createdBy'));
+		$this->assertSame(['alice'], array_column($this->argument(call: 'CaseLinkShares.store', name: 'share'), 'createdBy'));
 		$this->assertSame([['case-1', 'alice']], $this->argument(call: 'CaseAccessQuestionInterface.allowsUserToHandle', name: '*'));
 		$this->assertStringNotContainsString('mallory', (string)json_encode($this->calls));
 	}//end testTokenShareActsForTheSessionUserOnly()
