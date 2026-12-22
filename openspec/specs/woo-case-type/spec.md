@@ -286,6 +286,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the assessment's `redactedDocumentRef` MUST name the copy, which is the only version the publication delivers
 
 #### Scenario: Upload a redacted version
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testAnUploadedVersionIsRecordedAndReferenced (phpunit)
 
 - **GIVEN** a document assessed as "Deels openbaar"
 - **WHEN** the case worker uploads a version redacted elsewhere
