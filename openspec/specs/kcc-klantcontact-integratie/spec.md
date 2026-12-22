@@ -94,10 +94,12 @@ Once team is assigned, the system MUST propose the best available agent.
 - **AND** agent may click to assign directly or use first suggestion
 
 #### Scenario: No available agent in primary team
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingRuleServiceTest.php::testRouteEscalatesWhenTheTeamHasNobodyAvailable (phpunit)
 - **GIVEN** all Burgerzaken agents are busy/break/offline
+- **AND** the matched routing rule names an `escalationTeam` (e.g., Frontoffice)
 - **WHEN** RoutingEngine searches
-- **THEN** escalation logic routes to fallback team (e.g., frontoffice generalist)
-- **AND** agent receives higher-priority indicator ("Escalated — cover needed")
+- **THEN** the suggested agents MUST come from the escalation team, while `assignedTeam` stays the primary team
+- **AND** the routing answer MUST carry `escalated: true`, so the client can mark the contact as cover. The "Escalated — cover needed" label in the agent's popup is not shipped (amended 22 Dec 2026 to the shipped product); a rule without an escalation team leaves the suggestions empty and `escalated` false
 
 #### Scenario: Routing rules and call plans are read past RBAC, agent rows are not
 @e2e exclude an access-scope rule with no browser gesture; covered by the KCC unit tests of dossiq#9269 and the dossiq-api-flows Newman collection
