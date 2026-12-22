@@ -12,13 +12,35 @@
         "getConfigValue": "case_schema"
     },
     {
+        "getConfigValue": "case_type_schema"
+    },
+    {
+        "searchObjectsBySlug": [
+            "dossiq",
+            "casetype",
+            {
+                "_limit": 500
+            }
+        ]
+    },
+    {
+        "getConfigValue": "autoclose_sweep_cursor"
+    },
+    {
+        "getConfigValue": "autoclose_sweep_done_at"
+    },
+    {
+        "getConfigValue": "autoclose_sweep_cursor"
+    },
+    {
         "searchObjectsBySlug": [
             "dossiq",
             "case",
             {
                 "isFinalStatus": 0,
                 "isDraft": 0,
-                "_limit": 500
+                "caseType": "ct-silent",
+                "_limit": 100
             }
         ]
     },
@@ -67,7 +89,9 @@
         "info": "AutoCloseOnSilenceJob: swept the declared silence periods",
         "context": {
             "warned": 1,
-            "closed": 1
+            "closed": 1,
+            "evaluated": 6,
+            "finished": true
         }
     }
 ]
