@@ -107,11 +107,13 @@ class BerichtenboxServiceAccountTest extends TestCase {
 	 */
 	public function testASendWithNobodySignedInRecordsTheLetterAsTheServiceAccount(): void {
 		$this->service()->sendMessage(
-			caseId: 'case-2',
-			bsn: '999993653',
-			subject: 'Uw aanvraag',
-			body: 'Wij hebben uw aanvraag ontvangen.',
-			typeCode: 'besluit'
+			letter: [
+				'caseId' => 'case-2',
+				'bsn' => '999993653',
+				'subject' => 'Uw aanvraag',
+				'body' => 'Wij hebben uw aanvraag ontvangen.',
+				'typeCode' => 'besluit',
+			]
 		);
 
 		$this->assertSame(1, $this->sends);
@@ -127,11 +129,13 @@ class BerichtenboxServiceAccountTest extends TestCase {
 		$this->acting = $this->backgroundUser(uid: 'behandelaar-1');
 
 		$this->service()->sendMessage(
-			caseId: 'case-2',
-			bsn: '999993653',
-			subject: 'Uw aanvraag',
-			body: 'Wij hebben uw aanvraag ontvangen.',
-			typeCode: 'besluit'
+			letter: [
+				'caseId' => 'case-2',
+				'bsn' => '999993653',
+				'subject' => 'Uw aanvraag',
+				'body' => 'Wij hebben uw aanvraag ontvangen.',
+				'typeCode' => 'besluit',
+			]
 		);
 
 		$this->assertSame([], $this->register->refusals);
@@ -151,11 +155,13 @@ class BerichtenboxServiceAccountTest extends TestCase {
 		$this->configuredAccount = '';
 
 		$sent = $this->service()->sendMessage(
-			caseId: 'case-2',
-			bsn: '999993653',
-			subject: 'Uw aanvraag',
-			body: 'Wij hebben uw aanvraag ontvangen.',
-			typeCode: 'besluit'
+			letter: [
+				'caseId' => 'case-2',
+				'bsn' => '999993653',
+				'subject' => 'Uw aanvraag',
+				'body' => 'Wij hebben uw aanvraag ontvangen.',
+				'typeCode' => 'besluit',
+			]
 		);
 		$recorded = $this->service()->recordDeliveryStatus(externalMessageId: 'dp-4711', status: 'read', lastError: '', simulated: false);
 

@@ -77,13 +77,8 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	/**
 	 * Send a message to the Berichtenbox.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $bsn Citizen BSN.
-	 * @param string $subject Message subject.
-	 * @param string $body Plain text message body.
-	 * @param string $typeCode Bericht type code.
-	 * @param string|null $attachmentFileId Optional Nextcloud file ID of the attachment.
-	 * @param string $category What the letter is: `case-update` (default), `besluit` or `statutory`.
+	 * @param array<string, mixed> $letter The letter: `caseId`, `bsn`, `subject`, `body`, `typeCode` and optionally
+	 *                                     `attachmentFileId` (Nextcloud file ID) and `category` (`case-update` by default, `besluit` or `statutory`).
 	 *
 	 * @return array<string, mixed> The stored message record or an error payload.
 	 *
@@ -91,24 +86,16 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	#[Override]
-	public function sendMessage(
-		string $caseId,
-		string $bsn,
-		string $subject,
-		string $body,
-		string $typeCode,
-		?string $attachmentFileId = null,
-		string $category = 'case-update',
-	): array {
+	public function sendMessage(array $letter): array {
 		return $this->sendAsServiceAccountWhenNobodyIsSignedIn(
 			letter: [
-				'caseId' => $caseId,
-				'bsn' => $bsn,
-				'subject' => $subject,
-				'body' => $body,
-				'typeCode' => $typeCode,
-				'attachmentFileId' => $attachmentFileId,
-				'category' => $category,
+				'caseId' => (string)($letter['caseId'] ?? ''),
+				'bsn' => (string)($letter['bsn'] ?? ''),
+				'subject' => (string)($letter['subject'] ?? ''),
+				'body' => (string)($letter['body'] ?? ''),
+				'typeCode' => (string)($letter['typeCode'] ?? ''),
+				'attachmentFileId' => $letter['attachmentFileId'] ?? null,
+				'category' => (string)($letter['category'] ?? 'case-update'),
 			]
 		);
 	}//end sendMessage()
