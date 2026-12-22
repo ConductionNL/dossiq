@@ -227,6 +227,7 @@ also told what to do instead.
 - **THEN** the delete SHALL be refused before the row is removed
 
 #### Scenario: Process events stay allowed after signing
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen (phpunit)
 
 - **GIVEN** a beschikking with status `signed`
 - **WHEN** the dispatch record, the receipt confirmation or the bezwaar link is written
@@ -241,6 +242,7 @@ also told what to do instead.
 - **THEN** the write SHALL succeed
 
 #### Scenario: Wijzigingsbeschikking references the original
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor and ::testTheNumberedSuccessorFitsTheRealSchema (phpunit)
 
 - **GIVEN** a handler decides to correct a signed beschikking
 - **WHEN** they issue a wijzigingsbeschikking
@@ -512,6 +514,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the refusal SHALL say to change the draft instead
 
 #### Scenario: Each organisation numbers its own year
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testEachOrganisationHasItsOwnRunningNumber and ::testTheNumberRestartsEachYear (phpunit)
 
 - **GIVEN** organisation A has issued `B-2026-000041` and organisation B has issued `B-2026-000007`
 - **WHEN** a beschikking is composed on a case of organisation A
