@@ -250,16 +250,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	private function documentOf(array $plan): array {
-		return $this->document->build(
-			caseId: $plan['caseId'],
-			caseTypeId: $plan['caseTypeId'],
-			due: $plan['due'],
-			title: $plan['title'],
-			uid: $plan['uid'],
-			recurrence: $plan['recurrence'],
-			until: $plan['until'],
-			count: $plan['count']
-		);
+		return $this->document->build(followUp: $plan);
 	}//end documentOf()
 
 	/**

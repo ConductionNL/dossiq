@@ -97,11 +97,13 @@ class CaseFlowActionsTest extends TestCase {
 	 */
 	private function document(): array {
 		return (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle Kerkstraat 12',
-			uid: 'behandelaar'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle Kerkstraat 12',
+				'uid' => 'behandelaar',
+			]
 		);
 	}//end document()
 
@@ -147,11 +149,13 @@ class CaseFlowActionsTest extends TestCase {
 	 */
 	public function testRunAsIsThePersonWhoPlannedIt(): void {
 		$document = (new PlannedFollowUpDocument())->build(
-			caseId: 'case-1',
-			caseTypeId: 'type-controle',
-			due: new DateTimeImmutable('2026-10-15'),
-			title: 'Controle',
-			uid: 'coordinator'
+			followUp: [
+				'caseId' => 'case-1',
+				'caseTypeId' => 'type-controle',
+				'due' => new DateTimeImmutable('2026-10-15'),
+				'title' => 'Controle',
+				'uid' => 'coordinator',
+			]
 		);
 
 		$this->assertSame(
