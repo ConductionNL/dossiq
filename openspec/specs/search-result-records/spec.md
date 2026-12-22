@@ -15,6 +15,7 @@ named property SHALL be a text or date property of its own schema (no uuid). A p
 SHALL NOT be a result's title or subline.
 
 #### Scenario: an organisation is found by its trade name
+@e2e exclude a declaration read (OpenRegister draws the result); covered by tests/Unit/Settings/SearchResultRecordsDeclarationTest.php::testTheDeclaringSchemasAndWhatTheySay and ::testEveryDeclaringSchemaIsClaimedByADeepLink (phpunit)
 
 - **GIVEN** an organisation with trade name "Bakkerij Het Korenveld" and KvK number 12345678
 - **WHEN** a handler searches for "Korenveld"

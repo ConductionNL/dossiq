@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCA\Dossiq\Tests\Support\SiblingOpenRegister;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
@@ -118,7 +119,9 @@ class StatusEntryRequirementsGuardTest extends TestCase {
 	public function testTheEvaluatorReadsTheCaseAsTheFilterDoes(): void {
 		require_once SiblingOpenRegister::path(relative: 'vendor/autoload.php');
 		require_once SiblingOpenRegister::path(relative: 'lib/Service/Flow/FlowExpression.php');
-		$evaluator = new CaseConditionEvaluator();
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn(value: new \OCA\OpenRegister\Service\Flow\FlowExpression());
+		$evaluator = new CaseConditionEvaluator(container: $container);
 		$condition = ['>' => [['var' => 'json.bouwkosten'], 100000]];
 
 		$this->assertTrue($evaluator->holds(condition: $condition, case: ['bouwkosten' => 150000]));

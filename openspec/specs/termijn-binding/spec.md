@@ -388,6 +388,7 @@ term from, with the term's own length as its SLA, so it breaches at the start of
 the day after the end day.
 
 #### Scenario: The timer does not mark a term exceeded on its last day
+@e2e exclude covered by tests/Unit/Service/Term/TermTimerConfigsTest.php::testTheTimerDoesNotMarkATermExceededOnItsLastDay (phpunit)
 
 - **GIVEN** a statutory term starting 2026-10-01 at 14:00 and ending 2026-10-29
 - **WHEN** its beslistermijn timer is armed

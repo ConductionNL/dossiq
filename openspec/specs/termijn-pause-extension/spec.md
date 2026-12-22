@@ -328,6 +328,7 @@ When the case type declares pause reasons, the Opschorten form SHALL offer them 
 - **AND** the pause is registered with no reason key, as before
 
 #### Scenario: A case type without pause reasons
+@e2e exclude covered by tests/vitest/suspendPicksAPauseReason.spec.js ('works as before on a case type without reasons') (vitest)
 
 - **GIVEN** a case whose case type declares no pause reasons
 - **WHEN** the handler opens Opschorten
