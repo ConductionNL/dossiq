@@ -761,6 +761,18 @@ class CaseEmailServiceTest extends TestCase {
 	}//end testResolveVariablesLeavesUnresolvedUnchanged()
 
 	/**
+	 * Non-scalar data never resolves a variable, while scalar values do, escaped or raw.
+	 *
+	 * @return void
+	 */
+	public function testResolveVariablesLeavesNonScalarValuesAsWritten(): void {
+		$data = ['list' => ['a', 'b'], 'null' => null, 'count' => 3, 'html' => '<b>'];
+
+		$this->assertSame('{{list}} {{null}} 3 &lt;b&gt;', $this->service->resolveVariables('{{list}} {{null}} {{count}} {{html}}', $data));
+		$this->assertSame('{{list}} {{null}} 3 <b>', $this->service->resolveVariablesRaw('{{list}} {{null}} {{count}} {{html}}', $data));
+	}//end testResolveVariablesLeavesNonScalarValuesAsWritten()
+
+	/**
 	 * The opt-out gate, asking through the test dispatcher with the check on.
 	 *
 	 * @return OptOutGate The gate.

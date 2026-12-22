@@ -248,11 +248,8 @@ class CaseMeetingPanel {
 	 */
 	private static function externalParties(array $participants, IL10N $l10n, array $consents): array {
 		$lists = ['withoutConsent' => [], 'withConsent' => []];
-		foreach ($participants as $participant) {
-			if (is_array($participant) === false || ($participant['extern'] ?? false) !== true) {
-				continue;
-			}
-
+		$external = array_filter($participants, static fn ($party): bool => is_array($party) === true && ($party['extern'] ?? false) === true);
+		foreach ($external as $participant) {
 			$organisation = self::organisationOf(participant: $participant);
 			if (($participant['consentParticipationByClient'] ?? false) !== true) {
 				$lists['withoutConsent'][] = ['organisation' => $organisation];
