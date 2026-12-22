@@ -264,6 +264,7 @@ wall-clock hours beside it, and SHALL name the clock in each column header.
 Dwell SHALL be reported per phase and per assignee.
 
 #### Scenario: A weekend is not working time
+@e2e exclude covered by tests/Unit/Service/ProcessMining/WorkingClockTest.php::testWithTheEngineTheAnswerIsTheEngines (phpunit)
 
 - **GIVEN** a phase entered Friday 16:00 and left Monday 09:00
 - **WHEN** dwell is computed on the organisation calendar
