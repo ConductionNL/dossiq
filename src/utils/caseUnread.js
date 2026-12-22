@@ -22,6 +22,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { markRead, markUnread } from '../services/readStateApi.js'
 import { announceCasesChanged } from './casesChanged.js'
+import { refusalSentence } from './refusalSentence.js'
 
 /**
  * The case uuid of a list row.
@@ -96,20 +97,6 @@ async function markCase(item, act) {
 		showSuccess(act.done)
 		announceCasesChanged(caseId)
 	} catch (err) {
-		showError(refusalOf(err))
+		showError(refusalSentence(err))
 	}
-}
-
-/**
- * What to show when a read-state write was refused: the platform's own
- * sentence, or a plain try-again when it gave none.
- *
- * @param {Error} err The failure.
- * @return {string} The sentence to show.
- *
- * @spec openspec/specs/case-management/spec.md
- */
-function refusalOf(err) {
-	const refusal = String(err?.response?.data?.message ?? '')
-	return refusal !== '' ? refusal : t('dossiq', 'This did not work. Try again.')
 }
