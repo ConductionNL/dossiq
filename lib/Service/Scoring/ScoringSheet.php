@@ -212,19 +212,15 @@ class ScoringSheet implements ScoringSheetInterface {
 			return ['refusal' => $this->l10n->t('Only an admissible bid on this case can be scored.')];
 		}
 
-		$scored = $this->scored(caseId: $caseId, submission: $submission, submissions: $submissions, scores: $scores);
-		if (isset($scored['refusal']) === true) {
-			return ['refusal' => $scored['refusal']];
-		}
-
-		$stored = $this->storeEvaluation(
-			submission: $submission,
-			evaluation: [
-				'caseId' => $caseId,
-				'evaluator' => $userId,
-				'changes' => ['criterionScores' => $scored['entered'], 'weightedTotal' => $scored['total']],
-			]
-		);
+		$scored  = $this->scored(caseId: $caseId, submission: $submission, submissions: $submissions, scores: $scores);
+		$changes = ['criterionScores' => $scored['entered'] ?? [], 'weightedTotal' => $scored['total'] ?? 0.0];
+		$stored  = match (isset($scored['refusal'])) {
+			true    => $scored,
+			default => $this->storeEvaluation(
+				submission: $submission,
+				evaluation: ['caseId' => $caseId, 'evaluator' => $userId, 'changes' => $changes]
+			),
+		};
 		if (isset($stored['refusal']) === true) {
 			return $stored;
 		}

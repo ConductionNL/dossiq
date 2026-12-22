@@ -229,6 +229,17 @@ class CaseRelationController extends Controller {
 			return $this->accessDenied();
 		}
 
+		return $this->started(caseId: $caseId);
+	}//end start()
+
+	/**
+	 * Start the follow-up case from the request's case type and title, answering 201 or the refusal.
+	 *
+	 * @param string $caseId The case it starts from.
+	 *
+	 * @return JSONResponse The new case with `linked` (201), or the refusal.
+	 */
+	private function started(string $caseId): JSONResponse {
 		try {
 			$created = $this->starter->start(
 				caseId: $caseId,
@@ -242,7 +253,7 @@ class CaseRelationController extends Controller {
 		}
 
 		return new JSONResponse($created, Http::STATUS_CREATED);
-	}//end start()
+	}//end started()
 
 	/**
 	 * Refuse a relation without a target or nature (400), or between cases the caller cannot both read (403).
@@ -284,13 +295,24 @@ class CaseRelationController extends Controller {
 			notes: $this->notesParam(),
 		);
 
+		return $this->relationAnswer(result: $result, okStatus: Http::STATUS_CREATED);
+	}//end addRelation()
+
+	/**
+	 * The answer for a relation service result: its refusal status, or the status of the success.
+	 *
+	 * @param array<string, mixed> $result   The service result, with `ok` and, on a refusal, a `reason`.
+	 * @param int                  $okStatus The HTTP status of a success.
+	 *
+	 * @return JSONResponse
+	 */
+	private function relationAnswer(array $result, int $okStatus): JSONResponse {
 		if ($result['ok'] === false) {
-			$status = self::REASON_STATUS[$result['reason'] ?? ''] ?? Http::STATUS_BAD_REQUEST;
-			return new JSONResponse($result, $status);
+			return new JSONResponse($result, (self::REASON_STATUS[$result['reason'] ?? ''] ?? Http::STATUS_BAD_REQUEST));
 		}
 
-		return new JSONResponse($result, Http::STATUS_CREATED);
-	}//end addRelation()
+		return new JSONResponse($result, $okStatus);
+	}//end relationAnswer()
 
 	/**
 	 * The relation's notes as a string, or null when none were sent.
@@ -354,12 +376,7 @@ class CaseRelationController extends Controller {
 			natureRelationship: $relation['natureRelationship'],
 		);
 
-		if ($result['ok'] === false) {
-			$status = self::REASON_STATUS[$result['reason'] ?? ''] ?? Http::STATUS_BAD_REQUEST;
-			return new JSONResponse($result, $status);
-		}
-
-		return new JSONResponse($result);
+		return $this->relationAnswer(result: $result, okStatus: Http::STATUS_OK);
 	}//end removeReadable()
 
 	/**

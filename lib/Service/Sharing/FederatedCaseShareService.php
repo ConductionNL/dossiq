@@ -177,12 +177,7 @@ class FederatedCaseShareService {
 			return $shareData;
 		}
 
-		return $this->publishShareSnapshot(
-			federationService: $setup['federationService'],
-			store: $store,
-			shareData: $shareData,
-			request: $request,
-		);
+		return $this->publishShareSnapshot(context: ($setup + ['shareData' => $shareData]), request: $request);
 	}//end shareThrough()
 
 	/**
@@ -254,70 +249,70 @@ class FederatedCaseShareService {
 	/**
 	 * Persist the snapshot, mint the OCM share for it and activate it.
 	 *
-	 * @param object $federationService The OR FederationShareService
-	 * @param FederatedShareStore $store Where the snapshot is saved
-	 * @param array<string, mixed> $shareData The snapshot record
+	 * @param array<string, mixed>  $context The federationService, the store and the shareData (the snapshot record).
 	 * @param FederatedShareRequest $request What the share was asked to carry
 	 *
 	 * @return array The created federated share data, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
 	 */
-	private function publishShareSnapshot(
-		object $federationService,
-		FederatedShareStore $store,
-		array $shareData,
-		FederatedShareRequest $request,
-	): array {
-		$objectService = $store->objectService;
-		$register = $store->register;
-		$shareSchema = $store->shareSchema;
-		$caseId = $request->caseId;
-		$remoteCloudId = $request->remoteCloudId;
-
-		$result = $objectService->saveObject(
-			object: $shareData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$shareSchema))
-		);
-		$resultData = $this->gateway->toArray(value: $result);
-
-		$shareUuid = (string)($resultData['id'] ?? $resultData['uuid'] ?? '');
+	private function publishShareSnapshot(array $context, FederatedShareRequest $request): array {
+		$saved = $this->saveShare(store: $context['store'], data: $context['shareData']);
+		$shareUuid = (string)($saved['id'] ?? $saved['uuid'] ?? '');
 
 		$federatedShare = $this->mintOutgoingShare(
-			federationService: $federationService,
-			request: $request,
-			shareUuid: $shareUuid,
-			store: $store,
+			federationService: $context['federationService'], request: $request, shareUuid: $shareUuid, store: $context['store'],
 		);
 		if ($federatedShare === null) {
-			return $this->closeUndelivered(store: $store, shareData: $resultData);
+			return $this->closeUndelivered(store: $context['store'], shareData: $saved);
 		}
 
-		$resultData['federationShareId'] = $federatedShare->getId();
-		$resultData['status'] = 'active';
-		$activated = $objectService->saveObject(
-			object: $resultData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$register, schema: (int)$shareSchema))
-		);
-		$resultData = $this->gateway->toArray(value: $activated);
+		$active = array_merge($saved, ['federationShareId' => $federatedShare->getId(), 'status' => 'active']);
+		$result = $this->saveShare(store: $context['store'], data: $active);
+		$this->recordShareCreated(request: $request, shareUuid: $shareUuid);
 
+		return $result;
+	}//end publishShareSnapshot()
+
+	/**
+	 * Save a share record in the store and answer it as an array.
+	 *
+	 * @param FederatedShareStore  $store Where the snapshot is saved.
+	 * @param array<string, mixed> $data  The share record.
+	 *
+	 * @return array<string, mixed> The saved record.
+	 */
+	private function saveShare(FederatedShareStore $store, array $data): array {
+		$target = new ObjectFindTarget(register: (int)$store->register, schema: (int)$store->shareSchema);
+		$saved = $store->objectService->saveObject(object: $data, options: new ObjectSaveOptions(target: $target));
+
+		return $this->gateway->toArray(value: $saved);
+	}//end saveShare()
+
+	/**
+	 * Audit and log a created federated share.
+	 *
+	 * @param FederatedShareRequest $request   What the share carried.
+	 * @param string                $shareUuid The saved share's id.
+	 *
+	 * @return void
+	 */
+	private function recordShareCreated(FederatedShareRequest $request, string $shareUuid): void {
 		$this->auditTrailService->emit(
 			[
 				'action' => 'federated_case_share_created',
 				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $request->createdBy,
-				'resource' => $caseId,
-				'tenantId' => $remoteCloudId,
+				'resource' => $request->caseId,
+				'tenantId' => $request->remoteCloudId,
 			]
 		);
 
 		$this->logger->info(
 			'Dossiq: Federated case share created',
-			['caseId' => $caseId, 'remoteCloudId' => $remoteCloudId, 'shareId' => $shareUuid]
+			['caseId' => $request->caseId, 'remoteCloudId' => $request->remoteCloudId, 'shareId' => $shareUuid]
 		);
-
-		return $resultData;
-	}//end publishShareSnapshot()
+	}//end recordShareCreated()
 
 	/**
 	 * Close a snapshot whose share never reached the other instance, and say so.

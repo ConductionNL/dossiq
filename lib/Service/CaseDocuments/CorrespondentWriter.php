@@ -120,8 +120,9 @@ class CorrespondentWriter {
 			return null;
 		}
 
-		// A submitted key wins, an explicit null included; the stored value fills the rest.
+		// A submitted key wins even when it is null; an absent one keeps the stored value.
 		$merged = array_replace($current, $metadata);
+
 		return ['sender' => ($merged['sender'] ?? null), 'recipients' => ($merged['recipients'] ?? null)];
 	}//end editedCorrespondents()
 
@@ -232,16 +233,13 @@ class CorrespondentWriter {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	private function partiesInRole(array $parties, string $role): array {
-		$found = [];
-		foreach ($parties as $party) {
-			if (is_array($party) === false || (string)($party['role'] ?? '') !== $role) {
-				continue;
-			}
+		$inRole = array_filter(
+			$parties,
+			static fn(mixed $party): bool => is_array($party) === true && (string)($party['role'] ?? '') === $role
+		);
+		$identifiers = array_map(fn(array $party): string => $this->rules->identifierOf(party: $party), $inRole);
 
-			$found[] = $this->rules->identifierOf(party: $party);
-		}
-
-		return array_values(array_unique(array_diff($found, [''])));
+		return array_values(array_unique(array_filter($identifiers, static fn(string $id): bool => $id !== '')));
 	}//end partiesInRole()
 
 	/**
