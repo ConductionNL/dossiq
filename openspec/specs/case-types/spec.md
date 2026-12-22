@@ -226,11 +226,18 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - AND display: "Cannot publish case type: at least one status type must be marked as final"
 
 #### Scenario CT-02e: Publish a case type -- blocked, validFrom not set
+@e2e exclude covered by tests/Unit/Service/Zgw/ZtcPublishAndDeleteChecksTest.php::testWhatIsMissingIsNamed (phpunit)
+
+The refusal belongs to the ZGW Catalogi publish (`/zaaktypen/{uuid}/publish`),
+which mirrors the catalogue as declared. Publishing from the Dossiq case type
+page does not refuse: a version without a `validFrom` takes effect today, and a
+date the author typed is kept (zaaktype-versioning, `CaseTypeVersionWindow::open`).
+Amended 22 Dec 2026 to the shipped product.
 
 - GIVEN a draft case type with `validFrom` not set
-- WHEN the admin attempts to publish
+- WHEN a ZGW client publishes it through the Catalogi API
 - THEN the system MUST reject the publication
-- AND display: "Cannot publish case type: 'Valid from' date must be set"
+- AND name the reason: "'Valid from' date must be set before publishing"
 
 #### Scenario CT-02f: Withdraw a published case type
 
