@@ -155,16 +155,18 @@ class AssignedCasesSource extends RegisterBackedSource {
 	 */
 	private function itemOf(array $row, string $id): QueueItem {
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'case',
-			subjectId: $id,
-			title: (string)($row['title'] ?? $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $this->dateOf(row: $row, key: 'deadline'),
-			coveredFor: null,
-			route: ['name' => 'CaseDetail', 'params' => ['id' => $id]],
-			waiting: $this->waitingFactsOf(row: $row),
-			subject: $row
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'case',
+				'subjectId' => $id,
+				'title' => (string)($row['title'] ?? $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->dateOf(row: $row, key: 'deadline'),
+				'coveredFor' => null,
+				'route' => ['name' => 'CaseDetail', 'params' => ['id' => $id]],
+				'waiting' => $this->waitingFactsOf(row: $row),
+				'subject' => $row,
+			]
 		);
 	}//end itemOf()
 

@@ -192,14 +192,16 @@ class QualificationRenewalSource extends RegisterBackedSource {
 		$id = $this->idOf(row: $row);
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'procurementSupplierQualification',
-			subjectId: $id,
-			title: (string)($row['title'] ?? $id),
-			priority: '',
-			dueAt: $validUntil,
-			coveredFor: null,
-			route: ['name' => 'SupplierDetail', 'params' => ['id' => $supplierId]]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'procurementSupplierQualification',
+				'subjectId' => $id,
+				'title' => (string)($row['title'] ?? $id),
+				'priority' => '',
+				'dueAt' => $validUntil,
+				'coveredFor' => null,
+				'route' => ['name' => 'SupplierDetail', 'params' => ['id' => $supplierId]],
+			]
 		);
 	}//end itemOf()
 }//end class
