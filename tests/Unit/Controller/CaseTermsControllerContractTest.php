@@ -306,7 +306,7 @@ class CaseTermsControllerContractTest extends TestCase {
 		$asked = [];
 		$this->aanvullingen->method('ask')->willReturnCallback(
 			static function (mixed ...$args) use (&$asked): array {
-				$asked[] = $args[8];
+				$asked[] = $args[1];
 				return ['state' => 'open'];
 			}
 		);

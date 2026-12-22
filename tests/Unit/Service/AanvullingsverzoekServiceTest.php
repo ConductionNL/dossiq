@@ -133,13 +133,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->expects($this->once())->method('ask')->willReturn($this->sent());
 
 		$request = $this->serviceForSubject(subject: 'person:bsn-hash-1')->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		self::assertSame(expected: 'person:bsn-hash-1', actual: $request['portalSubject']);
@@ -157,11 +159,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->method('ask')->willReturn($this->sent());
 
 		$request = $this->serviceForCaseRow(row: ['id' => 'case-1', 'title' => ' Aanvraag parkeervergunning '])->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: '',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => '',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertSame(expected: 'Aanvraag parkeervergunning', actual: $request['caseTitle']);
@@ -177,11 +181,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->method('ask')->willReturn($this->sent());
 
 		$request = $this->serviceForCaseRow(row: ['id' => 'case-1', 'title' => 'Parkeervergunning', 'identifier' => ' 2026-0061 '])->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: '',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => '',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertSame(expected: '2026-0061', actual: $request['caseIdentifier']);
@@ -196,11 +202,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->method('ask')->willReturn($this->sent());
 
 		$request = $this->serviceForCaseRow(row: ['id' => 'case-1'])->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: '',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => '',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertArrayNotHasKey(key: 'caseTitle', array: $request);
@@ -236,7 +244,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			}
 		);
 
-		$request = $service->ask(caseId: 'case-1', items: ['Bankafschrift'], recipient: '', durationDays: 14, userId: 'handler1');
+		$request = $service->ask(request: ['caseId' => 'case-1', 'items' => ['Bankafschrift'], 'recipient' => '', 'durationDays' => 14, 'userId' => 'handler1']);
 
 		self::assertArrayNotHasKey(key: 'caseTitle', array: $request);
 	}//end testAnUnreadableCaseWritesNoCaseTitle()
@@ -284,13 +292,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			$service->method('caseRowOf')->willReturn([]);
 
 			$requests[] = $service->ask(
-				caseId: 'case-1',
-				items: ['Kopie ID-bewijs'],
-				recipient: '',
-				durationDays: 14,
-				userId: 'handler1',
-				pauseReason: 'reason-awb-45',
-				rationale: 'Wij moeten weten dat u op dit adres woont',
+				request: [
+					'caseId' => 'case-1',
+					'items' => ['Kopie ID-bewijs'],
+					'recipient' => '',
+					'durationDays' => 14,
+					'userId' => 'handler1',
+					'pauseReason' => 'reason-awb-45',
+					'rationale' => 'Wij moeten weten dat u op dit adres woont',
+				],
 			);
 		}
 
@@ -327,13 +337,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$service->expects($this->once())->method('caseRowOf')->with('case-1')->willReturn($row);
 
 		$service->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: '',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => '',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		// ask(caseId, items, recipient, durationDays, rationale, pauseReason, case).
@@ -352,13 +364,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->expects($this->once())->method('ask')->willReturn($this->sent());
 
 		$request = $this->serviceForSubject(subject: '')->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		self::assertArrayNotHasKey('portalSubject', $request);
@@ -388,13 +402,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->expects($this->once())->method('ask')->willReturn($this->sent());
 
 		$request = $this->service()->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift', 'Huurcontract'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift', 'Huurcontract'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		self::assertSame(expected: 'case-1', actual: $request['case']);
@@ -441,11 +457,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	public function testAClarificationIsAskedOnEveryVersionOfTheWooCaseType(): void {
 		$this->act->method('ask')->willReturn($this->sent());
 		$ask = static fn (AanvullingsverzoekService $service): array => $service->ask(
-			caseId: 'case-1',
-			items: [],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => [],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 			question: 'Welke periode bedoelt u?',
 		);
 
@@ -469,11 +487,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->method('ask')->willReturn($this->sent());
 
 		$request = $this->service()->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertSame(
@@ -511,11 +531,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 
 		try {
 			$service->ask(
-				caseId: 'case-1',
-				items: ['Bankafschrift'],
-				recipient: 'aanvrager@example.org',
-				durationDays: 14,
-				userId: 'handler1',
+				request: [
+					'caseId' => 'case-1',
+					'items' => ['Bankafschrift'],
+					'recipient' => 'aanvrager@example.org',
+					'durationDays' => 14,
+					'userId' => 'handler1',
+				],
 			);
 			self::fail(message: 'a request that was not sent must not be recorded as sent');
 		} catch (RefusedException $e) {
@@ -543,11 +565,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->expectException(exception: RefusedException::class);
 
 		$service->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 	}//end testARefusalFromTheActWritesNothing()
 
@@ -564,11 +588,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 
 		try {
 			$service->ask(
-				caseId: 'case-1',
-				items: ['Bankafschrift'],
-				recipient: 'aanvrager@example.org',
-				durationDays: 14,
-				userId: 'handler1',
+				request: [
+					'caseId' => 'case-1',
+					'items' => ['Bankafschrift'],
+					'recipient' => 'aanvrager@example.org',
+					'durationDays' => 14,
+					'userId' => 'handler1',
+				],
 			);
 			self::fail(message: 'a second open request on one case must be refused');
 		} catch (RefusedException $e) {
@@ -593,11 +619,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			);
 
 		$service->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 	}//end testTheCaseIsMarkedWaitingFromTheMomentItWasAsked()
 
@@ -613,11 +641,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		$this->act->method('ask')->willReturn($this->sent());
 
 		$request = $this->service()->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift', '   ', '', 'Huurcontract'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift', '   ', '', 'Huurcontract'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 
 		self::assertSame(
@@ -660,13 +690,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		);
 
 		$request = $service->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		self::assertSame([['avr-1', 'person:bsn-hash-1', 'Vul uw aanvraag aan', ['Bankafschrift'], '2026-10-01', 'dossiq.aanvullingsverzoek', 'handler1']], $raisedFor);
@@ -773,13 +805,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		);
 
 		$request = $service->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		self::assertArrayNotHasKey('portalTask', $request);
@@ -861,13 +895,15 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		);
 
 		$request = $service->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1',
-			pauseReason: 'reason-awb-45',
-			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+				'pauseReason' => 'reason-awb-45',
+				'rationale' => 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+			],
 		);
 
 		self::assertSame(expected: 'avr-1', actual: $request['id']);
@@ -918,18 +954,20 @@ class AanvullingsverzoekServiceTest extends TestCase {
 				}
 			);
 
-			$request = $service->ask(caseId: 'case-1', items: ['Bankafschrift'], recipient: 'aanvrager@example.org', durationDays: 14, userId: 'handler1');
+			$request = $service->ask(request: ['caseId' => 'case-1', 'items' => ['Bankafschrift'], 'recipient' => 'aanvrager@example.org', 'durationDays' => 14, 'userId' => 'handler1']);
 
 			self::assertCount(expectedCount: 1, haystack: $writes, message: $label);
 			self::assertArrayNotHasKey(key: 'portalTask', array: $request, message: $label);
 		}
 
 		$request = $this->service()->ask(
-			caseId: 'case-1',
-			items: ['Bankafschrift'],
-			recipient: 'aanvrager@example.org',
-			durationDays: 14,
-			userId: 'handler1'
+			request: [
+				'caseId' => 'case-1',
+				'items' => ['Bankafschrift'],
+				'recipient' => 'aanvrager@example.org',
+				'durationDays' => 14,
+				'userId' => 'handler1',
+			],
 		);
 		self::assertArrayNotHasKey(key: 'portalTask', array: $request, message: 'no portal wired');
 	}//end testATaskNotRaisedOrARequestWithoutIdIsNotRemembered()

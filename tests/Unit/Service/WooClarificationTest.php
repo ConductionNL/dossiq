@@ -108,11 +108,13 @@ class WooClarificationTest extends TestCase {
 	 */
 	private function askClarification(string $caseId, array $items = []): array {
 		return $this->requests->ask(
-			caseId: $caseId,
-			items: $items,
-			recipient: 'anna@example.org',
-			durationDays: 14,
-			userId: 'behandelaar',
+			request: [
+				'caseId' => $caseId,
+				'items' => $items,
+				'recipient' => 'anna@example.org',
+				'durationDays' => 14,
+				'userId' => 'behandelaar',
+			],
 			question: self::QUESTION,
 		);
 	}//end askClarification()

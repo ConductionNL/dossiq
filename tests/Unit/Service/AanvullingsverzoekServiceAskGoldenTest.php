@@ -147,7 +147,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 		);
 
 		try {
-			$answer = ['written' => $service->ask(...$world['ask'])];
+			$answer = ['written' => $service->ask(request: array_diff_key($world['ask'], ['question' => true]), question: $world['ask']['question'] ?? null)];
 		} catch (Throwable $e) {
 			$answer = ['throws' => get_class($e), 'message' => $e->getMessage()];
 			if ($e instanceof RefusedException === true) {
