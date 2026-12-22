@@ -349,38 +349,29 @@ class CaseLinkShares implements CaseLinkSharesInterface {
 	/**
 	 * Write the share record that points at a minted link.
 	 *
-	 * @param string $caseId The case UUID.
-	 * @param string $label What the share is called.
-	 * @param string $createdBy Who minted it.
-	 * @param array<string, mixed> $link The minted link.
-	 * @param array<int, array<string, mixed>> $documents The file links minted beside it.
-	 * @param array<string, mixed> $extra Extra fields to record.
+	 * @param array<string, mixed> $share The share to record: caseId (the case UUID), label (what the
+	 *                                    share is called), createdBy (who minted it), link (the minted
+	 *                                    link), documents (the file links minted beside it) and extra
+	 *                                    (extra fields to record).
 	 *
 	 * @return array<string, mixed> The stored share, or an error array.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	public function store(
-		string $caseId,
-		string $label,
-		string $createdBy,
-		array $link,
-		array $documents,
-		array $extra,
-	): array {
-		$share = new MintedShare(
+	public function store(array $share): array {
+		$minted = new MintedShare(
 			fields: [
-				'caseId' => $caseId,
-				'label' => $label,
-				'createdBy' => $createdBy,
-				'link' => $link,
-				'capabilities' => (array)($link['capabilities'] ?? []),
-				'documents' => $documents,
-				'extra' => $extra,
+				'caseId' => $share['caseId'],
+				'label' => $share['label'],
+				'createdBy' => $share['createdBy'],
+				'link' => $share['link'],
+				'capabilities' => (array)($share['link']['capabilities'] ?? []),
+				'documents' => $share['documents'],
+				'extra' => $share['extra'],
 			]
 		);
 
-		return $this->storeShare(share: $share);
+		return $this->storeShare(share: $minted);
 	}//end store()
 
 	/**

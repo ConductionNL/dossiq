@@ -299,12 +299,10 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 */
 	private function recordTokenShare(array $share): array {
 		$stored = $this->linkShares->store(
-			caseId: $share['caseId'],
-			label: $share['label'],
-			createdBy: $share['createdBy'],
-			link: $share['link'],
-			documents: $share['documents'],
-			extra: $share['extra']
+			share: array_intersect_key(
+				$share,
+				array_flip(['caseId', 'label', 'createdBy', 'link', 'documents', 'extra'])
+			)
 		);
 
 		if (isset($stored['error']) === true) {
