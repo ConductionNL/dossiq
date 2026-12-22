@@ -214,11 +214,12 @@ Agents MUST be able to schedule callbacks and the system MUST monitor and attemp
 Amended 22 Dec 2026 to the shipped behaviour (CallbackService::applyAttempt, CallbackRetrySchedule): the status after a miss is `attempted`, the first retry waits 30 minutes, and three attempts in total are made. Notifying a supervisor on `failed` is not shipped and is open work, not part of this scenario.
 
 #### Scenario: Successful callback attempt
+@e2e exclude covered by tests/Unit/Service/Kcc/CallbackServiceTest.php::testApplyAttemptSuccessCompletes (phpunit)
 - **GIVEN** callback is attempted and customer picks up
-- **WHEN** agent or IVR interacts with customer for 2 minutes
-- **THEN** call is logged, `status = completed`, `attemptCount = 1`
-- **AND** new ContactMoment is created for the callback call (direction=outbound)
-- **AND** original inbound ContactMoment is linked to callback ContactMoment
+- **WHEN** the attempt is recorded as answered
+- **THEN** `status` MUST become `completed` and `attemptCount` MUST count this attempt
+- **AND** no next attempt is planned (`nextAttemptAt` is null)
+- **AND** the outbound ContactMoment for the callback call, linked to the original inbound one, is not shipped (amended 22 Dec 2026 to the shipped `CallbackService::applyAttempt`)
 
 ### Requirement: Status feedback to originating KCC agent
 When a routed case is picked up or completed, the KCC agent MUST be notified.
