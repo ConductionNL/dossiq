@@ -243,12 +243,13 @@ class DecisionConcludedListener implements IEventListener {
 		$run->externalRef = $this->referenceOf(event: $run->event, flowCase: $run->flowCase);
 
 		[$caseId, $besluitId, $decisionRecord] = $this->records->resolveCaseAndDecision(
-			objectService: $run->objectService,
-			register: $this->readString(event: $run->event, getter: 'getSubjectRegister'),
-			schema: $this->readString(event: $run->event, getter: 'getSubjectSchema'),
+			store: [
+				$run->objectService,
+				$this->readString(event: $run->event, getter: 'getSubjectRegister'),
+				$this->readString(event: $run->event, getter: 'getSubjectSchema'),
+			],
 			decisionId: $run->decisionId,
-			subjectId: $run->subjectId,
-			externalRef: $run->externalRef
+			refs: ['subjectId' => $run->subjectId, 'externalRef' => $run->externalRef]
 		);
 		$run->caseId = $caseId;
 		$run->besluitId = $besluitId;
