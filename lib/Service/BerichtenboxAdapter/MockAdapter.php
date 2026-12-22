@@ -53,9 +53,8 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 	 * @param string $subject Message subject.
 	 * @param string $body Plain text body.
 	 * @param string $typeCode Bericht type code.
-	 * @param string|null $attachment Optional attachment content (base64).
-	 * @param string $category What the letter is; the mock keeps no opt-out list.
-	 * @param string $caseRef The case the letter is about.
+	 * @param array{attachment?: string|null, category?: string, caseRef?: string} $options `attachment` is the optional content (base64);
+	 *        the mock keeps no opt-out list, so `category` and `caseRef` are ignored.
 	 *
 	 * @return array<string, string> Mock send result with a generated messageId.
 	 *
@@ -67,13 +66,11 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 		string $subject,
 		string $body,
 		string $typeCode,
-		?string $attachment = null,
-		string $category = 'case-update',
-		string $caseRef = '',
+		array $options = [],
 	): array {
 		return $this->simulatedSend(
 			maskedBsn: substr($bsn, 0, 4) . '*****',
-			letter: ['subject' => $subject, 'typeCode' => $typeCode, 'hasAttachment' => $attachment !== null]
+			letter: ['subject' => $subject, 'typeCode' => $typeCode, 'hasAttachment' => ($options['attachment'] ?? null) !== null]
 		);
 	}//end sendMessage()
 
