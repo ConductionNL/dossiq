@@ -310,12 +310,8 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 * The mail stays in the Nextcloud Mail mailbox it arrived in; dossiq
 	 * keeps no copy (see {@see self::recordSentEmail()}).
 	 *
-	 * @param string $caseId    Case UUID
-	 * @param string $from      Sender
-	 * @param string $recipient Recipient (the mailbox the message arrived on)
-	 * @param string $subject   Subject
-	 * @param string $body      Body
-	 * @param string $inReplyTo Threading header
+	 * @param array<string, string> $email The mail: `caseId` (case UUID), `from` (sender), `recipient` (the mailbox
+	 *                                     the message arrived on), `subject`, `body` and `inReplyTo` (threading header).
 	 *
 	 * @return string The message ID
 	 *
@@ -324,14 +320,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	#[Override]
-	public function recordReceivedEmail(
-		string $caseId,
-		string $from,
-		string $recipient,
-		string $subject,
-		string $body,
-		string $inReplyTo,
-	): string {
+	public function recordReceivedEmail(array $email): string {
 		return self::newMessageId();
 	}//end recordReceivedEmail()
 

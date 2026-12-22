@@ -161,7 +161,12 @@ class MessageReceivedListenerTest extends TestCase {
 		$this->cases->method('findCaseIdByIdentifier')->with('2026-114')->willReturn('case-114');
 		$this->cases->expects($this->once())
 			->method('recordReceivedEmail')
-			->with('case-114', 'a.burger@example.nl', 'zaken@gemeente.nl', 'Vraag over 2026-114');
+			->with(
+				$this->callback(
+					static fn (array $email): bool => [$email['caseId'], $email['from'], $email['recipient'], $email['subject']]
+						=== ['case-114', 'a.burger@example.nl', 'zaken@gemeente.nl', 'Vraag over 2026-114']
+				)
+			);
 
 		$event = new MessageReceivedEvent(self::MESSAGE, '2026-114', 'msg-1', 'mailbox-1');
 		$this->listener()->handle($event);

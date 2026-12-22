@@ -404,12 +404,14 @@ class MessageReceivedListener implements IEventListener {
 	 */
 	private function file(string $caseId, array $message): void {
 		$this->cases->recordReceivedEmail(
-			caseId: $caseId,
-			from: $this->correspondent(message: $message),
-			recipient: trim((string)($message['to'] ?? $message['recipient'] ?? '')),
-			subject: trim((string)($message['subject'] ?? '')),
-			body: trim((string)($message['body'] ?? $message['content'] ?? '')),
-			inReplyTo: trim((string)($message['inReplyTo'] ?? ''))
+			email: [
+				'caseId' => $caseId,
+				'from' => $this->correspondent(message: $message),
+				'recipient' => trim((string)($message['to'] ?? $message['recipient'] ?? '')),
+				'subject' => trim((string)($message['subject'] ?? '')),
+				'body' => trim((string)($message['body'] ?? $message['content'] ?? '')),
+				'inReplyTo' => trim((string)($message['inReplyTo'] ?? '')),
+			]
 		);
 	}//end file()
 
