@@ -177,13 +177,15 @@ class CaseSharingControllerEdgesTest extends TestCase {
 		];
 		$this->sharing->expects($this->once())->method('createTokenShare')
 			->with(
-				caseId: 'case-1',
-				label: 'Voor de buren',
-				createdBy: 'alice',
-				expiresAt: null,
-				capabilities: ['read', 'download'],
-				password: 'geheim',
-				sharedDocuments: [],
+				[
+					'caseId' => 'case-1',
+					'label' => 'Voor de buren',
+					'createdBy' => 'alice',
+					'expiresAt' => null,
+					'capabilities' => ['read', 'download'],
+					'password' => 'geheim',
+					'sharedDocuments' => [],
+				]
 			)
 			->willReturn(['error' => 'Case share schema not configured', 'reason' => CaseLinkSharesInterface::REASON_NOT_CONFIGURED]);
 
@@ -203,13 +205,15 @@ class CaseSharingControllerEdgesTest extends TestCase {
 		$this->params = ['caseId' => 'case-1', 'password' => '   '];
 		$this->sharing->expects($this->once())->method('createTokenShare')
 			->with(
-				caseId: 'case-1',
-				label: '',
-				createdBy: 'alice',
-				expiresAt: null,
-				capabilities: ['read', 'comment'],
-				password: null,
-				sharedDocuments: [],
+				[
+					'caseId' => 'case-1',
+					'label' => '',
+					'createdBy' => 'alice',
+					'expiresAt' => null,
+					'capabilities' => ['read', 'comment'],
+					'password' => null,
+					'sharedDocuments' => [],
+				]
 			)
 			->willReturn(['error' => 'Record failed', 'linksNotRevoked' => ['link-7']]);
 

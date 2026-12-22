@@ -111,29 +111,18 @@ interface CaseSharingServiceInterface {
 	 * Each document named on the share mints its own `file` link, so an
 	 * outsider who needs one report does not receive the dossier.
 	 *
-	 * @param string $caseId The UUID of the case to share
-	 * @param string $label Human-readable label for the link
-	 * @param string $createdBy User ID of the creator
-	 * @param string|null $expiresAt ISO 8601 date the share stops opening
-	 * @param array<int, string> $capabilities What the holder may do
-	 * @param string|null $password An optional password, checked at use
-	 * @param array<int, string> $sharedDocuments File ids to share beside the case
-	 * @param array<string, mixed> $extra Extra fields to record on the share
+	 * @param array<string, mixed> $request The share: `caseId` (the UUID of the case), `label` (human-readable),
+	 *                                      `createdBy` (the creator's user id), and optionally `expiresAt` (ISO 8601
+	 *                                      date the share stops opening), `capabilities` (what the holder may do,
+	 *                                      default DEFAULT_CAPABILITIES), `password` (checked at use),
+	 *                                      `sharedDocuments` (file ids shared beside the case) and `extra` (fields
+	 *                                      recorded on the share).
 	 *
 	 * @return array The stored share plus the link, or an error array.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	public function createTokenShare(
-		string $caseId,
-		string $label,
-		string $createdBy,
-		?string $expiresAt = null,
-		array $capabilities = CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES,
-		?string $password = null,
-		array $sharedDocuments = [],
-		array $extra = [],
-	): array;
+	public function createTokenShare(array $request): array;
 
 	/**
 	 * Look up the caseId for a given federated share UUID (for the
