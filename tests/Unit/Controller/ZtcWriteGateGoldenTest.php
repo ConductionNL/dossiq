@@ -33,6 +33,7 @@ use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -153,7 +154,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedUpdateIsAFullWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', false, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), false, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->update(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedUpdateIsAFullWrite()
@@ -166,7 +167,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedPatchIsAPartialWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', true, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), true, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedPatchIsAPartialWrite()
@@ -179,7 +180,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedDestroyReachesTheStore(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: [], statusCode: 204);
-		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')->with($this->request, 'catalogi', 'statustypen', 'u-1', null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')->with($this->callback(static fn (ResourceRoute $r): bool => $r->api === 'catalogi' && $r->resource === 'statustypen' && $r->uuid === 'u-1'), null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedDestroyReachesTheStore()

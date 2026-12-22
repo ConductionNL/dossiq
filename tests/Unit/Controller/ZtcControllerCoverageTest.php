@@ -36,6 +36,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
@@ -222,7 +223,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->partsOf($this->zgw)->expects(self::once())->method('replaceField')->with('informatieobjecttype', 'iot-uuid');
 		$answer = new JSONResponse(data: ['url' => 'ziot'], statusCode: 201);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('create')
-			->with($this->request, 'catalogi', 'zaaktype-informatieobjecttypen', null, true, true)
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'zaaktype-informatieobjecttypen'), null, true, true)
 			->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->create(resource: 'zaaktype-informatieobjecttypen'));
@@ -266,7 +267,7 @@ class ZtcControllerCoverageTest extends TestCase {
 			->with($store, 'statustypen', ['caseType' => 'zt-1'])->willReturn(false);
 		$answer = new JSONResponse(data: ['url' => 'st'], statusCode: 200);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')
-			->with($this->request, 'catalogi', 'statustypen', 'st-1', true, false)->willReturn($answer);
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'statustypen', uuid: 'st-1'), true, false)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'st-1'));
 		self::assertSame(expected: [['st-1', 'r-1', 's-st']], actual: $store->finds);
@@ -284,7 +285,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->parentState->expects(self::never())->method('resolveParentZaaktypeDraft');
 		$answer = new JSONResponse(data: [], statusCode: 204);
 		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')
-			->with($this->request, 'catalogi', 'statustypen', 'gone', null)->willReturn($answer);
+			->with(new ResourceRoute(request: $this->request, api: 'catalogi', resource: 'statustypen', uuid: 'gone'), null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'gone'));
 	}//end testAnUnreadableStoredObjectLeavesTheParentDraftUnknown()

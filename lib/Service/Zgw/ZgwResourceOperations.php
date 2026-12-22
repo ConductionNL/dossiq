@@ -94,26 +94,21 @@ class ZgwResourceOperations {
 	/**
 	 * Create an object of a ZGW resource.
 	 *
-	 * @param IRequest  $request             The request object
-	 * @param string    $zgwApi              The ZGW API group
-	 * @param string    $resource            The ZGW resource name
-	 * @param bool|null $caseClosed          Whether the parent zaak is closed (zrc-007)
-	 * @param bool      $hasForceer          Whether the consumer has geforceerd-bijwerken scope
-	 * @param bool|null $parentCaseTypeDraft Whether parent zaaktype is draft (ztc-010)
+	 * @param ResourceRoute $route               The request, API group and resource being created
+	 * @param bool|null     $caseClosed          Whether the parent zaak is closed (zrc-007)
+	 * @param bool          $hasForceer          Whether the consumer has geforceerd-bijwerken scope
+	 * @param bool|null     $parentCaseTypeDraft Whether parent zaaktype is draft (ztc-010)
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function create(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
+		ResourceRoute $route,
 		?bool $caseClosed,
 		bool $hasForceer,
 		?bool $parentCaseTypeDraft = null,
 	): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource);
 		$mappingConfig = $this->mappingOrRefusal(route: $route);
 		if ($mappingConfig instanceof JSONResponse) {
 			return $mappingConfig;
@@ -157,24 +152,18 @@ class ZgwResourceOperations {
 	/**
 	 * Update (PUT) or patch (PATCH) one object of a ZGW resource.
 	 *
-	 * @param IRequest  $request       The request object
-	 * @param string    $zgwApi        The ZGW API group
-	 * @param string    $resource      The ZGW resource name
-	 * @param string    $uuid          The resource UUID
-	 * @param bool      $partial       Whether this is a partial update (PATCH)
-	 * @param bool|null $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool|null $caseClosed    Whether the parent zaak is closed (zrc-007)
-	 * @param bool      $hasForceer    Whether consumer has geforceerd-bijwerken
+	 * @param ResourceRoute $requested     The request, API group, resource and the resource UUID as the caller read it
+	 * @param bool          $partial       Whether this is a partial update (PATCH)
+	 * @param bool|null     $parentZtDraft Whether parent zaaktype is draft (ztc-010)
+	 * @param bool|null     $caseClosed    Whether the parent zaak is closed (zrc-007)
+	 * @param bool          $hasForceer    Whether consumer has geforceerd-bijwerken
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function update(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
+		ResourceRoute $requested,
 		bool $partial,
 		?bool $parentZtDraft,
 		?bool $caseClosed,
@@ -183,10 +172,10 @@ class ZgwResourceOperations {
 		// The uuid comes from the URL path: Nextcloud's getParam() merges the JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
 		$route = new ResourceRoute(
-			request: $request,
-			api: $zgwApi,
-			resource: $resource,
-			uuid: $this->zgw->requestParts()->pathUuid(request: $request, uuid: $uuid)
+			request: $requested->request,
+			api: $requested->api,
+			resource: $requested->resource,
+			uuid: $this->zgw->requestParts()->pathUuid(request: $requested->request, uuid: $requested->uuid)
 		);
 		$action = match ($partial) { true => 'patch', default => 'update' };
 		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
@@ -204,28 +193,21 @@ class ZgwResourceOperations {
 	/**
 	 * Delete one object of a ZGW resource.
 	 *
-	 * @param IRequest  $request       The request object
-	 * @param string    $zgwApi        The ZGW API group
-	 * @param string    $resource      The ZGW resource name
-	 * @param string    $uuid          The resource UUID
-	 * @param bool|null $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool|null $caseClosed    Whether the parent zaak is closed (zrc-007)
-	 * @param bool      $hasForceer    Whether consumer has geforceerd-bijwerken
+	 * @param ResourceRoute $route         The request, API group, resource and resource UUID
+	 * @param bool|null     $parentZtDraft Whether parent zaaktype is draft (ztc-010)
+	 * @param bool|null     $caseClosed    Whether the parent zaak is closed (zrc-007)
+	 * @param bool          $hasForceer    Whether consumer has geforceerd-bijwerken
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function destroy(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
+		ResourceRoute $route,
 		?bool $parentZtDraft,
 		?bool $caseClosed,
 		bool $hasForceer,
 	): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
 		$flags = new RuleFlags(action: 'destroy', parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
 
 		$write = $this->existingWrite(route: $route, operation: 'ZGW delete');
