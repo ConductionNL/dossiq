@@ -122,6 +122,21 @@ class DecisionMoves implements DecisionMovesInterface {
 	}//end allowsMove()
 
 	/**
+	 * The statuses the beschikking may move to now, as its declared lifecycle lists them.
+	 *
+	 * Asked only to word a refusal; empty when OpenRegister cannot list them.
+	 *
+	 * @param string $decisionId The beschikking UUID.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function allowedNext(string $decisionId): array {
+		return $this->moves->allowedTargets(objectId: $decisionId);
+	}//end allowedNext()
+
+	/**
 	 * Persist an immutable stateMachineLog record for a transition.
 	 *
 	 * @param string $decisionId The beschikking UUID.

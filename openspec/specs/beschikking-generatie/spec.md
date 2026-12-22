@@ -125,6 +125,7 @@ The system SHALL enforce a formal state-machine with the sequence: `ontwerp` →
 **Feature tier**: V1
 
 #### Scenario: Invalid state transition is rejected
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testARefusedTransitionNamesTheAllowedNextStates and tests/Unit/Controller/BeschikkingControllerTest.php::testARefusedTransitionListsTheAllowedNextStates (phpunit)
 
 - **GIVEN** a beschikking with status `ondertekend`
 - **WHEN** an attempt is made to jump directly to `gearchiveerd`
