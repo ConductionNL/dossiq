@@ -1952,14 +1952,16 @@
             },
             {
                 "FederatedCaseShareService.createFederatedShare": {
-                    "caseId": "case-1",
-                    "remoteCloudId": "p@remote.example",
-                    "sharedFields": [
-                        "title"
-                    ],
-                    "sharedDocuments": [],
-                    "permissionLevel": "bekijken",
-                    "createdBy": "alice"
+                    "share": {
+                        "caseId": "case-1",
+                        "remoteCloudId": "p@remote.example",
+                        "sharedFields": [
+                            "title"
+                        ],
+                        "sharedDocuments": [],
+                        "permissionLevel": "bekijken",
+                        "createdBy": "alice"
+                    }
                 }
             }
         ]

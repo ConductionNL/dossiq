@@ -102,7 +102,7 @@ class CaseSharingServiceGoldenTest extends TestCase {
 			'revoke / no schema' => ['revokeShare', $revoke, $found + ['config' => ['case_share_schema' => '']]],
 			'access / allowed' => ['canUserAccessCase', ['caseId' => 'case-1', 'userId' => 'alice'], []],
 			'access / refused' => ['canUserAccessCase', ['caseId' => 'case-1', 'userId' => 'mallory'], []],
-			'federated / create' => ['createFederatedShare', ['caseId' => 'case-1', 'remoteCloudId' => 'p@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice'], []],
+			'federated / create' => ['createFederatedShare', ['share' => ['caseId' => 'case-1', 'remoteCloudId' => 'p@remote.example', 'sharedFields' => ['title'], 'sharedDocuments' => [], 'permissionLevel' => 'bekijken', 'createdBy' => 'alice']], []],
 			'federated / revoke' => ['revokeFederatedShare', ['shareId' => 'fed-1', 'userId' => 'alice'], []],
 			'federated / case id' => ['getCaseIdForFederatedShare', ['shareId' => 'fed-1'], []],
 		];
