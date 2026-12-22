@@ -37,6 +37,7 @@ use inline `@SuppressWarnings(PHPMD.<Rule>)` annotations with a written
 justification, never a blanket rule removal or baseline.
 
 #### Scenario: PHPMD passes without a baseline file
+@e2e exclude a repository rule with no screen; the no-baseline half is covered by tests/Unit/Architecture/NoQualityBaselineTest.php::testPhpmdRunsWithoutABaseline (phpunit), the zero-findings half by the CI quality job
 
 - **WHEN** `composer phpmd` runs
 - **THEN** no `phpmd.baseline.xml` is referenced
@@ -57,6 +58,7 @@ fixed. When this requirement was introduced, the 14-entry baseline was hiding
 10 live errors and had already rotted 4 entries into no-ops.
 
 #### Scenario: PHPStan passes without a baseline file
+@e2e exclude a repository rule with no screen; the no-baseline half is covered by tests/Unit/Architecture/NoQualityBaselineTest.php::testPhpstanRunsWithoutABaseline (phpunit), the zero-findings half by the CI quality job
 
 - **WHEN** `composer phpstan` runs
 - **THEN** no `phpstan-baseline.neon` exists and `phpstan.neon` declares no

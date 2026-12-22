@@ -599,6 +599,7 @@ once per extension.
 - **AND** the extend response SHALL say the requester was not told
 
 #### Scenario: A statutory extension outside Woo tells the requester too
+@e2e exclude covered by tests/Unit/Service/StatutoryExtensionNoticeTest.php::testTheGenericRouteTellsTheRequester and ::testANonStatutoryTermTellsNobody (phpunit)
 
 - **GIVEN** a vergunning case with a running statutory term
 - **WHEN** the handler extends the term through `termijn#verleng` with a reason

@@ -796,6 +796,91 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	}//end testATaskThatCannotBeRememberedLeavesTheRequestAsWritten()
 
 	/**
+	 * OpenRegister refusing the task never refuses the ask: the letter goes,
+	 * the term is suspended, the request is written without a portal task and
+	 * the refusal is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-an-aanvullingsverzoek-is-a-task-in-the-residents-portal-req-avr-06
+	 */
+	public function testARefusedPortalTaskNeverRefusesTheAsk(): void {
+		$this->act->expects($this->once())->method('ask')->willReturn($this->sent());
+
+		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn(
+			new class {
+				/**
+				 * OpenRegister refusing the task.
+				 *
+				 * @param array<string, mixed> $data  The task.
+				 * @param string|null          $actor Who.
+				 *
+				 * @return object
+				 */
+				public function import(array $data, ?string $actor): object {
+					throw new \RuntimeException(message: 'refused');
+				}
+			}
+		);
+		$dates = $this->createMock(originalClassName: \OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface::class);
+		$dates->method('tryParse')->willReturnCallback(
+			static function (mixed $value): ?\DateTimeImmutable {
+				if (is_string(value: $value) === false || $value === '') {
+					return null;
+				}
+
+				return new \DateTimeImmutable(datetime: $value);
+			}
+		);
+		$warnings = [];
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		$portalTask = new ResidentQuestionTask(container: $container, dates: $dates, logger: $logger);
+
+		$writes = [];
+		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger(), 'portalTask' => $portalTask])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf'])
+			->getMock();
+		$service->method('openFor')->willReturn(null);
+		$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
+		$service->method('write')->willReturnCallback(
+			function (array $request, string $id = '') use (&$writes): array {
+				$writes[] = [$id, $request];
+				if ($id === '') {
+					$id = 'avr-1';
+				}
+
+				return array_merge($request, ['id' => $id]);
+			}
+		);
+
+		$request = $service->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: 'aanvrager@example.org',
+			durationDays: 14,
+			userId: 'handler1',
+			pauseReason: 'reason-awb-45',
+			rationale: 'Zonder bankafschrift kan de aanvraag niet worden beoordeeld',
+		);
+
+		self::assertSame(expected: 'avr-1', actual: $request['id']);
+		self::assertSame(expected: 'open', actual: $request['state']);
+		self::assertArrayNotHasKey(key: 'portalTask', array: $request);
+		self::assertCount(expectedCount: 1, haystack: $writes, message: 'Only the request itself is written; no task is remembered.');
+		self::assertSame(
+			expected: ['Dossiq: the question to the resident stands, but its portal task could not be raised'],
+			actual: $warnings
+		);
+	}//end testARefusedPortalTaskNeverRefusesTheAsk()
+
+	/**
 	 * A task the portal does not raise, or a request the store answered without an id, is never remembered.
 	 *
 	 * The request comes back as written, and the second write (the one that

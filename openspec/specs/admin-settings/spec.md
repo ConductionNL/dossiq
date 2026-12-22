@@ -899,6 +899,7 @@ declaration, proven by a unit test.
 - **THEN** humaniq SHALL be listed as optional, missing, with what it unlocks
 
 #### Scenario: The four sources agree
+@e2e exclude covered by tests/Unit/PrerequisitesTest.php::testComposerAgrees, ::testInfoXmlAgrees and ::testTheReadmeTableAgrees (phpunit)
 
 - **GIVEN** the declaration
 - **WHEN** `composer.json`, `info.xml` and the README table are parsed

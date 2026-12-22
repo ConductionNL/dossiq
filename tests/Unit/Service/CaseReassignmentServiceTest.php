@@ -325,6 +325,69 @@ class CaseReassignmentServiceTest extends TestCase {
 	}//end testReleaseHandsTheCasesToTheJobWithTheReason()
 
 	/**
+	 * A release restricted to one case type transfers only that type's open
+	 * cases and their tasks; the handler's other open work stays where it is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-coordinators-must-be-able-to-bulk-reassign-a-handlers-open-work
+	 */
+	public function testAFilteredReleaseTransfersOnlyThatCaseTypeAndItsTasks(): void {
+		$os = $this->objectServiceMock();
+		$os->expects($this->never())->method('updateObject');
+		$os->method('searchObjectsBySlug')->willReturnCallback(
+			static function (string $reg, string $schema, array $filters) {
+				if ($schema === 'case') {
+					return [
+						['id' => 'c1', 'assignee' => 'jan', 'status' => 'open', 'caseType' => 'vth'],
+						['id' => 'c2', 'assignee' => 'jan', 'status' => 'open', 'caseType' => 'objectionProceeding'],
+						['id' => 'c3', 'assignee' => 'jan', 'status' => 'open', 'caseType' => 'vth'],
+					];
+				}
+
+				return [];
+			}
+		);
+
+		$this->engineHoldsOpenTasks(
+			tasks: [
+				['id' => 't1', 'assignee' => 'jan', 'status' => 'active', 'case' => 'c1'],
+				['id' => 't2', 'assignee' => 'jan', 'status' => 'active', 'case' => 'c2'],
+			]
+		);
+		// Only the VTH case's task moves; t2 (objection case) is never handed over.
+		$this->engineExpectsReassign(taskId: 't1', toUser: 'pieter', actor: 'coord');
+
+		$notification = $this->createMock(originalClassName: INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
+			$notification->method($setter)->willReturnSelf();
+		}
+
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+
+		$selected = [];
+		$this->handoff->expects($this->once())->method('create')->willReturnCallback(
+			static function (string $actionId, array $parameters, array $selection) use (&$selected): array {
+				$selected = $selection['ids'];
+				return ['id' => 3, 'state' => 'previewed', 'total' => count($selection['ids'])];
+			}
+		);
+
+		$result = $this->makeService(objectService: $os)->releaseCaseload(
+			fromUser: 'jan',
+			toUser: 'pieter',
+			justification: 'Jan moves to the objection desk',
+			filter: ['caseType' => 'vth'],
+			actorId: 'coord',
+			commit: false,
+		);
+
+		$this->assertSame(expected: ['c1', 'c3'], actual: $selected);
+		$this->assertSame(expected: ['c1', 'c3'], actual: $result['caseIds']);
+		$this->assertSame(expected: ['t1'], actual: array_column($result['tasks'], 'id'));
+	}//end testAFilteredReleaseTransfersOnlyThatCaseTypeAndItsTasks()
+
+	/**
 	 * The service writes no case itself. A release that still called
 	 * `updateObject` would be the loop back, wearing a job's name.
 	 *

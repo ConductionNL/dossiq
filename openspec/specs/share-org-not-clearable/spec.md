@@ -10,5 +10,6 @@ What dossiq does for share org not clearable. The requirements were first writte
 The case share dialog SHALL NOT offer a clear button on its selects.
 
 #### Scenario: a chosen partner
+@e2e exclude covered by tests/vitest/caseShareOrganisationDialog.spec.js ('offers no clear button on the organisation, as on the act and the permission') (vitest)
 - GIVEN an organisation chosen in the share dialog
 - THEN no "Selectie wissen" button shows beside it

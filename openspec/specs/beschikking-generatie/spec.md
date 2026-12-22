@@ -211,6 +211,7 @@ also told what to do instead.
   DqCaseDecisions draws "Correctie starten"
 
 #### Scenario: The generic object API is refused the same edit
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone (the freeze is declared on the schema, so OpenRegister refuses it on every route) (phpunit)
 
 - **GIVEN** a beschikking with status `sent`
 - **WHEN** a client writes `rationale` through OpenRegister's object API, bypassing the dossiq
@@ -219,6 +220,7 @@ also told what to do instead.
 - **AND** the stored beschikking SHALL be byte-identical to what it was before the attempt
 
 #### Scenario: A signed beschikking cannot be deleted
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut (phpunit)
 
 - **GIVEN** a beschikking with status `archived`
 - **WHEN** a delete is attempted through any route
@@ -232,6 +234,7 @@ also told what to do instead.
 - **AND** the decision content SHALL be unchanged
 
 #### Scenario: A draft is still editable
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testADraftAndAnApprovedBeschikkingFreezeNothing (phpunit)
 
 - **GIVEN** a beschikking with status `draft` or `approved-mandate`
 - **WHEN** `rationale` is modified
@@ -617,6 +620,7 @@ A decision template SHALL be able to name a vendor engine (SmartDocuments or Xen
 The beschikking schema SHALL declare its states, its permitted transitions, the fields each state freezes and the states that refuse delete in `x-openregister-lifecycle`, and `supersededBy` SHALL be declared `immutable`, so OpenRegister refuses an undeclared move, a content edit after signing, a second successor pointer and a delete of a signed beschikking on every route. dossiq SHALL hold no copy of these rules: it asks OpenRegister which moves a beschikking may make before a side effect, and answers OpenRegister's refusals with its own 409.
 
 #### Scenario: A content edit through the object API is refused by the declaration
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone and tests/Unit/Service/DecisionDocument/FrozenDecisionRefusalTest.php::testAContentEditInAFrozenStateIsTheFreeze (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** an administrator writes `rationale` through OpenRegister's object API
@@ -624,18 +628,21 @@ The beschikking schema SHALL declare its states, its permitted transitions, the 
 - **AND** the stored `rationale` SHALL be unchanged
 
 #### Scenario: A process event is still written
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheDispatchRecordIsWritableInEveryFrozenState (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** `dispatch` is written through OpenRegister's object API
 - **THEN** the write SHALL succeed
 
 #### Scenario: An undeclared move is refused
+@e2e exclude covered by tests/Unit/Service/DecisionMovesTest.php::testInvalidTransitionsRejected and tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheDeclaredEdgesAreExactlyTheBeschikkingAndDecisionDocumentGraphs (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** `currentStatus` is written as `archived`
 - **THEN** the write SHALL be refused and the status SHALL stay `signed`
 
 #### Scenario: The successor pointer is written once
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheWriteOnceFieldsAreImmutable and tests/Unit/Service/DecisionDocument/FrozenDecisionRefusalTest.php::testASecondSuccessorPointerIsTheFreeze (phpunit)
 
 - **GIVEN** a beschikking whose `supersededBy` holds a value
 - **WHEN** a different value is written

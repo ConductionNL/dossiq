@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CapacityGuard;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
@@ -51,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Transitions\StatusCapacity
  * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  */
 class CapacityGuardTest extends TestCase {
 
@@ -179,6 +181,33 @@ class CapacityGuardTest extends TestCase {
 
 		$this->assertTrue($at->passed, 'a third case into a status of three must be allowed');
 	}//end testTheCasePastTheLimitIsRefused()
+
+	/**
+	 * A transition written before the status had a capacity is still bound by it.
+	 *
+	 * The transition declares no guard at all; the engine's own guard list
+	 * appends the capacity of the status it enters, and that guard refuses the
+	 * move into a full status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md#a-transition-authored-before-the-capacity-is-still-bound
+	 */
+	public function testATransitionAuthoredBeforeTheCapacityIsStillBound(): void {
+		$guards = (new TransitionSpecReader())->guardsWithImplicit(
+			transition: ['id' => 'tr-old', 'toStatus' => self::TARGET, 'guards' => []],
+			approvalsWired: false,
+			entryGuardWired: false,
+		);
+
+		$capacity = array_values(array_filter($guards, static fn (array $guard): bool => $guard['type'] === 'statusCapacity'));
+		$this->assertCount(expectedCount: 1, haystack: $capacity, message: 'the capacity guard must be appended to a transition that never named it');
+
+		$result = $this->makeGuard(capacity: 3, cases: $this->sitting(howMany: 3))
+			->evaluate($capacity[0], ['id' => 'case-new'], 'behandelaar');
+
+		$this->assertFalse(condition: $result->passed, message: 'a full status must refuse a transition authored before its capacity');
+	}//end testATransitionAuthoredBeforeTheCapacityIsStillBound()
 
 	/**
 	 * The refusal names the status, the limit and the count.

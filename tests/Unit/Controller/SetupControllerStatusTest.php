@@ -688,6 +688,29 @@ class SetupControllerStatusTest extends TestCase {
 	}//end testLoadingWithoutAChoiceRefusesRatherThanGuessing()
 
 	/**
+	 * A load posted without a body loads the dataset stored through the config call.
+	 *
+	 * Against testLoadingWithoutAChoiceRefusesRatherThanGuessing, the stored pick is the only difference.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#a-call-without-a-body-keeps-working
+	 *
+	 * @return void
+	 */
+	public function testALoadWithoutABodyLoadsTheStoredDataset(): void {
+		$built = $this->build(
+			config: $this->provisioned() + ['demo_dataset' => 'demo'],
+			demoResult: ['objects' => 6, 'requested' => 6, 'refused' => 0, 'unchanged' => 0, 'registers' => 0, 'schemas' => 0]
+		);
+
+		$data = $built['controller']->runAction(actionId: 'load-demo-data')->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertSame(6, $data['detail']['objects']);
+		$this->assertSame('installed', $built['written']['demo_data_decided'] ?? null);
+
+	}//end testALoadWithoutABodyLoadsTheStoredDataset()
+
+	/**
 	 * A dataset nobody ships is refused rather than stored.
 	 *
 	 * Storing it would leave the load step pointing at nothing, so the failure
