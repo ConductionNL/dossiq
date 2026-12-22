@@ -42,7 +42,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateInterval;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Service\Term\CaseTermSources;
@@ -333,7 +332,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 		// roll counts calendar days and says so in the log.
 		$days = max(0, $days);
 		$raw = $this->calendar?->endAfterOrCalendarDays(start: $start, days: $days, mode: $mode)
-			?? $start->add(new DateInterval('P' . $days . 'D'));
+			?? $start->modify('+' . $days . ' days');
 
 		return $this->sources->timers->rollTermEndFor(date: $raw)->format('Y-m-d');
 	}//end endAfter()
