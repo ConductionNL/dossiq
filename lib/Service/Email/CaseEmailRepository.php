@@ -282,11 +282,8 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 * timeline line to this send. Decision on #3454: no `emailMessage`
 	 * schema, sending and threading stay in Nextcloud Mail.
 	 *
-	 * @param string $caseId      Case UUID
-	 * @param string $fromAddress The resolved envelope from-address
-	 * @param string $to          Recipient
-	 * @param string $subject     Subject
-	 * @param string $body        Body
+	 * @param array<string, string> $mail The mail: `caseId` (case UUID), `fromAddress` (the resolved envelope
+	 *                                    from-address), `to` (recipient), `subject` and `body`.
 	 *
 	 * @return string The message ID
 	 *
@@ -294,13 +291,7 @@ class CaseEmailRepository implements CaseEmailRepositoryInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function recordSentEmail(
-		string $caseId,
-		string $fromAddress,
-		string $to,
-		string $subject,
-		string $body,
-	): string {
+	public function recordSentEmail(array $mail): string {
 		return self::newMessageId();
 	}//end recordSentEmail()
 

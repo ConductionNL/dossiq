@@ -177,7 +177,7 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 		);
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
-			string: $repository->recordSentEmail(caseId: 'c', fromAddress: 'f', to: 't', subject: 's', body: 'b')
+			string: $repository->recordSentEmail(mail: ['caseId' => 'c', 'fromAddress' => 'f', 'to' => 't', 'subject' => 's', 'body' => 'b'])
 		);
 		$this->assertStringStartsWith(
 			prefix: 'msg-',
