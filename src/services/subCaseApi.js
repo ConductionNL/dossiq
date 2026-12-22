@@ -16,6 +16,7 @@
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { answerOf } from './refusalAnswer.js'
 
 const base = (path) => generateUrl(`/apps/dossiq/api/deelzaken${path}`)
 
@@ -77,18 +78,12 @@ export async function fetchSubCaseCounts(caseUuidArray) {
  * @return {Promise<{ok: boolean, reason?: string}>}
  */
 export async function validateSubCase({ parentCaseUuid, childCaseTypeId }) {
-	try {
-		const { data } = await axios.post(base('/validate'), {
+	return answerOf(
+		axios.post(base('/validate'), {
 			parentCaseUuid,
 			childCaseTypeId,
-		})
-		return data
-	} catch (err) {
-		if (err?.response?.data) {
-			return err.response.data
-		}
-		return { ok: false, reason: 'unknown_error' }
-	}
+		}),
+	)
 }
 
 /**
@@ -112,19 +107,13 @@ export async function validateSubCase({ parentCaseUuid, childCaseTypeId }) {
  * @spec openspec/specs/deelzaak-support/spec.md
  */
 export async function createSubCase({ parentCaseUuid, childCaseTypeId, object }) {
-	try {
-		const { data } = await axios.post(base(''), {
+	return answerOf(
+		axios.post(base(''), {
 			parentCaseUuid,
 			childCaseTypeId,
 			object,
-		})
-		return data
-	} catch (err) {
-		if (err?.response?.data) {
-			return err.response.data
-		}
-		return { ok: false, reason: 'unknown_error' }
-	}
+		}),
+	)
 }
 
 /**

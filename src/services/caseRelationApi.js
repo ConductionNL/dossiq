@@ -18,6 +18,7 @@
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { answerOf } from './refusalAnswer.js'
 
 // Re-export the pure presentation helpers (kept NC-network-free for testing).
 export {
@@ -64,21 +65,15 @@ export async function fetchRelations(caseId) {
  * @spec openspec/specs/related-case-linking/spec.md
  */
 export async function addRelation(caseId, { targetId, aardRelatie, toelichting }) {
-	try {
-		const { data } = await axios.post(base(caseId), {
+	return answerOf(
+		axios.post(base(caseId), {
 			targetId,
 			aardRelatie,
 			// The controller reads `notes`. Posting only `toelichting` meant
 			// the clarification never reached the server and no error said so.
 			notes: toelichting,
-		})
-		return data
-	} catch (err) {
-		if (err?.response?.data) {
-			return err.response.data
-		}
-		return { ok: false, reason: 'unknown_error' }
-	}
+		}),
+	)
 }
 
 /**
@@ -92,14 +87,6 @@ export async function addRelation(caseId, { targetId, aardRelatie, toelichting }
  * @spec openspec/specs/related-case-linking/spec.md
  */
 export async function removeRelation(caseId, targetId, aardRelatie) {
-	try {
-		const url = `${base(caseId)}/${encodeURIComponent(targetId)}/${encodeURIComponent(aardRelatie)}`
-		const { data } = await axios.delete(url)
-		return data
-	} catch (err) {
-		if (err?.response?.data) {
-			return err.response.data
-		}
-		return { ok: false, reason: 'unknown_error' }
-	}
+	const url = `${base(caseId)}/${encodeURIComponent(targetId)}/${encodeURIComponent(aardRelatie)}`
+	return answerOf(axios.delete(url))
 }
