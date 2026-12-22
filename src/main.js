@@ -82,9 +82,10 @@ import {
 	translateFieldOverrideLabels,
 	translateLensLabels,
 } from './utils/translateLensLabels.js'
-
 // Must stay first: sets __webpack_public_path__ before any dynamic import()
 // (map/Leaflet, manifest validator) triggers lazy-chunk loading.
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
+
 import './publicPath.js'
 // Library CSS is not imported here: the build copies it to css/nextcloud-vue.css
 // and each page that loads the -shared-nc-vue chunk links it, so the browser
@@ -116,8 +117,12 @@ registerIcons(appIcons)
 // way doriath and hermiq do, before the first page renders.
 registerBuiltinDashboardWidgets()
 
+// With the app id, a library that reads its strings from dossiq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount below waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'dossiq' })
 } catch (e) {
 	// Non-fatal, lib translations fall back to English source.
 	logger.warn('registerTranslations failed; falling back to English', { error: e })
@@ -499,7 +504,7 @@ app.provide('cnAppConfig', appConfig)
 
 app.use(pinia)
 app.use(router)
-app.mount('#content')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#content'))
 
 // Register the mobiel-inspectie-offline Service Worker (PWA offline shell).
 // Fire-and-forget: registration failure must never block app boot, and the
