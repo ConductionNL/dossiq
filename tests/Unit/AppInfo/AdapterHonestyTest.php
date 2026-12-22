@@ -215,10 +215,12 @@ class AdapterHonestyTest extends TestCase {
 	private function resolveBerichtenbox(string $named): object {
 		return (new ConfiguredAdapter())->resolve(
 			container: $this->container(named: $named),
-			configKey: SubstitutableAdapterRegistrar::BERICHTENBOX_CONFIG_KEY,
-			interface: BerichtenboxAdapterInterface::class,
-			mockClass: MockAdapter::class,
-			fallbackReason: 'no adapter configured, messages are simulated',
+			seam: [
+				'configKey' => SubstitutableAdapterRegistrar::BERICHTENBOX_CONFIG_KEY,
+				'interface' => BerichtenboxAdapterInterface::class,
+				'mockClass' => MockAdapter::class,
+				'fallbackReason' => 'no adapter configured, messages are simulated',
+			],
 		);
 	}//end resolveBerichtenbox()
 
