@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\SettingsService;
@@ -147,11 +148,14 @@ class AdvisoryCommitteeDeliberationStartTest extends TestCase {
 			->willReturn(['ok' => false, 'member' => 'bert', 'reason' => 'bert decided the primair besluit']);
 		$this->auditTrail->expects($this->once())->method('recordRefusal')
 			->with(
-				'reg',
-				'adviceRequest',
-				'req-7',
-				'independence-check-failed',
-				['conflictingMember' => 'bert', 'reason' => 'bert decided the primair besluit']
+				new RecordEntryCommand(
+					register: 'reg',
+					schema: 'adviceRequest',
+					objectUuid: 'req-7',
+					event: 'independence-check-failed',
+					payload: ['conflictingMember' => 'bert', 'reason' => 'bert decided the primair besluit'],
+					tag: '',
+				)
 			);
 
 		$this->expectException(GuardFailedException::class);

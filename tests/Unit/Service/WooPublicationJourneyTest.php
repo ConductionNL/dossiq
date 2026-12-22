@@ -175,8 +175,6 @@ class WooPublicationJourneyTest extends TestCase {
 		);
 		$this->client->expects(self::never())->method('attachDocument');
 		$this->client->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			'pub-1',
 			'nota.pdf',
 			base64_encode('pdf'),

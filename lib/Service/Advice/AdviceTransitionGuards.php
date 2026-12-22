@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AdviceDelegationService;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Objection\ReadsPanelMembers;
@@ -157,14 +158,17 @@ class AdviceTransitionGuards {
 	private function recordPanelRefusal(array $request, array $refusal): void {
 		['event' => $event, 'independence' => $independence] = $refusal;
 		$this->auditTrail->recordRefusal(
-			register: $request['register'],
-			schema: $request['schema'],
-			objectUuid: $request['id'],
-			event: $event,
-			payload: [
-				'conflictingMember' => $independence['member'],
-				'reason' => $independence['reason'],
-			],
+			command: new RecordEntryCommand(
+				register: $request['register'],
+				schema: $request['schema'],
+				objectUuid: $request['id'],
+				event: $event,
+				payload: [
+					'conflictingMember' => $independence['member'],
+					'reason' => $independence['reason'],
+				],
+				tag: '',
+			),
 		);
 	}//end recordPanelRefusal()
 

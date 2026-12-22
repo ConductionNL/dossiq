@@ -55,9 +55,7 @@ class DsoStatusChangeNotifier {
 	/**
 	 * Dispatch the typed status-changed event for a transitioned zaak.
 	 *
-	 * @param array<string, string|null> $change The change: requestRef (the vergunningaanvraag UUID
-	 *                                           reference), oldStatus, newStatus, besluitdatum (ISO 8601 or null),
-	 *                                           notes (or null) and userId (the Nextcloud UID that triggered it).
+	 * @param array<string, string|null> $change The change: requestRef, oldStatus, newStatus, besluitdatum, notes, userId.
 	 *
 	 * @return void
 	 *
@@ -65,12 +63,12 @@ class DsoStatusChangeNotifier {
 	 */
 	public function dispatchStatusChanged(array $change): void {
 		$event = new VergunningStatusChangedEvent(
-			requestRef: (string) $change['requestRef'],
-			oldStatus: (string) $change['oldStatus'],
-			newStatus: (string) $change['newStatus'],
+			requestRef: $change['requestRef'],
+			oldStatus: $change['oldStatus'],
+			newStatus: $change['newStatus'],
 			besluitdatum: $change['besluitdatum'],
 			notes: $change['notes'],
-			userId: (string) $change['userId'],
+			userId: $change['userId'],
 		);
 
 		$this->eventDispatcher->dispatchTyped(event: $event);

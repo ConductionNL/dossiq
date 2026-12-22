@@ -125,8 +125,8 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 
 		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
-			static function (array $mappedObjects, int $totalCount, int $page, int $pageSize, string $baseUrl, array $queryParams) use (&$wraps): array {
-				$wraps[] = ['page' => $page, 'pageSize' => $pageSize, 'baseUrl' => $baseUrl, 'queryParams' => $queryParams];
+			static function (array $mappedObjects, int $totalCount, array $window, string $baseUrl, array $queryParams) use (&$wraps): array {
+				$wraps[] = ['page' => $window['page'], 'pageSize' => $window['pageSize'], 'baseUrl' => $baseUrl, 'queryParams' => $queryParams];
 				return ['count' => $totalCount, 'results' => $mappedObjects];
 			}
 		);
