@@ -216,14 +216,16 @@ class CoveredWorkSource implements QueueSource {
 		$subjectType = $subject['type'];
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: $subjectType,
-			subjectId: $id,
-			title: (string)($row['title'] ?? $id),
-			priority: (string)($row['priority'] ?? ''),
-			dueAt: $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']),
-			coveredFor: $subject['absentee'],
-			route: ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => $subjectType,
+				'subjectId' => $id,
+				'title' => (string)($row['title'] ?? $id),
+				'priority' => (string)($row['priority'] ?? ''),
+				'dueAt' => $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']),
+				'coveredFor' => $subject['absentee'],
+				'route' => ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]],
+			]
 		);
 	}//end coveredItem()
 

@@ -32,26 +32,69 @@ namespace OCA\Dossiq\Service\Sharing;
 final class AccessLinkRequest {
 
 	/**
+	 * The principal minting it.
+	 *
+	 * @var string
+	 */
+	public readonly string $userId;
+
+	/**
+	 * `object` or `file`.
+	 *
+	 * @var string
+	 */
+	public readonly string $subjectType;
+
+	/**
+	 * The subject.
+	 *
+	 * @var string
+	 */
+	public readonly string $subjectId;
+
+	/**
+	 * What the holder may do.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $capabilities;
+
+	/**
+	 * When the link stops answering.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $expiresAt;
+
+	/**
+	 * An optional password.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $password;
+
+	/**
+	 * What the link is called.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $label;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string             $userId       The principal minting it.
-	 * @param string             $subjectType  `object` or `file`.
-	 * @param string             $subjectId    The subject.
-	 * @param array<int, string> $capabilities What the holder may do.
-	 * @param string|null        $expiresAt    When the link stops answering.
-	 * @param string|null        $password     An optional password.
-	 * @param string|null        $label        What the link is called.
+	 * @param array<string, mixed> $fields The value: `userId`, `subjectType`, `subjectId`, `capabilities`, `expiresAt`, `password`, `label`.
+	 *                                     Each is described on its property.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 	 */
-	public function __construct(
-		public readonly string $userId,
-		public readonly string $subjectType,
-		public readonly string $subjectId,
-		public readonly array $capabilities,
-		public readonly ?string $expiresAt,
-		public readonly ?string $password,
-		public readonly ?string $label,
-	) {
+	public function __construct(array $fields) {
+		$this->userId       = (string) $fields['userId'];
+		$this->subjectType  = (string) $fields['subjectType'];
+		$this->subjectId    = (string) $fields['subjectId'];
+		$this->capabilities = (array) $fields['capabilities'];
+		$this->expiresAt    = ($fields['expiresAt'] ?? null);
+		$this->password     = ($fields['password'] ?? null);
+		$this->label        = ($fields['label'] ?? null);
 	}//end __construct()
 }//end class

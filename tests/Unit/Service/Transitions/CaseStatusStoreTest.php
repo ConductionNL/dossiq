@@ -186,7 +186,8 @@ class CaseStatusStoreTest extends TestCase {
 		$this->objects->saveResult = ['id' => 'rec-1'];
 		$moveEntry = $this->createMock(StatusMoveEntry::class);
 		$moveEntry->expects($this->once())->method('record')->with(
-			'case-1', 's2', 's1', 'Approve', 'looks fine', ['id' => 'rec-1'], 'alice',
+			['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => 'looks fine', 'actor' => 'alice', 'via' => ''],
+			['id' => 'rec-1'],
 		);
 
 		$record = $this->store($moveEntry)->writeStatusRecord(
@@ -227,7 +228,8 @@ class CaseStatusStoreTest extends TestCase {
 		$this->objects->saveResult = ['id' => 'rec-2', 'via' => 'assistant'];
 		$moveEntry = $this->createMock(originalClassName: StatusMoveEntry::class);
 		$moveEntry->expects($this->once())->method('record')->with(
-			'case-1', 's2', 's1', 'Approve', null, ['id' => 'rec-2', 'via' => 'assistant'], 'alice',
+			['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => null, 'actor' => 'alice', 'via' => 'assistant'],
+			['id' => 'rec-2', 'via' => 'assistant'],
 		);
 
 		$move   = ['caseId' => 'case-1', 'toStatus' => 's2', 'fromStatus' => 's1', 'label' => 'Approve', 'comment' => null];

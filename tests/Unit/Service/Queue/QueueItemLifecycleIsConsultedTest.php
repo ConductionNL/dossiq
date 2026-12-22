@@ -291,7 +291,7 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 			);
 
 			self::assertMatchesRegularExpression(
-				pattern: '/subject:\s*\$/',
+				pattern: '/\'subject\' =>\s*\$/',
 				string: $source,
 				message: 'The source has already read the row, so it passes it rather than leaving the queue to fetch it again.',
 			);
@@ -323,16 +323,18 @@ class QueueItemLifecycleIsConsultedTest extends TestCase {
 	 */
 	private function item(string $id, array $subject, ?string $coveredFor = null): QueueItem {
 		return new QueueItem(
-			source: 'assignedCases',
-			subjectType: 'case',
-			subjectId: $id,
-			title: 'Dakkapel Prinsengracht 12',
-			priority: 'normal',
-			dueAt: null,
-			coveredFor: $coveredFor,
-			route: [],
-			waiting: [],
-			subject: $subject,
+			fields: [
+				'source' => 'assignedCases',
+				'subjectType' => 'case',
+				'subjectId' => $id,
+				'title' => 'Dakkapel Prinsengracht 12',
+				'priority' => 'normal',
+				'dueAt' => null,
+				'coveredFor' => $coveredFor,
+				'route' => [],
+				'waiting' => [],
+				'subject' => $subject,
+			]
 		);
 	}//end item()
 

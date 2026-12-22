@@ -179,14 +179,12 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 * expression is a language, and asking a case handler to write one is how a
 	 * yearly permit check ends up firing every day in January.
 	 *
-	 * @param string $caseId The case the follow-up belongs to.
-	 * @param string $caseTypeId The planned case's type.
-	 * @param string $date The date it is due, as `Y-m-d`.
-	 * @param string $title The planned case's title.
-	 * @param string $uid The user the run acts as, and who planned it.
-	 * @param string $recurrence `none`, `monthly`, `quarterly`, `halfYearly` or `yearly`.
-	 * @param string $until The last date the series may fire on, as `Y-m-d`, or the empty string.
-	 * @param integer $count How many occurrences the series runs for, or 0.
+	 * @param array<string, mixed> $request The follow-up: `caseId` (the case it belongs to), `caseTypeId` (the
+	 *                                      planned case's type), `date` (when it is due, as `Y-m-d`), `title` (the
+	 *                                      planned case's title), `uid` (the user the run acts as, and who planned it)
+	 *                                      and, optionally, `recurrence` (`none`, `monthly`, `quarterly`,
+	 *                                      `halfYearly` or `yearly`), `until` (the last date the series may fire on,
+	 *                                      as `Y-m-d`, or '') and `count` (how many occurrences it runs for, or 0).
 	 *
 	 * @return array{id: string, title: string, date: string, caseType: string, recurrence: string, until: string, count: int} The planned follow-up.
 	 *
@@ -196,22 +194,20 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	#[Override]
-	public function plan(
-		string $caseId,
-		string $caseTypeId,
-		string $date,
-		string $title,
-		string $uid,
-		string $recurrence = PlannedFollowUpDocument::RECURRENCE_NONE,
-		string $until = '',
-		int $count = 0,
-	): array {
-		$this->document->knownCaseType(caseTypeId: $caseTypeId);
+	public function plan(array $request): array {
+		$request += ['recurrence' => PlannedFollowUpDocument::RECURRENCE_NONE, 'until' => '', 'count' => 0];
+		$this->document->knownCaseType(caseTypeId: (string) $request['caseTypeId']);
 
-		$plan = ['caseId' => $caseId, 'caseTypeId' => $caseTypeId, 'title' => $title, 'uid' => $uid];
-		$plan += $this->scheduleOf(date: $date, rule: ['recurrence' => $recurrence, 'until' => $until, 'count' => $count]);
+		$plan = [
+			'caseId' => (string) $request['caseId'],
+			'caseTypeId' => (string) $request['caseTypeId'],
+			'title' => (string) $request['title'],
+			'uid' => (string) $request['uid'],
+		];
+		$rule = ['recurrence' => (string) $request['recurrence'], 'until' => (string) $request['until'], 'count' => (int) $request['count']];
+		$plan += $this->scheduleOf(date: (string) $request['date'], rule: $rule);
 		$service = $this->flowService();
-		$flow = $this->saveAndPublish(service: $service, document: $this->documentOf(plan: $plan), caseId: $caseId);
+		$flow = $this->saveAndPublish(service: $service, document: $this->documentOf(plan: $plan), caseId: $plan['caseId']);
 
 		return $this->newPlanRow(flow: $flow, plan: $plan);
 	}//end plan()
@@ -250,16 +246,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	private function documentOf(array $plan): array {
-		return $this->document->build(
-			caseId: $plan['caseId'],
-			caseTypeId: $plan['caseTypeId'],
-			due: $plan['due'],
-			title: $plan['title'],
-			uid: $plan['uid'],
-			recurrence: $plan['recurrence'],
-			until: $plan['until'],
-			count: $plan['count']
-		);
+		return $this->document->build(followUp: $plan);
 	}//end documentOf()
 
 	/**

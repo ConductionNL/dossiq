@@ -141,12 +141,16 @@ class MentionSource implements QueueSource {
 		}
 
 		return new QueueItem(
-			source: $this->name(),
-			subjectType: 'mention',
-			subjectId: $subjectId,
-			title: $this->titleFor(actor: trim((string)($row['actor'] ?? ''))),
-			priority: '', dueAt: null, coveredFor: null,
-			route: ['name' => 'CaseDetail', 'params' => ['id' => $subjectId], 'query' => ['tab' => 'notes']]
+			fields: [
+				'source' => $this->name(),
+				'subjectType' => 'mention',
+				'subjectId' => $subjectId,
+				'title' => $this->titleFor(actor: trim((string)($row['actor'] ?? ''))),
+				'priority' => '',
+				'dueAt' => null,
+				'coveredFor' => null,
+				'route' => ['name' => 'CaseDetail', 'params' => ['id' => $subjectId], 'query' => ['tab' => 'notes']],
+			]
 		);
 	}//end itemOf()
 
