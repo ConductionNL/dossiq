@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Service\CaseTermsService;
+use OCA\Dossiq\Service\LeadTimeClock;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
@@ -75,7 +76,7 @@ final class RemedyTermTimerTest extends TestCase {
 		$resolver->method('effectiveCaseType')->willReturn([RemedyClauseDeclaration::DECLARATION => ['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college']]);
 		$caseTerms = $this->createMock(CaseTermsService::class);
 		$caseTerms->expects($this->once())->method('bindLeadTime')
-			->with('case-1', TermKind::REMEDY, 42, new DateTimeImmutable('2027-03-01'), ['decision' => 'dec-1'])
+			->with(new LeadTimeClock('case-1', TermKind::REMEDY, 42, new DateTimeImmutable('2027-03-01'), ['decision' => 'dec-1']))
 			->willReturn(['id' => 'ti-1', 'kind' => 'remedy']);
 		$timer = $this->createMock(RemedyTermTimer::class);
 		$timer->expects($this->once())->method('arm')->with(['id' => 'ti-1', 'kind' => 'remedy'], 42)->willReturn(['id' => 'ti-1', 'engineTimerId' => 't']);

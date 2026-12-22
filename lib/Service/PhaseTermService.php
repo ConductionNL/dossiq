@@ -147,11 +147,13 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 */
 	private function startPhaseClock(array $clock, DateTimeImmutable $moment): ?array {
 		$instance = $this->terms->bindLeadTime(
-			caseId: $clock['case'],
-			kind: TermKind::PHASE,
-			days: $clock['days'],
-			start: $moment,
-			extra: ['statusType' => $clock['phase']],
+			clock: new LeadTimeClock(
+				caseId: $clock['case'],
+				kind: TermKind::PHASE,
+				days: $clock['days'],
+				start: $moment,
+				extra: ['statusType' => $clock['phase']],
+			)
 		);
 
 		$this->logger->info('Dossiq phase term: a phase clock started', $clock);
