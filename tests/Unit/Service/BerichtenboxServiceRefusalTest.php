@@ -303,19 +303,4 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 
 		$this->assertSame('opted-out', $result['code']);
 	}//end testARefusalCodeReachesTheCaller()
-
-	/**
-	 * The letter most refusal tests send.
-	 *
-	 * @return array<string, string> The letter.
-	 */
-	private function besluitLetter(): array {
-		return [
-			'caseId' => 'case-1',
-			'bsn' => '123456782',
-			'subject' => 'Besluit',
-			'body' => 'De tekst',
-			'typeCode' => 'BESLUIT',
-		];
-	}//end besluitLetter()
 }//end class
