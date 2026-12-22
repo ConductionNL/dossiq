@@ -24,9 +24,9 @@ class AdviceInboxRowsTest extends TestCase {
 	/**
 	 * A row.
 	 *
-	 * @param string $number  The consultation number.
+	 * @param string $number The consultation number.
 	 * @param string $subject The subject.
-	 * @param string $status  The status.
+	 * @param string $status The status.
 	 *
 	 * @return array<string, string> The row.
 	 */

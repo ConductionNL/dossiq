@@ -32,22 +32,26 @@ class EndOfDayReadStatesTest extends TestCase {
 	/**
 	 * Build the subject over a read-state mapper that answers a last-seen moment.
 	 *
-	 * @param string|null $seen  The last seen moment, or null for no read state.
+	 * @param string|null $seen The last seen moment, or null for no read state.
 	 * @param object|null $tasks The task gateway double, or null for a gateway that finds nothing.
 	 *
 	 * @return EndOfDayReadStates The subject.
 	 */
 	private function subject(?string $seen, ?object $tasks = null): EndOfDayReadStates {
-		$state = $seen === null ? null : new class ($seen) {
-			public function __construct(private readonly string $seen) {
+		$state = $seen === null ? null : new class($seen) {
+			public function __construct(
+				private readonly string $seen,
+			) {
 			}
 
 			public function jsonSerialize(): array {
 				return ['lastSeenAt' => $this->seen];
 			}
 		};
-		$mapper = new class ($state) {
-			public function __construct(private readonly ?object $state) {
+		$mapper = new class($state) {
+			public function __construct(
+				private readonly ?object $state,
+			) {
 			}
 
 			public function findOne(string $userId, string $objectUuid): ?object {
