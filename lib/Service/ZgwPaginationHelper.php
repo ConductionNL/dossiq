@@ -65,8 +65,8 @@ class ZgwPaginationHelper {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function wrapResults(array $mappedObjects, int $totalCount, array $window, string $baseUrl, array $queryParams): array {
-		$page = $window['page'];
-		$pageSize = $window['pageSize'];
+		$page = (int)$window['page'];
+		$pageSize = (int)$window['pageSize'];
 		$prefix = self::linkPrefix(baseUrl: $baseUrl, queryParams: $queryParams);
 		$totalPages = self::totalPages(totalCount: $totalCount, pageSize: $pageSize);
 
