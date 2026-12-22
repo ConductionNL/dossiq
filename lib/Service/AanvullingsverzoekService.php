@@ -240,13 +240,15 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		}
 
 		$outcome = $this->act->ask(
-			caseId: $ask['caseId'],
-			items: $ask['asked'],
-			recipient: $ask['recipient'],
-			durationDays: $ask['durationDays'],
-			rationale: $ask['rationale'],
-			pauseReason: $ask['pauseReason'],
-			case: $this->caseRowOf(caseId: $ask['caseId']),
+			request: [
+				'caseId' => $ask['caseId'],
+				'items' => $ask['asked'],
+				'recipient' => $ask['recipient'],
+				'durationDays' => $ask['durationDays'],
+				'rationale' => $ask['rationale'],
+				'pauseReason' => $ask['pauseReason'],
+				'case' => $this->caseRowOf(caseId: $ask['caseId']),
+			],
 		);
 
 		if (($outcome['sent'] ?? false) !== true) {

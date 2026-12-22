@@ -281,10 +281,12 @@ class StatutoryTermParityTest extends TestCase {
 		$this->timers->expects(self::once())->method('suspendBeslistermijn');
 
 		$result = $this->informationRequests()->ask(
-			caseId: self::CASE_ID,
-			items: ['Welke periode bedoelt u?'],
-			recipient: 'verzoeker@example.nl',
-			durationDays: 28,
+			request: [
+				'caseId' => self::CASE_ID,
+				'items' => ['Welke periode bedoelt u?'],
+				'recipient' => 'verzoeker@example.nl',
+				'durationDays' => 28,
+			],
 		);
 
 		self::assertTrue($result['suspended']);
@@ -301,7 +303,7 @@ class StatutoryTermParityTest extends TestCase {
 	public function testAResumePutsTheTermBackOnTheClock(): void {
 		$this->timers->expects(self::once())->method('resumeBeslistermijn');
 		$requests = $this->informationRequests();
-		$requests->ask(caseId: self::CASE_ID, items: ['Welke periode bedoelt u?'], recipient: 'verzoeker@example.nl', durationDays: 28);
+		$requests->ask(request: ['caseId' => self::CASE_ID, 'items' => ['Welke periode bedoelt u?'], 'recipient' => 'verzoeker@example.nl', 'durationDays' => 28]);
 		$asked = new DateTimeImmutable((string)$this->terms['t1']['pauzeStartDatum']);
 
 		$result = $requests->receive(caseId: self::CASE_ID, items: ['Januari tot en met maart'], when: $asked->modify('+7 days'));

@@ -348,8 +348,8 @@ class AanvullingsverzoekServiceTest extends TestCase {
 			],
 		);
 
-		// ask(caseId, items, recipient, durationDays, rationale, pauseReason, case).
-		self::assertSame(expected: $row, actual: $handed[6] ?? null);
+		// ask(request) carries the case row under 'case'.
+		self::assertSame(expected: $row, actual: $handed[0]['case'] ?? null);
 	}//end testTheActIsHandedTheCaseRow()
 
 	/**
