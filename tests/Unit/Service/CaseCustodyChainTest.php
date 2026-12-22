@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Custody\CaseCustodyChain;
+use OCA\Dossiq\Service\Custody\CustodyMove;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -115,14 +116,14 @@ class CaseCustodyChainTest extends TestCase {
 			movedBy: 'jan',
 		);
 
-		$opened = $chain->move(
+		$opened = $chain->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'toezicht',
 			handler: 'sofie',
 			reason: 'Dit is handhaving',
 			movedBy: 'jan',
 			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		));
 
 		$holdings = $chain->holdings(caseId: 'case-1');
 		self::assertCount(2, $holdings, 'A move adds a holding, it does not replace one.');
@@ -158,14 +159,14 @@ class CaseCustodyChainTest extends TestCase {
 			row: ['caseId' => 'case-1', 'organisationUnit' => null, 'handler' => 'jan', 'from' => '2026-03-03T09:00:00+01:00', 'until' => '', 'open' => true, 'sequence' => 1],
 		);
 
-		$this->chain()->move(
+		$this->chain()->move(CustodyMove::create(
 			caseId: 'case-1',
 			organisationUnit: 'toezicht',
 			handler: 'sofie',
 			reason: 'Dit is handhaving',
 			movedBy: 'jan',
 			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		));
 
 		$first = $this->store->row(schema: 'caseCustody', uuid: 'holding-1');
 		self::assertFalse($first['open'], 'The holding without a unit is closed by the move.');
@@ -191,13 +192,13 @@ class CaseCustodyChainTest extends TestCase {
 		);
 
 		foreach (['toezicht', 'handhaving', 'juridisch'] as $index => $unit) {
-			$chain->move(
+			$chain->move(CustodyMove::create(
 				caseId: 'case-1',
 				organisationUnit: $unit,
 				handler: '',
 				reason: 'Move ' . $index,
 				movedBy: 'jan',
-			);
+			));
 		}
 
 		$open = array_values(
@@ -231,8 +232,8 @@ class CaseCustodyChainTest extends TestCase {
 			reason: 'Registered',
 			movedBy: 'jan',
 		);
-		$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'One', movedBy: 'jan');
-		$chain->move(caseId: 'case-1', organisationUnit: 'handhaving', handler: '', reason: 'Two', movedBy: 'jan');
+		$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'One', movedBy: 'jan'));
+		$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'handhaving', handler: '', reason: 'Two', movedBy: 'jan'));
 
 		$sequences = array_map(
 			static function (array $holding): int {
@@ -370,7 +371,7 @@ class CaseCustodyChainTest extends TestCase {
 	 */
 	public function testAMoveWithoutACaseIsRefused(): void {
 		try {
-			$this->chain()->move(caseId: '  ', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan');
+			$this->chain()->move(CustodyMove::create(caseId: '  ', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan'));
 			self::fail('A move without a case must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('A holding needs a case, so nothing was recorded.', $e->getSentence());
@@ -395,14 +396,14 @@ class CaseCustodyChainTest extends TestCase {
 		);
 		$chain = new CaseCustodyChain(settingsService: $this->settings(), logger: $logger, dates: $this->caseDates());
 
-		$opened = $chain->move(
+		$opened = $chain->move(CustodyMove::create(
 			caseId: ' case-1 ',
 			organisationUnit: ' toezicht ',
 			handler: ' sofie ',
 			reason: ' Handhaving ',
 			movedBy: ' jan ',
 			movedAt: '2026-04-12T14:30:00+02:00',
-		);
+		));
 
 		self::assertSame('case-1', $opened['caseId']);
 		self::assertSame('toezicht', $opened['organisationUnit']);
@@ -435,7 +436,7 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertSame([], $chain->holdings(caseId: ' case-1 '));
 
 		try {
-			$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan');
+			$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'x', movedBy: 'jan'));
 			self::fail('A move that cannot be written must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('The chain of custody could not be written, so the case was not moved.', $e->getSentence());
@@ -470,7 +471,7 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertNotNull(actual: $opened);
 		self::assertSame(expected: '2026-12-12T17:21:00+01:00', actual: $opened['from'], message: 'A holding cannot begin after the moment it is written.');
 
-		$chain->move(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'Overdracht', movedBy: 'jan');
+		$chain->move(CustodyMove::create(caseId: 'case-1', organisationUnit: 'toezicht', handler: '', reason: 'Overdracht', movedBy: 'jan'));
 		[$first] = $chain->holdings(caseId: 'case-1');
 		self::assertSame(expected: $first['from'], actual: $first['until'], message: 'The first holding ends no earlier than it began.');
 	}//end testAFirstHoldingNeverBeginsAfterNow()

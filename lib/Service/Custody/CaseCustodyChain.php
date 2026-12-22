@@ -110,12 +110,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * leaves a moment with two open holdings, which every reader here resolves
 	 * by the highest sequence, and which a reader outside can see is wrong.
 	 *
-	 * @param string $caseId           The case that is moving.
-	 * @param string $organisationUnit The unit taking the case.
-	 * @param string $handler          The person on the seat, or an empty string when nobody is named.
-	 * @param string $reason           Why the case is moving.
-	 * @param string $movedBy          Who made the move.
-	 * @param string $movedAt          The moment of the move in ISO 8601, or an empty string for now.
+	 * @param CustodyMove $move The move: the case, the unit taking it, the seat, the reason, who and when.
 	 *
 	 * @return array<string, mixed> The holding that is now open.
 	 *
@@ -123,22 +118,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
-	public function move(
-		string $caseId,
-		string $organisationUnit,
-		string $handler,
-		string $reason,
-		string $movedBy,
-		string $movedAt = '',
-	): array {
-		$move = new CustodyMove();
-		$move->caseId = $caseId;
-		$move->organisationUnit = $organisationUnit;
-		$move->handler = $handler;
-		$move->reason = $reason;
-		$move->movedBy = $movedBy;
-		$move->movedAt = $movedAt;
-
+	public function move(CustodyMove $move): array {
 		return $this->moveCase(move: $move);
 	}//end move()
 
