@@ -22,9 +22,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -67,9 +69,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": null
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": null
+                    }
                 }
             },
             {
@@ -112,9 +116,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": "2026-12-31",
-                    "password": "pw",
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-31",
+                        "password": "pw",
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -122,9 +128,11 @@
                     "caseId": "case-1",
                     "fileId": "f-1",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": "pw",
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": "pw",
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -132,9 +140,11 @@
                     "caseId": "case-1",
                     "fileId": "2",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": "pw",
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": "pw",
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -191,9 +201,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": "2026-12-31",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-31",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -201,9 +213,11 @@
                     "caseId": "case-1",
                     "fileId": "f-1",
                     "userId": "alice",
-                    "expiresAt": "2026-12-31",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-31",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -211,9 +225,11 @@
                     "caseId": "case-1",
                     "fileId": "f-2",
                     "userId": "alice",
-                    "expiresAt": "2026-12-31",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-31",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -265,9 +281,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -297,9 +315,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             }
         ]
@@ -327,9 +347,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -337,9 +359,11 @@
                     "caseId": "case-1",
                     "fileId": "f-1",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -347,9 +371,11 @@
                     "caseId": "case-1",
                     "fileId": "f-2",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -409,9 +435,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -419,9 +447,11 @@
                     "caseId": "case-1",
                     "fileId": "f-1",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -429,9 +459,11 @@
                     "caseId": "case-1",
                     "fileId": "f-2",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -477,9 +509,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -487,9 +521,11 @@
                     "caseId": "case-1",
                     "fileId": "f-1",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -497,9 +533,11 @@
                     "caseId": "case-1",
                     "fileId": "f-2",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -583,9 +621,11 @@
                         "read",
                         "comment"
                     ],
-                    "expiresAt": null,
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": null,
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -593,9 +633,11 @@
                     "caseId": "case-1",
                     "fileId": "f-1",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
@@ -603,9 +645,11 @@
                     "caseId": "case-1",
                     "fileId": "f-2",
                     "userId": "alice",
-                    "expiresAt": "2026-12-01",
-                    "password": null,
-                    "label": "For the lawyer"
+                    "terms": {
+                        "expiresAt": "2026-12-01",
+                        "password": null,
+                        "label": "For the lawyer"
+                    }
                 }
             },
             {
