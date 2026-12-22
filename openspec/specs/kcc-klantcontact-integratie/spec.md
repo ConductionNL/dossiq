@@ -79,6 +79,7 @@ Keyword and context matching MUST determine the destination domain and team with
 Once team is assigned, the system MUST propose the best available agent.
 
 #### Scenario: Select agent by lowest workload + skill match
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testThreeAgentsRankByWorkloadSkillAndRecentContact (phpunit)
 - **GIVEN** ContactMoment routed to "Burgerzaken" team
 - **AND** three agents in team are available:
   - Agent A: 8 open contacts, WMO-expert, English, last-contact with caller 2 months ago

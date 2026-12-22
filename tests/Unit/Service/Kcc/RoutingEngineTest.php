@@ -210,6 +210,34 @@ class RoutingEngineTest extends TestCase {
 	}//end testAgentRankingByWorkloadAndSkill()
 
 	/**
+	 * The three-agent Burgerzaken example ranks lowest workload plus skill match first.
+	 *
+	 * Agent B (5 open, paspoort expert) leads, C (12 open, spoke to the caller
+	 * last week) comes second on contact continuity, A (8 open, WMO expert, no
+	 * skill match) closes the list; the motivation names workload and skills.
+	 *
+	 * @return void
+	 */
+	public function testThreeAgentsRankByWorkloadSkillAndRecentContact(): void {
+		$agents = [
+			['userRef' => 'agent-a', 'currentStatus' => 'available', 'team' => 'Burgerzaken', 'currentWorkload' => 8, 'skills' => ['WMO'], 'lastContactCustomerRef' => ''],
+			['userRef' => 'agent-b', 'currentStatus' => 'available', 'team' => 'Burgerzaken', 'currentWorkload' => 5, 'skills' => ['Paspoort'], 'lastContactCustomerRef' => ''],
+			['userRef' => 'agent-c', 'currentStatus' => 'available', 'team' => 'Burgerzaken', 'currentWorkload' => 12, 'skills' => ['Burgerzaken'], 'lastContactCustomerRef' => '123456789'],
+		];
+
+		$ranked = $this->engine->rankAgents(
+			$agents,
+			'Burgerzaken',
+			['tags' => ['paspoort'], 'customerRef' => '123456789']
+		);
+
+		$this->assertSame(['agent-b', 'agent-c', 'agent-a'], array_column($ranked, 'userRef'));
+		$this->assertSame('agent-b: 5 open zaken - Paspoort', $ranked[0]['motivation']);
+		$this->assertTrue($ranked[1]['continuity']);
+		$this->assertFalse($ranked[2]['skillMatch']);
+	}//end testThreeAgentsRankByWorkloadSkillAndRecentContact()
+
+	/**
 	 * Agents outside the assigned team are excluded.
 	 *
 	 * @return void

@@ -115,6 +115,7 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 - **AND** the system MUST display: case title, case identifier, case type name, days remaining, and a progress bar showing time consumed
 
 #### Scenario: Already overdue cases in at-risk panel
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceTest.php::testAnOverdueOpenCaseShowsNegativeDaysAndAClosedOneStaysOut (phpunit)
 - **WHEN** a case has exceeded its deadline (today > deadline)
 - **AND** the case status is not final
 - **THEN** the system MUST show the case in the at-risk panel with a red "Overdue" badge

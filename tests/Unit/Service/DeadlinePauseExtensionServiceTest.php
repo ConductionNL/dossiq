@@ -278,6 +278,32 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 	}
 
 	/**
+	 * An opschorting that runs its full length moves the deadline by exactly the suspended days.
+	 *
+	 * Pausing 14 days and resuming on the 14th day leaves nothing unused to
+	 * give back, so the deadline ends 14 days after the one it had.
+	 *
+	 * @return void
+	 */
+	public function testAFullLengthPauseMovesTheDeadlineByTheSuspendedDays(): void {
+		$instance = $this->newInstance();
+		$id = (string)$instance['id'];
+		$before = (string)$instance['endDateCurrent'];
+
+		$this->pauseService->registerPauze($id, 14, 'Aanvulling vereist');
+		$current = $this->termService->getTermijnInstance($id);
+		$resumeAt = (new DateTimeImmutable((string)$current['pauzeStartDatum']))->modify('+14 days');
+
+		$resumed = $this->pauseService->resumeAfterPauze($id, $resumeAt);
+
+		self::assertSame('lopend', $resumed['status']);
+		self::assertSame(
+			$this->firstWorkingDayFrom((new DateTimeImmutable($before))->modify('+14 days'))->format('Y-m-d'),
+			$resumed['endDateCurrent']
+		);
+	}
+
+	/**
 	 * FIXTURE PAIR (opschorting, design D-2): the case-data arithmetic
 	 * (+14 at pause, -10 unused at resume) and the engine's consumed-budget
 	 * model land on the same date. Dossiq computes end = base + pause -

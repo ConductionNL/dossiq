@@ -188,6 +188,25 @@ class DeadlineComplianceTest extends TestCase {
 	}//end testTheCaseListRatesAndSortsOpenCases()
 
 	/**
+	 * An open case past its deadline is listed as overdue with negative days; a closed one stays out.
+	 *
+	 * @return void
+	 */
+	public function testAnOverdueOpenCaseShowsNegativeDaysAndAClosedOneStaysOut(): void {
+		$cases = [
+			$this->enriched(['_isOpen' => true, '_daysRemaining' => -3, 'id' => 7]),
+			$this->enriched(['_isOpen' => false, '_daysRemaining' => -3, 'id' => 8]),
+		];
+
+		$rows = (new DeadlineComplianceCalculator())->buildCaseList($cases, 5);
+
+		self::assertCount(1, $rows);
+		self::assertSame('7', $rows[0]['id']);
+		self::assertSame('overdue', $rows[0]['ragStatus']);
+		self::assertSame(-3, $rows[0]['daysRemaining']);
+	}//end testAnOverdueOpenCaseShowsNegativeDaysAndAClosedOneStaysOut()
+
+	/**
 	 * Overdue cases come first, the most overdue at the top, then the least time left.
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
