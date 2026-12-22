@@ -108,21 +108,13 @@ class MessageReceivedListenerTest extends TestCase {
 
 		$this->log->method('findChannelEntry')->willReturn(null);
 		$this->log->method('recordChannelMessage')->willReturnCallback(
-			function (
-				string $channel,
-				string $channelMessageId,
-				string $sender,
-				string $subject,
-				string $outcome,
-				string $reason,
-				string $caseId = '',
-			): string {
+			function (array $message, array $placed): string {
 				$this->recorded[] = [
-					'channel' => $channel,
-					'channelMessageId' => $channelMessageId,
-					'outcome' => $outcome,
-					'reason' => $reason,
-					'case' => $caseId,
+					'channel' => $message['channel'],
+					'channelMessageId' => $message['channelMessageId'],
+					'outcome' => $placed['outcome'],
+					'reason' => $placed['reason'],
+					'case' => ($placed['case'] ?? ''),
 				];
 
 				return 'entry-' . count($this->recorded);

@@ -256,13 +256,13 @@ class ChannelIntake implements ChannelIntakeInterface {
 		}
 
 		$this->log->recordChannelMessage(
-			channel: $routed->channel,
-			channelMessageId: $routed->externalId,
-			sender: $this->facts->correspondent(message: $routed->message),
-			subject: $this->facts->titleFor(message: $routed->message, payload: $routed->payload),
-			outcome: IntakeLog::OUTCOME_CASE,
-			reason: 'Opened by routing rule "' . $routed->ruleName . '".',
-			caseId: $caseId
+			message: [
+				'channel' => $routed->channel,
+				'channelMessageId' => $routed->externalId,
+				'sender' => $this->facts->correspondent(message: $routed->message),
+				'subject' => $this->facts->titleFor(message: $routed->message, payload: $routed->payload),
+			],
+			placed: ['outcome' => IntakeLog::OUTCOME_CASE, 'reason' => 'Opened by routing rule "' . $routed->ruleName . '".', 'case' => $caseId]
 		);
 
 		// The files go on the case only when this message opened it: a second
@@ -523,12 +523,13 @@ class ChannelIntake implements ChannelIntakeInterface {
 		);
 
 		$this->log->recordChannelMessage(
-			channel: $routed->channel,
-			channelMessageId: $routed->externalId,
-			sender: $this->facts->correspondent(message: $routed->message),
-			subject: $this->facts->titleFor(message: $routed->message, payload: []),
-			outcome: IntakeLog::OUTCOME_REFUSED,
-			reason: $reason
+			message: [
+				'channel' => $routed->channel,
+				'channelMessageId' => $routed->externalId,
+				'sender' => $this->facts->correspondent(message: $routed->message),
+				'subject' => $this->facts->titleFor(message: $routed->message, payload: []),
+			],
+			placed: ['outcome' => IntakeLog::OUTCOME_REFUSED, 'reason' => $reason]
 		);
 	}//end refuse()
 

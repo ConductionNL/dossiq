@@ -424,13 +424,13 @@ class MessageReceivedListener implements IEventListener {
 	 */
 	private function record(MessageFiling $filing): void {
 		$this->log->recordChannelMessage(
-			channel: self::CHANNEL,
-			channelMessageId: $filing->messageUuid,
-			sender: $this->correspondent(message: $filing->message),
-			subject: trim((string)($filing->message['subject'] ?? '')),
-			outcome: $filing->logOutcome,
-			reason: $filing->reason,
-			caseId: $filing->caseId
+			message: [
+				'channel' => self::CHANNEL,
+				'channelMessageId' => $filing->messageUuid,
+				'sender' => $this->correspondent(message: $filing->message),
+				'subject' => trim((string)($filing->message['subject'] ?? '')),
+			],
+			placed: ['outcome' => $filing->logOutcome, 'reason' => $filing->reason, 'case' => $filing->caseId]
 		);
 	}//end record()
 
