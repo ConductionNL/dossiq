@@ -52,10 +52,8 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import SettingsFactsList from './SettingsFactsList.vue'
 import { loadOnMount } from '../../../mixins/loadOnMount.js'
-import {
-	queueSearchIndexRun,
-	searchIndexStatus,
-} from '../../../services/searchIndexApi.js'
+import { searchIndexStatusReader } from '../../../mixins/searchIndexStatusReader.js'
+import { queueSearchIndexRun } from '../../../services/searchIndexApi.js'
 import { indexRowFacts, runFacts } from '../../../utils/searchIndexFacts.js'
 
 export default {
@@ -63,7 +61,7 @@ export default {
 
 	components: { NcButton, NcLoadingIcon, NcNoteCard, SettingsFactsList },
 
-	mixins: [loadOnMount],
+	mixins: [loadOnMount, searchIndexStatusReader],
 
 	props: {
 		/** `run` (Integrations) or `rows` (Advanced). */
@@ -101,24 +99,6 @@ export default {
 	},
 
 	methods: {
-		/**
-		 * Read what OpenRegister says about its index.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/admin-settings/spec.md
-		 */
-		async load() {
-			this.loading = true
-			this.error = ''
-			try {
-				this.status = await searchIndexStatus()
-			} catch (e) {
-				this.error = String(e?.message ?? e)
-			} finally {
-				this.loading = false
-			}
-		},
-
 		/**
 		 * Queue a maintenance run; the next load shows its result.
 		 *
