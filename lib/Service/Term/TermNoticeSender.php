@@ -422,11 +422,13 @@ class TermNoticeSender {
 	private function mailNotice(TermNotice $notice, ?array $unsubscribe): void {
 		$this->outbound->send(
 			sender: $this->outbound->senderFor(caseData: $notice->case, kind: MailTransportPolicy::KIND_NOTICE),
-			to: $notice->address(),
-			subject: $notice->subject,
-			body: nl2br(htmlspecialchars($notice->body, ENT_QUOTES)),
-			unsubscribe: $unsubscribe,
-			plain: $notice->body,
+			mail: [
+				'to' => $notice->address(),
+				'subject' => $notice->subject,
+				'body' => nl2br(htmlspecialchars($notice->body, ENT_QUOTES)),
+				'unsubscribe' => $unsubscribe,
+				'plain' => $notice->body,
+			],
 		);
 	}//end mailNotice()
 

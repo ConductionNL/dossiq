@@ -226,11 +226,13 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		// only, because Mail builds its own headers.
 		$delivery = $this->sending->outbound->send(
 			sender: $send->sender,
-			to: $send->recipient,
-			subject: $send->subject,
-			body: $send->body,
-			unsubscribe: $send->decision['unsubscribe'],
-			attachments: $send->attachments,
+			mail: [
+				'to' => $send->recipient,
+				'subject' => $send->subject,
+				'body' => $send->body,
+				'unsubscribe' => $send->decision['unsubscribe'],
+				'attachments' => $send->attachments,
+			],
 		);
 
 		$send->state = $delivery['state'];
