@@ -314,7 +314,9 @@ class CaseRecordImportTest extends TestCase {
 			}
 		);
 		$terms->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis = '', string $rationale = '', ?int $daysImpact = null): array {
+			function (string $termInstanceId, array $event): array {
+				$rationale = ($event['rationale'] ?? '');
+				$daysImpact = ($event['daysImpact'] ?? null);
 				$this->extensionDays[] = $daysImpact;
 				$this->extensionReasons[] = $rationale;
 				return [];

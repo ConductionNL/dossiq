@@ -459,11 +459,13 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	private function recordStep(PauseStep $step): void {
 		$this->termService->recordEvent(
 			termInstanceId: $step->instanceId,
-			type: $step->event,
-			basis: $step->basis(),
-			rationale: $step->sentence,
-			daysImpact: 0,
-			moment: $step->moment,
+			event: [
+				'type' => $step->event,
+				'basis' => $step->basis(),
+				'rationale' => $step->sentence,
+				'daysImpact' => 0,
+				'moment' => $step->moment,
+			],
 		);
 
 		$this->timeline->record(

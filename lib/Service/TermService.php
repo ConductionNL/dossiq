@@ -269,11 +269,13 @@ class TermService implements TermServiceInterface {
 	private function recordStart(array $saved, array $start): void {
 		$this->recordEvent(
 			termInstanceId: (string)($saved['id'] ?? ''),
-			type: 'start',
-			basis: (string)($start['definitie']['legalBasis'] ?? 'AWB 4:13'),
-			rationale: $this->startRationale(),
-			daysImpact: $start['durationDays'],
-			moment: $start['startDate'],
+			event: [
+				'type' => 'start',
+				'basis' => (string)($start['definitie']['legalBasis'] ?? 'AWB 4:13'),
+				'rationale' => $this->startRationale(),
+				'daysImpact' => $start['durationDays'],
+				'moment' => $start['startDate'],
+			],
 		);
 	}//end recordStart()
 
@@ -546,18 +548,20 @@ class TermService implements TermServiceInterface {
 
 		$this->recordEvent(
 			termInstanceId: $termInstanceId,
-			type: 'voltooi',
-			basis: 'AWB 4:13',
-			// WHY A TERM ENDED IS NOT ALWAYS "door beschikking". A rebind
-			// closes a running term to re-arm it against the new case
-			// type's definition, and recording that as a decision would put
-			// a beschikking in the audit trail of a case that never got
-			// one. The default is the old sentence, so every existing
-			// caller reads exactly as it did.
-			rationale: $why,
-			daysImpact: 0,
-			moment: $completion['voltooiDatum'],
-			documentLink: $completion['documentLink'],
+			event: [
+				'type' => 'voltooi',
+				'basis' => 'AWB 4:13',
+				// WHY A TERM ENDED IS NOT ALWAYS "door beschikking". A rebind
+				// closes a running term to re-arm it against the new case
+				// type's definition, and recording that as a decision would put
+				// a beschikking in the audit trail of a case that never got
+				// one. The default is the old sentence, so every existing
+				// caller reads exactly as it did.
+				'rationale' => $why,
+				'daysImpact' => 0,
+				'moment' => $completion['voltooiDatum'],
+				'documentLink' => $completion['documentLink'],
+			],
 		);
 
 		// Completion cancels every open timer of the instance, in the
@@ -585,52 +589,38 @@ class TermService implements TermServiceInterface {
 	 * Append an immutable TermijnGebeurtenis row.
 	 *
 	 * @param string $termInstanceId Instance id.
-	 * @param string $type Event type.
-	 * @param string $basis Legal basis.
-	 * @param string $rationale Reason.
-	 * @param int $daysImpact Days impact.
-	 * @param DateTimeImmutable|null $moment When (default now).
-	 * @param string $documentLink Optional document ref.
-	 * @param string $actor Optional actor (default 'system').
-	 * @param array<int, string> $items What was asked for, or what came in. Awb 4:5
-	 *        joins asking to suspending, so the record that carries the suspension
-	 *        carries what was asked in the same row rather than in a second one.
-	 * @param array<string, string> $notice Who the event is told to and what it tells them:
-	 *        `notify` (a Nextcloud user id), `caseTitle` and `endDate`. Only those three
-	 *        keys are kept, and only when not empty. A notification rule on the event
-	 *        schema fires on a row that carries `notify`, so an event without a notice
-	 *        tells nobody, exactly as before.
+	 * @param array<string, mixed> $event The event: `type`, `basis`, `rationale` and `daysImpact`
+	 *        are required. Optional: `moment` (DateTimeImmutable, default now), `documentLink`
+	 *        (document ref), `actor` (default 'system'), `items` (array<int, string>: what was
+	 *        asked for, or what came in; Awb 4:5 joins asking to suspending, so the record that
+	 *        carries the suspension carries what was asked in the same row) and `notice`
+	 *        (array<string, string>: `notify` (a Nextcloud user id), `caseTitle` and `endDate`;
+	 *        only those three keys are kept, and only when not empty. A notification rule on the
+	 *        event schema fires on a row that carries `notify`, so an event without a notice
+	 *        tells nobody).
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
-	public function recordEvent(
-		string $termInstanceId,
-		string $type,
-		string $basis,
-		string $rationale,
-		int $daysImpact,
-		?DateTimeImmutable $moment = null,
-		string $documentLink = '',
-		string $actor = 'system',
-		array $items = [],
-		array $notice = [],
-	): ?array {
-		$moment = ($moment ?? new DateTimeImmutable());
-		$event = [
+	public function recordEvent(string $termInstanceId, array $event): ?array {
+		$moment = ($event['moment'] ?? new DateTimeImmutable());
+		$row = [
 			'deadlineInstance' => $termInstanceId,
-			'type' => $type,
+			'type' => $event['type'],
 			'moment' => $moment->format('Y-m-d\TH:i:sP'),
-			'actor' => $this->store->actorFor(actor: $actor),
-			'basis' => $basis,
-			'rationale' => $rationale,
-			'daysImpact' => $daysImpact,
-			'documentLink' => $documentLink,
+			'actor' => $this->store->actorFor(actor: ($event['actor'] ?? 'system')),
+			'basis' => $event['basis'],
+			'rationale' => $event['rationale'],
+			'daysImpact' => $event['daysImpact'],
+			'documentLink' => ($event['documentLink'] ?? ''),
 		];
 
-		return $this->storeEvent(event: $event, extras: ['moment' => $moment, 'items' => $items, 'notice' => $notice]);
+		return $this->storeEvent(
+			event: $row,
+			extras: ['moment' => $moment, 'items' => ($event['items'] ?? []), 'notice' => ($event['notice'] ?? [])]
+		);
 	}//end recordEvent()
 
 	/**

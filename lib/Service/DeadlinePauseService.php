@@ -324,12 +324,14 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	private function recordPauseEvent(PauseRegistrationRun $run): void {
 		$this->termService->recordEvent(
 			termInstanceId: $run->termInstanceId,
-			type: 'pause',
-			basis: 'AWB 4:5',
-			rationale: $run->rationale,
-			daysImpact: $run->durationDays,
-			moment: $run->now,
-			documentLink: $run->documentLink,
+			event: [
+				'type' => 'pause',
+				'basis' => 'AWB 4:5',
+				'rationale' => $run->rationale,
+				'daysImpact' => $run->durationDays,
+				'moment' => $run->now,
+				'documentLink' => $run->documentLink,
+			],
 		);
 	}//end recordPauseEvent()
 
@@ -584,11 +586,13 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		['instance' => $instance, 'received' => $received, 'reason' => $reason, 'unused' => $unused] = $resume;
 		$this->termService->recordEvent(
 			termInstanceId: $termInstanceId,
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: $this->resumeRationale(instance: $instance, received: $received, reason: $reason),
-			daysImpact: (-1 * $unused),
-			moment: $received,
+			event: [
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => $this->resumeRationale(instance: $instance, received: $received, reason: $reason),
+				'daysImpact' => (-1 * $unused),
+				'moment' => $received,
+			],
 		);
 	}//end recordResumed()
 
@@ -673,12 +677,14 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	private function recordExpiredResume(string $termInstanceId, array $event): void {
 		$this->termService->recordEvent(
 			termInstanceId: $termInstanceId,
-			type: 'hervat',
-			basis: 'AWB 4:15',
-			rationale: self::EXPIRED_RESUME_REASON,
-			daysImpact: 0,
-			moment: $event['moment'],
-			notice: $event['notice'],
+			event: [
+				'type' => 'hervat',
+				'basis' => 'AWB 4:15',
+				'rationale' => self::EXPIRED_RESUME_REASON,
+				'daysImpact' => 0,
+				'moment' => $event['moment'],
+				'notice' => $event['notice'],
+			],
 		);
 	}//end recordExpiredResume()
 

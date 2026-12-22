@@ -191,11 +191,11 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis, string $rationale, int $daysImpact): array {
-				$event = ['instance' => $termInstanceId, 'type' => $type, 'basis' => $basis, 'rationale' => $rationale, 'daysImpact' => $daysImpact];
-				$this->events[] = $event;
+			function (string $termInstanceId, array $event): array {
+				$row = ['instance' => $termInstanceId, 'type' => $event['type'], 'basis' => $event['basis'], 'rationale' => $event['rationale'], 'daysImpact' => $event['daysImpact']];
+				$this->events[] = $row;
 
-				return $event;
+				return $row;
 			}
 		);
 

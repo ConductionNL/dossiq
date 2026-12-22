@@ -173,9 +173,9 @@ class PauseChaseServiceSweepTest extends TestCase {
 			static fn (string $id, array $patch): array => ['id' => $id] + $patch
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $termInstanceId, string $type, string $basis, string $rationale): array {
-				$this->events[] = [$termInstanceId, $type, $basis, $rationale];
-				return ['type' => $type];
+			function (string $termInstanceId, array $event): array {
+				$this->events[] = [$termInstanceId, $event['type'], $event['basis'], $event['rationale']];
+				return ['type' => $event['type']];
 			}
 		);
 		$this->timeline->method('record')->willReturn('entry');

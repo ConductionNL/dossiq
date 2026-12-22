@@ -109,10 +109,7 @@ final class CaseClockRebindTest extends TestCase {
 			->willReturn(['id' => 'inst-1', 'endDateCurrent' => '2027-04-27']);
 		$this->terms->expects($this->once())->method('recordEvent')->with(
 			'inst-1',
-			'rebound',
-			'one-term-capability',
-			"The case's own deadline 2027-04-01 is now the statutory term's end 2027-04-27.",
-			26
+			['type' => 'rebound', 'basis' => 'one-term-capability', 'rationale' => "The case's own deadline 2027-04-01 is now the statutory term's end 2027-04-27.", 'daysImpact' => 26]
 		);
 
 		$answer = $this->rebind()->rebind(

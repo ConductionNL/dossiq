@@ -177,10 +177,12 @@ final class CaseClockRebind {
 
 		$this->terms->recordEvent(
 			termInstanceId: $instanceId,
-			type: 'rebound',
-			basis: 'one-term-capability',
-			rationale: sprintf('The case\'s own deadline %s is now the statutory term\'s end %s.', $from, $to),
-			daysImpact: (int)round((strtotime($to) - strtotime($from)) / 86400)
+			event: [
+				'type' => 'rebound',
+				'basis' => 'one-term-capability',
+				'rationale' => sprintf('The case\'s own deadline %s is now the statutory term\'s end %s.', $from, $to),
+				'daysImpact' => (int)round((strtotime($to) - strtotime($from)) / 86400),
+			],
 		);
 
 		return ['from' => $from, 'to' => $to];

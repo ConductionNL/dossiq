@@ -145,39 +145,22 @@ interface TermServiceInterface {
 	 * Append an immutable TermijnGebeurtenis row.
 	 *
 	 * @param string $termInstanceId Instance id.
-	 * @param string $type Event type.
-	 * @param string $basis Legal basis.
-	 * @param string $rationale Reason.
-	 * @param int $daysImpact Days impact.
-	 * @param DateTimeImmutable|null $moment When (default now).
-	 * @param string $documentLink Optional document ref.
-	 * @param string $actor Optional actor (default 'system').
-	 * @param array<int, string> $items What was asked for, or what came in. Awb 4:5
-	 *        joins asking to suspending, so the record that carries the suspension
-	 *        carries what was asked in the same row rather than in a second one.
-	 * @param array<string, string> $notice Who the event is told to and what it tells them:
-	 *        `notify` (a Nextcloud user id), `caseTitle` and `endDate`. Only those three
-	 *        keys are kept, and only when not empty. A notification rule on the event
-	 *        schema fires on a row that carries `notify`, so an event without a notice
-	 *        tells nobody, exactly as before.
+	 * @param array<string, mixed> $event The event: `type`, `basis`, `rationale` and `daysImpact`
+	 *        are required. Optional: `moment` (DateTimeImmutable, default now), `documentLink`
+	 *        (document ref), `actor` (default 'system'), `items` (array<int, string>: what was
+	 *        asked for, or what came in; Awb 4:5 joins asking to suspending, so the record that
+	 *        carries the suspension carries what was asked in the same row) and `notice`
+	 *        (array<string, string>: `notify` (a Nextcloud user id), `caseTitle` and `endDate`;
+	 *        only those three keys are kept, and only when not empty. A notification rule on the
+	 *        event schema fires on a row that carries `notify`, so an event without a notice
+	 *        tells nobody).
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
-	public function recordEvent(
-		string $termInstanceId,
-		string $type,
-		string $basis,
-		string $rationale,
-		int $daysImpact,
-		?DateTimeImmutable $moment = null,
-		string $documentLink = '',
-		string $actor = 'system',
-		array $items = [],
-		array $notice = [],
-	): ?array;
+	public function recordEvent(string $termInstanceId, array $event): ?array;
 
 	/**
 	 * Update a TermijnInstance (partial; merged on top of existing).

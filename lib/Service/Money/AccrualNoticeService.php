@@ -372,21 +372,25 @@ class AccrualNoticeService implements AccrualNoticeServiceInterface {
 	private function recordNoticeEvents(NoticeRegistration $notice): void {
 		$this->termService->recordEvent(
 			termInstanceId: $notice->termInstanceId,
-			type: 'ingebrekestelling-received',
-			basis: 'AWB 4:17',
-			rationale: 'Ingebrekestelling ontvangen via ' . $notice->channel,
-			daysImpact: 0,
-			moment: $notice->receiptDate,
-			documentLink: $notice->documentLink,
+			event: [
+				'type' => 'ingebrekestelling-received',
+				'basis' => 'AWB 4:17',
+				'rationale' => 'Ingebrekestelling ontvangen via ' . $notice->channel,
+				'daysImpact' => 0,
+				'moment' => $notice->receiptDate,
+				'documentLink' => $notice->documentLink,
+			],
 		);
 
 		$this->termService->recordEvent(
 			termInstanceId: $notice->termInstanceId,
-			type: 'penaltypayment-gestart',
-			basis: 'AWB 4:17',
-			rationale: 'Dwangsom-berekening gestart na grace period',
-			daysImpact: 0,
-			moment: $notice->receiptDate,
+			event: [
+				'type' => 'penaltypayment-gestart',
+				'basis' => 'AWB 4:17',
+				'rationale' => 'Dwangsom-berekening gestart na grace period',
+				'daysImpact' => 0,
+				'moment' => $notice->receiptDate,
+			],
 		);
 	}//end recordNoticeEvents()
 

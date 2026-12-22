@@ -149,7 +149,7 @@ class TermTimerFiredListenerEdgesTest extends TestCase {
 	 */
 	public function testAFailingRequestExpiryIsLoggedAndTheTermStillResumes(): void {
 		$this->terms->method('getTermijnInstance')->willReturn(['id' => 'ti-1', 'case' => 'case-1', 'status' => 'paused']);
-		$this->terms->expects(self::once())->method('recordEvent')->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+		$this->terms->expects(self::once())->method('recordEvent')->with('ti-1', ['type' => 'pause-expired', 'basis' => 'AWB 4:5', 'rationale' => 'Pauzetermijn verlopen zonder aanvulling', 'daysImpact' => 0]);
 
 		$requests = $this->createMock(SupplementRequestResolutionInterface::class);
 		$requests->method('expireIfRunOut')->with('case-1')->willThrowException(new RuntimeException('locked'));

@@ -270,12 +270,14 @@ class InformationRequestService {
 	private function recordEvent(InformationRequestRun $run, array $event): ?array {
 		return $this->termService->recordEvent(
 			termInstanceId: $run->instanceId,
-			type: $event['type'],
-			basis: 'Awb 4:5',
-			rationale: $event['rationale'],
-			daysImpact: $event['daysImpact'],
-			moment: $run->moment,
-			items: $run->items,
+			event: [
+				'type' => $event['type'],
+				'basis' => 'Awb 4:5',
+				'rationale' => $event['rationale'],
+				'daysImpact' => $event['daysImpact'],
+				'moment' => $run->moment,
+				'items' => $run->items,
+			],
 		);
 	}//end recordEvent()
 
@@ -363,12 +365,14 @@ class InformationRequestService {
 
 		$record = $this->termService->recordEvent(
 			termInstanceId: $instanceId,
-			type: self::EVENT_RECEIVED,
-			basis: 'Awb 4:15',
-			rationale: 'Aanvulling ontvangen',
-			daysImpact: 0,
-			moment: $moment,
-			items: $this->cleanItems(items: $arrival['items']),
+			event: [
+				'type' => self::EVENT_RECEIVED,
+				'basis' => 'Awb 4:15',
+				'rationale' => 'Aanvulling ontvangen',
+				'daysImpact' => 0,
+				'moment' => $moment,
+				'items' => $this->cleanItems(items: $arrival['items']),
+			],
 		);
 
 		return ['resumed' => true, 'instance' => $resumed, 'record' => $record];

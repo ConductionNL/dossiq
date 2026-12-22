@@ -90,7 +90,7 @@ class TermRungActionsTest extends TestCase {
 		$fresh = ['id' => 'ti-1', 'status' => 'exceeded', 'notificatiesVerstuurd' => [7]];
 		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-1', ['status' => 'exceeded']);
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('ti-1', 'exceeded', 'AWB 4:13', 'Termijn overschreden zonder beschikking', 0);
+			->with('ti-1', ['type' => 'exceeded', 'basis' => 'AWB 4:13', 'rationale' => 'Termijn overschreden zonder beschikking', 'daysImpact' => 0]);
 		$this->terms->method('getTermijnInstance')->with('ti-1')->willReturn($fresh);
 		$this->escalation->expects(self::once())->method('notifyThreshold')->with($fresh, 0);
 
@@ -111,7 +111,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testARemedyTermRunningOutIsMarkedSilently(): void {
 		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-r', ['status' => 'exceeded']);
-		$this->terms->expects(self::once())->method('recordEvent')->with('ti-r', 'exceeded', 'Awb 6:7', 'Rechtsmiddeltermijn verstreken', 0);
+		$this->terms->expects(self::once())->method('recordEvent')->with('ti-r', ['type' => 'exceeded', 'basis' => 'Awb 6:7', 'rationale' => 'Rechtsmiddeltermijn verstreken', 'daysImpact' => 0]);
 		$this->escalation->expects(self::never())->method('notifyThreshold');
 		$remedy = ['kind' => 'remedy'];
 
@@ -175,7 +175,7 @@ class TermRungActionsTest extends TestCase {
 	 */
 	public function testAnExpiredPauseIsRecordedAndResumedAndAFailingResumeIsLogged(): void {
 		$this->terms->expects(self::exactly(count: 2))->method('recordEvent')
-			->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+			->with('ti-1', ['type' => 'pause-expired', 'basis' => 'AWB 4:5', 'rationale' => 'Pauzetermijn verlopen zonder aanvulling', 'daysImpact' => 0]);
 
 		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->with('case-1')->willReturn(['title' => ' Dakkapel ', 'assignee' => 'handler-1']);
