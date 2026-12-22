@@ -140,40 +140,16 @@ trait ProjectsOntoFlows {
 	/**
 	 * Write one flow, never letting a single failure abort the rest.
 	 *
-	 * @param object               $flowService OpenRegister's FlowService.
-	 * @param array<string, mixed> $document    The flow document.
-	 * @param string               $marker      The provenance marker.
-	 * @param string|null          $uuid        The existing flow uuid, or null to create.
+	 * @param object                                                                   $flowService OpenRegister's FlowService.
+	 * @param array{document: array<string, mixed>, marker: string, uuid: string|null} $write The flow, marker and existing uuid.
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
 	 */
-	private function writeFlow(object $flowService, array $document, string $marker, ?string $uuid): array {
-		$drafted = false;
+	private function writeFlow(object $flowService, array $write): array {
 		try {
-			try {
-				$flow = $flowService->save($document, $uuid);
-			} catch (Throwable $e) {
-				// A projection whose source changed after its flow was
-				// published: OpenRegister keeps a published version immutable
-				// and edits go to a draft. Open one, as the flow editor does,
-				// and write the projection there; the published version keeps
-				// serving until someone publishes the draft. Anything else is
-				// a real failure and stays one.
-				if ($uuid === null || $this->isPublishedHeadRefusal(error: $e) === false) {
-					throw $e;
-				}
-
-				$this->container->get(self::FLOW_VERSIONS)->createDraft($flowService->find($uuid));
-				$flow    = $flowService->save($document, $uuid);
-				$drafted = true;
-			}
+			[$flow, $drafted] = $this->saveOrOpenDraft(flowService: $flowService, write: $write);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				$this->flowWriteFailureMessage(),
-				['app' => AppIdentity::APP_ID, 'marker' => $marker, 'exception' => $e->getMessage()]
-			);
-
-			return ['outcome' => 'failed', 'marker' => $marker, 'detail' => $e->getMessage()];
+			return $this->failedFlowRow(error: $e, marker: $write['marker']);
 		}
 
 		$detail = ('flow ' . (string)$flow->getUuid());
@@ -181,13 +157,57 @@ trait ProjectsOntoFlows {
 			$detail .= ' (written to a new draft; the published version keeps serving until the draft is published)';
 		}
 
-		return [
-			'outcome' => $this->outcomeFor(uuid: $uuid),
-			'marker' => $marker,
-			'detail' => $detail,
-		];
+		return ['outcome' => $this->outcomeFor(uuid: $write['uuid']), 'marker' => $write['marker'], 'detail' => $detail];
 
 	}//end writeFlow()
+
+	/**
+	 * Log a flow that could not be written and report it as a failed row.
+	 *
+	 * @param Throwable $error  What went wrong.
+	 * @param string    $marker The provenance marker.
+	 *
+	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
+	 */
+	private function failedFlowRow(Throwable $error, string $marker): array {
+		$this->logger->error(
+			$this->flowWriteFailureMessage(),
+			['app' => AppIdentity::APP_ID, 'marker' => $marker, 'exception' => $error->getMessage()]
+		);
+
+		return ['outcome' => 'failed', 'marker' => $marker, 'detail' => $error->getMessage()];
+	}//end failedFlowRow()
+
+	/**
+	 * Save the flow, or write it to a new draft when its published version is immutable.
+	 *
+	 * A projection whose source changed after its flow was published: OpenRegister
+	 * keeps a published version immutable and edits go to a draft. Open one, as the
+	 * flow editor does, and write the projection there; the published version keeps
+	 * serving until someone publishes the draft. Anything else is a real failure
+	 * and stays one.
+	 *
+	 * @param object                                                                   $flowService OpenRegister's FlowService.
+	 * @param array{document: array<string, mixed>, marker: string, uuid: string|null} $write The flow document, marker and existing uuid.
+	 *
+	 * @return array{0: object, 1: bool} The saved flow and whether it went to a new draft.
+	 *
+	 * @throws Throwable When the save fails for any other reason.
+	 */
+	private function saveOrOpenDraft(object $flowService, array $write): array {
+		$uuid = $write['uuid'];
+		try {
+			return [$flowService->save($write['document'], $uuid), false];
+		} catch (Throwable $e) {
+			if ($uuid === null || $this->isPublishedHeadRefusal(error: $e) === false) {
+				throw $e;
+			}
+		}
+
+		$this->container->get(self::FLOW_VERSIONS)->createDraft($flowService->find($uuid));
+
+		return [$flowService->save($write['document'], $uuid), true];
+	}//end saveOrOpenDraft()
 
 	/**
 	 * The log line for a flow that could not be written.

@@ -191,7 +191,7 @@ class CaseMeetingPanel {
 	/**
 	 * The meeting entry of the panel.
 	 *
-	 * @param array<string, mixed> $meeting      The meeting.
+	 * @param array<string, mixed> $meeting          The meeting.
 	 * @param string               $participantsLine Its participants, as one line.
 	 *
 	 * @return array<string, string> The entry.

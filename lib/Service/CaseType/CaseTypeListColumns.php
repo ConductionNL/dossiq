@@ -98,8 +98,6 @@ class CaseTypeListColumns {
 	 * @param boolean $shown      Whether the list shows it.
 	 *
 	 * @return array<string, mixed>|null The case type, or null when it could not be read or written.
-	 *
-	 * @spec openspec/specs/case-types/spec.md#requirement-the-velden-table-shows-inherited-fields-and-where-each-comes-from
 	 */
 	public function setShown(string $caseTypeId, string $name, bool $shown): ?array {
 		$caseType = $this->store->readCaseType(caseTypeId: $caseTypeId);
@@ -163,12 +161,27 @@ class CaseTypeListColumns {
 		try {
 			$objectService->saveObject(object: $caseType, options: new ObjectSaveOptions(target: $target));
 		} catch (Throwable $e) {
-			$this->logger->error('Case type list columns: save failed', ['exception' => $e->getMessage(), 'caseType' => $caseTypeId]);
+			$this->logSaveFailure(caseTypeId: $caseTypeId, error: $e);
 			return false;
 		}
 
 		return true;
 	}//end save()
+
+	/**
+	 * Log that the case type could not be saved.
+	 *
+	 * @param string    $caseTypeId The case type's id.
+	 * @param Throwable $error      Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logSaveFailure(string $caseTypeId, Throwable $error): void {
+		$this->logger->error(
+			'Case type list columns: save failed',
+			['exception' => $error->getMessage(), 'caseType' => $caseTypeId]
+		);
+	}//end logSaveFailure()
 
 	/**
 	 * The configured register and schema of the case types.

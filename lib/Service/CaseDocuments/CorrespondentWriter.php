@@ -120,28 +120,11 @@ class CorrespondentWriter {
 			return null;
 		}
 
-		return [
-			'sender' => self::submittedOrStored(current: $current, metadata: $metadata, key: 'sender'),
-			'recipients' => self::submittedOrStored(current: $current, metadata: $metadata, key: 'recipients'),
-		];
+		// A submitted key wins even when it is null; an absent one keeps the stored value.
+		$merged = array_replace($current, $metadata);
+
+		return ['sender' => ($merged['sender'] ?? null), 'recipients' => ($merged['recipients'] ?? null)];
 	}//end editedCorrespondents()
-
-	/**
-	 * The submitted value of one field when the edit names it, else the stored one.
-	 *
-	 * @param array<string, mixed> $current  The stored document.
-	 * @param array<string, mixed> $metadata The submitted edit.
-	 * @param string               $key      The field.
-	 *
-	 * @return mixed The value; an explicitly submitted null stays null.
-	 */
-	private static function submittedOrStored(array $current, array $metadata, string $key): mixed {
-		if (array_key_exists($key, $metadata) === true) {
-			return $metadata[$key];
-		}
-
-		return ($current[$key] ?? null);
-	}//end submittedOrStored()
 
 	/**
 	 * The case a document is filed on, read from its joins.
@@ -250,16 +233,13 @@ class CorrespondentWriter {
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-013-the-writers-set-the-correspondent-not-the-person
 	 */
 	private function partiesInRole(array $parties, string $role): array {
-		$found = [];
-		foreach ($parties as $party) {
-			if (is_array($party) === false || (string)($party['role'] ?? '') !== $role) {
-				continue;
-			}
+		$inRole = array_filter(
+			$parties,
+			static fn(mixed $party): bool => is_array($party) === true && (string)($party['role'] ?? '') === $role
+		);
+		$identifiers = array_map(fn(array $party): string => $this->rules->identifierOf(party: $party), $inRole);
 
-			$found[] = $this->rules->identifierOf(party: $party);
-		}
-
-		return array_values(array_unique(array_diff($found, [''])));
+		return array_values(array_unique(array_filter($identifiers, static fn(string $id): bool => $id !== '')));
 	}//end partiesInRole()
 
 	/**

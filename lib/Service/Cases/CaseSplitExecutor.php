@@ -421,7 +421,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		unset($payload['@self'], $payload['id'], $payload['uuid']);
 
 		try {
-			$this->store->writeRow(payload: $payload, schemaKey: self::PART_SOURCES[$move['part']]['schema'], uuid: $move['id']);
+			$this->store->writeRow(payload: $payload, at: ['schema' => self::PART_SOURCES[$move['part']]['schema'], 'uuid' => $move['id']]);
 
 			return true;
 		} catch (Throwable $e) {
@@ -451,7 +451,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 		unset($payload['@self'], $payload['id'], $payload['uuid']);
 
 		try {
-			$this->store->writeRow(payload: $payload, schemaKey: self::PART_SOURCES['parties']['schema']);
+			$this->store->writeRow(payload: $payload, at: ['schema' => self::PART_SOURCES['parties']['schema']]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq split: a party relevant to both halves reached only one of them',
@@ -573,7 +573,7 @@ class CaseSplitExecutor implements CaseSplitExecutorInterface {
 	 */
 	private function saveOriginal(array $payload, string $caseId): void {
 		try {
-			$this->store->writeRow(payload: $payload, schemaKey: 'case_schema', uuid: $caseId);
+			$this->store->writeRow(payload: $payload, at: ['schema' => 'case_schema', 'uuid' => $caseId]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq split: the reference to what moved could not be written',

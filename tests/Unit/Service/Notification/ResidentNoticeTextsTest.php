@@ -45,6 +45,13 @@ class ResidentNoticeTextsTest extends TestCase {
 	public array $saved = [];
 
 	/**
+	 * The search queries, as the register was asked.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $queries = [];
+
+	/**
 	 * The texts over a register holding these noticeTemplate rows.
 	 *
 	 * @param array<int, array<string, mixed>> $stored The register's rows.
@@ -69,6 +76,7 @@ class ResidentNoticeTextsTest extends TestCase {
 			 * @return array<int, array<string, mixed>>
 			 */
 			public function searchObjects(array $query = [], mixed ...$rest): array {
+				$this->test->queries[] = $query;
 				$key = ($query['key'] ?? null);
 
 				return array_values(array_filter($this->rows, static fn (array $row): bool => $key === null || ($row['key'] ?? '') === $key));
@@ -138,6 +146,26 @@ class ResidentNoticeTextsTest extends TestCase {
 			actual: $this->saved[0][0]
 		);
 	}//end testSaveWritesTheDutchRow()
+
+	/**
+	 * Saving updates the stored Dutch row, found past a row of another language, by its register id.
+	 *
+	 * @return void
+	 */
+	public function testSaveUpdatesTheStoredDutchRow(): void {
+		$stored = [
+			['key' => 'status-changed', 'language' => 'en', 'id' => 'row-en'],
+			['key' => 'status-changed', 'language' => 'nl', '@self' => ['id' => 'row-nl']],
+		];
+
+		$this->texts(stored: $stored)->save(key: 'status-changed', subject: 'Nieuwe status', body: 'Uw zaak staat nu op {status}.');
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'row-nl', actual: $this->saved[0][1]);
+		$this->assertSame(expected: 'status-changed', actual: $this->queries[0]['key']);
+		$this->assertSame(expected: 'nl', actual: $this->queries[0]['language']);
+		$this->assertSame(expected: 10, actual: $this->queries[0]['_limit']);
+	}//end testSaveUpdatesTheStoredDutchRow()
 
 	/**
 	 * A save over a stored row updates that row; a restore writes the shipped wording back.
