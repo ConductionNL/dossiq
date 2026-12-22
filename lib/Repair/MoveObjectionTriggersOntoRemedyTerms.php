@@ -136,7 +136,7 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 	}//end triggerTarget()
 
 	/**
-	 * Hand every active trigger over, settle each, and count the outcomes.
+	 * Hand every active trigger over, switch each off, and count the outcomes.
 	 *
 	 * @param array{0: object, 1: string, 2: string} $target Where the triggers live.
 	 * @param IOutput                                $output The upgrade output.
@@ -150,7 +150,12 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 		foreach ($this->activeTriggers(objectService: $objectService, register: $register, schema: $schema) as $trigger) {
 			$outcome = $rebind->rebind(trigger: $trigger);
 			$counts[$outcome]++;
-			$this->settle(trigger: $trigger, outcome: $outcome, target: $target, output: $output);
+			if ($outcome === ObjectionTriggerRebind::UNBOUND) {
+				$this->warnUnbound(trigger: $trigger, output: $output);
+				continue;
+			}
+
+			$this->switchOff(trigger: $trigger, target: $target);
 		}
 
 		return $counts;
@@ -191,28 +196,33 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 	}//end rebinder()
 
 	/**
-	 * Switch a handed-over trigger off; list one that stays on its own timer.
+	 * List a trigger that stays on its own timer.
 	 *
-	 * @param array<string, mixed>                   $trigger The trigger.
-	 * @param string                                 $outcome What the handover did.
-	 * @param array{0: object, 1: string, 2: string} $target  The object service, the register and the schema.
-	 * @param IOutput                                $output  The upgrade output.
+	 * @param array<string, mixed> $trigger The trigger.
+	 * @param IOutput              $output  The upgrade output.
 	 *
 	 * @return void
 	 */
-	private function settle(array $trigger, string $outcome, array $target, IOutput $output): void {
-		$triggerId = (string)($trigger['id'] ?? ($trigger['uuid'] ?? ''));
-		if ($outcome === ObjectionTriggerRebind::UNBOUND) {
-			$output->warning(
-				sprintf(
-					'Objection-period trigger %s (decision %s) could not be bound and keeps its own timer.',
-					$triggerId,
-					(string)($trigger['decisionId'] ?? '')
-				)
-			);
-			return;
-		}
+	private function warnUnbound(array $trigger, IOutput $output): void {
+		$output->warning(
+			sprintf(
+				'Objection-period trigger %s (decision %s) could not be bound and keeps its own timer.',
+				(string)($trigger['id'] ?? ($trigger['uuid'] ?? '')),
+				(string)($trigger['decisionId'] ?? '')
+			)
+		);
+	}//end warnUnbound()
 
+	/**
+	 * Switch a handed-over trigger off.
+	 *
+	 * @param array<string, mixed>                   $trigger The trigger.
+	 * @param array{0: object, 1: string, 2: string} $target  The object service, the register and the schema.
+	 *
+	 * @return void
+	 */
+	private function switchOff(array $trigger, array $target): void {
+		$triggerId = (string)($trigger['id'] ?? ($trigger['uuid'] ?? ''));
 		try {
 			$this->patchObjectAsArray(
 				objectService: $target[0],
@@ -227,7 +237,7 @@ class MoveObjectionTriggersOntoRemedyTerms implements IRepairStep {
 				['trigger' => $triggerId, 'error' => $e->getMessage()]
 			);
 		}
-	}//end settle()
+	}//end switchOff()
 
 	/**
 	 * The active triggers, or none when they cannot be read (logged).

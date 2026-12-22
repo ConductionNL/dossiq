@@ -224,28 +224,36 @@ class TermijnDefinitieController extends Controller {
 				id: $id
 			);
 			return new JSONResponse(data: $saved, statusCode: $statusCode);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(
-				['message' => $e->getMessage()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		} catch (ValidationException | CustomValidationException $e) {
-			// A body the schema refuses is the caller's mistake, not a server failure.
-			return new JSONResponse(
-				['message' => $e->getMessage()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Failed to save TermijnDefinitie: ' . $e->getMessage(),
-				['app' => $this->appName]
-			);
-			return new JSONResponse(
-				['message' => 'Failed to save term definition: ' . $e->getMessage()],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}//end try
+			return $this->saveFailure(error: $e);
+		}
 	}//end persist()
+
+	/**
+	 * The response for a save that failed.
+	 *
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return JSONResponse A 422 for a body the schema refuses, a 500 otherwise (logged).
+	 */
+	private function saveFailure(Throwable $error): JSONResponse {
+		// A body the schema refuses is the caller's mistake, not a server failure.
+		if ($error instanceof RuntimeException || $error instanceof ValidationException || $error instanceof CustomValidationException) {
+			return new JSONResponse(
+				['message' => $error->getMessage()],
+				Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		$this->logger->error(
+			'Failed to save TermijnDefinitie: ' . $error->getMessage(),
+			['app' => $this->appName]
+		);
+		return new JSONResponse(
+			['message' => 'Failed to save term definition: ' . $error->getMessage()],
+			Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end saveFailure()
 
 	/**
 	 * index() on its old address.
