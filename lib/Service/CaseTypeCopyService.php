@@ -338,8 +338,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 			register: $target->register,
 			schema: $target->schema,
 			caseType: $created,
-			statusMap: $statusMap,
-			templateMap: $templateMap
+			maps: ['status' => $statusMap, 'template' => $templateMap]
 		);
 
 		$this->logger->info(
