@@ -193,9 +193,7 @@ class CaseTransferService implements CaseTransferServiceInterface {
 			remoteCloudId: $request['remoteCloudId'],
 			caseId: (string)$request['caseId'],
 			targetOrganization: (string)$request['targetOrganization'],
-			register: $store->register,
-			schema: $store->schema,
-			objectService: $store->objectService,
+			store: $store,
 		);
 		if ($precheck['answer'] !== null) {
 			return $precheck['answer'];

@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transfer;
 
+use OCA\Dossiq\Service\CaseTransfer\TransferStore;
+
 /**
  * The key a federated hand-off is recognised by, and the transfer it finds.
  *
@@ -60,9 +62,7 @@ class FederatedIdempotency {
 	 * @param string|null $remoteCloudId      The remote, or null for a local hand-off.
 	 * @param string      $caseId             The case.
 	 * @param string      $targetOrganization Who is receiving it.
-	 * @param int         $register           The register transfers live in.
-	 * @param int         $schema             The transfer schema.
-	 * @param object      $objectService      The OpenRegister object service.
+	 * @param TransferStore $store            The transfer register: object service, register and schema.
 	 *
 	 * @return array{key: string|null, answer: array<string, mixed>|null} The key, and the
 	 *         answer to give straight back when there is one.
@@ -73,9 +73,7 @@ class FederatedIdempotency {
 		?string $remoteCloudId,
 		string $caseId,
 		string $targetOrganization,
-		int $register,
-		int $schema,
-		object $objectService,
+		TransferStore $store,
 	): array {
 		$unkeyed = $this->unkeyed(remoteCloudId: $remoteCloudId);
 		if ($unkeyed !== null) {
@@ -88,9 +86,9 @@ class FederatedIdempotency {
 			'key' => $idempotencyKey,
 			'answer' => $this->findByKey(
 				idempotencyKey: $idempotencyKey,
-				register: $register,
-				schema: $schema,
-				objectService: $objectService,
+				register: $store->register,
+				schema: $store->schema,
+				objectService: $store->objectService,
 			),
 		];
 	}//end precheck()
