@@ -278,7 +278,7 @@ class BerichtenboxServiceRefusalTest extends TestCase {
 	 */
 	public function testTheCategoryAndTheCaseReachTheAdapter(): void {
 		$this->adapter->expects($this->once())->method('sendMessage')
-			->with('123456782', 'Besluit', 'De tekst', 'BESLUIT', null, 'besluit', 'case-1')
+			->with('123456782', 'Besluit', 'De tekst', 'BESLUIT', ['attachment' => null, 'category' => 'besluit', 'caseRef' => 'case-1'])
 			->willReturn(['messageId' => 'dp-1', 'status' => 'sent']);
 
 		$this->service()->sendMessage('case-1', '123456782', 'Besluit', 'De tekst', 'BESLUIT', null, 'besluit');
