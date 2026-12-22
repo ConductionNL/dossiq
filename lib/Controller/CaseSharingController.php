@@ -393,13 +393,15 @@ class CaseSharingController extends Controller {
 	 */
 	private function startTransfer(mixed $caseId, IUser $user): JSONResponse {
 		$transfer = $this->caseTransferService->initiateTransfer(
-			$caseId,
-			$this->request->getParam('sourceOrganization', ''),
-			$this->request->getParam('targetOrganization'),
-			$this->request->getParam('reason', ''),
-			$this->request->getParam('requestedDate', date('Y-m-d')),
-			$user->getUID(),
-			$this->nonEmptyOrNull(value: $this->request->getParam('remoteCloudId')),
+			request: [
+				'caseId' => $caseId,
+				'sourceOrganization' => $this->request->getParam('sourceOrganization', ''),
+				'targetOrganization' => $this->request->getParam('targetOrganization'),
+				'reason' => $this->request->getParam('reason', ''),
+				'requestedDate' => $this->request->getParam('requestedDate', date('Y-m-d')),
+				'initiatedBy' => $user->getUID(),
+				'remoteCloudId' => $this->nonEmptyOrNull(value: $this->request->getParam('remoteCloudId')),
+			],
 		);
 
 		if (isset($transfer['error']) === true) {
