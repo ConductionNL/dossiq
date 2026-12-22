@@ -71,6 +71,7 @@ transition whose caller relationship cannot be established MUST be rejected.
 - **AND** the absence of a user session MUST NOT cause a rejection
 
 #### Scenario: An unknown target status is rejected
+@e2e exclude covered by tests/Unit/Service/AdviceServiceAuthorizationTest.php::testInvalidStatusIsRejected (phpunit)
 
 
 - **GIVEN** an authenticated user
@@ -138,6 +139,7 @@ resolved.
 - **THEN** the system MUST reject the call rather than proceed unchecked
 
 #### Scenario: The case assignee is authorized
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testTheHandlerPublishesAsTheSystem (phpunit)
 
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
@@ -150,6 +152,7 @@ request data, and MUST NOT report "no conflict" when the check cannot be
 performed.
 
 #### Scenario: A genuine conflict is detected
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testSelfDetected (phpunit)
 
 
 - **GIVEN** a case whose applicant is a natural person with a BSN
@@ -169,6 +172,7 @@ performed.
 - **AND** it MUST NOT return `conflict = false`
 
 #### Scenario: Client-supplied identity cannot influence the outcome
+@e2e exclude covered by tests/Unit/Controller/MandaatMatrixControllerCoverageTest.php::testProbeAsksWithTheServerSideIdentity and tests/Unit/Service/ConflictOfInterestServiceTest.php::testClientSuppliedUserBsnIsIgnored (phpunit)
 
 
 - **GIVEN** a request body containing `caseProperties.userBsn`
@@ -257,6 +261,7 @@ be satisfied by refusing everyone.
 - **AND** `ContactMomentService::listForBurger()` MUST NOT be called
 
 #### Scenario: Writing against an arbitrary citizen is refused
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerAuthorizationTest.php::testCreateIsRefusedWithoutKccRole and ::testNieuweZaakIsRefusedWithoutKccRole and ::testKlachtRegistrerenIsRefusedWithoutKccRole (phpunit)
 
 `ContactMomentControllerAuthorizationTest` (create, nieuweZaak,
 klachtRegistreren), each asserting the write collaborator is never reached.
@@ -275,6 +280,7 @@ authorise the scoped listing against the caller's relationship to the case.
 Omitting the scope MUST be rejected rather than silently widened.
 
 #### Scenario: Omitting caseId no longer dumps every AI decision on the instance
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexRefusesUnscopedDump (phpunit)
 
 `AiControllerAuditIndexTest::testAuditIndexRefusesUnscopedDump`, which asserts
 `AiAuditService::listAuditEntries()` is never called.
@@ -285,6 +291,7 @@ Omitting the scope MUST be rejected rather than silently widened.
 - **AND** MUST NOT query the audit store
 
 #### Scenario: A user who does not work on the case cannot read its AI decisions
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexRejectsUserWithoutCaseAccess (phpunit)
 
 `AiControllerAuditIndexTest::testAuditIndexRejectsUserWithoutCaseAccess`.
 

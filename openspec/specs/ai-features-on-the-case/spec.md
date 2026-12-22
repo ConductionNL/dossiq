@@ -81,6 +81,7 @@ A refusal from hermiq SHALL be rendered naming the feature and the reason, and
 SHALL NOT be rendered as a generic failure.
 
 #### Scenario: The reference travels with the request
+@e2e exclude covered by tests/vitest/caseAiFeatureGateway.spec.js ('carries the reference with the request to hermiq') (vitest)
 
 - **GIVEN** a feature declared on a case type that reads a document
 - **WHEN** it is run on a document
@@ -95,6 +96,7 @@ SHALL NOT be rendered as a generic failure.
   not been redacted, naming the feature
 
 #### Scenario: A document-reading feature without a reference never reaches hermiq
+@e2e exclude covered by tests/vitest/caseAiFeatureGateway.spec.js ('refuses a run without a usable reference before any request') (vitest)
 
 - **GIVEN** a feature that reads a document
 - **WHEN** it is requested with no document reference

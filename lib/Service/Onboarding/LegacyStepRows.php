@@ -79,7 +79,7 @@ final class LegacyStepRows {
 			}
 
 			$metadata = $this->metadata(row: $row);
-			if ($this->steps->open(tenantId: $tenantId, step: $step, title: $step, status: $status, actor: $actor, metadata: $metadata) !== '') {
+			if ($this->steps->open(tenantId: $tenantId, step: $step, status: $status, actor: $actor, metadata: $metadata) !== '') {
 				$carried++;
 			}
 		}

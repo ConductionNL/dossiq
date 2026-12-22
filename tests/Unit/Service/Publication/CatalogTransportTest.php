@@ -83,8 +83,6 @@ class CatalogTransportTest extends TestCase {
 		$this->api->expects(self::never())->method('updatePublication');
 		$this->api->expects(self::once())->method('createPublication')->willReturn(['id' => 'pub-1']);
 		$this->api->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			'pub-1',
 			'a.pdf',
 			'Ynl0ZXM=',
@@ -177,8 +175,6 @@ class CatalogTransportTest extends TestCase {
 		$this->api->method('updatePublication')->willReturn($answer);
 		$this->api->method('createPublication')->willReturn($answer);
 		$this->api->expects(self::once())->method('attachFile')->with(
-			'publication',
-			'publication',
 			$expected,
 			'a.pdf',
 			'Ynl0ZXM=',
@@ -226,7 +222,7 @@ class CatalogTransportTest extends TestCase {
 
 		$attached = [];
 		$this->api->method('attachFile')->willReturnCallback(
-			static function (string $register, string $schema, string $objectId, string $fileName, string $base64Content, string $mimeType) use (&$attached): array {
+			static function (string $objectId, string $fileName, string $base64Content, string $mimeType) use (&$attached): array {
 				$attached[] = [$fileName, $mimeType];
 				return [];
 			}

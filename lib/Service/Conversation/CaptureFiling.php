@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Conversation;
 
 /**
- * The state of one capture filing, built and read by CaseCaptureService only.
+ * One capture to file on a case: what the recorder produced, who made it and for which task.
  *
  * @spec openspec/specs/case-management/spec.md
  */
@@ -99,4 +99,35 @@ final class CaptureFiling {
 		$this->caseId = $caseId;
 		$this->fileName = $fileName;
 	}//end __construct()
+
+	/**
+	 * A filing with every field the caller knows.
+	 *
+	 * @param string      $caseId   Case UUID.
+	 * @param string      $fileName The file the recorder produced.
+	 * @param string      $mimeType Its media type.
+	 * @param string      $content  Its bytes, base64 encoded.
+	 * @param string|null $taskId   The task it was captured for, when there is one.
+	 * @param string|null $author   The user that captured it.
+	 *
+	 * @return self The filing.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public static function create(
+		string $caseId,
+		string $fileName,
+		string $mimeType = '',
+		string $content = '',
+		?string $taskId = null,
+		?string $author = null,
+	): self {
+		$filing = new self(caseId: $caseId, fileName: $fileName);
+		$filing->mimeType = $mimeType;
+		$filing->content = $content;
+		$filing->taskId = $taskId;
+		$filing->author = $author;
+
+		return $filing;
+	}//end create()
 }//end class

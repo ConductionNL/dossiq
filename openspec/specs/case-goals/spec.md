@@ -38,5 +38,6 @@ The simple case page's Zaakplan card SHALL end with a goals row when the case ty
 "Goals", then the goals, or with none the case type's prompt, and "Add goal" at the end of the row.
 
 #### Scenario: Zaakplan on a Woo case without goals
+@e2e exclude a card declaration and seed read; covered by tests/vitest/caseGoalsOnThePlan.spec.js ('ends the Zaakplan card', 'reads the goals and the case type prompt from one answer', 'reads as the board in Dutch') (vitest)
 - **GIVEN** a Woo case type with `goalPrompt` "nog geen doelen: wat wil de verzoeker dat er verandert?"
 - **THEN** the Zaakplan card ends with "Doelen nog geen doelen: wat wil de verzoeker dat er verandert?" and "Doel toevoegen"

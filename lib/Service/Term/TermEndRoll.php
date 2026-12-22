@@ -230,11 +230,7 @@ class TermEndRoll implements TermEndRollInterface {
 	 */
 	private function engineRoll(array $engine, TermEndAsk $ask): DateTimeImmutable {
 		try {
-			return $this->dayOnCalendar(
-				engine: $engine,
-				ask: $ask,
-				calendar: $engine['calendars']->resolve(calendarSlug: $ask->calendarSlug, organisation: $ask->organisation)
-			);
+			return $this->dayOnCalendar(engine: $engine, ask: $ask);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Dossiq termijn: engine timer call failed, domain flow continues on case data',
@@ -245,15 +241,15 @@ class TermEndRoll implements TermEndRollInterface {
 	}//end engineRoll()
 
 	/**
-	 * The day the engine names for the date on the resolved calendar.
+	 * The day the engine names for the date on the calendar it resolves for the term.
 	 *
-	 * @param array{calendars: object, calculator: object} $engine   The engine's calendar service and calculator.
-	 * @param TermEndAsk                                   $ask      The date and the calendar named on the term.
-	 * @param object                                       $calendar The resolved calendar.
+	 * @param array{calendars: object, calculator: object} $engine The engine's calendar service and calculator.
+	 * @param TermEndAsk                                   $ask    The date and the calendar named on the term.
 	 *
 	 * @return DateTimeImmutable The first ordinary day on or after the date.
 	 */
-	private function dayOnCalendar(array $engine, TermEndAsk $ask, object $calendar): DateTimeImmutable {
+	private function dayOnCalendar(array $engine, TermEndAsk $ask): DateTimeImmutable {
+		$calendar = $engine['calendars']->resolve(calendarSlug: $ask->calendarSlug, organisation: $ask->organisation);
 		// The engine answers an instant on the calendar's clock; the end is the DAY it names.
 		return (new CalendarDay())->dayNamed(
 			answered: $engine['calculator']->add(

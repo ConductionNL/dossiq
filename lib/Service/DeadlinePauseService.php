@@ -93,6 +93,13 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	public const EXPIRED_RESUME_REASON = 'Pauzetermijn verlopen zonder antwoord; termijn hervat';
 
 	/**
+	 * Counts the days between two moments.
+	 *
+	 * @var DayCount
+	 */
+	private readonly DayCount $days;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TermService $termService TermService.
@@ -109,7 +116,6 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *        which is a rationale and no chasing.
 	 * @param ChaseSchedule|null $schedule Turns a reason into the rung offsets the engine
 	 *        fires the reminders on. Optional beside the reader it belongs to.
-	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(
 		private readonly TermService $termService,
@@ -117,8 +123,8 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 		private readonly ?TermDeclarationReader $declarations = null,
 		private readonly ?PauseReasonReader $reasons = null,
 		private readonly ?ChaseSchedule $schedule = null,
-		private readonly DayCount $days = new DayCount(),
 	) {
+		$this->days = new DayCount();
 	}//end __construct()
 
 	/**

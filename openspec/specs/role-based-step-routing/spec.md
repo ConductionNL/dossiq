@@ -93,6 +93,7 @@ A pool whose weights are all one SHALL be routed exactly as it is today.
 - **THEN** the result SHALL be identical to the result before this change
 
 #### Scenario: Least loaded reads the weight as capacity
+@e2e exclude covered by tests/Unit/Service/Routing/WeightedLeastLoadedTest.php::testAMemberAtDoubleWeightHoldingMoreIsStillLessLoaded (phpunit)
 
 - **GIVEN** a member at weight 2 holding six cases and a member at weight 1 holding four
 - **WHEN** the next case is routed by least loaded

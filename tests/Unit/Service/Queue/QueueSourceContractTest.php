@@ -288,13 +288,15 @@ class QueueSourceContractTest extends TestCase {
 		?string $covered = null,
 	): QueueItem {
 		return new QueueItem(
-			source: $source,
-			subjectType: 'case',
-			subjectId: $id,
-			title: 'Case ' . $id,
-			priority: $prio,
-			dueAt: $dueAt,
-			coveredFor: $covered
+			fields: [
+				'source' => $source,
+				'subjectType' => 'case',
+				'subjectId' => $id,
+				'title' => 'Case ' . $id,
+				'priority' => $prio,
+				'dueAt' => $dueAt,
+				'coveredFor' => $covered,
+			]
 		);
 	}
 

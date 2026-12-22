@@ -39,12 +39,14 @@ It SHALL apply to `decision_schema` alone, and not to any other key whose name
 contains `decision`.
 
 #### Scenario: A configured instance keeps its own schema
+@e2e exclude covered by tests/Unit/Service/BesluitResolvesToDecidiqTest.php::testALocalValueWinsOverDecidiq (phpunit)
 
 - **GIVEN** an instance with `decision_schema` set
 - **WHEN** the value is read
 - **THEN** the configured value is returned, not decidiq's.
 
 #### Scenario: An unconfigured instance resolves to decidiq
+@e2e exclude covered by tests/Unit/Service/BesluitResolvesToDecidiqTest.php::testWithNothingLocalItResolvesToDecidiq (phpunit)
 
 - **GIVEN** an instance with no `decision_schema` set, and decidiq installed
 - **WHEN** the value is read
@@ -112,12 +114,14 @@ and its rows SHALL be left in place, so restoring the key reverses the move.
 - **AND** `decision_schema` is removed.
 
 #### Scenario: A second run does not duplicate
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testASecondRunSkipsWhatIsAlreadyThere (phpunit)
 
 - **GIVEN** besluiten already migrated
 - **WHEN** the command runs again with `--commit`
 - **THEN** every already-stamped source is skipped and no Decision is written twice.
 
 #### Scenario: A besluit left behind keeps the key
+@e2e exclude covered by tests/Unit/Service/BesluitMigrationServiceTest.php::testAFailureHoldsBackTheDetach (phpunit)
 
 - **GIVEN** one besluit that cannot be written
 - **WHEN** the command runs with `--commit`
@@ -143,6 +147,7 @@ Existing besluiten in the local schema SHALL NOT be moved, changed or deleted by
 this requirement.
 
 #### Scenario: A configured instance writes a new besluit to decidiq
+@e2e exclude covered by tests/Unit/Service/ZgwServiceDecisionToDecidiqTest.php::testANewBesluitIsStoredInDecidiq (phpunit)
 
 - **GIVEN** an instance with `decision_schema` set and decidiq installed
 - **WHEN** a ZGW client POSTs a besluit

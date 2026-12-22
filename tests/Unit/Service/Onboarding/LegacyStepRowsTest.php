@@ -73,8 +73,8 @@ class LegacyStepRowsTest extends TestCase {
 		$steps = $this->createMock(originalClassName: OnboardingSteps::class);
 		$steps->method('open')->willReturnMap(
 			valueMap: [
-				['tenant-a', 'contract', 'contract', 'pending', 'anna', ['onboardingRow' => 'row-1'], 'task-1'],
-				['tenant-a', 'branding', 'branding', 'pending', 'anna', ['onboardingRow' => 'row-2'], ''],
+				['tenant-a', 'contract', 'pending', 'anna', ['onboardingRow' => 'row-1'], 'task-1'],
+				['tenant-a', 'branding', 'pending', 'anna', ['onboardingRow' => 'row-2'], ''],
 			]
 		);
 		$carrier = new LegacyStepRows(

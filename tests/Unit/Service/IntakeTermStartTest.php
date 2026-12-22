@@ -272,6 +272,28 @@ class IntakeTermStartTest extends TestCase {
 	}//end testWithoutACalendarTheTermStartsAtArrival()
 
 	/**
+	 * A case registered today with a receipt ten days ago counts from the receipt,
+	 * not from the moment its row was written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-statutory-term-counts-from-receipt-req-ote-02
+	 */
+	public function testABackDatedReceiptCountsFromTheReceipt(): void {
+		$receivedAt = '2026-03-02T10:00:00+01:00';
+		$today = '2026-03-12T14:00:00+01:00';
+		$intake = $this->intake(answering: new DateTimeImmutable($receivedAt));
+
+		self::assertSame(
+			expected: $receivedAt,
+			actual: $intake->termStartFor(
+				case: ['receivedAt' => $receivedAt, 'registrationDate' => $today, '@self' => ['created' => $today]]
+			)->format('c'),
+			message: 'The term starts at the receipt ten days ago, not at today\'s registration.',
+		);
+	}//end testABackDatedReceiptCountsFromTheReceipt()
+
+	/**
 	 * A receipt known only to the day, on a working day, is not outside.
 	 *
 	 * An imported `receiptDate` of 2026-03-10 reads as midnight. Compared as

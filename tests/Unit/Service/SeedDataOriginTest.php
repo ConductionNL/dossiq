@@ -102,10 +102,12 @@ class SeedDataOriginTest extends TestCase {
 
 		self::assertTrue(
 			condition: $this->shipped->stamp(
-				set: ShippedSets::MUNICIPAL_ROLES,
-				targetSchema: 'caseType',
-				targetObject: 'ct-1',
-				object: $caseType,
+				row: [
+					'set' => ShippedSets::MUNICIPAL_ROLES,
+					'targetSchema' => 'caseType',
+					'targetObject' => 'ct-1',
+					'object' => $caseType,
+				]
 			)
 		);
 
@@ -126,10 +128,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'Bezwaar'];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		$edited = ($caseType + []);
@@ -170,16 +174,20 @@ class SeedDataOriginTest extends TestCase {
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		self::assertCount(expectedCount: 1, haystack: $this->harness->register->all(schema: 'shippedOrigin'));
@@ -198,10 +206,12 @@ class SeedDataOriginTest extends TestCase {
 
 		self::assertFalse(
 			condition: $this->shipped->stamp(
-				set: 'a-set-nobody-declared',
-				targetSchema: 'caseType',
-				targetObject: 'ct-1',
-				object: ['id' => 'ct-1'],
+				row: [
+					'set' => 'a-set-nobody-declared',
+					'targetSchema' => 'caseType',
+					'targetObject' => 'ct-1',
+					'object' => ['id' => 'ct-1'],
+				]
 			)
 		);
 		self::assertSame(expected: [], actual: $this->harness->register->all(schema: 'shippedOrigin'));
@@ -216,10 +226,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'Bezwaar', 'processingDeadline' => 'P6W'];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		$result = $this->shipped->adopt(
@@ -250,10 +262,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'Bezwaar', 'processingDeadline' => 'P6W'];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		$edited = ($caseType + []);
@@ -302,10 +316,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'Bezwaar'];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		// An older seeded version, as an instance that has not upgraded yet
@@ -334,10 +350,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'Sloopmelding'];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		$ledger = $this->harness->register->all(schema: 'shippedOrigin')[0];
@@ -360,10 +378,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'Bezwaar'];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		unset($this->harness->register->rows['caseType']['ct-1']);
@@ -386,10 +406,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'College-besluit', '@self' => ['updated' => '2026-10-12T21:28:06+00:00']];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType + ['goalPrompt' => null]);
@@ -418,10 +440,12 @@ class SeedDataOriginTest extends TestCase {
 		$caseType = ['id' => 'ct-1', 'title' => 'College-besluit', '@self' => ['updated' => '2026-10-12T21:28:06+00:00']];
 		$this->harness->seed(schema: 'caseType', uuid: 'ct-1', row: $caseType);
 		$this->shipped->stamp(
-			set: ShippedSets::MUNICIPAL_ROLES,
-			targetSchema: 'caseType',
-			targetObject: 'ct-1',
-			object: $caseType,
+			row: [
+				'set' => ShippedSets::MUNICIPAL_ROLES,
+				'targetSchema' => 'caseType',
+				'targetObject' => 'ct-1',
+				'object' => $caseType,
+			]
 		);
 
 		$edited = ['title' => 'Collegebesluit', '@self' => ['updated' => gmdate('c', (time() + 60))]];

@@ -238,15 +238,7 @@ class CaseStatusStore {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function recordMoveEntry(array $move, array $record): void {
-		$this->moveEntry?->record(
-			caseId: $move['caseId'],
-			toStatus: $move['toStatus'],
-			fromStatus: $move['fromStatus'],
-			label: $move['label'],
-			comment: $move['comment'],
-			record: $record,
-			actor: $move['actor'],
-		);
+		$this->moveEntry?->record(move: $move, record: $record);
 	}//end recordMoveEntry()
 
 	/**

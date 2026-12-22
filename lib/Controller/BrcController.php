@@ -199,7 +199,11 @@ class BrcController extends ZgwController {
 			return $this->createDecisionWithCaseSync();
 		}
 
-		return $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
+		return $this->zgwService->resources()->create(
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource),
+			null,
+			true
+		);
 	}//end create()
 
 	/**
@@ -240,7 +244,13 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
+			?? $this->zgwService->resources()->update(
+				$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
+				false,
+				null,
+				null,
+				true
+			);
 	}//end update()
 
 	/**
@@ -262,7 +272,13 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
+			?? $this->zgwService->resources()->update(
+				$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
+				true,
+				null,
+				null,
+				true
+			);
 	}//end patch()
 
 	/**
@@ -301,10 +317,7 @@ class BrcController extends ZgwController {
 		}
 
 		return $this->zgwService->resources()->destroy(
-			$this->request,
-			self::ZGW_API,
-			$resource,
-			$uuid,
+			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
 			null,
 			null,
 			true
@@ -397,7 +410,11 @@ class BrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function createDecisionWithCaseSync(): JSONResponse {
-		$response = $this->zgwService->resources()->create($this->request, self::ZGW_API, 'besluiten', null, true);
+		$response = $this->zgwService->resources()->create(
+			$this->zgwRoute(api: self::ZGW_API, resource: 'besluiten'),
+			null,
+			true
+		);
 
 		// Brc-006: If created successfully and has a zaak, sync to ZRC.
 		if ($response->getStatus() === Http::STATUS_CREATED) {

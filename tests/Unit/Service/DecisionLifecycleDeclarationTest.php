@@ -155,6 +155,45 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 	}//end testNoContentFieldCarriesAReadOnlyFlag()
 
+	/**
+	 * A draft and an approved beschikking freeze nothing, so `rationale` can still be written in either.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#a-draft-is-still-editable
+	 *
+	 * @return void
+	 */
+	public function testADraftAndAnApprovedBeschikkingFreezeNothing(): void {
+		$states = $this->schema()['x-openregister-lifecycle']['states'];
+		foreach (['draft', 'approved-mandate'] as $state) {
+			$this->assertArrayNotHasKey($state, $states, $state . ' must not be frozen');
+		}
+
+		$this->assertContains('rationale', DecisionMovesInterface::CONTENT_FIELDS);
+		$this->assertNotTrue($this->schema()['properties']['rationale']['readOnly'] ?? false);
+		$this->assertNotTrue($this->schema()['properties']['rationale']['immutable'] ?? false);
+	}//end testADraftAndAnApprovedBeschikkingFreezeNothing()
+
+	/**
+	 * The dispatch record is a process event: no frozen state refuses it and no property flag freezes it.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#a-process-event-is-still-written
+	 *
+	 * @return void
+	 */
+	public function testTheDispatchRecordIsWritableInEveryFrozenState(): void {
+		$schema = $this->schema();
+		$this->assertArrayHasKey('dispatch', $schema['properties']);
+		$this->assertNotTrue($schema['properties']['dispatch']['readOnly'] ?? false);
+		$this->assertNotTrue($schema['properties']['dispatch']['immutable'] ?? false);
+		$this->assertNotContains('dispatch', DecisionMovesInterface::WRITE_ONCE_FIELDS);
+
+		foreach ($schema['x-openregister-lifecycle']['states'] as $state => $block) {
+			foreach ($block['fields']['readOnly'] as $rule) {
+				$this->assertNotContains('dispatch', $rule['fields'], $state);
+			}
+		}
+	}//end testTheDispatchRecordIsWritableInEveryFrozenState()
+
 	public function testTheWriteOnceFieldsAreImmutable(): void {
 		$properties = $this->schema()['properties'];
 		foreach (DecisionMovesInterface::WRITE_ONCE_FIELDS as $field) {

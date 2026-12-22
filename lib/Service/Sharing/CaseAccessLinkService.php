@@ -157,13 +157,15 @@ class CaseAccessLinkService implements CaseAccessLinkServiceInterface {
 	 */
 	private function linkRequest(array $subject, array $terms): AccessLinkRequest {
 		return new AccessLinkRequest(
-			userId: $subject['userId'],
-			subjectType: $subject['type'],
-			subjectId: $subject['id'],
-			capabilities: $terms['capabilities'],
-			expiresAt: $terms['expiresAt'],
-			password: $terms['password'],
-			label: $terms['label']
+			fields: [
+				'userId' => $subject['userId'],
+				'subjectType' => $subject['type'],
+				'subjectId' => $subject['id'],
+				'capabilities' => $terms['capabilities'],
+				'expiresAt' => $terms['expiresAt'],
+				'password' => $terms['password'],
+				'label' => $terms['label'],
+			]
 		);
 	}//end linkRequest()
 

@@ -44,31 +44,76 @@ namespace OCA\Dossiq\Service\Email;
 final class InboundMessage {
 
 	/**
+	 * The message id.
+	 *
+	 * @var string
+	 */
+	public readonly string $messageId;
+
+	/**
+	 * The subject.
+	 *
+	 * @var string
+	 */
+	public readonly string $subject;
+
+	/**
+	 * The sender address.
+	 *
+	 * @var string
+	 */
+	public readonly string $from;
+
+	/**
+	 * The recipient address.
+	 *
+	 * @var string
+	 */
+	public readonly string $to;
+
+	/**
+	 * When the sender says they sent it.
+	 *
+	 * @var string
+	 */
+	public readonly string $sentAt;
+
+	/**
+	 * Header name (lowercased) to value.
+	 *
+	 * @var array<string, string>
+	 */
+	public readonly array $headers;
+
+	/**
+	 * The raw source, or '' when unread.
+	 *
+	 * @var string
+	 */
+	public readonly string $source;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param integer               $accountId The mail account it arrived on.
-	 * @param string                $mailbox   The folder it sits in.
-	 * @param integer               $uid       Its uid in that folder.
-	 * @param string                $messageId The RFC 5322 Message-ID.
-	 * @param string                $subject   The subject.
-	 * @param string                $from      The sender address.
-	 * @param string                $to        The recipient address.
-	 * @param string                $sentAt    When the sender says they sent it.
-	 * @param array<string, string> $headers   Header name (lowercased) to value.
-	 * @param string                $source    The raw source, or '' when unread.
+	 * @param integer             $accountId The mail account it arrived on.
+	 * @param string              $mailbox   The folder it sits in.
+	 * @param integer             $uid       Its uid in that folder.
+	 * @param array<string,mixed> $fields    Optional fields by name: messageId, subject, from, to, sentAt (strings),
+	 *                                       headers (name to value) and source (the raw source).
 	 */
 	public function __construct(
 		public readonly int $accountId,
 		public readonly string $mailbox,
 		public readonly int $uid,
-		public readonly string $messageId = '',
-		public readonly string $subject = '',
-		public readonly string $from = '',
-		public readonly string $to = '',
-		public readonly string $sentAt = '',
-		public readonly array $headers = [],
-		public readonly string $source = '',
+		array $fields = [],
 	) {
+		$this->messageId = (string)($fields['messageId'] ?? '');
+		$this->subject = (string)($fields['subject'] ?? '');
+		$this->from = (string)($fields['from'] ?? '');
+		$this->to = (string)($fields['to'] ?? '');
+		$this->sentAt = (string)($fields['sentAt'] ?? '');
+		$this->headers = (array)($fields['headers'] ?? []);
+		$this->source = (string)($fields['source'] ?? '');
 	}//end __construct()
 
 	/**
@@ -90,13 +135,15 @@ final class InboundMessage {
 			accountId: $this->accountId,
 			mailbox: $this->mailbox,
 			uid: $this->uid,
-			messageId: $this->messageId,
-			subject: $this->subject,
-			from: self::firstFilled(value: $this->from, fallback: ($headers['from'] ?? '')),
-			to: self::firstFilled(value: $this->to, fallback: ($headers['to'] ?? '')),
-			sentAt: $this->sentAt,
-			headers: $headers,
-			source: $source,
+			fields: [
+				'messageId' => $this->messageId,
+				'subject' => $this->subject,
+				'from' => self::firstFilled(value: $this->from, fallback: ($headers['from'] ?? '')),
+				'to' => self::firstFilled(value: $this->to, fallback: ($headers['to'] ?? '')),
+				'sentAt' => $this->sentAt,
+				'headers' => $headers,
+				'source' => $source,
+			],
 		);
 	}//end withSource()
 

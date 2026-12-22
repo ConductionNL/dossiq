@@ -452,14 +452,7 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * @return void
 	 */
 	private function recordNotApplied(RecordEntryCommand $command, Throwable $failure): void {
-		$this->recordRefusal(
-			register: $command->register,
-			schema: $command->schema,
-			objectUuid: $command->objectUuid,
-			event: $command->event.'-not-applied',
-			payload: $command->payload + ['error' => $failure->getMessage()],
-			tag: $command->tag,
-		);
+		$this->recordRefusal(command: $command->notApplied(error: $failure->getMessage()));
 	}//end recordNotApplied()
 
 	/**
@@ -468,27 +461,15 @@ class RecordEntryTrail implements RecordEntryTrailInterface {
 	 * REQ-BAT-003: a refusal refuses either way. When its entry cannot be
 	 * written, the full entry goes to the error log instead of being lost.
 	 *
-	 * @param string               $register   The register.
-	 * @param string               $schema     The schema.
-	 * @param string               $objectUuid The record.
-	 * @param string               $event      Event slug.
-	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Statutory tag, or ''.
+	 * @param RecordEntryCommand $command The entry of the refusal.
 	 *
 	 * @return bool Whether the entry was written.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
-	public function recordRefusal(
-		string $register,
-		string $schema,
-		string $objectUuid,
-		string $event,
-		array $payload,
-		string $tag = '',
-	): bool {
+	public function recordRefusal(RecordEntryCommand $command): bool {
 		try {
-			$this->record(register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag);
+			$this->recordCommand(command: $command);
 		} catch (EntryNotWrittenException $notWritten) {
 			$this->logger->error('Dossiq: entry not written', $notWritten->logContext());
 			return false;

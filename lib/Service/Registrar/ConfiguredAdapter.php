@@ -64,47 +64,51 @@ final class ConfiguredAdapter {
 	/**
 	 * The adapter this instance actually has for one seam.
 	 *
-	 * @param ContainerInterface $container The DI container.
-	 * @param string $configKey App-config key naming the adapter class.
-	 * @param string $interface The seam's interface, which a named class must implement.
-	 * @param string $mockClass The built-in mock, used when nothing else answers.
-	 * @param string $fallbackReason Translated sentence saying why the mock is running.
-	 * @param string|null $defaultClass What an empty key binds instead of the mock, when the
-	 *                                  seam has a real default on this instance; null keeps the mock.
-	 * @param string|null $chosenMockReason Translated sentence logged when the key names the
-	 *                                      mock itself; null logs nothing for that choice.
+	 * @param ContainerInterface   $container The DI container.
+	 * @param array<string, mixed> $seam      The seam: `configKey` (app-config key naming the adapter class),
+	 *                                        `interface` (which a named class must implement), `mockClass` (the
+	 *                                        built-in mock, used when nothing else answers), `fallbackReason`
+	 *                                        (translated sentence saying why the mock is running) and, optionally,
+	 *                                        `defaultClass` (what an empty key binds instead of the mock when the
+	 *                                        seam has a real default on this instance; null keeps the mock) and
+	 *                                        `chosenMockReason` (translated sentence logged when the key names the
+	 *                                        mock itself; null logs nothing for that choice).
 	 *
 	 * @return object The adapter. Never null: a seam with no adapter would fail
 	 *                at the call site, where the caller can do nothing about it.
 	 *
 	 * @template T of object
 	 *
-	 * @psalm-param class-string<T> $interface
-	 * @psalm-param class-string<T> $mockClass
-	 * @psalm-param class-string<T>|null $defaultClass
+	 * @psalm-param array{
+	 *     configKey: string,
+	 *     interface: class-string<T>,
+	 *     mockClass: class-string<T>,
+	 *     fallbackReason: string,
+	 *     defaultClass?: class-string<T>|null,
+	 *     chosenMockReason?: string|null
+	 * } $seam
 	 * @psalm-return T
 	 *
-	 * @phpstan-param class-string<T> $interface
-	 * @phpstan-param class-string<T> $mockClass
-	 * @phpstan-param class-string<T>|null $defaultClass
+	 * @phpstan-param array{
+	 *     configKey: string,
+	 *     interface: class-string<T>,
+	 *     mockClass: class-string<T>,
+	 *     fallbackReason: string,
+	 *     defaultClass?: class-string<T>|null,
+	 *     chosenMockReason?: string|null
+	 * } $seam
 	 * @phpstan-return T
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	public function resolve(
-		ContainerInterface $container,
-		string $configKey,
-		string $interface,
-		string $mockClass,
-		string $fallbackReason,
-		?string $defaultClass = null,
-		?string $chosenMockReason = null,
-	): object {
+	public function resolve(ContainerInterface $container, array $seam): object {
+		$configKey = $seam['configKey'];
+		$mockClass = $seam['mockClass'];
 		$logger = $container->get(LoggerInterface::class);
-		$named = $this->named(container: $container, configKey: $configKey, mockClass: $mockClass, defaultClass: $defaultClass);
+		$named = $this->named(container: $container, configKey: $configKey, mockClass: $mockClass, defaultClass: ($seam['defaultClass'] ?? null));
 		$binding = new AdapterBinding(container: $container, logger: $logger, configKey: $configKey, named: $named);
-		$mock = ['class' => $mockClass, 'fallbackReason' => $fallbackReason, 'chosenMockReason' => $chosenMockReason];
-		if ($this->mockIsAsked(binding: $binding, mock: $mock) === true || $this->isUnusable(binding: $binding, interface: $interface) === true) {
+		$mock = ['class' => $mockClass, 'fallbackReason' => $seam['fallbackReason'], 'chosenMockReason' => ($seam['chosenMockReason'] ?? null)];
+		if ($this->mockIsAsked(binding: $binding, mock: $mock) === true || $this->isUnusable(binding: $binding, interface: $seam['interface']) === true) {
 			return $container->get($mockClass);
 		}
 

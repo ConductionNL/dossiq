@@ -300,7 +300,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		// A stable sort keeps the first of equal orders, as the strict comparison did.
 		usort($withRole, static fn(array $a, array $b): int => $a['order'] <=> $b['order']);
 
-		return (string)(array_values($withRole)[0]['id'] ?? '');
+		return (string)($withRole[0]['id'] ?? '');
 	}//end lowestOrderedWithRole()
 
 	/**

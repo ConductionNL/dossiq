@@ -158,7 +158,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsCasesHeldAsSubstitute(): void {
-		$covered = new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-9', title: 'Subsidie', coveredFor: 'esra');
+		$covered = new QueueItem(fields: ['source' => 'covered', 'subjectType' => 'case', 'subjectId' => 'c-9', 'title' => 'Subsidie', 'coveredFor' => 'esra']);
 		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->method('forPerson')->willReturn(['items' => [$covered], 'unavailable' => [], 'total' => 1]);
 
@@ -176,7 +176,7 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testASerializedSubstituteRowKeepsWhoItIsFor(): void {
-		$covered = new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-9', title: 'Subsidie', coveredFor: 'esra');
+		$covered = new QueueItem(fields: ['source' => 'covered', 'subjectType' => 'case', 'subjectId' => 'c-9', 'title' => 'Subsidie', 'coveredFor' => 'esra']);
 		$queue = $this->createMock(PersonalQueueService::class);
 		$queue->method('forPerson')->willReturn(['items' => [$covered->jsonSerialize()], 'unavailable' => [], 'total' => 1]);
 
@@ -308,12 +308,14 @@ class MyOpenWorkWidgetTest extends TestCase {
 	 */
 	private function item(string $source, string $type, string $id, string $title, string $due, string $route): QueueItem {
 		return new QueueItem(
-			source: $source,
-			subjectType: $type,
-			subjectId: $id,
-			title: $title,
-			dueAt: $due,
-			route: ['name' => $route, 'params' => ['id' => $id]]
+			fields: [
+				'source' => $source,
+				'subjectType' => $type,
+				'subjectId' => $id,
+				'title' => $title,
+				'dueAt' => $due,
+				'route' => ['name' => $route, 'params' => ['id' => $id]],
+			]
 		);
 
 	}//end item()

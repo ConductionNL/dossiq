@@ -14,6 +14,7 @@ Produces termijn and dwangsom reporting for management and audit, including a qu
 The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annual dwangsom audit report for the jaarrekening, and SHALL expose an aggregated dashboard KPI endpoint.
 
 #### Scenario: Quarterly KPI report per zaaktype
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and tests/Unit/Service/DeadlineReportingServiceTest.php::testCsvExportShape (phpunit)
 
 - **GIVEN** an afdelingshoofd requests the kwartaalrapport for a period
 - **WHEN** the report is generated
@@ -36,6 +37,7 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 - **AND** the penalty total SHALL add up the accruing amounts of the counted terms: each one's definitive amount, else what it accrued so far
 
 #### Scenario: Quarterly report for one department
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportFiltersOnTheCaseTypesResponsibleUnit (phpunit)
 
 - **GIVEN** the case type Omgevingsvergunning names `Vergunningen` as its responsible unit, and Woo-verzoek names none
 - **WHEN** the kwartaalrapport is asked for department `Vergunningen`
@@ -78,6 +80,7 @@ object store and SHALL NOT be a stored report or a nightly job. It SHALL
 NOT be computed from closed cases.
 
 #### Scenario: a teamleider sees the age of what is still standing
+@e2e exclude covered by tests/Unit/Service/OpenWorkloadAgeTest.php::testAnAgePerStatusOverTheOpenCases (phpunit)
 @e2e tests/e2e/phase-terms-and-the-internal-target.spec.ts
 
 - **GIVEN** open cases sitting in three statuses
@@ -128,14 +131,17 @@ with a year field and "Audit laden", inside their cards; it SHALL NOT offer the 
 The deadline dashboard MUST list every notice of default, newest receipt first, with its case (opening the case), the day it came in, its assessment, the penalty it started and where that money stands, read from `GET /api/deadlines/notices` behind the reporting audience gate.
 
 #### Scenario: a fixed penalty
+@e2e exclude covered by tests/vitest/termijnenNoticesByCase.spec.js ('words the receipt and the penalty', 'draws the assessment and the money as pills in words, and no money as plain text') (vitest)
 - GIVEN notice 2026-4863 Kapvergunning Parkstraat, received 7 August, valid, its penalty fixed at € 1.442
 - THEN its row reads "Ontvangen 7 aug", "Geldig", "€ 1.442, vastgesteld" and "Betaalsignaal verstuurd"
 
 #### Scenario: a running penalty
+@e2e exclude covered by tests/vitest/termijnenNoticesByCase.spec.js ('words the receipt and the penalty', 'draws the assessment and the money as pills in words, and no money as plain text') (vitest)
 - GIVEN a valid notice whose penalty has run since 16 October and stands at € 207
 - THEN its row reads "€ 207, loopt sinds 16 okt" and "Bedrag nog niet vast"
 
 #### Scenario: no penalty
+@e2e exclude covered by tests/vitest/termijnenNoticesByCase.spec.js ('words the receipt and the penalty', 'draws the assessment and the money as pills in words, and no money as plain text') (vitest)
 - GIVEN a notice received while the term still ran
 - THEN its row reads "Te vroeg: termijn loopt nog", "Geen" and "Niet van toepassing"
 

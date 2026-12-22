@@ -89,6 +89,7 @@ readiness item SHALL block it.
 - **AND** the organisation item SHALL read done
 
 #### Scenario: a readiness item re-reads itself
+@e2e exclude covered by tests/Unit/Controller/SetupControllerReadinessTest.php::testSatisfyingAnItemMakesItReadDoneOnTheNextRead (phpunit)
 @e2e tests/e2e/first-run-and-the-tour.spec.ts
 
 - **GIVEN** a readiness item reading not done
@@ -194,6 +195,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A call without a body keeps working
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testALoadWithoutABodyLoadsTheStoredDataset (phpunit)
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
@@ -201,6 +203,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testAFailedCardLoadStoresNothing (phpunit)
 
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
@@ -233,6 +236,7 @@ Provisioning, repair and register-import actions MUST NOT be wizard steps. The a
 - AND the result message is shown on the page
 
 #### Scenario: The wizard no longer asks
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRegisterCheckStepIsGone (phpunit)
 
 - GIVEN the Dossiq manifest
 - WHEN the setup steps are read
@@ -283,6 +287,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 The setup wizard SHALL offer, in this order: Welcome, Example data, Organisation, House style, Case types, and Done (ADR-111 rule 4: say what the app is, then offer the data that shows it working). It SHALL NOT ask for the dwangsom callback secret: that procedure-specific setting is set under admin settings > Financial integration. `GET /api/setup/status` SHALL report each of them, the welcome always as done.
 
 #### Scenario: The status names the wizard's steps
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testTheStatusNamesTheWizardsSteps and ::testTheDwangsomSecretIsNotAWizardStep (phpunit)
 
 - **WHEN** an administrator's wizard asks for the setup status
 - **THEN** `steps` holds `welcome`, `demo-data`, `organisation-details`, `house-style`, `case-types` and `done`
@@ -293,6 +298,7 @@ The setup wizard SHALL offer, in this order: Welcome, Example data, Organisation
 The Organisation step SHALL write the name and logo address onto the active OpenRegister Organisation and SHALL NOT store them in dossiq's app config. A blank field SHALL keep the current value. A value that cannot be written SHALL be reported, not dropped.
 
 #### Scenario: A name is saved onto the organisation
+@e2e exclude covered by tests/Unit/Service/Setup/ActiveOrganisationProfileTest.php::testABlankFieldKeepsTheCurrentValue and tests/Unit/Controller/SetupControllerStatusTest.php::testOrganisationFieldsAreWrittenToTheOrganisation (phpunit)
 
 - **GIVEN** the active organisation is called "Default Organisation"
 - **WHEN** the administrator enters "Gemeente Waterland" and leaves the logo blank

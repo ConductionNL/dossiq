@@ -46,6 +46,7 @@ This sentence used to require the opposite: `caseProperty` rows written AFTER th
 The case type's questions SHALL follow a heading of their own across the form, "Details of the <case type>" ("Gegevens van het <zaaktype>"), with the line "These fields come from the case type. Another case type asks other fields." under it, as the board DqNieuweZaak draws them; choosing another case type SHALL rename the heading (dossiq#5326).
 
 #### Scenario: The case type's questions have their own heading
+@e2e exclude covered by tests/Unit/Settings/CaseFormStatusPickerTest.php::testTheCaseTypesQuestionsOpenASectionNamedAfterIt (phpunit)
 
 - **GIVEN** a handler has opened the New case dialog
 - **WHEN** they choose the case type Woo-verzoek
@@ -111,6 +112,7 @@ Only an EMPTY target SHALL be written, so a value the person typed survives both
 - **AND** the fields they left empty SHALL still take the case type's answers
 
 #### Scenario: The case type's term fills the planned end date
+@e2e exclude covered by tests/Unit/Settings/CaseFormStatusPickerTest.php::testTheChosenCaseTypePlansTheEndOnItsTerm (phpunit)
 
 - **GIVEN** a handler has opened the New case dialog on 8 December 2026 and left Planned end date empty
 - **WHEN** they choose the case type Woo-verzoek, whose `processingDeadline` is P28D
@@ -141,6 +143,7 @@ Case type SHALL have the first row to itself, and Title and Requester SHALL shar
 A property definition a shipped case type declares as `object` or `json` SHALL NOT be asked on the New case form: it SHALL carry `hideOnCreate` and SHALL NOT be required there, so no handler is asked to type JSON (dossiq#5328). The social domain case types ask the special categories through the case's own `gdprClassification` and refuse a case without them (`requiresSpecialCategory`).
 
 #### Scenario: Case type stands alone on the first row
+@e2e exclude a form declaration read; covered by tests/vitest/newCaseFormRows.spec.js ('gives Case type the first row to itself', 'puts Title on the left and Requester on the right of the second row') (vitest)
 
 - **GIVEN** a handler opens the New case dialog
 - **THEN** Case type SHALL be the only field on the first row
@@ -211,6 +214,7 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **THEN** nothing MUST be created or connected
 
 #### Scenario: The case section reads in the reader's language
+@e2e exclude covered by tests/vitest/mailCreateDialog.spec.js ("titles it through core's t(), so a Dutch Mail page reads Zaak") (vitest)
 - **GIVEN** a person whose Nextcloud language is Dutch, on Mail's page with dossiq installed
 - **WHEN** the person opens OpenRegister's panel on a mail
 - **THEN** the case section MUST be titled "Zaak", not the case schema's stored English title

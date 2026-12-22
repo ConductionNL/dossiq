@@ -173,12 +173,14 @@ class ShippedRowAdopter {
 		}
 
 		$this->ledger->stamp(
-			set: $row['set'],
-			targetSchema: $row['targetSchema'],
-			targetObject: $row['targetObject'],
-			object: (new ShippedRowShape())->asWritten(object: $saved, objectsKey: $row['objectsKey']),
-			version: $how['version'],
-			shipped: $row['newShipped'],
+			row: [
+				'set' => $row['set'],
+				'targetSchema' => $row['targetSchema'],
+				'targetObject' => $row['targetObject'],
+				'object' => (new ShippedRowShape())->asWritten(object: $saved, objectsKey: $row['objectsKey']),
+				'version' => $how['version'],
+				'shipped' => $row['newShipped'],
+			]
 		);
 
 		return true;

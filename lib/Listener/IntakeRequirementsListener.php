@@ -66,6 +66,13 @@ use Override;
 class IntakeRequirementsListener implements IEventListener {
 
 	/**
+	 * ReceiptMoment helper this class owns.
+	 *
+	 * @var ReceiptMoment
+	 */
+	private readonly ReceiptMoment $receipt;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface    $settingsService  Schema slug bridge.
@@ -73,7 +80,6 @@ class IntakeRequirementsListener implements IEventListener {
 	 * @param IntakeDeclarations $declarations The intake requirements, classification, assignee narrowing and duplicate policy of a case type.
 	 * @param IUserSession       $userSession      Who is filing the case.
 	 * @param LoggerInterface    $logger           Logger.
-	 * @param ReceiptMoment      $receipt          Tells a receipt from a draft save (decision 180).
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -81,8 +87,8 @@ class IntakeRequirementsListener implements IEventListener {
 		private readonly IntakeDeclarations $declarations,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly ReceiptMoment $receipt = new ReceiptMoment(),
 	) {
+		$this->receipt = new ReceiptMoment();
 	}//end __construct()
 
 	/**

@@ -100,9 +100,11 @@ class BounceActionTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 12,
-			messageId: 'verkeerd@voorbeeld.nl',
-			subject: 'Aanvraag rijbewijs',
-			from: 'Aanvrager <aanvrager@voorbeeld.nl>',
+			fields: [
+				'messageId' => 'verkeerd@voorbeeld.nl',
+				'subject' => 'Aanvraag rijbewijs',
+				'from' => 'Aanvrager <aanvrager@voorbeeld.nl>',
+			],
 		))->withSource(
 			source: "From: Aanvrager <aanvrager@voorbeeld.nl>\r\nSubject: Aanvraag rijbewijs\r\n\r\ntekst"
 		);

@@ -184,7 +184,8 @@ class CollectionCaseLinks {
 				continue;
 			}
 
-			$this->saveCaseObject(link: $link, object: $this->caseObjectFor(link: $link, item: $item), schema: $schema, publication: $publication);
+			$object = $this->caseObjectFor(link: $link, item: $item);
+			$this->saveCaseObject(link: $link, write: ['object' => $object, 'schema' => $schema, 'publication' => $publication]);
 		}
 	}//end writeCaseObjects()
 
@@ -192,23 +193,21 @@ class CollectionCaseLinks {
 	 * Store one case object as the system; a failure is logged and the other
 	 * items still go in.
 	 *
-	 * @param CollectionLink       $link        The collection being linked.
-	 * @param array<string, mixed> $object      The case object.
-	 * @param string               $schema      The case object schema.
-	 * @param string               $publication The publication it names, for the log.
+	 * @param CollectionLink       $link  The collection being linked.
+	 * @param array<string, mixed> $write The case object (object), its schema (schema) and the publication it names (publication).
 	 *
 	 * @return void
 	 */
-	private function saveCaseObject(CollectionLink $link, array $object, string $schema, string $publication): void {
+	private function saveCaseObject(CollectionLink $link, array $write): void {
 		$objectService = $link->objectService;
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $link->register, schema: $schema));
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $link->register, schema: $write['schema']));
 		try {
 			$this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				operation: fn (): mixed => $objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false)
+				operation: fn (): mixed => $objectService->saveObject(object: $write['object'], options: $options, _rbac: false, _multitenancy: false)
 			);
 		} catch (Throwable $e) {
-			$context = ['case' => $link->caseId, 'publication' => $publication, 'error' => $e->getMessage()];
+			$context = ['case' => $link->caseId, 'publication' => $write['publication'], 'error' => $e->getMessage()];
 			$this->logger->error('CollectionCaseLinks: a collection item could not be linked to the case', $context);
 		}
 	}//end saveCaseObject()

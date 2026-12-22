@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BrcController;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
@@ -406,7 +407,11 @@ final class BrcControllerTest extends TestCase {
 			}
 
 			$stub->method($handler)->willReturnCallback(
-				function (IRequest $request, ...$arguments) use ($handler, $count): JSONResponse {
+				function (IRequest|ResourceRoute $request, ...$arguments) use ($handler, $count): JSONResponse {
+					if ($request instanceof ResourceRoute) {
+						$arguments = array_merge([$request->api, $request->resource, $request->uuid], $arguments);
+					}
+
 					$this->handled[] = [$handler, array_slice($arguments, 0, $count)];
 					return new JSONResponse(data: ['by' => $handler]);
 				}
@@ -414,8 +419,8 @@ final class BrcControllerTest extends TestCase {
 		}
 
 		$this->resourcesOf($zgw)->method('create')->willReturnCallback(
-			function (IRequest $request, ...$arguments): JSONResponse {
-				$this->handled[] = ['create', array_slice($arguments, 0, 2)];
+			function (ResourceRoute $route, ...$arguments): JSONResponse {
+				$this->handled[] = ['create', [$route->api, $route->resource]];
 				return $this->created;
 			}
 		);

@@ -131,7 +131,7 @@ class InboundMailIntakeFilterQuarantineTest extends TestCase {
 	 * @return InboundMessage
 	 */
 	private function message(string $subject): InboundMessage {
-		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: 1, messageId: '<1@voorbeeld.nl>', subject: $subject, from: 'aanvrager@voorbeeld.nl', to: 'postbus@gemeente.nl');
+		return new InboundMessage(accountId: 7, mailbox: 'INBOX', uid: 1, fields: ['messageId' => '<1@voorbeeld.nl>', 'subject' => $subject, 'from' => 'aanvrager@voorbeeld.nl', 'to' => 'postbus@gemeente.nl']);
 	}//end message()
 
 	/**

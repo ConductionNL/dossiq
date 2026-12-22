@@ -182,11 +182,13 @@ class BounceActionFailuresTest extends TestCase {
 			accountId: 7,
 			mailbox: 'INBOX',
 			uid: 12,
-			messageId: 'm-1',
-			subject: 'Aanvraag',
-			from: 'aanvrager@voorbeeld.nl',
-			sentAt: $sentAt,
-			source: $source,
+			fields: [
+				'messageId' => 'm-1',
+				'subject' => 'Aanvraag',
+				'from' => 'aanvrager@voorbeeld.nl',
+				'sentAt' => $sentAt,
+				'source' => $source,
+			],
 		);
 	}//end message()
 }//end class

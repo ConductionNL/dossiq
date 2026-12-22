@@ -88,7 +88,7 @@ class ShippedLedgerSchemaSlugTest extends TestCase {
 		$this->register->seed(schema: '165', uuid: 'ct-vth', row: $caseType);
 
 		self::assertTrue(
-			condition: $this->shipped->stamp(set: 'vth', targetSchema: '165', targetObject: 'ct-vth', object: $caseType, version: '1.4')
+			condition: $this->shipped->stamp(row: ['set' => 'vth', 'targetSchema' => '165', 'targetObject' => 'ct-vth', 'object' => $caseType, 'version' => '1.4'])
 		);
 
 		$overview = $this->shipped->overview(targetSchema: 'caseType', objectsKey: 'case_type_schema');

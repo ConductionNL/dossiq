@@ -79,12 +79,8 @@ class ConcludedDecisionRecordTest extends TestCase {
 		$register->seed(schema: 'decision', uuid: 'rec-1', row: ['decisionRef' => 'dec-1', 'case' => 'case-9', 'besluitRef' => 'bes-2']);
 
 		[$caseId, $besluitId, $record] = $this->records->resolveCaseAndDecision(
-			objectService: $register,
-			register: 'dossiq',
-			schema: 'decision',
-			decisionId: 'dec-1',
-			subjectId: 'subject-1',
-			externalRef: 'ext-1'
+			store: [$register, 'dossiq', 'decision'],
+			refs: ['decisionId' => 'dec-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1']
 		);
 
 		self::assertSame('case-9', $caseId);
@@ -102,11 +98,11 @@ class ConcludedDecisionRecordTest extends TestCase {
 
 		self::assertSame(
 			['ext-1', '', null],
-			$this->records->resolveCaseAndDecision(objectService: $register, register: 'dossiq', schema: 'decision', decisionId: 'dec-1', subjectId: 'subject-1', externalRef: 'ext-1')
+			$this->records->resolveCaseAndDecision(store: [$register, 'dossiq', 'decision'], refs: ['decisionId' => 'dec-1', 'subjectId' => 'subject-1', 'externalRef' => 'ext-1'])
 		);
 		self::assertSame(
 			['subject-1', '', null],
-			$this->records->resolveCaseAndDecision(objectService: $register, register: '', schema: '', decisionId: 'dec-1', subjectId: 'subject-1', externalRef: '')
+			$this->records->resolveCaseAndDecision(store: [$register, '', ''], refs: ['decisionId' => 'dec-1', 'subjectId' => 'subject-1', 'externalRef' => ''])
 		);
 	}//end testWithoutARecordTheReferenceIsTheCase()
 

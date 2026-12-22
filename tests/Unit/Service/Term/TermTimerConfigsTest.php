@@ -78,6 +78,28 @@ class TermTimerConfigsTest extends TestCase {
 	}//end testABeslistermijnSpansItsCurrentDeadline()
 
 	/**
+	 * A term ending 2026-10-29 that started 2026-10-01 at 14:00 breaches only on 2026-10-30, the day after its last day.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-a-term-is-late-only-from-the-day-after-its-last-day-everywhere-req-ote-05
+	 *
+	 * @return void
+	 */
+	public function testTheTimerDoesNotMarkATermExceededOnItsLastDay(): void {
+		$config = $this->configs()->beslistermijn(
+			instance: ['id' => 'ti-2', 'case' => 'Z/2026/2', 'endDateCurrent' => '2026-10-29'],
+			definitie: ['standardDurationDays' => 42],
+			instanceId: 'ti-2',
+			start: new DateTimeImmutable(datetime: '2026-10-01T14:00:00+00:00')
+		);
+
+		$anchor = $config['anchorEventAt'];
+		$this->assertSame(expected: '2026-10-02 00:00:00', actual: $anchor->format('Y-m-d H:i:s'));
+		$this->assertSame(expected: ['value' => 28, 'unit' => 'calendarDays'], actual: $config['sla']);
+		$breach = $anchor->modify('+'.$config['sla']['value'].' days');
+		$this->assertSame(expected: '2026-10-30 00:00:00', actual: $breach->format('Y-m-d H:i:s'));
+	}//end testTheTimerDoesNotMarkATermExceededOnItsLastDay()
+
+	/**
 	 * A hersteltermijn is advisory, counts calendar days and chases on its offsets.
 	 *
 	 * @return void

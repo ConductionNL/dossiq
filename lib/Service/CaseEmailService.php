@@ -226,11 +226,13 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		// only, because Mail builds its own headers.
 		$delivery = $this->sending->outbound->send(
 			sender: $send->sender,
-			to: $send->recipient,
-			subject: $send->subject,
-			body: $send->body,
-			unsubscribe: $send->decision['unsubscribe'],
-			attachments: $send->attachments,
+			mail: [
+				'to' => $send->recipient,
+				'subject' => $send->subject,
+				'body' => $send->body,
+				'unsubscribe' => $send->decision['unsubscribe'],
+				'attachments' => $send->attachments,
+			],
 		);
 
 		$send->state = $delivery['state'];
@@ -539,36 +541,48 @@ class CaseEmailService implements CaseEmailServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	private function substituteVariables(string $template, array $data, string $escaping): string {
+		$values = $this->scalarValues(data: $data, escaping: $escaping);
 		return preg_replace_callback(
 			'/\{\{(\w+)\}\}/',
-			fn (array $matches): string => $this->resolveVariable(match: $matches, data: $data, escaping: $escaping),
+			fn (array $matches): string => $this->resolveVariable(match: $matches, values: $values),
 			$template,
 		) ?? $template;
 	}//end substituteVariables()
 
 	/**
+	 * The scalar values of the data as text, HTML-escaped when asked; other values stay unresolved.
+	 *
+	 * @param array<string, mixed> $data     Available data for resolution
+	 * @param string               $escaping One of self::ESCAPE_HTML or self::ESCAPE_NONE
+	 *
+	 * @return array<string, string> The text per variable name
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function scalarValues(array $data, string $escaping): array {
+		$values = [];
+		foreach (array_filter($data, 'is_scalar') as $key => $value) {
+			$values[$key] = (string)$value;
+			if ($escaping === self::ESCAPE_HTML) {
+				$values[$key] = htmlspecialchars($values[$key], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+			}
+		}
+
+		return $values;
+	}//end scalarValues()
+
+	/**
 	 * The replacement for one {{variable}} match; unresolved variables stay as written.
 	 *
-	 * @param array<int, string> $match The regex match
-	 * @param array<string, mixed> $data Available data for resolution
-	 * @param string $escaping One of self::ESCAPE_HTML or self::ESCAPE_NONE
+	 * @param array<int, string>    $match  The regex match
+	 * @param array<string, string> $values The text per resolvable variable name
 	 *
 	 * @return string The replacement
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
-	private function resolveVariable(array $match, array $data, string $escaping): string {
-		$key = $match[1];
-		if (isset($data[$key]) === false || is_scalar($data[$key]) === false) {
-			return $match[0];
-		}
-
-		$value = (string)$data[$key];
-		if ($escaping === self::ESCAPE_HTML) {
-			return htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-		}
-
-		return $value;
+	private function resolveVariable(array $match, array $values): string {
+		return ($values[$match[1]] ?? $match[0]);
 	}//end resolveVariable()
 
 	/**
