@@ -204,9 +204,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			caseId: $share['caseId'],
 			userId: $share['createdBy'],
 			capabilities: $capabilities,
-			expiresAt: $share['expiresAt'],
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
+			terms: ['expiresAt' => $share['expiresAt'], 'password' => $share['password'], 'label' => $this->linkLabel(share: $share)]
 		);
 	}//end mintCaseLink()
 
@@ -284,9 +282,11 @@ class CaseSharingService implements CaseSharingServiceInterface {
 			caseId: $share['caseId'],
 			fileId: $fileId,
 			userId: $share['createdBy'],
-			expiresAt: ($share['link']['expiresAt'] ?? $share['expiresAt']),
-			password: $share['password'],
-			label: $this->linkLabel(share: $share)
+			terms: [
+				'expiresAt' => ($share['link']['expiresAt'] ?? $share['expiresAt']),
+				'password'  => $share['password'],
+				'label'     => $this->linkLabel(share: $share),
+			]
 		);
 	}//end mintDocumentLink()
 
