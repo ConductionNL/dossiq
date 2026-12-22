@@ -130,6 +130,26 @@ class DecisionMovesTest extends TestCase {
 	}//end testInvalidTransitionsRejected()
 
 	/**
+	 * A refused move names the states the declared lifecycle allows; a permitted move passes silently.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#scenario-invalid-state-transition-is-rejected
+	 */
+	public function testARefusedMoveNamesTheAllowedNextStates(): void {
+		$this->status = 'draft';
+		$this->service->requireMove('b-1', 'approved-mandate');
+
+		try {
+			$this->service->requireMove('b-1', 'signed');
+			$this->fail('draft to signed must be refused');
+		} catch (\OCA\Dossiq\Exception\InvalidTransitionException $refusal) {
+			$this->assertSame('invalid_transition', $refusal->getMessage());
+			$this->assertSame($this->service->allowedNext('b-1'), $refusal->allowedNext());
+		}
+	}//end testARefusedMoveNamesTheAllowedNextStates()
+
+	/**
 	 * The answer is the register's: an unknown beschikking may not move at all.
 	 *
 	 * @return void

@@ -152,9 +152,9 @@ class BeschikkingServiceCoverageTest extends TestCase {
 	 */
 	public function testAnApprovalTheLifecycleRefusesIsAnInvalidTransition(): void {
 		$this->repository->method('requireBeschikking')->willReturn(['id' => 'dec-1', 'currentStatus' => 'sent']);
-		$this->moves->expects($this->once())->method('allowsMove')
+		$this->moves->expects($this->once())->method('requireMove')
 			->with(decisionId: 'dec-1', nextStatus: 'approved-mandate')
-			->willReturn(false);
+			->willThrowException(new \OCA\Dossiq\Exception\InvalidTransitionException(allowedNext: ['approved']));
 		$this->repository->expects($this->never())->method('save');
 
 		$this->expectException(RuntimeException::class);
