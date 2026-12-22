@@ -680,10 +680,17 @@ The system SHALL support defining decision types for each case type.
 - THEN the decision type selection MUST only show types defined by the case type
 
 #### Scenario CT-11c: Decision type with objection period
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testACaseTypesOwnTermLengthReplacesTheSixWeeks (phpunit)
 
-- GIVEN a decision type "Vergunningsbesluit" with `objectionPeriod = "P42D"`
-- WHEN a decision of this type is recorded with `effectiveDate = "2026-03-01"`
-- THEN the system SHOULD calculate and display the objection deadline: "2026-04-12"
+The term length is read from the case type's remedy declaration (its
+`termDays`, through `RemedyClauseDeclaration::termDaysFor`); a decision type's
+own `objectionPeriod` is not read for it. Without a declared length the term is
+the Awb 6:7 six weeks. Amended 22 Dec 2026 to the shipped product.
+
+- GIVEN a case type that declares an objection term of 28 days
+- WHEN a decision on such a case is made known on 2026-03-16
+- THEN the system SHOULD calculate the objection deadline 2026-04-13
+- AND the reminder date one week earlier, 2026-04-06
 
 ---
 
