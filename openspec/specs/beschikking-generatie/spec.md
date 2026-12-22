@@ -137,10 +137,12 @@ The system SHALL enforce a formal state-machine with the sequence: `ontwerp` →
 
 - **GIVEN** a beschikking transitions from one state to another
 - **WHEN** the transition is processed
-- **THEN** a `StateMachineLog` entry SHALL be created with:
-  - `van`, `naar`, `tijdstip`, `actor`, `actorType`
-  - `trigger` (handmatig | automatisch)
-  - `bewijsMateriaal` (TSP-rapport-id, berichtId, etc.)
+- **THEN** a `stateMachineLog` entry SHALL be created for the beschikking (`decisionId`) with, under `overgang`:
+  - `van`, `to`, `moment`, `actor`, `actorType`
+  - `trigger` (manual | automatic)
+  - `evidenceMaterial` (TSP report id, message id, etc.)
+
+@e2e exclude covered by tests/Unit/Service/DecisionMovesLogTest.php::testLogWritesTheTransitionRecord and ::testLogDefaultsToTheSystemActor (phpunit)
 
 ### Requirement: Bezwaartermijn-trigger op bekendmakingsdatum (REQ-BES-006)
 
