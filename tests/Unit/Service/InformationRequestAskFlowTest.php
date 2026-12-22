@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -186,7 +187,8 @@ class InformationRequestAskFlowTest extends TestCase {
 			[array_merge($this->instanceOf(kind: TermKind::STATUTORY, end: '2026-11-01'), ['id' => 't1'])]
 		);
 		$termService->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, string $basis, string $rationale, int $daysImpact, ?DateTimeImmutable $moment = null, string $documentLink = '', string $actor = 'system', array $items = []): array {
+			function (array $event): array {
+				[$instanceId, $type, $basis, $rationale, $daysImpact, $moment, , , $items] = TermEventArgs::list(event: $event);
 				$this->calls[] = ['event', $instanceId, $type, $basis, $rationale, $daysImpact, $items, $moment];
 				return ['recorded' => $type];
 			}

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Pause;
 
 use OCA\Dossiq\Service\Pause\PauseChaseSources;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\Pause\ChaseSchedule;
@@ -133,7 +134,9 @@ class PauseChaseServiceTest extends TestCase {
 			}
 		);
 		$this->termService->method('recordEvent')->willReturnCallback(
-			function (string $instanceId, string $type, ...$rest): array {
+			function (array $event): array {
+				[$instanceId, $type] = TermEventArgs::list(event: $event);
+				$rest = array_slice(TermEventArgs::list(event: $event), 2);
 				$this->events[] = $type;
 				$this->eventCalls[] = array_merge([$instanceId, $type], array_slice($rest, 0, 3));
 				return ['deadlineInstance' => $instanceId, 'type' => $type];

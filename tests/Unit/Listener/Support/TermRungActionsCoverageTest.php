@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
@@ -104,7 +105,7 @@ class TermRungActionsCoverageTest extends TestCase {
 		$requests->expects(self::once())->method('expireIfRunOut')->with('case-1')
 			->willThrowException(new RuntimeException('store down'));
 		$this->terms->expects(self::once())->method('recordEvent')
-			->with('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0);
+			->with(TermEventArgs::starting('ti-1', 'pause-expired', 'AWB 4:5', 'Pauzetermijn verlopen zonder aanvulling', 0));
 		$this->logger->expects(self::once())->method('warning')->with(
 			'Dossiq: the aanvullingsverzoek behind an expired pause could not be marked expired',
 			['case' => 'case-1', 'instance' => 'ti-1', 'error' => 'store down']

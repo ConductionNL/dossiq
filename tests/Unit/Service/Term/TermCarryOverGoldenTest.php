@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Tests\Support\TermEventArgs;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Term\TermCarryOver;
 use OCA\Dossiq\Service\TermService;
@@ -55,7 +56,8 @@ class TermCarryOverGoldenTest extends TestCase {
 			}
 		);
 		$terms->method('recordEvent')->willReturnCallback(
-			static function (...$args) use (&$calls): ?array {
+			static function (array $event) use (&$calls): ?array {
+				$args = TermEventArgs::list(event: $event);
 				$calls[] = ['event', $args[0], $args[1], $args[2], $args[3], $args[4]];
 				return null;
 			}
