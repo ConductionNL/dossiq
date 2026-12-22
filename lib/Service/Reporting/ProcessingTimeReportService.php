@@ -46,6 +46,13 @@ use Override;
 class ProcessingTimeReportService implements ProcessingTimeReportServiceInterface {
 
 	/**
+	 * Reads multilingual titles.
+	 *
+	 * @var LanguageMapText
+	 */
+	private readonly LanguageMapText $text;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ProcessMiningDataLoader     $loader     Reads records, types and statuses.
@@ -53,7 +60,6 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 * @param CaseDateNormaliser          $dates      Reads stored dates in the tenant's zone.
 	 * @param ReportPeriod                $periods    Resolves the period preset.
 	 * @param IL10N                       $l10n       Words the labels in the reader's language.
-	 * @param LanguageMapText             $text       Reads multilingual titles.
 	 */
 	public function __construct(
 		private readonly ProcessMiningDataLoader $loader,
@@ -61,8 +67,8 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 		private readonly CaseDateNormaliser $dates,
 		private readonly ReportPeriod $periods,
 		private readonly IL10N $l10n,
-		private readonly LanguageMapText $text = new LanguageMapText(),
 	) {
+		$this->text = new LanguageMapText();
 	}//end __construct()
 
 	/**

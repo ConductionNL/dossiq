@@ -20,6 +20,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Email\CaseMailOptOut;
 use OCA\Dossiq\Service\Email\OutboundCaseMail;
 use OCA\Dossiq\Service\Term\TermNoticeLedger;
+use OCA\Dossiq\Service\Term\TermNotice;
 use OCA\Dossiq\Service\Term\TermNoticeSender;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -103,14 +104,16 @@ class TermNoticeSenderGoldenTest extends TestCase {
 	 */
 	private function sendWith(TermNoticeSender $sender, string $dedupeKey = ''): array {
 		return $sender->send(
-			template: 'herinnering',
-			instanceId: 'inst-1',
-			recipient: ' Anna@Example.ORG ',
-			caseRef: 'case-1',
-			subject: 'Herinnering',
-			body: "Regel 1\n<b>",
-			dedupeKey: $dedupeKey,
-			case: ['id' => 'case-1'],
+			notice: new TermNotice(
+				template: 'herinnering',
+				instanceId: 'inst-1',
+				recipient: ' Anna@Example.ORG ',
+				caseRef: 'case-1',
+				subject: 'Herinnering',
+				body: "Regel 1\n<b>",
+				dedupeKey: $dedupeKey,
+				case: ['id' => 'case-1'],
+			)
 		);
 	}//end sendWith()
 
@@ -166,7 +169,7 @@ class TermNoticeSenderGoldenTest extends TestCase {
 	}//end testACallerKeyNamesTheNotice()
 
 	public function testANonMailAddressIsRefusedAndLoggedWithoutAClaim(): void {
-		$refusal = $this->refusal(fn () => $this->sender()->send('beschikking', 'i', 'geen adres', 'c', 's', 'b'));
+		$refusal = $this->refusal(fn () => $this->sender()->send(new TermNotice('beschikking', 'i', 'geen adres', 'c', 's', 'b')));
 
 		self::assertSame(['no-email-address', 'This notice has no e-mail address to go to, so it was not sent.'], $refusal);
 		self::assertSame(
