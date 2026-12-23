@@ -7124,7 +7124,8 @@
                             "reasonCode": "no-channel",
                             "reason": "The notice was not sent.",
                             "channelsTried": 0
-                        }
+                        },
+                        "visibility": "internal"
                     }
                 }
             ]
@@ -7365,7 +7366,8 @@
                             "reasonCode": "transport-failed",
                             "reason": "all transports refused",
                             "channelsTried": 2
-                        }
+                        },
+                        "visibility": "internal"
                     }
                 }
             ]
@@ -7606,7 +7608,8 @@
                             "reasonCode": "other",
                             "reason": "The notice was not sent.",
                             "channelsTried": 0
-                        }
+                        },
+                        "visibility": "internal"
                     }
                 }
             ]

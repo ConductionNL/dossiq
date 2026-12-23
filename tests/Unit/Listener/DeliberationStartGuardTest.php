@@ -28,6 +28,7 @@ use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\InternalWriteMarker;
@@ -201,8 +202,8 @@ class DeliberationStartGuardTest extends TestCase {
 		$recorded = [];
 		$trail = $this->createMock(originalClassName: RecordEntryTrail::class);
 		$trail->method('recordRefusal')->willReturnCallback(
-			static function (string $register, string $schema, string $objectUuid, string $event) use (&$recorded): bool {
-				$recorded[] = [$register, $schema, $objectUuid, $event];
+			static function (RecordEntryCommand $command) use (&$recorded): bool {
+				$recorded[] = [$command->register, $command->schema, $command->objectUuid, $command->event];
 				return true;
 			}
 		);
