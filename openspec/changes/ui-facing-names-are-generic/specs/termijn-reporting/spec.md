@@ -6,6 +6,8 @@ The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annu
 
 #### Scenario: Quarterly KPI report per zaaktype
 
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and ::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and ::testCsvExportShape (phpunit)
+
 - **GIVEN** an afdelingshoofd requests the kwartaalrapport for a period
 - **WHEN** the report is generated
 - **THEN** the response SHALL include, per zaaktype, totaal-zaken, percentage-binnen-termijn, gemiddelde-doorlooptijd, aantal-verlengingen, aantal-overschrijdingen, aantal-ingebrekestellingen, and totaal-dwangsom-uitgekeerd
