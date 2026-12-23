@@ -120,6 +120,7 @@ class BrkControllerTest extends TestCase {
 
 		$response = $this->controller->parcel();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'kadastraleGemeenteCode, sectie and perceelnummer are required'], $response->getData(), 'the refusal names the missing parameters');
 	}//end testParcelReturns400WhenParamsMissing()
 
 	/**

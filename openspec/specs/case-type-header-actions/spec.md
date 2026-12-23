@@ -18,6 +18,7 @@ A case type SHALL be able to declare, in its own configuration, which of the cas
 - **AND** the other header actions SHALL stay under More
 
 #### Scenario: Nothing declared keeps the default row
+@e2e exclude a manifest declaration read; covered by tests/vitest/caseTypeHeaderActions.spec.js ("keeps the page's own row for a case type that declares nothing") (vitest)
 
 - **GIVEN** a case type that declares no `headerActions`
 - **WHEN** the reader opens a case of that type
@@ -88,6 +89,7 @@ the unit suite, because OpenRegister never offers such a move and the button nev
 - **AND** their targets SHALL be those of Aanvulling vragen, Weigeren and Inschrijving bevestigen
 
 #### Scenario: An action no edge reaches fails the suite
+@e2e exclude covered by tests/Unit/Settings/TransitionActionsAreFlowEdgesTest.php::testEveryTransitionActionIsAnEdgeOfItsFlow (phpunit)
 
 - **GIVEN** a shipped case type whose transition action moves to a status no edge of its flow reaches
 - **WHEN** the unit suite runs

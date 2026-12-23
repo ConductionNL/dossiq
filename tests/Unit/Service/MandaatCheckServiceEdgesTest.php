@@ -212,6 +212,37 @@ class MandaatCheckServiceEdgesTest extends TestCase {
 	}//end testAFailingRoleLookupFailsClosedAndLogs()
 
 	/**
+	 * A role lookup that throws denies the mandate check itself.
+	 *
+	 * The resolver answering no role is only half of failing closed: the one
+	 * caller must read that as "not competent", not as a reason to look further.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#a-transient-backend-error-denies-the-role-gated-action
+	 */
+	public function testAFailingRoleLookupDeniesTheMandateCheck(): void {
+		$objects = new MandaatEdgesObjectServiceDouble(['mandate' => [['id' => 'm-1', 'mandateeRole' => 'rol-a']]]);
+		$objects->failingSchemas = ['roleAssignment'];
+		$this->logger->expects($this->once())->method('error')->with(
+			'MandaatCheckService.resolveUserRole lookup failed (fail-closed)',
+			['userId' => 'pieter', 'error' => 'register offline']
+		);
+
+		$verdict = $this->service($objects, self::fullConfig())->isAuthorized(
+			userId: 'pieter',
+			decisionType: 'besluit',
+			caseId: 'case-1',
+			caseProperties: [],
+			decisionDate: new DateTimeImmutable('2026-12-01')
+		);
+
+		$this->assertFalse($verdict['authorized']);
+		$this->assertSame(MandaatCheckService::REDEN_NIET_BEVOEGD, $verdict['reason']);
+		$this->assertArrayNotHasKey('mandaatId', $verdict);
+	}//end testAFailingRoleLookupDeniesTheMandateCheck()
+
+	/**
 	 * A user without an active role on today's date has no applicable mandates.
 	 *
 	 * @return void

@@ -21,6 +21,7 @@ The set SHALL hold an active substitution in which Pieter covers for Esra Demir 
 the install day to after it.
 
 #### Scenario: Aan mij toegewezen
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtDashboardDataTest.php::testPieterCoversForAColleague (phpunit)
 
 - **GIVEN** the set installed today
 - **THEN** "Including work you cover" adds Esra's open cases to Pieter's list

@@ -120,6 +120,7 @@ The method MUST return the list of unresolved variable names so the frontend can
 - **AND** the `version: 1` object MUST still exist with unchanged content
 
 #### Scenario: Default Dutch templates are seeded per case type
+@e2e exclude covered by tests/Unit/Settings/EmailTemplateFragmentTest.php::testSeedObjectsAreWellFormed (phpunit)
 
 - **GIVEN** a newly created case type with no custom templates
 - **WHEN** the admin views the templates tab
@@ -548,6 +549,7 @@ task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-cas
 When dossiq's New case dialog, opened from a mail through OpenRegister's Mail panel, creates a case, dossiq SHALL file that mail on the new case before it hands the case back to the panel: the message as an `.eml` file named after its subject, and every attachment under its own file name. The files SHALL be stored through OpenRegister's file upload for the case object, so they are the case's documents. Dossiq SHALL read the mail through Nextcloud Mail's own API as the signed-in user.
 
 #### Scenario: The mail and its attachment land on the new case
+@e2e exclude covered by tests/vitest/mailCreateDialogFiling.spec.js ('uploads the .eml and every attachment in one call', 'files the mail on it') (vitest)
 - **GIVEN** a mail in Nextcloud Mail with subject "Aanvraag kapvergunning" and one attachment `situatie.pdf`
 - **WHEN** the person presses "+ New case from this mail" in OpenRegister's panel and saves dossiq's dialog
 - **THEN** the case MUST be created
@@ -555,11 +557,13 @@ When dossiq's New case dialog, opened from a mail through OpenRegister's Mail pa
 - **AND** the panel MUST connect the mail to the case as before
 
 #### Scenario: A mail without subject
+@e2e exclude needs a mail server; covered by tests/vitest/mailCreateDialogFiling.spec.js ('is mail-<id>.eml without subject') (vitest)
 - **GIVEN** a mail without subject
 - **WHEN** a case is created from it
 - **THEN** the mail MUST be filed as `mail-<id>.eml`
 
 #### Scenario: Filing fails
+@e2e exclude covered by tests/vitest/mailCreateDialogFiling.spec.js ('keeps the case and warns when filing fails') (vitest)
 - **GIVEN** the mail cannot be read or the upload is refused
 - **WHEN** the case is created from the mail
 - **THEN** the case MUST stay created and be handed to the panel

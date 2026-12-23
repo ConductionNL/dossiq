@@ -18,6 +18,7 @@ removed rather than carried forward "in case it's needed later."
 **Feature tier**: internal / build-quality (not user-facing)
 
 #### Scenario: `leaflet.markercluster` has no consumer
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testMarkerClusterHasNoConsumerAndIsNoDirectDependency (phpunit)
 
 - **GIVEN** `package.json` lists `leaflet.markercluster` as a dependency
 - **WHEN** `src/` is searched for any import of `leaflet.markercluster` or use of

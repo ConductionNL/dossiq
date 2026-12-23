@@ -99,6 +99,7 @@ link off without revoking it, and switching it back on SHALL restore it.
 - **AND** dossiq SHALL report the refusal rather than reporting a revoke that did not happen
 
 #### Scenario: A share over a case the caller cannot open is refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareActingUserTest.php::testShareRefusesACallerWhoForgesAnAuthorisedOwner (phpunit)
 
 - **GIVEN** a user who is not assigned to the case
 - **WHEN** they ask for a share on it
@@ -116,6 +117,7 @@ a file link SHALL receive that file and nothing else of the case. Revoking the
 share SHALL revoke every file link it minted.
 
 #### Scenario: One report leaves the dossier, the dossier does not
+@e2e exclude covered by tests/Unit/Service/Sharing/CaseAccessLinkServiceTest.php::testSharedDocumentsMintFileLinks (phpunit)
 
 - **GIVEN** a case carrying four documents
 - **WHEN** the handler shares one of them
@@ -174,6 +176,7 @@ ever minted the token they read, so the surface could never be entered.
 - **THEN** only the comment written by that link SHALL be recorded
 
 #### Scenario: The token page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheConsultationTokenPageIsGone (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** `ConsultationPublicController`, `ExternalConsultationResponsePage.vue` and `/api/public/consultations/{token}` are looked for
@@ -225,6 +228,7 @@ otherwise. A share is revocable by the colleague who created it while it is acti
 answer OpenRegister's refusal as 409 with an error notice.
 
 #### Scenario: Revoke refused
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testARefusedRevokeAnswersWithANotice (phpunit)
 
 - **GIVEN** a share created by Pieter
 - **WHEN** Anouk revokes it
@@ -232,6 +236,7 @@ answer OpenRegister's refusal as 409 with an error notice.
   wie hem maakte."
 
 #### Scenario: A share of another case
+@e2e exclude covered by tests/Unit/Controller/CaseShareControllerTest.php::testAShareOfAnotherCaseIsNotRevoked (phpunit)
 
 - **WHEN** a handler of case A names the id of a share of case B
 - **THEN** the answer is 403 and nothing is revoked

@@ -46,6 +46,7 @@ Every PHP service class in lib/Service/ SHALL have a corresponding PHPUnit test 
 - **THEN** it SHALL verify ZTC business rule validation for catalogi resources including concept protection
 
 #### Scenario: NotificatieService tests
+@e2e exclude covered by tests/Unit/Service/NotificatieServiceEdgesTest.php::testAFailingDeliveryRequestIsLogged and ::testObjectRowsAndFallbackIdsAreDeliveredWithTheWholeNotification (phpunit)
 - **WHEN** NotificatieServiceTest is executed
 - **THEN** it SHALL verify publish() logs warnings on delivery failure and constructs correct notification payloads
 

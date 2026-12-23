@@ -148,6 +148,7 @@ Participatiewet bijstandontvangers are obligated to participate in re-integratie
 The implementation chain MUST load three realistic Participatiewet seed cases (OpenRegister-backed) so testers can explore the zaaktype.
 
 #### Scenario: Three representative Participatiewet cases are seeded
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinSeedCasesTest.php::testThreeRepresentativeParticipatiewetCasesAreSeeded (phpunit)
 - **GIVEN** the Participatiewet register patch is applied with seed data
 - **WHEN** a tester lists Participatiewet cases
 - **THEN** a young-single-parent case with wage-subsidy re-integration (`zaak-2026-pw-01278`, alleenstaand-met-kinderen, vermogen under threshold, `rechtOpBijstand = true`, werkfit-maken, status `re-integratie-loopt`, werk-en-inkomentteam-oost, AVG financieel + gezinssituatie, 10-jaar bewaartermijn) is present
@@ -214,6 +215,7 @@ or the view when no case carries it or the lookup fails.
 - **THEN** the case page of `case-9` SHALL open
 
 #### Scenario: The old list address opens the view
+@e2e exclude a router redirect; covered by tests/vitest/reIntegrationAddresses.spec.js ('opens the re-integration view for the old list') (vitest)
 - **WHEN** a user opens `/settings/re-integratietrajecten`
 - **THEN** the Cases list SHALL open on the view `re-integration-pathways`
 

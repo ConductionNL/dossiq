@@ -461,6 +461,7 @@ end date among its term instances that are `lopend`, `verlengd`, `paused` or
 now. Only when the case has none SHALL it read the case's `deadline`.
 
 #### Scenario: A paused term keeps its case in the queue
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testComputeQueueReadsAPausedTerm (phpunit)
 
 - **GIVEN** a case whose only statutory term is `paused`, ending in 4 working days
 - **WHEN** the work queue is computed
@@ -474,6 +475,7 @@ local today and the deadline's day, overdue only when that is below zero. No
 component SHALL subtract dates for this itself.
 
 #### Scenario: Every surface agrees on the last day
+@e2e exclude covered by tests/vitest/lastDayAgreesEverywhere.spec.js (the countdown helper, case helpers, case list, dashboard and terms panel; the Woo panel no longer counts days itself) (vitest)
 
 - **GIVEN** a deadline of today
 - **WHEN** the case list, the case helpers, the terms panel, the dashboard and the Woo panel ask for days left

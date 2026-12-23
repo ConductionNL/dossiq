@@ -94,6 +94,7 @@ reason. A bounce SHALL NOT create a case and SHALL NOT reject the message
 back to its sender.
 
 #### Scenario: a misdirected aanvraag is sent on, per Awb 2:3
+@e2e exclude covered by tests/Unit/Service/Email/BounceActionTest.php::testAMisdirectedAanvraagIsSentOnAndRecorded and ::testABounceCreatesNoCase (phpunit)
 
 - **GIVEN** a message for another administrative body
 - **WHEN** a handler bounces it to that body's address
@@ -102,6 +103,7 @@ back to its sender.
 - **AND** no case SHALL exist for it
 
 #### Scenario: a bounce is not a rejection
+@e2e exclude covered by tests/Unit/Service/Email/BounceActionTest.php::testABounceIsNotARejection (phpunit)
 
 - **GIVEN** a bounced message
 - **WHEN** the sender's mailbox is read
@@ -350,6 +352,7 @@ Mail account (decision 147, change
 - **AND** the message SHALL stay queued and visible on the case
 
 #### Scenario: a term notice keeps its unsubscribe headers
+@e2e exclude covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php::testADueReminderIsMailedOnceWithTheUnsubscribeLink (phpunit)
 
 - **GIVEN** a term notice or other service mail
 - **WHEN** dossiq sends it
@@ -357,6 +360,7 @@ Mail account (decision 147, change
 - **AND** it SHALL carry the RFC 8058 `List-Unsubscribe` and `List-Unsubscribe-Post` headers
 
 #### Scenario: the transport of a kind is configuration
+@e2e exclude covered by tests/Unit/Service/Email/OutboundThroughMailAccountTest.php::testAKindConfiguredToTheMailerLeavesThroughIt (phpunit)
 
 - **GIVEN** `mail_transport_by_kind` sets `case-mail` to `imailer`
 - **WHEN** a handler sends a case mail

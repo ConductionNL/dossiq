@@ -79,14 +79,18 @@ The administrator also sees the latest conflicts in integriq's settings.
 ## Publishing a case to a repository
 
 A case that starts in dossiq can also be published to GitHub as a new issue.
-After that it syncs like any other issue. This is being built (integriq change
-`case-publish-to-github`); this page will describe the steps once it is
-available.
+After that it syncs like any other issue. Select the cases on the **Cases**
+page and choose **More → Publish to GitHub**. A content guard reads each case
+first: a case with personal or client data, or a secret, waits for a reviewer
+instead of going out. The steps are in the admin guide
+[Connecting to GitHub](../user-guide/admin/04-connect-github.md#steps).
 
 ## Setting it up
 
 An administrator sets up the sync in integriq. Dossiq needs no settings of its
-own.
+own. The admin guide [Connecting to GitHub](../user-guide/admin/04-connect-github.md)
+walks through it with screenshots, and adds how to migrate and what to weigh
+first. In short:
 
 1. **Create a GitHub App and connect it to integriq.** The sync signs in to
    GitHub as a GitHub App, never with a personal token. Every click in GitHub,

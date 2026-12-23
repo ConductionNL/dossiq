@@ -92,6 +92,7 @@ through the decision-making leaf (decision-making-surface).
 - **THEN** the detail page SHALL load (the grouping did not touch `pages[]`)
 
 #### Scenario: The committee pages are gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheCommitteePagesAreGone (phpunit)
 
 - **GIVEN** the dossiq manifest
 - **THEN** no `/settings/bezwaar-committees` or `/settings/bezwaar-committees/:id` page exists

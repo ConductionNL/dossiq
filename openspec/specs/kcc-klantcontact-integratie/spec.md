@@ -357,6 +357,7 @@ drops, the count is wrong on every page in the fleet that reads it, and the
 fix belongs to OpenRegister rather than to this panel.
 
 #### Scenario: A contact with more documents than the cap shows the cap
+@e2e exclude a declaration read, no screen of its own; covered by tests/vitest/contactDocuments.spec.js ('caps the list so a partial read says so', 'scopes the list to this contact alone') (vitest)
 
 - **GIVEN** a documents panel on a contact page
 - **WHEN** its declaration is read

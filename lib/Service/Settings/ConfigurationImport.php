@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Settings;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\OpenRegisterAppImport;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -168,11 +169,9 @@ class ConfigurationImport {
 		$configVersion = ($configData['info']['version'] ?? '0.0.0');
 
 		try {
-			$importResult = $configurationService->importFromApp(
-				appId: AppIdentity::APP_ID,
-				data: $configData,
-				version: $configVersion,
-				force: $import['force'],
+			$importResult = (new OpenRegisterAppImport())->run(
+				importer: $configurationService,
+				import: ['appId' => AppIdentity::APP_ID, 'data' => $configData, 'version' => $configVersion, 'force' => $import['force']]
 			);
 
 			return $this->reconciledAnswer(importResult: $importResult, configVersion: $configVersion);

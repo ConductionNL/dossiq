@@ -18,6 +18,7 @@ A file that lands in a case's folder, by any route (the Files tab, the Files app
 - **AND** a `zaakinformatieobject` SHALL join it to the case with `registratiedatum` the moment of the drop
 
 #### Scenario: A second write refreshes, never duplicates
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testASecondWriteRefreshesTheRecordAndCreatesNothing (phpunit)
 @e2e tests/e2e/case-documents-on-the-case.spec.ts
 
 - **GIVEN** a file in the case folder that already has a record
@@ -98,6 +99,7 @@ An `informatieobject` created through the DRC API with `inhoud` before any `zaak
 - **THEN** the file SHALL still be in case A's folder
 
 #### Scenario: A join to a case without a folder is refused
+@e2e exclude covered by tests/Unit/Controller/ZrcWritePathTest.php::testAJoinIsRefusedForACaseWithoutAFolder (phpunit)
 
 - **GIVEN** a case object whose folder cannot be resolved
 - **WHEN** a `zaakinformatieobject` joins a document to it

@@ -600,12 +600,14 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 - `load()` — admin-only. SHALL force a fresh re-import of the dossiq register from `dossiq_register.json` via `SettingsService::loadConfiguration(force: true)` and return the raw result envelope from that service.
 
 #### Scenario: index reports admin status correctly
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testAnAdminGetsTheFullSettings (phpunit)
 - **GIVEN** a logged-in user `alice` who is a member of the `admin` group
 - **WHEN** `GET /apps/dossiq/api/settings` (index) is invoked
 - **THEN** the response SHALL contain `"isAdmin": true`
 - **AND** SHALL contain `"openRegisters": true` if the `openregister` app is installed
 
 #### Scenario: index works for non-admins
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerReadTest.php::testANonAdminGetsThePublicSettingsAndTheHint (phpunit)
 - **GIVEN** a logged-in user `bob` who is NOT in the `admin` group
 - **WHEN** `index()` is invoked
 - **THEN** the response SHALL contain `"isAdmin": false`
@@ -883,6 +885,7 @@ SHALL show each with present or missing, read live. `composer.json`,
 declaration, proven by a unit test.
 
 #### Scenario: A missing extension is named
+@e2e exclude covered by tests/Unit/PrerequisitesTest.php::testAMissingExtensionIsNamed (phpunit)
 
 - **GIVEN** `ext-zip` is absent
 - **WHEN** the admin opens the dossiq settings section
@@ -896,6 +899,7 @@ declaration, proven by a unit test.
 - **THEN** humaniq SHALL be listed as optional, missing, with what it unlocks
 
 #### Scenario: The four sources agree
+@e2e exclude covered by tests/Unit/PrerequisitesTest.php::testComposerAgrees, ::testInfoXmlAgrees and ::testTheReadmeTableAgrees (phpunit)
 
 - **GIVEN** the declaration
 - **WHEN** `composer.json`, `info.xml` and the README table are parsed
@@ -1082,6 +1086,7 @@ step SHALL run again on the next repair until none is left.
 **Feature tier**: MVP
 
 #### Scenario: A fresh install has no old schema
+@e2e exclude covered by tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testAFreshInstallShipsNoIntegrationSchema (phpunit)
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
@@ -1089,6 +1094,7 @@ step SHALL run again on the next repair until none is left.
 - **AND** no config key for one SHALL be set
 
 #### Scenario: An upgrade deletes the leftover rows
+@e2e exclude covered by tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testEveryRowGoesAndTheKeyIsDropped and tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php::testARowThatStaysKeepsTheStepOpen (phpunit)
 
 - **GIVEN** an instance upgraded from a version that held the old connection-status rows
 - **WHEN** the repair step runs
@@ -1545,6 +1551,7 @@ case number the administrator gives. Only an administrator SHALL read or change 
 - **THEN** the subject and text show 2026-0110 where `{reference}` stands
 
 #### Scenario: a non-administrator
+@e2e exclude covered by tests/Unit/Controller/ResidentNoticeTextsControllerTest.php::testEveryActionIsAdminOnly (phpunit)
 
 - **WHEN** a user who is not an administrator asks for the texts
 - **THEN** the request is refused

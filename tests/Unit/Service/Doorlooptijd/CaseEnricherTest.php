@@ -110,6 +110,22 @@ class CaseEnricherTest extends TestCase {
 	}//end testDaysRemainingFollowTheCaseTypeTerm()
 
 	/**
+	 * A lead time of 56 days from a case starting on 1 March reads 26 April.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#scenario-eight-weeks-from-the-start
+	 */
+	public function testAFiftySixDayLeadTimeFromFirstMarchReadsTwentySixthApril(): void {
+		$rows = $this->enricher()->enrichCases(
+			cases: [['id' => 'c', 'startDate' => '2026-03-01', 'caseType' => 'ct-1']],
+			caseTypes: [['id' => 'ct-1', 'processingDeadline' => 'P56D']],
+		);
+
+		$this->assertSame(expected: '2026-04-26', actual: $rows[0]['_deadline']);
+	}//end testAFiftySixDayLeadTimeFromFirstMarchReadsTwentySixthApril()
+
+	/**
 	 * A closed case reports how long it took and no days left.
 	 *
 	 * @return void

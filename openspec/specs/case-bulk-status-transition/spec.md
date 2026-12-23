@@ -182,6 +182,7 @@ The primary button SHALL rehearse the act and SHALL write nothing. The dialog SH
 A job that finished with every case changed SHALL end on a panel with the count and one row per case. A job with any other outcome SHALL keep the progress panel with its counts and retry.
 
 #### Scenario: Every case changed
+@e2e exclude covered by tests/vitest/bulkTransitionDialog.spec.js ('names every changed case once the job finished clean') (vitest)
 - GIVEN a completed job with all cases applied
 - WHEN the job finishes
 - THEN the dialog shows "2 of 2 cases changed" and a row per case

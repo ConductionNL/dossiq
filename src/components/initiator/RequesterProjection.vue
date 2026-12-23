@@ -209,17 +209,25 @@ export default {
 			this.onCaseChanged()
 		},
 
-		// The page re-reads its record on `cn:page:refresh` and on a route
-		// change, so a new copy arriving here covers both.
+		/**
+		 * The page re-reads its record on `cn:page:refresh` and on a route
+		 * change, so a new copy arriving here covers both.
+		 *
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
 		object() {
 			this.onCaseChanged()
 		},
 	},
 
+	/**
+	 * A case edited in place (the case-core form) is saved without a route
+	 * change; the page asks its widgets to read again, and so does this
+	 * when it reads the case itself.
+	 *
+	 * @spec openspec/specs/initiator-display/spec.md
+	 */
 	created() {
-		// A case edited in place (the case-core form) is saved without a route
-		// change; the page asks its widgets to read again, and so does this
-		// when it reads the case itself.
 		subscribe(PAGE_REFRESH, this.onPageRefresh)
 	},
 
@@ -259,18 +267,29 @@ export default {
 				return
 			}
 			const caseObject = this.pageCase()
-			if (caseObject === null) {
-				// The page is still reading the route's case; its copy
-				// arrives through the `object` watcher.
+			// A null case: the page is still reading the route's case; its
+			// copy arrives through the `object` watcher.
+			if (caseObject === null || !this.markChecked(caseObject)) {
 				return
 			}
+			await this.run(caseObject)
+		},
+
+		/**
+		 * Remember the case and requester about to be checked.
+		 *
+		 * @param {object} caseObject The page's case.
+		 * @return {boolean} False when that pair was already checked.
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		markChecked(caseObject) {
 			const key =
 				caseIdOf(caseObject) + '|' + String(caseObject.requester ?? '')
 			if (key === this.checkedKey) {
-				return
+				return false
 			}
 			this.checkedKey = key
-			await this.run(caseObject)
+			return true
 		},
 
 		/**
@@ -287,13 +306,23 @@ export default {
 		},
 
 		/**
+		 * The case id in the route, or '' when it carries none.
+		 *
+		 * @return {string} The id.
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		routeCaseId() {
+			return String(this.$route?.params?.id ?? '')
+		},
+
+		/**
 		 * The page's case when it is the one on the route, else null.
 		 *
 		 * @return {object|null} The case.
 		 * @spec openspec/specs/initiator-display/spec.md
 		 */
 		pageCase() {
-			const routeId = String(this.$route?.params?.id ?? '')
+			const routeId = this.routeCaseId()
 			if (!this.object || routeId === '') {
 				return null
 			}
