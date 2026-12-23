@@ -193,6 +193,7 @@ All user-facing strings MUST be wrapped in translation functions with English as
 The app MUST register an admin settings section for register/schema configuration, case type administration, and ZGW mapping management.
 
 #### Scenario 6.1: Admin settings section registration in info.xml
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testTheAdminPageIsRegisteredInItsOwnAdminSection and tests/Unit/Sections/SettingsSectionTest.php (phpunit)
 - GIVEN the `info.xml` file
 - WHEN Nextcloud loads admin settings
 - THEN `<admin>OCA\Dossiq\Settings\AdminSettings</admin>` MUST be registered
