@@ -168,6 +168,7 @@ The Woo request intake SHALL file a new request on the version of the Woo reques
 A rule that holds for Woo requests only SHALL hold for a case on any version of the Woo request case type: the first version by its fixed id, a later one by the shared identifier.
 
 #### Scenario: a clarification on version 2
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAClarificationIsAskedOnEveryVersionOfTheWooCaseType (phpunit)
 - **WHEN** a handler asks a clarification on a case of version 2
 - **THEN** it is asked, as on version 1, and refused on a case of another type
 
@@ -471,6 +472,7 @@ Per REQ-CDD-003: without filinq (not installed, or nobody answered the event) th
 placeholder document SHALL be filed. The decision response SHALL carry that answer.
 
 #### Scenario: No filinq, no fake letter
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testAnUnhandledEventIsFilinqMissing (phpunit)
 - **GIVEN** filinq is not installed
 - **WHEN** the handler creates the decision
 - **THEN** the decision SHALL be stored, the response SHALL carry `draft.status` `filinq-missing`, and no new document SHALL be on the case

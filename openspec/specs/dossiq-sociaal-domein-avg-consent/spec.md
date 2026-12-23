@@ -304,6 +304,7 @@ SHALL refuse, not answer "nothing exists".
 A move of a case between teams of one organisation SHALL be refused when its case or its case type cannot be read. The refusal SHALL have the rule `consent-unchecked` and the sentence "De toestemming kon niet worden gecontroleerd, dus de zaak is niet overgedragen" (en "Consent could not be checked, so the case was not handed on."), as board DqHandOver draws it in the move dialog This covers an empty case id, and a case or case type that is not found. It also covers a read that fails, and a store, register or case or case-type schema that is not configured. A case without a case type SHALL be refused the same way, because its rule cannot be checked.
 
 #### Scenario: The case type cannot be read
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
 @e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
@@ -313,6 +314,7 @@ A move of a case between teams of one organisation SHALL be refused when its cas
 - **AND** the refusal SHALL say "Consent could not be checked, so the case was not handed on."
 
 #### Scenario: The case schema is not configured
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
 @e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
