@@ -306,6 +306,54 @@ class ProcessingTimeReportServiceTest extends TestCase {
 	}//end testACaseTypeFilterNarrowsTheTrendAndCarriesItsTargetLine()
 
 	/**
+	 * A month with no completed case has no rate (a gap in the line, never 0%), and the month that has
+	 * one carries its rate.
+	 *
+	 * @return void
+	 */
+	public function testAMonthWithNoCompletedCasesHasNoRateAndNotZero(): void {
+		$records = [['id' => 'done-in', 'caseType' => 'type-permit', 'status' => 'st-done', 'startDate' => '2026-06-01', 'endDate' => '2026-06-05']];
+		$report  = $this->service(records: $records)->getReport(period: '12m', caseType: null, view: null, threshold: 0.25);
+
+		$months = array_column($report['trend'], null, 'month');
+		self::assertNull($months['2026-05']['rate'], 'no completed case, so no data point');
+		self::assertSame(0, $months['2026-05']['total']);
+		self::assertSame(100, $months['2026-06']['rate']);
+	}//end testAMonthWithNoCompletedCasesHasNoRateAndNotZero()
+
+	/**
+	 * A case type with no completed case in the range is a row with no figures in the breakdown, and is
+	 * not in the compliance list.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypeWithNoCompletedCasesHasNoFiguresAndNoComplianceRow(): void {
+		$records = [['id' => 'done-in', 'caseType' => 'type-permit', 'status' => 'st-done', 'startDate' => '2026-06-01', 'endDate' => '2026-06-05']];
+		$report  = $this->service(records: $records)->getReport(period: '12m', caseType: null, view: null, threshold: 0.25);
+
+		self::assertSame(['type-permit'], array_column($report['sla'], 'id'), 'the other type is not in the compliance list');
+		$row = array_column($report['breakdown'], null, 'id')['type-other'];
+		self::assertNull($row['complianceRate']);
+		self::assertNull($row['avgActualDays']);
+		self::assertSame(0, $row['total']);
+	}//end testACaseTypeWithNoCompletedCasesHasNoFiguresAndNoComplianceRow()
+
+	/**
+	 * Without a completed case in the range the overall rate is not a number, and no list or chart row
+	 * is invented.
+	 *
+	 * @return void
+	 */
+	public function testNoCompletedCasesInTheRangeHasNoOverallRate(): void {
+		$report = $this->service(records: [])->getReport(period: '12m', caseType: null, view: null, threshold: 0.25);
+
+		self::assertNull($report['slaSummary']['overallRate']);
+		self::assertSame(0, $report['slaSummary']['total']);
+		self::assertSame([], $report['sla']);
+		self::assertSame([], $report['atRisk']);
+	}//end testNoCompletedCasesInTheRangeHasNoOverallRate()
+
+	/**
 	 * A filter by identifier covers every version of the type: the Woo terms
 	 * table asks for "woo-verzoek" and the open cases sit on version 2, whose
 	 * OpenRegister slug is "woo-verzoek-v2".

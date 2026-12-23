@@ -32,6 +32,7 @@ The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a pro
 - **THEN** the on-time percentage of the KPI MUST be 82 (shipped: the KPI carries the percentage only, not an "82 / 100" count)
 
 #### Scenario: No completed cases in range
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testNoCompletedCasesInTheRangeHasNoOverallRate (phpunit)
 - **WHEN** the user views the doorlooptijd dashboard
 - **AND** there are zero completed cases in the selected date range
 - **THEN** the system MUST display "No data" instead of a percentage
@@ -61,6 +62,7 @@ The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case 
 - **AND** the system MUST display "Naleving per zaaktype" as board DqLeadTime draws it: a list with one row per case type, its name and its within-SLA percentage ("Omgevingsvergunning 50 %"), not a donut chart
 
 #### Scenario: Case type with zero completed cases
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseTypeWithNoCompletedCasesHasNoFiguresAndNoComplianceRow (phpunit)
 - **WHEN** a case type has zero completed cases in the selected date range
 - **THEN** the system MUST show that case type in the table with "—" for compliance metrics
 - **AND** the system MUST NOT include it in the Naleving per zaaktype list
@@ -96,6 +98,7 @@ The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA co
 - **AND** the system MUST display a horizontal reference line at 100% for the SLA target
 
 #### Scenario: Month with no completed cases
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testAMonthWithNoCompletedCasesHasNoRateAndNotZero (phpunit)
 - **WHEN** a month in the selected range has zero completed cases
 - **THEN** the system MUST show that month with no data point (gap in the line)
 - **AND** the system MUST NOT show 0% for that month
