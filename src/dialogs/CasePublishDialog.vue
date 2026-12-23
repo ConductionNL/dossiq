@@ -106,6 +106,7 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import PublishIcon from 'vue-material-design-icons/Publish.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
+import { readAssessedRows } from '../services/assessedRows.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
@@ -119,23 +120,6 @@ const PAGE_REFRESH = 'cn:page:refresh'
  */
 function canCount(source, caseId) {
 	return Boolean(source.register) && Boolean(source.schema) && caseId !== ''
-}
-
-/**
- * The assessment rows of one case.
- *
- * @param {{register: string, schema: string, caseField?: string}} source Where the assessments live.
- * @param {string} caseId The case.
- * @return {Promise<Array<object>>} The rows.
- */
-async function readAssessedRows(source, caseId) {
-	const { data } = await axios.get(
-		generateUrl(
-			`/apps/openregister/api/objects/${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}`,
-		),
-		{ params: { [source.caseField || 'case']: caseId, _limit: 500 } },
-	)
-	return data?.results || []
 }
 
 /**
