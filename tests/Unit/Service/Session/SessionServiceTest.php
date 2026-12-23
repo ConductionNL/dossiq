@@ -441,7 +441,14 @@ class SessionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHeldSessionCannotBeWaivedAfterwards(): void {
-		$id = (string)$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$planned = $this->service->schedule(
+			caseId: self::CASE_ID,
+			sessionKey: 'hearing',
+			scheduledDate: '2026-10-20T10:00:00+00:00',
+			chairpersonId: self::CHAIR,
+			invitees: [['role' => 'applicant']]
+		);
+		$id = (string)$planned['id'];
 		$this->service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
 
 		$this->expectException(\InvalidArgumentException::class);
