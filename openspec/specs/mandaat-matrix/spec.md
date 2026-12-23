@@ -16,22 +16,24 @@ The system SHALL register six OpenRegister schemas — `MandateringsBesluit`, `M
 the dossiq register on app install or upgrade, including the relations between them.
 
 #### Scenario: All six schemas exist after install
+@e2e exclude covered by tests/Unit/Settings/MandaatMatrixSchemasDeclaredTest.php::testTheSixMandateSchemasAreDeclared and testTheReferencesBetweenTheSchemasAreDeclared (phpunit)
 
 - GIVEN a fresh dossiq install with OpenRegister available
 - WHEN the schema-registration repair step runs
 - THEN each of the six schemas SHALL be retrievable from the dossiq register with a schema UUID
-- AND the `Mandaat` schema SHALL declare a `besluitId` reference to `MandateringsBesluit`
-- AND the `Mandaat` schema SHALL declare a `gemandateerdeRol` reference to `OrganisatieRol`
-- AND the `MedewerkerRolToewijzing` schema SHALL declare a `rolId` reference to `OrganisatieRol`
+- AND the `mandate` schema SHALL declare a `mandateDecision` reference to `mandateDecision` (shipped slugs: `mandateDecision`, `mandate`, `organisatieRol`, `medewerkerRolToewijzing`, `mandateUsage`, `mandateEscalation`)
+- AND the `mandate` schema SHALL declare a `mandateeRole` reference to `organisatieRol`
+- AND the `medewerkerRolToewijzing` schema SHALL declare a `roleId` reference to `organisatieRol`
 
 #### Scenario: MandaatGebruik is declared immutable
+@e2e exclude covered by tests/Unit/Settings/MandaatMatrixSchemasDeclaredTest.php::testTheUsageLogDeclaresItsSnapshotFields (phpunit)
 
 - GIVEN the `MandaatGebruik` schema is registered
 - WHEN its schema definition is inspected
 - THEN it SHALL declare the audit-snapshot fields `roleOnMomentFromDecision` and
-  `usedTerms` as JSON
-- AND it SHALL be marked for write-once handling so that immutability can be enforced at the API
-  layer by a later chain member
+  `usedTerms` as objects
+- AND its description SHALL say it is an immutable audit log (shipped: stated in the schema
+  description; the write-once enforcement is the service's, not a schema flag)
 
 ### Requirement: Reference Seed Data Is Created Idempotently
 
