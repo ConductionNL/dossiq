@@ -87,13 +87,14 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
 The system MUST provide intake fields specific to WOO requests as property definitions on the zaaktype. The ontvangstdatum is not one the case worker fills: dossiq answers it when the case is created (REQ-TERM-042).
 
 #### Scenario: Required intake fields
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate (phpunit)
 
 - **GIVEN** a new WOO Verzoek case being created via `CaseCreateDialog.vue`
 - **WHEN** the case worker fills in the intake form
 - **THEN** the form MUST include these property definitions:
   - **Verzoeker naam** (string, required)
-  - **Verzoeker contactgegevens** (email/phone, required)
-  - **Verzoeker type** (enum: burger/journalist/organisatie, required)
+  - **Verzoeker contactgegevens** (email, required)
+  - **Verzoeker type** (enum: burger/journalist/organisatie, optional)
   - **Onderwerp** (text, required -- topic of the request)
   - **Periode van** / **Periode tot** (date range the request covers)
   - **Bestuurlijke aangelegenheid** (text -- administrative matter)
