@@ -468,6 +468,7 @@ Per REQ-CDD-003: without filinq (not installed, or nobody answered the event) th
 placeholder document SHALL be filed. The decision response SHALL carry that answer.
 
 #### Scenario: No filinq, no fake letter
+@e2e exclude covered by tests/Unit/Service/Drafts/CaseDocumentDraftsTest.php::testAnUnhandledEventIsFilinqMissing (phpunit)
 - **GIVEN** filinq is not installed
 - **WHEN** the handler creates the decision
 - **THEN** the decision SHALL be stored, the response SHALL carry `draft.status` `filinq-missing`, and no new document SHALL be on the case

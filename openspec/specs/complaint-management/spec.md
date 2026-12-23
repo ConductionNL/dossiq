@@ -230,6 +230,7 @@ and readable by the caller, holding the same value of that field. A fact the cas
 count of zero) MUST write no line, and a type that declares none MUST draw nothing above its related cases.
 
 #### Scenario: The handler reads what the complaint is about and how often its department drew complaints
+@e2e exclude covered by tests/Unit/Service/CaseRelatedFactsTest.php::testTheSubjectIsTheFieldWithItsNote and tests/Unit/Service/CaseRelatedFactsTest.php::testCountsThisYearsOtherCasesWithTheSameValue (phpunit)
 - **GIVEN** a complaint about Melding 2026-1187 against Beheer openbare ruimte, three other complaints against that
   department this year, one against Vergunningen and one against Beheer openbare ruimte last year
 - **WHEN** the handler opens the complaint
