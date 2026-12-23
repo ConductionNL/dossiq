@@ -73,6 +73,7 @@ The system SHALL track which committee members participated in each bezwaar case
 When the advice request moves from `assigned` to `in-deliberation`, the independence check MUST be able to run. When it cannot, the transition MUST be refused. That covers a store read that fails while the check resolves the contested primair besluit, and an objection or decision schema that is not configured. The refusal MUST name no conflicting member. Its reason MUST be "Onafhankelijkheid van het panel kon niet worden vastgesteld (Awb Art. 7:13 lid 3)". An `independence-check-unverifiable` entry MUST be written to the request's trail before the refusal, and the refusal MUST stand whether or not that entry is written.
 
 #### Scenario: the store fails while the check reads the contested decision
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testAStoreReadThatThrowsRefusesThePanel ('decision lookup throws' gives the unverifiable verdict with this reason) and tests/Unit/Listener/DeliberationStartGuardTest.php::testAnUnverifiablePanelDoesNotStartDeliberating (that verdict refuses the move, keeps `assigned`, trail entry without a member) (phpunit)
 - GIVEN an advice request in `assigned` with panel `["a.bakker", "p.janssen"]`
 - AND reading the contested primair besluit fails
 - WHEN the bezwaar handler moves the request to `in-deliberation`
