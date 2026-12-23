@@ -367,6 +367,8 @@ The system SHALL support configurable consultation types per case type, defining
 - **AND** the blocking consultations MUST be listed with links
 
 #### Scenario: Optional consultation can be skipped
+@e2e exclude no screen, the blocking rule; ConsultationServiceTest::testGetBlockingConsultationsReturnsOnlyMandatoryOpen, ObligationReleaseTest::testTheAdviceRequestBlocksExactlyAsItDidBefore (an optional request never blocks, so progression is allowed and no warning is raised)
+
 - **GIVEN** case `ZAAK-2026-000123` has an optional consultation "Welstandstoets" that was not created
 - **WHEN** the case worker progresses the case to the decision milestone
 - **THEN** the system MUST allow progression without the optional consultation
