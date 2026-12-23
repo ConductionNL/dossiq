@@ -32,12 +32,14 @@ requests SHALL redirect to the Cases page with that view applied, and the
 views SHALL filter as the pages did.
 
 #### Scenario: A bookmark of Assigned to me
+@e2e exclude covered by tests/vitest/retiredListAddressesKeepTheirQuery.spec.js ('/my-work still opens default:my-work with nothing else asked') and tests/vitest/defaultSavedViews.spec.js ('opens Assigned to me on the urgency order, which the Cases sort offers from the work queue') (vitest)
 - GIVEN a bookmark of /my-work
 - WHEN it is opened
 - THEN the browser lands on `/cases?savedView=default:my-work`
 - AND the Cases page lists the open cases assigned to the reader, as the page did
 
 #### Scenario: A bookmark of the data subject requests
+@e2e exclude covered by tests/vitest/retiredListAddressesKeepTheirQuery.spec.js ('/privacy/requests still opens default:data-subject-requests with nothing else asked') and tests/vitest/defaultSavedViews.spec.js ('keeps the data subject requests on the request kind') (vitest)
 - GIVEN a bookmark of /privacy/requests
 - WHEN it is opened
 - THEN the browser lands on `/cases?savedView=default:data-subject-requests`
@@ -52,6 +54,7 @@ config overrides, so nothing a user had on the page is lost.
 - THEN it shows the three counts, a chip per case type, the Team today and per-type cards and the Waiting column, and its menu entry carries the count badge
 
 #### Scenario: A bookmark of the team queue
+@e2e exclude covered by tests/vitest/retiredListAddressesKeepTheirQuery.spec.js ('/queue still opens default:team-queue with nothing else asked') and tests/vitest/defaultSavedViews.spec.js ('keeps the team queue equal to the Unclaimed chip on the reader\'s team, with its late and this-week windows') (vitest)
 - GIVEN a bookmark of /queue
 - WHEN it is opened
 - THEN the Cases page opens with the `team-queue` view, every open case nobody picked up
