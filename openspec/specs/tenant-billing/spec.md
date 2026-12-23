@@ -40,6 +40,7 @@ The system SHALL export pending billing events to Shillinq daily, grouping by te
 - **AND** the job SHALL be idempotent (only invoiceRef-NULL rows are touched, no double-invoicing)
 
 #### Scenario: Export retries then defers on failure
+@e2e exclude A same-process event between dossiq and shillinq has no browser surface; covered by tests/Unit/Service/ShillinqIntegrationServiceTest.php (testNoListenerAnsweringIsARefusalToo).
 
 - **GIVEN** the Shillinq API is unavailable
 - **WHEN** the export job runs
