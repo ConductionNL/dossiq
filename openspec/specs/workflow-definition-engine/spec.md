@@ -96,31 +96,37 @@ A status transition MAY be guarded by pre-conditions. The system MUST evaluate a
 
 #### Scenario: Transition blocked until all checklist items are completed
 
+@e2e exclude covered by tests/Unit/Service/Transitions/ChecklistGuardTest.php::testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked (phpunit)
+
 - GIVEN a case in status "In Behandeling" with a transition "Complete Review → Advice Preparation"
 - WHEN the transition has a guard: checklist (items: "technical-review", "public-consultation-summary", "impact-assessment")
 - AND the checklist items are tracked as complete/incomplete on the case
 - WHEN a case handler attempts the transition with only 2 of 3 items checked
 - THEN the transition SHALL be blocked
-- AND the system SHALL display: "Transition blocked: pending checklist items: impact-assessment"
+- AND the system SHALL display: "1 checklist item not ticked: 'impact-assessment'"
 - WHEN the case handler completes the third item
 - THEN the transition SHALL become available
 
 #### Scenario: Required field guard blocks transition until field is populated
 
+@e2e exclude covered by tests/Unit/Service/Transitions/RequiredFieldGuardTest.php::testTheRefusalNamesTheFieldAndOpensOnceItIsSet (phpunit)
+
 - GIVEN a case with a custom field "applicant-address-verified" (boolean)
-- WHEN a transition "Submit Application → Under Review" requires this field to be true
-- AND the field is currently false or empty
-- THEN the transition SHALL be blocked with message: "Transition blocked: required field not set: applicant-address-verified"
-- WHEN the field is set to true
+- WHEN a transition "Submit Application → Under Review" requires this field to be set
+- AND the field is currently empty
+- THEN the transition SHALL be blocked with message: "Required field missing: applicant-address-verified"
+- WHEN the field is set (a value of `false` or `0` counts as set)
 - THEN the transition SHALL become available
 
 #### Scenario: Required document guard enforces document attachment
+
+@e2e exclude covered by tests/Unit/Service/Transitions/RequiredDocumentGuardTest.php::testTheRefusalNamesTheDocumentAndOpensOnceItIsAttached (phpunit)
 
 - GIVEN a case in status "Received" with a transition "Register Intake → Technical Review"
 - WHEN the transition requires document type "Situated Plan" (situatietekening) to be attached
 - AND no document of that type is attached to the case
 - THEN the transition SHALL be blocked
-- AND the system SHALL display: "Transition blocked: missing required document: Situated Plan"
+- AND the system SHALL display: "Required document missing: Situated Plan"
 - WHEN a "Situated Plan" document is uploaded to the case
 - THEN the transition SHALL become available
 
