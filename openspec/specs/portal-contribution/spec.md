@@ -633,6 +633,7 @@ public label (or the status name when none is declared), the public description,
 The steps MUST come from the case type and never from the page. This is a new requirement.
 
 #### Scenario: A Woo request in assessment
+@e2e exclude covered by tests/Unit/Portal/CaseStepsTest.php::testAWooRequestInAssessmentClosesOnTheClosingStatusesPublicLabel (phpunit)
 - **GIVEN** a case of the seeded Woo type in status "Zoeken documenten"
 - **WHEN** portaliq asks `caseSteps` for it
 - **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgerond (todo), Afgerond being the closing status's public label as boards rijkshuisstijl/PtOverview, kvk/PtOverview and zuiddrecht/PtCaseTypeDisplay draw it (its status name stays Afgehandeld)
@@ -837,6 +838,7 @@ The Woo case type takes part by its configuration alone: its `extensionPeriod` i
 - **AND** `legalDecisionDate` is the date part of the case deadline
 
 #### Scenario: Another case type tells its own period
+@e2e exclude covered by tests/Unit/Service/Term/ApplicantTermNoteTest.php::testThePeriodIsToldInWords (phpunit)
 - **GIVEN** a case of a type whose `extensionPeriod` is `P42D`, extended once with the reason "Het advies is nog niet binnen."
 - **WHEN** the case is saved
 - **THEN** `termNote` reads "Wij hebben de termijn met zes weken verlengd. De reden: Het advies is nog niet binnen."
@@ -932,6 +934,7 @@ whether staff ended it or the resident withdrew it; a withdrawal sets no end
 date, so `endDate` cannot be the marker.
 
 #### Scenario: An ended case is listed as closed
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAWithdrawnWooRequestIsListedAsClosed (phpunit)
 - **GIVEN** a resident with one running case and one case on a final status
 - **WHEN** they open "My cases" in the portal
 - **THEN** the running case MUST be under Open and the ended case under Closed
@@ -1047,17 +1050,20 @@ label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat 
 The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAPageOffersTheRequestThatStartsFromNothing (phpunit)
 - **GIVEN** the citizen or client contribution
 - **WHEN** portaliq gathers its start tiles (the first page with an `action` block on the action)
 - **THEN** `startWooVerzoekAlgemeen` SHALL have the page `startWooVerzoekAlgemeen`, holding only that action
-- **AND** the overview SHALL show a tile "Woo-verzoek indienen" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
+- **AND** the overview SHALL show a tile "Informatie opvragen (Woo-verzoek)" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
 
 #### Scenario: What is about one case stays on the case page
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAnActionThatNeedsSomethingToStartFromGetsNoPage (phpunit)
 - **GIVEN** `createBezwaar`, `createKlacht` (each with `recordField`), `startWooVerzoek` (`attachTo`) and `changePermitPlate` (`rowField`)
 - **WHEN** the resident pages are declared
 - **THEN** none of them SHALL get a page of its own
 
 #### Scenario: An action a page already offers gets no second page
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAnyStartPointGetsOnePageAndAnOfferedOneNone (phpunit)
 - **GIVEN** a start point that already starts the `verzoeken` page
 - **WHEN** the resident pages are declared
 - **THEN** it SHALL get no page of its own and no tile on the overview
@@ -1225,11 +1231,13 @@ The case MUST carry `plannedDecisionDate`, the date part of the handler's
 handler planned no end date. `mijnZaken` MUST project it.
 
 #### Scenario: The handler plans an end date
+@e2e exclude covered by tests/Unit/Listener/ApplicantTermNoteListenerTest.php::testThePlannedEndDateBecomesThePlannedDecisionDate (phpunit)
 - GIVEN a case whose `plannedEndDate` is `2026-12-15T00:00:00+01:00`
 - WHEN the case is saved
 - THEN `plannedDecisionDate` is `2026-12-15`
 
 #### Scenario: No end date is planned
+@e2e exclude covered by tests/Unit/Listener/ApplicantTermNoteListenerTest.php::testNoPlannedEndDateClearsThePlannedDecisionDate (phpunit)
 - GIVEN a case without a `plannedEndDate` that carries a `plannedDecisionDate`
 - WHEN the case is saved
 - THEN `plannedDecisionDate` is cleared
@@ -1241,6 +1249,7 @@ whose entries are `{label, kind, target}` with `kind` one of `task`, `page`
 or `action`. A case type that declares none offers no button at any step.
 
 #### Scenario: A case type names the action at "In behandeling"
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtOmgevingsvergunningStatusActionsTest.php::testTheRoleKeysTheButtonAtInBehandeling (phpunit)
 - GIVEN a case type with `portalStatusActions` naming a `task` at its current status
 - WHEN the resident opens a case of that type in the portal
 - THEN the portal shows a button with that label at the current step
