@@ -38,6 +38,7 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 - **AND** the template MUST carry the case type, status types, property definitions and document types of the other zaaktype templates
 
 #### Scenario: Multiple templates can coexist
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testEachActivationCreatesItsOwnIndependentSet (phpunit)
 - **GIVEN** the template library contains "WOO Verzoek" and other zaaktype templates
 - **WHEN** an admin activates "WOO Verzoek"
 - **THEN** it MUST NOT interfere with other activated templates or manually created zaaktypes

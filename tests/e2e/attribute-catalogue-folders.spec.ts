@@ -287,6 +287,7 @@ test.describe('The attribute catalogue is in folders', () => {
 
 	// @e2e openspec/specs/property-definition-management/spec.md#attributes-by-folder
 	// @e2e property-definition-management::attributes-by-folder
+	// @e2e property-definition-management::a-caller-with-no-session-reads-nothing
 	test('the catalogue is not readable without a session', async ({
 		playwright,
 		baseURL,

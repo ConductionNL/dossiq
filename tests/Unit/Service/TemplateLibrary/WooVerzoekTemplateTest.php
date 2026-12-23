@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\TemplateLibrary;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TemplateLibraryService;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -121,4 +122,83 @@ class WooVerzoekTemplateTest extends TestCase {
 		self::assertFalse(condition: $properties['receiptDate']['isRequired']);
 		self::assertTrue(condition: $properties['receiptDate']['hideOnCreate']);
 	}//end testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate()
+	/**
+	 * Activating WOO Verzoek twice beside another template gives every activation its own case type and its own statuses.
+	 *
+	 * Nothing an earlier activation saved is written again, and the template itself is unchanged after activating it.
+	 *
+	 * @return void
+	 */
+	public function testEachActivationCreatesItsOwnIndependentSet(): void {
+		$saves = [];
+		$objects = new class ($saves) {
+			/**
+			 * @param array<int, array<string, mixed>> $saves The save log, written in place.
+			 */
+			public function __construct(private array &$saves) {
+			}
+
+			/**
+			 * @param array<string, mixed> $object  The object.
+			 * @param ObjectSaveOptions    $options Where it goes.
+			 * @param bool                 $_rbac   Unused.
+			 * @param bool                 $_multi  Unused.
+			 *
+			 * @return object The saved object.
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multi = true): object {
+				$uuid = 'uuid-' . (count($this->saves) + 1);
+				$this->saves[] = ['object' => $object, 'schema' => $options->target->schema, 'uuid' => $uuid];
+
+				return new class ($uuid) {
+					/**
+					 * @param string $uuid The uuid.
+					 */
+					public function __construct(private string $uuid) {
+					}
+
+					/**
+					 * @return string The uuid.
+					 */
+					public function getUuid(): string {
+						return $this->uuid;
+					}
+				};
+			}
+		};
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				default => $key,
+			}
+		);
+		$library = new TemplateLibraryService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$before = $library->loadTemplate(templateId: 'woo-verzoek');
+
+		$first = $library->activateTemplate(templateId: 'woo-verzoek');
+		$other = $library->activateTemplate(templateId: 'avg-verzoek');
+		$second = $library->activateTemplate(templateId: 'woo-verzoek');
+
+		$caseTypes = [$first['caseType'], $other['caseType'], $second['caseType']];
+		self::assertCount(expectedCount: 3, haystack: array_unique($caseTypes));
+		self::assertCount(expectedCount: 8, haystack: $first['statuses']);
+		self::assertCount(expectedCount: 8, haystack: $second['statuses']);
+		self::assertSame(expected: [], actual: array_intersect($first['statuses'], $second['statuses']));
+		self::assertSame(expected: [], actual: array_intersect($first['properties'], $second['properties']));
+
+		$byUuid = array_column($saves, null, 'uuid');
+		foreach ([[$first, $first['caseType']], [$second, $second['caseType']]] as [$activation, $caseType]) {
+			foreach ($activation['statuses'] as $uuid) {
+				self::assertSame(expected: $caseType, actual: $byUuid[$uuid]['object']['caseType']);
+			}
+		}
+
+		foreach ($saves as $save) {
+			self::assertArrayNotHasKey(key: 'id', array: $save['object'], message: 'an activation creates, it never updates');
+		}
+
+		self::assertSame(expected: $before, actual: $library->loadTemplate(templateId: 'woo-verzoek'));
+	}//end testEachActivationCreatesItsOwnIndependentSet()
 }//end class
