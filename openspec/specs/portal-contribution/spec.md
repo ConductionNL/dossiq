@@ -1603,6 +1603,7 @@ of the contribution call, asked of its own translations by its English key, and 
 it has no word for as written. Without translations (a unit test) the labels SHALL read Dutch.
 
 #### Scenario: A company reads its overview in English
+@e2e exclude covered by tests/Unit/Portal/PortalPagesTest.php::testTheCompanysLabelsReadInTheLanguageOfTheCall (phpunit)
 - **GIVEN** Mijn KVK, audience `business`
 - **WHEN** Fenna reads her overview in English
 - **THEN** the cases block is headed "Open cases of your company" and the company's pages sit in the group "Your company"

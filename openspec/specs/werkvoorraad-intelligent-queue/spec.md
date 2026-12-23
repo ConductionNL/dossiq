@@ -331,6 +331,7 @@ oudste zaak in de wachtrij" when that case has no type or no deadline. The team 
 show it as its caption in the error tone.
 
 #### Scenario: DqTeamQueue oldest unassigned tile
+@e2e exclude covered by tests/Unit/Service/Queue/QueueFiguresTest.php::testTheOldestWaitingCaseNamesItsTypeAndDeadline (phpunit)
 
 - GIVEN the oldest unassigned case is a Woo-verzoek waiting 6 days with its deadline in 4 days
 - THEN the tile reads "6 dagen" over "Woo-verzoek, termijn over 4 dagen" in red

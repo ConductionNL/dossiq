@@ -477,6 +477,7 @@ person has an active portal account, the newest contact moment, and that phone a
 registration.
 
 #### Scenario: DqContact Bereikbaar via
+@e2e exclude covered by tests/Unit/Service/People/PersonReachabilityTest.php::testThePortalMailboxAndTheLastContact (phpunit)
 
 - **GIVEN** Sanne de Vries has an active DigiD portal account and wrote through the portal on 4 October
 - **THEN** Bereikbaar via reads "Mijn Zuiddrecht, berichtenbox" and "Laatst contact op 4 oktober, via webformulier"
