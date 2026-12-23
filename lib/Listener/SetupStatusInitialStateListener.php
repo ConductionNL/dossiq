@@ -123,6 +123,19 @@ class SetupStatusInitialStateListener implements IEventListener {
 			return true;
 		}
 
+		return $this->isInDelegatedGroup(uid: $uid);
+	}//end currentUserMayReadSetup()
+
+	/**
+	 * Whether the user is in a group delegated dossiq's admin settings.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return bool True when one of the delegated groups holds the user.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+	 */
+	private function isInDelegatedGroup(string $uid): bool {
 		foreach ($this->delegatedGroups() as $groupId) {
 			if ($this->groupManager->isInGroup(userId: $uid, group: $groupId) === true) {
 				return true;
@@ -130,7 +143,7 @@ class SetupStatusInitialStateListener implements IEventListener {
 		}
 
 		return false;
-	}//end currentUserMayReadSetup()
+	}//end isInDelegatedGroup()
 
 	/**
 	 * The groups Nextcloud delegated dossiq's admin settings to: the rows
