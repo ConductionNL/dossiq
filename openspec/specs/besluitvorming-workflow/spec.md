@@ -201,10 +201,11 @@ When a besluitvorming case is archived, the system SHALL verify that all require
 - **AND** the case `statusHistory` MUST show all status transitions with timestamps
 
 #### Scenario REQ-BVW-008-C: Archival period is set per resultType configuration
+@e2e exclude covered by tests/Unit/Service/Archival/ArchivalNominationDeriverTest.php::testBewarenIsMappedOntoTheCaseSchemaEnum (phpunit)
 
-- **GIVEN** a College-besluit case with `resultType` "Besluit genomen" configured with `archivalPeriod = 'P20Y'` and `archivalAction = 'keep'`
+- **GIVEN** a College-besluit case with `resultType` "Besluit genomen" configured with `archivalPeriod = 'P20Y'` and `archivalAction = 'bewaren'`
 - **WHEN** the case is archived
-- **THEN** `case.archiveActionDate` MUST be set to today + 20 years
+- **THEN** `case.archiveActionDate` MUST be set to the case's end date + 20 years
 - **AND** `case.archiveNomination` MUST be set to `'blijvend_bewaren'`
 
 ---
