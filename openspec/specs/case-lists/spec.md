@@ -20,6 +20,7 @@ deadline window of the matching chip. Every name SHALL have a Dutch translation.
 - **THEN** its filters equal the Mine chip's filter merged with the Overdue chip's filter
 
 #### Scenario: Dutch names
+@e2e exclude covered by tests/vitest/defaultSavedViews.spec.js ('names the three late and this-week views in Dutch, under the library\'s Default views heading') (vitest)
 
 - **GIVEN** the Dutch locale
 - **WHEN** the saved-views menu opens on Cases
@@ -71,6 +72,7 @@ The team queue and Assigned to me SHALL keep their menu entries `Queue` and
 keep working and the default pins are unchanged.
 
 #### Scenario: A user pinned Assigned to me
+@e2e exclude covered by tests/vitest/navDedupAndGrouping.spec.js ('has no child labelled My work, and names its two case lists apart') (vitest)
 - GIVEN a user whose pins are `MyWork` and `Tasks`
 - WHEN they open the menu
 - THEN the pinned Assigned to me entry opens `/cases?savedView=default:my-work`
