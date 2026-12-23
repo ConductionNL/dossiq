@@ -836,12 +836,14 @@ The schemas whose objects are parties SHALL declare
 name, the addresses, the indicators and, for an organisation, the parent.
 
 #### Scenario: A party of an undeclared kind is refused
+@e2e exclude covered by tests/Unit/Service/People/PartyVocabularyTest.php::testOnlyTheDeclaredKindsAreTakenAndOnlyAnAddressNamesRoles (phpunit)
 
 - **GIVEN** a case whose schema declares person, organisation and address
 - **WHEN** a party of another kind is added to it
 - **THEN** the write SHALL be refused and the message SHALL name the kind
 
 #### Scenario: An address holds only the location role
+@e2e exclude covered by tests/Unit/Service/People/PartyVocabularyTest.php::testOnlyTheDeclaredKindsAreTakenAndOnlyAnAddressNamesRoles (phpunit)
 
 - **GIVEN** the declaration above
 - **WHEN** an address party is added in the role of representative

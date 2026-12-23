@@ -281,6 +281,7 @@ on a related or parent case row SHALL open that case.
 Reading a case's typed relations SHALL ask OpenRegister under the configured register and case schema, whatever register or schema an earlier call in the same request set.
 
 #### Scenario: A case that waits on another
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testACaseWaitsOnAnotherAndThatOtherBlocksIt and tests/Unit/Service/Relation/CaseRelationStoreTest.php::testAsksUnderTheCaseSchemaWhateverWasSetBefore and tests/Unit/Service/Relation/CaseRelationDetailsTest.php::testGroupsByTheLabelElseTheType (phpunit)
 - GIVEN case 2026-0110 waits on "Advies verlichting fietspad"
 - AND an earlier call in the request left another schema set on the object service
 - WHEN the related cases card reads the case's relations
