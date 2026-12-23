@@ -49,6 +49,7 @@ type MUST place Terug naar opsteller and Paraaf met opmerking in its header and 
 MUST NOT declare paraaf `transitionActions`: a paraaf does not move the note's status.
 
 #### Scenario: A Dutch reader on turn sees the board's buttons
+@e2e exclude covered by tests/vitest/beleidsnotaParaafButtons.spec.js ('places paraaf as the primary action and the other two in the header', "reads the board's Dutch labels") (vitest)
 - GIVEN the beleidsnota package and the voorbeeldzaken example set installed, and Annemiek, on turn at step 3, reading Dutch
 - WHEN she opens MVZ-2026-4021
 - THEN the header MUST show Terug naar opsteller and Paraaf met opmerking
@@ -56,6 +57,7 @@ MUST NOT declare paraaf `transitionActions`: a paraaf does not move the note's s
 - AND Paraaf met opmerking and Terug naar opsteller MUST ask for a remark before they act
 
 #### Scenario: A reader who is not on turn sees no paraaf buttons
+@e2e exclude covered by tests/vitest/beleidsnotaParaafButtons.spec.js ('shows the three acts only to the signer on turn') (vitest)
 - GIVEN the same note and Wouter, its writer, whose step is done
 - WHEN he opens MVZ-2026-4021
 - THEN the header MUST NOT show the three paraaf buttons
@@ -92,6 +94,7 @@ as board `rijkshuisstijl/DqNota` draws Documenten. The card MUST read the dossie
 reader sees only the documents that tab shows them.
 
 #### Scenario: The Wdto note's documents
+@e2e exclude covered by tests/vitest/beleidsnotaDocuments.spec.js ("gives the Wdto note the board's four documents, each with its file") (vitest)
 - GIVEN an instance with the beleidsnota package and the voorbeeldzaken example set installed
 - WHEN a user opens MVZ-2026-4021
 - THEN the Overview tab MUST show Documenten with Nota hoofdlijnen Wdto v3.docx, Brief aan de Tweede Kamer, concept.docx,
@@ -105,6 +108,7 @@ reader sees only the documents that tab shows them.
 - THEN the Files tab MUST open
 
 #### Scenario: Other case types show no Documenten card
+@e2e exclude covered by tests/vitest/beleidsnotaDocuments.spec.js ('shows only on a case whose type lists it') (vitest)
 - GIVEN a case type that does not list `case-documents-list`
 - WHEN a user opens a case of that type
 - THEN its Overview tab MUST NOT show the Documenten card
@@ -137,6 +141,7 @@ enabled before decidiq (workspace-demo's ministry order).
 - AND the voorbeeldzaken example set MUST install without the route on an instance without decidiq
 
 #### Scenario: Other case types show no Parafen card
+@e2e exclude covered by tests/vitest/beleidsnotaParafen.spec.js ('shows only on a case whose type lists it') (vitest)
 - GIVEN a case type that does not list `case-approval-route`
 - WHEN a user opens a case of that type
 - THEN its Overview tab MUST NOT show the Parafen card
