@@ -355,21 +355,10 @@ import { documentAssessmentReads } from '../mixins/documentAssessmentReads.js'
 import { readAssessedRows } from '../services/assessedRows.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { nextStepOf } from '../utils/caseNextStep.js'
+import { responseSentence } from '../utils/responseSentence.js'
 import { serverSentence } from '../utils/serverSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
-
-/**
- * The sentence a failed request carries, or the fallback.
- *
- * @param {object} failure The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string} The sentence.
- */
-function sentenceOf(failure, fallback) {
-	const data = failure?.response?.data
-	return String(data?.message || data?.error || fallback)
-}
 
 /**
  * The refusal grounds' labels by code, from the register's ground catalogue
@@ -860,7 +849,7 @@ export default {
 				}))
 			} catch (failure) {
 				this.outstanding = []
-				this.loadError = sentenceOf(
+				this.loadError = responseSentence(
 					failure,
 					t('dossiq', 'The documents of this case could not be read.'),
 				)
@@ -990,7 +979,7 @@ export default {
 				// one) follows from fields the server just wrote.
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {
-				this.error = sentenceOf(
+				this.error = responseSentence(
 					failure,
 					t('dossiq', 'The decision could not be recorded.'),
 				)

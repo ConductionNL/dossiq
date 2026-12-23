@@ -94,7 +94,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import { caseTypeReader } from '../../mixins/caseTypeWidget.js'
+import { caseTypeReader, caseTypeSaver } from '../../mixins/caseTypeWidget.js'
 import {
 	declareCaseTypePartyKinds,
 	fetchCaseTypePartyKinds,
@@ -107,7 +107,7 @@ export default {
 
 	components: { CnOrderedListField, NcButton, NcEmptyContent, NcLoadingIcon },
 
-	mixins: [caseTypeReader],
+	mixins: [caseTypeReader, caseTypeSaver],
 
 	data() {
 		return {
@@ -115,9 +115,6 @@ export default {
 			available: false,
 			kinds: [],
 			accepted: [],
-			busy: false,
-			error: '',
-			savedNote: '',
 		}
 	},
 
@@ -183,26 +180,23 @@ export default {
 		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 		 */
 		async save() {
-			this.busy = true
-			this.error = ''
-			this.savedNote = ''
-			try {
-				const answer = await declareCaseTypePartyKinds(
-					this.caseTypeId,
-					this.accepted,
-				)
-				if (Array.isArray(answer?.accepted)) {
-					this.accepted = answer.accepted.map(String)
-				}
-				this.savedNote = t('dossiq', 'Saved in pipelinq.')
-			} catch (error) {
-				this.error = refusalOf(
-					error,
-					t('dossiq', 'The party kinds could not be saved.'),
-				)
-			} finally {
-				this.busy = false
-			}
+			await this.saveWith(
+				async () => {
+					const answer = await declareCaseTypePartyKinds(
+						this.caseTypeId,
+						this.accepted,
+					)
+					if (Array.isArray(answer?.accepted)) {
+						this.accepted = answer.accepted.map(String)
+					}
+				},
+				t('dossiq', 'Saved in pipelinq.'),
+				(error) =>
+					refusalOf(
+						error,
+						t('dossiq', 'The party kinds could not be saved.'),
+					),
+			)
 		},
 	},
 }

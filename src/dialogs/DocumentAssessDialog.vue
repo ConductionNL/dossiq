@@ -227,21 +227,10 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
 import { documentAssessmentReads } from '../mixins/documentAssessmentReads.js'
+import { responseSentence } from '../utils/responseSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 const SPEC_NOTE = 'document-assessment REQ-DAS-002'
-
-/**
- * The sentence a failed request carries, or the fallback.
- *
- * @param {object} failure The axios error.
- * @param {string} fallback What to say when the server said nothing.
- * @return {string} The sentence.
- */
-function sentenceOf(failure, fallback) {
-	const data = failure?.response?.data
-	return String(data?.message || data?.error || fallback)
-}
 
 /**
  * What to say when the assessment was not saved: that each refused document
@@ -258,7 +247,10 @@ function assessmentFailureSentence(refusals, failure) {
 			'The server refused part of this assessment. What it said is shown with each document.',
 		)
 	}
-	return sentenceOf(failure, t('dossiq', 'The assessment could not be saved.'))
+	return responseSentence(
+		failure,
+		t('dossiq', 'The assessment could not be saved.'),
+	)
 }
 
 export default {
@@ -490,7 +482,7 @@ export default {
 					this.documents.length > 0 || (await this.anyDocument())
 			} catch (failure) {
 				this.documents = []
-				this.loadError = sentenceOf(
+				this.loadError = responseSentence(
 					failure,
 					t('dossiq', 'The documents of this case could not be read.'),
 				)
@@ -562,7 +554,7 @@ export default {
 					.filter((option) => option.id !== '')
 				this.groundsLoaded = true
 			} catch (failure) {
-				this.groundsError = sentenceOf(
+				this.groundsError = responseSentence(
 					failure,
 					t(
 						'dossiq',

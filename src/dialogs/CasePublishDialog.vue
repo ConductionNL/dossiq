@@ -108,6 +108,7 @@ import PublishIcon from 'vue-material-design-icons/Publish.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { readAssessedRows } from '../services/assessedRows.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
+import { responseSentence } from '../utils/responseSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 
@@ -287,11 +288,9 @@ export default {
 				this.published = true
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {
-				const data = failure?.response?.data
-				this.error = String(
-					data?.message
-						|| data?.error
-						|| t('dossiq', 'The decision could not be published.'),
+				this.error = responseSentence(
+					failure,
+					t('dossiq', 'The decision could not be published.'),
 				)
 			} finally {
 				this.busy = false

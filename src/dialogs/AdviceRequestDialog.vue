@@ -101,7 +101,6 @@
 
 <script>
 import { CnDialog, CnSegmentedControl } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -111,10 +110,9 @@ import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
 import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
+import { adviceDialog } from '../mixins/adviceDialog.js'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
-import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { searchUsers } from '../services/userSearch.js'
-import { dialogNotice, dialogNoticeProps } from '../utils/dialogNotice.js'
 
 /** Days from today the answer date starts at. */
 const DEFAULT_ANSWER_DAYS = 14
@@ -144,7 +142,14 @@ export default {
 		NcTextField,
 	},
 
-	mixins: [caseDialogTokenAware],
+	mixins: [
+		caseDialogTokenAware,
+		adviceDialog({
+			noticeTitle: () => t('dossiq', 'Advice not requested'),
+			fallbackError: () =>
+				t('dossiq', 'The advice request could not be saved.'),
+		}),
+	],
 
 	props: {
 		kind: {
@@ -171,18 +176,10 @@ export default {
 			deadline,
 			found: [],
 			searching: false,
-			busy: false,
-			error: '',
-			kase: null,
 		}
 	},
 
 	computed: {
-		/** @spec openspec/specs/advice-management/spec.md */
-		eyebrow() {
-			return caseEyebrow(t('dossiq', 'Advice'), this.kase)
-		},
-
 		/** @spec openspec/specs/advice-management/spec.md */
 		kindOptions() {
 			return [
@@ -207,29 +204,6 @@ export default {
 				&& this.deadline instanceof Date
 			)
 		},
-
-		/** @spec openspec/specs/advice-management/spec.md */
-		notice() {
-			return this.error
-				? dialogNotice(
-						'error',
-						t('dossiq', 'Advice not requested'),
-						this.error,
-					)
-				: null
-		},
-
-		/** @spec openspec/specs/advice-management/spec.md */
-		noticeProps() {
-			return dialogNoticeProps(this.notice)
-		},
-	},
-
-	/** @spec openspec/specs/advice-management/spec.md */
-	mounted() {
-		fetchCaseSummary(this.targetCaseId).then((kase) => {
-			this.kase = kase
-		})
 	},
 
 	methods: {
@@ -259,36 +233,25 @@ export default {
 			if (!this.canSubmit) {
 				return
 			}
-			this.busy = true
-			this.error = ''
-			try {
-				const { data } = await axios.post(
-					generateUrl(
-						`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`,
-					),
-					{
-						kind: this.adviceKind,
-						advisor: this.adviserId,
-						subject: this.subject.trim(),
-						deadline: calendarDate(this.deadline),
-						question: this.question.trim(),
-					},
-				)
-				emit('dossiq:advice:requested', {
-					caseId: this.targetCaseId,
-					advice: data,
-				})
-				emit('cn:page:refresh', {})
-				this.$emit('requested', data)
-				this.$emit('close')
-			} catch (e) {
-				this.error = String(
-					e?.response?.data?.error
-						|| t('dossiq', 'The advice request could not be saved.'),
-				)
-			} finally {
-				this.busy = false
-			}
+			await this.postAndClose(
+				generateUrl(
+					`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`,
+				),
+				{
+					kind: this.adviceKind,
+					advisor: this.adviserId,
+					subject: this.subject.trim(),
+					deadline: calendarDate(this.deadline),
+					question: this.question.trim(),
+				},
+				(data) => {
+					emit('dossiq:advice:requested', {
+						caseId: this.targetCaseId,
+						advice: data,
+					})
+					this.$emit('requested', data)
+				},
+			)
 		},
 	},
 }
