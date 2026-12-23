@@ -1001,6 +1001,7 @@ MUST show the columns Zaak (the title with the case number under it), Type,
 Status, Behandelaar, Team and Termijn.
 
 #### Scenario: Three views and the rest behind the chip
+@e2e exclude covered by tests/vitest/simpleListAndDashboard.spec.js ('leads with six views that each show a count, three on the row and the rest behind More (Ruben, 23 Oct)') (vitest)
 - **GIVEN** the simple structure
 - **WHEN** a handler opens the cases list
 - **THEN** the strip MUST show Alles, Mijn zaken and Termijn deze week with a count each
