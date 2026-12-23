@@ -88,6 +88,7 @@ informatieobject with that type and the case's addressees. A decision Decidiq's
 flow step concluded about a dossiq case SHALL become the case's ZGW besluit.
 
 #### Scenario: A flow mail shows on the case
+@e2e exclude covered by tests/Unit/Listener/FlowEmailSentListenerTest.php::testAMailAboutACaseIsRecordedOnTheCase (phpunit)
 
 - **GIVEN** a flow that mails `indiener@example.org` about case C
 - **WHEN** the mail is sent

@@ -18,6 +18,7 @@ failing test SHALL name the endpoint, the status and the reason.
 
 #### Scenario: an untested connection does not read as working
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/vitest/connectionTest.spec.js ('reads as not tested before anybody presses the button', 'does not read an untested connection as working') (vitest)
 
 - **GIVEN** a newly saved connection
 - **WHEN** an administrator reads the screen

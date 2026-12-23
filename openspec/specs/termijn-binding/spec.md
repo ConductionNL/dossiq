@@ -41,6 +41,7 @@ day, and only while its clock still runs (`lopend`, `verlengd`, `paused`,
 - **AND** it SHALL be overdue
 
 #### Scenario: A term ending on a Saturday ends on Monday
+@e2e exclude covered by tests/Unit/Service/TermijnKindTest.php::testATermNamingNoCalendarStillFallsBack (phpunit)
 
 - **GIVEN** a term definition that leaves the Awt roll on, and a count that lands on a Saturday
 - **WHEN** the term is created
@@ -155,6 +156,7 @@ citizen-facing surface or in any message to a citizen.
 - **AND** the internal target SHALL NOT be in the portal view of that case
 
 #### Scenario: the internal target is not quoted in a message
+@e2e exclude covered by tests/Unit/Service/InternalTargetTest.php::testNoCitizenTemplateQuotesTheInternalTarget (phpunit)
 
 - **GIVEN** a case with an internal target
 - **WHEN** an automatic message to the applicant is rendered
@@ -236,6 +238,7 @@ clock SHALL be bound from the `planned` definition that resolves for the case, f
 declares its own `plannedLeadTime` SHALL keep it.
 
 #### Scenario: A case of an English demo type gets a planned end and no statutory term
+@e2e exclude covered by tests/Unit/Service/CaseTermsServicePlannedDefinitionTest.php::testAPlannedDefinitionBindsThePlannedClock (phpunit)
 
 - **GIVEN** a case type with no `plannedLeadTime` and a `planned` definition of 56 calendar days
 - **WHEN** a case of that type is created
@@ -253,6 +256,7 @@ declares its own `plannedLeadTime` SHALL keep it.
 A term instance written while nobody is signed in (an install, an example set, a cron job) MUST be written as the system, so the case gets its term. A term written by a signed-in user MUST be written with that user's rights and never elevated.
 
 #### Scenario: The example set's cases get their terms
+@e2e exclude covered by tests/Unit/Service/Term/TermInstanceStoreSystemWriteTest.php::testATermWrittenByNobodyIsWrittenAsTheSystem (phpunit)
 
 - **GIVEN** the example set install creating cases from occ, with no user
 - **WHEN** a case binds its statutory term
@@ -318,6 +322,7 @@ without a statutory instance SHALL keep the calculated fallback: its start date
 plus the case type's own or inherited `processingDeadline`.
 
 #### Scenario: A pause moves the deadline on the list
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testACaseDeadlineFollowsItsTermAfterAPause (phpunit)
 
 - **GIVEN** a case whose statutory term ends on 2026-11-02
 - **WHEN** the term is paused for 10 days
@@ -366,6 +371,7 @@ was written when an earlier arrival is known.
 - **AND** its end date SHALL be counted from that Monday
 
 #### Scenario: A back-dated receipt counts from the receipt
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testABackDatedReceiptCountsFromTheReceipt (phpunit)
 
 - **GIVEN** a case registered today with `receivedAt` ten days ago, a working day
 - **WHEN** the case is created
@@ -382,6 +388,7 @@ term from, with the term's own length as its SLA, so it breaches at the start of
 the day after the end day.
 
 #### Scenario: The timer does not mark a term exceeded on its last day
+@e2e exclude covered by tests/Unit/Service/Term/TermTimerConfigsTest.php::testTheTimerDoesNotMarkATermExceededOnItsLastDay (phpunit)
 
 - **GIVEN** a statutory term starting 2026-10-01 at 14:00 and ending 2026-10-29
 - **WHEN** its beslistermijn timer is armed
@@ -447,6 +454,8 @@ A case type MAY declare `deadlineRule` with a list of `terms`, each `{anchor, of
 - **THEN** `deadline` SHALL be 2026-11-08
 
 #### Scenario: A case type without a rule is unchanged
+@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php::testEverythingElseIsLeftAlone (phpunit)
+@e2e exclude covered by tests/Unit/Listener/CaseAnchoredDeadlineListenerTest.php::testEverythingElseIsLeftAlone (phpunit)
 
 - **GIVEN** a case type that declares no `deadlineRule`
 - **WHEN** a case of it is saved
@@ -521,6 +530,7 @@ decision breaches, the term core SHALL run the declared acts for that decision. 
 SHALL complete the remedy instance, so no act runs.
 
 #### Scenario: A decision nobody objected to is archived
+@e2e exclude covered by tests/Unit/Service/Term/RemedyExpiryActsTest.php::testADeclaredArchiveArchivesTheDecision (phpunit)
 
 - **GIVEN** a case type whose remedy declares `onExpiry: ["archiveDecision"]`
 - **AND** a decision sent on 1 March 2027 with a six-week remedy term
@@ -528,6 +538,7 @@ SHALL complete the remedy instance, so no act runs.
 - **THEN** the decision SHALL move to `archived` through its lifecycle, the day after the term's last day
 
 #### Scenario: An objection in time keeps the decision open
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATimelyObjectionCompletesTheRemedyTerm (phpunit)
 
 - **GIVEN** the same decision
 - **WHEN** an objection is lodged on 2 April 2027
@@ -540,6 +551,7 @@ the case's running instance of that kind is `exceeded` and no extension was reco
 it otherwise.
 
 #### Scenario: A late objection decision is refused
+@e2e exclude covered by tests/Unit/Lifecycle/TermNotExceededGuardTest.php::testAnExceededTermRefuses and tests/Unit/Lifecycle/BezwaarLifecycleTest.php::testGuardedTransitionsDeclareRequires (phpunit)
 
 - **GIVEN** the `bezwaar-beroep` package declaring the guard on `beslissen` with kind `statutory`
 - **AND** a bezwaar case whose statutory term is exceeded
@@ -547,6 +559,7 @@ it otherwise.
 - **THEN** the transition SHALL be refused with the guard's message
 
 #### Scenario: An extension after the breach lets it through
+@e2e exclude covered by tests/Unit/Lifecycle/TermNotExceededGuardTest.php::testAnExceededThenExtendedTermAllows (phpunit)
 
 - **GIVEN** the same case with a verdaging recorded after the breach
 - **WHEN** a handler decides it
@@ -559,6 +572,8 @@ A case type whose term is a lead time in days SHALL give each new case a target 
 Rows: `8.1` (dossiq matrix).
 
 #### Scenario: Eight weeks from the start
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/CaseEnricherTest.php::testAFiftySixDayLeadTimeFromFirstMarchReadsTwentySixthApril (phpunit)
+
 - **GIVEN** a case type with a lead time of 56 days
 - **WHEN** a case starts on 1 March
 - **THEN** its target date reads 26 April

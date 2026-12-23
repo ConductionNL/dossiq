@@ -33,6 +33,7 @@ On an inbound contact, the system MUST resolve the burger and return a case-voor
 Every contactmoment and quick-action MUST append a timestamped, immutable entry to the related case `activity` array for audit.
 
 #### Scenario: Status terugkoppelen records an activity on confirm
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerContractTest.php::testStatusGevenRecordsTheActivityUnderTheSessionEmployeeWhenConfirmed (phpunit)
 - **GIVEN** a case with a known status
 - **WHEN** `statusGeven` is invoked with `confirm=true`
 - **THEN** a `status_given` activity entry (timestamp, medewerker, text) is appended to the case via `ContactMomentService::recordActivity()`
@@ -72,6 +73,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 Belplannen MUST route a call by zaaktype/vaardigheid to the available specialist with the shortest queue, escalating to a generalist when overflow thresholds are exceeded.
 
 #### Scenario: Routes to the lowest-queue available specialist
+@e2e exclude covered by tests/Unit/Service/Kcc/BelplanRoutingServiceTest.php::testRouteCallPicksLowestQueueAvailableSpecialist and ::testRouteCallOverflowsWhenQueueExceedsThreshold (phpunit)
 - **GIVEN** a belplan with a vaardigheid match and several specialists
 - **WHEN** `BelplanRoutingService::routeCall()` runs
 - **THEN** the available specialist with the lowest wachtrij is returned; if all are busy beyond the overflow threshold, a generalist is returned with an escalatie-flag

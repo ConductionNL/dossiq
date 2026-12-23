@@ -231,6 +231,33 @@ class CitizenLookupRecorderTest extends TestCase {
 	}//end testAFailedWriteDoesNotReachTheCaller()
 
 	/**
+	 * An audit store that refuses the write does not become a lookup outage:
+	 * the permitted lookup goes on, and the failure is logged at error naming
+	 * the account that looked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-every-citizen-lookup-is-recorded-refusals-included-req-sec-cl-3
+	 */
+	public function testAnAuditOutageIsLoggedAndDoesNotStopTheLookup(): void {
+		$this->objects->refuses = true;
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ($key === 'register' ? 'dossiq' : $default)
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			$this->stringContains('could not be recorded'),
+			$this->callback(static fn (array $context): bool => $context['employee'] === 'sanne' && $context['allowed'] === true)
+		);
+		$recorder = new CitizenLookupRecorder(settingsService: $settings, request: $this->createMock(originalClassName: IRequest::class), logger: $logger);
+
+		$this->assertFalse($recorder->record(employeeId: 'sanne', subjectId: '999990032', allowed: true));
+		$this->assertSame([], $this->objects->rows);
+	}//end testAnAuditOutageIsLoggedAndDoesNotStopTheLookup()
+
+	/**
 	 * An absent OpenRegister is reported, not thrown.
 	 *
 	 * @return void

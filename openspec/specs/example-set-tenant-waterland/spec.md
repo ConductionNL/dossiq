@@ -13,6 +13,7 @@ The Zuiddrecht example set SHALL give the organisation Gemeente Waterland:
 - a `case_created` and a `case_refund` billing event.
 
 #### Scenario: The tenant page
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtTenantWaterlandTest.php::testWaterlandHasItsAdministratorMandatesAndBilling (phpunit)
 - **GIVEN** the set is installed
 - **WHEN** an administrator opens Gemeente Waterland under Organisations on this environment
 - **THEN** the page SHALL list Marieke as administrator, three mandates signed by her and two billing lines

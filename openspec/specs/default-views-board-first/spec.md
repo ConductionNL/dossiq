@@ -11,6 +11,7 @@ The Cases page SHALL declare Mijn zaken, Alle lopende zaken and Termijn verstrek
 with the board's line, and SHALL keep every other default view, marked `secondary`.
 
 #### Scenario: DqManageFilters
+@e2e exclude a view declaration read; covered by tests/vitest/casesDefaultViewsBoardFirst.spec.js ("lists the board's three first, with their lines in Dutch", 'keeps every other default, folded under More default views') (vitest)
 
 - **WHEN** Pieter opens the Weergaven tab of Alle zaken
 - **THEN** Standaardweergaven lists the three with their lines, and the others sit under "Meer standaardweergaven"

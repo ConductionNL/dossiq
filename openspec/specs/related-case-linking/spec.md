@@ -288,6 +288,7 @@ A case SHALL hang as the subject under one case only, and a subject chain SHALL 
 either rule SHALL be refused with 409 and an error notice titled "Niet gekoppeld:" that names the cases.
 
 #### Scenario: Subject already taken
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testASubjectHangsUnderOneCaseOnly (phpunit)
 
 - **GIVEN** ZAAK-B hangs as the subject under ZAAK-C
 - **WHEN** a handler links ZAAK-B as the subject of ZAAK-A

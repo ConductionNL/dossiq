@@ -86,6 +86,7 @@ frontend. The backend controllers/services and their `/api/leverancier-portaal/*
 MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 #### Scenario: Retired portal nav entries no longer render
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRetiredPortalEntriesAreGone (phpunit)
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders
@@ -729,6 +730,7 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - @e2e exclude backend listener; covered by PHPUnit
 
 #### Scenario: the resident asks for a new licence plate
+@e2e exclude covered by tests/Unit/Service/Permit/PermitPlateChangeTest.php::testANewPlateOpensAChangeCaseAndThePermitStaysAsItIs (phpunit)
 - **WHEN** resident S submits "Kenteken wijzigen" with plate GZ-123-X on her permit
 - **THEN** a change case is opened with the permit and the new plate, and the permit's plate is unchanged until that case is decided
 
@@ -852,6 +854,7 @@ When `wooPublicationStatus` becomes `published`, dossiq SHALL write `resultLink`
 - e2e: `tests/e2e/woo-dossier-shared-with-the-requester.spec.ts` "the link appears after publishing"
 
 #### Scenario: The link goes with a withdrawn publication
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationResultLinkTest.php::testWithdrawnClearsTheLinkEvenWithAUrl (phpunit)
 - **GIVEN** a published Woo case with a `resultLink`
 - **WHEN** the publication is withdrawn
 - **THEN** `resultLink` is empty
@@ -995,6 +998,7 @@ A portal action endpoint that creates a record SHALL read the `Idempotency-Key` 
 The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPublicLabel` and `descriptionField` `resultPublicDescription`, and both fields SHALL be among the fields the collection projects, so the portal's case page shows what was decided and why on an ended case.
 
 #### Scenario: An ended case shows its outcome
+@e2e exclude covered by tests/Unit/Portal/PortalCasePageTest.php::testTheCaseNamesItsOutcomeFields and ::testTheOutcomeSitsAboveTheSteps (phpunit)
 
 - **GIVEN** a resident's case on a final status with `resultPublicLabel` "Vergunning verleend" and an explanation in `resultPublicDescription`
 - **WHEN** the resident opens the case page
@@ -1085,6 +1089,7 @@ fail portaliq's request.
 `case.communicationChannel` MUST hold one of the slugs `email`, `portal`, `post`, `website`, `zgw-api`, or nothing. Every writer that receives another value MUST map it before the write: the ZGW Zaken API maps a `communicatiekanaal` URL to the slug an administrator configured for that URL, else `zgw-api`, so no zaak is refused for its channel; channel intake maps known words to their slug and writes no channel for a word that names none. The value the case arrived as MUST be kept in `communicationChannelSource`, and a zaak read MUST answer with that URL. A repair step MUST convert every stored value outside the slugs the same way, once, and name each converted case in the log.
 
 #### Scenario: A zaak with a channel URL is accepted
+@e2e exclude covered by tests/Unit/Service/ZgwCommunicationChannelBoundaryTest.php::testAZaakWithAChannelUrlIsWrittenWithASlug and ::testAZaakAnswersWithItsUrlAndOtherResourcesAreLeftAlone (phpunit)
 
 - **GIVEN** a ZGW client creating a zaak with `communicatiekanaal` `https://referentielijsten.example/api/v1/communicatiekanalen/1`, a URL no administrator mapped
 - **WHEN** dossiq writes the case
@@ -1103,6 +1108,7 @@ fail portaliq's request.
 When a requester notice is sent for a case whose `communicationChannel` is `post`, dossiq MUST try paper before every other channel: it MUST render the notice as a letter PDF through Filinq, file that letter in the case dossier as an outgoing document, and write a print-and-post task on the case for its handler (the case's assignee and team), naming the letter in the task. The notice's record on the case MUST name the channel `post` and the task (`print-task:<task id>`). Dossiq MUST NOT call an external system to post the letter (decision 28 Nov 2026, 'By post' contact channel, option a). A letter that cannot be made, or a task that cannot be written, MUST be recorded as that channel's refusal and the notice MUST fall through to the next channel. A notice sent twice with the same dedupe key MUST NOT write a second task.
 
 #### Scenario: The acknowledgement of a resident who chose post
+@e2e exclude covered by tests/Unit/Service/Notification/PaperPostChannelTest.php::testThePostNoticeBecomesALetterAndAPrintTask and tests/Unit/Service/Notification/RequesterNoticeSenderPaperPostTest.php::testPaperGoesFirstForAPostRequester (phpunit)
 
 - **GIVEN** a running case with `communicationChannel: post`
 - **WHEN** its acknowledgement of receipt is sent
@@ -1110,6 +1116,7 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 - **AND** the case's outbound communications record the acknowledgement as sent through `post` with that task's id
 
 #### Scenario: Without Filinq the notice still reaches the requester
+@e2e exclude covered by tests/Unit/Service/Notification/PaperPostChannelTest.php::testWithoutFilinqNoLetterIsMade and tests/Unit/Service/Notification/RequesterNoticeSenderPaperPostTest.php::testAPaperRefusalFallsThrough (phpunit)
 
 - **GIVEN** the same case on an instance without Filinq
 - **WHEN** the acknowledgement is sent
@@ -1188,6 +1195,7 @@ Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `clien
 - THEN the answer is 404 and shillinq is not asked
 
 #### Scenario: A session below substantial is refused when reading the fee status
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testASessionBelowSubstantialIsRefusedBeforeAnyRead (phpunit)
 
 - GIVEN a portal session at trust `low`
 - WHEN it asks `feeStatus`
@@ -1405,6 +1413,7 @@ The citizen contribution MUST offer one create action per current case type that
 - THEN the case is listed under "Gedeelde zaken" for Bram and under "Mijn zaken" for Anna
 
 #### Scenario: the Zuiddrecht example set declares it on the regulier case type
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtJointFilingTest.php::testTheCurrentRegulierTypeDeclaresItWithACoApplicantRoleType (phpunit)
 
 - GIVEN the Zuiddrecht example set
 - WHEN it is imported
@@ -1506,6 +1515,7 @@ The citizen inbox collection `berichten` MUST name the field that holds who wrot
 - THEN it reads the sender from `senderName` and the case number from `caseReference`, and the case card opens that case in Mijn zaken
 
 #### Scenario: Noor's message names her case by number and title
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase (phpunit)
 - GIVEN a message from Team Bevolkingsregister about case LM-2026-00871, titled Verhuizing doorgeven, Lindelaan 12
 - WHEN portaliq draws the open message
 - THEN it reads "hoort bij LM-2026-00871, Verhuizing doorgeven, Lindelaan 12" from `caseReference` and `caseTitle`
@@ -1735,6 +1745,7 @@ without public words MUST NOT be answered. Without OpenRegister's reader, or whe
 answer MUST be empty.
 
 #### Scenario: a public appointment
+@e2e exclude covered by tests/Unit/Portal/PortalCaseAppointmentsTest.php::testTheCasesPublicAppointmentsComeBack (phpunit)
 
 - **GIVEN** a case with a linked event whose public summary is "Identiteitscontrole"
 - **WHEN** the portal asks `caseAppointments` for that case

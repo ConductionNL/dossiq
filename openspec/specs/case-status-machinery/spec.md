@@ -146,6 +146,7 @@ allowlisted flag gains a reader without its entry being removed.
 - **THEN** the structural test SHALL pass
 
 #### Scenario: a control nobody reads fails the build
+@e2e exclude covered by tests/Unit/Architecture/DeclaredDisplayFlagHasReaderTest.php::testAControlNobodyReadsIsFound (phpunit)
 
 - **GIVEN** a new display flag on a schema
 - **WHEN** nothing reads it, nothing is calculated from it, and it is not allowlisted
@@ -153,6 +154,7 @@ allowlisted flag gains a reader without its entry being removed.
 - **AND** it SHALL name the flag and the schema
 
 #### Scenario: an allowlisted flag that gained a reader is caught
+@e2e exclude covered by tests/Unit/Architecture/DeclaredDisplayFlagHasReaderTest.php::testNoAllowlistEntrySurvivesItsReader (phpunit)
 
 - **GIVEN** an allowlisted flag
 - **WHEN** a reader is added and the entry is left
@@ -201,6 +203,7 @@ cannot be resolved SHALL refuse the direct write rather than allow it.
 A case type MAY opt in to closing a case after a period of no activity. The default SHALL be off, and a declared period on its own SHALL NOT switch it on: only `autoCloseOnSilence = true` does. Before the close, the applicant SHALL be told it is coming, through the declared automatic moments. The close SHALL record that the product performed it, the period declared, and the last activity it counted from. The sweep SHALL run as the background service account, and that account SHALL abort only cases of a case type that opted in. It SHALL NOT finish or archive a case. OpenRegister cannot scope a grant on the case schema per case type, so dossiq SHALL enforce this in its role gate, before the administrator bypass.
 
 #### Scenario: a bezwaar waiting on the indiener does not sit open forever
+@e2e exclude covered by tests/Unit/Service/Lifecycle/SilenceCloseServiceTest.php::testSilentForThePeriodCloses and tests/Unit/Service/Lifecycle/SilenceCloseServiceTest.php::testCloseAbortsThenRecordsTheAutoClose (phpunit)
 @e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
 
 - **GIVEN** a case type that opted in and declares 60 days of silence

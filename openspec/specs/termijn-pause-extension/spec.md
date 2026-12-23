@@ -14,6 +14,7 @@ Manages hersteltermijn pauses and statutory extensions on a running TermijnInsta
 The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves the original deadline window, resuming with only the unconsumed pause days added back.
 
 #### Scenario: Pauze registration extends the deadline
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseRegistrationFlowTest.php::testAPauseWithoutTheEngineWritesThePatchAndTheEvent (phpunit)
 
 - **GIVEN** a `TermijnInstance` is running with `einddatumActueel` = 2026-07-27
 - **WHEN** the handler registers a hersteltermijn-verzoek with `duurDagen` = 14
@@ -22,6 +23,7 @@ The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves th
 - **AND** a `TermijnGebeurtenis` of type `pauze` SHALL be recorded with `dagenImpact` = +14
 
 #### Scenario: Resume consumes only elapsed pause days
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testResumeConsumesElapsedDays (phpunit)
 
 - **GIVEN** a 14-day pauze was registered and the burger responds with aanvulling after 8 days
 - **WHEN** the handler registers the aanvulling-ontvangst
@@ -33,6 +35,7 @@ The system SHALL provide a hersteltermijn pause (AWB 4:5/4:15) that preserves th
 The system SHALL allow exactly one motivated extension and SHALL block a second extension unless an exceptional grond is supplied with supervisor approval.
 
 #### Scenario: First extension with valid motivering succeeds
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testFirstExtensionSucceeds and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testEachExtensionRecordsItsEventAndTheEndAsAsked and tests/Unit/Service/StatutoryExtensionNoticeTest.php::testTheGenericRouteTellsTheRequester (phpunit)
 
 - **GIVEN** a `TermijnInstance` is running and `aantalVerlengingen` = 0
 - **WHEN** the handler requests an extension with a non-empty `motivering` and a `newEinddatum` after the current `einddatumActueel`
@@ -41,6 +44,7 @@ The system SHALL allow exactly one motivated extension and SHALL block a second 
 - **AND** a verlengingsbrief notification trigger SHALL be emitted
 
 #### Scenario: Second extension is blocked
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testSecondExtensionBlockedByCeiling and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testEachExtensionRecordsItsEventAndTheEndAsAsked (phpunit)
 
 - **GIVEN** a `TermijnInstance` already has `aantalVerlengingen` = 1
 - **WHEN** the handler attempts a second extension
@@ -61,6 +65,7 @@ instance. After the last reminder in the budget the silence SHALL be escalated
 once, naming the escalation target the case type declared.
 
 #### Scenario: The applicant is chased on schedule
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testTheFirstReminderIsSentRecordedAndCounted (phpunit)
 
 - **GIVEN** a case paused for 14 days under a reason with interval 5 and budget 2
 - **WHEN** the first reminder falls due
@@ -69,6 +74,7 @@ once, naming the escalation target the case type declared.
 - **AND** the count on the instance SHALL read one
 
 #### Scenario: The same reminder is never sent twice
+@e2e exclude covered by tests/Unit/Service/Pause/PauseChaseServiceTest.php::testASecondTriggerOnAStaleRowSendsNothing (phpunit)
 
 - **GIVEN** a pause whose first reminder has already gone out
 - **WHEN** a second trigger arrives carrying the row as it was before
@@ -114,6 +120,7 @@ nobody is waiting on SHALL show nothing. The case terms panel SHALL show the
 reason a suspended clock is suspended for and the reminders sent under it.
 
 #### Scenario: The queue reads the waiting sentence
+@e2e exclude covered by tests/Unit/Service/Queue/AssignedCasesWaitingTest.php::testACaseWaitingOnTheApplicantReadsItsFacts (phpunit)
 
 - **GIVEN** a case waiting on the applicant for 9 days, chased twice
 - **WHEN** the queue is read
@@ -143,6 +150,7 @@ stand in for the record.
 - **AND** the term SHALL be suspended through the engine timer, not by a second clock
 
 #### Scenario: The request names who asked
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAskingWritesTheRequestNamingBothItems (phpunit)
 
 - **GIVEN** a request written by a named handler
 - **WHEN** the record is read a year later
@@ -260,6 +268,8 @@ SHALL NOT be read only by the ZGW mapping.
 - **AND** the refusal SHALL name the maximum
 
 #### Scenario: a case type that allows neither refuses both
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseLimitTest.php::testACaseTypeThatAllowsNoSuspensionRefuses (phpunit)
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testACaseTypeThatAllowsNoExtensionRefuses (phpunit)
 
 - **GIVEN** a case type with `suspensionAllowed` and `extensionAllowed` false
 - **WHEN** either is attempted
@@ -318,6 +328,7 @@ When the case type declares pause reasons, the Opschorten form SHALL offer them 
 - **AND** the pause is registered with no reason key, as before
 
 #### Scenario: A case type without pause reasons
+@e2e exclude covered by tests/vitest/suspendPicksAPauseReason.spec.js ('works as before on a case type without reasons') (vitest)
 
 - **GIVEN** a case whose case type declares no pause reasons
 - **WHEN** the handler opens Opschorten
@@ -379,6 +390,7 @@ rolled date. The rolled date SHALL reach the case's `deadline` (REQ-OTE-01), as
 the new end of a pause and of a resume does.
 
 #### Scenario: A Sunday sent to termijn#verleng lands on Monday
+@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASundayEndDateIsRolledToMonday and tests/Unit/Listener/TermInstanceMovesCaseDeadlineListenerTest.php::testACreatedOrUpdatedTermInstanceIsFollowedByItsCase (phpunit)
 
 - **GIVEN** a running term instance with `endDateCurrent` 2026-11-02
 - **WHEN** POST `/api/termijn/instances/{id}/verleng` is called with `newEinddatum` 2026-11-15, a Sunday, and a rationale
@@ -406,6 +418,7 @@ When a handler asks the applicant for missing information on a case that has a `
 - **THEN** the task is terminated with the reason that the request is answered, and leaves the resident's list
 
 #### Scenario: A failed task never refuses the ask
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testARefusedPortalTaskNeverRefusesTheAsk (phpunit)
 
 - **GIVEN** OpenRegister refuses to create the task
 - **WHEN** the handler asks
@@ -416,6 +429,7 @@ When a handler asks the applicant for missing information on a case that has a `
 Any question dossiq puts to a resident on a case with a `portalSubject` MAY be raised as an OpenRegister external task through one generic capability: assignee `party:` followed by the portal subject, the case as subject, the caller's title, the asked items in the description, due at the end of the caller's due day. The capability MUST close the task as moot, with the caller's reason and source, when the caller says the question is settled, and MUST NOT throw: a task that cannot be raised or closed is logged. It MUST NOT carry procedure knowledge; the caller supplies the title, items, due date and source (decision 182). REQ-AVR-06 is its configuration for the aanvullingsverzoek.
 
 #### Scenario: Any caller's question becomes the resident's task
+@e2e exclude covered by tests/Unit/Portal/ResidentQuestionTaskTest.php::testTheTaskIsTheResidentsOnTheCaseDueOnTheHersteltermijn (phpunit)
 
 - **GIVEN** a caller with a question titled "Vul uw aanvraag aan", two items and a due date, on a case with a portal subject
 - **WHEN** it raises the question
