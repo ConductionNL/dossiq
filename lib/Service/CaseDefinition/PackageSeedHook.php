@@ -31,14 +31,16 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDefinition;
 
+use OCA\Dossiq\Kernel\Contracts\ExampleSetSeedHookInterface;
 use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
+use Override;
 
 /**
  * Installs the packages an example set's dossiq fragment names.
  *
  * @spec openspec/specs/case-types/spec.md
  */
-class PackageSeedHook {
+class PackageSeedHook implements ExampleSetSeedHookInterface {
 	/**
 	 * Constructor.
 	 *
@@ -59,10 +61,9 @@ class PackageSeedHook {
 	 *
 	 * @return array<string, mixed> `installed`: the ids this call installed, or [] when it installed none.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The seed id is part of the seed hook contract.
-	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function apply(string $seed, array $options): array {
 		$installed = [];
 		foreach ((array) ($options['packages'] ?? []) as $id) {
@@ -87,10 +88,9 @@ class PackageSeedHook {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Both are part of the seed hook contract.
-	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function revert(string $seed, array $record): void {
 	}//end revert()
 }//end class
