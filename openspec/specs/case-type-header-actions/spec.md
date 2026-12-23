@@ -51,6 +51,7 @@ The complaint case type and the grant case type in the shipped register SHALL de
 - **AND** Amend decision SHALL NOT be in the row until decidiq owns besluit amendments (decision 2026-11-30; board DqGrant amended to match)
 
 #### Scenario: Paying an advance raises the next instalment once
+@e2e exclude covered by tests/Unit/Service/Money/PaymentScheduleRaiserTest.php::testAnAdvanceRaisesTheEarliestOpenInstalmentNowAndSavesIt, ::testTheDailyRunDoesNotRaiseAnAdvancedInstalmentAgain and ::testAnAdvanceWithNothingOpenAnswersNull, and tests/Unit/Controller/PaymentScheduleControllerTest.php::testPayingAnAdvanceRaisesTheNextInstalment and ::testACaseWithNothingLeftToPayAnswersConflict (phpunit)
 
 - **GIVEN** a grant case whose decision has an unpaid instalment planned for a later date, with an amount and no unmet condition
 - **WHEN** the handler chooses Pay advance
