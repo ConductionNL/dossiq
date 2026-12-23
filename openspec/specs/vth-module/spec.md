@@ -105,6 +105,7 @@ The system MUST support configurable inspection checklists per case type or insp
 **Feature tier**: V1
 
 #### Scenario: Configure inspection checklist
+@e2e exclude covered by tests/Unit/Settings/CaseTypeInspectionChecklistTest.php::testTheShippedFunderingChecklistHasItsFourItemsAtVersionOne (phpunit)
 
 - **GIVEN** an admin configuring checklist "Bouwtoezicht fase 1 - Fundering" with items:
   - "Fundering conform tekening" (ja/nee/nvt + toelichting)
