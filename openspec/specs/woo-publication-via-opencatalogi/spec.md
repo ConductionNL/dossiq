@@ -451,6 +451,7 @@ path".
 - **THEN** the dossier MUST still hold one item for that publication
 
 #### Scenario: A request without a dossier
+@e2e exclude covered by tests/Unit/Service/Publication/SourceCollectionReturnTest.php::testARequestWithoutADossierWritesNothing (phpunit)
 - **GIVEN** a Woo request case with no `wooRequest.collectionId`
 - **WHEN** its decision is published
 - **THEN** the publication MUST be created and no collection MUST be written

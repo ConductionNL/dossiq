@@ -73,6 +73,7 @@ hydra `openspec/changes/woo-citizen-journey/specs/woo-citizen-journey/spec.md`, 
 from pipelinq alike".
 
 #### Scenario: A resident starts a request from a dossier
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testARequestOpensAWooCaseForTheResident + ::testEveryDossierItemBecomesACaseObject (phpunit)
 - **GIVEN** a resident's dossier with two publications
 - **WHEN** `start()` runs with that dossier, an onderwerp and `origin: portal`
 - **THEN** a Woo request case MUST exist with `portalSubject` the resident's subjectRef
@@ -177,6 +178,7 @@ A rule that holds for Woo requests only SHALL hold for a case on any version of 
 A Woo request that carries a requester name SHALL write that name as the case's `initiatorDisplayName`, unless the writer set one, whichever path wrote it: the intake writes it, and a case written straight into the case schema (portaliq's create, decision 179) gets it from the answer its case type's `portalIntake.requesterName` names. The case page's Requester SHALL show `initiatorDisplayName`, so a request filed by a resident without a register row reads with their name, and a case naming nobody reads as empty.
 
 #### Scenario: A portal request shows its requester
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testTheCaseNamesWhoAsked (phpunit)
 - **GIVEN** a resident who files a Woo request on the portal as "Sanne de Vries"
 - **WHEN** a handler opens the case
 - **THEN** Requester reads "Sanne de Vries"

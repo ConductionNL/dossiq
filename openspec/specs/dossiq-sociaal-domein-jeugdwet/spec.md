@@ -40,6 +40,7 @@ The system MUST support gezinsplan drafting and explicit family agreement via an
 Every Jeugdwet case concerns minors; the `avgClassificatie` MUST be present before save and explicitly flag family and behavioral data, with a retention of at least 20 years.
 
 #### Scenario: Save is rejected without classification
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinFragmentTest.php::testZaaktypesRequireAvgClassificatie (phpunit; the schema requires gdprClassification, so OpenRegister's validator refuses the save)
 - **GIVEN** a jeugdconsulent creates a `JeugdwetZaak`
 - **WHEN** the zaak is saved without `avgClassificatie`
 - **THEN** the system rejects the save and requires classification
@@ -248,6 +249,7 @@ aangevraagd added) and the record's data as fields. The support question, the fa
 case meeting references and a supervision order SHALL be fields flagged `sensitive`.
 
 #### Scenario: The young person's BSN stays restricted
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testTheYoungPersonsBsnStaysRestricted (phpunit)
 - **GIVEN** the old record restricted `jeugdigeBsn` to dossiq-sensitive
 - **THEN** on the case it SHALL be `subjectBsn`, restricted to the same group
 
@@ -261,6 +263,7 @@ shows on the case. The record SHALL be left as it was apart from `migratedTo` an
 (`jeugdwetZaak` 1.3.0).
 
 #### Scenario: The family plan follows the report
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testAJeugdwetReportTakesItsFamilyPlanAlong + tests/Unit/Service/Import/CaseRecordImportTest.php::testReferencesToAMovedRecordPointAtItsCase (phpunit)
 - **GIVEN** a family plan whose caseId is a stored Jeugdwet report
 - **WHEN** the report moves
 - **THEN** the plan's caseId SHALL be the new case
@@ -273,6 +276,7 @@ The move to Indicatie SHALL require the support question and the move to Besluit
 both checked as the system so the mover need not read them.
 
 #### Scenario: Every status can be reached
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testTheFlowReachesEveryStatusAndGuardsDeclaredFields (phpunit)
 - **GIVEN** the shipped flow
 - **THEN** every status of the case type SHALL be reachable from Melding ontvangen
 
@@ -283,6 +287,7 @@ term of its own) SHALL bind to Melding Jeugdwet for eight weeks, without extensi
 import SHALL carry the term of a report still before its decision onto its case.
 
 #### Scenario: A migrated report before its decision is tracked
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testAJeugdwetReportBeforeItsDecisionCarriesItsTerm + tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** a stored report in the family-plan stage
 - **WHEN** it moves onto a case
 - **THEN** the case SHALL carry a running statutory term ending eight weeks after the request date
