@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDefinition;
 
+use OCA\Dossiq\Kernel\Contracts\ExampleSetSeedHookInterface;
 use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Service\CaseDefinition\PackageSeedHook;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +22,12 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\CaseDefinition\PackageSeedHook
  */
 class PackageSeedHookTest extends TestCase {
+
+	public function testItIsTheSeedHookShapeOpenRegisterCalls(): void {
+		$hook = new PackageSeedHook(installer: $this->createMock(PackageInstallerInterface::class));
+
+		$this->assertInstanceOf(ExampleSetSeedHookInterface::class, $hook);
+	}//end testItIsTheSeedHookShapeOpenRegisterCalls()
 
 	public function testApplyInstallsEveryNamedPackageAndRecordsOnlyTheInstalledOnes(): void {
 		$installer = $this->createMock(PackageInstallerInterface::class);

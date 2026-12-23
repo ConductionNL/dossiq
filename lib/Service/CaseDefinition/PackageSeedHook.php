@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDefinition;
 
+use OCA\Dossiq\Kernel\Contracts\ExampleSetSeedHookInterface;
 use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 
 /**
@@ -38,7 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
  *
  * @spec openspec/specs/case-types/spec.md
  */
-class PackageSeedHook {
+class PackageSeedHook implements ExampleSetSeedHookInterface {
 	/**
 	 * Constructor.
 	 *
@@ -58,8 +59,6 @@ class PackageSeedHook {
 	 * @param array<string, mixed> $options `packages`: the package ids.
 	 *
 	 * @return array<string, mixed> `installed`: the ids this call installed, or [] when it installed none.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The seed id is part of the seed hook contract.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
@@ -86,8 +85,6 @@ class PackageSeedHook {
 	 * @param array<string, mixed> $record Unused.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Both are part of the seed hook contract.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
