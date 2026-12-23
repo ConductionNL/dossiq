@@ -65,6 +65,8 @@ If data is exported (API, openconnector, reporting) to an external party without
 External access to zaak content MUST require explicit, revocable citizen/parent consent recorded as a `Toestemming` entity carrying `zaakId`, `verleendDoorBsn`, `verleendDoorNaam`, `verleendDatum`, `geldigTot` (optional), `intrekkingMogelijk`, `ingetrokken`, `scope`, `tePartijen`, `tegegevens`, `tedoel`, `vastgelegdViaKanaal`, and `bewijsBestandId` (optional).
 
 #### Scenario: Sharing checks for a consent record first
+@e2e exclude covered by tests/Unit/Service/Custody/ConsentForSharingTest.php::testSharingWithoutConsentIsRefused and ::testAValidConsentNamingThePartyAllowsIt (phpunit)
+
 - **GIVEN** a jeugdconsulent wants to share a gezinsplan with a school during an MDO
 - **WHEN** the consulent prepares to share
 - **THEN** the system first checks whether a toestemming record exists for `tePartij = "school"`
@@ -240,6 +242,8 @@ hand-off SHALL carry that scope. A share SHALL NOT be created without one.
 - **AND** a share with no scope SHALL NOT be written
 
 #### Scenario: The scope is readable afterwards
+
+@e2e exclude covered by tests/Unit/Service/PartnerShareScopeTest.php::testTheShareCarriesTheScopeTheConsentNames (phpunit)
 
 - **GIVEN** a case shared with a partner organisation
 - **WHEN** the case's sharing is read
