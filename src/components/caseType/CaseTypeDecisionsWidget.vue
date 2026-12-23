@@ -102,7 +102,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
-import { caseTypeReader } from '../../mixins/caseTypeWidget.js'
+import { caseTypeReader, caseTypeSaver } from '../../mixins/caseTypeWidget.js'
 import {
 	decisionRowsFrom,
 	engineOptions,
@@ -119,16 +119,13 @@ export default {
 
 	components: { NcButton, NcLoadingIcon, NcSelect, NcTextField },
 
-	mixins: [caseTypeReader],
+	mixins: [caseTypeReader, caseTypeSaver],
 
 	data() {
 		return {
 			caseType: {},
 			rows: [],
 			engines: null,
-			busy: false,
-			error: '',
-			savedNote: '',
 		}
 	},
 
@@ -204,24 +201,20 @@ export default {
 		 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 		 */
 		async save() {
-			this.busy = true
-			this.error = ''
-			this.savedNote = ''
-			try {
-				this.caseType = await saveDecisionEngines(
-					this.caseTypeId,
-					this.caseType,
-					this.rows,
-				)
-				this.rows = decisionRowsFrom(this.caseType)
-				this.savedNote = t('dossiq', 'Decisions saved.')
-			} catch (error) {
-				this.error =
+			await this.saveWith(
+				async () => {
+					this.caseType = await saveDecisionEngines(
+						this.caseTypeId,
+						this.caseType,
+						this.rows,
+					)
+					this.rows = decisionRowsFrom(this.caseType)
+				},
+				t('dossiq', 'Decisions saved.'),
+				(error) =>
 					refusalSentence(error)
-					|| t('dossiq', 'The decisions could not be saved.')
-			} finally {
-				this.busy = false
-			}
+					|| t('dossiq', 'The decisions could not be saved.'),
+			)
 		},
 	},
 }

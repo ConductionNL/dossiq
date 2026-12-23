@@ -76,3 +76,45 @@ export const caseTypeReader = {
 		},
 	},
 }
+
+/**
+ * A case type widget that saves: keeps `busy`, `error` and `savedNote` while
+ * one write runs.
+ *
+ * @spec exclude shared save state of the case type page widgets, no behaviour of its own
+ */
+export const caseTypeSaver = {
+	data() {
+		return {
+			busy: false,
+			error: '',
+			savedNote: '',
+		}
+	},
+
+	methods: {
+		/**
+		 * Run one write: on success show the saved sentence, on a refusal the
+		 * sentence the refusal reads as.
+		 *
+		 * @param {function(): Promise<void>} write The write, which applies its own answer.
+		 * @param {string} saved The sentence shown once it is saved.
+		 * @param {function(object): string} refusal The sentence a failed write shows.
+		 * @return {Promise<void>}
+		 * @spec exclude shared save state of the case type page widgets
+		 */
+		async saveWith(write, saved, refusal) {
+			this.busy = true
+			this.error = ''
+			this.savedNote = ''
+			try {
+				await write()
+				this.savedNote = saved
+			} catch (error) {
+				this.error = refusal(error)
+			} finally {
+				this.busy = false
+			}
+		},
+	},
+}
