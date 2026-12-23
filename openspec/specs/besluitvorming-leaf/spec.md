@@ -272,6 +272,7 @@ declared moments. An admissible verdict SHALL move the case on.
 - **THEN** the applicant SHALL be told through the declared moment
 
 #### Scenario: the close inherits the retention rule
+@e2e exclude covered by tests/Unit/Service/CaseEndingActsTest.php::testACaseClosedAsInadmissibleTakesItsRetentionFromThatResultType (phpunit)
 
 - **GIVEN** a case closed as inadmissible
 - **WHEN** its retention is read
