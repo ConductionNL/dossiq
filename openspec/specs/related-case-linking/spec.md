@@ -265,6 +265,8 @@ on a related or parent case row SHALL open that case.
 - **THEN** the Related cases card lists none of those objects and no uuid
 
 #### Scenario: A legacy relation
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testALegacyRelationCarriesTheFarCaseTitle (phpunit)
+
 - **GIVEN** a case whose stored relation names only the far case's uuid
 - **WHEN** the card reads `/api/cases/{id}/relations`
 - **THEN** the row carries the far case's title, and is left out when that case cannot be read
