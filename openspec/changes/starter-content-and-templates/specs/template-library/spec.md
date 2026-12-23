@@ -9,6 +9,7 @@ never be worked. Starting from one SHALL record which template was used.
 
 #### Scenario: twelve standaardzaken that differ in four fields
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/CaseTemplateTest.php::testACaseStartedFromATemplateCarriesItsValuesAndNamesIt and ::testTheHandlersOwnValuesBeatThePresets (phpunit)
 
 - **GIVEN** a saved case template presetting the case type, the group and two fields
 - **WHEN** a handler starts a case from it
@@ -17,11 +18,15 @@ never be worked. Starting from one SHALL record which template was used.
 
 #### Scenario: a template is not work
 
+@e2e exclude covered by tests/Unit/Service/CaseTemplateTest.php::testATemplateIsNotWork (phpunit)
+
 - **GIVEN** a case template
 - **WHEN** the working list, the open count and the term report are read
 - **THEN** the template SHALL appear in none of them
 
 #### Scenario: a template does not start a term
+
+@e2e exclude covered by tests/Unit/Service/CaseTemplateTest.php::testATemplateDoesNotStartATerm (phpunit)
 
 - **GIVEN** a case template for a case type with a statutory term
 - **WHEN** the template is saved
@@ -36,6 +41,7 @@ name, and SHALL be scoped to the case types that may use it.
 
 #### Scenario: a recurring request for advice is typed once
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/TemplateLibraryKindTest.php::testATaskTemplateIsOfferedAndPresetsTheTask (phpunit)
 
 - **GIVEN** a task template named Vraag advies aan juridische zaken
 - **WHEN** a handler adds a task on a case
@@ -52,6 +58,8 @@ name, and SHALL be scoped to the case types that may use it.
 
 #### Scenario: a template is scoped to its case types
 
+@e2e exclude covered by tests/Unit/Service/TemplateLibraryKindTest.php::testATemplateIsScopedToItsCaseTypes (phpunit)
+
 - **GIVEN** a note template scoped to bezwaar case types
 - **WHEN** a handler adds a note on a vergunning case
 - **THEN** that template SHALL NOT be offered
@@ -66,6 +74,7 @@ able to read which case types use it.
 
 #### Scenario: one step, several processes
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/ReusableProcessStepTest.php::testChangingTheStepReachesEveryCaseTypeThatUsesIt (phpunit)
 
 - **GIVEN** a reusable step Ontvankelijkheidstoets referenced by two case types
 - **WHEN** an administrator changes its lead time
@@ -73,12 +82,15 @@ able to read which case types use it.
 
 #### Scenario: a reusable step names its users
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/ReusableProcessStepTest.php::testAReusableStepNamesItsUsers (phpunit)
 
 - **GIVEN** a reusable step used by two case types
 - **WHEN** an administrator opens it
 - **THEN** it SHALL name both case types
 
 #### Scenario: a reusable step in use is not deleted
+
+@e2e exclude covered by tests/Unit/Service/ReusableProcessStepTest.php::testAStepInUseIsNotDeleted (phpunit)
 
 - **GIVEN** a reusable step referenced by a published case type
 - **WHEN** an administrator deletes it
