@@ -350,6 +350,7 @@ test.describe('a case type declares its fee, per intake channel', () => {
 		expect(await answer.text()).toContain('no published fee')
 	})
 
+	// @e2e financial-integration::the-citizen-can-be-told-which-article
 	test('the article of the legesverordening is named on the case', async ({
 		page,
 	}) => {
