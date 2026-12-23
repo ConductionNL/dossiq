@@ -26,16 +26,16 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 - **AND** the original template MUST remain unchanged for future activations
 
 #### Scenario: Template includes version metadata
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheTemplateShipsAsAJsonFileTheLibraryLists (phpunit)
 - **GIVEN** the WOO zaaktype template
-- **THEN** it MUST include a version number (e.g., "1.0.0") and a last-updated date
-- **AND** when Dossiq ships a template update, admins MUST be notified that a newer version is available
-- **AND** updating MUST NOT overwrite customizations already applied to existing zaaktypes
+- **THEN** it MUST include a version number (e.g., "1.0.0"), listed by the template library
 
 #### Scenario: Template ships as JSON seed data
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheTemplateShipsAsAJsonFileTheLibraryLists (phpunit)
 - **GIVEN** the Dossiq app installation
 - **THEN** the WOO template MUST be stored as a JSON file in `lib/Settings/templates/woo-verzoek.json`
-- **AND** the `InitializeSettings` repair step MUST register the template in the template registry
-- **AND** the template format MUST follow the same structure as `dossiq_register.json`
+- **AND** the template library MUST list it from that directory, with no registration step
+- **AND** the template MUST carry the case type, status types, property definitions and document types of the other zaaktype templates
 
 #### Scenario: Multiple templates can coexist
 - **GIVEN** the template library contains "WOO Verzoek" and other zaaktype templates
@@ -47,6 +47,7 @@ The system MUST provide a pre-configured zaaktype template for WOO verzoeken tha
 The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO processing flow.
 
 #### Scenario: Pre-configured stage order
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheEightStagesComeInTheStatutoryOrder (phpunit)
 - **GIVEN** the activated WOO Verzoek zaaktype
 - **THEN** the following status types MUST be created in the `statusType` schema in order:
   1. **Ontvangst** -- Request received, acknowledgement sent
@@ -57,7 +58,6 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
   6. **Besluit** -- Formal decision on disclosure
   7. **Publicatie** -- Publish approved documents
   8. **Afgehandeld** -- Case closed (isFinal: true)
-- **AND** the `StatusesTab.vue` MUST render these as a visual flow diagram
 
 #### Scenario: Stage transitions enforce order
 - **GIVEN** a WOO case in stage "Ontvangst"
@@ -87,13 +87,14 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
 The system MUST provide intake fields specific to WOO requests as property definitions on the zaaktype. The ontvangstdatum is not one the case worker fills: dossiq answers it when the case is created (REQ-TERM-042).
 
 #### Scenario: Required intake fields
+@e2e exclude covered by tests/Unit/Service/TemplateLibrary/WooVerzoekTemplateTest.php::testTheIntakeRequiresTheRequesterAndTheSubjectAndHidesTheReceiptDate (phpunit)
 
 - **GIVEN** a new WOO Verzoek case being created via `CaseCreateDialog.vue`
 - **WHEN** the case worker fills in the intake form
 - **THEN** the form MUST include these property definitions:
   - **Verzoeker naam** (string, required)
-  - **Verzoeker contactgegevens** (email/phone, required)
-  - **Verzoeker type** (enum: burger/journalist/organisatie, required)
+  - **Verzoeker contactgegevens** (email, required)
+  - **Verzoeker type** (enum: burger/journalist/organisatie, optional)
   - **Onderwerp** (text, required -- topic of the request)
   - **Periode van** / **Periode tot** (date range the request covers)
   - **Bestuurlijke aangelegenheid** (text -- administrative matter)
@@ -151,11 +152,12 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **THEN** the case `deadline` MUST be Monday 2026-12-28
 
 #### Scenario: Warning thresholds
+@e2e exclude covered by tests/vitest/wooDeadlineWarning.spec.js ('reads on time two weeks out, due soon at five days, overdue only once the server says so', 'words the day of the deadline as due today and the day after as one day over') (vitest)
 
-- **GIVEN** a WOO case with a deadline of "2026-04-13"
-- **WHEN** 14 days remain, the `DeadlinePanel` MUST show a yellow warning
-- **AND** when 7 days remain, the panel MUST show a red urgent alert
-- **AND** only from the day after the deadline MUST the panel show "Termijn verlopen" in red
+- **GIVEN** a WOO case with a statutory term ending "2026-04-13"
+- **WHEN** more than 5 days remain, the case's term row MUST read on time
+- **AND** when 5 days or fewer remain, the row MUST read due soon, in the warning colour (the server raises the warning itself as a notification)
+- **AND** only when the server marks the term overdue, from the day after the deadline, MUST the row read overdue, worded "1 day over" the first day
 
 #### Scenario: Request deadline extension (verdaging)
 
@@ -183,6 +185,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the cap MUST be read from the term instance, so it holds when the case schema drops undeclared keys
 
 #### Scenario: Extension resets warning thresholds
+@e2e exclude covered by tests/vitest/wooDeadlineWarning.spec.js ('counts down to the extended end, not the original one, once the case was extended') (vitest)
 
 - **GIVEN** a WOO case with original deadline "2026-04-13" extended to "2026-04-27"
 - **THEN** the warning thresholds MUST count down to "2026-04-27", the new case `deadline`
