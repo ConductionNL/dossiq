@@ -209,14 +209,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function pauze(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -254,14 +249,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function hervat(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -291,14 +281,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function verleng(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -350,14 +335,9 @@ class TermijnController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
 	public function voltooi(string $id): JSONResponse {
-		$denied = $this->ensureAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
-
-		$settled = $this->refuseSettled(id: $id);
-		if ($settled !== null) {
-			return $settled;
+		$refused = $this->refusedChange(id: $id);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$body = $this->jsonBody();
@@ -398,6 +378,17 @@ class TermijnController extends Controller {
 
 		return new JSONResponse($row);
 	}//end completeTermijn()
+
+	/**
+	 * The refusal of a change to a deadline: no signed-in user, or a deadline already settled; else null.
+	 *
+	 * @param string $id The deadline.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the change may go on.
+	 */
+	private function refusedChange(string $id): ?JSONResponse {
+		return $this->ensureAuthenticated() ?? $this->refuseSettled(id: $id);
+	}//end refusedChange()
 
 	/**
 	 * The 409 refusal for an act on a term that is already completed, else null.
