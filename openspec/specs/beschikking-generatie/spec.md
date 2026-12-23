@@ -152,6 +152,7 @@ The system SHALL automatically start a 6-week bezwaar term (per Awb art. 6:7) on
 **Feature tier**: V1
 
 #### Scenario: Bezwaar-termijn is calculated and reminder scheduled
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testADecisionAnnouncedOnTheSecondOfAprilEndsItsTermOnTheFourteenthOfMay (phpunit)
 
 - **GIVEN** a beschikking is delivered with `bekendmakingDatum: 2026-04-02`
 - **WHEN** the state transitions to `verzonden`
@@ -417,7 +418,7 @@ calendar. Whether a decision is still open to a remedy SHALL be answerable
 from the case without arithmetic.
 
 #### Scenario: the bezwaartermijn starts when the besluit goes out
-@e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/DecisionDocumentSendingTest.php::testASentBeschikkingIsStoredWithItsTermAndStartsTheClock (phpunit)
 
 - **GIVEN** a case type declaring a remedy term of 42 days
 - **WHEN** the besluit is sent
