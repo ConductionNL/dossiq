@@ -161,7 +161,7 @@
       "mandateEscalation": {
         "slug": "mandateEscalation",
         "icon": "ArrowUpBoldCircle",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "searchable": false,
         "title": "Mandaat Escalatie",
         "description": "Open escalation to a higher mandate holder.",
@@ -177,7 +177,40 @@
           "status":          {"type": "string", "title": "Status", "description": "Current lifecycle status of this escalation.", "enum": ["open", "approved", "rejected"], "default": "open", "facetable": true},
           "rejectedReason":  {"type": "string", "title": "Rejection Reason", "description": "Reason provided when the escalation was rejected."},
           "createdAt":       {"type": "string", "title": "Created At", "description": "Date and time at which this escalation was created.", "format": "date-time"},
-          "resolvedAt":      {"type": "string", "title": "Resolved At", "description": "Date and time at which this escalation was resolved.", "format": "date-time"}
+          "resolvedAt":      {"type": "string", "title": "Resolved At", "description": "Date and time at which this escalation was resolved.", "format": "date-time"},
+          "previousTargetUserId": {"type": "string", "title": "Previous Target User ID", "description": "User id of the mandate holder this escalation was directed to before it was rerouted to a new role holder."}
+        },
+        "x-openregister-notifications": {
+          "mandateEscalationApproved": {
+            "trigger": {"type": "updated", "condition": {"field": "status", "operator": "equals", "value": "approved", "from": "open"}},
+            "enabled": true,
+            "channels": ["nc-notification"],
+            "optInChannels": ["email"],
+            "recipients": [{"kind": "field", "field": "initiatorId"}],
+            "subject": {
+              "nl": "Je voorgelegde besluit is goedgekeurd: {{decisionType}}",
+              "en": "The decision you escalated was approved: {{decisionType}}"
+            },
+            "message": {
+              "nl": "De mandaathouder heeft het besluit goedgekeurd.",
+              "en": "The mandate holder approved the decision."
+            }
+          },
+          "mandateEscalationRejected": {
+            "trigger": {"type": "updated", "condition": {"field": "status", "operator": "equals", "value": "rejected", "from": "open"}},
+            "enabled": true,
+            "channels": ["nc-notification"],
+            "optInChannels": ["email"],
+            "recipients": [{"kind": "field", "field": "initiatorId"}],
+            "subject": {
+              "nl": "Je voorgelegde besluit is afgewezen: {{decisionType}}",
+              "en": "The decision you escalated was rejected: {{decisionType}}"
+            },
+            "message": {
+              "nl": "De mandaathouder heeft het besluit afgewezen. Reden: {{rejectedReason}}",
+              "en": "The mandate holder rejected the decision. Reason: {{rejectedReason}}"
+            }
+          }
         }
       }
     },

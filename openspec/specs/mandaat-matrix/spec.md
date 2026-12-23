@@ -167,6 +167,7 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND SHALL notify the original initiator
 
 #### Scenario: Rejection cancels without executing
+@e2e exclude covered by tests/Unit/Service/MandaatEscalatieServiceTest.php::testRejectEscalatieRecordsReason and tests/Unit/Settings/MandateEscalationNoticesDeclaredTest.php::testTheEscalationNoticesAreDeclared (phpunit)
 
 - GIVEN an open escalation
 - WHEN the mandaathouder calls reject via `POST /api/mandate/escalatie/{id}/reject` with a reason

@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\RecordLifecycleObserver;
+use OCA\Dossiq\Listener\RoleHandoverListener;
 use OCA\Dossiq\Listener\Support\ObservedProcedureRecords;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -131,6 +132,20 @@ class NarrowedSubscriptionRegistrar {
 					event: $event,
 					listener: CaseLegalHoldListener::class,
 					schemas: self::LEGAL_HOLD_SCHEMAS
+				)
+			);
+		}
+
+		// Mandate escalations follow the role: a created or changed role
+		// assignment queues a handover of that role's open escalations to
+		// whoever holds it today (mandaat-matrix, escalation rerouting).
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+			$this->subscribeFiltered(
+				dispatcher: $dispatcher,
+				subscription: new FilteredSubscription(
+					event: $event,
+					listener: RoleHandoverListener::class,
+					schemas: [RoleHandoverListener::SCHEMA]
 				)
 			);
 		}
