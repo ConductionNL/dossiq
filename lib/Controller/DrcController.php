@@ -332,13 +332,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
-		return $this->zgwService->resources()->update(
-			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			false,
-			null,
-			null,
-			true
-		);
+		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: false);
 	}//end update()
 
 	/**
@@ -369,13 +363,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
-		return $this->zgwService->resources()->update(
-			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			true,
-			null,
-			null,
-			true
-		);
+		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: true);
 	}//end patch()
 
 	/**
@@ -411,12 +399,7 @@ class DrcController extends ZgwController {
 			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
-		return $this->zgwService->resources()->destroy(
-			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			null,
-			null,
-			true
-		);
+		return $this->forcedResourceDestroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
 	/**
