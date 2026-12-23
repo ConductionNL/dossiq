@@ -902,9 +902,10 @@ count of open proposals, as board PtReviewProposal draws it.
 - **AND** the handler MUST see it on the case page's Voorstellen tab ("Voorstellen 1") and accept it, after which the case carries the new title
 
 #### Scenario: A status cannot be proposed
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAResidentMayProposeOnlyWhatTheySupplied (phpunit)
 - **GIVEN** the same resident
 - **WHEN** a proposal names the field `status`
-- **THEN** portaliq MUST refuse it, because `status` is not in the `proposable` list
+- **THEN** `status` MUST NOT be in the `proposable` list dossiq declares, so portaliq refuses it
 
 ### Requirement: The case collection reaches the audiences a portal login carries (REQ-PORTAL-009)
 The portal contribution MUST serve the case collection `mijnZaken` to the
