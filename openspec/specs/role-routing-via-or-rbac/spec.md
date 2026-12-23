@@ -207,6 +207,7 @@ whose `ncGroupId` equals the case's `assignedGroup`, and SHALL be empty when no
 role is bound to that group or the case has no team.
 
 #### Scenario: A refused case goes to the group of the destination role
+@e2e exclude covered by tests/Unit/Service/Routing/RefusalOutcomeTest.php::testARefusedCaseLandsAtItsDeclaredDestination (phpunit)
 - **GIVEN** a case type whose refusal destination is department Burgerzaken, role Intake
 - **AND** an organisation role Intake in Burgerzaken with `ncGroupId` `burgerzaken-intake`
 - **WHEN** a case of that type is refused

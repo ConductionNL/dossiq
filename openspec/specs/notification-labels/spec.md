@@ -12,6 +12,7 @@ dossiq SHALL pass CnAppRoot a label for every rule it declares under
 English and a Dutch entry.
 
 #### Scenario: The person opens their notification settings
+@e2e exclude covered by tests/vitest/notificationLabels.spec.js::reads the assignment switch in Dutch as a sentence, not as its key and tests/vitest/notificationLabels.spec.js::has a Dutch entry for every label (vitest)
 
 - **GIVEN** the rule `case/caseAssigned`
 - **WHEN** a Dutch-speaking person opens the notification pane

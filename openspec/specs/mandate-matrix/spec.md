@@ -13,6 +13,7 @@ Every mandate question dossiq asks (may this person perform this act for this am
 dossiq MUST answer every mandate question (may this person perform this act for this amount, which authorities does a person hold, who may perform an act the requester may not, and the record of a use) by asking decidiq's delegatie- en mandaatregister in-process when decidiq is installed. Decidiq stays optional (Ruben, 10 Dec 2026): when it is not installed, dossiq MUST answer the check, the held authorities and the holders from its own mandate matrix, projected exactly as the copy to decidiq projects it, so a mandate narrowed by case type, case-type group or confidentiality grants nothing. When decidiq is installed but cannot be read, or the local matrix cannot be read, the question MUST be refused (fail closed).
 
 #### Scenario: The guard asks decidiq and records the use
+@e2e exclude covered by tests/Unit/Service/Mandate/DecidiqMandatesTest.php::testTheCheckIsAskedInEuroAndOnlyTrueAuthorises and tests/Unit/Service/Mandate/DecidiqMandatesTest.php::testAUseIsRecordedThroughDecidiq (phpunit)
 
 - GIVEN a case type whose transition requires the act of its `mandaatCategorie`, and a person decidiq authorises for that act
 - WHEN the person makes the transition
@@ -39,12 +40,14 @@ dossiq MUST answer every mandate question (may this person perform this act for 
 - THEN it is refused
 
 #### Scenario: A beschikking is approved under the act its case type declares
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/MandaatVerifierTest.php::testTheActIsTheOneDeclaredForTheKindOfDecision and tests/Unit/Service/Mandate/DecidiqDecisionAuthorityTest.php::testAnAuthorisedActorPassesWithTheLevyInCentsAndNamesTheAllocation and tests/Unit/Service/DecisionDocument/DecisionDocumentStepsTest.php::testTheCoresGrantIsWrittenBackWithTheStoredStatus (phpunit)
 
 - GIVEN a case type whose `decisionActs` names `vergunning-toekennen` for a toekenning, and an approver decidiq authorises for that act up to the beschikking's levy
 - WHEN the approver approves the beschikking
 - THEN it moves to approved under mandate, and its `mandateGranted` names decidiq's allocation and the act
 
 #### Scenario: A kind of decision without a declared act is not approved under mandate
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/MandaatVerifierTest.php::testAnUndeclaredActRefuses (phpunit)
 
 - GIVEN a case type whose `decisionActs` names no act for a rejection
 - WHEN an approver approves a rejection beschikking on one of its cases

@@ -52,6 +52,7 @@ after `InstallShippedPackages` and print the counts per declaration, warning on 
 without failing the upgrade.
 
 #### Scenario: An upgrade moves the flagged records once
+@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testAnUpgradeRunsOnlyTheFlaggedImportsOnce (phpunit)
 - **GIVEN** a case type in use whose declaration is flagged `runOnUpgrade`, and one that is not
 - **WHEN** the upgrade runs twice
 - **THEN** only the flagged declaration SHALL run, and the second run SHALL import nothing

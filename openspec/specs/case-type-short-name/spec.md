@@ -19,6 +19,7 @@ when the short name is empty.
 - **THEN** its item in "Termijnen deze week" reads "2026-4837 · Woo"
 
 #### Scenario: A case type without a short name
+@e2e exclude covered by tests/vitest/weekStripCaseTypeShortName.spec.js::extends the case type and reads its short name, else its title (vitest)
 - **GIVEN** case 2026-4836 of the type Bezwaar, which has no short name
 - **WHEN** Pieter opens Mijn werk
 - **THEN** its item reads "2026-4836 · Bezwaar"

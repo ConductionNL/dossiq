@@ -22,6 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/woo-case-type/spec.md
  */
 
 declare(strict_types=1);
@@ -169,6 +170,19 @@ class ObjectionTermDatesTest extends TestCase {
 
 		$this->assertSame(expected: ['endDate' => '2026-04-27', 'herinnering' => '2026-04-20'], actual: $term);
 	}//end testWithoutACalendarTheTermIsSixWeeksAndTheReminderOneWeekEarlier()
+
+	/**
+	 * A Woo decision sent on 15 April 2026 can be objected to until 27 May 2026.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay(): void {
+		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-04-15');
+
+		$this->assertSame(expected: ['endDate' => '2026-05-27', 'herinnering' => '2026-05-20'], actual: $term);
+	}//end testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay()
 
 	/**
 	 * A case type's own term length replaces the six weeks.

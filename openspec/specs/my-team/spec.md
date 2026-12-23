@@ -13,6 +13,7 @@ the first by role name among equally deep ones. It SHALL answer `{ groupId: null
 group of the user, and SHALL never answer another group of the user instead. It SHALL take no user or object id.
 
 #### Scenario: Pieter
+@e2e exclude covered by tests/Unit/Service/Team/PrimaryTeamServiceTest.php::testTheTeamIsTheDeepestRoleThatBindsAGroupOfTheUser (phpunit)
 
 - **GIVEN** Pieter in `zuiddrecht-medewerkers` (Gemeente Zuiddrecht) and `zuiddrecht-woo-en-informatie` (Informatie en
   Woo, under Bedrijfsvoering)
@@ -24,6 +25,7 @@ The team queue view SHALL filter on `assignedGroup: @myTeam`, which dossiq resol
 filter SHALL show as a removable chip naming the team, and SHALL be absent for a reader in no team.
 
 #### Scenario: DqTeamQueue
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooTeamQueueTest.php::testTheWooTeamHasThreeUnassignedRequests and tests/vitest/myTeamQueue.spec.js::filters on the reader's team and tests/vitest/myTeamQueue.spec.js::names every team in the count line (phpunit, vitest)
 
 - **GIVEN** Pieter in Woo en informatie
 - **WHEN** he opens Wachtrij

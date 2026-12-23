@@ -516,6 +516,7 @@ forwards inbox messages to the message box through `PortalMessageBoxRecipient` (
 - **AND** the stored result SHALL list `digital-post` as tried and refused with `digital-post-source-unset`
 
 #### Scenario: No address at all
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testNoChannelAnswersNotSentWithoutAMessageId (phpunit)
 - **GIVEN** a Woo case with no portal subject, no BSN or OIN and no e-mail address
 - **WHEN** dossiq sends any requester notice
 - **THEN** the result SHALL be `not-sent` with reason code `no-channel`
@@ -708,12 +709,14 @@ recorded on the case's public timeline.
 - **THEN** the applicant is sent the instance status-change text once for that status entry
 
 #### Scenario: an undeclared moment
+@e2e exclude covered by tests/Unit/Service/Notification/InstanceNoticeFallbackTest.php::testNoMailWhereNoneWentBefore (phpunit)
 
 - **GIVEN** a case type without a template on decision-made that does not declare case-decided
 - **WHEN** a decision is added to a case of that type
 - **THEN** nothing is sent to the applicant
 
 #### Scenario: a declared moment switched off
+@e2e exclude covered by tests/Unit/Service/Notification/InstanceNoticeFallbackTest.php::testNoMailWhereNoneWentBefore (phpunit)
 
 - **GIVEN** a case type that declares status-changed with enabled false and has no template on it
 - **WHEN** a case of that type moves to another status
