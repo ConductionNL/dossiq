@@ -164,10 +164,11 @@ The `kind` of a bezwaar and the `direction` of a message SHALL be stamped
 from the action's `defaults` and SHALL NOT appear in its whitelisted fields.
 
 #### Scenario: A bezwaar cannot arrive as a klacht
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheKindAndDirectionAreStampedNotOffered (phpunit)
 
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
-- **THEN** `kind` SHALL be absent from its fields and present in its defaults
+- **THEN** `caseType` SHALL be absent from its fields and present in its defaults, as the bezwaar case type, never the klacht one
 
 ### Requirement: The inspector submit SHALL accept no case or template (REQ-PC-22)
 
