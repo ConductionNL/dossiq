@@ -165,6 +165,7 @@ The bulk status dialog SHALL offer only the transitions every selected case offe
 - GIVEN two selected cases, one offering A and B, the other offering B
 - WHEN the dialog opens
 - THEN the picker offers B and the table lists both cases
+@e2e exclude covered by tests/vitest/bulkTransitionDialog.spec.js ('asks every selected case what it offers and keeps what all of them offer') (vitest)
 
 ### Requirement: The reader confirms after the rehearsal
 The primary button SHALL rehearse the act and SHALL write nothing. The dialog SHALL show the rehearsal in the progress panel, and the act SHALL commit only when the reader confirms there, also when every case is ready.
@@ -173,11 +174,13 @@ The primary button SHALL rehearse the act and SHALL write nothing. The dialog SH
 - GIVEN a selection in which every case is ready
 - WHEN the reader presses the primary button
 - THEN the rehearsal is shown, nothing is committed, and the panel offers the commit
+@e2e exclude covered by tests/vitest/bulkTransitionDialog.spec.js ('rehearses first and leaves the commit to the reader, even with every case ready') (vitest)
 
 #### Scenario: A case would be skipped
 - GIVEN a rehearsal in which one case would be skipped
 - WHEN the rehearsal is shown
 - THEN the panel names the skip before the reader confirms
+@e2e exclude covered by tests/vitest/bulkTransitionDialog.spec.js ('names a case that would be skipped in the rehearsal before the reader confirms') (vitest)
 
 ### Requirement: The result names every changed case
 A job that finished with every case changed SHALL end on a panel with the count and one row per case. A job with any other outcome SHALL keep the progress panel with its counts and retry.
