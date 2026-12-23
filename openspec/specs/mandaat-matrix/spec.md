@@ -28,8 +28,8 @@ the dossiq register on app install or upgrade, including the relations between t
 
 - GIVEN the `MandaatGebruik` schema is registered
 - WHEN its schema definition is inspected
-- THEN it SHALL declare the audit-snapshot fields `rolOpMomentVanBesluit` and
-  `gebruikteVoorwaarden` as JSON
+- THEN it SHALL declare the audit-snapshot fields `roleOnMomentFromDecision` and
+  `usedTerms` as JSON
 - AND it SHALL be marked for write-once handling so that immutability can be enforced at the API
   layer by a later chain member
 
@@ -276,9 +276,9 @@ decision, snapshotting role, mandate, and conditions, and SHALL reject mutation 
 
 - GIVEN an authorized decision by Alice (role "Senior Vergunningverlener") using mandate M.3.1.2
 - WHEN the MandaatGebruik entry is created
-- THEN it SHALL record `zaakId`, `beslissingId`, `mandaatId`, `gemandateerdeId`,
-  `rolOpMomentVanBesluit` (role snapshot), `beslissingType`, `beslissingTimestamp`,
-  `bevoegdheidsCheckResult`, and `gebruikteVoorwaarden`
+- THEN it SHALL record `caseId`, `decisionId`, `mandateId`, `userId`, `moment`,
+  `roleOnMomentFromDecision` (role snapshot), `usedTerms` (conditions applied) and
+  `mandateVersionId`
 - AND the record SHALL be locked
 
 #### Scenario: Update attempt is rejected
