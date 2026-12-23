@@ -150,6 +150,7 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 	/**
 	 * @spec openspec/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
 	 */
+	// @e2e task-management::input-survives-a-closed-dialog
 	test('input survives a reload and is offered back @spec REQ-TM-DRAFT-01', async ({
 		browser,
 		baseURL,
@@ -196,6 +197,7 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 	/**
 	 * @spec openspec/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
 	 */
+	// @e2e task-management::save-as-draft-skips-validation
 	test('Save draft stores the case as a draft with required fields empty @spec REQ-TM-DRAFT-01', async ({
 		browser,
 		baseURL,
