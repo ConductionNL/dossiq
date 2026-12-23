@@ -387,7 +387,7 @@ The installed version of every shipped set, once read completely from the ledger
 
 ### Requirement: A user's page does not ask for the admin-only setup status
 
-The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who is not an administrator, so the shell settles without calling `GET /api/setup/status`. An administrator's page SHALL NOT carry that preload.
+The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who may not read the setup status, so the shell settles without calling `GET /api/setup/status`. The users who may read it are the ones the endpoint admits: an administrator, and a member of a group Nextcloud delegated Dossiq's admin settings to. Their page SHALL NOT carry that preload.
 
 #### Scenario: A user opens Dossiq
 - **GIVEN** sanne is signed in and is not an administrator
@@ -400,3 +400,9 @@ The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in
 - **WHEN** they open any Dossiq page
 - **THEN** the page carries no `setup_status` initial state
 - **AND** the shell reads the live setup status as before
+
+#### Scenario: A delegated administrator opens Dossiq
+- **GIVEN** pieter is signed in, is not an administrator, and is in a group delegated Dossiq's admin settings
+- **WHEN** they open any Dossiq page
+- **THEN** the page carries no `setup_status` initial state
+- **AND** the shell reads the live setup status, so the setup wizard can show for them
