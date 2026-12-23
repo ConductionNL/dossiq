@@ -170,7 +170,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the instance's `countExtensions` MUST be 1 and the case `deadline` MUST be 2026-11-16
 
 #### Scenario: The extension counts from the original end, unrolled
-@e2e exclude covered by tests/Unit/Service/Term/CaseTypeTermTest.php::testTheExtensionCountsFromTheUnrolledOriginalEnd (phpunit)
 
 - **GIVEN** a WOO request received on Saturday 2026-05-02, whose four weeks end on Saturday 2026-05-30 and roll to Monday 2026-06-01
 - **WHEN** the case worker extends it
@@ -180,7 +179,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the term's event list MUST hold a `verleng` event with that reason
 
 #### Scenario: Only one extension allowed
-@e2e exclude covered by tests/Unit/Service/DeadlineExtensionLimitTest.php::testASecondExtensionOfACaseTermIsAConflict (phpunit)
 
 - **GIVEN** a WOO case that has already been extended once
 - **WHEN** the case worker extends again
@@ -508,7 +506,6 @@ cannot answer MUST say why instead of showing no results.
 - **AND** matching documents on other cases MUST be listed under Cases
 
 #### Scenario: A source that is not connected
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureSourcesTest.php::testWithoutIntegriqItsSourceIsListedAsNotConnectedWithTheReason (phpunit)
 - **GIVEN** an instance without a Microsoft Graph connection in integriq
 - **WHEN** the handler opens Gather documents
 - **THEN** SharePoint, Teams and mail MUST be shown as not connected, with the
@@ -522,7 +519,6 @@ outstanding for assessment. A document of another case MUST be linked, not
 copied. Each pick MUST succeed or be refused on its own, with the reason.
 
 #### Scenario: Two files added, one refused
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testTwoFilesAreAddedAndAFileTheCallerCannotReadIsRefused (phpunit)
 - **GIVEN** three picked results, one of them a file the handler may not read
 - **WHEN** the handler presses Add selected
 - **THEN** two documents MUST appear on the case and in the outstanding list
@@ -550,13 +546,11 @@ before collecting" while the case has no plan. Every change to the plan SHALL be
 audit trail, and the case page SHALL show the plan and its history.
 
 #### Scenario: No plan, no collection
-@e2e exclude covered by tests/Unit/Controller/DisclosureSourcesControllerTest.php::testSearchWithoutAPlanAnswers409 (phpunit)
 - **GIVEN** a Woo case in status "Zoeken documenten" without a search plan
 - **WHEN** the handler searches the sources
 - **THEN** the search SHALL be refused with 409 and the plan sentence
 
 #### Scenario: The plan is held with the request
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testThePlanIsHeldWithTheRequest (phpunit)
 - **GIVEN** a handler records a plan with custodians "Wethouder Ruimte" and "Afdeling Vergunningen", systems files and sharepoint, period 2025-01-01 to 2025-12-31, and terms "Stationsweg"
 - **WHEN** the case is read afterwards
 - **THEN** the plan SHALL be on the case with those values, `recordedBy` and `recordedAt`
@@ -570,7 +564,6 @@ and the `sourceSystem` in the document's `provenance`, beside the REQ-WOO-014 fi
 be listed with zero, not left out.
 
 #### Scenario: Volumes per custodian
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionReportTest.php::testVolumesAreSummedPerCustodian (phpunit)
 - **GIVEN** a plan with custodians A and B, and five documents added for A and none for B
 - **WHEN** the collection report is read
 - **THEN** A SHALL show 5 documents with their total bytes and B SHALL show 0
@@ -588,14 +581,12 @@ and SHALL then leave the outstanding list. The collection report SHALL answer
 SHALL list each exclusion.
 
 #### Scenario: A duplicate is listed, not silently dropped
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureGatherAddTest.php::testADuplicateIsListedNotAdded (phpunit)
 - **GIVEN** a document already on the case
 - **WHEN** the handler adds the same bytes from another folder
 - **THEN** no second document SHALL be added
 - **AND** a `wooExclusion` with reason `duplicate` naming the first document SHALL exist
 
 #### Scenario: What arrived reconciles with what was reviewed
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionReportTest.php::testArrivedReconcilesWithReviewedAndExcluded (phpunit)
 - **GIVEN** 12 candidates arrived: 9 added, 2 duplicates, 1 unreadable; then 1 added document excluded as out of period and 6 assessed
 - **WHEN** the collection report is read
 - **THEN** it SHALL answer `arrived` 12, `excluded` 4, `assessed` 6 and `outstanding` 2
@@ -610,7 +601,6 @@ for each key not in any earlier run of that query and not already on the case. T
 readable by any user with read access to the case, so a colleague can re-run it.
 
 #### Scenario: A colleague re-runs the query and sees what is new
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionQueryTest.php::testARerunMarksOnlyNewRows (phpunit)
 - **GIVEN** a stored query on files for "Stationsweg" 2025 that returned 8 rows
 - **WHEN** a colleague re-runs it after two new files were saved
 - **THEN** the answer SHALL hold 10 rows, of which the 2 new ones carry `new: true`
@@ -635,7 +625,6 @@ GET `/api/cases/{id}/woo/plan` SHALL answer `templateSchema`, the schema id the 
 under.
 
 #### Scenario: Start from the last request
-@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testANewRequestCopiesTheLastConfigurationWithoutThePeriod (phpunit)
 - **GIVEN** a closed Woo case with custodians A and B, systems files and sharepoint, and terms "Stationsweg"
 - **WHEN** a handler starts a new Woo case from it
 - **THEN** the new case's draft plan SHALL carry A, B, both systems and the terms, with no period

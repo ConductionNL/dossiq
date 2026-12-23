@@ -1645,7 +1645,6 @@ NOT offer a delete.
 - **AND** the case SHALL be unchanged
 
 #### Scenario: An administrator tries to delete a case
-@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnAdministratorCannotDeleteACaseEither (phpunit)
 
 - **GIVEN** an administrator
 - **WHEN** they send a delete for any case
@@ -2397,7 +2396,6 @@ The assessment SHALL be available to every domain, not to VTH alone.
 - **THEN** the level, the ground, the assessor and the dates SHALL be readable
 
 #### Scenario: A stale assessment says so
-@e2e exclude covered by tests/Unit/Service/CaseRiskAssessmentTest.php::testAStaleAssessmentSaysSo (phpunit)
 
 - **GIVEN** an assessment whose review date has passed
 - **WHEN** it is read
@@ -2477,7 +2475,6 @@ only one. dossiq SHALL ship no calling, no recorder and no signalling of
 its own.
 
 #### Scenario: a conversation starts from an ordinary case
-@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testAConversationStartsFromAnOrdinaryCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a vergunning case

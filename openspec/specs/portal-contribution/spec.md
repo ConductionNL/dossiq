@@ -86,7 +86,6 @@ frontend. The backend controllers/services and their `/api/leverancier-portaal/*
 MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 #### Scenario: Retired portal nav entries no longer render
-@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRetiredPortalEntriesAreGone (phpunit)
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders
@@ -824,7 +823,6 @@ While the term stands still, `legalDecisionDate` SHALL be empty: the date is not
 The Woo case type takes part by its configuration alone: its `extensionPeriod` is `P14D` (Woo art. 4.4 lid 2, two weeks), and its extension reason is the reason the handler gives when extending.
 
 #### Scenario: A paused term says why and gives no date
-@e2e exclude covered by tests/Unit/Service/Term/ApplicantTermNoteTest.php::testAPausedTermSaysWhyAndGivesNoDate (phpunit)
 - **GIVEN** a Woo case with an open `aanvullingsverzoek` asked on 6 October 2026
 - **WHEN** the case is saved
 - **THEN** `termNote` reads "De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zodra wij uw antwoord hebben."

@@ -33,7 +33,6 @@ All admin settings data is stored as OpenRegister objects in the `dossiq` regist
 The system MUST register a settings page in the Nextcloud admin panel under the standard administration section, using the `AdminSettings` and `SettingsSection` classes to integrate with Nextcloud's settings framework.
 
 #### Scenario: Admin settings page is accessible
-@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testTheAdminPageIsRegisteredInItsOwnAdminSection (phpunit)
 - GIVEN a Nextcloud admin user
 - WHEN they navigate to Administration settings
 - THEN a "Dossiq" entry MUST appear in the admin settings navigation
@@ -41,7 +40,6 @@ The system MUST register a settings page in the Nextcloud admin panel under the 
 - AND the page MUST render the `AdminRoot.vue` component with case type management and ZGW API mapping sections
 
 #### Scenario: Regular users cannot access admin settings
-@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testNoPersonalSettingsEntryExists (phpunit)
 - GIVEN a regular (non-admin) Nextcloud user
 - WHEN they attempt to navigate to Administration > Dossiq
 - THEN the system MUST deny access
@@ -541,7 +539,6 @@ The admin settings MUST enforce validation rules on case type configuration, wit
 - AND invalid values (negative numbers, zero, non-numeric input) MUST be rejected with a clear error message
 
 #### Scenario: Valid from must precede valid until
-@e2e exclude covered by tests/Unit/Listener/CaseTypeValidityWindowListenerTest.php::testAnEndBeforeTheStartIsRefusedWithTheSentence (phpunit)
 - GIVEN the admin sets validFrom = 2027-01-01 and validUntil = 2026-12-31
 - WHEN they try to save
 - THEN the system MUST display: "'Valid until' must be after 'Valid from'" (in Dutch: "'Geldig tot' moet na 'Geldig vanaf' liggen"), the sentence case-types CT-14f ships
@@ -1546,7 +1543,6 @@ case number the administrator gives. Only an administrator SHALL read or change 
 - **THEN** the row shows the shipped wording again
 
 #### Scenario: a preview with a case
-@e2e exclude covered by tests/Unit/Service/Notification/ResidentNoticeTextsTest.php::testPreviewFillsTheCaseNumber (phpunit)
 
 - **GIVEN** the editor of a row is open
 - **WHEN** the administrator previews it with case number 2026-0110

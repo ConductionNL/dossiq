@@ -681,7 +681,6 @@ menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has sh
 - AND the affordance MUST be discoverable above the fold
 
 #### Scenario: Existing /tasks deep links continue to resolve
-@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheTasksDeepLinkStillResolves (phpunit)
 
 - GIVEN a stored bookmark or external link points to `/tasks`
 - WHEN a user opens that URL
@@ -1348,7 +1347,6 @@ chain. Actions SHALL be scheduled one at a time, not created in advance.
 - **AND** it SHALL carry the owner its type resolves
 
 #### Scenario: A chain ends where the type says so
-@e2e exclude covered by tests/Unit/Service/PlannedAction/PlannedActionServiceTest.php::testEndingTheChainStillRecordsTheCompletion + ::testACaseWithNothingPlannedAnswersNull (phpunit)
 
 - **GIVEN** an action type declaring no successor
 - **WHEN** the action is completed
