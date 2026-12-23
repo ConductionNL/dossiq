@@ -82,6 +82,7 @@ When the advice request moves from `assigned` to `in-deliberation`, the independ
 - AND the request's trail holds an `independence-check-unverifiable` entry with no conflicting member
 
 #### Scenario: the decision schema is not configured
+@e2e exclude covered by tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testMissingSchemasRefuseThePanel (an empty `decision_schema` gives the unverifiable verdict) and tests/Unit/Listener/DeliberationStartGuardTest.php::testAnUnverifiablePanelDoesNotStartDeliberating (that verdict refuses the move and keeps `assigned`) (phpunit)
 - GIVEN no `decision_schema` is configured
 - WHEN the bezwaar handler moves an advice request with a panel to `in-deliberation`
 - THEN the transition is refused the same way
