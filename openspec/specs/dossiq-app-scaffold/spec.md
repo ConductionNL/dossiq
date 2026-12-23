@@ -157,16 +157,18 @@ The build system MUST extend `@nextcloud/webpack-vue-config` with multiple entry
 All user-facing strings MUST be wrapped in translation functions with English as the primary language and Dutch as a required secondary language.
 
 #### Scenario 5.1: English translation rendering
+@e2e exclude the catalogue the shell reads, with no user action of its own; covered by tests/vitest/scaffoldTranslations.spec.js::names the navigation entry %s as %s in Dutch and ::names the label or button %s as %s in Dutch (vitest)
 - GIVEN a user with English (`en`) locale
 - WHEN viewing the Dossiq app
 - THEN all UI text MUST be displayed in English including navigation ("Dashboard", "Cases", "Tasks", "My Work"), form labels ("Title", "Description", "Status"), buttons ("Save", "Delete", "New case"), and error messages
 
 #### Scenario 5.2: Dutch translation rendering
+@e2e exclude the catalogue the shell reads, with no user action of its own; covered by tests/vitest/scaffoldTranslations.spec.js::names the navigation entry %s as %s in Dutch and ::names the label or button %s as %s in Dutch (vitest)
 - GIVEN a user with Dutch (`nl`) locale
 - WHEN viewing the Dossiq app
 - THEN all UI text MUST be displayed in Dutch
 - AND navigation MUST show "Dashboard", "Zaken", "Taken", "Mijn werk"
-- AND form labels MUST show "Titel", "Beschrijving", "Status"
+- AND form labels MUST show "Titel", "Omschrijving", "Status"
 
 #### Scenario 5.3: Translation function usage in Vue templates
 @e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
