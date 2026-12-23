@@ -51,7 +51,8 @@ Before a beschikking can transition from `ontwerp` to `akkoord-mandaat`, the sys
 - **GIVEN** a beschikking for a €18,000 WMO toekenning
 - **WHEN** a handler selects a consulent (mandaat-limit €5,000) as akkoordgever
 - **THEN** the system SHALL reject the PATCH to `akkoord` with HTTP 403
-- **AND** the response SHALL include a message that an afdelingsmanager (€25,000 limit) or directeur is required
+- **AND** the response SHALL say that the actor does not hold the mandate for this decision, and the beschikking SHALL stay a draft
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testMandaatRejectedWhenOverLimit (phpunit)
 
 #### Scenario: Authorized mandaatlevel is accepted and recorded
 

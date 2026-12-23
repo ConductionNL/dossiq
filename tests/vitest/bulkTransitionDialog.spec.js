@@ -427,6 +427,27 @@ describe('BulkTransitionDialog, the transition mode', () => {
 		expect(handed.job.state).toBe('previewed')
 	})
 
+	it('names a case that would be skipped in the rehearsal before the reader confirms', async () => {
+		previewBulkJob.mockResolvedValue({
+			...PREVIEWED,
+			counts: { applied: 1, skipped: 1, refused: 0, failed: 0 },
+		})
+		const wrapper = await open('transition')
+		wrapper.vm.selectedTransition = { id: 'to-decided', label: 'Decide' }
+		await typeReason(wrapper, 'Complete')
+		await rehearse(wrapper).trigger('click')
+		await flush()
+
+		const handed = JSON.parse(
+			wrapper
+				.get('[data-testid="bulk-job-progress"]')
+				.attributes('data-props'),
+		)
+		expect(handed.job.state).toBe('previewed')
+		expect(handed.job.counts.skipped).toBe(1)
+		expect(wrapper.find('[data-testid="bulk-result"]').exists()).toBe(false)
+	})
+
 	it('leaves out the table for a selection widened to the whole result', async () => {
 		const wrapper = await open('transition', { matchingTotal: 40 })
 		wrapper
