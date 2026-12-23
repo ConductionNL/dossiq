@@ -164,10 +164,11 @@ The `kind` of a bezwaar and the `direction` of a message SHALL be stamped
 from the action's `defaults` and SHALL NOT appear in its whitelisted fields.
 
 #### Scenario: A bezwaar cannot arrive as a klacht
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheKindAndDirectionAreStampedNotOffered (phpunit)
 
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
-- **THEN** `kind` SHALL be absent from its fields and present in its defaults
+- **THEN** `caseType` SHALL be absent from its fields and present in its defaults, as the bezwaar case type, never the klacht one
 
 ### Requirement: The inspector submit SHALL accept no case or template (REQ-PC-22)
 
@@ -901,9 +902,10 @@ count of open proposals, as board PtReviewProposal draws it.
 - **AND** the handler MUST see it on the case page's Voorstellen tab ("Voorstellen 1") and accept it, after which the case carries the new title
 
 #### Scenario: A status cannot be proposed
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAResidentMayProposeOnlyWhatTheySupplied (phpunit)
 - **GIVEN** the same resident
 - **WHEN** a proposal names the field `status`
-- **THEN** portaliq MUST refuse it, because `status` is not in the `proposable` list
+- **THEN** `status` MUST NOT be in the `proposable` list dossiq declares, so portaliq refuses it
 
 ### Requirement: The case collection reaches the audiences a portal login carries (REQ-PORTAL-009)
 The portal contribution MUST serve the case collection `mijnZaken` to the
