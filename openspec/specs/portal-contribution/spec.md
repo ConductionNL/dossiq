@@ -320,6 +320,7 @@ case object. A document a decision links MUST carry `kind: decision` and the
 decision date.
 
 #### Scenario: The resident sees the decision and the letters sent to them
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem (phpunit)
 - **GIVEN** a case with a final decision letter, a final outgoing letter, a draft, an internal note and a neighbour's incoming letter
 - **WHEN** the resident opens the case in the portal
 - **THEN** the decision letter MUST be listed first under Decision and the outgoing letter under Documents, and nothing else from the organisation

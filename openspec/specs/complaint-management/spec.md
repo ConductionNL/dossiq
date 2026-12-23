@@ -148,6 +148,7 @@ Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
 - **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
 
 #### Scenario: The verdict has a card of its own
+@e2e exclude covered by tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php::testTheVerdictReadsItsOwnCard + ::testEveryStepHasACardOfItsOwn (phpunit)
 - **GIVEN** a complaint moved on to Oordeel
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 4: oordeel" and "Daarna: naar stap 5, antwoordbrief", not the hearing's card

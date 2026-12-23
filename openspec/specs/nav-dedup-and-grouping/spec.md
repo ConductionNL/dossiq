@@ -254,6 +254,7 @@ The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the naviga
 - AND it MUST show their count as an attention count
 
 #### Scenario: The create button reads Nieuwe nota
+@e2e exclude covered by tests/vitest/menuOverlay.spec.js ('labels the create button Nieuwe nota and keeps the simple profile's New case form') (vitest)
 - GIVEN an instance with the voorbeeldzaken example set installed
 - WHEN Dossiq draws its navigation's create button (and the workplace header repeats it)
 - THEN its label MUST read Nieuwe nota, as boards `rijkshuisstijl/Sidebar` and `rijkshuisstijl/Header` draw it
