@@ -57,6 +57,8 @@ openregister with the class, unaltered.
 - **THEN** the system MUST return an `invalid_expression` error
 
 #### Scenario: dossiq ships no evaluator of its own
+@e2e exclude covered by tests/Unit/Architecture/NoDmnEvaluatorOfItsOwnTest.php (phpunit)
+
 - **GIVEN** dossiq's source tree
 - **THEN** it MUST contain no class implementing the unary-test grammar or the
   hit policies, and MUST resolve both from OpenRegister
