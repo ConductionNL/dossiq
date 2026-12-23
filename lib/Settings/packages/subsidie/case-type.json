@@ -35,7 +35,9 @@
     "initialStatus": "b3c1a000-0000-4000-a000-00005ab50001",
     "overviewCards": [
       "case-grant-decisions-card",
-      "case-payment-schedule"
+      "case-payment-schedule",
+      "case-grant-obligations",
+      "case-grant-accountability"
     ],
     "sideCards": [
       "side-payment-amounts",

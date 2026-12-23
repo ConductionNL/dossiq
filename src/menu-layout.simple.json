@@ -1963,6 +1963,15 @@
 					"notice-of-default-register": {
 						"group": "Case"
 					},
+					"grant-interim-report-record": {
+						"group": "Grant"
+					},
+					"grant-interim-report-assess": {
+						"group": "Grant"
+					},
+					"grant-settle": {
+						"group": "Grant"
+					},
 					"start-flow": {
 						"group": "Case",
 						"label": "Start a flow"
@@ -2121,6 +2130,8 @@
 										"goal-plan",
 										"case-grant-decisions-card",
 										"case-payment-schedule",
+										"case-grant-obligations",
+										"case-grant-accountability",
 										"case-request",
 										"case-details",
 										"case-priority-card",
@@ -4019,6 +4030,130 @@
 						}
 					},
 					{
+						"id": "case-grant-obligations",
+						"type": "record-list",
+						"title": "Obligations",
+						"visibleWhen": {
+							"field": "@context.caseType.category",
+							"op": "in",
+							"value": [
+								"Subsidies",
+								"Grants"
+							]
+						},
+						"_note": "DqSubsidie Verplichtingen: the obligations of the case's grant decision (subsidieBeschikking.verplichtingen), each with the titles of the evidence handed in for it (bewijsstuk.linkedCommitmentId) and its state: met when the obligation says so, running once evidence is in, open otherwise. From GET /api/cases/{caseId}/grant-accountability, because the decision and the evidence sit two references away from the case. Shown on a case whose case type sits in the Subsidies folder and lists the card in overviewCards.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+								"responsePath": "obligations"
+							},
+							"presentation": "rows",
+							"title": "{label}",
+							"meta": "{evidence}",
+							"pill": {
+								"field": "state",
+								"labels": {
+									"met": "Met",
+									"running": "Running",
+									"open": "Open"
+								},
+								"colorMap": {
+									"met": "success",
+									"running": "warning",
+									"open": "default"
+								}
+							},
+							"emptyText": "No obligations in the grant decision",
+							"errorText": "The obligations could not be read."
+						}
+					},
+					{
+						"id": "case-grant-accountability",
+						"type": "record-list",
+						"title": "Accountability and settlement",
+						"visibleWhen": {
+							"field": "@context.caseType.category",
+							"op": "in",
+							"value": [
+								"Subsidies",
+								"Grants"
+							]
+						},
+						"_note": "DqSubsidie Verantwoording en vaststelling: one row per interim report with its assessment, then the settlement and the recovery, from GET /api/cases/{caseId}/grant-accountability (they hang off the grant's execution, two references away from the case). The board's final accountability row has no field to read in the register and is left out. Recording and assessing a report and settling are the header actions grant-interim-report-record, grant-interim-report-assess and grant-settle; settling below the advances paid proposes a recovery, so there is no separate recovery action.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+								"responsePath": "steps"
+							},
+							"presentation": "table",
+							"tableLook": "data",
+							"valueLabels": {
+								"step": {
+									"interimReport": "Interim report",
+									"settlement": "Settlement",
+									"recovery": "Recovery"
+								},
+								"state": {
+									"none": "Not received yet",
+									"expected": "Expected",
+									"received": "Received, to assess",
+									"approved": "Approved",
+									"corrections": "Corrections asked",
+									"rejected": "Rejected",
+									"notYet": "Not yet",
+									"draft": "Draft",
+									"determined": "Settled",
+									"opgelegd": "Imposed",
+									"gedeeltelijk_paid": "Partly paid",
+									"paid": "Paid",
+									"in_invorderingsprocedure": "In collection",
+									"recovery_completed": "Completed"
+								}
+							},
+							"columns": [
+								{
+									"label": "Step",
+									"value": "{step}"
+								},
+								{
+									"label": "Status",
+									"value": "{state}",
+									"tone": {
+										"field": "state",
+										"map": {
+											"approved": "success",
+											"determined": "success",
+											"paid": "success",
+											"received": "primary",
+											"corrections": "warning",
+											"draft": "warning",
+											"rejected": "error",
+											"in_invorderingsprocedure": "error"
+										}
+									}
+								},
+								{
+									"label": "Date",
+									"value": [
+										"{date|date}",
+										""
+									]
+								},
+								{
+									"label": "Amount",
+									"value": [
+										"{amount|currency}",
+										""
+									],
+									"align": "end"
+								}
+							],
+							"footnote": "At settlement the actual costs are compared with the granted amount. If more was paid in advances, a recovery is proposed on the case.",
+							"emptyText": "No grant in execution on this case",
+							"errorText": "The accountability could not be read."
+						}
+					},
+					{
 						"id": "case-objection-hearings",
 						"type": "object-list",
 						"title": "Hearing",
@@ -5695,6 +5830,9 @@
 					"plan-follow-up",
 					"case-remind",
 					"notice-of-default-register",
+					"grant-interim-report-record",
+					"grant-interim-report-assess",
+					"grant-settle",
 					"start-flow",
 					"case-split",
 					"case-merge",

@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Subsidie;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -163,6 +164,7 @@ class VaststellingService {
 			'determinedAmount' => $determined,
 			'recoveryTrigger' => $trigger,
 			'vaststellingsbeschikkingGenerated' => true,
+			'determinationDate' => (new DateTimeImmutable())->format('Y-m-d'),
 			'status' => 'determined',
 		];
 
@@ -207,6 +209,36 @@ class VaststellingService {
 			'terugvordering' => $clawback,
 		];
 	}//end finalize()
+
+	/**
+	 * Open a draft settlement on an execution with the actual costs it was
+	 * accounted for, ready for {@see finalize()}.
+	 *
+	 * @param string $uitvoeringId The execution id.
+	 * @param float $actualCost The total actual costs.
+	 *
+	 * @return array<string, mixed> The draft settlement record.
+	 *
+	 * @throws OCSBadRequestException When OpenRegister is unavailable/unconfigured or the save fails.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 */
+	public function openDraft(string $uitvoeringId, float $actualCost): array {
+		[$objectService, $register, $schema] = $this->resolve();
+
+		$record = [
+			'subsidieuitvoering' => $uitvoeringId,
+			'actualCostTotal' => round($actualCost, 2),
+			'status' => 'draft',
+		];
+
+		try {
+			return ($this->saveObjectAsArray(objectService: $objectService, register: $register, schema: $schema, object: $record) ?? $record);
+		} catch (Throwable $e) {
+			$this->logger->error('Dossiq subsidie: vaststelling openDraft failed: ' . $e->getMessage());
+			throw new OCSBadRequestException('Kon vaststelling niet aanmaken');
+		}
+	}//end openDraft()
 
 	/**
 	 * Resolve the ObjectService and register/schema ids.

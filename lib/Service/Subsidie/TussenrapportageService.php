@@ -145,13 +145,45 @@ class TussenrapportageService {
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-004-tussenrapportage-as-typed-sub-zaak
 	 */
 	public function createExpected(string $uitvoeringId, array $payload): array {
+		return $this->create(uitvoeringId: $uitvoeringId, payload: $payload, status: 'expected');
+	}//end createExpected()
+
+	/**
+	 * Record an interim report the grant holder handed in, in status "submitted",
+	 * so it waits for an assessment.
+	 *
+	 * @param string $uitvoeringId The execution id.
+	 * @param array<string, mixed> $payload The report properties.
+	 *
+	 * @return array<string, mixed> The created report record.
+	 *
+	 * @throws OCSBadRequestException When OpenRegister is unavailable/unconfigured.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 */
+	public function recordReceived(string $uitvoeringId, array $payload): array {
+		return $this->create(uitvoeringId: $uitvoeringId, payload: $payload, status: 'submitted');
+	}//end recordReceived()
+
+	/**
+	 * Create an interim report on an execution in the given status.
+	 *
+	 * @param string $uitvoeringId The execution id.
+	 * @param array<string, mixed> $payload The report properties.
+	 * @param string $status The report status to start in.
+	 *
+	 * @return array<string, mixed> The created report record.
+	 *
+	 * @throws OCSBadRequestException When OpenRegister is unavailable/unconfigured.
+	 */
+	private function create(string $uitvoeringId, array $payload, string $status): array {
 		[$objectService, $register, $schema] = $this->resolve();
 
 		$record = array_merge(
 			$payload,
 			[
 				'subsidieuitvoering' => $uitvoeringId,
-				'status' => 'expected',
+				'status' => $status,
 				'amendmentNumerator' => 0,
 			]
 		);
@@ -162,7 +194,7 @@ class TussenrapportageService {
 			$this->logger->error('Dossiq subsidie: createExpected tussenrapportage failed: ' . $e->getMessage());
 			throw new OCSBadRequestException('Kon tussenrapportage niet aanmaken');
 		}
-	}//end createExpected()
+	}//end create()
 
 	/**
 	 * Approve an interim report (REQ-SUB-004). Records the assessor (from

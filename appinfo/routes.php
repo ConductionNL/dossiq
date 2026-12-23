@@ -156,6 +156,11 @@ $extra = [
     ['name' => 'caseNextStatus#show',          'url' => '/api/cases/{caseId}/next-status', 'verb' => 'GET'],
     // The instalments of the payment schedules on a case's decisions, with their states and totals (grant-cases-from-application-to-settlement).
     ['name' => 'paymentSchedule#forCase', 'url' => '/api/cases/{caseId}/payment-schedule', 'verb' => 'GET'],
+    // A grant case's obligations, interim reports, settlement and recovery, and the steps a handler takes on them (grant-cases-from-application-to-settlement).
+    ['name' => 'grantAccountability#forCase', 'url' => '/api/cases/{caseId}/grant-accountability', 'verb' => 'GET'],
+    ['name' => 'grantAccountability#recordInterimReport', 'url' => '/api/cases/{caseId}/grant-accountability/interim-reports', 'verb' => 'POST'],
+    ['name' => 'grantAccountability#assessInterimReport', 'url' => '/api/cases/{caseId}/grant-accountability/interim-reports/assessment', 'verb' => 'POST'],
+    ['name' => 'grantAccountability#settle', 'url' => '/api/cases/{caseId}/grant-accountability/settlement', 'verb' => 'POST'],
     ['name' => 'pipelinqContactMoment#contactMoments',      'url' => '/api/cases/{caseId}/pipelinq/contact-moments',                   'verb' => 'GET'],
     ['name' => 'pipelinqContactMoment#logContactMoment',    'url' => '/api/cases/{caseId}/pipelinq/contact-moments',                   'verb' => 'POST'],
     ['name' => 'pipelinqContactMoment#fileContactMoment',   'url' => '/api/cases/{caseId}/pipelinq/contact-moments/{momentId}/file',   'verb' => 'POST'],

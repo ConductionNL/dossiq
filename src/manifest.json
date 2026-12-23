@@ -6463,6 +6463,164 @@
 						}
 					},
 					{
+						"id": "grant-interim-report-record",
+						"type": "open-modal",
+						"label": "Record an interim report",
+						"icon": "FileDocumentPlusOutline",
+						"target": "CnActionDialog",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+							"field": "canRecordInterimReport",
+							"op": "eq",
+							"value": true
+						},
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Record an interim report",
+								"eyebrow": "Grant · {identifier}",
+								"subtitle": "The interim report the grant holder handed in. It then waits for your assessment.",
+								"fields": [
+									{
+										"field": "periodEnd",
+										"type": "date",
+										"label": "Covers up to",
+										"required": true
+									},
+									{
+										"field": "progress",
+										"type": "text",
+										"label": "What the grant holder reports",
+										"required": false
+									}
+								],
+								"confirm": {
+									"label": "Record report",
+									"icon": "FileDocumentPlusOutline",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/grant-accountability/interim-reports"
+									}
+								},
+								"doneText": "The interim report is recorded."
+							}
+						}
+					},
+					{
+						"id": "grant-interim-report-assess",
+						"type": "open-modal",
+						"label": "Assess the interim report",
+						"icon": "ClipboardCheckOutline",
+						"target": "CnActionDialog",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+							"field": "canAssessInterimReport",
+							"op": "eq",
+							"value": true
+						},
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Assess the interim report",
+								"subtitle": "Approve the report, or send it back with the corrections it needs.",
+								"summary": {
+									"source": {
+										"url": "/apps/dossiq/api/cases/@objectId/grant-accountability"
+									},
+									"title": "Interim report up to {awaitingReport.periodEnd|date}"
+								},
+								"fields": [
+									{
+										"field": "outcome",
+										"type": "select",
+										"label": "Assessment",
+										"required": true,
+										"options": [
+											{
+												"value": "approved",
+												"label": "Approved"
+											},
+											{
+												"value": "corrections",
+												"label": "Corrections needed"
+											}
+										]
+									},
+									{
+										"field": "approvedAmount",
+										"type": "text",
+										"label": "Amount approved in euros",
+										"required": false
+									}
+								],
+								"reason": {
+									"label": "Explanation",
+									"hint": "Required when the report needs corrections.",
+									"required": false,
+									"field": "explanation"
+								},
+								"confirm": {
+									"label": "Save assessment",
+									"icon": "ClipboardCheckOutline",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/grant-accountability/interim-reports/assessment"
+									}
+								},
+								"doneText": "The assessment is saved."
+							}
+						}
+					},
+					{
+						"id": "grant-settle",
+						"type": "open-modal",
+						"label": "Settle",
+						"icon": "ScaleBalance",
+						"target": "CnActionDialog",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+							"field": "canSettle",
+							"op": "eq",
+							"value": true
+						},
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Settle the grant",
+								"subtitle": "Settle the grant on the actual costs the grant holder accounted for.",
+								"summary": {
+									"source": {
+										"url": "/apps/dossiq/api/cases/@objectId/grant-accountability"
+									},
+									"title": "Granted {granted|currency}",
+									"meta": "Paid in advances {advancesPaid|currency}"
+								},
+								"fields": [
+									{
+										"field": "actualCost",
+										"type": "text",
+										"label": "Actual costs in euros",
+										"hint": "For example 35000",
+										"required": true
+									}
+								],
+								"note": {
+									"variant": "info",
+									"text": "The settled amount is never more than granted. If more was paid in advances, a recovery is proposed on the case."
+								},
+								"confirm": {
+									"label": "Settle",
+									"icon": "ScaleBalance",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/grant-accountability/settlement"
+									}
+								},
+								"doneText": "The grant is settled."
+							}
+						}
+					},
+					{
 						"id": "case-rebind",
 						"type": "open-modal",
 						"label": "Change type or version",
