@@ -168,6 +168,7 @@ The Woo request intake SHALL file a new request on the version of the Woo reques
 A rule that holds for Woo requests only SHALL hold for a case on any version of the Woo request case type: the first version by its fixed id, a later one by the shared identifier.
 
 #### Scenario: a clarification on version 2
+@e2e exclude covered by tests/Unit/Service/AanvullingsverzoekServiceTest.php::testAClarificationIsAskedOnEveryVersionOfTheWooCaseType (phpunit)
 - **WHEN** a handler asks a clarification on a case of version 2
 - **THEN** it is asked, as on version 1, and refused on a case of another type
 
