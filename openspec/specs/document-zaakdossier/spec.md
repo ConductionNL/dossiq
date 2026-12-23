@@ -52,14 +52,13 @@ MUST validate each transition and:
 - Allow reverse transitions from `definitief` to any earlier status: NEVER (HTTP 400)
 
 #### Scenario: REQ-ZAK-002a Transition concept → definitief locks the file
+@e2e exclude covered by tests/Unit/Service/CaseDocumentsServiceTest.php::testTransitionToDefinitiefLocks and ::testUpdateMetadataRejectsDefinitief and tests/Unit/Controller/CaseDocumentsControllerCoverageTest.php::testUpdateMetadataConflictIs409 (phpunit)
 
-- **GIVEN** informatieobject `besluit.pdf` with `status` = `concept`
-- **WHEN** `CaseDocumentsService.transitionStatus(id, 'definitief')` is called
-- **THEN** `status` MUST change to `definitief`
-- **AND** `vergrendeldOp` MUST be set to the current datetime
-- **AND** a subsequent upload of a new version MUST return HTTP 409 with message
-  "Definitieve documenten kunnen niet worden gewijzigd"
-
+- **GIVEN** informatieobject `besluit.pdf` with `status` = `draft` (concept)
+- **WHEN** `CaseDocumentsService.transitionStatus(id, 'final')` is called
+- **THEN** `status` MUST change to `final` (definitief)
+- **AND** `lockedOn` MUST be set to the current datetime
+- **AND** a subsequent change of its metadata MUST be refused with a conflict, which the controller answers as HTTP 409
 
 #### Scenario: REQ-ZAK-002b Reverse transition definitief → concept is rejected
 
