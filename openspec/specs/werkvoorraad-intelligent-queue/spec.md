@@ -118,6 +118,7 @@ can render it from the ranked answer. Unauthenticated callers MUST receive 401.
 - AND MUST carry `deadlineTier` and `idleDays`, and MUST NOT carry `tier`
 
 #### Scenario: Unauthenticated call is rejected
+@e2e exclude covered by tests/Unit/Controller/WorkQueueControllerTest.php::testIndexReturns401WhenNotAuthenticated (phpunit)
 - GIVEN no authenticated session
 - WHEN `GET /api/work-queue` is called
 - THEN the system MUST respond 401

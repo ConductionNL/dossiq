@@ -275,6 +275,7 @@ conclusion arrives; this is what a consumer consults when it did not.
 - **THEN** it reports the state as unreadable, and never as a missing or refused decision
 
 #### Scenario: A read naming no identity is not dispatched
+@e2e exclude covered by tests/Unit/Service/ContractDecisionDelegationReadTest.php::testAReadWithNoActorIsNotEvenDispatched (phpunit)
 
 - **GIVEN** a caller with no acting uid to name
 - **WHEN** it asks the delegation service for a decision's state
