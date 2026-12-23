@@ -36,12 +36,14 @@ A case type SHALL be able to declare, in its own configuration, which of the cas
 The complaint case type and the grant case type in the shipped register SHALL declare the header rows boards DqComplaints and DqGrant draw, as data in the register seed.
 
 #### Scenario: A complaint shows the board's row
+@e2e exclude covered by tests/vitest/caseTypeHeaderActsPayAdvanceRecordFinding.spec.js ("lead the complaint type with the hearing and Record finding, its verdicts declared and the Oordeel card on the finding") (vitest)
 
 - **GIVEN** the shipped complaint case type
 - **WHEN** a handler opens a complaint
 - **THEN** the header SHALL show Schedule hearing and Edit, with Record finding as the primary button
 
 #### Scenario: A grant shows the board's row
+@e2e exclude covered by tests/vitest/caseTypeHeaderActsPayAdvanceRecordFinding.spec.js ("lead the grant type with Pay an advance and Adopt, without Amend decision") (vitest)
 
 - **GIVEN** the shipped grant case type
 - **WHEN** a handler opens a grant case
