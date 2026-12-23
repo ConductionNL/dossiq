@@ -4357,7 +4357,7 @@
         "Evidence type": "Evidence type",
         "Exact AWB/kaderwet article": "Exact AWB/kaderwet article",
         "Example data": "Example data",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.",
         "Example data uses fictional people and organisations only.": "Example data uses fictional people and organisations only.",
         "Example text shown in the empty input on the case form, never stored as an answer.": "Example text shown in the empty input on the case form, never stored as an answer.",
         "Example text shown in the empty reason input.": "Example text shown in the empty reason input.",

@@ -3980,7 +3980,7 @@ OC.L10N.register(
         "Evidence type": "Soort bewijs",
         "Exact AWB/kaderwet article": "Het precieze artikel uit de Awb of de kaderwet",
         "Example data": "Voorbeeldgegevens",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Voorbeeldgegevens vullen de lijsten, detailpagina’s en dashboards, zodat je de app meteen ziet werken. Elke kaart heeft een eigen knop Laden. Kies \"Geen\" op een productieomgeving.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Voorbeeldgegevens vullen de lijsten, detailpagina’s en dashboards, zodat je de app meteen ziet werken. Vink de sets aan die je wilt en klik op Laden. De aangevinkte sets laden na elkaar, elk met de voortgang op de eigen kaart. Kies \"Geen\" op een productieomgeving.",
         "Example data uses fictional people and organisations only.": "Voorbeeldgegevens gebruiken alleen fictieve personen en organisaties.",
         "Example text shown in the empty input on the case form, never stored as an answer.": "Voorbeeldtekst in het lege invoerveld op het zaakformulier, nooit opgeslagen als antwoord.",
         "Example text shown in the empty reason input.": "Voorbeeldtekst in het lege redenveld.",
