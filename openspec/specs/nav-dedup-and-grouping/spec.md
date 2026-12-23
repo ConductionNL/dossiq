@@ -136,16 +136,18 @@ The full structure MUST be exactly what it was before profiles existed. Neither
 structure may remove a page or a route.
 
 #### Scenario: The full structure is unchanged
+@e2e exclude the menu the layout files build, with no user action of its own; covered by tests/vitest/navDedupAndGrouping.spec.js::builds the full structure exactly as buildManifest builds it from the layout file (vitest)
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
-- **THEN** it MUST equal what `buildManifest` makes from the manifest, the
-  fragments and `src/menu-layout.json`
-- **AND** the menu MUST count 34 entries
+- **THEN** its menu MUST equal what `buildManifest` makes from the manifest, the
+  fragments and `src/menu-layout.json`, and its pages MUST keep the same ids and routes
+- **AND** the menu MUST count 32 entries
 
 #### Scenario: Every page keeps its route
+@e2e exclude the menu the layout files build, with no user action of its own; covered by tests/vitest/navDedupAndGrouping.spec.js::holds the same pages, with the same ids and routes, in both structures (vitest)
 - **GIVEN** either structure
 - **WHEN** the manifest is built
-- **THEN** it MUST hold the same 66 pages, with the same ids
+- **THEN** it MUST hold the same 78 pages, with the same ids and routes
 
 ### Requirement: What leaves the simple menu stays one step away (REQ-PNDG-009)
 An entry the full menu offers MUST, in the simple structure, be in the menu, in
