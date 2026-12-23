@@ -51,6 +51,7 @@ This replaces the earlier wording ("while its pages stay routable"), which D1 of
 - THEN no agenda compiler or meeting view renders and the router falls through to the app root
 
 #### Scenario: An advice request still opens by deep link
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheAdviceDeepLinkStillOpensTheAdviceRequestDetail (phpunit)
 
 - GIVEN an `adviesAanvraag` record exists
 - WHEN the user opens `/advice/{id}`
