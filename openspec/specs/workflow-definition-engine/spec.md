@@ -163,35 +163,32 @@ A status transition MAY trigger automatic actions. The system MUST execute confi
 - AND the email body SHALL include case-specific data (case ID, decision date, etc)
 
 #### Scenario: Task creation action adds new task to case
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testCreatesTaskWithCaseLinkAndAssigneeOnSuccess and tests/Unit/Service/Transitions/CreateTaskHandlerDeclarationTest.php::testAFullDeclarationLandsOnTheTask and ::testALeadTimeWithoutACalendarGivesNoDueDate (phpunit)
 
 - GIVEN a transition "In Treatment → Advice Needed" with automaticAction: createTask
 - WHEN the action specifies:
-  - taskTitle: "Prepare Advisory Report"
-  - assigneeRole: "ExternalAdvisor" (roleType UUID)
-  - dueDate: "+14 days" (relative to transition date)
-  - description: "Evaluate technical feasibility and provide recommendations"
+  - title: "Prepare Advisory Report"
+  - assignee: "alice" (a user, or a template resolved against the case)
+  - declaration: `leadTimeDays: 5`, `candidateGroups` and `candidateUsers`
 - AND a case handler executes the transition
 - THEN the system SHALL:
-  1. Create a new task object linked to the case
-  2. Assign the task to users in the "ExternalAdvisor" role (or via task assignment queue)
-  3. Set task dueDate to 14 days from now
-  4. Set task status to "assigned"
-- AND case activity log SHALL record task creation
+  1. Create a new task linked to the case
+  2. Assign the task to the resolved assignee
+  3. Set the task status to "available", the task schema's initial state
+  4. Set the task dueDate to the lead time in working days from now, and write no dueDate when no calendar can answer
+  5. Carry the declared candidate groups and users onto the task
 
 #### Scenario: Sub-case creation action generates child case
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateSubCaseHandlerTest.php::testLinksSubCaseToParentViaHoofdzaak and ::testWritesTheHandoffSourceOntoTheSubCase (phpunit)
 
 - GIVEN a transition "Processing → Request Information" with automaticAction: createSubCase
 - WHEN the action specifies:
-  - subCaseType: "Information Request" (sub-zaaktype)
-  - inheritParentProperties: true
-  - initialStatus: "Sent to Applicant"
+  - caseType: the sub-zaaktype "Information Request"
+  - title: "Onderzoek BAG"
 - AND a case handler executes the transition
 - THEN the system SHALL:
-  1. Create a new case of type "Information Request"
-  2. Link it as a child case to the parent case
-  3. Copy specified parent properties to the sub-case
-  4. Set initial status to "Sent to Applicant"
-- AND the parent case's relatedCases SHALL include the new sub-case UUID
+  1. Create a new case of the action's case type with the action's title
+  2. Link it as a deelzaak to the parent case through `hoofdzaak`
 
 #### Scenario: Webhook action posts transition event to external system
 
