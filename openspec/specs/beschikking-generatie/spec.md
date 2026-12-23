@@ -445,10 +445,11 @@ calls it.
 - **THEN** every appconfig key that app code passes to the config resolver SHALL have been
   written with a live schema id
 
-#### Scenario: The beschikking lifecycle resolves its four schemas
+#### Scenario: The beschikking lifecycle resolves its three schemas
+@e2e exclude covered by tests/Unit/Service/Settings/BeschikkingLifecycleSchemasResolveTest.php::testTheSchemaIsDeclaredMappedAndAllowed (phpunit)
 
 - **GIVEN** a Dossiq instance with the register imported
-- **WHEN** a beschikking, a state machine log entry, a bezwaar trigger or a mandate
+- **WHEN** a beschikking, a state machine log entry or a mandate
   arrangement is saved
 - **THEN** the save SHALL resolve its schema and succeed
 - **AND** it SHALL NOT fail with a not-configured error
