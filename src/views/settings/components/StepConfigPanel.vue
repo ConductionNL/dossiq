@@ -96,14 +96,9 @@
 						:placeholder="t('dossiq', 'Checklist item')"
 						:aria-label="t('dossiq', 'Checklist item')"
 						@input="emitUpdate" />
-					<NcButton
-						type="tertiary"
-						:aria-label="t('dossiq', 'Remove checklist item')"
-						@click="removeChecklistItem(index)">
-						<template #icon>
-							<CloseIcon :size="16" />
-						</template>
-					</NcButton>
+					<ConfigRowRemoveButton
+						:label="t('dossiq', 'Remove checklist item')"
+						@click="removeChecklistItem(index)" />
 				</div>
 				<NcButton type="secondary" @click="addChecklistItem">
 					{{ t('dossiq', 'Add checklist item') }}
@@ -189,15 +184,10 @@
 								class="step-config-panel__input"
 								:disabled="readOnly"
 								@input="emitUpdate" />
-							<NcButton
-								type="tertiary"
+							<ConfigRowRemoveButton
 								:disabled="readOnly"
-								:aria-label="t('dossiq', 'Remove required field')"
-								@click="removeRequiredField(index)">
-								<template #icon>
-									<CloseIcon :size="16" />
-								</template>
-							</NcButton>
+								:label="t('dossiq', 'Remove required field')"
+								@click="removeRequiredField(index)" />
 						</div>
 						<NcButton
 							type="secondary"
@@ -331,14 +321,9 @@
 						:aria-label="t('dossiq', 'Webhook URL')"
 						class="step-config-panel__input"
 						@input="emitUpdate" />
-					<NcButton
-						type="tertiary"
-						:aria-label="t('dossiq', 'Remove action')"
-						@click="removeAction(index)">
-						<template #icon>
-							<CloseIcon :size="16" />
-						</template>
-					</NcButton>
+					<ConfigRowRemoveButton
+						:label="t('dossiq', 'Remove action')"
+						@click="removeAction(index)" />
 				</div>
 				<NcButton type="secondary" @click="addAction">
 					{{ t('dossiq', 'Add action') }}
@@ -361,6 +346,7 @@
 <script>
 import { NcButton } from '@nextcloud/vue'
 import CloseIcon from 'vue-material-design-icons/Close.vue'
+import ConfigRowRemoveButton from './ConfigRowRemoveButton.vue'
 import { parseJsonList, parseStepConfig } from './workflowConfigParsing.js'
 
 let nextCheckId = 1
@@ -444,6 +430,7 @@ export default {
 	components: {
 		NcButton,
 		CloseIcon,
+		ConfigRowRemoveButton,
 	},
 
 	props: {
