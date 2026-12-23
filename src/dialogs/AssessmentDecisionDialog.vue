@@ -352,6 +352,7 @@ import FileDocumentCheckOutline from 'vue-material-design-icons/FileDocumentChec
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import GenerateDocumentDialog from './GenerateDocumentDialog.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
+import { readAssessedRows } from '../services/assessedRows.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { nextStepOf } from '../utils/caseNextStep.js'
 import { serverSentence } from '../utils/serverSentence.js'
@@ -368,28 +369,6 @@ const PAGE_REFRESH = 'cn:page:refresh'
 function sentenceOf(failure, fallback) {
 	const data = failure?.response?.data
 	return String(data?.message || data?.error || fallback)
-}
-
-/**
- * Read the documents of a case with their assessments.
- *
- * @param {{register: string, schema: string, caseField?: string}} source Where the assessments live.
- * @param {string} caseId The case.
- * @return {Promise<Array<object>>} The documents.
- */
-async function readAssessedDocuments(source, caseId) {
-	const { data } = await axios.get(
-		generateUrl(
-			`/apps/openregister/api/objects/${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}`,
-		),
-		{
-			params: {
-				[source.caseField || 'case']: caseId,
-				_limit: 500,
-			},
-		},
-	)
-	return data?.results || []
 }
 
 /**
@@ -941,7 +920,7 @@ export default {
 
 			try {
 				const [rows, labels] = await Promise.all([
-					readAssessedDocuments(source, this.targetCaseId),
+					readAssessedRows(source, this.targetCaseId),
 					readGroundLabels(source.register),
 				])
 				this.groundLabels = labels
