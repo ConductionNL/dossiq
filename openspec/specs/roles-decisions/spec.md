@@ -938,6 +938,8 @@ record. When none does, the choice SHALL be recorded as it was.
 
 #### Scenario: An address nobody holds
 
+@e2e exclude covered by tests/vitest/initiatorSearch.spec.js ('records a contact unchanged when no party holds the address') (vitest)
+
 - **GIVEN** an address no party holds
 - **WHEN** the same choice is made
 - **THEN** the requester SHALL be recorded exactly as it was before this requirement
