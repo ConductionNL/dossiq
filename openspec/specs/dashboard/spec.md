@@ -1121,6 +1121,8 @@ token could name the reader's groups.
 
 #### Scenario: A handler sees only their own teams' unclaimed cases
 
+@e2e exclude covered by tests/vitest/yourTeamsQueuePreset.spec.js ('filters the unclaimed open cases on the groups the reader is in') (vitest)
+
 - **GIVEN** a handler in the group `behandelaars` and not in `toezicht`
 - **AND** an unclaimed open case with `assignedGroup: behandelaars` and one with `assignedGroup: toezicht`
 - **WHEN** an administrator has added "Your team's queue" to the Dashboard and the handler opens it

@@ -327,6 +327,8 @@ The system MUST support due dates and priority levels on tasks. Overdue tasks MU
 
 #### Scenario: Completed task is not marked overdue
 
+@e2e exclude covered by tests/vitest/taskOverdueScenarios.spec.js ('does not mark a completed task overdue although its due date is past') (vitest)
+
 - GIVEN a task "Intake controle" with dueDate "2026-01-15" and status `completed` and completedDate "2026-01-14"
 - THEN the task MUST NOT be marked as overdue, even though the due date is in the past
 - AND the card MUST show the completion date with a green checkmark
@@ -628,6 +630,8 @@ The system MUST provide clear visual indicators for overdue tasks and support fi
 - AND the overdue indicator MUST show "5 days overdue" in red
 
 #### Scenario: Multiple overdue tasks sorted by urgency
+
+@e2e exclude covered by tests/vitest/taskOverdueScenarios.spec.js ('sorts overdue tasks by priority, then most overdue first') (vitest)
 
 - GIVEN "jan.devries" has overdue tasks:
   - "Review documenten" (5 days overdue, priority: high)
