@@ -244,13 +244,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->resources()->update(
-				$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-				false,
-				null,
-				null,
-				true
-			);
+			?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -272,13 +266,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->resources()->update(
-				$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-				true,
-				null,
-				null,
-				true
-			);
+			?? $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**
@@ -316,12 +304,7 @@ class BrcController extends ZgwController {
 			return $this->documentLinks->destroy(request: $this->request, uuid: $uuid);
 		}
 
-		return $this->zgwService->resources()->destroy(
-			$this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid),
-			null,
-			null,
-			true
-		);
+		return $this->forcedResourceDestroy(resource: $resource, uuid: $uuid);
 	}//end destroy()
 
 	/**

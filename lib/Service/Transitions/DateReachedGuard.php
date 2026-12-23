@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
+use OCA\Dossiq\Support\CaseFieldValue;
 use OCP\IL10N;
 use Override;
 
@@ -76,7 +77,7 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 			return new GuardResult(passed: false, failureMessage: 'Date guard missing field');
 		}
 
-		$day = $this->dates->toCalendarDateOrNull(value: $this->valueOf(case: $case, field: $field));
+		$day = $this->dates->toCalendarDateOrNull(value: (new CaseFieldValue())->of(case: $case, field: $field));
 		if ($day === null) {
 			return new GuardResult(
 				passed: false,
@@ -110,33 +111,4 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 
 		return new GuardResult(passed: true, details: $details);
 	}//end dayVerdict()
-
-	/**
-	 * The field's value on the case, or in its answered properties.
-	 *
-	 * @param array<string, mixed> $case  The case.
-	 * @param string               $field The field name.
-	 *
-	 * @return mixed The value, or null.
-	 *
-	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
-	 */
-	private function valueOf(array $case, string $field): mixed {
-		if (isset($case[$field]) === true) {
-			return $case[$field];
-		}
-
-		$entries = ($case['properties'] ?? null);
-		if (is_array($entries) === false) {
-			return null;
-		}
-
-		foreach ($entries as $entry) {
-			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $field) {
-				return ($entry['value'] ?? null);
-			}
-		}
-
-		return null;
-	}//end valueOf()
 }//end class
