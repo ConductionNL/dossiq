@@ -61,16 +61,18 @@ This replaces the earlier wording ("while its pages stay routable"), which D1 of
 The migration of dossiq `voorstel` records into decidesk's decision model MUST be performed by the existing `dossiq-delegate-remaining-decisions-to-decidesk` mechanism (`AdviceDelegationService::raiseVoorstelBesluit` invoked from `LinkInFlightRemainingDecisionsRepair`), which raises a decidesk Decision with `subjectId = voorstel.uuid`, `externalReference = case`, `subjectLabel = onderwerp`, and records the `decisionRef` back on the voorstel. This change MUST NOT introduce a second migration mechanism, MUST NOT drop data (terminal/already-linked records are kept), and MUST be idempotent.
 
 #### Scenario: Migration delegates to the existing repair step
+@e2e exclude covered by tests/Unit/Repair/LinkInFlightRemainingDecisionsLinkingTest.php::testEachOpenRecordRaisesItsDecisionAndStoresTheReference (phpunit)
 
-- GIVEN dossiq `voorstel` records exist that are not yet linked to a decidesk Decision and are not in a terminal status
+- GIVEN dossiq `bezwaarDecision`, `adviesAanvraag` and `consultation` records exist that are not yet linked to a decidesk Decision and are not in a terminal status
 - WHEN `LinkInFlightRemainingDecisionsRepair` runs (on `occ upgrade`)
-- THEN each is linked forward to a decidesk Decision via `raiseVoorstelBesluit` and its `decisionRef` is persisted, without dropping any voorstel field
+- THEN each is linked forward to a decidesk Decision through its delegation service (`raiseBezwaarDecision` or `raiseAdviceDecision`) and its `decisionRef` is persisted, without dropping any field of the stored record
 
 #### Scenario: Migration warns and skips when the decidesk write path is unavailable
+@e2e exclude covered by tests/Unit/Repair/LinkInFlightRemainingDecisionsLinkingTest.php::testAnUnavailableLeafCountsAsAnErrorAndMovesOn (phpunit)
 
 - GIVEN the decidesk decision write path is unavailable (e.g. the `decisionType: format: uuid` 422 caveat)
-- WHEN the repair step attempts to link a voorstel
-- THEN it warns and skips that record rather than failing the migration, leaving the voorstel data intact for a later re-run
+- WHEN the repair step attempts to link a record
+- THEN it warns and skips that record rather than failing the migration, leaving the record intact for a later re-run
 
 ### Requirement: REQ-BVL-004 A document on a case carries decidiq's approval chain
 
