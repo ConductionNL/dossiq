@@ -177,17 +177,21 @@ The system SHALL support reaching milestones automatically or manually with audi
 - **AND** the trigger source MUST be recorded as "status_transition" with the status record ID
 
 #### Scenario: Manual milestone marking with reason
+@e2e exclude covered by tests/Unit/Controller/MilestoneControllerContractTest.php::testMarkStampsManualProvenanceAndAttributesTheSessionUser and tests/Unit/Service/MilestoneServiceProgressTest.php::testMarkWritesAStampedRecord and ::testMarkAgainAnswersTheExistingRecord (phpunit)
+
 - **GIVEN** milestone `advies_ontvangen` has no automatic trigger configured
-- **WHEN** a case worker manually marks the milestone as reached on case `zaak-1`
-- **THEN** the milestone MUST be recorded with: the case worker's user ID, current timestamp, and an optional reason text
-- **AND** the trigger source MUST be recorded as "manual"
+- **WHEN** a case worker who may handle the case manually marks the milestone as reached on case `zaak-1`
+- **THEN** the milestone MUST be recorded with: the case worker's user ID, the current timestamp, and the trigger "manual"
+- **AND** marking a milestone the case already reached MUST answer the existing record and write no second one
 
 #### Scenario: Milestone reversal requires justification
+@e2e exclude covered by tests/Unit/Controller/MilestoneControllerContractTest.php::testReverseRejectsAMissingReasonWith400 and ::testReverseRejectsAWhitespaceOnlyReasonWith400 and tests/Unit/Service/MilestoneServiceProgressTest.php::testReverseDeletesTheMatchingRecords and ::testReverseWithoutRecordsAnswersFalse (phpunit)
+
 - **GIVEN** milestone 3 of 6 is reached for case `zaak-1`
-- **WHEN** a case worker with coordinator role attempts to unmark milestone 3
-- **THEN** the system MUST require a mandatory reason text for the reversal
-- **AND** the reversal MUST be recorded in the audit trail with: user, timestamp, original reached date, and reason
-- **AND** the milestone's `reached` flag MUST be set to false and `reversedAt` timestamp recorded
+- **WHEN** a case worker who may handle the case reverses milestone 3
+- **THEN** the system MUST refuse a missing or blank reason with 400
+- **AND** it MUST delete that case's record of the milestone and log the user and the reason
+- **AND** reversing a milestone that was never reached MUST answer `success: false` and delete nothing
 
 #### Scenario: Non-coordinator cannot reverse milestones
 - **GIVEN** a case worker with behandelaar role

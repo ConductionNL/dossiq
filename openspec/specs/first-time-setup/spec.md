@@ -179,6 +179,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 
 #### Scenario: The operator loads a dataset from its card
 
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice and ::testAFailedCardLoadStoresNothing (phpunit)
+
 - GIVEN the setup wizard shows the example data cards
 - WHEN the operator presses Load on a card
 - THEN the wizard posts `{ "dataset": <card value> }` to `/api/setup/action/load-demo-data`
@@ -269,6 +271,8 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **THEN** `demo_dataset` SHALL still read "demo"
 
 #### Scenario: Another browser does not reopen the wizard
+
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testStatusReportsTheClosedVersion and ::testNoCloseNoDismissedKey (phpunit)
 
 - **GIVEN** `setup_dismissed_version` holds 1 and the manifest `setup.version` is 1
 - **WHEN** the status is read

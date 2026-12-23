@@ -57,6 +57,8 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 
 #### Scenario: The card reads the tasks under the task store
 
+@e2e exclude covered by tests/Unit/Service/Advice/AdviceRequestFilingTest.php::testTheCasesAdviceRequestsComeFromTheTaskStore (phpunit)
+
 - **GIVEN** `advice_store` is `task` and a case with an advice request to Lars received on 10 November and an external advice to the Welstandscommissie still open
 - **WHEN** the case's advice requests are asked for
 - **THEN** two rows SHALL be answered, carrying the request rows' ids, Lars and the Welstandscommissie as advisors, the first received on 10 November and the second requested
@@ -117,6 +119,8 @@ When `advice_store` is `task`, an advice whose advisor has no engine identity SH
 - **THEN** its advice task SHALL be completed with outcome `received` and `dossiq` as who completed it
 
 #### Scenario: An answer collected from the case link closes the consultation's task
+
+@e2e exclude covered by tests/Unit/Service/Advice/ConsultationTaskFollowerTest.php::testAnAnswerFromTheCaseLinkIsClosedByDossiq (phpunit)
 
 - **GIVEN** `advice_store` is `task` and a consultation of the Brandweer answered through the case link
 - **WHEN** the handler collects the answer

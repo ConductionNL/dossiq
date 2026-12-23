@@ -44,6 +44,7 @@ name, and SHALL be scoped to the case types that may use it.
 
 #### Scenario: a result template presets the outcome text
 @e2e tests/e2e/starter-content-and-templates.spec.ts
+@e2e exclude covered by tests/Unit/Service/TemplateLibraryKindTest.php::testAResultTemplatePresetsTheOutcomeText (phpunit)
 
 - **GIVEN** a result template for a niet-ontvankelijkverklaring
 - **WHEN** a handler closes a case with that result

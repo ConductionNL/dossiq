@@ -33,6 +33,8 @@ SHALL route no tenant switch; switching is OpenRegister's `set-active`.
 - **THEN** `MandateValidationMiddleware` SHALL check it against B's matrix
 
 #### Scenario: An active organisation without a dossiq membership is no tenant
+@e2e exclude covered by tests/Unit/Service/TenantSessionServiceTest.php::testAnActiveOrganisationTheUserHasNoMembershipOfIsNotTheTenant (phpunit)
+
 - **GIVEN** a user whose active organisation in OpenRegister is C, with no `tenantUser` row for C
 - **WHEN** dossiq resolves the request's tenant
 - **THEN** the request SHALL have no tenant

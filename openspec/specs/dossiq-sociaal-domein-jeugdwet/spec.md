@@ -194,6 +194,8 @@ stand in for a goal or an intervention.
 
 #### Scenario: A goal can be evaluated
 
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CasePlanGoalTest.php::testAGoalThatCanBeEvaluatedIsSaved and ::testAGoalWithNothingMeasurableIsRefused and ::testAGoalIsClosedWithTheObservation (phpunit)
+
 - **GIVEN** a goal naming what would count as met
 - **WHEN** a review records that it was met
 - **THEN** the goal SHALL be closed with that observation
