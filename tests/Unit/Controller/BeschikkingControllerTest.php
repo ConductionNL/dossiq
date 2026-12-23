@@ -380,6 +380,24 @@ class BeschikkingControllerTest extends TestCase {
 	}//end testUpdateImmutableConflict()
 
 	/**
+	 * An edit of a signed beschikking answers 409 with the immutable sentence.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn('{"rationale":"x"}');
+		$this->service->method('updateFields')->willThrowException(new RuntimeException('immutable'));
+
+		$response = $this->controller->update('besch-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('Beschikking is immutable in its current status', $response->getData()['error']);
+	}//end testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence()
+
+	/**
 	 * Signing without a tspProvider returns 400.
 	 *
 	 * @return void

@@ -205,13 +205,15 @@ also told what to do instead.
 **Feature tier**: V1
 
 #### Scenario: Substantive edit is rejected after ondertekend
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testAnEditAfterSigningIsRefusedWith409AndTheImmutableSentence and tests/Unit/Service/BeschikkingServiceTest.php::testImmutabilityAfterSigning (phpunit)
 
 - **GIVEN** a beschikking with status `signed`
 - **WHEN** an attempt is made to modify `rationale` or `decision`
 - **THEN** the system SHALL reject the PATCH with HTTP 409
-- **AND** the response SHALL include a message that a correction must be started
-  instead: a wijzigingsbeschikking with its own number, as the board
-  DqCaseDecisions draws "Correctie starten"
+- **AND** the response SHALL say the beschikking is immutable in its current status
+  (shipped: "Beschikking is immutable in its current status"; the correction, a
+  wijzigingsbeschikking with its own number, is started from the board DqCaseDecisions
+  "Correctie starten", and the register lifecycle's own freeze message names it)
 
 #### Scenario: The generic object API is refused the same edit
 @e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone (the freeze is declared on the schema, so OpenRegister refuses it on every route) (phpunit)
