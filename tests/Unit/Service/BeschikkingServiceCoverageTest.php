@@ -45,6 +45,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\BeschikkingService
  * @uses   \OCA\Dossiq\Service\DecisionDocument\SuccessorRequest
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses   \OCA\Dossiq\Exception\InvalidTransitionException
  */
 class BeschikkingServiceCoverageTest extends TestCase {
 
