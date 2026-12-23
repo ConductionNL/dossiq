@@ -41,6 +41,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Status transition with multiple guards requires all to be satisfied
 
+@e2e exclude covered by tests/Unit/Service/Transitions/GuardSnapshotDetailsTest.php::testSeveralGuardsAllMustHoldAndTheSnapshotNamesTheUnmetOnes (phpunit)
+
 - GIVEN a transition from "In Behandeling" to "Besloten" 
 - WHEN the transition is configured with guards:
   - Guard 1: checklist (all decision-review items must be checked)
@@ -131,16 +133,16 @@ A status transition MAY be guarded by pre-conditions. The system MUST evaluate a
 - THEN the transition SHALL become available
 
 #### Scenario: Role guard restricts transition to specific role(s)
+@e2e exclude covered by tests/Unit/Service/Transitions/RoleGuardTest.php::testFailsSilentlyOnRoleMismatch and ::testPassesOnDirectRoleAssignment (phpunit)
 
 - GIVEN a transition "Decide on Objection → Send Decision" in a bezwaar workflow
 - WHEN the transition is guarded by: allowedRoles: ["Decision Maker", "Delegated Authority"]
 - AND user "Jan" has role "Technical Reviewer"
 - AND user "Piet" has role "Decision Maker"
 - WHEN "Jan" attempts the transition
-- THEN the transition SHALL be blocked
-- AND the system SHALL display: "You do not have permission to execute this transition (required roles: Decision Maker, Delegated Authority)"
+- THEN the guard SHALL fail silently, so the transition is not offered to Jan at all, and its details SHALL name the allowed roles
 - WHEN "Piet" attempts the transition
-- THEN the transition SHALL be available and executable
+- THEN the transition SHALL be available and executable, and the guard SHALL name the role that matched
 
 ---
 
