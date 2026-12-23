@@ -1,0 +1,81 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "evaluation"
+  },
+  "rows": [
+    {
+      "id": "79e978f8-1ab2-5003-bbc1-ad750d841f3c",
+      "bid": "996a7906-08ee-5eea-a70b-5a9d7d630eb1",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "evaluator": "pieter.dekker",
+      "criterionScores": {
+        "plan-van-aanpak": 4,
+        "bereikbaarheid": 5
+      },
+      "weightedTotal": 92,
+      "state": "submitted"
+    },
+    {
+      "id": "0dc622c3-5287-5f42-a697-87b3e27ba403",
+      "bid": "996a7906-08ee-5eea-a70b-5a9d7d630eb1",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "evaluator": "sanne.visser",
+      "criterionScores": {
+        "plan-van-aanpak": 4,
+        "bereikbaarheid": 4
+      },
+      "weightedTotal": 88,
+      "state": "submitted"
+    },
+    {
+      "id": "e0a2f6f6-c5a5-5dec-a2a2-1552690c9f1a",
+      "bid": "bde46dc3-7b3b-5f2d-b783-9fd48704efd0",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "evaluator": "pieter.dekker",
+      "criterionScores": {
+        "plan-van-aanpak": 4,
+        "bereikbaarheid": 3
+      },
+      "weightedTotal": 80,
+      "state": "submitted"
+    },
+    {
+      "id": "bbd2ca18-bef3-543f-bfa2-e2069a641645",
+      "bid": "bde46dc3-7b3b-5f2d-b783-9fd48704efd0",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "evaluator": "sanne.visser",
+      "criterionScores": {
+        "plan-van-aanpak": 3,
+        "bereikbaarheid": 4
+      },
+      "weightedTotal": 76,
+      "state": "submitted"
+    },
+    {
+      "id": "bfe9ad4a-b21b-518c-bfb1-96c23a23055e",
+      "bid": "b7ca3cd0-2ea2-58a8-b612-32dab7149508",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "evaluator": "pieter.dekker",
+      "criterionScores": {
+        "plan-van-aanpak": 4,
+        "bereikbaarheid": 4
+      },
+      "weightedTotal": 86,
+      "state": "submitted"
+    },
+    {
+      "id": "e59c612f-f01f-563f-b4b1-0662cb5ab064",
+      "bid": "b7ca3cd0-2ea2-58a8-b612-32dab7149508",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "evaluator": "sanne.visser",
+      "criterionScores": {
+        "plan-van-aanpak": 4,
+        "bereikbaarheid": 4
+      },
+      "weightedTotal": 82,
+      "state": "submitted"
+    }
+  ]
+}

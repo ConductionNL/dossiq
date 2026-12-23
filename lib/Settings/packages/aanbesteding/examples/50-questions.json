@@ -1,0 +1,38 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "tenderQuestion"
+  },
+  "rows": [
+    {
+      "id": "f1f4ecf7-a2d9-56a9-a6de-55878672cd29",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "submittedBy": "Stichting Kindzorg Drechtsteden",
+      "submittedAt": "{{datetime:-30 10:00}}",
+      "question": "Mogen wij met een onderaannemer inschrijven voor perceel 2?",
+      "state": "published",
+      "lot": "f883229b-c3df-50fa-aa7b-7d42164d7537",
+      "answer": "Ja. Vermeld de onderaannemer in het Uniform Europees Aanbestedingsdocument.",
+      "publishedAt": "{{datetime:-24 16:00}}"
+    },
+    {
+      "id": "22727d2f-2b7f-5b24-a6ef-bae54d2202bd",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "submittedBy": "Samen Opgroeien BV",
+      "submittedAt": "{{datetime:-29 10:00}}",
+      "question": "Telt de wachttijd mee in de kwaliteitsbeoordeling?",
+      "state": "published",
+      "answer": "Ja, onder criterium 2: bereikbaarheid en wachttijden.",
+      "publishedAt": "{{datetime:-24 16:00}}"
+    },
+    {
+      "id": "60bc6240-5922-5929-a4b2-80e34c86772c",
+      "case": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "submittedBy": "Jeugdhulp Zuid-Holland Zuid",
+      "submittedAt": "{{datetime:-28 10:00}}",
+      "question": "Kan de sluitingsdatum een week later?",
+      "state": "rejected"
+    }
+  ]
+}

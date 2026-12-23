@@ -16,7 +16,9 @@
       "priceScore": 36.2,
       "qualityScore": 54.0,
       "totalScore": 90.2,
-      "rank": 1
+      "rank": 1,
+      "lot": "78075baa-cab9-5c59-9afb-81e0a230809f",
+      "receivedAt": "{{datetime:-14 11:00}}"
     },
     {
       "id": "bde46dc3-7b3b-5f2d-b783-9fd48704efd0",
@@ -29,7 +31,9 @@
       "priceScore": 40.0,
       "qualityScore": 46.8,
       "totalScore": 86.8,
-      "rank": 2
+      "rank": 2,
+      "lot": "f883229b-c3df-50fa-aa7b-7d42164d7537",
+      "receivedAt": "{{datetime:-14 11:00}}"
     },
     {
       "id": "b7ca3cd0-2ea2-58a8-b612-32dab7149508",
@@ -42,7 +46,9 @@
       "priceScore": 32.1,
       "qualityScore": 50.4,
       "totalScore": 82.5,
-      "rank": 3
+      "rank": 3,
+      "lot": "78075baa-cab9-5c59-9afb-81e0a230809f",
+      "receivedAt": "{{datetime:-14 11:00}}"
     },
     {
       "id": "e05b5c05-8675-5a28-bfd3-b4f240993ab6",
@@ -52,7 +58,9 @@
       "status": "rejected",
       "submittedDate": "{{date:-12}}",
       "value": 1402000,
-      "rejectionReason": "Ongeldig: geen UEA"
+      "rejectionReason": "Ongeldig: geen UEA",
+      "lot": "f883229b-c3df-50fa-aa7b-7d42164d7537",
+      "receivedAt": "{{datetime:-14 11:00}}"
     }
   ]
 }

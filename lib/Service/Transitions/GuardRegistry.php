@@ -97,8 +97,10 @@ class GuardRegistry {
 	 *                                          and assessed. Optional for the same reason.
 	 * @param StatusEntryRequirementsGuard|null $entryRequirements The documents the status being entered
 	 *                                          requires. Optional for the same reason.
+	 * @param DateReachedGuard|null $dateReached Whether a date on the case is reached. Optional for the
+	 *                                          same reason.
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Eleven: one evaluator per guard kind, which is
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Twelve: one evaluator per guard kind, which is
 	 *   what this registry is. The container builds it, and nothing calls registerEvaluator(),
 	 *   so a guard kind that is not a parameter is not registered at all.
 	 */
@@ -114,6 +116,7 @@ class GuardRegistry {
 		?ApprovalGuard $approvalGuard = null,
 		?DocumentAssessmentGuard $documentAssessment = null,
 		?StatusEntryRequirementsGuard $entryRequirements = null,
+		?DateReachedGuard $dateReached = null,
 	) {
 		$this->evaluators = [
 			'checklist' => $checklist,
@@ -143,6 +146,10 @@ class GuardRegistry {
 
 		if ($entryRequirements !== null) {
 			$this->evaluators[self::STATUS_ENTRY_REQUIREMENTS] = $entryRequirements;
+		}
+
+		if ($dateReached !== null) {
+			$this->evaluators['dateReached'] = $dateReached;
 		}
 	}//end __construct()
 

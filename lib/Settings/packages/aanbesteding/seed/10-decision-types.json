@@ -1,0 +1,29 @@
+{
+  "schema": "decision_type_schema",
+  "rows": [
+    {
+      "id": "71675bdd-24a9-5748-a47b-1507cb002062",
+      "name": "Gunningsbeslissing",
+      "description": "De voorgenomen gunning aan de inschrijver met de beste score. Start de opschortende termijn van twintig dagen (Aanbestedingswet 2012 art. 2.127).",
+      "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
+      "isDraft": false,
+      "publicationRequired": false
+    },
+    {
+      "id": "ea185ce1-74aa-5b4a-9a67-3dbc40acf854",
+      "name": "Definitieve gunning",
+      "description": "De gunning na afloop van de opschortende termijn, zonder lopend bezwaar of kort geding.",
+      "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
+      "isDraft": false,
+      "publicationRequired": false
+    },
+    {
+      "id": "80ed9a72-370e-5a02-a6ef-73634f5ce7f1",
+      "name": "Afwijzing inschrijving",
+      "description": "De afwijzing van een inschrijving, met de motivering die de Aanbestedingswet 2012 art. 2.130 vraagt.",
+      "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
+      "isDraft": false,
+      "publicationRequired": false
+    }
+  ]
+}

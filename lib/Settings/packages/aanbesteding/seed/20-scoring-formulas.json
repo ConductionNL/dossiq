@@ -1,0 +1,107 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "scoringFormula"
+  },
+  "match": "key",
+  "rows": [
+    {
+      "id": "9c45ff5e-ef7a-5af0-aec0-85e3a3e613c3",
+      "key": "laagste-prijs",
+      "name": "Laagste prijs",
+      "description": "De laagste prijs krijgt 100 punten. Een hogere prijs krijgt naar verhouding minder.",
+      "expression": {
+        "round": [
+          {
+            "*": [
+              {
+                "/": [
+                  {
+                    "prop": "lowestPrice"
+                  },
+                  {
+                    "prop": "price"
+                  }
+                ]
+              },
+              100
+            ]
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "b27ecab0-4dcb-503a-bf1d-4ba2d76421c4",
+      "key": "prijs-kwaliteit",
+      "name": "Beste prijs-kwaliteitverhouding",
+      "description": "Kwaliteit en prijs tellen mee volgens de weging van de aanbesteding. De prijs scoort ten opzichte van de laagste prijs.",
+      "expression": {
+        "round": [
+          {
+            "+": [
+              {
+                "/": [
+                  {
+                    "*": [
+                      {
+                        "prop": "quality"
+                      },
+                      {
+                        "prop": "qualityWeight"
+                      }
+                    ]
+                  },
+                  100
+                ]
+              },
+              {
+                "/": [
+                  {
+                    "*": [
+                      {
+                        "*": [
+                          {
+                            "/": [
+                              {
+                                "prop": "lowestPrice"
+                              },
+                              {
+                                "prop": "price"
+                              }
+                            ]
+                          },
+                          100
+                        ]
+                      },
+                      {
+                        "prop": "priceWeight"
+                      }
+                    ]
+                  },
+                  100
+                ]
+              }
+            ]
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "7f9a1a44-61ba-5cec-b2b8-7be5c7bd5e46",
+      "key": "gewogen-criteria",
+      "name": "Gewogen kwaliteitscriteria",
+      "description": "Alleen kwaliteit telt, gewogen per criterium door de beoordelaars. Voor een opdracht met een vaste prijs.",
+      "expression": {
+        "round": [
+          {
+            "prop": "quality"
+          },
+          2
+        ]
+      }
+    }
+  ]
+}
