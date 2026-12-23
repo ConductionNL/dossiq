@@ -226,7 +226,7 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
-import { caseDialogTokenAware } from '../mixins/caseDialog.js'
+import { documentAssessmentReads } from '../mixins/documentAssessmentReads.js'
 import { responseSentence } from '../utils/responseSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
@@ -263,25 +263,9 @@ export default {
 		PagedDocumentViewer,
 	},
 
-	mixins: [caseDialogTokenAware],
+	mixins: [documentAssessmentReads],
 
 	props: {
-		/** Where the outstanding documents are read; `{caseId}` is filled in. */
-		outstandingUrl: {
-			type: String,
-			default:
-				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
-		},
-
-		/**
-		 * Every document under review with its assessment, read only to tell
-		 * "no documents" from "all assessed". '' skips the read.
-		 */
-		assessedUrl: {
-			type: String,
-			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
-		},
-
 		/** Where the assessments are posted; `{caseId}` is filled in. Empty disables saving. */
 		assessUrl: {
 			type: String,
@@ -429,22 +413,6 @@ export default {
 
 	methods: {
 		t,
-
-		/**
-		 * A configured url with the case filled in.
-		 *
-		 * @param {string} template The url with `{caseId}`.
-		 * @return {string} The url to call.
-		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
-		 */
-		urlOf(template) {
-			return generateUrl(
-				String(template).replace(
-					'{caseId}',
-					encodeURIComponent(this.targetCaseId),
-				),
-			)
-		},
 
 		/**
 		 * Open a document's pages below the list, or close them.
