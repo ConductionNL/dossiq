@@ -95,7 +95,6 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -103,9 +102,8 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
+import { adviceDialog } from '../mixins/adviceDialog.js'
 import { caseDialog } from '../mixins/caseDialog.js'
-import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
-import { dialogNotice, dialogNoticeProps } from '../utils/dialogNotice.js'
 import { resolveCaseId } from '../utils/resolveCaseId.js'
 
 export default {
@@ -119,7 +117,13 @@ export default {
 		NcTextArea,
 	},
 
-	mixins: [caseDialog],
+	mixins: [
+		caseDialog,
+		adviceDialog({
+			noticeTitle: () => t('dossiq', 'Advice not sent'),
+			fallbackError: () => t('dossiq', 'The advice could not be sent.'),
+		}),
+	],
 
 	props: {
 		// May arrive as the unresolved `@objectId` token; see targetAdviceId.
@@ -151,9 +155,6 @@ export default {
 			conclusion: '',
 			summary: '',
 			checked: [],
-			busy: false,
-			error: '',
-			kase: null,
 		}
 	},
 
@@ -167,11 +168,6 @@ export default {
 		targetCaseId() {
 			const given = String(this.caseId ?? '')
 			return given !== '' && !given.startsWith('@') ? given : ''
-		},
-
-		/** @spec openspec/specs/advice-management/spec.md */
-		eyebrow() {
-			return caseEyebrow(t('dossiq', 'Advice'), this.kase)
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
@@ -219,27 +215,6 @@ export default {
 				&& this.summary.trim() !== ''
 			)
 		},
-
-		/** @spec openspec/specs/advice-management/spec.md */
-		notice() {
-			return this.error
-				? dialogNotice('error', t('dossiq', 'Advice not sent'), this.error)
-				: null
-		},
-
-		/** @spec openspec/specs/advice-management/spec.md */
-		noticeProps() {
-			return dialogNoticeProps(this.notice)
-		},
-	},
-
-	/** @spec openspec/specs/advice-management/spec.md */
-	mounted() {
-		if (this.targetCaseId !== '') {
-			fetchCaseSummary(this.targetCaseId).then((kase) => {
-				this.kase = kase
-			})
-		}
 	},
 
 	methods: {
@@ -269,36 +244,25 @@ export default {
 			if (!this.canSubmit) {
 				return
 			}
-			this.busy = true
-			this.error = ''
-			try {
-				await axios.post(
-					generateUrl(
-						`/apps/dossiq/api/advice/${encodeURIComponent(this.targetAdviceId)}/transition`,
-					),
-					{
-						to: 'received',
-						conclusion: this.conclusion,
-						adviceText: this.summary.trim(),
-						conditionsChecked: this.checked,
-					},
-				)
-				emit('dossiq:advice:responded', {
-					adviceId: this.targetAdviceId,
-					caseId: this.targetCaseId,
+			await this.postAndClose(
+				generateUrl(
+					`/apps/dossiq/api/advice/${encodeURIComponent(this.targetAdviceId)}/transition`,
+				),
+				{
+					to: 'received',
 					conclusion: this.conclusion,
-				})
-				emit('cn:page:refresh', {})
-				this.$emit('responded', this.conclusion)
-				this.$emit('close')
-			} catch (e) {
-				this.error = String(
-					e?.response?.data?.error
-						|| t('dossiq', 'The advice could not be sent.'),
-				)
-			} finally {
-				this.busy = false
-			}
+					adviceText: this.summary.trim(),
+					conditionsChecked: this.checked,
+				},
+				() => {
+					emit('dossiq:advice:responded', {
+						adviceId: this.targetAdviceId,
+						caseId: this.targetCaseId,
+						conclusion: this.conclusion,
+					})
+					this.$emit('responded', this.conclusion)
+				},
+			)
 		},
 	},
 }
