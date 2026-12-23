@@ -354,105 +354,18 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 			return 0;
 		}
 
-		return $this->rerouteRows(store: $store, rows: $this->retarget(rows: $rows, newUserId: $newUserId));
-	}//end autoRerouteOnPersonnelChange()
-
-	/**
-	 * Hand the open escalations of a role to whoever holds it today.
-	 *
-	 * An open escalation routed under one of the role's mandates to somebody who no longer holds
-	 * the role goes to the role's current holder, primair first. Nothing moves when nobody holds
-	 * the role today: an escalation is not routed to an empty seat.
-	 *
-	 * @param string $roleId The role whose assignments changed.
-	 *
-	 * @return int Number of rerouted escalations.
-	 *
-	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
-	 */
-	public function rerouteForRole(string $roleId): int {
-		$search = $this->escalationSearch();
-		$store  = $this->escalationStore();
-		if ($search === null || $store === null || $roleId === '') {
-			return 0;
-		}
-
-		$holders = $this->holdersToday(search: $search, roleId: $roleId);
-		$mandateIds = array_values(
-			array_map(
-				static fn (array $m): string => (string)($m['id'] ?? ''),
-				array_filter(
-					$this->activeMandaten(search: $search) ?? [],
-					static fn (array $m): bool => (string)($m['mandateeRole'] ?? '') === $roleId
-				)
-			)
-		);
-		if ($holders === [] || $mandateIds === []) {
-			return 0;
-		}
-
-		[$objectService, $register, $schema] = $store;
-		try {
-			$open = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['status' => 'open']);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Mandaat reroute could not read the open escalations', ['role' => $roleId, 'error' => $e->getMessage()]);
-			return 0;
-		}
-
-		$stale = array_values(
-			array_filter(
-				$open,
-				static fn (array $row): bool => (string)($row['status'] ?? '') === 'open'
-					&& in_array((string)($row['targetMandateId'] ?? ''), $mandateIds, true) === true
-					&& in_array((string)($row['targetUserId'] ?? ''), $holders, true) === false
-			)
-		);
-
-		return $this->rerouteRows(store: $store, rows: $this->retarget(rows: $stale, newUserId: $holders[0]));
-	}//end rerouteForRole()
-
-	/**
-	 * The accounts that hold the role today, primair first.
-	 *
-	 * @param EscalationSearch $search Where to look.
-	 * @param string           $roleId The role.
-	 *
-	 * @return array<int, string>
-	 */
-	private function holdersToday(EscalationSearch $search, string $roleId): array {
-		$today   = (new DateTimeImmutable())->format('Y-m-d');
-		$holders = [];
-		foreach ($this->roleAssignments(search: $search, roleId: $roleId) as $assignment) {
-			$userId = (string)($assignment['userId'] ?? '');
-			$from   = substr((string)($assignment['validFrom'] ?? ''), 0, 10);
-			$until  = substr((string)($assignment['validUntil'] ?? ''), 0, 10);
-			if ($userId !== '' && ($from === '' || $from <= $today) && ($until === '' || $until >= $today)) {
-				$holders[] = $userId;
-			}
-		}
-
-		return array_values(array_unique($holders));
-	}//end holdersToday()
-
-	/**
-	 * The escalations pointed at a new holder, each keeping the holder it had.
-	 *
-	 * @param array<int, array<string, mixed>> $rows      The escalations.
-	 * @param string                           $newUserId The new holder.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function retarget(array $rows, string $newUserId): array {
-		return array_map(
+		$retargeted = array_map(
 			static function (array $row) use ($newUserId): array {
-				// The prior holder is kept so the rerouting notice reaches both of them.
+				// The prior holder is kept on the row, as the role handover does.
 				$row['previousTargetUserId'] = (string)($row['targetUserId'] ?? '');
 				$row['targetUserId']         = $newUserId;
 				return $row;
 			},
 			$rows
 		);
-	}//end retarget()
+
+		return $this->rerouteRows(store: $store, rows: $retargeted);
+	}//end autoRerouteOnPersonnelChange()
 
 	/**
 	 * The object service, register and escalation schema, or null when any is missing.

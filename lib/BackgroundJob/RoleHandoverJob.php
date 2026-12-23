@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
-use OCA\Dossiq\Service\MandaatEscalatieService;
+use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -44,14 +44,14 @@ class RoleHandoverJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory             $time           The time factory.
-	 * @param MandaatEscalatieService  $escalations    Reroutes the escalations.
+	 * @param EscalationHandover       $escalations    Reroutes the escalations.
 	 * @param IJobList                 $jobList        Requeues the job without an account.
 	 * @param LoggerInterface          $logger         The logger.
 	 * @param BackgroundServiceAccount $serviceAccount The account the run reads and writes as.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly MandaatEscalatieService $escalations,
+		private readonly EscalationHandover $escalations,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
 		private readonly BackgroundServiceAccount $serviceAccount,

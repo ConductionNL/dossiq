@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 
 use OCA\Dossiq\BackgroundJob\RoleHandoverJob;
-use OCA\Dossiq\Service\MandaatEscalatieService;
+use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
@@ -63,7 +63,7 @@ class RoleHandoverJobTest extends TestCase {
 	 * @return RoleHandoverJob
 	 */
 	private function job(): RoleHandoverJob {
-		$escalations = $this->createMock(MandaatEscalatieService::class);
+		$escalations = $this->createMock(EscalationHandover::class);
 		$escalations->method('rerouteForRole')->willReturnCallback(
 			function (string $roleId): int {
 				$this->handovers[] = [$roleId, $this->actingUid()];

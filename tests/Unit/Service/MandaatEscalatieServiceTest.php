@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Mandate\EscalationHandover;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,13 @@ class MandaatEscalatieServiceTest extends TestCase {
 
 	private MandaatEscalatieService $service;
 
+	/**
+	 * The role handover, over the same store.
+	 *
+	 * @var EscalationHandover
+	 */
+	private EscalationHandover $handover;
+
 	protected function setUp(): void {
 		$this->objects = new FakeTermijnStore();
 		$settings = $this->createMock(SettingsService::class);
@@ -55,6 +63,7 @@ class MandaatEscalatieServiceTest extends TestCase {
 			},
 		);
 		$this->service = new MandaatEscalatieService($settings, $this->createMock(LoggerInterface::class));
+		$this->handover = new EscalationHandover($settings, $this->createMock(LoggerInterface::class));
 
 		// Seed mandates + assignments.
 		$this->objects->seed('mandate',
@@ -180,7 +189,7 @@ class MandaatEscalatieServiceTest extends TestCase {
 		$other   = $this->objects->seed('mandaatEscalatie', ['caseId' => 'Z/2026/R4', 'targetMandateId' => 'm-low', 'targetUserId' => 'carol', 'status' => 'open']);
 		$current = $this->objects->seed('mandaatEscalatie', ['caseId' => 'Z/2026/R5', 'targetMandateId' => 'm-high', 'targetUserId' => 'erin', 'status' => 'open']);
 
-		self::assertSame(2, $this->service->rerouteForRole('rol-manager'));
+		self::assertSame(2, $this->handover->rerouteForRole('rol-manager'));
 
 		$byCase = [];
 		foreach ($this->objects->store['mandaatEscalatie'] as $row) {
@@ -197,7 +206,7 @@ class MandaatEscalatieServiceTest extends TestCase {
 		self::assertSame('erin', $byCase[$current['caseId']]['targetUserId']);
 		self::assertArrayNotHasKey('previousTargetUserId', $byCase[$current['caseId']]);
 
-		self::assertSame(0, $this->service->rerouteForRole('rol-manager'), 'a second run finds nothing stale');
+		self::assertSame(0, $this->handover->rerouteForRole('rol-manager'), 'a second run finds nothing stale');
 	}//end testRerouteForRoleHandsTheOpenEscalationsToTheCurrentHolder()
 
 	/**
@@ -214,11 +223,11 @@ class MandaatEscalatieServiceTest extends TestCase {
 		}
 
 		$this->openEscalation('Z/2026/R6', 'non_competent');
-		self::assertSame(0, $this->service->rerouteForRole('rol-manager'));
-		self::assertSame(0, $this->service->rerouteForRole(''));
+		self::assertSame(0, $this->handover->rerouteForRole('rol-manager'));
+		self::assertSame(0, $this->handover->rerouteForRole(''));
 
 		$this->objects->seed('medewerkerRolToewijzing', ['userId' => 'gina', 'roleId' => 'rol-unmandated', 'allocationType' => 'primair']);
-		self::assertSame(0, $this->service->rerouteForRole('rol-unmandated'));
+		self::assertSame(0, $this->handover->rerouteForRole('rol-unmandated'));
 
 		foreach ($this->objects->store['mandaatEscalatie'] as $row) {
 			self::assertSame('carol', $row['targetUserId']);
