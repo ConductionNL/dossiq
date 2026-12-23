@@ -895,7 +895,9 @@ class AcknowledgementDutyTest extends TestCase {
 	}//end sentNotices()
 
 	/**
-	 * Seed the Woo case the portal form writes, with its statutory term bound.
+	 * Row 10.8 (woo-request-takes-over-from-opencatalogi 2.1): the confirmation
+	 * of a Woo request received through the portal form names the day it was
+	 * received, the day its term starts and its due date.
 	 *
 	 * The case is the one `RequestCaseIntake::receive()` writes, built with the
 	 * same mapping (DisclosureReceivedAnswers, DisclosureRequestForm), plus the stamp
@@ -904,7 +906,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function seedWooCase(): void {
+	public function testTheAcknowledgementNamesTheStartAndTheDueDate(): void {
 		$answers = [
 			'requestedInformation' => 'Alle e-mails over de brug.',
 			'requesterName' => 'Sanne de Groot',
@@ -925,49 +927,6 @@ class AcknowledgementDutyTest extends TestCase {
 		];
 		$this->store->cases['case-woo'] = $case;
 		$this->term = ['id' => 'ti-woo', 'case' => 'case-woo', 'endDateCurrent' => '2026-12-28'];
-	}//end seedWooCase()
-
-	/**
-	 * The same Woo case on a case type that declares no `addressFields` is
-	 * refused, not sent nowhere: the requester's address sits inside the
-	 * request as sent, and only the declaration says where.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/burger-notifications/spec.md
-	 */
-	public function testWithoutTheAddressDeclarationTheDutyIsRefused(): void {
-		$this->seedWooCase();
-		$this->caseType = [];
-
-		try {
-			$this->service()->acknowledge(caseId: 'case-woo');
-			self::fail(message: 'a case type that declares no addressFields must refuse rather than send nowhere');
-		} catch (RefusedException $e) {
-			self::assertSame(expected: 'acknowledgement-no-address', actual: $e->getRule());
-		}
-
-		self::assertArrayNotHasKey(
-			key: 'recipient',
-			array: ($this->store->cases['case-woo']['outboundCommunications'][0] ?? []),
-			message: 'Nothing was addressed, so nothing was sent.'
-		);
-	}//end testWithoutTheAddressDeclarationTheDutyIsRefused()
-
-	/**
-	 * Row 10.8 (woo-request-takes-over-from-opencatalogi 2.1): the confirmation
-	 * of a Woo request received through the portal form names the day it was
-	 * received, the day its term starts and its due date.
-	 *
-	 * The case is the one `RequestCaseIntake::receive()` writes, built with the
-	 * same mapping (DisclosureReceivedAnswers, DisclosureRequestForm), plus the stamp
-	 * IntakeTermStartListener writes on create (a Friday morning, so the term
-	 * starts on arrival), and the statutory term the case-created listener binds.
-	 *
-	 * @return void
-	 */
-	public function testTheAcknowledgementNamesTheStartAndTheDueDate(): void {
-		$this->seedWooCase();
 		// The Woo case type keeps its requester in the request as sent, and says so
 		// (register.d/81-woo-verzoek.json); without the declaration no address is found.
 		$this->caseType = ['acknowledgement' => ['addressFields' => ['wooRequest.verzoekerEmail']]];

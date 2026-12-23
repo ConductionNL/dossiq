@@ -681,7 +681,6 @@ of which the case schema declares. The Woo case type SHALL declare `wooRequest.v
 - **THEN** it SHALL go to that address and its text SHALL name the day it was received, the day the term starts and 2026-12-28
 
 #### Scenario: Without the declaration the duty is refused, not sent nowhere
-@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testWithoutTheAddressDeclarationTheDutyIsRefused (phpunit)
 - **GIVEN** the same case on a case type that declares no `addressFields`
 - **WHEN** the acknowledgement is attempted
 - **THEN** it SHALL be refused with `acknowledgement-no-address`
