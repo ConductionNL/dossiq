@@ -78,6 +78,7 @@ The doorlooptijd dashboard SHALL display a histogram showing the distribution of
 - **AND** when a single case type is selected in the filter, the system MUST show a vertical reference line at the SLA target days
 
 #### Scenario: Filter by case type
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseTypeFilterNarrowsTheTrendAndCarriesItsTargetLine (phpunit)
 - **WHEN** the user selects a specific case type from the filter dropdown
 - **THEN** the histogram MUST update to show only cases of that type
 - **AND** the SLA target line MUST appear at the case type's `processingDeadline` in days
@@ -100,6 +101,7 @@ The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA co
 - **AND** the system MUST NOT show 0% for that month
 
 #### Scenario: Filter trend by case type
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseTypeFilterNarrowsTheTrendAndCarriesItsTargetLine (phpunit)
 - **WHEN** the user selects a specific case type from the filter dropdown
 - **THEN** the trend line MUST update to show compliance rates only for that case type
 
@@ -109,6 +111,7 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 
 
 #### Scenario: At-risk case identification
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testAnOpenCaseNearItsDeadlineIsAtRiskWithItsFacts (phpunit)
 - **WHEN** a case has `startDate` of 25 days ago
 - **AND** its case type has `processingDeadline` of `P30D` (30 days)
 - **AND** the case status is not final
@@ -123,6 +126,7 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 - **AND** the list row MUST carry negative days remaining (e.g. -3)
 
 #### Scenario: Case without deadline
+@e2e exclude covered by tests/Unit/Service/Reporting/ProcessingTimeReportServiceTest.php::testACaseWithoutAnyDeadlineIsNotAtRisk (phpunit)
 - **WHEN** a case's case type has no `processingDeadline`
 - **AND** the case has no explicit `deadline` field
 - **THEN** the system MUST NOT include the case in the at-risk panel
