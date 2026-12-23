@@ -78,6 +78,8 @@ with that address through the generic `writeObject` action.
 
 #### Scenario: the address must be complete
 
+@e2e exclude covered by tests/Unit/Service/Transitions/RegisterAMoveGuardsTheAddressTest.php (phpunit)
+
 - GIVEN a `kvk-verhuizing` case without `nieuwePostcode`
 - WHEN the clerk runs "Verhuizing inschrijven"
 - THEN the move is refused by the requiredField guard on `nieuwePostcode`
