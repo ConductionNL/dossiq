@@ -143,7 +143,7 @@ describe('PackageWorkflowsBand', () => {
 	})
 
 	it('saves a flow as JSON named after its title, and nothing for an unknown id', async () => {
-		lists([{ id: 'f1', title: 'Toezicht Bouw & Wonen' }])
+		lists([{ id: 'f1', title: '(Toezicht Bouw & Wonen)' }])
 		const wrapper = await band()
 		const click = vi
 			.spyOn(HTMLAnchorElement.prototype, 'click')
