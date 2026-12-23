@@ -67,6 +67,8 @@ class EscalationHandover {
 	 *
 	 * @return int Number of rerouted escalations.
 	 *
+	 * @throws Throwable When the assignments, mandates or escalations could not be read.
+	 *
 	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
 	 */
 	public function rerouteForRole(string $roleId): int {
@@ -211,7 +213,9 @@ class EscalationHandover {
 	}//end mandatesOf()
 
 	/**
-	 * The rows of a configured schema; none when it is unconfigured or unreadable.
+	 * The rows of a configured schema; none when it is unconfigured.
+	 *
+	 * A failed read throws: not knowing who holds a role is not "nobody holds it".
 	 *
 	 * @param object               $objectService The object service.
 	 * @param string               $register      The register.
@@ -226,11 +230,6 @@ class EscalationHandover {
 			return [];
 		}
 
-		try {
-			return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
-		} catch (Throwable $e) {
-			$this->logger->warning('Mandaat reroute could not read ' . $configKey, ['error' => $e->getMessage()]);
-			return [];
-		}
+		return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 	}//end rows()
 }//end class

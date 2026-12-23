@@ -30,7 +30,8 @@ use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * The handover runs as the service account, and waits for one when there is none.
@@ -58,6 +59,34 @@ class RoleHandoverJobTest extends TestCase {
 	private array $queued = [];
 
 	/**
+	 * Every error the run logged.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $errors = [];
+
+	/**
+	 * The logger, recording errors.
+	 *
+	 * @var LoggerInterface
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * Build the recording logger.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message): void {
+				$this->errors[] = $message;
+			}
+		);
+	}//end setUp()
+
+	/**
 	 * The job over a recording escalation service and job list.
 	 *
 	 * @return RoleHandoverJob
@@ -66,6 +95,10 @@ class RoleHandoverJobTest extends TestCase {
 		$escalations = $this->createMock(EscalationHandover::class);
 		$escalations->method('rerouteForRole')->willReturnCallback(
 			function (string $roleId): int {
+				if ($roleId === 'rol-unreadable') {
+					throw new RuntimeException('the assignments could not be read');
+				}
+
 				$this->handovers[] = [$roleId, $this->actingUid()];
 				return 1;
 			}
@@ -81,10 +114,10 @@ class RoleHandoverJobTest extends TestCase {
 			RoleHandoverJob::class,
 			[
 				'time' => $this->createMock(ITimeFactory::class),
-				'escalations' => $escalations,
-				'jobList' => $jobList,
-				'logger' => new NullLogger(),
 				'serviceAccount' => $this->backgroundAccount(),
+				'handover' => $escalations,
+				'jobList' => $jobList,
+				'logger' => $this->logger,
 			]
 		);
 	}//end job()
@@ -114,6 +147,18 @@ class RoleHandoverJobTest extends TestCase {
 		self::assertSame([], $this->handovers);
 		self::assertSame([[RoleHandoverJob::class, ['roleId' => 'rol-manager']]], $this->queued);
 	}//end testWithoutAnAccountTheJobWaits()
+
+	/**
+	 * A handover that cannot read is logged, not retried in a loop and not reported as done.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableHandoverIsLogged(): void {
+		$this->runJobOnce(job: $this->job(), argument: ['roleId' => 'rol-unreadable']);
+
+		self::assertSame(['Dossiq role handover failed: the assignments could not be read'], $this->errors);
+		self::assertSame([], $this->queued);
+	}//end testAnUnreadableHandoverIsLogged()
 
 	/**
 	 * A job naming no role does nothing.

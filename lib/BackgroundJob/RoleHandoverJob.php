@@ -31,6 +31,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
+use Throwable;
 use Override;
 
 /**
@@ -44,23 +45,23 @@ class RoleHandoverJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory             $time           The time factory.
-	 * @param EscalationHandover       $escalations    Reroutes the escalations.
-	 * @param IJobList                 $jobList        Requeues the job without an account.
-	 * @param LoggerInterface          $logger         The logger.
 	 * @param BackgroundServiceAccount $serviceAccount The account the run reads and writes as.
+	 * @param EscalationHandover       $handover       Reroutes the escalations.
+	 * @param IJobList                 $jobList        Requeues the job without an account.
+	 * @param LoggerInterface          $logger         Records a handover that could not run.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly EscalationHandover $escalations,
+		private readonly BackgroundServiceAccount $serviceAccount,
+		private readonly EscalationHandover $handover,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
-		private readonly BackgroundServiceAccount $serviceAccount,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
 
 	/**
-	 * Reroute one role's escalations.
+	 * Reroute one role's escalations; a job naming no role does nothing.
 	 *
 	 * @param mixed $argument The job argument; expects `roleId`.
 	 *
@@ -70,20 +71,16 @@ class RoleHandoverJob extends QueuedJob {
 	 */
 	#[Override]
 	protected function run($argument): void {
-		$roleId = '';
-		if (is_array($argument) === true) {
-			$roleId = trim((string)($argument['roleId'] ?? ''));
-		}
-
-		if ($roleId === '') {
-			$this->logger->warning('Dossiq role handover: the job names no role');
-			return;
-		}
-
-		try {
-			$this->serviceAccount->runAs(operation: fn () => $this->escalations->rerouteForRole(roleId: $roleId));
-		} catch (ServiceAccountUnavailableException $e) {
-			$this->jobList->add(self::class, $argument);
+		$roleId = trim((string)(((array)$argument)['roleId'] ?? ''));
+		if ($roleId !== '') {
+			try {
+				$this->serviceAccount->runAs(operation: fn () => $this->handover->rerouteForRole(roleId: $roleId));
+			} catch (ServiceAccountUnavailableException $e) {
+				$this->jobList->add(self::class, $argument);
+			} catch (Throwable $e) {
+				// The open escalations stay with their holder; the next assignment change retries.
+				$this->logger->error('Dossiq role handover failed: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $roleId]);
+			}
 		}
 	}//end run()
 }//end class
