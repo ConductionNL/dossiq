@@ -277,6 +277,8 @@ that moved onto a case (`migratedTo`) SHALL answer only through its case. An unr
 SHALL refuse, not answer "nothing exists".
 
 #### Scenario: A confidential case in another domain is known, nothing more
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testAConsulentLearnsAHouseholdIsKnownElsewhere and ::testNothingLeaksThroughTheProjection (phpunit)
+
 - **GIVEN** an open Participatiewet case about the person that the caller cannot open
 - **WHEN** a Wmo consulent looks the person up on a ground
 - **THEN** the answer SHALL say an open case exists in Participatiewet and whom to call, and nothing else
@@ -299,6 +301,8 @@ A move of a case between teams of one organisation SHALL be refused when its cas
 
 #### Scenario: The case type cannot be read
 
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
+
 - **GIVEN** a case whose case type cannot be read because the store fails
 - **WHEN** the case moves from one team to another in the same organisation
 - **THEN** the move SHALL be refused with the rule `consent-unchecked`
@@ -306,11 +310,15 @@ A move of a case between teams of one organisation SHALL be refused when its cas
 
 #### Scenario: The case schema is not configured
 
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
+
 - **GIVEN** no `case_schema` is configured
 - **WHEN** a case moves from one team to another in the same organisation
 - **THEN** the move SHALL be refused the same way
 
 #### Scenario: A case without a case type is refused
+
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
 - **GIVEN** a case with no case type
 - **WHEN** the case moves from one team to another in the same organisation
