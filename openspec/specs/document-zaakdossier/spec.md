@@ -424,6 +424,8 @@ case SHALL be refused with a status and no bytes.
 
 #### Scenario: A reader who may not read the case gets nothing
 
+@e2e exclude covered by tests/Unit/Controller/DossierExportControllerGuardTest.php::testCallerWithoutCaseAccessIsRefusedBeforeThePlanIsBuilt (phpunit)
+
 - **GIVEN** a reader with no access to the case
 - **WHEN** that reader calls the export endpoint for it
 - **THEN** the response SHALL be 403
