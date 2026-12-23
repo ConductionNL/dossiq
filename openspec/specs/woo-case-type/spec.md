@@ -161,6 +161,8 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 
 #### Scenario: Request deadline extension (verdaging)
 
+@e2e exclude covered by tests/Unit/Service/CaseLifecycleServiceTest.php::testAWooTermExtendsFromItsOriginalEndByFourteenDays (phpunit)
+
 - **GIVEN** a WOO case whose term instance has `endDateCurrent` 2026-11-02, the original end of its four weeks, and `countExtensions` 0
 - **WHEN** the case worker extends with the reason "Zienswijzen van derden"
 - **THEN** the case's statutory instance MUST be extended to 2026-11-16, the original end plus 14 days, rolled
