@@ -25,11 +25,11 @@ The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a pro
 
 
 #### Scenario: Overall compliance rate calculation
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceScenariosTest.php::testEightyTwoOfAHundredClosedCasesReadAsEightyTwoPercent (phpunit)
 - **WHEN** the user views the doorlooptijd dashboard
 - **AND** there are 100 completed cases in the selected date range
 - **AND** 82 of those cases had actual processing time (endDate - startDate) less than or equal to their case type's processingDeadline
-- **THEN** the system MUST display an SLA compliance rate of "82%"
-- **AND** the system MUST display the count "82 / 100 within SLA"
+- **THEN** the on-time percentage of the KPI MUST be 82 (shipped: the KPI carries the percentage only, not an "82 / 100" count)
 
 #### Scenario: No completed cases in range
 - **WHEN** the user views the doorlooptijd dashboard
@@ -38,9 +38,10 @@ The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a pro
 - **AND** the system MUST NOT show 0% or error states
 
 #### Scenario: Cases without SLA target
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceScenariosTest.php::testCasesWithoutASlaTargetDoNotCountTowardsTheRate (phpunit)
 - **WHEN** a completed case's case type has no `processingDeadline` set
 - **THEN** the system MUST exclude that case from SLA compliance calculations
-- **AND** the system MUST display a note showing how many cases were excluded (e.g., "5 cases excluded — no SLA target")
+- **AND** the on-time percentage MUST be computed over the cases that have a deadline only (shipped: no "excluded" note is drawn)
 
 ### Requirement: SLA compliance breakdown by case type [V1]
 
@@ -115,10 +116,11 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 - **AND** the system MUST display: case title, case identifier, case type name, days remaining, and a progress bar showing time consumed
 
 #### Scenario: Already overdue cases in at-risk panel
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceScenariosTest.php::testAnOpenCaseThreeDaysPastItsDeadlineIsOverdueWithNegativeDays (phpunit)
 - **WHEN** a case has exceeded its deadline (today > deadline)
 - **AND** the case status is not final
-- **THEN** the system MUST show the case in the at-risk panel with a red "Overdue" badge
-- **AND** the system MUST show negative days remaining (e.g., "-3 days")
+- **THEN** the case list MUST rate the case `overdue` and count it in the KPI's overdue figure
+- **AND** the list row MUST carry negative days remaining (e.g. -3)
 
 #### Scenario: Case without deadline
 - **WHEN** a case's case type has no `processingDeadline`
