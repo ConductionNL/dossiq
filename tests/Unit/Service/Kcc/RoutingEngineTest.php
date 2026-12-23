@@ -112,6 +112,7 @@ class RoutingEngineTest extends TestCase {
 		);
 		$this->assertNotNull($result);
 		$this->assertSame('Burgerzaken', $result['assignedTeam']);
+		$this->assertSame('Paspoort → Burgerzaken', $result['rule']);
 	}//end testPriorityConflictResolution()
 
 	/**

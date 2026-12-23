@@ -131,6 +131,7 @@ the same request. The record is stored by then, so a reconcile that cannot run S
 answered as `failed`, SHALL NOT undo the write, and SHALL leave the record without grants.
 
 #### Scenario: A batch reviewer marks a document they were not given
+@e2e exclude covered by tests/Unit/Review/ReviewWritesTest.php::testAMarkOnAReviewThePersonCannotReadCreatesNothing (phpunit)
 - **GIVEN** a case with a review on document 9 that `p.bakker` holds no grant on
 - **WHEN** `p.bakker` marks document 9
 - **THEN** the write SHALL address the review that exists, and no second review SHALL be made for document 9
@@ -148,16 +149,19 @@ answered as `failed`, SHALL NOT undo the write, and SHALL leave the record witho
 - **THEN** the answer SHALL be `{status: failed, refused: 2}` and no exception SHALL reach the writer
 
 #### Scenario: A count over records the caller cannot read
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionReportTest.php::testExclusionsTheCallerCannotReadStillCountAndAreNotShown (phpunit)
 - **GIVEN** a case with two exclusions the caller holds no grant on
 - **WHEN** the caller asks for the collection report
 - **THEN** the totals SHALL count both, and the report SHALL list no exclusion and split none per custodian
 
 #### Scenario: A gate that asks whether a record exists
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php::testAPlanTheCallerCannotReadStillCountsAsRecordedAndIsNotShown and ::testRecordingOverAPlanTheCallerCannotReadMakesNoSecondPlan (phpunit)
 - **GIVEN** a recorded search plan the caller holds no grant on
 - **WHEN** the caller gathers documents, or records the plan again
 - **THEN** the gather SHALL NOT be refused for want of a plan, the plan SHALL NOT be shown to the caller, and no second plan SHALL be made
 
 #### Scenario: An act on one record by a person
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureCollectionQueryTest.php::testAQueryTheCallerCannotReadIsNotRerun (phpunit)
 - **GIVEN** a stored query the caller holds no grant on
 - **WHEN** the caller runs it again
 - **THEN** the answer SHALL be `query_not_found`: a re-run answers a search over the query's terms, so it reads under the caller's own access

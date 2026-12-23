@@ -137,6 +137,78 @@ class CaseResultWriterTest extends TestCase {
 		$this->expectException(RefusedException::class);
 		$writer->resolveClosingResult(caseId: 'case-1', caseTypeId: 'ct-1', resultTypeId: 'rt-x');
 	}//end testACaseTypeWithoutResultsTakesNone()
+
+	/**
+	 * A result type of another case type is refused with a sentence naming the case type,
+	 * and nothing is written.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAResultTypeOfAnotherCaseTypeIsRefusedAndSaysWhy(): void {
+		$writer = $this->writer(
+			rows: [
+				['id' => 'rt-verleend', 'name' => 'Vergunning verleend'],
+				['id' => 'rt-geweigerd', 'name' => 'Vergunning geweigerd'],
+				['id' => 'rt-ingetrokken', 'name' => 'Ingetrokken'],
+			]
+		);
+
+		try {
+			$writer->resolveClosingResult(caseId: 'case-1', caseTypeId: 'ct-omgeving', resultTypeId: 'rt-klacht-afgehandeld');
+			self::fail('A result type of another case type was accepted.');
+		} catch (RefusedException $e) {
+			self::assertSame('result-type-unknown', $e->getRule());
+			self::assertSame(RefusedException::STATUS_UNPROCESSABLE, $e->getStatus());
+			self::assertStringContainsString('this case type', $e->getSentence());
+		}
+
+		self::assertSame([], $this->objects->saved);
+	}//end testAResultTypeOfAnotherCaseTypeIsRefusedAndSaysWhy()
+
+	/**
+	 * The closing offers exactly the case type's result types, a pick is required,
+	 * and a typed name is not a pick.
+	 *
+	 * @spec openspec/specs/roles-decisions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testClosingOffersTheDefinedResultTypesAndRequiresOne(): void {
+		$writer = $this->writer(
+			rows: [
+				['id' => 'rt-verleend', 'name' => 'Vergunning verleend'],
+				['id' => 'rt-geweigerd', 'name' => 'Vergunning geweigerd'],
+				['id' => 'rt-ingetrokken', 'name' => 'Ingetrokken'],
+			]
+		);
+
+		self::assertSame(
+			[
+				['id' => 'rt-verleend', 'name' => 'Vergunning verleend'],
+				['id' => 'rt-geweigerd', 'name' => 'Vergunning geweigerd'],
+				['id' => 'rt-ingetrokken', 'name' => 'Ingetrokken'],
+			],
+			$writer->resultTypeChoices(caseTypeId: 'ct-omgeving')
+		);
+
+		try {
+			$writer->resolveClosingResult(caseId: 'case-1', caseTypeId: 'ct-omgeving', resultTypeId: null);
+			self::fail('A case was closed without picking a result.');
+		} catch (RefusedException $e) {
+			self::assertSame('result-type-required', $e->getRule());
+		}
+
+		try {
+			$writer->resolveClosingResult(caseId: 'case-1', caseTypeId: 'ct-omgeving', resultTypeId: 'Vergunning verleend');
+			self::fail('A free-text result was accepted.');
+		} catch (RefusedException $e) {
+			self::assertSame('result-type-unknown', $e->getRule());
+		}
+
+		self::assertSame([], $this->objects->saved);
+	}//end testClosingOffersTheDefinedResultTypesAndRequiresOne()
 }//end class
 
 /**

@@ -63,6 +63,7 @@ Adding a relation SHALL make it visible from both cases; removing it from either
 - **THEN** the entry MUST disappear from the `relatedCases` of both cases
 
 #### Scenario: Case deletion cleans up counterpart entries
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testCleanupForDeletedCaseRemovesCounterparts (phpunit)
 
 - **GIVEN** a case linked as `bijdrage` to three other cases
 - **WHEN** that case is deleted

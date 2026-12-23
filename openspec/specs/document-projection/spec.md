@@ -201,6 +201,7 @@ When a file in a case folder is created, written, renamed or deleted and no user
 - **AND** no "does not have permission to 'create' objects" error is logged
 
 #### Scenario: A handler's upload is not elevated
+@e2e exclude covered by tests/Unit/Listener/CaseFolderNodeListenerTest.php::testAFileAUserWritesIsProjectedAsThatUser (phpunit)
 
 - **GIVEN** a signed-in handler
 - **WHEN** they upload a file into a case folder

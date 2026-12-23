@@ -148,6 +148,7 @@ When the portal route refuses a Woo request because of one answer, it SHALL answ
 The answer to a Woo request that was opened SHALL carry each of its dates (term start, deadline, receipt) also as the day a person reads ("14 oktober 2026"), written by the formatter the letters use, beside the stored value. The portal confirmation SHALL name the readable days.
 
 #### Scenario: Sanne reads her confirmation
+@e2e exclude covered by tests/Unit/Disclosure/PortalWooRequestDutchAnswersTest.php::testSannesConfirmationReadsHerDates (phpunit)
 - GIVEN her request was received on 14 October 2026 at 12:34 and must be answered by 11 November 2026
 - WHEN the confirmation shows
 - THEN it reads "Wij tellen de termijn vanaf 14 oktober 2026. U krijgt uiterlijk op 11 november 2026 antwoord."
@@ -350,12 +351,14 @@ SHALL show no figure for null.
 - **AND** the second SHALL be refused with HTTP 409 and the deadline SHALL stay 2026-11-16
 
 #### Scenario: A suspension stops the clock and a resume restarts it
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAPauseSuspendsTheTermAndLeavesNoDueMoment and tests/Unit/Service/Term/StatutoryTermParityTest.php::testAResumePutsTheTermBackOnTheClock (phpunit)
 - **GIVEN** a running Woo term with `deadline` 2026-11-02 and a requester reachable by e-mail
 - **WHEN** the handler asks for clarification on 2026-10-12 and the requester answers on 2026-10-19
 - **THEN** while suspended the term SHALL report `suspended` and no reminder or expiry SHALL fire
 - **AND** after the resume the `deadline` SHALL be 2026-11-09
 
 #### Scenario: The report counts like opencatalogi's
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTermsReportCountsEveryOutcome (phpunit)
 - **GIVEN** four Woo terms in one quarter: one decided on time, one decided late, one running, one suspended
 - **WHEN** the quarterly report is read for that quarter
 - **THEN** the Woo case type SHALL report `met` 1, `missed` 1, `running` 1, `suspended` 1 and `metShare` 50.0

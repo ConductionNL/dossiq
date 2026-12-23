@@ -44,6 +44,7 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the system SHALL display: "Vereist document ontbreekt: Besluit"
 
 #### Scenario: Role guard evaluation
+@e2e exclude covered by tests/Unit/Service/Transitions/OfferedTransitionsFilterTest.php::testMalformedAndRoleHiddenTransitionsAreDropped and tests/Unit/Service/Transitions/RoleGuardTest.php::testFailsSilentlyOnRoleMismatch (phpunit)
 
 - **WHEN** a transition is restricted to role "Afdelingshoofd"
 - **AND** the current user has role "Behandelaar" on the case
