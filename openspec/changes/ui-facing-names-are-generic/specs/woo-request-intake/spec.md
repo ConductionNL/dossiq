@@ -20,27 +20,29 @@ published as `withinTermPct`) as met / (met + missed) with one decimal, or null 
 SHALL show no figure for null.
 
 #### Scenario: One extension, a second refused
-@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheSecondExtensionIsRefused (phpunit)
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTheFirstExtensionIsGrantedForTwoWeeks and ::testTheSecondExtensionIsRefused and ::testARefusedSecondExtensionChangesNothing (phpunit)
+
 - **GIVEN** a Woo case received 2026-10-05 with `deadline` 2026-11-02
 - **WHEN** the handler extends with the reason "Zienswijzen van derden" and then tries again
 - **THEN** the first extension SHALL move the deadline to 2026-11-16
 - **AND** the second SHALL be refused with HTTP 409 and the deadline SHALL stay 2026-11-16
 
 #### Scenario: A suspension stops the clock and a resume restarts it
-@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAPauseSuspendsTheTermAndLeavesNoDueMoment and tests/Unit/Service/Term/StatutoryTermParityTest.php::testAResumePutsTheTermBackOnTheClock (phpunit)
+@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAPauseSuspendsTheTermAndLeavesNoDueMoment and ::testAResumePutsTheTermBackOnTheClock (phpunit)
+
 - **GIVEN** a running Woo term with `deadline` 2026-11-02 and a requester reachable by e-mail
 - **WHEN** the handler asks for clarification on 2026-10-12 and the requester answers on 2026-10-19
 - **THEN** while suspended the term SHALL report `suspended` and no reminder or expiry SHALL fire
 - **AND** after the resume the `deadline` SHALL be 2026-11-09
 
 #### Scenario: The report counts like opencatalogi's
-@e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testTermsReportCountsEveryOutcome (phpunit)
 - **GIVEN** four Woo terms in one quarter: one decided on time, one decided late, one running, one suspended
 - **WHEN** the quarterly report is read for that quarter
 - **THEN** the Woo case type SHALL report `met` 1, `missed` 1, `running` 1, `suspended` 1 and `metShare` 50.0
 
 #### Scenario: A share of nothing is not full compliance
 @e2e exclude covered by tests/Unit/Service/Term/StatutoryTermParityTest.php::testAShareOfNothingIsNotFullCompliance (phpunit)
+
 - **GIVEN** two running Woo terms and none decided in the quarter
 - **WHEN** the quarterly report is read
 - **THEN** `metShare` for the Woo case type SHALL be null, not 100

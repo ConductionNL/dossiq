@@ -82,6 +82,8 @@ The system SHALL allow inspectors to answer checklist questions completely offli
 
 #### Scenario: Required field validation blocks save
 
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testARefusedRunWritesNothing (phpunit)
+
 - **GIVEN** question "q002 - Foto funderingskuil" is marked as `required: true` with `type: photo_required`
 - **WHEN** the inspector attempts to mark the question answered without uploading a photo
 - **THEN** the system SHALL display validation error: "Foto verplicht voor deze vraag"
