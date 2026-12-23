@@ -111,11 +111,12 @@ The `MandaatCheckService` SHALL deny authority obtained via waarnemer when the m
 subdelegation.
 
 #### Scenario: Subdelegation blocked
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testAWaarnemerCannotSubdelegateAMandateThatForbidsIt (phpunit)
 
 - GIVEN mandate M.4.2.1 with `subdelegatieToegestaan: false` held by role "Wethouder RO"
 - AND Beleidsmedewerker RO is a waarnemer for Wethouder RO, valid today
 - WHEN Beleidsmedewerker RO attempts a decision requiring M.4.2.1
-- THEN the service SHALL return `{authorized: false, reden: "subdelegatie_niet_toegestaan"}`
+- THEN the service SHALL return `{authorized: false, reason: "subdelegatie_non_permitted"}` (shipped: the key is `reason` and the code is `MandaatCheckService::REDEN_SUBDELEGATIE_NIET_TOEGESTAAN`)
 
 ### Requirement: ABAC Policy Engine Delegation
 
