@@ -95,6 +95,7 @@ Dossiq MUST ship an on-request package `beleidsdossier` with one case type for t
 policy or legislative trajectory, its phases as statuses with step progress.
 
 #### Scenario: Six phases on the bar
+@e2e exclude covered by tests/Unit/Settings/PackageStatusBarAndPublicWordsTest.php::testSixPhasesOnTheBarAndTheClosingsOffIt (phpunit)
 - GIVEN the package is installed
 - WHEN a user opens a case of type Beleidsdossier
 - THEN the step bar MUST show Verkenning, Hoofdlijnen, Internetconsultatie, Advies Raad van State, Tweede Kamer and Eerste Kamer
@@ -125,6 +126,7 @@ English, written for the applicant, so a portal can say what the status means wi
 `description`.
 
 #### Scenario: The applicant opens a registration under assessment
+@e2e exclude covered by tests/Unit/Settings/PackageStatusBarAndPublicWordsTest.php::testAssessmentTellsTheApplicantADecisionFollows + tests/Unit/Service/Transitions/StatusPublicLabelsTest.php::testDeclaredDescriptionIsShown (phpunit)
 - **GIVEN** the `handelsregister-inschrijving` package is installed
 - **AND** a registration case is in status Beoordeling
 - **WHEN** the applicant's portal reads the case
@@ -132,6 +134,7 @@ English, written for the applicant, so a portal can say what the status means wi
 - **AND** the case's steps carry that description on the Beoordeling step
 
 #### Scenario: The handler's description stays inside
+@e2e exclude covered by tests/Unit/Settings/PackageStatusBarAndPublicWordsTest.php::testEveryStatusHasPublicWordsApartFromTheHandlers + tests/Unit/Service/Transitions/StatusPublicLabelsTest.php::testDescriptionNeverFallsBackToTheInternalOne (phpunit)
 - **GIVEN** a status type of the package
 - **WHEN** a portal reads its public description
 - **THEN** it reads the `publicDescription`, never the internal `description`

@@ -99,6 +99,7 @@ reader sees only the documents that tab shows them.
 - AND each row MUST show its document type (Nota, Brief, Advies, Verslag)
 
 #### Scenario: Add document opens the Files tab
+@e2e exclude covered by tests/vitest/beleidsnotaDocuments.spec.js ('offers Add document in its header, which opens the Files tab') (vitest)
 - GIVEN a user on the Overview tab of MVZ-2026-4021
 - WHEN the user presses Add document in the Documenten card
 - THEN the Files tab MUST open

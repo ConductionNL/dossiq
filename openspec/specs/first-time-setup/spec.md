@@ -394,18 +394,21 @@ The installed version of every shipped set, once read completely from the ledger
 The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who may not read the setup status, so the shell settles without calling `GET /api/setup/status`. The users who may read it are the ones the endpoint admits: an administrator, and a member of a group Nextcloud delegated Dossiq's admin settings to. Their page SHALL NOT carry that preload.
 
 #### Scenario: A user opens Dossiq
+@e2e exclude covered by tests/Unit/Listener/SetupStatusInitialStateListenerTest.php::testAUsersPagePreloadsForbidden (phpunit)
 - **GIVEN** sanne is signed in and is not an administrator
 - **WHEN** she opens any Dossiq page
 - **THEN** the page's initial state holds `setup_status` = `{forbidden: true}`
 - **AND** the shell does not request `/apps/dossiq/api/setup/status`
 
 #### Scenario: An administrator opens Dossiq
+@e2e exclude covered by tests/Unit/Listener/SetupStatusInitialStateListenerTest.php::testAnAdminsPagePreloadsNothing (phpunit)
 - **GIVEN** admin is signed in and is an administrator
 - **WHEN** they open any Dossiq page
 - **THEN** the page carries no `setup_status` initial state
 - **AND** the shell reads the live setup status as before
 
 #### Scenario: A delegated administrator opens Dossiq
+@e2e exclude covered by tests/Unit/Listener/SetupStatusInitialStateListenerTest.php::testADelegatedAdminsPagePreloadsNothing (phpunit)
 - **GIVEN** pieter is signed in, is not an administrator, and is in a group delegated Dossiq's admin settings
 - **WHEN** they open any Dossiq page
 - **THEN** the page carries no `setup_status` initial state

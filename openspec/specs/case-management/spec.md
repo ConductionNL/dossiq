@@ -2629,6 +2629,7 @@ unowned.
 - **AND** its number, history and terms SHALL be unchanged
 
 #### Scenario: the handover joins the custody trail
+@e2e exclude covered by tests/Unit/Service/InternalCaseHandoverTest.php::testTheHandoverJoinsTheOneCustodyTrail (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a case handed internally and previously transferred from another organisation
