@@ -45,6 +45,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Dossiq\BackgroundJob\PaymentStateProjectionJob
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\BackgroundJob\OpenCaseSweep
+ * @uses \OCA\Dossiq\BackgroundJob\SilenceSweepCursor
  *
  * @spec openspec/specs/case-status-machinery/spec.md
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
