@@ -1047,17 +1047,20 @@ label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat 
 The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAPageOffersTheRequestThatStartsFromNothing (phpunit)
 - **GIVEN** the citizen or client contribution
 - **WHEN** portaliq gathers its start tiles (the first page with an `action` block on the action)
 - **THEN** `startWooVerzoekAlgemeen` SHALL have the page `startWooVerzoekAlgemeen`, holding only that action
-- **AND** the overview SHALL show a tile "Woo-verzoek indienen" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
+- **AND** the overview SHALL show a tile "Informatie opvragen (Woo-verzoek)" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
 
 #### Scenario: What is about one case stays on the case page
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAnActionThatNeedsSomethingToStartFromGetsNoPage (phpunit)
 - **GIVEN** `createBezwaar`, `createKlacht` (each with `recordField`), `startWooVerzoek` (`attachTo`) and `changePermitPlate` (`rowField`)
 - **WHEN** the resident pages are declared
 - **THEN** none of them SHALL get a page of its own
 
 #### Scenario: An action a page already offers gets no second page
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAnyStartPointGetsOnePageAndAnOfferedOneNone (phpunit)
 - **GIVEN** a start point that already starts the `verzoeken` page
 - **WHEN** the resident pages are declared
 - **THEN** it SHALL get no page of its own and no tile on the overview

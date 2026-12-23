@@ -491,6 +491,7 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		await cleanupRunObjects(api, fresh, ['handhavingsactie', 'case', 'caseType'])
 	})
 
+	// @e2e case-money-is-configuration::a-forfeited-penalty-becomes-an-invoice-on-the-enforcement-case
 	test('a forfeited penalty becomes an invoice on the enforcement case (REQ-DQM-005)', async ({
 		page,
 		request,

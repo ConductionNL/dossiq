@@ -186,6 +186,7 @@ test.describe('A package shows its configuration on its own admin tab', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-the-vth-tab-lists-what-the-package-installed
+	// @e2e vth-admin-settings::the-vth-tab-lists-what-the-package-installed
 	test('the VTH tab lists what the package installed', async ({ page }) => {
 		const vth = await catalogueEntry('vth')
 		test.skip(
