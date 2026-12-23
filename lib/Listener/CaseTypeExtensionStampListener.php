@@ -32,8 +32,8 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Listener\Support\CaseOnSave;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
-use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -41,7 +41,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps a case with its case type's extension rule.
@@ -99,7 +98,7 @@ class CaseTypeExtensionStampListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$case = $this->caseOf(event: $event, entity: $entity);
+		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity, check: 'extension stamp');
 		if ($case === null) {
 			return;
 		}
@@ -111,27 +110,6 @@ class CaseTypeExtensionStampListener implements IEventListener {
 
 		$event->setModifiedData(array_merge($event->getModifiedData(), $stamp));
 	}//end stamp()
-
-	/**
-	 * The case as it will be saved, or null when the object is not a case.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event.
-	 * @param ObjectEntity                            $entity The object being written.
-	 *
-	 * @return array<string, mixed>|null The stored case with the save's changes on top.
-	 */
-	private function caseOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): array|null {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'extension stamp');
-		$isCase  = (new SchemaMembership())->belongsTo(
-			object: ($payload ?? []),
-			expected: (string)$this->settingsService->getConfigValue('case_schema')
-		);
-		if ($payload === null || $isCase === false) {
-			return null;
-		}
-
-		return array_merge($payload, $event->getModifiedData());
-	}//end caseOf()
 
 	/**
 	 * The extension rule of the case's type, or null when the case names no type or it cannot be read.
@@ -146,7 +124,7 @@ class CaseTypeExtensionStampListener implements IEventListener {
 			return null;
 		}
 
-		$caseType = $this->caseType(caseTypeId: $caseTypeId);
+		$caseType = $this->caseOnSave()->caseTypeOf(caseTypeId: $caseTypeId, field: 'extension rule');
 		if ($caseType === null) {
 			return null;
 		}
@@ -155,24 +133,13 @@ class CaseTypeExtensionStampListener implements IEventListener {
 	}//end stampFor()
 
 	/**
-	 * The effective case type, or null when it cannot be read.
+	 * Reads the case of the save and its case type.
 	 *
-	 * @param string $caseTypeId The case type.
-	 *
-	 * @return array<string, mixed>|null The case type.
+	 * @return CaseOnSave
 	 */
-	private function caseType(string $caseTypeId): array|null {
-		try {
-			return $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId);
-		} catch (Throwable $e) {
-			// The save goes on with the rule it carried; the next save puts it right.
-			$this->logger->warning(
-				'Dossiq: the case type of a case could not be read, so its extension rule was left as it was',
-				['caseType' => $caseTypeId, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end caseType()
+	private function caseOnSave(): CaseOnSave {
+		return new CaseOnSave(settingsService: $this->settingsService, resolver: $this->resolver, logger: $this->logger);
+	}//end caseOnSave()
 
 	/**
 	 * A case type's extension rule, as the case's fields: the period only when extension is allowed.

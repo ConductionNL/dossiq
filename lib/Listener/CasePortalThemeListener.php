@@ -30,8 +30,8 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Listener\Support\CaseOnSave;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
-use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Portal\CaseTypeTheme;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -40,7 +40,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps a case with its case type's portal theme.
@@ -93,13 +92,8 @@ class CasePortalThemeListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$payload = $this->casePayload(entity: $entity);
-		if ($payload === null) {
-			return;
-		}
-
-		$case = array_merge($payload, $event->getModifiedData());
-		if (trim((string)($case['caseType'] ?? '')) === '') {
+		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity, check: 'portal theme stamp');
+		if ($case === null || trim((string)($case['caseType'] ?? '')) === '') {
 			return;
 		}
 
@@ -107,24 +101,13 @@ class CasePortalThemeListener implements IEventListener {
 	}//end stamp()
 
 	/**
-	 * The payload of a case save, or null for any other save.
+	 * Reads the case of the save and its case type.
 	 *
-	 * @param ObjectEntity $entity The object being written.
-	 *
-	 * @return array<string, mixed>|null The case payload.
+	 * @return CaseOnSave
 	 */
-	private function casePayload(ObjectEntity $entity): array|null {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'portal theme stamp');
-		$isCase  = (new SchemaMembership())->belongsTo(
-			object: ($payload ?? []),
-			expected: (string)$this->settingsService->getConfigValue('case_schema')
-		);
-		if ($payload === null || $isCase === false) {
-			return null;
-		}
-
-		return $payload;
-	}//end casePayload()
+	private function caseOnSave(): CaseOnSave {
+		return new CaseOnSave(settingsService: $this->settingsService, resolver: $this->resolver, logger: $this->logger);
+	}//end caseOnSave()
 
 	/**
 	 * Write the case type's theme into the save when it differs from what the case carries.
@@ -135,16 +118,12 @@ class CasePortalThemeListener implements IEventListener {
 	 * @return void
 	 */
 	private function stampTheme(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $case): void {
-		$caseTypeId = trim((string)$case['caseType']);
-		try {
-			$theme = (new CaseTypeTheme())->themeOf(caseType: $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId));
-		} catch (Throwable $e) {
-			// The save goes on with the theme it carried; the next save puts it right.
-			$message = 'Dossiq: the case type of a case could not be read, so its portal theme was left as it was';
-			$this->logger->warning($message, ['caseType' => $caseTypeId, 'exception' => $e->getMessage()]);
+		$caseType = $this->caseOnSave()->caseTypeOf(caseTypeId: trim((string)$case['caseType']), field: 'portal theme');
+		if ($caseType === null) {
 			return;
 		}
 
+		$theme = (new CaseTypeTheme())->themeOf(caseType: $caseType);
 		if ((string)($case[self::FIELD] ?? '') === (string)($theme ?? '')) {
 			return;
 		}
