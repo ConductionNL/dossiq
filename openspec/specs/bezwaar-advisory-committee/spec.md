@@ -310,6 +310,7 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 - **THEN** the response is 403 and the advice request is unchanged
 
 #### Scenario: a forbidden move through the endpoint
+@e2e exclude covered by tests/Unit/Controller/BezwaarAdviceRequestControllerTest.php::testRefusalsCarryTheirReason (phpunit)
 - **GIVEN** an advice request in `assigned`
 - **WHEN** a committee member posts `{"status": "advice-issued"}`
 - **THEN** the response is 400 with the reason

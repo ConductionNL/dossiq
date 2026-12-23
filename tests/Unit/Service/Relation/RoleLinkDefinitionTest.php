@@ -49,6 +49,29 @@ class RoleLinkDefinitionTest extends TestCase {
 	}//end testDefaults()
 
 	/**
+	 * A well-formed role to an object answers its target, the relation type and the record it opens.
+	 *
+	 * @return void
+	 */
+	public function testAWellFormedRoleAnswersItsTargetRelationAndRecord(): void {
+		$role = new RoleLinkDefinition(
+			config: [
+				'role'               => 'reviews',
+				'target'             => 'object',
+				'targetSchema'       => 'decision_schema',
+				'natureRelationship' => 'vervolg',
+				'record'             => ['schema' => 'review_schema'],
+			]
+		);
+
+		self::assertSame(expected: RoleLinkDefinition::TARGET_OBJECT, actual: $role->target);
+		self::assertSame(expected: 'decision_schema', actual: $role->targetSchema);
+		self::assertSame(expected: 'vervolg', actual: $role->natureRelationship);
+		self::assertTrue(condition: $role->opensRecord());
+		self::assertSame(expected: 'review_schema', actual: $role->recordSchema);
+	}//end testAWellFormedRoleAnswersItsTargetRelationAndRecord()
+
+	/**
 	 * Malformed roles, and the word each refusal must name.
 	 *
 	 * @return array<string, array{0: mixed, 1: string}>

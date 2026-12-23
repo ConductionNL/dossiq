@@ -17,6 +17,7 @@ schema and its case-detail linkage SHALL be preserved — this requirement retir
 a page, not data.
 
 #### Scenario: The case index still plots locations
+@e2e exclude covered by tests/vitest/caseLocationSurface.spec.js (vitest)
 
 - **GIVEN** the `Cases` index page
 - **THEN** its `config.viewModes` includes `map`

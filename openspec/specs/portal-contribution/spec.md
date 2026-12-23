@@ -138,6 +138,7 @@ guarded against the citizen's own cases. No such create SHALL accept a case
 reference without a guard.
 
 #### Scenario: A citizen objects to their own case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt (phpunit)
 
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
@@ -151,6 +152,7 @@ reference without a guard.
 - **THEN** `caseId` SHALL be guarded against the citizen's own cases, and the reply SHALL be scoped by who sent it
 
 #### Scenario: A citizen complains about their own case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt (phpunit)
 
 - **GIVEN** the citizen audience's `createKlacht`
 - **WHEN** it is declared
@@ -447,6 +449,7 @@ and assertion.
 - **AND** step 3 MUST list every answer with a link to change the step it came from
 
 #### Scenario: The period and the kinds of document keep their checks
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureRequestFormGoldenTest.php::testABadDateAndTheLaterFieldsRefuseAsBefore (phpunit)
 - **GIVEN** the declared action
 - **WHEN** a resident sends an end date before the start date, a date that does not exist, or a kind of document that is not on the list
 - **THEN** the route MUST refuse the request and name that field
@@ -1174,6 +1177,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `client` audiences at `substantial` trust. The action MUST take `{reference}` under a verified `X-Portal-Subject` assertion, find the case by its case number, earlier reference or uuid only when its `portalSubject` is the asserted subject, and answer `{reference, paymentState, paymentStateCheckedAt}` read live from shillinq through `CasePaymentReader::stateOf()` (coordinator decision 29 Nov 2026, option c). The stored, hourly projected `paymentState` stays for lists only. Dossiq MUST NOT store anything for this read, and MUST answer `stale`, never a settled state, when shillinq cannot be read.
 
 #### Scenario: the payer comes back and sees "paid" at once
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testTheOwnCaseAnswersTheLiveStateFromShillinq (phpunit)
 
 - GIVEN case 2026-0042 of `subject-ref-anna` whose stored projection still says `outstanding`
 - AND shillinq has captured the payment
@@ -1289,6 +1293,7 @@ When a case is received (created outside draft, or a draft sent) carrying `coApp
 - @e2e exclude needs two DigiD dev sessions; covered by PHPUnit `CoApplicantSeatTest::testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType`
 
 #### Scenario: hearing the receipt twice seats once
+@e2e exclude covered by tests/Unit/Service/People/CoApplicantSeatTest.php::testASeatThatExistsIsNotWrittenAgain (phpunit)
 
 - GIVEN the case already carries that role row
 - WHEN the receipt is heard again

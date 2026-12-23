@@ -210,6 +210,7 @@ error, timeout) as a structured log line plus a best-effort Nextcloud admin
 notification, never throwing from the dispatcher.
 
 #### Scenario: Permanent error notifies admins
+@e2e exclude covered by tests/Unit/Listener/StufZdsCaseConcludedListenerTest.php::testAFailureNotifiesWithItsSubject and tests/Unit/Service/Stuf/NeedsInputDispatcherTest.php::testEveryAdminIsNotified (phpunit)
 
 - **WHEN** an outbound send fails permanently
 - **THEN** a needs-input event MUST be logged and an admin notification attempted
@@ -263,6 +264,7 @@ reported as unavailable (503), never as sent.
 - THEN integriq receives a vrijBericht request for src-9 and its result is the answer
 
 #### Scenario: Integriq disabled
+@e2e exclude covered by tests/Unit/Controller/StufControllerCoverageTest.php::testOutboundWithIntegriqAwayIsA503 and tests/Unit/Service/Stuf/StufIntegriqBridgeTest.php::testWithoutIntegriqNothingIsSent (phpunit)
 
 - GIVEN integriq is not installed or does not answer
 - WHEN an administrator sends a vrij bericht
@@ -290,6 +292,7 @@ administrators with the Notifier subject it used before: CIRCUIT_OPEN as stuf_ci
 TIMEOUT as stuf_timeout, anything else as stuf_permanent_error.
 
 #### Scenario: A permanent failure
+@e2e exclude covered by tests/Unit/Listener/StufZdsCaseConcludedListenerTest.php::testAFailureNotifiesWithItsSubject (phpunit)
 
 - GIVEN integriq concludes a dossiq vrijBericht with fout StUF064
 - WHEN the conclusion is dispatched

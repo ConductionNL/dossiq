@@ -119,12 +119,14 @@ The upgrade SHALL carry every stored `complaint` object into a case of type "Kla
 A case type SHALL be able to name, in `statutoryTermDefinition`, a second statutory term definition of its own, and a new case of that type SHALL get that term instead of the default one, unless an organisation, service or priority definition matches first. A definition marked `pickedByCaseType` SHALL never be a case type's default term. dossiq SHALL ship `td-klacht-behandeling-commissie` for `klacht-behandeling` (Awb 9:11 lid 1, ten weeks when a complaints committee advises, one extension of at most four weeks); `klacht-behandeling` SHALL ship with no pick, so its default stays six weeks.
 
 #### Scenario: A body with a complaints committee gets ten weeks
+@e2e exclude covered by tests/Unit/Service/Term/ComplaintStatutoryTermTest.php::testThePickedCommitteeTermEndsTenWeeksLater (phpunit)
 
 - **GIVEN** `klacht-behandeling` with `statutoryTermDefinition` set to `td-klacht-behandeling-commissie`
 - **WHEN** a complaint received on 1 March becomes a case
 - **THEN** its statutory term SHALL end on 10 May, resolved from the case type's pick
 
 #### Scenario: Without a pick the default six weeks stays
+@e2e exclude covered by tests/Unit/Service/Term/ComplaintStatutoryTermTest.php::testWithoutAPickTheSixWeekDefaultStays (phpunit)
 
 - **GIVEN** `klacht-behandeling` with no `statutoryTermDefinition`
 - **WHEN** a complaint received on 1 March becomes a case

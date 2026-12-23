@@ -101,6 +101,25 @@ class DeclaredLifecycleMoves {
 	}//end allows()
 
 	/**
+	 * The states the object may move to now; empty when this OpenRegister cannot list them.
+	 *
+	 * @param string $objectId The object's uuid.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws RuntimeException 'invalid_transition' when OpenRegister cannot answer for the object.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function allowedTargets(string $objectId): array {
+		if ($this->portAvailable() === false) {
+			return [];
+		}
+
+		return $this->targets(objectId: $objectId);
+	}//end allowedTargets()
+
+	/**
 	 * Whether this OpenRegister publishes the port and the system scope.
 	 *
 	 * @return bool

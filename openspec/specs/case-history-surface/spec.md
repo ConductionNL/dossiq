@@ -82,6 +82,7 @@ follow-up only when every entry of that kind needs an answer.
 - **AND** it SHALL NOT throw
 
 #### Scenario: an inbound message stays open until a handler closes it
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testOnlyInboundMailCarriesAFollowUp (phpunit)
 
 - **GIVEN** the inbound-mail kind
 - **WHEN** an entry of that kind is written
@@ -104,6 +105,7 @@ the entry SHALL be logged and SHALL NOT fail the act being recorded.
 - **AND** it SHALL be internal
 
 #### Scenario: an acknowledgement of receipt is public
+@e2e exclude covered by tests/Unit/Service/Notification/AcknowledgementTimelineLinesTest.php::testTheSentLineIsPublic (phpunit)
 
 - **GIVEN** a case that owes an acknowledgement of receipt
 - **WHEN** the acknowledgement is sent
@@ -111,6 +113,7 @@ the entry SHALL be logged and SHALL NOT fail the act being recorded.
 - **AND** its visibility SHALL be public
 
 #### Scenario: a portal message does not carry the recipient's BSN
+@e2e exclude covered by tests/Unit/Service/Berichtenbox/BerichtenboxJournalTest.php::testASendIsAPublicEntryWithoutTheBsn and tests/Unit/Service/Timeline/CaseTimelineTest.php::testThePortalMessageKindDeclaresNoRecipientIdentifier (phpunit)
 
 - **GIVEN** a Berichtenbox dispatch for a citizen
 - **WHEN** the message is sent
@@ -263,6 +266,7 @@ and SHALL NOT fail the act.
 - **THEN** a `termijngebeurtenis` entry SHALL be written naming the phase clock and its due date
 
 #### Scenario: moving a running term's end date is not a new start
+@e2e exclude covered by tests/Unit/Service/Timeline/StatusAndTermEventsOnTheTimelineTest.php::testRewritingAnExistingTermAnnouncesNoStart (phpunit)
 
 - **GIVEN** a case whose fixed end date moves
 - **WHEN** the running term is re-bound to the new date

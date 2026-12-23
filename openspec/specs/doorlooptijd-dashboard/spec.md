@@ -126,6 +126,7 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 - **THEN** the system MUST NOT include the case in the at-risk panel
 
 #### Scenario: At-risk panel sorting
+@e2e exclude covered by tests/Unit/Service/Doorlooptijd/DeadlineComplianceTest.php::testTheMostOverdueCaseHeadsTheList (phpunit)
 - **WHEN** multiple cases are at risk
 - **THEN** the system MUST sort them by urgency: overdue cases first (most overdue at top), then by least remaining time
 
@@ -263,6 +264,7 @@ wall-clock hours beside it, and SHALL name the clock in each column header.
 Dwell SHALL be reported per phase and per assignee.
 
 #### Scenario: A weekend is not working time
+@e2e exclude covered by tests/Unit/Service/ProcessMining/WorkingClockTest.php::testWithTheEngineTheAnswerIsTheEngines (phpunit)
 
 - **GIVEN** a phase entered Friday 16:00 and left Monday 09:00
 - **WHEN** dwell is computed on the organisation calendar

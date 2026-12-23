@@ -75,4 +75,10 @@ describe('dossiq notification labels', () => {
 			expect(nl[label], `no Dutch for "${label}"`).toBeTruthy()
 		}
 	})
+
+	it('reads the assignment switch in Dutch as a sentence, not as its key', () => {
+		expect(nl[labels['case.caseAssigned']]).toBe(
+			'Een zaak wordt aan mij toegewezen',
+		)
+	})
 })

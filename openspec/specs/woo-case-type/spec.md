@@ -286,6 +286,7 @@ Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a n
 - **AND** the assessment's `redactedDocumentRef` MUST name the copy, which is the only version the publication delivers
 
 #### Scenario: Upload a redacted version
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testAnUploadedVersionIsRecordedAndReferenced (phpunit)
 
 - **GIVEN** a document assessed as "Deels openbaar"
 - **WHEN** the case worker uploads a version redacted elsewhere
@@ -388,9 +389,14 @@ The system MUST support publication of WOO documents to a publicly accessible re
 The system MUST track the objection period after a WOO decision and handle incoming objections.
 
 #### Scenario: Calculate bezwaar deadline
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay (phpunit)
 - **GIVEN** a WOO decision sent on "2026-04-15"
 - **THEN** the system MUST calculate the bezwaar deadline as 6 weeks: "2026-05-27"
-- **AND** display the bezwaar deadline in the case detail after the decision stage
+- **AND** its reminder date one week earlier, "2026-05-20"
+
+Sending the decision binds this term to the case (`DecisionObjectionTerm::start`),
+so it shows among the case's terms; the case detail has no separate bezwaar
+deadline field (amended 22 Dec 2026 to the shipped product).
 
 #### Scenario: Register incoming bezwaar
 - **GIVEN** a WOO case in the bezwaar period
@@ -449,6 +455,7 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 
 
 #### Scenario: Detection is switched off
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testNoLiveDetectorIsRefusedWithTheRepair (phpunit)
 
 - **GIVEN** a Woo case with a checked, partly public document, and entity detection switched off
 - **WHEN** the redacted copy is asked for
@@ -456,6 +463,7 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 - **AND** no redacted copy MUST be recorded
 
 #### Scenario: Filinq names the detector that looked
+@e2e exclude covered by tests/Unit/Service/Redaction/DocumentRedactionServiceTest.php::testACheckedListIsRedactedAndTheCopyRecorded (phpunit)
 
 - **GIVEN** filinq anonymised a document with the regex detector
 - **WHEN** the redaction is recorded

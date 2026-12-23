@@ -287,6 +287,7 @@ counting mode. A flag alone SHALL NOT stand in for the size.
 - **THEN** the case SHALL record the term as met with no overrun
 
 #### Scenario: The complaint acknowledgement keeps its dates
+@e2e exclude covered by tests/Unit/Settings/ComplaintAcknowledgementTermTest.php::testTheComplaintAcknowledgementTermIsTheTypesAndMaterialisedOnTheCase (phpunit)
 
 - **GIVEN** a case of the `klacht-behandeling` case type
 - **WHEN** its acknowledgement term is read
