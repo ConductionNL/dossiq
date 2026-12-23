@@ -299,7 +299,6 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 `unavailable` and SHALL write nothing.
 
 #### Scenario: The term counts from the moment the requester sent it
-@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeReceiveTest.php::testTheTermCountsFromWhenTheRequesterSentIt (phpunit)
 - **GIVEN** a portal form sent on 2026-11-27 and delivered by portaliq's job on 2026-11-30
 - **WHEN** the delivery calls `receiveWooRequest()` with `receivedAt` 2026-11-27T23:50:00+01:00
 - **THEN** the case `startDate` SHALL be 2026-11-27 and `dueAt` SHALL be 2026-12-28
@@ -403,7 +402,6 @@ The declaration SHALL:
 5. stamp `migratedTo` (the case uuid) and `migratedAt`, and answer `termTimer` as the source timer.
 
 #### Scenario: A running request moves with its remaining time
-@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testARunningRequestMovesWithItsRemainingTime (phpunit)
 - **GIVEN** an opencatalogi `wooRequest` WOO-2026-A1B2C3, `received` on 2026-10-05, `dueAt` 2026-11-02, no extension
 - **WHEN** the import runs on 2026-10-20
 - **THEN** a Woo case SHALL exist with `startDate` 2026-10-05, `deadline` 2026-11-02 and status "Ontvangst"
@@ -418,7 +416,6 @@ The declaration SHALL:
 - **AND** a later extension on the case SHALL be refused with 409
 
 #### Scenario: Running the import twice changes nothing
-@e2e exclude covered by tests/Unit/Service/Import/CaseRecordImportTest.php::testASecondRunImportsNothingAndArmsNothing (phpunit)
 - **GIVEN** an import that already migrated every request
 - **WHEN** it runs again
 - **THEN** `imported` SHALL be 0, `alreadyImported` SHALL equal the number of requests, no timer SHALL be armed and `unmigrated` SHALL be 0

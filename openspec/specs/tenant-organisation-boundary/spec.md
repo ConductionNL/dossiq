@@ -27,7 +27,6 @@ organisation as `OrganisationService::getActiveOrganisation()` answers it, and o
 SHALL route no tenant switch; switching is OpenRegister's `set-active`.
 
 #### Scenario: The mandate check follows the organisation set active in OpenRegister
-@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testTheMandateCheckRunsForOpenRegistersActiveOrganisation (phpunit)
 - **GIVEN** a user who belongs to organisations A and B, with a `tenantUser` row in each, and B set active through OpenRegister
 - **WHEN** the user makes a dossiq write that the mandate matrix checks
 - **THEN** `MandateValidationMiddleware` SHALL check it against B's matrix
@@ -78,7 +77,6 @@ SHALL be read and changed through OpenRegister's organisation endpoints: `organi
 file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 
 #### Scenario: The tenant routes are gone
-@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoRouteNamesTheTenantController (phpunit)
 - **GIVEN** `appinfo/routes.php` after this change
 - **WHEN** the routes are read
 - **THEN** none SHALL name the `tenant` controller
