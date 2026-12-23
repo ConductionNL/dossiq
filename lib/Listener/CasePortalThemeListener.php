@@ -92,7 +92,7 @@ class CasePortalThemeListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity, check: 'portal theme stamp');
+		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity);
 		if ($case === null || trim((string)($case['caseType'] ?? '')) === '') {
 			return;
 		}
@@ -106,7 +106,12 @@ class CasePortalThemeListener implements IEventListener {
 	 * @return CaseOnSave
 	 */
 	private function caseOnSave(): CaseOnSave {
-		return new CaseOnSave(settingsService: $this->settingsService, resolver: $this->resolver, logger: $this->logger);
+		return new CaseOnSave(
+			settingsService: $this->settingsService,
+			resolver: $this->resolver,
+			logger: $this->logger,
+			check: 'portal theme stamp'
+		);
 	}//end caseOnSave()
 
 	/**

@@ -53,6 +53,18 @@ final class CaseFieldValue {
 			return null;
 		}
 
+		return $this->answerIn(entries: $entries, field: $field);
+	}//end of()
+
+	/**
+	 * The answer to a field among a case's answered properties, or null.
+	 *
+	 * @param array<int|string, mixed> $entries The case's `properties` list of `{name, value}`.
+	 * @param string                   $field   The field name.
+	 *
+	 * @return mixed The value, or null.
+	 */
+	private function answerIn(array $entries, string $field): mixed {
 		foreach ($entries as $entry) {
 			if (is_array($entry) === true && (string)($entry['name'] ?? '') === $field) {
 				return ($entry['value'] ?? null);
@@ -60,5 +72,5 @@ final class CaseFieldValue {
 		}
 
 		return null;
-	}//end of()
+	}//end answerIn()
 }//end class

@@ -244,7 +244,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: false);
+			?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -266,7 +266,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: true);
+			?? $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**

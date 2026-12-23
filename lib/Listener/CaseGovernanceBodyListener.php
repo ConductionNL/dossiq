@@ -95,7 +95,7 @@ class CaseGovernanceBodyListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity, check: 'governance body stamp');
+		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity);
 		if ($case === null) {
 			return;
 		}
@@ -135,7 +135,12 @@ class CaseGovernanceBodyListener implements IEventListener {
 	 * @return CaseOnSave
 	 */
 	private function caseOnSave(): CaseOnSave {
-		return new CaseOnSave(settingsService: $this->settingsService, resolver: $this->resolver, logger: $this->logger);
+		return new CaseOnSave(
+			settingsService: $this->settingsService,
+			resolver: $this->resolver,
+			logger: $this->logger,
+			check: 'governance body stamp'
+		);
 	}//end caseOnSave()
 
 	/**

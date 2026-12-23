@@ -43,8 +43,8 @@ class FlowStepRefusalTest extends TestCase {
 
 		$failure = (new FlowStepRefusal(l10n: $this->l10n()))->failureOf(e: $refused);
 
-		self::assertSame('NL: The case is on hold.', $failure->getMessage());
-		self::assertSame($refused, $failure->getPrevious());
+		self::assertSame(expected: 'NL: The case is on hold.', actual: $failure->getMessage());
+		self::assertSame(expected: $refused, actual: $failure->getPrevious());
 	}//end testTheSentenceIsTranslatedAndTheRefusalIsTheCause()
 
 	/**
@@ -57,7 +57,7 @@ class FlowStepRefusalTest extends TestCase {
 
 		$failure = (new FlowStepRefusal(l10n: $this->l10n()))->failureOf(e: $refused);
 
-		self::assertSame('case_on_hold', $failure->getMessage());
-		self::assertSame($refused, $failure->getPrevious());
+		self::assertSame(expected: 'case_on_hold', actual: $failure->getMessage());
+		self::assertSame(expected: $refused, actual: $failure->getPrevious());
 	}//end testARefusalWithoutASentenceGivesItsCode()
 }//end class

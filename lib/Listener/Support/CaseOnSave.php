@@ -51,11 +51,13 @@ final class CaseOnSave {
 	 * @param SettingsServiceInterface  $settingsService The case schema.
 	 * @param CaseTypeResolverInterface $resolver        The effective case type.
 	 * @param LoggerInterface           $logger          Says why a payload or a case type could not be read.
+	 * @param string                    $check           The listener's check, named in a log line.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTypeResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
+		private readonly string $check,
 	) {
 	}//end __construct()
 
@@ -64,14 +66,13 @@ final class CaseOnSave {
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-persist event.
 	 * @param ObjectEntity                            $entity The object being written.
-	 * @param string                                  $check  The listener's check, named in a log line.
 	 *
 	 * @return array<string, mixed>|null The stored case with the save's changes on top.
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md#requirement-req-fno-006-a-decision-a-flow-raises-about-a-case-names-the-body-its-case-type-declares
 	 */
-	public function caseOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity, string $check): array|null {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: $check);
+	public function caseOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): array|null {
+		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: $this->check);
 		$isCase  = (new SchemaMembership())->belongsTo(
 			object: ($payload ?? []),
 			expected: (string)$this->settingsService->getConfigValue('case_schema')

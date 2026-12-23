@@ -98,7 +98,7 @@ class CaseTypeExtensionStampListener implements IEventListener {
 	 * @return void
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity, check: 'extension stamp');
+		$case = $this->caseOnSave()->caseOf(event: $event, entity: $entity);
 		if ($case === null) {
 			return;
 		}
@@ -138,7 +138,12 @@ class CaseTypeExtensionStampListener implements IEventListener {
 	 * @return CaseOnSave
 	 */
 	private function caseOnSave(): CaseOnSave {
-		return new CaseOnSave(settingsService: $this->settingsService, resolver: $this->resolver, logger: $this->logger);
+		return new CaseOnSave(
+			settingsService: $this->settingsService,
+			resolver: $this->resolver,
+			logger: $this->logger,
+			check: 'extension stamp'
+		);
 	}//end caseOnSave()
 
 	/**

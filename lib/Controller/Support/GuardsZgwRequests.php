@@ -147,20 +147,34 @@ trait GuardsZgwRequests {
 	}//end missingResourceRefusal()
 
 	/**
-	 * Update (PUT) or patch (PATCH) one object of this register's resource, as a consumer that may force the write.
+	 * Update (PUT) one object of this register's resource, as a consumer that may force the write.
 	 *
 	 * @param string $resource The ZGW resource name.
 	 * @param string $uuid     The resource UUID.
-	 * @param bool   $partial  Whether this is a PATCH.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
-	private function forcedResourceUpdate(string $resource, string $uuid, bool $partial): JSONResponse {
+	private function forcedResourceUpdate(string $resource, string $uuid): JSONResponse {
 		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
-		return $this->zgwService->resources()->update($route, $partial, null, null, true);
+		return $this->zgwService->resources()->update($route, false, null, null, true);
 	}//end forcedResourceUpdate()
+
+	/**
+	 * Patch (PATCH) one object of this register's resource, as a consumer that may force the write.
+	 *
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid     The resource UUID.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	private function forcedResourcePatch(string $resource, string $uuid): JSONResponse {
+		$route = $this->zgwRoute(api: self::ZGW_API, resource: $resource, uuid: $uuid);
+		return $this->zgwService->resources()->update($route, true, null, null, true);
+	}//end forcedResourcePatch()
 
 	/**
 	 * Delete one object of this register's resource, as a consumer that may force the write.

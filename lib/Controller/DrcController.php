@@ -332,7 +332,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
-		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: false);
+		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -363,7 +363,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
-		return $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: true);
+		return $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**

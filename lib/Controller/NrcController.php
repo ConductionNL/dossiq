@@ -146,7 +146,7 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
-		return $this->requireWriteScope() ?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: false);
+		return $this->requireWriteScope() ?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid);
 	}//end update()
 
 	/**
@@ -165,7 +165,7 @@ class NrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
-		return $this->requireWriteScope() ?? $this->forcedResourceUpdate(resource: $resource, uuid: $uuid, partial: true);
+		return $this->requireWriteScope() ?? $this->forcedResourcePatch(resource: $resource, uuid: $uuid);
 	}//end patch()
 
 	/**
