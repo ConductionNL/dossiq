@@ -555,6 +555,7 @@ test.describe('The task as a first-class record', () => {
 		)
 	})
 
+	// @e2e task-management::the-upload-waits-with-the-task
 	test('a file uploaded in a task form waits with the task', async ({
 		playwright,
 		baseURL,

@@ -315,6 +315,7 @@ test.afterAll(async () => {
 })
 
 test.describe('a case type declares its fee, per intake channel', () => {
+	// @e2e financial-integration::the-balie-and-the-portal-cost-different-amounts
 	test('the balie and the portal raise their own amounts', async () => {
 		// Both answer, and each carries the fee shillinq resolved for its own
 		// channel. Equal amounts here would mean the channel was ignored,
@@ -332,6 +333,7 @@ test.describe('a case type declares its fee, per intake channel', () => {
 		expect(deskFee.amount).not.toBe(webFee.amount)
 	})
 
+	// @e2e financial-integration::a-case-type-with-no-fee-raises-nothing
 	test('a case type with no published fee raises nothing at all', async () => {
 		const free = objectId(
 			await seedCase(api, token, {
@@ -438,6 +440,7 @@ test.describe('the payment state is on the case and in the list', () => {
 })
 
 test.describe('the case type decides whether an unpaid case proceeds', () => {
+	// @e2e financial-integration::an-unpaid-aanvraag-waits
 	test('an unpaid aanvraag is refused its move, and the refusal names the rule', async () => {
 		// The write path, not the menu: a greyed button is a suggestion until
 		// posting the move meets the same answer. Probed as an ordinary
