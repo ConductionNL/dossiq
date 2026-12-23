@@ -1,0 +1,9 @@
+{
+	"$comment": "The public Zuiddrecht demo asks no donation: the support note stays hidden. Replaces the `occ config:app:set dossiq show_support_note --value=false` step of workspace-demo's zuiddrecht setup.sh, so the demo needs no shell (OpenRegister change example-sets-from-config). Removing the set puts the old value back.",
+	"appConfig": [
+		{
+			"key": "show_support_note",
+			"value": "false"
+		}
+	]
+}
