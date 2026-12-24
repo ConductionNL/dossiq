@@ -170,11 +170,7 @@ class PortalMessageTimelineListener implements IEventListener {
 			kind: TimelineKindsInterface::PORTAL_MESSAGE,
 			message: $subject,
 			options: [
-				'fields' => [
-					'subject' => $subject,
-					'messageId' => $this->identifier(payload: $payload),
-					'status' => 'sent',
-				],
+				'fields' => ['subject' => $subject, 'messageId' => $this->identifier(payload: $payload), 'status' => 'sent'],
 				'visibility' => CaseTimelineInterface::PUBLIC_ENTRY,
 			],
 		);
@@ -196,16 +192,28 @@ class PortalMessageTimelineListener implements IEventListener {
 			kind: TimelineKindsInterface::PORTAL_MESSAGE_IN,
 			message: $subject,
 			options: [
-				'fields' => [
-					'subject' => $subject,
-					'messageId' => $this->identifier(payload: $payload),
-					'sender' => (string)($payload['senderName'] ?? ''),
-					'sentAt' => (string)($payload['sentAt'] ?? ''),
-				],
+				'fields' => $this->questionFields(subject: $subject, payload: $payload),
 				'visibility' => CaseTimelineInterface::INTERNAL,
 			],
 		);
 	}//end recordQuestion()
+
+	/**
+	 * The fields of the resident's message entry: subject, id, sender and moment.
+	 *
+	 * @param string               $subject The message's subject, or the fallback sentence.
+	 * @param array<string, mixed> $payload The stored record.
+	 *
+	 * @return array<string, string> The entry's fields.
+	 */
+	private function questionFields(string $subject, array $payload): array {
+		return [
+			'subject' => $subject,
+			'messageId' => $this->identifier(payload: $payload),
+			'sender' => (string)($payload['senderName'] ?? ''),
+			'sentAt' => (string)($payload['sentAt'] ?? ''),
+		];
+	}//end questionFields()
 
 	/**
 	 * The message's subject, or the fallback sentence when it has none.
