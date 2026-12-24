@@ -276,7 +276,7 @@
 		},
 		{
 			"id": "Queue",
-			"label": "Queue",
+			"label": "Team queue",
 			"icon": "FormatListBulleted",
 			"route": "Cases",
 			"query": { "savedView": "default:team-queue" },

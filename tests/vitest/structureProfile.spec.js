@@ -143,7 +143,9 @@ describe('the simple profile', () => {
 	it('shows nine fixed entries, the first group without a caption as on DqSidebar, in the order of the design', () => {
 		expect(main.map((entry) => entry.id)).toEqual([
 			'Dashboard',
+			'MyCasesMenu',
 			'WorkGroup',
+			'TeamCaption',
 			'Queue',
 			'CasesCaption',
 			'Cases',
@@ -155,8 +157,8 @@ describe('the simple profile', () => {
 			'OrganisationsMenu',
 		])
 		const captions = main.filter((entry) => entry.type === 'caption')
-		expect(captions.map((entry) => entry.label)).toEqual(['Cases', 'Relations'])
-		expect(main.filter((entry) => entry.type !== 'caption')).toHaveLength(9)
+		expect(captions.map((entry) => entry.label)).toEqual(['Team', 'Cases', 'Relations'])
+		expect(main.filter((entry) => entry.type !== 'caption')).toHaveLength(10)
 	})
 
 	it('is flat: no entry holds another', () => {
@@ -174,7 +176,7 @@ describe('the simple profile', () => {
 			withRelocations.menu
 				.filter((entry) => entry.type === 'caption')
 				.map((entry) => entry.id),
-		).toEqual(['CasesCaption', 'RelationsCaption'])
+		).toEqual(['CasesCaption', 'RelationsCaption', 'TeamCaption'])
 	})
 
 	it('gives every entry a label, an icon the app registers and a page that exists', () => {
@@ -413,8 +415,14 @@ describe('the simple profile', () => {
 	})
 
 	it('repeats the removals of the full profile, so an entry retired there does not come back here', () => {
+		// The My cases entry and its Team caption are the simple menu's own
+		// (my-cases-menu, #10351); the full profile hides them.
 		expect(simpleFile.removals).toEqual(
-			expect.arrayContaining(fullFile.removals),
+			expect.arrayContaining(
+				fullFile.removals.filter(
+					(id) => !['MyCasesMenu', 'TeamCaption'].includes(id),
+				),
+			),
 		)
 		expect(simpleFile.settingsSection).toEqual(
 			expect.arrayContaining(fullFile.settingsSection),
@@ -530,11 +538,12 @@ describe('the simple profile', () => {
 	// 76 -> 77: reusable process steps get a settings list (#5840).
 	// 77 -> 78: the retention report behind the reports page's Archiving card (#5279).
 	// 78 -> 77: the in-app field inspection page retires; field inspectors work in Portaliq (#6071, field-inspection-only-in-portaliq).
+	// 78 -> 79: the My cases page (my-cases-page, #10350).
 	// 77 -> 78: the department advice inbox (AdviceInbox, #5290).
-	it('builds the same 78 pages as the full profile, so every route stays', () => {
+	it('builds the same 79 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(78)
+		expect(built.pages).toHaveLength(79)
 	})
 })
 

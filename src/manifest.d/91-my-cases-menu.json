@@ -1,0 +1,27 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"note": "my-cases-menu (dossiq#10351). Mijn zaken sits directly under Dashboard with the count of the reader's open cases; the existing Queue entry carries the team queue count (renamed Team queue, Werkvoorraad team). A caption heads the team items. The caption is the fixed text Team: the library draws a caption's label as written, so the reader's own team name cannot head it yet."
+	},
+	"menu": [
+		{
+			"id": "MyCasesMenu",
+			"label": "My cases",
+			"icon": "BriefcaseAccountOutline",
+			"route": "MyCases",
+			"order": 11,
+			"count": {
+				"register": "dossiq",
+				"schema": "case",
+				"filter": { "assignee": "@me", "isFinalStatus": false, "isDraft": false, "isTemplate": false }
+			}
+		},
+		{
+			"id": "TeamCaption",
+			"type": "caption",
+			"label": "Team",
+			"order": 13
+		}
+	]
+}
