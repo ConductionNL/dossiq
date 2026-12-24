@@ -124,24 +124,34 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 * @return array<string, mixed> What minting the link answered.
 	 */
 	private function mintedLink(array $invite, array $minter): array {
+		return $this->shares->createTokenShare(request: $this->linkRequest(invite: $invite, minter: $minter));
+	}//end mintedLink()
+
+	/**
+	 * The read-and-comment link to mint for the advisory body, as the sharing service takes it.
+	 *
+	 * @param array<string, mixed>                         $invite The `consultation`, its `consultationId`, the advisory `body` and the `caseId`.
+	 * @param array{userId: string, password: string|null} $minter The `userId` minting it and the link's `password`, or null.
+	 *
+	 * @return array<string, mixed> The case, label, minter, deadline, capabilities, password and the consultation it serves.
+	 */
+	private function linkRequest(array $invite, array $minter): array {
 		$body = $invite['body'];
 
-		return $this->shares->createTokenShare(
-			request: [
-				'caseId' => $invite['caseId'],
-				'label' => $body,
-				'createdBy' => $minter['userId'],
-				'expiresAt' => $this->deadlineOf(consultation: $invite['consultation']),
-				'capabilities' => ['read', 'comment'],
-				'password' => $minter['password'],
-				'sharedDocuments' => [],
-				'extra' => [
-					'advisoryBody' => $body,
-					'consultationId' => $invite['consultationId'],
-				],
-			]
-		);
-	}//end mintedLink()
+		return [
+			'caseId' => $invite['caseId'],
+			'label' => $body,
+			'createdBy' => $minter['userId'],
+			'expiresAt' => $this->deadlineOf(consultation: $invite['consultation']),
+			'capabilities' => ['read', 'comment'],
+			'password' => $minter['password'],
+			'sharedDocuments' => [],
+			'extra' => [
+				'advisoryBody' => $body,
+				'consultationId' => $invite['consultationId'],
+			],
+		];
+	}//end linkRequest()
 
 	/**
 	 * The minted link with where it goes, refusing when the share could not be minted.
