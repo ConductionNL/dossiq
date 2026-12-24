@@ -174,6 +174,10 @@ export function notificationTextFields(t) {
 			t('dossiq', 'Background account missing'),
 		],
 		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
+		[
+			'employee_complaint_threshold',
+			t('dossiq', 'Employee reached the complaint threshold'),
+		],
 	]
 	return [
 		{
