@@ -263,42 +263,9 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
-		$status = (string)($update['status'] ?? '');
-		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
-			return false;
-		}
+		$follower = new AdviceRequestTaskFollower(tasks: $this->tasks, store: $this, actor: $this->session?->getUser()?->getUID());
 
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
-		if ($taskId === '') {
-			return false;
-		}
-
-		if ($status === 'expired') {
-			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
-		}
-
-		if (($row['type'] ?? '') === 'extern') {
-			return $this->tasks->closeBySystem(
-				taskId: $taskId,
-				outcome: 'received',
-				reason: 'The external advice was recorded as received by the handler.'
-			);
-		}
-
-		// The advice text is the answer's result. The conclusion and the
-		// conditions are not sent: the engine refuses answer fields a task
-		// does not declare, and an advice task declares no form yet.
-		$resultText = null;
-		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
-			$resultText = $update['adviceText'];
-		}
-
-		return $this->tasks->completeWithResult(
-			taskId: $taskId,
-			outcome: 'received',
-			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
-		);
+		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()
 
 	/**

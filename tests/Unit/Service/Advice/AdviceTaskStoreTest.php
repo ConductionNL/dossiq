@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * The advice_store setting and the advice task written beside the schema row.
  *
  * @covers \OCA\Dossiq\Service\Advice\AdviceTaskStore
+ * @covers \OCA\Dossiq\Service\Advice\AdviceRequestTaskFollower
  *
  * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
  * @uses \OCA\Dossiq\Service\Advice\AdviceTaskRow
