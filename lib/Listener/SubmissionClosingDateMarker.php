@@ -191,6 +191,6 @@ class SubmissionClosingDateMarker implements IEventListener {
 			return null;
 		}
 
-		return $this->dates->toCalendarDateOrNull(value: (new CaseFieldValue())->of(case: $case, field: $field));
+		return $this->dates->toCalendarDateOrNull(value: (new CaseFieldValue())->valueOf(case: $case, field: $field));
 	}//end closingDayOf()
 }//end class
