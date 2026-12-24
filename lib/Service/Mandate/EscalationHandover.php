@@ -26,7 +26,6 @@ namespace OCA\Dossiq\Service\Mandate;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -37,7 +36,6 @@ use Throwable;
  * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
  */
 class EscalationHandover {
-	use SearchesObjects;
 
 	/**
 	 * The order in which assignment types hold a role.
@@ -72,82 +70,82 @@ class EscalationHandover {
 	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-escalation-rerouting-on-personnel-change
 	 */
 	public function rerouteForRole(string $roleId): int {
-		$store = $this->store();
-		if ($store === null || $roleId === '') {
+		$reader = $this->reader();
+		if ($reader === null || $roleId === '') {
 			return 0;
 		}
 
-		[$objectService, $register, $schema] = $store;
-		$holders    = $this->holdersToday(objectService: $objectService, register: $register, roleId: $roleId);
-		$mandateIds = $this->mandatesOf(objectService: $objectService, register: $register, roleId: $roleId);
+		$seat = $this->seatOf(reader: $reader, roleId: $roleId);
+		if ($seat === null) {
+			return 0;
+		}
+
+		return $this->moveStale(reader: $reader, seat: $seat);
+	}//end rerouteForRole()
+
+	/**
+	 * The register reader, or null when there is no object service or register.
+	 *
+	 * @return RegisterReader|null
+	 */
+	private function reader(): ?RegisterReader {
+		$objectService = $this->settings->getObjectService();
+		$register      = (string)$this->settings->getConfigValue('register');
+		if ($objectService === null || $register === '') {
+			return null;
+		}
+
+		return new RegisterReader(settings: $this->settings, objectService: $objectService, register: $register);
+	}//end reader()
+
+	/**
+	 * The role's seat, or null when nobody holds it today or it holds no mandate.
+	 *
+	 * @param RegisterReader $reader The register.
+	 * @param string         $roleId The role.
+	 *
+	 * @return RoleSeat|null
+	 */
+	private function seatOf(RegisterReader $reader, string $roleId): ?RoleSeat {
+		$holders    = $this->holdersToday(reader: $reader, roleId: $roleId);
+		$mandateIds = $this->mandatesOf(reader: $reader, roleId: $roleId);
 		if ($holders === [] || $mandateIds === []) {
-			return 0;
+			return null;
 		}
 
-		$open  = $this->rows(
-			objectService: $objectService,
-			register: $register,
-			configKey: 'mandaat_escalatie_schema',
-			filters: ['status' => 'open']
-		);
+		return new RoleSeat(holders: $holders, mandateIds: $mandateIds);
+	}//end seatOf()
+
+	/**
+	 * Point every stale open escalation at the seat's holder; how many saved.
+	 *
+	 * @param RegisterReader $reader The register.
+	 * @param RoleSeat       $seat   The role's seat.
+	 *
+	 * @return int
+	 */
+	private function moveStale(RegisterReader $reader, RoleSeat $seat): int {
 		$moved = 0;
-		foreach ($open as $row) {
-			if ($this->isStale(row: $row, mandateIds: $mandateIds, holders: $holders) === true
-				&& $this->moveTo(objectService: $objectService, target: [$register, $schema], row: $row, holder: $holders[0]) === true
-			) {
+		foreach ($reader->rows(configKey: 'mandaat_escalatie_schema', filters: ['status' => 'open']) as $row) {
+			if ($seat->isStale(row: $row) === true && $this->moveTo(reader: $reader, row: $seat->retarget(row: $row)) === true) {
 				$moved++;
 			}
 		}
 
 		return $moved;
-	}//end rerouteForRole()
+	}//end moveStale()
 
 	/**
-	 * The object service, register and escalation schema, or null when any is missing.
+	 * Save one rerouted escalation; whether it saved.
 	 *
-	 * @return array{0: object, 1: string, 2: string}|null
-	 */
-	private function store(): ?array {
-		$objectService = $this->settings->getObjectService();
-		$register      = (string)$this->settings->getConfigValue('register');
-		$schema        = (string)$this->settings->getConfigValue('mandaat_escalatie_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		return [$objectService, $register, $schema];
-	}//end store()
-
-	/**
-	 * Whether an escalation is open under one of the role's mandates with somebody who no longer holds it.
-	 *
-	 * @param array<string, mixed> $row        The escalation.
-	 * @param array<int, string>   $mandateIds The role's mandates.
-	 * @param array<int, string>   $holders    Today's holders.
+	 * @param RegisterReader       $reader The register.
+	 * @param array<string, mixed> $row    The escalation, already retargeted.
 	 *
 	 * @return bool
 	 */
-	private function isStale(array $row, array $mandateIds, array $holders): bool {
-		return (string)($row['status'] ?? '') === 'open'
-			&& in_array((string)($row['targetMandateId'] ?? ''), $mandateIds, true) === true
-			&& in_array((string)($row['targetUserId'] ?? ''), $holders, true) === false;
-	}//end isStale()
-
-	/**
-	 * Point one escalation at the new holder, keeping the one it had; whether it saved.
-	 *
-	 * @param object               $objectService The object service.
-	 * @param array{0: string, 1: string} $target The register and the escalation schema.
-	 * @param array<string, mixed> $row           The escalation.
-	 * @param string               $holder        The new holder.
-	 *
-	 * @return bool
-	 */
-	private function moveTo(object $objectService, array $target, array $row, string $holder): bool {
-		$row['previousTargetUserId'] = (string)($row['targetUserId'] ?? '');
-		$row['targetUserId']         = $holder;
+	private function moveTo(RegisterReader $reader, array $row): bool {
 		try {
-			$this->saveObjectAsArray(objectService: $objectService, register: $target[0], schema: $target[1], object: $row);
+			$reader->save(configKey: 'mandaat_escalatie_schema', row: $row);
 		} catch (Throwable $e) {
 			$this->logger->warning('Mandaat reroute failed', ['id' => $row['id'] ?? '', 'error' => $e->getMessage()]);
 			return false;
@@ -159,51 +157,64 @@ class EscalationHandover {
 	/**
 	 * The accounts that hold the role today, primair first.
 	 *
-	 * @param object $objectService The object service.
-	 * @param string $register      The register.
-	 * @param string $roleId        The role.
+	 * @param RegisterReader $reader The register.
+	 * @param string         $roleId The role.
 	 *
 	 * @return array<int, string>
 	 */
-	private function holdersToday(object $objectService, string $register, string $roleId): array {
+	private function holdersToday(RegisterReader $reader, string $roleId): array {
 		$today       = (new DateTimeImmutable())->format('Y-m-d');
-		$assignments = $this->rows(
-			objectService: $objectService,
-			register: $register,
-			configKey: 'medewerker_rol_toewijzing_schema',
-			filters: ['roleId' => $roleId]
-		);
-		usort(
-			$assignments,
-			static fn (array $one, array $other): int => (self::RANK[(string)($one['allocationType'] ?? 'primair')] ?? 99)
-				<=> (self::RANK[(string)($other['allocationType'] ?? 'primair')] ?? 99)
-		);
+		$assignments = $reader->rows(configKey: 'medewerker_rol_toewijzing_schema', filters: ['roleId' => $roleId]);
+		usort($assignments, static fn (array $one, array $other): int => self::rank(assignment: $one) <=> self::rank(assignment: $other));
 
 		$holders = [];
 		foreach ($assignments as $assignment) {
-			$from  = substr((string)($assignment['validFrom'] ?? ''), 0, 10);
-			$until = substr((string)($assignment['validUntil'] ?? ''), 0, 10);
-			if (($from === '' || $from <= $today) && ($until === '' || $until >= $today)) {
-				$holders[] = (string)($assignment['userId'] ?? '');
+			$userId = (string)($assignment['userId'] ?? '');
+			if ($userId !== '' && self::heldOn(assignment: $assignment, day: $today) === true) {
+				$holders[] = $userId;
 			}
 		}
 
-		return array_values(array_unique(array_filter($holders, static fn (string $userId): bool => $userId !== '')));
+		return array_values(array_unique($holders));
 	}//end holdersToday()
+
+	/**
+	 * Where an assignment's type puts it among the holders.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 *
+	 * @return int
+	 */
+	private static function rank(array $assignment): int {
+		return self::RANK[(string)($assignment['allocationType'] ?? 'primair')] ?? 99;
+	}//end rank()
+
+	/**
+	 * Whether an assignment's window holds the day.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param string               $day        The day, Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private static function heldOn(array $assignment, string $day): bool {
+		$from  = substr((string)($assignment['validFrom'] ?? ''), 0, 10);
+		$until = substr((string)($assignment['validUntil'] ?? ''), 0, 10);
+
+		return ($from === '' || $from <= $day) && ($until === '' || $until >= $day);
+	}//end heldOn()
 
 	/**
 	 * The ids of the active mandates the role holds.
 	 *
-	 * @param object $objectService The object service.
-	 * @param string $register      The register.
-	 * @param string $roleId        The role.
+	 * @param RegisterReader $reader The register.
+	 * @param string         $roleId The role.
 	 *
 	 * @return array<int, string>
 	 */
-	private function mandatesOf(object $objectService, string $register, string $roleId): array {
+	private function mandatesOf(RegisterReader $reader, string $roleId): array {
 		$ids = [];
-		$mandates = $this->rows(objectService: $objectService, register: $register, configKey: 'mandaat_schema', filters: ['status' => 'active']);
-		foreach ($mandates as $mandate) {
+		foreach ($reader->rows(configKey: 'mandaat_schema', filters: ['status' => 'active']) as $mandate) {
 			if ((string)($mandate['mandateeRole'] ?? '') === $roleId && (string)($mandate['id'] ?? '') !== '') {
 				$ids[] = (string)$mandate['id'];
 			}
@@ -211,25 +222,4 @@ class EscalationHandover {
 
 		return $ids;
 	}//end mandatesOf()
-
-	/**
-	 * The rows of a configured schema; none when it is unconfigured.
-	 *
-	 * A failed read throws: not knowing who holds a role is not "nobody holds it".
-	 *
-	 * @param object               $objectService The object service.
-	 * @param string               $register      The register.
-	 * @param string               $configKey     The schema's config key.
-	 * @param array<string, mixed> $filters       The filters.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function rows(object $objectService, string $register, string $configKey, array $filters): array {
-		$schema = (string)$this->settings->getConfigValue($configKey);
-		if ($schema === '') {
-			return [];
-		}
-
-		return $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
-	}//end rows()
 }//end class

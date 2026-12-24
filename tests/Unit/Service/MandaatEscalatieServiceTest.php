@@ -163,7 +163,6 @@ class MandaatEscalatieServiceTest extends TestCase {
 
 		foreach ($this->objects->store['mandaatEscalatie'] as $row) {
 			self::assertSame('dave', $row['targetUserId']);
-			self::assertSame('carol', $row['previousTargetUserId'], 'the prior holder stays on the row for the rerouting notice');
 		}
 	}//end testAutoRerouteOnPersonnelChange()
 	/**

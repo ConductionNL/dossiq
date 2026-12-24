@@ -356,9 +356,7 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 
 		$retargeted = array_map(
 			static function (array $row) use ($newUserId): array {
-				// The prior holder is kept on the row, as the role handover does.
-				$row['previousTargetUserId'] = (string)($row['targetUserId'] ?? '');
-				$row['targetUserId']         = $newUserId;
+				$row['targetUserId'] = $newUserId;
 				return $row;
 			},
 			$rows

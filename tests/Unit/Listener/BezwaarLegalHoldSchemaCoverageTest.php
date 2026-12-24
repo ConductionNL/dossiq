@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use PHPUnit\Framework\TestCase;
@@ -140,19 +141,18 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testLegalHoldSubscriptionUsesTheGuardedConstant(): void {
-		$source = file_get_contents(
-			filename: __DIR__ . '/../../../lib/Listener/Registrar/NarrowedSubscriptionRegistrar.php'
-		);
-		$this->assertIsString(actual: $source);
-
-		$matched = preg_match(
-			pattern: '/CaseLegalHoldListener::class,\s*schemas:\s*self::LEGAL_HOLD_SCHEMAS/',
-			subject: $source
+		$registrar     = new ReflectionClass(objectOrClass: NarrowedSubscriptionRegistrar::class);
+		$subscriptions = (array)$registrar->getConstant(name: 'SUBSCRIPTIONS');
+		$legalHold     = array_values(
+			array_filter(
+				$subscriptions,
+				static fn (array $entry): bool => $entry[0] === CaseLegalHoldListener::class
+			)
 		);
 
 		$this->assertSame(
-			expected: 1,
-			actual: $matched,
+			expected: [[CaseLegalHoldListener::class, (array)$registrar->getConstant(name: 'LEGAL_HOLD_SCHEMAS')]],
+			actual: $legalHold,
 			message: 'CaseLegalHoldListener is no longer subscribed with self::LEGAL_HOLD_SCHEMAS, '
 				. 'so the schema-coverage assertion above guards a list nothing uses.'
 		);
