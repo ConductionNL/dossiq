@@ -144,49 +144,34 @@ class ScoringSheet implements ScoringSheetInterface {
 			return ['formula' => null, 'inputs' => [], 'fixed' => [], 'submissions' => [], 'refusal' => $formula['refusal']];
 		}
 
-		$rows = $this->rowsFor(submissions: $submissions, userId: $userId);
-
 		return array_merge(
 			$this->methodOf(formula: $formula, criteria: $criteria),
-			['submissions' => $rows, 'refusal' => $this->noBidRefusal(rows: $rows)]
+			$this->rowsFor(submissions: $submissions, userId: $userId)
 		);
 	}//end forCase()
 
 	/**
-	 * Why the sheet cannot be scored when no admissible bid is on it, null otherwise.
-	 *
-	 * @param list<array<string, mixed>> $rows The sheet rows.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
-	 */
-	private function noBidRefusal(array $rows): ?string {
-		if ($rows === []) {
-			return $this->l10n->t('There is no admissible bid to score on this case.');
-		}
-
-		return null;
-	}//end noBidRefusal()
-
-	/**
-	 * One sheet row per scorable submission, with the evaluator's own totals and scores.
+	 * One sheet row per scorable submission, with the evaluator's own totals and scores,
+	 * and why the sheet cannot be scored when no admissible bid is on it.
 	 *
 	 * @param list<array<string, mixed>> $submissions The scorable submissions.
 	 * @param string                     $userId      The evaluator's user id.
 	 *
-	 * @return list<array<string, mixed>> The rows.
+	 * @return array{submissions: list<array<string, mixed>>, refusal: string|null}
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function rowsFor(array $submissions, string $userId): array {
 		$evaluations = $this->records->evaluationsBy(userId: $userId, submissions: $submissions);
-		$rows        = [];
-		foreach ($submissions as $submission) {
-			$rows[] = $this->rowOf(submission: $submission, evaluations: $evaluations);
+		$rows        = array_map(
+			fn (array $submission): array => $this->rowOf(submission: $submission, evaluations: $evaluations),
+			$submissions
+		);
+		if ($rows === []) {
+			return ['submissions' => [], 'refusal' => $this->l10n->t('There is no admissible bid to score on this case.')];
 		}
 
-		return $rows;
+		return ['submissions' => array_values($rows), 'refusal' => null];
 	}//end rowsFor()
 
 	/**
