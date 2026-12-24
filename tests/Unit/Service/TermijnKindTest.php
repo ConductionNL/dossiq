@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
+ * @uses \OCA\Dossiq\Service\LeadTimeClock
  */
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;

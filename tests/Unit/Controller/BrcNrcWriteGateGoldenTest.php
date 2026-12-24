@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
  * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class BrcNrcWriteGateGoldenTest extends TestCase {
 

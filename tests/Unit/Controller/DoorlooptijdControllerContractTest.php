@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\DoorlooptijdController
  * @uses \OCA\Dossiq\Service\Csv\CsvWriter
+ * @uses \OCA\Dossiq\Controller\Support\QueryRefusal
  */
 class DoorlooptijdControllerContractTest extends TestCase {
 

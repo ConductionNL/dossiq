@@ -43,7 +43,7 @@ final class CaseFieldValue {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
-	public function of(array $case, string $field): mixed {
+	public function valueOf(array $case, string $field): mixed {
 		if (isset($case[$field]) === true) {
 			return $case[$field];
 		}
@@ -54,7 +54,7 @@ final class CaseFieldValue {
 		}
 
 		return $this->answerIn(entries: $entries, field: $field);
-	}//end of()
+	}//end valueOf()
 
 	/**
 	 * The answer to a field among a case's answered properties, or null.

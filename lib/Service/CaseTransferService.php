@@ -457,6 +457,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * @param array<string, mixed> $outcome      The status being moved to, and who answered.
 	 *
 	 * @return array<string, mixed>|null The refusal, or null when the case moved or need not move.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `CustodyMove::create()` is the value object's named constructor.
 	 */
 	private function custodyRefusal(array $transferData, array $outcome): ?array {
 		if ($outcome['status'] !== 'accepted') {
@@ -676,6 +678,8 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 * @param array<string, string> $handover The case, the receiving team, why it moves and who handed it on.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `CustodyMove::create()` is the value object's named constructor.
 	 */
 	private function openTeamHolding(array $handover): void {
 		$this->custody->move(CustodyMove::create(

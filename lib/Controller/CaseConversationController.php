@@ -192,6 +192,8 @@ class CaseConversationController extends Controller {
 	 * @return JSONResponse The case document, or a refusal.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `CaptureFiling::create()` is the value object's named constructor.
 	 */
 	#[NoAdminRequired]
 	public function capture(
