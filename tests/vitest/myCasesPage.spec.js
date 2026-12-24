@@ -75,6 +75,7 @@ describe('Mijn zaken', () => {
 		expect(page.title).toBe('My cases')
 		expect(config.showTitle).toBe(true)
 		expect(config.showTitleIcon).toBe(false)
+		expect(config.selectable).toBe(false)
 		expect(config.eyebrow).toBeTruthy()
 		expect(config.headerMeta).toContain('{total}')
 		expect(config.headerButtons.map((b) => b.action)).toEqual(['export', 'add'])

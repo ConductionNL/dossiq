@@ -20,6 +20,7 @@
 				"allowExport": true,
 				"showTitle": true,
 				"showTitleIcon": false,
+				"selectable": false,
 				"headerButtons": [
 					{
 						"action": "export",
