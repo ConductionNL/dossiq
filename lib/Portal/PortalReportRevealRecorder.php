@@ -70,18 +70,7 @@ class PortalReportRevealRecorder {
 	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function record(PortalReportReveal $reveal): string {
-		$objects  = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		if ($reveal->reportId === '' || $objects === null || $register === '') {
-			return '';
-		}
-
-		// The handler who asked may not read the case type's declaration, and the custodian
-		// need not be a handler; the read only finds where the entry goes.
-		$target = (array)$this->runAsSystemIfAvailable(
-			objectService: $objects,
-			operation: fn (): array => $this->caseAndCustodians(objects: $objects, register: $register, reportId: $reveal->reportId)
-		);
+		$target = $this->revealTarget(reportId: $reveal->reportId);
 		if (($target['caseId'] ?? '') === '' || ($target['custodianGroup'] ?? '') === '') {
 			return '';
 		}
@@ -98,6 +87,29 @@ class PortalReportRevealRecorder {
 			],
 		);
 	}//end record()
+
+	/**
+	 * The report's case and its custodian group, read as the system; empty when
+	 * there is no report, no OpenRegister or no register.
+	 *
+	 * @param string $reportId The report.
+	 *
+	 * @return array{caseId?: string, custodianGroup?: string} Where the entry goes.
+	 */
+	private function revealTarget(string $reportId): array {
+		$objects  = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		if ($reportId === '' || $objects === null || $register === '') {
+			return [];
+		}
+
+		// The handler who asked may not read the case type's declaration, and the custodian
+		// need not be a handler; the read only finds where the entry goes.
+		return (array)$this->runAsSystemIfAvailable(
+			objectService: $objects,
+			operation: fn (): array => $this->caseAndCustodians(objects: $objects, register: $register, reportId: $reportId)
+		);
+	}//end revealTarget()
 
 	/**
 	 * The report's case and its case type's custodian group.
