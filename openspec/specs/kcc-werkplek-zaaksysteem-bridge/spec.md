@@ -20,6 +20,7 @@ The Dossiq-side core is BUILT and tested: contactmoment capture + immutable case
 On an inbound contact, the system MUST resolve the burger and return a case-voorblad (open zaken, recente contactmomenten, suggested topic) within the configured limits, scoped to the burger's own cases (no IDOR).
 
 #### Scenario: Known burger returns a case-voorblad
+@e2e exclude covered by tests/Unit/Service/CaseVoorbladServiceTest.php::testAKnownBurgerGetsCappedCasesAndCappedContactmomenten (phpunit)
 - **GIVEN** an authenticated KCC-medewerker
 - **WHEN** a contactmoment is created with a resolvable beller-identificatie
 - **THEN** `CaseVoorbladService::getCaseVoorblad(burgerId)` returns the burger's open zaken (capped at `max_zaken_voorblad`), recente contactmomenten (capped at `max_contactmomenten_history`), and a suggested topic
