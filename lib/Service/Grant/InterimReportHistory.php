@@ -131,15 +131,25 @@ class InterimReportHistory {
 			caseId: $caseId,
 			kind: TimelineKindsInterface::DOCUMENT,
 			message: $message,
-			options: [
-				'fields' => [
-					'act'        => $act,
-					'documentId' => $this->idOf(row: $report),
-					'title'      => $this->numberOf(report: $report),
-				],
-			],
+			options: ['fields' => $this->documentFields(report: $report, act: $act)],
 		);
 	}//end write()
+
+	/**
+	 * The fields of the document entry for the report.
+	 *
+	 * @param array<string, mixed> $report The stored report.
+	 * @param string               $act    The document act: added or reviewed.
+	 *
+	 * @return array<string, string> The act, the document id and the title.
+	 */
+	private function documentFields(array $report, string $act): array {
+		return [
+			'act'        => $act,
+			'documentId' => $this->idOf(row: $report),
+			'title'      => $this->numberOf(report: $report),
+		];
+	}//end documentFields()
 
 	/**
 	 * The case of the report: report, execution, application, case.
