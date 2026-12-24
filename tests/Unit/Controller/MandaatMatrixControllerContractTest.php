@@ -15,7 +15,7 @@
  *    with `{"message":"Not authenticated"}` — a client that branches on 401
  *    would never see it;
  *  - `escalateApprove` deliberately does NOT. It resolves the caller id from
- *    the session and hands it to `MandaatEscalatieService::approveEscalatie()`,
+ *    the session and hands it to `MandateDecisions::approve()`,
  *    which re-checks that the caller is the resolved mandate holder (see the
  *    class docblock: per-object IDOR guards live in the services). An anonymous
  *    caller therefore reaches the service with an EMPTY user id and is refused
@@ -55,7 +55,8 @@ use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\MandaatCheckService;
-use OCA\Dossiq\Service\MandaatEscalatieService;
+use OCA\Dossiq\Service\Mandate\MandateDecisions;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
@@ -99,11 +100,11 @@ class MandaatMatrixControllerContractTest extends TestCase {
 	private MandaatCheckService $check;
 
 	/**
-	 * The escalation service mock — the per-object guard for escalateApprove.
+	 * The mandate-decision mock — approves or rejects the user task.
 	 *
-	 * @var MandaatEscalatieService|MockObject
+	 * @var MandateDecisions|MockObject
 	 */
-	private MandaatEscalatieService $escalation;
+	private MandateDecisions $decisions;
 
 	/**
 	 * The mandate-usage (audit trail) service mock.
@@ -151,7 +152,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->check = $this->createMock(MandaatCheckService::class);
-		$this->escalation = $this->createMock(MandaatEscalatieService::class);
+		$this->decisions = $this->createMock(MandateDecisions::class);
 		$this->gebruik = $this->createMock(MandaatGebruikService::class);
 		$this->import = $this->createMock(MandaatImportService::class);
 		$this->settings = $this->createMock(SettingsService::class);
@@ -162,11 +163,11 @@ class MandaatMatrixControllerContractTest extends TestCase {
 			request: $this->request,
 			userSession: $this->userSession,
 			check: $this->check,
-			escalation: $this->escalation,
 			gebruik: $this->gebruik,
 			import: $this->import,
 			settings: $this->settings,
 			logger: $this->logger,
+			decisions: $this->decisions,
 		);
 	}//end setUp()
 
@@ -215,7 +216,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 		$this->check->expects($this->never())->method('getApplicableForUser');
 		$this->import->expects($this->never())->method('importFromCsv');
 		$this->import->expects($this->never())->method('approveImport');
-		$this->escalation->expects($this->never())->method('rejectEscalatie');
+		$this->decisions->expects($this->never())->method('reject');
 		$this->gebruik->expects($this->never())->method('getDecisionAuditTrail');
 
 		$responses = [
@@ -293,7 +294,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 	 */
 	public function testEscalateRejectRequiresAReasonAndDoesNotCloseTheEscalation(): void {
 		$this->authenticate();
-		$this->escalation->expects($this->never())->method('rejectEscalatie');
+		$this->decisions->expects($this->never())->method('reject');
 
 		$response = $this->controller->escalateReject(id: 'esc-1');
 
@@ -351,44 +352,54 @@ class MandaatMatrixControllerContractTest extends TestCase {
 		$this->authenticate();
 		$this->withParams(['userId' => 'mallory', 'mandaathouderUserId' => 'mallory']);
 
-		$approved = ['id' => 'esc-1', 'status' => 'approved', 'approvedBy' => 'alice'];
+		$approved = ['taskId' => 'task-1', 'outcome' => 'approved', 'caseId' => 'case-1', 'act' => 'M.3.1.3', 'useRecorded' => true];
 
-		$this->escalation->expects($this->once())
-			->method('approveEscalatie')
-			->with('esc-1', 'alice')
+		$this->decisions->expects($this->once())
+			->method('approve')
+			->with('task-1', 'alice')
 			->willReturn($approved);
 
-		$response = $this->controller->escalateApprove(id: 'esc-1');
+		$response = $this->controller->escalateApprove(id: 'task-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($approved, $response->getData());
 	}//end testEscalateApproveApprovesAsTheSessionUser()
 
 	/**
-	 * escalateApprove() is the one endpoint on this controller with NO
-	 * `ensureAuthenticated()` call: an anonymous caller reaches the service
-	 * with an EMPTY user id, and the service — which re-checks that the caller
-	 * is the resolved mandate holder — is what refuses.
-	 *
-	 * The empty uid is asserted, not the 403 alone: the design is only safe
-	 * while `''` can never match a mandate holder, and this is the test that
-	 * documents that load-bearing assumption.
+	 * escalateApprove() hands an anonymous caller's EMPTY uid to the decision,
+	 * which refuses it: '' never holds a mandate. The empty uid is asserted, not
+	 * the 403 alone, because the design is only safe while that holds.
 	 *
 	 * @return void
 	 */
-	public function testEscalateApproveHandsAnAnonymousCallerAnEmptyUidToTheServiceGuard(): void {
+	public function testEscalateApproveHandsAnAnonymousCallerAnEmptyUidToTheDecision(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$this->escalation->expects($this->once())
-			->method('approveEscalatie')
-			->with('esc-1', '')
-			->willThrowException(new RuntimeException('Not the mandate holder'));
+		$this->decisions->expects($this->once())
+			->method('approve')
+			->with('task-1', '')
+			->willThrowException(new RefusedException(rule: 'mandate-not-held', sentence: 'You do not hold the mandate this decision needs.', status: RefusedException::STATUS_FORBIDDEN));
 
-		$response = $this->controller->escalateApprove(id: 'esc-1');
+		$response = $this->controller->escalateApprove(id: 'task-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertSame(['message' => 'Not the mandate holder'], $response->getData());
-	}//end testEscalateApproveHandsAnAnonymousCallerAnEmptyUidToTheServiceGuard()
+	}//end testEscalateApproveHandsAnAnonymousCallerAnEmptyUidToTheDecision()
+
+	/**
+	 * A refusal from the decision (no mandate held) answers with its own status.
+	 *
+	 * @return void
+	 */
+	public function testEscalateApproveAnswersTheRefusalStatus(): void {
+		$this->authenticate();
+		$this->decisions->method('approve')->willThrowException(
+			new RefusedException(rule: 'mandate-not-held', sentence: 'You do not hold the mandate this decision needs.', status: RefusedException::STATUS_FORBIDDEN)
+		);
+
+		$response = $this->controller->escalateApprove(id: 'task-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testEscalateApproveAnswersTheRefusalStatus()
 
 	/**
 	 * auditTrail() returns the decision audit trail for the ROUTED case, at
@@ -428,11 +439,11 @@ class MandaatMatrixControllerContractTest extends TestCase {
 			request: $this->request,
 			userSession: $this->userSession,
 			check: $this->check,
-			escalation: $this->escalation,
 			gebruik: $this->gebruik,
 			import: $this->import,
 			settings: $this->settings,
 			logger: $this->logger,
+			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 			held: $held === null ? null : new CaseMandates($held, $acts ?? $this->createMock(MandaatVerifier::class)),
 		);
 	}//end askingDecidiq()
