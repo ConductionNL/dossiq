@@ -166,6 +166,7 @@ calendar's time zone as answered by the engine, and SHALL NOT read
 termijn settings.
 
 #### Scenario: The zone is the calendar's
+@e2e exclude covered by tests/Unit/Service/Term/TermZoneIsTheCalendarsTest.php::testTheStartDateIsTheDayInTheCalendarsZone (phpunit)
 
 - **GIVEN** the organisation calendar answers Europe/Amsterdam
 - **WHEN** an instance is created at 23:30 UTC on 1 June
