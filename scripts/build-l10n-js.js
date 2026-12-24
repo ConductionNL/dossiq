@@ -238,6 +238,16 @@ function renderJs(id, translations, pluralForm) {
 }
 
 /**
+ * The app's source-language catalogue, whose keys are the app's English text.
+ *
+ * @return {object} the translations of l10n/source/en.json
+ */
+function sourceTranslations() {
+	const file = path.join(SOURCE_DIR, `${SOURCE_LOCALE}.json`)
+	return JSON.parse(fs.readFileSync(file, 'utf8')).translations
+}
+
+/**
  *
  */
 function main() {
@@ -302,10 +312,18 @@ function main() {
 		}
 
 		// The library's strings ride in the app's own catalogue, so Nextcloud
-		// serves only the reader's language and nothing is bundled. The app's
-		// value wins on a shared key.
+		// serves only the reader's language and nothing is bundled. The app wins
+		// on a shared key, also where its entry is an identity one that
+		// browserEntries drops: in English the app's key is its own text.
+		const library = libraryEntries(locale)
+		const appKeys = locale.startsWith(SOURCE_LOCALE)
+			? { ...sourceTranslations(), ...doc.translations }
+			: doc.translations
+		for (const key of Object.keys(appKeys)) {
+			delete library[key]
+		}
 		const entries = {
-			...libraryEntries(locale),
+			...library,
 			...browserEntries(locale, doc.translations),
 		}
 		const rendered = renderJs(id, entries, doc.pluralForm || DEFAULT_PLURAL_FORM)

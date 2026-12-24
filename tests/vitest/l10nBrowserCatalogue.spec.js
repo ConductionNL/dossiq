@@ -74,7 +74,13 @@ describe('committed catalogues', () => {
 				([key, value]) => key !== value,
 			),
 		)
-		expect(served).toEqual({ ...libraryEntries('en'), ...expected })
+		// The app wins on every key it defines, identity entries included.
+		const library = libraryEntries('en')
+		for (const key of Object.keys(json.translations)) {
+			delete library[key]
+		}
+		expect(served).toEqual({ ...library, ...expected })
+		expect(served['Task deadline']).toBeUndefined()
 		expect(served[LIBRARY_MARKER]).toBe('1')
 		expect(Object.keys(json.translations).length).toBeGreaterThan(
 			Object.keys(served).length,
