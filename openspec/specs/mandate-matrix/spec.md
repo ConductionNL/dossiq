@@ -80,3 +80,30 @@ An escalated decision SHALL be approved or rejected on the `mandate-decision` us
 - WHEN the holder rejects it with a reason
 - THEN the task is completed with outcome `rejected` and the reason as its comment
 - AND no use is recorded
+
+### Requirement: An escalated decision follows the mandate holders
+
+When a role assignment (`medewerkerRolToewijzing`) is created or changed, dossiq SHALL queue a refresh that re-asks decidiq `holdersOf` for the act of every open, unclaimed `mandate-decision` user task and offers the task to those holders when they differ from its current candidates. A claimed task SHALL stay with its claimer; a task decidiq cannot answer for SHALL keep its pool; an engine that cannot list open tasks by kind SHALL change nothing. The refresh runs as the background service account, outside the write that changed the assignment.
+
+#### Scenario: The holder changes and the open decision follows
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionPoolsTest.php::testAnOpenDecisionIsOfferedToTodaysHolders and tests/Unit/Listener/RoleHandoverListenerTest.php (phpunit)
+
+- GIVEN an open `mandate-decision` task for act M.3.1.3 offered to Jan
+- AND decidiq now names Karin as the holder of M.3.1.3
+- WHEN a role assignment is changed
+- THEN the task is offered to Karin
+- AND an open decision already offered to Karin is not offered again
+
+#### Scenario: A claimed decision stays with its claimer
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionPoolsTest.php::testAClaimedDecisionStaysWithItsClaimer (phpunit)
+
+- GIVEN an open `mandate-decision` task Jan has claimed
+- WHEN a role assignment is changed
+- THEN the task stays with Jan and decidiq is not asked
+
+#### Scenario: Not knowing the holders keeps the pool
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionPoolsTest.php::testNotKnowingTheHoldersKeepsThePool (phpunit)
+
+- GIVEN an open `mandate-decision` task offered to Jan
+- WHEN decidiq cannot answer `holdersOf`
+- THEN the task keeps Jan as its candidate

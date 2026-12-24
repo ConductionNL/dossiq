@@ -11,6 +11,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\RecordLifecycleObserver;
+use OCA\Dossiq\Listener\RoleHandoverListener;
 use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -64,6 +65,8 @@ class NarrowedSubscriptionRegistrarTest extends TestCase {
 				[ObjectUpdatedEvent::class, RecordLifecycleObserver::class, ['dossiq'], self::LIFECYCLE],
 				[ObjectCreatedEvent::class, CaseLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
 				[ObjectUpdatedEvent::class, CaseLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
+				[ObjectCreatedEvent::class, RoleHandoverListener::class, ['dossiq'], ['medewerkerRolToewijzing']],
+				[ObjectUpdatedEvent::class, RoleHandoverListener::class, ['dossiq'], ['medewerkerRolToewijzing']],
 			],
 			\OCA\OpenRegister\Event\ObjectEventSubscription::$calls
 		);
@@ -101,10 +104,12 @@ class NarrowedSubscriptionRegistrarTest extends TestCase {
 				[ObjectUpdatedEvent::class, RecordLifecycleObserver::class],
 				[ObjectCreatedEvent::class, CaseLegalHoldListener::class],
 				[ObjectUpdatedEvent::class, CaseLegalHoldListener::class],
+				[ObjectCreatedEvent::class, RoleHandoverListener::class],
+				[ObjectUpdatedEvent::class, RoleHandoverListener::class],
 			],
 			$added
 		);
-		self::assertCount(expectedCount: 4, haystack: $warnings);
+		self::assertCount(expectedCount: 6, haystack: $warnings);
 		self::assertSame(
 			'OpenRegister ObjectEventSubscription unavailable: ' . CaseLegalHoldListener::class
 			. ' fell back to an UNFILTERED registration for ' . ObjectCreatedEvent::class
