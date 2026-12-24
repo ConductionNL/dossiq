@@ -85,6 +85,7 @@ describe('manifest fragments', () => {
 		const pageIds = new Set(pages.map((p) => p.id))
 		for (const [name, fragment] of fragments) {
 			for (const entry of fragment.menu ?? []) {
+				if (entry.type === 'caption') continue
 				expect(
 					pageIds.has(entry.route),
 					`${name} ${entry.id} -> ${entry.route}`,

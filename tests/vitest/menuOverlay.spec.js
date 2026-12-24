@@ -154,7 +154,9 @@ describe("the kvk example set's overlay", () => {
 		const ids = main(menu).filter((id) => !['Documentation'].includes(id))
 		expect(ids).toEqual([
 			'Dashboard',
+			'MyCasesMenu',
 			'WorkGroup',
+			'TeamCaption',
 			'Queue',
 			'CasesCaption',
 			'Cases',
@@ -444,7 +446,9 @@ describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => 
 		const ids = main(menu).filter((id) => !['Documentation'].includes(id))
 		expect(ids).toEqual([
 			'Dashboard',
+			'MyCasesMenu',
 			'WorkGroup',
+			'TeamCaption',
 			'CasesCaption',
 			'Cases',
 			'PolicyNotesMenu',

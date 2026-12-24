@@ -38,7 +38,7 @@ const indexPages = files.flatMap((file) => {
 const NO_FILTER_SIDEBAR = ['Flows', 'EnvironmentOrganisations', 'Departments']
 // The mailbox has a filter panel (DqInbox's Filter button) but no saved views: its board draws no Save view.
 // The advice inbox lists an endpoint's rows (the reader's teams' open requests), not a register and schema a view could filter.
-const NO_SAVED_VIEWS = [...NO_FILTER_SIDEBAR, 'Postvak', 'AdviceInbox']
+const NO_SAVED_VIEWS = [...NO_FILTER_SIDEBAR, 'Postvak', 'AdviceInbox', 'MyCases']
 
 /**
  * The scope a page's views are kept under, as nextcloud-vue builds it.

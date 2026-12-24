@@ -280,12 +280,7 @@
 			"icon": "FormatListBulleted",
 			"route": "Cases",
 			"query": { "savedView": "default:team-queue" },
-			"order": 15,
-			"count": {
-				"register": "dossiq",
-				"schema": "case",
-				"filter": { "assignedGroup": "@myGroups", "isFinalStatus": false, "isDraft": false, "isTemplate": false }
-			}
+			"order": 15
 		},
 		{
 			"id": "MyWork",
