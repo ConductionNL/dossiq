@@ -129,23 +129,36 @@ final class InboundMessage {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function withSource(string $source): self {
-		$headers = array_merge(self::parseHeaders(source: $source), $this->headers);
-
 		return new self(
 			accountId: $this->accountId,
 			mailbox: $this->mailbox,
 			uid: $this->uid,
-			fields: [
-				'messageId' => $this->messageId,
-				'subject' => $this->subject,
-				'from' => self::firstFilled(value: $this->from, fallback: ($headers['from'] ?? '')),
-				'to' => self::firstFilled(value: $this->to, fallback: ($headers['to'] ?? '')),
-				'sentAt' => $this->sentAt,
-				'headers' => $headers,
-				'source' => $source,
-			],
+			fields: $this->fieldsWithSource(source: $source),
 		);
 	}//end withSource()
+
+	/**
+	 * This message's fields with the source and the headers parsed from it.
+	 *
+	 * @param string $source The raw message source.
+	 *
+	 * @return array<string, mixed> The fields the constructor takes.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private function fieldsWithSource(string $source): array {
+		$headers = array_merge(self::parseHeaders(source: $source), $this->headers);
+
+		return [
+			'messageId' => $this->messageId,
+			'subject' => $this->subject,
+			'from' => self::firstFilled(value: $this->from, fallback: ($headers['from'] ?? '')),
+			'to' => self::firstFilled(value: $this->to, fallback: ($headers['to'] ?? '')),
+			'sentAt' => $this->sentAt,
+			'headers' => $headers,
+			'source' => $source,
+		];
+	}//end fieldsWithSource()
 
 	/**
 	 * The value, or the fallback when the value is empty.

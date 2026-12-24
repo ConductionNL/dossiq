@@ -116,21 +116,35 @@ class AdviceTransitionWriter {
 	 */
 	private function signThenApply(array $request, array $update): array {
 		return $this->auditTrail->recordThenApply(
-			entry: [
-				'register' => $request['register'],
-				'schema' => $request['schema'],
-				'objectUuid' => $request['id'],
-				'event' => 'advice-signed-by-chair',
-				'payload' => [
-					'chair' => $this->auditTrail->resolveActor(),
-					'signatureEvidence' => $update['signatureEvidence'] ?? ($request['current']['signatureEvidence'] ?? null),
-					'conclusion' => $update['conclusion'] ?? ($request['current']['conclusion'] ?? null),
-				],
-				'tag' => '',
-			],
+			entry: $this->signatureEntry(request: $request, update: $update),
 			apply: $this->transitionWrite(request: $request, update: $update),
 		);
 	}//end signThenApply()
+
+	/**
+	 * The audit-trail entry that records the chair's signature on the advice request.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, id: string, current: array<string, mixed>} $request The stored request.
+	 * @param array<string, mixed>                                                                                       $update  The patch.
+	 *
+	 * @return array<string, mixed> The entry: the request, the event, the chair, the evidence and the conclusion.
+	 *
+	 * @spec exclude one step of apply(), which carries the requirement
+	 */
+	private function signatureEntry(array $request, array $update): array {
+		return [
+			'register' => $request['register'],
+			'schema' => $request['schema'],
+			'objectUuid' => $request['id'],
+			'event' => 'advice-signed-by-chair',
+			'payload' => [
+				'chair' => $this->auditTrail->resolveActor(),
+				'signatureEvidence' => $update['signatureEvidence'] ?? ($request['current']['signatureEvidence'] ?? null),
+				'conclusion' => $update['conclusion'] ?? ($request['current']['conclusion'] ?? null),
+			],
+			'tag' => '',
+		];
+	}//end signatureEntry()
 
 	/**
 	 * Write the council-deviation entry on the advice request's audit trail.

@@ -143,15 +143,7 @@ class CaseSharingController extends Controller {
 	 */
 	private function tokenShare(mixed $caseId, IUser $user): JSONResponse {
 		$share = $this->caseSharingService->createTokenShare(
-			request: [
-				'caseId' => $caseId,
-				'label' => (string)$this->request->getParam('label', ''),
-				'createdBy' => $user->getUID(),
-				'expiresAt' => $this->request->getParam('expiresAt'),
-				'capabilities' => $this->asList(value: $this->request->getParam('capabilities'), fallback: CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES),
-				'password' => $this->optionalText(value: $this->request->getParam('password')),
-				'sharedDocuments' => $this->asList(value: $this->request->getParam('sharedDocuments'), fallback: []),
-			]
+			request: $this->requestedTokenShare(caseId: $caseId, user: $user)
 		);
 
 		if (isset($share['error']) === true) {
@@ -160,6 +152,28 @@ class CaseSharingController extends Controller {
 
 		return new JSONResponse(['success' => true, 'share' => $share['share'], 'url' => $share['url']]);
 	}//end tokenShare()
+
+	/**
+	 * The public case link the request asks for, as the sharing service takes it.
+	 *
+	 * @param mixed $caseId The case.
+	 * @param IUser $user   The caller, who owns the link.
+	 *
+	 * @return array<string, mixed> The case, label, owner, expiry, capabilities, password and shared documents.
+	 *
+	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
+	 */
+	private function requestedTokenShare(mixed $caseId, IUser $user): array {
+		return [
+			'caseId' => $caseId,
+			'label' => (string)$this->request->getParam('label', ''),
+			'createdBy' => $user->getUID(),
+			'expiresAt' => $this->request->getParam('expiresAt'),
+			'capabilities' => $this->asList(value: $this->request->getParam('capabilities'), fallback: CaseAccessLinkServiceInterface::DEFAULT_CAPABILITIES),
+			'password' => $this->optionalText(value: $this->request->getParam('password')),
+			'sharedDocuments' => $this->asList(value: $this->request->getParam('sharedDocuments'), fallback: []),
+		];
+	}//end requestedTokenShare()
 
 	/**
 	 * Share a case with a partner organisation, or say why it did not leave.

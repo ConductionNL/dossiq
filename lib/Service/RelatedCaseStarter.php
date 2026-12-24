@@ -180,11 +180,7 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 			throw new RuntimeException($missing, 0, $e);
 		}
 
-		if ($found === null) {
-			throw new RuntimeException($missing);
-		}
-
-		return $found;
+		return $found ?? throw new RuntimeException($missing);
 	}//end required()
 
 	/**
