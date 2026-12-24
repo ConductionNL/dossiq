@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\DeclaredLifecycleMoves
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
+ * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 class DecisionMovesTest extends TestCase {
 	/**

@@ -30,6 +30,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Dashboard\DashboardWidgetList
+ * @uses \OCA\Dossiq\Dashboard\DashboardPageWidget
+ * @uses \OCA\Dossiq\Dashboard\DeadlineAlertsWidget
+ * @uses \OCA\Dossiq\Dashboard\StalledCasesWidget
+ * @uses \OCA\Dossiq\Dashboard\TaskRemindersWidget
  */
 class DashboardWidgetListTest extends TestCase {
 	public function testEveryListedWidgetClassExistsOnce(): void {

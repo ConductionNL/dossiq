@@ -33,6 +33,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\AnswersDecisionRefusals
+ * @uses \OCA\Dossiq\Exception\InvalidTransitionException
  */
 class AnswersDecisionRefusalsTest extends TestCase {
 
