@@ -171,7 +171,7 @@ class ScoringSheet implements ScoringSheetInterface {
 			return ['submissions' => [], 'refusal' => $this->l10n->t('There is no admissible bid to score on this case.')];
 		}
 
-		return ['submissions' => array_values($rows), 'refusal' => null];
+		return ['submissions' => $rows, 'refusal' => null];
 	}//end rowsFor()
 
 	/**
