@@ -130,6 +130,26 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$request = $this->startRequest();
+		if ($request instanceof JSONResponse) {
+			return $request;
+		}
+
+		[$caseId, $caseType] = $request;
+		$conflict = $this->runningTermConflict(caseId: $caseId);
+		if ($conflict !== null) {
+			return $conflict;
+		}
+
+		return $this->startTerm(caseId: $caseId, caseType: $caseType);
+	}//end create()
+
+	/**
+	 * The case id and case type slug a create request names, or the answer that refuses it.
+	 *
+	 * @return array{0: string, 1: string}|JSONResponse The case id and slug, or a 400/403.
+	 */
+	private function startRequest(): array|JSONResponse {
 		$body = $this->jsonBody();
 		$caseId = (string)($body['caseId'] ?? '');
 		$caseTypeRef = (string)($body['caseType'] ?? '');
@@ -137,14 +157,9 @@ class TermijnController extends Controller {
 			return $this->badRequest(msg: 'zaakId and zaaktype are required');
 		}
 
-		// Starting a term changes the case, so it asks the same right as the
-		// other case writes. Without it a caller who may not handle the case
-		// reached the store and got a 400 'could not persist' for a 403.
-		if ($this->caseAccess !== null) {
-			$refusal = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccess))->writer(caseId: $caseId);
-			if ($refusal instanceof JSONResponse) {
-				return $refusal;
-			}
+		$refusal = $this->writeRefusal(caseId: $caseId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// A caller holding a case reads its `caseType` as a uuid, while a
@@ -155,22 +170,68 @@ class TermijnController extends Controller {
 			return $this->badRequest(msg: 'zaaktype could not be resolved');
 		}
 
-		// A case has one statutory term; a second POST started a second clock beside it.
-		$running = $this->term->runningStatutoryTerm($caseId);
-		if ($running !== null) {
-			return new JSONResponse(
-				['message' => 'This case already runs its statutory term.', 'rule' => 'term-already-running', 'id' => (string)($running['id'] ?? '')],
-				Http::STATUS_CONFLICT
-			);
+		return [$caseId, $caseType];
+	}//end startRequest()
+
+	/**
+	 * The 403 when the caller may not write the case, null when they may.
+	 *
+	 * Starting a term changes the case, so it asks the same right as the
+	 * other case writes. Without it a caller who may not handle the case
+	 * reached the store and got a 400 'could not persist' for a 403.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function writeRefusal(string $caseId): ?JSONResponse {
+		if ($this->caseAccess === null) {
+			return null;
 		}
 
+		$refusal = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccess))->writer(caseId: $caseId);
+		if ($refusal instanceof JSONResponse) {
+			return $refusal;
+		}
+
+		return null;
+	}//end writeRefusal()
+
+	/**
+	 * The 409 when the case already runs its statutory term: a second POST started a second clock beside it.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function runningTermConflict(string $caseId): ?JSONResponse {
+		$running = $this->term->runningStatutoryTerm($caseId);
+		if ($running === null) {
+			return null;
+		}
+
+		return new JSONResponse(
+			['message' => 'This case already runs its statutory term.', 'rule' => 'term-already-running', 'id' => (string)($running['id'] ?? '')],
+			Http::STATUS_CONFLICT
+		);
+	}//end runningTermConflict()
+
+	/**
+	 * Start the case's term and answer it as created.
+	 *
+	 * @param string $caseId   The case.
+	 * @param string $caseType The case type slug.
+	 *
+	 * @return JSONResponse 201 with the instance, or the error answer.
+	 */
+	private function startTerm(string $caseId, string $caseType): JSONResponse {
 		try {
 			$row = $this->term->createTermijnInstance($caseId, $caseType);
 			return new JSONResponse($row, Http::STATUS_CREATED);
 		} catch (Throwable $e) {
 			return $this->error(e: $e, log: 'Termijn create failed');
 		}
-	}//end create()
+	}//end startTerm()
 
 	/**
 	 * Get a TermijnInstance by id.
