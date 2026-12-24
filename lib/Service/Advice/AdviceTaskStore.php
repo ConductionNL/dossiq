@@ -263,7 +263,7 @@ class AdviceTaskStore {
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
 	 */
 	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
-		$follower = new AdviceRequestTaskFollower(store: $this, tasks: $this->tasks, session: $this->session);
+		$follower = new AdviceRequestTaskFollower(tasks: $this->tasks, store: $this, actor: $this->session?->getUser()?->getUID());
 
 		return $follower->follow(rowId: $rowId, transition: ['update' => $update, 'row' => $row]);
 	}//end followAdviceRequest()

@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
-use OCP\IUserSession;
 
 /**
  * Ends an adviesAanvraag's task as its row is answered or expires, while both stores are written.
@@ -42,14 +41,14 @@ class AdviceRequestTaskFollower {
 	/**
 	 * Constructor.
 	 *
-	 * @param AdviceTaskStore        $store   Says whether advice is written as tasks.
-	 * @param EngineTaskKeyedGateway $tasks   The seam onto OpenRegister's task engine.
-	 * @param IUserSession|null      $session Who recorded the answer; none in a background job.
+	 * @param EngineTaskKeyedGateway $tasks The seam onto OpenRegister's task engine.
+	 * @param AdviceTaskStore        $store Says whether advice is written as tasks.
+	 * @param string|null            $actor Who recorded the answer; null in a background job.
 	 */
 	public function __construct(
-		private readonly AdviceTaskStore $store,
 		private readonly EngineTaskKeyedGateway $tasks,
-		private readonly ?IUserSession $session = null,
+		private readonly AdviceTaskStore $store,
+		private readonly ?string $actor = null,
 	) {
 	}//end __construct()
 
@@ -81,15 +80,7 @@ class AdviceRequestTaskFollower {
 			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
 		}
 
-		if (($transition['row']['type'] ?? '') === 'extern') {
-			return $this->tasks->closeBySystem(
-				taskId: $taskId,
-				outcome: 'received',
-				reason: 'The external advice was recorded as received by the handler.'
-			);
-		}
-
-		return $this->completed(taskId: $taskId, update: $transition['update']);
+		return $this->completed(taskId: $taskId, transition: $transition);
 	}//end follow()
 
 	/**
@@ -109,27 +100,28 @@ class AdviceRequestTaskFollower {
 	}//end followedTask()
 
 	/**
-	 * Complete the task with the advice text as its result, by the acting user.
+	 * Complete the task with the advice text as its result, by the acting user,
+	 * or close it as the system when the advice came from an external advisor.
 	 *
 	 * The conclusion and the conditions are not sent: the engine refuses answer
 	 * fields a task does not declare, and an advice task declares no form yet.
 	 *
-	 * @param string               $taskId The engine task.
-	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 * @param string                                                         $taskId     The engine task.
+	 * @param array{update: array<string, mixed>, row: array<string, mixed>} $transition The patch the transition wrote, and the row as saved.
 	 *
 	 * @return bool Whether the task was completed.
 	 */
-	private function completed(string $taskId, array $update): bool {
-		$resultText = null;
-		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
-			$resultText = $update['adviceText'];
+	private function completed(string $taskId, array $transition): bool {
+		if (($transition['row']['type'] ?? '') === 'extern') {
+			return $this->tasks->closeBySystem(taskId: $taskId, outcome: 'received', reason: 'The external advice was recorded as received by the handler.');
 		}
 
-		return $this->tasks->completeWithResult(
-			taskId: $taskId,
-			outcome: 'received',
-			resultText: $resultText,
-			actor: $this->session?->getUser()?->getUID()
-		);
+		$text       = ($transition['update']['adviceText'] ?? null);
+		$resultText = null;
+		if (is_string($text) === true && trim($text) !== '') {
+			$resultText = $text;
+		}
+
+		return $this->tasks->completeWithResult(taskId: $taskId, outcome: 'received', resultText: $resultText, actor: $this->actor);
 	}//end completed()
 }//end class
