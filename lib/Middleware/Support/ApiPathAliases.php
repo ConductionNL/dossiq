@@ -103,10 +103,18 @@ final class ApiPathAliases {
 	private readonly FoldedApiRoute $folding;
 
 	/**
+	 * Reads positions and keys of routes in a declaration.
+	 *
+	 * @var RouteOrder
+	 */
+	private readonly RouteOrder $order;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 		$this->folding = new FoldedApiRoute();
+		$this->order   = new RouteOrder();
 	}//end __construct()
 
 	/**
@@ -175,8 +183,8 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function withVersionedAliases(array $routes): array {
-		$declared = $this->declaredKeys(routes: $routes);
-		$insertAt = $this->insertionPoint(routes: $routes);
+		$declared = $this->order->declaredKeys(routes: $routes);
+		$insertAt = $this->order->insertionPoint(routes: $routes);
 		$aliases  = $this->aliasesOf(routes: $routes, declared: $declared);
 
 		$original         = array_values($routes['routes'] ?? []);
@@ -231,12 +239,12 @@ final class ApiPathAliases {
 	 * @return array{declared:array<string,bool>,insertAt:int,capturing:int} The plan.
 	 */
 	private function foldingPlan(array $routes): array {
-		$insertAt = $this->insertionPoint(routes: $routes);
+		$insertAt = $this->order->insertionPoint(routes: $routes);
 
 		return [
-			'declared'  => $this->declaredKeys(routes: $routes),
+			'declared'  => $this->order->declaredKeys(routes: $routes),
 			'insertAt'  => $insertAt,
-			'capturing' => $this->firstVersionCapturing(routes: array_values($routes['routes'] ?? []), from: $insertAt),
+			'capturing' => $this->order->firstVersionCapturing(routes: array_values($routes['routes'] ?? []), from: $insertAt),
 		];
 	}//end foldingPlan()
 
@@ -274,7 +282,7 @@ final class ApiPathAliases {
 	 * @return string The bucket.
 	 */
 	private function bucketOf(?array $alias, array $placing): string {
-		if ($alias === null || isset($placing['declared'][$this->key(route: $alias)]) === true) {
+		if ($alias === null || isset($placing['declared'][$this->order->key(route: $alias)]) === true) {
 			return 'none';
 		}
 
@@ -359,68 +367,6 @@ final class ApiPathAliases {
 	}//end placedAliases()
 
 	/**
-	 * The position of the first route at or after a position that could match a `/api/v1/` path.
-	 *
-	 * Such a route has a placeholder as its first segment, or right after `/api/`.
-	 *
-	 * @param array<int,array<array-key,mixed>> $routes The routes, in order.
-	 * @param int                               $from   The first position to look at.
-	 *
-	 * @return int The position, or the number of routes when there is none.
-	 */
-	private function firstVersionCapturing(array $routes, int $from): int {
-		$count = count($routes);
-		for ($index = $from; $index < $count; $index++) {
-			$segments = explode('/', ltrim((string) ($routes[$index]['url'] ?? ''), '/'));
-			$first    = $segments[0];
-			$second   = ($segments[1] ?? '');
-			if (str_contains($first, '{') === true || ($first === 'api' && str_contains($second, '{') === true)) {
-				return $index;
-			}
-		}
-
-		return $count;
-	}//end firstVersionCapturing()
-
-	/**
-	 * The key of every route the declaration already holds.
-	 *
-	 * @param array<string,array<array-key,mixed>> $routes The declaration.
-	 *
-	 * @return array<string,bool> The keys, as a set.
-	 *
-	 * @spec openspec/specs/api-contract/spec.md
-	 */
-	private function declaredKeys(array $routes): array {
-		$declared = [];
-		foreach (array_values($routes['routes'] ?? []) as $route) {
-			$declared[$this->key(route: $route)] = true;
-		}
-
-		return $declared;
-	}//end declaredKeys()
-
-	/**
-	 * The position right after the last route already declared under `/api/v1/`.
-	 *
-	 * @param array<string,array<array-key,mixed>> $routes The declaration.
-	 *
-	 * @return int The position, 0 when there is none.
-	 *
-	 * @spec openspec/specs/api-contract/spec.md
-	 */
-	private function insertionPoint(array $routes): int {
-		$insertAt = 0;
-		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
-			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
-				$insertAt = ($index + 1);
-			}
-		}
-
-		return $insertAt;
-	}//end insertionPoint()
-
-	/**
 	 * The `/api/v1/` alias of every unversioned API route that is not declared already.
 	 *
 	 * @param array<string,array<array-key,mixed>> $routes The declaration.
@@ -434,7 +380,7 @@ final class ApiPathAliases {
 		$aliases = [];
 		foreach (($routes['routes'] ?? []) as $route) {
 			$alias = $this->aliasOf(route: $route);
-			if ($alias !== null && isset($declared[$this->key(route: $alias)]) === false) {
+			if ($alias !== null && isset($declared[$this->order->key(route: $alias)]) === false) {
 				$aliases[] = $alias;
 			}
 		}
@@ -525,17 +471,6 @@ final class ApiPathAliases {
 	private function withoutSuccessor(): array {
 		return self::WITHOUT_SUCCESSOR;
 	}//end withoutSuccessor()
-
-	/**
-	 * The verb and path a route registers, which two routes cannot share.
-	 *
-	 * @param array<array-key,mixed> $route The route.
-	 *
-	 * @return string The verb and the path with one leading slash.
-	 */
-	private function key(array $route): string {
-		return strtoupper((string) ($route['verb'] ?? 'GET')).' /'.ltrim((string) ($route['url'] ?? ''), '/');
-	}//end key()
 
 	/**
 	 * The `/api/v1/` form of an unversioned API path.
