@@ -129,18 +129,13 @@ export function textsAndAccessFields(t) {
 }
 
 /**
- * The administrator's own text for each notification dossiq sends
- * (REQ-CRS-13). One field per kind, keyed `notification_text_<subject>` as
- * `ConfigKeys::NOTIFICATION_TEXT_KEYS` lists them; the Notifier reads the key
- * on every notification, so a saved text reaches the next one of that kind.
- * An empty field keeps the shipped, translated wording.
+ * The notification kinds about a case and its handling.
  *
- * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
- * @return {Array<object>} The fields.
- * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
  */
-export function notificationTextFields(t) {
-	const kinds = [
+function caseNotificationKinds(t) {
+	return [
 		['note_mention', t('dossiq', 'You were mentioned in a note')],
 		['case_status_changed', t('dossiq', 'A case you handle changed status')],
 		[
@@ -148,6 +143,17 @@ export function notificationTextFields(t) {
 			t('dossiq', 'A case you handle needs your attention'),
 		],
 		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
+	]
+}
+
+/**
+ * The notification kinds about advice and transferred cases.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function adviceNotificationKinds(t) {
+	return [
 		[
 			'advice_bottleneck',
 			t('dossiq', 'Advice is piling up at an advisory body'),
@@ -156,6 +162,17 @@ export function notificationTextFields(t) {
 		['advice_requested', t('dossiq', 'Advice requested')],
 		['advies_ontvangen', t('dossiq', 'Advice received')],
 		['advies_herinnering', t('dossiq', 'Advice reminder')],
+	]
+}
+
+/**
+ * The notification kinds about terms, deadlines and applicants.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function termNotificationKinds(t) {
+	return [
 		['woo_deadline_warning', t('dossiq', 'Woo deadline nearing')],
 		['woo_deadline_overdue', t('dossiq', 'Woo deadline passed')],
 		['dso_deadline_warning', t('dossiq', 'Permit deadline nearing')],
@@ -166,6 +183,17 @@ export function notificationTextFields(t) {
 		['term_exceeded', t('dossiq', 'Term exceeded')],
 		['applicant_responded', t('dossiq', 'The applicant responded')],
 		['applicant_withdrew', t('dossiq', 'The applicant withdrew')],
+	]
+}
+
+/**
+ * The notification kinds about connections, the instance and complaints.
+ *
+ * @param {(app: string, text: string) => string} t The app's translate.
+ * @return {Array<Array<string>>} The [subject, label] pairs.
+ */
+function systemNotificationKinds(t) {
+	return [
 		['stuf_circuit_open', t('dossiq', 'StUF connection paused')],
 		['stuf_timeout', t('dossiq', 'StUF request timed out')],
 		['stuf_permanent_error', t('dossiq', 'StUF request refused')],
@@ -178,6 +206,26 @@ export function notificationTextFields(t) {
 			'employee_complaint_threshold',
 			t('dossiq', 'Employee reached the complaint threshold'),
 		],
+	]
+}
+
+/**
+ * The administrator's own text for each notification dossiq sends
+ * (REQ-CRS-13). One field per kind, keyed `notification_text_<subject>` as
+ * `ConfigKeys::NOTIFICATION_TEXT_KEYS` lists them; the Notifier reads the key
+ * on every notification, so a saved text reaches the next one of that kind.
+ * An empty field keeps the shipped, translated wording.
+ *
+ * @param {(app: string, text: string, vars?: object) => string} t The app's translate.
+ * @return {Array<object>} The fields.
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+ */
+export function notificationTextFields(t) {
+	const kinds = [
+		...caseNotificationKinds(t),
+		...adviceNotificationKinds(t),
+		...termNotificationKinds(t),
+		...systemNotificationKinds(t),
 	]
 	return [
 		{
