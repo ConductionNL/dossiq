@@ -8,7 +8,8 @@ Coordinator decision 24 Dec 2026 (delegated by Ruben, on app-dossiq's 23 Dec QUE
 
 ## What changes
 
-- `POST /api/mandate/escalations/{id}/approve` and `/reject` take the id of the `mandate-decision` user task. `MandateDecisions` reads the task's `metadata.dossiq.mandate`, asks decidiq whether the approver holds the act, completes the task with outcome `approved` or `rejected` (the engine rules on the candidate pool), and on approval records the use through `DecidiqMandates::recordUse()`.
+- `POST /api/mandate/escalations/{id}/approve` and `/reject` take the id of the `mandate-decision` user task. `MandateDecisions` reads the task's `metadata.dossiq.mandate`, asks decidiq whether the approver holds the act, and completes the task with outcome `approved` or `rejected` (the engine rules on the candidate pool).
+- `MandateDecisionUseListener` records the use through `DecidiqMandates::recordUse()` on the engine's committed `TaskTerminalEvent` of an approved mandate-decision task, attributed to whoever completed it, so an approval from OpenRegister's own inbox records one too.
 - Both routes now refuse an anonymous caller before anything is reached, and answer refusals with their own status (404 unknown task, 403 mandate not held, 409 engine refused, 503 register unreadable).
 - mandate-matrix gains the requirement `An escalated decision is decided on its user task`.
 - mandaat-matrix requirements `Escalation Approval and Rejection` and `Escalation Rerouting on Personnel Change` are marked superseded by mandate-matrix (headings and scenarios kept until the legacy store is removed).
