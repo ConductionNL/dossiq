@@ -168,6 +168,7 @@ the pass and the refusal.
 - **AND** the case status SHALL be unchanged
 
 #### Scenario: Degradation stays, and says so
+@e2e exclude covered by tests/Unit/Service/Term/EngineTimerCallsTest.php::testAnAbsentEngineIsLoggedOnceNamingIt (phpunit)
 
 - **GIVEN** the engine is absent
 - **WHEN** a timer call runs
