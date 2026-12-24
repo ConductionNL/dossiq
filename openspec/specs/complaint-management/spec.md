@@ -106,7 +106,7 @@ Dossiq SHALL ship, in its register, the case type "Klacht behandeling" (`klacht-
 
 ### Requirement: Existing complaint records move onto cases once (REQ-CMP-CT-02)
 
-The upgrade SHALL carry every stored `complaint` object into a case of type "Klacht behandeling" through the case type's `recordImports` declaration (run by the generic repair step `RunUpgradeRecordImports`), keeping its receipt date, subject, complainant, handler, intake channel, term end and outcome, the record's id in `externalReference` and its complaint number as a former reference, and a second run SHALL create nothing.
+The upgrade SHALL carry every stored `complaint` object into a case of type "Klacht behandeling" through the case type's `recordImports` declaration (run by the generic repair step `RunUpgradeRecordImports`), keeping its receipt date, subject, complainant, handler, intake channel, department and the employee it concerns (`betrokkenMedewerker`), term end and outcome, the record's id in `externalReference` and its complaint number as a former reference, and a second run SHALL create nothing.
 
 #### Scenario: The carry-over is idempotent
 
