@@ -5,7 +5,7 @@ status-note: Reverse-synced 2026-06-13 from an archived fully-implemented change
 # tenant-billing Specification
 
 ## Purpose
-Emits immutable billing events across the case lifecycle, including refunds that net prior charges, and exports pending events to Shillinq daily grouped by tenant and month with retry and deferral on failure. It keeps exports idempotent by only touching events without an invoiceRef and presents a tenant billing dashboard with current-month, year-to-date, forecast, invoice history, and quota status.
+Emits immutable billing events across the case lifecycle, including refunds that net prior charges, and hands each tenant-month of pending events to shillinq as an in-process event, recording a refusal on the tenant's audit trail and picking unbilled events up again on the next run. It keeps exports idempotent by only touching events without an invoiceRef and presents a tenant billing dashboard with current-month, year-to-date, forecast, invoice history, and quota status.
 
 ## Requirements
 
@@ -27,24 +27,42 @@ The system SHALL emit immutable billing events on the case lifecycle.
 
 ### Requirement: Daily billing export to Shillinq (REQ-007-B)
 
-The system SHALL export pending billing events to Shillinq daily, grouping by tenant-month, with retry and deferral on failure.
+The system SHALL hand each tenant-month of pending billing events to shillinq by raising
+shillinq's `BillablePeriodClosedEvent` in-process (sourceApp `dossiq`, externalReference the
+tenant id, period `YYYY-MM`, one priced line per event). Shillinq drafts the invoice for the
+customer whose external reference is the tenant id (decision 174). A refusal, an absent shillinq
+or an unanswered event SHALL leave the events unbilled and SHALL be recorded on the tenant's
+audit trail with its reason.
 
 #### Scenario: Export sets invoiceRef on success
 
 - @e2e exclude covered by tests/Unit/Service/TenantBillingServiceStoreTest.php::testASuccessfulExportStampsTheEventsInTheStore (phpunit)
 - @e2e exclude covered by tests/Unit/Service/TenantBillingServiceTest.php::testRunningAMonthTwiceExportsOneInvoice (phpunit)
-- **GIVEN** events with invoiceRef=NULL exist
-- **WHEN** the nightly export job runs
-- **THEN** events SHALL be grouped by tenant and month and POSTed to the Shillinq invoices API
-- **AND** on success the events for that tenant-month SHALL be updated with the returned invoiceRef
-- **AND** the job SHALL be idempotent (only invoiceRef-NULL rows are touched, no double-invoicing)
+- **GIVEN** events with invoiceRef=NULL exist for a tenant whose id a shillinq customer carries
+- **WHEN** the tenant's month is invoiced
+- **THEN** shillinq SHALL answer with the drafted invoice
+- **AND** the events for that tenant-month SHALL be updated with the returned invoice id
+- **AND** invoicing the same month again SHALL answer with the same invoice (only invoiceRef-NULL rows are touched, no double-invoicing)
+
+@e2e exclude A same-process event between dossiq and shillinq has no browser surface; covered by tests/Unit/Service/ShillinqIntegrationServiceTest.php and shillinq's BillablePeriodInvoiceServiceTest, live pass in dossiq-delivers-nothing phase 5.
+
+#### Scenario: A refusal is recorded and nothing is stamped
+
+- **GIVEN** no shillinq customer carries the tenant id
+- **WHEN** the tenant's month is invoiced
+- **THEN** no event SHALL be stamped
+- **AND** the tenant's audit trail SHALL record `invoice.refused` with shillinq's reason
+
+@e2e exclude A same-process event between dossiq and shillinq has no browser surface; covered by tests/Unit/Service/ShillinqIntegrationServiceTest.php, live pass in dossiq-delivers-nothing phase 5.
 
 #### Scenario: Export retries then defers on failure
 
-- **GIVEN** the Shillinq API is unavailable
-- **WHEN** the export job runs
-- **THEN** the call SHALL be retried up to 3 times with exponential backoff
-- **AND** if still failing, processing SHALL defer to the next day and alert ops
+- **GIVEN** shillinq is not installed, or no shillinq listener answers
+- **WHEN** the tenant's month is invoiced
+- **THEN** no event SHALL be stamped and the refusal SHALL be recorded on the tenant's audit trail
+- **AND** the next run SHALL pick the same unbilled events up again; there is no in-request retry loop, because an in-process event either answers or does not
+
+@e2e exclude A same-process event between dossiq and shillinq has no browser surface; covered by tests/Unit/Service/ShillinqIntegrationServiceTest.php (testNoListenerAnsweringIsARefusalToo).
 
 ### Requirement: Tenant billing dashboard (REQ-007-C)
 
