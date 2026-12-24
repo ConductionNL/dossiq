@@ -115,4 +115,22 @@ class EmployeeComplaintCountsTest extends TestCase {
 		$this->assertSame(expected: [4, 3], actual: array_column($signals, 'count'));
 		$this->assertSame(expected: EmployeeComplaintCounts::pseudonymOf(employee: 'b'), actual: $signals[0]['pseudonym']);
 	}//end testTheHighestCountComesFirst()
+
+	/**
+	 * A complaint without a start date counts on the day it was received.
+	 *
+	 * @return void
+	 */
+	public function testAComplaintWithoutAStartDateCountsOnItsReceiptDay(): void {
+		$cases = [
+			self::complaint(start: '2026-07-01', employee: 'j.jansen'),
+			self::complaint(start: '2026-07-02', employee: 'j.jansen'),
+			['receivedAt' => '2026-07-20T10:00:00+02:00', 'properties' => [['name' => 'betrokkenMedewerker', 'value' => 'j.jansen']]],
+		];
+
+		$signals = (new EmployeeComplaintCounts())->signals(cases: $cases, today: '2026-08-31');
+
+		$this->assertSame(expected: 3, actual: $signals[0]['count']);
+		$this->assertSame(expected: '2026-07-20', actual: $signals[0]['last']);
+	}//end testAComplaintWithoutAStartDateCountsOnItsReceiptDay()
 }//end class

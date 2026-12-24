@@ -74,6 +74,27 @@ class EmployeeComplaintAlertTest extends TestCase {
 	private array $query = [];
 
 	/**
+	 * Whether the object service is missing.
+	 *
+	 * @var boolean
+	 */
+	private bool $noStore = false;
+
+	/**
+	 * The member whose notification cannot be sent; '' for none.
+	 *
+	 * @var string
+	 */
+	private string $failFor = '';
+
+	/**
+	 * The warnings logged.
+	 *
+	 * @var list<string>
+	 */
+	private array $warnings = [];
+
+	/**
 	 * One complaint case about j.jansen.
 	 *
 	 * @param string $start The start date.
@@ -125,6 +146,10 @@ class EmployeeComplaintAlertTest extends TestCase {
 			}
 		};
 		$settings = $this->createMock(originalClassName: SettingsService::class);
+		if ($this->noStore === true) {
+			$store = null;
+		}
+
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ['register' => '1', 'case_schema' => '2'][$key] ?? ''
@@ -154,9 +179,23 @@ class EmployeeComplaintAlertTest extends TestCase {
 			groups: $groups,
 			notifications: $this->notifications(),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->logger()
 		);
 	}//end alert()
+
+	/**
+	 * A logger that records its warnings.
+	 *
+	 * @return LoggerInterface The logger.
+	 */
+	private function logger(): LoggerInterface {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(function (string $message): void {
+			$this->warnings[] = $message;
+		});
+
+		return $logger;
+	}//end logger()
 
 	/**
 	 * A notification manager that records what it sends.
@@ -188,6 +227,10 @@ class EmployeeComplaintAlertTest extends TestCase {
 			return $notification;
 		});
 		$manager->method('notify')->willReturnCallback(function (INotification $notification): void {
+			if ($notification->getUser() === $this->failFor) {
+				throw new \RuntimeException('Notifications are down');
+			}
+
 			$this->sent[] = [$notification->getUser(), $notification->getSubject(), $notification->getSubjectParameters()];
 		});
 
@@ -247,4 +290,33 @@ class EmployeeComplaintAlertTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $this->alert()->run(today: '2026-08-31'));
 		$this->assertSame(expected: [], actual: $this->sent);
 	}//end testTwoComplaintsStayBelowTheThreshold()
+
+	/**
+	 * Without the object service nothing is read and nobody hears.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheObjectServiceNobodyHears(): void {
+		$this->cases = [self::complaint(start: '2026-04-01'), self::complaint(start: '2026-06-01'), self::complaint(start: '2026-08-01')];
+		$this->noStore = true;
+
+		$this->assertSame(expected: 0, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: [], actual: $this->query);
+		$this->assertSame(expected: [], actual: $this->sent);
+	}//end testWithoutTheObjectServiceNobodyHears()
+
+	/**
+	 * An unreadable record of earlier alerts counts as none, and one member who cannot be reached does not stop the others.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRecordAndAFailedSendStopNobody(): void {
+		$this->cases = [self::complaint(start: '2026-04-01'), self::complaint(start: '2026-06-01'), self::complaint(start: '2026-08-01')];
+		$this->config[EmployeeComplaintAlert::ALERTED_KEY] = 'not json';
+		$this->failFor = 'both';
+
+		$this->assertSame(expected: 1, actual: $this->alert()->run(today: '2026-08-31'));
+		$this->assertSame(expected: ['hr', 'head'], actual: array_column($this->sent, 0));
+		$this->assertSame(expected: ['Dossiq complaints: the employee threshold alert could not be sent'], actual: $this->warnings);
+	}//end testAnUnreadableRecordAndAFailedSendStopNobody()
 }//end class
