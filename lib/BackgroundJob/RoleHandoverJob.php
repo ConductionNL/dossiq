@@ -30,12 +30,13 @@ use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
-use Psr\Log\LoggerInterface;
-use Throwable;
 use Override;
 
 /**
  * Refreshes the open mandate decisions, as the service account.
+ *
+ * A refresh that fails is not requeued: it is not a missing account, and the
+ * next assignment change asks again.
  *
  * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-follows-the-mandate-holders
  */
@@ -48,14 +49,12 @@ class RoleHandoverJob extends QueuedJob {
 	 * @param BackgroundServiceAccount $serviceAccount The account the run reads and writes as.
 	 * @param MandateDecisionPools     $handover       Refreshes the open mandate decisions.
 	 * @param IJobList                 $jobList        Requeues the job without an account.
-	 * @param LoggerInterface          $logger         Records a handover that could not run.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly BackgroundServiceAccount $serviceAccount,
 		private readonly MandateDecisionPools $handover,
 		private readonly IJobList $jobList,
-		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -77,10 +76,10 @@ class RoleHandoverJob extends QueuedJob {
 				$this->serviceAccount->runAs(operation: fn () => $this->handover->refresh());
 			} catch (ServiceAccountUnavailableException $e) {
 				$this->jobList->add(self::class, $argument);
-			} catch (Throwable $e) {
-				// The open decisions keep their pool; the next assignment change retries.
-				$this->logger->error('Dossiq role handover failed: ' . $e->getMessage(), ['app' => 'dossiq', 'role' => $roleId]);
 			}
+
+			// Any other failure reaches the job runner, which logs it; the
+			// open decisions keep their pool and the next assignment change retries.
 		}
 	}//end run()
 }//end class

@@ -30,7 +30,6 @@ use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -66,34 +65,6 @@ class RoleHandoverJobTest extends TestCase {
 	private array $queued = [];
 
 	/**
-	 * Every error the run logged.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $errors = [];
-
-	/**
-	 * The logger, recording errors.
-	 *
-	 * @var LoggerInterface
-	 */
-	private LoggerInterface $logger;
-
-	/**
-	 * Build the recording logger.
-	 *
-	 * @return void
-	 */
-	protected function setUp(): void {
-		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->logger->method('error')->willReturnCallback(
-			function (string $message): void {
-				$this->errors[] = $message;
-			}
-		);
-	}//end setUp()
-
-	/**
 	 * The job over a recording refresh and job list.
 	 *
 	 * @return RoleHandoverJob
@@ -124,7 +95,6 @@ class RoleHandoverJobTest extends TestCase {
 				'serviceAccount' => $this->backgroundAccount(),
 				'handover' => $escalations,
 				'jobList' => $jobList,
-				'logger' => $this->logger,
 			]
 		);
 	}//end job()
@@ -156,16 +126,20 @@ class RoleHandoverJobTest extends TestCase {
 	}//end testWithoutAnAccountTheJobWaits()
 
 	/**
-	 * A refresh that cannot read is logged, not retried in a loop and not reported as done.
+	 * A refresh that cannot read reaches the job runner (which logs it) and is not retried in a loop.
 	 *
 	 * @return void
 	 */
 	public function testAnUnreadableHandoverIsLogged(): void {
 		$this->failing = true;
-		$this->runJobOnce(job: $this->job(), argument: ['roleId' => 'rol-manager']);
+		try {
+			$this->runJobOnce(job: $this->job(), argument: ['roleId' => 'rol-manager']);
+			self::fail('the failure must reach the job runner');
+		} catch (RuntimeException $e) {
+			self::assertSame('the mandate register could not be read', $e->getMessage());
+		}
 
-		self::assertSame(['Dossiq role handover failed: the mandate register could not be read'], $this->errors);
-		self::assertSame([], $this->queued);
+		self::assertSame([], $this->queued, 'a failing refresh is not requeued in a loop');
 	}//end testAnUnreadableHandoverIsLogged()
 
 	/**
