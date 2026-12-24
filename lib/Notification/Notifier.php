@@ -75,6 +75,12 @@ class Notifier implements INotifier, NotifierInterface {
 	public const SUBJECT_ADVICE_BOTTLENECK = 'advice_bottleneck';
 
 	/**
+	 * The subject key EmployeeComplaintAlert dispatches to the hr coordinator
+	 * and the department head when an employee reaches the complaint threshold.
+	 */
+	public const SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD = 'employee_complaint_threshold';
+
+	/**
 	 * Advice was asked of the recipient. Two keys, one event: AdviceNotifier
 	 * raises `advies_aangevraagd` on the status transition and
 	 * `advice_requested` when the request object is created. Both are live
@@ -184,6 +190,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_APPLICANT_WITHDREW,
 		self::SUBJECT_BACKGROUND_ACCOUNT_MISSING,
 		self::SUBJECT_QUOTA_SOFT_LIMIT,
+		self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD,
 	];
 
 	/**
@@ -387,6 +394,7 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_APPLICANT_WITHDREW => $this->applicantText(text: $text),
 			self::SUBJECT_BACKGROUND_ACCOUNT_MISSING => $this->backgroundAccountText(l: $l),
 			self::SUBJECT_QUOTA_SOFT_LIMIT => $this->quotaSoftLimitText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_EMPLOYEE_COMPLAINT_THRESHOLD => $this->employeeComplaintText(subjectRaw: $subjectRaw, l: $l),
 			default => $this->noteMentionText(subjectRaw: $subjectRaw, l: $l),
 		};
 	}//end systemWording()
@@ -546,6 +554,27 @@ class Notifier implements INotifier, NotifierInterface {
 			),
 		];
 	}//end adviceBottleneckText()
+
+	/**
+	 * The `employee_complaint_threshold` wording: a pseudonym, never the employee.
+	 *
+	 * @param array<string,mixed> $subjectRaw The stored subject parameters
+	 *                                        (`employee`, `count`, `categories`, `first`, `last`).
+	 * @param \OCP\IL10N $l The recipient-language localisation.
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
+	 */
+	private function employeeComplaintText(array $subjectRaw, \OCP\IL10N $l): array {
+		$params = [(string)($subjectRaw['employee'] ?? ''), (int)($subjectRaw['count'] ?? 0)];
+		$detail = [(string)($subjectRaw['first'] ?? ''), (string)($subjectRaw['last'] ?? ''), (string)($subjectRaw['categories'] ?? '')];
+
+		return [
+			$l->t('Employee %1$s reached the complaint threshold: %2$s complaints in six months', $params),
+			$l->t('Received from %1$s to %2$s. Categories: %3$s.', $detail),
+		];
+	}//end employeeComplaintText()
 
 	/**
 	 * The `cases_reassigned` wording.
