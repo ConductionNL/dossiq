@@ -352,7 +352,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 		$this->authenticate();
 		$this->withParams(['userId' => 'mallory', 'mandaathouderUserId' => 'mallory']);
 
-		$approved = ['taskId' => 'task-1', 'outcome' => 'approved', 'caseId' => 'case-1', 'act' => 'M.3.1.3', 'useRecorded' => true];
+		$approved = ['taskId' => 'task-1', 'outcome' => 'approved', 'caseId' => 'case-1', 'act' => 'M.3.1.3'];
 
 		$this->decisions->expects($this->once())
 			->method('approve')

@@ -54,27 +54,25 @@ class MandateDecisionsTest extends TestCase {
 	}//end mandateTask()
 
 	/**
-	 * Scenario: an approval by a holder completes the task and records the use.
+	 * Scenario: an approval by a holder completes the task (the use is the listener's).
 	 *
 	 * @return void
 	 */
-	public function testApprovalByAHolderCompletesTheTaskAndRecordsTheUse(): void {
+	public function testApprovalByAHolderCompletesTheTask(): void {
 		$this->tasks->method('find')->with(taskId: 'task-1')->willReturn($this->mandateTask());
 		$this->mandates->method('heldBy')->with(actor: 'carol')->willReturn([['acts' => ['M.3.1.3']]]);
 		$this->tasks->expects($this->once())->method('complete')
 			->with('task-1', [], MandateDecisions::OUTCOME_APPROVED, 'carol', null)
 			->willReturn(true);
-		$this->mandates->expects($this->once())->method('recordUse')
-			->with(actor: 'carol', act: 'M.3.1.3', caseId: 'case-1', amountCents: 25000000)
-			->willReturn(true);
+		$this->mandates->expects($this->never())->method('recordUse');
 
 		$result = $this->decisions->approve(taskId: 'task-1', actor: 'carol');
 
 		self::assertSame(
-			['taskId' => 'task-1', 'outcome' => 'approved', 'caseId' => 'case-1', 'act' => 'M.3.1.3', 'useRecorded' => true],
+			['taskId' => 'task-1', 'outcome' => 'approved', 'caseId' => 'case-1', 'act' => 'M.3.1.3'],
 			$result
 		);
-	}//end testApprovalByAHolderCompletesTheTaskAndRecordsTheUse()
+	}//end testApprovalByAHolderCompletesTheTask()
 
 	/**
 	 * Scenario: an approver who does not hold the act changes nothing.
@@ -146,7 +144,6 @@ class MandateDecisionsTest extends TestCase {
 		$result = $this->decisions->reject(taskId: 'task-1', actor: 'carol', reason: 'Onvoldoende onderbouwing');
 
 		self::assertSame('rejected', $result['outcome']);
-		self::assertFalse($result['useRecorded']);
 	}//end testRejectionCompletesWithTheReasonAndRecordsNoUse()
 
 	/**

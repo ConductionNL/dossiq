@@ -58,7 +58,7 @@ dossiq MUST answer every mandate question (may this person perform this act for 
 An escalated decision SHALL be approved or rejected on the `mandate-decision` user task `CaseMandates::escalate()` opened, and on no other store. Approval SHALL re-ask decidiq whether the approver holds the act and SHALL record the use; rejection SHALL record the reason and no use.
 
 #### Scenario: A holder approves and the use is recorded
-@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testApprovalByAHolderCompletesTheTaskAndRecordsTheUse (phpunit)
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testApprovalByAHolderCompletesTheTask and tests/Unit/Listener/MandateDecisionUseListenerTest.php::testAnApprovedMandateDecisionRecordsTheUse (phpunit)
 
 - GIVEN an open `mandate-decision` task for act M.3.1.3 on a case
 - WHEN a user decidiq names as a holder of M.3.1.3 approves it via `POST /api/mandate/escalations/{taskId}/approve`

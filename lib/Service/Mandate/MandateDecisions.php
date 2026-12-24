@@ -28,7 +28,7 @@ use OCP\AppFramework\Http;
  *
  * The user task is the one store of an escalated decision: the engine rules on
  * who is in its candidate pool, dossiq re-asks decidiq whether the approver
- * holds the act, and an approval records the use.
+ * holds the act. MandateDecisionUseListener records the use on approval.
  *
  * @spec openspec/specs/mandate-matrix/spec.md#requirement-an-escalated-decision-is-decided-on-its-user-task
  */
@@ -52,7 +52,7 @@ class MandateDecisions {
 	 * Constructor.
 	 *
 	 * @param EngineTaskGateway $tasks    Reads and completes the user task.
-	 * @param DecidiqMandates   $mandates Whether the approver holds the act, and records the use.
+	 * @param DecidiqMandates   $mandates Whether the approver holds the act.
 	 */
 	public function __construct(
 		private readonly EngineTaskGateway $tasks,
@@ -61,12 +61,12 @@ class MandateDecisions {
 	}//end __construct()
 
 	/**
-	 * Approve the escalated decision as its holder, and record the use.
+	 * Approve the escalated decision as its holder.
 	 *
 	 * @param string $taskId The mandate-decision task.
 	 * @param string $actor  The approving user.
 	 *
-	 * @return array{taskId: string, outcome: string, caseId: string, act: string, useRecorded: bool}
+	 * @return array{taskId: string, outcome: string, caseId: string, act: string}
 	 *
 	 * @throws RefusedException When the task is no mandate decision, the approver holds no mandate, or the engine refuses.
 	 *
@@ -77,20 +77,9 @@ class MandateDecisions {
 		$this->assertHolds(actor: $actor, act: $decision['act']);
 		$this->finish(taskId: $taskId, outcome: self::OUTCOME_APPROVED, actor: $actor, comment: null);
 
-		$recorded = $this->mandates->recordUse(
-			actor: $actor,
-			act: $decision['act'],
-			caseId: $decision['caseId'],
-			amountCents: $decision['amountCents']
-		);
-
-		return [
-			'taskId'      => $taskId,
-			'outcome'     => self::OUTCOME_APPROVED,
-			'caseId'      => $decision['caseId'],
-			'act'         => $decision['act'],
-			'useRecorded' => $recorded,
-		];
+		// The use is recorded by MandateDecisionUseListener on the engine's
+		// terminal event, so an approval from OpenRegister's inbox records one too.
+		return ['taskId' => $taskId, 'outcome' => self::OUTCOME_APPROVED, 'caseId' => $decision['caseId'], 'act' => $decision['act']];
 	}//end approve()
 
 	/**
@@ -100,7 +89,7 @@ class MandateDecisions {
 	 * @param string $actor  The rejecting user.
 	 * @param string $reason Why, kept on the task.
 	 *
-	 * @return array{taskId: string, outcome: string, caseId: string, act: string, useRecorded: bool}
+	 * @return array{taskId: string, outcome: string, caseId: string, act: string}
 	 *
 	 * @throws RefusedException When the task is no mandate decision or the engine refuses.
 	 *
@@ -110,13 +99,7 @@ class MandateDecisions {
 		$decision = $this->decisionOf(taskId: $taskId);
 		$this->finish(taskId: $taskId, outcome: self::OUTCOME_REJECTED, actor: $actor, comment: $reason);
 
-		return [
-			'taskId'      => $taskId,
-			'outcome'     => self::OUTCOME_REJECTED,
-			'caseId'      => $decision['caseId'],
-			'act'         => $decision['act'],
-			'useRecorded' => false,
-		];
+		return ['taskId' => $taskId, 'outcome' => self::OUTCOME_REJECTED, 'caseId' => $decision['caseId'], 'act' => $decision['act']];
 	}//end reject()
 
 	/**
@@ -124,7 +107,7 @@ class MandateDecisions {
 	 *
 	 * @param string $taskId The task.
 	 *
-	 * @return array{act: string, caseId: string, amountCents: int|null}
+	 * @return array{act: string, caseId: string}
 	 *
 	 * @throws RefusedException When the task is gone or carries no mandate.
 	 */
@@ -140,12 +123,7 @@ class MandateDecisions {
 			);
 		}
 
-		$cents = null;
-		if (is_int($mandate['amountCents'] ?? null) === true) {
-			$cents = $mandate['amountCents'];
-		}
-
-		return ['act' => $act, 'caseId' => (string)($task['objectUuid'] ?? ''), 'amountCents' => $cents];
+		return ['act' => $act, 'caseId' => (string)($task['objectUuid'] ?? '')];
 	}//end decisionOf()
 
 	/**
