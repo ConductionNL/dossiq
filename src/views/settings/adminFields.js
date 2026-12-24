@@ -129,7 +129,7 @@ export function textsAndAccessFields(t) {
 }
 
 /**
- * The notification kinds about a case and its handling.
+ * The notification kinds about a case, its handling and the case quota.
  *
  * @param {(app: string, text: string) => string} t The app's translate.
  * @return {Array<Array<string>>} The [subject, label] pairs.
@@ -143,6 +143,7 @@ function caseNotificationKinds(t) {
 			t('dossiq', 'A case you handle needs your attention'),
 		],
 		['milestone_bottleneck', t('dossiq', 'A case is stuck on a milestone')],
+		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
 	]
 }
 
@@ -201,7 +202,6 @@ function systemNotificationKinds(t) {
 			'background_service_account_missing',
 			t('dossiq', 'Background account missing'),
 		],
-		['tenant_quota_soft_limit', t('dossiq', 'Quota nearly reached')],
 		[
 			'employee_complaint_threshold',
 			t('dossiq', 'Employee reached the complaint threshold'),
