@@ -454,6 +454,7 @@ class ConfigKeys {
 		'notification_text_case_status_changed',
 		'notification_text_case_role_notified',
 		'notification_text_milestone_bottleneck',
+		'notification_text_tenant_quota_soft_limit',
 		'notification_text_advice_bottleneck',
 		'notification_text_cases_reassigned',
 		'notification_text_advice_requested',
@@ -473,7 +474,6 @@ class ConfigKeys {
 		'notification_text_stuf_timeout',
 		'notification_text_stuf_permanent_error',
 		'notification_text_background_service_account_missing',
-		'notification_text_tenant_quota_soft_limit',
 		'notification_text_employee_complaint_threshold',
 	];
 }//end class
