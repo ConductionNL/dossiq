@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\CaseConversationController
  * @uses   \OCA\Dossiq\Service\Conversation\CaseCaptureService
  * @uses   \OCA\Dossiq\Service\Conversation\CaseConversationService
+ * @uses \OCA\Dossiq\Service\Conversation\CaptureFiling
  *
  * @spec openspec/specs/case-management/spec.md
  */

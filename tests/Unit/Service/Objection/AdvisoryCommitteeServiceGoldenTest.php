@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
 class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

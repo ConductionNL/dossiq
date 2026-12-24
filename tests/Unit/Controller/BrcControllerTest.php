@@ -171,6 +171,7 @@ final class BrcStore {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 final class BrcControllerTest extends TestCase {
 

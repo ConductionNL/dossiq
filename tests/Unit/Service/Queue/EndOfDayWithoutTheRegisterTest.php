@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Queue\EndOfDayService
  * @uses   \OCA\Dossiq\Service\Queue\EndOfDayRowMeta
  * @uses \OCA\Dossiq\Service\Queue\ReaderDay
+ * @uses \OCA\Dossiq\Service\Queue\EndOfDayReadStates
  */
 class EndOfDayWithoutTheRegisterTest extends TestCase {
 

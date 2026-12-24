@@ -27,6 +27,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\CaseTypeExtensionStampListener
  * @uses   \OCA\Dossiq\Listener\Support\PreSaveCheck
  * @uses   \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Listener\Support\CaseOnSave
  */
 class CaseTypeExtensionStampListenerTest extends TestCase {
 
