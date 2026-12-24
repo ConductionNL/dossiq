@@ -18,6 +18,21 @@
 				"headerMeta": "{total} open cases",
 				"addLabel": "New case",
 				"allowExport": true,
+				"showTitle": true,
+				"showTitleIcon": false,
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Export",
+						"icon": "TrayArrowUp"
+					},
+					{
+						"action": "add",
+						"label": "New case",
+						"variant": "primary",
+						"icon": "Plus"
+					}
+				],
 				"quickFilters": [
 					{
 						"label": "Open cases",
