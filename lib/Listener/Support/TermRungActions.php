@@ -54,6 +54,17 @@ final class TermRungActions {
 	private const TERMINAL_STATUSES = ['completed', 'withdrawn'];
 
 	/**
+	 * The term event each rung records, by kind: its type, its legal basis and why.
+	 *
+	 * @var array<string, array{type: string, basis: string, rationale: string}>
+	 */
+	private const RUNG_EVENTS = [
+		'remedyExceeded' => ['type' => 'exceeded', 'basis' => 'Awb 6:7', 'rationale' => 'Rechtsmiddeltermijn verstreken'],
+		'decisionExceeded' => ['type' => 'exceeded', 'basis' => 'AWB 4:13', 'rationale' => 'Termijn overschreden zonder beschikking'],
+		'pauseExpired' => ['type' => 'pause-expired', 'basis' => 'AWB 4:5', 'rationale' => 'Pauzetermijn verlopen zonder aanvulling'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TermServiceInterface $termService Instance lookup, updates and events.
@@ -162,15 +173,7 @@ final class TermRungActions {
 		}
 
 		$this->termService->updateTermijnInstance($fire->instanceId, ['status' => 'exceeded']);
-		$this->termService->recordEvent(
-			event: [
-				'termInstanceId' => $fire->instanceId,
-				'type' => 'exceeded',
-				'basis' => 'Awb 6:7',
-				'rationale' => 'Rechtsmiddeltermijn verstreken',
-				'daysImpact' => 0,
-			]
-		);
+		$this->recordRungEvent(instanceId: $fire->instanceId, kind: 'remedyExceeded');
 	}//end handleRemedyRung()
 
 	/**
@@ -196,15 +199,7 @@ final class TermRungActions {
 
 		if ($bucket === 0 && (string)($instance['status'] ?? '') !== 'exceeded') {
 			$this->termService->updateTermijnInstance($instanceId, ['status' => 'exceeded']);
-			$this->termService->recordEvent(
-				event: [
-					'termInstanceId' => $instanceId,
-					'type' => 'exceeded',
-					'basis' => 'AWB 4:13',
-					'rationale' => 'Termijn overschreden zonder beschikking',
-					'daysImpact' => 0,
-				]
-			);
+			$this->recordRungEvent(instanceId: $instanceId, kind: 'decisionExceeded');
 			$instance['status'] = 'exceeded';
 		}
 
@@ -269,15 +264,7 @@ final class TermRungActions {
 			return;
 		}
 
-		$this->termService->recordEvent(
-			event: [
-				'termInstanceId' => $instanceId,
-				'type' => 'pause-expired',
-				'basis' => 'AWB 4:5',
-				'rationale' => 'Pauzetermijn verlopen zonder aanvulling',
-				'daysImpact' => 0,
-			]
-		);
+		$this->recordRungEvent(instanceId: $instanceId, kind: 'pauseExpired');
 
 		$caseId = trim((string)($instance['case'] ?? ''));
 		$this->expireRequest(caseId: $caseId, instanceId: $instanceId);
@@ -411,4 +398,20 @@ final class TermRungActions {
 
 		return null;
 	}//end bucketFromRungKey()
+
+	/**
+	 * Record the term event of a rung, without a change to the days.
+	 *
+	 * @param string $instanceId The term instance.
+	 * @param string $kind       A key of RUNG_EVENTS.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function recordRungEvent(string $instanceId, string $kind): void {
+		$this->termService->recordEvent(
+			event: ['termInstanceId' => $instanceId] + self::RUNG_EVENTS[$kind] + ['daysImpact' => 0]
+		);
+	}//end recordRungEvent()
 }//end class
