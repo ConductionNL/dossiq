@@ -85,7 +85,7 @@ class EmployeeComplaintCountsTest extends TestCase {
 	public function testAComplaintBeforeTheWindowDoesNotCount(): void {
 		$signals = (new EmployeeComplaintCounts())->signals(
 			cases: [
-				self::complaint(start: '2026-02-28', employee: 'j.jansen'),
+				self::complaint(start: '2026-02-27', employee: 'j.jansen'),
 				self::complaint(start: '2026-05-10', employee: 'j.jansen'),
 				self::complaint(start: '2026-08-01', employee: 'j.jansen'),
 				self::complaint(start: '2026-09-01', employee: 'j.jansen'),
@@ -94,7 +94,9 @@ class EmployeeComplaintCountsTest extends TestCase {
 		);
 
 		$this->assertSame(expected: [], actual: $signals);
-		$this->assertSame(expected: '2026-02-28', actual: EmployeeComplaintCounts::windowStart(today: '2026-08-28'));
+		$this->assertSame(expected: '2026-02-28', actual: (new EmployeeComplaintCounts())->windowStart(today: '2026-08-28'));
+		$this->assertSame(expected: '2026-02-28', actual: (new EmployeeComplaintCounts())->windowStart(today: '2026-08-31'));
+		$this->assertSame(expected: '2025-12-15', actual: (new EmployeeComplaintCounts())->windowStart(today: '2026-06-15'));
 	}//end testAComplaintBeforeTheWindowDoesNotCount()
 
 	/**

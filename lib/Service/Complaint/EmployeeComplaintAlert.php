@@ -115,9 +115,13 @@ class EmployeeComplaintAlert {
 			return [];
 		}
 
-		$filters = ['caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE, 'startDate' => ['gte' => EmployeeComplaintCounts::windowStart(today: $today), 'lte' => $today], '_limit' => 10000];
+		$filters = [
+			'caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE,
+			'startDate' => ['gte' => $this->counts->windowStart(today: $today), 'lte' => $today],
+			'_limit' => 10000,
+		];
 
-		return $this->searchObjectsAsArraysPastReadRules($objectService, $register, $schema, $filters);
+		return $this->searchObjectsAsArraysPastReadRules(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 	}//end complaintCases()
 
 	/**
@@ -129,7 +133,9 @@ class EmployeeComplaintAlert {
 	 */
 	private function fresh(array $signals): array {
 		$before = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::ALERTED_KEY, '{}'), true);
-		$before = (is_array($before) === true) ? $before : [];
+		if (is_array($before) === false) {
+			$before = [];
+		}
 
 		return array_values(array_filter($signals, static fn (array $signal): bool => (int)$signal['count'] > (int)($before[$signal['key']] ?? 0)));
 	}//end fresh()

@@ -62,8 +62,13 @@ class EmployeeComplaintCounts {
 	 *
 	 * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
 	 */
-	public static function windowStart(string $today): string {
-		return (new DateTimeImmutable($today))->modify('-'.self::WINDOW_MONTHS.' months')->format('Y-m-d');
+	public function windowStart(string $today): string {
+		$day = new DateTimeImmutable($today);
+		$month = $day->modify('first day of -'.self::WINDOW_MONTHS.' months');
+		// A plain "-6 months" from 31 August overflows into March; stay in the month six back.
+		$date = min((int)$day->format('j'), (int)$month->format('t'));
+
+		return $month->setDate((int)$month->format('Y'), (int)$month->format('n'), $date)->format('Y-m-d');
 	}//end windowStart()
 
 	/**
@@ -79,7 +84,7 @@ class EmployeeComplaintCounts {
 	 */
 	public function signals(array $cases, string $today): array {
 		$signals = [];
-		foreach ($this->groupedByEmployee(cases: $cases, window: [self::windowStart(today: $today), $today]) as $employee => $rows) {
+		foreach ($this->groupedByEmployee(cases: $cases, window: [$this->windowStart(today: $today), $today]) as $employee => $rows) {
 			if (count($rows) >= self::THRESHOLD) {
 				$signals[] = self::signalOf(employee: (string)$employee, rows: $rows);
 			}

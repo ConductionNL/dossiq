@@ -78,7 +78,10 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 * @return array<string, mixed> The case.
 	 */
 	private static function complaint(string $start): array {
-		return ['startDate' => $start, 'properties' => [['name' => 'betrokkenMedewerker', 'value' => 'j.jansen'], ['name' => 'klachtCategorie', 'value' => 'Bejegening']]];
+		return [
+			'startDate' => $start,
+			'properties' => [['name' => 'betrokkenMedewerker', 'value' => 'j.jansen'], ['name' => 'klachtCategorie', 'value' => 'Bejegening']],
+		];
 	}//end complaint()
 
 	/**
@@ -89,7 +92,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -111,29 +114,36 @@ class EmployeeComplaintAlertTest extends TestCase {
 
 			/**
 			 * @param array<string, mixed> $query The query.
+			 * @param mixed                ...$scope The read scope.
 			 * @return list<array<string, mixed>>
 			 */
-			public function searchObjects(array $query): array {
+			public function searchObjects(array $query, mixed ...$scope): array {
 				return $this->test->answer(query: $query);
 			}
 		};
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
-		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => '1', 'case_schema' => '2'][$key] ?? '');
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => ['register' => '1', 'case_schema' => '2'][$key] ?? ''
+		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default
+		);
 		$appConfig->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value): bool {
 			$this->config[$key] = $value;
 			return true;
 		});
 
-		$hr = $this->createMock(IGroup::class);
+		$hr = $this->createMock(originalClassName: IGroup::class);
 		$hr->method('getUsers')->willReturn([$this->user(uid: 'hr'), $this->user(uid: 'both')]);
-		$heads = $this->createMock(IGroup::class);
+		$heads = $this->createMock(originalClassName: IGroup::class);
 		$heads->method('getUsers')->willReturn([$this->user(uid: 'both'), $this->user(uid: 'head')]);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->willReturnCallback(static fn (string $id): ?IGroup => ['hr-coordinators' => $hr, 'department-heads' => $heads][$id] ?? null);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('get')->willReturnCallback(
+			static fn (string $id): ?IGroup => ['hr-coordinators' => $hr, 'department-heads' => $heads][$id] ?? null
+		);
 
 		return new EmployeeComplaintAlert(
 			settingsService: $settings,
@@ -141,7 +151,7 @@ class EmployeeComplaintAlertTest extends TestCase {
 			groups: $groups,
 			notifications: $this->notifications(),
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end alert()
 
@@ -151,10 +161,10 @@ class EmployeeComplaintAlertTest extends TestCase {
 	 * @return INotificationManager The manager.
 	 */
 	private function notifications(): INotificationManager {
-		$manager = $this->createMock(INotificationManager::class);
+		$manager = $this->createMock(originalClassName: INotificationManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {
 			$state = new \ArrayObject();
-			$notification = $this->createMock(INotification::class);
+			$notification = $this->createMock(originalClassName: INotification::class);
 			foreach (['setApp', 'setDateTime', 'setObject'] as $method) {
 				$notification->method($method)->willReturnSelf();
 			}
