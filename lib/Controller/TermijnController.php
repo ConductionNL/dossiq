@@ -136,12 +136,7 @@ class TermijnController extends Controller {
 		}
 
 		[$caseId, $caseType] = $request;
-		$conflict = $this->runningTermConflict(caseId: $caseId);
-		if ($conflict !== null) {
-			return $conflict;
-		}
-
-		return $this->startTerm(caseId: $caseId, caseType: $caseType);
+		return $this->runningTermConflict(caseId: $caseId) ?? $this->startTerm(caseId: $caseId, caseType: $caseType);
 	}//end create()
 
 	/**
@@ -162,16 +157,29 @@ class TermijnController extends Controller {
 			return $refusal;
 		}
 
-		// A caller holding a case reads its `caseType` as a uuid, while a
-		// deadlineDefinition binds by slug. Both are accepted here and resolve
-		// to the slug, so this endpoint and the created-case listener agree.
+		return $this->resolvedRequest(caseId: $caseId, caseTypeRef: $caseTypeRef);
+	}//end startRequest()
+
+	/**
+	 * The case id with the case type reference resolved to its slug, or the 400 when it does not resolve.
+	 *
+	 * A caller holding a case reads its `caseType` as a uuid, while a
+	 * deadlineDefinition binds by slug. Both are accepted here and resolve
+	 * to the slug, so this endpoint and the created-case listener agree.
+	 *
+	 * @param string $caseId      The case.
+	 * @param string $caseTypeRef The case type, by uuid or slug.
+	 *
+	 * @return array{0: string, 1: string}|JSONResponse
+	 */
+	private function resolvedRequest(string $caseId, string $caseTypeRef): array|JSONResponse {
 		$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
 		if ($caseType === '') {
 			return $this->badRequest(msg: 'zaaktype could not be resolved');
 		}
 
 		return [$caseId, $caseType];
-	}//end startRequest()
+	}//end resolvedRequest()
 
 	/**
 	 * The 403 when the caller may not write the case, null when they may.
