@@ -176,20 +176,32 @@ class SubstitutionController extends Controller {
 	 */
 	private function createSubstitution(string $absentee, string $actorId): JSONResponse {
 		$created = $this->substitutionService->create(
-			fields: [
-				'absentee' => $absentee,
-				'substitute' => (string)$this->request->getParam('substitute', ''),
-				'startDate' => (string)$this->request->getParam('startDate', ''),
-				'endDate' => (string)$this->request->getParam('endDate', ''),
-				'scope' => (string)$this->request->getParam('scope', 'all'),
-				'scopeRefs' => (array)$this->request->getParam('scopeRefs', []),
-				'reason' => (string)$this->request->getParam('reason', 'verlof'),
-				'createdBy' => $actorId,
-				'comment' => (string)$this->request->getParam('comment', ''),
-			]
+			fields: $this->requestedSubstitution(absentee: $absentee, actorId: $actorId)
 		);
 		return new JSONResponse($created, Http::STATUS_CREATED);
 	}//end createSubstitution()
+
+	/**
+	 * The substitution the request describes, as the service takes it.
+	 *
+	 * @param string $absentee The absent user.
+	 * @param string $actorId  The current user.
+	 *
+	 * @return array<string, mixed> The absentee, substitute, period, scope, reason, creator and comment.
+	 */
+	private function requestedSubstitution(string $absentee, string $actorId): array {
+		return [
+			'absentee' => $absentee,
+			'substitute' => (string)$this->request->getParam('substitute', ''),
+			'startDate' => (string)$this->request->getParam('startDate', ''),
+			'endDate' => (string)$this->request->getParam('endDate', ''),
+			'scope' => (string)$this->request->getParam('scope', 'all'),
+			'scopeRefs' => (array)$this->request->getParam('scopeRefs', []),
+			'reason' => (string)$this->request->getParam('reason', 'verlof'),
+			'createdBy' => $actorId,
+			'comment' => (string)$this->request->getParam('comment', ''),
+		];
+	}//end requestedSubstitution()
 
 	/**
 	 * Release a departed or absent handler's caseload, as one bulk job.
