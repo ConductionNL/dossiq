@@ -30,6 +30,7 @@ use RuntimeException;
  * When a key is made, and which earlier transfer answers for it.
  *
  * @covers \OCA\Dossiq\Service\Transfer\FederatedIdempotency
+ * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
 class FederatedIdempotencyTest extends TestCase {
 

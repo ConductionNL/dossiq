@@ -271,6 +271,7 @@ final class CtfFakeFederatedShareMapper {
  * @uses \OCA\Dossiq\Service\Transfer\TransferShareBroker
  * @uses \OCA\Dossiq\Service\Transfer\FederatedIdempotency
  * @uses \OCA\Dossiq\Service\CaseTransfer\TransferStore
+ * @uses \OCA\Dossiq\Service\Custody\CustodyMove
  */
 class CaseTransferServiceFederationTest extends TestCase {
 	private CtfFakeObjectService $objects;

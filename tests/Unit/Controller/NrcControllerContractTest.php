@@ -67,6 +67,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  *
  * @uses \OCA\Dossiq\Controller\ZgwController
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class NrcControllerContractTest extends TestCase {
 

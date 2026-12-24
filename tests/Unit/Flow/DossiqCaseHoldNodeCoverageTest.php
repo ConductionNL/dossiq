@@ -41,6 +41,7 @@ use UnexpectedValueException;
  * @covers \OCA\Dossiq\Flow\DossiqCaseHoldNode
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Flow\FlowItemCaseId
  */
 class DossiqCaseHoldNodeCoverageTest extends TestCase {
 

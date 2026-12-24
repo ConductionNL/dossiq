@@ -47,6 +47,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
  * @uses \OCA\Dossiq\Controller\Support\ZrcJoinAnswer
  * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 final class ZrcUpdateTest extends TestCase {
 

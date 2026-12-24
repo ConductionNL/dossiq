@@ -80,6 +80,7 @@ class ZrcShowDestroyStore {
  * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
  * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class ZrcShowDestroyTest extends TestCase {
 

@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Listener\Support\EventGetters
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Email\IntakeLogStore
  */
 class MessageReceivedListenerServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
