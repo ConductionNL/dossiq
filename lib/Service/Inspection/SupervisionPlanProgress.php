@@ -101,8 +101,9 @@ final class SupervisionPlanProgress {
 	/**
 	 * The period shown and its category rows.
 	 *
-	 * @param array{categories: list<array<string, mixed>>, inspections: list<array<string, mixed>>, period: string, quarter: int} $scope
-	 *        The plan's categories and field inspections, the period asked for and the current quarter (1 to 4).
+	 * @param array<string, mixed> $scope The plan's categories and field inspections, the period asked for and the current quarter (1 to 4).
+	 *
+	 * @phpstan-param array{categories: list<array<string, mixed>>, inspections: list<array<string, mixed>>, period: string, quarter: int} $scope
 	 *
 	 * @return array{0: string, 1: list<array<string, mixed>>} The period and its rows.
 	 */
@@ -118,8 +119,9 @@ final class SupervisionPlanProgress {
 	 * The year's forecast, risk, next visits and capacity suggestion.
 	 *
 	 * @param array<string, mixed> $plan  The plan.
-	 * @param array{categories: list<array<string, mixed>>, rows: list<array<string, mixed>>, today: DateTimeImmutable|null} $scope
-	 *        The plan's categories, the year's category rows, and today (null for now).
+	 * @param array<string, mixed> $scope The plan's categories, the year's category rows, and today (null for now).
+	 *
+	 * @phpstan-param array{categories: list<array<string, mixed>>, rows: list<array<string, mixed>>, today: DateTimeImmutable|null} $scope
 	 *
 	 * @return array<string, mixed> `forecast`, `risk`, `riskProfiles` and `capacitySuggestion`.
 	 */
