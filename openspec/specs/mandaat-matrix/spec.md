@@ -177,7 +177,7 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND the initiator SHALL be notified with the rejection reason
 
 #### Scenario: Approval endpoint rejects an unauthorized approver
-@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnApproverOtherThanTheRoutedHolderChangesNothing (phpunit)
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testAnApproverWithoutTheMandateChangesNothing (phpunit)
 
 - GIVEN an open escalation routed to a specific mandaathouder
 - WHEN a different authenticated user who does not hold the required mandate calls approve

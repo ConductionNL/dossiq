@@ -7,8 +7,8 @@
  * import, escalation approve/reject/list, audit-trail retrieval.
  * Defers all business logic to the services in lib/Service/Mandaat*
  * (ADR-022). Per-object IDOR guards live in the services themselves
- * (e.g. {@see MandaatEscalatieService::approveEscalatie} re-checks
- * that the caller is the resolved mandate holder).
+ * (e.g. {@see MandateDecisions::approve} re-checks that the caller
+ * holds the mandate).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -378,8 +378,8 @@ class MandaatMatrixController extends Controller {
 	/**
 	 * Approve an escalated decision on its mandate-decision user task.
 	 *
-	 * The id is the user task CaseMandates::escalate() opened. The approver is
-	 * the session user, never a body field; an empty uid holds no mandate.
+	 * The id is the user task CaseMandates::escalate() opened. MandateDecisions
+	 * decides as the session user, never a body field.
 	 *
 	 * @param string $id The mandate-decision task id.
 	 *
@@ -391,9 +391,10 @@ class MandaatMatrixController extends Controller {
 	 */
 	public function escalateApprove(string $id): JSONResponse {
 		// No ensureAuthenticated(): Nextcloud refuses an anonymous call before
-		// this runs, and an empty uid holds no mandate, so the decision refuses.
+		// this runs, and MandateDecisions decides as the session user, whose
+		// empty uid holds no mandate.
 		try {
-			return new JSONResponse($this->decisions->approve(taskId: $id, actor: $this->currentUserId()));
+			return new JSONResponse($this->decisions->approve(taskId: $id));
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'escalateApprove', e: $e);
 		}
@@ -423,7 +424,7 @@ class MandaatMatrixController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->decisions->reject(taskId: $id, actor: $this->currentUserId(), reason: $reason));
+			return new JSONResponse($this->decisions->reject(taskId: $id, reason: $reason));
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'escalateReject', e: $e);
 		}

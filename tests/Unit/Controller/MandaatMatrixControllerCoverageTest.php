@@ -215,7 +215,7 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 	 */
 	public function testEscalateRejectAnswersTheRejection(): void {
 		$this->decisions->expects($this->once())->method('reject')
-			->with('e-1', 'alice', 'Onvoldoende onderbouwing')
+			->with('e-1', 'Onvoldoende onderbouwing')
 			->willReturn(['id' => 'e-1', 'status' => 'rejected']);
 
 		$response = $this->withBody(['reason' => 'Onvoldoende onderbouwing'], fn (): JSONResponse => $this->controller->escalateReject('e-1'));

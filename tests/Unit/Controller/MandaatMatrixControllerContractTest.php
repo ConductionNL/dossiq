@@ -356,7 +356,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 
 		$this->decisions->expects($this->once())
 			->method('approve')
-			->with('task-1', 'alice')
+			->with('task-1')
 			->willReturn($approved);
 
 		$response = $this->controller->escalateApprove(id: 'task-1');
@@ -366,24 +366,24 @@ class MandaatMatrixControllerContractTest extends TestCase {
 	}//end testEscalateApproveApprovesAsTheSessionUser()
 
 	/**
-	 * escalateApprove() hands an anonymous caller's EMPTY uid to the decision,
-	 * which refuses it: '' never holds a mandate. The empty uid is asserted, not
-	 * the 403 alone, because the design is only safe while that holds.
+	 * escalateApprove() leaves an anonymous caller to the decision, which
+	 * decides as the session user and refuses an empty uid: '' never holds a
+	 * mandate. MandateDecisionsTest asserts that half.
 	 *
 	 * @return void
 	 */
-	public function testEscalateApproveHandsAnAnonymousCallerAnEmptyUidToTheDecision(): void {
+	public function testEscalateApproveLeavesAnAnonymousCallerToTheDecision(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
 		$this->decisions->expects($this->once())
 			->method('approve')
-			->with('task-1', '')
+			->with('task-1')
 			->willThrowException(new RefusedException(rule: 'mandate-not-held', sentence: 'You do not hold the mandate this decision needs.', status: RefusedException::STATUS_FORBIDDEN));
 
 		$response = $this->controller->escalateApprove(id: 'task-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-	}//end testEscalateApproveHandsAnAnonymousCallerAnEmptyUidToTheDecision()
+	}//end testEscalateApproveLeavesAnAnonymousCallerToTheDecision()
 
 	/**
 	 * A refusal from the decision (no mandate held) answers with its own status.

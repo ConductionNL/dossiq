@@ -16,6 +16,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\DecidiqMandates;
 use OCA\Dossiq\Service\Mandate\MandateDecisions;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,8 +39,24 @@ class MandateDecisionsTest extends TestCase {
 	protected function setUp(): void {
 		$this->tasks    = $this->createMock(EngineTaskGateway::class);
 		$this->mandates = $this->createMock(DecidiqMandates::class);
-		$this->decisions = new MandateDecisions($this->tasks, $this->mandates);
+		$this->decisions = $this->asUser(uid: 'carol');
 	}//end setUp()
+
+	/**
+	 * The service, deciding as the given signed-in user.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return MandateDecisions
+	 */
+	private function asUser(string $uid): MandateDecisions {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new MandateDecisions($this->tasks, $this->mandates, $session);
+	}//end asUser()
 
 	/**
 	 * The task as CaseMandates::escalate() opened it.
@@ -66,10 +84,10 @@ class MandateDecisionsTest extends TestCase {
 			->willReturn(true);
 		$this->mandates->expects($this->never())->method('recordUse');
 
-		$result = $this->decisions->approve(taskId: 'task-1', actor: 'carol');
+		$result = $this->decisions->approve(taskId: 'task-1');
 
 		self::assertSame(
-			['taskId' => 'task-1', 'outcome' => 'approved', 'caseId' => 'case-1', 'act' => 'M.3.1.3'],
+			['taskId' => 'task-1', 'outcome' => 'approved', 'act' => 'M.3.1.3', 'caseId' => 'case-1'],
 			$result
 		);
 	}//end testApprovalByAHolderCompletesTheTask()
@@ -86,13 +104,30 @@ class MandateDecisionsTest extends TestCase {
 		$this->mandates->expects($this->never())->method('recordUse');
 
 		try {
-			$this->decisions->approve(taskId: 'task-1', actor: 'mallory');
+			$this->asUser(uid: 'mallory')->approve(taskId: 'task-1');
 			self::fail('An approver without the mandate must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('mandate-not-held', $e->getRule());
 			self::assertSame(RefusedException::STATUS_FORBIDDEN, $e->getStatus());
 		}
 	}//end testAnApproverWithoutTheMandateChangesNothing()
+
+	/**
+	 * Nobody signed in decides as '', which holds no mandate.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerHoldsNoMandate(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$this->tasks->method('find')->willReturn($this->mandateTask());
+		$this->mandates->expects($this->once())->method('heldBy')->with(actor: '')->willReturn([]);
+		$this->tasks->expects($this->never())->method('complete');
+
+		$this->expectExceptionObject(new RefusedException(rule: 'mandate-not-held', sentence: '', status: RefusedException::STATUS_FORBIDDEN));
+
+		(new MandateDecisions($this->tasks, $this->mandates, $session))->approve(taskId: 'task-1');
+	}//end testAnAnonymousCallerHoldsNoMandate()
 
 	/**
 	 * An unreadable mandate register is indeterminate, never an approval.
@@ -106,7 +141,7 @@ class MandateDecisionsTest extends TestCase {
 
 		$this->expectExceptionObject(new RefusedException(rule: 'mandate-register-unreadable', sentence: '', status: RefusedException::STATUS_INDETERMINATE));
 
-		$this->decisions->approve(taskId: 'task-1', actor: 'carol');
+		$this->decisions->approve(taskId: 'task-1');
 	}//end testAnUnreadableRegisterIsIndeterminate()
 
 	/**
@@ -120,7 +155,7 @@ class MandateDecisionsTest extends TestCase {
 
 		foreach (['task-1', 'task-2'] as $id) {
 			try {
-				$this->decisions->reject(taskId: $id, actor: 'carol', reason: 'no');
+				$this->decisions->reject(taskId: $id, reason: 'no');
 				self::fail('A task without a mandate must be refused.');
 			} catch (RefusedException $e) {
 				self::assertSame('mandate-decision-not-found', $e->getRule());
@@ -141,7 +176,7 @@ class MandateDecisionsTest extends TestCase {
 			->willReturn(true);
 		$this->mandates->expects($this->never())->method('recordUse');
 
-		$result = $this->decisions->reject(taskId: 'task-1', actor: 'carol', reason: 'Onvoldoende onderbouwing');
+		$result = $this->decisions->reject(taskId: 'task-1', reason: 'Onvoldoende onderbouwing');
 
 		self::assertSame('rejected', $result['outcome']);
 	}//end testRejectionCompletesWithTheReasonAndRecordsNoUse()
@@ -159,6 +194,6 @@ class MandateDecisionsTest extends TestCase {
 
 		$this->expectException(RefusedException::class);
 
-		$this->decisions->approve(taskId: 'task-1', actor: 'carol');
+		$this->decisions->approve(taskId: 'task-1');
 	}//end testAnEngineRefusalRecordsNoUse()
 }//end class

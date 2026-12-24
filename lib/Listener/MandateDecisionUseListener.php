@@ -97,14 +97,8 @@ class MandateDecisionUseListener implements IEventListener {
 	 * @return array{actor: string, act: string, caseId: string, amountCents: int|null}|null
 	 */
 	private function approvedUse(Event $event): ?array {
-		if ($event instanceof TaskTerminalEvent === false || $event->isCommitted() === false) {
-			return null;
-		}
-
-		$task = $event->getTask();
-		if ($this->read(task: $task, getter: 'getState') !== self::STATE_COMPLETED
-			|| $this->read(task: $task, getter: 'getOutcome') !== self::OUTCOME_APPROVED
-		) {
+		$task = $this->approvedTask(event: $event);
+		if ($task === null) {
 			return null;
 		}
 
@@ -115,13 +109,47 @@ class MandateDecisionUseListener implements IEventListener {
 			return null;
 		}
 
-		$cents = null;
-		if (is_int($mandate['amountCents'] ?? null) === true) {
-			$cents = $mandate['amountCents'];
+		$case = (string)$this->read(task: $task, getter: 'getObjectUuid');
+		return ['actor' => $actor, 'act' => $act, 'caseId' => $case, 'amountCents' => self::centsOf(mandate: $mandate)];
+	}//end approvedUse()
+
+	/**
+	 * The decision's amount in cents, or null when it names none.
+	 *
+	 * @param array<string, mixed> $mandate The task's mandate metadata.
+	 *
+	 * @return int|null
+	 */
+	private static function centsOf(array $mandate): ?int {
+		$cents = ($mandate['amountCents'] ?? null);
+		if (is_int($cents) === true) {
+			return $cents;
 		}
 
-		return ['actor' => $actor, 'act' => $act, 'caseId' => (string)$this->read(task: $task, getter: 'getObjectUuid'), 'amountCents' => $cents];
-	}//end approvedUse()
+		return null;
+	}//end centsOf()
+
+	/**
+	 * The task of a committed, approved completion, or null.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return object|null
+	 */
+	private function approvedTask(Event $event): ?object {
+		if ($event instanceof TaskTerminalEvent === false || $event->isCommitted() === false) {
+			return null;
+		}
+
+		$task     = $event->getTask();
+		$approved = $this->read(task: $task, getter: 'getState') === self::STATE_COMPLETED
+			&& $this->read(task: $task, getter: 'getOutcome') === self::OUTCOME_APPROVED;
+		if ($approved === false) {
+			return null;
+		}
+
+		return $task;
+	}//end approvedTask()
 
 	/**
 	 * One field of the task through its getter, or null when it has none.
