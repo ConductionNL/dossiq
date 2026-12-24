@@ -5,4 +5,4 @@
 - [x] 2. `MandaatMatrixController::escalateApprove` and `escalateReject` use it; both refuse an anonymous caller.
 - [x] 3. Unit tests for the service and the controller.
 - [x] 4. mandate-matrix requirement added; mandaat-matrix approval and rerouting requirements marked superseded.
-- [ ] 5. Role handover refreshes candidates of open `mandate-decision` tasks (needs an OpenRegister open-by-kind task lookup first).
+- [x] 5. Role handover refreshes candidates of open `mandate-decision` tasks (RoleHandoverListener -> RoleHandoverJob -> MandateDecisionPools; needs OpenRegister `findOpenByKind`, openregister feature/task-find-open-by-kind-cc7).
