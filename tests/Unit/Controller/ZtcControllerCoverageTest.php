@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses \OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter
  * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 class ZtcControllerCoverageTest extends TestCase {
 

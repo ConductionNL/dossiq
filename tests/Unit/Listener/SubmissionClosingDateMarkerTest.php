@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\SubmissionClosingDateMarker
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Support\CaseFieldValue
  */
 class SubmissionClosingDateMarkerTest extends TestCase {
 
