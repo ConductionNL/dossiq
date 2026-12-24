@@ -352,8 +352,7 @@ class InformationRequestService {
 	 * @return array{resumed: bool, instance: array<string, mixed>, record: array<string, mixed>|null}
 	 */
 	private function resumeOn(string $instanceId, array $arrival): array {
-		$moment = $arrival['moment'];
-		$resumed = $this->pause->resumeAfterPauze(termInstanceId: $instanceId, aanvullingDatum: $moment);
+		$resumed = $this->pause->resumeAfterPauze(termInstanceId: $instanceId, aanvullingDatum: $arrival['moment']);
 
 		$record = $this->termService->recordEvent(
 			event: [
@@ -362,7 +361,7 @@ class InformationRequestService {
 				'basis' => 'Awb 4:15',
 				'rationale' => 'Aanvulling ontvangen',
 				'daysImpact' => 0,
-				'moment' => $moment,
+				'moment' => $arrival['moment'],
 				'items' => $this->cleanItems(items: $arrival['items']),
 			]
 		);
