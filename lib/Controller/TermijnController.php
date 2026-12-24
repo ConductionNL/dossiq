@@ -284,26 +284,20 @@ class TermijnController extends Controller {
 		}
 
 		$body = $this->jsonBody();
-		$durationDays = (int)($body['duurDagen'] ?? 0);
-		$rationale = (string)($body['rationale'] ?? '');
-		$documentLink = (string)($body['documentLink'] ?? '');
-
-		try {
-			// The declared reason reaches this path too. Without it a pause
-			// registered here could never carry one, and a case suspended
-			// through the term endpoint would be the one case in the app that
-			// silently chases nobody.
-			$row = $this->pause->registerPauze(
+		// The declared reason reaches this path too. Without it a pause
+		// registered here could never carry one, and a case suspended
+		// through the term endpoint would be the one case in the app that
+		// silently chases nobody.
+		return $this->answer(
+			write: fn (): array => $this->pause->registerPauze(
 				$id,
-				$durationDays,
-				$rationale,
-				$documentLink,
+				(int)($body['duurDagen'] ?? 0),
+				(string)($body['rationale'] ?? ''),
+				(string)($body['documentLink'] ?? ''),
 				(string)($body['pauseReason'] ?? '')
-			);
-			return new JSONResponse($row);
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Pauze failed');
-		}
+			),
+			log: 'Pauze failed'
+		);
 	}//end pauze()
 
 	/**
@@ -330,12 +324,7 @@ class TermijnController extends Controller {
 			return $resumeAt;
 		}
 
-		try {
-			$row = $this->pause->resumeAfterPauze($id, $resumeAt);
-			return new JSONResponse($row);
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Hervat failed');
-		}
+		return $this->answer(write: fn (): array => $this->pause->resumeAfterPauze($id, $resumeAt), log: 'Hervat failed');
 	}//end hervat()
 
 	/**
@@ -364,11 +353,7 @@ class TermijnController extends Controller {
 		}
 
 		$body['newEinddatum'] = $newEndDate;
-		try {
-			return new JSONResponse($this->extend(id: $id, body: $body));
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Verleng failed');
-		}
+		return $this->answer(write: fn (): array => $this->extend(id: $id, body: $body), log: 'Verleng failed');
 	}//end verleng()
 
 	/**
@@ -417,12 +402,33 @@ class TermijnController extends Controller {
 			return $completedAt;
 		}
 
-		try {
-			return $this->completeTermijn(id: $id, completion: ['at' => $completedAt, 'documentLink' => $documentLink]);
-		} catch (Throwable $e) {
-			return $this->error(e: $e, log: 'Voltooi failed');
-		}
+		return $this->answer(
+			write: fn (): JSONResponse => $this->completeTermijn(id: $id, completion: ['at' => $completedAt, 'documentLink' => $documentLink]),
+			log: 'Voltooi failed'
+		);
 	}//end voltooi()
+
+	/**
+	 * Run one term write and answer its row, or the error answer when it throws.
+	 *
+	 * @param callable(): (array<string, mixed>|JSONResponse) $write The write.
+	 * @param string                                          $log   What the log line says on failure.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answer(callable $write, string $log): JSONResponse {
+		try {
+			$row = $write();
+		} catch (Throwable $e) {
+			return $this->error(e: $e, log: $log);
+		}
+
+		if ($row instanceof JSONResponse) {
+			return $row;
+		}
+
+		return new JSONResponse($row);
+	}//end answer()
 
 	/**
 	 * Mark a termijn completed and answer the updated row.
