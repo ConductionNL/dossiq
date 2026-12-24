@@ -1,0 +1,158 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"board": "conduction-Shell",
+		"note": "my-cases-page (dossiq#10350). Mijn zaken: the reader's own cases as a plain five-column list with status tabs that carry their counts, the team's workload and today's tasks beside it. Configuration over existing widgets: the `assignee: @me` lock the my-cases saved view already uses, quick filters with `showCount`, the `team-workload` card the team queue uses and the library `tasks` card."
+	},
+	"pages": [
+		{
+			"id": "MyCases",
+			"route": "/my-cases",
+			"type": "index",
+			"title": "My cases",
+			"config": {
+				"register": "dossiq",
+				"schema": "case",
+				"eyebrow": "Dossiq",
+				"headerMeta": "{total} open cases",
+				"addLabel": "New case",
+				"allowExport": true,
+				"quickFilters": [
+					{
+						"label": "Open cases",
+						"filter": {
+							"isFinalStatus": false,
+							"waitingOnApplicant": false
+						},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Waiting on the applicant",
+						"filter": {
+							"waitingOnApplicant": true,
+							"isFinalStatus": false
+						},
+						"showCount": true
+					},
+					{
+						"label": "Finished",
+						"filter": {
+							"isFinalStatus": true
+						},
+						"showCount": true
+					},
+					{
+						"label": "All",
+						"filter": {},
+						"showCount": true
+					}
+				],
+				"columns": [
+					{
+						"key": "title",
+						"label": "Case",
+						"secondary": "identifier"
+					},
+					{
+						"key": "initiatorDisplayName",
+						"label": "Requester",
+						"widget": "link",
+						"widgetProps": {
+							"routeField": "initiatorType",
+							"routeMap": {
+								"person": "ContactDetail",
+								"company": "OrganisationDetail"
+							},
+							"params": {
+								"id": "requester"
+							}
+						}
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"formatter": "statusTypeName",
+						"widget": "case-status-quick",
+						"widgetProps": {
+							"resolve": {
+								"register": "dossiq",
+								"schema": "statusType",
+								"colorField": "colour"
+							}
+						}
+					},
+					{
+						"key": "deadline",
+						"label": "Deadline",
+						"widget": "date",
+						"widgetProps": {
+							"due": {
+								"upcomingLabel": {
+									"one": "{count} day left",
+									"other": "{count} days left"
+								},
+								"soonWithin": 3
+							}
+						}
+					},
+					{
+						"key": "assignee",
+						"label": "Case handler"
+					}
+				],
+				"sidePanel": [
+					{
+						"id": "my-cases-team",
+						"type": "team-workload",
+						"title": "Team",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/work-queue/workload",
+								"responsePath": "handlers",
+								"userField": "handler",
+								"countField": "openCaseCount",
+								"overdueField": "overdueCount",
+								"unassignedPath": "unassigned"
+							},
+							"countLabel": {
+								"one": "{count} case",
+								"other": "{count} cases"
+							},
+							"overdueLabel": {
+								"one": "{count} overdue",
+								"other": "{count} overdue"
+							},
+							"unassignedLabel": "Unassigned"
+						}
+					},
+					{
+						"id": "my-cases-today",
+						"type": "tasks",
+						"title": "Today",
+						"content": {
+							"scope": "assigned",
+							"limit": 5,
+							"rowRoute": "TaskDetail",
+							"viewAllRoute": {
+								"name": "Cases",
+								"query": {
+									"_view": "board"
+								}
+							},
+							"viewAllLabel": "View the work board",
+							"emptyText": "No tasks for today. Everything that had a deadline is done; new tasks appear here."
+						}
+					}
+				],
+				"filter": {
+					"assignee": "@me",
+					"statusHiddenInLists": false,
+					"isDraft": false,
+					"isTemplate": false
+				}
+			}
+		}
+	]
+}
