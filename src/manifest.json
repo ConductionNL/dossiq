@@ -276,11 +276,16 @@
 		},
 		{
 			"id": "Queue",
-			"label": "Queue",
+			"label": "Team queue",
 			"icon": "FormatListBulleted",
 			"route": "Cases",
 			"query": { "savedView": "default:team-queue" },
-			"order": 15
+			"order": 15,
+			"count": {
+				"register": "dossiq",
+				"schema": "case",
+				"filter": { "assignedGroup": "@myGroups", "isFinalStatus": false, "isDraft": false, "isTemplate": false }
+			}
 		},
 		{
 			"id": "MyWork",
