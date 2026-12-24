@@ -537,6 +537,7 @@ timeline entry SHALL say it was not sent and why.
 - **AND** an internal timeline entry SHALL say it was not sent, with the reason
 
 #### Scenario: The duty is met when the acknowledgement went out
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic (phpunit)
 - **GIVEN** a new Woo case from the portal and portaliq installed
 - **WHEN** `AcknowledgementDispatchJob` runs
 - **THEN** `acknowledgementDuty.status` SHALL be `met` with the channel `portal-inbox`
