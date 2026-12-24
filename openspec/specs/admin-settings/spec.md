@@ -1508,6 +1508,7 @@ The admin settings page SHALL keep the open tab in the address fragment (`#<tab 
 dossiq SHALL register one admin settings panel. Its delegation SHALL hand a delegated administrator the configuration keys of the Mail tab's shared mailbox settings.
 
 #### Scenario: Delegating the mailbox
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsFormTest.php::testTheDelegatedSettingRegistration and ::testInfoXmlRegistersOneAdminPanel (phpunit)
 - GIVEN the admin settings panel
 - THEN `getAuthorizedAppConfig()` lists `email_mail_account_id` and `email_imap_folder` for dossiq
 - AND `appinfo/info.xml` registers no second `<admin>` panel

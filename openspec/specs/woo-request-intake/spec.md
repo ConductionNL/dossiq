@@ -212,6 +212,7 @@ When a Woo request starts from the resident's own dossier, `start()` SHALL check
 A case written by the system for a resident SHALL take every empty opening field from its case type (first status, handler, handling group, confidentiality, the moment it entered its first status), and SHALL be announced as created once, so every listener that answers a new case runs for it. A value the writer set SHALL be kept.
 
 #### Scenario: A Woo request filed through the portal is acknowledged
+@e2e exclude covered by tests/Unit/Disclosure/PortalFiledCaseOpensLikeAStaffCaseTest.php::testTheFiledCaseIsAnnouncedAndItsReceiptIsQueued (phpunit)
 
 - **GIVEN** the shipped Woo request case type
 - **WHEN** a resident files a Woo request through the portal
