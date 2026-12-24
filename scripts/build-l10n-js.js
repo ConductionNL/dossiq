@@ -63,6 +63,9 @@
 
 'use strict'
 
+const {
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const fs = require('fs')
 const path = require('path')
 
@@ -298,7 +301,13 @@ function main() {
 			)
 		}
 
-		const entries = browserEntries(locale, doc.translations)
+		// The library's strings ride in the app's own catalogue, so Nextcloud
+		// serves only the reader's language and nothing is bundled. The app's
+		// value wins on a shared key.
+		const entries = {
+			...libraryEntries(locale),
+			...browserEntries(locale, doc.translations),
+		}
 		const rendered = renderJs(id, entries, doc.pluralForm || DEFAULT_PLURAL_FORM)
 		const current = fs.existsSync(jsFile)
 			? fs.readFileSync(jsFile, 'utf8')
