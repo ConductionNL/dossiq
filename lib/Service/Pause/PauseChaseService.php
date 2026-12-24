@@ -457,29 +457,13 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordStep(PauseStep $step): void {
-		$this->termService->recordEvent(
-			event: [
-				'termInstanceId' => $step->instanceId,
-				'type' => $step->event,
-				'basis' => $step->basis(),
-				'rationale' => $step->sentence,
-				'daysImpact' => 0,
-				'moment' => $step->moment,
-			]
-		);
+		$this->termService->recordEvent(event: $step->termEvent());
 
 		$this->timeline->record(
 			caseId: $step->caseId,
 			kind: TimelineKinds::TERM_EVENT,
 			message: $step->sentence,
-			options: [
-				'fields' => [
-					'event' => $step->event,
-					'term' => (string)$step->reason['name'],
-					'dueAt' => (string)($step->instance['pauseDeadline'] ?? ''),
-					'termijnId' => $step->instanceId,
-				],
-			],
+			options: ['fields' => $step->timelineFields()],
 		);
 	}//end recordStep()
 
