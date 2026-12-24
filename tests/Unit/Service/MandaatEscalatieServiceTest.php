@@ -31,6 +31,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\MandaatEscalatieService
+ * @covers \OCA\Dossiq\Service\Mandate\EscalationHandover
+ * @covers \OCA\Dossiq\Service\Mandate\RoleSeat
+ * @covers \OCA\Dossiq\Service\Mandate\RegisterReader
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
