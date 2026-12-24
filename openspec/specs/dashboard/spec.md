@@ -908,12 +908,14 @@ placement (`widgetKey` with grid coordinates) SHALL NOT count as a
 definition.
 
 #### Scenario: a widget without a declaration fails the build
+@e2e exclude covered by tests/Unit/Architecture/WidgetDeclaresRolesTest.php::testEveryDashboardWidgetDeclaresRolesOrSaysWhyNot (phpunit)
 
 - **GIVEN** a new widget declared with no roles
 - **WHEN** the structural test runs
-- **THEN** it SHALL fail, naming the widget and its page
+- **THEN** it SHALL fail, naming the widget (by its id; the page is not named, amended 22 Dec 2026 to the shipped test)
 
 #### Scenario: a widget for everyone says so
+@e2e exclude covered by tests/Unit/Architecture/WidgetDeclaresRolesTest.php::testEveryDashboardWidgetDeclaresRolesOrSaysWhyNot (phpunit)
 
 - **GIVEN** a widget every reader may see
 - **WHEN** it is allowlisted with that reason
@@ -964,6 +966,7 @@ and SHALL NOT render it as an empty box.
 - **THEN** no placeholder SHALL be shown where it would have been
 
 #### Scenario: asking for it directly still refuses
+@e2e exclude covered by tests/Unit/Controller/DashboardEndpointsControllerTest.php::testEndingFirstRefusesOutsideTheAudience (phpunit)
 
 - **GIVEN** a reader holding none of a widget's roles
 - **WHEN** they call the widget's data endpoint directly

@@ -33,6 +33,7 @@ All admin settings data is stored as OpenRegister objects in the `dossiq` regist
 The system MUST register a settings page in the Nextcloud admin panel under the standard administration section, using the `AdminSettings` and `SettingsSection` classes to integrate with Nextcloud's settings framework.
 
 #### Scenario: Admin settings page is accessible
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testTheAdminPageIsRegisteredInItsOwnAdminSection (phpunit)
 - GIVEN a Nextcloud admin user
 - WHEN they navigate to Administration settings
 - THEN a "Dossiq" entry MUST appear in the admin settings navigation
@@ -40,6 +41,7 @@ The system MUST register a settings page in the Nextcloud admin panel under the 
 - AND the page MUST render the `AdminRoot.vue` component with case type management and ZGW API mapping sections
 
 #### Scenario: Regular users cannot access admin settings
+@e2e exclude covered by tests/Unit/Settings/AdminSettingsRegistrationTest.php::testNoPersonalSettingsEntryExists (phpunit)
 - GIVEN a regular (non-admin) Nextcloud user
 - WHEN they attempt to navigate to Administration > Dossiq
 - THEN the system MUST deny access
