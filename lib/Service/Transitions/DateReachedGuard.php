@@ -77,7 +77,7 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 			return new GuardResult(passed: false, failureMessage: 'Date guard missing field');
 		}
 
-		$day = $this->dates->toCalendarDateOrNull(value: (new CaseFieldValue())->of(case: $case, field: $field));
+		$day = $this->dates->toCalendarDateOrNull(value: (new CaseFieldValue())->valueOf(case: $case, field: $field));
 		if ($day === null) {
 			return new GuardResult(
 				passed: false,
