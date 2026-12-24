@@ -1,0 +1,46 @@
+{
+  "change": "case-mail-through-the-mail-account-with-rfc-8058",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10357,
+  "feature_branch": "feature/10357/case-mail-through-the-mail-account-with-rfc-8058",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.0 Prepare the upstream issue text and the Nextcloud Mail patch (RUBEN-DECISIONS answer 2): `upstream/nextcloud-mail-issue.md`, `upstream/nextcloud-mail-extra-headers.patch` (applies to nextcloud/mail main e281b3f with ",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.1 Record the upstream issue number here and in the proposal once Ruben posts it.",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "1.2 `NextcloudMailGateway::sendMessage()` passes `List-Unsubscribe` and `List-Unsubscribe-Post` through the header option Mail ships; a Mail release without it keeps the current split.",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "1.3 `TermNoticeSender` sends through `OutboundCaseMail` with kind `notice`, so `mail_transport_by_kind` decides its transport; configured to `mail-account`, a notice leaves through the account with the link in its body.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.3b Flip the default for `notice` and `service` to `mail-account` once 1.2 ships, so term notices are filed in the account's sent folder with their headers (a configuration change).",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "1.4 Case mail through the Mail account carries the RFC 8058 headers as well as the body link.",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "1.5 Live: a term notice and a case mail both land in the sent folder with both headers (live pass, decision 139).",
+      "status": "pending"
+    }
+  ]
+}
