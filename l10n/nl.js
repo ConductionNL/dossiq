@@ -1602,6 +1602,7 @@ OC.L10N.register(
         "Berichtenbox delivery record": "Bezorgregistratie van de berichtenbox",
         "Berichtenbox Message": "Berichtenbox-bericht",
         "Berichtenbox message identifier": "Berichtidentificatie in de berichtenbox",
+        "berichtenbox_adapter names the mock, so Berichtenbox messages are simulated and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.": "berichtenbox_adapter noemt de testadapter, dus Berichtenbox-berichten worden gesimuleerd en er komt niets aan bij Mijn Overheid. Maak berichtenbox_adapter leeg om via integriq te verzenden.",
         "Beroep": "Beroep",
         "Beroepen": "Beroepen",
         "Beroepstermijn": "Beroepstermijn",
