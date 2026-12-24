@@ -1,0 +1,51 @@
+{
+  "change": "ui-facing-names-are-generic",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10370,
+  "feature_branch": "feature/10370/ui-facing-names-are-generic",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1 Generic routes with alias routes for every old URL, each alias a `<method>LegacyPath()` delegate with the same",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2 Generic report keys beside the old ones (`DeadlineReportingServiceTest`).",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3 Series under both keys (`ProcessingTimeSeriesPublisherTest`).",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4 Widget, page and menu ids renamed; `RewriteRenamedLayoutIds` rewrites stored arrangements",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "5 Report settings on generic keys with a fallback read and `CarryRenamedSettingKeys`",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "6 Frontend callers, manifest URLs and the settings components renamed; `/woo-reports` redirects.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "7a One release later: drop the old report keys and the `procest-sla-*` series. 3 Dec 2026 (shipped 21 Oct, in",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "7b The deprecated alias routes (not the payment callback's). The requirement \"A renamed address keeps its old",
+      "status": "pending"
+    }
+  ]
+}
