@@ -336,9 +336,7 @@ final class ApiPathAliases {
 			}
 		}
 
-		$routes['routes'] = $plain;
-
-		return $this->withVersionedAliases(routes: $routes);
+		return $this->withVersionedAliases(routes: (['routes' => $plain] + $routes));
 	}//end expanded()
 
 	/**
