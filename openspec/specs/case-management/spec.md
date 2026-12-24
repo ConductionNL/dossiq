@@ -3891,6 +3891,7 @@ change's tasks.
 - **THEN** it SHALL read unread for the handlers who have seen it before
 
 #### Scenario: a case type names a change nobody recognises
+@e2e exclude covered by tests/Unit/Service/UnreadTriggerServiceTest.php::testTheCaseTypeEnumIsTheVocabulary and ::testAnUnknownNameWarnsInsteadOfGoingDark (phpunit)
 
 - **GIVEN** the vocabulary of changes a case type may name
 - **WHEN** a case type is saved naming a change outside it
