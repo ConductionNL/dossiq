@@ -32,8 +32,6 @@ use Override;
 /**
  * Daily: alerts the hr coordinator and the department head about employees at the complaint threshold.
  *
- * @psalm-suppress UnusedClass
- *
  * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
  */
 class EmployeeComplaintAlertJob extends TimedJob {
