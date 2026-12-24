@@ -34,6 +34,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Term\TermResolution
+ * @uses \OCA\Dossiq\Service\Term\TermAsk
+ * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
+ * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
 class ComplaintStatutoryTermTest extends TestCase {
 

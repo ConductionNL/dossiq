@@ -34,7 +34,6 @@ use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\MandaatCheckService;
-use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
@@ -64,7 +63,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 	/**
 	 * Escalation service under the endpoint.
 	 *
-	 * @var MandaatEscalatieService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseMandates|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private CaseMandates $mandates;
 
@@ -97,11 +96,11 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 			request: $this->request,
 			userSession: $this->userSession,
 			check: $this->createMock(MandaatCheckService::class),
-			escalation: $this->createMock(MandaatEscalatieService::class),
 			gebruik: $this->createMock(MandaatGebruikService::class),
 			import: $this->createMock(MandaatImportService::class),
 			settings: $this->createMock(SettingsService::class),
 			logger: $this->createMock(LoggerInterface::class),
+			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 			held: $this->mandates,
 		);
 	}//end setUp()
