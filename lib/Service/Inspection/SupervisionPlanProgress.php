@@ -109,7 +109,9 @@ final class SupervisionPlanProgress {
 	private function shown(array $scope): array {
 		$scope = (new SupervisionPlanQuarter())->narrow(...$scope);
 
-		return [$scope['period'], $this->rowsOf(categories: $scope['categories'], byCategory: $this->groupByCategory(inspections: $scope['inspections']))];
+		$byCategory = $this->groupByCategory(inspections: $scope['inspections']);
+
+		return [$scope['period'], $this->rowsOf(categories: $scope['categories'], byCategory: $byCategory)];
 	}//end shown()
 
 	/**
