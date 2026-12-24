@@ -37,6 +37,9 @@ use Psr\Log\LoggerInterface;
  * Tests for the employee complaint threshold alert.
  *
  * @covers \OCA\Dossiq\Service\Complaint\EmployeeComplaintAlert
+ * @uses   \OCA\Dossiq\Service\Complaint\EmployeeAlertAudience
+ * @uses   \OCA\Dossiq\Service\Complaint\EmployeeComplaintCounts
+ * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  *
  * @spec openspec/specs/complaint-management/spec.md#scenario-employee-complaint-threshold-alert
  */
