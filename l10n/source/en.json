@@ -1987,6 +1987,7 @@
         "Beschikking": "Decision",
         "Beschikking generated and attached as bijlage.": "Beschikking generated and attached as bijlage.",
         "Beschikking opstellen": "Compose decision",
+        "berichtenbox_adapter names the mock, so Berichtenbox messages are simulated and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.": "berichtenbox_adapter names the mock, so Berichtenbox messages are simulated and nothing reaches Mijn Overheid. Clear berichtenbox_adapter to send through integriq.",
         "beschikking_template_adapter names the mock, so every beschikking is rendered by a mock although filinq is installed. Clear beschikking_template_adapter to render through filinq.": "beschikking_template_adapter names the mock, so every beschikking is rendered by a mock although filinq is installed. Clear beschikking_template_adapter to render through filinq.",
         "Beschikkingsdatum": "Beschikkingsdatum",
         "BeschikkingTemplate identifier (Docudesk-bound)": "BeschikkingTemplate identifier (Docudesk-bound)",
