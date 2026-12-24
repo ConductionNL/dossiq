@@ -115,4 +115,47 @@ class MandateDecisionUseListenerTest extends TestCase {
 		$this->listener->handle(event: $this->event(state: 'completed', outcome: 'approved', metadata: ['dossiq' => []]));
 		$this->listener->handle(event: new Event());
 	}//end testNothingElseRecordsAUse()
+
+	/**
+	 * A use decidiq does not record is logged, and a decision without an amount records null cents.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrecordedUseWithoutAnAmountIsLogged(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Dossiq: decidiq did not record a mandate use');
+		$this->mandates->expects($this->once())->method('recordUse')
+			->with(actor: 'carol', act: 'M.3.1.3', caseId: 'case-1', amountCents: null)
+			->willReturn(false);
+
+		$listener = new MandateDecisionUseListener($this->mandates, $logger);
+		$listener->handle(event: $this->event(state: 'completed', outcome: 'approved', metadata: ['dossiq' => ['mandate' => ['act' => 'M.3.1.3']]]));
+	}//end testAnUnrecordedUseWithoutAnAmountIsLogged()
+
+	/**
+	 * A task that cannot say who completed it records no use.
+	 *
+	 * @return void
+	 */
+	public function testATaskWithoutACompleterRecordsNothing(): void {
+		$task = new class {
+			public function getState(): string {
+				return 'completed';
+			}
+
+			public function getOutcome(): string {
+				return 'approved';
+			}
+
+			public function getMetadata(): array {
+				return ['dossiq' => ['mandate' => ['act' => 'M.3.1.3']]];
+			}
+		};
+		$event = $this->createMock(TaskTerminalEvent::class);
+		$event->method('getTask')->willReturn($task);
+		$event->method('isCommitted')->willReturn(true);
+		$this->mandates->expects($this->never())->method('recordUse');
+
+		$this->listener->handle(event: $event);
+	}//end testATaskWithoutACompleterRecordsNothing()
 }//end class
