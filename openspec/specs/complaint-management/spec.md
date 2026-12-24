@@ -25,6 +25,7 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **AND** categories with significantly increased frequency (>50% increase vs. previous quarter) MUST be flagged
 
 #### Scenario: Employee complaint threshold alert
+@e2e exclude covered by tests/Unit/Service/Complaint/EmployeeComplaintCountsTest.php::testThreeComplaintsInSixMonthsRaiseASignal and tests/Unit/Service/Complaint/EmployeeComplaintAlertTest.php::testTheAudienceHearsOnceByPseudonymUntilTheCountRises (phpunit)
 - **GIVEN** 3 complaints in the last 6 months reference the same `betrokkenMedewerker`
 - **WHEN** the threshold of 3 complaints per employee per 6 months is exceeded
 - **THEN** the system MUST alert the HR coordinator and the department head
