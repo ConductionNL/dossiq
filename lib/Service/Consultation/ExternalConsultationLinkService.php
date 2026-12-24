@@ -136,18 +136,16 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 * @return array<string, mixed> The case, label, minter, deadline, capabilities, password and the consultation it serves.
 	 */
 	private function linkRequest(array $invite, array $minter): array {
-		$body = $invite['body'];
-
 		return [
 			'caseId' => $invite['caseId'],
-			'label' => $body,
+			'label' => $invite['body'],
 			'createdBy' => $minter['userId'],
 			'expiresAt' => $this->deadlineOf(consultation: $invite['consultation']),
 			'capabilities' => ['read', 'comment'],
 			'password' => $minter['password'],
 			'sharedDocuments' => [],
 			'extra' => [
-				'advisoryBody' => $body,
+				'advisoryBody' => $invite['body'],
 				'consultationId' => $invite['consultationId'],
 			],
 		];
