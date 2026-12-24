@@ -18,6 +18,7 @@ informatiecategorie and including only disclosable documents.
   and a case reference to `caseId`
 
 #### Scenario: Decision maps to the Woo-verzoeken-en-besluiten informatiecategorie
+@e2e exclude covered by tests/Unit/Service/Publication/PublicationCategoryTest.php::testEverythingElseFallsBack and ::testTheFallbackIsTheFormerDefault (phpunit)
 - **GIVEN** a WOO decision with `decisionType` "WOO-besluit"
 - **WHEN** `PublicationCategory::forDecision()` is called
 - **THEN** it MUST return category code `infocat014` with label

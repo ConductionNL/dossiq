@@ -48,6 +48,7 @@ The identificatievragen flow MUST compute a weighted match score and only link t
 
 <!-- @e2e exclude DigiD OAuth2 handshake is delivered by OpenConnector (ZGW/mTLS); not exercisable from the Dossiq UI -->
 #### Scenario: DigiD assertion resolves to a pseudonymous reference
+@e2e exclude covered by tests/Unit/Service/BurgerIdentificationServiceTest.php::testDigiDResolutionPseudonymises (phpunit)
 - **GIVEN** a DigiD-validated BSN (handshake performed by OpenConnector)
 - **WHEN** `BurgerIdentificationService::resolveFromDigiD(bsn)` is called
 - **THEN** an opaque `burger:<hash>` reference is returned (no PII stored at-rest)
@@ -97,6 +98,7 @@ A warm doorverbinding MUST capture an immutable context snapshot (bellergegevens
 
 <!-- @e2e exclude SIP/SIPS warm phone transfer + screen-pop are delivered by pipelinq telephony; the Dossiq side only records the doorverbinding + snapshot -->
 #### Scenario: Warm transfer records the Dossiq-side intent
+@e2e exclude covered by tests/Unit/Service/DoorverbindingServiceTest.php::testInitiateWarmTransferSavesAnOpenTransfer (phpunit)
 - **GIVEN** a doorverbinding quick-action
 - **WHEN** `DoorverbindingService::initiateWarmTransfer()` runs
 - **THEN** a doorverbinding record with an immutable context snapshot is created with status pending (the live SIP leg is performed by pipelinq)
