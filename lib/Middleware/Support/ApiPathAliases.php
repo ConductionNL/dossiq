@@ -321,16 +321,11 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function expanded(array $routes): array {
-		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$alias = $this->aliasOf(route: $route);
-			if ($alias !== null && $this->folding->isFolded(route: $route) === false) {
-				$aliases[serialize($alias)] = true;
-			}
-		}
+		$list    = array_values($routes['routes'] ?? []);
+		$aliases = $this->placedAliases(routes: $list);
 
 		$plain = [];
-		foreach (array_values($routes['routes'] ?? []) as $route) {
+		foreach ($list as $route) {
 			if ($this->folding->isFolded(route: $route) === true) {
 				$plain[] = $this->folding->unfolded(route: $route);
 				continue;
@@ -345,6 +340,25 @@ final class ApiPathAliases {
 
 		return $this->withVersionedAliases(routes: $routes);
 	}//end expanded()
+
+	/**
+	 * The aliases withVersionedPaths() placed as routes of their own, keyed by their serialized form.
+	 *
+	 * @param list<array<array-key,mixed>> $routes The routes, in order.
+	 *
+	 * @return array<string,bool> The aliases, as a set.
+	 */
+	private function placedAliases(array $routes): array {
+		$aliases = [];
+		foreach ($routes as $route) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias !== null && $this->folding->isFolded(route: $route) === false) {
+				$aliases[serialize($alias)] = true;
+			}
+		}
+
+		return $aliases;
+	}//end placedAliases()
 
 	/**
 	 * The position of the first route at or after a position that could match a `/api/v1/` path.
