@@ -181,41 +181,83 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>} The result.
 	 */
 	private function install(string $set): array {
-		$plan      = $this->container->get(self::CATALOGUE)->gather($set);
-		$inputType = self::INSTALL_INPUT;
-		$report    = $this->container->get(self::INSTALLER)->install(new $inputType(plan: $plan));
-
+		$report   = $this->installReport(set: $set);
 		$refusals = array_values(array_map('strval', (array) ($report['refusals'] ?? [])));
 		if ($refusals !== []) {
-			return [
-				'success'   => false,
-				'message'   => 'The example set was refused, so nothing was written: ' . implode('; ', $refusals),
-				'passwords' => [],
-				'refusals'  => $refusals,
-			];
+			return $this->refusedResult(refusals: $refusals);
 		}
 
+		$this->logger->info('[ExampleSetLoader] loaded example set "' . $set . '".', ['app' => AppIdentity::APP_ID]);
+
+		return [
+			'success'   => (($report['ok'] ?? true) !== false),
+			'message'   => $this->loadedMessage(set: $set, report: $report),
+			'passwords' => $this->passwordsOf(report: $report),
+			'refusals'  => [],
+		];
+	}//end install()
+
+	/**
+	 * Gather the set and hand it to OpenRegister's installer.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed> The installer's report.
+	 */
+	private function installReport(string $set): array {
+		$plan      = $this->container->get(self::CATALOGUE)->gather($set);
+		$inputType = self::INSTALL_INPUT;
+		return (array) $this->container->get(self::INSTALLER)->install(new $inputType(plan: $plan));
+	}//end installReport()
+
+	/**
+	 * The result when the installer refused the set: nothing was written.
+	 *
+	 * @param array<int, string> $refusals Why it was refused.
+	 *
+	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>}
+	 */
+	private function refusedResult(array $refusals): array {
+		return [
+			'success'   => false,
+			'message'   => 'The example set was refused, so nothing was written: ' . implode('; ', $refusals),
+			'passwords' => [],
+			'refusals'  => $refusals,
+		];
+	}//end refusedResult()
+
+	/**
+	 * The message after a load, pointing at the check when not everything arrived.
+	 *
+	 * @param string               $set    The set id.
+	 * @param array<string, mixed> $report The installer's report.
+	 *
+	 * @return string
+	 */
+	private function loadedMessage(string $set, array $report): string {
+		if (($report['ok'] ?? true) === false) {
+			return 'Example set "' . $set . '" loaded, but not everything arrived. '
+				. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
+		}
+
+		return 'Example set "' . $set . '" loaded.';
+	}//end loadedMessage()
+
+	/**
+	 * The passwords of the accounts the set created, by user id.
+	 *
+	 * @param array<string, mixed> $report The installer's report.
+	 *
+	 * @return array<string, string>
+	 */
+	private function passwordsOf(array $report): array {
 		$passwords = [];
 		foreach ((array) ($report['passwords'] ?? []) as $uid => $password) {
 			$passwords[(string) $uid] = (string) $password;
 		}
 
-		$this->logger->info('[ExampleSetLoader] loaded example set "' . $set . '".', ['app' => AppIdentity::APP_ID]);
-
-		$message = 'Example set "' . $set . '" loaded.';
-		if (($report['ok'] ?? true) === false) {
-			$message = 'Example set "' . $set . '" loaded, but not everything arrived. '
-				. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
-		}
-
-		return [
-			'success'   => (($report['ok'] ?? true) !== false),
-			'message'   => $message,
-			'passwords' => $passwords,
-			'refusals'  => [],
-		];
-
-	}//end install()
+		return $passwords;
+	}//end passwordsOf()
 
 	/**
 	 * The app's top-level fragments, by set id.

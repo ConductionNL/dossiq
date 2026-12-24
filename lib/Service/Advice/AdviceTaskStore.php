@@ -264,11 +264,7 @@ class AdviceTaskStore {
 	 */
 	public function followAdviceRequest(string $rowId, array $update, array $row = []): bool {
 		$status = (string)($update['status'] ?? '');
-		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
-			return false;
-		}
-
-		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
+		$taskId = $this->followedTaskId(rowId: $rowId, status: $status);
 		if ($taskId === '') {
 			return false;
 		}
@@ -278,16 +274,61 @@ class AdviceTaskStore {
 		}
 
 		if (($row['type'] ?? '') === 'extern') {
-			return $this->tasks->closeBySystem(
-				taskId: $taskId,
-				outcome: 'received',
-				reason: 'The external advice was recorded as received by the handler.'
-			);
+			return $this->closeExternalAdvice(taskId: $taskId);
 		}
 
-		// The advice text is the answer's result. The conclusion and the
-		// conditions are not sent: the engine refuses answer fields a task
-		// does not declare, and an advice task declares no form yet.
+		return $this->completeReceivedAdvice(taskId: $taskId, update: $update);
+	}//end followAdviceRequest()
+
+	/**
+	 * The keyed task an advice request's transition follows, '' when this status or store leaves the engine alone.
+	 *
+	 * @param string $rowId  The adviesAanvraag uuid.
+	 * @param string $status The status the transition wrote.
+	 *
+	 * @return string The task id, '' for none.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function followedTaskId(string $rowId, string $status): string {
+		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
+			return '';
+		}
+
+		return $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
+	}//end followedTaskId()
+
+	/**
+	 * Close an external advice's task as the system actor: its advisor has no engine party who could complete it.
+	 *
+	 * @param string $taskId The task id.
+	 *
+	 * @return boolean Whether the task was closed.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-external-advice-answered-outside-closes-its-task-req-adv-task-07
+	 */
+	private function closeExternalAdvice(string $taskId): bool {
+		return $this->tasks->closeBySystem(
+			taskId: $taskId,
+			outcome: 'received',
+			reason: 'The external advice was recorded as received by the handler.'
+		);
+	}//end closeExternalAdvice()
+
+	/**
+	 * Complete an advice task with outcome `received`, by the acting user, with the advice text as its result.
+	 *
+	 * The conclusion and the conditions are not sent: the engine refuses answer
+	 * fields a task does not declare, and an advice task declares no form yet.
+	 *
+	 * @param string               $taskId The task id.
+	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 *
+	 * @return boolean Whether the task was completed.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	private function completeReceivedAdvice(string $taskId, array $update): bool {
 		$resultText = null;
 		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
 			$resultText = $update['adviceText'];
@@ -299,7 +340,7 @@ class AdviceTaskStore {
 			resultText: $resultText,
 			actor: $this->session?->getUser()?->getUID()
 		);
-	}//end followAdviceRequest()
+	}//end completeReceivedAdvice()
 
 	/**
 	 * The follower that ends a consultation's task as its row ends (advice-onto-task 4.3).
