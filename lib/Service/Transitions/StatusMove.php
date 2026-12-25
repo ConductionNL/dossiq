@@ -94,13 +94,23 @@ final class StatusMove {
 			return $literal;
 		}
 
-		$value = $case;
-		foreach (explode('.', trim((string)($actionConfig['statusFrom'] ?? ''))) as $segment) {
-			if ($segment === '' || is_array($value) === false || array_key_exists($segment, $value) === false) {
-				return '';
-			}
+		return $this->valueAt(path: trim((string)($actionConfig['statusFrom'] ?? '')), item: $case);
+	}//end nameFor()
 
-			$value = $value[$segment];
+	/**
+	 * The trimmed scalar a dot path reads from the item, or '' when it reads nothing.
+	 *
+	 * @param string $path The dot path.
+	 * @param array  $item The item to read.
+	 *
+	 * @return string The value, or ''.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function valueAt(string $path, array $item): string {
+		$value = $item;
+		foreach (explode('.', $path) as $segment) {
+			$value = $this->child(value: $value, segment: $segment);
 		}
 
 		if (is_scalar($value) === false) {
@@ -108,7 +118,25 @@ final class StatusMove {
 		}
 
 		return trim((string)$value);
-	}//end nameFor()
+	}//end valueAt()
+
+	/**
+	 * One step down a path: the entry named by the segment, or null when there is none.
+	 *
+	 * @param mixed  $value   The value reached so far.
+	 * @param string $segment The next path segment.
+	 *
+	 * @return mixed The entry, or null (which every later step keeps).
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	private function child(mixed $value, string $segment): mixed {
+		if ($segment === '' || is_array($value) === false) {
+			return null;
+		}
+
+		return ($value[$segment] ?? null);
+	}//end child()
 
 	/**
 	 * Why this step cannot move the case at all, or null when it can try.
