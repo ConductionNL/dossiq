@@ -22,6 +22,7 @@ The organisation page's Quota card SHALL end with a line saying that another pac
 an hour, the longest a signed-in session keeps the organisation's quota.
 
 #### Scenario: DqTenant Quota
+@e2e exclude covered by tests/vitest/organisationSubscription.spec.js ('says when another package takes effect') (vitest)
 
 - **GIVEN** the Quota card of Gemeente Waterland
 - **THEN** it ends with "Een ander pakket gaat binnen een kwartier in."

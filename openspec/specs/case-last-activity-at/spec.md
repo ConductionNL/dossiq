@@ -31,5 +31,7 @@ list and its View all link SHALL sort on `lastActivityAt` ascending.
 
 #### Scenario: DqMyTeam "Vastgelopen zaken"
 
+@e2e exclude covered by tests/vitest/caseLastActivityAt.spec.js (vitest): the stalled lists sort on lastActivityAt ascending and list only cases idle over a week
+
 - **GIVEN** open cases last worked on 12, 8 and 6 days ago and others worked on today
 - **THEN** the stalled-cases list lists the three, longest idle first, with "12 dagen stil", "8 dagen stil", "6 dagen stil", as board DqNextcloudDashboard draws its three rows ("31 dagen stil", "19 dagen stil", "15 dagen stil")

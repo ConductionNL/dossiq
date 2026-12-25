@@ -5,5 +5,5 @@
 - [x] 3. Unit test over the shipped JSON.
 - [x] 3b. Statuses Refinement and Te deployen with their transitions (package 1.1.0).
 - [x] 3c. Case types Epic, Beheermelding, Partnerbesluit and ISO-registratie with their flows, and Issue fields acceptatiecriteria, schatting, tshirt (package 1.2.0, REQ-CTP-ISSUE-04).
-- [ ] 4. Install the package and set on a dev instance and check the case list.
+- [x] 4. Install the package and set on a dev instance and check the case list.
 - [ ] 5. Follow-up: Jira import through Integriq.

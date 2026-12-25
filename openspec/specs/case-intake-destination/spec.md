@@ -36,6 +36,7 @@ A draft SHALL get none of this. A case type without `portalIntake` SHALL be left
 - THEN the stored case has `wooRequest.origin: portal`, `portalParty: subject:<her uid>` and a `verzoekerNaam` property entry, and it is linked to her dossier
 
 #### Scenario: The resident's subject becomes the title
+@e2e exclude covered by tests/Unit/Service/Intake/CaseTypeIntakeTest.php::testAnAnswerFillsTheCaseFieldItIsNamedFor (phpunit)
 - GIVEN the site's Woo case type declares `portalIntake: {answersAt: intakeAnswers, fieldsFrom: {title: onderwerp}}`
 - AND the form binding files the case with the fixed title `Woo-verzoek`
 - WHEN a visitor sends `intakeAnswers: {onderwerp: "Bomenkap Parkweg"}`

@@ -6,11 +6,15 @@ The package `conduction-issues` SHALL ship one case type `conduction-issue` with
 
 #### Scenario: An issue follows the Jira-like flow
 
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testAnApprovedReviewResolvesAndAResolvedIssueClosesOrReopens (phpunit)
+
 - **GIVEN** an issue in status In review
 - **WHEN** the reviewer approves it
 - **THEN** the case SHALL move to Opgelost, and from there to Gesloten or back to In behandeling
 
 #### Scenario: A refined issue and a fix waiting for deployment
+
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testARefinedIssueAndAFixWaitingForDeployment (phpunit)
 
 - **GIVEN** an issue in Nieuw that needs working out before anyone can pick it up
 - **WHEN** a handler refines it
@@ -29,12 +33,16 @@ The package `conduction-issues` SHALL also ship the case types `conduction-epic`
 
 #### Scenario: A service request waits on the client
 
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testAServiceRequestWaitsOnTheClientAndTheClientApproves (phpunit)
+
 - GIVEN the package is installed
 - WHEN a Beheermelding moves from Te deployen with "Naar klant"
 - THEN its status is Wacht op klant
 - AND "Klant akkoord" moves it to Opgelost
 
 #### Scenario: A partner decision is recorded
+
+@e2e exclude covered by tests/Unit/Settings/ConductionIssuesPackageTest.php::testARejectedPartnerDecisionIsAfgewezenAndClosesAsGesloten (phpunit)
 
 - GIVEN a Partnerbesluit in Besluit
 - WHEN the partners reject it

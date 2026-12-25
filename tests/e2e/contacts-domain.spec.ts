@@ -360,6 +360,7 @@ test.describe('Contacts', () => {
 		})
 	})
 
+	// @e2e initiator-display::find-a-person-by-name
 	test('finds a person by name', async ({ page }) => {
 		await page.goto(
 			`/apps/${REGISTER}/contacts?displayName=${encodeURIComponent(PERSON_NAME)}`,
@@ -403,6 +404,7 @@ test.describe('Contacts', () => {
 		})
 	})
 
+	// @e2e initiator-display::the-organisations-index-is-a-child-of-contacts
 	test('lists organisations under Contacts, spending no top-level slot', async ({
 		page,
 	}) => {
@@ -647,6 +649,8 @@ test.describe('Contacts', () => {
 		).toBeVisible({ timeout: 30_000 })
 	})
 
+	// @e2e case-search-via-or-unified-search::a-search-hit-on-a-person-opens-the-contact-page
+	// @e2e case-search-via-or-unified-search::a-search-hit-on-an-organisation-opens-the-organisation-page
 	test('a search hit on a contact opens the contact page', async () => {
 		// Measured on the dev instance 2026-09-08, BEFORE this change: a
 		// unified-search hit on a seeded person already existed (OpenRegister

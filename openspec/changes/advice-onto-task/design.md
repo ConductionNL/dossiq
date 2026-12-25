@@ -139,6 +139,29 @@ stays the external path and an answer given outside completes its task as
 REQ-ADV-TASK-07). The portal path is task 4.5b, gated on integriq's
 eHerkenning IdP adapter.
 
+25 Dec 2026 (jc-8, option A made concrete, REQ-ADV-TASK-08): the eHerkenning
+gate is lifted on integriq `main`, but an eHerkenning login does not give a
+KvK subject. Portaliq's `BrokerLogin` uses the KvK-based `sub` only to find
+the account; the session and `X-Portal-Subject` carry the account's random
+`subjectRef`. So a task cannot be addressed to `party:<kvk>`. Two portaliq
+seams were compared:
+
+- `ask-partner` (REQ-PTP-002) raises portaliq's own task and stores the
+  answer on the case itself. That task carries no `kind: advice`, no
+  `legacyRef` and no dossiq `completeVia`, so the advice card and the overdue
+  marker would not see it. Rejected: a second task beside dossiq's.
+- `POST /api/accounts/for-object` (REQ-PIS-OBJ-001) finds or creates the
+  portal account for any register object plus an e-mail, and answers its
+  `subjectRef`. Chosen. `advisoryBody` is a dossiq register object (D3), so
+  it gains `portalSubject`, filled by an admin through that endpoint once per
+  advisory body. A handler needs no `portal.provision` right.
+
+The advice task then has the shape the external inspection run already uses
+(`ExternalInspectionRunService`): `assignee: party:<portalSubject>`,
+`metadata.completeVia` dossiq's portal action, completion checked against
+`PortalSubject::partyReference()`. Dossiq makes no backend call to portaliq.
+An advisory body without `portalSubject` keeps the case link.
+
 ## Decisions
 
 Taken by lane dossiq-3 on 5 Dec 2026, the most conservative option each time,
