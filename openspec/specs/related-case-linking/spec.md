@@ -57,11 +57,13 @@ Adding a relation SHALL make it visible from both cases; removing it from either
 - **THEN** its related-cases section MUST show the bezwaar with the inverse presentation of the same relation type
 
 #### Scenario: Removal is two-sided
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testRemovalIsTwoSided (phpunit)
 
 - **WHEN** the handler removes the relation from the besluit-zaak's side
 - **THEN** the entry MUST disappear from the `relatedCases` of both cases
 
 #### Scenario: Case deletion cleans up counterpart entries
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testCleanupForDeletedCaseRemovesCounterparts (phpunit)
 
 - **GIVEN** a case linked as `bijdrage` to three other cases
 - **WHEN** that case is deleted
@@ -73,11 +75,13 @@ The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs,
 
 
 #### Scenario: Self-relation rejected
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testSelfRelationRejected (phpunit)
 
 - **WHEN** a user attempts to relate a case to itself
 - **THEN** the request MUST be rejected with a validation error
 
 #### Scenario: Duplicate relation rejected
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testDuplicatePairRejectedDifferentTypeAccepted (phpunit)
 
 - **GIVEN** an existing `{caseId: X, aardRelatie: vervolg}` relation on a case
 - **WHEN** the same pair is submitted again
@@ -85,12 +89,14 @@ The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs,
 - **AND** a relation to the same case X with a *different* `aardRelatie` MUST be accepted
 
 #### Scenario: Hierarchy is not mirrored as a peer relation
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testHierarchyOverlapRejected (phpunit)
 
 - **GIVEN** case A is the parent (hoofdzaak) of case B per deelzaak-support
 - **WHEN** a user attempts to peer-link A and B
 - **THEN** the request MUST be rejected with an error referencing the existing hierarchy link
 
 #### Scenario: Linking requires read access to both cases
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testAccessDeniedWhenTargetUnreadable (phpunit)
 
 - **GIVEN** a user who can read case A but not case B under OR RBAC
 - **WHEN** they attempt to link A to B
@@ -201,6 +207,7 @@ declared from both cases SHALL be refused.
 - @e2e exclude {dossiq ships no add-relation surface: the Related cases tab is the library's read-only widget, so the guard has no browser path; asserted in tests/Unit/Service/CaseRelationServiceTest.php::testTheSameTypeDeclaredFromBothSidesIsRefused}
 
 #### Scenario: deleting a case clears the links declared towards it
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testCleanupForDeletedCaseRemovesCounterparts (phpunit)
 
 - **GIVEN** three cases each declaring a bijdrage towards case X
 - **WHEN** X is deleted
@@ -222,18 +229,21 @@ creation. When the inheritance cannot be applied the answer SHALL say so rather
 than report a sub-case that inherited nothing.
 
 #### Scenario: a sub-case starts with the parent's confidentiality and handler
+@e2e exclude covered by tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testTheChildTakesTheParentsAccessValuesAndItIsRecorded (phpunit)
 
 - **GIVEN** a confidential case with a handler
 - **WHEN** a sub-case is created under it
 - **THEN** the sub-case SHALL carry both values and the relation SHALL record that it inherited them
 
 #### Scenario: a value the sub-case already carries is its own
+@e2e exclude covered by tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAValueTheChildAlreadyCarriesIsNotOverwritten (phpunit)
 
 - **GIVEN** that parent
 - **WHEN** a sub-case is created with a confidentiality of its own
 - **THEN** the sub-case SHALL keep its own value and SHALL record no inheritance of it
 
 #### Scenario: an inheritance that could not be applied is reported
+@e2e exclude covered by tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAnUnreachableRelationServiceIsReported (phpunit)
 
 - **GIVEN** an instance where OpenRegister's relation service cannot be reached
 - **WHEN** a sub-case is created
@@ -279,6 +289,7 @@ A case SHALL hang as the subject under one case only, and a subject chain SHALL 
 either rule SHALL be refused with 409 and an error notice titled "Niet gekoppeld:" that names the cases.
 
 #### Scenario: Subject already taken
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testASubjectHangsUnderOneCaseOnly (phpunit)
 
 - **GIVEN** ZAAK-B hangs as the subject under ZAAK-C
 - **WHEN** a handler links ZAAK-B as the subject of ZAAK-A
@@ -287,6 +298,7 @@ either rule SHALL be refused with 409 and an error notice titled "Niet gekoppeld
 - **AND** nothing is written on ZAAK-A
 
 #### Scenario: Loop
+@e2e exclude covered by tests/Unit/Service/CaseRelationServiceTest.php::testASubjectChainMayNotLoop (phpunit)
 
 - **GIVEN** ZAAK-A hangs under ZAAK-C and ZAAK-C under ZAAK-B
 - **WHEN** a handler links ZAAK-B as the subject of ZAAK-A

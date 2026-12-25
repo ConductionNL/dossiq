@@ -138,6 +138,94 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 	}//end testEveryFrozenFieldIsAPropertyOfTheSchema()
 
+	/**
+	 * The freeze is a per-state guard, never a readOnly property flag: a flag
+	 * would freeze the content from creation and make a draft unwritable.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 *
+	 * @return void
+	 */
+	public function testNoContentFieldCarriesAReadOnlyFlag(): void {
+		$properties = $this->schema()['properties'];
+		$states = $this->schema()['x-openregister-lifecycle']['states'];
+		$this->assertArrayNotHasKey('draft', $states, 'a draft is not frozen');
+		foreach (DecisionMovesInterface::CONTENT_FIELDS as $field) {
+			$this->assertNotTrue($properties[$field]['readOnly'] ?? false, $field);
+		}
+	}//end testNoContentFieldCarriesAReadOnlyFlag()
+
+	/**
+	 * A draft and an approved beschikking freeze nothing, so `rationale` can still be written in either.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#a-draft-is-still-editable
+	 *
+	 * @return void
+	 */
+	public function testADraftAndAnApprovedBeschikkingFreezeNothing(): void {
+		$states = $this->schema()['x-openregister-lifecycle']['states'];
+		foreach (['draft', 'approved-mandate'] as $state) {
+			$this->assertArrayNotHasKey($state, $states, $state . ' must not be frozen');
+		}
+
+		$this->assertContains('rationale', DecisionMovesInterface::CONTENT_FIELDS);
+		$this->assertNotTrue($this->schema()['properties']['rationale']['readOnly'] ?? false);
+		$this->assertNotTrue($this->schema()['properties']['rationale']['immutable'] ?? false);
+	}//end testADraftAndAnApprovedBeschikkingFreezeNothing()
+
+	/**
+	 * The dispatch record is a process event: no frozen state refuses it and no property flag freezes it.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#a-process-event-is-still-written
+	 *
+	 * @return void
+	 */
+	public function testTheDispatchRecordIsWritableInEveryFrozenState(): void {
+		$schema = $this->schema();
+		$this->assertArrayHasKey('dispatch', $schema['properties']);
+		$this->assertNotTrue($schema['properties']['dispatch']['readOnly'] ?? false);
+		$this->assertNotTrue($schema['properties']['dispatch']['immutable'] ?? false);
+		$this->assertNotContains('dispatch', DecisionMovesInterface::WRITE_ONCE_FIELDS);
+
+		foreach ($schema['x-openregister-lifecycle']['states'] as $state => $block) {
+			foreach ($block['fields']['readOnly'] as $rule) {
+				$this->assertNotContains('dispatch', $rule['fields'], $state);
+			}
+		}
+	}//end testTheDispatchRecordIsWritableInEveryFrozenState()
+
+	/**
+	 * After signing the process records stay writable and only the decision content is frozen.
+	 *
+	 * The dispatch record, the archive record, the signing request and the status (which carries
+	 * the receipt confirmation, sent to received-confirmation) sit outside every freeze rule, and
+	 * the one move that records a receipt is a declared edge.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md#a-process-event-is-still-written
+	 *
+	 * @return void
+	 */
+	public function testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen(): void {
+		$schema = $this->schema();
+		$processFields = ['dispatch', 'archive', 'signing', 'currentStatus'];
+
+		foreach ($schema['x-openregister-lifecycle']['states'] as $state => $block) {
+			foreach ($block['fields']['readOnly'] as $rule) {
+				$this->assertSame(expected: DecisionMovesInterface::CONTENT_FIELDS, actual: $rule['fields'], message: $state);
+				foreach ($processFields as $field) {
+					$this->assertNotContains($field, $rule['fields'], $state . ' freezes ' . $field);
+				}
+			}
+		}
+
+		foreach ($processFields as $field) {
+			$this->assertArrayHasKey($field, $schema['properties']);
+			$this->assertNotTrue($schema['properties'][$field]['readOnly'] ?? false, $field);
+		}
+
+		$this->assertContains('sent>received-confirmation', self::edgesOf(self::BESCHIKKING_EDGES));
+	}//end testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen()
+
 	public function testTheWriteOnceFieldsAreImmutable(): void {
 		$properties = $this->schema()['properties'];
 		foreach (DecisionMovesInterface::WRITE_ONCE_FIELDS as $field) {

@@ -15,6 +15,7 @@ A daily-accruing amount (the Awb 4:17 penalty) is a stored OpenRegister calculat
 `penaltyPaymentCalculation` SHALL compute `currentDag`, `cumulativeAmount`, `dailyRate` and `plafondBereikt` as materialised calculations under `configuration.x-openregister-calculations`, counting whole days from `startDate` to `stoppedOn` (today while empty), accruing over `rateBands` (the Awb bands 2300/3500/4500 cents at 14 and 28 days when empty), capped at `plafondCalculated`.
 
 #### Scenario: Five days at the Awb bands
+@e2e exclude covered by tests/Unit/Settings/PenaltyPaymentCalculationSchemaTest.php::testFiveDaysAtTheAwbBandsAccrueElevenThousandFiveHundred (phpunit)
 
 - GIVEN a running penalty whose start date was five days ago, without rate bands
 - WHEN OpenRegister materialises it
@@ -25,6 +26,7 @@ A daily-accruing amount (the Awb 4:17 penalty) is a stored OpenRegister calculat
 `AccruingAmountSettler::settle()` SHALL write `stoppedOn` (keeping an earlier one) and the new status, and SHALL lock the amount OpenRegister materialised on that save into the definitive field.
 
 #### Scenario: A decision stops the penalty
+@e2e exclude covered by tests/Unit/Service/Money/AccruingAmountSettlerTest.php::testADecisionStopsThePenaltyAndLocksItsAmount (phpunit)
 
 - GIVEN a running penalty that accrued 11500
 - WHEN the decision is filed on 2026-04-03
@@ -39,18 +41,21 @@ settling an amount whose definitive amount another step locked is refused (`amou
 settling one already settled with the same status answers it unchanged. A made-up amount id answers 404.
 
 #### Scenario: Reconsidering without an objection
+@e2e exclude covered by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testReconsiderWithoutAnObjectionIsRefused (phpunit)
 
 - GIVEN a penalty a decision settled at 50000, with no objection lodged
 - WHEN `POST /api/accruing-amounts/{id}/objection/reconsider` asks for 30000
 - THEN it answers 409 `no-objection-lodged` and the penalty still reads `gestopt-wegens-decision` and 50000
 
 #### Scenario: Settling a reconsidered amount
+@e2e exclude covered by tests/Unit/Service/Money/AccruingAmountSettlerTest.php::testSettlingAReconsideredPenaltyKeepsItsDecidedAmount (phpunit)
 
 - GIVEN a penalty reconsidered after an objection to 30000 (status `completed`)
 - WHEN `POST /api/accruing-amounts/{id}/settle` is called
 - THEN it answers 409 `amount-already-locked` and `definitiveAmount` stays 30000
 
 #### Scenario: An objection against a decided amount
+@e2e exclude covered by tests/Unit/Service/Money/AmountObjectionServiceTest.php::testAnObjectionAgainstAFrozenOrDecidedAmountIsRefused (phpunit)
 
 - GIVEN a penalty reconsidered after an objection (status `completed`)
 - WHEN a new objection is posted

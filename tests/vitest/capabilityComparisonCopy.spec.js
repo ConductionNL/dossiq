@@ -10,8 +10,8 @@
  * comparisonCopy.js`, the module the docs page renders from. It is pure, so
  * this runs in node with no Docusaurus and no React.
  *
- * @spec openspec/specs/features-roadmap/spec.md#requirement-the-comparison-must-state-its-own-limits
- * @spec openspec/specs/features-roadmap/spec.md#requirement-every-user-visible-string-must-exist-in-dutch
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-the-comparison-must-state-its-own-limits
+ * @spec openspec/specs/docs-product-pages/spec.md#requirement-every-user-visible-string-must-exist-in-dutch
  */
 
 import { describe, expect, it } from 'vitest'

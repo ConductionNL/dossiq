@@ -91,6 +91,8 @@ class ConsultationTermsTest extends TestCase {
 		$this->assertSame('https://cloud.zuiddrecht.nl/l/abc', $this->terms()->responseAddress(linkUrl: 'https://cloud.zuiddrecht.nl/l/abc'));
 		$base = ['consultation_external_response_url' => 'https://loket.zuiddrecht.nl/advies/'];
 		$this->assertSame('https://loket.zuiddrecht.nl/advies/abc', $this->terms($base)->responseAddress(linkUrl: 'https://cloud.zuiddrecht.nl/l/abc'));
+		$slashless = ['consultation_external_response_url' => 'https://loket.zuiddrecht.nl/advies'];
+		$this->assertSame('https://loket.zuiddrecht.nl/advies/abc', $this->terms($slashless)->responseAddress(linkUrl: 'https://cloud.zuiddrecht.nl/l/abc'));
 		$plain = ['consultation_external_response_url' => 'http://loket.zuiddrecht.nl/advies'];
 		$this->assertSame('https://cloud.zuiddrecht.nl/l/abc', $this->terms($plain)->responseAddress(linkUrl: 'https://cloud.zuiddrecht.nl/l/abc'));
 	}//end testTheExternalResponseAddressUsesTheConfiguredBase()

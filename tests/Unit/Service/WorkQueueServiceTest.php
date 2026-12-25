@@ -261,6 +261,10 @@ class WorkQueueServiceTest extends TestCase {
 
 		self::assertSame(3, $result['daysUntilDeadline']);
 		self::assertSame('critical', $result['deadlineTier']);
+
+		// One working day further out is no longer critical.
+		$next = $this->service->scoreItem('2026-07-17', 'normal', null, new DateTimeImmutable('2026-07-13'));
+		self::assertSame('warning', $next['deadlineTier']);
 	}//end testCriticalTierAtThreeBusinessDaysBoundary()
 
 	/**
@@ -553,6 +557,7 @@ class WorkQueueServiceTest extends TestCase {
 		$items = $this->service->computeQueue('jan', new DateTimeImmutable('2026-07-13'));
 
 		self::assertSame('2026-07-20', $items[0]['deadline'], 'A completed term is not open; the paused one decides.');
+		self::assertSame(5, $items[0]['daysUntilDeadline'], 'The days until the deadline are counted to the paused term, not to the case field.');
 	}//end testComputeQueueReadsAPausedTerm()
 
 	/**
@@ -837,7 +842,7 @@ class WorkQueueServiceTest extends TestCase {
 	/**
 	 * DASH-013a/013b: each handler's overdue part, and the open cases nobody holds apart.
 	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 * @spec openspec/specs/dashboard/spec.md#req-dash-013-workload-distribution-v1
 	 *
 	 * @return void
 	 */

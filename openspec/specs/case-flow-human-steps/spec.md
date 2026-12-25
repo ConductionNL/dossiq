@@ -66,6 +66,7 @@ When decidiq is unavailable the request SHALL fail closed — the run does not p
 - **AND** the run suspends
 
 #### Scenario: The concluded decision resumes the waiting run
+@e2e exclude covered by tests/Unit/Listener/DecisionConcludedListenerTest.php::testAConcludedDecisionResumesTheRunThatAskedForIt (phpunit)
 - **WHEN** decidiq concludes the decision the run is waiting for
 - **THEN** the run resumes at the step that asked
 - **AND** the outcome is available to the steps after it, so the flow can route on it
@@ -116,6 +117,7 @@ scope inside the dispatcher's.
 `lib/Service/FlowRunAsScope.php` SHALL stay deleted.
 
 #### Scenario: No flow file wraps runAs manually
+@e2e exclude covered by tests/Unit/Flow/FlowStorageRunsAsTheRunsIdentityTest.php::testNoFlowFileWrapsRunAsManually + ::testTheLocalRunAsScopeStaysDeleted (phpunit)
 
 - **GIVEN** the flow-facing directories (lib/Flow, lib/Service/Transitions, lib/Service/Actions)
 - **WHEN** the structural sweep runs
@@ -158,18 +160,21 @@ The system SHALL NOT create a second task on a re-entry, and SHALL NOT restamp
 when the task was asked.
 
 #### Scenario: A heartbeat delivers a completion whose signal was refused
+@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testAHeartbeatDeliversACompletionWhoseSignalWasRefused (phpunit)
 
 - **GIVEN** a run suspended on an ask, whose task's completion signal the engine's assignee guard refused
 - **WHEN** the heartbeat wakes the run and no signal is in hand
 - **THEN** the node re-reads the task, finds it completed, and the run advances with the answer on its items
 
 #### Scenario: A heartbeat with the task still open parks again on the same task
+@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testAHeartbeatWithTheTasksStillOpenParksAgainOnTheSameTasks (phpunit)
 
 - **GIVEN** a run suspended on an ask whose task is still open
 - **WHEN** the heartbeat wakes the run
 - **THEN** the run suspends again on the same task, no second task is created, and the asked-at time is unchanged
 
 #### Scenario: Only the node whose task was answered advances
+@e2e exclude covered by tests/Unit/Flow/AskPersonHeartbeatRecoveryTest.php::testOnlyTheNodeWhoseTaskWasAnsweredAdvances (phpunit)
 
 - **GIVEN** a run parked on two asks and only the first task completed
 - **WHEN** the heartbeat wakes the run
@@ -199,6 +204,7 @@ holds ONE signal slot, so a flow with two asks would otherwise have the second
 read the answer given to the first.
 
 #### Scenario: A signal cannot answer for an open task
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
 
 - **GIVEN** a run suspended on an ask whose task is still open
 - **WHEN** a signal carrying a decision reaches the run
@@ -262,12 +268,14 @@ This is NOT a second delivery mechanism. `DecisionConcludedEvent` remains how a
 conclusion arrives; this is what a consumer consults when it did not.
 
 #### Scenario: The read seam is not installed
+@e2e exclude covered by tests/Unit/Service/ContractDecisionDelegationServiceCoverageTest.php::testAReadWithoutTheReadSeamIsUnreadable (phpunit)
 
 - **GIVEN** an instance where decidiq's `DecisionStateRequestedEvent` class does not exist
 - **WHEN** the delegation service is asked for a decision's state
 - **THEN** it reports the state as unreadable, and never as a missing or refused decision
 
 #### Scenario: A read naming no identity is not dispatched
+@e2e exclude covered by tests/Unit/Service/ContractDecisionDelegationReadTest.php::testAReadWithNoActorIsNotEvenDispatched (phpunit)
 
 - **GIVEN** a caller with no acting uid to name
 - **WHEN** it asks the delegation service for a decision's state
@@ -304,6 +312,7 @@ The system SHALL NOT raise a second decision on a re-entry, and SHALL NOT
 restamp when the decision was asked.
 
 #### Scenario: A heartbeat delivers a conclusion whose announcement never arrived
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAHeartbeatDeliversAnAnswerWhoseSignalNeverArrived (phpunit)
 
 - **GIVEN** a run suspended on a decision that decidiq has since concluded, whose conclusion never reached the run
 - **WHEN** the heartbeat wakes the run and no signal is in hand
@@ -316,6 +325,7 @@ restamp when the decision was asked.
 - **THEN** the run suspends again on the same ref, no second decision is raised, and the asked-at time is unchanged
 
 #### Scenario: A withdrawn decision fails the step
+@e2e exclude covered by tests/Unit/Flow/AskPersonExchangeTest.php::testAWithdrawnTaskFailsTheStep (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq reports as withdrawn
 - **WHEN** the run next re-enters the step
@@ -345,6 +355,7 @@ holds ONE signal slot, so a flow with two decisions would otherwise have the
 second read the answer given to the first.
 
 #### Scenario: A signal cannot answer for an open decision
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testASignalCannotAnswerForATaskThatIsStillOpen (phpunit)
 
 - **GIVEN** a run suspended on a decision decidiq has not concluded
 - **WHEN** a signal carrying a decision reaches the run

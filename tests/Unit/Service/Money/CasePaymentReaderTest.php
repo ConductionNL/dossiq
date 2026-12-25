@@ -242,6 +242,28 @@ class CasePaymentReaderTest extends TestCase {
 	}//end testTheReportedStateIsWhatTheCaseCarries()
 
 	/**
+	 * A fee shillinq could not price is reported as indeterminate. That is not a
+	 * fee that is owed: the case reads stale, never outstanding.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
+	 */
+	public function testAFeeShillinqCouldNotPriceIsStaleNotOutstanding(): void {
+		$this->leaf->answer = [
+			'items' => [
+				['id' => 'r1', 'amount' => null, 'reported' => ['state' => 'indeterminate'], 'settlements' => []],
+			],
+			'total' => 1,
+		];
+
+		$projection = $this->reader(installed: true, leaf: $this->leaf)->stateOf(caseId: 'case-1');
+
+		$this->assertSame(CasePaymentState::STALE, $projection['paymentState']);
+		$this->assertNotSame(CasePaymentState::OUTSTANDING, $projection['paymentState']);
+	}//end testAFeeShillinqCouldNotPriceIsStaleNotOutstanding()
+
+	/**
 	 * shillinq's leaf is asked with an OpenRegister ObjectRef naming the case,
 	 * the signature `PaymentRequestLeafProvider::list()` has. Three loose
 	 * strings made every read throw a TypeError, which read as stale.

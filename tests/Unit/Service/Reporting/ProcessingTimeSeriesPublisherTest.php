@@ -52,7 +52,7 @@ class ProcessingTimeSeriesPublisherTest extends TestCase {
 	 *
 	 * @return ProcessingTimeSeriesPublisher
 	 */
-	private function publisher(?object $service, ?LoggerInterface $logger = null): ProcessingTimeSeriesPublisher {
+	private function publisher(?object $service, ?LoggerInterface $logger = null, ?IL10N $translator = null): ProcessingTimeSeriesPublisher {
 		$container = $this->createMock(ContainerInterface::class);
 		if ($service === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no such service'));
@@ -62,6 +62,9 @@ class ProcessingTimeSeriesPublisherTest extends TestCase {
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+		if ($translator !== null) {
+			$l10n = $translator;
+		}
 
 		return new ProcessingTimeSeriesPublisher(
 			container: $container,
@@ -104,6 +107,32 @@ class ProcessingTimeSeriesPublisherTest extends TestCase {
 		self::assertSame([['name' => 'SLA Compliance %', 'data' => [null, 50]]], $series[2]['datasets']);
 		self::assertSame(['W23 2026'], $series[3]['labels']);
 	}//end testSeriesShapes()
+
+	/**
+	 * A Dutch reader's trend series is built and names its line with a percent sign.
+	 *
+	 * The text is formatted after it is translated, so a bare percent sign in the
+	 * catalogue throws and the report answers "Report generation failed".
+	 *
+	 * @spec openspec/specs/translated-percent-sign/spec.md#scenario-dqleadtime-monthly-sla-trend
+	 *
+	 * @return void
+	 */
+	public function testTheDutchTrendSeriesFormatsItsPercentSign(): void {
+		$raw = file_get_contents(dirname(__DIR__, 4) . '/l10n/source/nl.json');
+		self::assertIsString($raw);
+		$dutch = json_decode($raw, true, 512, JSON_THROW_ON_ERROR)['translations'];
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters = []): string => vsprintf(($dutch[$text] ?? $text), $parameters)
+		);
+
+		$series = $this->publisher(service: null, translator: $l10n)->seriesOf(report: $this->report());
+
+		self::assertSame('dossiq-sla-monthly-trend', $series[2]['seriesKey']);
+		self::assertSame([['name' => 'SLA-naleving %', 'data' => [null, 50]]], $series[2]['datasets']);
+	}//end testTheDutchTrendSeriesFormatsItsPercentSign()
 
 	/**
 	 * Every field of every series, and a report holding only some blocks.

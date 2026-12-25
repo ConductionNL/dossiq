@@ -40,6 +40,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/` MUST b
 `GET /index.php/apps/dossiq/api/v1/openapi.json` MUST return the OpenAPI document without authentication, with `Access-Control-Allow-Origin: *` and with `info.version` set to the installed app version (/core/publish-openapi). When the document is not installed it MUST answer 404.
 
 #### Scenario: Anyone can read the API description
+@e2e exclude covered by tests/Unit/Controller/OpenApiControllerTest.php::testServesTheShippedDocument and tests/Unit/Controller/OpenApiControllerTest.php::testTheDescriptionIsAPublicPage (phpunit)
 
 
 - GIVEN a client that is not logged in
@@ -61,6 +62,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 - AND the response MUST carry `Link: </index.php/apps/dossiq/api/v1/settings>; rel="successor-version"`
 
 #### Scenario: The versioned path answers the same request
+@e2e exclude covered by tests/Unit/Middleware/Support/ApiPathAliasesTest.php::testEveryDeprecatedRouteHasAReachableTwin and tests/Unit/Middleware/ApiContractMiddlewareTest.php::testVersionedPathIsNotDeprecated (phpunit)
 
 
 - GIVEN a route `/api/settings`

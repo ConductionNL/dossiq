@@ -37,11 +37,13 @@ The system SHALL expose six `@NoAdminRequired` JSON endpoints on `AiController` 
 The system SHALL expose `recordAction` (record what the user did with a given AI suggestion: accepted / rejected / overridden / etc.) and `auditIndex` (list AI audit entries filterable by `caseId`, `type`, `limit`, `offset`) endpoints — these underpin Algoritmeregister-style traceability for every AI suggestion.
 
 #### Scenario: recordAction required fields
+@e2e exclude covered by tests/Unit/Controller/AiControllerContractTest.php::testRecordActionRejectsEachMissingRequiredField (phpunit)
 
 - WHEN `recordAction` is called without `caseId`, `type`, or `userAction`
 - THEN the controller SHALL return HTTP 400 `{error: 'caseId, type, and userAction are required'}`
 
 #### Scenario: recordAction payload
+@e2e exclude covered by tests/Unit/Controller/AiControllerContractTest.php::testRecordActionWritesTheOversightEntryInDeclaredOrder (phpunit)
 
 - WHEN `recordAction` is called with all required fields plus optional `suggestion`, `actualValue`, `reason`
 - THEN the controller SHALL forward all six to `AiService::recordUserAction(caseId, type, userAction, suggestion, actualValue, reason, userId)`
@@ -60,11 +62,13 @@ The system SHALL expose `recordAction` (record what the user did with a given AI
 The system SHALL gate every AI call behind a global `ai_enabled` IAppConfig flag and a per-feature `ai_feature_<name>` flag, where `<name>` is one of `classification`, `extraction`, `qa`, `summary`, `routing`, `decision_support`. Both flags hold the string `'1'` for enabled.
 
 #### Scenario: Global off short-circuits everything
+@e2e exclude covered by tests/Unit/Service/AiServiceFailureAndDpiaGateTest.php::testGlobalOffTurnsEveryFeatureOff (phpunit)
 
 - WHEN `isEnabled()` returns `false`
 - THEN `isFeatureEnabled(<any>)` SHALL also return `false` without inspecting the per-feature flag
 
 #### Scenario: Per-feature toggle
+@e2e exclude covered by tests/Unit/Service/AiServiceFailureAndDpiaGateTest.php::testAFeatureFlagNotSetToOneReadsOff (phpunit)
 
 - WHEN `isEnabled()` returns `true` but `ai_feature_<name>` is not `'1'`
 - THEN `isFeatureEnabled(<name>)` SHALL return `false`
@@ -78,6 +82,7 @@ The system SHALL gate every AI call behind a global `ai_enabled` IAppConfig flag
 The system SHALL strip four Dutch PII patterns from any content sent to an AI model: BSN (9-digit number), IBAN (NL/EU layout), Dutch phone numbers (`0xxxxxxxxx` or `+31xxxxxxxxx`), and postcode (`9999 AA`).
 
 #### Scenario: PII pattern set
+@e2e exclude covered by tests/Unit/Service/Ai/AiPiiRedactorTest.php::testAPromptIsStrippedToTypedPlaceholders + tests/Unit/Service/AiServicePromptScrubbingTest.php::testEveryOperationScrubsThePromptItSends (phpunit)
 
 - WHEN content is prepared for the AI model
 - THEN every match of the four regexes in `PII_PATTERNS` SHALL be replaced with a redacted placeholder before transmission
@@ -97,11 +102,13 @@ The system SHALL expose `getSettings`, `updateSettings`, and `healthCheck` JSON 
 - THEN the controller SHALL return `AiService::getAiSettings()` verbatim
 
 #### Scenario: updateSettings
+@e2e exclude covered by tests/Unit/Controller/AiSettingsControllerCoverageTest.php::testUpdateSavesTheRequestParams (phpunit)
 
 - WHEN `updateSettings` is called with a request body
 - THEN the controller SHALL pass `$this->request->getParams()` to `SettingsService::updateSettings($data)` and return its result
 
 #### Scenario: healthCheck
+@e2e exclude covered by tests/Unit/Controller/AiSettingsControllerCoverageTest.php::testHealthCheckAnswersTheReport (phpunit)
 
 - WHEN `healthCheck` is called
 - THEN the controller SHALL return `AiService::testHealth()` verbatim — this is the operator-facing probe for the n8n MCP backend

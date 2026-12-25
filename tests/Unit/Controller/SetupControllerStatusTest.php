@@ -333,6 +333,25 @@ class SetupControllerStatusTest extends TestCase {
 	}//end testTheDwangsomSecretIsNotAWizardStep()
 
 	/**
+	 * The status names exactly the wizard's steps, and no procedure setting.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheStatusNamesTheWizardsSteps(): void {
+		$config = $this->provisioned() + ['payout_schema' => 'dwangsomUitbetaling'];
+		$data = $this->controller($config)->status()->getData();
+
+		$this->assertEqualsCanonicalizing(
+			['welcome', 'demo-data', 'organisation-details', 'house-style', 'case-types', 'done'],
+			array_keys($data['steps'])
+		);
+		$this->assertCount(6, $data['steps']);
+
+	}//end testTheStatusNamesTheWizardsSteps()
+
+	/**
 	 * The go-live flag still reports a missing secret while the payout
 	 * integration is configured, and a configured one once it is set.
 	 *
@@ -667,6 +686,29 @@ class SetupControllerStatusTest extends TestCase {
 		$this->assertStringContainsString('Pick a dataset', $response->getData()['message']);
 
 	}//end testLoadingWithoutAChoiceRefusesRatherThanGuessing()
+
+	/**
+	 * A load posted without a body loads the dataset stored through the config call.
+	 *
+	 * Against testLoadingWithoutAChoiceRefusesRatherThanGuessing, the stored pick is the only difference.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#a-call-without-a-body-keeps-working
+	 *
+	 * @return void
+	 */
+	public function testALoadWithoutABodyLoadsTheStoredDataset(): void {
+		$built = $this->build(
+			config: $this->provisioned() + ['demo_dataset' => 'demo'],
+			demoResult: ['objects' => 6, 'requested' => 6, 'refused' => 0, 'unchanged' => 0, 'registers' => 0, 'schemas' => 0]
+		);
+
+		$data = $built['controller']->runAction(actionId: 'load-demo-data')->getData();
+
+		$this->assertTrue($data['success']);
+		$this->assertSame(6, $data['detail']['objects']);
+		$this->assertSame('installed', $built['written']['demo_data_decided'] ?? null);
+
+	}//end testALoadWithoutABodyLoadsTheStoredDataset()
 
 	/**
 	 * A dataset nobody ships is refused rather than stored.

@@ -239,6 +239,7 @@ The `vth` package SHALL carry four published flows: "Aanvraag omgevingsvergunnin
 - **THEN** the page SHALL show the flows "Handhavingstraject" and "Spoedig herstel (Awb 5:31)"
 
 #### Scenario: A flow names a status of another case type
+@e2e exclude covered by tests/Unit/Settings/PackageFlowStatusReferencesTest.php::testEveryFlowStatusBelongsToTheFlowsCaseType (phpunit)
 
 - **GIVEN** a package flow whose step names a status of another case type
 - **WHEN** the unit suite runs
@@ -264,6 +265,7 @@ The `vth` package SHALL carry six draft flows: "Omgevingsvergunning Bouwactivite
 - **THEN** the answer SHALL be "Handhavingstraject"
 
 #### Scenario: A package flow has lifecycle fields that disagree
+@e2e exclude covered by tests/Unit/Settings/PackageDraftFlowsTest.php::testTheLifecycleFieldsOfAFlowAgree (phpunit)
 
 - **GIVEN** a package flow with `lifecycleStatus` `draft` and `isActive` true
 - **WHEN** the unit suite runs

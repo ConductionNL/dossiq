@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * An order to place or release a legal hold (ADR-011 Rule 2).
  *
- * @spec openspec/specs/archival-destruction-workflow/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class HoldOrder {
 	/**
@@ -34,7 +34,7 @@ final class HoldOrder {
 	 * @param string      $reason   Why the hold is placed or released.
 	 * @param string|null $ownerKey The matter placing or releasing its own hold; null for a manual hold, or to release every hold.
 	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		public readonly string $reason,

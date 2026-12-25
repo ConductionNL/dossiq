@@ -45,6 +45,7 @@ enforced server-side.
 - **AND** it lists only substitutions where that user is the absentee
 
 #### Scenario: The standalone substitution page is gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredPagesStayGoneTest.php::testTheStandaloneSubstitutionPageIsGone (phpunit)
 
 - **GIVEN** the manifest
 - **THEN** no `/substitution` page and no substitution menu entry exist

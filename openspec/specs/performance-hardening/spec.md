@@ -19,6 +19,7 @@ The system MUST NOT load the entire substitution register in one unbounded query
 substitution list.
 
 #### Scenario: Substitution index is bounded
+@e2e exclude covered by tests/Unit/Controller/SubstitutionControllerLimitTest.php::testAllSubstitutionsAppliesLimit (phpunit)
 
 - **GIVEN** the substitution schema register
 - **WHEN** `SubstitutionController::index()` asks `SubstitutionAccessGuard::listVisibleTo()` for the
@@ -32,6 +33,7 @@ The webpack production build MUST NOT emit a full-fidelity `'source-map'` devtoo
 exposes original, unminified source alongside the deployed bundle.
 
 #### Scenario: Production devtool is not full source-map
+@e2e exclude a build setting with no screen; covered by tests/vitest/performanceHardeningBoot.spec.js::resolves a devtool that publishes no original source (vitest)
 
 - **GIVEN** `webpack.config.js` builds with `isDev === false`
 - **WHEN** the `devtool` option is resolved

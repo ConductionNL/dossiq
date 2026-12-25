@@ -229,6 +229,10 @@ class FormsIntakeServiceTest extends TestCase {
 		$this->assertCount(1, $this->writes);
 		$this->assertSame('case', $this->writes[0]['schema']);
 		$this->assertSame('type-verhuizing', $this->writes[0]['object']['caseType']);
+		$this->assertSame('status-received', $this->writes[0]['object']['status']);
+		$this->assertSame(FormsIntakeService::CHANNEL, $this->writes[0]['object']['intakeChannel']);
+		$this->assertSame('forms', $this->writes[0]['object']['intakeChannel']);
+		$this->assertArrayNotHasKey('startDate', $this->writes[0]['object'], 'the service writes no startDate of its own');
 	}//end testABoundFormOpensACaseOfThatType()
 
 	/**

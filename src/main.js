@@ -54,6 +54,7 @@ import {
 	persistOverrides,
 } from './services/persistedOverrides.js'
 import { installRelatedLabelPrime } from './services/relatedLabelPrime.js'
+import { installListSharing } from './services/sharedListRows.js'
 import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
@@ -81,9 +82,10 @@ import {
 	translateFieldOverrideLabels,
 	translateLensLabels,
 } from './utils/translateLensLabels.js'
-
 // Must stay first: sets __webpack_public_path__ before any dynamic import()
 // (map/Leaflet, manifest validator) triggers lazy-chunk loading.
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
+
 import './publicPath.js'
 // Library CSS is not imported here: the build copies it to css/nextcloud-vue.css
 // and each page that loads the -shared-nc-vue chunk links it, so the browser
@@ -115,8 +117,12 @@ registerIcons(appIcons)
 // way doriath and hermiq do, before the first page renders.
 registerBuiltinDashboardWidgets()
 
+// With the app id, a library that reads its strings from dossiq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount below waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'dossiq' })
 } catch (e) {
 	// Non-fatal, lib translations fall back to English source.
 	logger.warn('registerTranslations failed; falling back to English', { error: e })
@@ -398,13 +404,10 @@ router.beforeEach(permissionGuard)
 // A list narrowed to one case type (a "My case types" entry, `?caseType=`) is
 // named after that case type. Those entries come with the backend delta, which
 // lands after the first route, so the title follows the resolved menu.
-const retitlePage = installPageTitles(
-	router,
-	builtManifest,
-	(label) => t('dossiq', label),
-	document,
-	() => editedManifest.value?.menu,
-)
+const retitlePage = installPageTitles(router, builtManifest, {
+	translate: (label) => t('dossiq', label),
+	currentMenu: () => editedManifest.value?.menu,
+})
 watch(() => editedManifest.value?.menu, retitlePage)
 
 // The case page subscribes to the case it is showing (gap register row 2.20).
@@ -416,6 +419,11 @@ watch(() => editedManifest.value?.menu, retitlePage)
 installCaseLiveUpdates(router, () => useObjectStore())
 // The files browser's actions load when a files browser is on the page. See `services/filesSurfaces.js`.
 installFilesSurfaces()
+// The case type labels share their read with the Cases folder pane. See `services/sharedListRows.js`.
+installListSharing({
+	folderRowsInFlight: ncVue.folderRowsInFlight,
+	shareFolderRows: ncVue.shareFolderRows,
+})
 // The case list's type and status labels load beside the list. See `services/relatedLabelPrime.js`.
 installRelatedLabelPrime(router, storesReady)
 // The team the team queue opens on (@myTeam). Read through the namespace so
@@ -496,7 +504,7 @@ app.provide('cnAppConfig', appConfig)
 
 app.use(pinia)
 app.use(router)
-app.mount('#content')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#content'))
 
 // Register the mobiel-inspectie-offline Service Worker (PWA offline shell).
 // Fire-and-forget: registration failure must never block app boot, and the

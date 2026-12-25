@@ -20,6 +20,7 @@ verified by measuring object counts on both sides (source register counts vs
 Decision + VotingRound), not by trusting the import command's own report.
 
 #### Scenario: Removal blocked while unmigrated objects exist
+@e2e exclude covered by tests/Unit/Repair/RetireOriRegisterTest.php::testARegisterWithObjectsIsKept (phpunit)
 
 - GIVEN an upgraded dossiq whose `ori` register still contains objects without matching `ori:*` import tags in decidesk
 - WHEN the `RetireOriRegister` repair step runs during `occ upgrade`
@@ -32,6 +33,7 @@ Decision + VotingRound), not by trusting the import command's own report.
 - THEN it first writes a timestamped JSON export of the register (schemas + objects) to the app data directory, then deletes the register and its six schemas
 
 #### Scenario: Repair step is idempotent and fail-safe
+@e2e exclude covered by tests/Unit/Repair/RetireOriRegisterTest.php::testAnAbsentRegisterIsANoOp and tests/Unit/Repair/RetireOriRegisterFailuresTest.php::testAFailingLookupLeavesTheRegisterAlone (phpunit)
 
 - GIVEN OpenRegister is unavailable, or the `ori` register was already retired
 - WHEN the repair step runs
@@ -52,12 +54,14 @@ the check MUST count the files searched, since "no matches" over zero files is
 indistinguishable from a pass.
 
 #### Scenario: Fresh install has no ORI register
+@e2e exclude covered by tests/Unit/Repair/RetireOriRegisterTest.php::testAnAbsentRegisterIsANoOp (phpunit)
 
 - GIVEN a clean Nextcloud with OpenRegister and the new dossiq version
 - WHEN dossiq is installed and its repair steps run
 - THEN no OpenRegister register with slug `ori` exists and no ORI schemas were created
 
 #### Scenario: No dangling ORI code references
+@e2e exclude covered by tests/Unit/Architecture/NoDanglingOriReferenceTest.php::testOnlyTheRetireStepNamesTheOriRegister (phpunit)
 
 - GIVEN the change is fully applied
 - WHEN the repo-wide grep gate from design.md runs over `lib/`, `src/` and `appinfo/` (file count > 0)
@@ -75,6 +79,7 @@ change; dossiq MUST NOT proxy or redirect (the app may be installed without
 decidesk, and a half-alive feed is worse than a documented move).
 
 #### Scenario: dossiq feed routes are gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheOriFeedRoutesAreGone (phpunit)
 
 - GIVEN the new dossiq version
 - WHEN an anonymous client requests `/apps/dossiq/feed/ori/vergaderingen.rss`

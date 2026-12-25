@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ZgwAuditTrail answer tests.
+ * ZgwTrailReader answer tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Zgw
@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
-use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The list and entry answers name the audited object by the URL the request was made on.
  *
- * @covers \OCA\Dossiq\Service\Zgw\ZgwAuditTrail
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwTrailReader
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwAuditedResource
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  */
@@ -59,9 +59,9 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 	/**
 	 * A trail over a store holding one log entry for z-1.
 	 *
-	 * @return ZgwAuditTrail The trail.
+	 * @return ZgwTrailReader The trail.
 	 */
-	private function trail(): ZgwAuditTrail {
+	private function trail(): ZgwTrailReader {
 		$store = new class {
 			/**
 			 * The logs of an object.
@@ -75,7 +75,7 @@ class ZgwAuditTrailCoverageTest extends TestCase {
 			}
 		};
 
-		return new ZgwAuditTrail(objectService: $store, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ZgwTrailReader(objectService: $store, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end trail()
 
 	/**

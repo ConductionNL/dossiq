@@ -105,7 +105,7 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function acts(string $caseId): JSONResponse {
-		$user = $this->calls->reader(caseId: $caseId);
+		$user = $this->guardReader(caseId: $caseId);
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
@@ -132,7 +132,7 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function archiveReadiness(string $caseId): JSONResponse {
-		$user = $this->calls->reader(caseId: $caseId);
+		$user = $this->guardReader(caseId: $caseId);
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
@@ -336,4 +336,17 @@ class CaseActsController extends Controller {
 
 		return $response;
 	}//end deprecatedBy()
+
+	/**
+	 * The caller when they may read the case, otherwise the refusal.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return \OCP\IUser|JSONResponse The caller, or the refusal response.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function guardReader(string $caseId): \OCP\IUser|JSONResponse {
+		return $this->calls->reader(caseId: $caseId);
+	}//end guardReader()
 }//end class

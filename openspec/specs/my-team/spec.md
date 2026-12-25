@@ -13,6 +13,7 @@ the first by role name among equally deep ones. It SHALL answer `{ groupId: null
 group of the user, and SHALL never answer another group of the user instead. It SHALL take no user or object id.
 
 #### Scenario: Pieter
+@e2e exclude covered by tests/Unit/Service/Team/PrimaryTeamServiceTest.php::testTheTeamIsTheDeepestRoleThatBindsAGroupOfTheUser (phpunit)
 
 - **GIVEN** Pieter in `zuiddrecht-medewerkers` (Gemeente Zuiddrecht) and `zuiddrecht-woo-en-informatie` (Informatie en
   Woo, under Bedrijfsvoering)
@@ -24,6 +25,7 @@ The team queue view SHALL filter on `assignedGroup: @myTeam`, which dossiq resol
 filter SHALL show as a removable chip naming the team, and SHALL be absent for a reader in no team.
 
 #### Scenario: DqTeamQueue
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtWooTeamQueueTest.php::testTheWooTeamHasThreeUnassignedRequests and tests/vitest/myTeamQueue.spec.js::filters on the reader's team and tests/vitest/myTeamQueue.spec.js::names every team in the count line (phpunit, vitest)
 
 - **GIVEN** Pieter in Woo en informatie
 - **WHEN** he opens Wachtrij
@@ -36,6 +38,7 @@ the role's own group and the group of every role whose parent chain reaches it. 
 own group only. The team's name SHALL stay the role's own name.
 
 #### Scenario: a team that includes its sub-teams
+@e2e exclude covered by tests/Unit/Service/Team/PrimaryTeamServiceTest.php::testATeamMayIncludeItsSubTeamsInItsQueue and tests/Unit/Controller/MyTeamControllerTest.php::testATeamWithSubTeamsAnswersTheirGroups (phpunit)
 - GIVEN role "Team registratie" (group kvk-registratie, `queueIncludesSubTeams` true) with roles UBO-register and
   Deponeringen below it
 - WHEN a member of kvk-registratie reads `GET /api/me/team`
@@ -43,16 +46,19 @@ own group only. The team's name SHALL stay the role's own name.
   kvk-deponeringen
 
 #### Scenario: a member of a sub-team
+@e2e exclude covered by tests/Unit/Settings/KvkTeamQueueTest.php::testASubTeamMemberKeepsTheSubTeam (phpunit)
 - GIVEN the same roles
 - WHEN a member of kvk-ubo-register (only) reads `GET /api/me/team`
 - THEN `groupIds` is kvk-ubo-register only
 
 #### Scenario: no flag
+@e2e exclude covered by tests/Unit/Service/Team/PrimaryTeamServiceTest.php::testATeamMayIncludeItsSubTeamsInItsQueue (phpunit)
 - GIVEN a role tree without `queueIncludesSubTeams`
 - WHEN any member reads `GET /api/me/team`
 - THEN the answer is the same as before this change
 
 #### Scenario: the kvk team queue
+@e2e exclude covered by tests/Unit/Settings/KvkTeamQueueTest.php::testTeamRegistratieQueueHoldsAllFortyTwoOpenCases (phpunit)
 - GIVEN the `kvk` example set is installed
 - WHEN sanne.verhoeven opens the Werkvoorraad
 - THEN her team is "Team registratie" and its queue covers the groups of all 42 open cases
@@ -68,6 +74,7 @@ instance without a configured role schema SHALL resolve to nobody. The roles SHA
 a task is also created from a background job; only user ids leave the resolver.
 
 #### Scenario: Afdelingshoofd
+@e2e exclude covered by tests/Unit/Flow/OrganisationRolePrincipalResolverTest.php::testANameResolvesEverySpellingToItsGroupsMembers and tests/Unit/Flow/OrganisationRolePrincipalResolverTest.php::testTheRoleIsReResolvedAfterAMembershipChange (phpunit)
 
 - **GIVEN** the roles `Afdelingshoofd` (group `afdelingshoofden`: Wouter, Annemiek) and `afdelingshoofd` (group
   `hoofden-oud`: Annemiek, Daan)

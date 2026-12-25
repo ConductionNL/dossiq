@@ -20,6 +20,7 @@ appointment events through its own `AppointmentService`/`LocalBackend` after thi
 - **AND** no `LocalBackend` HTTP/persistence path SHALL be invoked
 
 #### Scenario: LocalBackend is removed
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testTheLocalAppointmentBackendIsGone (phpunit)
 
 - **GIVEN** the dossiq codebase after this migration
 - **WHEN** `lib/Service/AppointmentBackend/` is inspected

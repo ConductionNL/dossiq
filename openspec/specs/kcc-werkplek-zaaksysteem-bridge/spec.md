@@ -33,6 +33,7 @@ On an inbound contact, the system MUST resolve the burger and return a case-voor
 Every contactmoment and quick-action MUST append a timestamped, immutable entry to the related case `activity` array for audit.
 
 #### Scenario: Status terugkoppelen records an activity on confirm
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerContractTest.php::testStatusGevenRecordsTheActivityUnderTheSessionEmployeeWhenConfirmed (phpunit)
 - **GIVEN** a case with a known status
 - **WHEN** `statusGeven` is invoked with `confirm=true`
 - **THEN** a `status_given` activity entry (timestamp, medewerker, text) is appended to the case via `ContactMomentService::recordActivity()`
@@ -56,12 +57,14 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 
 
 #### Scenario: Klacht registreren creates a klacht case with statutory deadline
+@e2e exclude covered by tests/Unit/Service/QuickActionComplaintFindsAShippedCaseTypeTest.php::testAComplaintIsFiledOnTheShippedAwbChapterNineCaseType and tests/Unit/Service/QuickActionServiceActsTest.php::testAComplaintWithoutTimerIsFortyTwoDaysOut and tests/Unit/Service/QuickActionServiceActsTest.php::testAComplaintIsLinkedToItsCase and tests/Unit/Service/QuickActionServiceActsTest.php::testAFailingLinkIsLoggedNotRaised (phpunit)
 - **GIVEN** an unsatisfied caller about an existing case
 - **WHEN** `QuickActionService::executeKlachtRegistreren()` runs
 - **THEN** a klacht case is created on the shipped case type `klacht-behandeling` (Klacht behandeling, Awb hoofdstuk 9) at its initial status, with a P42D deadline (Awb art. 9:11) and a link to the original case
 - **AND** the link is a related case on both sides, the original case being the klacht's subject (aard `onderwerp`); a link the caller may not write is logged and the klacht still stands
 
 #### Scenario: The seeded complaint action names a shipped case type
+@e2e exclude covered by tests/Unit/Service/QuickActionComplaintFindsAShippedCaseTypeTest.php::testTheSeededComplaintActionNamesAShippedCaseType (phpunit)
 - **GIVEN** a fresh install with the default KCC seed
 - **WHEN** the quick action `kcc-qa-klacht-registreren` is read
 - **THEN** its `targetCaseType` is `klacht-behandeling`, an identifier the register ships
@@ -70,6 +73,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 Belplannen MUST route a call by zaaktype/vaardigheid to the available specialist with the shortest queue, escalating to a generalist when overflow thresholds are exceeded.
 
 #### Scenario: Routes to the lowest-queue available specialist
+@e2e exclude covered by tests/Unit/Service/Kcc/BelplanRoutingServiceTest.php::testRouteCallPicksLowestQueueAvailableSpecialist and ::testRouteCallOverflowsWhenQueueExceedsThreshold (phpunit)
 - **GIVEN** a belplan with a vaardigheid match and several specialists
 - **WHEN** `BelplanRoutingService::routeCall()` runs
 - **THEN** the available specialist with the lowest wachtrij is returned; if all are busy beyond the overflow threshold, a generalist is returned with an escalatie-flag
@@ -78,6 +82,7 @@ Belplannen MUST route a call by zaaktype/vaardigheid to the available specialist
 The system MUST score contact text against a configurable Dutch trigger-word list and recommend escalation on negative sentiment or serious triggers.
 
 #### Scenario: Serious trigger recommends escalation
+@e2e exclude covered by tests/Unit/BackgroundJob/SentimentAnalysisJobWorkTest.php::testUnscoredContactsAreScoredAndEscalationsReachTheCases (phpunit)
 - **GIVEN** contact text containing a serious trigger (e.g. "advocaat")
 - **WHEN** `SentimentService::analyzeSentiment()` runs
 - **THEN** `escalatieAanbevolen` is true and `escalatieLevel` is raised, persisted to a `klantSentiment` object and appended as a case activity by the SentimentAnalysisJob
@@ -118,6 +123,7 @@ On install/upgrade the system MUST idempotently seed the default quick-actions a
 The system MUST age out stale `specialistBeschikbaarheid` records so routing never sends a call to a silent specialist.
 
 #### Scenario: Stale records are aged out
+@e2e exclude covered by tests/Unit/BackgroundJob/SpecialistBeschikbaarheidRefreshJobWorkTest.php::testOnlyStaleRecordsAreAgedOut (phpunit)
 - **GIVEN** a specialistBeschikbaarheid record older than the staleness window
 - **WHEN** `SpecialistBeschikbaarheidRefreshJob` runs
 - **THEN** the stale record is marked so routing skips it (the authoritative push from pipelinq is cross-app)

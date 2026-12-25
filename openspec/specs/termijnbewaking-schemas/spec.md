@@ -53,6 +53,7 @@ and `endDateCalculated` SHALL be computed in the same mode, so the two
 agree at day granularity.
 
 #### Scenario: A working-day term skips the weekend
+@e2e exclude covered by tests/Unit/Service/Term/WorkingDayRollTest.php::testAWorkingDayTermSkipsTheWeekend (phpunit)
 
 - **GIVEN** a definition of 5 `workingDays` and a case started on a Thursday
 - **WHEN** the instance is created
@@ -60,6 +61,7 @@ agree at day granularity.
 - **AND** the armed timer SHALL carry `unit: businessDays`
 
 #### Scenario: A calendar-day term is unchanged
+@e2e exclude covered by tests/Unit/Service/TermServiceTest.php::testCreateTermijnInstanceForOmgevingsvergunningHas56DayDeadline (phpunit)
 
 - **GIVEN** a definition without `countingMode` of 56 days
 - **WHEN** the instance is created
@@ -109,6 +111,7 @@ or a calendar class that is not in a reason-bearing allowlist naming its
 retirement.
 
 #### Scenario: A new holiday list fails the build
+@e2e exclude covered by tests/Unit/Architecture/NoLocalCalendarTest.php::testNoFileUnderLibHoldsACalendar (phpunit)
 
 - **GIVEN** a service with a `HOLIDAYS` array
 - **WHEN** the test runs
@@ -140,6 +143,7 @@ on the page can tell from a correct one.
 - **AND** it SHALL NOT be Tuesday 11 May, which is the answer only the built-in list gives
 
 #### Scenario: A day the calendar works is a working day
+@e2e exclude covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php::testTheBuiltInHolidayListDoesNotOverrideTheCalendar (phpunit)
 
 - **GIVEN** a calendar that works 25 December
 - **WHEN** a working-day answer is asked for that date
@@ -192,6 +196,7 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
+@e2e exclude covered by tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php::testATermEndingOnKoningsdagRunsToTheNextOrdinaryDay (phpunit)
 
 - **GIVEN** a bekendmaking six weeks before 27 April
 - **WHEN** `ObjectionTermDates::computeTermijn()` runs with the roll on
@@ -199,6 +204,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
 #### Scenario: The ingebrekestelling grace ends on a Sunday
+@e2e exclude covered by tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheGracePeriodEndingOnASundayMovesToTheMonday and tests/Unit/Service/Money/AccrualNoticeServiceTest.php::testTheRollDoesNotChangeTheValidityRules (phpunit)
 
 - **GIVEN** a receipt date whose grace period of the regime ends on a Sunday
 - **WHEN** `AccrualNoticeService` computes the start of the dwangsom window
@@ -206,6 +212,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the regime's validity rules SHALL be unchanged
 
 #### Scenario: A pause credit lands on a holiday
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAPauseCreditLandingOnTweedeKerstdagRollsToTheNextOrdinaryDay and tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testAnUnusedRemainderAlsoLandsOnAWorkingDay (phpunit)
 
 - **GIVEN** a suspension whose credited days put `endDateCurrent` on Second Christmas Day
 - **WHEN** the pause is resolved
@@ -213,6 +220,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the same SHALL hold when an unused remainder is taken off
 
 #### Scenario: A term without the roll is unchanged
+@e2e exclude covered by tests/Unit/Service/TermijnTimerRollTest.php::testATermWithoutTheRollIsUnchanged (phpunit)
 
 - **GIVEN** a definition with `rollToWorkingDay` false
 - **WHEN** any of the three paths computes a date
@@ -242,12 +250,14 @@ change that will take the file. An entry without a named owner SHALL NOT
 be accepted.
 
 #### Scenario: A new statutory path without the calendar fails
+@e2e exclude covered by tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testANewStatutoryPathWithoutTheCalendarFails (phpunit)
 
 - **GIVEN** a service that computes a beslistermijn with `modify('+N days')`
 - **WHEN** the test runs
 - **THEN** it SHALL fail naming the file and the line
 
 #### Scenario: An allowlisted file passes and says why
+@e2e exclude covered by tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testEveryStatutoryPathReachesTheCalendarOrIsAllowlisted and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php::testEveryAllowlistEntryNamesAChangeAndAReason (phpunit)
 
 - **GIVEN** a statutory path allowlisted with a reason and a named change
 - **WHEN** the test runs
@@ -277,12 +287,14 @@ counting mode. A flag alone SHALL NOT stand in for the size.
 - **THEN** the case SHALL record the term as met with no overrun
 
 #### Scenario: The complaint acknowledgement keeps its dates
+@e2e exclude covered by tests/Unit/Settings/ComplaintAcknowledgementTermTest.php::testTheComplaintAcknowledgementTermIsTheTypesAndMaterialisedOnTheCase (phpunit)
 
 - **GIVEN** a case of the `klacht-behandeling` case type
 - **WHEN** its acknowledgement term is read
 - **THEN** it SHALL be the case type's declared `acknowledgementTerm`, materialised on the case
 
 #### Scenario: The overrun is reportable
+@e2e exclude covered by tests/Unit/Service/Term/FirstResponseOutcomeTest.php::testTheOverrunIsReportedFromTheStoredNumbers (phpunit)
 
 - **GIVEN** eleven missed first responses across a quarter
 - **WHEN** the overrun is reported per case type
@@ -304,6 +316,7 @@ case's term SHALL be recorded on the case.
 - **THEN** each SHALL receive its own municipality's term
 
 #### Scenario: The fallback is the case type
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testAnOrganisationThatDeclaresNothingFallsBackToTheCaseType (phpunit)
 
 - **GIVEN** an organisation that declares no term for a case type
 - **WHEN** a case is created there
@@ -318,6 +331,7 @@ case's term SHALL be recorded on the case.
 - **AND** the explanation SHALL not depend on the configuration as it stands now
 
 #### Scenario: Priority resolves a shorter lead time
+@e2e exclude covered by tests/Unit/Service/Term/TermResolutionTest.php::testPriorityResolvesAShorterLeadTime (phpunit)
 
 - **GIVEN** a service declaring a shorter term for urgent cases
 - **WHEN** a case derives the priority urgent through REQ-PRI-02
@@ -341,6 +355,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the end date SHALL move by the same amount on resuming
 
 #### Scenario: A quarter of the term means two different dates
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testAQuarterOfTwoTermsIsTwoDifferentOffsets (phpunit)
 
 - **GIVEN** a threshold declared at 25 per cent of the term
 - **WHEN** it is armed on a six-week term and on a twenty-six-week term
@@ -355,6 +370,7 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **AND** the threshold date SHALL be recomputed from the new term
 
 #### Scenario: A ladder may mix days and shares
+@e2e exclude covered by tests/Unit/Service/Term/ThresholdSharesTest.php::testALadderMixesDaysAndShares (phpunit)
 
 - **GIVEN** a ladder with a threshold at 50 per cent and one at two days before the end
 - **WHEN** the timer is armed
@@ -369,6 +385,7 @@ extension of 42 days, Ow 16.64), so a case of that type filed through the new ca
 form starts a statutory term.
 
 #### Scenario: A new Omgevingsvergunning case gets a term
+@e2e exclude covered by tests/Unit/Repair/ShippedDeadlineDefinitionCoverageTest.php::testTheRegistersOmgevingsvergunningHasATermijnDefinitie (phpunit)
 
 - **GIVEN** the shipped seeds
 - **WHEN** a case of type `omgevingsvergunning` is created
@@ -433,6 +450,7 @@ counting their declarations name.
 - **AND** not on Thursday 2026-12-24, which counting calendar days gives
 
 #### Scenario: The work queue skips an administered closure day
+@e2e exclude covered by tests/Unit/Service/WorkQueueServiceTest.php::testTheAdministeredCalendarCountsTheBusinessDays (phpunit)
 
 - **GIVEN** today is Friday 2027-04-23, the calendar closes on Tuesday 2027-04-27, and a case is due on Wednesday 2027-04-28
 - **WHEN** the work queue scores it
@@ -445,6 +463,7 @@ An administrator SHALL maintain the working days and closure days on one setting
 Rows: `8.12` (dossiq matrix).
 
 #### Scenario: A local closure day
+@e2e exclude covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php::testTheArithmeticSkipsAnAdministeredClosureDay (phpunit)
 - **GIVEN** an administrator who adds 2 January as a closure day
 - **WHEN** a five working day term starts on 31 December
 - **THEN** the term skips 2 January

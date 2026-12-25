@@ -41,6 +41,7 @@ Inbound phone calls MUST trigger immediate agent display of caller identity, ope
 Keyword and context matching MUST determine the destination domain and team without agent intervention.
 
 #### Scenario: Keyword-based routing on subject
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testKeywordRouting (phpunit)
 - **GIVEN** ContactMoment is created with `subject = "Kapotte lantaarnpaal Hoofdstraat 24"`
 - **WHEN** RoutingEngine evaluates rules (priority order)
 - **AND** rule "Openbare Werken → OBR" has `matchConditions` = [{type: keyword, value: "lantaarnpaal"}]
@@ -49,27 +50,34 @@ Keyword and context matching MUST determine the destination domain and team with
 - **AND** agent may accept (default action) or manually override
 
 #### Scenario: Regex routing on complex patterns
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testRegexRouting (phpunit)
 - **GIVEN** a rule has `matchConditions` = [{type: regex, value: "WMO.*verzoek"}]
 - **WHEN** ContactMoment subject = "WMO verzoek hulp huishouden"
 - **THEN** regex matches and routing suggests Sociaal Domein team
 
 #### Scenario: Time-of-day routing for specific team availability
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testTimeOfDayRouting (phpunit)
 - **GIVEN** a rule has `matchConditions` = [{type: channel, value: "phone"}, {type: time_of_day, value: "after_17:00"}]
 - **WHEN** ContactMoment arrives at 17:15 on phone
 - **THEN** rule matches and routes to out-of-hours escalation team
 
 #### Scenario: Customer-type routing on business vs. citizen
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testCustomerTypeRouting (phpunit)
 - **GIVEN** a rule discriminates on `customer_type` = "bedrijf"
 - **WHEN** ContactMoment.customerRef is a KvK number (business)
 - **THEN** routing directs to Business Services team (if rule enabled)
 
 #### Scenario: Rule priority conflict resolution
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingEngineTest.php::testPriorityConflictResolution (phpunit)
+
 - **GIVEN** two rules both match:
   - Rule 1 (priority 1): "Paspoort → Burgerzaken"
   - Rule 2 (priority 2): "ID-kaart → Burgerzaken"
 - **WHEN** ContactMoment subject = "Paspoort + ID-kaart verlenging"
 - **THEN** the FIRST matching rule (lowest priority number) is applied
-- **AND** rule-evaluation is logged for feedback on which rule fired
+- **AND** the routing result names the rule that fired (`rule`)
+
+Amended 22 Dec 2026 to the shipped behaviour (RoutingEngine::firstMatch): the fired rule is named in the result; a separate evaluation log is not shipped and is open work.
 
 ### Requirement: Agent suggestion ranks by workload, skill, and call history
 Once team is assigned, the system MUST propose the best available agent.
@@ -86,10 +94,12 @@ Once team is assigned, the system MUST propose the best available agent.
 - **AND** agent may click to assign directly or use first suggestion
 
 #### Scenario: No available agent in primary team
+@e2e exclude covered by tests/Unit/Service/Kcc/RoutingRuleServiceTest.php::testRouteEscalatesWhenTheTeamHasNobodyAvailable (phpunit)
 - **GIVEN** all Burgerzaken agents are busy/break/offline
+- **AND** the matched routing rule names an `escalationTeam` (e.g., Frontoffice)
 - **WHEN** RoutingEngine searches
-- **THEN** escalation logic routes to fallback team (e.g., frontoffice generalist)
-- **AND** agent receives higher-priority indicator ("Escalated — cover needed")
+- **THEN** the suggested agents MUST come from the escalation team, while `assignedTeam` stays the primary team
+- **AND** the routing answer MUST carry `escalated: true`, so the client can mark the contact as cover. The "Escalated — cover needed" label in the agent's popup is not shipped (amended 22 Dec 2026 to the shipped product); a rule without an escalation team leaves the suggestions empty and `escalated` false
 
 #### Scenario: Routing rules and call plans are read past RBAC, agent rows are not
 @e2e exclude an access-scope rule with no browser gesture; covered by the KCC unit tests of dossiq#9269 and the dossiq-api-flows Newman collection
@@ -195,16 +205,21 @@ Agents MUST be able to schedule callbacks and the system MUST monitor and attemp
 - **GIVEN** CallbackRequest at 14:30, assigned agent is Agent B
 - **WHEN** n8n attempts call via CTI at scheduled time
 - **AND** call connects but customer does not pick up (5 rings)
-- **THEN** call is ended, `status` remains `scheduled`, `attemptCount` incremented to 1
-- **AND** `nextAttemptAt` is set to 14:45 (15 min later)
-- **AND** maximum 3 retries are allowed; after 3, status = `failed`, supervisor is notified
+@e2e exclude covered by tests/Unit/Service/Kcc/CallbackServiceTest.php::testAMissedAttemptIsRetriedAfterThePlannedBackoff and ::testApplyAttemptFailsAfterMaxAttempts (phpunit)
+
+- **THEN** call is ended, `status` becomes `attempted`, `attemptCount` incremented to 1
+- **AND** `nextAttemptAt` is set 30 minutes later (14:30 + 15 min doubled per attempt made, capped at one day)
+- **AND** the third missed attempt ends the request with status = `failed` and no `nextAttemptAt`
+
+Amended 22 Dec 2026 to the shipped behaviour (CallbackService::applyAttempt, CallbackRetrySchedule): the status after a miss is `attempted`, the first retry waits 30 minutes, and three attempts in total are made. Notifying a supervisor on `failed` is not shipped and is open work, not part of this scenario.
 
 #### Scenario: Successful callback attempt
+@e2e exclude covered by tests/Unit/Service/Kcc/CallbackServiceTest.php::testApplyAttemptSuccessCompletes (phpunit)
 - **GIVEN** callback is attempted and customer picks up
-- **WHEN** agent or IVR interacts with customer for 2 minutes
-- **THEN** call is logged, `status = completed`, `attemptCount = 1`
-- **AND** new ContactMoment is created for the callback call (direction=outbound)
-- **AND** original inbound ContactMoment is linked to callback ContactMoment
+- **WHEN** the attempt is recorded as answered
+- **THEN** `status` MUST become `completed` and `attemptCount` MUST count this attempt
+- **AND** no next attempt is planned (`nextAttemptAt` is null)
+- **AND** the outbound ContactMoment for the callback call, linked to the original inbound one, is not shipped (amended 22 Dec 2026 to the shipped `CallbackService::applyAttempt`)
 
 ### Requirement: Status feedback to originating KCC agent
 When a routed case is picked up or completed, the KCC agent MUST be notified.
@@ -353,6 +368,7 @@ drops, the count is wrong on every page in the fleet that reads it, and the
 fix belongs to OpenRegister rather than to this panel.
 
 #### Scenario: A contact with more documents than the cap shows the cap
+@e2e exclude a declaration read, no screen of its own; covered by tests/vitest/contactDocuments.spec.js ('caps the list so a partial read says so', 'scopes the list to this contact alone') (vitest)
 
 - **GIVEN** a documents panel on a contact page
 - **WHEN** its declaration is read

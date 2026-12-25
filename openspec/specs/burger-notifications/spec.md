@@ -64,6 +64,7 @@ unless the case type says so.
 - **THEN** an ontvangstbevestiging SHALL be sent to the sender
 
 #### Scenario: a case typed at the balie owes nothing
+@e2e exclude covered by tests/Unit/Service/CaseTypeAcknowledgementTest.php::testANonElectronicIntakeOwesNothing and tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypedAtTheBalieIsNotMailed (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case type whose declaration names electronic channels only
@@ -87,6 +88,7 @@ it declares one. It SHALL quote back only what the case type allows the
 citizen to see.
 
 #### Scenario: the citizen learns their kenmerk and their deadline
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testTheMessageCarriesTheKenmerkAndTheDeadline (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case with a bound statutory term
@@ -94,12 +96,14 @@ citizen to see.
 - **THEN** it SHALL carry the kenmerk and the end date of the term
 
 #### Scenario: a field the citizen may not see is not quoted back
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAFieldTheCitizenMayNotSeeIsNotQuotedBack (phpunit)
 
 - **GIVEN** a case carrying a field marked not visible to the citizen
 - **WHEN** the ontvangstbevestiging is rendered
 - **THEN** that field SHALL NOT appear in it
 
 #### Scenario: a case with no statutory term still confirms receipt
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseWithNoTermStillConfirmsReceipt (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case type with no beslistermijn
@@ -122,6 +126,7 @@ message SHALL say a message is waiting and SHALL carry no case content.
 - **THEN** it SHALL be delivered in the portal
 
 #### Scenario: content stays on the platform
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testContentOnThePlatformCarriesNoCaseContent (phpunit)
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
 - **GIVEN** a case type declaring that content stays on the platform
@@ -130,6 +135,7 @@ message SHALL say a message is waiting and SHALL carry no case content.
 - **AND** it SHALL carry no case content
 
 #### Scenario: no recorded choice falls back to the case type's default
+@e2e exclude covered by tests/Unit/Service/CaseTypeAcknowledgementTest.php::testTheCitizensRecordedChannelWins (phpunit)
 
 - **GIVEN** a citizen with no recorded channel choice
 - **WHEN** the acknowledgement is sent
@@ -268,6 +274,7 @@ materialised calculation can fill `startDate` first.
 - **THEN** its `startDate` SHALL stay 2026-10-04
 
 #### Scenario: a receipt known only to the day is not called outside working hours
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testADayOnlyReceiptOnAWorkingDayIsInside (phpunit)
 
 - **GIVEN** a receipt answered as Tuesday 2026-10-06, without a time
 - **WHEN** the working calendar starts the term that same Tuesday
@@ -299,6 +306,7 @@ when that carries a time.
 Every date dossiq prints in a letter to an applicant (receipt, extension, notice of default, request for missing information and its reminder) SHALL be written as the day, the month in full and the year ("10 augustus 2026"), in the letter's language, whether the store holds a date or a moment. A letter without a date SHALL keep its placeholder.
 
 #### Scenario: A resident reads her receipt
+@e2e exclude covered by tests/Unit/Service/Term/TermLettersTest.php::testEveryDateInALetterReadsTheSameWay (phpunit)
 - GIVEN Sanne's request was received on 15 June 2026 and must be decided by 10 August 2026
 - WHEN she opens the Ontvangstbevestiging in her messages
 - THEN it reads "ontvangen op 15 juni 2026 en de beslistermijn start op 15 juni 2026" and "uiterlijk op 10 augustus 2026"
@@ -308,6 +316,7 @@ Every date dossiq prints in a letter to an applicant (receipt, extension, notice
 A letter to a requester (the receipt, an extension notice, a transfer notice) SHALL name the case by the case number its caller passes as the kenmerk, in the title and in the body. It SHALL fall back to the term instance's case link only when the caller passes no kenmerk. It SHALL NOT show a case UUID when the case carries a number.
 
 #### Scenario: The receipt names the case number when the term links the case by UUID
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testTheReceiptNamesTheCaseNumberNotTheTermsCaseLink (phpunit)
 - **GIVEN** a case with identifier `2026-0117` and a bound term whose `case` is the case UUID
 - **WHEN** the acknowledgement of receipt is sent
 - **THEN** the title SHALL read "Ontvangstbevestiging zaak 2026-0117"
@@ -319,12 +328,14 @@ A letter to a requester (the receipt, an extension notice, a transfer notice) SH
 Every letter to a requester rendered from a term template (the receipt, the information request, the reminder on a paused term, the inadmissibility letter, the transfer notice, the default notice and the penalty payment) SHALL name the case by its case number in the title and in the body. When the reference a caller hands over is a case UUID, the number SHALL be read from that case. A reference that is already a number SHALL be used as written. The opt-out link and the delivery record SHALL keep the case UUID.
 
 #### Scenario: The information request names the case number when handed the UUID
+@e2e exclude covered by tests/Unit/Service/TermNotificationServiceTest.php::testALetterHandedTheCaseUuidNamesTheCaseNumber (phpunit)
 - **GIVEN** a case with identifier `2026-0018` and a caller that passes the case UUID as `case`
 - **WHEN** the information request is sent
 - **THEN** the title SHALL read "Wij hebben nog iets nodig voor zaak 2026-0018"
 - **AND** the body SHALL NOT contain the UUID
 
 #### Scenario: A case that cannot be read keeps the reference it was given
+@e2e exclude covered by tests/Unit/Service/TermNotificationServiceTest.php::testAnUnreadableCaseKeepsTheReference (phpunit)
 - **GIVEN** a caller that passes a case UUID and a case that cannot be read
 - **WHEN** a letter is rendered
 - **THEN** the letter SHALL name the reference it was given rather than fail
@@ -343,11 +354,13 @@ A case type's `acknowledgement` declaration MAY set `emailCopy: true`. When it d
 - **AND** the case records two outbound messages, one per channel
 
 #### Scenario: A case type without the declaration sends one message
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeDeclaresAnEmailCopy (phpunit)
 - **GIVEN** a case type that does not declare `emailCopy`
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** no e-mail is sent
 
 #### Scenario: A copy without an address does not undo the receipt
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACopyThatIsNotSentLeavesTheDutyMet + tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAnEmailCopyWithoutAnAddressIsRecordedAsNotSent (phpunit)
 - **GIVEN** a case type that declares `emailCopy` and a case without an e-mail address
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** the duty is met and the copy is recorded as not sent
@@ -361,6 +374,7 @@ when the two differ. All three SHALL be written at creation and SHALL NOT
 be recomputed on read.
 
 #### Scenario: a Sunday filing starts on Monday
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testASundayFilingStartsOnMonday (phpunit)
 @e2e tests/e2e/intake-says-when-the-term-starts.spec.ts
 
 - **GIVEN** a working calendar whose week runs Monday to Friday
@@ -370,6 +384,7 @@ be recomputed on read.
 - **AND** `receivedOutsideWorkingHours` SHALL be true
 
 #### Scenario: a filing inside the working window starts at once
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testAFilingInsideTheWorkingWeekStartsAtOnce (phpunit)
 @e2e tests/e2e/intake-says-when-the-term-starts.spec.ts
 
 - **GIVEN** the same calendar
@@ -378,6 +393,7 @@ be recomputed on read.
 - **AND** `receivedOutsideWorkingHours` SHALL be false
 
 #### Scenario: the stamp does not move afterwards
+@e2e exclude covered by tests/Unit/Service/IntakeTermStartTest.php::testAStampedCaseIsNotStampedAgain (phpunit)
 
 - **GIVEN** a case filed on a day the calendar later declares a holiday
 - **WHEN** the case is read again
@@ -433,6 +449,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 (Awb 3:41), so a case-mail opt-out SHALL NOT stop it and it SHALL carry no unsubscribe link.
 
 #### Scenario: A beschikking reaches a requester who opted out of case mail
+@e2e exclude covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php::testABeschikkingIsStatutoryAndReachesAnOptedOutRequester (phpunit)
 - **GIVEN** a requester who opted out of case mail and has only an e-mail address
 - **WHEN** a handler sends a signed beschikking
 - **THEN** integriq SHALL be asked under the `statutory` purpose and the mail SHALL go out
@@ -440,17 +457,20 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 
 
 #### Scenario: No transport answers, so nothing reads as sent
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testOnlyABsnWithoutIntegriqIsNotSentWithIntegriqMissing (phpunit)
 - **GIVEN** a Woo case whose requester has only a BSN, and an instance without integriq
 - **WHEN** dossiq sends the acknowledgement of receipt
 - **THEN** the delivery result SHALL have `status` `not-sent` and reason code `integriq-missing`
 - **AND** the result SHALL carry no `messageId`
 
 #### Scenario: Digital post is accepted
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderChannelsTest.php::testDigitalPostCategories (phpunit)
 - **GIVEN** a requester with a BSN and integriq answering `DigitalPostSendRequestedEvent` with a tracked message id `ip-123`
 - **WHEN** dossiq sends a stage notice
 - **THEN** the delivery result SHALL have `status` `sent`, channel `digital-post` and `messageId` `ip-123`
 
 #### Scenario: A beschikking no transport took stays not sent
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testABeschikkingNoTransportTookIsNotMarkedSent + ::testASentBeschikkingCarriesTheTransportsMessageId (phpunit)
 - **GIVEN** a signed beschikking whose requester has no portal subject, no BSN and no e-mail address
 - **WHEN** a handler sends it
 - **THEN** the beschikking SHALL stay `signed`, with no objection term started
@@ -458,6 +478,7 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **AND** a beschikking a transport took SHALL store that transport's channel and message id under `dispatch`
 
 #### Scenario: The old router cannot fake a send
+@e2e exclude covered by tests/Unit/Architecture/OldNoticeRouterIsGoneTest.php::testTheOldRouterNoLongerExists (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `BerichtenboxRoutingService` is asked to route a notice
 - **THEN** it SHALL NOT return a `messageId` or a `sentOn`, or it SHALL no longer exist
@@ -481,18 +502,21 @@ that went into the portal inbox SHALL NOT also be sent as digital post by dossiq
 forwards inbox messages to the message box through `PortalMessageBoxRecipient` (no double send).
 
 #### Scenario: A portal requester gets the notice in the portal inbox
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAPortalRequesterGetsAPortalMessageAndNoDigitalPost (phpunit)
 - **GIVEN** a Woo case started from the portal, with `portalSubject` set, and portaliq installed
 - **WHEN** dossiq sends the acknowledgement
 - **THEN** a `portaalBericht` addressed to that `portalSubject` SHALL exist with the acknowledgement text
 - **AND** the delivery result SHALL be `sent` with channel `portal-inbox` and that `portaalBericht` uuid
 
 #### Scenario: E-mail when digital post refuses
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testAnIntegriqRefusalFallsThroughToEmailAndIsListedAsTried (phpunit)
 - **GIVEN** a requester with a BSN and an e-mail address, and integriq refusing with `digital-post-source-unset`
 - **WHEN** dossiq sends the information request
 - **THEN** the notice SHALL go out by e-mail and the result SHALL be `sent` with channel `email`
 - **AND** the stored result SHALL list `digital-post` as tried and refused with `digital-post-source-unset`
 
 #### Scenario: No address at all
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testNoChannelAnswersNotSentWithoutAMessageId (phpunit)
 - **GIVEN** a Woo case with no portal subject, no BSN or OIN and no e-mail address
 - **WHEN** dossiq sends any requester notice
 - **THEN** the result SHALL be `not-sent` with reason code `no-channel`
@@ -508,6 +532,7 @@ holding the reason sentence. A public timeline entry saying the acknowledgement 
 timeline entry SHALL say it was not sent and why.
 
 #### Scenario: The duty is not recorded as met when nothing went out
+@e2e exclude covered by tests/Unit/BackgroundJob/AcknowledgementDispatchJobSystemScopeTest.php::testThreeUnsentAttemptsLeaveTheDutyUnmet + tests/Unit/Service/AcknowledgementDutyTest.php::testNoPublicSentLineWhenNothingWentOut (phpunit)
 - **GIVEN** a new Woo case whose requester has no reachable channel
 - **WHEN** `AcknowledgementDispatchJob` runs all three attempts
 - **THEN** `acknowledgementDuty.status` SHALL be `unmet` and `lastError` SHALL name the missing channel
@@ -515,12 +540,14 @@ timeline entry SHALL say it was not sent and why.
 - **AND** an internal timeline entry SHALL say it was not sent, with the reason
 
 #### Scenario: The duty is met when the acknowledgement went out
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAPortalAcknowledgementMeetsTheDutyWithTheSameSentAtInPublic (phpunit)
 - **GIVEN** a new Woo case from the portal and portaliq installed
 - **WHEN** `AcknowledgementDispatchJob` runs
 - **THEN** `acknowledgementDuty.status` SHALL be `met` with the channel `portal-inbox`
 - **AND** the public timeline SHALL carry `Ontvangstbevestiging verzonden` with the same `sentAt` as the delivery result
 
 #### Scenario: A handler records another way
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAHandlerCanRecordThatItWasMetAnotherWay (phpunit)
 - **GIVEN** a case whose duty reads `unmet`
 - **WHEN** the handler records that receipt was confirmed by phone, with that sentence
 - **THEN** the duty SHALL be `met` with `metHow` holding that sentence, as today
@@ -534,12 +561,14 @@ through the existing `recordFailedSend()` path with the reason, and the handler 
 term was not suspended.
 
 #### Scenario: An unsent information request does not stop the clock
+@e2e exclude covered by tests/Unit/Service/RequestInformationSuspendsTest.php::testAnUnsentRequestDoesNotSuspendTheTerm (phpunit)
 - **GIVEN** a running Woo term and a requester with no reachable channel
 - **WHEN** the handler asks the requester for more information
 - **THEN** the term instance SHALL keep status running and its end date SHALL not move
 - **AND** the response to the handler SHALL say the request was not sent and the term was not suspended
 
 #### Scenario: A sent information request stops the clock
+@e2e exclude covered by tests/Unit/Service/RequestInformationSuspendsTest.php::testTheLetterAndThePauseHappenTogether (phpunit)
 - **GIVEN** a running Woo term and a requester reachable by e-mail
 - **WHEN** the handler asks the requester for more information
 - **THEN** the request SHALL go out by e-mail and the term SHALL be suspended from that day
@@ -556,12 +585,14 @@ Every extension of a statutory term SHALL send the same notice, whichever route 
 once per extension.
 
 #### Scenario: The requester is told about the extension
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testExtendingTellsTheRequesterWithTheReason (phpunit)
 - **GIVEN** a Woo case from the portal with a running term
 - **WHEN** the handler extends the term with the reason "Veel documenten van derden, zienswijzen nodig"
 - **THEN** a `portaalBericht` to the requester SHALL carry that reason and the new end date
 - **AND** the case SHALL store the extension notice with status `sent`
 
 #### Scenario: The extension notice could not go out
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testAnUnsentExtensionNoticeIsReportedButTheExtensionStands (phpunit)
 - **GIVEN** a Woo case with no reachable channel
 - **WHEN** the handler extends the term with a reason
 - **THEN** the term SHALL be extended
@@ -569,6 +600,7 @@ once per extension.
 - **AND** the extend response SHALL say the requester was not told
 
 #### Scenario: A statutory extension outside Woo tells the requester too
+@e2e exclude covered by tests/Unit/Service/StatutoryExtensionNoticeTest.php::testTheGenericRouteTellsTheRequester and ::testANonStatutoryTermTellsNobody (phpunit)
 
 - **GIVEN** a vergunning case with a running statutory term
 - **WHEN** the handler extends the term through `termijn#verleng` with a reason
@@ -576,6 +608,7 @@ once per extension.
 - **AND** a planned or internal term extended the same way SHALL tell nobody
 
 #### Scenario: The requester is told once
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerExtensionNoticeTest.php::testTheWooRouteDoesNotTellTheRequesterTwice (phpunit)
 
 - **GIVEN** a Woo case from the portal with a running term
 - **WHEN** the handler extends the term
@@ -592,6 +625,7 @@ record SHALL be written by the same code that called the transport, from the tra
 The case schema SHALL declare every one of these keys.
 
 #### Scenario: Stage notices are each stored with their own result
+@e2e exclude covered by tests/Unit/Service/Notification/RequesterNoticeSenderTest.php::testEachStageNoticeIsStoredWithItsOwnResult (phpunit)
 - **GIVEN** a Woo case moving from "Ontvangen" to "Zoeken documenten" and then to "Beoordelen"
 - **WHEN** each status change sends its declared stage notice
 - **THEN** `outboundCommunications` SHALL hold one record per notice, each with its own `status` and `messageId`
@@ -661,24 +695,28 @@ declare the moment SHALL send nothing. The instance text SHALL go out once per c
 recorded on the case's public timeline.
 
 #### Scenario: the case type's template wins
+@e2e exclude covered by tests/Unit/BackgroundJob/MessageMomentJobTest.php::testATemplateOnTheMomentWinsOverTheInstanceText (phpunit)
 
 - **GIVEN** a case type with an active e-mail template on status-changed that also declares status-changed
 - **WHEN** a case of that type moves to another status
 - **THEN** the template is sent and the instance text is not
 
 #### Scenario: a declared moment without a template
+@e2e exclude covered by tests/Unit/BackgroundJob/MessageMomentJobTest.php::testNoTemplateOnTheMomentAsksForTheInstanceText (phpunit)
 
 - **GIVEN** a case type without a template on status-changed that declares status-changed, switched on
 - **WHEN** a case of that type moves to another status
 - **THEN** the applicant is sent the instance status-change text once for that status entry
 
 #### Scenario: an undeclared moment
+@e2e exclude covered by tests/Unit/Service/Notification/InstanceNoticeFallbackTest.php::testNoMailWhereNoneWentBefore (phpunit)
 
 - **GIVEN** a case type without a template on decision-made that does not declare case-decided
 - **WHEN** a decision is added to a case of that type
 - **THEN** nothing is sent to the applicant
 
 #### Scenario: a declared moment switched off
+@e2e exclude covered by tests/Unit/Service/Notification/InstanceNoticeFallbackTest.php::testNoMailWhereNoneWentBefore (phpunit)
 
 - **GIVEN** a case type that declares status-changed with enabled false and has no template on it
 - **WHEN** a case of that type moves to another status
@@ -699,6 +737,7 @@ without `forms`; the channels it does name SHALL keep owing one.
 - **AND** a second run for the same case SHALL send nothing
 
 #### Scenario: a case type switches the forms acknowledgement off
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeSwitchesTheFormsAcknowledgementOff (phpunit)
 
 - **GIVEN** a case type whose `acknowledgement.intakeChannels` names `email`, `website` and `zgw-api`
 - **WHEN** a case of that type comes in through a Nextcloud Forms form
@@ -714,6 +753,7 @@ SHALL queue the acknowledgement once (decisions 180 and 227).
 
 #### Scenario: a draft is acknowledged when it is sent, not when it is saved
 
+@e2e exclude covered by tests/Unit/Listener/AcknowledgementOnCreateListenerTest.php::testADraftIsAcknowledgedWhenItIsSentNotWhenItIsSaved (phpunit)
 - **GIVEN** a draft case
 - **WHEN** it is saved, or a queued acknowledgement reaches it
 - **THEN** nothing SHALL be sent and nothing SHALL be recorded on the case
@@ -728,6 +768,7 @@ valid address SHALL refuse as a case without an address and SHALL record
 the notice as not sent.
 
 #### Scenario: an address that fails validation gets no mail
+@e2e exclude covered by tests/Unit/Service/AcknowledgementDutyTest.php::testAnAddressThatFailsValidationIsNeverMailed (phpunit)
 
 - **GIVEN** a forms case whose e-mail answer reads `jan at example`
 - **WHEN** the acknowledgement runs

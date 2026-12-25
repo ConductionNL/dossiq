@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Flow;
  *
  * @deprecated Implement ICallFlowNode.
  *
- * @spec openspec/specs/flow-nodes/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 interface ILegacyFlowNode extends IFlowNode {
 	/**
@@ -41,7 +41,7 @@ interface ILegacyFlowNode extends IFlowNode {
 	 *
 	 * @return array The output items.
 	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function execute(array $items, array $config, array $context): array;
 }//end interface

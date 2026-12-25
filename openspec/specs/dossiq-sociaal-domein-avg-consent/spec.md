@@ -144,6 +144,7 @@ SHALL return nothing else: no content, no status, no dates and no case
 number. The content of the other domain's case SHALL stay unreadable.
 
 #### Scenario: A consulent learns that a household is known elsewhere
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testAConsulentLearnsAHouseholdIsKnownElsewhere and ::testNothingLeaksThroughTheProjection (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a person with an open Jeugdwet case and a Wmo consulent looking them up
@@ -152,6 +153,7 @@ number. The content of the other domain's case SHALL stay unreadable.
 - **AND** it SHALL return no content of that case
 
 #### Scenario: Nothing leaks through the projection
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testNothingLeaksThroughTheProjection (phpunit)
 
 - **GIVEN** the same lookup
 - **WHEN** the returned fields are enumerated
@@ -166,6 +168,7 @@ to `sociaalDomeinAuditLog` in the same act as the answer. The log SHALL
 answer what was looked up about a person.
 
 #### Scenario: No ground, no answer
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testALookupWithNoGroundIsRefusedBeforeAnythingIsRead (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a consulent who has chosen no ground
@@ -174,6 +177,7 @@ answer what was looked up about a person.
 - **AND** the refusal SHALL say that a ground is required
 
 #### Scenario: The ground is written with the answer
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testTheGroundIsWrittenWithTheAnswer (phpunit)
 
 - **GIVEN** a lookup performed on a chosen ground
 - **WHEN** the log is read
@@ -181,6 +185,7 @@ answer what was looked up about a person.
 - **AND** the field `authorisationGround` SHALL be populated rather than declared and empty
 
 #### Scenario: A person can be told what was looked up about them
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/SociaalDomeinAuditLogTest.php::testAPersonCanBeToldWhatWasLookedUpAboutThem (phpunit)
 @e2e tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts
 
 - **GIVEN** a person looked up twice in a year
@@ -196,6 +201,7 @@ be able to declare that consent is required for moves inside the
 organisation as well.
 
 #### Scenario: A Wmo case cannot leave without consent
+@e2e exclude covered by tests/Unit/Service/CaseTransferConsentGateTest.php::testAWmoCaseCannotLeaveWithoutConsent (phpunit)
 @e2e tests/e2e/custody-and-handover-of-a-case.spec.ts
 
 - **GIVEN** a Wmo case with no recorded consent
@@ -204,6 +210,7 @@ organisation as well.
 - **AND** the refusal SHALL say that consent for this receiver is missing
 
 #### Scenario: Consent that has lapsed does not cover the hand-off
+@e2e exclude covered by tests/Unit/Service/CaseTransferConsentGateTest.php::testConsentThatHasLapsedDoesNotCover (phpunit)
 
 - **GIVEN** a consent whose period ended last month
 - **WHEN** the same hand-off is attempted
@@ -211,6 +218,7 @@ organisation as well.
 - **AND** the refusal SHALL name the period that ended
 
 #### Scenario: A move between teams of one organisation is not blocked
+@e2e exclude covered by tests/Unit/Service/CaseTransferConsentGateTest.php::testAMoveInsideOneOrganisationIsNotBlocked (phpunit)
 
 - **GIVEN** a case type that does not require consent inside the organisation
 - **WHEN** the case moves from one team to another in the same organisation
@@ -223,6 +231,7 @@ receiving organisation may read, and for how long. The share created by the
 hand-off SHALL carry that scope. A share SHALL NOT be created without one.
 
 #### Scenario: The partner sees only what the consent names
+@e2e exclude covered by tests/Unit/Service/PartnerShareScopeTest.php::testTheShareCarriesTheScopeTheConsentNames and ::testNoShareIsWrittenWithoutAConsent (phpunit)
 @e2e tests/e2e/custody-and-handover-of-a-case.spec.ts
 
 - **GIVEN** a consent granting the receiver the care plan and not the medical history
@@ -242,6 +251,7 @@ When the household endpoint refuses a reader, the household card SHALL show
 the refusal's sentence in the reader's language, not a load error.
 
 #### Scenario: Pieter outside the sensitive group
+@e2e exclude covered by tests/Unit/Controller/Support/HouseholdReaderGateTest.php::testAReaderWithoutSensitiveAccessIsRefusedBeforeTheCaseIsRead (phpunit) + tests/vitest/householdRefusalDutch.spec.js::has Dutch for the sentence the controller answers (vitest)
 - GIVEN a social domain case and a reader outside `dossiq-sensitive`
 - WHEN the Overview shows "Andere zaken van dit huishouden"
 - THEN it reads "Alleen wie met de bijzondere persoonsgegevens van deze zaak werkt, ziet het huishouden."
@@ -252,6 +262,7 @@ The household endpoints SHALL answer only to a reader in `dossiq-sensitive` who
 may read the case. Administering the instance SHALL NOT open a household.
 
 #### Scenario: an administrator outside the group
+@e2e exclude covered by tests/Unit/Controller/HouseholdCasesControllerTest.php::testAnAdministratorOutsideTheSensitiveGroupIsRefused (phpunit)
 - GIVEN an instance administrator who is not in `dossiq-sensitive`
 - WHEN they ask for a case's household cases or look the household up
 - THEN they are refused with 403 `household-not-allowed`
@@ -277,6 +288,7 @@ SHALL refuse, not answer "nothing exists".
 `sensitiveProperties`.
 
 #### Scenario: A social-domain handler outside dossiq-sensitive reads neither
+@e2e exclude covered by tests/Unit/Settings/SensitiveCaseAnswersAccessTest.php::testASocialDomainReaderOutsideSensitiveGetsNeither (phpunit)
 - **GIVEN** a reader in dossiq-sociaal-domein and not in dossiq-sensitive
 - **WHEN** they read a case with a subject BSN and a sensitive answer
 - **THEN** neither SHALL be in what they read, and the ordinary answers SHALL be

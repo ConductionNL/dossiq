@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Case;
 /**
  * A plan write by an app's own in-process code: the anchor, the definition and the acting app id.
  *
- * @spec openspec/specs/flow-cases/spec.md#requirement-in-process-callers-act-as-a-named-app
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final readonly class AppPlanWrite {
 

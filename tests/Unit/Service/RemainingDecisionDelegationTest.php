@@ -126,6 +126,46 @@ class RemainingDecisionDelegationTest extends TestCase {
 	}//end testBezwaarSiblingRaisesBezwaarDecision()
 
 	/**
+	 * The advice sibling dispatches the same DecisionRequestedEvent as the
+	 * bezwaar sibling, typed `advice`, with the advice context in its payload,
+	 * and returns the decidesk decisionId. No IntegrationService leaf is read:
+	 * the only collaborator the core has is the event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-001-contract-decisions-are-raised-as-decidesk-decisions-via-events
+	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-001-remaining-decisionadvice-flows-are-raised-as-decidesk-decisions
+	 */
+	public function testAdviceSiblingRaisesAdviceDecisionWithItsContext(): void {
+		$core = $this->coreThatHandlesWith(
+			decisionId: 'ad-1',
+			assert: function (DecisionRequestedEvent $event): void {
+				$this->assertSame(expected: 'advice', actual: $event->getDecisionType());
+				$this->assertSame(expected: 'consultation', actual: $event->getSubjectSchema());
+				$this->assertSame(expected: 'co-1', actual: $event->getSubjectId());
+				$this->assertSame(expected: 'case-7', actual: $event->getExternalReference());
+				$this->assertSame(
+					expected: ['question' => 'Is het brandveilig?', 'adviceType' => 'brandweer', 'advisor' => 'vr'],
+					actual: $event->getPayload()['context']
+				);
+			}
+		);
+
+		$ref = (new AdviceDelegationService(core: $core))->raiseAdviceDecision(
+			subjectSchema: 'consultation',
+			subjectId: 'co-1',
+			payload: [
+				'externalReference' => 'case-7',
+				'question' => 'Is het brandveilig?',
+				'adviceType' => 'brandweer',
+				'advisor' => 'vr',
+			]
+		);
+
+		$this->assertSame(expected: 'ad-1', actual: $ref);
+	}//end testAdviceSiblingRaisesAdviceDecisionWithItsContext()
+
+	/**
 	 * The advice sibling fails CLOSED when the event is not handled.
 	 *
 	 * @return void

@@ -40,7 +40,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One entry per (schema, notification) pair.
 	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getEffectiveForUser(string $userId, array $scopes = []): array;
 
@@ -52,7 +52,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return array<string, mixed>|null The decoded default, or null when none/invalid.
 	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function groupDefaultAt(string $groupId, PreferenceAddress $address): ?array;
 
@@ -66,7 +66,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return array<string, mixed>|null The decoded override, or null when none/invalid.
 	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function overrideAt(string $userId, PreferenceAddress $address): ?array;
 
@@ -81,7 +81,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function storeGroupDefault(PreferenceWrite $write): void;
 
@@ -94,7 +94,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function storeOverride(PreferenceWrite $write): void;
 }//end interface

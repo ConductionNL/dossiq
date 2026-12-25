@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCA\Dossiq\Controller\CaseHandoverController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
@@ -115,7 +116,7 @@ class CaseHandoverControllerTest extends TestCase {
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
-		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->guard->method('assertAllowsHandle');
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->body[$key] ?? $default)
 		);
@@ -130,7 +131,7 @@ class CaseHandoverControllerTest extends TestCase {
 	 */
 	public function testACallerWithoutCaseAccessCannotHandTheCaseOn(): void {
 		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
-		$this->guard->method('allowsHandle')->willReturn(false);
+		$this->guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
 		$this->transfers->expects(self::never())->method('handToTeam');
 		$this->body = ['team' => 'toezicht', 'reason' => 'handhaving'];
 

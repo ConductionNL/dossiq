@@ -105,6 +105,26 @@ class PaymentFirstRuleTest extends TestCase {
 	}//end testAnExtendedCaseTypeIsReadToo()
 
 	/**
+	 * A payment state that could not be read does not open the gate: the move is
+	 * refused, and the refusal says the record could not be read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-a-case-type-decides-whether-an-unpaid-case-proceeds-req-fee-04
+	 */
+	public function testAnUnreadableStateDoesNotOpenTheGate(): void {
+		foreach ([['paymentState' => 'stale'], []] as $state) {
+			try {
+				$this->rule(required: true, state: $state)->assertSettled(case: ['caseType' => 'type-1'], caseId: 'case-1');
+				$this->fail(message: 'a case whose payment could not be read moved on');
+			} catch (RefusedException $e) {
+				$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $e->getStatus());
+				$this->assertStringContainsString(needle: 'payment record could not be read', haystack: $e->getSentence());
+			}
+		}
+	}//end testAnUnreadableStateDoesNotOpenTheGate()
+
+	/**
 	 * A paid case proceeds.
 	 *
 	 * @return void

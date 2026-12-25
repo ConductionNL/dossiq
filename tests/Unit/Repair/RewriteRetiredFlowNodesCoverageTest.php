@@ -85,13 +85,13 @@ final class RewriteRetiredFlowNodesCoverageTest extends TestCase {
 	}//end testTheNameSaysWhatTheStepDoes()
 
 	/**
-	 * An unmappable step that still runs is reported as deprecated, to the output and the log.
+	 * An unmappable ask is reported as retired: the run stops at it, since the type is gone.
 	 *
 	 * @return void
 	 */
-	public function testAnUnmappableStepThatStillRunsIsReportedAsDeprecated(): void {
-		$expected = 'Dossiq: flow Intake, step "ask" could not be carried over: dossiq.askPerson is deprecated (moved).'
-			. ' It keeps running for one release; rebuild it in the flow editor before then.';
+	public function testAnUnmappableAskIsReportedAsRetired(): void {
+		$expected = 'Dossiq: flow Intake, step "ask" could not be carried over: dossiq.askPerson is retired (moved).'
+			. ' Rebuild it in the flow editor; until then the run stops at it.';
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($expected);
 		$logger = $this->createMock(LoggerInterface::class);
@@ -105,7 +105,7 @@ final class RewriteRetiredFlowNodesCoverageTest extends TestCase {
 			output: $output,
 			logger: $logger
 		);
-	}//end testAnUnmappableStepThatStillRunsIsReportedAsDeprecated()
+	}//end testAnUnmappableAskIsReportedAsRetired()
 
 	/**
 	 * A removed step that was the last of its branch warns that the steps before it now end there.

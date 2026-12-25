@@ -176,6 +176,7 @@ test.describe('A transition declares what it demands', () => {
 		expect(released.body.withheld ?? []).toEqual([])
 	})
 
+	// @e2e consultation-management::withdrawing-an-obligation-releases-the-case-and-says-so
 	test('a withdrawn obligation releases the case and stays readable as a withdrawal', async () => {
 		const { caseId } = await seedWithDependency('fee')
 

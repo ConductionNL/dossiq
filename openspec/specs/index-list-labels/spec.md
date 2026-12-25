@@ -16,6 +16,7 @@ column "Deadline", and the case type list SHALL show the search placeholder "Zoe
 - **THEN** the search field reads "Zoek op taak of zaaknummer" and the due column "Deadline", as on board DqTasks
 
 #### Scenario: Case type list in Dutch
+@e2e exclude a list declaration and catalogue read; covered by tests/vitest/simpleListAndDashboard.spec.js ('says the count line and the search placeholder in Dutch') (vitest)
 
 - **GIVEN** the case type list in the simple profile, in Dutch
 - **THEN** the search field reads "Zoek een zaaktype", as on board DqCaseTypes

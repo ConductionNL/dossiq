@@ -13,6 +13,7 @@ views of the OpenRegister schema that a linking `caseObject.objectUrl` names
 those columns empty for a type whose links name no OpenRegister schema.
 
 #### Scenario: A tree register and a free-text type
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testShowsTheSchemaAnObjectUrlNames and tests/Unit/Service/Catalogue/ObjectTypeSchemaResolverTest.php::testAGeoPropertyAddsTheMapView (phpunit)
 
 - **GIVEN** links of type Boom, one with an OpenRegister objects URL for a schema with 9 properties including a geo property, and links of type building with no URL
 - **WHEN** the catalogue lists the object types
@@ -35,6 +36,7 @@ besides its number of cases, and the Objecttypen table SHALL show it under "Gebr
 case schema is not configured the number SHALL be unknown and the cell empty.
 
 #### Scenario: Boom linked from three cases of two case types
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testCountsTheCaseTypesOfTheLinkingCases (phpunit)
 
 - **GIVEN** cases c1 and c2 of Woo-verzoek and c3 of Omgevingsvergunning link a Boom
 - **THEN** the Boom row reads "Gebruikt in 2 zaaktypen" and still counts 3 cases
@@ -48,11 +50,13 @@ a count OpenRegister refuses SHALL fail the catalogue read rather than show a nu
 line.
 
 #### Scenario: Boom names a schema with five objects
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testShowsTheSchemaAnObjectUrlNames (phpunit)
 
 - **GIVEN** a case links a Boom whose object URL names the schema "Bomenregister", which holds 5 objects
 - **THEN** the Boom row carries `objects: 5` and the line under it reads "Bomenregister · 5 objecten"
 
 #### Scenario: No count available
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeSchemaResolverTest.php::testWithoutTheObjectServiceTheCountIsUnknown and tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testTheSchemaLineLeavesOutACountItCannotRead (phpunit)
 
 - **GIVEN** OpenRegister's ObjectService is not available
 - **THEN** the row carries `objects: null` and the line reads "Bomenregister"
@@ -64,11 +68,13 @@ An object type's row SHALL carry the schema's title (`schemaName`) with the numb
 property line SHALL stay empty.
 
 #### Scenario: Boom names a schema with nine properties
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testShowsTheSchemaAnObjectUrlNames (phpunit)
 
 - **GIVEN** a case links a Boom whose object URL names a schema with 9 properties
 - **THEN** the row's `schemaName` is the schema title and `propertyLine` reads "9 eigenschappen"
 
 #### Scenario: Gebouw is free text
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testCountsTheCasesPerObjectType (phpunit)
 
 - **GIVEN** links of type Gebouw with no URL
 - **THEN** the Schema cell reads "Geen schema: de koppelingen verwijzen niet naar een register"
@@ -78,6 +84,7 @@ property line SHALL stay empty.
 The catalogue page SHALL list as object types the distinct `objectType` values of the case-object links (`caseObject`) in dossiq's register, read on the server, each with the number of distinct cases that link an object of that type. Rows SHALL be ordered by that number, most first, then by name. Schemas MUST NOT be listed as object types.
 
 #### Scenario: Cases link objects
+@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php::testCountsTheCasesPerObjectType (phpunit)
 
 - **GIVEN** case 1 links two buildings, case 2 links one building and case 3 links a vehicle
 - **WHEN** an administrator opens Instellingen, Catalogus
@@ -95,11 +102,13 @@ The catalogue page SHALL list as object types the distinct `objectType` values o
 `GET /api/catalogue/object-types` SHALL be reachable only by an administrator, enforced by Nextcloud before the method runs. When OpenRegister cannot answer, the endpoint SHALL answer 503 rather than an empty list.
 
 #### Scenario: A user who is not an administrator asks for the list
+@e2e exclude covered by tests/Unit/Controller/CatalogueControllerTest.php::testIsAdminOnly (phpunit)
 
 - **WHEN** a user who is not an administrator requests `GET /apps/dossiq/api/catalogue/object-types`
 - **THEN** Nextcloud refuses the request
 
 #### Scenario: OpenRegister cannot answer
+@e2e exclude covered by tests/Unit/Controller/CatalogueControllerTest.php::testAFailedReadIsNotAnEmptyList (phpunit)
 
 - **GIVEN** OpenRegister is not available
 - **WHEN** an administrator requests the list

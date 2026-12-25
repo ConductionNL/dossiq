@@ -56,6 +56,7 @@ once, before the first dossiq widget the Dashboard draws is mounted.
 - **THEN** `apps/dossiq/l10n/nl.js` is requested once, before the widget mounts, and the widget shows its Dutch texts
 
 #### Scenario: The catalogue does not load
+@e2e exclude a failed network load no browser run can force; covered by tests/vitest/dashboardWidgetsOnDemand.spec.js ('mounts in English when the catalogue does not load') (vitest)
 
 - **GIVEN** the catalogue answers with an error
 - **WHEN** the Dashboard draws a dossiq widget

@@ -101,6 +101,25 @@ class DeclaredLifecycleMoves {
 	}//end allows()
 
 	/**
+	 * The states the object may move to now; empty when this OpenRegister cannot list them.
+	 *
+	 * @param string $objectId The object's uuid.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws RuntimeException 'invalid_transition' when OpenRegister cannot answer for the object.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function allowedTargets(string $objectId): array {
+		if ($this->portAvailable() === false) {
+			return [];
+		}
+
+		return $this->targets(objectId: $objectId);
+	}//end allowedTargets()
+
+	/**
 	 * Whether this OpenRegister publishes the port and the system scope.
 	 *
 	 * @return bool
@@ -108,7 +127,11 @@ class DeclaredLifecycleMoves {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	protected function portAvailable(): bool {
-		return interface_exists(self::PORT) === true && class_exists(self::SYSTEM_SCOPE) === true;
+		if (interface_exists(self::PORT) === false) {
+			return false;
+		}
+
+		return interface_exists(SystemOperation::CONTRACT) === true || class_exists(self::SYSTEM_SCOPE) === true;
 	}//end portAvailable()
 
 	/**
@@ -123,10 +146,17 @@ class DeclaredLifecycleMoves {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	protected function actions(string $objectId): array {
-		$port = $this->container->get(self::PORT);
-		$scope = self::SYSTEM_SCOPE;
+		$port    = $this->container->get(self::PORT);
+		$actions = [];
+		// OpenRegister's run() is an instance method behind its scope contract
+		// now; SystemOperation resolves that, or the older static class.
+		(new SystemOperation(container: $this->container))->run(
+			write: static function () use ($port, $objectId, &$actions): void {
+				$actions = $port->availableActions($objectId);
+			}
+		);
 
-		return $scope::run(static fn (): array => $port->availableActions($objectId));
+		return $actions;
 	}//end actions()
 
 	/**

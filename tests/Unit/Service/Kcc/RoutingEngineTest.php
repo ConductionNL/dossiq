@@ -112,6 +112,7 @@ class RoutingEngineTest extends TestCase {
 		);
 		$this->assertNotNull($result);
 		$this->assertSame('Burgerzaken', $result['assignedTeam']);
+		$this->assertSame('Paspoort → Burgerzaken', $result['rule']);
 	}//end testPriorityConflictResolution()
 
 	/**
@@ -159,7 +160,7 @@ class RoutingEngineTest extends TestCase {
 		$evening = new \DateTimeImmutable('2026-05-20T17:15:00+00:00');
 		$morning = new \DateTimeImmutable('2026-05-20T09:15:00+00:00');
 
-		$this->assertNotNull($this->engine->evaluate($rules, ['channel' => 'phone'], $evening));
+		$this->assertSame(expected: 'Avonddienst', actual: ($this->engine->evaluate($rules, ['channel' => 'phone'], $evening)['assignedTeam'] ?? null));
 		$this->assertNull($this->engine->evaluate($rules, ['channel' => 'phone'], $morning));
 	}//end testTimeOfDayRouting()
 
@@ -182,7 +183,7 @@ class RoutingEngineTest extends TestCase {
 		$business = ['customerRef' => '12345678', 'subject' => 'question'];
 		$citizen = ['customerRef' => '123456789', 'subject' => 'question'];
 
-		$this->assertNotNull($this->engine->evaluate($rules, $business));
+		$this->assertSame(expected: 'Ondernemersplein', actual: ($this->engine->evaluate($rules, $business)['assignedTeam'] ?? null));
 		$this->assertNull($this->engine->evaluate($rules, $citizen));
 	}//end testCustomerTypeRouting()
 

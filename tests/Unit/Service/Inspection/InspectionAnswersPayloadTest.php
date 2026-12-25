@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\ChecklistService
+ * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  */
 final class InspectionAnswersPayloadTest extends TestCase {
 

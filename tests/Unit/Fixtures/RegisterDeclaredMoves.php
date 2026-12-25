@@ -70,4 +70,24 @@ final class RegisterDeclaredMoves extends DeclaredLifecycleMoves {
 
 		return in_array($from . '>' . $to, ShippedRegisterSchema::lifecycleEdges($this->slug), true);
 	}//end allows()
+
+	/**
+	 * The targets the shipped declaration has an edge to from the object's status.
+	 *
+	 * @param string $objectId The object's id.
+	 *
+	 * @return array<int, string>
+	 */
+	public function allowedTargets(string $objectId): array {
+		$from    = ($this->statusOf)($objectId);
+		$targets = [];
+		foreach (ShippedRegisterSchema::lifecycleEdges($this->slug) as $edge) {
+			[$edgeFrom, $edgeTo] = explode('>', $edge, 2);
+			if ($edgeFrom === $from) {
+				$targets[] = $edgeTo;
+			}
+		}
+
+		return $targets;
+	}//end allowedTargets()
 }//end class

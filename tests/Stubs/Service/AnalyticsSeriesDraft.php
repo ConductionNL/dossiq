@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/specs/integration-leaf-foundation/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service;
  *
  * Each with*() / in*() call returns a copy; a draft is never changed in place.
  *
- * @spec openspec/specs/integration-leaf-foundation/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class AnalyticsSeriesDraft {
 
@@ -82,7 +82,7 @@ final class AnalyticsSeriesDraft {
 	 * @param string      $seriesKey Stable series key.
 	 * @param string|null $title     Chart title.
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		public readonly string $seriesKey,
@@ -98,7 +98,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function withData(array $labels, array $datasets): self {
 		$copy           = clone $this;
@@ -115,7 +115,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function shownAs(string $chartType, string $visibility): self {
 		$copy             = clone $this;
@@ -132,7 +132,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function inScope(?int $registerId, ?int $schemaId): self {
 		$copy             = clone $this;
@@ -146,7 +146,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return array<int|string, mixed>
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function labels(): array {
 		return $this->labels;
@@ -157,7 +157,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return array<int|string, mixed>
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function datasets(): array {
 		return $this->datasets;
@@ -168,7 +168,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function chartType(): string {
 		return $this->chartType;
@@ -179,7 +179,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function visibility(): string {
 		return $this->visibility;
@@ -190,7 +190,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return integer|null
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function registerId(): ?int {
 		return $this->registerId;
@@ -201,7 +201,7 @@ final class AnalyticsSeriesDraft {
 	 *
 	 * @return integer|null
 	 *
-	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function schemaId(): ?int {
 		return $this->schemaId;

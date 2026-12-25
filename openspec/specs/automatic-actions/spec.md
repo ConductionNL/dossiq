@@ -192,33 +192,39 @@ as the user who made the move. An answer stored as JSON list or map text SHALL b
 - **AND** it SHALL be created when none matched, and updated when one did
 
 #### Scenario: Answers are addressed by name
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testTheNodeGetsTheAnswersByNameAndRunsAsTheActor (phpunit)
 
 - **WHEN** the case's `properties` list holds `{"name": "handelsnamen", "value": ["A", "B"]}`
 - **THEN** `{{answers.handelsnamen}}` SHALL resolve to the list `["A", "B"]`
 
 #### Scenario: A multi-value answer stored as JSON text is a list
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testAMultiValueAnswerStoredAsJsonTextIsAList (phpunit)
 
 - **GIVEN** the edit form stored the trade names as `{"name": "handelsnamen", "value": "[\"Bakkerij De Gouden Korst\",\"De Gouden Korst Banket\"]"}`
 - **WHEN** the transition's `writeObject` action runs
 - **THEN** `{{answers.handelsnamen}}` SHALL resolve to the list `["Bakkerij De Gouden Korst", "De Gouden Korst Banket"]`
 
 #### Scenario: Other text stays text
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testScalarTextIsNotDecoded and tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testAMultiValueAnswerStoredAsJsonTextIsAList (phpunit)
 
 - **WHEN** an answer's value is `12`, `true`, `"x"` or `[let op] geen JSON`
 - **THEN** `{{answers.<name>}}` SHALL resolve to that text unchanged
 
 #### Scenario: The write runs as the actor
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testTheNodeGetsTheAnswersByNameAndRunsAsTheActor (phpunit)
 
 - **WHEN** user `sanne` makes the move
 - **THEN** the object-write node SHALL run with `runAs` `sanne`
 
 #### Scenario: A failed write does not undo the move
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testARefusedWriteIsAFailedResult and tests/Unit/Service/StatusTransitionExecuteGoldenTest.php::testGoldenExecute (phpunit)
 
 - **WHEN** the object-write node refuses (for example the match resolves to two objects)
 - **THEN** the action row SHALL be `ok: false` with the node's message
 - **AND** the status move and the other actions SHALL stand
 
 #### Scenario: Without OpenRegister
+@e2e exclude covered by tests/Unit/Service/Transitions/WriteObjectHandlerTest.php::testWithoutOpenRegisterItFailsByName (phpunit)
 
 - **WHEN** OpenRegister's node catalogue is not available
 - **THEN** the action SHALL fail with `write_object_needs_openregister`

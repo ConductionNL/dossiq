@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.0-dev.0</version>
+    <version>0.5.0-beta.2</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -244,6 +244,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!-- Daily: an intake obligation past its due date is marked expired and
              its kind's whenUnmet rule applied (obligations-placed-at-intake). -->
         <job>OCA\Dossiq\BackgroundJob\IntakeObligationLapseJob</job>
+        <!-- Daily: the hr coordinator and the department head hear about an employee
+             with three or more complaints in six months, by pseudonym
+             (complaint-management, employee complaint threshold alert). -->
+        <job>OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob</job>
     </background-jobs>
 
     <repair-steps>
@@ -397,7 +401,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Dossiq\Repair\RestoreDeclaredBackgroundJobs</step>
             <step>OCA\Dossiq\Repair\LoadDefaultZgwMappings</step>
             <!--
-                REPLACES RegisterOriRegister. dossiq no longer declares an ORI
+                REPLACES the old ORI register repair step. dossiq no longer declares an ORI
                 register (ADR-019/ADR-022: raadsinformatie is decidiq's domain,
                 and `ori` was a parallel Dutch-named duplicate of its Popolo
                 model). Dropping the declaration stops it being re-created; it

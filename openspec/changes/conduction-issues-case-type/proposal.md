@@ -6,7 +6,8 @@ Conduction tracked its work issues (bugs, change requests, questions from client
 
 ## What changes
 
-- Package `conduction-issues`: case type `conduction-issue` (Issue), statuses Nieuw, Opgepakt, In behandeling, In review, Opgelost, Gesloten, the Jira-like transitions as flow configuration, and the fields below.
+- Package `conduction-issues`: case type `conduction-issue` (Issue), statuses Nieuw, Refinement, Opgepakt, In behandeling, In review, Te deployen, Opgelost, Gesloten (Refinement and Te deployen added 20 Dec 2026: the Jira Scrum workflow has both, and imported issues sit in them), the Jira-like transitions as flow configuration, and the fields below.
+- Four more case types in the same package (20 Dec 2026), for the Jira issue types that run a workflow of their own: Epic, Beheermelding (the BEHEER service desk types), Partnerbesluit and ISO-registratie (afwijking, kwaliteitsoverleg, risico). Issue gains `acceptatiecriteria`, `schatting` and `tshirt`, the fields the Jira Scrum workflow made required.
 - Example set `conduction`: twelve issues over four apps (Dossiq, Pipelinq, OpenRegister, Launchpad) and three clients, in mixed statuses and priorities, ten assigned and six of those to `noor`.
 
 ## Fields

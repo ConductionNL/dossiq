@@ -15,6 +15,7 @@ The Zuiddrecht example set SHALL give Pieter Jansen four field inspections sched
 - **THEN** the Today frame SHALL list four inspections, the first done and the second under way
 
 #### Scenario: Pieter opens his task
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtFieldTaskContactTest.php::testPieterHasATaskWithItsChecklist (phpunit)
 - **GIVEN** the set is installed
 - **WHEN** Pieter opens the task "Hoorzitting inplannen"
 - **THEN** the page SHALL show priority high and the checklist with two of four items done

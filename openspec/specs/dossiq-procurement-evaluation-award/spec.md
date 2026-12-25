@@ -48,6 +48,7 @@ Dossiq MUST NOT define an `Award` register that mirrors `decision`.
   evaluator), each with state `draft`.
 
 #### Scenario: Reviewer confirms no duplicate Award register
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoAwardSchemaIsDeclared (phpunit)
 
 - **GIVEN** the dossiq register file
 - **WHEN** inspected for a schema named `Award`, `Gunning`, or
@@ -184,6 +185,7 @@ present in dossiq's existing `decision` schema as
 `decisionDocument`) populated with the docudesk-generated URI.
 
 #### Scenario: Reviewer scans for forbidden PDF generation in dossiq
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoPdfEngineInLib (phpunit)
 
 - **GIVEN** the dossiq codebase
 - **WHEN** scanned for `TCPDF`, `Mpdf`, `Dompdf`, or `wkhtmltopdf` in

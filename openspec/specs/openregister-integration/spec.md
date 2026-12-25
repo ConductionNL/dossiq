@@ -511,6 +511,7 @@ The system MUST define what happens to dependent entities when a parent entity i
 - AND the error message MUST indicate that the case type is in use by 10 cases
 
 #### Scenario: Remove a status type with active cases
+@e2e exclude covered by tests/Unit/Listener/CaseTypePartDeleteGuardTest.php::testAStatusThatCasesAreAtIsNotDeleted (phpunit)
 
 - GIVEN status type "Besluitvorming" is linked to case type "Omgevingsvergunning"
 - AND 3 cases currently have status "Besluitvorming"

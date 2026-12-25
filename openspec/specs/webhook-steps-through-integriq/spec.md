@@ -25,6 +25,7 @@ step's timeout: 5 seconds for `dossiq.webhook`, `timeoutSec` or 10 for `callWebh
 - **THEN** the step SHALL be `openconnector.source-call` with source `src-hooks`, endpoint `/x`, method `POST` and body `{"case": "{{ @item }}"}`
 
 #### Scenario: A callWebhook with a payload template keeps its payload
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredWebhookStepsTest.php::testAPayloadTemplateBecomesAStringBody (phpunit)
 
 - **GIVEN** a `callWebhook` action whose `payloadTemplate` is `{"zaak": "{{case.identifier}}"}`
 - **WHEN** it is translated
@@ -54,6 +55,7 @@ Integriq is not installed, and when Integriq refuses or does not answer the Sour
 upgrade SHALL then leave the step in place and log the reason.
 
 #### Scenario: Integriq refuses a private address
+@e2e exclude covered by tests/Unit/Service/Flow/RetiredWebhookStepsTest.php::testIntegriqsRefusalIsTheReason (phpunit)
 
 - **GIVEN** a webhook step calling `http://10.0.0.5/hook`
 - **AND** Integriq refuses the host because the instance does not allow local remote servers

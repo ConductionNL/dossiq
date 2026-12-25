@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/object-interactions/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 
 declare(strict_types=1);
@@ -57,6 +57,7 @@ final class LockRequest {
 		public readonly ?string $process=null,
 		public readonly ?int $duration=null,
 		LockRunStep $runStep=new LockRunStep(runUuid: null, nodeId: null),
+		public readonly bool $advisory=false,
 	) {
 		$this->runUuid = $runStep->runUuid;
 		$this->nodeId = $runStep->nodeId;

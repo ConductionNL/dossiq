@@ -35,6 +35,7 @@ procest remains installable without hermiq.
 > section advertises a guaranteed 404 on an instance with no hermiq.
 
 #### Scenario: A human decision reaches hermiq
+@e2e exclude covered by tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testTheRecordAndTheLogLinesKeepTheirShape and tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testActionsMap (phpunit)
 
 - **GIVEN** a handler accepts, rejects or modifies an AI suggestion on a case
 - **THEN** procest dispatches an oversight record naming `originApp: procest`, the case as subject, and the human's action
@@ -47,6 +48,7 @@ map `modified` onto hermiq's `overridden`, so a correction is not filed as a
 rejection.
 
 #### Scenario: A corrected suggestion is not recorded as a rejection
+@e2e exclude covered by tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testModifiedBecomesOverridden and tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testTheRecordAndTheLogLinesKeepTheirShape (phpunit)
 
 - **GIVEN** a handler changes an AI suggestion before applying it
 - **THEN** the delegated record carries `humanAction: "overridden"`
@@ -60,6 +62,7 @@ oversight evidence, and only those SHALL be delegated. Model-invocation entries
 SHALL remain in procest's own log.
 
 #### Scenario: A suggestion-only entry is not sent
+@e2e exclude covered by tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testSuggestionOnlyEntryIsNotDelegated (phpunit)
 
 - **GIVEN** an audit entry recording that the model ran, with no `userAction`
 - **THEN** no oversight record is dispatched
@@ -72,6 +75,7 @@ moved on. Procest SHALL keep writing its own local copy, so an instance without
 hermiq still has an oversight trail.
 
 #### Scenario: Hermiq is not installed
+@e2e exclude covered by tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testNoHermiqEventDelegatesNothing and tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testDispatchFailureIsSwallowed (phpunit)
 
 - **GIVEN** an instance where hermiq is absent
 - **WHEN** a handler decides on an AI suggestion
@@ -87,6 +91,7 @@ SHALL NOT read procest's register. The replay SHALL be idempotent and SHALL NOT
 fail an upgrade.
 
 #### Scenario: Existing decisions appear in hermiq
+@e2e exclude covered by tests/Unit/Repair/MigrateAiOversightToHermiqTest.php::testAFullPageIsFollowedByTheNextOne and tests/Unit/Service/Ai/AiOversightDelegationServiceTest.php::testReferenceIsStableAcrossReplays (phpunit)
 
 - **GIVEN** procest's audit log holds decisions recorded before this change
 - **WHEN** the upgrade runs
@@ -94,6 +99,7 @@ fail an upgrade.
 - **AND** running the upgrade again does not duplicate them
 
 #### Scenario: A failed replay does not fail the upgrade
+@e2e exclude covered by tests/Unit/Repair/MigrateAiOversightToHermiqTest.php::testThrowingDelegationIsContained and tests/Unit/Repair/MigrateAiOversightToHermiqTest.php::testDeclinedEntriesAreCountedAsSkipped (phpunit)
 
 - **GIVEN** hermiq is absent or its register is unreachable
 - **WHEN** the repair step runs

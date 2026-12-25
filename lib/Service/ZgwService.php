@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
@@ -105,9 +105,9 @@ class ZgwService implements ZgwServiceInterface {
 	/**
 	 * The audit trail reader, built on first use.
 	 *
-	 * @var ZgwAuditTrail|null
+	 * @var ZgwTrailReader|null
 	 */
-	private ?ZgwAuditTrail $auditTrail = null;
+	private ?ZgwTrailReader $auditTrail = null;
 
 	/**
 	 * The list, show, create, update and delete of a resource (built on first use).
@@ -268,14 +268,14 @@ class ZgwService implements ZgwServiceInterface {
 	/**
 	 * The audit trail of the ZGW objects, answering a list and an entry, built on first use.
 	 *
-	 * @return ZgwAuditTrail
+	 * @return ZgwTrailReader
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	#[Override]
-	public function auditTrail(): ZgwAuditTrail {
+	public function auditTrail(): ZgwTrailReader {
 		if ($this->auditTrail === null) {
-			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);
+			$this->auditTrail = new ZgwTrailReader(objectService: $this->objectService, logger: $this->logger);
 		}
 
 		return $this->auditTrail;

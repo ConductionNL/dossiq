@@ -30,7 +30,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDefinition;
 
+use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCP\App\IAppManager;
+use Throwable;
 
 /**
  * Says which capabilities a package asks for that this instance lacks.
@@ -43,6 +45,11 @@ class PackageCapabilities {
 	 * The prefix of a requirement on another app, as in `app:decidiq`.
 	 */
 	public const APP_PREFIX = 'app:';
+
+	/**
+	 * The requirement for OpenRegister's decision-tables register.
+	 */
+	public const DECISION_TABLE = 'openregister:decision-table';
 
 	/**
 	 * The capabilities this instance provides.
@@ -66,10 +73,12 @@ class PackageCapabilities {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager Answers whether another app is installed.
+	 * @param IAppManager                        $appManager     Answers whether another app is installed.
+	 * @param StoredDecisionTablesInterface|null $decisionTables Probes OpenRegister's decision-tables register.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
+		private readonly ?StoredDecisionTablesInterface $decisionTables = null,
 	) {
 	}//end __construct()
 
@@ -110,6 +119,29 @@ class PackageCapabilities {
 			return ($appId !== '' && $this->appManager->isInstalled($appId) === true);
 		}
 
+		if ($requirement === self::DECISION_TABLE) {
+			return $this->decisionTablesAnswer();
+		}
+
 		return in_array($requirement, self::PROVIDED, true);
 	}//end provides()
+
+	/**
+	 * Whether OpenRegister's decision-tables register answers.
+	 *
+	 * @return boolean True when a read of the register does not throw.
+	 */
+	private function decisionTablesAnswer(): bool {
+		if ($this->decisionTables === null) {
+			return false;
+		}
+
+		try {
+			$this->decisionTables->idOf(storedKey: StoredDecisionTablesInterface::KEY_PREFIX . 'probe');
+		} catch (Throwable) {
+			return false;
+		}
+
+		return true;
+	}//end decisionTablesAnswer()
 }//end class

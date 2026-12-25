@@ -181,4 +181,52 @@ final class AccruingAmountSettlerTest extends TestCase {
 		self::assertSame(250, $this->objects->store['lateFee']['f2']['finalAmount']);
 		self::assertSame('decided', $this->objects->store['lateFee']['f2']['status']);
 	}//end testASettledAmountStaysAndADecidedOneIsRefused()
+
+	/**
+	 * A decision stops the clock on its day and locks what accrued up to then.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accruing-amount/spec.md (REQ-ACA-002)
+	 */
+	public function testADecisionStopsThePenaltyAndLocksItsAmount(): void {
+		$settler = $this->settler();
+		$this->objects->seed('lateFee', ['id' => 'p1', 'startDate' => '2026-03-24', 'status' => 'running']);
+
+		$row = $settler->settle(
+			schemaConfigKey: 'late_fee_schema',
+			id: 'p1',
+			status: 'gestopt-wegens-decision',
+			stopAt: new DateTimeImmutable('2026-04-03'),
+			amountField: 'accrued',
+			lockField: 'definitiveAmount',
+		);
+
+		self::assertSame('gestopt-wegens-decision', $row['status']);
+		self::assertSame('2026-04-03', $row['stoppedOn']);
+		self::assertSame(1000, $row['definitiveAmount']);
+		self::assertSame(1000, $this->objects->store['lateFee']['p1']['definitiveAmount']);
+	}//end testADecisionStopsThePenaltyAndLocksItsAmount()
+
+	/**
+	 * A penalty reconsidered after an objection keeps its decided amount: settling answers 409.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accruing-amount/spec.md (REQ-ACA-003)
+	 */
+	public function testSettlingAReconsideredPenaltyKeepsItsDecidedAmount(): void {
+		$settler = $this->settler();
+		$this->objects->seed('lateFee', ['id' => 'p2', 'startDate' => '2026-03-01', 'stoppedOn' => '2026-03-04', 'status' => 'completed', 'definitiveAmount' => 30000]);
+
+		try {
+			$settler->settle(schemaConfigKey: 'late_fee_schema', id: 'p2', status: 'gestopt-wegens-decision', amountField: 'accrued', lockField: 'definitiveAmount');
+			self::fail('a reconsidered amount is not settled again');
+		} catch (RefusedException $e) {
+			self::assertSame('amount-already-locked', $e->getRule());
+		}
+
+		self::assertSame(30000, $this->objects->store['lateFee']['p2']['definitiveAmount']);
+		self::assertSame('completed', $this->objects->store['lateFee']['p2']['status']);
+	}//end testSettlingAReconsideredPenaltyKeepsItsDecidedAmount()
 }//end class

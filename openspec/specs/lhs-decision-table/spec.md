@@ -16,6 +16,7 @@ Each rule SHALL be identified by its own triple, so a rule is traceable back to
 the cell it came from without depending on order.
 
 #### Scenario: Each cell becomes a rule
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testEachCellBecomesARule (phpunit)
 
 - **GIVEN** a matrix of four cells over two severities, two behaviours and one actor type
 - **WHEN** it is projected
@@ -23,6 +24,7 @@ the cell it came from without depending on order.
   four rules, each identified by its own `severity:behaviour:actorType`
 
 #### Scenario: Both stored shapes are read
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testTheJsonStringFormIsAccepted (phpunit)
 
 - **GIVEN** a matrix whose axes and cells are stored as JSON strings
 - **THEN** it MUST project identically to one storing them as arrays
@@ -36,6 +38,7 @@ refusal, where the hand-indexed dictionary silently keeps whichever cell was
 read last.
 
 #### Scenario: The projection declares UNIQUE
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testTheTableDeclaresUnique (phpunit)
 
 - **GIVEN** any projected matrix
 - **THEN** its `hitPolicy` MUST be `UNIQUE`
@@ -50,6 +53,7 @@ worked: the rule would be unreachable in the table exactly as the cell is
 unreachable in the matrix. dossiq#1596 is that defect, shipped.
 
 #### Scenario: A cell off its axis skips the matrix
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testACellOffItsAxisRefusesTheMatrix (phpunit)
 
 - **GIVEN** a matrix whose cell names an actor type absent from its actorTypeAxis
 - **WHEN** the migration runs
@@ -120,12 +124,14 @@ toggled enabled flag are an administrator's business.
 @e2e exclude A property of the occ migration, which has no browser surface at all. Covered by LhsMatrixDecisionTableMigratorTest over a schema-aware fake register: a fake answering both schemas alike could not express "a table already exists" and the guard would never fire.
 
 #### Scenario: A re-run does not duplicate
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testARerunUpdatesTheExistingTable (phpunit)
 
 - **GIVEN** a matrix already projected once
 - **WHEN** the migration runs again
 - **THEN** exactly one table MUST exist, and the write MUST target it
 
 #### Scenario: An edited table is refused
+@e2e exclude covered by tests/Unit/Service/Enforcement/LhsMatrixDecisionTableMigratorTest.php::testAnEditedTableIsRefusedRatherThanOverwritten (phpunit)
 
 - **GIVEN** a projected table whose rules have been changed
 - **WHEN** the migration runs again

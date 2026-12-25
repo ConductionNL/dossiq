@@ -63,6 +63,7 @@ The system SHALL allow the bezwaarmaker to waive their right to a hearing, as pe
 **Feature tier**: V1
 
 #### Scenario: Bezwaarmaker waives hearing right
+@e2e exclude covered by tests/Unit/Service/Session/SessionServiceTest.php::testOnlyAWaivableSessionIsWaived and tests/Unit/Lifecycle/BezwaarLifecycleTest.php::testHearingSkipGuardBlocksWhenNotWaived (phpunit); the audit trail is OpenRegister's
 
 - **WHEN** the bezwaarmaker indicates they do not wish to be heard
 - **THEN** the behandelaar SHALL record this by creating a hearingSession with `hearingWaived: true` and `waiverReason`

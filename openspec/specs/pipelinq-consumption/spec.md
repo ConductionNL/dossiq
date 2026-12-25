@@ -39,6 +39,7 @@ writer SHALL be a no-op that logs once. A case SHALL stay workable on an
 instance that has no pipelinq at all.
 
 #### Scenario: An absent pipelinq is said, not rendered as empty
+@e2e exclude covered by tests/Unit/Service/Pipelinq/ContactMomentBridgeTest.php::testAnAbsentPipelinqIsNotAnEmptyCase (phpunit)
 
 - **GIVEN** an instance without pipelinq
 - **WHEN** a case's party panel is read
@@ -46,6 +47,7 @@ instance that has no pipelinq at all.
 - **AND** it SHALL NOT report an empty list of indicators as though pipelinq had answered one
 
 #### Scenario: A pipelinq that cannot answer is refused before it is called
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqGatewayTest.php::testAPartialServiceIsRefused (phpunit)
 
 - **GIVEN** a pipelinq whose service lacks a method this seam calls
 - **WHEN** the gateway is asked for it
@@ -53,6 +55,7 @@ instance that has no pipelinq at all.
 - **AND** it SHALL NOT return an object that would fatal on the first call
 
 #### Scenario: Only the gateway names pipelinq
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqGatewayTest.php::testOnlyTheGatewayNamesPipelinq (phpunit)
 
 - **WHEN** dossiq's `lib/` is inspected for the string `OCA\Pipelinq`
 - **THEN** it SHALL appear only in the gateway and in the constants it resolves
@@ -123,6 +126,7 @@ itself and SHALL NOT create a second contact moment to put on a second case.
 - **AND** it SHALL say the moment is also on two other cases
 
 #### Scenario: Dossiq never writes the set itself
+@e2e exclude covered by tests/Unit/Architecture/ContactMomentCaseSetIsPipelinqsTest.php::testNoDossiqSourceNamesPipelinqsCaseSet and tests/Unit/Service/Pipelinq/ContactMomentFilingTest.php::testA200FilesAndUnfilesWithTrimmedIds (phpunit)
 
 - **WHEN** dossiq's write paths for a contact moment are inspected
 - **THEN** no path SHALL write `caseReferences` or `primaryCaseReference` directly
@@ -158,6 +162,7 @@ DqCaseType) an admin SHALL declare the accepted kinds and their order.
 - **AND** it SHALL mark the other party's kind as not accepted by this case type
 
 #### Scenario: Without pipelinq the picker still offers something
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PartyKindConsumerBehaviourTest.php::testWithoutPipelinqTheKindsAreDossiqsOwn (phpunit)
 
 - **GIVEN** an instance without pipelinq
 - **WHEN** the party kinds are read
@@ -176,6 +181,7 @@ repoint its existing OpenRegister reader at pipelinq, because a duck-typed
 lookup aimed at a name nothing answers to no-ops silently rather than failing.
 
 #### Scenario: A send to a deceased party is refused with the indicator named
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testEitherSourceRefusing (phpunit)
 
 - **GIVEN** a party carrying a pipelinq indicator that blocks outbound contact
 - **WHEN** dossiq asks whether it may send to that party
@@ -183,6 +189,7 @@ lookup aimed at a name nothing answers to no-ops silently rather than failing.
 - **AND** it SHALL name the indicator and its label
 
 #### Scenario: Either source refusing is enough
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testEitherSourceRefusing (phpunit)
 
 - **GIVEN** OpenRegister's guard refusing and pipelinq answering nothing
 - **WHEN** dossiq asks
@@ -199,6 +206,7 @@ An unset preference SHALL be rendered as unset, naming what would be used
 instead, rather than as though the party had chosen it.
 
 #### Scenario: An unset preference is not dressed up as chosen
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testAnUnsetPreferenceIsSaid (phpunit)
 
 - **GIVEN** a party that has stated no preference
 - **WHEN** the case surface reads the language to write in
@@ -206,6 +214,7 @@ instead, rather than as though the party had chosen it.
 - **AND** it SHALL name the language that would be used and why
 
 #### Scenario: Nobody reads the property directly
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testNoCallerReadsThePropertyDirectly (phpunit)
 
 - **WHEN** dossiq's `lib/` is inspected for `correspondenceLanguage`
 - **THEN** it SHALL appear only in the consumer that calls the resolver
@@ -221,6 +230,7 @@ The hand-off SHALL NOT block the case's own save. A case closing is the
 handler's work; the survey is pipelinq's.
 
 #### Scenario: Closing a case hands off, and nothing more
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqConsumersTest.php::testAClosingCaseHandsOff and ::testDossiqHoldsNoSurveyEngine (phpunit)
 
 - **GIVEN** a case reaching a terminal status
 - **WHEN** it is saved
@@ -249,6 +259,7 @@ uncomputable rather than as zero.
 - **AND** the refusal SHALL name the programme that already holds it
 
 #### Scenario: An uncomputable progress is said, not shown as zero
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqSurfaceReadsTest.php::testAnUncomputableProgressIsNotZero (phpunit)
 
 - **GIVEN** pipelinq answering that progress cannot be computed
 - **WHEN** the figure is rendered
@@ -266,6 +277,7 @@ moment direction vocabulary of pipelinq's, no survey and no programme in its own
 register.
 
 #### Scenario: The leaves are declared and the data is not
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqLeafDeclarationTest.php::testTheCaseDeclaresBothLeaves and ::testNoPipelinqOwnedSchemaIsDeclared (phpunit)
 
 - **WHEN** dossiq's register is inspected
 - **THEN** `case.configuration.linkedTypes` SHALL contain the two pipelinq leaf ids

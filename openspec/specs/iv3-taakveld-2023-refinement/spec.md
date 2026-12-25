@@ -18,6 +18,7 @@ A case type SHALL carry at most one Iv3 taakveld code in `iv3TaskField`. Dossiq 
 - @e2e tests/e2e/iv3-link-to-shillinq.spec.ts
 
 #### Scenario: Without Shillinq the code is typed
+@e2e exclude covered by tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testTheCaseTypeFieldReadsShillinqsCatalogue (phpunit)
 
 - **GIVEN** Shillinq is not installed
 - **WHEN** the beheerder opens the taakveld field of a case type
@@ -36,6 +37,7 @@ Dossiq SHALL expose what Shillinq needs to cost cases per taakveld through its O
 - @e2e exclude register contract, read by Shillinq's own tests
 
 #### Scenario: No money sum in dossiq
+@e2e exclude covered by tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testNoRouteServesIv3OrATaakveldList and tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testNoTaakveldListOrIv3ClassUnderLib and tests/Unit/Architecture/NoIv3CostReportInDossiqTest.php::testTheRegisterHoldsTheCodeAndNoCost (phpunit)
 
 - **GIVEN** the dossiq code and manifest
 - **WHEN** they are searched for an Iv3 or taakveld cost aggregation, a cost field on the case or an Iv3 route
