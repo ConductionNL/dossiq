@@ -29,6 +29,7 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 `POST /api/cases/bulk-transition/preview` SHALL return, per case, whether the transition is available and whether its guards currently pass (with failure reasons), performing no writes.
 
 #### Scenario: Preview reports blockers without writing
+@e2e exclude covered by tests/Unit/BulkAction/TransitionCasesActionTest.php::testAPreviewNamesTheBlockedCaseAndWritesNothing (phpunit)
 
 - **GIVEN** a selection where one case would fail a role guard
 - **WHEN** preview runs
@@ -182,6 +183,7 @@ The primary button SHALL rehearse the act and SHALL write nothing. The dialog SH
 A job that finished with every case changed SHALL end on a panel with the count and one row per case. A job with any other outcome SHALL keep the progress panel with its counts and retry.
 
 #### Scenario: Every case changed
+@e2e exclude covered by tests/vitest/bulkTransitionDialog.spec.js ('names every changed case once the job finished clean') (vitest)
 - GIVEN a completed job with all cases applied
 - WHEN the job finishes
 - THEN the dialog shows "2 of 2 cases changed" and a row per case

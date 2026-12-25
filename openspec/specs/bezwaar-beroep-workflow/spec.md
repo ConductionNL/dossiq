@@ -38,6 +38,7 @@ via `caseType.workflowTemplate` reference.
   `suspensionAllowed: true`, and a linked `workflowTemplate`
 
 #### Scenario: Reviewer confirms no parallel workflow engine
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoParallelObjectionWorkflowEngine (phpunit)
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** scanned for classes named `BezwaarService`, `BezwaarWorkflow`,
@@ -165,13 +166,16 @@ opschorting registration) and `x-openregister-calculations` for
 the derived effective date.
 
 #### Scenario: Verdaging extends the deadline by 6 weeks
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testFirstExtensionSucceeds (phpunit)
 
-- **GIVEN** a bezwaar case with `startDate: 2026-04-01` and no verdaging
-  applied (deadline = 2026-05-13)
-- **WHEN** the behandelaar registers a verdaging with reason "Complexe
-  feitelijke situatie vereist nader onderzoek"
-- **THEN** `case.extensionCount` MUST become 1 AND `case.deadline`
-  MUST be recalculated to `2026-06-24` (13 May + 6 weeks)
+- **GIVEN** a bezwaar case with a running statutory term and no verdaging
+  applied
+- **WHEN** the behandelaar registers a verdaging with a reason and the new
+  end date (the six weeks of Awb art. 7:10 lid 3 are chosen by the
+  behandelaar and checked against the `extensionPeriod` the case type
+  declares; the service does not add them itself)
+- **THEN** `extensionCount` MUST become 1 AND the term's current end date
+  MUST be the end date asked for
 
 #### Scenario: Opschorting pauses the deadline counter
 
@@ -182,13 +186,15 @@ the derived effective date.
   deadline + 14 suspended days)
 
 #### Scenario: Second verdaging triggers a warning
+@e2e exclude covered by tests/Unit/Service/DeadlinePauseExtensionServiceTest.php::testSecondExtensionBlockedByCeiling (phpunit)
 
 - **GIVEN** a bezwaar case where `extensionCount = 1` (one verdaging
   already applied)
 - **WHEN** the behandelaar attempts to register a second verdaging
-- **THEN** the system MUST display a warning: "Een tweede verdaging is
-  alleen toegestaan met instemming van de bezwaarmaker (AWB art. 7:10
-  lid 3)" and MUST require explicit confirmation before proceeding
+- **THEN** the system MUST refuse it, citing Awb 4:14 lid 3; only the
+  supervisor route (`requestSupervisorExtension`) may register a second
+  one. The confirmation dialog for the bezwaarmaker's consent is not
+  shipped.
 
 ---
 
@@ -555,11 +561,13 @@ Bezwaar case type: six weeks (Awb art. 7:10 lid 1), rolled to the next working d
 extension of six weeks.
 
 #### Scenario: A timely objection
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testATimelyObjectionIsRegisteredAsTimely (phpunit)
 - **GIVEN** a Woo decision made known on 2026-11-02
 - **WHEN** an objection received on 2026-12-01 is registered
 - **THEN** `isTimely` SHALL be true
 
 #### Scenario: A late objection is registered and marked
+@e2e exclude covered by tests/Unit/Service/Remedy/RemedyLodgingTest.php::testALateObjectionIsRegisteredAndMarked (phpunit)
 - **GIVEN** a Woo decision made known on 2026-11-02
 - **WHEN** an objection received on 2026-12-21 is registered
 - **THEN** a Bezwaar case SHALL exist and `isTimely` SHALL be false

@@ -1645,6 +1645,7 @@ NOT offer a delete.
 - **AND** the case SHALL be unchanged
 
 #### Scenario: An administrator tries to delete a case
+@e2e exclude covered by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnAdministratorCannotDeleteACaseEither (phpunit)
 
 - **GIVEN** an administrator
 - **WHEN** they send a delete for any case
@@ -1877,6 +1878,7 @@ stored raw, and it SHALL NOT be replaced by today.
 - **AND** the deadline SHALL NOT default to today
 
 #### Scenario: a date written yesterday still reads the same today
+@e2e exclude covered by tests/Unit/Service/CaseDateNormaliserTest.php::testAStoredValueReadsBackUnchanged (phpunit)
 
 - **GIVEN** a case whose `endDate` was written before this change
 - **WHEN** the case is read
@@ -1898,12 +1900,14 @@ otherwise. No class in `lib/` SHALL name an IANA zone as a literal.
 - **THEN** both SHALL carry the offset for `Europe/Brussels`
 
 #### Scenario: the engine calendar wins over the tenant setting
+@e2e exclude covered by tests/Unit/Service/Term/TermZoneIsTheCalendarsTest.php::testTheCalendarZoneWinsOverTheTenants (phpunit)
 
 - **GIVEN** a working calendar declaring `Europe/Amsterdam` and a tenant declaring `UTC`
 - **WHEN** a case date is normalised
 - **THEN** the calendar's zone SHALL be used
 
 #### Scenario: no calendar falls back to the tenant
+@e2e exclude covered by tests/Unit/Service/CaseDateNormaliserTest.php::testTheTenantZoneIsRead and tests/Unit/Service/CaseDateNormaliserTest.php::testTheFallbackIsLoggedOncePerRequest (phpunit)
 
 - **GIVEN** an instance with no working calendar configured
 - **WHEN** a case date is normalised
@@ -1918,6 +1922,7 @@ in `lib/` normalises one. The failure SHALL name `CaseDateNormaliser` and
 the method the author should call instead.
 
 #### Scenario: a new private normaliser fails the build
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testNoPrivateMethodParsesADate (phpunit)
 
 - **GIVEN** a new private method in a service that parses a date string
 - **WHEN** the structural test runs
@@ -1925,12 +1930,14 @@ the method the author should call instead.
 - **AND** the message SHALL name the file, the method and `CaseDateNormaliser`
 
 #### Scenario: a hard-coded zone fails the build
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testNoClassNamesATimeZoneLiteral (phpunit)
 
 - **GIVEN** a new `new DateTimeZone('Europe/Amsterdam')` anywhere in `lib/`
 - **WHEN** the structural test runs
 - **THEN** it SHALL fail
 
 #### Scenario: the normaliser itself is allowed
+@e2e exclude covered by tests/Unit/Architecture/OneDateWritePathTest.php::testTheNormaliserItselfIsAllowed (phpunit)
 
 - **GIVEN** `lib/Service/CaseDateNormaliser.php` parsing and formatting dates
 - **WHEN** the structural test runs
@@ -1960,6 +1967,7 @@ cancellation.
 - **AND** its outcome SHALL be readable
 
 #### Scenario: dossiq runs no job of its own
+@e2e exclude covered by tests/Unit/Architecture/NoBulkLoopOverCasesTest.php::testNothingUnderLibWalksAListOfCasesExceptTheDeclaredReaders (phpunit)
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a bulk iteration over cases
@@ -2225,6 +2233,7 @@ and dossiq SHALL NOT apply one rule to both.
 - **THEN** both dates SHALL be shown, labelled and different
 
 #### Scenario: one rule does not set both dates
+@e2e exclude covered by tests/Unit/Service/RetentionClocksTest.php::testOneRuleDoesNotSetBothDates (phpunit)
 
 - **GIVEN** a case type's retention configuration
 - **WHEN** the lawful-purpose date is set
@@ -2274,6 +2283,7 @@ not allow SHALL be refused, and the refusal SHALL name the rule that refused
 it.
 
 #### Scenario: A case type that forbids dividing documents
+@e2e exclude covered by tests/Unit/Service/Cases/CaseSplitExecutorTest.php::testTheCaseTypesRefusalIsThePolicysOwnSentence (phpunit)
 @e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
 
 - **GIVEN** a case type declaring that documents may not be divided
@@ -2387,6 +2397,7 @@ The assessment SHALL be available to every domain, not to VTH alone.
 - **THEN** the level, the ground, the assessor and the dates SHALL be readable
 
 #### Scenario: A stale assessment says so
+@e2e exclude covered by tests/Unit/Service/CaseRiskAssessmentTest.php::testAStaleAssessmentSaysSo (phpunit)
 
 - **GIVEN** an assessment whose review date has passed
 - **WHEN** it is read
@@ -2466,6 +2477,7 @@ only one. dossiq SHALL ship no calling, no recorder and no signalling of
 its own.
 
 #### Scenario: a conversation starts from an ordinary case
+@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testAConversationStartsFromAnOrdinaryCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a vergunning case
@@ -2497,6 +2509,7 @@ citizen may see of it SHALL be decided by the case type's visibility
 declaration, and SHALL NOT be readable in the portal by default.
 
 #### Scenario: who was heard, and when
+@e2e exclude covered by tests/Unit/Service/CaseConversationServiceTest.php::testTheCaseRecordsWhoWasHeardAndForHowLong (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a conversation two people joined
@@ -2540,6 +2553,7 @@ and dossiq SHALL NOT provide one.
 - **THEN** it SHALL be a document on the case
 
 #### Scenario: a capture on a task follows the task
+@e2e exclude covered by tests/Unit/Service/CaseCaptureTest.php::testACaptureOnATaskFollowsTheTaskOntoTheCase (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** an open task with a capture attached
@@ -2562,6 +2576,7 @@ be resolved SHALL refuse the declaration rather than open an empty
 channel.
 
 #### Scenario: a calamiteit is stood up in one act
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testACalamiteitIsStoodUpInOneAct (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a case type naming four responders
@@ -2570,6 +2585,7 @@ channel.
 - **AND** the four SHALL be notified and recorded
 
 #### Scenario: one channel, not two
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testOneChannelNotTwo (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a case already declared major
@@ -2578,6 +2594,7 @@ channel.
 - **AND** they SHALL be taken to the existing one
 
 #### Scenario: unresolvable responders refuse the declaration
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testUnresolvableRespondersRefuseTheDeclaration (phpunit)
 
 - **GIVEN** a case type naming a responder group that does not resolve
 - **WHEN** a coordinator declares the case major
@@ -2585,6 +2602,7 @@ channel.
 - **AND** the refusal SHALL name the group
 
 #### Scenario: the channel closes with the case and its content stays
+@e2e exclude covered by tests/Unit/Service/MajorCaseDeclarationTest.php::testTheChannelClosesWithTheCaseAndItsContentStays (phpunit)
 @e2e tests/e2e/live-conversation-on-the-case.spec.ts
 
 - **GIVEN** a major case with an open channel
@@ -2618,6 +2636,7 @@ unowned.
 - **THEN** both moves SHALL be on the one trail
 
 #### Scenario: an unresolvable team refuses the handover
+@e2e exclude covered by tests/Unit/Service/InternalCaseHandoverTest.php::testAnUnresolvableTeamRefusesTheHandover (phpunit)
 
 - **GIVEN** a handover naming a team that does not exist
 - **WHEN** it is performed
@@ -2656,6 +2675,7 @@ internal move within the same bestuursorgaan, no message SHALL be sent to
 the applicant.
 
 #### Scenario: the sender is told, per Awb 2:3
+@e2e exclude covered by tests/Unit/Service/DoorzendingNotificationTest.php::testADoorzendingTellsTheApplicant and ::testTheWordingNamesTheDestinationInBothLanguages (phpunit)
 @e2e tests/e2e/handing-a-case-over.spec.ts
 
 - **GIVEN** a case handed on as a doorzending
@@ -2696,6 +2716,7 @@ NOT offer to perform work on an externally homed case.
 - **AND** it SHALL offer the link
 
 #### Scenario: dossiq does not pretend to hold the work
+@e2e exclude covered by tests/Unit/Service/Lifecycle/CaseActsMenuTest.php::testACaseHandledElsewhereGreysTheActsThatDoItsWork (phpunit)
 
 - **GIVEN** an externally homed case
 - **WHEN** a handler opens the lifecycle menu
@@ -3013,6 +3034,7 @@ register. Each SHALL carry a stable slug, a title, a description and the
 transport it arrives over. Every channel SHALL be created switched off.
 
 #### Scenario: a fresh install
+@e2e exclude covered by tests/Unit/Service/IntakeSourceSeederTest.php::testCatalogueCarriesTheDeclaredChannels (five channels) and tests/Unit/Service/Intake/IntakeSourceSeederSeedTest.php::testAnEmptyRegisterGetsEveryChannelCreated (each created, switched off) (phpunit)
 
 - **GIVEN** an install with the intake-sources register present
 - **WHEN** the repair step runs
@@ -3020,6 +3042,7 @@ transport it arrives over. Every channel SHALL be created switched off.
 - **AND** every one of them SHALL be disabled
 
 #### Scenario: the register is not there yet
+@e2e exclude covered by tests/Unit/Repair/SeedIntakeSourcesTest.php::testAMissingRegisterIsReportedForTheNextUpgrade and tests/Unit/Service/Intake/IntakeSourceSeederSeedTest.php::testAMissingRegisterReportsNotAvailable (phpunit)
 
 - **GIVEN** an install whose OpenRegister has not seeded the intake-sources register
 - **WHEN** the repair step runs
@@ -3033,6 +3056,7 @@ description, transport and target, and SHALL leave its enabled flag, its
 connection, its location, its state and its settings exactly as they are.
 
 #### Scenario: an administrator switched a channel off
+@e2e exclude covered by tests/Unit/Service/IntakeSourceSeederTest.php::testAnUpgradeNeverSwitchesAChannelBackOn (phpunit)
 
 - **GIVEN** an intake source an administrator disabled
 - **WHEN** the app is upgraded
@@ -3412,6 +3436,7 @@ access on the case may accept or refuse, and asking needs read access
 (decision 168). There is no separate action registry for this answer.
 
 #### Scenario: Only someone who may change the case answers the request
+@e2e exclude covered by tests/Unit/Controller/CaseTakeoverControllerTest.php::testWithoutMutationAccessNobodyAnswers (phpunit)
 
 - **GIVEN** a takeover request on a case
 - **WHEN** a user with read access but no mutation access tries to accept it
@@ -3466,6 +3491,7 @@ When dossiq reads a case type or writes a timeline entry with nobody signed in (
 - **THEN** no "User 'Anonymous' does not have permission" line SHALL be logged by dossiq
 
 #### Scenario: A handler is never elevated
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testASignedInHandlerIsNeverElevated (phpunit)
 - **GIVEN** a signed-in handler
 - **WHEN** the same read runs in their request
 - **THEN** it SHALL run with the handler's own rights
@@ -3655,6 +3681,7 @@ reader's language. A task is cancelled through the task engine only, behind the 
 - **THEN** the answer carries a success notice titled "Taak Documenten beoordelen afgerond."
 
 #### Scenario: Cancel refused by the engine
+@e2e exclude covered by tests/Unit/Controller/CaseTaskCancelControllerTest.php::testARefusedCancelAnswersWithTheEnginesReason (phpunit)
 
 - **WHEN** a handler cancels a task the engine will not cancel
 - **THEN** the answer is 409 with an error notice titled "Annuleren geweigerd voor <task>:" and the engine's reason as
@@ -3662,6 +3689,7 @@ reader's language. A task is cancelled through the task engine only, behind the 
 - **AND** the task stays open
 
 #### Scenario: Cancel without write access
+@e2e exclude covered by tests/Unit/Controller/CaseTaskCancelControllerTest.php::testCancelWithoutWriteAccessIsRefusedBeforeTheEngine (phpunit)
 
 - **WHEN** a signed-in user without write access on the task's case cancels it
 - **THEN** the answer is 403 and the engine is not asked
@@ -3774,6 +3802,7 @@ a single message. dossiq SHALL NOT store a read state of its own.
 - **THEN** it SHALL read unread in the list again
 
 #### Scenario: dossiq stores no read state
+@e2e exclude covered by tests/Unit/Architecture/NoLocalReadStateTest.php::testNothingCreatesAReadStateTable (phpunit)
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a per-user read marker
@@ -4142,6 +4171,7 @@ A page an administrator adds to dossiq in buildiq edit mode SHALL get a route on
 - **THEN** that page opens, not the dashboard
 
 #### Scenario: An added admin page keeps its permission
+@e2e exclude covered by tests/vitest/routePermissions.spec.js::routesFromManifest carries every page permission onto its route + permissionGuard redirects an ordinary account away from an admin route (vitest)
 
 - **GIVEN** the added page declares `permission: admin`
 - **WHEN** a handler who is not an administrator opens its address

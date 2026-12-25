@@ -19,6 +19,7 @@ The system SHALL provide a mobile inspection service that returns a mobile-forma
 - **THEN** the service SHALL store the photos as Nextcloud files, record GPS coordinates with timestamp, and create an InspectionResult
 
 #### Scenario: Submission validation
+@e2e exclude covered by tests/Unit/Service/Inspection/InspectionAnswersTest.php::testRequiredItemsAndThePhotoGateAreChecked and tests/Unit/Service/Inspection/InspectionRunServiceTest.php::testARefusedRunWritesNothing and tests/Unit/Controller/TaskChecklistControllerTest.php::testSubmitResultNeedsAChecklistAndReportsTheAppsOwnRefusalAs422 (phpunit)
 
 - **WHEN** required checklist items are unanswered or required photos are missing
 - **THEN** submission SHALL be rejected with a validation error

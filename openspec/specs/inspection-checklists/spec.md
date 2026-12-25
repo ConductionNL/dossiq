@@ -186,6 +186,7 @@ the same names.
 `OCA\Dossiq\Controller\InspectionController` SHALL provide endpoints for the field inspector: `index()` (list assigned inspections), `captureLocation($id)` (record GPS), `completeChecklistItem($id, $itemId)` (mark one item with conformity + comment + mandatory photos), `addPhoto($id)` (attach photo with EXIF metadata), and `complete($id)` (finalise the inspection with overall conclusion). Each endpoint SHALL delegate to `InspectionService` or `ChecklistService` and SHALL enforce that the calling user is the assigned inspector for the record.
 
 #### Scenario: Inspector completes an item with mandatory photo
+@e2e exclude covered by tests/Unit/Service/ChecklistServiceTest.php::testCompleteItemRefusesAnAnswerMissingItsMandatoryPhoto (phpunit)
 - **GIVEN** a checklist item flagged `photoRequired: true`
 - **WHEN** the inspector calls `completeChecklistItem` without attaching at least one photo
 - **THEN** the controller SHALL respond `400 Bad Request` and the item SHALL remain incomplete
@@ -204,6 +205,7 @@ the same names.
 `OCA\Dossiq\Service\ChecklistService` (top-level, separate from `lib/Service/Inspection/ChecklistService.php` which handles template lifecycle) SHALL provide `completeItem()`, `getProgress()` (returns `{completed, total, percent}`), `validateCompletion()` (enforces mandatory items + photo-required rules), and `getConformitySummary()` (returns `{conforming, nonConforming, na, pending}` counts). All four methods SHALL be pure with respect to the checklist payload — no I/O — so they are reusable for both server-side validation and dry-run preview.
 
 #### Scenario: Pure progress calculation
+@e2e exclude covered by tests/Unit/Service/ChecklistServiceTest.php::testProgressOnAnUntouchedRun and tests/Unit/Service/ChecklistServiceTest.php::testProgressCountsAnsweredItems (phpunit)
 - **WHEN** `ChecklistService::getProgress($checklist)` is called
 - **THEN** the result SHALL be derivable from the checklist payload alone (no database lookups) so the same calculation can run in unit tests
 

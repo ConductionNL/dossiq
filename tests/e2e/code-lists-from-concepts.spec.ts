@@ -93,6 +93,7 @@ test.describe('code lists from concepts', () => {
 	}
 
 	// @e2e openspec/specs/property-definition-management/spec.md#options-come-from-the-scheme
+	// @e2e property-definition-management::options-come-from-the-scheme
 	test('options come from the scheme', async ({ page, request }) => {
 		const name = `${RUN_PREFIX} Wijk`
 		const { dialog } = await startField(page, name)
@@ -108,6 +109,7 @@ test.describe('code lists from concepts', () => {
 	})
 
 	// @e2e openspec/specs/property-definition-management/spec.md#inline-lists-still-work
+	// @e2e property-definition-management::inline-lists-still-work
 	test('inline lists still work', async ({ page, request }) => {
 		const name = `${RUN_PREFIX} Kanaal`
 		const { dialog } = await startField(page, name)

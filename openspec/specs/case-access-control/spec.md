@@ -296,12 +296,14 @@ answers. A rights row SHALL NOT grant `delete` on a case, whatever it names:
 deleting a case stays with administrators.
 
 #### Scenario: A member of the case's group reads it, and only reads it
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testTheAssignedGroupChangesNothing (phpunit)
 - **GIVEN** a case at `vertrouwelijk` whose `assignedGroup` is a group the user is in
 - **WHEN** the user reads it
 - **THEN** the read SHALL be allowed
 - **AND** update, delete and every file verb SHALL be refused
 
 #### Scenario: The group read stops above vertrouwelijk and at the organisation
+@e2e exclude covered by tests/Unit/Service/Access/CaseTypeRightsEnforcedAccessTest.php::testTheGroupReadStopsAboveVertrouwelijk (phpunit)
 - **GIVEN** a user in a case's `assignedGroup`
 - **WHEN** the case is `confidentieel`, has no level, or belongs to another organisation
 - **THEN** the user SHALL NOT read it through the group
@@ -314,12 +316,14 @@ deleting a case stays with administrators.
 - **AND** the case's personal assignee SHALL be unchanged
 
 #### Scenario: The schema declares a group, not a reference
+@e2e exclude covered by tests/Unit/Architecture/CaseSchemaHoldsReferencesNotCopiesTest.php::testAssignedGroupIsANextcloudGroupInBothRegisters (phpunit)
 - **GIVEN** the shipped live and mock registers
 - **WHEN** the case schema's `assignedGroup` is read
 - **THEN** it SHALL declare `referenceType` `nextcloud-group`
 - **AND** it SHALL declare no `$ref` and no `format`
 
 #### Scenario: A handling team member reads the cases of its case type and may claim one
+@e2e exclude covered by tests/Unit/Service/Access/CaseTeamAccessRulesTest.php::testATeamReadsAndUpdatesItsCaseTypesAndDeletesNothing (phpunit)
 - **GIVEN** a case type whose handling teams are `["vergunningen"]`
 - **AND** a case of that type, owned and assigned by somebody else
 - **WHEN** a member of `vergunningen` reads it, and claims it
@@ -362,6 +366,7 @@ another group, that restriction stays. `ProvisionAssignedGroups` SHALL
 provision `dossiq-medewerkers`.
 
 #### Scenario: Every dossiq schema is closed to an unlisted user
+@e2e exclude covered by tests/Unit/Settings/RegisterAccessDeclaredTest.php::testNoSchemaOpensAVerbToEverybody, ::testTheRegisterIsClosedToEverybodyButItsStaff and ::testTheBackgroundAccountKeepsItsWrites (phpunit)
 - **GIVEN** the fragment-merged dossiq register
 - **WHEN** every schema's effective block is read, its own or the register's
 - **THEN** none SHALL grant an action to `authenticated` or `public`
@@ -387,6 +392,7 @@ an administrator removes afterwards is not put back.
 An act on a case that writes to a register the handler holds no rights on (publishing a decision into OpenCatalogi, withdrawing it) SHALL run as the system, and only after dossiq has checked that the caller is the case's handler and that the case is at the act's step. A caller who is not the handler SHALL be refused with 403, and a case not at the step with 422, both with a sentence in the reader's language. Neither refusal SHALL reach the write, and neither SHALL answer 500.
 
 #### Scenario: The handler publishes the decision
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testTheHandlerPublishesAsTheSystem (phpunit)
 
 - **GIVEN** a Woo request whose decision is ready to publish, claimed by Thomas
 - **WHEN** Thomas presses Publiceren (Woo)
@@ -394,6 +400,7 @@ An act on a case that writes to a register the handler holds no rights on (publi
 - **AND** the case SHALL read published
 
 #### Scenario: Somebody else is refused
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testANonHandlerIsRefusedPublicationWithA403 (phpunit)
 - **GIVEN** the same case, and a team member who has not claimed it
 - **WHEN** they post the publish
 - **THEN** the answer SHALL be 403 with "Pak deze zaak eerst op: alleen de behandelaar kan dit doen."
@@ -404,6 +411,7 @@ An act on a case that writes to a register the handler holds no rights on (publi
 dossiq's per-case read check SHALL let a member of one of the handling teams of the case's case type (`handling.defaultGroup` and `handling.teams`) read the case, as OpenRegister does under REQ-ACC-10. The case's own `assignedGroup` SHALL NOT grant. Acting on the case SHALL stay with its handler: the acts read SHALL answer such a reader with every act refused and the reason "Claim this case first: only its handler acts on it.", and every act SHALL be refused with 403.
 
 #### Scenario: A team member opens an unclaimed case of their team
+@e2e exclude covered by tests/Unit/Controller/CaseActsControllerContractTest.php::testAReaderWhoIsNotTheHandlerSeesEveryActRefused (phpunit)
 - **GIVEN** a case type whose handling team is `behandelaars`
 - **AND** an unclaimed case of that type
 - **WHEN** a member of `behandelaars` opens it
@@ -467,6 +475,7 @@ Every role dossiq provisions SHALL state which acts it allows. The admin setting
 Rows: `13.1` (dossiq matrix).
 
 #### Scenario: An auditor reads but does not change
+@e2e exclude covered by tests/Unit/Service/Access/RoleActsTest.php::testAnAuditorReadsButDoesNotChange (phpunit)
 - **GIVEN** a user whose only role is auditors
 - **WHEN** they try to move a case to another status
 - **THEN** the move is refused and the admin settings list reading the audit log as what auditors may do

@@ -125,6 +125,7 @@ The system SHALL enforce a formal state-machine with the sequence: `ontwerp` →
 **Feature tier**: V1
 
 #### Scenario: Invalid state transition is rejected
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testARefusedTransitionNamesTheAllowedNextStates and tests/Unit/Controller/BeschikkingControllerTest.php::testARefusedTransitionListsTheAllowedNextStates (phpunit)
 
 - **GIVEN** a beschikking with status `ondertekend`
 - **WHEN** an attempt is made to jump directly to `gearchiveerd`
@@ -136,10 +137,12 @@ The system SHALL enforce a formal state-machine with the sequence: `ontwerp` →
 
 - **GIVEN** a beschikking transitions from one state to another
 - **WHEN** the transition is processed
-- **THEN** a `StateMachineLog` entry SHALL be created with:
-  - `van`, `naar`, `tijdstip`, `actor`, `actorType`
-  - `trigger` (handmatig | automatisch)
-  - `bewijsMateriaal` (TSP-rapport-id, berichtId, etc.)
+- **THEN** a `stateMachineLog` entry SHALL be created for the beschikking (`decisionId`) with, under `overgang`:
+  - `van`, `to`, `moment`, `actor`, `actorType`
+  - `trigger` (manual | automatic)
+  - `evidenceMaterial` (TSP report id, message id, etc.)
+
+@e2e exclude covered by tests/Unit/Service/DecisionMovesLogTest.php::testLogWritesTheTransitionRecord and ::testLogDefaultsToTheSystemActor (phpunit)
 
 ### Requirement: Bezwaartermijn-trigger op bekendmakingsdatum (REQ-BES-006)
 
@@ -211,6 +214,7 @@ also told what to do instead.
   DqCaseDecisions draws "Correctie starten"
 
 #### Scenario: The generic object API is refused the same edit
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone (the freeze is declared on the schema, so OpenRegister refuses it on every route) (phpunit)
 
 - **GIVEN** a beschikking with status `sent`
 - **WHEN** a client writes `rationale` through OpenRegister's object API, bypassing the dossiq
@@ -219,12 +223,14 @@ also told what to do instead.
 - **AND** the stored beschikking SHALL be byte-identical to what it was before the attempt
 
 #### Scenario: A signed beschikking cannot be deleted
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut (phpunit)
 
 - **GIVEN** a beschikking with status `archived`
 - **WHEN** a delete is attempted through any route
 - **THEN** the delete SHALL be refused before the row is removed
 
 #### Scenario: Process events stay allowed after signing
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testProcessRecordsStayWritableAfterSigningWhileContentIsFrozen (phpunit)
 
 - **GIVEN** a beschikking with status `signed`
 - **WHEN** the dispatch record, the receipt confirmation or the bezwaar link is written
@@ -232,12 +238,14 @@ also told what to do instead.
 - **AND** the decision content SHALL be unchanged
 
 #### Scenario: A draft is still editable
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testADraftAndAnApprovedBeschikkingFreezeNothing (phpunit)
 
 - **GIVEN** a beschikking with status `draft` or `approved-mandate`
 - **WHEN** `rationale` is modified
 - **THEN** the write SHALL succeed
 
 #### Scenario: Wijzigingsbeschikking references the original
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor and ::testTheNumberedSuccessorFitsTheRealSchema (phpunit)
 
 - **GIVEN** a handler decides to correct a signed beschikking
 - **WHEN** they issue a wijzigingsbeschikking
@@ -309,6 +317,7 @@ data model in design.md.
 - **THEN** the response SHALL include all signed beschikkingen with their full payloads
 
 #### Scenario: Immutability of ondertekend beschikking is enforced at schema level
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone + ::testNoContentFieldCarriesAReadOnlyFlag (phpunit)
 
 - **GIVEN** the `beschikking` schema, whose content fields must stay editable while the
   beschikking is a draft
@@ -336,6 +345,7 @@ wrong one returns false and takes the integration dark without erroring.
 **Feature tier**: MVP
 
 #### Scenario: Filinq absent, and the warning says to install it
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testWithoutFilinqTheMockRunsAndTheWarningSaysInstallIt (phpunit)
 
 - **GIVEN** an instance where filinq is not installed
 - **WHEN** the template seam resolves
@@ -359,6 +369,7 @@ wrong one returns false and takes the integration dark without erroring.
 - **AND** the warning SHALL say the mock was chosen and name the key to clear
 
 #### Scenario: The card reads what the seam bound
+@e2e exclude covered by tests/Unit/Service/IntegrationStatusServiceTest.php::testTheTemplatesCardReadsWhatTheSeamBinds (phpunit)
 
 - **GIVEN** filinq enabled and `beschikking_template_adapter` empty
 - **WHEN** an administrator opens the Integrations page
@@ -389,6 +400,7 @@ declaration SHALL warn, naming the case type.
 - **AND** the other's SHALL be unchanged
 
 #### Scenario: a missing declaration is warned about
+@e2e exclude covered by tests/Unit/Service/RemedyClauseDeclarationTest.php::testTheWarningIsTranslatedWithTheTitleFilledIn (phpunit)
 
 - **GIVEN** a case type whose decisions declare no remedy
 - **WHEN** it is published
@@ -425,6 +437,7 @@ calls it.
 **Feature tier**: V1
 
 #### Scenario: Every resolved schema key is reconciled
+@e2e exclude covered by tests/Unit/Service/Settings/SchemaKeyCoverageTest.php::testEverySchemaKeyIsReconciledOrRecorded (phpunit)
 
 - **WHEN** the schema key reconciler runs after the register is imported
 - **THEN** every appconfig key that app code passes to the config resolver SHALL have been
@@ -461,6 +474,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 **Feature tier**: V1
 
 #### Scenario: A correction is issued as a successor
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testTheNumberedSuccessorFitsTheRealSchema and ::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a beschikking with status `sent` and reference `B-2026-000123`
 - **WHEN** a handler issues a correction
@@ -471,6 +485,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the original SHALL still read `sent`, with its content unchanged
 
 #### Scenario: The original points forward to its successor
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a beschikking that has been replaced by a correction
 - **WHEN** the original is read
@@ -478,6 +493,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** that pointer SHALL be the only field the freeze allows a successor to write on it
 
 #### Scenario: A withdrawal is a successor too
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testACorrectionIsANewNumberedSuccessor (phpunit)
 
 - **GIVEN** a signed beschikking a handler must withdraw
 - **WHEN** an intrekkingsbeschikking is issued
@@ -485,6 +501,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the original SHALL remain readable in the form it was served
 
 #### Scenario: A superseded beschikking cannot be superseded twice
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a beschikking that already names a successor
 - **WHEN** a second correction of that same beschikking is attempted
@@ -492,6 +509,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the refusal SHALL name the successor to correct instead
 
 #### Scenario: A draft is changed, not succeeded
+@e2e exclude covered by tests/Unit/Service/BeschikkingServiceTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a beschikking with status `draft`
 - **WHEN** a handler tries to issue a correction of it
@@ -499,6 +517,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the refusal SHALL say to change the draft instead
 
 #### Scenario: Each organisation numbers its own year
+@e2e exclude covered by tests/Unit/Service/DocumentSeries/DocumentSeriesNumbererTest.php::testEachOrganisationHasItsOwnRunningNumber and ::testTheNumberRestartsEachYear (phpunit)
 
 - **GIVEN** organisation A has issued `B-2026-000041` and organisation B has issued `B-2026-000007`
 - **WHEN** a beschikking is composed on a case of organisation A
@@ -507,6 +526,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** on 1 January the next beschikking of either SHALL be numbered `B-<new year>-000001`
 
 #### Scenario: No number, no beschikking
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testCreateWithoutANumberIs503 (phpunit)
 
 - **GIVEN** the counter cannot be reached
 - **WHEN** a beschikking is composed
@@ -514,6 +534,7 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **AND** the response SHALL be HTTP 503, naming the rule `document-number-unavailable`
 
 #### Scenario: Only a case handler may issue a successor
+@e2e exclude covered by tests/Unit/Controller/BeschikkingControllerTest.php::testSuccessorRefusals (phpunit)
 
 - **GIVEN** a user without mutation access on the case of a signed beschikking
 - **WHEN** they request a correction of it
@@ -605,6 +626,7 @@ A decision template SHALL be able to name a vendor engine (SmartDocuments or Xen
 The beschikking schema SHALL declare its states, its permitted transitions, the fields each state freezes and the states that refuse delete in `x-openregister-lifecycle`, and `supersededBy` SHALL be declared `immutable`, so OpenRegister refuses an undeclared move, a content edit after signing, a second successor pointer and a delete of a signed beschikking on every route. dossiq SHALL hold no copy of these rules: it asks OpenRegister which moves a beschikking may make before a side effect, and answers OpenRegister's refusals with its own 409.
 
 #### Scenario: A content edit through the object API is refused by the declaration
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone and tests/Unit/Service/DecisionDocument/FrozenDecisionRefusalTest.php::testAContentEditInAFrozenStateIsTheFreeze (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** an administrator writes `rationale` through OpenRegister's object API
@@ -612,24 +634,28 @@ The beschikking schema SHALL declare its states, its permitted transitions, the 
 - **AND** the stored `rationale` SHALL be unchanged
 
 #### Scenario: A process event is still written
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheDispatchRecordIsWritableInEveryFrozenState (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** `dispatch` is written through OpenRegister's object API
 - **THEN** the write SHALL succeed
 
 #### Scenario: An undeclared move is refused
+@e2e exclude covered by tests/Unit/Service/DecisionMovesTest.php::testInvalidTransitionsRejected and tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheDeclaredEdgesAreExactlyTheBeschikkingAndDecisionDocumentGraphs (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** `currentStatus` is written as `archived`
 - **THEN** the write SHALL be refused and the status SHALL stay `signed`
 
 #### Scenario: The successor pointer is written once
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testTheWriteOnceFieldsAreImmutable and tests/Unit/Service/DecisionDocument/FrozenDecisionRefusalTest.php::testASecondSuccessorPointerIsTheFreeze (phpunit)
 
 - **GIVEN** a beschikking whose `supersededBy` holds a value
 - **WHEN** a different value is written
 - **THEN** the write SHALL be refused
 
 #### Scenario: A signed beschikking refuses delete on the register
+@e2e exclude covered by tests/Unit/Service/DecisionLifecycleDeclarationTest.php::testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut (phpunit)
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** it is deleted through OpenRegister's object API, soft or permanently

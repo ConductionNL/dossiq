@@ -125,6 +125,25 @@ class CaseSharingControllerFederationTest extends TestCase {
 	}//end testHandleTransferDeniesAUserWithoutCaseAccess()
 
 	/**
+	 * A reject from a caller without access to the transfer's case is refused like an accept.
+	 *
+	 * @return void
+	 */
+	public function testHandleTransferDeniesARejectFromAUserWithoutCaseAccess(): void {
+		$this->authenticate();
+		$this->request->method('getParam')->willReturnCallback(static fn (string $k, $d = null) => $k === 'action' ? 'reject' : $d);
+
+		$this->transferService->method('getCaseIdForTransfer')->with('transfer-1')->willReturn('case-1');
+		$this->sharingService->method('canUserAccessCase')->with('case-1', 'alice')->willReturn(false);
+
+		$this->transferService->expects(self::never())->method('rejectTransfer');
+
+		$response = $this->controller->handleTransfer('transfer-1');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testHandleTransferDeniesARejectFromAUserWithoutCaseAccess()
+
+	/**
 	 * @return void
 	 */
 	public function testHandleTransferAllowsAUserWithCaseAccess(): void {

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Export;
 
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Service\Export\AnonymisedCaseExport;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,7 +43,7 @@ class AnonymisedCaseExportTest extends TestCase {
 	/**
 	 * The processing log.
 	 *
-	 * @var TenantAuditTrailServiceInterface&MockObject
+	 * @var TenantAuditLogServiceInterface&MockObject
 	 */
 	private $audit;
 
@@ -81,7 +81,7 @@ class AnonymisedCaseExportTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default=''): string => (['register' => 'dossiq', 'case_schema' => 'case', 'case_type_schema' => 'caseType'][$key] ?? $default)
 		);
-		$this->audit = $this->createMock(TenantAuditTrailServiceInterface::class);
+		$this->audit = $this->createMock(TenantAuditLogServiceInterface::class);
 
 		return new AnonymisedCaseExport(settingsService: $settings, auditTrail: $this->audit);
 	}//end exporter()

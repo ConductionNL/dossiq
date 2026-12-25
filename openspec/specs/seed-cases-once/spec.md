@@ -12,12 +12,14 @@ version is not yet recorded in `case_flow_seed_cases_version`, and SHALL record 
 for every case type. It SHALL keep completing the seed's case types and statuses on every run.
 
 #### Scenario: A deleted demo case
+@e2e exclude covered by tests/Unit/Repair/CaseFlowSeedDataRepairStepTest.php::testADeletedSeedCaseIsNotRecreatedOnASecondRun (phpunit)
 
 - **GIVEN** an instance that opted into demo data and ran the seed once
 - **WHEN** an operator deletes a demo case and the repair step runs again
 - **THEN** the case is not created again
 
 #### Scenario: No demo data
+@e2e exclude covered by tests/Unit/Repair/CaseFlowSeedDataRepairStepTest.php::testNoDemoCasesWithoutTheDemoDataDecision (phpunit)
 
 - **GIVEN** `demo_data_decided` is `skipped`
 - **THEN** the case type and its statuses are seeded and no demo case is

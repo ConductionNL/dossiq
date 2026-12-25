@@ -13,12 +13,14 @@ name. Neither SHALL be read from the request body. An audience with no known mea
 the field out.
 
 #### Scenario: A resident starts a Woo request on Mijn Zuiddrecht
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testThePortalCaseRecordsHowTheRequesterLoggedInAndThePortal (phpunit)
 
 - **GIVEN** portaliq's portal name is "Mijn Zuiddrecht"
 - **WHEN** a resident logged in with DigiD (audience `client`) starts a Woo request
 - **THEN** the case has `intakeIdentification` `digid` and `intakeSourceName` "Mijn Zuiddrecht"
 
 #### Scenario: A body that names a means
+@e2e exclude covered by tests/Unit/Disclosure/WooRequestIntakeTest.php::testThePortalCaseRecordsHowTheRequesterLoggedInAndThePortal (phpunit)
 
 - **WHEN** the request body carries `intakeIdentification: eherkenning` and the assertion's audience is `client`
 - **THEN** the case has `intakeIdentification` `digid`

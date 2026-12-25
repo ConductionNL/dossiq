@@ -17,6 +17,7 @@ Dossiq SHALL answer the cases whose requester is a brpPerson or kvkCompany carry
 - **AND** a case the user may not read is not among them
 
 #### Scenario: An unknown master entity
+@e2e exclude covered by tests/Unit/Integration/CaseLeafProviderTest.php::testAnUnknownMasterEntityHasNoCases (phpunit)
 
 - **WHEN** a host app reads an empty or unknown master entity
 - **THEN** it gets no cases and no case is read

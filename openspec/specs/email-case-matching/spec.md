@@ -24,12 +24,14 @@ property of the configured register's `case` schema; a candidate that resolves t
 skipped.
 
 #### Scenario: Default pattern matches what the schema generates
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testDefaultPatternYieldsTheIdentifierTheSchemaHolds (phpunit)
 
 - **GIVEN** the default `email_case_matching_pattern`
 - **WHEN** it is applied to the texts `Betreft zaak 2026-0042`, `Re: [ZAAK-2026-000142] aanvulling`, and `ZAAK-2026-0042 stukken`
 - **THEN** it SHALL yield the candidates `2026-0042`, `2026-000142`, and `2026-0042` respectively
 
 #### Scenario: Invalid configured pattern fails closed
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnInvalidConfiguredPatternRefusesTheRun (phpunit)
 
 - **GIVEN** an administrator sets `email_case_matching_pattern` to a non-compiling expression
 - **WHEN** the matching job runs
@@ -44,6 +46,7 @@ subject yields no resolvable case SHALL it scan the message body text available 
 Mail store for that message. All distinct candidates found in the scanned text SHALL be processed.
 
 #### Scenario: Case number in the subject links without a body read
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testASubjectMatchLinksWithoutReadingTheBody (phpunit)
 
 - **GIVEN** an enabled user and an email with subject `Aanvulling zaak 2026-0042`
 - **WHEN** the matching job processes the message
@@ -51,6 +54,7 @@ Mail store for that message. All distinct candidates found in the scanned text S
 - **AND** the body SHALL NOT need to be read for this message
 
 #### Scenario: Case number only in the body still links
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testACaseNumberOnlyInTheBodyStillLinks (phpunit)
 
 - **GIVEN** an email with subject `Re: onze afspraak` and a body containing `dit betreft zaak 2026-0042`
 - **WHEN** the matching job processes the message
@@ -68,6 +72,7 @@ existing links for the case (`getLinkedEmails`) and SHALL NOT create a duplicate
 new links.
 
 #### Scenario: Already-linked email is not linked twice
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnAlreadyLinkedMailIsNotLinkedTwice (phpunit)
 
 - **GIVEN** case `2026-0042` already holds a leaf link for message M
 - **WHEN** the matching job processes message M again
@@ -82,6 +87,7 @@ email to each of those cases. A failure to link one case SHALL be logged and SHA
 linking the others.
 
 #### Scenario: Email naming two cases is attached to both
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAMailNamingTwoCasesIsLinkedToBoth (phpunit)
 
 - **GIVEN** an email whose subject reads `Samenhang 2026-0042 en 2026-0043` and both cases exist
 - **WHEN** the matching job processes the message
@@ -97,12 +103,14 @@ kind. The system SHALL NOT auto-create a case from an email (there is deliberate
 the miss anywhere except the run's scanned counter.
 
 #### Scenario: Email without a case number is left alone
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAMailWithoutACaseNumberIsLeftAlone (phpunit)
 
 - **GIVEN** an email whose subject and body contain no resolvable case number
 - **WHEN** the matching job processes the message
 - **THEN** no link SHALL be created and no case SHALL be created
 
 #### Scenario: A candidate that resolves to no case is skipped
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testACandidateThatResolvesToNoCaseIsSkipped (phpunit)
 
 - **GIVEN** an email containing `2099-9999` and no such case exists
 - **WHEN** the matching job processes the message
@@ -120,12 +128,14 @@ independent. Disabling either level SHALL stop all scanning for the affected sco
 run.
 
 #### Scenario: Instance toggle off stops everything
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testTheInstanceToggleOffStopsEverything (phpunit)
 
 - **GIVEN** `email_case_matching_enabled` is `no`
 - **WHEN** the matching job runs
 - **THEN** no user's mail SHALL be scanned and no links SHALL be created
 
 #### Scenario: User opt-in is individual
+@e2e exclude covered by tests/Unit/BackgroundJob/CaseEmailMatchJobTest.php::testOnlyOptedInUsersAreRun (phpunit)
 
 - **GIVEN** the instance toggle is on, user A has matching enabled and user B has not
 - **WHEN** the matching job runs
@@ -142,6 +152,7 @@ register id 0 — the exact failure pipelinq's `EmailMatchService::registerSlug(
 prevent; this guard SHALL mirror it).
 
 #### Scenario: Unconfigured register refuses, not misroutes
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testAnUnconfiguredRegisterRefusesBeforeAnyOpenRegisterCall (phpunit)
 
 - **GIVEN** app-config `register` is `''`
 - **WHEN** the matching job runs for an enabled user
@@ -165,6 +176,7 @@ scanned, linked, last error) SHALL be recorded per user for the settings surface
 - **THEN** the email SHALL be linked to case `2026-0042` and the user's cursor SHALL have advanced past the message
 
 #### Scenario: One poisoned message does not stop the batch
+@e2e exclude covered by tests/Unit/Service/CaseEmailMatchServiceTest.php::testOnePoisonedMessageDoesNotStopTheBatch (phpunit)
 
 - **GIVEN** a batch where one message's processing throws
 - **WHEN** the run completes
@@ -225,6 +237,7 @@ one. A task that ends up naming nobody SHALL be logged.
 **Feature tier**: V1
 
 #### Scenario: A checklist task reaches the case's handler
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testATemplatedAssigneeIsResolvedAgainstTheCase (phpunit)
 
 - **GIVEN** a case whose handler is alice, entering a status whose checklist has one item
 - **WHEN** the transition runs
@@ -232,6 +245,7 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** its assignee SHALL NOT be the literal `{{ case.assignee }}`
 
 #### Scenario: The team comes along without being mistaken for the handler
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testTheCasesTeamIsCarriedOntoTheTask (phpunit)
 
 - **GIVEN** a case with a team and no personal handler
 - **WHEN** a transition creates a task on it
@@ -239,6 +253,7 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** the assignee field SHALL stay empty rather than holding the team's id
 
 #### Scenario: A flow step still refuses when nobody resolves
+@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAFallbackThatResolvesToNothingStillRefuses (phpunit)
 
 - **GIVEN** a flow step whose assignee and fallback both name nobody
 - **WHEN** the step runs

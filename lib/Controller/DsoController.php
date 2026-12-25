@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
+use OCA\Dossiq\Controller\Support\SignedInCaller;
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
 use OCA\Dossiq\Exception\RefusedException;
 use OCP\AppFramework\Controller;
@@ -43,7 +44,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -74,7 +74,7 @@ class DsoController extends Controller {
 	 * @param IRequest $request The HTTP request
 	 * @param GuardedCaseActions $cases The dashboard read and the guarded writes on a case
 	 * @param CooperationRequestActions $samenwerking The samenwerkverzoek writes
-	 * @param IUserSession $userSession The user session
+	 * @param SignedInCaller $caller The signed-in caller and the dashboard cases they may read
 	 * @param LoggerInterface $logger The logger
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
@@ -84,7 +84,7 @@ class DsoController extends Controller {
 		IRequest $request,
 		private readonly GuardedCaseActions $cases,
 		private readonly CooperationRequestActions $samenwerking,
-		private readonly IUserSession $userSession,
+		private readonly SignedInCaller $caller,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -95,12 +95,14 @@ class DsoController extends Controller {
 	 * Return a filtered list of DSO omgevingsvergunning cases for the dashboard.
 	 *
 	 * Reads filter params from the query string and returns matching cases.
-	 * No per-object auth required for listing: all authenticated users may
-	 * view the dashboard overview.
+	 * Only the cases the signed-in caller may read are listed.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Takes no object id: SignedInCaller::readableDashboard() keeps only the cases the
+	 *   caller may read (CaseAccessGuard::allowsRead()).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 *
@@ -108,24 +110,15 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function dashboard(): JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		$user = $this->caller->user();
+		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$activiteitgroep = $this->request->getParam('activiteitgroep', '');
-		$regelkwalificatie = $this->request->getParam('regelkwalificatie', '');
-		$location = $this->request->getParam('location', '');
-
-		$params = $this->dashboardParams();
-
 		try {
-			$outcome = $this->cases->dashboard(
-				params: $params,
-				filters: [
-					'activiteitgroep' => (string)$activiteitgroep,
-					'regelkwalificatie' => (string)$regelkwalificatie,
-					'location' => (string)$location,
-				]
+			$outcome = $this->caller->readableDashboard(
+				outcome: $this->cases->dashboard(params: $this->dashboardParams(), filters: $this->dashboardFilters()),
+				reader: $user
 			);
 
 			return $this->dashboardAnswer(outcome: $outcome);
@@ -134,6 +127,19 @@ class DsoController extends Controller {
 			return new JSONResponse(['error' => 'Could not load dashboard'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end dashboard()
+
+	/**
+	 * The DSO filters of the dashboard request, as strings.
+	 *
+	 * @return array{activiteitgroep: string, regelkwalificatie: string, location: string}
+	 */
+	private function dashboardFilters(): array {
+		return [
+			'activiteitgroep' => (string)$this->request->getParam('activiteitgroep', ''),
+			'regelkwalificatie' => (string)$this->request->getParam('regelkwalificatie', ''),
+			'location' => (string)$this->request->getParam('location', ''),
+		];
+	}//end dashboardFilters()
 
 	/**
 	 * The dashboard query: the DSO cases, narrowed by the request's filters.
@@ -196,7 +202,7 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function transitionStatus(string $caseId): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -260,7 +266,7 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function generateBeschikking(string $caseId): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -308,7 +314,7 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function initiateSamenwerking(string $caseId): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -351,7 +357,7 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function respondSamenwerking(string $samenwerkId): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -389,7 +395,7 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function doorsturen(string $caseId): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}

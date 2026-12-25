@@ -147,25 +147,92 @@ function projectionUnchanged(caseObject, projection) {
 	)
 }
 
+/**
+ * The id a case object carries, at the top or in its `@self`.
+ *
+ * @param {object|null} caseObject The case.
+ * @return {string} The id, or '' when it carries none.
+ * @spec openspec/specs/initiator-display/spec.md
+ */
+function caseIdOf(caseObject) {
+	return String(caseObject?.id || caseObject?.['@self']?.id || '')
+}
+
 export default {
 	name: 'RequesterProjection',
 
 	mixins: [objectStoreAccess],
 
-	watch: {
-		'$route.params.id': function () {
-			this.run()
+	props: {
+		/**
+		 * The case the detail page already holds: CnDetailPage's `actions`
+		 * slot binds its resolved record here. `null` while the page is
+		 * still reading it; left `undefined` only when something mounts this
+		 * without the page's slot props, and then the component reads the
+		 * case on the route itself.
+		 *
+		 * Taking the page's copy saves the second read of the same case on
+		 * every case open (one request, ~80-100 ms server time, measured
+		 * live 20 Dec: CaseDetail's read settles before this one starts, so
+		 * the library's shared read cannot join them).
+		 */
+		object: {
+			type: Object,
+			default: undefined,
 		},
 	},
 
+	data() {
+		return {
+			// `<case id>|<requester>` of the page case last checked, so a page
+			// refresh that leaves the requester alone reads no register rows.
+			checkedKey: null,
+			// Set once the app's stores are ready; nothing reads before.
+			started: false,
+		}
+	},
+
+	computed: {
+		/**
+		 * Whether the page hands this component its case.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		pageProvidesCase() {
+			return this.object !== undefined
+		},
+	},
+
+	watch: {
+		'$route.params.id': function () {
+			this.onCaseChanged()
+		},
+
+		/**
+		 * The page re-reads its record on `cn:page:refresh` and on a route
+		 * change, so a new copy arriving here covers both.
+		 *
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		object() {
+			this.onCaseChanged()
+		},
+	},
+
+	/**
+	 * A case edited in place (the case-core form) is saved without a route
+	 * change; the page asks its widgets to read again, and so does this
+	 * when it reads the case itself.
+	 *
+	 * @spec openspec/specs/initiator-display/spec.md
+	 */
 	created() {
-		// A case edited in place (the case-core form) is saved without a route
-		// change; the page asks its widgets to read again, and so does this.
-		subscribe(PAGE_REFRESH, this.run)
+		subscribe(PAGE_REFRESH, this.onPageRefresh)
 	},
 
 	beforeUnmount() {
-		unsubscribe(PAGE_REFRESH, this.run)
+		unsubscribe(PAGE_REFRESH, this.onPageRefresh)
 	},
 
 	/**
@@ -180,19 +247,100 @@ export default {
 		// one: a second initializeStores() read /api/settings again on every
 		// case page (two settings reads on open, measured live 25 Nov).
 		await storesReady
-		await this.run()
+		this.started = true
+		await this.onCaseChanged()
 	},
 
 	methods: {
 		/**
-		 * Read the case on the route and write its projection when it has a
-		 * requester and no projection yet.
+		 * The route's case changed, or a new copy of it arrived from the page.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/initiator-display/spec.md
 		 */
-		async run() {
-			const caseObject = await this.loadRouteCase()
+		async onCaseChanged() {
+			if (!this.started) {
+				return
+			}
+			if (!this.pageProvidesCase) {
+				await this.run()
+				return
+			}
+			const caseObject = this.pageCase()
+			// A null case: the page is still reading the route's case; its
+			// copy arrives through the `object` watcher.
+			if (caseObject === null || !this.markChecked(caseObject)) {
+				return
+			}
+			await this.run(caseObject)
+		},
+
+		/**
+		 * Remember the case and requester about to be checked.
+		 *
+		 * @param {object} caseObject The page's case.
+		 * @return {boolean} False when that pair was already checked.
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		markChecked(caseObject) {
+			const key =
+				caseIdOf(caseObject) + '|' + String(caseObject.requester ?? '')
+			if (key === this.checkedKey) {
+				return false
+			}
+			this.checkedKey = key
+			return true
+		},
+
+		/**
+		 * A `cn:page:refresh`: read the case again, unless the page does, in
+		 * which case its new copy reaches the `object` watcher.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		async onPageRefresh() {
+			if (this.started && !this.pageProvidesCase) {
+				await this.run()
+			}
+		},
+
+		/**
+		 * The case id in the route, or '' when it carries none.
+		 *
+		 * @return {string} The id.
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		routeCaseId() {
+			return String(this.$route?.params?.id ?? '')
+		},
+
+		/**
+		 * The page's case when it is the one on the route, else null.
+		 *
+		 * @return {object|null} The case.
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		pageCase() {
+			const routeId = this.routeCaseId()
+			if (!this.object || routeId === '') {
+				return null
+			}
+			const ids = [caseIdOf(this.object), String(this.object.uuid ?? '')]
+			return ids.includes(routeId) ? this.object : null
+		},
+
+		/**
+		 * Write the case's projection when it has a requester and the
+		 * projection it carries is not that requester's.
+		 *
+		 * @param {object} [given] The case, when the page already holds it;
+		 *   read from the route otherwise.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/initiator-display/spec.md
+		 */
+		async run(given) {
+			const caseObject = given ?? (await this.loadRouteCase())
 			if (!caseObject?.requester) {
 				return
 			}

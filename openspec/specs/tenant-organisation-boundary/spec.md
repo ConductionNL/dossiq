@@ -13,6 +13,7 @@ SHALL NOT cite them. The membership, role and mandate lookups in `TenantAuthenti
 stay until they move to OpenRegister.
 
 #### Scenario: The token path is gone and the secret stays
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoTokenClassIsNamedAndThePortalSecretStays (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `lib/` and the registrars are searched
 - **THEN** none of the three classes SHALL be named
@@ -26,6 +27,7 @@ organisation as `OrganisationService::getActiveOrganisation()` answers it, and o
 SHALL route no tenant switch; switching is OpenRegister's `set-active`.
 
 #### Scenario: The mandate check follows the organisation set active in OpenRegister
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testTheMandateCheckRunsForOpenRegistersActiveOrganisation (phpunit)
 - **GIVEN** a user who belongs to organisations A and B, with a `tenantUser` row in each, and B set active through OpenRegister
 - **WHEN** the user makes a dossiq write that the mandate matrix checks
 - **THEN** `MandateValidationMiddleware` SHALL check it against B's matrix
@@ -47,6 +49,7 @@ organisation SHALL be let through, as on a single-tenant install.
 - **THEN** the answer SHALL be HTTP 403
 
 #### Scenario: A platform admin is not refused
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAPlatformAdminIsNotRefused (phpunit)
 - **GIVEN** a platform admin whose active organisation is suspended
 - **WHEN** the admin calls the same route
 - **THEN** the request SHALL be let through
@@ -73,6 +76,7 @@ SHALL be read and changed through OpenRegister's organisation endpoints: `organi
 file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 
 #### Scenario: The tenant routes are gone
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoRouteNamesTheTenantController (phpunit)
 - **GIVEN** `appinfo/routes.php` after this change
 - **WHEN** the routes are read
 - **THEN** none SHALL name the `tenant` controller
@@ -84,6 +88,7 @@ file under `src/` SHALL call `/apps/dossiq/api/tenants`.
 - **AND** dossiq SHALL take no part in the call
 
 #### Scenario: No frontend calls the old API
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoFrontendCallsTheOldTenantApi (phpunit)
 - **GIVEN** every file under `src/`
 - **WHEN** it is searched for `/apps/dossiq/api/tenants`
 - **THEN** nothing SHALL be found
@@ -97,6 +102,7 @@ Once a person recorded `unmigrated = 0` (7 Dec 2026, the demo host), `TenantMigr
 `TenantMigrationService`.
 
 #### Scenario: Nothing under lib names the migration
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoClassUnderLibNamesTenantMigrationService (phpunit)
 - **GIVEN** development after task 6.4
 - **WHEN** the files under `lib/` and `appinfo/info.xml` are read
 - **THEN** no file SHALL name `TenantMigrationService`
@@ -110,17 +116,20 @@ SHALL stay declared as the read-only audit anchor. No other property SHALL carry
 `automaticAction.tenantId` and `tenantOnboardingTask.tenantRef` SHALL reference `nc-organisation`.
 
 #### Scenario: The descriptors keep the anchor and nothing else points at it
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testTheDescriptorsKeepTheAnchorAndNothingElsePointsAtIt (phpunit)
 - **GIVEN** `lib/Settings/dossiq_register.json` and `lib/Settings/dossiq_mock_register.json`
 - **WHEN** every property of every schema is read
 - **THEN** no property SHALL carry `$ref: tenant`
 - **AND** the `tenant` schema SHALL be declared and described as the read-only audit anchor
 
 #### Scenario: A migrated tenant's audit history keeps resolving
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAMandateDecisionForAMigratedTenantStillAnchorsToItsTenantObject (phpunit)
 - **GIVEN** a migrated tenant whose tenant object is stored and whose Organisation carries the same uuid
 - **WHEN** `MandateValidationMiddleware` records a mandate decision for it after the admin store is gone
 - **THEN** `TenantAuditTrailService` SHALL write the row against that tenant object and answer `persisted: true`
 
 #### Scenario: Nothing deletes or updates a tenant object
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testOnlyTheAnchorCreationWritesATenantObjectAndNothingDeletesOne (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `lib/` is searched for a write or delete on the `tenant` schema
 - **THEN** the only write found SHALL be the anchor creation in `TenantService::ensureAuditAnchor()`
@@ -138,6 +147,7 @@ SHALL stay declared as the read-only audit anchor. No other property SHALL carry
 tenant. It SHALL NOT fall back to the local `tenant` schema.
 
 #### Scenario: No Organisation means no tenant
+@e2e exclude covered by tests/Unit/Service/TenantOrganisationResolverTest.php::testATenantIdWithNoOrganisationResolvesToNothing (phpunit)
 - **GIVEN** a tenant id with no Organisation in OpenRegister
 - **WHEN** `TenantContextMiddleware` resolves it
 - **THEN** the resolver SHALL answer `null` and the request context SHALL stay unbound
@@ -150,6 +160,7 @@ dossiq SHALL NOT ship `TenantSaasService`, `TenantSaasController`, the `tenantSa
 Organisation's, governed by OpenRegister's lifecycle. Onboarding SHALL NOT write a tenant status.
 
 #### Scenario: The store has no caller and no route
+@e2e exclude covered by tests/Unit/Architecture/NoRetiredTenantStoreTest.php::testNoClassUnderLibNamesTenantSaasService + ::testNoRouteNamesTheTenantSaasController (phpunit)
 - **GIVEN** the codebase after this change
 - **WHEN** `lib/` and `appinfo/routes.php` are searched
 - **THEN** no class SHALL name `TenantSaasService` and no route SHALL name `tenantSaas`
@@ -186,11 +197,13 @@ entries against that anchor, and SHALL write no row and answer `persisted: false
 - **AND** the onboarding steps SHALL be written after it
 
 #### Scenario: A new tenant's audit entry lands on its anchor
+@e2e exclude covered by tests/Unit/Middleware/MandateValidationMiddlewareTest.php::testAMandateDecisionForANewTenantAnchorsOnItsOnboardingAnchor (phpunit)
 - **GIVEN** that Organisation with its anchor, and a member making a write the mandate matrix checks
 - **WHEN** `MandateValidationMiddleware` records the decision
 - **THEN** `TenantAuditTrailService` SHALL write the row against the anchor and answer `persisted: true`
 
 #### Scenario: No anchor, no row
+@e2e exclude covered by tests/Unit/Service/TenantAuditTrailServiceTest.php::testAnEntryForATenantWithNoAnchorIsNotPersistedAndLogged (phpunit)
 - **GIVEN** an Organisation with no tenant object
 - **WHEN** a tenant audit entry is emitted for it
 - **THEN** no audit row SHALL be written, an error SHALL be logged, and the answer SHALL carry `persisted: false`

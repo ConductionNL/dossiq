@@ -18,16 +18,22 @@ be declared as `{"type": "integration", "integrationId": "humaniq-hours"}`. It
 MUST NOT declare `content.entries`, a `register`, a `schema` or a `filter`, and
 no part of `src/manifest.json` MAY name the `humaniq` register at all. The
 `open-form` header action `log-hours` was the last one that did, and it goes with
-the query: the leaf's own booking dialog writes the same time entry, seeded from
-the same case, beside the total those hours land in.
+the query: the leaf's own booking form writes the same time entry, seeded from
+the same case, beside the week those hours land in.
 
 #### Scenario: Hours render on a case with humaniq installed
 
-- **WHEN** a caseworker opens a case detail on an install where humaniq is enabled
-- **THEN** the `humaniq-hours` leaf SHALL render in the widget's cell, showing the
-  hours booked against that case and the caller's own share, as a card with a
-  stopwatch and one action button, and without listing the bookings behind the
-  total, which stay one press away through View hours
+- **GIVEN** hours booked against a case this week
+- **WHEN** a caseworker opens that case's detail on an install where humaniq is enabled
+- **THEN** the `humaniq-hours` leaf SHALL render in the widget's cell as the card
+  board DqCase draws ("Uren registreren"): the week line with the hours booked on
+  this case this week, one row per person with the hours they booked, and the
+  booking form with the timer, as humaniq's `hours-leaf` spec defines the leaf
+  since its week-per-person redesign
+- **AND** the hours on the line and on each row SHALL be the hours booked, not
+  another case's or another week's
+- **AND** the card SHALL NOT list the bookings behind the hours, which stay one
+  press away through View hours
 
 #### Scenario: The surface is absent when humaniq is
 
@@ -38,6 +44,7 @@ the same case, beside the total those hours land in.
   renders (ADR-113)
 
 #### Scenario: No cross-app register query survives
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoManifestQueriesTheHumaniqRegister (phpunit)
 
 - **WHEN** `src/manifest.json` is searched for `"register": "humaniq"`
 - **THEN** there SHALL be no match at all, in a widget or anywhere else
@@ -64,6 +71,7 @@ The widget id MUST remain `case-kpis-hours`, and the `layout` entry naming it
 MUST be unchanged.
 
 #### Scenario: The layout entry still resolves
+@e2e exclude a manifest layout read with no user action; covered by tests/vitest/hoursLeafManifest.spec.js::keeps the hours widget its identity and its cell (vitest)
 
 - **WHEN** the `CaseDetail` layout is read after this change
 - **THEN** the entry with `widgetId: "case-kpis-hours"` SHALL resolve to the
@@ -76,6 +84,7 @@ The placement MUST NOT declare `requiredApp`. A leaf whose app is absent is neve
 registered, so there is nothing to gate.
 
 #### Scenario: No requiredApp anywhere on an integration widget
+@e2e exclude covered by tests/Unit/Architecture/RetiredSurfacesStayGoneTest.php::testNoIntegrationWidgetDeclaresRequiredApp (phpunit)
 
 - **WHEN** every `"type": "integration"` widget in `src/manifest.json` is read
 - **THEN** none SHALL declare `requiredApp`

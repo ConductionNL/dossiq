@@ -47,6 +47,7 @@ The repo SHALL contain `docs/openapi/zgw/<api>.yaml` (OpenAPI 3.0) for each of `
 The discovery and spec-serving endpoints SHALL be annotated `#[PublicPage]` + `#[NoCSRFRequired]` and SHALL serve only static documentation content — never instance data.
 
 #### Scenario: Anonymous access to specs
+@e2e exclude covered by tests/Unit/Controller/ZgwOpenApiControllerTest.php::testIndexAndSpecAreAnnotatedPublicAndNoCsrf and tests/Unit/Controller/ZgwOpenApiControllerTest.php::testSpecReturnsYamlForEveryKnownApi (phpunit)
 
 - **GIVEN** an unauthenticated client
 - **WHEN** it requests the discovery endpoint or a spec document

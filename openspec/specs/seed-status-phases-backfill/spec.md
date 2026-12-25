@@ -12,6 +12,7 @@ empty, from the status of the same name in `case_flow_seed_data.json`. It SHALL 
 status that belongs to another case type.
 
 #### Scenario: A status seeded before phases
+@e2e exclude covered by tests/Unit/Repair/CaseFlowSeedDataRepairStepTest.php::testAStoredStatusWithoutAPhaseGetsTheSeedsPhase (phpunit)
 
 - **GIVEN** "Bij commissie" stored without a phase on "Omgevingsvergunning kleine bouwactiviteit"
 - **WHEN** the repair step runs

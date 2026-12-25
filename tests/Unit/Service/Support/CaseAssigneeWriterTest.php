@@ -155,6 +155,27 @@ class CaseAssigneeWriterTest extends TestCase {
 	}//end testTheCaseMovesAndTheMoveIsLogged()
 
 	/**
+	 * Two cases from two handlers moved to one receiver each keep their own origin in the log.
+	 *
+	 * @return void
+	 */
+	public function testAMixedSelectionRecordsEachCasesOwnOrigin(): void {
+		$objects = $this->objects();
+		$writer = $this->writer(objectService: $objects);
+
+		$writer->reassignOne(caseId: 'case-1', case: ['assignee' => 'jan'], toUser: 'piet', actorId: 'manager', batchId: 'batch-3');
+		$writer->reassignOne(caseId: 'case-2', case: ['assignee' => 'klaas'], toUser: 'piet', actorId: 'manager', batchId: 'batch-3');
+
+		$from = [];
+		foreach ($objects->updates as [$id, $data]) {
+			$entries = json_decode($data['activity'], true);
+			$from[$id] = [end($entries)['reassignedFrom'], $data['assignee']];
+		}
+
+		$this->assertSame(['case-1' => ['jan', 'piet'], 'case-2' => ['klaas', 'piet']], $from);
+	}//end testAMixedSelectionRecordsEachCasesOwnOrigin()
+
+	/**
 	 * A failed write returns false and says which case and batch failed.
 	 *
 	 * @return void

@@ -18,6 +18,7 @@ A file that lands in a case's folder, by any route (the Files tab, the Files app
 - **AND** a `zaakinformatieobject` SHALL join it to the case with `registratiedatum` the moment of the drop
 
 #### Scenario: A second write refreshes, never duplicates
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testASecondWriteRefreshesTheRecordAndCreatesNothing (phpunit)
 @e2e tests/e2e/case-documents-on-the-case.spec.ts
 
 - **GIVEN** a file in the case folder that already has a record
@@ -83,6 +84,7 @@ A rename of the file SHALL update `bestandsnaam` and, when `titel` still equals 
 An `informatieobject` created through the DRC API with `inhoud` before any `zaakinformatieobject` names a case SHALL keep its file in the record's own folder. When the first `zaakinformatieobject` for it is created, the file SHALL move into that case's folder and the record SHALL keep its `fileId`. A later join to another case SHALL not move the file.
 
 #### Scenario: The first join moves the file
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testTheFirstJoinMovesAnApiFirstFileIntoTheCase (phpunit)
 
 - **GIVEN** an `informatieobject` created through the DRC API with `inhoud`, its file in the record's own folder
 - **WHEN** a `zaakinformatieobject` joins it to case A
@@ -90,12 +92,14 @@ An `informatieobject` created through the DRC API with `inhoud` before any `zaak
 - **AND** the record's own folder SHALL no longer hold it
 
 #### Scenario: A second join leaves the file where it is
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentProjectionServiceTest.php::testASecondJoinLeavesTheFileWhereItIs (phpunit)
 
 - **GIVEN** that document joined to case A
 - **WHEN** a `zaakinformatieobject` joins it to case B
 - **THEN** the file SHALL still be in case A's folder
 
 #### Scenario: A join to a case without a folder is refused
+@e2e exclude covered by tests/Unit/Controller/ZrcWritePathTest.php::testAJoinIsRefusedForACaseWithoutAFolder (phpunit)
 
 - **GIVEN** a case object whose folder cannot be resolved
 - **WHEN** a `zaakinformatieobject` joins a document to it
@@ -197,6 +201,7 @@ When a file in a case folder is created, written, renamed or deleted and no user
 - **AND** no "does not have permission to 'create' objects" error is logged
 
 #### Scenario: A handler's upload is not elevated
+@e2e exclude covered by tests/Unit/Listener/CaseFolderNodeListenerTest.php::testAFileAUserWritesIsProjectedAsThatUser (phpunit)
 
 - **GIVEN** a signed-in handler
 - **WHEN** they upload a file into a case folder
@@ -232,6 +237,7 @@ When a file is written directly into the own folder of an object under the regis
 - **AND** HR-2026-0412's Files tab SHALL list it as one of its own files
 
 #### Scenario: A record without a join moves nothing
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DeferredRecordHomingTest.php::testARecordWithoutAJoinMovesNothing (phpunit)
 
 - **GIVEN** a file written into the own folder of an object that has no join
 - **WHEN** the process ends

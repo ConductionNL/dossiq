@@ -16,12 +16,14 @@ the app setting `widget_roles` by widget id, falling back to the widget's shippe
 SHALL mean every user.
 
 #### Scenario: A widget for one team
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testAConfiguredListIsTheAudience (phpunit)
 
 - **GIVEN** `widget_roles` maps the stalled cases widget to `["vergunningen"]`
 - **WHEN** the audience of that widget is read
 - **THEN** it is `["vergunningen"]`
 
 #### Scenario: Nothing configured
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testUnsetFallsBackToTheShippedDefault and tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testAnEmptyListOrUnknownWidgetAdmitsEverybody (phpunit)
 
 - **GIVEN** an instance where `widget_roles` is unset and the widget's shipped default is empty
 - **WHEN** any user opens a dashboard
@@ -35,6 +37,7 @@ or render it for that user. Its item reads SHALL answer an empty list for that u
 An administrator SHALL be held to the same audience.
 
 #### Scenario: launchpad's widget picker
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** the stalled cases widget is declared for `["vergunningen"]`
 - **AND** user "an" is not in that group
@@ -42,6 +45,7 @@ An administrator SHALL be held to the same audience.
 - **THEN** the stalled cases widget is not offered
 
 #### Scenario: A placement made before the declaration
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** a shared launchpad dashboard that already holds the stalled cases widget
 - **AND** the widget is then declared for `["vergunningen"]`
@@ -50,6 +54,7 @@ An administrator SHALL be held to the same audience.
 - **AND** a member of `vergunningen` still sees it
 
 #### Scenario: A direct item read
+@e2e exclude covered by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testAUserOutsideTheAudienceGetsNoItems (phpunit)
 
 - **GIVEN** user "an" is outside the widget's audience
 - **WHEN** "an" calls the widget's items endpoint of the Nextcloud dashboard API
@@ -61,6 +66,7 @@ A widget's items SHALL still be read through OpenRegister as the user, so a user
 cases the case rights let them read. The audience SHALL NOT grant access to any case.
 
 #### Scenario: In the audience, without case rights
+@e2e exclude covered by tests/Unit/Dashboard/MyOpenWorkWidgetTest.php::testAUserInsideTheAudienceReadsTheQueueAsThemselves (phpunit)
 
 - **GIVEN** user "bo" is in the widget's audience
 - **AND** "bo" may read no case of type "Omgevingsvergunning"
@@ -73,6 +79,7 @@ The admin settings SHALL list every contributed dashboard widget with its title 
 administrator change the groups. Saving SHALL be refused for a non-administrator on the server.
 
 #### Scenario: Narrowing a widget
+@e2e exclude covered by tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testSaveStoresTheShippedWidgetsOnly and tests/Unit/Service/Dashboard/WidgetAudienceTest.php::testTheWidgetBaseIsEnabledOnlyForItsAudience (phpunit)
 
 - **GIVEN** an administrator on the dossiq admin settings
 - **WHEN** they set the deadline alerts widget to `["vergunningen", "toezicht"]` and save

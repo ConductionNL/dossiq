@@ -50,6 +50,20 @@ class ShareMaintenanceJob extends TimedJob {
 	private const REMINDER_DAYS = 3;
 
 	/**
+	 * How many shares one read returns.
+	 *
+	 * @var int
+	 */
+	private const PAGE_SIZE = 500;
+
+	/**
+	 * How many pages one run reads at most, so a run never walks an unbounded register.
+	 *
+	 * @var int
+	 */
+	private const MAX_PAGES = 20;
+
+	/**
 	 * Constructor for the ShareMaintenanceJob.
 	 *
 	 * @param ITimeFactory $time The time factory
@@ -90,14 +104,20 @@ class ShareMaintenanceJob extends TimedJob {
 		}
 
 		try {
-			$shares = $objectService->findAll(
-				['filters' => $filters],
-			);
-
 			$reminderDate = new DateTime('+' . self::REMINDER_DAYS . ' days');
 
-			foreach ($shares as $share) {
-				$this->reportExpiringShare(share: $share, reminderDate: $reminderDate);
+			// Read in pages so memory stays bounded, and stop after MAX_PAGES.
+			for ($page = 0; $page < self::MAX_PAGES; $page++) {
+				$shares = $objectService->findAll(
+					['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
+				);
+				foreach ($shares as $share) {
+					$this->reportExpiringShare(share: $share, reminderDate: $reminderDate);
+				}
+
+				if (count($shares) < self::PAGE_SIZE) {
+					break;
+				}
 			}
 		} catch (\Exception $e) {
 			$this->logger->error(

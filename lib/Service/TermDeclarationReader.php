@@ -77,6 +77,7 @@ class TermDeclarationReader {
 	 * @param CaseTypeResolverInterface|null $types The statuses a derived case type inherits from its parent.
 	 * @param IUserSession|null $userSession Who reads, so a kept row is only handed to the same reader.
 	 * @param bool $keepsReads Keep case type rows for the rest of the request; off in a CLI process.
+	 * @param SystemOperation $systemOperation Says whether OpenRegister's system operation is running.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -84,6 +85,7 @@ class TermDeclarationReader {
 		private readonly ?CaseTypeResolverInterface $types = null,
 		private readonly ?IUserSession $userSession = null,
 		private readonly bool $keepsReads = PHP_SAPI !== 'cli',
+		private readonly SystemOperation $systemOperation = new SystemOperation(),
 	) {
 	}//end __construct()
 
@@ -468,7 +470,7 @@ class TermDeclarationReader {
 	private function readerKey(): string {
 		$uid = (string)($this->userSession?->getUser()?->getUID() ?? '');
 		$system = '0';
-		if ((new SystemOperation())->isActive() === true) {
+		if ($this->systemOperation->isActive() === true) {
 			$system = '1';
 		}
 

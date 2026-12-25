@@ -104,12 +104,15 @@ class ProcessMiningControllerTest extends TestCase {
 		$groupManager->method('isInGroup')->willReturn(false);
 		$groupManager->method('isAdmin')->with('regular-user')->willReturn(false);
 
+		$service = $this->createMock(ProcessMiningService::class);
+		$service->expects($this->never())->method('getReport');
+
 		$controller = new ProcessMiningController(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			userSession: $userSession,
 			groupManager: $groupManager,
-			processMiningService: $this->createMock(ProcessMiningService::class),
+			processMiningService: $service,
 			logger: $this->createMock(LoggerInterface::class),
 			requests: new ReportRequest(periods: new ReportPeriod(), dates: $this->caseDatesFrozenAt(instant: '2026-06-15T10:00:00+00:00')),
 			answers: new ReportAnswer(views: $this->views(), l10n: $this->createMock(IL10N::class)),
@@ -118,6 +121,8 @@ class ProcessMiningControllerTest extends TestCase {
 		$response = $controller->report();
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		// The refusal carries a message only, never any part of the report.
+		self::assertSame(expected: ['message'], actual: array_keys($response->getData()));
 	}//end testReportReturns403WhenOutsideAllowedGroups()
 
 	/**

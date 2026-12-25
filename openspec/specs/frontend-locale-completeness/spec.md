@@ -63,6 +63,7 @@ them in Dutch.
 - **AND** the first panel SHALL be headed "Kerngegevens van de zaak"
 
 #### Scenario: The dashboard captions are Dutch
+@e2e exclude a translated declaration read; covered by tests/vitest/dutchCopyOnTheCasePage.spec.js ('says in Dutch how many tasks are due today', 'says in Dutch what the SLA share counts') (vitest)
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open the Dashboard
@@ -75,6 +76,7 @@ SHALL show the translated sentence for that code and not the server's English
 `error`.
 
 #### Scenario: A failed gesture reads Dutch
+@e2e exclude a server failure no browser run can force; covered by tests/vitest/dutchCopyOnTheCasePage.spec.js ('reads its code, not the English error beside it') (vitest)
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** a pause, resume or extend fails on the server with `change_failed`
@@ -116,6 +118,7 @@ language.
 A refusal's `message` SHALL be its sentence translated through the reader's translator. A sentence the catalogue does not hold SHALL go out as written, and SHALL never be empty because translation failed. The `error` and `code` keys SHALL keep their slugs.
 
 #### Scenario: Closing without a result answers in Dutch
+@e2e exclude covered by tests/Unit/Controller/RefusalCarriesAStatusTest.php::testARefusalAnswersInTheReadersLanguage (phpunit)
 
 - **GIVEN** a handler whose language is Dutch
 - **WHEN** they close a case whose case type has result types without picking one
@@ -123,6 +126,7 @@ A refusal's `message` SHALL be its sentence translated through the reader's tran
 - **AND** `error` is `result-type-required` and `code` is `result_type_required`
 
 #### Scenario: No translator keeps the sentence
+@e2e exclude covered by tests/Unit/Controller/RefusalCarriesAStatusTest.php::testARefusalWithoutATranslatorKeepsItsSentence (phpunit)
 
 - **GIVEN** a request with no translator available
 - **WHEN** the same refusal is answered
@@ -136,12 +140,14 @@ A refusal's `message` SHALL be its sentence translated through the reader's tran
 browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 
 #### Scenario: A server string stays translated
+@e2e exclude a build output, no screen of its own; covered by tests/vitest/backendCatalogueSlice.spec.js ('carries every backend key that has a Dutch value, as the source has it', 'keeps a backend key with a translation and drops the rest') (vitest)
 
 - **GIVEN** a string PHP translates, with a Dutch value in `l10n/source/nl.json`
 - **WHEN** `npm run l10n:build` runs
 - **THEN** `l10n/nl.json` carries that key with the Dutch value
 
 #### Scenario: A frontend-only string leaves the server file
+@e2e exclude a build output, no screen of its own; covered by tests/vitest/backendCatalogueSlice.spec.js ('leaves a frontend-only string to the browser catalogue') (vitest)
 
 - **GIVEN** a string only the browser translates
 - **WHEN** `npm run l10n:build` runs

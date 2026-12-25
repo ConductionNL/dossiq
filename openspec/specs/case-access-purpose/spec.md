@@ -14,12 +14,14 @@ cannot read, a purpose that is not offered, an "other" without words, and a purp
 purpose SHALL keep the case closed. A case whose case type lists no categories SHALL open without a purpose.
 
 #### Scenario: A Melding Jeugdwet case
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testRecordsThePurposeInTheCasesAuditTrail (phpunit)
 
 - **GIVEN** the Melding Jeugdwet case type lists health
 - **WHEN** Pieter opens a Melding Jeugdwet case and picks "Handling the case"
 - **THEN** an audit trail entry `dossiq.case.access-purpose` with reader pieter, the time, purpose handling and categories health is on the case, and the case opens
 
 #### Scenario: The purpose cannot be written
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testRefusesTheOpenWhenThePurposeCannotBeWritten (phpunit)
 
 - **GIVEN** OpenRegister refuses the audit write
 - **THEN** the endpoint answers 503 and the case stays closed
@@ -34,12 +36,14 @@ The case page SHALL ask this before it shows the dialog and SHALL open the case 
 required. The roles and the purpose SHALL be configuration.
 
 #### Scenario: The handler opens their own Melding Jeugdwet case
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testTheHandlerOpensWithoutAPurposeAndAnotherReaderIsAsked (phpunit)
 
 - **GIVEN** Pieter is the assignee of a Melding Jeugdwet case, whose case type lists health
 - **WHEN** Pieter opens the case
 - **THEN** the dialog does not show, the case opens, and an audit entry `dossiq.case.access-purpose` with reader pieter, purpose handling and `automatic: true` is on the case
 
 #### Scenario: A colleague who is not the handler
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testTheHandlerOpensWithoutAPurposeAndAnotherReaderIsAsked (phpunit)
 
 - **GIVEN** Fatma holds no handler role on the case
 - **WHEN** Fatma opens the case
@@ -64,12 +68,14 @@ who already holds the role SHALL not be bound again, and a case without such a r
 purpose recorded.
 
 #### Scenario: Fatma picks "Behandeling van de zaak"
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testHandlingMakesTheReaderTheHandlerAndAdviceDoesNot (phpunit)
 
 - **GIVEN** the option says "Je wordt behandelaar van deze zaak."
 - **WHEN** Fatma confirms "Behandeling van de zaak"
 - **THEN** the purpose entry and a `dossiq.case.access-role` entry (role handler, participant user:fatma) are on the case, a role binding names Fatma as handler, and the case opens
 
 #### Scenario: Another purpose
+@e2e exclude covered by tests/Unit/Service/CaseAccessPurposeServiceTest.php::testHandlingMakesTheReaderTheHandlerAndAdviceDoesNot (phpunit)
 
 - **WHEN** Fatma confirms "Advies of overleg over de zaak"
 - **THEN** the purpose is recorded and no role is added

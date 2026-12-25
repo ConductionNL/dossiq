@@ -18,5 +18,6 @@ The contactmoment schema SHALL have a boolean `automatic`, true on a message the
 The case's contact log and the Contact tab's count SHALL leave out contact moments with `automatic` set, while the conversation shows every moment.
 
 #### Scenario: DqCaseContact
+@e2e exclude a declaration read; covered by tests/vitest/contactLogSkipsAutomatic.spec.js ('lists only the moments without the marker in the log', 'counts the same moments on the Contact tab', 'keeps every moment, the receipt too, in the conversation') (vitest)
 - GIVEN a case with four recorded contacts and an automatic receipt
 - THEN the log reads "4 vastgelegd", the tab counts 4, and the conversation shows five messages

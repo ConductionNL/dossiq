@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
 
@@ -72,7 +73,16 @@ class CaseVersionMoves {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function writer(string $caseId): ?IUser {
-		return (new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard))->writer(caseId: $caseId);
+		$user = $this->userSession->getUser();
+		try {
+			if ($user !== null) {
+				$this->accessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
+			}
+		} catch (OCSForbiddenException) {
+			return null;
+		}
+
+		return $user;
 	}//end writer()
 
 	/**

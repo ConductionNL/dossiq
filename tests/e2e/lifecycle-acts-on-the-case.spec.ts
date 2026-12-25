@@ -366,6 +366,7 @@ test.describe('Lifecycle acts on the case', () => {
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#reopening-keeps-the-ending-in-the-record
+	// @e2e case-management::reopening-keeps-the-ending-in-the-record
 	test('reopening keeps the ending in the record', async ({ request }) => {
 		const ended = await act(request, cases.abort, 'acts')
 		// `acts` is a GET; this is the read the menu uses, asserted here

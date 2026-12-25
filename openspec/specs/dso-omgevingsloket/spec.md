@@ -512,6 +512,7 @@ OpenRegister's DSO vergunningaanvraag objects SHALL be linkable to Dossiq zaak o
 - **AND** the vergunningaanvraag SHOULD store a reference to the zaak for cross-navigation
 
 #### Scenario: Dossiq zaak references DSO data
+@e2e exclude covered by tests/Unit/Controller/DsoRequestControllerTest.php::testShowAnswersTheSummary and tests/Unit/Service/Intake/IntakeRequestSummaryTest.php::testLegacyVergunningaanvraag (phpunit)
 - **GIVEN** a Dossiq zaak exists for an omgevingsvergunning case
 - **WHEN** a behandelaar views the zaak in Dossiq
 - **THEN** the DSO vergunningaanvraag data (activiteiten, locatie, initiatiefnemer) MUST be retrievable from OpenRegister via the stored reference

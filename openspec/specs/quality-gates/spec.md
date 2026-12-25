@@ -37,6 +37,7 @@ use inline `@SuppressWarnings(PHPMD.<Rule>)` annotations with a written
 justification, never a blanket rule removal or baseline.
 
 #### Scenario: PHPMD passes without a baseline file
+@e2e exclude a repository rule with no screen; the no-baseline half is covered by tests/Unit/Architecture/NoQualityBaselineTest.php::testPhpmdRunsWithoutABaseline (phpunit), the zero-findings half by the CI quality job
 
 - **WHEN** `composer phpmd` runs
 - **THEN** no `phpmd.baseline.xml` is referenced
@@ -57,6 +58,7 @@ fixed. When this requirement was introduced, the 14-entry baseline was hiding
 10 live errors and had already rotted 4 entries into no-ops.
 
 #### Scenario: PHPStan passes without a baseline file
+@e2e exclude a repository rule with no screen; the no-baseline half is covered by tests/Unit/Architecture/NoQualityBaselineTest.php::testPhpstanRunsWithoutABaseline (phpunit), the zero-findings half by the CI quality job
 
 - **WHEN** `composer phpstan` runs
 - **THEN** no `phpstan-baseline.neon` exists and `phpstan.neon` declares no
@@ -91,6 +93,7 @@ parent with a surface, and no reason-bearing allowlist entry naming the
 change that surfaces it or the app that reads it.
 
 #### Scenario: A new schema without a surface fails
+@e2e exclude covered by tests/Unit/Architecture/SchemaHasSurfaceTest.php::testAnOrphanInAFixtureRegisterIsFound (phpunit)
 
 - **GIVEN** a register fragment declaring schema `orphan`
 - **WHEN** the test runs
@@ -135,6 +138,7 @@ a site, and when the count exceeds the recorded ceiling. Each entry SHALL
 name its class: `refusal`, `degradation` or `read-miss`.
 
 #### Scenario: A new swallowing catch fails the build
+@e2e exclude covered by tests/Unit/Architecture/ServiceCatchReturnsNullTest.php::testANewSwallowingCatchFailsTheBuild (phpunit)
 
 - **GIVEN** a service method with a new `catch (\Throwable) { return null; }`
 - **WHEN** the structural test runs
@@ -164,6 +168,7 @@ the pass and the refusal.
 - **AND** the case status SHALL be unchanged
 
 #### Scenario: Degradation stays, and says so
+@e2e exclude covered by tests/Unit/Service/Term/EngineTimerCallsTest.php::testAnAbsentEngineIsLoggedOnceNamingIt (phpunit)
 
 - **GIVEN** the engine is absent
 - **WHEN** a timer call runs

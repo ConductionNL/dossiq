@@ -98,6 +98,26 @@ class ZtcConceptRulesTest extends TestCase {
 	}//end testPreserveConcept()
 
 	/**
+	 * A new zaaktype without `concept` is a concept; an update of a published
+	 * zaaktype is blocked, an update of a concept is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function testAZaaktypeStartsAsAConceptAndIsProtectedOncePublished(): void {
+		$rules = $this->rules();
+
+		$this->assertSame(['titel' => 'Kap', 'concept' => true], $rules->defaultConcept(body: ['titel' => 'Kap'], resource: 'zaaktypen'));
+
+		$published = $rules->checkConceptProtection(resource: 'zaaktypen', action: 'update', body: ['titel' => 'Kap'], existingObject: ['isDraft' => false], parentCaseTypeDraft: null);
+		$this->assertNotNull($published);
+		$this->assertFalse($published['valid']);
+		$this->assertSame('non-concept-object', $published['invalidParams'][0]['code']);
+		$this->assertNull($rules->checkConceptProtection(resource: 'zaaktypen', action: 'update', body: ['titel' => 'Kap'], existingObject: ['isDraft' => true], parentCaseTypeDraft: null));
+	}//end testAZaaktypeStartsAsAConceptAndIsProtectedOncePublished()
+
+	/**
 	 * Ztc-009: a published type refuses a change and names the action; a concept does not.
 	 *
 	 * @return void

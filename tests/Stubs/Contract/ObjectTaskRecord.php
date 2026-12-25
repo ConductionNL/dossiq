@@ -31,7 +31,7 @@ use DateTimeImmutable;
  * now; after a delegation `onBehalfOf` names the original performer and
  * `mandate` the authority the hand-over relied on.
  *
- * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 class ObjectTaskRecord {
 
@@ -145,7 +145,7 @@ class ObjectTaskRecord {
 	 *
 	 * @param ObjectTaskFields $fields The task's published columns.
 	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(ObjectTaskFields $fields) {
 		$this->uuid = $fields->uuid;

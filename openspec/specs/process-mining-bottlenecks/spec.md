@@ -20,6 +20,7 @@ recorded transition, the case's `endDate` (closed case, final status), or
 the computation time (open case, current status).
 
 #### Scenario: A closed case's dwell interval ends at the next transition
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testIntermediateVisitExitsAtTheNextRecord (phpunit)
 - **GIVEN** a case with `statusRecord` rows entering `intake` at
   `2026-06-01T09:00:00Z` and `review` at `2026-06-02T09:00:00Z`, and
   `endDate: "2026-06-05T09:00:00Z"`
@@ -28,12 +29,14 @@ the computation time (open case, current status).
   record, not the case's `endDate`)
 
 #### Scenario: A closed case's final status dwell interval ends at endDate
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testIntermediateVisitExitsAtTheNextRecord (phpunit)
 - **GIVEN** the same case as above
 - **WHEN** `computeDwellIntervals()` is called
 - **THEN** the `review` interval (the case's last recorded status) MUST be
   `72.0` hours — bounded by `endDate`, not "now"
 
 #### Scenario: An open case's current status dwell interval ends at "now"
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testOpenCaseFinalVisitRunsToNow (phpunit)
 - **GIVEN** a case with one `statusRecord` entering `intake` at
   `2026-06-01T09:00:00Z`, `endDate: null`, and computation time
   `2026-06-03T09:00:00Z`
@@ -41,18 +44,21 @@ the computation time (open case, current status).
 - **THEN** the `intake` interval MUST be `48.0` hours
 
 #### Scenario: Two records with an identical timestamp yield a zero-hour interval
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testIdenticalTimestampsYieldAZeroHourInterval (phpunit)
 - **GIVEN** a case whose `statusRecord` rows for `intake` and `review` share
   the exact same timestamp
 - **WHEN** `computeDwellIntervals()` is called
 - **THEN** the `intake` interval MUST be `0.0` hours, not omitted
 
 #### Scenario: A case with no statusRecord history contributes nothing
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testCaseWithNoRecordsIsSkipped (phpunit)
 - **GIVEN** a case with zero `statusRecord` rows
 - **WHEN** `computeDwellIntervals()` is called
 - **THEN** the case MUST contribute no dwell intervals
 - **AND** the call MUST NOT raise an error
 
 #### Scenario: Dwell intervals outside the requested period are excluded
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellTimeAnalyzerTest.php::testVisitsEnteredOutsideTheWindowAreExcluded (phpunit)
 - **GIVEN** a case with a `statusRecord` entering `intake` on `2026-05-01`
   (before the requested period) and `review` on `2026-06-15` (inside it)
 - **WHEN** `computeDwellIntervals()` is called with period
@@ -60,6 +66,7 @@ the computation time (open case, current status).
 - **THEN** only the `review` interval MUST be returned
 
 #### Scenario: Aggregated stats report the nearest-rank median, p90, and mean
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testAggregateDwellStatsComputesMedianP90Mean (phpunit)
 - **GIVEN** dwell intervals of `[10, 20, 30, 100]` hours for status `review`
 - **WHEN** `aggregateDwellStats()` is called
 - **THEN** `medianHours` MUST be `20.0` (the 2nd of 4 values, nearest-rank)
@@ -73,6 +80,7 @@ investigating surfaces at the top regardless of whether it's high-duration/
 low-volume or low-duration/high-volume.
 
 #### Scenario: A high-median, high-volume status outranks a low-volume one
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testRankBottlenecksSortsByScoreDescending (phpunit)
 - **GIVEN** dwell stats for `bottleneck` (median `50h`, `10` visits) and
   `low-impact` (median `5h`, `1` visit)
 - **WHEN** `rankBottlenecks()` is called
@@ -85,6 +93,7 @@ and MUST flag a transition as rework when its target status was already
 visited earlier in that case's own chronological history.
 
 #### Scenario: A linear progression has no rework transitions
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTransitionsNoReworkOnLinearProgression (phpunit)
 - **GIVEN** a case whose statuses, in order, are `A`, `B`, `C`
 - **WHEN** `computeCaseTransitions()` is called
 - **THEN** neither the `A→B` nor `B→C` transition MUST be flagged as rework
@@ -94,8 +103,10 @@ visited earlier in that case's own chronological history.
 - **WHEN** `computeCaseTransitions()` is called
 - **THEN** the `A→B` transition MUST NOT be flagged as rework
 - **AND** the `B→A` transition MUST be flagged as rework
+- @e2e exclude covered by tests/Unit/Service/ProcessMining/TransitionMatrixBuilderTest.php::testRevisitingAnEarlierStatusIsFlaggedAsRework (phpunit)
 
 #### Scenario: The matrix aggregates a transition-weighted overall rework percent
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTransitionMatrixAggregatesReworkPercent (phpunit)
 - **GIVEN** case 1 with statuses `A, B` and case 2 with statuses `A, B, A`
   (three transitions total, one of them rework)
 - **WHEN** `computeTransitionMatrix()` is called
@@ -109,6 +120,7 @@ The system MUST report the count of cases closed (by `endDate`) per ISO
 week within the requested period, including weeks with zero closures.
 
 #### Scenario: Cases closed in the same ISO week are summed into one bucket
+@e2e exclude covered by tests/Unit/Service/ProcessMining/ThroughputTrendCalculatorTest.php::testClosuresAreCountedIntoTheirIsoWeek and tests/Unit/Service/ProcessMining/ThroughputTrendCalculatorTest.php::testUnusableEndDatesAreSkipped (phpunit)
 - **GIVEN** three cases closed within period `[2026-06-01, 2026-06-14]` (two
   in the same ISO week, one in the next) and one open case (`endDate: null`)
 - **WHEN** `computeThroughputTrend()` is called
@@ -121,6 +133,7 @@ ranking, transition matrix, and rework percent independently per case type;
 an optional `caseType` filter MUST restrict the report to that one case type.
 
 #### Scenario: The report is grouped per case type by default
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testTheReportIsGroupedPerCaseTypeByDefault (phpunit)
 - **GIVEN** cases of two different case types, each with recorded
   `statusRecord` history
 - **WHEN** `ProcessMiningService::getReport([])` is called with no
@@ -129,6 +142,7 @@ an optional `caseType` filter MUST restrict the report to that one case type.
   type present in the case population
 
 #### Scenario: A caseType filter restricts the report to one case type
+@e2e exclude covered by tests/Unit/Service/ProcessMiningServiceTest.php::testGetReportFiltersByCaseType (phpunit)
 - **GIVEN** cases of case types `ct-1` and `ct-2`
 - **WHEN** `getReport(['caseType' => 'ct-1'])` is called
 - **THEN** the response `caseTypes` array MUST contain exactly one entry,
@@ -147,11 +161,13 @@ naming who the page is for, and the page MUST show that sentence instead of an
 empty page (procesanalyse-access, decided 6 Dec 2026).
 
 #### Scenario: An unauthenticated request is rejected
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportReturns401WhenUnauthenticated (phpunit)
 - **GIVEN** no active user session
 - **WHEN** `GET /api/reports/process-mining` is called
 - **THEN** the response MUST be `401 Unauthorized`
 
 #### Scenario: A user outside the allowed groups is denied
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportReturns403WhenOutsideAllowedGroups (phpunit)
 - **GIVEN** an authenticated user who is not an NC admin and not in
   `controllers`/`beheerders`/`dossiq-coordinators`
 - **WHEN** they call `GET /api/reports/process-mining`
@@ -159,12 +175,14 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
   data
 
 #### Scenario: A controllers-group member receives the report
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportAllowsControllersGroupMember (phpunit)
 - **GIVEN** an authenticated user in the `controllers` group (not an NC
   admin)
 - **WHEN** they call `GET /api/reports/process-mining`
 - **THEN** the response MUST be `200 OK` with the report JSON body
 
 #### Scenario: A coordinator receives the report
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportAllowsACoordinator (phpunit)
 - **GIVEN** an authenticated user in the `dossiq-coordinators` group (not an
   NC admin, not in `controllers`)
 - **WHEN** they call `GET /api/reports/process-mining` or
@@ -172,6 +190,7 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **THEN** the response MUST be `200 OK`
 
 #### Scenario: A refused reader is told who the page is for
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testARefusalSaysWhoTheReportIsFor (phpunit)
 - **GIVEN** an authenticated user outside the four roles
 - **WHEN** they open the Procesanalyse page
 - **THEN** the reports MUST answer `403` with `Process analysis covers every
@@ -179,11 +198,13 @@ empty page (procesanalyse-access, decided 6 Dec 2026).
 - **AND** the page MUST show that sentence and no Download action
 
 #### Scenario: An invalid from/to date is rejected
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportRejectsInvalidFromDate (phpunit)
 - **GIVEN** an authenticated coordinator
 - **WHEN** they call `GET /api/reports/process-mining?from=not-a-date`
 - **THEN** the response MUST be `400 Bad Request`
 
 #### Scenario: A service failure never leaks exception detail
+@e2e exclude covered by tests/Unit/Controller/ProcessMiningControllerTest.php::testReportTranslatesServiceExceptionTo500 (phpunit)
 - **GIVEN** an authenticated coordinator and a report-generation failure
 - **WHEN** `GET /api/reports/process-mining` is called
 - **THEN** the response MUST be `500` with a static message
@@ -197,6 +218,7 @@ The process analytics page SHALL show a heatmap of statuses against weeks, shade
 Rows: `10.4` (dossiq matrix).
 
 #### Scenario: A slow week stands out
+@e2e exclude covered by tests/Unit/Service/ProcessMining/DwellHeatmapTest.php::testASlowWeekStandsOut (phpunit)
 - **GIVEN** cases that waited far longer in Review in week 12 than in other weeks
 - **WHEN** you open the heatmap
 - **THEN** the Review cell for week 12 is the darkest and names its median

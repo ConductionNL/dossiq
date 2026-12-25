@@ -94,6 +94,7 @@ reason. A bounce SHALL NOT create a case and SHALL NOT reject the message
 back to its sender.
 
 #### Scenario: a misdirected aanvraag is sent on, per Awb 2:3
+@e2e exclude covered by tests/Unit/Service/Email/BounceActionTest.php::testAMisdirectedAanvraagIsSentOnAndRecorded and ::testABounceCreatesNoCase (phpunit)
 
 - **GIVEN** a message for another administrative body
 - **WHEN** a handler bounces it to that body's address
@@ -102,6 +103,7 @@ back to its sender.
 - **AND** no case SHALL exist for it
 
 #### Scenario: a bounce is not a rejection
+@e2e exclude covered by tests/Unit/Service/Email/BounceActionTest.php::testABounceIsNotARejection (phpunit)
 
 - **GIVEN** a bounced message
 - **WHEN** the sender's mailbox is read
@@ -144,6 +146,7 @@ absent. DKIM SHALL come from Nextcloud Mail's DKIM service. dossiq SHALL
 NOT report `unavailable` as `pass`.
 
 #### Scenario: an unsigned message is not reported as authenticated
+@e2e exclude covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php::testAnUnsignedMessageIsNotReportedAsAuthenticated (phpunit)
 
 - **GIVEN** a message with no authentication-results header
 - **WHEN** intake runs
@@ -151,6 +154,7 @@ NOT report `unavailable` as `pass`.
 - **AND** neither SHALL be `pass`
 
 #### Scenario: a signed message passes
+@e2e exclude covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php::testASignedMessagePasses (phpunit)
 
 - **GIVEN** a message whose headers carry SPF pass, DKIM pass and DMARC pass
 - **WHEN** intake runs
@@ -183,6 +187,7 @@ threading result is `fail`.
 - **AND** the message SHALL be linked to that case
 
 #### Scenario: a first message makes no threading claim
+@e2e exclude covered by tests/Unit/Service/Email/ThreadingCheckTest.php::testAFirstMessageMakesNoThreadingClaim (phpunit)
 
 - **GIVEN** a message with no threading header
 - **WHEN** intake runs
@@ -198,6 +203,7 @@ and SHALL NOT be deleted. A refusal SHALL be recorded and SHALL tell the
 sender.
 
 #### Scenario: a bezwaar from an unauthenticated sender waits for a human
+@e2e exclude covered by tests/Unit/Service/Email/InboundMailIntakeTest.php::testTheDefaultPolicyHoldsTheMessageForAPerson and tests/Unit/Service/Email/IntakePolicyCaseTypeTest.php::testAnUnknownOrAbsentDeclarationQuarantines (phpunit)
 
 - **GIVEN** a bezwaar case type with the default policy
 - **AND** a message whose DMARC result is `fail`
@@ -251,6 +257,7 @@ anyone else on the instance. Every block decision SHALL be recorded in the
 intake log.
 
 #### Scenario: a blocked sender opens no case
+@e2e exclude covered by tests/Unit/Service/Email/FilterPipelineTest.php::testABlockedSenderOpensNoCase and tests/Unit/Service/Email/InboundMailIntakeTest.php::testARejectedMessageIsRecordedAsRefused (phpunit)
 
 - **GIVEN** a blocked sender address
 - **WHEN** a message arrives from it
@@ -262,6 +269,7 @@ intake log.
 - **GIVEN** a sender blocked in dossiq
 - **WHEN** they mail a colleague on the same instance
 - **THEN** that message SHALL be unaffected
+- @e2e exclude covered by tests/Unit/Service/Email/SenderBlocklistTest.php::testBlockingInDossiqDoesNotBlockTheMailbox (phpunit)
 
 ### Requirement: A junk verdict comes from a rule somebody can read (REQ-IMF-10)
 
@@ -329,6 +337,7 @@ Mail account (decision 147, change
 - **THEN** the message SHALL be in it
 
 #### Scenario: the stored SMTP credential is deleted on upgrade
+@e2e exclude covered by tests/Unit/Service/Email/OutboundThroughMailAccountTest.php::testTheStoredSmtpCredentialIsDeletedOnUpgrade (phpunit)
 
 - **GIVEN** an instance carrying a stored outbound mail credential
 - **WHEN** the upgrade runs
@@ -343,6 +352,7 @@ Mail account (decision 147, change
 - **AND** the message SHALL stay queued and visible on the case
 
 #### Scenario: a term notice keeps its unsubscribe headers
+@e2e exclude covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php::testADueReminderIsMailedOnceWithTheUnsubscribeLink (phpunit)
 
 - **GIVEN** a term notice or other service mail
 - **WHEN** dossiq sends it
@@ -350,6 +360,7 @@ Mail account (decision 147, change
 - **AND** it SHALL carry the RFC 8058 `List-Unsubscribe` and `List-Unsubscribe-Post` headers
 
 #### Scenario: the transport of a kind is configuration
+@e2e exclude covered by tests/Unit/Service/Email/OutboundThroughMailAccountTest.php::testAKindConfiguredToTheMailerLeavesThroughIt (phpunit)
 
 - **GIVEN** `mail_transport_by_kind` sets `case-mail` to `imailer`
 - **WHEN** a handler sends a case mail
@@ -381,6 +392,7 @@ selected account holds.
 - **THEN** the instance default account SHALL be used
 
 #### Scenario: an unresolvable account refuses publication
+@e2e exclude covered by tests/Unit/Service/Email/SenderIdentityPerCaseTypeTest.php::testAnUnresolvableAccountRefusesPublication (phpunit)
 
 - **GIVEN** a case type declaring an account that does not resolve
 - **WHEN** it is published

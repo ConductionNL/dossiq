@@ -71,6 +71,7 @@ transition whose caller relationship cannot be established MUST be rejected.
 - **AND** the absence of a user session MUST NOT cause a rejection
 
 #### Scenario: An unknown target status is rejected
+@e2e exclude covered by tests/Unit/Service/AdviceServiceAuthorizationTest.php::testInvalidStatusIsRejected (phpunit)
 
 
 - **GIVEN** an authenticated user
@@ -85,6 +86,7 @@ indistinguishable from an implemented control and conceals the unguarded live
 path.
 
 #### Scenario: submitAdvice and cancelAdvice no longer exist
+@e2e exclude covered by tests/Unit/Architecture/RemovedSurfacesStayRemovedTest.php::testAdviceShortcutsAreGoneAndTheLivePathIsGuarded (phpunit)
 
 
 - **GIVEN** the dossiq codebase after this change
@@ -100,6 +102,7 @@ of any Nextcloud group, and MUST deny when the case or OpenRegister cannot be
 resolved.
 
 #### Scenario: Authenticated non-assignee is rejected from every WOO mutation endpoint
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint (phpunit)
 
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
@@ -109,6 +112,7 @@ resolved.
 - **THEN** each call MUST be rejected with a forbidden response
 
 #### Scenario: Statutory deadline extension is rejected for an unrelated user
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser (phpunit)
 
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
@@ -118,6 +122,7 @@ resolved.
   term is a case-worker action
 
 #### Scenario: An absent authorization group does not grant access
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testAbsentAuthorizationGroupDoesNotGrantAccess (phpunit)
 
 
 - **GIVEN** the `procest-gebruikers` group does not exist on the instance
@@ -134,6 +139,7 @@ resolved.
 - **THEN** the system MUST reject the call rather than proceed unchecked
 
 #### Scenario: The case assignee is authorized
+@e2e exclude covered by tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php::testTheHandlerPublishesAsTheSystem (phpunit)
 
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
@@ -146,6 +152,7 @@ request data, and MUST NOT report "no conflict" when the check cannot be
 performed.
 
 #### Scenario: A genuine conflict is detected
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testSelfDetected (phpunit)
 
 
 - **GIVEN** a case whose applicant is a natural person with a BSN
@@ -154,6 +161,7 @@ performed.
 - **THEN** it MUST return `conflict = true` with reason `self`
 
 #### Scenario: Indeterminate identity blocks rather than passes
+@e2e exclude covered by tests/Unit/Service/ConflictOfInterestServiceTest.php::testIndeterminateIdentityBlocksRatherThanPasses (phpunit)
 
 
 - **GIVEN** a case whose applicant is a natural person with a BSN
@@ -164,6 +172,7 @@ performed.
 - **AND** it MUST NOT return `conflict = false`
 
 #### Scenario: Client-supplied identity cannot influence the outcome
+@e2e exclude covered by tests/Unit/Controller/MandaatMatrixControllerCoverageTest.php::testProbeAsksWithTheServerSideIdentity and tests/Unit/Service/ConflictOfInterestServiceTest.php::testClientSuppliedUserBsnIsIgnored (phpunit)
 
 
 - **GIVEN** a request body containing `caseProperties.userBsn`
@@ -186,6 +195,7 @@ performed.
 - **WHEN** `isAuthorized()` is called
 - **THEN** the conflict check MUST be treated as indeterminate and deny, rather
   than silently skipped
+- @e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testMissingConflictServiceDeniesRatherThanSkips (phpunit)
 
 #### Scenario: BSN values are never logged or returned
 
@@ -241,6 +251,7 @@ be satisfied by refusing everyone.
 - **THEN** the system MUST return the voorblad for that citizen
 
 #### Scenario: The same exposure through the contact-history door is refused
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerAuthorizationTest.php::testContactHistoryIsRefusedWithoutKccRole (phpunit)
 
 `ContactMomentControllerAuthorizationTest::testContactHistoryIsRefusedWithoutKccRole`.
 
@@ -250,6 +261,7 @@ be satisfied by refusing everyone.
 - **AND** `ContactMomentService::listForBurger()` MUST NOT be called
 
 #### Scenario: Writing against an arbitrary citizen is refused
+@e2e exclude covered by tests/Unit/Controller/ContactMomentControllerAuthorizationTest.php::testCreateIsRefusedWithoutKccRole and ::testNieuweZaakIsRefusedWithoutKccRole and ::testKlachtRegistrerenIsRefusedWithoutKccRole (phpunit)
 
 `ContactMomentControllerAuthorizationTest` (create, nieuweZaak,
 klachtRegistreren), each asserting the write collaborator is never reached.
@@ -268,6 +280,7 @@ authorise the scoped listing against the caller's relationship to the case.
 Omitting the scope MUST be rejected rather than silently widened.
 
 #### Scenario: Omitting caseId no longer dumps every AI decision on the instance
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexRefusesUnscopedDump (phpunit)
 
 `AiControllerAuditIndexTest::testAuditIndexRefusesUnscopedDump`, which asserts
 `AiAuditService::listAuditEntries()` is never called.
@@ -278,6 +291,7 @@ Omitting the scope MUST be rejected rather than silently widened.
 - **AND** MUST NOT query the audit store
 
 #### Scenario: A user who does not work on the case cannot read its AI decisions
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexRejectsUserWithoutCaseAccess (phpunit)
 
 `AiControllerAuditIndexTest::testAuditIndexRejectsUserWithoutCaseAccess`.
 

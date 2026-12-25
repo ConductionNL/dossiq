@@ -87,11 +87,29 @@ class ViolationFactsController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$caseId = $this->facts->caseOf(recommendationId: $id);
-		if ($caseId === null || $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
+		if ($this->guardRecommendation(recommendationId: $id, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($this->facts->forRecommendation(recommendationId: $id, actor: $user->getUID()));
 	}//end show()
+
+	/**
+	 * Whether the user may read the case this recommendation belongs to.
+	 *
+	 * @param string $recommendationId The recommendation id.
+	 * @param \OCP\IUser $user The signed-in user.
+	 *
+	 * @return bool False when the recommendation has no case or the case is not readable.
+	 *
+	 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+	 */
+	private function guardRecommendation(string $recommendationId, \OCP\IUser $user): bool {
+		$caseId = $this->facts->caseOf(recommendationId: $recommendationId);
+		if ($caseId === null) {
+			return false;
+		}
+
+		return $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
+	}//end guardRecommendation()
 }//end class

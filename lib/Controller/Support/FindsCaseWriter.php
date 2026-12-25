@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 
 /**
@@ -45,6 +46,17 @@ trait FindsCaseWriter {
 	 * @return IUser|null The caller, or null when they may not.
 	 */
 	private function writerOf(string $caseId): ?IUser {
-		return (new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard))->writer(caseId: $caseId);
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		try {
+			$this->accessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
+		} catch (OCSForbiddenException) {
+			return null;
+		}
+
+		return $user;
 	}//end writerOf()
 }//end trait

@@ -89,6 +89,7 @@ readiness item SHALL block it.
 - **AND** the organisation item SHALL read done
 
 #### Scenario: a readiness item re-reads itself
+@e2e exclude covered by tests/Unit/Controller/SetupControllerReadinessTest.php::testSatisfyingAnItemMakesItReadDoneOnTheNextRead (phpunit)
 @e2e tests/e2e/first-run-and-the-tour.spec.ts
 
 - **GIVEN** a readiness item reading not done
@@ -103,6 +104,7 @@ readiness item SHALL block it.
 - **AND** only `register-check` SHALL gate it
 
 #### Scenario: an item whose read throws is not done
+@e2e exclude covered by tests/Unit/Controller/SetupControllerReadinessTest.php::testAnItemWhoseReadThrowsIsNotDoneAndNamesTheFailure (phpunit)
 
 - **GIVEN** a readiness item whose read raises
 - **WHEN** the status is read
@@ -133,6 +135,7 @@ not report, and no item SHALL be reported that no screen can satisfy.
 - **THEN** they SHALL land on the mail settings screen
 
 #### Scenario: the two lists agree
+@e2e exclude covered by tests/Unit/Controller/SetupDeclaredMatchesReportedTest.php::testTheTwoListsAgree (phpunit)
 
 - **GIVEN** the declared readiness items and the reported ones
 - **WHEN** they are compared
@@ -163,6 +166,7 @@ items and SHALL NOT be silently skipped.
 - **AND** the finished steps SHALL NOT be offered again
 
 #### Scenario: a step that lost its surface is reported
+@e2e exclude covered by tests/Unit/Service/WalkthroughCompletionTest.php::testAStepThatLostItsSurfaceIsCaughtAndNamed (phpunit)
 
 - **GIVEN** a tour step naming a page that no longer exists
 - **WHEN** the first run status is read
@@ -182,6 +186,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND the server records the dataset as the pick only after the load succeeds
 
 #### Scenario: An unknown dataset is refused
+@e2e exclude covered by tests/Unit/Controller/Support/DatasetLoadTest.php::testAnUnknownDatasetIsRefusedAndNothingIsRecorded (phpunit)
 
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-demo-data`
@@ -190,6 +195,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A call without a body keeps working
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testALoadWithoutABodyLoadsTheStoredDataset (phpunit)
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
@@ -197,6 +203,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testAFailedCardLoadStoresNothing (phpunit)
 
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
@@ -208,6 +215,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 `GET /api/setup/status` MUST report a `done` state for every step id in `manifest.setup.steps`.
 
 #### Scenario: The status ids match the manifest
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testEveryActionableManifestStepIsReported and tests/Unit/Controller/SetupControllerStatusTest.php::testTheRetiredSeedStepIsNotReported (phpunit)
 
 - GIVEN the Dossiq manifest
 - WHEN an administrator reads `/api/setup/status`
@@ -228,6 +236,7 @@ Provisioning, repair and register-import actions MUST NOT be wizard steps. The a
 - AND the result message is shown on the page
 
 #### Scenario: The wizard no longer asks
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRegisterCheckStepIsGone (phpunit)
 
 - GIVEN the Dossiq manifest
 - WHEN the setup steps are read
@@ -244,6 +253,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 `dismissed` out before that.
 
 #### Scenario: Closing the wizard records the setup version
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testClosingTheWizardRecordsOnlyTheSetupVersion (phpunit)
 
 - **GIVEN** an administrator on an instance with the demo-data step open
 - **WHEN** CnAppRoot posts `dismiss-setup` with `{ "finished": false }`
@@ -252,6 +262,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **AND** no other app-config key SHALL be written
 
 #### Scenario: A real choice survives the close
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testARealChoiceSurvivesTheClose (phpunit)
 
 - **GIVEN** an administrator who picked the dataset "demo" earlier
 - **WHEN** the wizard is closed
@@ -265,6 +276,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 - **AND** CnAppRoot SHALL keep the wizard closed in a browser with empty storage
 
 #### Scenario: No close, no dismissed key
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testNoCloseNoDismissedKey (phpunit)
 
 - **GIVEN** an instance where nobody closed the wizard
 - **WHEN** the status is read
@@ -275,6 +287,7 @@ administrator set stays as it was. `GET /api/setup/status` SHALL report
 The setup wizard SHALL offer, in this order: Welcome, Example data, Organisation, House style, Case types, and Done (ADR-111 rule 4: say what the app is, then offer the data that shows it working). It SHALL NOT ask for the dwangsom callback secret: that procedure-specific setting is set under admin settings > Financial integration. `GET /api/setup/status` SHALL report each of them, the welcome always as done.
 
 #### Scenario: The status names the wizard's steps
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testTheStatusNamesTheWizardsSteps and ::testTheDwangsomSecretIsNotAWizardStep (phpunit)
 
 - **WHEN** an administrator's wizard asks for the setup status
 - **THEN** `steps` holds `welcome`, `demo-data`, `organisation-details`, `house-style`, `case-types` and `done`
@@ -285,6 +298,7 @@ The setup wizard SHALL offer, in this order: Welcome, Example data, Organisation
 The Organisation step SHALL write the name and logo address onto the active OpenRegister Organisation and SHALL NOT store them in dossiq's app config. A blank field SHALL keep the current value. A value that cannot be written SHALL be reported, not dropped.
 
 #### Scenario: A name is saved onto the organisation
+@e2e exclude covered by tests/Unit/Service/Setup/ActiveOrganisationProfileTest.php::testABlankFieldKeepsTheCurrentValue and tests/Unit/Controller/SetupControllerStatusTest.php::testOrganisationFieldsAreWrittenToTheOrganisation (phpunit)
 
 - **GIVEN** the active organisation is called "Default Organisation"
 - **WHEN** the administrator enters "Gemeente Waterland" and leaves the logo blank
@@ -306,6 +320,7 @@ The House style step SHALL require the Thematiq app. The stepper SHALL keep Huis
 The Case types step SHALL offer a "None for now" card and one card per valid on-request case definition package. A card's Load button SHALL install that package and record the choice; a refused install SHALL store nothing. A package the step does not offer SHALL be refused before the installer runs.
 
 #### Scenario: A card installs its package
+@e2e exclude covered by tests/Unit/Controller/SetupControllerStatusTest.php::testACaseTypeCardInstallsItsPackage (phpunit)
 
 - **WHEN** the administrator presses Load on the Subsidie card
 - **THEN** the subsidie package is installed and the step is done
@@ -335,6 +350,7 @@ The example data the setup wizard loads SHALL include curated, fictional work fo
 Within one request, the installed version of a shipped package SHALL be read from the ledger at most once, however many callers ask for it, and a ledger write in that request SHALL make the next ask read it again.
 
 #### Scenario: The setup status asks twice
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testTheInstalledVersionIsReadOnceAndAWriteReadsAgain and tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testOneLedgerReadAnswersEverySet (phpunit)
 - **GIVEN** an instance with 13 shipped packages
 - **WHEN** `GET /api/setup/status` builds the case-type options and decides the case-types step
 - **THEN** the ledger SHALL be read once per package, not twice
@@ -351,11 +367,13 @@ Within one request, the installed version of a shipped package SHALL be read fro
 The installed version of every shipped set, once read completely from the ledger, SHALL be answered from a cache on the next requests of the same reader for at most 5 minutes, and every ledger write dossiq makes SHALL make the next request read the ledger again, on every server of the instance.
 
 #### Scenario: The next page load
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testAKeptReadAnswersTheNextRequest (phpunit)
 - **GIVEN** a request read the installed version of every set from the ledger
 - **WHEN** the same user's next page load asks `GET /api/setup/status`
 - **THEN** the installed versions SHALL be answered without reading the ledger
 
 #### Scenario: An install in between
+@e2e exclude covered by tests/Unit/Service/Starter/ShippedPackageRecordTest.php::testAWriteIsSeenByTheNextRequest (phpunit)
 - **GIVEN** the installed versions are kept
 - **WHEN** a package install writes the ledger
 - **THEN** the next request SHALL read the ledger again and return the new version
@@ -369,7 +387,7 @@ The installed version of every shipped set, once read completely from the ledger
 
 ### Requirement: A user's page does not ask for the admin-only setup status
 
-The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who is not an administrator, so the shell settles without calling `GET /api/setup/status`. An administrator's page SHALL NOT carry that preload.
+The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in user who may not read the setup status, so the shell settles without calling `GET /api/setup/status`. The users who may read it are the ones the endpoint admits: an administrator, and a member of a group Nextcloud delegated Dossiq's admin settings to. Their page SHALL NOT carry that preload.
 
 #### Scenario: A user opens Dossiq
 - **GIVEN** sanne is signed in and is not an administrator
@@ -382,3 +400,9 @@ The SPA page SHALL preload `setup_status` as `{forbidden: true}` for a signed-in
 - **WHEN** they open any Dossiq page
 - **THEN** the page carries no `setup_status` initial state
 - **AND** the shell reads the live setup status as before
+
+#### Scenario: A delegated administrator opens Dossiq
+- **GIVEN** pieter is signed in, is not an administrator, and is in a group delegated Dossiq's admin settings
+- **WHEN** they open any Dossiq page
+- **THEN** the page carries no `setup_status` initial state
+- **AND** the shell reads the live setup status, so the setup wizard can show for them

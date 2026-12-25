@@ -14,6 +14,7 @@ Document review is a generic capability of dossiq core: any case type switches i
 When a verdict on a document is saved and that document's relevance is `unmarked`, its `documentReview` SHALL be set to `in-scope` with `relevanceSource` `reviewer`, `markedBy` the person who gave the verdict and `markedAt` the moment of saving. A document already marked `in-scope` or `out-of-scope` SHALL keep its marking. A verdict that is refused SHALL mark nothing.
 
 #### Scenario: Assessing the only document opens the next step
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testAVerdictMarksAnUnmarkedDocumentInScope (phpunit)
 
 - **GIVEN** a case with document review enabled and two unmarked documents without a verdict
 - **WHEN** a handler saves the verdict `openbaar` on the first
@@ -21,6 +22,7 @@ When a verdict on a document is saved and that document's relevance is `unmarked
 - **AND** the outstanding list holds only the second document
 
 #### Scenario: An out-of-scope document stays out of scope
+@e2e exclude covered by tests/Unit/Review/DocumentAssessmentsTest.php::testAVerdictKeepsAnOutOfScopeMarking (phpunit)
 
 - **GIVEN** a document a reviewer marked `out-of-scope`
 - **WHEN** a verdict is saved on it
@@ -63,17 +65,20 @@ saved, not silently ignored. Creating a rule SHALL reconcile the case's reviewer
 request (`case-reviewer-access`, REQ-CRA-002).
 
 #### Scenario: A rule sets aside newsletters
+@e2e exclude covered by tests/Unit/Review/TriageRulesTest.php::testARuleSetsAsideNewsletters (phpunit)
 - **GIVEN** a rule "Nieuwsbrieven" with `senderDomain` "nieuwsbrief.example.nl" and effect `out-of-scope`, and 5 unmarked mails from that domain
 - **WHEN** the handler applies the rules
 - **THEN** the 5 mails SHALL be `out-of-scope` with `rule` naming "Nieuwsbrieven", and none was opened
 
 #### Scenario: A reviewer overturns a rule
+@e2e exclude covered by tests/Unit/Controller/DocumentReviewControllerTest.php::testMarkingRecordsTheReviewerAndAnOverturnedRule (phpunit)
 - **GIVEN** a mail marked out of scope by "Nieuwsbrieven"
 - **WHEN** a reviewer marks it in scope
 - **THEN** it SHALL be `in-scope` with `relevanceSource` `reviewer` and `overturnedRule` "Nieuwsbrieven"
 - **AND** applying the rules again SHALL leave it in scope
 
 #### Scenario: A rule takes a custodian from the provenance
+@e2e exclude covered by tests/Unit/Review/TriageRulesTest.php::testARuleTakesACustodianFromTheProvenanceAndNeedsTheText (phpunit)
 - **GIVEN** a rule "Mail van de projectleider" with `custodian` "A. de Wit" and `textContains` "fietspad", effect `in-scope`
 - **AND** two unmarked documents whose provenance names custodian "A. de Wit", one whose extracted text mentions the fietspad and one without extracted text
 - **WHEN** the handler applies the rules
@@ -95,6 +100,7 @@ refused with `review-batch-assignee-no-access` (422) before anything is written:
 and for a recall sample no sample.
 
 #### Scenario: A reviewer outside the staff group is refused
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testAReviewerOutsideTheStaffGroupIsRefused (phpunit)
 - **GIVEN** a Nextcloud user who is no administrator and no member of `dossiq-medewerkers`
 - **WHEN** the handler creates a batch for them
 - **THEN** the create SHALL be refused with `review-batch-assignee-no-access`, and no batch and no task SHALL exist
@@ -105,11 +111,13 @@ and for a recall sample no sample.
 - **THEN** A and B SHALL each have a task naming their batch, and the case SHALL show both batches at 0 of 25 and 0 of 15
 
 #### Scenario: A document cannot be in two open batches
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testADocumentCannotBeInTwoOpenBatches (phpunit)
 - **GIVEN** a document in batch "Mail 2025"
 - **WHEN** the handler adds it to another batch
 - **THEN** the add SHALL be refused, naming the batch it is in
 
 #### Scenario: A batch by custodian
+@e2e exclude covered by tests/Unit/Review/ReviewBatchesTest.php::testABatchByCustodianTakesThatCustodiansDocuments (phpunit)
 - **GIVEN** three collected documents, two whose provenance names custodian "A. de Wit" and one "B. Smit"
 - **WHEN** the handler creates a batch with filter `custodian` "A. de Wit" for reviewer A
 - **THEN** the batch SHALL hold the two documents of A. de Wit and record the filter
@@ -141,11 +149,13 @@ its `pagesRequired` is not in `pagesSeen`. Every closing step of the case type S
 while any in-scope document has unseen required pages, naming the documents and pages.
 
 #### Scenario: A verdict set without opening is refused
+@e2e exclude covered by tests/Unit/Listener/PagesSeenGuardTest.php::testAVerdictSetWithoutOpeningIsRefused (phpunit)
 - **GIVEN** an in-scope 3-page document with no pages seen
 - **WHEN** a handler writes its verdict through the OpenRegister API
 - **THEN** the write SHALL be refused, naming the unseen pages 1 to 3
 
 #### Scenario: The closing step waits for the last page
+@e2e exclude covered by tests/Unit/Review/PagesSeenTest.php::testTheDecisionWaitsForTheLastPage (phpunit)
 - **GIVEN** every in-scope document with a verdict, but page 7 of one document unseen
 - **WHEN** the handler runs a closing step
 - **THEN** it SHALL answer 409 naming that document and page 7
@@ -166,11 +176,13 @@ that a stopping rule is declared before review. A case without a declared rule S
 stopping rule was declared, and SHALL never record one as met.
 
 #### Scenario: Declared in advance
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleIsDeclaredBeforeReview (phpunit)
 - **GIVEN** a case with no document marked yet
 - **WHEN** the handler declares target recall 0.80 at confidence 0.95
 - **THEN** the rule SHALL be stored with the handler and the time
 
 #### Scenario: Not changeable once review started
+@e2e exclude covered by tests/Unit/Review/StoppingRulesTest.php::testARuleCannotChangeOnceReviewStarted and tests/Unit/Listener/StoppingRuleGuardTest.php::testARuleCannotChangeOnceReviewStarted (phpunit)
 - **GIVEN** a declared rule and one document marked in scope
 - **WHEN** the handler tries to lower the target to 0.70
 - **THEN** the change SHALL be refused and the rule SHALL stay 0.80
@@ -201,6 +213,7 @@ with judgements outstanding SHALL show its progress and no estimate.
 - **THEN** `recallEstimate` SHALL be 0.8333 and `recallLowerBound` SHALL be 0.7500
 
 #### Scenario: No estimate before the sample is judged
+@e2e exclude covered by tests/Unit/Review/RecallSamplesTest.php::testNoEstimateUntilEveryDocumentIsJudged (phpunit)
 - **GIVEN** a sample of 200 with 150 judged
 - **WHEN** the case is read
 - **THEN** it SHALL show the sample as in progress, 150 of 200, and no estimate
@@ -215,6 +228,7 @@ saying the stopping rule was met with those numbers. An estimate below the targe
 nothing and the case SHALL show the gap. A rule SHALL be recorded as met at most once per sample.
 
 #### Scenario: Met
+@e2e exclude covered by tests/Unit/Review/StoppingRuleMetTest.php::testMeetingTheRuleIsRecorded (phpunit)
 - **GIVEN** a rule of 0.80 at 0.95 and the first scenario's sample
 - **WHEN** the estimate is computed
 - **THEN** a `dossiq.review.stopping-rule-met` entry SHALL exist with lower bound 0.8892 and target 0.80, and the timeline SHALL say the stopping rule was met

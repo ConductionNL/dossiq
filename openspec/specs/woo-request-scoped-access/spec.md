@@ -26,6 +26,7 @@ through dossiq's routes or the OpenRegister API.
 - **THEN** the list SHALL hold none of X's assessments and the read SHALL be refused
 
 #### Scenario: The block reaches the instance
+@e2e exclude covered by tests/Unit/Settings/CaseTypePrivateRecordsTest.php::testNoListedRecordIsReadableByAllUsers and tests/Unit/Settings/CaseTypePrivateRecordsTest.php::testEveryPrivateRecordSchemaIsPrivateAndDeclaresNoHierarchy over the merged register the instance imports (phpunit)
 - **GIVEN** an instance upgraded to this change
 - **WHEN** the `wooDocumentAssessment` schema is read through the OpenRegister API
 - **THEN** its `authorization` SHALL carry `scope` `private`
@@ -54,6 +55,7 @@ Once `openregister/reviewer-owns-their-decisions` is merged, dossiq's document s
 and the key SHALL reach the installed instance.
 
 #### Scenario: A second reviewer cannot change the first reviewer's redaction
+@e2e exclude covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php::testOnlyTheAuthorASupervisorOrAnAdministratorMayChangeARecord (phpunit)
 - **GIVEN** the declaration on the document schema, and a name on document 7 redacted under 5.1.2e by `j.devries`
 - **WHEN** `p.bakker` changes that redaction to release through OpenRegister's entity relation route
 - **THEN** OpenRegister SHALL refuse it with `decision-owned`, naming `j.devries`

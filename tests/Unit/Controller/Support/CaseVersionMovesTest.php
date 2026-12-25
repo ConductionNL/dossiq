@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\CaseVersionMoves;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +52,15 @@ final class CaseVersionMovesTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls(null, $user, $user);
 		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
-		$guard->method('allowsHandle')->willReturnOnConsecutiveCalls(false, true);
+		$calls = 0;
+		$guard->method('assertAllowsHandle')->willReturnCallback(
+			static function () use (&$calls): void {
+				$calls++;
+				if ($calls === 1) {
+					throw new OCSForbiddenException();
+				}
+			}
+		);
 		$moves = new CaseVersionMoves(
 			move: $this->createMock(originalClassName: CaseVersionMoveInterface::class),
 			accessGuard: $guard,

@@ -19,6 +19,7 @@ A case's status/change history SHALL be presented as a sidebar tab on the `CaseD
 - **AND** no standalone "Status history" page or menu item exists in the app navigation
 
 #### Scenario: Retired page is not routable from the menu
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheStatusHistoryMenuIsGone (phpunit)
 
 - **GIVEN** the app navigation
 - **THEN** there is no `StatusRecordsMenu` entry and no relocation of it into the Reports group
@@ -65,6 +66,7 @@ receipt, a status change and a term event. A kind SHALL declare a
 follow-up only when every entry of that kind needs an answer.
 
 #### Scenario: declaring twice changes nothing
+@e2e exclude covered by tests/Unit/Repair/DeclareTimelineKindsTest.php::testRunningTwiceChangesNothing (phpunit)
 
 - **GIVEN** an instance where the kinds are already declared
 - **WHEN** the repair step runs again
@@ -72,6 +74,7 @@ follow-up only when every entry of that kind needs an answer.
 - **AND** no second kind SHALL be created for the same name
 
 #### Scenario: OpenRegister without the timeline does not break the upgrade
+@e2e exclude covered by tests/Unit/Repair/DeclareTimelineKindsTest.php::testAnOpenRegisterWithoutTheTimelineDoesNotThrow (phpunit)
 
 - **GIVEN** an instance whose OpenRegister does not carry timeline kinds
 - **WHEN** the repair step runs
@@ -79,6 +82,7 @@ follow-up only when every entry of that kind needs an answer.
 - **AND** it SHALL NOT throw
 
 #### Scenario: an inbound message stays open until a handler closes it
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testOnlyInboundMailCarriesAFollowUp (phpunit)
 
 - **GIVEN** the inbound-mail kind
 - **WHEN** an entry of that kind is written
@@ -101,6 +105,7 @@ the entry SHALL be logged and SHALL NOT fail the act being recorded.
 - **AND** it SHALL be internal
 
 #### Scenario: an acknowledgement of receipt is public
+@e2e exclude covered by tests/Unit/Service/Notification/AcknowledgementTimelineLinesTest.php::testTheSentLineIsPublic (phpunit)
 
 - **GIVEN** a case that owes an acknowledgement of receipt
 - **WHEN** the acknowledgement is sent
@@ -108,6 +113,7 @@ the entry SHALL be logged and SHALL NOT fail the act being recorded.
 - **AND** its visibility SHALL be public
 
 #### Scenario: a portal message does not carry the recipient's BSN
+@e2e exclude covered by tests/Unit/Service/Berichtenbox/BerichtenboxJournalTest.php::testASendIsAPublicEntryWithoutTheBsn and tests/Unit/Service/Timeline/CaseTimelineTest.php::testThePortalMessageKindDeclaresNoRecipientIdentifier (phpunit)
 
 - **GIVEN** a Berichtenbox dispatch for a citizen
 - **WHEN** the message is sent
@@ -133,6 +139,7 @@ on the others. The timeline SHALL say, on an entry that has siblings,
 how many other cases carry it.
 
 #### Scenario: a call about three cases lands on three timelines
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testRelatedCasesAreWrittenInOneAct (phpunit)
 
 - **GIVEN** a contact moment logged on a case naming two related cases
 - **WHEN** it is recorded
@@ -140,6 +147,7 @@ how many other cases carry it.
 - **AND** each entry SHALL name the other two
 
 #### Scenario: a related case that cannot be read is named, not skipped in silence
+@e2e exclude covered by tests/Unit/Service/Timeline/CaseTimelineTest.php::testAnUnreadableRelatedCaseIsLoggedByName (phpunit)
 
 - **GIVEN** a related case the writer cannot read
 - **WHEN** the contact moment is recorded
@@ -258,6 +266,7 @@ and SHALL NOT fail the act.
 - **THEN** a `termijngebeurtenis` entry SHALL be written naming the phase clock and its due date
 
 #### Scenario: moving a running term's end date is not a new start
+@e2e exclude covered by tests/Unit/Service/Timeline/StatusAndTermEventsOnTheTimelineTest.php::testRewritingAnExistingTermAnnouncesNoStart (phpunit)
 
 - **GIVEN** a case whose fixed end date moves
 - **WHEN** the running term is re-bound to the new date

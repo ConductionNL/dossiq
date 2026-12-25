@@ -38,6 +38,7 @@ The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top
 This replaces the earlier wording ("while its pages stay routable"), which D1 of the archived `page-topology-cleanup` change superseded when it deleted the agenda routes.
 
 #### Scenario: Besluitvorming nav entries are gone
+@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheBesluitvormingEntriesAreGone (phpunit)
 
 - GIVEN the user opens the dossiq app
 - WHEN the sidebar navigation renders
@@ -191,6 +192,7 @@ names none SHALL be refused when asked for, with the missing body named
 (decision 30 Nov 2026).
 
 #### Scenario: the case waits for the signatures
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testAnOpenApprovalRefusesTheActAndNamesIt (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case type requiring an approval before the besluit is sent
@@ -199,6 +201,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **AND** the refusal SHALL name the approval
 
 #### Scenario: the case says who it is waiting for
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testTheCaseNamesWhoItIsWaitingOn (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** an outstanding approval with two named approvers
@@ -206,6 +209,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **THEN** it SHALL name both and what is waiting on them
 
 #### Scenario: an approved case proceeds
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testAnApprovedDecisionLetsTheActThrough (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** an approval decidiq reports as granted
@@ -213,6 +217,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **THEN** it SHALL be sent
 
 #### Scenario: a gate that names no governance body is refused
+@e2e exclude covered by tests/Unit/Service/ApprovalRequestTest.php::testAGateWithoutAGovernanceBodyIsRefusedNamingIt (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case type whose approval gate names no governance body
@@ -221,6 +226,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **AND** the refusal SHALL name the missing governance body
 
 #### Scenario: a gate that names a governance body decidiq does not hold is refused
+@e2e exclude covered by tests/Unit/Service/ApprovalRequestTest.php::testAGovernanceBodyDecidiqDoesNotHoldIsRefusedNamingIt (phpunit)
 
 - **GIVEN** a case type whose approval gate names a governance body id decidiq answers it does not hold
 - **WHEN** a handler asks for the approval
@@ -230,6 +236,7 @@ names none SHALL be refused when asked for, with the missing body named
 - **AND** when decidiq is absent or its read fails, the ask SHALL go ahead as before (an outage is not a "no")
 
 #### Scenario: an unreadable outcome blocks rather than passes
+@e2e exclude covered by tests/Unit/Lifecycle/ApprovalGuardTest.php::testAnUnreadableOutcomeBlocksRatherThanPasses (phpunit)
 
 - **GIVEN** a case whose approval outcome dossiq cannot read
 - **WHEN** a handler performs the gated act
@@ -245,6 +252,7 @@ judged it and when, and SHALL tell the applicant through the case type's
 declared moments. An admissible verdict SHALL move the case on.
 
 #### Scenario: an inadmissible aanvraag does not sit in intake
+@e2e exclude covered by tests/Unit/Service/AdmissibilityJudgementTest.php::testAnInadmissibleVerdictClosesTheCaseWithThatResult and ::testTheJudgeIsRecordedOnTheCase (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case type declaring an admissibility judgement at intake
@@ -253,6 +261,7 @@ declared moments. An admissible verdict SHALL move the case on.
 - **AND** the judge SHALL be recorded
 
 #### Scenario: the applicant is told
+@e2e exclude covered by tests/Unit/Service/AdmissibilityJudgementTest.php::testTheApplicantIsToldThroughTheDeclaredMoment (phpunit)
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
 
 - **GIVEN** a case closed as inadmissible

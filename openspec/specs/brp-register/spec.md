@@ -119,6 +119,7 @@ When a person or company registry is connected, a handler's lookup SHALL ask tha
 Rows: `12.6` (dossiq matrix).
 
 #### Scenario: No registry connected
+@e2e exclude covered by tests/Unit/Service/People/CompanyNumberLookupTest.php::testNoRegistryConnectedIsSaid (phpunit)
 - **GIVEN** an instance with no company registry connected
 - **WHEN** a handler looks up a KvK number
 - **THEN** the answer says no registry is connected

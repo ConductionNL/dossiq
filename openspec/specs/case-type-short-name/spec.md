@@ -13,11 +13,13 @@ strip on Mijn werk SHALL show each deadline's case number followed by its case t
 when the short name is empty.
 
 #### Scenario: A Woo request in the week strip
+@e2e exclude a strip declaration and seed read; covered by tests/vitest/weekStripCaseTypeShortName.spec.js ('extends the case type and reads its short name, else its title', 'gives both Woo request types the short name Woo') (vitest)
 - **GIVEN** Pieter's case 2026-4837 of the type Woo-verzoek (short name "Woo"), due this week
 - **WHEN** he opens Mijn werk
 - **THEN** its item in "Termijnen deze week" reads "2026-4837 · Woo"
 
 #### Scenario: A case type without a short name
+@e2e exclude covered by tests/vitest/weekStripCaseTypeShortName.spec.js::extends the case type and reads its short name, else its title (vitest)
 - **GIVEN** case 2026-4836 of the type Bezwaar, which has no short name
 - **WHEN** Pieter opens Mijn werk
 - **THEN** its item reads "2026-4836 · Bezwaar"

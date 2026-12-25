@@ -99,6 +99,42 @@ describe('ProcessingRegisterView', () => {
 		expect(badges[1].attributes('data-variant')).toBe('warning')
 	})
 
+	it('reads 2 of 7 activities confirmed and 1 case type to classify', async () => {
+		const codes = [
+			'zaakafhandeling',
+			'behandelen-omgevingsvergunning',
+			'behandelen-bezwaarschrift',
+			'behandelen-woo-verzoek',
+			'behandelen-klacht',
+			'klantcontact-registratie',
+			'zaak-archivering',
+		]
+		mockGet.mockImplementation((url) =>
+			Promise.resolve({
+				data: {
+					results: url.includes('processing-activities')
+						? codes.map((code, index) => ({
+								code,
+								status: index < 2 ? 'published' : 'concept',
+							}))
+						: [
+								{
+									title: 'Klacht',
+									verwerkingsactiviteit: 'behandelen-klacht',
+								},
+								{ title: 'Melding' },
+							],
+				},
+			}),
+		)
+		const wrapper = mountIt()
+		await flushPromises()
+		const badges = wrapper.findAll('.badge-stub')
+		expect(badges[0].text()).toContain('2 of 7 activities confirmed')
+		expect(wrapper.vm.unclassified).toHaveLength(1)
+		expect(badges[1].text()).toContain('to classify')
+	})
+
 	it('makes the subject access export the primary action', async () => {
 		const wrapper = mountIt()
 		await flushPromises()

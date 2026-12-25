@@ -69,6 +69,7 @@ Dossiq is a Nextcloud case management app (zaaksysteem) for Dutch municipalities
 | Legesberekening | Automated municipal fee calculation based on the legesverordening | Legesverordening | Planned | [legesberekening.md](legesberekening.md) |
 | Portal fee payment | A resident pays a form's fee for the case they filed, through shillinq | - | Built | [portal-fee-payment.md](portal-fee-payment.md) |
 | Case Email Integration | File a mail from Nextcloud Mail on a case, or make a new case from it, with its attachments | ZGW, Nextcloud Mail | Implemented | [case-email-integration.md](case-email-integration.md) |
+| GitHub Issue Sync | Keep GitHub issues and dossiq cases in step, in both directions, through integriq | GitHub REST API | Implemented | [github-issue-sync.md](github-issue-sync.md) |
 | Appointment Scheduling | Schedule hearings, consultations, and inspections linked to cases | Nextcloud Calendar | Planned | [appointment-scheduling.md](appointment-scheduling.md) |
 | Case Sharing & Collaboration | Cross-department and federated case sharing with role-based access | Nextcloud Federation | Planned | [case-sharing-collaboration.md](case-sharing-collaboration.md) |
 | Case Definition Portability | Export and import case type definitions between Dossiq instances | OpenCatalogi | Planned | [case-definition-portability.md](case-definition-portability.md) |

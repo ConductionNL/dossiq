@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Which caller asks about which object, when a per-object grant is looked up.
  *
- * @spec openspec/specs/rbac-scopes/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class GrantLookup {
 	/**

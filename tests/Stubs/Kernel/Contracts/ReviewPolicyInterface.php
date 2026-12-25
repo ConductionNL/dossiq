@@ -33,7 +33,7 @@ interface ReviewPolicyInterface {
 	 *
 	 * @return bool True for `decider` ownership.
 	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function isDeciderOwned(): bool;
 
@@ -42,7 +42,7 @@ interface ReviewPolicyInterface {
 	 *
 	 * @return array<string> Group ids.
 	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getSupervisors(): array;
 
@@ -51,7 +51,7 @@ interface ReviewPolicyInterface {
 	 *
 	 * @return bool True when hiding is on.
 	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function hidesOthers(): bool;
 
@@ -60,7 +60,7 @@ interface ReviewPolicyInterface {
 	 *
 	 * @return array{ownership: string, supervisors: array<string>, hideOthers: bool}
 	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function toArray(): array;
 }//end interface

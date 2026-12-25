@@ -59,6 +59,9 @@ class CaseResidentThreadController extends Controller {
 	 *
 	 * @return JSONResponse The thread, or the refusal.
 	 *
+	 * @no-admin-idor-exempt The guard is in CaseResidentThread::forReader(), which answers null (so 403) unless
+	 *   CaseAccessGuard::allowsRead() lets the signed-in caller read this case.
+	 *
 	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
 	 */
 	#[NoAdminRequired]

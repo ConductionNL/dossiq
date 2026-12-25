@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\BulkAction;
 /**
  * A bulk action in the parameter-object form.
  *
- * @spec openspec/specs/bulk-action-jobs/spec.md
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 interface StepBulkActionInterface extends BulkActionInterface {
 	/**
@@ -41,7 +41,7 @@ interface StepBulkActionInterface extends BulkActionInterface {
 	 *
 	 * @return BulkActionResult What happened, or what would happen.
 	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function apply(BulkStep $step): BulkActionResult;
 }//end interface

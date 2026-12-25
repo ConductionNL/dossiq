@@ -28,6 +28,23 @@ use PHPUnit\Framework\TestCase;
 class ConductionIssuesPackageTest extends TestCase {
 
 	/**
+	 * Id of the Issue case type.
+	 */
+	private const ISSUE = '0be24be1-2157-58fb-9e70-3757dbe32f61';
+
+	/**
+	 * The statuses of one case type, in file order.
+	 *
+	 * @param array<string, mixed> $doc      The decoded case-type.json.
+	 * @param string               $caseType The case type id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function statusesOf(array $doc, string $caseType): array {
+		return array_values(array: array_filter(array: $doc['statusTypes'], callback: static fn (array $s): bool => $s['caseType'] === $caseType));
+	}//end statusesOf()
+
+	/**
 	 * Decode a shipped file.
 	 *
 	 * @param string $relative Path under lib/Settings.
@@ -42,16 +59,17 @@ class ConductionIssuesPackageTest extends TestCase {
 	}//end read()
 
 	/**
-	 * Scenario: the six statuses, one final, and every transition joins two of them.
+	 * Scenario: the eight statuses, one final, and every transition joins two of them.
 	 *
 	 * @return void
 	 */
 	public function testStatusesAndTransitions(): void {
-		$doc   = $this->read(relative: 'packages/conduction-issues/case-type.json');
-		$names = array_map(callback: static fn (array $s): string => $s['name']['nl'], array: $doc['statusTypes']);
-		$this->assertSame(expected: ['Nieuw', 'Opgepakt', 'In behandeling', 'In review', 'Opgelost', 'Gesloten'], actual: $names);
+		$doc      = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$statuses = $this->statusesOf(doc: $doc, caseType: self::ISSUE);
+		$names    = array_map(callback: static fn (array $s): string => $s['name']['nl'], array: $statuses);
+		$this->assertSame(expected: ['Nieuw', 'Refinement', 'Opgepakt', 'In behandeling', 'In review', 'Te deployen', 'Opgelost', 'Gesloten'], actual: $names);
 
-		$final = array_filter(array: $doc['statusTypes'], callback: static fn (array $s): bool => $s['isFinal']);
+		$final = array_filter(array: $statuses, callback: static fn (array $s): bool => $s['isFinal']);
 		$this->assertCount(expectedCount: 1, haystack: $final);
 
 		$flow = $this->read(relative: 'packages/conduction-issues/flows/conduction-issue.json');
@@ -61,6 +79,54 @@ class ConductionIssuesPackageTest extends TestCase {
 			$this->assertContains(needle: $transition['toStatus'], haystack: $ids);
 		}
 	}//end testStatusesAndTransitions()
+
+	/**
+	 * Scenario: the package declares the fields an issue-tracker sync fills (REQ-CTP-ISSUE-02).
+	 *
+	 * @return void
+	 */
+	public function testDeclaresIssueTrackerFields(): void {
+		$definitions = $this->read(relative: 'packages/conduction-issues/case-type.json')['propertyDefinitions'];
+		$byName      = array_column(array: $definitions, column_key: 'propertyType', index_key: 'name');
+
+		$expected = [
+			'repository'    => 'string',
+			'issueNummer'   => 'integer',
+			'issueUrl'      => 'string',
+			'trackerStatus' => 'enum',
+			'labels'        => 'array',
+			'toegewezen'    => 'array',
+			'mijlpaal'      => 'string',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame(expected: $type, actual: $byName[$name] ?? null, message: $name);
+		}
+
+		$ids = array_column(array: $definitions, column_key: 'id');
+		$this->assertSame(expected: count(value: $ids), actual: count(value: array_unique(array: $ids)));
+	}//end testDeclaresIssueTrackerFields()
+
+	/**
+	 * Scenario: the package declares the fields publishing a case as a new issue uses (REQ-CTP-ISSUE-03).
+	 *
+	 * @return void
+	 */
+	public function testDeclaresPublishFields(): void {
+		$definitions = $this->read(relative: 'packages/conduction-issues/case-type.json')['propertyDefinitions'];
+		$byName      = array_column(array: $definitions, column_key: null, index_key: 'name');
+
+		$expected = [
+			'publishTarget'         => 'string',
+			'publicatieStatus'      => 'enum',
+			'publicatieVoorstel'    => 'json',
+			'publicatieGoedgekeurd' => 'boolean',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame(expected: $type, actual: ($byName[$name]['propertyType'] ?? null), message: $name);
+		}
+
+		$this->assertSame(expected: ['nog-niet', 'klaar', 'review-nodig', 'gepubliceerd'], actual: $byName['publicatieStatus']['enumValues']);
+	}//end testDeclaresPublishFields()
 
 	/**
 	 * Scenario: every field the example set writes is declared by the package.
@@ -86,4 +152,56 @@ class ConductionIssuesPackageTest extends TestCase {
 
 		$this->assertGreaterThan(expected: 0, actual: $assigned);
 	}//end testExampleSetUsesDeclaredFields()
+
+	/**
+	 * Scenario: the Jira issue types with a workflow of their own are case types, each with its own flow (REQ-CTP-ISSUE-04).
+	 *
+	 * @return void
+	 */
+	public function testJiraWorkflowCaseTypes(): void {
+		$doc      = $this->read(relative: 'packages/conduction-issues/case-type.json');
+		$expected = [
+			'conduction-issue'           => ['Nieuw', 'Refinement', 'Opgepakt', 'In behandeling', 'In review', 'Te deployen', 'Opgelost', 'Gesloten'],
+			'conduction-epic'            => ['Nieuw', 'In behandeling', 'Gesloten'],
+			'conduction-beheermelding'   => ['Nieuw', 'In behandeling', 'In review', 'Te deployen', 'Wacht op klant', 'Opgelost', 'Gesloten'],
+			'conduction-partnerbesluit'  => ['Concept', 'Besluit', 'Goedgekeurd', 'Afgewezen', 'Gesloten'],
+			'conduction-iso-registratie' => ['Nieuw', 'In behandeling', 'Gesloten'],
+		];
+		$this->assertSame(expected: array_keys(array: $expected), actual: array_column(array: $doc['caseType'], column_key: 'identifier'));
+
+		$ids = [];
+		foreach (['caseType', 'propertyDefinitions', 'statusTypes', 'roleTypes', 'resultTypes'] as $key) {
+			$ids = array_merge($ids, array_column(array: $doc[$key], column_key: 'id'));
+		}
+
+		$this->assertSame(expected: count(value: $ids), actual: count(value: array_unique(array: $ids)), message: 'ids are unique across the package');
+
+		foreach ($doc['caseType'] as $caseType) {
+			$statuses = $this->statusesOf(doc: $doc, caseType: $caseType['id']);
+			$names    = array_map(callback: static fn (array $s): string => $s['name']['nl'], array: $statuses);
+			$this->assertSame(expected: $expected[$caseType['identifier']], actual: $names, message: $caseType['identifier']);
+			$this->assertCount(expectedCount: 1, haystack: array_filter(array: $statuses, callback: static fn (array $s): bool => $s['isFinal']), message: $caseType['identifier']);
+
+			$statusIds = array_column(array: $statuses, column_key: 'id');
+			$this->assertContains(needle: $caseType['initialStatus'], haystack: $statusIds);
+
+			$flow = $this->read(relative: 'packages/conduction-issues/flows/'.$caseType['identifier'].'.json');
+			$this->assertSame(expected: $caseType['workflowDefinition'], actual: $flow['id']);
+			$this->assertSame(expected: $caseType['id'], actual: $flow['caseType']);
+			foreach (json_decode(json: $flow['transitions'], associative: true) as $transition) {
+				$this->assertContains(needle: $transition['fromStatus'], haystack: $statusIds, message: $caseType['identifier'].' wildcard or foreign source');
+				$this->assertContains(needle: $transition['toStatus'], haystack: $statusIds);
+			}
+
+			$fields = array_column(array: array_filter(array: $doc['propertyDefinitions'], callback: static fn (array $p): bool => $p['caseType'] === $caseType['id']), column_key: 'name');
+			$this->assertContains(needle: 'externeSleutel', haystack: $fields, message: $caseType['identifier']);
+			$this->assertSame(expected: count(value: $fields), actual: count(value: array_unique(array: $fields)), message: $caseType['identifier']);
+			$this->assertNotEmpty(actual: array_filter(array: $doc['resultTypes'], callback: static fn (array $r): bool => $r['caseType'] === $caseType['id']));
+		}
+
+		$issueFields = array_column(array: array_filter(array: $doc['propertyDefinitions'], callback: static fn (array $p): bool => $p['caseType'] === self::ISSUE), column_key: 'name');
+		foreach (['acceptatiecriteria', 'schatting', 'tshirt'] as $field) {
+			$this->assertContains(needle: $field, haystack: $issueFields);
+		}
+	}//end testJiraWorkflowCaseTypes()
 }//end class

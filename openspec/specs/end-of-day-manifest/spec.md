@@ -14,6 +14,7 @@ candidates not opened today whose term ends by tomorrow, soonest first; the figu
 not be read. A candidate changed today but not opened by the reader SHALL NOT count as opened.
 
 #### Scenario: Recorded today after a reload
+@e2e exclude covered by tests/Unit/Service/Queue/EndOfDayServiceTest.php::testSortsTheDayIntoOpenAndRecorded and tests/Unit/Service/Queue/EndOfDayServiceTest.php::testRecordedTodaySurvivesAReloadAndATaskRecordsOnTheTask (phpunit)
 
 - **GIVEN** Pieter recorded a note on a case at 15:40 today
 - **WHEN** he reloads "Dag afsluiten"
@@ -27,6 +28,7 @@ Parkweg"). A recorded row's meta line SHALL carry the case number and the time o
 task "bij 2026-4836 · 11:15"). What cannot be read is left out of the line; the row stays.
 
 #### Scenario: A task names its case
+@e2e exclude covered by tests/Unit/Service/Queue/EndOfDayRowMetaTest.php::testATaskNamesTheCaseItIsOn (phpunit)
 
 - **GIVEN** Pieter opened the task "Advies boomdeskundige beoordelen" on case 2026-4839 "Kapvergunning essen Parkweg" today
 - **WHEN** he opens "Dag afsluiten"

@@ -47,7 +47,6 @@ use OCA\Dossiq\Middleware\MandateValidationMiddleware;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MandaatCheckService;
-use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
@@ -259,8 +258,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 			static fn (string $text): string => (string)($dutch[$text] ?? $text)
 		);
 
-		$body = (array)$this->transitionController(engine: $engine, l10n: $l10n)->execute('case-1')->getData();
+		$response = $this->transitionController(engine: $engine, l10n: $l10n)->execute('case-1');
+		$body = (array)$response->getData();
 
+		self::assertSame(expected: 422, actual: $response->getStatus());
 		self::assertSame(expected: 'Kies een resultaat voordat je deze zaak afsluit.', actual: $body['message']);
 		self::assertSame(expected: 'result-type-required', actual: $body['error']);
 		self::assertSame(expected: 'result_type_required', actual: $body['code']);
@@ -334,11 +335,11 @@ class RefusalCarriesAStatusTest extends TestCase {
 			request: $request,
 			userSession: $this->session(),
 			check: $check,
-			escalation: $this->createMock(originalClassName: MandaatEscalatieService::class),
 			gebruik: $this->createMock(originalClassName: MandaatGebruikService::class),
 			import: $this->createMock(originalClassName: MandaatImportService::class),
 			settings: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			decisions: $this->createMock(originalClassName: \OCA\Dossiq\Service\Mandate\MandateDecisions::class),
 			held: $held === null ? null : new CaseMandates($held, $this->createMock(originalClassName: MandaatVerifier::class)),
 		);
 	}//end mandateController()
