@@ -22,6 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/woo-case-type/spec.md
  */
 
 declare(strict_types=1);
@@ -171,6 +172,19 @@ class ObjectionTermDatesTest extends TestCase {
 	}//end testWithoutACalendarTheTermIsSixWeeksAndTheReminderOneWeekEarlier()
 
 	/**
+	 * A Woo decision sent on 15 April 2026 can be objected to until 27 May 2026.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-case-type/spec.md
+	 */
+	public function testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay(): void {
+		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-04-15');
+
+		$this->assertSame(expected: ['endDate' => '2026-05-27', 'herinnering' => '2026-05-20'], actual: $term);
+	}//end testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay()
+
+	/**
 	 * A case type's own term length replaces the six weeks.
 	 *
 	 * @return void
@@ -191,4 +205,17 @@ class ObjectionTermDatesTest extends TestCase {
 
 		$this->assertSame(expected: '2026-04-27', actual: $term['endDate']);
 	}//end testAZeroTermLengthKeepsTheSixWeeks()
+
+	/**
+	 * A decision made public on 2 April 2026 ends its term on 14 May and reminds on 7 May.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	public function testADecisionAnnouncedOnTheSecondOfAprilEndsItsTermOnTheFourteenthOfMay(): void {
+		$term = (new ObjectionTermDates())->computeTermijn(bekendmaking: '2026-04-02');
+
+		$this->assertSame(expected: ['endDate' => '2026-05-14', 'herinnering' => '2026-05-07'], actual: $term);
+	}//end testADecisionAnnouncedOnTheSecondOfAprilEndsItsTermOnTheFourteenthOfMay()
 }

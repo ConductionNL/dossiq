@@ -25,8 +25,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\MandaatMatrixController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\MandaatCheckServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\MandaatEscalatieServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\MandaatGebruikServiceInterface;
+use OCA\Dossiq\Service\Mandate\MandateDecisions;
 use OCA\Dossiq\Kernel\Contracts\MandaatImportServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
@@ -57,11 +57,11 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 	private MandaatCheckServiceInterface $check;
 
 	/**
-	 * The escalation service.
+	 * The mandate-decision service.
 	 *
-	 * @var MandaatEscalatieServiceInterface&MockObject
+	 * @var MandateDecisions&MockObject
 	 */
-	private MandaatEscalatieServiceInterface $escalation;
+	private MandateDecisions $decisions;
 
 	/**
 	 * The import service.
@@ -91,7 +91,7 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->check = $this->createMock(originalClassName: MandaatCheckServiceInterface::class);
-		$this->escalation = $this->createMock(originalClassName: MandaatEscalatieServiceInterface::class);
+		$this->decisions = $this->createMock(originalClassName: MandateDecisions::class);
 		$this->import = $this->createMock(originalClassName: MandaatImportServiceInterface::class);
 		$this->objects = new FakeTermijnStore();
 
@@ -109,11 +109,11 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			userSession: $session,
 			check: $this->check,
-			escalation: $this->escalation,
 			gebruik: $this->createMock(originalClassName: MandaatGebruikServiceInterface::class),
 			import: $this->import,
 			settings: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			decisions: $this->decisions,
 		);
 	}//end setUp()
 
@@ -214,7 +214,7 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEscalateRejectAnswersTheRejection(): void {
-		$this->escalation->expects($this->once())->method('rejectEscalatie')
+		$this->decisions->expects($this->once())->method('reject')
 			->with('e-1', 'Onvoldoende onderbouwing')
 			->willReturn(['id' => 'e-1', 'status' => 'rejected']);
 
@@ -225,16 +225,17 @@ final class MandaatMatrixControllerCoverageTest extends TestCase {
 	}//end testEscalateRejectAnswersTheRejection()
 
 	/**
-	 * A failing reject is a 400 carrying the error.
+	 * A reject the engine refuses answers with the refusal's status.
 	 *
 	 * @return void
 	 */
-	public function testEscalateRejectFailureIsBadRequest(): void {
-		$this->escalation->method('rejectEscalatie')->willThrowException(new RuntimeException('Escalation not in open status'));
+	public function testEscalateRejectRefusalCarriesItsStatus(): void {
+		$this->decisions->method('reject')->willThrowException(
+			new RefusedException(rule: 'mandate-decision-not-found', sentence: 'There is no open mandate decision with this id.', status: Http::STATUS_NOT_FOUND)
+		);
 
 		$response = $this->withBody(['reason' => 'no'], fn (): JSONResponse => $this->controller->escalateReject('e-1'));
 
-		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['message' => 'Escalation not in open status'], $response->getData());
-	}//end testEscalateRejectFailureIsBadRequest()
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testEscalateRejectRefusalCarriesItsStatus()
 }//end class

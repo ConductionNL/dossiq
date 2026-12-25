@@ -126,6 +126,7 @@ itself and SHALL NOT create a second contact moment to put on a second case.
 - **AND** it SHALL say the moment is also on two other cases
 
 #### Scenario: Dossiq never writes the set itself
+@e2e exclude covered by tests/Unit/Architecture/ContactMomentCaseSetIsPipelinqsTest.php::testNoDossiqSourceNamesPipelinqsCaseSet and tests/Unit/Service/Pipelinq/ContactMomentFilingTest.php::testA200FilesAndUnfilesWithTrimmedIds (phpunit)
 
 - **WHEN** dossiq's write paths for a contact moment are inspected
 - **THEN** no path SHALL write `caseReferences` or `primaryCaseReference` directly
@@ -161,6 +162,7 @@ DqCaseType) an admin SHALL declare the accepted kinds and their order.
 - **AND** it SHALL mark the other party's kind as not accepted by this case type
 
 #### Scenario: Without pipelinq the picker still offers something
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PartyKindConsumerBehaviourTest.php::testWithoutPipelinqTheKindsAreDossiqsOwn (phpunit)
 
 - **GIVEN** an instance without pipelinq
 - **WHEN** the party kinds are read

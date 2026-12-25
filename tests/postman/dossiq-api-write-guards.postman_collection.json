@@ -38079,8 +38079,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('POST /api/mandate/escalations/{id}/approve as admin answers 403', function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test('POST /api/mandate/escalations/{id}/approve as admin answers 404 (no such mandate-decision task)', function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object', function () {",
 									"    const b = pm.response.json();",

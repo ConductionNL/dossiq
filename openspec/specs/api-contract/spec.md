@@ -40,6 +40,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/` MUST b
 `GET /index.php/apps/dossiq/api/v1/openapi.json` MUST return the OpenAPI document without authentication, with `Access-Control-Allow-Origin: *` and with `info.version` set to the installed app version (/core/publish-openapi). When the document is not installed it MUST answer 404.
 
 #### Scenario: Anyone can read the API description
+@e2e exclude covered by tests/Unit/Controller/OpenApiControllerTest.php::testServesTheShippedDocument and tests/Unit/Controller/OpenApiControllerTest.php::testTheDescriptionIsAPublicPage (phpunit)
 
 
 - GIVEN a client that is not logged in

@@ -12,6 +12,7 @@ both in the header, and End the organisation under More with a confirmation. Eac
 lifecycle endpoint for the organisation (`suspend`, `activate`, `deprovision`) with PUT.
 
 #### Scenario: An active organisation
+@e2e exclude covered by tests/vitest/organisationHeaderActions.spec.js::shows Suspend and Resume in the header and End under More, confirmed and tests/vitest/organisationHeaderActions.spec.js::organisation-suspend calls OpenRegister suspend with PUT (vitest)
 
 - **GIVEN** an active organisation's page
 - **THEN** the header shows "Opschorten", and "Beëindigen" is under Meer, as on board DqTenant

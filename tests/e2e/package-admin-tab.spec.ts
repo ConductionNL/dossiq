@@ -185,7 +185,8 @@ test.describe('A package shows its configuration on its own admin tab', () => {
 		await api?.dispose()
 	})
 
-	// @e2e openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-the-vth-tab-lists-what-the-package-installed
+	// @e2e vth-admin-settings::the-vth-tab-lists-what-the-package-installed
+	// @e2e openspec/specs/vth-admin-settings/spec.md#scenario-the-vth-tab-lists-what-the-package-installed
 	test('the VTH tab lists what the package installed', async ({ page }) => {
 		const vth = await catalogueEntry('vth')
 		test.skip(
@@ -284,7 +285,7 @@ test.describe('A package shows its configuration on its own admin tab', () => {
 		await expect(page.locator('[id="section-intake-activities"]')).toBeVisible()
 	})
 
-	// @e2e openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#scenario-an-uninstalled-package-has-no-tab
+	// @e2e openspec/specs/vth-admin-settings/spec.md#scenario-an-uninstalled-package-has-no-tab
 	test('an uninstalled package has no tab', async ({ page }) => {
 		const subsidie = await catalogueEntry('subsidie')
 		expect(subsidie, 'the catalogue lists the subsidie package').toBeTruthy()

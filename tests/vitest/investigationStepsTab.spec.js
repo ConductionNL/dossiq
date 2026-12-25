@@ -98,6 +98,11 @@ describe('the Onderzoek tab', () => {
 			'gesprek',
 			'informatie-opgevraagd',
 		])
+		expect(steps).toHaveLength(2)
+		expect(steps.map((step) => step.summary)).toEqual([
+			'Gesprek met de ouders over slaap en school.',
+			'Informatie opgevraagd bij school over het verzuim.',
+		])
 		expect(steps.every((step) => /^\{\{date:-\d+\}\}$/.test(step.date))).toBe(
 			true,
 		)

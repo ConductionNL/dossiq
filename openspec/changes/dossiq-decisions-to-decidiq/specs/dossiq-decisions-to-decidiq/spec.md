@@ -18,6 +18,8 @@ dossiq SHALL NOT author a decision verdict it computed itself. Every new decisio
 
 #### Scenario: The allowlist cannot grow silently
 
+@e2e exclude covered by tests/Unit/Service/LocalDecisionAuthoringTest.php::testTheAllowlistsCarryNoStaleEntries and ::testNoFileAuthorsDecisionsOutsideTheAllowlist (phpunit)
+
 - **GIVEN** the closed allowlist of today's decision-schema writers
 - **WHEN** an entry is added without a reason string
 - **THEN** the test fails
@@ -40,6 +42,8 @@ dossiq SHALL NOT ship UI that creates, edits or deletes decision or proposal rec
 dossiq's decision-table stack (schema, service, controller, transition handler, admin tab) is deprecated. It SHALL keep working until openregister `flow-decision-tables` lands, and SHALL be retired then. No new consumer of `DecisionTableEvaluator` may appear in dossiq: the set of referencing files is closed and shrinks to empty at retirement.
 
 #### Scenario: A new evaluator consumer fails the structural test
+
+@e2e exclude covered by tests/Unit/Service/LocalDecisionAuthoringTest.php::testNoNewDecisionTableEvaluatorConsumers (phpunit)
 
 - **GIVEN** a new file under `lib/` referencing `DecisionTableEvaluator`
 - **WHEN** `LocalDecisionAuthoringTest` runs

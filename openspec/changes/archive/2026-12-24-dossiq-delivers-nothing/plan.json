@@ -1,0 +1,141 @@
+{
+  "change": "dossiq-delivers-nothing",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10360,
+  "feature_branch": "feature/10360/dossiq-delivers-nothing",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Dispatch `OCA\\Integriq\\Event\\DeliveryRequestedEvent` from `PublicationService::publish()`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Record the delivery outcome (`requested` / `unrouted` / `refused` + correlationId, eventId,",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Add `lib/Listener/DeliveryConcludedListener.php`: filter `getSourceApp() === 'dossiq'`,",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Register the listener in `ListenerRegistrar` by FQN string, guarded on integriq's event class.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Declare `publications` + `publishedAt` on the `case` schema in `dossiq_register.json` AND",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Test stubs `tests/Stubs/Integriq/Event/{DeliveryRequestedEvent,DeliveryConcludedEvent}.php`",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Unit tests: refusal on not-handled, refusal on dispatch-throw, unrouted on zero matches,",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Re-point `creeerZaak` and `actualiseerZaak` through the ADR-041 delivery seam, the same",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "When a municipality's zaaksysteem needs dossiq's case updates over StUF-ZDS (the first",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "**integriq-side prerequisite:** teach the outbound ZKN translator to write `<stuf:functie>`,",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "**integriq-side prerequisite:** a synchronous Lv01 `geefZaakDetails` round-trip and a Du01",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "Re-point `geefZaakDetails` and `genereerZaakIdentificatie` once that seam exists. Do NOT",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "Re-point `StufController::outbound()` (`vrijBericht`) at integriq's `stuf_message` intake via",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "Repair step: migrate `stufEndpoint` objects to integriq `source` objects",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "Delete the outbound half of `lib/Service/Stuf/` (`StufOutboundTransport`, `StufHttpClient`,",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "Keep `openspec/specs/stuf-zkn-outbound/spec.md` in dossiq, and record in it which party now",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "Re-point `ZgwService::publishNotification()` through the delivery seam",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "Re-point `Actions/CallWebhookHandler` (slug-resolved webhooks) through the seam",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "E2E: `tests/e2e/spec-coverage/integrations-and-flows.spec.ts` asserts the webhook action",
+      "status": "done"
+    },
+    {
+      "id": 20,
+      "title": "When a real MijnOverheid transport is commissioned: build it as an integriq provider quintet",
+      "status": "pending"
+    },
+    {
+      "id": 21,
+      "title": "Also fix en route: `BerichtenboxReadStatusJob` is not registered in `appinfo/info.xml`.",
+      "status": "done"
+    },
+    {
+      "id": 22,
+      "title": "When cross-municipality ZGW push activates: bind `ZgwExternalAdapterInterface` to an",
+      "status": "pending"
+    },
+    {
+      "id": 23,
+      "title": "DSO-LV: land production auth (OAuth2 + PKIoverheid mTLS) on integriq's `dso-omgevingsloket`",
+      "status": "pending"
+    },
+    {
+      "id": 24,
+      "title": "shillinq defines `BillablePeriodClosedEvent` (its repo, its openspec: change",
+      "status": "done"
+    },
+    {
+      "id": 25,
+      "title": "`ShillinqIntegrationService::exportInvoice()` dispatches it (class-guarded by name, fail-closed:",
+      "status": "done"
+    },
+    {
+      "id": 26,
+      "title": "Live pass (decision 139): with both apps on one instance and a shillinq customer carrying a",
+      "status": "done"
+    }
+  ]
+}

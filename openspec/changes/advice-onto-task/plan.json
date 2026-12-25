@@ -1,0 +1,96 @@
+{
+  "change": "advice-onto-task",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10355,
+  "feature_branch": "feature/10355/advice-onto-task",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Every reader and writer of the seven schemas has a test that fails",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 An expired advice stays overdue until it is answered (coordinator",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.1 Field by field, in design.md D2. Seven schemas: `adviceRequest` and",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 The seven decisions in design.md, taken conservatively by lane",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "4.1 `advice_store` setting (`schema` default, `task`), read by one",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "4.2 With `advice_store = task`, asking for advice and opening a",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "4.2b The advice request's transitions follow onto its task while both",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "4.3 Reads (case advice card, consultations page, department inbox,",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "4.5 External advisors answer through the portal task (D7); the old",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "4.5b The portal path of D7, option A: the handler names a portal party",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "title": "4.6 A repair step moves every `adviesAanvraag` and `consultation` row to",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "4.7 Live: on Nextcloud 34 + PostgreSQL 16, ask for advice, answer it,",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "5.1 After one release with `task` as default: `adviceRequest`,",
+      "status": "pending"
+    },
+    {
+      "id": 16,
+      "title": "5.2 The eight request fields leave `bacAdviceRequest` (D5).",
+      "status": "pending"
+    },
+    {
+      "id": 17,
+      "title": "5.3 Re-run umbrella 0.3: no sibling app reads a removed slug.",
+      "status": "pending"
+    }
+  ]
+}
