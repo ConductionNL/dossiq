@@ -85,6 +85,7 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		'dirk' => ['team-toezicht'],
 		'femke' => ['team-toezicht'],
 		'gijs' => ['team-elders'],
+		'beheer' => ['admin'],
 	];
 
 	/**
@@ -552,6 +553,17 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 		self::assertSame(expected: [], actual: $this->admitted(uid: 'anna', action: 'handle'), message: 'anna updates c-1 through her own team row');
 		self::assertSame(expected: [], actual: $this->admitted(uid: 'femke', action: 'handle'), message: 'femke reads through the assigned group');
 	}//end testOnlyTheAssigneeHandles()
+
+	/**
+	 * An administrator reads and handles every case of the organisation, beside the assignee.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorReadsAndHandlesEveryCase(): void {
+		$home = array_keys(array_filter(self::CASES, static fn (array $row): bool => ($row[5] ?? 'org-home') === 'org-home'));
+		self::assertSame(expected: $home, actual: array_values(array_intersect($this->admitted(uid: 'beheer', action: 'read'), $home)));
+		self::assertSame(expected: $home, actual: array_values(array_intersect($this->admitted(uid: 'beheer', action: 'handle'), $home)));
+	}//end testAnAdministratorReadsAndHandlesEveryCase()
 
 	/**
 	 * A rights row that names delete does not grant it: deleting a case stays with administrators.

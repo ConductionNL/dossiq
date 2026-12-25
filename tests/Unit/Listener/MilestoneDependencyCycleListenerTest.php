@@ -364,6 +364,33 @@ class MilestoneDependencyCycleListenerTest extends TestCase {
 	}//end testALoopThroughTheStoredDefinitionsIsRefused()
 
 	/**
+	 * Three definitions in a circle: the save that closes it is refused and the refusal names all three.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/milestone-tracking/spec.md
+	 */
+	public function testAThreeItemCircleIsRefusedAndNamed(): void {
+		$listener = $this->listener(
+			configured: self::SCHEMA_ID,
+			stored: [
+				['caseType' => self::CASE_TYPE, 'identifier' => 'advies', 'order' => 2, 'dependsOn' => ['besluit']],
+				['caseType' => self::CASE_TYPE, 'identifier' => 'besluit', 'order' => 3, 'dependsOn' => ['intake']],
+			],
+		);
+
+		$event = $this->create(
+			$listener,
+			['caseType' => self::CASE_TYPE, 'identifier' => 'intake', 'label' => 'Intake', 'order' => 1, 'dependsOn' => ['advies']]
+		);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$named = $event->getErrors()['cycle'];
+		sort($named);
+		$this->assertSame(['advies', 'besluit', 'intake'], $named);
+	}//end testAThreeItemCircleIsRefusedAndNamed()
+
+	/**
 	 * A definition that waits for something upstream is an ordinary save.
 	 *
 	 * @return void

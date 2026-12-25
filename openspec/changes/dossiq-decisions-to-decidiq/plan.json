@@ -1,0 +1,91 @@
+{
+  "change": "dossiq-decisions-to-decidiq",
+  "project": "dossiq",
+  "repo": "ConductionNL/dossiq",
+  "base_branch": "main",
+  "tracking_issue": 10359,
+  "feature_branch": "feature/10359/dossiq-decisions-to-decidiq",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Audit every decision-shaped item in lib/, lib/Settings and src/; classify A/B/C/BLOCKED with evidence (design.md sections 1-4).",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Measure decidiq's capability per item against the running seam (design.md section 6).",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Remove `src/components/tabs/CaseDecisionsTab.vue` and its `registry.js` + `customComponents.js` entries.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Remove `src/dialogs/VoorstelCreateDialog.vue`.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Mark the `decisionTable` schema and the DMN service/controller deprecated, retirement blocked on openregister `flow-decision-tables`.",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Add `tests/Unit/Service/LocalDecisionAuthoringTest.php`: closed reason-bearing allowlists for decision-schema writers and `DecisionTableEvaluator` consumers; a new match fails.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Verify no e2e spec, vitest suite or manifest references the removed components (grep before removal; suites green after).",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "eslint + vitest green after the UI removals.",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "PHP analyzers individually (phpcs, phpstan, psalm; phpmd per subdir) green on the touched files.",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "hydra gates `--scope-to-diff` with 0 FAIL on the diff.",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "Waiting on Q-dossiq-L6-4 (open, 10 Oct): OpenRegister's step carries the table inline and has no store for named tables, while the admin tab, `RetiredNodeTranslator` and the VTH LHS lookup still read stored rows. Retire ",
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "title": "(decidiq ships `woo-decision` in `DecisionTypeRegistry::DEFAULT_TYPES` since decision-types-as-configuration) add `woo-decision` to `DecisionIntegrationService::ALLOWED_TYPES` (and its pinned schema enum homes), then rep",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "DECISION C-2: parafering runtime stays a local administrative-law record (keep for now). A move to decidiq's approval-route engine would be its own change in both apps.",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "DECISION C-3: DROP/LVBB publication mechanics stay in dossiq (REQ-DCDH-007 leaves side effects to the caller). `BesluitPublicatiePanel.vue` stays in place, unmounted.",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "DECISION C-1/C-4/C-8: the outcome stored on the case is case data, kept. `BesluitMaterialisationService` stays the only writer, as `LocalDecisionAuthoringTest` already pins.",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "DECISION C-9: the bvw templates keep seeding what stays local (the parafering steps and the publish action), since C-2 and C-3 keep both.",
+      "status": "done"
+    }
+  ]
+}

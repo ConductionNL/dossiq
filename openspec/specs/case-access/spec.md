@@ -18,6 +18,7 @@ question SHALL deny (`closed`).
 - **THEN** dossiq shows the case because OpenRegister's read answered it, with no dossiq check after the read
 
 #### Scenario: OpenRegister cannot answer
+@e2e exclude covered by tests/Unit/Access/CaseAccessQuestionTest.php::testNoOpenRegisterIsNo and tests/Unit/Access/CaseAccessQuestionTest.php::testMissingOrUnreadableCaseIsNo (phpunit)
 
 - **GIVEN** OpenRegister is not reachable
 - **WHEN** any caller asks dossiq for a case

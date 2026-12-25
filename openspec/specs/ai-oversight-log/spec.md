@@ -16,6 +16,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 @e2e exclude the HTTP contract of GET /api/ai/audit (filter, order, paging; PHPUnit); the page over the same entries is scenario 'Oversight page lists AI activity'
 
 #### Scenario: Stub removed
+@e2e exclude covered by tests/Unit/Controller/AiControllerAuditIndexTest.php::testAuditIndexReturnsRealEntriesNotStub (phpunit)
 
 - **WHEN** the audit endpoint is called
 - **THEN** the response contains real entries (or an empty list) — never the placeholder message "implement with OpenRegister object listing"
@@ -57,6 +58,7 @@ The manifest SHALL declare an "AI oversight" `index` page at `/settings/ai-overs
 Every AI operation exposed by `AiController` (classify, extract, ask, summarize, suggestRouting, suggestNext) SHALL record an audit entry at suggestion time, including at minimum: type, model, prompt reference, suggestion, confidence, userId.
 
 #### Scenario: Summarize is logged
+@e2e exclude covered by tests/Unit/Service/AiServiceAuditLoggingCompletenessTest.php::testSummarizeLogsAuditEntry (phpunit)
 
 - **GIVEN** AI assistance is configured
 - **WHEN** a user requests a case summary

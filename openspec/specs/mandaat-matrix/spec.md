@@ -16,22 +16,24 @@ The system SHALL register six OpenRegister schemas — `MandateringsBesluit`, `M
 the dossiq register on app install or upgrade, including the relations between them.
 
 #### Scenario: All six schemas exist after install
+@e2e exclude covered by tests/Unit/Settings/MandaatMatrixSchemasDeclaredTest.php::testTheSixMandateSchemasAreDeclared and testTheReferencesBetweenTheSchemasAreDeclared (phpunit)
 
 - GIVEN a fresh dossiq install with OpenRegister available
 - WHEN the schema-registration repair step runs
 - THEN each of the six schemas SHALL be retrievable from the dossiq register with a schema UUID
-- AND the `Mandaat` schema SHALL declare a `besluitId` reference to `MandateringsBesluit`
-- AND the `Mandaat` schema SHALL declare a `gemandateerdeRol` reference to `OrganisatieRol`
-- AND the `MedewerkerRolToewijzing` schema SHALL declare a `rolId` reference to `OrganisatieRol`
+- AND the `mandate` schema SHALL declare a `mandateDecision` reference to `mandateDecision` (shipped slugs: `mandateDecision`, `mandate`, `organisatieRol`, `medewerkerRolToewijzing`, `mandateUsage`, `mandateEscalation`)
+- AND the `mandate` schema SHALL declare a `mandateeRole` reference to `organisatieRol`
+- AND the `medewerkerRolToewijzing` schema SHALL declare a `roleId` reference to `organisatieRol`
 
 #### Scenario: MandaatGebruik is declared immutable
+@e2e exclude covered by tests/Unit/Settings/MandaatMatrixSchemasDeclaredTest.php::testTheUsageLogDeclaresItsSnapshotFields (phpunit)
 
 - GIVEN the `MandaatGebruik` schema is registered
 - WHEN its schema definition is inspected
-- THEN it SHALL declare the audit-snapshot fields `rolOpMomentVanBesluit` and
-  `gebruikteVoorwaarden` as JSON
-- AND it SHALL be marked for write-once handling so that immutability can be enforced at the API
-  layer by a later chain member
+- THEN it SHALL declare the audit-snapshot fields `roleOnMomentFromDecision` and
+  `usedTerms` as objects
+- AND its description SHALL say it is an immutable audit log (shipped: stated in the schema
+  description; the write-once enforcement is the service's, not a schema flag)
 
 ### Requirement: Reference Seed Data Is Created Idempotently
 
@@ -111,11 +113,12 @@ The `MandaatCheckService` SHALL deny authority obtained via waarnemer when the m
 subdelegation.
 
 #### Scenario: Subdelegation blocked
+@e2e exclude covered by tests/Unit/Service/MandaatCheckServiceTest.php::testAWaarnemerCannotSubdelegateAMandateThatForbidsIt (phpunit)
 
 - GIVEN mandate M.4.2.1 with `subdelegatieToegestaan: false` held by role "Wethouder RO"
 - AND Beleidsmedewerker RO is a waarnemer for Wethouder RO, valid today
 - WHEN Beleidsmedewerker RO attempts a decision requiring M.4.2.1
-- THEN the service SHALL return `{authorized: false, reden: "subdelegatie_niet_toegestaan"}`
+- THEN the service SHALL return `{authorized: false, reason: "subdelegatie_non_permitted"}` (shipped: the key is `reason` and the code is `MandaatCheckService::REDEN_SUBDELEGATIE_NIET_TOEGESTAAN`)
 
 ### Requirement: ABAC Policy Engine Delegation
 
@@ -153,6 +156,8 @@ mandaathouder when authority is insufficient, and SHALL notify that recipient.
 
 ### Requirement: Escalation Approval and Rejection
 
+> **Superseded (2026-12-24)** by mandate-matrix `An escalated decision is decided on its user task`. Escalations are OpenRegister `mandate-decision` user tasks; the approve and reject routes act on that task. The scenarios below describe the retired `mandateEscalation` store and stay only until that store is removed.
+
 The `EscalatieApprovalService` SHALL allow the resolved mandaathouder to approve (executing the
 decision and logging usage) or reject (cancelling) an open escalation, recording the outcome.
 
@@ -175,13 +180,15 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND the initiator SHALL be notified with the rejection reason
 
 #### Scenario: Approval endpoint rejects an unauthorized approver
-@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnApproverOtherThanTheRoutedHolderChangesNothing (phpunit)
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testAnApproverWithoutTheMandateChangesNothing (phpunit)
 
 - GIVEN an open escalation routed to a specific mandaathouder
 - WHEN a different authenticated user who does not hold the required mandate calls approve
 - THEN the request SHALL be rejected and the decision SHALL NOT be executed
 
 ### Requirement: Escalation Rerouting on Personnel Change
+
+> **Superseded (2026-12-24)** by mandate-matrix: a `mandate-decision` task's candidates are decidiq's holders of the act. Refreshing them on a role handover is open (archive/2026-12-24-mandate-decision-on-user-task, task 5).
 
 The `MandaatEscalatieService` SHALL reroute open escalaties to the new role holder when a person
 is replaced in a role.
@@ -276,9 +283,9 @@ decision, snapshotting role, mandate, and conditions, and SHALL reject mutation 
 
 - GIVEN an authorized decision by Alice (role "Senior Vergunningverlener") using mandate M.3.1.2
 - WHEN the MandaatGebruik entry is created
-- THEN it SHALL record `zaakId`, `beslissingId`, `mandaatId`, `gemandateerdeId`,
-  `rolOpMomentVanBesluit` (role snapshot), `beslissingType`, `beslissingTimestamp`,
-  `bevoegdheidsCheckResult`, and `gebruikteVoorwaarden`
+- THEN it SHALL record `caseId`, `decisionId`, `mandateId`, `userId`, `moment`,
+  `roleOnMomentFromDecision` (role snapshot), `usedTerms` (conditions applied) and
+  `mandateVersionId`
 - AND the record SHALL be locked
 
 #### Scenario: Update attempt is rejected
