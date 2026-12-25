@@ -103,13 +103,10 @@ const QUESTION = `${RUN_PREFIX} Answer the ask that suspends the run`
 /**
  * The smallest flow that suspends on a person: a manual start, one ask, an end.
  *
- * `assignee` is a LITERAL uid, not `{{ case.assignee }}`. The shipped flow uses
- * the template because a declaration cannot name a real person, and rendering
- * it is `AssigneeResolver`'s job; here the point is the wake, so the ask names
- * the account that will answer it and no resolution can come between.
- *
- * No `heartbeatMinutes`: the default is 30 and the floor is 5, and the whole
- * assertion below is that the completion beats whatever that number is.
+ * `assignee` is a typed reference to a LITERAL uid, not `{{ assignee }}`. The
+ * shipped flow uses the template because a declaration cannot name a real
+ * person; here the point is the wake, so the ask names the account that will
+ * answer it and no resolution can come between.
  */
 function graphFor(assignee: string) {
 	return {
@@ -122,14 +119,17 @@ function graphFor(assignee: string) {
 			},
 			{
 				id: ASK_NODE,
-				type: 'dossiq.askPerson',
+				type: 'openregister.user-task',
 				config: {
-					question: QUESTION,
-					details:
+					title: QUESTION,
+					description:
 						'Seeded by task-completion-resumes-the-run.spec.ts. Completing this '
-						+ 'task must wake the run before its heartbeat comes due.',
-					assignee,
-					signalKey: 'answer',
+						+ 'task must wake the run.',
+					assignee: { type: 'user', id: assignee },
+					outcomeKey: 'answer',
+					// A withdrawn ask fails the step rather than advancing it
+					// (case-flow-human-steps, "A withdrawn ask still fails the step").
+					failOnWithdraw: true,
 				},
 				position: { x: 0, y: 160 },
 			},
@@ -219,7 +219,7 @@ async function askedTaskOn(caseId: string, run: string): Promise<string> {
 	const task = rows[0]
 	expect(String(task.title ?? '')).toBe(QUESTION)
 	// Both are required to resume: the run alone cannot say WHICH of its
-	// awaiting nodes an answer is for, which is why `DossiqAskPersonNode` is one
+	// awaiting nodes an answer is for, which is why the user-task node is one
 	// node rather than a createTask followed by an await.
 	expect(
 		String(task.runUuid ?? ''),

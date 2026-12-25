@@ -156,6 +156,8 @@ mandaathouder when authority is insufficient, and SHALL notify that recipient.
 
 ### Requirement: Escalation Approval and Rejection
 
+> **Superseded (2026-12-24)** by mandate-matrix `An escalated decision is decided on its user task`. Escalations are OpenRegister `mandate-decision` user tasks; the approve and reject routes act on that task. The scenarios below describe the retired `mandateEscalation` store and stay only until that store is removed.
+
 The `EscalatieApprovalService` SHALL allow the resolved mandaathouder to approve (executing the
 decision and logging usage) or reject (cancelling) an open escalation, recording the outcome.
 
@@ -178,13 +180,15 @@ decision and logging usage) or reject (cancelling) an open escalation, recording
 - AND the initiator SHALL be notified with the rejection reason
 
 #### Scenario: Approval endpoint rejects an unauthorized approver
-@e2e exclude covered by tests/Unit/Service/MandaatMatrixScenariosTest.php::testAnApproverOtherThanTheRoutedHolderChangesNothing (phpunit)
+@e2e exclude covered by tests/Unit/Service/Mandate/MandateDecisionsTest.php::testAnApproverWithoutTheMandateChangesNothing (phpunit)
 
 - GIVEN an open escalation routed to a specific mandaathouder
 - WHEN a different authenticated user who does not hold the required mandate calls approve
 - THEN the request SHALL be rejected and the decision SHALL NOT be executed
 
 ### Requirement: Escalation Rerouting on Personnel Change
+
+> **Superseded (2026-12-24)** by mandate-matrix: a `mandate-decision` task's candidates are decidiq's holders of the act. Refreshing them on a role handover is open (archive/2026-12-24-mandate-decision-on-user-task, task 5).
 
 The `MandaatEscalatieService` SHALL reroute open escalaties to the new role holder when a person
 is replaced in a role.

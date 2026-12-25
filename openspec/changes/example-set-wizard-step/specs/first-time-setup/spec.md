@@ -4,7 +4,8 @@
 
 The setup status SHALL list every OpenRegister example set the app ships in
 `lib/Settings/example-sets` as a dataset choice, after the app's own answers. Loading one SHALL install it through OpenRegister's example-set
-installer, one install at a time. The pick SHALL be recorded only after the set
+service (`ExampleSetAdminServiceInterface`, the code path of its admin HTTP path
+and its occ command), one install at a time. The pick SHALL be recorded only after the set
 loaded. A refused set SHALL write nothing and the response SHALL say why.
 Passwords of accounts the set made SHALL be returned once and stored nowhere.
 A fresh install SHALL load nothing.

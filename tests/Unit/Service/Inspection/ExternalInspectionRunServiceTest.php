@@ -46,6 +46,7 @@ require_once __DIR__ . '/../../../Support/function-shadows.php';
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Portal\ChecklistTaskItems
+ * @uses \OCA\Dossiq\Portal\PortalTaskSeam
  */
 final class ExternalInspectionRunServiceTest extends TestCase {
 
