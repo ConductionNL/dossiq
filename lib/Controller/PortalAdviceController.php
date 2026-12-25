@@ -38,6 +38,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\VerifiesPortalAssertions;
 use OCA\Dossiq\Kernel\Contracts\PortalAssertionVerifierInterface;
+use OCA\Dossiq\Service\Advice\AdvicePortalParty;
 use OCA\Dossiq\Service\Advice\ExternalAdviceCompletion;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -113,10 +114,41 @@ class PortalAdviceController extends Controller {
 		$payload = [
 			'conclusion' => $this->request->getParam('conclusion'),
 			'comment' => $this->request->getParam('comment'),
+			'files' => self::uploadEntries(uploaded: $this->request->getUploadedFile(AdvicePortalParty::DOCUMENT_FIELD)),
 		];
 
 		$result = $this->advice->complete(claims: $claims, taskId: $taskId, payload: $payload);
 
 		return new JSONResponse($result['body'], $result['status']);
 	}//end complete()
+
+	/**
+	 * The advice document portaliq forwarded, one upload or PHP's parallel-array shape, as a list of entries.
+	 *
+	 * @param mixed $uploaded What `IRequest::getUploadedFile()` answered.
+	 *
+	 * @return list<array{name: string, type: string, size: int, tmp_name: string}> The entries.
+	 */
+	private static function uploadEntries(mixed $uploaded): array {
+		if (is_array($uploaded) === false || isset($uploaded['tmp_name']) === false) {
+			return [];
+		}
+
+		// One upload: its parts are plain values, so wrap each in a list.
+		if (is_array($uploaded['tmp_name']) === false) {
+			$uploaded = array_map(static fn (mixed $part): array => [$part], $uploaded);
+		}
+
+		$entries = [];
+		foreach (array_keys((array)$uploaded['tmp_name']) as $key) {
+			$entries[] = [
+				'name' => basename((string)($uploaded['name'][$key] ?? '')),
+				'type' => (string)($uploaded['type'][$key] ?? ''),
+				'size' => (int)($uploaded['size'][$key] ?? 0),
+				'tmp_name' => (string)$uploaded['tmp_name'][$key],
+			];
+		}
+
+		return $entries;
+	}//end uploadEntries()
 }//end class

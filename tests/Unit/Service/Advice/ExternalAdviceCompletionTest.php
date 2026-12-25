@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 use OCA\Dossiq\Service\Advice\ExternalAdviceCompletion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Exception\TaskConflictException;
+use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use PHPUnit\Framework\TestCase;
@@ -143,6 +144,58 @@ final class ExternalAdviceCompletionTest extends TestCase {
 		$this->assertSame(expected: 409, actual: $conflict['status']);
 		$this->assertSame(expected: ['status' => 503, 'body' => ['error' => 'unavailable']], actual: $failure);
 	}//end testARefusedCompletionIsAnswered()
+
+	/**
+	 * The advice document goes to OpenRegister as the completion's upload, which stores it as the task's
+	 * evidence (REQ-ADV-TASK-08).
+	 *
+	 * @return void
+	 */
+	public function testTheAdviceDocumentIsTheCompletionsUpload(): void {
+		$portal   = self::portal(task: self::openTask());
+		$document = ['name' => 'advies.pdf', 'type' => 'application/pdf', 'size' => 2048, 'tmp_name' => '/tmp/php-advies'];
+		$result   = $this->service(portal: $portal)->complete(
+			claims: ['sub' => 'welstand@example.org'],
+			taskId: 'task-9',
+			payload: ['conclusion' => 'positive', 'files' => [$document]]
+		);
+
+		$this->assertSame(expected: 200, actual: $result['status']);
+		$this->assertSame(expected: [$document], actual: $portal->completed[0]['completion']->files);
+	}//end testTheAdviceDocumentIsTheCompletionsUpload()
+
+	/**
+	 * Two documents, or one over 10 MB, are refused before the task is read.
+	 *
+	 * @return void
+	 */
+	public function testTooManyOrTooLargeDocumentsAreRefused(): void {
+		$pdf = ['name' => 'a.pdf', 'type' => 'application/pdf', 'size' => 10, 'tmp_name' => '/tmp/a'];
+		foreach ([[$pdf, $pdf], [['size' => 10485761] + $pdf]] as $files) {
+			$portal = self::portal(task: self::openTask());
+			$result = $this->service(portal: $portal)->complete(
+				claims: ['sub' => 'welstand@example.org'],
+				taskId: 'task-9',
+				payload: ['conclusion' => 'positive', 'files' => $files]
+			);
+
+			$this->assertSame(expected: 422, actual: $result['status']);
+			$this->assertSame(expected: [], actual: $portal->shown);
+		}
+	}//end testTooManyOrTooLargeDocumentsAreRefused()
+
+	/**
+	 * A document OpenRegister refuses under the task's upload rules, a file that is no PDF, answers 422 with its reason.
+	 *
+	 * @return void
+	 */
+	public function testADocumentOpenRegisterRefusesIsInvalid(): void {
+		$refusal = new TaskValidationException("File 'foto.jpg' has type 'image/jpeg', which is not one of application/pdf (uploadAcceptedTypes).");
+		$result  = $this->service(portal: self::portal(task: self::openTask(), throws: $refusal))
+			->complete(claims: ['sub' => 'welstand@example.org'], taskId: 'task-9', payload: ['conclusion' => 'positive']);
+
+		$this->assertSame(expected: ['status' => 422, 'body' => ['error' => 'invalid', 'message' => $refusal->getMessage()]], actual: $result);
+	}//end testADocumentOpenRegisterRefusesIsInvalid()
 
 	/**
 	 * The service on a portal seam.

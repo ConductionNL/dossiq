@@ -57,6 +57,32 @@ class AdvicePortalParty {
 	public const ACTION = 'completeAdviceTask';
 
 	/**
+	 * The multipart field the advice document comes in under.
+	 *
+	 * @var string
+	 */
+	public const DOCUMENT_FIELD = 'adviesdocument';
+
+	/**
+	 * The largest advice document accepted, in bytes (10 MB).
+	 *
+	 * @var integer
+	 */
+	public const DOCUMENT_MAX_BYTES = 10485760;
+
+	/**
+	 * What OpenRegister accepts as the advice task's evidence: one optional PDF.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public const UPLOAD = [
+		'required' => false,
+		'maxFiles' => 1,
+		'acceptedTypes' => ['application/pdf'],
+		'maxSizeBytes' => self::DOCUMENT_MAX_BYTES,
+	];
+
+	/**
 	 * The longest portal subject reference accepted.
 	 *
 	 * @var integer
@@ -94,6 +120,7 @@ class AdvicePortalParty {
 		$built['task']['assignee']           = $party;
 		$built['metadata']['completeVia']    = ['app' => 'dossiq', 'action' => self::ACTION];
 		$built['metadata']['partyReference'] = $party;
+		$built['metadata']['upload']         = self::UPLOAD;
 
 		return $built;
 	}//end address()

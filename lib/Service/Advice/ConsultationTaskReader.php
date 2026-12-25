@@ -166,8 +166,9 @@ class ConsultationTaskReader {
 	/**
 	 * Whether the consultation's task went to a portal party and was completed there.
 	 *
-	 * Only a completed task counts: an expired or cancelled one is no answer,
-	 * so the case link keeps working for a late reply.
+	 * Only a completed task counts: an expired one (the timer completes it with
+	 * outcome `expired`) or a cancelled one is no answer, so the case link
+	 * keeps working for a late reply.
 	 *
 	 * @param string $caseId         The case the consultation hangs off.
 	 * @param string $consultationId The consultation row's uuid.
@@ -189,6 +190,7 @@ class ConsultationTaskReader {
 				&& str_starts_with((string)($task['assignee'] ?? ''), AdvicePortalParty::PARTY_PREFIX) === true
 				&& ($task['isTerminal'] ?? false) === true
 				&& ($task['state'] ?? '') === 'completed'
+				&& ($task['outcome'] ?? null) !== 'expired'
 			) {
 				return true;
 			}

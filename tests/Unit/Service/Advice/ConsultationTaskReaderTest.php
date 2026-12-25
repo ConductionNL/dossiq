@@ -217,6 +217,9 @@ class ConsultationTaskReaderTest extends TestCase {
 		$this->assertTrue(condition: $this->reader(tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
 		$this->assertFalse(condition: $this->reader(tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-2'));
 		$this->assertFalse(condition: $this->reader(tasks: [$portal('expired', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
+		$expiredByTimer            = $portal('completed', true);
+		$expiredByTimer['outcome'] = 'expired';
+		$this->assertFalse(condition: $this->reader(tasks: [$expiredByTimer])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
 		$this->assertFalse(condition: $this->reader(tasks: [$portal('available', false)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
 		$this->assertFalse(condition: $this->reader(tasks: [$portal('completed', true, 'karin')])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));
 		$this->assertFalse(condition: $this->reader(writesTasks: false, tasks: [$portal('completed', true)])->answeredInPortal(caseId: 'case-1', consultationId: 'row-1'));

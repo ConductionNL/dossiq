@@ -53,6 +53,12 @@ final class AdviceTaskAction {
 		'minTrust' => 'low',
 		'fields' => ['conclusion', 'comment'],
 		'requiredFields' => ['conclusion'],
+		'files' => [
+			'field' => AdvicePortalParty::DOCUMENT_FIELD,
+			'max' => 1,
+			'maxBytes' => AdvicePortalParty::DOCUMENT_MAX_BYTES,
+			'label' => 'Adviesdocument (PDF)',
+		],
 		'fieldConfigs' => [
 			'conclusion' => [
 				'label' => 'Advies',

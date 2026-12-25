@@ -255,6 +255,10 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: 'party:welstand@example.org', actual: $task['assignee']);
 		$this->assertSame(expected: ['app' => 'dossiq', 'action' => 'completeAdviceTask'], actual: $task['metadata']['completeVia']);
 		$this->assertSame(expected: 'party:welstand@example.org', actual: $task['metadata']['partyReference']);
+		$this->assertSame(
+			expected: ['required' => false, 'maxFiles' => 1, 'acceptedTypes' => ['application/pdf'], 'maxSizeBytes' => 10485760],
+			actual: $task['metadata']['upload']
+		);
 	}//end testAnAdvisoryBodyWithAPortalAccountIsThePortalParty()
 
 	/**

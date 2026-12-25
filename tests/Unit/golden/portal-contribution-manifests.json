@@ -301,6 +301,12 @@
                 "requiredFields": [
                     "conclusion"
                 ],
+                "files": {
+                    "field": "adviesdocument",
+                    "max": 1,
+                    "maxBytes": 10485760,
+                    "label": "Adviesdocument (PDF)"
+                },
                 "fieldConfigs": {
                     "conclusion": {
                         "label": "Advies",

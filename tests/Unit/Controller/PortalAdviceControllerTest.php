@@ -126,7 +126,7 @@ final class PortalAdviceControllerTest extends TestCase {
 		$claims = ['sub' => 'welstand@example.org', 'audience' => 'supplier'];
 		$this->verifier->method('verify')->willReturn($claims);
 		$this->advice->expects($this->once())->method('complete')
-			->with($claims, 'task-9', ['conclusion' => 'positive', 'comment' => 'Past.'])
+			->with($claims, 'task-9', ['conclusion' => 'positive', 'comment' => 'Past.', 'files' => []])
 			->willReturn(['status' => 200, 'body' => ['task' => 'task-9', 'conclusion' => 'positive']]);
 
 		$response = $this->controller()->complete();
@@ -134,6 +134,32 @@ final class PortalAdviceControllerTest extends TestCase {
 		$this->assertSame(expected: 200, actual: $response->getStatus());
 		$this->assertSame(expected: ['task' => 'task-9', 'conclusion' => 'positive'], actual: $response->getData());
 	}//end testTheAnswerCarriesTheClaimsAndTheTwoFields()
+
+	/**
+	 * The advice document forwarded under `adviesdocument[]` reaches the completion as one upload entry.
+	 *
+	 * @return void
+	 */
+	public function testTheForwardedDocumentReachesTheCompletion(): void {
+		$claims = ['sub' => 'welstand@example.org', 'audience' => 'supplier'];
+		$this->verifier->method('verify')->willReturn($claims);
+		$this->request->method('getUploadedFile')->with('adviesdocument')->willReturn(
+			['name' => ['../advies.pdf'], 'type' => ['application/pdf'], 'size' => [2048], 'tmp_name' => ['/tmp/php-advies']]
+		);
+		$this->advice->expects($this->once())->method('complete')
+			->with(
+				$claims,
+				'task-9',
+				[
+					'conclusion' => 'positive',
+					'comment' => 'Past.',
+					'files' => [['name' => 'advies.pdf', 'type' => 'application/pdf', 'size' => 2048, 'tmp_name' => '/tmp/php-advies']],
+				]
+			)
+			->willReturn(['status' => 200, 'body' => ['task' => 'task-9', 'conclusion' => 'positive']]);
+
+		$this->assertSame(expected: 200, actual: $this->controller()->complete()->getStatus());
+	}//end testTheForwardedDocumentReachesTheCompletion()
 
 	/**
 	 * The controller under test.

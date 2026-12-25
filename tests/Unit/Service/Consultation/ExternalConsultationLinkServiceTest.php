@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 
-use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\Consultation\ConsultationTerms;
 use OCA\Dossiq\Service\Consultation\ExternalConsultationLinkService;
@@ -78,7 +77,6 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 	 * @param CaseLinkShares|null $linkShares The share record store.
 	 * @param object|null $noteService The note service OpenRegister answers, the fake over `$notes` when null.
 	 * @param bool $openRegister Whether OpenRegister is installed.
-	 * @param ConsultationTaskReader|null $taskReader The reader of the consultation's task, none when null.
 	 *
 	 * @return ExternalConsultationLinkService
 	 */
@@ -89,7 +87,6 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		?CaseLinkShares $linkShares = null,
 		?object $noteService = null,
 		bool $openRegister = true,
-		?ConsultationTaskReader $taskReader = null,
 	): ExternalConsultationLinkService {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn($openRegister);
@@ -105,7 +102,6 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 			linkShares: ($linkShares ?? $this->createMock(CaseLinkShares::class)),
 			gateway: new OpenRegisterSharingGateway($appManager, $container, $logger),
 			logger: $logger,
-			taskReader: $taskReader,
 		);
 	}//end makeService()
 
@@ -571,11 +567,10 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		$linkShares->method('listForCase')->willReturn([$this->share()]);
 		$linkShares->expects($this->never())->method('markCollected');
 
-		$reader = $this->createMock(ConsultationTaskReader::class);
-		$reader->expects($this->once())->method('answeredInPortal')->with('case-1', 'cn-1')->willReturn(true);
+		$consultations->expects($this->once())->method('isAnsweredInPortal')->with('case-1', 'cn-1')->willReturn(true);
 
 		$notes = [['id' => 31, 'message' => 'Geen bezwaar.', 'actorType' => 'openregister_links', 'actorId' => 'link:uuid-7']];
-		$service = $this->makeService($notes, $consultations, $this->createMock(CaseSharingService::class), $linkShares, null, true, $reader);
+		$service = $this->makeService($notes, $consultations, $this->createMock(CaseSharingService::class), $linkShares);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('already answered this consultation in the portal');
@@ -596,11 +591,10 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 		$linkShares->method('listForCase')->willReturn([$this->share()]);
 		$linkShares->method('markCollected')->willReturn(true);
 
-		$reader = $this->createMock(ConsultationTaskReader::class);
-		$reader->method('answeredInPortal')->willReturn(false);
+		$consultations->method('isAnsweredInPortal')->willReturn(false);
 
 		$notes = [['id' => 31, 'message' => 'Geen bezwaar.', 'actorType' => 'openregister_links', 'actorId' => 'link:uuid-7']];
-		$service = $this->makeService($notes, $consultations, $this->createMock(CaseSharingService::class), $linkShares, null, true, $reader);
+		$service = $this->makeService($notes, $consultations, $this->createMock(CaseSharingService::class), $linkShares);
 
 		self::assertTrue($service->collect(consultationId: 'cn-1', advice: 'positive')['collected']);
 	}//end testCollectStillWorksWhileThePortalTaskIsOpen()

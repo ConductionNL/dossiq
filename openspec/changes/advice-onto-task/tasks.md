@@ -310,9 +310,19 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       on the supplier contribution and `POST /api/portal/advies/antwoord`
       (`PortalAdviceController`, `ExternalAdviceCompletion`). Unit:
       `AdviceTaskStoreTest` +3, `ExternalAdviceCompletionTest` 6,
-      `PortalAdviceControllerTest` 3. Open: the case link refusing once the
-      task is completed, and the PDF as evidence (a portal party has no files
-      in this instance, as for the inspection run).
+      `PortalAdviceControllerTest` 3. 25 Dec (jc-8): the case link refuses
+      an answer once the portal task is completed
+      (`ConsultationTaskReader::answeredInPortal`, checked first in
+      `ExternalConsultationLinkService::collect`; an expired task still takes
+      a late answer). The PDF: the action declares `files` (portaliq
+      REQ-RAF-001, part `adviesdocument[]`, one file, 10 MB), the task carries
+      `metadata.upload` (one optional `application/pdf`), and the upload goes
+      to OpenRegister as the completion's file, which scans it, stores it on
+      the case and records it as evidence; a refusal under the upload rules
+      answers 422. Unit: `ConsultationTaskReaderTest` +1,
+      `ExternalConsultationLinkServiceTest` +2, `ExternalAdviceCompletionTest`
+      +3, `PortalAdviceControllerTest` +1, `AdviceTaskStoreTest` upload rules.
+      Open: the live check on a stack with portaliq.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
       5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`

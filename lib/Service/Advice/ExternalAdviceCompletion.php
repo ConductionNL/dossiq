@@ -37,6 +37,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Inspection\ExternalInspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Exception\TaskConflictException;
+use OCA\OpenRegister\Exception\TaskValidationException;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -114,6 +115,7 @@ class ExternalAdviceCompletion {
 			$ref === null => ['status' => 401, 'body' => ['error' => 'unauthorized']],
 			$taskId === '' => ['status' => 400, 'body' => ['error' => 'invalid', 'message' => 'taskId is required']],
 			$answer === null => ['status' => 422, 'body' => ['error' => 'invalid', 'message' => 'Choose one of the listed conclusions.']],
+			$answer['files'] === null => ['status' => 422, 'body' => ['error' => 'invalid', 'message' => 'Add at most one PDF of up to 10 MB.']],
 			$portal === null => ['status' => 503, 'body' => ['error' => 'unavailable']],
 			default => null,
 		};
@@ -132,11 +134,16 @@ class ExternalAdviceCompletion {
 	}//end complete()
 
 	/**
-	 * The conclusion and explanation of an answer, or null when the conclusion is not one of the listed ones.
+	 * The conclusion, explanation and document of an answer, or null when the conclusion is not one of the listed ones.
+	 *
+	 * `files` is null when more than one document came, or one over the
+	 * limit: portaliq checks both, and they are checked again here because
+	 * this route trusts the assertion, not the forwarder's checks. Whether it
+	 * is a PDF is OpenRegister's check, on the task's `metadata.upload`.
 	 *
 	 * @param array<string, mixed> $payload The request body.
 	 *
-	 * @return array{conclusion: string, comment: string|null}|null The answer.
+	 * @return array{conclusion: string, comment: string|null, files: list<array<string, mixed>>|null}|null The answer.
 	 */
 	private static function answer(array $payload): ?array {
 		$conclusion = $payload['conclusion'] ?? null;
@@ -153,8 +160,30 @@ class ExternalAdviceCompletion {
 			$comment = mb_substr(trim($comment), 0, self::MAX_COMMENT);
 		}
 
-		return ['conclusion' => $conclusion, 'comment' => $comment];
+		return ['conclusion' => $conclusion, 'comment' => $comment, 'files' => self::documents(files: $payload['files'] ?? [])];
 	}//end answer()
+
+	/**
+	 * The advice document as a list of at most one upload within the limit, or null.
+	 *
+	 * @param mixed $files The uploads the controller read.
+	 *
+	 * @return list<array<string, mixed>>|null The uploads.
+	 */
+	private static function documents(mixed $files): ?array {
+		if (is_array($files) === false || count($files) > 1) {
+			return null;
+		}
+
+		$documents = array_values(array_filter($files, 'is_array'));
+		foreach ($documents as $document) {
+			if ((int)($document['size'] ?? 0) > AdvicePortalParty::DOCUMENT_MAX_BYTES) {
+				return null;
+			}
+		}
+
+		return $documents;
+	}//end documents()
 
 	/**
 	 * Complete the task, already proven the subject's, with the answer.
@@ -162,7 +191,7 @@ class ExternalAdviceCompletion {
 	 * @param object                                          $portal  OpenRegister's portal task seam.
 	 * @param object                                          $subject The portal subject.
 	 * @param string                                          $taskId  The task uuid.
-	 * @param array{conclusion: string, comment: string|null} $answer  The answer.
+	 * @param array{conclusion: string, comment: string|null, files: list<array<string, mixed>>|null} $answer The answer.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
 	 */
@@ -171,7 +200,7 @@ class ExternalAdviceCompletion {
 		$completion      = new $completionClass(
 			answers: ['conclusion' => $answer['conclusion']],
 			comment: $answer['comment'],
-			files: [],
+			files: ($answer['files'] ?? []),
 			outcome: $answer['conclusion']
 		);
 
@@ -180,6 +209,10 @@ class ExternalAdviceCompletion {
 		} catch (Throwable $e) {
 			if ($e instanceof TaskConflictException) {
 				return ['status' => 409, 'body' => ['error' => 'conflict', 'message' => 'This advice was already given.']];
+			}
+
+			if ($e instanceof TaskValidationException) {
+				return ['status' => 422, 'body' => ['error' => 'invalid', 'message' => $e->getMessage()]];
 			}
 
 			$this->logger->warning('Dossiq: an external advice task could not be completed', ['task' => $taskId, 'error' => $e->getMessage()]);
