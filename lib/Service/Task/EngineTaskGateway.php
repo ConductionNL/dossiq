@@ -467,11 +467,9 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
     /**
      * Read one engine task, as a plain array, or null when it is gone.
      *
-     * The array shape is deliberate: `AskPersonTaskStore` hands what it
-     * reads to `DossiqAskPersonNode`, which asks about `status` and
-     * `flowRun` in the register's vocabulary. Translating here keeps that
-     * vocabulary in ONE place rather than spreading the engine's names
-     * through the node and its two heartbeat-recovery tests.
+     * The array shape is deliberate: callers ask about `status` and `flowRun`
+     * in the register's vocabulary. Translating here keeps that vocabulary in
+     * ONE place rather than spreading the engine's names through the callers.
      *
      * @param string $taskId The engine task uuid.
      *

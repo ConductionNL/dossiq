@@ -70,12 +70,14 @@ Each `search.filters` entry MUST name a property that exists on that schema, bec
 Because the dialect offers no server-side field projection, an enabled schema returns everything it stores; Dossiq MUST therefore constrain exposure by schema and verb. `complaint` MUST declare `get` only — never `search` — because `complaint.complainant` is an embedded citizen record (naam + contactgegevens) and a search would let an agent sweep complainants. `case` MAY declare `search` and `get` despite `initiatorSourceId` potentially carrying a BSN, on the condition of REQ-MCP-103's filter restriction, OpenRegister RBAC in the caller's own session, and the immutable audit trail; this residual risk is recorded, not hidden.
 
 #### Scenario: Complaint cannot be swept
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testAComplaintDeclaresGetAndNoSearch (phpunit)
 
 - **WHEN** an agent calls the Dossiq tool surface looking for complaints
 - **THEN** only `dossiq.complaint.get` SHALL exist, requiring an id the agent already holds from case context
 - **AND** no `dossiq.complaint.search` tool SHALL exist
 
 #### Scenario: BSN is never a lookup key
+@e2e exclude covered by tests/Unit/Mcp/DossiqMcpDialectTest.php::testTheDeclaredSearchFiltersAreExactlyTheSpecifiedSet (phpunit)
 
 - **WHEN** an agent supplies a BSN as a search filter on any Dossiq tool
 - **THEN** the call SHALL be rejected as an undeclared filter by `SchemaDerivedToolProvider::search()`

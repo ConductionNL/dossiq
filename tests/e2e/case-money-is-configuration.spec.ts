@@ -209,6 +209,7 @@ test.describe('A penalty payout shows on its case', () => {
 	})
 
 	// @e2e case-money-is-configuration::the-penalty-payout-reaches-finance-with-its-case
+	// @e2e case-money-is-configuration::a-handler-sees-the-leges-and-the-penalty-on-one-case
 	test('the leges and the penalty payout are listed on the case, each with its state', async ({
 		page,
 		request,
@@ -491,6 +492,7 @@ test.describe('A forfeited penalty raises an invoice, by configuration', () => {
 		await cleanupRunObjects(api, fresh, ['handhavingsactie', 'case', 'caseType'])
 	})
 
+	// @e2e case-money-is-configuration::a-forfeited-penalty-becomes-an-invoice-on-the-enforcement-case
 	test('a forfeited penalty becomes an invoice on the enforcement case (REQ-DQM-005)', async ({
 		page,
 		request,

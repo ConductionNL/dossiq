@@ -11,6 +11,7 @@ In the simple profile the task list SHALL show the search placeholder "Zoek op t
 column "Deadline", and the case type list SHALL show the search placeholder "Zoek een zaaktype".
 
 #### Scenario: Task list in Dutch
+@e2e exclude covered by tests/vitest/simpleTaskListBoardLabels.spec.js ("reads \"Zoek op taak of zaaknummer\" in the search field" and "heads the due column \"Deadline\"") (vitest)
 
 - **GIVEN** the task list in the simple profile, in Dutch
 - **THEN** the search field reads "Zoek op taak of zaaknummer" and the due column "Deadline", as on board DqTasks

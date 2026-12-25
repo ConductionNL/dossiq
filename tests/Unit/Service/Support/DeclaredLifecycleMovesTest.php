@@ -58,6 +58,18 @@ class DeclaredLifecycleMovesTest extends TestCase {
 		$this->assertFalse($moves->allows(objectId: 'b-1', to: 'archived'));
 	}//end testAMoveTheRegisterListsIsAllowed()
 
+	/**
+	 * The allowed targets are the moves the register lists, without the blocked ones; none without the port.
+	 *
+	 * @return void
+	 */
+	public function testTheAllowedTargetsLeaveOutBlockedMoves(): void {
+		$answer = [['to' => 'sent'], ['to' => 'withdrawn', 'blocked' => true], ['to' => 'archived']];
+
+		$this->assertSame(['sent', 'archived'], $this->moves(answer: $answer)->allowedTargets(objectId: 'd-1'));
+		$this->assertSame([], $this->moves(answer: $answer, available: false)->allowedTargets(objectId: 'd-1'));
+	}
+
 	public function testABlockedMoveIsNotAllowed(): void {
 		$moves = $this->moves(answer: [['action' => 'send', 'to' => 'sent', 'blocked' => true]]);
 		$this->assertFalse($moves->allows(objectId: 'b-1', to: 'sent'));

@@ -35,6 +35,7 @@ The system MUST support the two-phase assessment flow (onderzoek → indicatiest
 Every WMO case concerns vulnerable adults; the zaak MUST declare its special-category data scope (`avgClassificatie`) before it can be saved, per the cross-cutting AVG spec and AVG art. 9.
 
 #### Scenario: Save is rejected without a classification block
+@e2e exclude covered by tests/Unit/Settings/SociaalDomeinFragmentTest.php::testZaaktypesRequireAvgClassificatie (phpunit; the schema requires gdprClassification, so OpenRegister's validator refuses the save)
 - **GIVEN** a WMO-consulent saves a new zaak without an `avgClassificatie` block
 - **WHEN** the save is triggered
 - **THEN** the system rejects the save with a validation error requiring the classification block
@@ -49,6 +50,7 @@ Every WMO case concerns vulnerable adults; the zaak MUST declare its special-cat
 Only staff in the assigned wijkteam MAY read a zaak's content; other staff MAY learn only that the zaak exists, as board DqSocialDomain shows it. Access MUST be enforced at query time by comparing `zaak.wijkteam` to the requesting user's wijkteam (data-driven, not role-driven alone), with a `tweedeBehandelaarId` override.
 
 #### Scenario: Out-of-team staff see only that the case exists
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testNothingLeaksThroughTheProjection + ::testTheContactFallsBackToTheTeam (phpunit)
 - **GIVEN** `WmoZaak` `zaak-2026-wmo-04832` has `wijkteam = wijkteam-zuid`
 - **WHEN** a staff member from `wijkteam-noord` queries the zaak
 - **THEN** the response says only that a case exists, with its domain and the contact person to ask ("Alleen dat hij bestaat"), and no zaak number, status or dates
@@ -164,6 +166,7 @@ point at the case. The record SHALL be left as it was apart from `migratedTo` an
 (`wmoZaak` 1.3.0), and SHALL answer the cross-domain lookup only through its case.
 
 #### Scenario: A case meeting about two reports keeps both
+@e2e exclude covered by tests/Unit/Settings/SocialDomainCaseTypesTest.php::testAWmoReportKeepsTheOtherCasesOfItsMeeting + tests/Unit/Service/Import/CaseRecordImportTest.php::testAListOfReferencesPointsAtTheCase (phpunit)
 - **GIVEN** a case meeting listing a moved Wmo report and another case
 - **WHEN** the report moves
 - **THEN** the meeting SHALL list the new case in its place and the other case unchanged

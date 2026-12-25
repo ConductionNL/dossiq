@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
+ * @spec openspec/specs/besluitvorming-delivery/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Override;
  *
  * @psalm-suppress UnusedClass -- registered via ListenerRegistrar by FQN string.
  *
- * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
+ * @spec openspec/specs/besluitvorming-delivery/spec.md
  */
 class DeliveryConcludedListener implements IEventListener {
 	/**
@@ -93,7 +93,7 @@ class DeliveryConcludedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
+	 * @spec openspec/specs/besluitvorming-delivery/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -117,7 +117,7 @@ class DeliveryConcludedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
+	 * @spec openspec/specs/besluitvorming-delivery/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function answer(Event $event): void {
