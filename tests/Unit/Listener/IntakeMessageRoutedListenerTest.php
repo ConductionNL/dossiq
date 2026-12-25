@@ -246,10 +246,16 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	 * The intake under test, wired to the fakes.
 	 *
 	 * @param ChannelIntakeObjectServiceStub|null $service The object service, or null for the default.
+	 * @param RoutedFilesFiling|null              $files   The files filer, or null for none.
+	 * @param LoggerInterface|null                $logger  The intake's logger, or null for a silent one.
 	 *
 	 * @return ChannelIntake The intake.
 	 */
-	private function intake(?ChannelIntakeObjectServiceStub $service = null, ?RoutedFilesFiling $files = null): ChannelIntake {
+	private function intake(
+		?ChannelIntakeObjectServiceStub $service = null,
+		?RoutedFilesFiling $files = null,
+		?LoggerInterface $logger = null,
+	): ChannelIntake {
 		$service = ($service ?? $this->objectService());
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
@@ -309,7 +315,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		return new ChannelIntake(
 			settingsService: $settings,
 			log: $log,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
 			// REAL facts over the SAME date double the assertions read through.
 			// Only the wiring line moved when they were split out.
 			facts: new MessageFacts($dates),
@@ -383,6 +389,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 			'The term starts when the message arrived, not when the case row was written (REQ-TERM-043).'
 		);
 		$this->assertSame('Lantaarnpaal kapot', $case['title']);
+		$this->assertSame('status-ontvangen', ($case['status'] ?? ''), 'The case opens in its type\'s initial status.');
 		$this->assertSame('case-1', $event->getCreatedRef());
 	}//end testARoutedMessageOpensACaseAndAnswersTheSlot()
 
@@ -436,6 +443,11 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		$case = ($this->written['case'][0] ?? []);
 		$this->assertSame('jan@example.org', ($case['initiatorSourceId'] ?? ''));
 		$this->assertSame('contact', ($case['initiatorType'] ?? ''));
+		$this->assertSame(
+			['case', 'mailIntakeEntry'],
+			array_keys($this->written),
+			'Only the case and its intake-log entry are written: no person record is created for the correspondent.'
+		);
 	}//end testTheCorrespondentIsWrittenOntoTheCase()
 
 	/**
@@ -520,7 +532,41 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 
 		$this->assertSame([], ($this->written['case'] ?? []));
 		$this->assertNull($event->getCreatedRef());
+
+		$entry = ($this->logRows[0] ?? []);
+		$this->assertSame(IntakeLog::OUTCOME_REFUSED, ($entry['outcome'] ?? ''));
+		$this->assertStringContainsString(
+			'a second delivery of it could not be told apart from a new message',
+			($entry['reason'] ?? ''),
+			'The reason says a second delivery could not be recognised.'
+		);
 	}//end testAMessageWithNoIdOfItsOwnIsRefused()
+
+	/**
+	 * A message whose case type is gone is held, and the log names it and what was missing.
+	 *
+	 * @return void
+	 */
+	public function testAMessageWhoseCaseTypeIsGoneIsHeldAndLogged(): void {
+		$this->caseTypeExists = false;
+
+		$logged = [];
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$logged): void {
+				$logged[] = $context;
+			}
+		);
+
+		$event = $this->event();
+		$this->listener($this->intake(logger: $logger))->handle($event);
+
+		$this->assertSame([], ($this->written['case'] ?? []), 'No case is opened.');
+		$this->assertNull($event->getCreatedRef(), 'The slot stays empty, so integriq holds the message.');
+		$this->assertCount(1, $logged);
+		$this->assertSame('teams-msg-9', ($logged[0]['message'] ?? ''), 'The log names the message.');
+		$this->assertStringContainsString('names no case type this instance has', ($logged[0]['reason'] ?? ''), 'The log says what was missing.');
+	}//end testAMessageWhoseCaseTypeIsGoneIsHeldAndLogged()
 
 	/**
 	 * A rule naming another app's target is left alone.

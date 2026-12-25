@@ -39,7 +39,7 @@
         "phpunit/phpunit": "^10.5",
         "roave/security-advisories": "dev-latest",
         "squizlabs/php_codesniffer": "^4.0",
-        "symfony/http-foundation": "^6.4.41",
+        "symfony/http-foundation": "^8.2.2",
         "twig/twig": "^3.27.0",
         "vimeo/psalm": "^7.5"
     },
@@ -59,7 +59,7 @@
         "phpmd": "E=0; php -d memory_limit=2G ./vendor/bin/phpmd lib text phpmd.xml || E=$?; php -d memory_limit=2G ./vendor/bin/phpmd lib text vendor/conduction/hydra-gates/quality-config/phpmd-unusedparams.xml || E=$?; exit $E",
         "phpmetrics": "./vendor/bin/phpmetrics --report-html=phpmetrics lib/",
         "phpmetrics:violations": "./vendor/bin/phpmetrics --violations-xml=phpmetrics/violations.xml lib/",
-        "psalm": "if [ -f vendor/bin/psalm ]; then ./vendor/bin/psalm --threads=1 --no-cache --memory-limit=3G; else echo 'Psalm not installed, skipping...'; fi",
+        "psalm": "./vendor/bin/psalm --threads=1 --no-cache --memory-limit=3G",
         "phpstan": "./vendor/bin/phpstan analyse --memory-limit=1G",
         "test:unit": "./vendor/bin/phpunit --colors=always",
         "snapshot:refusal-grounds": "php tools/refusal-grounds-snapshot.php",

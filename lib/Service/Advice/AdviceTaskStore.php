@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Advice;
 
+use OCA\Dossiq\Kernel\Contracts\AdvisoryBodyServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCP\IUserSession;
@@ -134,11 +135,13 @@ class AdviceTaskStore {
 	 * @param SettingsService   $settings The dossiq settings.
 	 * @param EngineTaskKeyedGateway $tasks    The seam onto OpenRegister's task engine.
 	 * @param IUserSession|null $session  Who answers an advice; none in a background job.
+	 * @param AdvisoryBodyServiceInterface|null $bodies The advisory bodies, to find a body's portal account.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly EngineTaskKeyedGateway $tasks,
 		private readonly ?IUserSession $session = null,
+		private readonly ?AdvisoryBodyServiceInterface $bodies = null,
 	) {
 	}//end __construct()
 
@@ -282,19 +285,29 @@ class AdviceTaskStore {
 	/**
 	 * Write the task for a consultation (design D2 stack B).
 	 *
+	 * A consultation of an active advisory body that holds a portal account
+	 * becomes that account's portal task (design D7, REQ-ADV-TASK-08); any
+	 * other keeps its assignee and the case link.
+	 *
 	 * @param array<string, mixed> $consultation The saved consultation data.
 	 * @param string               $rowId        The saved row's uuid.
 	 *
 	 * @return string The task uuid, or '' when none was written.
 	 *
 	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
 	public function fileConsultation(array $consultation, string $rowId): string {
 		if ($this->writesTasks() === false) {
 			return '';
 		}
 
-		return $this->write(...$this->consultationTask(consultation: $consultation, rowId: $rowId));
+		$built = (new AdvicePortalParty(bodies: $this->bodies))->address(
+			built: $this->consultationTask(consultation: $consultation, rowId: $rowId),
+			bodyId: (string)($consultation['advisoryBodyId'] ?? '')
+		);
+
+		return $this->write(...$built);
 	}//end fileConsultation()
 
 	/**

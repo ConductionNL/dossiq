@@ -152,19 +152,22 @@ When a besluit must be published, the system SHALL assemble the publication payl
 Before a Mandaatbesluit case can advance to "Besluit genomen", the system SHALL ask decidiq's delegatie- en mandaatregister whether the signing official holds the authority for the case's `mandaatCategorie`, through the `delegatedAuthorityGuard`.
 
 #### Scenario REQ-BVW-007-A: Valid mandate allows transition to Besluit genomen
+@e2e exclude covered by tests/Unit/Service/Mandate/DecidiqDecisionAuthorityTest.php::testAnAuthorisedActorPassesWithTheLevyInCentsAndNamesTheAllocation (phpunit)
 
 - **GIVEN** a Mandaatbesluit case with `mandaatCategorie` "VTH-M-04" whose signing official holds an effective toedeling in decidiq for that act
 - **WHEN** the workflow guard asks decidiq
 - **THEN** the transition guard MUST pass
 
 #### Scenario REQ-BVW-007-B: Insufficient mandate blocks transition with clear error
+@e2e exclude covered by tests/Unit/Service/Mandate/DecidiqDecisionAuthorityTest.php::testARefusedActIsForbidden (phpunit)
 
 - **GIVEN** a Mandaatbesluit case whose signing official holds no toedeling for the act, or one whose ceiling the amount exceeds
 - **WHEN** the workflow guard asks decidiq
 - **THEN** the transition to "Besluit genomen" MUST be blocked
-- **AND** the case handler MUST see: "De ondertekenende ambtenaar heeft onvoldoende mandaat voor dit besluit. Raadpleeg het mandaatregister." (or the ceiling sentence)
+- **AND** the case handler MUST see one sentence, whether the toedeling is missing or the ceiling exceeded: "You do not hold the mandate for this decision."
 
 #### Scenario REQ-BVW-007-C: An unreachable register refuses
+@e2e exclude covered by tests/Unit/Service/Mandate/DecidiqDecisionAuthorityTest.php::testADecidiqThatCannotAnswerIsUndetermined (phpunit)
 
 - **GIVEN** decidiq is not installed or its register cannot be read
 - **WHEN** the workflow guard asks
@@ -198,10 +201,11 @@ When a besluitvorming case is archived, the system SHALL verify that all require
 - **AND** the case `statusHistory` MUST show all status transitions with timestamps
 
 #### Scenario REQ-BVW-008-C: Archival period is set per resultType configuration
+@e2e exclude covered by tests/Unit/Service/Archival/ArchivalNominationDeriverTest.php::testBewarenIsMappedOntoTheCaseSchemaEnum (phpunit)
 
-- **GIVEN** a College-besluit case with `resultType` "Besluit genomen" configured with `archivalPeriod = 'P20Y'` and `archivalAction = 'keep'`
+- **GIVEN** a College-besluit case with `resultType` "Besluit genomen" configured with `archivalPeriod = 'P20Y'` and `archivalAction = 'bewaren'`
 - **WHEN** the case is archived
-- **THEN** `case.archiveActionDate` MUST be set to today + 20 years
+- **THEN** `case.archiveActionDate` MUST be set to the case's end date + 20 years
 - **AND** `case.archiveNomination` MUST be set to `'blijvend_bewaren'`
 
 ---

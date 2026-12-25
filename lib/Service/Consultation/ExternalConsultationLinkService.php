@@ -240,9 +240,10 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @return array<string, mixed> What was recorded, or `collected => false` when there was nothing new.
 	 *
-	 * @throws RuntimeException When the consultation or its share is not there.
+	 * @throws RuntimeException When the consultation or its share is not there, or its portal task was already completed.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
 	#[Override]
 	public function collect(string $consultationId, string $advice): array {
@@ -270,11 +271,15 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @return array<string, mixed> The share.
 	 *
-	 * @throws RuntimeException When the consultation carries no link.
+	 * @throws RuntimeException When the consultation carries no link, or its portal task was already completed.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
 	 */
 	private function requireShare(string $consultationId, string $caseId): array {
+		if ($this->consultations->isAnsweredInPortal(caseId: $caseId, consultationId: $consultationId) === true) {
+			throw new RuntimeException('The advisory body already answered this consultation in the portal, so the case link takes no answer');
+		}
+
 		$share = $this->shareFor(consultationId: $consultationId, caseId: $caseId);
 		if ($share === null) {
 			throw new RuntimeException('That consultation carries no link, so nobody outside can have answered it');

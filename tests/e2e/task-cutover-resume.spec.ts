@@ -18,7 +18,7 @@ import type { APIRequestContext } from '@playwright/test'
  * wired, the task still completes. The verb answers 200, the task pane shows it
  * closed, the person who did the work sees exactly what they expect. The only
  * thing that does not happen is the resume: the run stays suspended until
- * `dossiq.askPerson`'s heartbeat wakes it, which is thirty minutes by default
+ * the user-task node's heartbeat wakes it, which is thirty minutes by default
  * and can be configured longer, and in the meantime the case does not move and
  * no log line anywhere is an error. A spec that asserted only "the task shows
  * completed" would pass against that exact instance. So the assertions below
@@ -45,9 +45,9 @@ import type { APIRequestContext } from '@playwright/test'
  * own: the behaviour is what a caseworker relies on, and the mutation check
  * below shows the spec fails when the chain is genuinely broken. Whether
  * `TaskCompletionResumeListener` should still exist beside OpenRegister's is
- * the same question task 3.2 of this change already holds open about
- * `DossiqAskPersonNode` beside `UserTaskNode`, and it is a decision about
- * duplication rather than something a test can settle.
+ * a decision about duplication rather than something a test can settle. (The
+ * dossiq.askPerson node this spec first drove was retired onto OpenRegister's
+ * `openregister.user-task` by ask-person-onto-the-user-task-node.)
  *
  * 🔑 MUTATION-CHECKED THREE WAYS, 2026-09-11, each break applied to a live
  * instance and each followed by a restore that went green again.
@@ -57,12 +57,12 @@ import type { APIRequestContext } from '@playwright/test'
  *      finding above, not a hole in the assertions: OpenRegister's listener
  *      does the same work, so no assertion on the run or the case can tell the
  *      two apart.
- *   b. `flowRun` and `flowNode` blanked in `DossiqAskPersonNode::buildTask()`,
+ *   b. `flowRun` and `flowNode` blanked in the retired `DossiqAskPersonNode::buildTask()`,
  *      which is the provenance BOTH listeners read. The resume test went red on
  *      the provenance assertion, which is where it should: a task naming no run
  *      is refused by both listeners, so nothing downstream would have run
  *      either.
- *   c. `DossiqAskPersonNode::execute()` made to read every task as
+ *   c. The retired `DossiqAskPersonNode::execute()` made to read every task as
  *      non-terminal, so the resumed node re-suspends instead of accepting the
  *      answer. The resume test went red on the assertion that matters most —
  *      "the run must have left `suspended`" — with the run still parked after a
@@ -79,8 +79,8 @@ import type { APIRequestContext } from '@playwright/test'
  *      does not" are two answers rather than one inference.
  *
  *   2. A flow run suspended on a human step writes the ENGINE, and the task it
- *      writes names its run and its node. This is `AskPersonTaskStore` after
- *      task 3.3b. Both names matter: the listener refuses a task carrying only
+ *      writes names its run and its node. This is OpenRegister's
+ *      `openregister.user-task` node since ask-person-onto-the-user-task-node. Both names matter: the listener refuses a task carrying only
  *      one, because a run holds one resume slot per node and the run uuid
  *      alone cannot say which of its awaiting steps an answer is for.
  *
@@ -88,7 +88,7 @@ import type { APIRequestContext } from '@playwright/test'
  *      the run, and the case moves. This is the listener. See the test body
  *      for why it is asserted in two stages.
  *
- * 🔴 THE HEARTBEAT IS SET A DAY OUT, DELIBERATELY. `dossiq.askPerson` parks on
+ * 🔴 THE HEARTBEAT IS SET A DAY OUT, DELIBERATELY. The user-task node parks on
  * a suspension that re-wakes on its own, and that safety net is the thing that
  * would make this spec pass with the listener disconnected — the worker pass in
  * test 3 would find a run that was due anyway and advance it for reasons that
@@ -150,7 +150,7 @@ const FLOW_WORKER_CLASS = 'OCA\\OpenRegister\\BackgroundJob\\FlowRunWorker'
 const ASK_NODE = 'ask-the-handler'
 
 /**
- * How long `dossiq.askPerson` waits before waking itself. A day, for the
+ * How long the user-task step waits before waking itself. A day, for the
  * reason the file header gives.
  */
 const HEARTBEAT_MINUTES = 1440
@@ -474,14 +474,15 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 				},
 				{
 					id: ASK_NODE,
-					type: 'dossiq.askPerson',
+					type: 'openregister.user-task',
 					config: {
-						question: ASK_QUESTION,
-						details: 'Seeded by the task cutover spec.',
-						// A real uid, not `{{ case.assignee }}`. The engine's
-						// resume guard compares this against the completer, and
-						// an unrendered template refuses every real user.
-						assignee: 'admin',
+						title: ASK_QUESTION,
+						description: 'Seeded by the task cutover spec.',
+						// A real uid, not `{{ assignee }}`. The engine's resume
+						// guard compares this against the completer, and an
+						// unrendered template refuses every real user.
+						assignee: { type: 'user', id: 'admin' },
+						outcomeKey: 'answer',
 						heartbeatMinutes: HEARTBEAT_MINUTES,
 					},
 					position: { x: 0, y: 160 },
@@ -658,7 +659,7 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 
 		expect(
 			String(run.status ?? ''),
-			'A run that walked onto `dossiq.askPerson` must be SUSPENDED. Any other '
+			'A run that walked onto the user-task step must be SUSPENDED. Any other '
 				+ 'status means the human step did not park, so there is nothing for a '
 				+ 'completed task to wake.',
 		).toBe('suspended')
@@ -667,7 +668,7 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 			api,
 			seeded.flowCase,
 			ASK_QUESTION,
-			'the dossiq.askPerson node of a suspended run',
+			'the user-task node of a suspended run',
 		)
 
 		// The two fields that make this task an answer to a specific question
@@ -700,7 +701,7 @@ test.describe('Task cutover — a completed engine task resumes its run', () => 
 		const parkedUntil = Date.parse(String(before.resumeAt ?? ''))
 		expect(
 			Number.isNaN(parkedUntil),
-			'A suspended `dossiq.askPerson` run must carry a heartbeat to wake at.',
+			'A suspended user-task run must carry a heartbeat to wake at.',
 		).toBeFalsy()
 		// The safety net is where it was configured, far outside this test. If
 		// this ever fails, the rest of this test proves nothing: the worker

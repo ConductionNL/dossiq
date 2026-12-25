@@ -33,6 +33,8 @@ helper SHALL fail.
 
 #### Scenario: A build against a library without the helper
 
+@e2e exclude covered by tests/vitest/appVersion.spec.js ('stops the build on a library without the helper, which is the control') (vitest)
+
 - **GIVEN** an installed @conduction/nextcloud-vue whose `webpack` entry has no `appVersionDefine()`
 - **WHEN** webpack loads its config
 - **THEN** the build stops with an error that names the missing helper, and no bundle with a build-time version is written

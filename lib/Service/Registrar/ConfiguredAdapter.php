@@ -72,7 +72,9 @@ final class ConfiguredAdapter {
 	 *                                        `defaultClass` (what an empty key binds instead of the mock when the
 	 *                                        seam has a real default on this instance; null keeps the mock) and
 	 *                                        `chosenMockReason` (translated sentence logged when the key names the
-	 *                                        mock itself; null logs nothing for that choice).
+	 *                                        mock itself; null logs nothing for that choice) and `simulated`
+	 *                                        (`class`, a second class that only simulates the seam, and `reason`,
+	 *                                        the translated sentence logged when the key names it; null for none).
 	 *
 	 * @return object The adapter. Never null: a seam with no adapter would fail
 	 *                at the call site, where the caller can do nothing about it.
@@ -85,7 +87,8 @@ final class ConfiguredAdapter {
 	 *     mockClass: class-string<T>,
 	 *     fallbackReason: string,
 	 *     defaultClass?: class-string<T>|null,
-	 *     chosenMockReason?: string|null
+	 *     chosenMockReason?: string|null,
+	 *     simulated?: array{class: string, reason: string}|null
 	 * } $seam
 	 * @psalm-return T
 	 *
@@ -95,7 +98,8 @@ final class ConfiguredAdapter {
 	 *     mockClass: class-string<T>,
 	 *     fallbackReason: string,
 	 *     defaultClass?: class-string<T>|null,
-	 *     chosenMockReason?: string|null
+	 *     chosenMockReason?: string|null,
+	 *     simulated?: array{class: string, reason: string}|null
 	 * } $seam
 	 * @phpstan-return T
 	 *
@@ -112,8 +116,27 @@ final class ConfiguredAdapter {
 			return $container->get($mockClass);
 		}
 
-		return $this->buildNamed(binding: $binding, mockClass: $mockClass);
+		$adapter = $this->buildNamed(binding: $binding, mockClass: $mockClass);
+		$this->warnWhenSimulated(binding: $binding, simulated: ($seam['simulated'] ?? null));
+
+		return $adapter;
 	}//end resolve()
+
+	/**
+	 * Log a warning when the key names the class that only simulates the seam.
+	 *
+	 * @param AdapterBinding                            $binding   The container, logger, config key and the class the key names.
+	 * @param array{class: string, reason: string}|null $simulated The simulating class and the translated sentence to log, or null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function warnWhenSimulated(AdapterBinding $binding, ?array $simulated): void {
+		if ($simulated !== null && $binding->named === $simulated['class']) {
+			$binding->logger->warning($simulated['reason'], ['app' => AppIdentity::APP_ID, 'configKey' => $binding->configKey]);
+		}
+	}//end warnWhenSimulated()
 
 	/**
 	 * Whether the key names no adapter, or names the mock itself; logged when so.

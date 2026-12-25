@@ -108,7 +108,6 @@ class EngineTaskSource implements QueueSource {
 	#[Override]
 	public function mechanisms(): array {
 		return [
-			'flow:DossiqAskPersonNode',
 			'flow:DossiqTxCreateTaskNode',
 		];
 	}//end mechanisms()

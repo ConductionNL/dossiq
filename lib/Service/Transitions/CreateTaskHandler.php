@@ -508,7 +508,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	 * blank uid with "Verb 'create' denied: no acting identity". The old
 	 * comment here read `runAs()` as supplying it; it does not, because
 	 * `import()` authorizes on the argument, so an in-process caller still has
-	 * to name itself. `AskPersonTaskStore` resolves one for the same reason.
+	 * to name itself.
 	 *
 	 * Returns null when neither resolves, and null is refused by the engine.
 	 * That is the right end: a task created with no acting identity is one no

@@ -60,7 +60,7 @@
     {
       "id": 11,
       "title": "4.2 One release later: remove `DossiqAskPersonNode`, `AskPerson*`, the `flow:DossiqAskPersonNode` origin in `EngineTaskSource` and the askPerson half of `TaskCompletionResumeListener`; the requirements in `case-flow-huma",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 12,

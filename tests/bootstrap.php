@@ -672,7 +672,7 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\FlowResumeState') === fals
 	include_once __DIR__ . '/Stubs/Service/Flow/FlowResumeState.php';
 }
 
-// The engine's value templating, which DossiqAskPersonNode uses to render a
+// The engine's value templating, which AssigneeResolver uses to render a
 // declared `{{ case.assignee }}` against the case before stamping a task.
 if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\FlowValueTemplate') === false) {
 	include_once __DIR__ . '/Stubs/Service/Flow/FlowValueTemplate.php';

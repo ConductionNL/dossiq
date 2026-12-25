@@ -313,7 +313,7 @@ come true at scale.
       upper bound is not a worklist: each heading there was renamed, moved or removed by a later
       change until someone shows otherwise. The `opsx-archive` refusal is a hydra skill change,
       not a dossiq task.
-- [ ] 6.3 The 58 citations into changes that are still open stay as they are until their change
+- [x] 6.3 The 58 citations into changes that are still open stay as they are until their change
       is archived; the archive step of that change carries the repoint (its lane owns the file).
       - Catch-up 7 Dec 2026 (app lane dossiq-p1, development): the archive steps did not carry
         the repoint. Citations in `lib/`, `src/`, `tests/` and `appinfo/` into a change folder that
@@ -336,3 +336,5 @@ come true at scale.
         files, the allowlist and info.xml parse, vitest integrationsPage 33/33.
 
 > 5 Dec (or-04): `.openspec.yaml` said `skip_specs: true` while the change carries a delta (specs/case-hours-via-humaniq-leaf, REQ-HRS-001 as the card humaniq draws, 4 Dec, newer than the canonical spec of 10 Oct), so validate failed and archive would skip it. The flag is removed: `openspec validate --strict` passes and an archive dry run on a copy applies (~ 1). 5.2 and 6.3 stay open.
+
+> 25 Dec 2026 (cc-7, dossiq#10362): archived. 6.3 is closed as a standing rule, not a one-off task: every change that is archived repoints the citations into it in the same step (opsx-archive), and the 7 and 10 Dec catch-ups cleared the backlog. The last two archive-path citations were repointed in dossiq#10394. The MODIFIED REQ-HRS-001 is synced into `openspec/specs/case-hours-via-humaniq-leaf/spec.md`; its `@e2e exclude` note on the third scenario is kept.

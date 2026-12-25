@@ -90,7 +90,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 	 *
 	 * @var boolean
 	 */
-	private bool $saveThrows = false;
+	private bool|string $saveThrows = false;
 
 	/**
 	 * Build the migrator.
@@ -149,9 +149,9 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 			/**
 			 * @param array<int, array<string, mixed>> $written  Writes.
 			 * @param array<int, object>               $existing Existing flows.
-			 * @param boolean                          $throws   Whether to refuse.
+			 * @param boolean|string                   $throws   Whether to refuse every write, or the text a refused document carries.
 			 */
-			public function __construct(private array &$written, private array &$existing, private bool &$throws) {
+			public function __construct(private array &$written, private array &$existing, private bool|string &$throws) {
 			}
 
 			/**
@@ -178,7 +178,7 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 			 * @return object The stored flow.
 			 */
 			public function save(array $document, ?string $uuid = null): object {
-				if ($this->throws === true) {
+				if ($this->throws === true || (is_string($this->throws) === true && str_contains((string)json_encode($document), $this->throws) === true)) {
 					throw new RuntimeException('flow refused');
 				}
 
@@ -436,6 +436,22 @@ class WorkflowTemplateFlowMigratorTest extends TestCase {
 		$this->assertSame(0, $summary['created']);
 
 	}//end testAFailedWriteIsReportedAsFailed()
+
+	/**
+	 * A flow write that is refused fails that template only: the others still project.
+	 *
+	 * @return void
+	 */
+	public function testARefusedWriteFailsOnlyItsOwnTemplate(): void {
+		$this->templates = [$this->template(id: 'wt-1'), $this->template(id: 'wt-2'), $this->template(id: 'wt-3')];
+		$this->saveThrows = 'wt-2';
+
+		$summary = $this->migrator()->migrate($this->user(), dryRun: false);
+
+		$this->assertSame(expected: 1, actual: $summary['failed']);
+		$this->assertSame(expected: 2, actual: $summary['created']);
+		$this->assertCount(expectedCount: 2, haystack: $this->written);
+	}//end testARefusedWriteFailsOnlyItsOwnTemplate()
 
 	/**
 	 * A template with no id is failed rather than projected anonymously.

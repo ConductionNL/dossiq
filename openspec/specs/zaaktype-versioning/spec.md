@@ -304,7 +304,7 @@ template. When there is no copy to name, `workflowDefinition` SHALL be empty
 rather than name another version's template.
 
 #### Scenario: The next version keeps the process
-@e2e tests/e2e/case-type-version-chain.spec.ts
+@e2e exclude covered by tests/Unit/Service/CaseTypeCopyServiceTest.php::testANewVersionCarriesTheWorkflowAndRepointsThePin (phpunit)
 
 - **GIVEN** a published case type with a pinned workflow
 - **WHEN** you start a new version

@@ -274,8 +274,34 @@ class SessionService implements SessionServiceInterface {
 			throw new InvalidArgumentException("{$write->definition->label} cannot be waived.");
 		}
 
+		$this->assertNotHeld(write: $write);
+
 		return $write;
 	}//end waivableWrite()
+
+	/**
+	 * Refuse a waiver for a session of the case that was already held.
+	 *
+	 * @param SessionWrite $write The session being waived.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the case already held that session.
+	 */
+	private function assertNotHeld(SessionWrite $write): void {
+		$existing = $this->searchObjectsAsArrays(
+			objectService: $write->objectService,
+			register: $write->register,
+			schema: $this->reads()->schemaKey(key: 'hearing_session_schema'),
+			filters: ['case' => $write->caseId, 'sessionKey' => $write->definition->key]
+		);
+		$held = $write->definition->status(step: 'executed');
+		foreach ($existing as $session) {
+			if (($session['status'] ?? null) === $held) {
+				throw new InvalidArgumentException('Hoorzitting heeft reeds plaatsgevonden');
+			}
+		}
+	}//end assertNotHeld()
 
 	/**
 	 * Where a session of the case is stored, and which declared session it is.

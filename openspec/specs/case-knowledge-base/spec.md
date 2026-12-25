@@ -56,6 +56,7 @@ through the existing OpenRegister integration leaf and dossiq SHALL store no
 article text of its own.
 
 #### Scenario: dossiq stores no article
+@e2e exclude covered by tests/Unit/Settings/NoKnowledgeBaseArticleTextStoredTest.php::testNoSchemaCarriesArticleBodyText (phpunit)
 
 - **WHEN** the register fragments are checked
 - **THEN** no dossiq schema SHALL carry a property holding article body text
