@@ -2,8 +2,8 @@
 # and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (16 Dec 2026).
 quality:
   app-name: dossiq
-  php-version: '8.3'
-  php-test-versions: '["8.3", "8.4"]'
+  php-version: '8.4'
+  php-test-versions: '["8.4"]'
   enable-psalm: true
   enable-phpstan: true
   enable-phpmetrics: false

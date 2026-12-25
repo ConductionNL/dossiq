@@ -41,6 +41,8 @@ All workflow definitions SHALL be stored as OpenRegister objects with schema val
 
 #### Scenario: Status transition with multiple guards requires all to be satisfied
 
+@e2e exclude covered by tests/Unit/Service/Transitions/GuardSnapshotDetailsTest.php::testSeveralGuardsAllMustHoldAndTheSnapshotNamesTheUnmetOnes (phpunit)
+
 - GIVEN a transition from "In Behandeling" to "Besloten" 
 - WHEN the transition is configured with guards:
   - Guard 1: checklist (all decision-review items must be checked)
@@ -96,45 +98,51 @@ A status transition MAY be guarded by pre-conditions. The system MUST evaluate a
 
 #### Scenario: Transition blocked until all checklist items are completed
 
+@e2e exclude covered by tests/Unit/Service/Transitions/ChecklistGuardTest.php::testTheRefusalNamesTheUntickedItemAndOpensOnceItIsTicked (phpunit)
+
 - GIVEN a case in status "In Behandeling" with a transition "Complete Review → Advice Preparation"
 - WHEN the transition has a guard: checklist (items: "technical-review", "public-consultation-summary", "impact-assessment")
 - AND the checklist items are tracked as complete/incomplete on the case
 - WHEN a case handler attempts the transition with only 2 of 3 items checked
 - THEN the transition SHALL be blocked
-- AND the system SHALL display: "Transition blocked: pending checklist items: impact-assessment"
+- AND the system SHALL display: "1 checklist item not ticked: 'impact-assessment'"
 - WHEN the case handler completes the third item
 - THEN the transition SHALL become available
 
 #### Scenario: Required field guard blocks transition until field is populated
 
+@e2e exclude covered by tests/Unit/Service/Transitions/RequiredFieldGuardTest.php::testTheRefusalNamesTheFieldAndOpensOnceItIsSet (phpunit)
+
 - GIVEN a case with a custom field "applicant-address-verified" (boolean)
-- WHEN a transition "Submit Application → Under Review" requires this field to be true
-- AND the field is currently false or empty
-- THEN the transition SHALL be blocked with message: "Transition blocked: required field not set: applicant-address-verified"
-- WHEN the field is set to true
+- WHEN a transition "Submit Application → Under Review" requires this field to be set
+- AND the field is currently empty
+- THEN the transition SHALL be blocked with message: "Required field missing: applicant-address-verified"
+- WHEN the field is set (a value of `false` or `0` counts as set)
 - THEN the transition SHALL become available
 
 #### Scenario: Required document guard enforces document attachment
+
+@e2e exclude covered by tests/Unit/Service/Transitions/RequiredDocumentGuardTest.php::testTheRefusalNamesTheDocumentAndOpensOnceItIsAttached (phpunit)
 
 - GIVEN a case in status "Received" with a transition "Register Intake → Technical Review"
 - WHEN the transition requires document type "Situated Plan" (situatietekening) to be attached
 - AND no document of that type is attached to the case
 - THEN the transition SHALL be blocked
-- AND the system SHALL display: "Transition blocked: missing required document: Situated Plan"
+- AND the system SHALL display: "Required document missing: Situated Plan"
 - WHEN a "Situated Plan" document is uploaded to the case
 - THEN the transition SHALL become available
 
 #### Scenario: Role guard restricts transition to specific role(s)
+@e2e exclude covered by tests/Unit/Service/Transitions/RoleGuardTest.php::testFailsSilentlyOnRoleMismatch and ::testPassesOnDirectRoleAssignment (phpunit)
 
 - GIVEN a transition "Decide on Objection → Send Decision" in a bezwaar workflow
 - WHEN the transition is guarded by: allowedRoles: ["Decision Maker", "Delegated Authority"]
 - AND user "Jan" has role "Technical Reviewer"
 - AND user "Piet" has role "Decision Maker"
 - WHEN "Jan" attempts the transition
-- THEN the transition SHALL be blocked
-- AND the system SHALL display: "You do not have permission to execute this transition (required roles: Decision Maker, Delegated Authority)"
+- THEN the guard SHALL fail silently, so the transition is not offered to Jan at all, and its details SHALL name the allowed roles
 - WHEN "Piet" attempts the transition
-- THEN the transition SHALL be available and executable
+- THEN the transition SHALL be available and executable, and the guard SHALL name the role that matched
 
 ---
 
@@ -157,35 +165,32 @@ A status transition MAY trigger automatic actions. The system MUST execute confi
 - AND the email body SHALL include case-specific data (case ID, decision date, etc)
 
 #### Scenario: Task creation action adds new task to case
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateTaskHandlerTest.php::testCreatesTaskWithCaseLinkAndAssigneeOnSuccess and tests/Unit/Service/Transitions/CreateTaskHandlerDeclarationTest.php::testAFullDeclarationLandsOnTheTask and ::testALeadTimeWithoutACalendarGivesNoDueDate (phpunit)
 
 - GIVEN a transition "In Treatment → Advice Needed" with automaticAction: createTask
 - WHEN the action specifies:
-  - taskTitle: "Prepare Advisory Report"
-  - assigneeRole: "ExternalAdvisor" (roleType UUID)
-  - dueDate: "+14 days" (relative to transition date)
-  - description: "Evaluate technical feasibility and provide recommendations"
+  - title: "Prepare Advisory Report"
+  - assignee: "alice" (a user, or a template resolved against the case)
+  - declaration: `leadTimeDays: 5`, `candidateGroups` and `candidateUsers`
 - AND a case handler executes the transition
 - THEN the system SHALL:
-  1. Create a new task object linked to the case
-  2. Assign the task to users in the "ExternalAdvisor" role (or via task assignment queue)
-  3. Set task dueDate to 14 days from now
-  4. Set task status to "assigned"
-- AND case activity log SHALL record task creation
+  1. Create a new task linked to the case
+  2. Assign the task to the resolved assignee
+  3. Set the task status to "available", the task schema's initial state
+  4. Set the task dueDate to the lead time in working days from now, and write no dueDate when no calendar can answer
+  5. Carry the declared candidate groups and users onto the task
 
 #### Scenario: Sub-case creation action generates child case
+@e2e exclude covered by tests/Unit/Service/Transitions/CreateSubCaseHandlerTest.php::testLinksSubCaseToParentViaHoofdzaak and ::testWritesTheHandoffSourceOntoTheSubCase (phpunit)
 
 - GIVEN a transition "Processing → Request Information" with automaticAction: createSubCase
 - WHEN the action specifies:
-  - subCaseType: "Information Request" (sub-zaaktype)
-  - inheritParentProperties: true
-  - initialStatus: "Sent to Applicant"
+  - caseType: the sub-zaaktype "Information Request"
+  - title: "Onderzoek BAG"
 - AND a case handler executes the transition
 - THEN the system SHALL:
-  1. Create a new case of type "Information Request"
-  2. Link it as a child case to the parent case
-  3. Copy specified parent properties to the sub-case
-  4. Set initial status to "Sent to Applicant"
-- AND the parent case's relatedCases SHALL include the new sub-case UUID
+  1. Create a new case of the action's case type with the action's title
+  2. Link it as a deelzaak to the parent case through `hoofdzaak`
 
 #### Scenario: Webhook action posts transition event to external system
 

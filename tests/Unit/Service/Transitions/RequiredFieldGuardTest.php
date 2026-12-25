@@ -254,4 +254,20 @@ class RequiredFieldGuardTest extends TestCase {
 		self::assertStringNotContainsString(needle: '480', haystack: json_encode([$answered->details, $empty->details, $empty->failureMessage]));
 		self::assertNotSame(expected: [], actual: $objects->unscopedReads, message: 'read as the system');
 	}//end testASensitiveAnswerIsCheckedAsTheSystemWithoutShowingIt()
+
+	/**
+	 * The refusal names the field, and the guard opens once the field holds a value.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalNamesTheFieldAndOpensOnceItIsSet(): void {
+		$guard = new RequiredFieldGuard(l10n: new SourceL10n());
+
+		$blocked = $guard->evaluate(guardConfig: ['field' => 'applicant-address-verified'], case: ['applicant-address-verified' => ''], userId: 'u');
+		self::assertFalse(condition: $blocked->passed);
+		self::assertSame(expected: 'Required field missing: applicant-address-verified', actual: $blocked->failureMessage);
+
+		$open = $guard->evaluate(guardConfig: ['field' => 'applicant-address-verified'], case: ['applicant-address-verified' => true], userId: 'u');
+		self::assertTrue(condition: $open->passed);
+	}//end testTheRefusalNamesTheFieldAndOpensOnceItIsSet()
 }//end class

@@ -86,6 +86,7 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND the Integrations page SHALL NOT read Simulated, because nothing is simulating
 
 #### Scenario: The mock is selectable, and says so when it answers
+@e2e exclude covered by tests/Unit/AppInfo/AdapterHonestyTest.php::testANamedBerichtenboxMockLogsThatMessagesAreSimulated (phpunit)
 
 - WHEN `berichtenbox_adapter` names `mock` or `MockAdapter`
 - THEN the seam SHALL bind `MockAdapter`, which generates a `mock-<hex>` message id and logs a redacted BSN

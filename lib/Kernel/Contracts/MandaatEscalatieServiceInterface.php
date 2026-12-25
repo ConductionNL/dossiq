@@ -38,20 +38,6 @@ use RuntimeException;
 interface MandaatEscalatieServiceInterface {
 
 	/**
-	 * Approve an open escalation.
-	 *
-	 * @param string $escalationId Escalation id.
-	 * @param string $mandaathouderUserId Approving user id (must match targetUserId).
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When unauthorized or escalation missing.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
-	 */
-	public function approveEscalatie(string $escalationId, string $mandaathouderUserId): array;
-
-	/**
 	 * Reject an open escalation.
 	 *
 	 * @param string $escalationId Escalation id.

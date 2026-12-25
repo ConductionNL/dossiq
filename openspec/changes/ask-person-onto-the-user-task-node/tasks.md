@@ -38,7 +38,7 @@ Serves OpenRegister `flow-typed-principals` 8.2.
 
 - [x] 4.1 `dossiq.askPerson` logs a deprecation warning naming the flow and node; the palette entry in `src/manifest.json` goes.
   - Done (or-06, 5 Dec): `DossiqAskPersonNode::execute()` warns with `flow` and `node` (`DossiqAskPersonNodeTest`). The palette entry "Persoon vragen" stays where board DqFlow draws it (4th under Dossiq, pinned by `flowPageAsDrawn.spec.js`) but now inserts `openregister.user-task`; `dossiq.askPerson` is no longer offered.
-- [ ] 4.2 One release later: remove `DossiqAskPersonNode`, `AskPerson*`, the `flow:DossiqAskPersonNode` origin in `EngineTaskSource` and the askPerson half of `TaskCompletionResumeListener`; the requirements in `case-flow-human-steps` that name `dossiq.askPerson` move to the engine's spec or are removed.
+- [x] 4.2 One release later: remove `DossiqAskPersonNode`, `AskPerson*`, the `flow:DossiqAskPersonNode` origin in `EngineTaskSource` and the askPerson half of `TaskCompletionResumeListener`; the requirements in `case-flow-human-steps` that name `dossiq.askPerson` move to the engine's spec or are removed.
 
 ## 5. Verify
 

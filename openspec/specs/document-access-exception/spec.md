@@ -71,9 +71,10 @@ search leave it out for everyone else.
 - WHEN Anna lists the case's documents
 - THEN "Offerte verlichting.pdf" is not in the rows, and the group counts and total do not count it
 
-#### Scenario: detail and download answer 403
+#### Scenario: detail and download answer 404
+@e2e exclude covered by tests/Unit/Service/CaseDocuments/DocumentAccessExceptionPathsTest.php::testDetailAndDownloadAnswer404ForAReaderWhoIsNotListed (phpunit)
 - WHEN Anna asks for the document, or downloads its file by file id or ZGW uuid
-- THEN the answer is 403 and no bytes are sent
+- THEN the answer is 404, as for a document that does not exist, so the answer does not reveal that it exists, and no bytes are sent
 
 #### Scenario: the case ZIP leaves it out
 - WHEN Anna downloads the case's documents as a ZIP

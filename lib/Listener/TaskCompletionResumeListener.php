@@ -11,8 +11,9 @@
  *
  * It listens to the ENGINE event rather than `ObjectUpdatedEvent` because
  * nothing writes a `caseTask` object any more, so an object-update listener
- * would never fire again and the run would only resume on
- * DossiqAskPersonNode's 30-minute heartbeat.
+ * would never fire again. A run waiting on an `openregister.user-task` task is
+ * woken by OpenRegister's own `UserTaskTerminalListener`; this listener serves
+ * the tasks `dossiq.createTask` writes.
  *
  * THE GUARD IS THE ENGINE'S NOW. This path used to consult the assignee rule
  * itself, because `FlowRunService::signal()` delivers unconditionally and the
