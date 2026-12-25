@@ -184,7 +184,6 @@ class CaseFlowDeclarationTest extends TestCase {
 			'openregister.end',
 			// dossiq's, each registered in DossiqFlowNodeListener::NODES.
 			'dossiq.setStatus',
-			'dossiq.askPerson',
 			// OpenRegister's user-task node, which every shipped ask uses
 			// (change ask-person-onto-the-user-task-node).
 			'openregister.user-task',

@@ -253,7 +253,7 @@ one. A task that ends up naming nobody SHALL be logged.
 - **AND** the assignee field SHALL stay empty rather than holding the team's id
 
 #### Scenario: A flow step still refuses when nobody resolves
-@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php::testAFallbackThatResolvesToNothingStillRefuses (phpunit)
+@e2e exclude a flow step that asks a person is OpenRegister's `openregister.user-task` since `dossiq.askPerson` retired; covered by openregister tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAConfigWithNoPossiblePerformerIsRefused and tests/Unit/Service/Flow/Nodes/UserTaskItemPerformersTest.php::testAnEmptyItemAssigneeFallsBackToTheDeclaredFallback, and on dossiq's side by tests/Unit/Flow/CaseFlowDeclarationTest.php::testEveryTemplatedAssigneeDeclaresALiteralFallback (phpunit)
 
 - **GIVEN** a flow step whose assignee and fallback both name nobody
 - **WHEN** the step runs
