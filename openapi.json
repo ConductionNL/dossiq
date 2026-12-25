@@ -23978,6 +23978,41 @@
                 }
             }
         },
+        "/portal/advies/antwoord": {
+            "post": {
+                "operationId": "portal-advice-complete",
+                "summary": "Give the advisory body's advice on its own advice task",
+                "description": "Complete the advisory body's own advice task with its conclusion. Called by the portal with a signed subject assertion; the task's stored party reference must be the assertion's subject, and the conclusion must be one of the listed ones before the task is completed. Public: it needs no login.",
+                "tags": [
+                    "portal-advice"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
         "/portal/inspectie/checklist": {
             "post": {
                 "operationId": "portal-inspection-complete",

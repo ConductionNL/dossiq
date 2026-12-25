@@ -286,6 +286,39 @@
                         "maxSizeMb": 20
                     }
                 }
+            },
+            {
+                "id": "completeAdviceTask",
+                "label": "Advies geven",
+                "endpoint": "/index.php/apps/dossiq/api/portal/advies/antwoord",
+                "method": "POST",
+                "taskField": "taskId",
+                "minTrust": "low",
+                "fields": [
+                    "conclusion",
+                    "comment"
+                ],
+                "requiredFields": [
+                    "conclusion"
+                ],
+                "fieldConfigs": {
+                    "conclusion": {
+                        "label": "Advies",
+                        "options": {
+                            "positive": "Positief",
+                            "positief_with_terms": "Positief met voorwaarden",
+                            "negative": "Negatief",
+                            "non_from_application": "Niet van toepassing"
+                        }
+                    },
+                    "comment": {
+                        "label": "Toelichting",
+                        "size": "large",
+                        "maxLength": 4000
+                    }
+                },
+                "submitLabel": "Advies versturen",
+                "successMessage": "Wij hebben uw advies ontvangen."
             }
         ],
         "notifications": [

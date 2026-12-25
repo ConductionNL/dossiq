@@ -303,7 +303,16 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `metadata.completeVia` dossiq's portal action, completed for the
       verified subject as `ExternalInspectionRunService` does. An advisory
       body without it keeps the case link. 25 Dec (jc-8): spec delta and D7
-      written; build next.
+      written; build next. 25 Dec (jc-7): built the schema property
+      (`register.d/94-advisory-body-portal-subject.json`), the portal party
+      on a consultation's task (`AdvicePortalParty`, from
+      `AdviceTaskStore::fileConsultation`), the action `completeAdviceTask`
+      on the supplier contribution and `POST /api/portal/advies/antwoord`
+      (`PortalAdviceController`, `ExternalAdviceCompletion`). Unit:
+      `AdviceTaskStoreTest` +3, `ExternalAdviceCompletionTest` 6,
+      `PortalAdviceControllerTest` 3. Open: the case link refusing once the
+      task is completed, and the PDF as evidence (a portal party has no files
+      in this instance, as for the inspection run).
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
       5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`
