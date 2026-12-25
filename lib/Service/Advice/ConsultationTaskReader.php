@@ -164,6 +164,40 @@ class ConsultationTaskReader {
 	}//end status()
 
 	/**
+	 * Whether the consultation's task went to a portal party and was completed there.
+	 *
+	 * Only a completed task counts: an expired or cancelled one is no answer,
+	 * so the case link keeps working for a late reply.
+	 *
+	 * @param string $caseId         The case the consultation hangs off.
+	 * @param string $consultationId The consultation row's uuid.
+	 *
+	 * @return boolean True when the advisory body already answered in the portal.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
+	 */
+	public function answeredInPortal(string $caseId, string $consultationId): bool {
+		$tasks = null;
+		if ($this->store->writesTasks() === true && trim($caseId) !== '' && trim($consultationId) !== '') {
+			$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
+		}
+
+		$legacyRef = self::LEGACY_PREFIX . trim($consultationId);
+		foreach (($tasks ?? []) as $task) {
+			if (($task['kind'] ?? null) === AdviceTaskStore::KIND
+				&& (string)(((array)($task['metadata'] ?? []))['legacyRef'] ?? '') === $legacyRef
+				&& str_starts_with((string)($task['assignee'] ?? ''), AdvicePortalParty::PARTY_PREFIX) === true
+				&& ($task['isTerminal'] ?? false) === true
+				&& ($task['state'] ?? '') === 'completed'
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end answeredInPortal()
+
+	/**
 	 * Whether a task stands for a consultation row.
 	 *
 	 * @param array<string, mixed> $task The task row.

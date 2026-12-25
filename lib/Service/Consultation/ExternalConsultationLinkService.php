@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\Contracts\ExternalConsultationLinkServiceInterface;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
 use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
@@ -79,6 +80,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 * @param CaseLinkShares $linkShares The share records the links are stored on.
 	 * @param OpenRegisterSharingGateway $gateway Resolves the OpenRegister services.
 	 * @param LoggerInterface $logger The logger.
+	 * @param ConsultationTaskReader|null $taskReader Tells whether the consultation's portal task was already completed.
 	 */
 	public function __construct(
 		private readonly ConsultationService $consultations,
@@ -86,6 +88,7 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 		private readonly CaseLinkShares $linkShares,
 		private readonly OpenRegisterSharingGateway $gateway,
 		private readonly LoggerInterface $logger,
+		private readonly ?ConsultationTaskReader $taskReader = null,
 	) {
 	}//end __construct()
 
@@ -230,9 +233,10 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 	 *
 	 * @return array<string, mixed> What was recorded, or `collected => false` when there was nothing new.
 	 *
-	 * @throws RuntimeException When the consultation or its share is not there.
+	 * @throws RuntimeException When the consultation or its share is not there, or its portal task was already completed.
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-an-external-consultation-rides-the-links-comment-capability-req-cal-03
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advisory-body-with-a-portal-account-answers-through-the-portal-task-req-adv-task-08
 	 */
 	#[Override]
 	public function collect(string $consultationId, string $advice): array {
@@ -242,6 +246,10 @@ class ExternalConsultationLinkService implements ExternalConsultationLinkService
 		}
 
 		$caseId = trim((string)($consultation['parentCase'] ?? ''));
+		if ($this->taskReader?->answeredInPortal(caseId: $caseId, consultationId: $consultationId) === true) {
+			throw new RuntimeException('The advisory body already answered this consultation in the portal, so the case link takes no answer');
+		}
+
 		$share = $this->requireShare(consultationId: $consultationId, caseId: $caseId);
 		$newest = $this->newestFromLink(caseId: $caseId, share: $share);
 
