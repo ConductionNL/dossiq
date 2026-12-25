@@ -92,6 +92,7 @@ MUST NOT write to a parallel audit or permission store. Its IUserSession use MUS
 be limited to keying the per-user KPI cache version.
 
 #### Scenario: Listener fires without an access check
+@e2e exclude covered by tests/Unit/Listener/KpiCacheInvalidationListenerTest.php::testAnObjectChangeInvalidatesTheKpiCacheWithoutAnAccessCheck (phpunit)
 
 - GIVEN `KpiCacheInvalidationListener` registered on OR object events
 - WHEN any dossiq-register object is mutated
@@ -207,6 +208,7 @@ whose `ncGroupId` equals the case's `assignedGroup`, and SHALL be empty when no
 role is bound to that group or the case has no team.
 
 #### Scenario: A refused case goes to the group of the destination role
+@e2e exclude covered by tests/Unit/Service/Routing/RefusalOutcomeTest.php::testARefusedCaseLandsAtItsDeclaredDestination (phpunit)
 - **GIVEN** a case type whose refusal destination is department Burgerzaken, role Intake
 - **AND** an organisation role Intake in Burgerzaken with `ncGroupId` `burgerzaken-intake`
 - **WHEN** a case of that type is refused

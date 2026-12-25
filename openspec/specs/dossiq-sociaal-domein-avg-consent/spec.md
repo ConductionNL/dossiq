@@ -65,6 +65,8 @@ If data is exported (API, openconnector, reporting) to an external party without
 External access to zaak content MUST require explicit, revocable citizen/parent consent recorded as a `Toestemming` entity carrying `zaakId`, `verleendDoorBsn`, `verleendDoorNaam`, `verleendDatum`, `geldigTot` (optional), `intrekkingMogelijk`, `ingetrokken`, `scope`, `tePartijen`, `tegegevens`, `tedoel`, `vastgelegdViaKanaal`, and `bewijsBestandId` (optional).
 
 #### Scenario: Sharing checks for a consent record first
+@e2e exclude covered by tests/Unit/Service/Custody/ConsentForSharingTest.php::testSharingWithoutConsentIsRefused and ::testAValidConsentNamingThePartyAllowsIt (phpunit)
+
 - **GIVEN** a jeugdconsulent wants to share a gezinsplan with a school during an MDO
 - **WHEN** the consulent prepares to share
 - **THEN** the system first checks whether a toestemming record exists for `tePartij = "school"`
@@ -241,6 +243,8 @@ hand-off SHALL carry that scope. A share SHALL NOT be created without one.
 
 #### Scenario: The scope is readable afterwards
 
+@e2e exclude covered by tests/Unit/Service/PartnerShareScopeTest.php::testTheShareCarriesTheScopeTheConsentNames (phpunit)
+
 - **GIVEN** a case shared with a partner organisation
 - **WHEN** the case's sharing is read
 - **THEN** it SHALL name the consent, the scope and the period it runs for
@@ -277,6 +281,8 @@ that moved onto a case (`migratedTo`) SHALL answer only through its case. An unr
 SHALL refuse, not answer "nothing exists".
 
 #### Scenario: A confidential case in another domain is known, nothing more
+@e2e exclude covered by tests/Unit/Service/SociaalDomein/CrossDomainExistenceTest.php::testAConsulentLearnsAHouseholdIsKnownElsewhere and ::testNothingLeaksThroughTheProjection (phpunit)
+
 - **GIVEN** an open Participatiewet case about the person that the caller cannot open
 - **WHEN** a Wmo consulent looks the person up on a ground
 - **THEN** the answer SHALL say an open case exists in Participatiewet and whom to call, and nothing else
@@ -298,6 +304,9 @@ SHALL refuse, not answer "nothing exists".
 A move of a case between teams of one organisation SHALL be refused when its case or its case type cannot be read. The refusal SHALL have the rule `consent-unchecked` and the sentence "De toestemming kon niet worden gecontroleerd, dus de zaak is niet overgedragen" (en "Consent could not be checked, so the case was not handed on."), as board DqHandOver draws it in the move dialog This covers an empty case id, and a case or case type that is not found. It also covers a read that fails, and a store, register or case or case-type schema that is not configured. A case without a case type SHALL be refused the same way, because its rule cannot be checked.
 
 #### Scenario: The case type cannot be read
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
+
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
 - **GIVEN** a case whose case type cannot be read because the store fails
 - **WHEN** the case moves from one team to another in the same organisation
@@ -305,12 +314,17 @@ A move of a case between teams of one organisation SHALL be refused when its cas
 - **AND** the refusal SHALL say "Consent could not be checked, so the case was not handed on."
 
 #### Scenario: The case schema is not configured
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
+
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
 - **GIVEN** no `case_schema` is configured
 - **WHEN** a case moves from one team to another in the same organisation
 - **THEN** the move SHALL be refused the same way
 
 #### Scenario: A case without a case type is refused
+
+@e2e exclude covered by tests/Unit/Service/Custody/CaseTransferConsentGateGoldenTest.php::testAnUnreadableInternalMoveIsRefused (phpunit)
 
 - **GIVEN** a case with no case type
 - **WHEN** the case moves from one team to another in the same organisation

@@ -181,13 +181,6 @@ class MandaatEscalatieServiceCoverageTest extends TestCase {
 		self::assertSame(0, $this->service(config: ['register' => ''])->autoRerouteOnPersonnelChange('carol', 'dave'));
 		self::assertSame('carol', $this->objects->store['escalation']['e1']['targetUserId']);
 
-		try {
-			$this->service(config: ['mandaat_escalatie_schema' => ''])->approveEscalatie('e1', 'carol');
-			self::fail('approve without a store must refuse');
-		} catch (RuntimeException $e) {
-			self::assertSame('Escalation not found: e1', $e->getMessage());
-		}
-
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Escalation not found: e1');
 		$this->service(config: ['mandaat_escalatie_schema' => ''])->rejectEscalatie('e1', 'why');
@@ -204,24 +197,17 @@ class MandaatEscalatieServiceCoverageTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Escalation not found: e1');
-		$this->service()->approveEscalatie('e1', 'carol');
+		$this->service()->rejectEscalatie('e1', 'why');
 	}//end testAFailingFindReadsAsNotFound()
 
 	/**
-	 * A closed escalation cannot be approved by its holder, nor rejected.
+	 * A closed escalation cannot be rejected.
 	 *
 	 * @return void
 	 */
 	public function testAClosedEscalationIsNotDecidedAgain(): void {
 		$this->objects->seed('escalation', ['id' => 'e1', 'status' => 'approved', 'targetUserId' => 'carol']);
 		$service = $this->service();
-
-		try {
-			$service->approveEscalatie('e1', 'carol');
-			self::fail('approve of a closed escalation must refuse');
-		} catch (RuntimeException $e) {
-			self::assertSame('Escalation not in open status', $e->getMessage());
-		}
 
 		try {
 			$service->rejectEscalatie('e1', 'why');

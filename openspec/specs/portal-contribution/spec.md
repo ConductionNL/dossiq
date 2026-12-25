@@ -86,7 +86,6 @@ frontend. The backend controllers/services and their `/api/leverancier-portaal/*
 MUST remain unchanged (Portaliq reads OpenRegister directly).
 
 #### Scenario: Retired portal nav entries no longer render
-@e2e exclude covered by tests/Unit/Architecture/RetiredNavEntriesStayGoneTest.php::testTheRetiredPortalEntriesAreGone (phpunit)
 
 - GIVEN the dossiq app navigation is built from the manifest fragments + menu-layout
 - WHEN the sidebar renders
@@ -138,6 +137,7 @@ guarded against the citizen's own cases. No such create SHALL accept a case
 reference without a guard.
 
 #### Scenario: A citizen objects to their own case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt (phpunit)
 
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
@@ -151,6 +151,7 @@ reference without a guard.
 - **THEN** `caseId` SHALL be guarded against the citizen's own cases, and the reply SHALL be scoped by who sent it
 
 #### Scenario: A citizen complains about their own case
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt (phpunit)
 
 - **GIVEN** the citizen audience's `createKlacht`
 - **WHEN** it is declared
@@ -162,10 +163,11 @@ The `kind` of a bezwaar and the `direction` of a message SHALL be stamped
 from the action's `defaults` and SHALL NOT appear in its whitelisted fields.
 
 #### Scenario: A bezwaar cannot arrive as a klacht
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheKindAndDirectionAreStampedNotOffered (phpunit)
 
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
-- **THEN** `kind` SHALL be absent from its fields and present in its defaults
+- **THEN** `caseType` SHALL be absent from its fields and present in its defaults, as the bezwaar case type, never the klacht one
 
 ### Requirement: The inspector submit SHALL accept no case or template (REQ-PC-22)
 
@@ -317,6 +319,7 @@ case object. A document a decision links MUST carry `kind: decision` and the
 decision date.
 
 #### Scenario: The resident sees the decision and the letters sent to them
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem (phpunit)
 - **GIVEN** a case with a final decision letter, a final outgoing letter, a draft, an internal note and a neighbour's incoming letter
 - **WHEN** the resident opens the case in the portal
 - **THEN** the decision letter MUST be listed first under Decision and the outgoing letter under Documents, and nothing else from the organisation
@@ -447,6 +450,7 @@ and assertion.
 - **AND** step 3 MUST list every answer with a link to change the step it came from
 
 #### Scenario: The period and the kinds of document keep their checks
+@e2e exclude covered by tests/Unit/Disclosure/DisclosureRequestFormGoldenTest.php::testABadDateAndTheLaterFieldsRefuseAsBefore (phpunit)
 - **GIVEN** the declared action
 - **WHEN** a resident sends an end date before the start date, a date that does not exist, or a kind of document that is not on the list
 - **THEN** the route MUST refuse the request and name that field
@@ -629,6 +633,7 @@ public label (or the status name when none is declared), the public description,
 The steps MUST come from the case type and never from the page. This is a new requirement.
 
 #### Scenario: A Woo request in assessment
+@e2e exclude covered by tests/Unit/Portal/CaseStepsTest.php::testAWooRequestInAssessmentClosesOnTheClosingStatusesPublicLabel (phpunit)
 - **GIVEN** a case of the seeded Woo type in status "Zoeken documenten"
 - **WHEN** portaliq asks `caseSteps` for it
 - **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgerond (todo), Afgerond being the closing status's public label as boards rijkshuisstijl/PtOverview, kvk/PtOverview and zuiddrecht/PtCaseTypeDisplay draw it (its status name stays Afgehandeld)
@@ -818,7 +823,6 @@ While the term stands still, `legalDecisionDate` SHALL be empty: the date is not
 The Woo case type takes part by its configuration alone: its `extensionPeriod` is `P14D` (Woo art. 4.4 lid 2, two weeks), and its extension reason is the reason the handler gives when extending.
 
 #### Scenario: A paused term says why and gives no date
-@e2e exclude covered by tests/Unit/Service/Term/ApplicantTermNoteTest.php::testAPausedTermSaysWhyAndGivesNoDate (phpunit)
 - **GIVEN** a Woo case with an open `aanvullingsverzoek` asked on 6 October 2026
 - **WHEN** the case is saved
 - **THEN** `termNote` reads "De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zodra wij uw antwoord hebben."
@@ -833,6 +837,7 @@ The Woo case type takes part by its configuration alone: its `extensionPeriod` i
 - **AND** `legalDecisionDate` is the date part of the case deadline
 
 #### Scenario: Another case type tells its own period
+@e2e exclude covered by tests/Unit/Service/Term/ApplicantTermNoteTest.php::testThePeriodIsToldInWords (phpunit)
 - **GIVEN** a case of a type whose `extensionPeriod` is `P42D`, extended once with the reason "Het advies is nog niet binnen."
 - **WHEN** the case is saved
 - **THEN** `termNote` reads "Wij hebben de termijn met zes weken verlengd. De reden: Het advies is nog niet binnen."
@@ -898,9 +903,10 @@ count of open proposals, as board PtReviewProposal draws it.
 - **AND** the handler MUST see it on the case page's Voorstellen tab ("Voorstellen 1") and accept it, after which the case carries the new title
 
 #### Scenario: A status cannot be proposed
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAResidentMayProposeOnlyWhatTheySupplied (phpunit)
 - **GIVEN** the same resident
 - **WHEN** a proposal names the field `status`
-- **THEN** portaliq MUST refuse it, because `status` is not in the `proposable` list
+- **THEN** `status` MUST NOT be in the `proposable` list dossiq declares, so portaliq refuses it
 
 ### Requirement: The case collection reaches the audiences a portal login carries (REQ-PORTAL-009)
 The portal contribution MUST serve the case collection `mijnZaken` to the
@@ -927,6 +933,7 @@ whether staff ended it or the resident withdrew it; a withdrawal sets no end
 date, so `endDate` cannot be the marker.
 
 #### Scenario: An ended case is listed as closed
+@e2e exclude covered by tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAWithdrawnWooRequestIsListedAsClosed (phpunit)
 - **GIVEN** a resident with one running case and one case on a final status
 - **WHEN** they open "My cases" in the portal
 - **THEN** the running case MUST be under Open and the ended case under Closed
@@ -1042,17 +1049,20 @@ label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat 
 The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAPageOffersTheRequestThatStartsFromNothing (phpunit)
 - **GIVEN** the citizen or client contribution
 - **WHEN** portaliq gathers its start tiles (the first page with an `action` block on the action)
 - **THEN** `startWooVerzoekAlgemeen` SHALL have the page `startWooVerzoekAlgemeen`, holding only that action
-- **AND** the overview SHALL show a tile "Woo-verzoek indienen" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
+- **AND** the overview SHALL show a tile "Informatie opvragen (Woo-verzoek)" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
 
 #### Scenario: What is about one case stays on the case page
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAnActionThatNeedsSomethingToStartFromGetsNoPage (phpunit)
 - **GIVEN** `createBezwaar`, `createKlacht` (each with `recordField`), `startWooVerzoek` (`attachTo`) and `changePermitPlate` (`rowField`)
 - **WHEN** the resident pages are declared
 - **THEN** none of them SHALL get a page of its own
 
 #### Scenario: An action a page already offers gets no second page
+@e2e exclude covered by tests/Unit/Portal/ResidentStartPointsTest.php::testAnyStartPointGetsOnePageAndAnOfferedOneNone (phpunit)
 - **GIVEN** a start point that already starts the `verzoeken` page
 - **WHEN** the resident pages are declared
 - **THEN** it SHALL get no page of its own and no tile on the overview
@@ -1174,6 +1184,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `client` audiences at `substantial` trust. The action MUST take `{reference}` under a verified `X-Portal-Subject` assertion, find the case by its case number, earlier reference or uuid only when its `portalSubject` is the asserted subject, and answer `{reference, paymentState, paymentStateCheckedAt}` read live from shillinq through `CasePaymentReader::stateOf()` (coordinator decision 29 Nov 2026, option c). The stored, hourly projected `paymentState` stays for lists only. Dossiq MUST NOT store anything for this read, and MUST answer `stale`, never a settled state, when shillinq cannot be read.
 
 #### Scenario: the payer comes back and sees "paid" at once
+@e2e exclude covered by tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testTheOwnCaseAnswersTheLiveStateFromShillinq (phpunit)
 
 - GIVEN case 2026-0042 of `subject-ref-anna` whose stored projection still says `outstanding`
 - AND shillinq has captured the payment
@@ -1219,11 +1230,13 @@ The case MUST carry `plannedDecisionDate`, the date part of the handler's
 handler planned no end date. `mijnZaken` MUST project it.
 
 #### Scenario: The handler plans an end date
+@e2e exclude covered by tests/Unit/Listener/ApplicantTermNoteListenerTest.php::testThePlannedEndDateBecomesThePlannedDecisionDate (phpunit)
 - GIVEN a case whose `plannedEndDate` is `2026-12-15T00:00:00+01:00`
 - WHEN the case is saved
 - THEN `plannedDecisionDate` is `2026-12-15`
 
 #### Scenario: No end date is planned
+@e2e exclude covered by tests/Unit/Listener/ApplicantTermNoteListenerTest.php::testNoPlannedEndDateClearsThePlannedDecisionDate (phpunit)
 - GIVEN a case without a `plannedEndDate` that carries a `plannedDecisionDate`
 - WHEN the case is saved
 - THEN `plannedDecisionDate` is cleared
@@ -1235,6 +1248,7 @@ whose entries are `{label, kind, target}` with `kind` one of `task`, `page`
 or `action`. A case type that declares none offers no button at any step.
 
 #### Scenario: A case type names the action at "In behandeling"
+@e2e exclude covered by tests/Unit/Settings/ZuiddrechtOmgevingsvergunningStatusActionsTest.php::testTheRoleKeysTheButtonAtInBehandeling (phpunit)
 - GIVEN a case type with `portalStatusActions` naming a `task` at its current status
 - WHEN the resident opens a case of that type in the portal
 - THEN the portal shows a button with that label at the current step
@@ -1289,6 +1303,7 @@ When a case is received (created outside draft, or a draft sent) carrying `coApp
 - @e2e exclude needs two DigiD dev sessions; covered by PHPUnit `CoApplicantSeatTest::testTheNamedPartnerIsSeatedOnTheCaseTypesRoleType`
 
 #### Scenario: hearing the receipt twice seats once
+@e2e exclude covered by tests/Unit/Service/People/CoApplicantSeatTest.php::testASeatThatExistsIsNotWrittenAgain (phpunit)
 
 - GIVEN the case already carries that role row
 - WHEN the receipt is heard again
@@ -1596,6 +1611,7 @@ of the contribution call, asked of its own translations by its English key, and 
 it has no word for as written. Without translations (a unit test) the labels SHALL read Dutch.
 
 #### Scenario: A company reads its overview in English
+@e2e exclude covered by tests/Unit/Portal/PortalPagesTest.php::testTheCompanysLabelsReadInTheLanguageOfTheCall (phpunit)
 - **GIVEN** Mijn KVK, audience `business`
 - **WHEN** Fenna reads her overview in English
 - **THEN** the cases block is headed "Open cases of your company" and the company's pages sit in the group "Your company"

@@ -5,6 +5,7 @@
 The system SHALL produce a quarterly termijn-KPI report per zaaktype and an annual dwangsom audit report for the jaarrekening, and SHALL expose an aggregated dashboard KPI endpoint.
 
 #### Scenario: Quarterly KPI report per zaaktype
+@e2e exclude covered by tests/Unit/Service/DeadlineReportingServiceTest.php::testQuarterlyReportAggregatesPerType and ::testQuarterlyReportCountsNoticesAndPenaltiesFromAccruals and ::testCsvExportShape (phpunit)
 
 - **GIVEN** an afdelingshoofd requests the kwartaalrapport for a period
 - **WHEN** the report is generated

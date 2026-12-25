@@ -66,6 +66,35 @@ describe('default views on Cases', () => {
 		}
 	})
 
+	it("names the three late and this-week views in Dutch, under the library's Default views heading", () => {
+		const names = Object.fromEntries(
+			page('Cases')
+				.config.defaultSavedViews.filter((d) =>
+					[
+						'mine-overdue',
+						'mine-due-this-week',
+						'unclaimed-overdue',
+					].includes(d.slug),
+				)
+				.map((d) => [d.slug, nl[d.name]]),
+		)
+		expect(names).toEqual({
+			'mine-overdue': 'Mijn zaken, te laat',
+			'mine-due-this-week': 'Mijn zaken, deze week',
+			'unclaimed-overdue': 'Niet toegewezen, te laat',
+		})
+		const library = JSON.parse(
+			fs.readFileSync(
+				path.join(
+					ROOT,
+					'node_modules/@conduction/nextcloud-vue/l10n/nl.json',
+				),
+				'utf8',
+			),
+		).translations
+		expect(library['Default views']).toBe('Standaardweergaven')
+	})
+
 	it('combines the Mine, Unclaimed, Overdue and Due this week chips literally', () => {
 		expect(defaults['mine-overdue']).toEqual({
 			...chip('My cases'),

@@ -320,6 +320,7 @@ same place and only one of them is a decision somebody made.
 - **AND** the event result SHALL read `linked`
 
 #### Scenario: A message nobody can place is declined in words
+@e2e exclude covered by tests/Unit/Listener/MessageReceivedListenerTest.php::testAMessageWithNoReferenceGetsItsOwnSentence (no reference, no fallback: outcome `declined`, the reason in dossiq's intake log) (phpunit)
 
 - **GIVEN** an incoming message with no reference and no fallback case type
 - **WHEN** integriq offers it
@@ -570,6 +571,7 @@ When dossiq's New case dialog, opened from a mail through OpenRegister's Mail pa
 - **AND** the person MUST be told that the mail and its attachments could not be saved on the case
 
 #### Scenario: The dialog is closed without a case
+@e2e exclude covered by tests/vitest/newCaseFromMessageDialog.spec.js::closes without filing when the form is closed without a case (vitest)
 - **GIVEN** dossiq's dialog opened from a mail
 - **WHEN** the person closes it without saving
 - **THEN** nothing MUST be filed

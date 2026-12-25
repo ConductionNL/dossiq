@@ -229,7 +229,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string, mixed> The delivery record for the publication entry.
 	 *
-	 * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
+	 * @spec openspec/specs/besluitvorming-delivery/spec.md
 	 */
 	private function requestDelivery(array $case, array $entry): array {
 		$requestedAt = date(format: 'c');

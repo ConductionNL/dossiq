@@ -8,7 +8,10 @@
  * @spec openspec/specs/ai-oversight-dispatch/spec.md
  */
 import { describe, expect, it, vi } from 'vitest'
-import { createSuggestionTracker } from '../../src/services/aiSuggestionTracker.js'
+import {
+	createSuggestionTracker,
+	SUGGESTION_LIFETIME_MS,
+} from '../../src/services/aiSuggestionTracker.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'token' }))
@@ -105,6 +108,10 @@ describe('createSuggestionTracker', () => {
 			userAction: 'ignored',
 			unusedBecause: 'expired',
 		})
+	})
+
+	it('lets an undecided suggestion expire after 30 minutes', () => {
+		expect(SUGGESTION_LIFETIME_MS).toBe(30 * 60 * 1000)
 	})
 
 	it('reports nothing when a decided suggestion expires', async () => {

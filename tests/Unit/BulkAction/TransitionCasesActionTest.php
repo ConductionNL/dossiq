@@ -254,4 +254,39 @@ class TransitionCasesActionTest extends TestCase {
 		$this->assertSame(expected: [], actual: $action->getGuards());
 		$action->validateParameters(['transitionId' => 'to-decided']);
 	}//end testTheActionDescribesItself()
+
+	/**
+	 * A preview over three cases marks the one a role guard refuses as blocked, with the
+	 * guard's reason, the others as ready, and executes nothing.
+	 *
+	 * @spec openspec/specs/case-bulk-status-transition/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAPreviewNamesTheBlockedCaseAndWritesNothing(): void {
+		$engine = $this->createMock(originalClassName: GuardedMove::class);
+		$engine->expects($this->never())->method('execute');
+		$this->panel->method('getAvailableTransitions')->willReturnCallback(
+			static fn (string $caseId): array => ['transitions' => [
+				$caseId === 'case-2'
+					? ['id' => 'to-decided', 'guardsPassed' => false, 'failedGuards' => [['message' => 'Alleen een afdelingshoofd mag dit']]]
+					: ['id' => 'to-decided', 'guardsPassed' => true],
+			]]
+		);
+
+		$outcomes = [];
+		foreach (['case-1', 'case-2', 'case-3'] as $caseId) {
+			$result = $this->applyTo($engine, $this->caseObject(uuid: $caseId), ['transitionId' => 'to-decided'], false);
+			$outcomes[$caseId] = [$result->getOutcome(), $result->getReason()];
+		}
+
+		$this->assertSame(
+			expected: [
+				'case-1' => [BulkJobMember::OUTCOME_APPLIED, null],
+				'case-2' => [BulkJobMember::OUTCOME_REFUSED, 'Alleen een afdelingshoofd mag dit'],
+				'case-3' => [BulkJobMember::OUTCOME_APPLIED, null],
+			],
+			actual: $outcomes
+		);
+	}//end testAPreviewNamesTheBlockedCaseAndWritesNothing()
 }//end class

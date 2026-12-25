@@ -90,4 +90,21 @@ class KvkSavedViewsTest extends TestCase {
 			$this->assertFalse(condition: $view['data']['query']['overrides']['badge']);
 		}
 	}//end testNeitherViewShowsAMenuBadge()
+
+	/**
+	 * Termijn deze week holds her own open cases whose deadline falls from
+	 * today to seven days ahead, nearest deadline first.
+	 *
+	 * @return void
+	 */
+	public function testTermijnDezeWeekHoldsHerOpenCasesDueThisWeek(): void {
+		$views = array_column(array_column($this->set()['views'], null, 'key'), 'data', 'key');
+		$query = $views['sanne-termijn-deze-week']['query'];
+
+		$this->assertSame(expected: '@me', actual: $query['filters']['assignee']);
+		$this->assertFalse(condition: $query['filters']['isFinalStatus']);
+		$this->assertSame(expected: '@today', actual: $query['filters']['deadline[gte]']);
+		$this->assertSame(expected: '@today+7d', actual: $query['filters']['deadline[lt]']);
+		$this->assertSame(expected: ['key' => 'deadline', 'order' => 'asc'], actual: $query['sort'][0]);
+	}//end testTermijnDezeWeekHoldsHerOpenCasesDueThisWeek()
 }//end class

@@ -30,11 +30,17 @@ describe('DqOrganisations column widths', () => {
 	})
 
 	it('runs on a nextcloud-vue that hands the spare width to the title column', () => {
-		const match =
-			pkg.dependencies['@conduction/nextcloud-vue'].match(
-				/2\.312\.0-dev\.(\d+)/,
-			)
+		// 2.312.0-dev.79 brought it; every later release (2.313.x and up) keeps it.
+		const match = pkg.dependencies['@conduction/nextcloud-vue'].match(
+			/(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?/,
+		)
 		expect(match).not.toBeNull()
-		expect(Number(match[1])).toBeGreaterThanOrEqual(79)
+		const [major, minor, patch] = match.slice(1, 4).map(Number)
+		const release = major * 1e6 + minor * 1e3 + patch
+		if (release === 2312000) {
+			expect(Number(match[4] ?? 0)).toBeGreaterThanOrEqual(79)
+		} else {
+			expect(release).toBeGreaterThan(2312000)
+		}
 	})
 })

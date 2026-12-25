@@ -244,6 +244,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!-- Daily: an intake obligation past its due date is marked expired and
              its kind's whenUnmet rule applied (obligations-placed-at-intake). -->
         <job>OCA\Dossiq\BackgroundJob\IntakeObligationLapseJob</job>
+        <!-- Daily: the hr coordinator and the department head hear about an employee
+             with three or more complaints in six months, by pseudonym
+             (complaint-management, employee complaint threshold alert). -->
+        <job>OCA\Dossiq\BackgroundJob\EmployeeComplaintAlertJob</job>
     </background-jobs>
 
     <repair-steps>
